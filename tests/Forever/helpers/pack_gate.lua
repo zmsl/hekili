@@ -363,7 +363,12 @@ M.FLICKER = {
     -- rounding), not the re-pin (the Balance .simc changed only its header); likely, not A/B'd
     -- re-pin e4ef929e54 -> ab0f00e4fc (repin-ab0f-druid; the Balance .simc moved only its header): seeds 1-20 / 21-40 /
     -- 41-60 every cell identical (heldReady 189 / 174 / 174, flicker 0 / 0 / 0, agreement .997 / .997 / .998)
-    ["Balance"] = { flicker = 0, retracted = 0, heldReady = 189 }, -- 0.03 / 0.05 / 0.07, 0
+    -- foreign-avoids B1 (90d90376d, ledger L1507; seeds 1-20 / 21-40 / 41-60 heldReady 198 / 203 / 164, flicker 0 / 0 /
+    -- 0, retracted 0 / 0 / 0, readyShort 0 / 0 / 0, agreement .996 / .997 / .998): heldReady 189 -> 203, worst of
+    -- three. Cause belief, as intended: our own swing's DODGE or PARRY no longer pays a spell's ticket (seed 6 t 7.4:
+    -- the base undid a landed Insect Swarm); every later fight on the boot re-times, the same class reshuffled (all
+    -- held ticks a wait under 0.3 s, a one-poll cost crossing; seeds 1-20 Wrath 184 -> 193)
+    ["Balance"] = { flicker = 0, retracted = 0, heldReady = 203 }, -- 0.03 / 0.05 / 0.07, 0
     -- none -> floored (gap CH, 2026-10-31, measured on d7b972d76 at seeds 1-20 / 21-40 / 41-60; oracle flicker 0.30 /
     -- 0.37 / 0.21): the swing-paid rage class (a forecast swing's gain shows Lacerate or Primal Bite ready; retracted
     -- is lacerate:swing/cost). Applied on the reported branch: Guardian clears M.gate's agreement (0.900 / 0.896 /
