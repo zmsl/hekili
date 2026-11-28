@@ -14,13 +14,15 @@
 -- t[4][id] its name; at most 5 layouts; a new id is the largest + 1.
 --
 -- Frame-free: no frame, no text, no event. The caller hands its per-character saved table (`st`, HekiliCDMLayout; its
--- fields are this file's: orig, tag, id, name, lay, prev, bars, pending, state, bad, keep) and a ctx: want (one list
+-- fields are this file's: orig, tag, id, name, lay, bars, pending, state, bad, keep, gone; prev only cleared: older saves) and a ctx: want (one list
 -- of cooldownIDs per wanted aura), catOf (cooldownID -> default category), items (cooldownID -> true: an item in a
 -- viewer), hide (false: never hide the viewers), elapsed (seconds out of combat since the caller's last check tick).
 --
--- Our layout is recognised by its id, our name AND the content we wrote (name, lay), never by the id alone: the client
--- gives a new layout the largest id + 1, so a layout the player makes after deleting ours takes our id. After an
--- update, the content before it (prev) counts too until a check passes: the client may write that one back.
+-- Our layout is recognised by its id and our name, never by the id alone: the client gives a new layout the largest
+-- id + 1, so a layout the player makes after deleting ours takes our id. The player may edit ours (owner 2026-11-28,
+-- L2039: reorder, add entries, move bars): it stays ours and managed while every wanted aura it had on a Tracked Bar
+-- (lay: the last content read with none missing) still is; one taken off or hidden is drift "missing". Once a read
+-- finds ours gone or renamed (gone), a layout under our id and name is never taken for ours until the next Manage.
 
 local _, ns = ...
 local F = ns.Facade
@@ -244,15 +246,25 @@ end
 
 local function forget(st)
     st.orig, st.tag, st.id, st.name, st.lay, st.bars = nil, nil, nil, nil, nil, nil
-    st.prev, st.pending, st.state, st.bad, st.keep = nil, nil, nil, nil, nil
+    st.prev, st.pending, st.state, st.bad, st.keep, st.gone = nil, nil, nil, nil, nil, nil
 end
 
--- Our layout in t, or nil: the id we wrote, under our name, holding exactly what we wrote. A layout the player made
--- that took our id (or ours after the player edited it) is theirs: never hidden, rewritten or removed.
+-- Our layout in t, or nil: the id we wrote, under our name, whatever the player edited in it, unless a read saw it gone
+-- (st.gone). A layout the player made that took our id after that is theirs: never hidden, rewritten or removed.
 local function mine(t, st)
-    local lay = st.id and t[3] and t[3][st.tag] and t[3][st.tag][st.id]
-    if lay and t[4] and t[4][st.id] == st.name and (same(lay, st.lay) or same(lay, st.prev)) then
+    local lay = st.id and not st.gone and t[3] and t[3][st.tag] and t[3][st.tag][st.id]
+    if lay and t[4] and t[4][st.id] == st.name then
         return lay
+    end
+end
+
+-- The entry of one wanted aura (its list of cooldownIDs) that layout lay places on a Tracked Bar, or nil.
+local function onBar(lay, l, catOf)
+    for j = 1, #l do
+        local cd = l[j]
+        if isAuraEntry(catOf[cd]) and placed(lay, cd, catOf) == Enum.CooldownViewerCategory.TrackedBar then
+            return cd
+        end
     end
 end
 
@@ -361,10 +373,28 @@ local function drift(st, ctx)
     end
     local ours = mine(t, st)
     if not ours then
-        return "drift", "deleted" -- or a layout of the player took our id: theirs
+        st.gone = true -- a layout the player makes under our id and name from now on is theirs
+        return "drift", "deleted"
     end
     if not (t[2] and t[2][st.tag] == st.id) then
         return "drift", "switched"
+    end
+    -- A wanted aura ours had on a Tracked Bar (st.lay) and no longer has: the player took it off or hid it. Hekili
+    -- steps back and names it; a wanted aura never placed yet is an update.
+    local catOf, miss = ctx.catOf or {}, {}
+    for k = 1, #(ctx.want or {}) do
+        local l = ctx.want[k]
+        local was = not onBar(ours, l, catOf) and onBar(st.lay, l, catOf)
+        if was then
+            miss[#miss + 1] = was
+        end
+    end
+    S.missing = miss
+    if #miss > 0 then
+        return "drift", "missing"
+    end
+    if not same(ours, st.lay) then
+        st.lay = copy(ours) -- the player's edits are the baseline from now on
     end
     if want(ours, ctx) > 0 then
         return "managed", "update"
@@ -373,7 +403,7 @@ local function drift(st, ctx)
 end
 
 --- The mode from the store and this load's writes: "player" | "managed" | "drift" | "pending", and its reason
---- (managed: nil or "update"; drift: "switched", "deleted", "cdm-off"; pending: "reload" or "checking"; player: nil,
+--- (managed: nil or "update"; drift: "switched", "deleted", "missing" (M.Missing), "cdm-off"; pending: "reload" or "checking"; player: nil,
 --- "check-failed" or "restore-failed"). Out of combat only for anything that reads the store; in combat the last answer
 --- of this load stands, and what has none yet reads pending, checking until the end of combat. An empty store returns
 --- at once: nothing read, nothing written, no alpha.
@@ -414,7 +444,7 @@ function M.Update(st, ctx)
     elseif st.pending == "manage" then -- written by an earlier load, or by this one when no reload was needed: the check
         local found = check(st, ctx)
         if found then -- what the client kept is ours from now on (an update it undid is still owed: update)
-            st.lay, st.pending, st.state, st.prev = copy(found), nil, "managed", nil
+            st.lay, st.pending, st.state = copy(found), nil, "managed"
         elseif (S.spent or 0) < CHECK then
             S.checking = true
             return set("pending", "checking", ctx)
@@ -509,7 +539,7 @@ function M.Manage(store, ctx)
         return nil, "cdm-api"
     end
     if not ours then -- none of ours in the store: a new start, the store as it is now is the original
-        store.orig, store.tag, store.prev = s, tag, nil -- saved before the write
+        store.orig, store.tag = s, tag -- saved before the write
     end
     if not write(store, new, "manage") then
         pcall(F.C_CooldownViewer.SetLayoutData, s)
@@ -521,10 +551,7 @@ function M.Manage(store, ctx)
         end
         return nil, "cdm-write-failed"
     end
-    if ours and store.prev == nil then
-        store.prev = ours -- an update: the content the client loaded stays ours until a check passes
-    end
-    store.id, store.name, store.lay, store.bars, store.state = id, NAME, lay, bars, nil
+    store.id, store.name, store.lay, store.bars, store.state, store.gone = id, NAME, lay, bars, nil, nil
     rearm(store)
     M.Update(store, ctx)
     return true
@@ -616,6 +643,11 @@ end
 --- pending, what: a write of this load needs a reload ("manage" or "restore").
 function M.Pending()
     return S.pending ~= nil, S.pending
+end
+
+--- The cooldownIDs of drift "missing": each wanted aura's entry that ours had on a Tracked Bar and no longer has.
+function M.Missing()
+    return S.missing or {}
 end
 
 --- The last mode and reason Update answered.

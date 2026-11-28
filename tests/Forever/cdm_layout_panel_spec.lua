@@ -87,6 +87,32 @@ describe("the managed Cooldown Manager layout's panel glue", function()
         assert.is_truthy(P.ModeText():find("Reload to switch to it", 1, true))
     end)
 
+    it("names the aura taken off the Hekili layout's bars, once in chat, and offers the update", function()
+        local P, M = boot({ state = "managed", orig = "", tag = 11, id = 1, name = "Hekili", lay = {}, bars = { 901 } })
+        local missing = false
+        M.Update = function()
+            missing = true
+        end
+        M.Mode = function()
+            if missing then
+                return "drift", "missing"
+            end
+            return "managed"
+        end
+        M.Missing = function()
+            return { 901 }
+        end
+        said = {}
+        P.Refresh()
+        P.Refresh()
+        assert.are.equal(1, #said)
+        assert.is_truthy(said[1]:find("901", 1, true))
+        assert.is_truthy(said[1]:find("Update or Restore", 1, true))
+        assert.are.equal(said[1], P.ModeText())
+        assert.are.equal("Update the Hekili layout", P.ArrangeName())
+        assert.is_false(P.ArrangeHidden())
+    end)
+
     it("re-reads the layout only for the Cooldown Manager's own CVar", function()
         local P, M =
             boot({ pending = "manage", orig = "", tag = 11, id = 1, name = "Hekili", lay = {}, bars = { 901 } })

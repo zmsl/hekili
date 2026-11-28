@@ -3857,21 +3857,22 @@ found = true end
     -- settings' OnDataChanged (a flag and a timer, never work inside the client's callback), and once a second while
     -- the post-reload check waits.
     local CdmLayout = ns.CdmLayout
-    local cdmStore, cdmTold, cdmErr, cdmTicking, cdmDataQueued, cdmHooked
+    local cdmStore, cdmTold, cdmErr, cdmTicking, cdmDataQueued, cdmHooked, cdmMissing
 
     local CDM_MODE = {
         [ "pending:reload" ] = L["The Hekili layout is written and your own layout is saved. Reload to switch to it."],
         [ "pending:checking" ] = L["Checking the Hekili layout after the reload."],
-        [ "managed:" ] = L["Hekili arranges the Cooldown Manager: its layout \"Hekili\" is active and hidden. Your own layout is saved."],
+        [ "managed:" ] = L["Hekili arranges the Cooldown Manager: its layout \"Hekili\" is active and hidden. You can reorder it or add your own entries; keep the auras Hekili reads on Tracked Bars. Your own layout is saved."],
         [ "managed:update" ] = L["An aura Hekili reads is not in the Hekili layout yet: update it (a reload)."],
         [ "drift:switched" ] = L["You switched to another Cooldown Manager layout, so Hekili reads that one. To use the Hekili layout again, open /hekili > Cooldown Manager."],
         [ "drift:deleted" ] = L["Hekili stopped managing your Cooldown Manager because its layout was changed or removed in Cooldown Settings. To set it up again, open /hekili > Cooldown Manager."],
+        [ "drift:missing" ] = L["Hekili stopped managing your Cooldown Manager because the Hekili layout no longer shows %s on a Tracked Bar. Put it back in Cooldown Settings, or open /hekili > Cooldown Manager and click Update or Restore."],
         [ "drift:cdm-off" ] = L["The Cooldown Manager is turned off, so Hekili has to estimate your auras. Turn it on in the game options for better recommendations."],
         [ "player:check-failed" ] = L["The Hekili layout did not take after the reload, so your own layout is still in use. To try again, open /hekili > Cooldown Manager."],
         [ "player:restore-failed" ] = L["The restore did not take: the Hekili layout is back after the reload. To try again, open /hekili > Cooldown Manager and click Restore."],
     }
     -- One chat line, only when a load or an event makes it worse, never twice for the same mode.
-    local CDM_WORSE = { [ "drift:switched" ] = true, [ "drift:deleted" ] = true, [ "drift:cdm-off" ] = true,
+    local CDM_WORSE = { [ "drift:switched" ] = true, [ "drift:deleted" ] = true, [ "drift:missing" ] = true, [ "drift:cdm-off" ] = true,
         [ "player:check-failed" ] = true, [ "player:restore-failed" ] = true }
     local CDM_ERR = {
         [ "cdm-combat" ] = L["Not in combat: try again after combat."],
@@ -3886,6 +3887,29 @@ found = true end
     local function CdmKey()
         local mode, why = CdmLayout.Mode()
         return mode .. ":" .. ( why or "" )
+    end
+
+    -- The mode's words; drift "missing" names the auras (cdmMissing: from the last walk, kept through combat).
+    local function CdmLine( key )
+        local line = CDM_MODE[ key ]
+        if key == "drift:missing" and line then return format( line, cdmMissing or "" ) end
+        return line
+    end
+
+    -- The names of cooldownIDs, as the cards name them: the entry's spell, else the aura's name.
+    local function CdmNames( W, cds )
+        local out, getName = {}, C_Spell and C_Spell.GetSpellName
+        for _, cd in ipairs( cds ) do
+            local info, key = W and W.info[ cd ], W and W.toKey[ cd ]
+            local sid = info and ( CdmPlain( info.overrideSpellID ) or CdmPlain( info.spellID ) )
+            local name = type( sid ) == "number" and getName and CdmPlain( getName( sid ) )
+            if type( name ) ~= "string" or name == "" then
+                local aura = key and W.auras[ key ]
+                name = aura and type( aura.name ) == "string" and aura.name or tostring( cd )
+            end
+            out[ #out + 1 ] = name
+        end
+        return table.concat( out, ", " )
     end
 
     -- The module's ctx from a walk: each card's aura (one the pool names alone) whose switch is on, its cooldownIDs.
@@ -3925,15 +3949,17 @@ found = true end
             cdmHooked = true
             pcall( EventRegistry.RegisterCallback, EventRegistry, "CooldownViewerSettings.OnDataChanged", CdmOnData, CdmLayout )
         end
-        local before, ctx = CdmKey(), nil
+        local before, ctx, W = CdmKey(), nil, nil
         if not InCombatLockdown() then
-            ctx = CdmContext( CdmWalk() )
+            W = CdmWalk()
+            ctx = CdmContext( W )
             ctx.elapsed = elapsed
         end
         CdmLayout.Update( cdmStore, ctx )
         local key = CdmKey()
+        if ctx and key == "drift:missing" then cdmMissing = CdmNames( W, CdmLayout.Missing() ) end
         if key ~= before then
-            if CDM_WORSE[ key ] and key ~= cdmTold then Hekili:Print( CDM_MODE[ key ] ) end
+            if CDM_WORSE[ key ] and key ~= cdmTold then Hekili:Print( CdmLine( key ) ) end
             cdmTold = key
             LibStub( "AceConfigRegistry-3.0" ):NotifyChange( "Hekili" )
         end
@@ -3979,12 +4005,12 @@ found = true end
         if key == "pending:reload" and select( 2, CdmLayout.Pending() ) == "restore" then
             return L["Your own layout is written back. Reload to finish."]
         end
-        return cdmErr or CDM_MODE[ key ] or ""
+        return cdmErr or CdmLine( key ) or ""
     end
 
     local function CdmArrangeName()
         local key = CdmKey()
-        if key == "managed:update" then return L["Update the Hekili layout"] end
+        if key == "managed:update" or key == "drift:missing" then return L["Update the Hekili layout"] end
         if key == "drift:switched" or key == "drift:deleted" or key == "player:check-failed" then
             return L["Use the Hekili layout"]
         end

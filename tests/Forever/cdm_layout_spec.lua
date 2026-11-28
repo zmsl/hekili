@@ -405,6 +405,137 @@ describe("the managed Cooldown Manager layout", function()
         assert.are.equal(orig, W.store)
     end)
 
+    -- (owner 2026-11-28, L2039) The player edits the Hekili layout in Cooldown Settings: the client saves the store.
+    local function edit(f)
+        local t = layouts()
+        f(t[3][TAG][3], t)
+        W.store = Fake.encode(t)
+        Fake.place()
+        tick()
+    end
+
+    it("stays managed when the player reorders the Hekili layout", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[1] = { 24, 23, 22, 21 }
+            ours[2][3] = { 26, 22, 24 }
+        end)
+        assert.are.same({ "managed" }, mode())
+        assert.are.same({ 0, 0, 0, 0 }, Fake.alphas())
+    end)
+
+    it("stays managed when the player adds entries of their own to the Hekili layout", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[2][3] = { 24, 22, 26, 25 } -- 25: wanted by nobody
+            ours[2][HID] = nil
+        end)
+        assert.are.same({ "managed" }, mode())
+        assert.are.same({ 0, 0, 0, 0 }, Fake.alphas())
+    end)
+
+    it("steps back and names a wanted aura the player took off the bars", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[2][3] = { 24, 26 } -- 22 gone: back to its default (a Tracked Buff icon)
+        end)
+        assert.are.same({ "drift", "missing" }, mode())
+        assert.are.same({ 22 }, M.Missing())
+        assert.are.same({ 0.5, 0.5, 0.5, 0.5 }, Fake.alphas()) -- the Cooldown Manager shows again
+    end)
+
+    it("steps back and names a wanted aura the player hid", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[2][3] = { 24, 26 }
+            ours[2][HID] = { 25, 22 }
+        end)
+        assert.are.same({ "drift", "missing" }, mode())
+        assert.are.same({ 22 }, M.Missing())
+        assert.are.same({ 0.5, 0.5, 0.5, 0.5 }, Fake.alphas())
+        reload() -- still missing at the next load
+        assert.are.same({ "drift", "missing" }, mode())
+        assert.are.same({ 22 }, M.Missing())
+    end)
+
+    it("counts an aura the player put on a bar as one it reads once wanted, and names it when taken off", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[2][3] = { 24, 22, 26, 25 } -- the player shows 25 on a bar
+            ours[2][HID] = nil
+        end)
+        wanted[#wanted + 1] = { 25 } -- then its card is switched on: already on a bar
+        tick()
+        assert.are.same({ "managed" }, mode())
+        edit(function(ours)
+            ours[2][3] = { 24, 22, 26 }
+        end)
+        assert.are.same({ "drift", "missing" }, mode())
+        assert.are.same({ 25 }, M.Missing())
+    end)
+
+    it("updates after a reorder: keeps the player's order and additions, only re-adds the missing aura", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[1] = { 24, 23, 22, 21 }
+            ours[2][3] = { 26, 25, 24 } -- reordered, 25 added, 22 removed
+            ours[2][HID] = nil
+        end)
+        assert.are.same({ "drift", "missing" }, mode())
+        local before = layouts()
+        assert.is_true(M.Manage(store, ctx()))
+        local t = layouts()
+        assert.are.same({ [1] = { 24, 23, 22, 21 }, [2] = { [3] = { 26, 25, 24, 22 } } }, t[3][TAG][3])
+        before[3][TAG][3], t[3][TAG][3] = nil, nil
+        assert.are.same(before, t) -- nothing else changed
+        assert.are.same({ true, "manage" }, { M.Pending() })
+        reload()
+        assert.are.same({ "managed" }, mode())
+        assert.is_true(M.Restore(store, ctx()))
+        assert.are.equal(orig, W.store)
+    end)
+
+    it("restores the player's original byte-exact after the player edited the Hekili layout", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[1] = { 23 }
+            ours[2][3] = { 26, 22, 24, 25 }
+            ours[2][HID] = nil
+        end)
+        assert.are.same({ "managed" }, mode())
+        assert.is_true(M.Restore(store, ctx()))
+        assert.are.equal(orig, W.store)
+        reload()
+        assert.are.same({ "player" }, mode())
+        assert.is_nil(next(store))
+    end)
+
+    it("never takes a layout named Hekili that the player made after deleting ours", function()
+        boot()
+        managedAfterReload()
+        local t = layouts()
+        t[3][TAG][3], t[4][3], t[2][TAG] = nil, nil, 1 -- the player deletes ours
+        W.store = Fake.encode(t)
+        tick()
+        assert.are.same({ "drift", "deleted" }, mode())
+        t[3][TAG][3], t[4][3], t[2][TAG] = { [2] = { [3] = { 23 } } }, "Hekili", 3 -- a new one: id 3, named Hekili
+        W.store = Fake.encode(t)
+        local theirs = W.store
+        tick()
+        assert.are.same({ "drift", "deleted" }, mode())
+        reload()
+        assert.are.same({ "drift", "deleted" }, mode())
+        assert.is_true(M.Restore(store, ctx()))
+        assert.are.equal(theirs, W.store) -- theirs kept
+    end)
+
     it("never moves a cooldown entry", function()
         boot()
         managedAfterReload()
