@@ -1434,3 +1434,51 @@ describe("Exorcism's 879 ranks with the creature type hidden", function()
         assert.are.equal(20, H.Hekili.Class.abilities.holy_wrath.range)
     end)
 end)
+
+-- L138 (ENG-3 Part 3): Hammer of Wrath's span (the target at or under 20%) is the client's usability flip, no window
+-- (ledger L158: the belief's target health already reads the same answer through `healthGate`). Pinned here: the
+-- forecast sees the span past now, the cooldown still gates it, a rebuild keeps it, the flip back ends it.
+describe("Forever Retribution Hammer of Wrath's span (L138, L158)", function()
+    local HOW = 24239 -- the top rank: the world knows every rank
+    it("is the usability flip: seen by the forecast, gated by the cooldown, kept by a rebuild", function()
+        local C = require("Forever.helpers.paladin_world").Retribution
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        local S = H.Hekili.State
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.distance.target = true, 60, 5
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now
+        local function at(dt)
+            t = t + dt
+            H.ctl.now = t
+            assert.is_true(headless.cycle(H, t))
+            S.reset("Primary", true)
+        end
+        at(0.2)
+        assert.is_false((S:IsUsable("hammer_of_wrath"))) -- over 20%: the client says no
+        H.ctl.usable[HOW] = { true, false }
+        H.Fire("SPELL_UPDATE_USABLE")
+        at(0.2)
+        assert.is_true((S:IsUsable("hammer_of_wrath")))
+        S.advance(5) -- the forecast past now: the span holds (a target's health never rises)
+        assert.is_true((S:IsUsable("hammer_of_wrath")))
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", HOW) -- our cast: its own 6 s cooldown still gates it
+        local SECRET = require("Game.State.helpers.fake_api").SECRET
+        H.ctl.cooldown[HOW] = { isActive = true, isOnGCD = false, startTime = SECRET, duration = SECRET }
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        at(0.2)
+        assert.is_true((S:IsUsable("hammer_of_wrath")))
+        assert.is_true(S.cooldown.hammer_of_wrath.remains > 5)
+        assert.is_false(S.cooldown.hammer_of_wrath.ready)
+        H.Hekili:SpecializationChanged() -- a rebuild: nothing of the span lives in the pack
+        at(0.2)
+        assert.is_true((S:IsUsable("hammer_of_wrath")))
+        H.ctl.usable[HOW] = nil -- a new target over 20%: the flip back ends it
+        H.Fire("SPELL_UPDATE_USABLE")
+        at(0.2)
+        assert.is_false((S:IsUsable("hammer_of_wrath")))
+        assert.are.same({}, H.errors)
+    end)
+end)
