@@ -64,6 +64,9 @@ I.nextSer = 0
 
 -- Per-target memory (spec §6.3): TARGET_CAP slots, each a copy of the target's arrays; slot 0 is "no target".
 local memExp, memApplied, memStacks, memInst, memSer = {}, {}, {}, {}, {}
+-- And by slot and aura: the fold of the Cooldown Manager open the saved record rested on, with no model since (0 none;
+-- openOf below): the pinned read's early-light guard (I.AuraMemOf, L1789 M1).
+local memOpen = {}
 I.curSlot = 0
 -- The serial of the swap folded last (Sources/Target.lua's I.targetSwapN, copied, never incremented: a swap the log
 -- dropped before its fold must not leave the target waiting for ever). Unequal: a swap waits to fold.
@@ -136,11 +139,11 @@ I.OnBuild(function(def, now)
         D.nAdd[u], D.nUpd[u], D.nRem[u], D.full[u] = 0, 0, 0, false
     end
     for s = 1, I.TARGET_CAP do
-        local e, ap, st, ins, sr = {}, {}, {}, {}, {}
+        local e, ap, st, ins, sr, op = {}, {}, {}, {}, {}, {}
         for j = 1, U.nAura do
-            e[j], ap[j], st[j], ins[j], sr[j] = 0, 0, 0, 0, 0
+            e[j], ap[j], st[j], ins[j], sr[j], op[j] = 0, 0, 0, 0, 0, 0
         end
-        memExp[s], memApplied[s], memStacks[s], memInst[s], memSer[s] = e, ap, st, ins, sr
+        memExp[s], memApplied[s], memStacks[s], memInst[s], memSer[s], memOpen[s] = e, ap, st, ins, sr, op
     end
     for j = 1, U.nAura do
         stackLo[j], stackHi[j], modelT[j], paidSt[j], paidT[j] = 0, -1, -HUGE, HUGE, -HUGE
@@ -460,7 +463,7 @@ local function save(s)
     local e, ap, st, ins, sr = U.exp0[2], U.applied[2], U.stacks[2], U.inst[2], U.ser[2]
     for j = 1, U.nAura do
         memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j] = e[j], ap[j], st[j], ins[j]
-        memSer[s][j] = sr[j]
+        memSer[s][j], memOpen[s][j] = sr[j], openOf(2, j)
     end
 end
 
@@ -488,6 +491,7 @@ end
 --- Our cast's aura j in memory slot s, the mob it was SENT at, not the target now (L1734; Families/Now.lua): expiry
 --- `expires` (0: down), applied, stacks. The target's set is unchanged: no delta. Allocates nothing.
 function I.AuraMem(s, j, applied, expires, stacks)
+    memOpen[s][j] = 0 -- a model since: the light is no longer the cast's own seen early
     if expires <= 0 then
         memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j], memSer[s][j] = 0, 0, 0, 0, 0
         return
@@ -504,10 +508,11 @@ function I.AuraMem(s, j, applied, expires, stacks)
 end
 
 --- Read-only: the aura with spellID in memory slot s at t, as VS.Aura's answers: expiry (nil: down or unknown), stacks,
---- applied. Our cast pinned to that mob reads it (Families/Now.lua). Allocates nothing.
+--- applied. Our cast pinned to that mob reads it (Families/Now.lua), behind I.CastAura's early-light guard (L1789 M1:
+--- a light saved with the mob in this drain or the last, no model since, reads down). Allocates nothing.
 function I.AuraMemOf(s, spellID, t)
     local j = U.bySpell[spellID]
-    if not j or not memExp[s] or memExp[s][j] <= t then
+    if not j or not memExp[s] or memExp[s][j] <= t or ownLight(memOpen[s][j]) then
         return nil
     end
     return memExp[s][j], memStacks[s][j], memApplied[s][j]
@@ -525,6 +530,7 @@ I.On(Obs.TargetGone, function(o)
     if s > 0 then
         for j = 1, U.nAura do -- all of them (review m2): a reused slot's load must bring no old mob's stacks
             memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j], memSer[s][j] = 0, 0, 0, 0, 0
+            memOpen[s][j] = 0
         end
         if s == I.curSlot then
             load(0)
