@@ -731,7 +731,9 @@ M.READY = {
     -- fully netted against the 100.00 rung); the base side was not traced (base tree removed after the bite test)
     -- floor unchanged under L1793 (arms-trace-2 item 6): the 84.98 heroic_strike queue row in:grain -> late 0.49; swing
     -- scale: base calibrated 1.30 on a window holding proc rage; hf stays 1.00
-    warrior_fury = { 0.64, 10 },
+    -- -> { 0.68, 11 } (form-reread, L2037): the same-frame form rule keeps the stance across the replay's one-poll form-0
+    -- answer at 1093.12 / 1152.23; the one moved row, Whirlwind 53.15 (cost on), never -> late 1.89 s; real 10 -> 11, median 0.68
+    warrior_fury = { 0.68, 11 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready
