@@ -3864,11 +3864,11 @@ found = true end
         [ "pending:checking" ] = L["Checking the Hekili layout after the reload."],
         [ "managed:" ] = L["Hekili arranges the Cooldown Manager: its layout \"Hekili\" is active and hidden. Your own layout is saved."],
         [ "managed:update" ] = L["An aura Hekili reads is not in the Hekili layout yet: update it (a reload)."],
-        [ "drift:switched" ] = L["You switched to another layout: Hekili reads it. The Hekili layout is still there."],
-        [ "drift:deleted" ] = L["The Hekili layout was deleted or edited in the Cooldown Settings: Hekili reads your layout."],
-        [ "drift:cdm-off" ] = L["The Cooldown Manager is turned off in the game options: Hekili estimates every aura."],
-        [ "player:check-failed" ] = L["The Hekili layout did not take after the reload: your own layout is in use."],
-        [ "player:restore-failed" ] = L["The restore did not take: the Hekili layout came back after the reload. Restore again."],
+        [ "drift:switched" ] = L["You switched to another Cooldown Manager layout, so Hekili reads that one. To use the Hekili layout again, open /hekili > Cooldown Manager."],
+        [ "drift:deleted" ] = L["Hekili stopped managing your Cooldown Manager because its layout was changed or removed in Cooldown Settings. To set it up again, open /hekili > Cooldown Manager."],
+        [ "drift:cdm-off" ] = L["The Cooldown Manager is turned off, so Hekili has to estimate your auras. Turn it on in the game options for better recommendations."],
+        [ "player:check-failed" ] = L["The Hekili layout did not take after the reload, so your own layout is still in use. To try again, open /hekili > Cooldown Manager."],
+        [ "player:restore-failed" ] = L["The restore did not take: the Hekili layout is back after the reload. To try again, open /hekili > Cooldown Manager and click Restore."],
     }
     -- One chat line, only when a load or an event makes it worse, never twice for the same mode.
     local CDM_WORSE = { [ "drift:switched" ] = true, [ "drift:deleted" ] = true, [ "drift:cdm-off" ] = true,

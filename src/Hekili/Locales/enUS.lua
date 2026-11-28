@@ -439,11 +439,11 @@ L["The Hekili layout is written and your own layout is saved. Reload to switch t
 L["Checking the Hekili layout after the reload."] = true
 L['Hekili arranges the Cooldown Manager: its layout "Hekili" is active and hidden. Your own layout is saved.'] = true
 L["An aura Hekili reads is not in the Hekili layout yet: update it (a reload)."] = true
-L["You switched to another layout: Hekili reads it. The Hekili layout is still there."] = true
-L["The Hekili layout was deleted or edited in the Cooldown Settings: Hekili reads your layout."] = true
-L["The Cooldown Manager is turned off in the game options: Hekili estimates every aura."] = true
-L["The Hekili layout did not take after the reload: your own layout is in use."] = true
-L["The restore did not take: the Hekili layout came back after the reload. Restore again."] = true
+L["You switched to another Cooldown Manager layout, so Hekili reads that one. To use the Hekili layout again, open /hekili > Cooldown Manager."] = true
+L["Hekili stopped managing your Cooldown Manager because its layout was changed or removed in Cooldown Settings. To set it up again, open /hekili > Cooldown Manager."] = true
+L["The Cooldown Manager is turned off, so Hekili has to estimate your auras. Turn it on in the game options for better recommendations."] = true
+L["The Hekili layout did not take after the reload, so your own layout is still in use. To try again, open /hekili > Cooldown Manager."] = true
+L["The restore did not take: the Hekili layout is back after the reload. To try again, open /hekili > Cooldown Manager and click Restore."] = true
 L["Not in combat: try again after combat."] = true
 L["No free layout slot (5 of 5 used): delete one in the game's Cooldown Settings, then try again."] = true
 L["Turn on the Cooldown Manager in the game options first."] = true
