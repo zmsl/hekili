@@ -438,6 +438,22 @@ describe("forms", function()
         assert.is_true(up(FORM_B, 11.03))
     end)
 
+    it("(b) a tracked aura that is no form, cast inside our form cast's window, does not end it", function()
+        local d = def({ FORM_A, FORM_B, OTHER }, warn)
+        d.abilities[2], d.abilityIds[2], d.abilitySlot[2] = { key = "bear" }, { FORM_A }, 0
+        d.abilities[3], d.abilityIds[3], d.abilitySlot[3] = { key = "buff" }, { OTHER }, 0
+        ctl.form = 2
+        start(d)
+        poll(10)
+        ctl.form = 0
+        cast(FORM_B, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        ctl.now = 11.02
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-c", OTHER)
+        poll(11.03)
+        assert.is_true(up(FORM_B, 11.03))
+    end)
+
     it("(c) a usable answer that turns secret no longer proves its form", function()
         startForms(0, true)
         poll(10)

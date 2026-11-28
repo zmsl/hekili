@@ -43,6 +43,21 @@ describe("form proof set", function()
         end)
     end
 
+    -- A choice function names a form for the sim's gate (the form it needs now), and Sources/Forms.lua never reads a
+    -- function as a proof (it skips every non-string `form`), so Berserk's "cat_form unless Bear is up" cannot prove Cat
+    -- in Moonkin, Travel or no form. Its gate must keep naming a form (a nil would open Berserk in every form).
+    it("every ability usable in more than one form declares a function, never a proof string", function()
+        local druid, warrior = packs.Druid().abilities, packs.Warrior().abilities
+        for _, a in ipairs({
+            druid.feral_charge,
+            druid.berserk,
+            warrior.charge,
+            warrior.shield_bash,
+        }) do
+            assert.are.equal("function", type(a.form))
+        end
+    end)
+
     it("Feral Charge is not a Bear proof (usable in Cat Form too: owner 2026-11-12)", function()
         assert.are.equal("function", type(packs.Druid().abilities.feral_charge.form))
     end)
