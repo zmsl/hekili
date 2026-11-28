@@ -78,10 +78,13 @@ end
 -- their sentinels and their anchor checks: a slot's fields are never cleared on reuse, a reader compares the anchor.
 -- The tie (Gap AS, owner ruling 2026-11-02): swing i holds the avoid it took by the MELEE tie in cast `claimRival`'s
 -- own frame (0 none); both anchors (claimRivalAt, claimAt: the slots' identities), the row's time and the rule that
--- granted it (Rows.lua's RULES index). T.Release ends it.
+-- granted it (Rows.lua's RULES index); (L1304 A) the cast's candidates and pass when the tie took the avoid, so the
+-- give-back stays divergent where that payment would have. T.Release ends it.
 T.claimRival, T.claimRivalAt, T.claimAt, T.claimRowT, T.claimRule = {}, {}, {}, {}, {}
+T.claimN, T.claimPass = {}, {}
 local claimRival, claimRivalAt, claimAt, claimRowT, claimRule =
     T.claimRival, T.claimRivalAt, T.claimAt, T.claimRowT, T.claimRule
+local claimN, claimPass = T.claimN, T.claimPass
 -- The evidence that swing i landed, for a cast's own-frame avoid after it: the white wound in its core band the LR
 -- refused (time, amount, flag, amount class; landAt the swing's anchor, 0 none) and (L1810 F1) its secret white wound
 -- in its core band (secretAt the swing's anchor, -1 none: a swing may be anchored at 0; secretT that wound's time).
@@ -93,6 +96,7 @@ T.heldT, T.heldU, T.heldG, T.heldAct, T.heldFlag, T.heldAmt, T.heldSch, T.heldCa
 T.quiet = {}
 for i = 1, CAP do
     claimRival[i], claimRivalAt[i], claimAt[i], claimRowT[i], claimRule[i] = 0, 0, 0, 0, 0
+    claimN[i], claimPass[i] = 1, 1
     T.landT[i], T.landAmt[i], T.landFlag[i], T.landAt[i], T.landCls[i] = 0, 0, "", 0, 0
     T.secretAt[i], T.secretT[i] = -1, 0
     T.heldT[i], T.heldU[i], T.heldG[i], T.heldAct[i], T.heldFlag[i], T.heldAmt[i], T.heldSch[i], T.heldCast[i] =
@@ -100,20 +104,21 @@ for i = 1, CAP do
     T.quiet[i] = false
 end
 
---- Swing i holds the avoid row at rowT that it took by the tie in cast ticket `rival`'s own frame, by rule `rule`.
---- Allocates nothing.
-function T.Hold(i, rival, rowT, rule)
+--- Swing i holds the avoid row at rowT that it took by the tie in cast ticket `rival`'s own frame, by rule `rule`,
+--- the cast picked at pass `pass` with `n` candidates (default 1, 1). Allocates nothing.
+function T.Hold(i, rival, rowT, rule, n, pass)
     claimRival[i], claimRivalAt[i], claimAt[i], claimRowT[i], claimRule[i] = rival, at[rival], at[i], rowT, rule
+    claimN[i], claimPass[i] = n or 1, pass or 1
 end
 
 --- Ends swing i's claim, the one release every overturning fact calls (today the swing's own row; the window's close,
 --- the verdict and the CDM light join in the Pr-4 lane, ledger L1997 (1)). Returns the cast still waiting for the avoid
---- (open, both anchors unchanged) and the row's time, else 0, 0. Allocates nothing.
+--- (open, both anchors unchanged), the row's time and the cast's candidates and pass, else 0, 0. Allocates nothing.
 function T.Release(i)
     local q = claimRival[i]
     claimRival[i] = 0
     if q > 0 and at[i] == claimAt[i] and state[q] == OPEN and at[q] == claimRivalAt[i] then
-        return q, claimRowT[i]
+        return q, claimRowT[i], claimN[i], claimPass[i]
     end
     return 0, 0
 end
