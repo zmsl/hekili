@@ -215,12 +215,14 @@ describe("rotation windows (belief)", function()
             ctl.Fire("PLAYER_REGEN_DISABLED")
             on = true
             drain(3)
-            drain(9) -- expired at 9, the condition still true: open again at once
-            assert.are.same({ true, 9, 15, 0, 0 }, W("w"))
+            drain(9) -- expired at 9: the yes polled at the expiry is the old span's
+            assert.is_false(W("w")[1])
+            drain(9.2) -- still true a Drain later: open again
+            assert.are.same({ true, 9.2, 15.2, 0, 0 }, W("w"))
             assert.is_false(W("plain")[1])
             ctl.now = 10
             ctl.Fire("PLAYER_REGEN_ENABLED")
-            drain(10.1)
+            drain(10.1) -- combat end is no expiry: open again at its Drain
             assert.are.same({ true, 10.1, 16.1, 0, 0 }, W("w"))
             on = false
             drain(11)
