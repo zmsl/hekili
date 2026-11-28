@@ -819,6 +819,20 @@ describe("resources", function()
             assert.are.equal(10, VS.Power(fs.RAGE, 5.4).lo)
         end)
 
+        -- (L1828, Fury L60 readyShort 4 -> 5) a yes over a rage top is a swing's rage its row has not booked yet, not an
+        -- unseen gain: the jump rule (no regen slack on a swing slot) marked it, and the pin windows it voided moved the
+        -- swing scale
+        it("marks no jump on a swing-paid slot: a yes over the top keeps the pin window", function()
+            local R = I.res
+            obs(Obs.Usable, 5, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10: the top 9.99
+            I.Fold(5, false)
+            R.pinValid[1] = true
+            obs(Obs.Usable, 5.5, I.ab.bySpell[fs.SPENDER_B], 1, 0) -- the first answer at 15: over the top
+            I.Fold(5.5, false)
+            assert.is_true(VS.Power(fs.RAGE, 5.5).lo >= 15 - 1e-9) -- still at least its cost
+            assert.are.same({ true, false }, { R.pinValid[1], R.jumpT[1] > 0 })
+        end)
+
         it("moves a short answer's cap on a refund by what the slot gained since that answer", function()
             local R = I.res
             R.est0[1], R.lo0[1], R.hi0[1] = 12, 10, 20
