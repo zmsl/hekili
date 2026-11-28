@@ -3880,6 +3880,7 @@ found = true end
         [ "cdm-nothing" ] = L["The Cooldown Manager offers none of the auras Hekili reads for this priority: nothing to arrange."],
         [ "cdm-write-failed" ] = L["The layout write did not read back as written. Hekili tried to put back what was there."],
         [ "cdm-not-managed" ] = L["Nothing to restore."],
+        [ "cdm-api" ] = L["This game client has no Cooldown Manager layout support: nothing was changed."],
     }
 
     local function CdmKey()
@@ -3947,7 +3948,7 @@ found = true end
         CdmRefresh( 0 )
     end )
     ns.RegisterEvent( "PLAYER_REGEN_ENABLED", function() CdmRefresh( 0 ) end )
-    ns.RegisterEvent( "CVAR_UPDATE", function() CdmRefresh( 0 ) end )
+    ns.RegisterEvent( "CVAR_UPDATE", function( _, cvar ) if cvar == "cooldownViewerEnabled" then CdmRefresh( 0 ) end end )
 
     local function CdmAct( call )
         cdmErr = nil
@@ -8124,7 +8125,7 @@ do
                         width = 1.6,
                         confirm = function()
                             if ns.CdmLayout.Holds( ns.CdmPanel.Store() ) then return false end
-                            return L["Let Hekili arrange the Cooldown Manager?\n\nA new layout \"Hekili\" for this character (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager's icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat."]
+                            return L["Let Hekili arrange the Cooldown Manager?\n\nA new layout \"Hekili\" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager's icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat."]
                         end,
                         func = function() ns.CdmPanel.Act( "Manage" ) end,
                         hidden = function() return ns.CdmPanel.ArrangeHidden() end,

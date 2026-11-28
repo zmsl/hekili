@@ -48,7 +48,7 @@ Each switch's tooltip says what Hekili Forever sees for that aura, and how to fi
 Instead of placing each aura yourself in the game's Cooldown Settings, you can let Hekili Forever do it. The button **Let Hekili arrange the Cooldown Manager** on the panel asks first, then:
 
 - saves your current Cooldown Manager layout;
-- adds one layout named Hekili for this character. It is a copy of your active layout in which every aura with its switch on is shown, and it uses one of the game's five layout slots;
+- adds one layout named Hekili. It is a copy of your active layout in which every aura with its switch on is shown, and it uses one of the game's five layout slots;
 - makes Hekili the active layout once you reload. **Reload now** on the panel reloads at once.
 
 After the reload, Hekili Forever checks that the game built the layout. While the Hekili layout is active, the Cooldown Manager's icons and bars are invisible: Hekili Forever still reads them, and the rest of your interface is unchanged. Each character on Forever has one specialization slot, so the one layout serves every talent tree and every priority of the class.

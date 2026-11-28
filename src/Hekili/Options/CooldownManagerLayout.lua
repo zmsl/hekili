@@ -181,13 +181,13 @@ end
 
 -- An aura entry by its default category (a Tracked Buff or a Tracked Bar). Every wanted one is placed on a Tracked Bar:
 -- a hidden-by-default buff has no item until a layout places it, and bar stacks are the proven read.
-local function shown(cat)
+local function isAuraEntry(cat)
     local C = Enum.CooldownViewerCategory
     return cat == C.TrackedBar or cat == C.TrackedBuff
 end
 
--- For every wanted aura, its entry that is (bars) or must become (moves) shown in layout lay: aura entries only, by
--- their default category a Tracked Buff or Bar (never an Essential, Utility or other category's entry: the spell's
+-- For every wanted aura, its entry that is (bars) or must become (moves) placed on a Tracked Bar in layout lay: aura
+-- entries only, by their default category a Tracked Buff or Bar (never an Essential, Utility or other category's entry: the spell's
 -- cooldown, or a group or equipment entry the library never moved). Returns how many must move.
 local function want(lay, ctx, moves, bars)
     local catOf, seen, n = ctx.catOf or {}, {}, 0
@@ -196,7 +196,7 @@ local function want(lay, ctx, moves, bars)
         local pick, has
         for j = 1, #l do
             local cd = l[j]
-            if shown(catOf[cd]) then
+            if isAuraEntry(catOf[cd]) then
                 if placed(lay, cd, catOf) == Enum.CooldownViewerCategory.TrackedBar then
                     has = cd
                     break
@@ -434,7 +434,7 @@ end
 -- The calls --------------------------------------------------------------------------------------------------------
 
 --- Builds and writes Hekili's layout (a new one, or ours again: an update or a re-activation after drift) with every
---- wanted aura's entry shown. true (a reload is pending unless nothing changed) | nil, code: store-invalid, cdm-combat,
+--- wanted aura's entry on a Tracked Bar. true (a reload is pending unless nothing changed) | nil, code: store-invalid, cdm-combat,
 --- cdm-api, cdm-off, cdm-unreadable, cdm-nothing (no wanted aura the game offers), cdm-slots-full, cdm-write-failed.
 function M.Manage(store, ctx)
     if type(store) ~= "table" then
@@ -498,7 +498,7 @@ function M.Manage(store, ctx)
     lay[2] = cats
     out[3][tag] = out[3][tag] or {}
     out[3][tag][id], out[4][id], out[2][tag] = lay, NAME, id
-    if same(out, t) then -- ours, active, every aura shown already
+    if same(out, t) then -- ours, active, every aura on a Tracked Bar already
         store.bars = bars
         rearm(store)
         M.Update(store, ctx)

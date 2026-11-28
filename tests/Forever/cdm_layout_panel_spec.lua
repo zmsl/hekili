@@ -66,7 +66,7 @@ describe("the managed Cooldown Manager layout's panel glue", function()
     it("shows a refusal on the panel and writes nothing", function()
         local P, M = boot(nil)
         P.Act("Manage") -- the harness client has no layout store to read
-        assert.are.equal("The Cooldown Manager's saved layouts cannot be read: nothing was changed.", P.ModeText())
+        assert.are.equal("This game client has no Cooldown Manager layout support: nothing was changed.", P.ModeText())
         assert.are.same({}, P.Store())
         assert.are.same({ false }, { M.Pending() })
         assert.are.same({ "player" }, { M.Mode() })
@@ -85,5 +85,20 @@ describe("the managed Cooldown Manager layout's panel glue", function()
             return true, "manage"
         end
         assert.is_truthy(P.ModeText():find("Reload to switch to it", 1, true))
+    end)
+
+    it("re-reads the layout only for the Cooldown Manager's own CVar", function()
+        local P, M =
+            boot({ pending = "manage", orig = "", tag = 11, id = 1, name = "Hekili", lay = {}, bars = { 901 } })
+        local n = 0
+        local update = M.Update
+        M.Update = function(...)
+            n = n + 1
+            return update(...)
+        end
+        H.Fire("CVAR_UPDATE", "SomeOtherAddonsCVar", "1")
+        assert.are.equal(0, n)
+        H.Fire("CVAR_UPDATE", "cooldownViewerEnabled", "0")
+        assert.are.equal(1, n)
     end)
 end)
