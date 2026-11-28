@@ -403,6 +403,52 @@ describe("forms", function()
         assert.is_false(up(FORM_A, 11))
     end)
 
+    -- Review fix round 1 (L2037)
+    local CHARGE = 3003
+    it(
+        "(c) an ability usable in two forms (a choice `form`) is no proof: really Cat, low energy, client 0 reads no Bear",
+        function()
+            local d = def({ FORM_A, FORM_B }, warn)
+            d.abilities[2], d.abilityIds[2], d.abilitySlot[2] = { key = "bear" }, { FORM_A }, 0
+            d.abilities[3], d.abilityIds[3], d.abilitySlot[3] = { key = "charge", form = function() end }, { CHARGE }, 1
+            d.resources = { { key = "rage", type = 1, token = "RAGE", max = 100, rest = false } }
+            ctl.form = 2
+            start(d)
+            poll(10)
+            ctl.form = 0
+            ctl.usable[CHARGE] = { true, false } -- usable in Cat Form too
+            cast(FORM_B, 11)
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            for _, t in ipairs({ 11, 11.2, 12 }) do
+                poll(t)
+                assert.is_false(up(FORM_A, t), tostring(t))
+            end
+        end
+    )
+
+    it("(b) another cast inside our form cast's window does not end it", function()
+        startForms(2, true)
+        poll(10)
+        ctl.form = 0
+        cast(FORM_B, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        ctl.now = 11.02
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-b", SHRED)
+        poll(11.03)
+        assert.is_true(up(FORM_B, 11.03))
+    end)
+
+    it("(c) a usable answer that turns secret no longer proves its form", function()
+        startForms(0, true)
+        poll(10)
+        ctl.usable[MAUL] = { true, false }
+        poll(10.1)
+        assert.is_true(up(FORM_A, 10.1))
+        ctl.usable[MAUL] = { fake.SECRET, false }
+        poll(10.2)
+        assert.is_false(up(FORM_A, 10.2))
+    end)
+
     -- C5: a player aura flagged `isStealthed` follows IsStealthed, read at the first poll and after UPDATE_STEALTH.
     local STEALTH = 1784 + 10000 -- any tracked player aura ID
     local function startStealth()

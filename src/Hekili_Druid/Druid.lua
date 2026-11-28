@@ -1287,7 +1287,13 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(FERAL_CHARGE),
-        form = "bear_form",
+        -- A choice, not one form: usable in Cat Form too (above), so no form proof may name it (L2037)
+        form = function()
+            if buff.bear_form.up then
+                return "bear_form"
+            end
+            return "cat_form"
+        end,
 
         now = function()
             applyDebuff("target", "feral_charge_effect")

@@ -3,7 +3,7 @@
 -- GetShapeshiftForm; when its answer changes (and at the first poll after a build), GetShapeshiftFormInfo's 4th returns
 -- (each form's spell ID) put each tracked player aura that is a form up with no expiry (the active one) or down (the
 -- rest), as the walk's own `Read`s. An unchanged answer is no news: it never beats a newer write (our form cast, a walk
--- read), as a stuck client's "no form" erased Bear and Cat live (L2037). The walk leaves a form aura it did not find
+-- read), as a stuck client's "no form" erased the modelled form live (L2037). The walk leaves a form aura it did not find
 -- alone (I.formAura): the form reads own it, until a read that is not plain hands it back to the walk. A form the walk
 -- also lists (Druid forms) reads the same from both: no expiry, 1 stack.
 -- Two refinements (L2037):

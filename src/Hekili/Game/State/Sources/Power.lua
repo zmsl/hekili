@@ -32,6 +32,7 @@ local function usability(api, t, onlyChanged, direct)
             local rawOk, rawShort = api.C_Spell.IsSpellUsable(A.qid[a]) -- secret: both tested with issecretvalue next
             if api.issecretvalue(rawOk) or api.issecretvalue(rawShort) then
                 Note("IsSpellUsable", "secret")
+                last[a] = -1 -- no answer this drain: a stale one must not stand as a form proof (L2037)
             else
                 local ok, short = Plain(api, rawOk), Plain(api, rawShort)
                 if ok ~= nil then
