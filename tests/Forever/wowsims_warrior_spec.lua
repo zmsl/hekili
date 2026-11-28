@@ -188,7 +188,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- 0.89 -> 0.881 (89 of 101; L1560): fix (a): a reaction gain netted against its own swing's lift (L1504/L1538);
             -- one decision moves, 141.96 rend -> bloodthirst: at 141.80 the old floor read 6.49 over the log's 5.43 after
             -- each un-netted Reckless Swings +5 (133.20, 135.40, 137.40), the netted one 1.87, so the 10-rage Rend waits
-            0.881,
+            -- 0.881 -> 0.891 (90 of 101; L2037, form-reread): the replay's client answers form 0 for one poll inside our own
+            -- stance cast's window (1093.12, 1152.23); the same-frame rule waits and reads the stance on the next poll instead
+            -- of logging the 0. One decision moves, 53.15 whirlwind (cost on): never -> late 1.89 s
+            0.891,
             FURY_REPLAY
         )
     end)
