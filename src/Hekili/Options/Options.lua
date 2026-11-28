@@ -8118,52 +8118,67 @@ do
                         width = "full",
                         hidden = function( info ) return info.option.name == "" end,
                     },
-                    layout = { -- (lane C5) the managed layout's mode, or the last refusal
-                        type = "description",
-                        name = function() return ns.CdmPanel.ModeText() end,
-                        fontSize = "medium",
+                    managed = { -- the managed layout's controls, boxed together (no title)
+                        type = "group",
+                        inline = true,
+                        name = "",
                         order = 2.5,
-                        width = "full",
-                        hidden = function() return ns.CdmPanel.ModeText() == "" end,
-                    },
-                    arrange = {
-                        type = "execute",
-                        name = function() return ns.CdmPanel.ArrangeName() end,
-                        desc = L["Adds a layout \"Hekili\" that shows every aura Hekili reads, and hides the Cooldown Manager's icons and bars. Your own layout is saved first."],
-                        order = 2.6,
-                        width = 1.6,
-                        confirm = function()
-                            if ns.CdmLayout.Holds( ns.CdmPanel.Store() ) then return false end
-                            return L["Let Hekili arrange the Cooldown Manager?\n\nA new layout \"Hekili\" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager's icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat."]
-                        end,
-                        func = function() ns.CdmPanel.Act( "Manage" ) end,
-                        hidden = function() return ns.CdmPanel.ArrangeHidden() end,
-                        disabled = function() return InCombatLockdown() end,
-                    },
-                    reload = { -- ReloadUI straight from the click (proven, L1608); a delayed one is blocked
-                        type = "execute",
-                        name = L["Reload now"],
-                        order = 2.7,
-                        width = 0.8,
-                        func = function() ReloadUI() end,
-                        hidden = function() return not ns.CdmLayout.Pending() end,
-                        disabled = function() return InCombatLockdown() end,
-                    },
-                    restore = {
-                        type = "execute",
-                        name = function()
-                            local _, what = ns.CdmLayout.Pending()
-                            return what == "manage" and L["Undo"] or L["Restore my Cooldown Manager"]
-                        end,
-                        desc = L["Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed."],
-                        order = 2.8,
-                        width = 1.4,
-                        func = function() ns.CdmPanel.Act( "Restore" ) end,
-                        hidden = function()
-                            local st = ns.CdmPanel.Store()
-                            return not ( type( st ) == "table" and st.orig ~= nil )
-                        end,
-                        disabled = function() return InCombatLockdown() end,
+                        args = {
+                            about = {
+                                type = "description",
+                                name = L["Hekili can add its own Cooldown Manager layout, named Hekili, that puts the buffs and debuffs your priority reads on bars (so Hekili can see them and their stacks) and hides the Cooldown Manager's own icons. Your layout is kept; Restore switches back. Needs a reload."],
+                                fontSize = "medium",
+                                order = 1,
+                                width = "full",
+                            },
+                            layout = { -- (lane C5) the managed layout's mode, or the last refusal
+                                type = "description",
+                                name = function() return ns.CdmPanel.ModeText() end,
+                                fontSize = "medium",
+                                order = 2,
+                                width = "full",
+                                hidden = function() return ns.CdmPanel.ModeText() == "" end,
+                            },
+                            arrange = {
+                                type = "execute",
+                                name = function() return ns.CdmPanel.ArrangeName() end,
+                                desc = L["Adds a layout \"Hekili\" that shows every aura Hekili reads, and hides the Cooldown Manager's icons and bars. Your own layout is saved first."],
+                                order = 3,
+                                width = "full",
+                                confirm = function()
+                                    if ns.CdmLayout.Holds( ns.CdmPanel.Store() ) then return false end
+                                    return L["Let Hekili arrange the Cooldown Manager?\n\nA new layout \"Hekili\" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager's icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat."]
+                                end,
+                                func = function() ns.CdmPanel.Act( "Manage" ) end,
+                                hidden = function() return ns.CdmPanel.ArrangeHidden() end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                            reload = { -- ReloadUI straight from the click (proven, L1608); a delayed one is blocked
+                                type = "execute",
+                                name = L["Reload now"],
+                                order = 4,
+                                width = "full",
+                                func = function() ReloadUI() end,
+                                hidden = function() return not ns.CdmLayout.Pending() end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                            restore = {
+                                type = "execute",
+                                name = function()
+                                    local _, what = ns.CdmLayout.Pending()
+                                    return what == "manage" and L["Undo"] or L["Restore my Cooldown Manager"]
+                                end,
+                                desc = L["Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed."],
+                                order = 5,
+                                width = "full",
+                                func = function() ns.CdmPanel.Act( "Restore" ) end,
+                                hidden = function()
+                                    local st = ns.CdmPanel.Store()
+                                    return not ( type( st ) == "table" and st.orig ~= nil )
+                                end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                        },
                     },
                     combat = {
                         type = "description",

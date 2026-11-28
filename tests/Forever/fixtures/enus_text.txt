@@ -12788,14 +12788,15 @@ options.abilities.wrath.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.wrath.toggle	values.none	None
 options.abilities.wrath.toggle	values.potions	Potions
 options.cdm	name	Cooldown Manager
-options.cdm.arrange	desc	Adds a layout "Hekili" that shows every aura Hekili reads, and hides the Cooldown Manager's icons and bars. Your own layout is saved first.
-options.cdm.arrange	name	Let Hekili arrange the Cooldown Manager
 options.cdm.combat	name	Changes apply after combat.
 options.cdm.intro	name	Hekili reads the Cooldown Manager to see when your buffs and debuffs are up. Turn a switch off and Hekili ignores that aura's items there. |cffffd100Gold|r: on a bar. |cff808080Grey|r: not on a bar; its switch applies when you add it.
-options.cdm.reload	name	Reload now
+options.cdm.managed.about	name	Hekili can add its own Cooldown Manager layout, named Hekili, that puts the buffs and debuffs your priority reads on bars (so Hekili can see them and their stacks) and hides the Cooldown Manager's own icons. Your layout is kept; Restore switches back. Needs a reload.
+options.cdm.managed.arrange	desc	Adds a layout "Hekili" that shows every aura Hekili reads, and hides the Cooldown Manager's icons and bars. Your own layout is saved first.
+options.cdm.managed.arrange	name	Let Hekili arrange the Cooldown Manager
+options.cdm.managed.reload	name	Reload now
+options.cdm.managed.restore	desc	Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed.
+options.cdm.managed.restore	name	Restore my Cooldown Manager
 options.cdm.reset	name	Reset
-options.cdm.restore	desc	Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed.
-options.cdm.restore	name	Restore my Cooldown Manager
 options.displays	name	Displays
 options.displays.AOE	name	|cFF00B4FFAOE|r
 options.displays.AOE.MultiModAOE	desc	Changes |cFF00FF00will|r be applied to the AOE display.
