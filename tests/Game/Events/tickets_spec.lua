@@ -1058,6 +1058,77 @@ describe("the ticket pool", function()
             assert.are.same({ 1, 1, 0 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), count(VS.Obs.Landed) })
         end)
 
+        -- L1850 (Tracer A move 1, Feral seed 6 t40.6): Faerie Fire (avoids only) misses at its own stamp, in the core band
+        -- of the main-hand swing from 0.464 s before, so the tie holds the MISS on the swing; the swing's own CRITICAL
+        -- wound comes at lag 0.520 (learned median 0.469 +- 0.020: past the core band) and scores below the held avoid,
+        -- so it went to the background and the MISS was never paid back (Faerie Fire believed up 40 s)
+        describe("a tie holder's own wound past its core band (L1850)", function()
+            local sw
+            local function faerieFire(amount, crit, crowd)
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff" -- Faerie Fire's declaration: its own avoid only
+                I.Build(fs.def(c), 1)
+                ctl.now = 150
+                ctl.damage = { 25, 35, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                I.Log.med[1], I.Log.spr[1] = 0.469, 0.020 -- the trace's learned main-hand lag
+                ctl.now = 40.136 + 123
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                sw = T.lastSwing[1]
+                ctl.now = 40.6 + 123
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", amount or 0, 1)
+                assert.are.same({ T.PROV, 0 }, { T.state[sw], count(VS.Obs.Avoided) }) -- MELEE wins the tie
+                if crowd then
+                    for k = 1, 8 do
+                        I.Log.bg[k] = 50 -- a crowd: the wound's LR stays below its bar
+                    end
+                end
+                ctl.now = 40.656 + 123
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", crit and "CRITICAL" or "", amount or 60, 1)
+            end
+
+            it("credits the holder its own crit past the core band and pays the miss back to the cast", function()
+                rt.on(I)
+                faerieFire(nil, true)
+                assert.are.equal(
+                    "cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1>tie_holder_wound>credit_swing>=swing1>give_back>=cast",
+                    rt.chain("tie_holder_tail")
+                )
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+            end)
+
+            it("does the same with every amount secret (live: the crit's flag plain, its amount not)", function()
+                faerieFire(fake.SECRET, true)
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+            end)
+
+            it("leaves the wound foreign once the cast stopped waiting (closed), as before", function()
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff"
+                I.Build(fs.def(c), 1)
+                ctl.now = 150
+                ctl.damage = { 25, 35, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                I.Log.med[1], I.Log.spr[1] = 0.469, 0.020
+                ctl.now = 163.136
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                sw = T.lastSwing[1]
+                ctl.now = 163.6
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1)
+                T.Close(T.claimRival[sw], 163.62, "expired")
+                ctl.now = 163.656
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 60, 1)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
+            end)
+
+            it("leaves the wound foreign when its LR stays under the bar (a crowd), as before", function()
+                faerieFire(nil, true, true)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
+            end)
+        end)
+
         -- L1810 F1 (live: every amount secret): the swing's own secret white wound in its core band says it landed, so
         -- a cast's own-frame avoid in that band is the cast's, in either order
         describe("a swing's secret wound in its core band and a cast's own-frame avoid (L1810 F1)", function()
