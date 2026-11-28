@@ -38,7 +38,8 @@ local CHECK = 20 -- seconds out of combat after the reload for the check to pass
 
 -- This load's state (a reload starts it over): mode, why, pending (a write of this load needs a reload: "manage" or
 -- "restore"), atLoad (the store as the client loaded it), alpha (each viewer's alpha to give back), lastS/lastT (the
--- last store string read and its decode), spent (the check's seconds), read (managed answered this load), checking.
+-- last store string read and its decode), spent (the check's seconds), read (managed answered this load), checking,
+-- seen (a read found ours this load), missing (drift "missing": the cooldownIDs).
 local S = { mode = "player" }
 M.S = S -- the tests' view
 
@@ -373,9 +374,12 @@ local function drift(st, ctx)
     end
     local ours = mine(t, st)
     if not ours then
-        st.gone = true -- a layout the player makes under our id and name from now on is theirs
+        -- Seen in this load, then gone: a layout the player makes under our id and name from now on is theirs. Not at a
+        -- load's first read (an empty store for a moment would latch for good).
+        st.gone = st.gone or S.seen or nil
         return "drift", "deleted"
     end
+    S.seen = true
     if not (t[2] and t[2][st.tag] == st.id) then
         return "drift", "switched"
     end
@@ -393,8 +397,14 @@ local function drift(st, ctx)
     if #miss > 0 then
         return "drift", "missing"
     end
-    if not same(ours, st.lay) then
-        st.lay = copy(ours) -- the player's edits are the baseline from now on
+    -- The player's edits are the baseline from now on, once every Tracked Bar entry of the old one still is (a read
+    -- with fewer wanted auras must not forget one taken off).
+    local BAR, kept = Enum.CooldownViewerCategory.TrackedBar, true
+    for _, cd in ipairs(st.lay and st.lay[2] and st.lay[2][BAR] or {}) do
+        kept = kept and placed(ours, cd, catOf) == BAR
+    end
+    if kept and not same(ours, st.lay) then
+        st.lay = copy(ours)
     end
     if want(ours, ctx) > 0 then
         return "managed", "update"

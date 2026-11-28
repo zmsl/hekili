@@ -479,6 +479,33 @@ describe("the managed Cooldown Manager layout", function()
         assert.are.same({ 25 }, M.Missing())
     end)
 
+    it("keeps naming a missing aura after a read with fewer wanted auras (an early walk)", function()
+        boot()
+        managedAfterReload()
+        edit(function(ours)
+            ours[2][3] = { 24, 26 }
+        end)
+        local all = wanted
+        wanted = {}
+        tick()
+        wanted = all
+        tick()
+        assert.are.same({ "drift", "missing" }, mode())
+        assert.are.same({ 22 }, M.Missing())
+    end)
+
+    it("does not latch a deleted read at the first read of a load (an empty store for a moment)", function()
+        boot()
+        managedAfterReload()
+        local ours = W.store
+        W.store = ""
+        reload()
+        assert.are.same({ "drift", "deleted" }, mode())
+        W.store = ours
+        tick()
+        assert.are.same({ "managed" }, mode())
+    end)
+
     it("updates after a reorder: keeps the player's order and additions, only re-adds the missing aura", function()
         boot()
         managedAfterReload()
