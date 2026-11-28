@@ -2,7 +2,7 @@
 -- talks to, alone. Ported from the LibHiddenValues FakeClient's layout store model (removed in a1c5a45b9): the store
 -- string (W.store, "" when the player never saved one), SetLayoutData (W.writes; W.badWrite: the client keeps other
 -- bytes), GetLayoutData (W.secretStore: a secret), C_EncodingUtil stand-ins (sorted Lua text, reversed, hex; W.salt: not
--- canonical, each call's bytes differ), the catalogue (W.catalogue: cooldownID -> default category; W.unlearned: no
+-- canonical, each call's bytes differ), the catalogue (W.catalogue: cooldownID -> default category; W.hideDefault: cooldownID -> hidden by default; W.unlearned: no
 -- item, left out of the learned set), the CVar (W.cvar), combat (W.combat), the four viewers' alpha (W.opacity: Edit
 -- Mode's, applied at a load; F.touched: the viewer calls) and the reload: the module loads again (its locals start over),
 -- the client places the items from the stored active layout (W.items, unless W.noItems), then the caller's load hook.
@@ -225,7 +225,7 @@ function F.place()
     table.sort(ids)
     W.items, W.bar = {}, {}
     for _, cd in ipairs(ids) do
-        local cat = over[cd] or W.catalogue[cd]
+        local cat = over[cd] or (W.hideDefault and W.hideDefault[cd] and -2) or W.catalogue[cd] -- HideByDefault: hidden
         if cat >= 0 and cat <= 3 and not W.unlearned[cd] then
             W.items[cd] = true
             if cat == 3 then

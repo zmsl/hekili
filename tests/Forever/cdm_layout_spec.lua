@@ -165,7 +165,7 @@ describe("the managed Cooldown Manager layout", function()
         assert.is_true(M.Manage(store, ctx()))
         local t = layouts()
         assert.are.equal(1, t[2][TAG])
-        assert.are.same({ [2] = {} }, t[3][TAG][1]) -- every wanted entry is shown by default: nothing moves
+        assert.are.same({ [2] = { [3] = { 22, 26 } } }, t[3][TAG][1]) -- a Tracked Buff with no override is moved to bars
         reload()
         assert.are.same({ "managed" }, mode())
         assert.is_true(M.Restore(store, ctx()))
@@ -405,16 +405,30 @@ describe("the managed Cooldown Manager layout", function()
         assert.are.equal(orig, W.store)
     end)
 
-    it("never moves a cooldown entry, and counts an icon the layout shows as placed", function()
+    it("never moves a cooldown entry", function()
         boot()
         managedAfterReload()
         wanted[#wanted + 1] = { 21 } -- a cooldown entry: nothing to move
         wanted[#wanted + 1] = { 24 } -- a Tracked Bar in ours already
         tick()
         assert.are.same({ "managed" }, mode())
-        boot(false) -- no saved layout: every wanted Tracked Buff shows by default
+    end)
+
+    it("moves a Tracked Buff with no override to Tracked Bars, never assumes it shown", function()
+        boot(false) -- no saved layout: the entries sit in their default categories
         assert.is_true(M.Manage(store, ctx()))
-        assert.are.same({}, layouts()[3][TAG][1][2])
+        assert.are.same({ [3] = { 22, 26 } }, layouts()[3][TAG][1][2]) -- 23 is a bar by default and stays
+    end)
+
+    it("moves a Tracked Buff that is hidden by default, and the check passes after the reload", function()
+        boot(false)
+        W.hideDefault = { [22] = true } -- the client builds no item for it until a layout places it
+        reload()
+        assert.is_true(M.Manage(store, ctx()))
+        assert.are.same({ [3] = { 22, 26 } }, layouts()[3][TAG][1][2])
+        reload()
+        assert.is_true(W.items[22])
+        assert.are.same({ "managed" }, mode())
     end)
 
     it("writes nothing when managing again changes nothing", function()

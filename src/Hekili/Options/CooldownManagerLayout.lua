@@ -1,7 +1,7 @@
 -- Options/CooldownManagerLayout.lua (lane CDM-2 / C5, owner L1631-L1634): the managed Cooldown Manager layout. With the
 -- player's consent (the Cooldown Manager panel's button, Options.lua), Hekili adds ONE layout of its own, named
--- "Hekili", to the Cooldown Manager's store: a copy of the active layout with each wanted aura's entry shown (a Tracked
--- Buff or a Tracked Bar). It is written raw with C_CooldownViewer.SetLayoutData and takes effect after the player
+-- "Hekili", to the Cooldown Manager's store: a copy of the active layout with each wanted aura's entry on a Tracked
+-- Bar. It is written raw with C_CooldownViewer.SetLayoutData and takes effect after the player
 -- reloads (the panel calls ReloadUI from its own click). After the reload the layout is checked; while it holds, the
 -- four viewers sit at alpha 0 (their data keeps flowing; proven in game, L1608). Restore puts the player's layouts
 -- back: byte-exact when nothing else changed, else only our layout is removed.
@@ -166,6 +166,7 @@ local function count(t)
     return n, top
 end
 
+-- shortcut: an entry that defaults to Tracked Bar and is hidden by default would read as placed; none exists in the nine-class export of 2026-11-12, upgrade (carry info.flags in ctx) if one appears.
 -- The category a layout gives a cooldownID: its override in the layout, else the default (from the catalogue).
 local function placed(lay, cd, catOf)
     for cat, list in pairs(lay and lay[2] or {}) do
@@ -178,8 +179,8 @@ local function placed(lay, cd, catOf)
     return catOf[cd]
 end
 
--- Shown where Hekili reads it all: presence from any item, stacks from a Tracked Buff or a Tracked Bar (Hekili reads no
--- time left). The library wanted bars only (for its `left`); one line to flip if the owner wants every aura a bar.
+-- An aura entry by its default category (a Tracked Buff or a Tracked Bar). Every wanted one is placed on a Tracked Bar:
+-- a hidden-by-default buff has no item until a layout places it, and bar stacks are the proven read.
 local function shown(cat)
     local C = Enum.CooldownViewerCategory
     return cat == C.TrackedBar or cat == C.TrackedBuff
@@ -196,7 +197,7 @@ local function want(lay, ctx, moves, bars)
         for j = 1, #l do
             local cd = l[j]
             if shown(catOf[cd]) then
-                if shown(placed(lay, cd, catOf)) then
+                if placed(lay, cd, catOf) == Enum.CooldownViewerCategory.TrackedBar then
                     has = cd
                     break
                 end
