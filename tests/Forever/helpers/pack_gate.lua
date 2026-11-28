@@ -1522,9 +1522,13 @@ M.ARM_FLOORS = {
         -- sunder_armor > rend > sunder_armor (stale change, verdict return) and s11 heroic_strike > rend > heroic_strike
         -- (no-fact change, band return) come, s12 bloodrage > sunder_armor > bloodrage goes; all L1783 / L1791 kinds:
         -- Fury L24 0.19 -> 0.22
+        -- lane eng3-p3 (L138 windows; seeds 1-20 0.24 + 0.01): Overpower's span runs to the world's own dodge time, so
+        -- seed 3 t 99.0 shows Overpower inside it (96.16-101.16, the client's yes) and seed 9's oracle at 96.8; the
+        -- boot re-times from seed 10, and the re-timed seed 19 meets one bloodrage > sunder_armor > bloodrage at t 100.8
+        -- (the oracle changes there too; the near-tie class above): Fury L24 0.22 -> 0.25
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
-        ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1793" } },
+        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L138" } },
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
@@ -1553,10 +1557,15 @@ M.ARM_FLOORS = {
         -- (integ5 tracer C, seed 16 t166.0, the L1783 stale class: 17 -> 18 flips, 0.304/min) now shows in this arm too:
         -- its 20 per-seed rows are identical to the bands arm's; held 394 -> 391 and agreement 0.966 -> 0.968 improve.
         -- Inferred: the viewer verdict used to re-time the shipped fights away from that flip
+        -- then lane eng3-p3 (L138 windows; seeds 1-20, the reading: heldReady 422, flicker 0.20): the owner-approved
+        -- one-update wait (2026-11-28) refuses the client's yes at Revenge's exact expiry poll (avoid age 5.00; 21
+        -- polls in 20 fights, 16 yes and 5 short, none with the window up and the client's no); first divergence seed 3 t 69.8 (base
+        -- pressed Revenge, the head Shield Block; that fight 22 ticks longer, held 2 -> 15), then re-timed seeds 7
+        -- (+10), 8 (+11), 15 (+4): heldReady 391 -> 422
         ["Warrior Protection"] = {
             flicker = 0.31,
-            heldReady = 391,
-            cause = { flicker = "untraced", heldReady = "untraced" },
+            heldReady = 422,
+            cause = { flicker = "untraced", heldReady = "L138" },
         },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
