@@ -456,6 +456,106 @@ describe("resources", function()
         end)
     end)
 
+    -- (L1828, arms-trace-2 item 5) Assassination 67.70: one client frame runs Mutilate's spend (60 -> 0), the answers
+    -- after it (short at 5, 20, 25, 40), the dodge's refund (0 -> 48), the answers after it (usable at all four) and
+    -- then the avoid row. The four yeses are one jump the belief has not booked, not four regen crossings.
+    describe("a same-instant cost crossing (L1828: energy, 10/s; costs 5, 20, 25, 40)", function()
+        local SHANK, EVIS, KICK, SS = 1, 2, 3, 4
+        local T0 = 10 -- the cast; its answers 1 and 2 us later, as the frame model stamps them
+
+        before_each(function()
+            boot({
+                abilities = {
+                    { key = "shank", spend = 5 },
+                    { key = "eviscerate", spend = 20 },
+                    { key = "kick", spend = 25 },
+                    { key = "sinister_strike", spend = 40 },
+                },
+                abilityIds = { { 1001 }, { 1002 }, { 1003 }, { 1004 } },
+                abilitySlot = { 1, 1, 1, 1 },
+                resources = { { key = "energy", type = ENERGY, token = "ENERGY", max = 100, rest = true, regen = 10 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+        end)
+
+        -- the frame up to the avoid row: spend, the shorts it leaves (every cost but `noShort`'s), the yeses in `order`
+        local function frame(order, noShort)
+            I.Fold(T0, false)
+            I.ResourceShift(1, -60, T0, Obs.CastSuccess) -- the spend; the pool was 60 (the belief: 100 at rest)
+            for a = 1, 4 do
+                if a ~= noShort then
+                    obs(Obs.Usable, T0 + 1e-6, a, 0, 1)
+                end
+            end
+            I.Fold(T0 + 1e-6, false)
+            within(5 - I.EPS, VS.Power(ENERGY, T0 + 1e-6).hi) -- under the cheapest: the pool after the spend
+            for _, a in ipairs(order) do
+                obs(Obs.Usable, T0 + 2e-6, a, 1, 0)
+            end
+            I.Fold(T0 + 2e-6, false)
+        end
+
+        for _, case in ipairs({
+            { "ascending", { SHANK, EVIS, KICK, SS } },
+            { "descending", { SS, KICK, EVIS, SHANK } },
+            { "the frame's (a rung first, then the flips)", { EVIS, KICK, SHANK, SS }, EVIS },
+        }) do
+            it("bounds the jump at the dearest yes, never under it, the top open (" .. case[1] .. ")", function()
+                frame(case[2], case[3])
+                local e = VS.Power(ENERGY, T0 + 2e-6)
+                within(40, e.lo) -- every answer proved at least its cost: the dearest holds
+                assert.is_true(e.est >= 40 - 1e-9, tostring(e.est))
+                assert.is_true(e.hi >= 48, tostring(e.hi)) -- the truth (0 + the refund 48) stays under the top
+            end)
+        end
+
+        it("leaves the floor a same-instant yes proved when a cheaper flip folds after it", function()
+            frame({ SS, SHANK })
+            within(40, VS.Power(ENERGY, T0 + 2e-6).lo)
+        end)
+
+        it("lets no short answer from before the jump cap the refund (I.Refund's top)", function()
+            frame({ EVIS, KICK, SHANK, SS }, EVIS)
+            I.Refund(1, 48, T0) -- the avoid row's refund, dated at the cast
+            local e = VS.Power(ENERGY, T0 + 2e-6)
+            assert.is_true(e.lo <= 48 + 1e-9 and e.lo >= 40 - 1e-9, tostring(e.lo))
+            assert.is_true(e.hi >= 48, tostring(e.hi)) -- truth 48: the .700003 shorts saw the pool before the refund
+        end)
+
+        it("learns no regen from a pin window holding the jump", function()
+            obs(Obs.Usable, T0, SS, 0, 1)
+            obs(Obs.Usable, T0, SS, 1, 0) -- a pin at 40
+            I.Fold(T0, false)
+            I.ResourceShift(1, -40, T0, Obs.CastSuccess) -- 0
+            obs(Obs.Usable, T0 + 1.5, KICK, 0, 1) -- 15 at 10/s: short at 25
+            I.Fold(T0 + 1.5, false)
+            obs(Obs.Usable, T0 + 1.5 + 1e-6, SHANK, 0, 1) -- and at 5: the regen model's floor was over the truth
+            I.Fold(T0 + 1.5 + 1e-6, false)
+            obs(Obs.Usable, T0 + 1.5 + 2e-6, KICK, 1, 0) -- 4.99 at most, then 25: an unseen gain, no 16.7/s regen
+            I.Fold(T0 + 1.5 + 2e-6, false)
+            within(10, VS.Regen(ENERGY, T0 + 1.5 + 2e-6).est)
+            obs(Obs.Usable, T0 + 2.9, SS, 0, 1) -- 39 at 10/s from 25
+            I.Fold(T0 + 2.9, false)
+            obs(Obs.Usable, T0 + 3, SS, 1, 0) -- the next crossing: its window from the pin at T0 holds the jump
+            I.Fold(T0 + 3, false)
+            within(10, VS.Regen(ENERGY, T0 + 3).est)
+        end)
+
+        it("still pins a lone regen crossing at its cost (the short and the yes a frame apart) #pin", function()
+            I.Fold(T0, false)
+            I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20
+            obs(Obs.Usable, T0 + 0.4, KICK, 0, 1) -- 24 believed: short at 25
+            I.Fold(T0 + 0.4, false)
+            obs(Obs.Usable, T0 + 0.5, KICK, 1, 0) -- the crossing, inside PIN_EXACT
+            I.Fold(T0 + 0.5, false)
+            local e = VS.Power(ENERGY, T0 + 0.5)
+            assert.are.same({ 25, 25 }, { e.lo, e.est })
+        end)
+    end)
+
     describe("a ladder precondition (C9: a spender that also needs points)", function()
         local FINISHER, PLAIN, NOLADDER = 1, 2, 3
 
