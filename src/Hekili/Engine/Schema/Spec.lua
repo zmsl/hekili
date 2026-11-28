@@ -428,7 +428,10 @@ local HekiliSpecMixin = {
     -- the belief's own (run in the `now` context at each belief open and counted refresh): one function can't serve
     -- both, as an ability's now() and handler(). A function's non-positive answer opens nothing. `refresh` lets a new
     -- edge restart an open one; `max_duration` (s, from the first open) and `max_refresh` cap that, either, both or
-    -- neither. `close_on_false`: the true->false edge closes it. `steps` (ability keys, registered before the window),
+    -- neither. `close_on_false`: the true->false edge closes it. `reopen` (L138; a usability flip that can stay true past
+    -- the span, a second trigger the client counts): a held-true evaluator opens it again once it is down (expiry,
+    -- combat end, a target change), unless an `closeWindow` (our cast) closed it, until the evaluator reads false; and an
+    -- `openWindow` stamped before the last `closeWindow` opens nothing. `steps` (ability keys, registered before the window),
     -- `loop`, `on_deviation` ("stay", "skip", "end"; default "stay") and `strict` (any other on-GCD cast ends it) make
     -- it a stepped window; steps need an `evaluator` (a cast never opens a window, L773). `reset_on_target_change`
     -- (default false): a target change closes it and forgets the evaluator's last value, so a still-true evaluator
@@ -457,6 +460,8 @@ local HekiliSpecMixin = {
         assert( dev == "stay" or dev == "skip" or dev == "end", "RegisterWindow: " .. name .. "'s on_deviation" )
         local rtc = data.reset_on_target_change
         assert( rtc == nil or type( rtc ) == "boolean", "RegisterWindow: " .. name .. "'s reset_on_target_change is not a boolean" )
+        assert( data.reopen == nil or data.reopen == false or ev ~= nil and data.reopen == true,
+            "RegisterWindow: " .. name .. "'s reopen is not a boolean, or has no evaluator" )
         local steps
         if data.steps ~= nil then
             assert( type( data.steps ) == "table" and #data.steps > 0, "RegisterWindow: " .. name .. "'s steps" )
@@ -482,6 +487,7 @@ local HekiliSpecMixin = {
             on_deviation = dev,
             strict = data.strict == true,
             reset_on_target_change = rtc == true,
+            reopen = data.reopen == true,
         }
     end,
 

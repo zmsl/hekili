@@ -117,6 +117,7 @@ local warriorEnv = {
     "rage", "cooldown", "combat", "active_enemies", "active_dot", "setDistance", "interrupt", "swap_stance",
     "mainhand_remains", "nextMH", "nextOH", "mainhand_speed", "offhand_speed", "weapon", "main_hand", "off_hand", "level",
     "removeStack", "addStack", -- the Reckless Swings reaction's and a strike's now and onAvoid
+    "window", "openWindow", "closeWindow", -- the reactive spans' windows (L138)
 }
 for _, k in ipairs(stateEnv) do
     warriorEnv[#warriorEnv + 1] = k

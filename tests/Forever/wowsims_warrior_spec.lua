@@ -188,6 +188,12 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- 0.89 -> 0.881 (89 of 101; L1560): fix (a): a reaction gain netted against its own swing's lift (L1504/L1538);
             -- one decision moves, 141.96 rend -> bloodthirst: at 141.80 the old floor read 6.49 over the log's 5.43 after
             -- each un-netted Reckless Swings +5 (133.20, 135.40, 137.40), the netted one 1.87, so the 10-rage Rend waits
+            -- lane eng3-p3 (L138 windows): measured 0.891 (90 of 101), floor kept; timing fixture re-recorded, 2 decisions:
+            -- 12.00 overpower never -> shown at the cast: in Battle Stance (11.87) the client's yes opens the window
+            -- (base: the 6.00 Sunder dodge's row, age 5.99997 < 6, applied a non-positive span and shadowed the yes);
+            -- 79.76 sunder_armor a 1.5 -> 0: the raw set at 79.60 is the same (sunder, then battle_stance), base held its
+            -- weave icon one update (steady icons: new at 79.40 from the 77.63 dodge's row), the head's showed since 78.80
+            -- (the window from the client's yes at 77.80)
             0.881,
             FURY_REPLAY
         )

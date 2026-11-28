@@ -433,7 +433,8 @@ end)
 
 -- Riposte's window (L138; the Forever client answers Riposte as usable only inside the 5 s a parry opens): the client's
 -- usability flip is the evaluator, its false->true edge opens the window, the flip back (Riposte cast, or the 5 s)
--- closes it. The belief owns the span, so it forecasts and survives a rebuild. (Runs in the belief's `now` context.)
+-- closes it. The belief owns the span, so it forecasts and survives a rebuild; a yes held past the 5 s (a second parry
+-- the client counts) opens it again, unless our cast spent it (`reopen`, L138). (Runs in the belief's `now` context.)
 local function riposteUsable()
     local r = knownRank(RIPOSTE)
     if r == 0 then
@@ -446,6 +447,7 @@ spec:RegisterWindow("riposte", {
     evaluator = riposteUsable,
     duration = 5,
     close_on_false = true,
+    reopen = true,
 })
 
 -- A finisher needs a combo point (its `usable`; with `ladder = false` its short answers are no energy rungs, C9).

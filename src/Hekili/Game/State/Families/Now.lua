@@ -661,7 +661,8 @@ function NAMES.dismissPet(key)
 end
 
 --- openWindow(name) / closeWindow(name): a rotation window's verbs (Families/Windows.lua), at the cast's time; the
---- evaluator's edge rules (a close acts only on an open window). An unregistered name writes nothing.
+--- evaluator's edge rules (a close acts only on an open window; an open older than the last close opens nothing). An
+--- unregistered name writes nothing.
 function NAMES.openWindow(name)
     if live then
         I.WindowOpen(name, T)
@@ -669,7 +670,7 @@ function NAMES.openWindow(name)
 end
 function NAMES.closeWindow(name)
     if live then
-        I.WindowClose(name)
+        I.WindowClose(name, T)
     end
 end
 

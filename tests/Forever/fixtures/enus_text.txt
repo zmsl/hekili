@@ -20234,6 +20234,9 @@ options.packs.arms.Arms (wowsims.com).lists.var_name	desc	Specify a name for thi
 options.packs.arms.Arms (wowsims.com).lists.var_name	name	Variable Name
 options.packs.arms.Arms (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
 options.packs.arms.Arms (wowsims.com).lists.window_name	name	Window Name
+options.packs.arms.Arms (wowsims.com).lists.window_name	values.overpower	overpower
+options.packs.arms.Arms (wowsims.com).lists.window_name	values.revenge	revenge
+options.packs.arms.Arms (wowsims.com).lists.window_name	values.victory_rush	victory_rush
 options.packs.arms.Arms (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.arms.Arms (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.arms.Arms (wowsims.com).pack.deletePack	desc	Delete Priority
@@ -26002,6 +26005,9 @@ options.packs.fury.Fury (wowsims.com).lists.var_name	desc	Specify a name for thi
 options.packs.fury.Fury (wowsims.com).lists.var_name	name	Variable Name
 options.packs.fury.Fury (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
 options.packs.fury.Fury (wowsims.com).lists.window_name	name	Window Name
+options.packs.fury.Fury (wowsims.com).lists.window_name	values.overpower	overpower
+options.packs.fury.Fury (wowsims.com).lists.window_name	values.revenge	revenge
+options.packs.fury.Fury (wowsims.com).lists.window_name	values.victory_rush	victory_rush
 options.packs.fury.Fury (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.fury.Fury (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.fury.Fury (wowsims.com).pack.deletePack	desc	Delete Priority
@@ -27393,6 +27399,9 @@ options.packs.protection.Protection (wowsims.com).lists.var_name	name	Variable N
 options.packs.protection.Protection (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
 options.packs.protection.Protection (wowsims.com).lists.window_name	name	Window Name
 options.packs.protection.Protection (wowsims.com).lists.window_name	values.before_first_swing	before_first_swing
+options.packs.protection.Protection (wowsims.com).lists.window_name	values.overpower	overpower
+options.packs.protection.Protection (wowsims.com).lists.window_name	values.revenge	revenge
+options.packs.protection.Protection (wowsims.com).lists.window_name	values.victory_rush	victory_rush
 options.packs.protection.Protection (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.protection.Protection (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.protection.Protection (wowsims.com).pack.deletePack	desc	Delete Priority

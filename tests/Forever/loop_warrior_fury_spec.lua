@@ -19,6 +19,11 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- (s8: Sunder no longer falsely avoided, so no sixth Sunder at 50.0; the world's draws then differ, s8 72.2 ->
         -- 92.0 s with a re-stack in execute, s9 carried); 18 of 20 fights identical, the oracle identical, sets 21-40 /
         -- 41-60 1.052 / 1.000
-        gate.solo(60, { agreement = 0.92, reactP90 = 1, unmatched = 2.5, dps = 0.96, overpower = 10 })
+        -- dps 0.96 -> 0.95 (lane eng3-p3, L138 windows; seeds 1-20 0.969 -> 0.954): ours 304025 / 8586 ticks -> 303080 /
+        -- 8653 (-1.1% a tick), the oracle 304974 / 8347 -> 305779 / 8328 (+0.5%). The first divergence (seed 1, the weave
+        -- held to the world's Overpower expiry) keeps its rate (33.0 a tick); the rest is re-timed fights both ways: ours
+        -- seeds 10 +43 ticks (starts in Battle Stance after seed 9's weave), 13 +87 (one stance press a tick later), 9 -20,
+        -- 17 -53; the oracle's 13 +87, 20 -46, 9 -35. Every fight after seed 1 that moved has a moved boot clock
+        gate.solo(60, { agreement = 0.92, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)

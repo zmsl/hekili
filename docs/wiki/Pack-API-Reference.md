@@ -165,14 +165,14 @@ spec:RegisterHook("reset_precast", function()
 end)
 ```
 
-`RegisterEvent(event, fn)` runs a function on a game event while the class's spec is active. From `src/Hekili_Warrior/Warrior.lua`:
+`RegisterEvent(event, fn)` runs a function on a game event while the class's spec is active. From `src/Hekili_Hunter/Hunter.lua`:
 
 ```lua
 spec:RegisterEvent("SPELL_UPDATE_USABLE", function()
-    local u = reactive(VICTORY_RUSH)
-    if u ~= victory_usable then
-        victory_usable = u
-        victorious_at = u and GetTime() or 0
+    local u = biteUsable()
+    if u ~= biteOpen then
+        biteOpen = u
+        biteAt = u and GetTime() or 0
     end
 end)
 ```
@@ -188,6 +188,7 @@ spec:RegisterWindow("riposte", {
     evaluator = riposteUsable,
     duration = 5,
     close_on_false = true,
+    reopen = true,
 })
 ```
 

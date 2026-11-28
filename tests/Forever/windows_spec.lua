@@ -514,7 +514,7 @@ describe("the core's windows", function()
             end
             local field = find(H.Hekili.Options.args, {})
             assert.truthy(field)
-            assert.are.same({ w = "w" }, field.values())
+            assert.are.equal("w", field.values().w) -- the class's own Lua windows (Warrior: L138) list beside it
             local entry = { action = "open_window", enabled = true }
             for _, p in pairs(H.Hekili.DB.profile.packs) do
                 p.lists = { precombat = {}, default = { entry } } -- whichever pack's editor `find` met

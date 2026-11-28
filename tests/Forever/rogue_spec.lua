@@ -546,7 +546,7 @@ describe("Forever Rogue", function()
     -- L139: the window the client's usability answer opens (Riposte usable only in the 5 s after a parry).
     it("opens the Riposte window on the client's usability flip, 5 s, closing when it flips back", function()
         local win = w.windows.riposte
-        assert.are.same({ 5, true }, { win.duration, win.close_on_false })
+        assert.are.same({ 5, true, true }, { win.duration, win.close_on_false, win.reopen })
         local function evaluates(usable)
             w.game.usable[14251] = usable
             return win.evaluator()
@@ -1061,6 +1061,63 @@ describe("Forever Rogue Shank after learning rank 2", function()
         H.ctl.known[R1], H.ctl.known[R2] = nil, true
         H.Fire("SPELLS_CHANGED")
         assert.are.equal(25 + fos, gained())
+        assert.are.same({}, H.errors)
+    end)
+end)
+
+-- L138 / L139 (ENG-3 Part 3): Riposte's span is a belief window on the client's usability flip (Rogue.lua), so the
+-- forecast sees it, our cast spends it, a rebuild re-derives it, its own cooldown still gates it, and a yes that holds
+-- past the 5 s (a second parry the client counts) opens it again a Drain later.
+describe("Forever Combat Riposte's window (L138, L139)", function()
+    local RIPOSTE = 14251
+    it("is seen by the forecast, spent by the cast, re-derived by a rebuild and reopened by a held yes", function()
+        local C = require("Forever.helpers.rogue_world").Combat
+        local c = C.character()
+        c.known[#c.known + 1] = RIPOSTE
+        local H = headless.new({ character = c, pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        local S, VS = H.Hekili.State, H.ns.VirtualState
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now
+        local function at(dt)
+            t = t + dt
+            H.ctl.now = t
+            H.Fire("SPELL_UPDATE_USABLE")
+            assert.is_true(headless.cycle(H, t))
+            S.reset("Primary", true)
+        end
+        at(0.2)
+        assert.is_false(S.window.riposte.up)
+        H.ctl.usable[RIPOSTE] = { true, false } -- a parry
+        at(0.2)
+        local t0 = t
+        assert.are.same({ true, t0, t0 + 5, 0, 0 }, { VS.Window("riposte") })
+        assert.is_true((S:IsUsable("riposte")))
+        S.advance(5.1)
+        assert.is_false((S:IsUsable("riposte"))) -- the forecast's copy runs out with the belief's
+        at(5) -- the client still says yes past it: a second parry
+        at(0.2)
+        assert.are.same({ true, t, t + 5, 0, 0 }, { VS.Window("riposte") })
+        H.Hekili:SpecializationChanged() -- a rebuild: re-derived from the flip
+        at(0.2)
+        assert.is_true((VS.Window("riposte")))
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", RIPOSTE)
+        local SECRET = require("Game.State.helpers.fake_api").SECRET
+        H.ctl.cooldown[RIPOSTE] = { isActive = true, isOnGCD = false, startTime = SECRET, duration = SECRET }
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        at(0.1)
+        at(0.2) -- the client's yes lags the cast: spent
+        assert.is_false((VS.Window("riposte")))
+        assert.is_false((S:IsUsable("riposte")))
+        H.ctl.usable[RIPOSTE] = nil
+        at(0.2)
+        H.ctl.usable[RIPOSTE] = { true, false } -- a new parry inside the cooldown
+        at(0.2)
+        assert.is_true((S:IsUsable("riposte")))
+        assert.is_false(S.cooldown.riposte.ready) -- the span is open, the cooldown still gates it
         assert.are.same({}, H.errors)
     end)
 end)

@@ -476,121 +476,114 @@ describe("Forever Warrior", function()
         assert.are.same({ 9 }, e.spent) -- the band's top: est, lo and hi all reach 0
     end)
 
-    describe("the reactive windows from the combat log (event-facade spec §6)", function()
-        local ME, MOB = "Player-1", "Creature-1"
-
-        local function row(t, sub, src, dst, a12, a15)
-            w.game.now = t
-            w.game.row = { t, sub, false, src, "", 0, 0, dst, "", 0, 0, a12, "", 1, a15 or 0 }
-            w.events.COMBAT_LOG_EVENT_UNFILTERED()
-        end
-
-        local function reset(t)
-            local e = lw.env(w)
-            e.now, e.query_time, e.target.unit = t, t, MOB
-            lw.run(w.hooks.reset_precast, e)
-            return e
-        end
+    -- L138: the spans are belief windows (the class file's records; their engine behaviour: the headless block "the
+    -- reactive spans as belief windows" below). Here: each evaluator's and reaction's answers by the client's reads.
+    describe("the reactive windows' declarations (L138)", function()
+        local BATTLE, BERSERKER = 2, 1 -- the stance bar's slots: the read goes by spell, not by slot
 
         before_each(function()
-            w.state.GUID = ME
             w.game.known[7384], w.game.known[6572] = true, true
-        end)
-
-        it("opens Overpower's window on our dodged swing for the rest of its 5 s, on that target only", function()
-            row(10, "SWING_MISSED", ME, MOB, "DODGE")
-            local e = reset(12)
-            assert.are.equal(3, e.durations.overpower_ready)
-            assert.is_nil(reset(16.5).durations.overpower_ready) -- past Classic's 6 s age test
-            w = lw.load()
-            w.state.GUID = ME
-            w.game.known[7384] = true
-            row(20, "SPELL_MISSED", ME, "Creature-2", 7384, "DODGE") -- another unit dodged
-            assert.is_nil(reset(21).durations.overpower_ready)
-        end)
-
-        it("takes a dodge row only with the client's yes while the client is in Battle Stance", function()
-            local BATTLE, BERSERKER = 2, 1 -- the stance bar's slots: the read goes by spell, not by slot
             w.game.formSpell[BATTLE], w.game.formSpell[BERSERKER] = 2457, 2458
-            local function overpower(believed, client, usable)
+        end)
+
+        local function eval(name, e)
+            return lw.run(w.windows[name].evaluator, e or lw.env(w))
+        end
+
+        it(
+            "declares Overpower's 5 s, Revenge's 5 s and Victory Rush's 20 s, each closing on the flip and reopening",
+            function()
+                local got = {}
+                for _, k in ipairs({ "overpower", "revenge", "victory_rush" }) do
+                    local d = w.windows[k]
+                    got[k] = { d.duration, d.close_on_false, d.reopen, d.reset_on_target_change or false }
+                end
+                assert.are.same({
+                    overpower = { 5, true, true, true }, -- its dodge was on that target
+                    revenge = { 5, true, true, false },
+                    victory_rush = { 20, true, true, false },
+                }, got)
+            end
+        )
+
+        it("Overpower: the client's answer in Battle Stance, else the window held as it is", function()
+            local function seen(form, usable, short, up)
                 local e = lw.env(w)
-                e.now, e.query_time, e.target.unit = 12, 12, MOB
-                e.buff.battle_stance = { up = believed == BATTLE }
-                w.game.form, w.game.usable[7384] = client, usable
-                lw.run(w.hooks.reset_precast, e)
-                return e.durations.overpower_ready
+                e.window = { overpower = { up = up } }
+                w.game.form, w.game.usable[7384], w.game.noMana[7384] = form, usable, short
+                return eval("overpower", e)
             end
-            row(10, "SPELL_MISSED", ME, MOB, 7384, "DODGE") -- possibly another player's avoid credited to our cast
-            assert.are.equal(3, overpower(BATTLE, BERSERKER, false)) -- our swap just succeeded: the client has not turned
-            assert.is_nil(overpower(BATTLE, BATTLE, false)) -- the client's no in its stance: not ours
-            assert.are.equal(3, overpower(BATTLE, BATTLE, true))
-            assert.are.equal(3, overpower(BERSERKER, BERSERKER, false)) -- another stance: the client says no either way
-            assert.is_nil(overpower(BERSERKER, BATTLE, false)) -- the swap out, client still in Battle: its no still counts
-            assert.are.equal(3, overpower(BERSERKER, BATTLE, true))
-            assert.are.equal(3, overpower(BERSERKER, 0, false)) -- no stance at all
+            assert.is_true(seen(BATTLE, true, false, false))
+            assert.is_false(seen(BATTLE, false, false, true)) -- the plain no in its stance closes it
+            assert.is_true(seen(BATTLE, false, true, true)) -- short of rage: no answer, held
+            assert.is_false(seen(BATTLE, false, true, false))
+            assert.is_true(seen(BERSERKER, false, false, true)) -- out of the stance the client says no either way
+            assert.is_false(seen(BERSERKER, true, false, false))
+            assert.is_true(seen(0, false, false, true)) -- no stance at all
+            w.game.known[7384] = nil
+            assert.is_false(seen(BATTLE, true, false, true)) -- not known
         end)
 
-        it("closes Overpower's window once Overpower is cast, and keeps the usability fallback", function()
-            row(10, "SWING_MISSED", ME, MOB, "DODGE")
-            row(10.5, "SPELL_CAST_SUCCESS", ME, MOB, 7384)
-            row(11, "SWING_MISSED", ME, MOB, "PARRY")
-            local e = reset(12)
-            for _, k in ipairs(e.applied) do
-                assert.are_not.equal("overpower_ready", k) -- the dodge's window was spent
+        it(
+            "Overpower: our dodged strike restarts the window, except on the client's plain no in Battle Stance",
+            function()
+                local dodge = w.reactions.overpower_dodge
+                assert.are.same({ "target", "dodge" }, { dodge.who, dodge.outcome })
+                local function react(form, usable, short)
+                    local e = lw.env(w)
+                    w.game.form, w.game.usable[7384], w.game.noMana[7384] = form, usable, short
+                    lw.run(dodge.now, e)
+                    return e.opened, e.closed
+                end
+                assert.are.same({ { "overpower" }, { "overpower" } }, { react(BERSERKER, false, false) })
+                assert.are.same({ {}, {} }, { react(BATTLE, false, false) }) -- possibly another player's avoid
+                assert.are.same({ { "overpower" }, { "overpower" } }, { react(BATTLE, false, true) })
+                assert.are.same({ { "overpower" }, { "overpower" } }, { react(BATTLE, true, false) })
             end
-            w.game.usable[7384] = true -- the client says usable: a dodge the log did not attribute
-            e = reset(13)
-            assert.are.same({ "overpower_ready" }, { e.applied[#e.applied] })
-            assert.is_nil(e.durations.overpower_ready)
+        )
+
+        it("Revenge: usable or short only of rage; a dodge, parry or block on us restarts it while usable", function()
+            w.game.noMana[6572] = true
+            assert.is_true(eval("revenge"))
+            for _, o in ipairs({ "dodge", "parry", "block" }) do
+                local r = w.reactions["revenge_" .. o]
+                assert.are.same({ "player", o }, { r.who, r.outcome })
+                local e = lw.env(w)
+                lw.run(r.now, e)
+                assert.are.same({ { "revenge" }, { "revenge" } }, { e.opened, e.closed }, o)
+            end
+            w.game.noMana[6572] = nil
+            assert.is_false(eval("revenge"))
+            local e = lw.env(w)
+            lw.run(w.reactions.revenge_parry.now, e)
+            assert.are.same({}, e.opened) -- not usable (another stance): nothing
         end)
 
-        -- re-pin e4ef929e54 trace (Fury replay 157.70 / 161.44): a dodge 1.76 s after our Overpower opens a new window
-        -- (Classic's "5 s since the last Overpower" kept it shut); the row's own time, not its delivery, dates the dodge
-        it("opens a new window on a dodge after our last Overpower, dated by the row's own time", function()
-            row(10, "SWING_MISSED", ME, MOB, "DODGE")
-            row(10.5, "SPELL_CAST_SUCCESS", ME, MOB, 7384)
-            row(12, "SWING_MISSED", ME, MOB, "DODGE")
-            assert.are.equal(4, reset(13).durations.overpower_ready)
-            row(13.5, "SPELL_CAST_SUCCESS", ME, MOB, 7384)
-            w.game.now = 16 -- a held avoid's row (R46): delivered late, its dodge before that Overpower
-            w.game.row = { 13.2, "SWING_MISSED", false, ME, "", 0, 0, MOB, "", 0, 0, "DODGE", "", 1, 0 }
-            w.events.COMBAT_LOG_EVENT_UNFILTERED()
-            for _, k in ipairs(reset(16.2).applied) do
-                assert.are_not.equal("overpower_ready", k) -- spent by the 13.5 Overpower
-            end
+        it("mirrors the windows into the priorities' auras at reset, with the belief's expiry", function()
+            local e = lw.env(w)
+            e.now, e.query_time = 10, 10
+            e.window = {
+                overpower = { up = true, remains = 3 },
+                revenge = { up = true, remains = 4 },
+                victory_rush = { up = true, remains = 16 },
+            }
+            lw.run(w.hooks.reset_precast, e)
+            assert.are.same({ overpower_ready = 3, revenge_usable = 4, victorious = 16 }, e.durations)
+            e = lw.env(w)
+            e.now, e.query_time = 10, 10
+            lw.run(w.hooks.reset_precast, e)
+            assert.are.same({}, e.applied)
         end)
 
-        it("gates Overpower on its window, not on the usability read", function()
+        it("gates Overpower on its window, not on the usability read, and spends the window by the cast", function()
             local e = lw.env(w)
             w.game.usable[7384] = true
             assert.is_false(lw.run(w.abilities.overpower.usable, e))
             e.buff = { overpower_ready = { up = true } }
             assert.is_true(lw.run(w.abilities.overpower.usable, e))
-        end)
-
-        it("opens Revenge's window on a parry on us while Revenge is usable", function()
-            row(20, "SWING_MISSED", MOB, ME, "PARRY")
-            w.game.noMana[6572] = true -- usable but for rage
-            assert.are.equal(4, reset(21).durations.revenge_usable)
-            assert.is_nil(reset(26).durations.revenge_usable) -- older than 5 s: the full window from the read
-            w.game.noMana[6572] = nil
-            local e = reset(21)
-            for _, k in ipairs(e.applied) do
-                assert.are_not.equal("revenge_usable", k)
-            end
-        end)
-
-        it("opens Revenge's window on a partly blocked swing on us, not on an ordinary one", function()
-            w.game.noMana[6572] = true
-            local function swing(t, blocked)
-                w.game.now = t
-                w.game.row = { t, "SWING_DAMAGE", false, MOB, "", 0, 0, ME, "", 0, 0, 300, 0, 1, 0, blocked }
-                w.events.COMBAT_LOG_EVENT_UNFILTERED()
-            end
-            swing(20, 0)
-            assert.is_nil(reset(21).durations.revenge_usable)
-            swing(22, 1)
-            assert.are.equal(4, reset(23).durations.revenge_usable)
+            lw.run(w.abilities.overpower.now, e)
+            lw.run(w.abilities.overpower.handler, e)
+            assert.are.same({ { "overpower" }, { "overpower_ready" } }, { e.closed, e.removed })
         end)
 
         -- Windfury Totem's party aura on the warrior (DB2 8515/10609/10612, effect 35 area aura party), not the
@@ -601,26 +594,13 @@ describe("Forever Warrior", function()
         end)
 
         -- Victorious (DB2 402975): 20 s from a kill that yields XP or honor (402974's PROC_FLAG_KILL). The client's
-        -- usability flips at the kill, so the flip timestamps the window.
-        it("opens Victorious on the usability flip for the rest of its 20 s, and not without the flip", function()
+        -- usability flips at the kill (IsSpellUsable ignores the cooldown), so the flip is the window's evaluator.
+        it("opens Victorious on the usability flip, and not without it", function()
             w.game.known[402927] = true
             assert.are.same({ 402975, 20 }, { w.auras.victorious.id, w.auras.victorious.duration })
-            w.game.now = 10
-            w.events.SPELL_UPDATE_USABLE() -- no kill (or no XP): the client says no
-            assert.is_nil(reset(11).durations.victorious)
-            for _, k in ipairs(reset(11).applied) do
-                assert.are_not.equal("victorious", k)
-            end
-            w.game.usable[402927] = true -- a kill with XP at t=12
-            w.game.now = 12
-            w.events.SPELL_UPDATE_USABLE()
-            assert.are.equal(16, reset(16).durations.victorious)
-            w.game.now = 32
-            w.game.usable[402927] = nil -- expired (or cast): the client says no
-            w.events.SPELL_UPDATE_USABLE()
-            for _, k in ipairs(reset(33).applied) do
-                assert.are_not.equal("victorious", k)
-            end
+            assert.is_false(lw.run(w.windows.victory_rush.evaluator, lw.env(w))) -- no kill (or no XP)
+            w.game.usable[402927] = true
+            assert.is_true(lw.run(w.windows.victory_rush.evaluator, lw.env(w)))
         end)
 
         it("gates Victory Rush on Victorious and removes it on the cast", function()
@@ -1054,7 +1034,8 @@ describe("Forever Warrior", function()
         local e = lw.env(w)
         w.game.form, w.game.formSpell[2] = 2, 71
         w.game.known[78], w.game.current[78] = true, true
-        w.game.known[6572], w.game.noMana[6572] = true, true -- usable but for rage
+        e.now, e.query_time = 10, 10
+        e.window = setmetatable({ revenge = { up = true, remains = 5 } }, getmetatable(e.window)) -- the belief's (L138)
         lw.run(w.hooks.reset_precast, e)
         assert.are.same({ "heroic_strike", "revenge_usable" }, e.applied)
         assert.are.same({}, e.removed)
@@ -1493,3 +1474,180 @@ describe(
         end)
     end
 )
+
+-- L138 (ENG-3 Part 3): Overpower's, Revenge's and Victory Rush's spans live in the belief as windows (Families/
+-- Windows.lua), opened by the client's usability flip and the outcome reactions, so the forecast sees them (the sim's
+-- window copy, mirrored at reset into the auras the priorities read), a rebuild re-derives them, our cast spends them
+-- and each ability's own cooldown still gates it. Nothing of the span lives in the class file.
+describe("the reactive spans as belief windows (L138)", function()
+    local headless = require("Game.harness.headless")
+    local ww = require("Forever.helpers.warrior_world")
+    local OVERPOWER, REVENGE, VICTORY_RUSH = 11585, { 6572, 6574, 7379, 11600, 11601, 25288 }, 402927
+    local BATTLE, BERSERKER = 1, 3 -- the world's stance slots (ww.FORMS)
+    local H, S, VS, t
+
+    before_each(function()
+        local c = ww.character()
+        for _, id in ipairs(REVENGE) do
+            c.known[#c.known + 1] = id
+        end
+        H = headless.new({ character = c, pack = "Arms (wowsims.com)" })
+        assert.are.same({}, H.loadErrors)
+        S, VS = H.Hekili.State, H.ns.VirtualState
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now
+    end)
+
+    -- one poll at t + dt, then a reset of the forecast at now
+    local function at(dt)
+        t = t + dt
+        H.ctl.now = t
+        H.Fire("SPELL_UPDATE_USABLE")
+        assert.is_true(headless.cycle(H, t))
+        S.reset("Primary", true)
+    end
+    local function window(name)
+        local up, opened, expires = VS.Window(name)
+        return up and { opened, expires } or false
+    end
+    local function near(x, y)
+        assert.is_true(math.abs(x - y) < 1e-6, x .. " vs " .. y)
+    end
+
+    describe("Overpower", function()
+        it("opens on our dodged strike for 5 s out of Battle Stance; the forecast sees it run out", function()
+            H.ctl.form = BERSERKER
+            at(0.2)
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 21553) -- Mortal Strike
+            at(0.1)
+            local t0 = t
+            H.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            at(0.2)
+            assert.are.same({ t0, t0 + 5 }, window("overpower")) -- from the row's time
+            assert.is_true(S.buff.overpower_ready.up)
+            near(4.8, S.buff.overpower_ready.remains)
+            S.advance(4.9)
+            assert.is_false(S.buff.overpower_ready.up) -- the forecast's copy runs out with the belief's
+            at(5)
+            assert.is_false(window("overpower"))
+            assert.are.same({}, H.errors)
+        end)
+
+        it("in Battle Stance, takes the client's plain no over a dodge, and its short-of-rage answer as yes", function()
+            H.ctl.form = BATTLE
+            H.ctl.usable[OVERPOWER] = { false, false }
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 21553) -- Mortal Strike, dodged
+            at(0.1)
+            H.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            at(0.2)
+            assert.is_false(window("overpower"))
+            H.ctl.usable[OVERPOWER] = { false, true } -- the window's yes but for rage
+            at(6) -- Mortal Strike's cooldown
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", 21553)
+            at(0.1)
+            H.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            at(0.2)
+            assert.is_truthy(window("overpower"))
+            at(1) -- a rage dip inside the window does not close it
+            assert.is_truthy(window("overpower"))
+            assert.is_false(S.buff.overpower_ready.up) -- withheld while the client says short (its cost check)
+            H.ctl.usable[OVERPOWER] = { true, false }
+            at(0.2)
+            assert.is_true(S.buff.overpower_ready.up)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("opens on the client's yes alone (a proc), reopens while it holds past 5 s, spent by our cast", function()
+            H.ctl.form = BATTLE
+            H.ctl.usable[OVERPOWER] = { true, false }
+            at(0.2)
+            local t0 = t
+            assert.are.same({ t0, t0 + 5 }, window("overpower"))
+            at(5) -- the client still says yes past the span (a second dodge or proc it counts): a Drain later
+            at(0.2)
+            assert.are.same({ t, t + 5 }, window("overpower"))
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", OVERPOWER)
+            local SECRET = require("Game.State.helpers.fake_api").SECRET
+            H.ctl.cooldown[OVERPOWER] = { isActive = true, isOnGCD = false, startTime = SECRET, duration = SECRET }
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            at(0.1)
+            at(0.1) -- the client's yes lags our cast: spent, not reopened
+            assert.is_false(window("overpower"))
+            assert.is_false(S.buff.overpower_ready.up)
+            assert.is_true(S.cooldown.overpower.remains > 4) -- its own cooldown
+            H.ctl.usable[OVERPOWER] = nil
+            at(0.2)
+            H.ctl.usable[OVERPOWER] = { true, false } -- a new dodge: a new flip
+            at(0.2)
+            assert.is_truthy(window("overpower"))
+            assert.is_false(S.cooldown.overpower.ready) -- the span is open, the cooldown still gates it
+            assert.are.same({}, H.errors)
+        end)
+
+        it("is re-derived from the client's yes by a rebuild", function()
+            H.ctl.form = BATTLE
+            H.ctl.usable[OVERPOWER] = { true, false }
+            at(0.2)
+            H.Hekili:SpecializationChanged()
+            at(0.2)
+            assert.is_truthy(window("overpower"))
+            assert.is_true(S.buff.overpower_ready.up)
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    describe("Revenge", function()
+        it("opens at an avoid on us while usable, a later avoid restarts its 5 s, the flip back closes it", function()
+            H.ctl.usable[25288] = { false, true } -- usable but for rage
+            local t0 = t + 0.2
+            H.ctl.now = t0
+            H.Fire("UNIT_COMBAT", "player", "PARRY", "", 0, 1)
+            at(0.2)
+            assert.are.same({ t0, t0 + 5 }, window("revenge"))
+            near(t0 + 5 - t, S.buff.revenge_usable.remains) -- the forecast's copy
+            at(2.8)
+            local t1 = t
+            H.Fire("UNIT_COMBAT", "player", "BLOCK", "", 0, 1)
+            at(0.2)
+            assert.are.same({ t1, t1 + 5 }, window("revenge"))
+            at(5) -- still usable past it (an avoid the reactions missed): open again a Drain later
+            at(0.2)
+            assert.is_truthy(window("revenge"))
+            H.ctl.usable[25288] = nil
+            at(0.2)
+            assert.is_false(window("revenge"))
+            assert.is_false(S.buff.revenge_usable.up)
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    describe("Victory Rush", function()
+        it("opens on the flip for 20 s, holds through combat end, spent by our cast", function()
+            H.ctl.usable[VICTORY_RUSH] = { true, false } -- a kill with XP
+            at(0.2)
+            local t0 = t
+            assert.are.same({ t0, t0 + 20 }, window("victory_rush"))
+            near(20, S.buff.victorious.remains)
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+            at(1)
+            -- (combat end is no expiry: reopened at its Drain)
+            assert.is_truthy(window("victory_rush")) -- the mob-to-mob span survives combat end
+            assert.is_true(S.buff.victorious.up)
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3", VICTORY_RUSH)
+            at(0.1)
+            at(0.1) -- the client's yes lags the cast
+            assert.is_false(window("victory_rush"))
+            assert.is_false(S.buff.victorious.up)
+            H.ctl.usable[VICTORY_RUSH] = nil
+            at(0.2)
+            assert.is_false(window("victory_rush"))
+            assert.are.same({}, H.errors)
+        end)
+    end)
+end)
