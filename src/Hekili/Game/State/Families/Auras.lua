@@ -31,6 +31,10 @@ local U = {
     applied = {},
     stacks = {},
     inst = {},
+    -- by unit and aura: the application serial (refactor Pr-6, "is this still the application I judged?"): new from
+    -- I.nextSer at an open and at any write that moves the applied time (our cast's refresh), kept by a read of the up
+    -- aura, a dose or the stack band, 0 down. Unlike `inst` (the client's instance ID) it moves on a refresh.
+    ser = {},
     harm = {},
     seq = {},
     rec = {},
@@ -56,9 +60,10 @@ I.auras = U
 local D = { add = {}, upd = {}, rem = {}, nAdd = {}, nUpd = {}, nRem = {}, full = {} }
 I.auraDelta = D
 I.nextInst = 0
+I.nextSer = 0
 
 -- Per-target memory (spec §6.3): TARGET_CAP slots, each a copy of the target's arrays; slot 0 is "no target".
-local memExp, memApplied, memStacks, memInst = {}, {}, {}, {}
+local memExp, memApplied, memStacks, memInst, memSer = {}, {}, {}, {}, {}
 I.curSlot = 0
 -- The serial of the swap folded last (Sources/Target.lua's I.targetSwapN, copied, never incremented: a swap the log
 -- dropped before its fold must not leave the target waiting for ever). Unequal: a swap waits to fold.
@@ -107,14 +112,15 @@ I.OnBuild(function(def, now)
     for u = 1, U.n do
         U.token[u], U.index[units[u]] = units[u], u
         local e, ap, st, ins, hm, sq, rc = {}, {}, {}, {}, {}, {}, {}
-        local ord, fa, ff, fe, fs = {}, {}, {}, {}, {}
+        local ord, fa, ff, fe, fs, sr = {}, {}, {}, {}, {}, {}
         for j = 1, U.nAura do
-            e[j], ap[j], st[j], ins[j], hm[j], sq[j] = 0, 0, 0, 0, u ~= 1, 0
+            e[j], ap[j], st[j], ins[j], hm[j], sq[j], sr[j] = 0, 0, 0, 0, u ~= 1, 0, 0
             rc[j] = I.NewBelief("aura " .. units[u] .. " " .. tostring(auras[j].key or U.id[j]))
             ord[j], fa[j], ff[j], fe[j], fs[j] = 0, 0, 0, 0, 0
         end
         U.fellAt[u], U.fellFrom[u], U.fellExp[u], U.fellStacks[u] = fa, ff, fe, fs
         U.exp0[u], U.applied[u], U.stacks[u], U.inst[u], U.harm[u], U.seq[u], U.rec[u] = e, ap, st, ins, hm, sq, rc
+        U.ser[u] = sr
         U.ord[u], U.ordN[u], U.gen[u] = ord, 0, 0
         U.firstWalk[u] = 0
         local of = {}
@@ -130,11 +136,11 @@ I.OnBuild(function(def, now)
         D.nAdd[u], D.nUpd[u], D.nRem[u], D.full[u] = 0, 0, 0, false
     end
     for s = 1, I.TARGET_CAP do
-        local e, ap, st, ins = {}, {}, {}, {}
+        local e, ap, st, ins, sr = {}, {}, {}, {}, {}
         for j = 1, U.nAura do
-            e[j], ap[j], st[j], ins[j] = 0, 0, 0, 0
+            e[j], ap[j], st[j], ins[j], sr[j] = 0, 0, 0, 0, 0
         end
-        memExp[s], memApplied[s], memStacks[s], memInst[s] = e, ap, st, ins
+        memExp[s], memApplied[s], memStacks[s], memInst[s], memSer[s] = e, ap, st, ins, sr
     end
     for j = 1, U.nAura do
         stackLo[j], stackHi[j], modelT[j], paidSt[j], paidT[j] = 0, -1, -HUGE, HUGE, -HUGE
@@ -220,8 +226,9 @@ local function banded(j, n, t)
     return n < lo and lo or n > hi and hi or n
 end
 
--- Writes one aura state on unit u (expiry 0: down). A newly up aura gets a fresh instance ID and walk order. A player
--- aura's observed stacks land inside its stack band (banded); our own write starts its hold.
+-- Writes one aura state on unit u (expiry 0: down). A newly up aura gets a fresh instance ID and walk order, and an
+-- application serial (U.ser), as does a write that moves its applied time. A player aura's observed stacks land inside
+-- its stack band (banded); our own write starts its hold.
 local function set(u, j, expires, applied, stacks, t, origin, event, harmful)
     if u == 1 and origin == "modelled" then
         modelT[j] = t
@@ -248,8 +255,13 @@ local function set(u, j, expires, applied, stacks, t, origin, event, harmful)
         end
         U.inst[u][j] = 0
         expires, applied, stacks = 0, 0, 0
+        U.ser[u][j] = 0
     elseif was > 0 and (was ~= expires or wasStacks ~= stacks) then
         push(D.upd, D.nUpd, u, inst0)
+    end
+    if expires > 0 and (was == 0 or applied ~= U.applied[u][j]) then
+        I.nextSer = I.nextSer + 1
+        U.ser[u][j] = I.nextSer
     end
     e[j], U.applied[u][j], U.stacks[u][j] = expires, applied, stacks
     local f = u == 1 and U.haste[j] or 0
@@ -288,8 +300,9 @@ I.On(Obs.Read, function(o, t)
         -- first in this drain (the polls stage after the cast's event was logged), is another application and stands
         -- (Fable 5.2 review M1; F3's pattern). Only a close that happened is counted (Sources/Auras.lua).
         if U.exp0[u][j] > 0 and U.applied[u][j] == o.b then
+            local judged = U.ser[u][j] -- the closed application, for whose it was (Sources/Auras.lua)
             set(u, j, 0, 0, 0, t, "observed", Obs.Read)
-            I.AuraVerdictClosed(o.a, o.t, o.b)
+            I.AuraVerdictClosed(o.a, o.t, o.b, judged)
         end
         return
     end
@@ -361,24 +374,27 @@ function I.AuraUpAt(u, j, t)
     return U.applied[u][j] <= t and U.exp0[u][j] > t
 end
 
---- VS.Aura for our cast's own handler at t (Families/Now.lua's reads): a record a Cooldown Manager light opened in this
---- drain's fold or the one just before, with no model since, is the cast's own application seen early (the light polled
---- a drain before the cast's event was logged), so it reads down: a handler's `stack + 1` or addStack does not count
---- it twice. Drains, not seconds (review S3). Allocates nothing.
+-- The early-light guard (refactor Pr-6, the guarded read): a record a Cooldown Manager light opened in this drain's fold
+-- or the one just before, with no model since, is our cast's own application seen early (the light polled a drain
+-- before the cast's event was logged), so our cast's handler reads it down: its `stack + 1` or addStack does not count
+-- it twice. Drains, not seconds (review S3). openOf(u, j): the fold of the open record (u, j)'s state rests on, with
+-- no model since (0 none); ownLight(f): that fold is within CDM_LEAD of this one. Allocate nothing.
 local CDM_LEAD = I.Lat.lag("cdm.lead") -- drains
+local function openOf(u, j)
+    local last = U.rec[u][j].last
+    local o = last.observed
+    return o.event == CDM_OPEN and o.t >= last.modelled.t and U.openFold[u][j] or 0
+end
+local function ownLight(f)
+    return f > 0 and f > I.folds - CDM_LEAD
+end
+
+--- VS.Aura for our cast's own handler at t (Families/Now.lua's reads), behind the early-light guard (above).
+--- Allocates nothing.
 function I.CastAura(unit, spellID, t)
     local u, j = U.index[unit], U.bySpell[spellID]
-    if u and j then
-        local last = U.rec[u][j].last
-        local o = last.observed
-        if
-            o.event == CDM_OPEN
-            and U.openFold[u][j] > I.folds - CDM_LEAD
-            and o.t >= last.modelled.t
-            and U.exp0[u][j] > t
-        then
-            return nil
-        end
+    if u and j and U.exp0[u][j] > t and ownLight(openOf(u, j)) then
+        return nil
     end
     return VS.Aura(unit, spellID, t)
 end
@@ -441,9 +457,10 @@ local function save(s)
     if s == 0 or U.n < 2 then
         return
     end
-    local e, ap, st, ins = U.exp0[2], U.applied[2], U.stacks[2], U.inst[2]
+    local e, ap, st, ins, sr = U.exp0[2], U.applied[2], U.stacks[2], U.inst[2], U.ser[2]
     for j = 1, U.nAura do
         memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j] = e[j], ap[j], st[j], ins[j]
+        memSer[s][j] = sr[j]
     end
 end
 
@@ -451,12 +468,13 @@ local function load(s)
     if U.n < 2 then
         return
     end
-    local e, ap, st, ins = U.exp0[2], U.applied[2], U.stacks[2], U.inst[2]
+    local e, ap, st, ins, sr = U.exp0[2], U.applied[2], U.stacks[2], U.inst[2], U.ser[2]
     for j = 1, U.nAura do
         if s == 0 then
-            e[j], ap[j], st[j], ins[j] = 0, 0, 0, 0
+            e[j], ap[j], st[j], ins[j], sr[j] = 0, 0, 0, 0, 0
         else
             e[j], ap[j], st[j], ins[j] = memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j]
+            sr[j] = memSer[s][j]
         end
         local rec = U.rec[2][j]
         rec.est, rec.lo, rec.hi = e[j], e[j], e[j]
@@ -471,12 +489,16 @@ end
 --- `expires` (0: down), applied, stacks. The target's set is unchanged: no delta. Allocates nothing.
 function I.AuraMem(s, j, applied, expires, stacks)
     if expires <= 0 then
-        memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j] = 0, 0, 0, 0
+        memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j], memSer[s][j] = 0, 0, 0, 0, 0
         return
     end
     if memExp[s][j] <= applied then -- down (or run out unswept): a new application
         I.nextInst = I.nextInst + 1
         memInst[s][j] = I.nextInst
+    end
+    if memExp[s][j] == 0 or memApplied[s][j] ~= applied then -- set()'s rule for the serial
+        I.nextSer = I.nextSer + 1
+        memSer[s][j] = I.nextSer
     end
     memExp[s][j], memApplied[s][j], memStacks[s][j] = expires, applied, stacks
 end
@@ -501,8 +523,8 @@ end)
 I.On(Obs.TargetGone, function(o)
     local s = o.a
     if s > 0 then
-        for j = 1, U.nAura do -- all four (review m2): a reused slot's load must bring no old mob's stacks
-            memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j] = 0, 0, 0, 0
+        for j = 1, U.nAura do -- all of them (review m2): a reused slot's load must bring no old mob's stacks
+            memExp[s][j], memApplied[s][j], memStacks[s][j], memInst[s][j], memSer[s][j] = 0, 0, 0, 0, 0
         end
         if s == I.curSlot then
             load(0)

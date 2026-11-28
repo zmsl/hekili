@@ -16,6 +16,9 @@ describe("epochs: the aura application serial (Pr-6)", function()
         I.Build(fs.def(fs.new(9)), 1)
         VS.Start(api)
         ctl.Tick(1)
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        ctl.auras.player.HELPFUL[1] = fake.SECRET -- both walks secret: a tab's walk of the old mob closes nothing
+        ctl.auras.target.HARMFUL[1] = fake.SECRET
         I.ObsLog.Clear(I.log)
     end)
 
@@ -39,7 +42,7 @@ describe("epochs: the aura application serial (Pr-6)", function()
         ctl.now = t
         ctl.guid.target = guid
         ctl.Fire("PLAYER_TARGET_CHANGED")
-        fold(t)
+        fold(t + 0.05) -- the drain a frame later
     end
 
     it("is new at an open and at our cast's refresh, kept by a read of the up aura and a dose, 0 down", function()

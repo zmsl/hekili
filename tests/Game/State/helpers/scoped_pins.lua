@@ -103,6 +103,8 @@ return {
         "vPaid[2]=0",
         "vRaised[1]=0",
         "vRaised[2]=0",
+        "vSer[1]=0",
+        "vSer[2]=0",
         "vSpends[1]=0",
         "vSpends[2]=0",
         "vT[1]=0",
