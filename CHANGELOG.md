@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### New
+- The Cooldown Manager page can now arrange the game's Cooldown Manager for you, if you ask it to. "Let Hekili arrange the Cooldown Manager" adds one layout, Hekili, that shows every buff and debuff Hekili reads there, and hides the Cooldown Manager's icons and bars. Your own layout is saved first. A reload finishes the change; the page has a Reload now button. "Restore my Cooldown Manager" puts your own layout back exactly. Nothing changes until you click, and nothing changes in combat.
+- Each aura on the Cooldown Manager page now says in its tooltip what Hekili sees and how to fix an aura that is not shown.
 - On-use trinkets are now recommended: the Weakness Analyzer, Talisman of Ephemeral Power, Mind Quickening Gem, Everlook Pathcarver, Eye of the Beast and Blackhand's Breadth show up through "Use Items" (and the priorities that name them) while you wear them, and using one holds your other trinket for its shared lockout.
 - Custom and imported priorities: a `pool_resource` entry with conditions (no "Pool for Next Entry") now holds the entries below it while its conditions are true, and shows them counting down to the time the conditions stop being true. Its Pooling Time is kept but has no effect. No built-in priority uses it.
 - A priority line that reads a window the priority does not declare, but another priority does (typically a copy of a built-in priority made before its windows moved into it), now gets a warning on the Warnings page naming the priority, list, line and window, and saying that window reads as closed, so the line may never fire or fire differently; copy the built-in priority again. It is shown once per session.

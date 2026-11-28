@@ -410,7 +410,7 @@ function M.Update(st, ctx)
                 forget(st)
             end
         end
-    elseif st.pending == "manage" then -- written by an earlier load (or by this one with no reload needed): the check
+    elseif st.pending == "manage" then -- written by an earlier load, or by this one when no reload was needed: the check
         local found = check(st, ctx)
         if found then -- what the client kept is ours from now on (an update it undid is still owed: update)
             st.lay, st.pending, st.state, st.prev = copy(found), nil, "managed", nil
