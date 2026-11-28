@@ -11,8 +11,10 @@ local S = I.Sources
 local Obs, ReadOf = VS.Obs, I.ReadOf
 local Plain, Stage, Direct, Note = S.Plain, S.Stage, S.Direct, S.Note
 
--- By ability index: the last usability answer reported (-1 none, 0 not, 1 usable, 2 short).
+-- By ability index: the last usability answer reported (-1 none, 0 not, 1 usable, 2 short). Poll 2 asks every spender
+-- each drain, so after it this is the drain's own answer; Sources/Forms.lua (poll 9) reads it as a form proof.
 local last = {}
+I.usableNow = last
 -- By slot: its maximum answered plain since the build (a read equal to the believed max is none logged, so the family's
 -- maxRead does not say it). A percent band is points only then (Bands.lua).
 I.maxPlain = {}

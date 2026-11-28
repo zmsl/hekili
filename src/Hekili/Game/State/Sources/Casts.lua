@@ -15,6 +15,9 @@ local Plain, Stage, Direct = S.Plain, S.Stage, S.Direct
 -- The castGUIDs of our cast and channel in progress (plain strings; nil none or secret). Only these stop, delay or
 -- update them: a second press that fails ("another action is in progress") has another castGUID.
 local castGUID, chanGUID = nil, nil
+-- Our last cast success heard (its spell ID and t), before its staged write folds: Sources/Forms.lua's poll 9 runs in
+-- the same drain before that fold.
+I.ownCastSpell, I.ownCastT = 0, -math.huge
 
 local function ability(spellID)
     return spellID and I.ab.bySpell[spellID]
@@ -43,6 +46,7 @@ S.On("UNIT_SPELLCAST_SUCCEEDED", "player", function(api, t, unit, castGUID, spel
     -- reach the log before this staged success) still prices it (I.CastCost); `c` the cast ID's place among the
     -- ability's IDs (a rank: the `now`'s cast_id, Families/Now.lua)
     I.PinSent(a, t, castGUID, spellID) -- the mob it was SENT at (Sources/Target.lua, L1734)
+    I.ownCastSpell, I.ownCastT = spellID, t
     Stage(Obs.CastSuccess, t, a, I.CostOf(a), I.ab.idPos[spellID] or 1)
     I.Log.Cast("SPELL_CAST_SUCCESS", t, spellID, I.Units.Sent(castGUID) or I.Units.Pin(api, t))
 end)
