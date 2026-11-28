@@ -460,13 +460,18 @@ M.FLICKER = {
     -- an aura edge > shield_block (a swing only at the return)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 383
     -- -> 379, loOver 2007 -> 1939
+    -- lane eng3-p3 (L138 windows; seeds 1-20, the reading: heldReady 389, flicker 0.08, agreement .845 -> .859): the
+    -- owner-approved one-update wait (2026-11-28) refuses the client's yes at Revenge's exact expiry poll (avoid age
+    -- 5.00: the window ends at open + 5, the world keeps it usable through 5.00 inclusive), 26 polls per 20 fights;
+    -- first divergence seed 2 t 116.6 (base pressed Revenge, the head Shield Block), later fights re-timed; the +10 is
+    -- spread over keys (shield_block 127 -> 135, thunder_clap 20 -> 26, sunder_armor 56 -> 51): heldReady 379 -> 389
     ["Warrior Protection"] = {
         loOver = 1939,
         flicker = 0.11,
         retracted = 0,
         readyShort = 0,
-        heldReady = 379,
-        cause = { loOver = "untraced", flicker = "L1791", heldReady = "L1814" },
+        heldReady = 389,
+        cause = { loOver = "untraced", flicker = "L1791", heldReady = "L138" },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
