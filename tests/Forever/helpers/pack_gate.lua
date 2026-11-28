@@ -133,7 +133,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 285,
-        cause = { loOver = "untraced", flicker = "L138", heldReady = "L138" },
+        cause = { loOver = "untraced", flicker = "L1814 + L138", heldReady = "L1814 + L138" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -237,7 +237,7 @@ M.FLICKER = {
         readyShort = 4,
         heldReady = 264,
         cause = {
-            loOver = "untraced",
+            loOver = "L138",
             flicker = "L1992",
             flickerK = "forever-repin@9b802404f",
             retracted = "L1456",
@@ -381,7 +381,7 @@ M.FLICKER = {
             flicker = "L1832",
             flickerK = "forever-repin@dd94c1854",
             readyShort = "L1992",
-            heldReady = "L138",
+            heldReady = "L1992 + L138",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -471,7 +471,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 389,
-        cause = { loOver = "untraced", flicker = "L1791", heldReady = "L138" },
+        cause = { loOver = "untraced", flicker = "L1791", heldReady = "L1814 + L138" },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
@@ -1465,7 +1465,7 @@ M.ARM_FLOORS = {
         -- sunder_armor come (a band rising under the truth: the L1783 class), seed 4 t 54.4 whirlwind > reckless_swings >
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
-        ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L138" } },
+        ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L1783 + L1793 + L138" } },
         ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1791" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
@@ -1533,7 +1533,7 @@ M.ARM_FLOORS = {
         -- (the oracle changes there too; the near-tie class above): Fury L24 0.22 -> 0.25
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
-        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L138" } },
+        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L1783 + L1793 + L138" } },
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
