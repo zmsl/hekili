@@ -122,13 +122,18 @@ M.FLICKER = {
     -- 2984, the measured worst (swing-avoid pairing, T.SwingPending fixed)
     -- INTEG re-measured: batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not
     -- re-measured): flicker 0.07 -> 0.05, heldReady 322 -> 282, loOver 2998 -> 2465; flicker 0.04
+    -- lane eng3-p3 (L138 windows; seeds 1-20, the reading: flicker 0.06, heldReady 285, loOver 2350): Overpower's span
+    -- now starts at the dodge's settled outcome, the world's own dodge time, where the CLEU row's stamp was up to 0.5 s
+    -- earlier: seed 6 t 28.4 shows Overpower inside the world's span (24.81-29.81; base's ended 29.32) and ends 135
+    -- ticks sooner; the re-timed seed 7 meets one slam > mortal_strike > slam flip (t 68.8, not Overpower): flicker
+    -- 0.05 -> 0.07 (reading + 0.01); heldReady 282 -> 285 (seeds 6-7: execute +2, mortal_strike / spearing_strike +1)
     ["Arms"] = {
         loOver = 2465,
-        flicker = 0.05,
+        flicker = 0.07,
         retracted = 0,
         readyShort = 0,
-        heldReady = 282,
-        cause = { loOver = "untraced", flicker = "L1814", heldReady = "L1814" },
+        heldReady = 285,
+        cause = { loOver = "untraced", flicker = "L138", heldReady = "L138" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -219,8 +224,13 @@ M.FLICKER = {
     -- APL's truth-driven re-rank at a world swing that the oracle makes on the same ticks, in a fight the learned scale
     -- re-times; heldReady 254 -> 264: the belief credits a landed swing at the learned floor factor (~0.75-0.9) while the
     -- forecast prices it at the declared step, so a press shown ready at the swing waits for a pin (factor-1 run 244)
+    -- lane eng3-p3 (L138 windows; seeds 1-20, the reading: loOver 731, dps A/B 0.954): seed 1's Berserker-stance weave
+    -- runs to the world's Overpower expiry (53.41-58.41; the swing row's stamp gave 57.71), and the boot re-times; the
+    -- +55 sits in seeds 10 (+34: seed 9 ends mid-weave in Battle Stance, seed 10 is 43 ticks longer) and 13 (+20: one
+    -- stance press a tick later, 87 ticks longer), not near stance swaps (450 -> 451 polls within 3 s of one):
+    -- loOver 676 -> 731
     ["Fury L60"] = {
-        loOver = 676,
+        loOver = 731,
         flicker = 0.11,
         flickerK = 0.6,
         retracted = 0.04,
@@ -355,19 +365,23 @@ M.FLICKER = {
     -- by the forecast's pending off-hand swing priced at the declared step (the forecast-swing class of Fury L60's 4),
     -- re-timed into seed 18; heldReady 679 -> 901: the belief credits a landed swing at the learned floor factor while
     -- the forecast prices it at the declared step, so a press shown ready at the swing waits for a pin (factor-1 run 709)
+    -- lane eng3-p3 (L138 windows; seeds 1-20, the reading: heldReady 917, loOver 233): Overpower's span ends at the
+    -- world's own expiry (the dodge's settled outcome, 50.27-55.27 in seed 18; the swing row's stamp gave 54.83), so seed
+    -- 18 presses Overpower at 55.2 and re-times; the whole move is seed 18: heldReady 901 -> 917 (Heroic Strike swing
+    -- waits 43 -> 60, the L1992 class), loOver 226 -> 233 (14 -> 21)
     ["Fury L24"] = {
-        loOver = 226,
+        loOver = 233,
         flicker = 0.19,
         flickerK = 0.6,
         retracted = 0,
         readyShort = 3,
-        heldReady = 901,
+        heldReady = 917,
         cause = {
-            loOver = "untraced",
+            loOver = "L138",
             flicker = "L1832",
             flickerK = "forever-repin@dd94c1854",
             readyShort = "L1992",
-            heldReady = "L1992",
+            heldReady = "L138",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
