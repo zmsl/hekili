@@ -1172,13 +1172,17 @@ M.FLICKER = {
     -- start about 1200 mana lower (re-timed); dps A/B 0.982 -> 1.014, agreement 0.998 -> 0.982 (ours Evocation at the
     -- start of the low fights; the stale-flip pins' floor, ledgered)
 
+    -- loOver 1769 -> 3150 (RES-1, the same gate run, default arm): the over-truth episodes are base's classes unchanged
+    -- (seeds 1-3 dumped: identical in fight 1; over 43 for about 4 s then decaying, the belief's Master of Elements refund
+    -- the world does not pay, the L1504 harness gap), more of them on the fights the L1828 pre-pull re-times (they run
+    -- dry longer); seeds 1-3 370 -> 458 polls
     ["Fire"] = {
-        loOver = 1769,
+        loOver = 3150,
         flicker = 0,
         retracted = 0,
         heldReady = 174,
         readyShort = 0,
-        cause = { loOver = "L1814", heldReady = "L1814 + L1828" },
+        cause = { loOver = "L1814 + L1828", heldReady = "L1814 + L1828" },
     }, -- 0 / 0 / 0, 0
     -- 0.2 -> 0.3 (Task 6; seeds 1-20 / 21-40 / 41-60: 0.12 / 0.20 / 0.23, was 0.17 / 0.13 / 0.07): the world credits
     -- Evocation's mana on the 0.1 s regen tick (wowsims) instead of 1 s channel lumps; same total, every fight re-timed
@@ -1212,8 +1216,11 @@ M.FLICKER = {
     -- -> 121. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): as Fire (seed 3
     -- parts at the pre-pull: base's Evocation; fights 3-20 re-timed); dps A/B 0.981 -> 1.004
 
+    -- loOver 862 -> 1109 (RES-1, the same gate run, default arm): seeds 1-4 dumped: fights 1-2 identical, fights 3-4 (re-timed
+    -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): 340 -> 523;
+    -- the cause stays "untraced" (the base plateaus themselves are)
     ["Frostfire"] = {
-        loOver = 862,
+        loOver = 1109,
         flicker = 0,
         retracted = 0,
         heldReady = 121,
