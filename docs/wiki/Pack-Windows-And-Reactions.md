@@ -33,6 +33,7 @@ The name must be unique across the class's specs. The belief owns the real windo
 | `max_duration` | number | Caps a refreshed window's total length, in seconds from its first opening |
 | `max_refresh` | number | Caps the number of refreshes |
 | `close_on_false` | boolean | The evaluator's change from true to false closes the window |
+| `reopen` | boolean | Needs an `evaluator`. While the evaluator stays true, a window that has closed opens again: one update after it runs out, or at once after combat ends or a target change. A window closed by `closeWindow` (a cast that uses it up) does not open again until the evaluator turns false. For a usability answer that can stay true past the window's length, such as a second dodge or kill the game counts. Off by default |
 | `steps` | list | Ability keys, registered before the window, that make it a stepped window: it advances on the player's observed cast of the step that is due. A stepped window needs an `evaluator`: casting its first step never opens it |
 | `loop` | boolean | A stepped window starts its steps again after the last |
 | `on_deviation` | string | What a cast other than the due step does: `"stay"` (the default), `"skip"` or `"end"` |
@@ -41,11 +42,11 @@ The name must be unique across the class's specs. The belief owns the real windo
 
 A function `duration` and its `now_duration` are two functions for the same reason an ability has a `handler` and a `now`: one function cannot run in both layers ([Pack belief and simulation](Pack-Belief-And-Simulation)). A duration function that raises, returns a hidden value, or returns a value of 0 or less opens nothing. Combat ending closes every window and keeps the evaluator's last result, so the window opens again only when its test next turns from false to true. In the `now` context `combat` is 0 out of combat, so a test such as `combat > 0` opens the window again at every pull.
 
-A `now` function can open and close windows with the verbs `openWindow(name)` and `closeWindow(name)`; the simulation has verbs of the same names for handlers.
+A `now` function can open and close windows with the verbs `openWindow(name)` and `closeWindow(name)`; the simulation has verbs of the same names for handlers. An `openWindow` dated before the window's last `closeWindow` opens nothing: a reaction to an outcome whose report came late does not reopen a window a later cast used up.
 
 ### Examples
 
-Riposte's window, from `src/Hekili_Rogue/Rogue.lua`. The evaluator reads the client's usability answer for Riposte; the window opens when the answer turns true, lasts at most 5 seconds and closes when the answer turns false again:
+Riposte's window, from `src/Hekili_Rogue/Rogue.lua`. The evaluator reads the client's usability answer for Riposte; the window opens when the answer turns true, lasts at most 5 seconds and closes when the answer turns false again. If a second parry keeps the answer true past the 5 seconds, it opens again:
 
 ```lua
 local function riposteUsable()
@@ -60,7 +61,23 @@ spec:RegisterWindow("riposte", {
     evaluator = riposteUsable,
     duration = 5,
     close_on_false = true,
+    reopen = true,
 })
+```
+
+A window a reaction times, from `src/Hekili_Warrior/Warrior.lua`: Revenge's 5 seconds after a dodge, parry or block on you. The usability answer opens and closes it; each avoid restarts it from that avoid's report:
+
+```lua
+spec:RegisterWindow("revenge", { evaluator = revengeSeen, duration = 5, close_on_false = true, reopen = true })
+local function revengeAvoid()
+    if reactive(REVENGE) then
+        closeWindow("revenge") -- the newest avoid restarts it, from its row
+        openWindow("revenge")
+    end
+end
+for _, outcome in ipairs({ "dodge", "parry", "block" }) do
+    spec:RegisterReaction("revenge_" .. outcome, { who = "player", outcome = outcome, now = revengeAvoid })
+end
 ```
 
 A window that follows an observed swing, from `src/Hekili_Paladin/Paladin.lua`: in combat, before the fight's first main-hand swing. Retribution's opener sequences read it.

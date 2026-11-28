@@ -1553,6 +1553,10 @@ describe("the reactive spans as belief windows (L138)", function()
             assert.is_truthy(window("overpower"))
             at(1) -- a rage dip inside the window does not close it
             assert.is_truthy(window("overpower"))
+            assert.is_false(S.buff.overpower_ready.up) -- withheld while the client says short (its cost check)
+            H.ctl.usable[OVERPOWER] = { true, false }
+            at(0.2)
+            assert.is_true(S.buff.overpower_ready.up)
             assert.are.same({}, H.errors)
         end)
 

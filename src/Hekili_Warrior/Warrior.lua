@@ -992,7 +992,9 @@ spec:RegisterHook("reset_precast", function()
     -- 25288 and 402975 to them), with the belief's expiry: the forecast refuses past it.
     -- shortcut: mirrored, not read as window.<name>; upgrade when the Warrior re-pin regenerates its priorities (RP-WAR)
     if now == query_time then
-        if window.overpower.up then
+        -- in Battle Stance the client's short answer withholds it (the span holds): the belief's rage floor can sit
+        -- over the truth, and the client's yes is the cost check base had (Arms loop: 19 presses short of rage)
+        if window.overpower.up and not (clientInBattle() and not usableNow(OVERPOWER)) then
             applyBuff("overpower_ready", window.overpower.remains)
         end
         if window.revenge.up then
