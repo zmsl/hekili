@@ -8126,7 +8126,7 @@ do
                         args = {
                             about = {
                                 type = "description",
-                                name = L["Hekili can add its own Cooldown Manager layout, named Hekili, that puts the buffs and debuffs your priority reads on bars (so Hekili can see them and their stacks) and hides the Cooldown Manager's own icons. Your layout is kept; Restore switches back. Needs a reload."],
+                                name = L["Hekili tracks your buffs, debuffs and their stacks through the Cooldown Manager. Let Hekili set it up for you for more accurate recommendations; allowing Hekili to manage your cooldown manager will hide its icons, and you can switch back any time."],
                                 fontSize = "medium",
                                 order = 1,
                                 width = "full",

@@ -840,7 +840,7 @@ L["If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r eff
 L["this specialization"] = "esta especialización"
 L["Cooldown Manager"] = "Gestor de tiempos de reutilización"
 L["Hekili reads the Cooldown Manager to see when your buffs and debuffs are up. Turn a switch off and Hekili ignores that aura's items there. |cffffd100Gold|r: on a bar. |cff808080Grey|r: not on a bar; its switch applies when you add it."] = "Hekili lee el gestor de tiempos de reutilización para saber cuándo tienes activos tus beneficios y perjuicios. Desactiva un interruptor y Hekili ignora ahí los elementos de esa aura. |cffffd100Dorado|r: en una barra. |cff808080Gris|r: no está en una barra; su interruptor se aplica cuando la añades."
--- L["Hekili can add its own Cooldown Manager layout, named Hekili, that puts the buffs and debuffs your priority reads on bars (so Hekili can see them and their stacks) and hides the Cooldown Manager's own icons. Your layout is kept; Restore switches back. Needs a reload."] = ""
+-- L["Hekili tracks your buffs, debuffs and their stacks through the Cooldown Manager. Let Hekili set it up for you for more accurate recommendations; allowing Hekili to manage your cooldown manager will hide its icons, and you can switch back any time."] = ""
 -- L['Adds a layout "Hekili" that shows every aura Hekili reads, and hides the Cooldown Manager\'s icons and bars. Your own layout is saved first.'] = ""
 -- L['Let Hekili arrange the Cooldown Manager?\n\nA new layout "Hekili" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager\'s icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat.'] = ""
 -- L["Undo"] = ""
