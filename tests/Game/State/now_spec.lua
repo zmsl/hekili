@@ -1680,6 +1680,41 @@ describe("now handlers", function()
                     assert.is_true(rec ~= nil and math.abs(applied - 5) >= 0.01, tostring(applied))
                 end
             )
+            -- (L1848, cp-fact-3 open item 2) an off-GCD cast that opens no ticket (expects none: Feral Berserk/Dash,
+            -- Rogue Cold Blood/Sprint/Evasion) between the builder and its late row took the undo journal, so the row's
+            -- Obs.Avoided no longer named the latest cast: a landed builder's record was not re-opened (Hekili's missable
+            -- hook drops it: Rake suggested again), an avoided one's late row undid and refunded nothing
+            local function offGcd(t)
+                h.Class.abilities.spender_a.spend = 0 -- expects none (no startsCombat): no ticket, no avoid row
+                ctl.now = t
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_A)
+            end
+            it("an off-GCD cast between a landed builder and a foreign late avoid row: the record re-opens", function()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.02, 3) -- the fact: landed
+                offGcd(5.2)
+                readAt(5.22, 3)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 3)
+                local rec, _, applied = VS.Aura("target", fs.SPENDER_C, 5.5)
+                assert.are.same({ 20, 0, 0 }, landedState())
+                assert.is_true(rec ~= nil and math.abs(applied - 5) >= 0.01, tostring(applied))
+            end)
+            it("an off-GCD cast between an avoided builder and its own late avoid row: undone, 80% back", function()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.1, 2) -- no rise yet, inside PT_AVOID: the fact waits
+                offGcd(5.2)
+                readAt(5.22, 2)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 2)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
             -- the same with the Cooldown Manager on (its item proven, lit by the landing): no regression against the
             -- undo's close and the light's re-open that came before the point fact
             it("the same with the cast's Cooldown Manager item proven and lit: landed, no refund", function()
