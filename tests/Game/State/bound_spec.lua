@@ -499,6 +499,31 @@ describe("the writer's source check (refactor lane 11)", function()
         assert.are.same({}, found)
     end)
 
+    -- (L2001, stage-3 review M3) apply() raises on a kind that is not an OP key: every call names one, as a literal
+    it("every apply() call in Families/Resources.lua names an OP kind, as a literal #pin", function()
+        local code = table.concat(lines(load.ROOT .. "Game/State/Families/Resources.lua"), "\n"):gsub("%-%-[^\n]*", "")
+        local op = assert(code:match("\nlocal OP = (%b{})"), "the OP table")
+        local kinds = {}
+        for k in op:gmatch("\n%s*([%a_][%w_]*)%s*=") do
+            kinds[k] = true
+        end
+        for k in op:gmatch('\n%s*%["([^"]+)"%]%s*=') do
+            kinds[k] = true
+        end
+        local calls, bad = 0, {}
+        for at, args in code:gmatch("()%f[%w_.]apply%s*(%b())") do
+            if not code:sub(1, at - 1):find("function%s+$") then -- not its own definition
+                calls = calls + 1
+                local kind = args:match('^%(%s*[%a_][%w_]*%s*,%s*"([^"]+)"')
+                if not (kind and kinds[kind]) then
+                    bad[#bad + 1] = args:sub(1, 60)
+                end
+            end
+        end
+        assert.is_true(calls >= 37, calls .. " calls")
+        assert.are.same({}, bad)
+    end)
+
     it("the refund's nine clamps are nine named steps, in order, each its own kind", function()
         local src = table.concat(lines(load.ROOT .. "Game/State/Families/Resources.lua"), "\n")
         local body = assert(src:match("\nfunction I%.Refund%(.-\nend\n"), "I.Refund")
