@@ -2223,6 +2223,22 @@ describe("now handlers", function()
             end
         )
 
+        -- (L1868, L1093/L1096 m6) a target change in the same drain as the cast's success, after it: the cast was on the
+        -- old target (its SENT's pin, L1734), so its `now` debuff is not the new target's
+        it("a target change after the cast in the same drain: the new target carries no debuff of the cast", function()
+            begin()
+            ctl.now = 4.99
+            ctl.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", fs.SPENDER_C)
+            ctl.now = 5
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- on Creature-1
+            ctl.now = 5.005
+            ctl.guid.target = "Creature-2"
+            ctl.Fire("PLAYER_TARGET_CHANGED")
+            ctl.Tick(5.01)
+            VS.Drain(5.02)
+            assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.1))
+        end)
+
         it("in the cast's frame the cast wins over a pending swing not due then", function()
             begin()
             ctl.now = 4.8
