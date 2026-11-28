@@ -101,4 +101,46 @@ describe("the managed Cooldown Manager layout's panel glue", function()
         H.Fire("CVAR_UPDATE", "cooldownViewerEnabled", "0")
         assert.are.equal(1, n)
     end)
+
+    describe("the reload popup", function()
+        local P, M, shown, reloads
+        local function setup(ok, pending)
+            P, M = boot(nil)
+            shown, reloads = {}, 0
+            H.env.StaticPopup_Show = function(which)
+                shown[#shown + 1] = which
+            end
+            H.env.ReloadUI = function()
+                reloads = reloads + 1
+            end
+            local function write()
+                return ok, not ok and "cdm-combat" or nil
+            end
+            M.Manage, M.Restore = write, write
+            M.Pending = function()
+                return pending, "manage"
+            end
+        end
+
+        it("shows after a successful arrange and after a restore; its accept calls ReloadUI straight", function()
+            setup(true, true)
+            P.Act("Manage")
+            P.Act("Restore")
+            assert.are.same({ "HEKILI_CDM_RELOAD", "HEKILI_CDM_RELOAD" }, shown)
+            local d = H.env.StaticPopupDialogs.HEKILI_CDM_RELOAD
+            assert.are.equal("Reload now", d.button1)
+            assert.are.equal("Later", d.button2)
+            d.OnAccept()
+            assert.are.equal(1, reloads)
+        end)
+
+        it("is not shown after a refused write, or with no reload pending (a combat write is refused the same way)", function()
+            setup(false, true)
+            P.Act("Manage")
+            assert.are.same({}, shown)
+            setup(true, false)
+            P.Act("Restore")
+            assert.are.same({}, shown)
+        end)
+    end)
 end)

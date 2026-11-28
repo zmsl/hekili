@@ -3960,6 +3960,15 @@ found = true end
         local ok, code = CdmLayout[ call ]( cdmStore, CdmContext( W ) )
         if not ok then
             cdmErr = CDM_ERR[ code ] or L["The Cooldown Manager's saved layouts cannot be read: nothing was changed."]
+        elseif CdmLayout.Pending() and not InCombatLockdown() and StaticPopup_Show then
+            -- ReloadUI straight from the popup's accept (a timer-deferred call is blocked, L1608)
+            StaticPopupDialogs.HEKILI_CDM_RELOAD = StaticPopupDialogs.HEKILI_CDM_RELOAD or {
+                text = L["Reload now to finish the Cooldown Manager layout."],
+                button1 = L["Reload now"], button2 = L["Later"],
+                OnAccept = function() ReloadUI() end,
+                timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+            }
+            StaticPopup_Show( "HEKILI_CDM_RELOAD" )
         end
         CdmRefresh( 0 )
     end

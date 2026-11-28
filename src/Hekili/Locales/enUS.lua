@@ -452,6 +452,9 @@ L["The layout write did not read back as written. Hekili tried to put back what 
 L["Nothing to restore."] = true
 L["This game client has no Cooldown Manager layout support: nothing was changed."] = true
 L["The Cooldown Manager's saved layouts cannot be read: nothing was changed."] = true
+L["Reload now to finish the Cooldown Manager layout."] = true
+L["Reload now"] = true
+L["Later"] = true
 L["Your own layout is written back. Reload to finish."] = true
 L["Update the Hekili layout"] = true
 L["Use the Hekili layout"] = true
@@ -829,7 +832,6 @@ L["Cooldown Manager"] = true
 L["Hekili reads the Cooldown Manager to see when your buffs and debuffs are up. Turn a switch off and Hekili ignores that aura's items there. |cffffd100Gold|r: on a bar. |cff808080Grey|r: not on a bar; its switch applies when you add it."] = true
 L['Adds a layout "Hekili" that shows every aura Hekili reads, and hides the Cooldown Manager\'s icons and bars. Your own layout is saved first.'] = true
 L['Let Hekili arrange the Cooldown Manager?\n\nA new layout "Hekili" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager\'s icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat.'] = true
-L["Reload now"] = true
 L["Undo"] = true
 L["Restore my Cooldown Manager"] = true
 L["Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed."] = true
