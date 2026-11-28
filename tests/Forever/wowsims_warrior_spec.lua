@@ -194,7 +194,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- 79.76 sunder_armor a 1.5 -> 0: the raw set at 79.60 is the same (sunder, then battle_stance), base held its
             -- weave icon one update (steady icons: new at 79.40 from the 77.63 dodge's row), the head's showed since 78.80
             -- (the window from the client's yes at 77.80)
-            0.881,
+            -- 0.881 -> 0.891 (90 of 101; L2037, form-reread): the replay's client answers form 0 for one poll inside our own
+            -- stance cast's window (1093.12, 1152.23); the same-frame rule waits and reads the stance on the next poll instead
+            -- of logging the 0. One decision moves, 53.15 whirlwind (cost on): never -> late 1.89 s
+            0.891,
             FURY_REPLAY
         )
     end)

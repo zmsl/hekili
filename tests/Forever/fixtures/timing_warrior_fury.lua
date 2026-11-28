@@ -53,7 +53,7 @@ return {
     { 51.610, "battle_stance", "slack", "off", nil, nil, "never", nil, nil },
     { 51.610, "overpower", "slack", "on", nil, nil, "never", nil, nil },
     { 53.110, "berserker_stance", "gcd", "off", -0.510, -0.110, "early", nil, nil },
-    { 53.150, "whirlwind", "cost", "on", nil, 1.860, "never", -12.388, -11.930 },
+    { 53.150, "whirlwind", "cost", "on", 1.890, 1.860, "late", -12.388, -11.930 },
     { 55.560, "battle_stance", "slack", "off", nil, nil, "never", nil, nil },
     { 55.560, "rend", "slack", "on", 0.000, nil, "in:grain", nil, nil },
     { 57.060, "overpower", "gcd", "on", 0.000, -0.000, "in:grain", nil, nil },

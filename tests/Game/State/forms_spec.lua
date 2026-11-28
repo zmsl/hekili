@@ -43,7 +43,7 @@ describe("forms", function()
 
     local function start(ids)
         ctl.now = 1
-        I.Build(def(ids, warn), 1)
+        I.Build(ids.auras and ids or def(ids, warn), 1)
         VS.Start(api)
     end
 
@@ -200,6 +200,269 @@ describe("forms", function()
         start({ FORM_A, FORM_B })
         poll(10)
         assert.are.same({}, warnings)
+    end)
+
+    -- Lane form-reread (L2037): the form is re-read every poll and logged only when the client's answer changes; a
+    -- changed answer that contradicts our own form cast within I.SAME_FRAME waits; a usable ability whose registered
+    -- `form` names a form proves it against a 0 answer. Bear stands for FORM_A, Cat for FORM_B.
+    local MAUL, SHRED = 3001, 3002
+    local function startForms(form, proof)
+        local d = def({ FORM_A, FORM_B }, warn)
+        d.abilities[2], d.abilityIds[2], d.abilitySlot[2] = { key = "bear" }, { FORM_A }, 0
+        if proof then
+            d.abilities[3], d.abilityIds[3], d.abilitySlot[3] = { key = "maul", form = "a" .. FORM_A }, { MAUL }, 1
+            d.abilities[4], d.abilityIds[4], d.abilitySlot[4] = { key = "shred", form = "a" .. FORM_B }, { SHRED }, 1
+            d.resources = { { key = "rage", type = 1, token = "RAGE", max = 100, rest = false } }
+        end
+        ctl.form = form
+        start(d)
+    end
+    -- our form cast as the client sends it, its `now` as the Druid pack's: the other form down, this one up for 3600 s
+    local function cast(spell, t)
+        local j = spell == FORM_A and 1 or 2
+        I.On(Obs.CastSuccess, function(o, at)
+            if I.ab.bySpell[spell] == o.a then
+                I.AuraModel(1, 3 - j, at, 0, 0, at, Obs.CastSuccess, false)
+                I.AuraModel(1, j, at, at + 3600, 1, at, Obs.CastSuccess, false)
+            end
+        end)
+        ctl.now = t
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, spell)
+    end
+    local function up(id, t)
+        local rec = VS.Aura("player", id, t)
+        return rec ~= nil and rec.est > t
+    end
+
+    it(
+        "(a) keeps our Bear cast when the form event's read still says no form, and reads Bear once the client does",
+        function()
+            startForms(0)
+            poll(10)
+            cast(FORM_A, 11) -- the client still answers 0 at the form event
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            poll(11)
+            assert.is_true(up(FORM_A, 11))
+            ctl.form = 1 -- the client catches up with no later event
+            poll(11.016)
+            local rec = VS.Aura("player", FORM_A, 11.016)
+            assert.are.same({ math.huge, "observed" }, { rec.est, rec.basis })
+        end
+    )
+
+    it("(a) keeps our Bear cast while the client's answer stays no form (an unchanged answer is no news)", function()
+        startForms(0)
+        poll(10)
+        cast(FORM_A, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        for _, t in ipairs({ 11, 11.016, 11.2, 12, 20 }) do
+            poll(t)
+            assert.is_true(up(FORM_A, t), tostring(t))
+        end
+    end)
+
+    it(
+        "(a) keeps a walk's Bear read before our cast against the same frame's no-form read (the snapshot's order)",
+        function()
+            startForms(0)
+            poll(10)
+            ctl.now = 11
+            ctl.auras.player.HELPFUL[1] = { spellId = FORM_A, expirationTime = 0, applications = 0 }
+            ctl.Fire("UNIT_AURA", "player") -- the walk lists Bear Form first: our cast's write is blocked (the read wins)
+            cast(FORM_A, 11)
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM") -- GetShapeshiftForm still 0
+            poll(11)
+            assert.is_true(up(FORM_A, 11))
+            ctl.auras.player.HELPFUL[1] = nil -- the walk then drops it: a form aura is left to the form reads
+            ctl.now = 12
+            ctl.Fire("UNIT_AURA", "player")
+            poll(12)
+            assert.is_true(up(FORM_A, 12))
+        end
+    )
+
+    it(
+        "(b) keeps Cat through a powershift whose only form event reads no form, and reads Cat when the client does",
+        function()
+            startForms(2)
+            poll(10)
+            assert.is_true(up(FORM_B, 10))
+            ctl.form = 0 -- the cancel: Cat -> caster
+            cast(FORM_B, 11) -- -> Cat, the same frame (a powershift macro)
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            poll(11)
+            assert.is_true(up(FORM_B, 11))
+            ctl.form = 2 -- the client catches up a frame later, no event
+            poll(11.016)
+            assert.is_true(up(FORM_B, 11.016))
+            poll(12)
+            assert.is_true(up(FORM_B, 12))
+        end
+    )
+
+    it("(b) reads the drop after our cast's window when the client stays at no form and nothing proves Cat", function()
+        startForms(2)
+        poll(10)
+        ctl.form = 0
+        cast(FORM_B, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        poll(11)
+        assert.is_true(up(FORM_B, 11))
+        local t = 11 + I.SAME_FRAME + 0.01
+        poll(t)
+        assert.is_false(up(FORM_B, t))
+    end)
+
+    it(
+        "(b) keeps Cat after a powershift while a Cat-only ability answers usable against a stuck no-form read",
+        function()
+            startForms(2, true)
+            ctl.usable[SHRED] = { true, false }
+            poll(10)
+            ctl.form = 0
+            cast(FORM_B, 11)
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            for _, t in ipairs({ 11, 11.016, 11.2, 12 }) do
+                poll(t)
+                assert.is_true(up(FORM_B, t), tostring(t))
+            end
+        end
+    )
+
+    it("(c) a usable Bear-only ability proves Bear against a no-form read, within one poll", function()
+        startForms(0, true)
+        poll(10)
+        assert.is_false(up(FORM_A, 10))
+        ctl.usable[MAUL] = { true, false }
+        poll(10.1)
+        local rec = VS.Aura("player", FORM_A, 10.1)
+        assert.are.same({ math.huge, "observed" }, { rec.est, rec.basis })
+        assert.is_false(up(FORM_B, 10.1))
+    end)
+
+    it("(c) proves nothing from an ability short of power, from two forms at once, or against a named form", function()
+        startForms(0, true)
+        poll(10)
+        ctl.usable[MAUL] = { false, true } -- short: not a proof
+        poll(10.1)
+        assert.is_false(up(FORM_A, 10.1))
+        ctl.usable[MAUL], ctl.usable[SHRED] = { true, false }, { true, false } -- two forms: void
+        poll(10.2)
+        assert.is_false(up(FORM_A, 10.2))
+        assert.is_false(up(FORM_B, 10.2))
+        ctl.usable[SHRED], ctl.form = nil, 2 -- the client names Cat: Maul's answer does not beat it
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        poll(10.3)
+        assert.is_true(up(FORM_B, 10.3))
+        assert.is_false(up(FORM_A, 10.3))
+    end)
+
+    it(
+        "(d) logs no form Read per poll while nothing changes, nor at a form event whose answer did not change",
+        function()
+            startForms(1, true)
+            ctl.usable[MAUL] = { true, false }
+            poll(10)
+            local reads = 0
+            I.On(Obs.Read, function(o)
+                if o.c % I.AURA_STACK == I.ReadOf.Aura and (o.a == 1 or o.a == 2) then
+                    reads = reads + 1
+                end
+            end)
+            for k = 1, 5 do
+                poll(10 + k * 0.1)
+            end
+            ctl.now = 11
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            poll(11)
+            assert.are.equal(0, reads)
+            assert.is_true(up(FORM_A, 11))
+        end
+    )
+
+    it("(e) a real leave of form (cancelform) still reads down, once the form-only ability turns unusable", function()
+        startForms(1, true)
+        ctl.usable[MAUL] = { true, false }
+        poll(10)
+        assert.is_true(up(FORM_A, 10))
+        ctl.form, ctl.now = 0, 11
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        poll(11) -- the usability answer can trail the form by a poll (usable.shows)
+        ctl.usable[MAUL] = { false, false }
+        poll(11.1)
+        assert.is_false(up(FORM_A, 11.1))
+        assert.is_false(up(FORM_B, 11.1))
+    end)
+
+    it("(e) a leave of form with no form-only ability answering reads down at once", function()
+        startForms(1)
+        poll(10)
+        ctl.form, ctl.now = 0, 11
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        poll(11)
+        assert.is_false(up(FORM_A, 11))
+    end)
+
+    -- Review fix round 1 (L2037)
+    local CHARGE = 3003
+    it(
+        "(c) an ability usable in two forms (a choice `form`) is no proof: really Cat, low energy, client 0 reads no Bear",
+        function()
+            local d = def({ FORM_A, FORM_B }, warn)
+            d.abilities[2], d.abilityIds[2], d.abilitySlot[2] = { key = "bear" }, { FORM_A }, 0
+            d.abilities[3], d.abilityIds[3], d.abilitySlot[3] = { key = "charge", form = function() end }, { CHARGE }, 1
+            d.resources = { { key = "rage", type = 1, token = "RAGE", max = 100, rest = false } }
+            ctl.form = 2
+            start(d)
+            poll(10)
+            ctl.form = 0
+            ctl.usable[CHARGE] = { true, false } -- usable in Cat Form too
+            cast(FORM_B, 11)
+            ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+            for _, t in ipairs({ 11, 11.2, 12 }) do
+                poll(t)
+                assert.is_false(up(FORM_A, t), tostring(t))
+            end
+        end
+    )
+
+    it("(b) another cast inside our form cast's window does not end it", function()
+        startForms(2, true)
+        poll(10)
+        ctl.form = 0
+        cast(FORM_B, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        ctl.now = 11.02
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-b", SHRED)
+        poll(11.03)
+        assert.is_true(up(FORM_B, 11.03))
+    end)
+
+    it("(b) a tracked aura that is no form, cast inside our form cast's window, does not end it", function()
+        local d = def({ FORM_A, FORM_B, OTHER }, warn)
+        d.abilities[2], d.abilityIds[2], d.abilitySlot[2] = { key = "bear" }, { FORM_A }, 0
+        d.abilities[3], d.abilityIds[3], d.abilitySlot[3] = { key = "buff" }, { OTHER }, 0
+        ctl.form = 2
+        start(d)
+        poll(10)
+        ctl.form = 0
+        cast(FORM_B, 11)
+        ctl.Fire("UPDATE_SHAPESHIFT_FORM")
+        ctl.now = 11.02
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-c", OTHER)
+        poll(11.03)
+        assert.is_true(up(FORM_B, 11.03))
+    end)
+
+    it("(c) a usable answer that turns secret no longer proves its form", function()
+        startForms(0, true)
+        poll(10)
+        ctl.usable[MAUL] = { true, false }
+        poll(10.1)
+        assert.is_true(up(FORM_A, 10.1))
+        ctl.usable[MAUL] = { fake.SECRET, false }
+        poll(10.2)
+        assert.is_false(up(FORM_A, 10.2))
     end)
 
     -- C5: a player aura flagged `isStealthed` follows IsStealthed, read at the first poll and after UPDATE_STEALTH.

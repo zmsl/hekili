@@ -417,9 +417,10 @@ describe("Forever Druid", function()
                     "challenging_roar",
                     "enrage",
                     "frenzied_regeneration",
-                    "feral_charge",
                 },
             }
+            -- Feral Charge: a choice (usable in Cat Form too), so no form proof may name it (L2037)
+            assert.are.equal("function", type(a.feral_charge.form))
             for gate, keys in pairs(gates) do
                 for _, k in ipairs(keys) do
                     assert.are.same({ gate, nil }, { gate:match("_form$") and a[k].form or a[k].buff, a[k].nobuff }, k)

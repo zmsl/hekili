@@ -11,8 +11,10 @@ local S = I.Sources
 local Obs, ReadOf = VS.Obs, I.ReadOf
 local Plain, Stage, Direct, Note = S.Plain, S.Stage, S.Direct, S.Note
 
--- By ability index: the last usability answer reported (-1 none, 0 not, 1 usable, 2 short).
+-- By ability index: the last usability answer reported (-1 none, 0 not, 1 usable, 2 short). Poll 2 asks every spender
+-- each drain, so after it this is the drain's own answer; Sources/Forms.lua (poll 9) reads it as a form proof.
 local last = {}
+I.usableNow = last
 -- By slot: its maximum answered plain since the build (a read equal to the believed max is none logged, so the family's
 -- maxRead does not say it). A percent band is points only then (Bands.lua).
 I.maxPlain = {}
@@ -33,6 +35,7 @@ local function usability(api, t, onlyChanged, direct)
             local rawOk, rawShort = api.C_Spell.IsSpellUsable(A.qid[a]) -- secret: both tested with issecretvalue next
             if api.issecretvalue(rawOk) or api.issecretvalue(rawShort) then
                 Note("IsSpellUsable", "secret")
+                last[a] = -1 -- no answer this drain: a stale one must not stand as a form proof (L2037)
             else
                 local ok, short = Plain(api, rawOk), Plain(api, rawShort)
                 if ok ~= nil then
