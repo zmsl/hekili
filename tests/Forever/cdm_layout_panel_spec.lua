@@ -71,4 +71,13 @@ describe("the managed Cooldown Manager layout's panel glue", function()
         assert.are.same({ false }, { M.Pending() })
         assert.are.same({ "player" }, { M.Mode() })
     end)
+
+    it("words a pending restore as a restore, not as the manage", function()
+        local P, M = boot(nil)
+        M.Mode = function() return "pending", "reload" end
+        M.Pending = function() return true, "restore" end
+        assert.are.equal("Your own layout is written back. Reload to finish.", P.ModeText())
+        M.Pending = function() return true, "manage" end
+        assert.is_truthy(P.ModeText():find("Reload to switch to it", 1, true))
+    end)
 end)

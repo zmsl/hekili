@@ -451,6 +451,7 @@ L["The Cooldown Manager offers none of the auras Hekili reads for this priority:
 L["The layout write did not read back as written. Hekili tried to put back what was there."] = true
 L["Nothing to restore."] = true
 L["The Cooldown Manager's saved layouts cannot be read: nothing was changed."] = true
+L["Your own layout is written back. Reload to finish."] = true
 L["Update the Hekili layout"] = true
 L["Use the Hekili layout"] = true
 L["Let Hekili arrange the Cooldown Manager"] = true

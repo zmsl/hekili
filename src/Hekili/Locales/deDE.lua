@@ -460,6 +460,7 @@ L["The Cooldown Manager is not available."] = "Der Abklingzeitmanager ist nicht 
 -- L["The layout write did not read back as written. Hekili tried to put back what was there."] = ""
 -- L["Nothing to restore."] = ""
 -- L["The Cooldown Manager's saved layouts cannot be read: nothing was changed."] = ""
+-- L["Your own layout is written back. Reload to finish."] = ""
 -- L["Update the Hekili layout"] = ""
 -- L["Use the Hekili layout"] = ""
 -- L["Let Hekili arrange the Cooldown Manager"] = ""

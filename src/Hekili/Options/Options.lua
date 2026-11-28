@@ -3965,7 +3965,11 @@ found = true end
 
     -- The panel's mode line: the last refusal, else the mode's words, else nothing.
     local function CdmModeText()
-        return cdmErr or CDM_MODE[ CdmKey() ] or ""
+        local key = CdmKey()
+        if key == "pending:reload" and select( 2, CdmLayout.Pending() ) == "restore" then
+            return L["Your own layout is written back. Reload to finish."]
+        end
+        return cdmErr or CDM_MODE[ key ] or ""
     end
 
     local function CdmArrangeName()
