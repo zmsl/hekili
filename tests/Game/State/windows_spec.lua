@@ -205,6 +205,65 @@ describe("rotation windows (belief)", function()
             assert.are.same({ true, 7, 13, 0, 0 }, W("w"))
         end)
 
+        -- L138 (ENG-3 Part 3): a window on the client's usability flip (Warrior Revenge, Victory Rush, Overpower in its
+        -- stance; Rogue Riposte) whose answer stays true past the declared span (a second avoid or kill the client
+        -- counts): `reopen` opens it again once it is down, unless a verb (our cast) closed it, until it reads false
+        it("with reopen, a condition held true opens it again after its expiry and after combat end", function()
+            flagged("w", { reopen = true, close_on_false = true })
+            flagged("plain", {})
+            start()
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            on = true
+            drain(3)
+            drain(9) -- expired at 9, the condition still true: open again at once
+            assert.are.same({ true, 9, 15, 0, 0 }, W("w"))
+            assert.is_false(W("plain")[1])
+            ctl.now = 10
+            ctl.Fire("PLAYER_REGEN_ENABLED")
+            drain(10.1)
+            assert.are.same({ true, 10.1, 16.1, 0, 0 }, W("w"))
+            on = false
+            drain(11)
+            assert.is_false(W("w")[1])
+        end)
+
+        it(
+            "with reopen, a verb's close holds it down until the condition reads false, then a new edge opens it",
+            function()
+                flagged("w", { reopen = true })
+                register("w_closer", {
+                    id = OPENER,
+                    now = function()
+                        closeWindow("w")
+                    end,
+                })
+                start()
+                on = true
+                drain(3)
+                cast(OPENER, 4)
+                drain(5)
+                drain(10)
+                assert.is_false(W("w")[1]) -- the client still says yes after our cast: spent, not reopened
+                on = false
+                drain(11)
+                on = true
+                drain(12)
+                assert.are.same({ true, 12, 18, 0, 0 }, W("w"))
+            end
+        )
+
+        it("a verb's open stamped before the window's last verb close opens nothing (a late row)", function()
+            flagged("w", {})
+            start()
+            on = true
+            drain(3)
+            I.WindowClose("w", 5)
+            I.WindowOpen("w", 4.5) -- an avoid folded late, older than the cast that spent the window
+            assert.is_false(W("w")[1])
+            I.WindowOpen("w", 5.5)
+            assert.are.same({ true, 5.5, 11.5, 0, 0 }, W("w"))
+        end)
+
         -- Task 8a-5: a function duration's belief side (`now_duration`) runs in the now context at each open and counted
         -- refresh; the forecast's `duration` function is never run here
         it("evaluates now_duration at each open and counted refresh, in the now context", function()

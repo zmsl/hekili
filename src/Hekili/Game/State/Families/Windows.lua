@@ -41,6 +41,9 @@ local W = {
     maxDur = {}, -- 0: no cap
     maxRef = {}, -- -1: no cap
     cof = {}, -- close_on_false
+    reopen = {}, -- a held true opens it again once down (L138)
+    spent = {}, -- a verb closed it: no reopen until the evaluator reads false
+    closedAt = {}, -- the last verb close's time: an older verb open is refused
     steps = {}, -- ability indexes, or false
     nSteps = {},
     lastAt = {}, -- by ability index: its last step position in the window (0: not in it)
@@ -135,17 +138,21 @@ local function open(w, t)
     W.expiresAt[w] = e < cap and e or cap
 end
 
---- The `now` verbs (Families/Now.lua): open or close window `name` at t. Allocates nothing.
+--- The `now` verbs (Families/Now.lua): open or close window `name` at t. An open stamped before the window's last
+--- verb close opens nothing (a reaction's row folded late, older than the cast that spent the window). A verb close
+--- marks the window spent: `reopen` waits for the evaluator's next false. Allocates nothing.
 function I.WindowOpen(name, t)
     local w = W.byKey[name]
-    if w then
+    if w and t >= W.closedAt[w] then
         open(w, t)
+        W.spent[w] = W.spent[w] and not W.up[w]
     end
 end
-function I.WindowClose(name)
+function I.WindowClose(name, t)
     local w = W.byKey[name]
     if w and W.up[w] then
         close(w)
+        W.spent[w], W.closedAt[w] = true, t or W.closedAt[w]
     end
 end
 
@@ -206,7 +213,7 @@ function I.WindowCast(a, t)
 end
 
 --- Drain's windows step, after the fold (Sources/Sources.lua VS.Drain): the expiries at t, then each evaluator once at
---- t and its edge. Allocates nothing.
+--- t and its edge; with `reopen`, a held true opens a window that is down and not spent (L138). Allocates nothing.
 function I.RunWindows(t)
     for w = 1, W.n do
         if W.up[w] and lapsed(w, t) then
@@ -218,7 +225,10 @@ function I.RunWindows(t)
             W.raised[w] = not ok
             local was = W.last[w]
             W.last[w] = v
-            if v and not was then
+            if not v then
+                W.spent[w] = false
+            end
+            if v and (not was or W.reopen[w] and not W.up[w] and not W.spent[w]) then
                 open(w, t)
             elseif was and not v and W.cof[w] and W.up[w] then
                 close(w)
@@ -430,6 +440,8 @@ function declare(w, d, apl)
     W.maxDur[w] = type(d.max_duration) == "number" and d.max_duration or 0
     W.maxRef[w] = type(d.max_refresh) == "number" and d.max_refresh or -1
     W.cof[w] = d.close_on_false == true
+    W.reopen[w] = not apl and d.reopen == true
+    W.spent[w], W.closedAt[w] = false, -math.huge
     local steps = type(d.steps) == "table" and #d.steps > 0 and d.steps or false
     W.steps[w], W.nSteps[w] = steps, steps and #steps or 0
     local lastAt = W.lastAt[w] or {}
