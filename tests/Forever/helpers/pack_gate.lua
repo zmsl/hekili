@@ -1459,8 +1459,13 @@ M.ARM_FLOORS = {
         -- then harness-frames L1793 (5ee7dce0c; seeds 1-20 0.42 in both arms, 21 -> 22 flips): Arms 0.41 -> 0.43, the
         -- fights re-time from seed 10, every moved flip the L1783 stale class (no fact / stale) (integ5-trace-B-report.md
         -- moves 3 and 5)
+        -- then lane eng3-p3 (L138 windows; seeds 1-20 0.47 + 0.01, 17 -> 18 flips): seed 3 t 56.2 the weave's Overpower
+        -- is pressed inside the world's span (the dodge's own time; base pressed reckless_swings) and the fight re-times:
+        -- seed 3 t 80.0 reckless_swings > execute > reckless_swings and seed 4 t 12.4 sunder_armor > death_wish >
+        -- sunder_armor come (a band rising under the truth: the L1783 class), seed 4 t 54.4 whirlwind > reckless_swings >
+        -- whirlwind goes: Fury L60 0.45 -> 0.48
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
-        ["Fury L60"] = { flicker = 0.45, cause = { flicker = "L1783 + L1793" } },
+        ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L138" } },
         ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1791" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
