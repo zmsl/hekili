@@ -2026,7 +2026,8 @@ I.On(Obs.Usable, function(o, t, lag)
                     I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
                 end
             else
-                pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable)
+                -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
+                pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
             end
         end
     else
