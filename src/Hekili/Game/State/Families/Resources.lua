@@ -1480,10 +1480,11 @@ end
 
 -- (L1828) Whether a yes at c on slot r at t jumps the top: the believed top, plus the most regen since a fact last
 -- set it (R.topT: that regen counted twice, a slack for a learned rate under the truth), is still under c, so a gain
--- the belief has not booked came since. With no such fact, never. Allocates nothing.
+-- the belief has not booked came since. With no such fact, never; nor on a swing-paid slot (no regen slack: a yes over
+-- its top is a swing's rage the row has not booked yet, the swing branch's ground). Allocates nothing.
 local function jump(r, c, t)
     local from = R.topT[r]
-    if from <= NEG then
+    if from <= NEG or R.swing[r] > 0 then
         return false
     end
     local a, b, k = spans(r, from, t > from and t - from or 0)
