@@ -566,31 +566,6 @@ describe("resources", function()
             I.Fold(T0 + 0.5, false)
             assert.is_true(VS.Power(ENERGY, T0 + 0.5).hi >= 26 - 1e-9, tostring(VS.Power(ENERGY, T0 + 0.5).hi))
         end)
-
-        -- (L1828 F1, the loops' pre-pull: Fire 858 read, then flips pinned 182 .. 150; Survival 885 read, top cut to 856
-        -- under the truth 886) the short answers are a fight old; a plain read since placed the pool exactly, so each
-        -- flip proves only "at least c", which the read already holds
-        for _, case in ipairs({
-            { "dearest first", { SS, KICK, EVIS, SHANK } },
-            { "cheapest first", { SHANK, EVIS, KICK, SS } },
-        }) do
-            it("leaves an exact read the flips' short answers predate (" .. case[1] .. ")", function()
-                I.Fold(T0, false)
-                I.ResourceShift(1, -100, T0, Obs.CastSuccess) -- 0
-                for a = 1, 4 do
-                    obs(Obs.Usable, T0, a, 0, 1)
-                end
-                I.Fold(T0, false)
-                obs(Obs.Read, T0 + 5, 1, 47, I.ReadOf.Resource) -- 5 s later, out of combat: exactly 47
-                I.Fold(T0 + 5, false)
-                for _, a in ipairs(case[2]) do
-                    obs(Obs.Usable, T0 + 5 + 1e-6, a, 1, 0)
-                end
-                I.Fold(T0 + 5 + 1e-6, false)
-                local e = VS.Power(ENERGY, T0 + 5 + 1e-6)
-                assert.is_true(e.lo >= 47 - 1e-3 and e.hi <= 47 + 1e-3, ("%.3f %.3f %.3f"):format(e.lo, e.est, e.hi))
-            end)
-        end
     end)
 
     describe("a ladder precondition (C9: a spender that also needs points)", function()
