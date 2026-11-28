@@ -70,6 +70,8 @@ M.KNOWN_LOAD_NILS = {
     ["C_SpellBook.GetSpellBookItemInfo"] = "facade row absent on Forever (retail spellbook item API)",
     ["C_SpellBook.GetSpellBookSkillLineInfo"] = "facade row absent on Forever (retail spellbook tabs API)",
     ["C_Traits.GetNodeCost"] = "facade row absent on Forever (retail talent currency)",
+    ["C_CooldownViewer.GetLayoutData"] = "facade row the headless client lacks (the managed layout: the harness never opts in)",
+    ["C_CooldownViewer.SetLayoutData"] = "facade row the headless client lacks (the managed layout: the harness never opts in)",
     ["C_Traits.GetSubTreeInfo"] = "facade row absent on Forever (retail hero talents)",
     ["C_Traits.GetTreeCurrencyInfo"] = "facade row absent on Forever (retail talent currency)",
 }
