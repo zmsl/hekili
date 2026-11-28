@@ -137,6 +137,10 @@ function M.load()
     for _, call in ipairs(reg.RegisterReaction or {}) do
         w.reactions[call[1]] = call[2]
     end
+    w.windows = {} -- RegisterWindow's records by name
+    for _, call in ipairs(reg.RegisterWindow or {}) do
+        w.windows[call[1]] = call[2]
+    end
     w.talents = reg.RegisterTalents and reg.RegisterTalents[1][1]
     w.resource = reg.RegisterResource and reg.RegisterResource[1]
     w.events = {}
@@ -226,6 +230,14 @@ function M.env(w)
     end
     function e.setDistance() end
     function e.interrupt() end
+    e.window = default({ up = false, remains = 0 }) -- every window down unless a test sets one
+    e.opened, e.closed = {}, {} -- the window verbs (openWindow / closeWindow), by name in call order
+    function e.openWindow(name)
+        table.insert(e.opened, name)
+    end
+    function e.closeWindow(name)
+        table.insert(e.closed, name)
+    end
     for k, f in pairs(w.funcs) do
         e[k] = setfenv(f, e)
     end

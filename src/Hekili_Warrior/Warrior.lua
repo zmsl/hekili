@@ -894,52 +894,76 @@ end
 -- generates from the DB2 (its log charges it), not wowsims's own logic.
 local IMPROVED_EXECUTE = { [0] = 0, 3, 5 }
 
--- The reactive windows from the combat log, as Classic models them (origin/classic:Classic/Warrior.lua:400-456): our
--- dodged swing or ability opens Overpower's, a dodge, parry or block on us opens Revenge's. A partly blocked swing on
--- us (SWING_DAMAGE, blocked slot 16 > 0) opens it too, as in game and in wowsims (sim/warrior/revenge.go:31, any
--- OutcomeBlock; sim/core/spell_outcome.go:745 flags a block whatever damage is left). On Forever the rows come from
--- the belief's event facade (docs/superpowers/specs/2026-10-15-virtualstate-event-facade.md §6).
-local enemy_revenge_trigger, enemy_dodged, enemy_dodged_target = 0, 0, nil
-local last_overpower = 0
-local misses = { DODGE = true, PARRY = true, BLOCK = true }
-local overpower_ids = {}
-for _, id in ipairs(OVERPOWER) do
-    overpower_ids[id] = true
+-- The reactive spans (L138): belief windows (Families/Windows.lua), so the forecast sees them (the sim's window copy)
+-- and nothing of them lives here. The client's usability flip is the truth where it can answer (the engine's rule,
+-- Spec.lua RegisterReaction); the outcome reactions time the span from its row (the row's own time: a held avoid's row
+-- arrives late, R46) and open what the flip cannot show. `reopen`: a flip still true past the span (a second avoid,
+-- kill or proc the client counts) opens it again, unless our cast spent it. These functions run in the belief's `now`
+-- context.
+
+-- Overpower's window (1282733, 5 s from our dodged swing or strike; Bloodthrill's proc opens it too). The client answers
+-- only in Battle Stance: its plain no there is the truth; its short-of-rage answer tells nothing (the window's second
+-- cost row, see usableNow). Out of the stance the dodge reaction alone opens it, as Fury's weave needs. A target change
+-- ends it (its dodge was on that target, as Classic's origin/classic:Classic/Warrior.lua:400-456).
+local function overpowerSeen()
+    local r = knownRank(OVERPOWER)
+    if r == 0 then
+        return false
+    end
+    local usable, short = IsSpellUsable(OVERPOWER[r])
+    if clientInBattle() and usable == true then
+        return true
+    elseif clientInBattle() and short ~= true then
+        return false
+    end
+    return window.overpower.up -- no answer: the window holds as it is
+end
+spec:RegisterWindow("overpower", {
+    evaluator = overpowerSeen,
+    duration = 5,
+    close_on_false = true,
+    reopen = true,
+    reset_on_target_change = true,
+})
+-- A dodge row can be another player's credited to our cast: in Battle Stance the client's plain no refuses it.
+spec:RegisterReaction("overpower_dodge", {
+    who = "target",
+    outcome = "dodge",
+    now = function()
+        local r = knownRank(OVERPOWER)
+        if r == 0 then
+            return
+        end
+        local usable, short = IsSpellUsable(OVERPOWER[r])
+        if not clientInBattle() or usable == true or short == true then
+            closeWindow("overpower") -- the newest dodge restarts it, from its row
+            openWindow("overpower")
+        end
+    end,
+})
+
+-- Revenge's window (Defensive State 5302, 5 s from a dodge, parry or block on us; a partly blocked swing too, as in game
+-- and in wowsims, sim/warrior/revenge.go:31: the reaction's `block` covers BLOCKED): usable, or short only of rage.
+local function revengeSeen()
+    return reactive(REVENGE)
+end
+spec:RegisterWindow("revenge", { evaluator = revengeSeen, duration = 5, close_on_false = true, reopen = true })
+local function revengeAvoid()
+    if reactive(REVENGE) then
+        closeWindow("revenge") -- the newest avoid restarts it, from its row
+        openWindow("revenge")
+    end
+end
+for _, outcome in ipairs({ "dodge", "parry", "block" }) do
+    spec:RegisterReaction("revenge_" .. outcome, { who = "player", outcome = outcome, now = revengeAvoid })
 end
 
-spec:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED", function()
-    local rowT, subtype, _, sourceGUID, _, _, _, destGUID, _, _, _, actionType, _, _, spellMissType, blocked =
-        CombatLogGetCurrentEventInfo()
-
-    if
-        sourceGUID == state.GUID
-        and subtype:match("_MISSED$")
-        and (actionType == "DODGE" or spellMissType == "DODGE")
-    then
-        enemy_dodged = rowT -- the row's own time: a held avoid's row arrives late (R46), its dodge is still this old
-        enemy_dodged_target = destGUID
-    elseif
-        destGUID == state.GUID
-        and (
-            (subtype:match("_MISSED$") and misses[actionType])
-            or (subtype == "SWING_DAMAGE" and type(blocked) == "number" and blocked > 0)
-        )
-    then
-        enemy_revenge_trigger = GetTime()
-    elseif sourceGUID == state.GUID and subtype == "SPELL_CAST_SUCCESS" and overpower_ids[actionType] then
-        last_overpower = rowT
-    end
-end)
-
--- Victorious has no plain kill row: IsSpellUsable ignores the cooldown, so its false->true flip is the kill.
-local victorious_at, victory_usable = 0, false
-spec:RegisterEvent("SPELL_UPDATE_USABLE", function()
-    local u = reactive(VICTORY_RUSH)
-    if u ~= victory_usable then
-        victory_usable = u
-        victorious_at = u and GetTime() or 0
-    end
-end)
+-- Victory Rush's window (Victorious 402975, 20 s from a kill that yields XP or honor): IsSpellUsable ignores the
+-- cooldown, so its flip is the kill. It outlasts combat (mob to mob): `reopen` opens it again after combat end.
+local function victorySeen()
+    return reactive(VICTORY_RUSH)
+end
+spec:RegisterWindow("victory_rush", { evaluator = victorySeen, duration = 20, close_on_false = true, reopen = true })
 
 spec:RegisterHook("reset_precast", function()
     -- The stance comes from the belief's Forms source (Game/State/Sources/Forms.lua) through the aura walk.
@@ -964,36 +988,18 @@ spec:RegisterHook("reset_precast", function()
         end
     end
 
+    -- The windows above as the auras the priorities and the Cooldown Manager name (the translator maps 1282733, 5302 /
+    -- 25288 and 402975 to them), with the belief's expiry: the forecast refuses past it.
+    -- shortcut: mirrored, not read as window.<name>; upgrade when the Warrior re-pin regenerates its priorities (RP-WAR)
     if now == query_time then
-        if knownRank(OVERPOWER) > 0 then
-            if
-                enemy_dodged > 0
-                and query_time - enemy_dodged < 6
-                and target.unit == enemy_dodged_target
-                and enemy_dodged > last_overpower -- a dodge after our last Overpower (an earlier one was spent)
-                -- a dodge row can be another player's: in its stance the client's yes opens the window; out of it the client
-                -- says no either way, and Fury's stance weave needs the window to swap
-                and (usableNow(OVERPOWER) or not clientInBattle())
-            then
-                applyBuff("overpower_ready", enemy_dodged + 5 - now)
-            elseif usableNow(OVERPOWER) then
-                applyBuff("overpower_ready")
-            end
+        if window.overpower.up then
+            applyBuff("overpower_ready", window.overpower.remains)
         end
-        if reactive(REVENGE) then
-            if enemy_revenge_trigger > 0 and now - enemy_revenge_trigger < 5 then
-                applyBuff("revenge_usable", enemy_revenge_trigger + 5 - now)
-            else
-                applyBuff("revenge_usable")
-            end
+        if window.revenge.up then
+            applyBuff("revenge_usable", window.revenge.remains)
         end
-        -- With an expiry the sim knows the window's end ahead: Victory Rush is refused past it.
-        if reactive(VICTORY_RUSH) then
-            if victorious_at > 0 and now - victorious_at < 20 then
-                applyBuff("victorious", victorious_at + 20 - now)
-            else
-                applyBuff("victorious")
-            end
+        if window.victory_rush.up then
+            applyBuff("victorious", window.victory_rush.remains)
         end
     end
 end)
@@ -1715,7 +1721,7 @@ spec:RegisterAbilities({
         end,
 
         now = function()
-            removeBuff("overpower_ready")
+            closeWindow("overpower") -- the cast spends the window (L138)
         end,
 
         handler = function()
@@ -2159,9 +2165,9 @@ spec:RegisterAbilities({
             return buff.victorious.up, "only usable after a kill"
         end,
 
-        -- what the cast did to the now-state, in the belief's context (spec §12a)
+        -- what the cast did to the now-state, in the belief's context (spec §12a): the cast spends the window (L138)
         now = function()
-            removeBuff("victorious")
+            closeWindow("victory_rush")
         end,
 
         handler = function()
