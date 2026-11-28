@@ -554,6 +554,18 @@ describe("resources", function()
             local e = VS.Power(ENERGY, T0 + 0.5)
             assert.are.same({ 25, 25 }, { e.lo, e.est })
         end)
+
+        -- the crossing came at most 0.1 s ago: the truth is 25 to 26 at 10/s; an exact pin measures at the cost, but its
+        -- top must hold that regen (belief-range-is-a-range: the rogue replays' hi-under polls, 0.04-1 under)
+        it("keeps the regen since the short answer under an exact crossing's top", function()
+            I.Fold(T0, false)
+            I.ResourceShift(1, -80, T0, Obs.CastSuccess)
+            obs(Obs.Usable, T0 + 0.4, KICK, 0, 1)
+            I.Fold(T0 + 0.4, false)
+            obs(Obs.Usable, T0 + 0.5, KICK, 1, 0)
+            I.Fold(T0 + 0.5, false)
+            assert.is_true(VS.Power(ENERGY, T0 + 0.5).hi >= 26 - 1e-9, tostring(VS.Power(ENERGY, T0 + 0.5).hi))
+        end)
     end)
 
     describe("a ladder precondition (C9: a spender that also needs points)", function()
