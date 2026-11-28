@@ -72,7 +72,7 @@ describe("the ticket pool", function()
             local c, s = pair()
             T.Hold(s, c, 10.03, 12)
             assert.are.same({ c, 10.03, 12 }, { T.claimRival[s], T.claimRowT[s], T.claimRule[s] })
-            assert.are.same({ c, 10.03 }, { T.Release(s) })
+            assert.are.same({ c, 10.03, 1, 1 }, { T.Release(s) }) -- (L1304 A) candidates and pass: 1, 1 by default
             assert.are.same({ 0, 0 }, { T.Release(s) })
             assert.are.equal(0, T.claimRival[s])
         end)
@@ -772,6 +772,31 @@ describe("the ticket pool", function()
                     "cast_avoid_wide>swing_owes_row>credit_swing>=swing1>swing_score>credit_swing>=swing1>give_back>=cast",
                     rt.chain("give_back")
                 )
+            end)
+
+            -- (L1304 (A)) the give-back paid with one candidate, so with two casts' bands holding the avoid (the latest
+            -- among them) it undid a cast the pass-2/3 payment would have held divergent (spec 4.2)
+            it("goes back divergent when a second cast, the latest, also took the avoid (L1304 A)", function()
+                ctl.now = 50
+                ctl.damage = { 40, 50, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff"
+                I.Build(fs.def(c), 1)
+                ctl.now = 59.749
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                mh = T.lastSwing[1]
+                ctl.now = 60.4
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.now = 60.42
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+                ctl.now = 60.48 -- past both casts' frames
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1)
+                assert.are.same({ T.PROV, 0 }, { T.state[mh], count(VS.Obs.Avoided) })
+                local d0 = T.divergent
+                ctl.now = 60.55
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1)
+                assert.are.same({ 1, 0, d0 + 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.divergent })
             end)
 
             -- fix round 1 I1: a row held on a committed instant (fix A) is scored at its own time, so the tie may give it
