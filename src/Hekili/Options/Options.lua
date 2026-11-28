@@ -3870,7 +3870,7 @@ found = true end
         [ "player:check-failed" ] = L["The Hekili layout did not take after the reload: your own layout is in use."],
         [ "player:restore-failed" ] = L["The restore did not take: the Hekili layout came back after the reload. Restore again."],
     }
-    -- One chat line, only when a load or an event makes it worse, never twice for the same state.
+    -- One chat line, only when a load or an event makes it worse, never twice for the same mode.
     local CDM_WORSE = { [ "drift:switched" ] = true, [ "drift:deleted" ] = true, [ "drift:cdm-off" ] = true,
         [ "player:check-failed" ] = true, [ "player:restore-failed" ] = true }
     local CDM_ERR = {
