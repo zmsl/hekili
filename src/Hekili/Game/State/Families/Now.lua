@@ -1337,8 +1337,8 @@ end
 -- each record its `now` wrote re-opens at t, its expiry and stacks kept (as F4b's light re-opens one, L1810). Allocates
 -- nothing.
 local function reopen(t)
-    for k = 1, I.curSwapN == undoSwap and undoN or 0 do
-        local j = undoJ[k]
+    for k = 1, I.curSwapN == C.swap and C.n or 0 do
+        local j = C.j[k]
         local rec, st = VS.Aura("target", auraSpell[j], t)
         if rec and rec.est > t then
             I.AuraModel(2, j, t, rec.est, st or 1, t, Obs.Landed, true)
