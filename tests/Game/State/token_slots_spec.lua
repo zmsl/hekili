@@ -1007,6 +1007,57 @@ describe("token-keyed target memory (lane T2m)", function()
             end
         end)
 
+        -- The tab template (refactor Pr-4, lane 10): the cast record's aim under a tab, then the cast's own dodge row.
+        -- Pinned to TODAY's answers (identical lane): where they read as defects (a dodged cast's debuff kept on its
+        -- mob) the fix needs the aimed unit on the record (ledger L1790), not this lane.
+        local function dodge(t)
+            I.Sources.Direct(Obs.Avoided, t, I.ab.bySpell[fs.SPENDER_C], 12, I.HitKind.DODGE)
+            fold(t + 0.02)
+        end
+        it("tab template, tab mid-cast: the pinned write journals nothing, the dodge undoes neither mob", function()
+            for _, w in ipairs(WORLDS) do
+                start(w, 2, nil, hard)
+                tab(1, 10)
+                sent(10.5)
+                tab(2, 11)
+                success(12)
+                dodge(12.2)
+                assert.are.same({ "down", 1 }, { est(12.3) or "down", I.avoidsRun }, w)
+                tab(1, 13)
+                near(27, est(13.1), w) -- today: the dodged cast's debuff stays on the mob it was SENT at
+            end
+        end)
+        it("tab template, tab before impact: the dodge after the tab leaves the cast's mob its debuff", function()
+            for _, w in ipairs(WORLDS) do
+                start(w, 2, nil, hard)
+                tab(1, 10)
+                success(12)
+                tab(2, 12.1)
+                dodge(12.2)
+                assert.are.same({ "down", 1 }, { est(12.3) or "down", I.avoidsRun }, w)
+                tab(1, 13)
+                near(27, est(13.1), w) -- today: another target since the cast, so nothing is undone
+            end
+        end)
+        it("tab template, tab away and back in one frame: the swap moved, so the dodge undoes nothing", function()
+            for _, w in ipairs(WORLDS) do
+                start(w, 2, nil, hard)
+                tab(1, 10)
+                success(12)
+                ctl.now = 12.1
+                ctl.guid.target = w == "token" and fake.SECRET or "Creature-2"
+                ctl.unitIs.target = w == "token" and "nameplate2" or nil
+                ctl.Fire("PLAYER_TARGET_CHANGED")
+                ctl.guid.target = w == "token" and fake.SECRET or "Creature-1"
+                ctl.unitIs.target = w == "token" and "nameplate1" or nil
+                ctl.Fire("PLAYER_TARGET_CHANGED")
+                fold(12.15)
+                dodge(12.2)
+                assert.are.equal(1, I.avoidsRun, w)
+                near(27, est(12.3), w) -- today: back on the cast's mob, but the swap serial moved twice
+            end
+        end)
+
         it("a tab back before the success: on the target, as with no tab (both worlds)", function()
             for _, w in ipairs(WORLDS) do
                 start(w, 2, nil, hard)
