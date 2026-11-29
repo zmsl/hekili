@@ -163,6 +163,31 @@ describe("the UI kit controls, headless", function()
         AceGUI:Release(c)
         c = AceGUI:Create("HekiliKitCard")
         assert.is_nil(c.action or c.rawTitle)
+
+        local page = AceGUI:Create("HekiliKitPage")
+        local g2 = AceGUI:Create("HekiliKitToggle")
+        page:AddChild(g2)
+        assert.are.equal(page, g2.parent)
+        AceGUI:Release(page)
+        local g3 = AceGUI:Create("HekiliKitToggle")
+        assert.are.equal(g2, g3)
+        assert.is_nil(g3.parent) -- a pooled control never reads its old tree
+    end)
+
+    it("marks the kit ancestors dirty when a paused inner container changes", function()
+        local page = AceGUI:Create("HekiliKitPage")
+        local card = AceGUI:Create("HekiliKitCard")
+        page:AddChild(card)
+        page:SetWidth(600)
+        local h0 = page.frame.height
+        local n0 = K.passes
+        card:PauseLayout()
+        card:AddChild(AceGUI:Create("HekiliKitToggle"))
+        card:AddChild(AceGUI:Create("HekiliKitToggle"))
+        card:ResumeLayout()
+        page:DoLayout()
+        assert.are.equal(1, K.passes - n0)
+        AceGUI:Release(page)
     end)
 
     it("commits a slider on release and Enter only, clamped and snapped, firing once per change", function()
@@ -172,6 +197,10 @@ describe("the UI kit controls, headless", function()
         s:SetCallback("OnValueChanged", function(_, _, v)
             fired[#fired + 1] = v
         end)
+        s:CommitText("0,5")
+        s:CommitText(".5")
+        assert.are.same({ 0.5 }, fired) -- the second equals the first: no change, no second fire
+        fired = {}
         s:Commit(3.3)
         s:Commit(3.5) -- the same value after snapping: nothing fires
         s:CommitText("99 s")
@@ -284,7 +313,7 @@ describe("the UI kit controls, headless", function()
             page:DoLayout() -- nothing changed
             assert.are.equal(0, K.passes - n0)
             page:AddChild(AceGUI:Create("HekiliKitDivider"))
-            assert.is_true(K.passes - n0 >= 1) -- a new child is a change
+            assert.are.equal(1, K.passes - n0) -- a new child is a change
             n0 = K.passes
             page:ReleaseChildren()
             page:DoLayout()
@@ -293,6 +322,98 @@ describe("the UI kit controls, headless", function()
             assert.are.same({}, H.errors)
         end
     )
+
+    it("works as a dialogControl on real AceConfig toggle, range, select and multiselect options", function()
+        local reg = H.env.LibStub("AceConfigRegistry-3.0")
+        local ACD = H.env.LibStub("AceConfigDialog-3.0")
+        local db = { t = true, r = 0.25, s = "b", m = { x = true, y = false } }
+        local function get(info)
+            local v = db[info[#info]]
+            return v
+        end
+        reg:RegisterOptionsTable("HekiliKitFieldTest", {
+            type = "group",
+            get = get,
+            set = function(info, v)
+                db[info[#info]] = v
+            end,
+            args = {
+                t = {
+                    type = "toggle",
+                    name = "T",
+                    desc = "inline words",
+                    descStyle = "inline",
+                    tristate = true,
+                    image = "Interface\\Icons\\INV_Misc_QuestionMark",
+                    dialogControl = "HekiliKitToggle",
+                    order = 1,
+                },
+                r = {
+                    type = "range",
+                    name = "R",
+                    min = 0,
+                    max = 1,
+                    step = 0.05,
+                    isPercent = true,
+                    dialogControl = "HekiliKitSlider",
+                    order = 2,
+                },
+                s = {
+                    type = "select",
+                    name = "S",
+                    values = { a = "A", b = "B" },
+                    dialogControl = "HekiliKitChoice",
+                    order = 3,
+                },
+                m = {
+                    type = "multiselect",
+                    name = "M",
+                    values = { x = "X", y = "Y" },
+                    get = function(_, key)
+                        return db.m[key]
+                    end,
+                    set = function(_, key, v)
+                        db.m[key] = v
+                    end,
+                    dialogControl = "HekiliKitChoice",
+                    order = 4,
+                },
+            },
+        })
+        ACD:Open("HekiliKitFieldTest")
+        local found = {}
+        local function find(w)
+            if w.type and w.type:find("^HekiliKit") then
+                found[w.type] = w
+            end
+            for _, c in ipairs(w.children or {}) do
+                find(c)
+            end
+        end
+        find(ACD.OpenFrames.HekiliKitFieldTest)
+        local tog, sl, ch = found.HekiliKitToggle, found.HekiliKitSlider, found.HekiliKitChoice
+        assert.is_truthy(tog and sl and ch)
+        assert.is_true(tog.tri)
+        assert.are.equal("inline words", tog.desc)
+        assert.are.equal("0.25", tostring(sl:GetValue()))
+        assert.are.equal("25%", sl:Display(0.25))
+        for _, w in ipairs({ tog, sl, ch }) do
+            w:Fire("OnEnter")
+            w:Fire("OnLeave")
+        end
+        tog:Fire("OnValueChanged", false)
+        assert.is_false(db.t)
+        sl:Commit(0.5)
+        assert.are.equal(0.5, db.r)
+        local fin
+        tog.LayoutFinished = function(_, w, h)
+            fin = { w, h }
+        end
+        tog:KitPlace(300, 24)
+        assert.are.same({ 300, 24 }, fin)
+        ACD:Close("HekiliKitFieldTest")
+        assert.are.same({}, H.errors)
+    end)
 
     it("builds the gallery, soaks it without growing the pools, and releases everything on close", function()
         local before = live()

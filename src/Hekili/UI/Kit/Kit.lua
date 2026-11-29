@@ -34,15 +34,21 @@ function K.PixelSize(frame)
     end
 end
 
---- Marks `w` and its kit ancestors stale and lays the tree out again from its root, unless the root is paused, already
---- laying out, or has no width yet (it lays out when the host gives it one).
-function K.RequestLayout(w)
+--- Marks `w` and its kit ancestors stale (no layout); returns the root.
+function K.MarkUp(w)
     w.dirty = true
     local root = w
     while root.parent and root.parent.kit do
         root = root.parent
         root.dirty = true
     end
+    return root
+end
+
+--- Marks `w` and its kit ancestors stale and lays the tree out again from its root, unless the root is paused, already
+--- laying out, or has no width yet (it lays out when the host gives it one).
+function K.RequestLayout(w)
+    local root = K.MarkUp(w)
     if root.LayoutPaused or root.inLayout or not root.layoutWidth then
         return
     end
@@ -162,9 +168,17 @@ function Base:KitPlace(w, h)
     f.width, f.height = w, h
     self:Arrange(w, h)
     self:DrawOutline(w, h)
+    self:Finished(w, h)
 end
 
 function Base:Arrange() end
+
+--- AceGUI's LayoutFinished(width, height), as the stock layouts call it on a container once it is laid out.
+function Base:Finished(w, h)
+    if self.LayoutFinished then
+        self:LayoutFinished(w, h)
+    end
+end
 
 local OUTLINE = { container = "link", field = "advanced", widget = "gold" }
 
@@ -207,6 +221,7 @@ local function layoutPass(self)
     local h = self:CachedMeasure(w)
     self:Arrange(w, h)
     self:DrawOutline(w, h)
+    self:Finished(w, h)
     return h
 end
 
@@ -251,6 +266,7 @@ function Base:OnHeightSet() end
 function Base:KitAcquire()
     K.live[self.type] = (K.live[self.type] or 0) + 1
     self.style = self.baseStyle
+    self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
     self.layoutWidth, self.lastH, self.inLayout, self.solvedW = nil, nil, false, nil
     self.LayoutPaused = nil
@@ -312,17 +328,17 @@ function Container:LayoutKids()
 end
 
 function Container:AddChild(...)
-    self.dirty = true
+    K.MarkUp(self) -- the ancestors too: a paused inner container's change still shows when only the page is laid out
     return AceGUI.WidgetContainerBase.AddChild(self, ...)
 end
 
 function Container:AddChildren(...)
-    self.dirty = true
+    K.MarkUp(self) -- the ancestors too: a paused inner container's change still shows when only the page is laid out
     return AceGUI.WidgetContainerBase.AddChildren(self, ...)
 end
 
 function Container:ReleaseChildren()
-    self.dirty = true
+    K.MarkUp(self) -- the ancestors too: a paused inner container's change still shows when only the page is laid out
     return AceGUI.WidgetContainerBase.ReleaseChildren(self)
 end
 
@@ -336,7 +352,7 @@ end
 function Container:MinWidth()
     local s, kids = self.style, self:LayoutKids()
     local pt = K.Edges(s.padding, self.edgeScratch)
-    local bw = s.border and s.border.size or 0
+    local bw = s.border and s.border.size * (K.px or 1) or 0 -- pixels, as the solver counts them
     local gap = type(s.gap) == "table" and K.Space(s.gap.column) or K.Space(s.gap)
     local sum, widest = 0, 0
     for i, e in ipairs(kids) do
@@ -427,7 +443,7 @@ function K.NewContainer(typeName, kind, defaultStyle, methods)
         frame = frame,
         content = frame,
         defaultStyle = defaultStyle,
-        baseStyle = K.MergeStyle(defaultStyle),
+        baseStyle = K.MergeStyle(nil, defaultStyle), -- validates the defaults
         rects = {},
         kids = {},
         kidWidgets = {},
@@ -450,7 +466,7 @@ function K.NewWidget(typeName, defaultStyle, methods)
         kitKind = "widget",
         frame = frame,
         defaultStyle = defaultStyle,
-        baseStyle = K.MergeStyle(defaultStyle),
+        baseStyle = K.MergeStyle(nil, defaultStyle), -- validates the defaults
     }
     mixin(widget, Base, methods)
     AceGUI:RegisterAsWidget(widget)
@@ -476,6 +492,7 @@ end
 
 local scale = CreateFrame("Frame")
 scale:RegisterEvent("UI_SCALE_CHANGED")
+scale:RegisterEvent("DISPLAY_SIZE_CHANGED") -- the pixel factor follows the physical height too
 scale:SetScript("OnEvent", function()
     if next(roots) then
         K.RelayoutAll()

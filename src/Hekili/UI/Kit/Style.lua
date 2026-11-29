@@ -63,6 +63,20 @@ local function oneOf(...)
     end
 end
 
+-- True when table `t` holds no key besides `...` (a misspelt sub-key is an error, not a silent no-op).
+local function onlyKeys(t, ...)
+    local ok = {}
+    for i = 1, select("#", ...) do
+        ok[select(i, ...)] = true
+    end
+    for k in pairs(t) do
+        if not ok[k] then
+            return false
+        end
+    end
+    return true
+end
+
 -- One check per built key: nil when the value is good, else the message.
 local CHECK = {
     layout = oneOf("stack", "grid"),
@@ -76,6 +90,9 @@ local CHECK = {
     end,
     gap = function(key, v)
         if type(v) == "table" then
+            if not onlyKeys(v, "row", "column") then
+                return key .. " must be { row = space, column = space }"
+            end
             if not (isSpace(v.row or 0) and isSpace(v.column or 0)) then
                 return key .. " must be { row = space, column = space }"
             end
@@ -85,7 +102,7 @@ local CHECK = {
     end,
     columns = function(key, v)
         if type(v) == "table" then
-            if not (type(v.minWidth) == "number" and v.minWidth > 0) then
+            if not (onlyKeys(v, "minWidth") and type(v.minWidth) == "number" and v.minWidth > 0) then
                 return key .. " must be a whole number >= 1 or { minWidth = n > 0 }"
             end
         elseif not (type(v) == "number" and v >= 1 and v == floor(v)) then
@@ -106,7 +123,7 @@ local CHECK = {
         if v == false then
             return
         end
-        if type(v) ~= "table" or not (type(v.size) == "number" and v.size >= 0) then
+        if type(v) ~= "table" or not onlyKeys(v, "size", "color") or not (type(v.size) == "number" and v.size >= 0) then
             return key .. " must be false or { size = n >= 0, color = token }"
         end
         if not K.Theme.color[v.color] then

@@ -309,7 +309,7 @@ function build()
     page:DoLayout()
     local ms = debugprofilestop() - t0
     gallery.readout:SetText(
-        format("build + layout %.1f ms, %d kit controls live, page %d wide", ms, live(), state.width)
+        format("build + layout %.1f ms, %d layout passes so far, %d kit controls live, page %d wide", ms, K.passes, live(), state.width)
     )
     return ms
 end

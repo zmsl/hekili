@@ -184,7 +184,7 @@ register("HekiliKitCard", function()
             local left, top = bw + pad[4], bw + pad[1]
             at(self.title, self.frame, left, top)
             self.title:SetWidth(max(1, self.inner - (self.aw > 0 and self.aw + GAP or 0)))
-            at(self.blurb, self.frame, left, top + self.head + K.Space("s"))
+            at(self.blurb, self.frame, left, top + self.head + (self.head > 0 and K.Space("s") or 0))
             self.blurb:SetWidth(max(1, self.inner))
             local a = self.action
             if a then
@@ -276,11 +276,17 @@ register("HekiliKitButton", function()
     return K.NewContainer("HekiliKitButton", "widget", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.raw = nil
+            self.raw, self.tw = nil, nil
             self:PauseLayout()
             local b = AceGUI:Create("Button")
             b:SetCallback("OnClick", function()
                 self:Fire("OnClick")
+            end)
+            b:SetCallback("OnEnter", function()
+                self:Fire("OnEnter")
+            end)
+            b:SetCallback("OnLeave", function()
+                self:Fire("OnLeave")
             end)
             self:AddChild(b)
             self.button = b
@@ -288,11 +294,13 @@ register("HekiliKitButton", function()
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.button, self.raw = nil, nil -- the stock button went back to its pool with our children
+            self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
         end,
         SetText = function(self, text)
             self.raw = text
-            self.button:SetText((Resolve(text, self)))
+            local shown = Resolve(text, self)
+            self.button:SetText(shown)
+            self.tw = K.TextWidth(shown, "GameFontNormal") + 24 -- measured once, not on every pass
             K.RequestLayout(self)
         end,
         SetDisabled = function(self, disabled)
@@ -305,7 +313,7 @@ register("HekiliKitButton", function()
             return 24
         end,
         MinWidth = function(self)
-            return K.TextWidth((Resolve(self.raw)), "GameFontNormal") + 24
+            return self.tw or 24
         end,
         Arrange = function(self, width, height)
             local f = self.button.frame
@@ -390,6 +398,17 @@ function Field:ShowTooltip()
     GameTooltip:Show()
 end
 
+--- The kit's tooltip, then AceGUI's OnEnter/OnLeave (AceConfigDialog shows its own tooltip from them).
+function Field:HoverIn()
+    self:ShowTooltip()
+    self:Fire("OnEnter")
+end
+
+function Field:HoverOut()
+    self:HideTooltip()
+    self:Fire("OnLeave")
+end
+
 function Field:HideTooltip()
     if GameTooltip:GetOwner() == self.frame then
         GameTooltip:Hide()
@@ -423,10 +442,10 @@ end
 -- Hooks a stock leaf's hover to the field's tooltip.
 local function hover(self, leaf)
     leaf:SetCallback("OnEnter", function()
-        self:ShowTooltip()
+        self:HoverIn()
     end)
     leaf:SetCallback("OnLeave", function()
-        self:HideTooltip()
+        self:HoverOut()
     end)
 end
 
@@ -442,10 +461,10 @@ local function newField(typeName, methods)
     w.edge:Hide()
     w.frame:EnableMouse(true)
     w.frame:SetScript("OnEnter", function()
-        w:ShowTooltip()
+        w:HoverIn()
     end)
     w.frame:SetScript("OnLeave", function()
-        w:HideTooltip()
+        w:HoverOut()
     end)
     return w
 end
@@ -453,16 +472,18 @@ end
 -- Toggle: the stock CheckBox (no label of its own) and the kit's wrapping label --------------------------------------
 
 register("HekiliKitToggle", function()
-    return newField("HekiliKitToggle", {
+    local w = newField("HekiliKitToggle", {
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.value = false
+            self.value, self.tri, self.desc, self.image = false, false, nil, nil
+            self.descFs:SetText("")
+            self.imageTex:Hide()
             self:PauseLayout()
             local cb = AceGUI:Create("CheckBox")
             cb:SetLabel("")
             cb:SetCallback("OnValueChanged", function(_, _, v)
-                self.value = v and true or false
+                self.value = self:Coerce(v)
                 self:Fire("OnValueChanged", self.value)
             end)
             hover(self, cb)
@@ -475,9 +496,45 @@ register("HekiliKitToggle", function()
             self:KitRelease()
             self.cb = nil
         end,
+        --- A tri-state toggle keeps nil as its third value.
+        Coerce = function(self, v)
+            if self.tri and v == nil then
+                return nil
+            end
+            return v and true or false
+        end,
         SetValue = function(self, v)
-            self.value = v and true or false
+            self.value = self:Coerce(v)
             self.cb:SetValue(self.value)
+        end,
+        SetTriState = function(self, tri)
+            self.tri = tri and true or false
+            self.cb:SetTriState(tri)
+        end,
+        SetType = function(self, kind) -- "checkbox" or "radio"
+            self.cb:SetType(kind)
+        end,
+        --- The inline description under the label (an option's descStyle = "inline").
+        SetDescription = function(self, text)
+            self.desc = text
+            self.descFs:SetText(text or "")
+            K.RequestLayout(self)
+        end,
+        --- A small icon before the label.
+        SetImage = function(self, image, ...)
+            self.image = image
+            if image then
+                self.imageTex:SetTexture(image)
+                if select("#", ...) >= 4 then
+                    self.imageTex:SetTexCoord(...)
+                else
+                    self.imageTex:SetTexCoord(0, 1, 0, 1)
+                end
+                self.imageTex:Show()
+            else
+                self.imageTex:Hide()
+            end
+            K.RequestLayout(self)
         end,
         GetValue = function(self)
             return self.value
@@ -485,25 +542,44 @@ register("HekiliKitToggle", function()
         LeafDisabled = function(self, disabled)
             self.cb:SetDisabled(disabled)
         end,
+        LabelX = function(self)
+            return self:EdgeOffset() + BOX + K.Space("s") + (self.image and BOX + K.Space("s") or 0)
+        end,
+        DescHeight = function(self, width)
+            return self.desc and self.desc ~= "" and textHeight(self.descFs, width - self:LabelX()) or 0
+        end,
         Measure = function(self, width)
-            local x = self:EdgeOffset() + BOX + K.Space("s")
-            return max(BOX, textHeight(self.label, width - x) + 10)
+            local x = self:LabelX()
+            local d = self:DescHeight(width)
+            return max(BOX, textHeight(self.label, width - x) + 10 + (d > 0 and d + 2 or 0))
         end,
         MinWidth = function(self)
-            return self:EdgeOffset() + BOX + K.Space("s") + self.label:GetUnboundedStringWidth()
+            return self:LabelX() + self.label:GetUnboundedStringWidth()
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()
-            local x = off + BOX + K.Space("s")
+            local x = self:LabelX()
             local f = self.cb.frame
             at(f, self.frame, off, 0)
             self.cb:SetWidth(width - off) -- the whole row toggles
             self.cb:SetHeight(height)
             at(self.label, self.frame, x, 5)
             self.label:SetWidth(max(1, width - x))
+            if self.image then
+                at(self.imageTex, self.frame, off + BOX + K.Space("s"), 4)
+                self.imageTex:SetSize(BOX, BOX)
+            end
+            if self.desc and self.desc ~= "" then
+                at(self.descFs, self.frame, x, 5 + textHeight(self.label, width - x) + 2)
+                self.descFs:SetWidth(max(1, width - x))
+            end
             self:DrawEdge(height)
         end,
     })
+    w.descFs = fontString(w.frame, "GameFontHighlightSmall")
+    tint(w.descFs, "dim")
+    w.imageTex = w.frame:CreateTexture(nil, "ARTWORK")
+    return w
 end)
 
 -- Slider: the compact one-line row (label, slider, value box); the label goes above when the row is too narrow -------
@@ -522,7 +598,7 @@ register("HekiliKitSlider", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.lo, self.hi, self.step, self.unit, self.value = 0, 100, 1, nil, 0
+            self.lo, self.hi, self.step, self.unit, self.value, self.percent = 0, 100, 1, nil, 0, false
             local s = self.slider
             s:SetMinMaxValues(0, 100)
             s:SetValueStep(1)
@@ -552,9 +628,9 @@ register("HekiliKitSlider", function()
         SetSliderValues = function(self, lo, hi, step)
             self.lo, self.hi, self.step = lo or 0, max(lo or 0, hi or 0), step
             self.slider:SetMinMaxValues(self.lo, self.hi)
-            if step and step > 0 then
-                self.slider:SetValueStep(step)
-            end
+            local any = not (step and step > 0) -- a step of 0 or nil: any value, dragging snaps to nothing
+            self.slider:SetValueStep(any and 0.01 or step)
+            self.slider:SetObeyStepOnDrag(not any)
             self:SetValue(self.value)
         end,
         --- A suffix after the number ("%", " s").
@@ -568,7 +644,18 @@ register("HekiliKitSlider", function()
             self.setting = true
             self.slider:SetValue(v)
             self.setting = false
-            self.box:SetText(K.FormatValue(v, self.step, self.unit))
+            self.box:SetText(self:Display(v))
+        end,
+        Display = function(self, v)
+            if self.percent then -- the range is a fraction; the box shows a percentage
+                return format("%s%%", floor(v * 10000 + 0.5) / 100)
+            end
+            return K.FormatValue(v, self.step, self.unit)
+        end,
+        --- AceConfig's isPercent: the value is a fraction shown (and typed) as a percentage.
+        SetIsPercent = function(self, percent)
+            self.percent = percent and true or false
+            self:SetValue(self.value)
         end,
         GetValue = function(self)
             return self.value
@@ -583,9 +670,9 @@ register("HekiliKitSlider", function()
             end
         end,
         CommitText = function(self, text)
-            local n = tonumber((text or ""):match("%-?%d+%.?%d*"))
+            local n = tonumber(((text or ""):gsub(",", ".")):match("%-?%d*%.?%d+")) -- ".5" and "0,5" read as 0.5
             if n then
-                self:Commit(n)
+                self:Commit(self.percent and n / 100 or n)
             else
                 self:SetValue(self.value)
             end
@@ -662,13 +749,18 @@ register("HekiliKitChoice", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.rawList, self.order, self.value = nil, nil, nil
+            self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
             dd:SetLabel()
-            dd:SetCallback("OnValueChanged", function(_, _, v)
-                self.value = v
-                self:Fire("OnValueChanged", v)
+            dd:SetCallback("OnValueChanged", function(_, _, v, ...)
+                if not self.multi then
+                    self.value = v
+                end
+                self:Fire("OnValueChanged", v, ...) -- multiselect: (key, checked)
+            end)
+            dd:SetCallback("OnClosed", function()
+                self:Fire("OnClosed")
             end)
             hover(self, dd)
             self:AddChild(dd)
@@ -678,11 +770,11 @@ register("HekiliKitChoice", function()
         OnRelease = function(self)
             self:HideTooltip()
             self:KitRelease()
-            self.dd, self.rawList, self.order = nil, nil, nil
+            self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
         end,
         --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
-        SetList = function(self, list, order)
-            self.rawList, self.order = list, order
+        SetList = function(self, list, order, itemType)
+            self.rawList, self.order, self.itemType = list, order, itemType
             self:RefreshList()
         end,
         RefreshList = function(self)
@@ -690,8 +782,18 @@ register("HekiliKitChoice", function()
             for k, v in pairs(self.rawList or {}) do
                 shown[k] = (Resolve(v, self))
             end
-            self.dd:SetList(shown, self.order)
-            self.dd:SetValue(self.value)
+            self.dd:SetList(shown, self.order, self.itemType)
+            if not self.multi then
+                self.dd:SetValue(self.value)
+            end
+        end,
+        --- A multiselect drop-down: SetItemValue(key, checked) per entry, OnValueChanged(key, checked).
+        SetMultiselect = function(self, multi)
+            self.multi = multi and true or false
+            self.dd:SetMultiselect(multi)
+        end,
+        SetItemValue = function(self, key, value)
+            self.dd:SetItemValue(key, value)
         end,
         SetValue = function(self, v)
             self.value = v
