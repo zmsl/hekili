@@ -1484,7 +1484,8 @@ M.ARM_FLOORS = {
         -- seeds 1-20 0.10 + 0.01, bands and shipped the same): one new flip of L1813's flash, seed 15 i 742 t 151.40
         -- scorch > frostfire_bolt > scorch, the five above unchanged
         -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
-        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is gone
+        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
+        -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
         -- stormstrike > flame_shock, no fact (lo under flame_shock's cost for one poll). Pr-5 (L1813) removes it
@@ -1549,7 +1550,8 @@ M.ARM_FLOORS = {
         -- 0.02 / 0
         -- then band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.10 + 0.01, one new flip seed 15 t 151.40
         -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
-        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is gone
+        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
+        -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
         -- T1 (L1794, see the bands arm's): a regen pair of band crossings stamped on the world's 0.1 s regen step;
         -- inferred the harness's step (probe owed, L1800). Every value the bands arm's on the same set: SM Ruin 279 /
@@ -1605,7 +1607,7 @@ M.ARM_FLOORS = {
         ["Balance"] = {
             flicker = 0.03,
             heldReady = 202,
-            cause = { flicker = "L1768 + r14-fact-counter@e39b2db1a", heldReady = "L1823 + L1793 + L2005" },
+            cause = { flicker = "L1768 + L2056", heldReady = "L1823 + L1793 + L2005" },
         },
         -- Feral { flicker = 0.05 } dropped (batch 5 one rule, 9a8a95e23): seeds 1-20 read 0, inside M.FLICKER
         -- batch 5 one rule (L1814): rows the arm read inside the old M.FLICKER floors, named once the default table

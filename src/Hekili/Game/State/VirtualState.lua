@@ -108,8 +108,8 @@ I.ReadOf = {
 }
 
 -- The fact counter (refactor Pr-5, lane R14; the owner's approved crossing L1819 (2)): one integer the belief bumps
--- where an OBSERVED fact changes a believed value (an aura opened or closed by a read or the Cooldown Manager, a verdict,
--- an avoid undo, a death or retarget). A usable answer, a model step (regen, decay, an expiry) and a resource reading
+-- where an OBSERVED fact changes a believed value (a Cooldown Manager edge or judged read that opens or closes a record,
+-- a verdict, an avoid undo, a point-fact re-open, the target's death or a retarget). A usable answer, a model step (regen, decay, an expiry) and a resource reading
 -- (an exact read, a live band) bump nothing: measured in lane R14, a combo point or rage point after every swing
 -- released the hold so often that those specs' flicker rose. Monotone, never reset: its one reader
 -- (Engine/Output.lua's steady icons, through Facade.FactCount) asks only whether it moved since its last publish.

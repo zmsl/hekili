@@ -127,7 +127,7 @@ end
 -- streak before this publish is below Output.hold, so an icon the engine keeps shows at most `hold` publishes late
 -- (the N+1th publish it is the raw choice). Hold 1 is the original one-publish hold. Never held: a ready icon on
 -- either side, a slot the last set lacked, and every slot after Output.Acted or a belief fact (Facade.FactCount moved
--- since this display's last publish: a verdict, an undo, an aura edge, a retarget; L1768). So a ready icon, a ready one going
+-- since this display's last publish: a verdict, an undo, an aura edge, a death, a retarget; L1768). So a ready icon, a ready one going
 -- back to waiting, and anything after our own cast show at once. A swap is not started when the new icon is due
 -- within the hold window (READY + hold * Output.interval, the driver's combat update rate): it turns ready before
 -- the hold could end, the ready exemption would cut the hold short, and a 2-update raw change would show as a
