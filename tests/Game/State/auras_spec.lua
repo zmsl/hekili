@@ -2062,6 +2062,32 @@ describe("auras", function()
                 assert.are.equal(2, I.auraVerdict.n[kT()])
             end)
 
+            -- L1781 M-b: a light within LATE of a verdict (a lag spike, or an aura whose light comes late after every
+            -- cast) re-opens the record and takes any refund back with no strike; only `back=` showed it. lateN counts it.
+            it("a light within LATE of a verdict is counted late, not struck (L1781 M-b)", function()
+                prove()
+                cast(2, REND, 11, 15)
+                poll(11.5) -- the verdict
+                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 11.5))
+                ctl.ViewerAura(ti, "target") -- 0.5 s after it: inside LATE
+                poll(12)
+                poll(12.2)
+                assert.are.same({ 0, 1 }, { I.auraVerdict.strikes[kT()], I.auraVerdict.late[kT()] })
+                local snap = VS.Snapshot()
+                assert.is_truthy(
+                    snap:find("presence-verdict spender_c unit=target W=0.50 verdicts=1 strikes=0", 1, true)
+                )
+                assert.is_truthy(snap:find(" late=1", 1, true), snap)
+                ctl.ViewerClear(ti)
+                poll(12.4)
+                cast(2, REND, 15, 15)
+                poll(15.5) -- the second verdict
+                ctl.ViewerAura(ti, "target") -- 1.2 s after it: past LATE, a strike, not late
+                poll(16.7)
+                poll(16.9)
+                assert.are.same({ 1, 1 }, { I.auraVerdict.strikes[kT()], I.auraVerdict.late[kT()] })
+            end)
+
             it("a light after our new cast is no strike", function()
                 prove()
                 cast(2, REND, 11, 15)

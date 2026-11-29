@@ -118,7 +118,8 @@ I.presenceHold = holdN
 -- closed once. By key: W[k] its window
 -- (W0 for a walk or CDM opener, max(W0, travel + TOL) for our cast), verdictAt[k] the last verdict's t while a light
 -- within STRIKE_WIN may still prove it wrong (0 none); per fight verdictN, strikeN, darkN (1: pdark seen) and refundN
--- (the closes that refunded our missed cast, L1029) and backN (those refunds a strike took back); refPend[k] 1 while
+-- (the closes that refunded our missed cast, L1029), backN (those refunds a light took back) and lateN (the lights
+-- within LATE of a verdict: re-opened, any refund taken back, no strike; L1781 M-b); refPend[k] 1 while
 -- the last verdict's refund may still be struck (its strike window). A verdict is counted when its close folds (I.AuraVerdictClosed),
 -- never at the stage.
 -- W0 and TOL (owner ruling O1 (a), L1770; were the spec's 1.0 s and 0.3 s, then LAT): 0.5 s after the write and after a
@@ -133,8 +134,9 @@ local LATE = 1.0
 -- strikePend[k]: the t of a light within STRIKE_WIN of a verdict (0 none), decided at the next poll, after this drain's
 -- fold has run our recast's write (the first Opus round's M2: the polls run before the fold).
 local W, verdictAt, verdictN, strikeN, darkN, strikePend, refundN = {}, {}, {}, {}, {}, {}, {}
-local backN, refPend = {}, {}
-I.auraVerdict = { W = W, at = verdictAt, n = verdictN, strikes = strikeN, refunds = refundN, back = backN } -- read-only
+local backN, refPend, lateN = {}, {}, {}
+I.auraVerdict = -- read-only
+    { W = W, at = verdictAt, n = verdictN, strikes = strikeN, refunds = refundN, back = backN, late = lateN }
 I.presenceVerdict, I.presenceStrike = verdictN, strikeN -- the harness's names (loop.lua sums them per unit)
 -- lateTo[k]: STRIKE_WIN past the last close of k by the Cooldown Manager (rule 1's stage or a verdict's fold), 0 none. A
 -- family item lit before it with no member up names that member (the leaf's member()): its late light re-opens and
@@ -179,7 +181,7 @@ end
 for _, a in ipairs({ ours, oursAp, oursSer, upAt, claimT, anAp, cyD, cyAp, cyE, seedAp }) do
     I.Scope(a, 0, B)
 end
-for _, a in ipairs({ emcN, emcSum, emcLast, cyN, cySum, cyObs, cyMod, verdictN, strikeN, darkN, refundN, backN }) do
+for _, a in ipairs({ emcN, emcSum, emcLast, cyN, cySum, cyObs, cyMod, verdictN, strikeN, darkN, refundN, backN, lateN }) do
     I.Scope(a, 0, B, P)
 end
 I.Scope(W, W0, B)
@@ -717,6 +719,8 @@ local function verdict(j, u, k, a, t, F)
                 if P.Strike then
                     P.Strike(j, u)
                 end
+            else
+                lateN[k] = lateN[k] + 1 -- (L1781 M-b) a late light: the close undone, no strike
             end
             -- it landed: the refund our verdict gave comes back out (L1029, the dangerous side: above the truth)
             if refPend[k] > 0 and I.VerdictTakeBack and I.VerdictTakeBack(j, t) then
@@ -1038,7 +1042,7 @@ I.OnSnapshot(function(out, now)
             if verdictN[k] + strikeN[k] + darkN[k] > 0 then
                 out[#out + 1] = string.format(
                     "presence-verdict %s unit=%s W=%.2f verdicts=%d strikes=%d pdark=%s darkSlots=%d refunds=%d"
-                        .. " back=%d",
+                        .. " back=%d late=%d",
                     KEY[j],
                     u == 1 and "player" or "target",
                     W[k],
@@ -1047,7 +1051,8 @@ I.OnSnapshot(function(out, now)
                     tostring(F and F.pdark and F.pdark[k] == true),
                     select(7, leaf.Counts(j, u)) or 0,
                     refundN[k],
-                    backN[k]
+                    backN[k],
+                    lateN[k]
                 )
             end
         end
