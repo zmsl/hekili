@@ -477,6 +477,41 @@ describe("the world's resources", function()
                 assert.is_true(math.abs(n.crit / 4000 - 0.3) < 0.03, tostring(n.crit))
             end
         )
+
+        -- WT-1 I1: the armor the client reads (stats.armor, UnitArmor) is the armor the world's hits on us meet
+        it(
+            "mitigates the mobs' hits on us by our stats.armor (wowsims's armor share at the attacker's level)",
+            function()
+                local scenarios = require("Game.harness.scenarios")
+                assert.are.equal(0, scenarios.world({ level = 60 }, 1).ents[1].dr)
+                local share = 5693 / (5693 + 400 + 85 * 60) -- spell_resistances.go:156-161 at ab0f00e4fc
+                local pres = {}
+                local Wx = scenarios.build({
+                    level = 60,
+                    duration = 20,
+                    stats = { armor = 5693 },
+                    takenRage = function(_, pre, _, flag)
+                        pres[#pres + 1] = flag == "" and pre or nil
+                        return 0
+                    end,
+                }, 1)
+                assert.is_near(share, Wx.ents[1].dr, 1e-12)
+                local landed = 0
+                for _, ev in ipairs(Wx.truth) do
+                    if ev.act == "WOUND" and ev.dst == Wx.ents[1] and ev.flag == "" then
+                        landed = landed + 1
+                        assert.is_true(ev.amount <= math.floor(14 * (1 - share) + 0.5), tostring(ev.amount)) -- whole
+                    end
+                end
+                assert.is_true(landed > 0 and #pres == landed)
+                local slack = 0.5 / (1 - share) -- the landed hit's rounding, rebuilt
+                for _, pre in ipairs(pres) do -- a plain hit before armor: the mob's 10-14
+                    assert.is_true(pre >= 10 - slack and pre <= 14 + slack, tostring(pre))
+                end
+                -- capped at 75% (GetArmorDamageModifier's 0.25 floor)
+                assert.are.equal(0.75, scenarios.world({ level = 1, stats = { armor = 1e6 } }, 1).ents[1].dr)
+            end
+        )
     end)
 
     it(
