@@ -234,7 +234,7 @@ describe("the Cooldown Manager panel page", function()
         end
         arrange:Fire("OnClick")
         assert.are.equal(1, #shown)
-        local dialog = {} -- over the options window (FULLSCREEN_DIALOG): a StaticPopup shows in DIALOG
+        local dialog = {} -- over the options window (FULLSCREEN_DIALOG, SetToplevel): TOOLTIP, as AceConfigDialog's popup
         function dialog:SetFrameStrata(s)
             self.strata = s
         end
@@ -242,7 +242,7 @@ describe("the Cooldown Manager panel page", function()
             self.level = n
         end
         H.env.StaticPopupDialogs[shown[1][1]].OnShow(dialog)
-        assert.are.same({ "FULLSCREEN_DIALOG", 3000 }, { dialog.strata, dialog.level })
+        assert.are.same({ "TOOLTIP", 3000 }, { dialog.strata, dialog.level })
         assert.truthy(shown[1][2]:find("Let Hekili arrange the Cooldown Manager?", 1, true))
         assert.is_nil(H.env.HekiliCDMLayout) -- nothing written yet
         H.env.StaticPopupDialogs[shown[1][1]].OnAccept()

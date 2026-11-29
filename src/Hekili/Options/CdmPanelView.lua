@@ -71,9 +71,10 @@ local function run(page, old)
     end
 end
 
--- over the options window (FULLSCREEN_DIALOG); StaticPopup_Show puts DIALOG back on each show
+-- over the options window (FULLSCREEN_DIALOG, SetToplevel: a click raises it): TOOLTIP, as AceConfigDialog's own popup;
+-- StaticPopup_Show puts DIALOG back on each show
 local function overOptions(dialog)
-    dialog:SetFrameStrata("FULLSCREEN_DIALOG")
+    dialog:SetFrameStrata("TOOLTIP")
     dialog:SetFrameLevel(3000)
 end
 

@@ -156,7 +156,7 @@ describe("the managed Cooldown Manager layout's panel glue", function()
             local d = H.env.StaticPopupDialogs.HEKILI_CDM_RELOAD
             assert.are.equal("Reload now", d.button1)
             assert.are.equal("Later", d.button2)
-            local dialog = {} -- over the options window (FULLSCREEN_DIALOG): a StaticPopup shows in DIALOG
+            local dialog = {} -- over the options window (FULLSCREEN_DIALOG, SetToplevel): TOOLTIP, as AceConfigDialog's popup
             function dialog:SetFrameStrata(st)
                 self.strata = st
             end
@@ -164,7 +164,7 @@ describe("the managed Cooldown Manager layout's panel glue", function()
                 self.level = n
             end
             d.OnShow(dialog)
-            assert.are.same({ "FULLSCREEN_DIALOG", 3000 }, { dialog.strata, dialog.level })
+            assert.are.same({ "TOOLTIP", 3000 }, { dialog.strata, dialog.level })
             d.OnAccept()
             assert.are.equal(1, reloads)
         end)

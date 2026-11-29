@@ -3997,8 +3997,9 @@ found = true end
                 text = L["Reload now to finish the Cooldown Manager layout."],
                 button1 = L["Reload now"], button2 = L["Later"],
                 OnAccept = function() ReloadUI() end,
-                -- over the options window (FULLSCREEN_DIALOG); StaticPopup_Show puts DIALOG back on each show
-                OnShow = function( dialog ) dialog:SetFrameStrata( "FULLSCREEN_DIALOG" ) dialog:SetFrameLevel( 3000 ) end,
+                -- over the options window (FULLSCREEN_DIALOG, SetToplevel: a click raises it): TOOLTIP, as AceConfigDialog's
+                -- own popup; StaticPopup_Show puts DIALOG back on each show
+                OnShow = function( dialog ) dialog:SetFrameStrata( "TOOLTIP" ) dialog:SetFrameLevel( 3000 ) end,
                 timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
             }
             StaticPopup_Show( "HEKILI_CDM_RELOAD" )
