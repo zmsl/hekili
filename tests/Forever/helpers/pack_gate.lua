@@ -387,9 +387,12 @@ M.FLICKER = {
     -- elimination (base to head spans stages 2-3). loOver 245 is ROWS-1's reading alone: seed 18 reads 13 on both sides
     -- of the trace, so ENG-3's own seed-18 rise (14 -> 21) is not in it. Measured (stage 5 gate): held 1107, flicker
     -- 0.21, retracted 0.03
+    -- INTEG (integ/1.0.0-w3 stage 6, R14 merged; seeds 1-20, the reading): flicker 0.21 -> 0.18 + 0.01 (lane R14, L1813:
+    -- the one sunder_armor > rend flip R14 removed on its base, the same delta here); every other field unchanged.
+    -- Shipped and bands read 0.21, so both arms name their own row again
     ["Fury L24"] = {
         loOver = 245,
-        flicker = 0.22,
+        flicker = 0.19,
         flickerK = 0.6,
         retracted = 0.04,
         readyShort = 7,
@@ -1519,6 +1522,8 @@ M.ARM_FLOORS = {
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L1783 + L1793 + L138" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
+        -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
+        ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1791" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1602,6 +1607,8 @@ M.ARM_FLOORS = {
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
+        -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
+        ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1793 + L138 + L1850" } },
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
