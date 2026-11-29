@@ -156,6 +156,9 @@ describe("a priority's values follow it", function()
         sp.packSettings.A.depth = 5 -- each its own table
         assert.are.equal(70, sp.packSettings.B.depth)
         E.MergePackSettings(sp, "None", { "A" }) -- nothing saved: nothing made
+        E.MergePackSettings(sp, "B", {}) -- no priority to take them: kept, never dropped
+        E.MergePackSettings(sp, "B", { "B", "(none)" })
+        assert.are.same({ depth = 70 }, sp.packSettings.B)
         E.MergePackSettings(nil, "A", { "B" })
         assert.are.equal(5, sp.packSettings.A.depth)
     end)

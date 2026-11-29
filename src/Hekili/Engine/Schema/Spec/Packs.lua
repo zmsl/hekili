@@ -46,24 +46,13 @@ function Hekili:RestoreDefaults()
     local retired = {}
     local moved = {} -- retired pack -> the default a spec that had chosen it now runs
     local decoded = {} -- specID -> a built-in decoded for it this call
+    local handOver = {} -- retired pack -> its spec, whose priorities take the values the player set on it
 
     -- A retired built-in pack (kit:RetirePacks) leaves the profile; a spec that chose it falls back to its default.
     for k, v in pairs( p.packs ) do
         if class.retiredPacks[ k ] and v.builtIn then
             p.packs[ k ] = nil
-            -- the values the player set on it go to its successor (the spec's default), else to the spec's other priorities
-            local sp = v.spec and rawget( p.specs, v.spec )
-            if type( sp ) == "table" and rawget( sp, "packSettings" ) then
-                local to, names = ns.DefaultPackage( v.spec ), {}
-                if to and to ~= k then
-                    names[ 1 ] = to
-                else
-                    for name, pk in pairs( p.packs ) do
-                        if type( pk ) == "table" and pk.spec == v.spec then insert( names, name ) end
-                    end
-                end
-                Hekili.Engine.MergePackSettings( sp, k, names )
-            end
+            handOver[ k ] = v.spec
             for id, sp in pairs( p.specs ) do
                 -- AceDB copies a scalar default in (no __index), so nil would stay nil until the next login.
                 if type( sp ) == "table" and rawget( sp, "package" ) == k then
@@ -99,6 +88,23 @@ function Hekili:RestoreDefaults()
                 local specID = data.payload.spec
                 if specID and ( not decoded[ specID ] or k < decoded[ specID ] ) then decoded[ specID ] = k end
             end
+        end
+    end
+
+    -- The values the player set on a retired priority go to its successor (the spec's default), else to each of the
+    -- spec's priorities left (decoded above), where that one has none of its own.
+    for k, id in pairs( handOver ) do
+        local sp = id and rawget( p.specs, id )
+        if type( sp ) == "table" and rawget( sp, "packSettings" ) then
+            local to, names = ns.DefaultPackage( id ), {}
+            if to and to ~= k then
+                names[ 1 ] = to
+            else
+                for name, pk in pairs( p.packs ) do
+                    if type( pk ) == "table" and pk.spec == id then insert( names, name ) end
+                end
+            end
+            Hekili.Engine.MergePackSettings( sp, k, names )
         end
     end
 
