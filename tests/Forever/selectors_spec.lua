@@ -572,7 +572,9 @@ describe("the shipped selectors (headless)", function()
         local hk = H.Hekili
         local sp = hk.DB.profile.specs[100082]
         assert.are.equal("Frostfire (wowsims.com)", sp.package)
-        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40))
+        assert.is_true(
+            hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40)
+        )
         hk:SettingsChanged()
         assert.are.equal(15, hk.State.settings.ice_block_health) -- Frostfire's: the default
         hk:HandlePriorityCommand({ "priority", "default" }) -- Fire, the spec's default
@@ -585,7 +587,9 @@ describe("the shipped selectors (headless)", function()
         local H = boot("mage", build("mage_fire", "mage"))
         local hk = H.Hekili
         local sp = hk.DB.profile.specs[100082]
-        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40))
+        assert.is_true(
+            hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40)
+        )
         hk:SettingsChanged()
         assert.are.equal(40, hk.State.settings.ice_block_health)
         toggleActive(H, "fire", "Fire (wowsims.com)") -- off: the spec runs no priority

@@ -1744,7 +1744,10 @@ describe("the retired Hunter weave packs", function()
                                 package = old,
                                 packManual = true,
                                 settingsStore = 1,
-                                packSettings = { [old] = { deterrence_health = 50, made_up = 7 }, [new] = { made_up = 3 } },
+                                packSettings = {
+                                    [old] = { deterrence_health = 50, made_up = 7 },
+                                    [new] = { made_up = 3 },
+                                },
                             },
                         },
                     },
