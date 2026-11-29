@@ -11,7 +11,11 @@ local L = setmetatable({}, {
 
 local function page()
     local ns = { L = L }
-    for _, f in ipairs({ "src/Hekili/UI/Kit/Style.lua", "src/Hekili/UI/Kit/Solver.lua", "src/Hekili/Options/SettingsPage.lua" }) do
+    for _, f in ipairs({
+        "src/Hekili/UI/Kit/Style.lua",
+        "src/Hekili/UI/Kit/Solver.lua",
+        "src/Hekili/Options/SettingsPage.lua",
+    }) do
         assert(loadfile(f))("Hekili", ns)
     end
     return ns.SettingsPage
@@ -24,14 +28,58 @@ local SECTION = { name = "Bear Form (Guardian)", desc = "These settings come fro
 -- Spec.lua RegisterSetting's entries: { name, default, section, info }
 local function entries()
     return {
-        { name = "healthstone_health", default = 30, info = { type = "range", min = 1, max = 100, step = 1, name = function()
-            return "Healthstone: once health is under (%)"
-        end, desc = "Healthstone tip" } },
+        {
+            name = "healthstone_health",
+            default = 30,
+            info = {
+                type = "range",
+                min = 1,
+                max = 100,
+                step = 1,
+                name = function()
+                    return "Healthstone: once health is under (%)"
+                end,
+                desc = "Healthstone tip",
+            },
+        },
         { name = "behind", default = false, info = { type = "toggle", name = "Always Behind", desc = "Behind tip" } },
-        { name = "barkskin_cat_health", default = 50, info = { type = "range", min = 1, max = 100, step = 1, name = "Barkskin (Cat Form): once health is under (%)", desc = "Bark tip" } },
-        { name = "maintain_demoralizing_roar", default = false, section = SECTION, info = { type = "toggle", name = "Maintain Demoralizing Roar", desc = "Roar tip" } },
-        { name = "frenzied_regeneration_health", default = 25, section = SECTION, info = { type = "range", min = 1, max = 100, step = 1, name = "Frenzied Regeneration: once health is under (%)", desc = "Frenzy tip" } },
-        { name = "fine_tune", default = 3, advanced = true, info = { type = "range", min = 1, max = 5, step = 1, name = "Fine tune", desc = "Advanced tip" } },
+        {
+            name = "barkskin_cat_health",
+            default = 50,
+            info = {
+                type = "range",
+                min = 1,
+                max = 100,
+                step = 1,
+                name = "Barkskin (Cat Form): once health is under (%)",
+                desc = "Bark tip",
+            },
+        },
+        {
+            name = "maintain_demoralizing_roar",
+            default = false,
+            section = SECTION,
+            info = { type = "toggle", name = "Maintain Demoralizing Roar", desc = "Roar tip" },
+        },
+        {
+            name = "frenzied_regeneration_health",
+            default = 25,
+            section = SECTION,
+            info = {
+                type = "range",
+                min = 1,
+                max = 100,
+                step = 1,
+                name = "Frenzied Regeneration: once health is under (%)",
+                desc = "Frenzy tip",
+            },
+        },
+        {
+            name = "fine_tune",
+            default = 3,
+            advanced = true,
+            info = { type = "range", min = 1, max = 5, step = 1, name = "Fine tune", desc = "Advanced tip" },
+        },
     }
 end
 
@@ -122,13 +170,16 @@ describe("the settings page controllers", function()
             "frenzied_regeneration_health",
             "fine_tune",
         }, keys)
-        assert.are.same({ "choice", "slider", "toggle", "slider", "toggle", "slider", "slider" }, (function()
-            local t = {}
-            for i, f in ipairs(s) do
-                t[i] = f.type
-            end
-            return t
-        end)())
+        assert.are.same(
+            { "choice", "slider", "toggle", "slider", "toggle", "slider", "slider" },
+            (function()
+                local t = {}
+                for i, f in ipairs(s) do
+                    t[i] = f.type
+                end
+                return t
+            end)()
+        )
         assert.are.equal("Potion", s[1].label)
         assert.are.equal("{item:13444}", s[1].list.major) -- drop-down entries carry icon tokens
         assert.are.equal("|T538745:0|t [Healthstone]: once health is under (%)", s[2].label) -- an item: its list label
@@ -193,7 +244,14 @@ describe("the settings page controllers", function()
         assert.is_falsy(table.concat(keys(off), " "):find("fine_tune", 1, true))
         local on = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx({ advanced = true }))
         assert.is_truthy(table.concat(keys(on), " "):find("fine_tune", 1, true))
-        local only = { { name = "fine_tune", default = 3, advanced = true, info = { type = "range", min = 1, max = 5, step = 1, name = "F" } } }
+        local only = {
+            {
+                name = "fine_tune",
+                default = 3,
+                advanced = true,
+                info = { type = "range", min = 1, max = 5, step = 1, name = "F" },
+            },
+        }
         local c = ctx()
         c.potion = nil
         assert.are.same({}, P.Filter(P.Group(P.Collect(only, c), c), c))
@@ -218,38 +276,50 @@ describe("the settings page controllers", function()
         assert.is_nil(bark.changed)
     end)
 
-    it("composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row", function()
-        local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
-        local tree = P.View(ctx(), st)
-        assert.are.equal("page", tree.type)
-        assert.are.equal("feral", tree.id)
-        assert.are.equal(P.PAGE_WIDTH, tree.style.maxWidth)
-        local head = tree.children[1]
-        assert.are.equal("row", head.type)
-        local left, right = head.children[1], head.children[2]
-        assert.are.same({ "feral/package", "feral/open" }, { left.children[1].id, left.children[2].id })
-        assert.are.equal("Feral (wowsims.com)", left.children[1].value)
-        assert.is_nil(left.children[1].footer) -- the priority is no setting: no default, no reset
-        assert.are.same({ "text", "[icon] Active" }, { right.type, right.text })
-        local inactive = P.View(ctx({ active = false }), st).children[1].children[2]
-        assert.are.same({ "button", "activate", "Activate Feral" }, { inactive.type, inactive.action, inactive.text })
-        local ids = {}
-        for i = 2, #tree.children - 1 do
-            local c = tree.children[i]
-            assert.are.equal("card", c.type)
-            assert.are.equal(P.COLUMNS, c.style.columns)
-            assert.are.equal("number", type(c.style.columns)) -- a fixed count, never "as many as fit" (review L1)
-            ids[#ids + 1] = c.id
-            for _, f in ipairs(c.children) do
-                assert.is_string(f.tooltip, f.key) -- a tooltip on every setting
-                assert.is_string(f.footer, f.key) -- and its default shown
+    it(
+        "composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row",
+        function()
+            local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
+            local tree = P.View(ctx(), st)
+            assert.are.equal("page", tree.type)
+            assert.are.equal("feral", tree.id)
+            assert.are.equal(P.PAGE_WIDTH, tree.style.maxWidth)
+            local head = tree.children[1]
+            assert.are.equal("row", head.type)
+            local left, right = head.children[1], head.children[2]
+            assert.are.same({ "feral/package", "feral/open" }, { left.children[1].id, left.children[2].id })
+            assert.are.equal("Feral (wowsims.com)", left.children[1].value)
+            assert.is_nil(left.children[1].footer) -- the priority is no setting: no default, no reset
+            assert.are.same({ "text", "[icon] Active" }, { right.type, right.text })
+            local inactive = P.View(ctx({ active = false }), st).children[1].children[2]
+            assert.are.same(
+                { "button", "activate", "Activate Feral" },
+                { inactive.type, inactive.action, inactive.text }
+            )
+            local ids = {}
+            for i = 2, #tree.children - 1 do
+                local c = tree.children[i]
+                assert.are.equal("card", c.type)
+                assert.are.equal(P.COLUMNS, c.style.columns)
+                assert.are.equal("number", type(c.style.columns)) -- a fixed count, never "as many as fit" (review L1)
+                ids[#ids + 1] = c.id
+                for _, f in ipairs(c.children) do
+                    assert.is_string(f.tooltip, f.key) -- a tooltip on every setting
+                    assert.is_string(f.footer, f.key) -- and its default shown
+                end
             end
+            assert.are.same(
+                { "feral/consumables", "feral/preferences", "feral/section/maintain_demoralizing_roar" },
+                ids
+            )
+            local foot = tree.children[#tree.children]
+            assert.are.same(
+                { "row", "feral/disabled", "toggle" },
+                { foot.type, foot.children[1].id, foot.children[1].type }
+            )
+            assert.are.equal("Disable Feral", foot.children[1].label)
         end
-        assert.are.same({ "feral/consumables", "feral/preferences", "feral/section/maintain_demoralizing_roar" }, ids)
-        local foot = tree.children[#tree.children]
-        assert.are.same({ "row", "feral/disabled", "toggle" }, { foot.type, foot.children[1].id, foot.children[1].type })
-        assert.are.equal("Disable Feral", foot.children[1].label)
-    end)
+    )
 
     it("gives every field the reset keys of its card", function()
         local tree = P.View(ctx(), store({}, DEFAULTS))

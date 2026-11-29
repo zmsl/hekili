@@ -203,9 +203,10 @@ function P.Compose(ctx, cards, store)
             type = "button",
             action = "activate",
             text = format(L["Activate %s"], ctx.name),
-            tooltip = format(L["Recommend for %s from now on. The choice is kept for your current talent tree: "
-                .. "a talent swap to another tree activates the specialization chosen for that one (also "
-                .. "|cFFFFD100/hekili spec name|r)."], ctx.name),
+            tooltip = format(
+                L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
+                ctx.name
+            ),
         }
     local tree = {
         id = key,
