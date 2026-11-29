@@ -55,11 +55,15 @@ I.presenceFacts, I.presenceDisagree, I.auraExitFix = facts, disagree, exitFix
 local KEY = {} -- aura index -> its key, for the Snapshot lines
 -- Who opened the record's current application (cdm-default rule 2.5.1, decision 111), by the same key: ours[k] 0 none,
 -- BY_CAST our cast (Families/Now.lua, I.AuraOurs), BY_CDM a CDM UP that opened it, BY_WALK an out-of-combat walk read with source
--- player or pet; valid only while the record's applied time is still oursAp[k] (another application, a target swap's
--- other mob, an undone cast or a close all move it). upAt[k]: the last poll the reduced fact read UP.
--- claimT[k]: the t of the CDM UP or walk read that set ours; its fold re-anchors oursAp (I.AuraClaimFolded).
+-- player or pet; valid only while the record's application is still the one ours names (oursSer[k]: another
+-- application, a target swap's other mob, an undone cast or a close all move it). upAt[k]: the last poll the reduced
+-- fact read UP. claimT[k]: the t of the CDM UP or walk read that set ours; its fold re-anchors oursAp and oursSer
+-- (I.AuraClaimFolded).
 local BY_CAST, BY_CDM, BY_WALK = 1, 2, 3
 local ours, oursAp, upAt, claimT = {}, {}, {}, {}
+-- oursSer[k]: the application serial (Families/Auras.lua U.ser) ours names; oursAp stays its applied time, for the
+-- windows that count from it (refactor Pr-6: identity by serial, time by time).
+local oursSer = {}
 I.auraOurs = ours
 -- Rules 3-4 (C2, decision 112 as amended by the owner's rule, L310: trust the belief's duration). A CDM UP with no model
 -- record behind it opens one at once: its registered duration (DUR[j], -1 none) from max(fact.t, applied) when that
@@ -161,7 +165,7 @@ I.Scope(longE, 0, B, P, AP)
 for _, a in ipairs({ facts, disagree, staged, exitFix }) do
     I.Scope(a, 0, B, P)
 end
-for _, a in ipairs({ ours, oursAp, upAt, claimT, anAp, cyD, cyAp, cyE, seedAp }) do
+for _, a in ipairs({ ours, oursAp, oursSer, upAt, claimT, anAp, cyD, cyAp, cyE, seedAp }) do
     I.Scope(a, 0, B)
 end
 for _, a in ipairs({ emcN, emcSum, emcLast, cyN, cySum, cyObs, cyMod, verdictN, strikeN, darkN, refundN, backN }) do
@@ -243,6 +247,11 @@ local function foldApplied(u, j, t)
     end
     return t
 end
+-- And its serial: an up record keeps its own; a down one's comes at the fold (-1 until then: I.AuraClaimFolded names it).
+local function foldSer(u, j)
+    local U = I.auras
+    return U.exp0[u][j] > 0 and U.ser[u][j] or -1
+end
 
 -- One unit's walk at t; returns whether it completed. Allocates nothing (the client allocates its aura tables).
 local function walk(api, u, unit, t)
@@ -301,6 +310,7 @@ local function walk(api, u, unit, t)
                         local src = Plain(api, data.sourceUnit)
                         if src == "player" or src == "pet" then
                             ours[k], oursAp[k], W[k], claimT[k] = BY_WALK, foldApplied(u, j, t), W0, t
+                            oursSer[k] = foldSer(u, j)
                         elseif not (again and ours[k] == BY_WALK) then -- ours and a partner's in one walk: ours
                             ours[k] = 0
                         end
@@ -423,7 +433,8 @@ function I.AuraClaimFolded(k, t, ap, b)
         if seedAp[k] == oursAp[k] and seedAp[k] ~= 0 then
             seedAp[k] = ap
         end
-        oursAp[k] = ap
+        local u = k > I.AURA_UNIT and 2 or 1
+        oursAp[k], oursSer[k] = ap, I.auras.ser[u][k - (u - 1) * I.AURA_UNIT]
         if b then
             ours[k], W[k] = BY_CDM, W0
             if b == LONG or b < 0 then
@@ -442,6 +453,7 @@ function I.AuraOurs(u, j, travel)
         local k = (u - 1) * I.AURA_UNIT + j
         local w = (travel or 0) + TOL
         ours[k], oursAp[k], W[k] = BY_CAST, I.auras.applied[u][j], w > W0 and w or W0
+        oursSer[k] = I.auras.ser[u][j]
         local P = I.presence
         local F = P and P.fact
         if F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
@@ -468,7 +480,7 @@ local function wake(now)
                 dueAt[k] = 0
                 if
                     ours[k] == BY_CAST
-                    and oursAp[k] == U.applied[u][j]
+                    and oursSer[k] == U.ser[u][j]
                     and upAt[k] < oursAp[k]
                     and U.exp0[u][j] > now
                     and I.inCombat
@@ -519,7 +531,7 @@ end
 -- after our cast, only once the fact read UP REFRESH_LAG past it (D14).
 local function closes(k, u, j)
     local c = ours[k]
-    if c == 0 or oursAp[k] ~= I.auras.applied[u][j] then
+    if c == 0 or oursSer[k] ~= I.auras.ser[u][j] then
         return false
     end
     return c ~= BY_CAST or upAt[k] >= oursAp[k] + REFRESH_LAG
@@ -612,6 +624,7 @@ local function apply(j, u, up, t, edge)
     local stacks = 0
     if up then -- an UP stages only on a record still down
         ours[k], oursAp[k], W[k], claimT[k] = BY_CDM, foldApplied(u, j, t), W0, t -- a CDM UP opened it
+        oursSer[k] = foldSer(u, j)
         stacks = lastSt[k] -- re-established: the model's last stacks (else 0)
         if seed then
             seedAp[k] = oursAp[k]
@@ -651,7 +664,7 @@ local function edgeMatch(j, u, k, te, t)
     if e <= t or e == HUGE or longE[k] == e or ap == anAp[k] then
         return
     -- ap == te: a cast stamped at the edge's own sweep (or an applied the CDM open set): no lag to measure
-    elseif ours[k] ~= BY_CAST or oursAp[k] ~= ap or ap == te or ap - te > EDGE_WIN or te - ap > EDGE_WIN then
+    elseif ours[k] ~= BY_CAST or oursSer[k] ~= U.ser[u][j] or ap == te or ap - te > EDGE_WIN or te - ap > EDGE_WIN then
         return
     end
     local dur = e - ap
@@ -711,7 +724,7 @@ local function verdict(j, u, k, a, t, F)
     end
     local U = I.auras
     local ap = U.applied[u][j]
-    if U.exp0[u][j] <= t or ours[k] == 0 or oursAp[k] ~= ap or staged[k] == t then
+    if U.exp0[u][j] <= t or ours[k] == 0 or oursSer[k] ~= U.ser[u][j] or staged[k] == t then
         return
     end
     local from, since = upAt[k] > ap and upAt[k] or ap, F.pdarkT[k]
@@ -725,7 +738,7 @@ local function verdict(j, u, k, a, t, F)
 end
 
 --- The fold closed record k by the verdict staged at t (Families/Auras.lua: the record was still the application the
---- verdict judged). Counted here, not at the stage: a close the fold drops (our recast folded first in the same
+--- verdict judged: applied time ap, serial ser). Counted here, not at the stage: a close the fold drops (our recast folded first in the same
 --- drain, Fable 5.2 review M1) is no verdict, opens no strike window and counts nothing. Like any close it drops the
 --- debounce's memory, so a late light re-opens at once (rule 4) instead of waiting on the old expiry. The provider
 --- counts it against the items dark for the thing (review M3: silent verdicts suspend a proof). A target record our
@@ -733,11 +746,11 @@ end
 --- comes back (L1029, Families/Now.lua I.VerdictRefund). One that read UP since landed and was then removed (no
 --- refund); the error: a refresh into a still-lit item reads UP from the old application, so its miss is not
 --- refunded. Allocates nothing.
-function I.AuraVerdictClosed(k, t, ap)
+function I.AuraVerdictClosed(k, t, ap, ser)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
     closeRecord(k)
-    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursAp[k] == ap and upAt[k] < ap and I.VerdictRefund then
-        if I.VerdictRefund(k - I.AURA_UNIT, ap, t) then
+    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and upAt[k] < ap and I.VerdictRefund then
+        if I.VerdictRefund(k - I.AURA_UNIT, ser, t) then
             refundN[k], refPend[k] = refundN[k] + 1, 1
         end
     end
@@ -939,7 +952,7 @@ I.OnSnapshot(function(out, now)
             local itemD, lost = P.disagree and P.disagree[k] or 0, P.lost and P.lost[k] or 0
             if facts[k] > 0 or exitFix[k] > 0 or n > 0 or st ~= I.UNDECIDED or amb + itemD + lost > 0 then
                 local walk = not I.inCombat and (u == 1 and playerPlain or u == 2 and targetPlain)
-                local mine = ours[k] ~= 0 and oursAp[k] == U.applied[u][j] and U.exp0[u][j] > now
+                local mine = ours[k] ~= 0 and oursSer[k] == U.ser[u][j] and U.exp0[u][j] > now
                 out[#out + 1] = string.format(
                     "presence %s unit=%s fact=%s from=%s n=%d via=%s agree=%s ours=%s facts=%d beliefDisagree=%d"
                         .. " itemDisagree=%d ambiguous=%d lost=%d exitFix=%d",

@@ -122,6 +122,7 @@ end
 -- success time, the undo's undoT; vPaid; vAp the record's applied time then; vSpends / vRaised the slot's spend and
 -- raise serials after its spend), for the CDM verdict's refund (I.VerdictRefund). Filled at OnBuild.
 local vA, vT, vPaid, vAp, vSpends, vRaised = {}, {}, {}, {}, {}, {}
+local vSer = {} -- and that record's application serial then (Families/Auras.lua U.ser): the verdict names it
 -- And the refund the verdict gave on that record (bR its slot, 0 none; bD the share; bE/bL/bH what est, lo and hi took;
 -- bP the slot's pin time then), until a strike takes it back (I.VerdictTakeBack) or another refund on the record
 -- replaces it.
@@ -160,7 +161,7 @@ I.Scope(rdV2, 0, "now.build.resource")
 I.Scope(rdT2, -1e9, "now.build.resource")
 I.Scope(rfT, -1, "now.build.refund")
 I.Scope(rfOld, -1, "now.build.refund")
-for _, a in ipairs({ vA, vT, vPaid, vAp, vSpends, vRaised, bR, bD, bE, bL, bH, bP }) do
+for _, a in ipairs({ vA, vT, vPaid, vAp, vSer, vSpends, vRaised, bR, bD, bE, bL, bH, bP }) do
     I.Scope(a, 0, "now.build.aura")
 end
 -- How long after its success a cast's own avoid row may still come: its cast ticket's window (Events/Tickets.lua arm:
@@ -567,6 +568,7 @@ local function aura(u, key, duration, stacks)
         -- target, this record is the new one's, and a verdict on it says nothing of the cast (viewer-swap trace)
         if after > 0 and r > 0 and paid > 0 and A.refund[curA] > 0 and I.curSwapT < undoT then
             vA[j], vT[j], vPaid[j], vAp[j] = curA, undoT, paid, I.auras.applied[2][j]
+            vSer[j] = I.auras.ser[2][j]
             vSpends[j], vRaised[j] = I.res.spends[r], I.res.raised[r]
         else
             vA[j] = 0
@@ -1373,16 +1375,16 @@ I.OnSettle(function(now)
     decide(now, true)
 end)
 
---- The CDM verdict closed target aura j's application `ap` as missed (Sources/Auras.lua, L1029): the cast whose own
+--- The CDM verdict closed target aura j's application (its serial `ser`) as missed (Sources/Auras.lua, L1029): the cast whose own
 --- write it was gets back its `refundOnAvoid` share, as an avoid's (I.Refund), once: an avoid or a hand-back of that
 --- cast (Obs.Avoided) before it cleared it, and this consumes the cast's undo so neither after it undoes or refunds
 --- (a `refundNowOnAvoid` cast's avoid after it still gives back its `now`'s take, the share not again);
 --- every record of that cast is cleared (two debuffs of one cast refund once). Past another spend, an answer since the
 --- cast that raised the slot already held the refund (I.Refund's `held`). Returns the cast's success time, or nil.
 --- Allocates nothing.
-function I.VerdictRefund(j, ap, t)
+function I.VerdictRefund(j, ser, t)
     local a = vA[j]
-    if not a or a == 0 or vAp[j] ~= ap then
+    if not a or a == 0 or vSer[j] ~= ser then
         return nil
     end
     local castT, r = vT[j], A.slot[a]

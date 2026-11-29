@@ -859,3 +859,92 @@ describe("scoped state: the families' reset matrix", function()
         end)
     end
 end)
+
+-- (ledger L2038, refactor lane 8) The plan's promise: a new state array with no scope fails a lint. Every file-level
+-- local of the belief (Game/State, Game/Events) that starts as an empty table is registered with I.Scope in its file
+-- (by name, or in an `ipairs({ ... }) do I.Scope(` list), or is listed in helpers/scoped_unscoped.lua with its reason.
+-- shortcut: file-level locals only; a table made as a field (the `U = { ser = {} }` literal, R.x[r]) or inside a
+-- function is not seen. Upgrade with a parse of the field tables if a hand-reset field slips past.
+describe("scoped state: every state table registers a scope (L2038)", function()
+    local UNSCOPED = require("Game.State.helpers.scoped_unscoped")
+    local DIRS = { "Game/State", "Game/Events" }
+
+    -- The comma-separated expressions of a `local` line's right side (a `{ ... }` whole), trimmed.
+    local function items(rhs)
+        local out, i = {}, 1
+        while i <= #rhs do
+            local s, e = rhs:find("^%s*%b{}%s*", i)
+            if not s then
+                s, e = rhs:find("^[^,]*", i)
+            end
+            out[#out + 1] = rhs:sub(s, e):match("^%s*(.-)%s*$")
+            i = e + 2 -- past the comma
+        end
+        return out
+    end
+
+    -- The file-level locals of one source that start as an empty table (`local a, b, n = {}, {}, 0`: a and b; a
+    -- comment after it allowed) and the names its I.Scope calls register.
+    local function scan(src)
+        local decl, scoped = {}, {}
+        for line in (src .. "\n"):gmatch("([^\n]*)\n") do
+            local names, rhs = line:match("^local ([%w_, ]+) = (.*)$")
+            if names then
+                local rhsItems, i = items((rhs:gsub("%s*%-%-.*$", ""))), 0
+                for n in names:gmatch("[%w_]+") do
+                    i = i + 1
+                    if rhsItems[i] == "{}" then
+                        decl[#decl + 1] = n
+                    end
+                end
+            end
+        end
+        for n in src:gmatch("I%.Scope%(%s*([%w_]+)%s*,") do
+            scoped[n] = true
+        end
+        for list in src:gmatch("ipairs%(%{([^}]*)%}%)%s*do%s*I%.Scope%(") do
+            for n in list:gmatch("[%w_]+") do
+                scoped[n] = true
+            end
+        end
+        return decl, scoped
+    end
+
+    it("finds the declarations and registrations it is meant to (self-check)", function()
+        local d, s = scan(
+            "local a, b = {}, {}\nlocal c = {} -- x\nlocal d = { 1 }\n  local e = {}\nlocal f, g, h = { 0, 0 }, 0, {}\n"
+                .. "I.Scope(a, 0, 'x')\nfor _, v in ipairs({ b, c }) do\n    I.Scope(v, 0, 'x')\nend\n"
+        )
+        assert.are.same({ "a", "b", "c", "h" }, d)
+        assert.are.same({ a = true, b = true, c = true, v = true }, s) -- v: the loop's own name, harmless
+    end)
+
+    it("no unscoped state table that helpers/scoped_unscoped.lua does not name", function()
+        local found, seen = {}, {}
+        for _, dir in ipairs(DIRS) do
+            local p = io.popen('find "' .. load.ROOT .. dir .. '" -name "*.lua" | sort')
+            for path in p:lines() do
+                local file = path:sub(#load.ROOT + 1)
+                local decl, scoped = scan(assert(io.open(path)):read("*a"))
+                for _, n in ipairs(decl) do
+                    local key = file .. ": " .. n
+                    seen[key] = true
+                    if not scoped[n] and not UNSCOPED[key] then
+                        found[#found + 1] = key
+                    end
+                end
+            end
+            p:close()
+        end
+        table.sort(found)
+        assert.are.same({}, found, "unscoped, not listed:\n" .. table.concat(found, "\n"))
+        local stale = {}
+        for key in pairs(UNSCOPED) do
+            if not seen[key] then
+                stale[#stale + 1] = key
+            end
+        end
+        table.sort(stale)
+        assert.are.same({}, stale, "listed but gone:\n" .. table.concat(stale, "\n"))
+    end)
+end)
