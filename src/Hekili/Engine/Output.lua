@@ -132,13 +132,15 @@ end
 -- within the hold window (READY + hold * Output.interval, the driver's combat update rate): it turns ready before
 -- the hold could end, the ready exemption would cut the hold short, and a 2-update raw change would show as a
 -- 1-update blip. That swap is the next press, not flicker. The exception (L1328; lane R14, L1791's "a return needs its
--- own fact"): the publish after the shown icon changed (a held change coming through, or one shown at once), a change
+-- own fact"): the publish after the shown icon changed (a held change coming through, or one shown at once, but not
+-- one our own cast showed: the MM Turret replay hid Arcane Shot before its press), a change
 -- back to the icon it replaced is held even inside the window unless we acted or a fact came since (only the ready
 -- exemption applies), else a raw a,b,b,a or a,b,a would show b for one update (the Frostfire band edge, L1813). At the
 -- shipped hold 1 an icon inside the window turns ready by the next update, which shows it at once, so no press waits.
 local function steady(o, built, count)
     local recs, rawName, held, streak, kept = o.recs, o.rawName, o.held, o.streak, o.kept
-    local acted, last, hold = o.acts ~= acts or o.facts ~= Facade.FactCount(), o.count, Output.hold
+    local cast = o.acts ~= acts
+    local acted, last, hold = cast or o.facts ~= Facade.FactCount(), o.count, Output.hold
     local window = READY + hold * Output.interval
     for i = 1, SLOTS do
         local name, t, keep, run, back = false, 0, false, 0, false
@@ -156,8 +158,10 @@ local function steady(o, built, count)
                 and run <= hold
             if keep then
                 built[i], recs[i] = old, new
-            elseif i <= last and old.actionName ~= name then
-                back = old.actionName or false -- the shown icon changed: a return to `old` waits for a fact next publish
+            elseif i <= last and old.actionName ~= name and not cast then
+                -- the shown icon changed (not by our own cast: its change is a fact, not a guess): a return to `old`
+                -- waits for a fact next publish
+                back = old.actionName or false
             end
         end
         held[i], rawName[i], streak[i], kept[i] = keep, name, run, back

@@ -495,6 +495,16 @@ describe("Engine.Output steady icons (the experimental hold, pure)", function()
             assert.are.same({ "ffb", "ffb", "scorch" }, q)
         end)
 
+        -- lane R14 round 5 (MM Turret replay, log 58.57): after our own cast the shown change is the cast's, not a guess,
+        -- so a return inside the window shows at once as before the lane; held, Arcane Shot (0.07 s) never showed before
+        -- wowsims pressed it
+        it("a return after a change our own cast showed is not held", function()
+            Out.steady, Out.hold = true, 1
+            pub(Out, { { "arcane", 0.47 } })
+            Out.Acted()
+            assert.are.same({ "aimed", "arcane" }, shown(Out, { { { "aimed", 0.10 } }, { { "arcane", 0.07 } } }))
+        end)
+
         it("a fact before the return shows it at once", function()
             Out.steady, Out.hold = true, 1
             pub(Out, { { "scorch", 0.51 } })
