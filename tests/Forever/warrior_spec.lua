@@ -762,27 +762,30 @@ describe("Forever Warrior", function()
 
     -- L2019 (1), L1982 (floor none, estimate the mean, top a whole proc) at every rank: below 5/5 the expected rage
     -- (0.119 a rank) is under half a proc, so a width of the mean alone left the top under the proc's 1 rage
-    it("lets a swing's top hold a whole Unbridled Wrath proc at every rank, its floor none, its estimate the mean", function()
-        local models = w.resource[2]
-        w.state.talent = setmetatable({
-            unbridled_wrath = { rank = 0, enabled = true },
-            dual_wield_specialization = { rank = 0, enabled = true },
-        }, getmetatable(rank(0)))
-        w.state.main_hand.size = 1
-        w.game.base = { 2.2, 2.5 }
-        w.state.mainhand_speed, w.state.offhand_speed, w.state.haste = 2.2, 2.5, 1
-        for k = 1, 5 do
-            w.state.talent.unbridled_wrath.rank = k
-            local p = 0.119 * k
-            for hand, base in pairs({ mainhand = 3.46 * 2.2, offhand = 1.73 * 2.5 }) do
-                local v, wd = lw.run(models[hand].value, w.state), lw.run(models[hand].width, w.state)
-                local tag = ("%s %d/5: value %.4f width %.4f"):format(hand, k, v, wd)
-                assert.is_true(math.abs(v - (base + p)) < 1e-9, tag) -- the estimate: the mean
-                assert.is_true(v + wd >= base + 1 - 1e-9, tag) -- the top: a whole proc
-                assert.is_true(v - wd <= base + 1e-9, tag) -- the floor: no proc
+    it(
+        "lets a swing's top hold a whole Unbridled Wrath proc at every rank, its floor none, its estimate the mean",
+        function()
+            local models = w.resource[2]
+            w.state.talent = setmetatable({
+                unbridled_wrath = { rank = 0, enabled = true },
+                dual_wield_specialization = { rank = 0, enabled = true },
+            }, getmetatable(rank(0)))
+            w.state.main_hand.size = 1
+            w.game.base = { 2.2, 2.5 }
+            w.state.mainhand_speed, w.state.offhand_speed, w.state.haste = 2.2, 2.5, 1
+            for k = 1, 5 do
+                w.state.talent.unbridled_wrath.rank = k
+                local p = 0.119 * k
+                for hand, base in pairs({ mainhand = 3.46 * 2.2, offhand = 1.73 * 2.5 }) do
+                    local v, wd = lw.run(models[hand].value, w.state), lw.run(models[hand].width, w.state)
+                    local tag = ("%s %d/5: value %.4f width %.4f"):format(hand, k, v, wd)
+                    assert.is_true(math.abs(v - (base + p)) < 1e-9, tag) -- the estimate: the mean
+                    assert.is_true(v + wd >= base + 1 - 1e-9, tag) -- the top: a whole proc
+                    assert.is_true(v - wd <= base + 1e-9, tag) -- the floor: no proc
+                end
             end
         end
-    end)
+    )
 
     describe("rage from damage taken (the main-hand entry's `taken`, Protection design §1.3)", function()
         local taken, e

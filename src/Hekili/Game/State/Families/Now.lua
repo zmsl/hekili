@@ -461,8 +461,8 @@ local function shift(n, resource, spread)
     end
 end
 -- The `now` context's third argument is a roll's half-width the belief cannot see (L481: a potion's restore, `amount`
--- its average): the floor takes amount - spread, the top amount + spread; a non-number is ignored. The simulation's
--- third argument is `overcap`, so a `handler` never passes the spread.
+-- its average): the floor takes amount - spread (never below 0), the top amount + spread; a non-number is ignored.
+-- The simulation's third argument is `overcap`, so a `handler` never passes the spread.
 function NAMES.gain(amount, resource, spread)
     shift(amount, resource, spread)
 end

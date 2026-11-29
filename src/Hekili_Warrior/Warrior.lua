@@ -157,13 +157,21 @@ end
 -- all give 1.000) at 11.9% a rank: 59.5% at 5/5, measured in game over
 -- 5,252 landed swings, strikes, Heroic Strikes and Cleave hits (wowsims EV-0148, build 1.60.1.70938; owner ruling L1397
 -- (3); wowsims's own ladder is the tooltip's 12% a rank); the belief cannot see a proc, so its floor counts none: the
--- swing entries pass the expected rage as their value's `width`, a strike's `now` as its gain's spread. The two-hander flag is Hekili's gear scan (main_hand.size from C_Item.GetItemInfo's equip location on
+-- swing entries pass the expected rage in their value and a whole proc's room as its `width` (wrathWidth), a strike's
+-- `now` the same as its gain's spread. The two-hander flag is Hekili's gear scan (main_hand.size from C_Item.GetItemInfo's equip location on
 -- PLAYER_EQUIPMENT_CHANGED, and the belief's own read of the same answers; the Forever API data marks neither it nor
 -- GetInventoryItemID secret). The helpers below run in the file's environment: the entry functions, which run in the sim's
 -- `state` and the belief's context both, read those names and pass them in.
 local WRATH_CHANCE = 0.119 -- a rank
 local function wrathRage(rank)
     return WRATH_CHANCE * rank
+end
+-- The roll's half-width around that mean: the top holds a whole proc (1 rage) at every rank (L2019 (1), L1982).
+-- shortcut: a symmetric width, so below 5/5 (a mean under half a proc) a swing's floor sits 1 - 0.238 x rank under the
+-- no-proc swing; upgrade with a top-only swing allowance if the owner adds one (a registry field).
+local function wrathWidth(rank)
+    local p = WRATH_CHANCE * rank
+    return p > 0 and max(p, 1 - p) or 0
 end
 
 -- Rage from damage taken: wowsims/forever's rule (MIT, sim/core/rage.go:11-49 and 91-103; owner ruling 2026-10-25,
@@ -314,10 +322,11 @@ spec:RegisterResource(
                 speed = speed > 0 and speed or mainhand_speed
                 return (twoHand and 4.5 or 3.46) * speed + wrathRage(talent.unbridled_wrath.rank)
             end,
-            -- Unbridled Wrath's part is a roll the belief cannot see: its expected rage is the value's half-width, so a
-            -- swing's floor counts no proc and its top a whole one (5/5; L1456 i, no optimistic proc modelling)
+            -- Unbridled Wrath's part is a roll the belief cannot see: the value carries its mean, the half-width
+            -- (wrathWidth) lets the floor count no proc and the top a whole one (L1456 i, L2019 (1); no optimistic proc
+            -- modelling)
             width = function()
-                return wrathRage(talent.unbridled_wrath.rank)
+                return wrathWidth(talent.unbridled_wrath.rank)
             end,
             crit = function()
                 local speed = swingBase(1)
@@ -385,7 +394,7 @@ spec:RegisterResource(
                     + wrathRage(talent.unbridled_wrath.rank)
             end,
             width = function() -- Unbridled Wrath's roll, as the main hand's
-                return wrathRage(talent.unbridled_wrath.rank)
+                return wrathWidth(talent.unbridled_wrath.rank)
             end,
             -- A crit doubles the off hand's rage, Dual Wield Specialization included (W1, wowsims core/rage.go).
             crit = function()
@@ -1037,7 +1046,7 @@ local function strikeNow()
     strikeWrath = wrathRage(talent.unbridled_wrath.rank)
     strikeCharge = 0
     if strikeWrath > 0 then
-        gain(strikeWrath, "rage", strikeWrath)
+        gain(strikeWrath, "rage", wrathWidth(talent.unbridled_wrath.rank)) -- the floor none, the top a whole proc
     end
     if buff.reckless_swings.up then
         strikeCharge = buff.reckless_swings.expires

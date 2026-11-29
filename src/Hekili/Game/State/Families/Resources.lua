@@ -2924,8 +2924,9 @@ function I.ResourceMayGain(r, t)
 end
 
 --- Our own cast gained `d` (> 0) to slot r by a roll the belief does not see, `spread` either side (L481: a potion's
---- restore): the estimate takes the average as a cast's change (I.ResourceShift), the floor the roll's low end and the
---- top its high end, each from where it was; a gain the band already shows adds nothing to lo. Allocates nothing.
+--- restore): the estimate takes the average as a cast's change (I.ResourceShift), the floor the roll's low end (never
+--- a loss: a spread over the average, a roll under half a proc, L2019 (1)) and the top its high end, each from where it
+--- was; a gain the band already shows adds nothing to lo. Allocates nothing.
 function I.ResourceGainSpread(r, d, spread, t, event)
     local lo, hi = R.lo0[r], R.hi0[r]
     local shown = I.ResourceShift(r, d, t, event)
@@ -2933,7 +2934,7 @@ function I.ResourceGainSpread(r, d, spread, t, event)
         apply(r, "spread.keep", nil, lo)
         apply(r, "spread", nil, nil, hi + d + spread)
     else
-        apply(r, "spread", nil, lo + d - spread, hi + d + spread)
+        apply(r, "spread", nil, lo + (d > spread and d - spread or 0), hi + d + spread) -- a gain never lowers lo
     end
     norm(r)
 end
