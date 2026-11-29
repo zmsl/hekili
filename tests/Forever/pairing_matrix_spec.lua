@@ -309,7 +309,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "3b Rake MISS swing -16 ms (SAME_FRAME)",
@@ -327,7 +327,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "1 Rake DODGE own row +4 ms",
@@ -372,7 +372,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "3b Rake DODGE swing -16 ms (SAME_FRAME)",
@@ -390,7 +390,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "1 Rake PARRY own row +4 ms",
@@ -435,7 +435,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "3b Rake PARRY swing -16 ms (SAME_FRAME)",
@@ -453,7 +453,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "5 Rake DODGE no row, cdmOff",
@@ -461,8 +461,8 @@ local MATRIX = {
         "",
         "+0.367",
         1,
-        "+0.367 slot 1 shows shred while rake is down",
-        "0.583 0.367",
+        "pass",
+        "0.367 0.150",
     },
     {
         "5 Rake DODGE no row, not tracked",
@@ -470,8 +470,8 @@ local MATRIX = {
         "",
         "+0.367",
         1,
-        "+0.367 slot 1 shows shred while rake is down",
-        "0.583 0.367",
+        "pass",
+        "0.367 0.150",
     },
     -- the controls and the mirror
     {
@@ -710,7 +710,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "P Rake DODGE tied to open swing",
@@ -719,7 +719,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
     {
         "P Rake PARRY tied to open swing",
@@ -728,7 +728,7 @@ local MATRIX = {
         "+0.367",
         1,
         "pass",
-        "0.583 0.367",
+        "0.367 0.150",
     },
 }
 

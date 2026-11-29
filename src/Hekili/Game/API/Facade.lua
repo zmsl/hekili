@@ -1489,6 +1489,14 @@ function Facade.Known(kind, powerType)
     return VS.Known(kind, powerType)
 end
 
+--- (refactor Pr-5, lane R14; owner "Allow the crossing", L1819 (2)) How many observed facts have changed a believed
+--- value so far (VirtualState.lua I.facts): monotone, so only a change of it means anything. Belief-only, like Known:
+--- the core's fifth belief read, by Engine/Output.lua's steady icons alone (a fact since a display's last publish
+--- releases its hold). Allocates nothing.
+function Facade.FactCount()
+    return I.facts
+end
+
 Facade.Display = {}
 local function display(name, reason)
     local nsName, key = split(name)

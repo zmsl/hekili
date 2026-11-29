@@ -62,7 +62,9 @@ describe("pack_gate's arm floors", function()
             for k, v in pairs(own) do
                 if k ~= "cause" then -- a row's causes, not a floor (the cause spec below)
                     assert.is_true(fields[k], label .. " " .. k)
-                    assert.is_true(v > (fl[k] or 0), label .. " " .. k) -- named only where the shipped arm reads worse
+                    -- named only where the shipped arm reads otherwise: worse, or (lane R14 review m4) better than a
+                    -- default floor raised by a default-arm cause (Feral 0.13), at its own reading + 0.01
+                    assert.is_true(v ~= (fl[k] or 0), label .. " " .. k)
                 end
             end
         end

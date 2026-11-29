@@ -486,7 +486,8 @@ M.FLICKER = {
     -- spread over keys (shield_block 127 -> 135, thunder_clap 20 -> 26, sunder_armor 56 -> 51): heldReady 379 -> 389
     ["Warrior Protection"] = {
         loOver = 1939,
-        flicker = 0.11,
+        -- lane R14 (e39b2db1a, seeds 1-20): 0.11 -> 0.04 (0.03): a return with no fact of its own waits one publish
+        flicker = 0.04,
         retracted = 0,
         readyShort = 0,
         heldReady = 389,
@@ -545,12 +546,16 @@ M.FLICKER = {
     -- avoids in Rip's frame (the owner's tie hand-back), traced in the lane report
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 308
     -- -> 296, loOver 36 -> 14
+    -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0 -> 0.13 (0.12). Cause: the point
+    -- fact's undo (L1832) is a counted fact, so a dodged builder shows again at once (L1768): Rake, Shred (our press),
+    -- Rake one poll later; base held Shred a second poll. The ledger books the dodge at the press poll, so the return
+    -- has no ledger fact (6 flips: seeds 2, 4, 11, 13, 15, 17); now dips 0.60 -> 0.56
     ["Feral"] = {
         loOver = 14,
-        flicker = 0,
+        flicker = 0.13,
         retracted = 0,
         heldReady = 296,
-        cause = { loOver = "untraced", heldReady = "L1814" },
+        cause = { loOver = "untraced", flicker = "L1832 + L1768", heldReady = "L1814" },
     }, -- 0.56 / 0.89 / 0.56, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 133 / 125 / 136):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -706,12 +711,14 @@ M.FLICKER = {
     -- -> 0.992, dps A/B 0.971 -> 0.969, readyShort 0 / 0; bands arm unchanged (loOver 0, heldReady 145, regE 10)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 167
     -- -> 166; held 130 on forever: cp-fact L1832 + cp-fact-4 (their rows above)
+    -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0 -> 0.10 (0.09), the same
+    -- point-fact undo class as Feral's row (Mutilate dodged; 3 flips: seeds 4, 16, 20); now dips unchanged
     ["Assassination"] = {
         loOver = 0,
-        flicker = 0,
+        flicker = 0.1,
         retracted = 0,
         heldReady = 166,
-        cause = { heldReady = "L1832 + L1814" },
+        cause = { flicker = "L1832 + L1768", heldReady = "L1832 + L1814" },
     }, -- 0 / 0 / 0, 0
     -- 0.1 -> 0.2 (gap CE; 0.15 / 0 / 0.02, was 0.04 / 0 / 0, oracle 0.04 / 0.06 / 0.04): seeds 1-20 flips 2 (round 2)
     -- -> 7, base 15; the extra 5 are fight 8, t 23.0-24.2, sinister_strike vs slice_and_dice, no capped read in either
@@ -743,12 +750,15 @@ M.FLICKER = {
     -- Dice at 0 s, the oracle's change at the same tick); each change follows a fact, the ledger lists none of them
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): loOver 419 ->
     -- 0
+    -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0.06 -> 0.20 (0.20), the same
+    -- point-fact undo class (Sinister Strike dodged or parried; 7 flips: seeds 2, 4, 8, 11, 16, 18, 19); now dips 0.82
+    -- -> 0.79. At its reading, as before (ONE_RULE_EXCEPTIONS)
     ["Combat"] = {
         loOver = 0,
-        flicker = 0.06,
+        flicker = 0.2,
         retracted = 0,
         heldReady = 164,
-        cause = { flicker = "L1832", heldReady = "L1376" },
+        cause = { flicker = "L1832 + L1768", heldReady = "L1376" },
     }, -- 0.15 / 0 / 0.02, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 382 / 364 / 363):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -1520,15 +1530,13 @@ M.ARM_FLOORS = {
         -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
         -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
         -- heldReady 109 -> 122 (default floor 121)
-        ["Frostfire"] = {
-            flicker = 0.13,
-            heldReady = 122,
-            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1814 + L1828" },
-        },
+        -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
+        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
+        -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
+        ["Frostfire"] = { heldReady = 122, cause = { heldReady = "L1814 + L1828" } },
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
         -- stormstrike > flame_shock, no fact (lo under flame_shock's cost for one poll). Pr-5 (L1813) removes it
-        ["Enhancement"] = { flicker = 0.03, cause = { flicker = "L1947" } },
         -- T1 (L1794, traced on tag-blockers d578acd86): a regen pair of band crossings is stamped on the world's
         -- 0.1 s regen step (world.lua W.startRegen; the fake sees the pool only there), so each end reads up to one
         -- step late (the truth at the stamp sits that far into the cell: SM Ruin seed 2 104.010 3.87 over the low
@@ -1603,13 +1611,11 @@ M.ARM_FLOORS = {
         -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
         -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
         -- heldReady 109 -> 122 (default floor 121)
-        ["Frostfire"] = {
-            flicker = 0.13,
-            heldReady = 122,
-            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1814 + L1828" },
-        },
+        -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
+        -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
+        -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
+        ["Frostfire"] = { heldReady = 122, cause = { heldReady = "L1814 + L1828" } },
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
-        ["Enhancement"] = { flicker = 0.03, cause = { flicker = "L1947" } },
         -- T1 (L1794, see the bands arm's): a regen pair of band crossings stamped on the world's 0.1 s regen step;
         -- inferred the harness's step (probe owed, L1800). Every value the bands arm's on the same set: SM Ruin 279 /
         -- 452 / 0, Destruction 303 / 0 / 0, Frost 4 / 49 / 0
@@ -1656,7 +1662,18 @@ M.ARM_FLOORS = {
         -- starfire 79 gone, insect_swarm -> wrath 71 -> 4, agreement 0.991 -> 1.000). The fight re-times from there
         -- (seeds 6-20); every held tick of seed 6 on both trees is Wrath's cost crossing within 0.21 s (L1118): 8 -> 9,
         -- seeds 7-20 net 0
-        ["Balance"] = { heldReady = 202, cause = { heldReady = "L1823 + L1793 + L2005" } },
+        -- lane R14 (e39b2db1a, seeds 1-20): Balance flicker 0 -> 0.03 (0.02, one flip: seed 14 t 27.8): a white swing's
+        -- MISS row landing just after Insect Swarm's refresh (the aura already up, so no light since the cast) is paid to
+        -- Insect Swarm (cast_avoid_wide); the undo is a counted fact, Insect Swarm shows one publish, the next read
+        -- re-opens it (lane report 1c; base's hold hid it)
+        -- lane R14 review round (aa1123e17, seeds 1-20): Feral reads 0.02 (one flip, seed 2 t 59.0: the point-fact undo
+        -- class, as M.FLICKER's row); M.FLICKER's 0.13 would leave the arm loose, so its own row at the reading + 0.01
+        ["Feral"] = { flicker = 0.03, cause = { flicker = "L1832 + L1768" } },
+        ["Balance"] = {
+            flicker = 0.03,
+            heldReady = 202,
+            cause = { flicker = "L1768 + L2056", heldReady = "L1823 + L1793 + L2005" },
+        },
         -- Feral { flicker = 0.05 } dropped (batch 5 one rule, 9a8a95e23): seeds 1-20 read 0, inside M.FLICKER
         -- batch 5 one rule (L1814): rows the arm read inside the old M.FLICKER floors, named once the default table
         -- tightened to its seeds 1-20 reading (integ/batch5 9a8a95e23, + 0.01 on flicker / retracted). Each reading is
@@ -1713,6 +1730,18 @@ M.ONE_RULE_EXCEPTIONS = {
     },
     {
         "shipped",
+        "Feral",
+        "flicker",
+        why = "lane R14 review round: bands reads 0, under M.FLICKER's 0.13, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Balance",
+        "flicker",
+        why = "lane R14: bands reads 0 (no viewer: the refreshed Insect Swarm's avoid undo is a shipped-arm case only)",
+    },
+    {
+        "shipped",
         "Balance",
         "heldReady",
         why = "uniform: bands reads within M.FLICKER (no row); only the shipped viewer re-times the fights (L1823)",
@@ -1727,7 +1756,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "FLICKER",
         "Combat",
         "flicker",
-        why = "reads its floor 0.06: the one rule's + 0.01 would loosen it, and a floor only moves down",
+        why = "reads its floor 0.20 (lane R14; 0.06 before): the one rule's + 0.01 would loosen it",
     },
     {
         "FLICKER",

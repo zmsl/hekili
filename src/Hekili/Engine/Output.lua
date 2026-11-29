@@ -57,13 +57,15 @@ local function display()
         publishing = false,
         payload = nil, -- the copy for other addons, set by Integrations/Recommendations.lua (WeakAuras or a listener)
         -- steady icons (Output.steady): per slot the raw (unheld) name last publish, its countdown streak, and whether recs[i] is
-        -- held; `acts` the Output.Acted count this display last published at
+        -- held; `acts` the Output.Acted count and `facts` the belief's fact count (Facade.FactCount) this display last
+        -- published at
         rawName = filled(false),
         streak = filled(0),
         held = filled(false),
         -- per slot the icon a hold kept shown, the publish its held change came through (else false)
         kept = filled(false),
         acts = 0,
+        facts = 0,
     }
 end
 
@@ -109,6 +111,9 @@ Output.interval = ns.UPDATE_INTERVAL -- seconds between updates in combat (the d
 -- Published for the displays and the harness, which read the engine through Hekili.Engine.
 Engine.READY, Engine.UPDATE_INTERVAL = READY, ns.UPDATE_INTERVAL
 local acts = 0
+-- The belief's fact counter (refactor Pr-5, lane R14; the owner's approved crossing, L1819 (2)): one integer the belief
+-- bumps at each observed fact that changed a believed value, read here once per publish and nowhere else in the core.
+local Facade = ns.Facade
 
 --- Our own cast started or succeeded, our channel ended or a swing queue changed: the next publish of every display
 --- shows its new icons at once (Engine/Sim/Events.lua's cast and CURRENT_SPELL_CAST_CHANGED handlers).
@@ -121,17 +126,21 @@ end
 -- set had the same countdown icon in slot i (0 after a ready icon or a different one); the swap is held while the
 -- streak before this publish is below Output.hold, so an icon the engine keeps shows at most `hold` publishes late
 -- (the N+1th publish it is the raw choice). Hold 1 is the original one-publish hold. Never held: a ready icon on
--- either side, a slot the last set lacked, and every slot after Output.Acted. So a ready icon, a ready one going
+-- either side, a slot the last set lacked, and every slot after Output.Acted or a belief fact (Facade.FactCount moved
+-- since this display's last publish: a verdict, an undo, an aura edge, a death, a retarget; L1768). So a ready icon, a ready one going
 -- back to waiting, and anything after our own cast show at once. A swap is not started when the new icon is due
 -- within the hold window (READY + hold * Output.interval, the driver's combat update rate): it turns ready before
 -- the hold could end, the ready exemption would cut the hold short, and a 2-update raw change would show as a
--- 1-update blip. That swap is the next press, not flicker. The exception (L1328): the publish after a held change
--- came through, a change back to the icon the hold kept shown is held even inside the window (only the ready exemption
--- applies), else a raw a,b,b,a would show b for one update. At the shipped hold 1 an icon inside the window turns
--- ready by the next update, which shows it at once, so no press waits.
+-- 1-update blip. That swap is the next press, not flicker. The exception (L1328; lane R14, L1791's "a return needs its
+-- own fact"): the publish after the shown icon changed (a held change coming through, or one shown at once, but not
+-- one our own cast showed: the MM Turret replay hid Arcane Shot before its press), a change
+-- back to the icon it replaced is held even inside the window unless we acted or a fact came since (only the ready
+-- exemption applies), else a raw a,b,b,a or a,b,a would show b for one update (the Frostfire band edge, L1813). At the
+-- shipped hold 1 an icon inside the window turns ready by the next update, which shows it at once, so no press waits.
 local function steady(o, built, count)
     local recs, rawName, held, streak, kept = o.recs, o.rawName, o.held, o.streak, o.kept
-    local acted, last, hold = o.acts ~= acts, o.count, Output.hold
+    local cast = o.acts ~= acts
+    local acted, last, hold = cast or o.facts ~= Facade.FactCount(), o.count, Output.hold
     local window = READY + hold * Output.interval
     for i = 1, SLOTS do
         local name, t, keep, run, back = false, 0, false, 0, false
@@ -149,8 +158,10 @@ local function steady(o, built, count)
                 and run <= hold
             if keep then
                 built[i], recs[i] = old, new
-            elseif held[i] and run > 1 then
-                back = old.actionName or false -- the held change came through: a return to `old` is held next publish
+            elseif i <= last and old.actionName ~= name and not cast then
+                -- the shown icon changed (not by our own cast: its change is a fact, not a guess): a return to `old`
+                -- waits for a fact next publish
+                back = old.actionName or false
             end
         end
         held[i], rawName[i], streak[i], kept[i] = keep, name, run, back
@@ -213,7 +224,7 @@ function Output.Publish(name, count)
         if Output.steady then
             steady(o, built, count)
         end
-        o.acts = acts
+        o.acts, o.facts = acts, Facade.FactCount()
         o.scratch, o.recs, o.count = o.recs, built, count
     end
     o.version = o.version + 1

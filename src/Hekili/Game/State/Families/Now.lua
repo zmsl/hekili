@@ -1197,6 +1197,11 @@ local function undo(a, castT, c, rowT, t, late)
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do
         lit = lit or I.AuraLitSince(undoJ[k], castT)
     end
+    -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
+    -- the undo bookkeeping the light re-opens (Fury L24: a white swing's MISS row given to Rend showed Rend a publish)
+    if not lit then
+        I.Fact()
+    end
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do -- another target since the cast: its auras are not these
         local j = undoJ[k]
         local rec = VS.Aura("target", auraSpell[j], t)
@@ -1285,12 +1290,17 @@ end
 -- each record its `now` wrote re-opens at t, its expiry and stacks kept (as F4b's light re-opens one, L1810). Allocates
 -- nothing.
 local function reopen(t)
+    local any = false
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do
         local j = undoJ[k]
         local rec, st = VS.Aura("target", auraSpell[j], t)
         if rec and rec.est > t then
             I.AuraModel(2, j, t, rec.est, st or 1, t, Obs.Landed, true)
+            any = true
         end
+    end
+    if any then
+        I.Fact() -- the point fact proved a held avoid another's (lane R14): a record came back (none: no fact)
     end
 end
 

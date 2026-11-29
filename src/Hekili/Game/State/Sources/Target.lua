@@ -143,6 +143,7 @@ local function announce(api, t, s, fresh)
     local attackable = s > 0 and Plain(api, api.UnitCanAttack("player", "target")) == true
     dead, seen, lastLo, lastHi = false, false, -1, -1
     Direct(Obs.TargetSwap, t, s, fresh and 1 or 0, attackable and 1 or 0)
+    I.Fact() -- a retarget or a revive (lane R14, Pr-5)
     I.targetSwapN = I.targetSwapN + 1 -- I.curSwapN copies it at the fold (Sources/Auras.lua waits for it)
 end
 
@@ -383,8 +384,11 @@ S.Poll(4, function(api, t)
             if u > 0 then
                 I.Units.Dead(u, t) -- its first death logs the slot and sets the latch (died, below)
             end
-            if not dead and (u > 0 or I.Units.Secret(api, 1)) then
-                Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
+            if not dead then -- died() counted nothing: no registry slot told it
+                if u > 0 or I.Units.Secret(api, 1) then
+                    Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
+                end
+                I.Fact() -- the target's death (lane R14, Pr-5)
             end
             dead = true
         end
@@ -441,8 +445,9 @@ local function died(uid, g, why, t)
     for s = 1, I.TARGET_CAP do
         if guid[s] == g then
             gone(t, s)
-            if s == I.targetSlot then
+            if s == I.targetSlot and not dead then
                 dead = true
+                I.Fact() -- the target's death, told first by the registry (lane R14, Pr-5; once: poll 4 then skips)
             end
             return
         end
