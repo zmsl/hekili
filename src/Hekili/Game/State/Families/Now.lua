@@ -1448,12 +1448,12 @@ function I.VerdictRefund(j, ap, t)
     local castT, r = vT[j], A.slot[a]
     forget(a, castT)
     settled(a, castT)
-    if undoA == a and undoT == castT then
+    if C.a == a and C.t == castT then
         -- its `now`'s gain goes back out too (the undo's rule); a strike gives it back no more (est low, the safe side;
         -- shortcut: upgrade if a struck verdict on a gaining finisher shows in a trace)
-        if gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-            I.Unrefund(r, gainE, gainE, gainL, gainH, t, gainPin)
-            I.res.castGain[r] = I.res.castGain[r] - gainE
+        if C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
+            I.Unrefund(r, C.gainE, C.gainE, C.gainL, C.gainH, t, C.gainPin)
+            I.res.castGain[r] = I.res.castGain[r] - C.gainE
             gainE, gainL, gainH = 0, 0, 0
             C.gainE, C.gainL, C.gainH = 0, 0, 0
         end
@@ -1461,7 +1461,7 @@ function I.VerdictRefund(j, ap, t)
         -- `now` took (the row is proof: no L1096 widening), so a `refundNowOnAvoid` cast keeps its undo for it
         paid, undoN = 0, 0
         C.paid, C.n = 0, 0
-        if nowH == 0 then
+        if C.nowH == 0 then
             undoA = 0
             C.a = 0
         end
