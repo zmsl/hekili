@@ -2763,6 +2763,49 @@ describe("now handlers", function()
             assert.are.equal(30, rage(7.6).est) -- base: 38 (refunded: no UP answer at or after the modelled landing)
         end)
 
+        -- (refactor Pr-4, lane R13, axis a) A light already on at the cast is no evidence that the cast landed: a
+        -- refresh into its own lit item whose old application then ends inside REFRESH_LAG (rule 1 does not close it)
+        -- and stays dark W is the refresh's miss, refunded by the verdict like any other.
+        it(
+            "a refresh into the lit item, missed, the old light gone inside REFRESH_LAG: the verdict refunds it",
+            function()
+                begin(40)
+                cast(fs.SPENDER_C, 5) -- lands
+                ctl.ViewerAura(ti, "target")
+                for t = 5.2, 19.8, 0.4 do
+                    drain(t)
+                end
+                assert.are.equal(30, rage(19.8).est)
+                cast(fs.SPENDER_C, 19.9) -- the refresh misses with no row; the old application's light stays to 20
+                drain(19.95)
+                ctl.now = 20
+                ctl.ViewerClear(ti)
+                for t = 20, 21.4, 0.2 do
+                    drain(t)
+                end
+                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 21.4))
+                assert.are.equal(1, I.auraVerdict.n[k])
+                assert.are.equal(1, I.auraVerdict.refunds[k])
+                assert.are.equal(28, rage(21.4).est) -- base: 20 (the old light's UP answers after the write read as landed)
+            end
+        )
+
+        it("a refresh into the lit item that lands (the light stays on): no verdict, no refund", function()
+            begin(40)
+            cast(fs.SPENDER_C, 5)
+            ctl.ViewerAura(ti, "target")
+            for t = 5.2, 19.8, 0.4 do
+                drain(t)
+            end
+            cast(fs.SPENDER_C, 19.9)
+            for t = 20, 21.4, 0.2 do
+                drain(t)
+            end
+            assert.is_not_nil(VS.Aura("target", fs.SPENDER_C, 21.4))
+            assert.are.equal(0, I.auraVerdict.n[k])
+            assert.are.equal(20, rage(21.4).est)
+        end)
+
         it(
             "a usable answer since the cast already holds the refund: no over-count, no floor above the truth",
             function()
