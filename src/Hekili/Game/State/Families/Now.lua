@@ -478,7 +478,7 @@ local function shift(n, resource, spread)
     -- (review I2) a ticketless cast's own gain of the fact's slot (Rogue Premeditation's +2) is no rise of the
     -- builder's: the fact ends silently once the `now` returns (run; an undo here would nest the builder's onAvoid
     -- inside this `now`, re-review R2), and the rows' verdict stands
-    if n > 0 and ticketless and ptA ~= 0 and ptGo == 0 and r == ptR then
+    if n > 0 and ticketless and C.ptA ~= 0 and C.ptGo == 0 and r == C.ptR then
         ptEnd = true
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832)
@@ -488,21 +488,21 @@ local function shift(n, resource, spread)
     if
         n > 0
         and journal
-        and curA == undoA
-        and ptA == 0
+        and curA == C.a
+        and C.ptA == 0
         and R.readable[r]
         and I.readPlain[r]
         and not R.restMax[r]
         and R.swing[r] == 0
         and R.decay[r] == 0
     then
-        local old = undoT - I.SAME_FRAME - 1e-6 -- strictly before the cast's frame
+        local old = C.t - I.SAME_FRAME - 1e-6 -- strictly before the cast's frame
         local v0 = rdT1[r] <= old and rdT1[r] >= I.curSwapT and rdV1[r]
             or rdT2[r] <= old and rdT2[r] >= I.curSwapT and rdV2[r]
             or -1
         if v0 >= 0 and v0 < R.max[r] then
             ptA, ptT, ptR, ptV0, ptSwap, ptGo, ptVT = curA, undoT, r, v0, I.curSwapN, 0, -1
-            C.ptA, C.ptT, C.ptR, C.ptV0, C.ptSwap, C.ptGo, C.ptVT = curA, undoT, r, v0, I.curSwapN, 0, -1
+            C.ptA, C.ptT, C.ptR, C.ptV0, C.ptSwap, C.ptGo, C.ptVT = curA, C.t, r, v0, I.curSwapN, 0, -1
         end
     end
     if not (onUs and I.res.bandOn[r]) then -- a hit's row on us trails what it gave: a live band has it (owner L1723)
