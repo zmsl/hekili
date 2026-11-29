@@ -1405,8 +1405,8 @@ I.On(Obs.Read, function(o, t)
     if o.c == I.ReadOf.Resource and I.readPlain[r] and o.t > rdT1[r] then
         rdV2[r], rdT2[r], rdV1[r], rdT1[r] = rdV1[r], rdT1[r], o.b, o.t
     end
-    if ptA ~= 0 and o.c == I.ReadOf.Resource and r == ptR and o.t >= ptT then
-        if I.readPlain[ptR] then
+    if C.ptA ~= 0 and o.c == I.ReadOf.Resource and r == C.ptR and o.t >= C.ptT then
+        if I.readPlain[C.ptR] then
             ptV, ptVT = o.b, o.t
             C.ptV, C.ptVT = o.b, o.t
         else
