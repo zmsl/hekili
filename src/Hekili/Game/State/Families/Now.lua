@@ -144,6 +144,53 @@ local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 local castE, castL, castSp, castPin = 0, 0, 0, 0
 local ptA, ptT, ptR, ptV0, ptSwap, ptGo, ptV, ptVT = 0, -1, 0, 0, 0, 0, 0, -1
 local hHeld, hC, hT = false, 0, 0
+-- The cast record (refactor Pr-4, lane 10): the latest avoidable cast, what it did and what has been decided about
+-- it, in one place (the scalars above: undoA, undoT, undoSwap, undoN and hHeld are a, t, swap, n and held, the journal
+-- arrays j/e/ap/st, the rest keep their names): a ability (0: its undo consumed), t its success, swap the target
+-- serial then, paid its cost, n and j/e/ap/st its undo journal; its `now`'s take (now*) and gain
+-- (gain*), the slot after its spend (cast*), its point fact (pt*) and its held avoid row (held, hC, hT). Written
+-- where each scalar was, one for one (each field keeps its own lifetime: a cast resets only some). Every field is
+-- seeded here, so no key is added at runtime; no scope resets it (the scalars were never reset at a build).
+local C = {
+    a = 0,
+    t = -1,
+    swap = 0,
+    paid = 0,
+    n = 0,
+    j = undoJ,
+    e = undoE,
+    ap = undoAp,
+    st = undoSt,
+    nowE = 0,
+    nowL = 0,
+    nowH = 0,
+    nowE0 = 0,
+    nowL0 = 0,
+    nowPin = 0,
+    nowLE = 0,
+    nowLL = 0,
+    nowLH = 0,
+    nowSp = 0,
+    gainE = 0,
+    gainL = 0,
+    gainH = 0,
+    gainPin = 0,
+    castE = 0,
+    castL = 0,
+    castSp = 0,
+    castPin = 0,
+    ptA = 0,
+    ptT = -1,
+    ptR = 0,
+    ptV0 = 0,
+    ptSwap = 0,
+    ptGo = 0,
+    ptV = 0,
+    ptVT = -1,
+    held = false,
+    hC = 0,
+    hT = 0,
+}
 -- (L1832, owner 2026-11-25 "guard every refund") By cost slot: the success time of the latest cast whose avoid would
 -- refund it, while that refund is unsettled (-1 none), and the window end of an earlier such cast a newer one replaced
 -- (rfOld). Settled: an undo or the CDM verdict booked it, or the landing was proven (Obs.Landed, the point fact, a lit
@@ -455,6 +502,7 @@ local function shift(n, resource, spread)
             or -1
         if v0 >= 0 and v0 < R.max[r] then
             ptA, ptT, ptR, ptV0, ptSwap, ptGo, ptVT = curA, undoT, r, v0, I.curSwapN, 0, -1
+            C.ptA, C.ptT, C.ptR, C.ptV0, C.ptSwap, C.ptGo, C.ptVT = curA, undoT, r, v0, I.curSwapN, 0, -1
         end
     end
     if not (onUs and I.res.bandOn[r]) then -- a hit's row on us trails what it gave: a live band has it (owner L1723)
@@ -544,6 +592,7 @@ local function aura(u, key, duration, stacks)
         end
         if first and undoN < UNDO then -- as it was before the cast: a second write of the same aura keeps the first's
             undoN = undoN + 1
+            C.n = undoN
             undoJ[undoN], undoE[undoN], undoAp[undoN], undoSt[undoN] = j, before, applied or 0, have or 0
         elseif first then
             I.undoFull = I.undoFull + 1
@@ -915,6 +964,7 @@ local function automatic(a, t, kind, o)
     if r > 0 then -- an on-next-swing strike's success arrives with its swing, which is when it pays
         local c = I.CastCost(o, a)
         paid = c
+        C.paid = c
         if c > 0 then
             -- at the cast's own time when its success folds late (staged, after a later direct observation): the
             -- spend's five-second window opens at the cast, not at the fold (GAP W)
@@ -1031,14 +1081,19 @@ local function run(o, t)
         undoA, undoT, undoSwap, paid, undoN = a, o.t, I.curSwapN, 0, 0
         nowE, nowL, nowH = 0, 0, 0
         gainE, gainL, gainH = 0, 0, 0
+        C.a, C.t, C.swap, C.paid, C.n = a, o.t, I.curSwapN, 0, 0
+        C.nowE, C.nowL, C.nowH = 0, 0, 0
+        C.gainE, C.gainL, C.gainH = 0, 0, 0
     end
     local started = o.kind == CAST and A.castStartT[a] or 0 -- read before `automatic` and the line after clear it
     automatic(a, t, o.kind, o)
     local cs, R = A.slot[a], I.res
     if not own then
         paid = keep -- automatic's `paid` is the latest avoidable cast's
+        C.paid = keep
     elseif cs > 0 then
         castE, castL, castSp, castPin = R.est0[cs], R.lo0[cs], R.spends[cs], R.pinT[cs]
+        C.castE, C.castL, C.castSp, C.castPin = castE, castL, castSp, castPin
         if paid > 0 and A.refund[a] > 0 or A.refundNow[a] then
             if rfT[cs] >= 0 and rfT[cs] + rowWindow() > rfOld[cs] then
                 rfOld[cs] = rfT[cs] + rowWindow() -- an earlier cast's row may still come for the server's refund
@@ -1071,8 +1126,11 @@ local function run(o, t)
                 nowE0, nowL0, nowPin, nowLE, nowLL, nowLH = e, l, R.pinT[s], R.liftE[s], R.liftL[s], R.liftH[s]
                 nowE, nowL, nowH = de > 0 and de or 0, dl > 0 and dl or 0, dh > 0 and dh or 0
                 nowSp = R.spends[s]
+                C.nowE0, C.nowL0, C.nowPin, C.nowLE, C.nowLL, C.nowLH = nowE0, nowL0, nowPin, nowLE, nowLL, nowLH
+                C.nowE, C.nowL, C.nowH, C.nowSp = nowE, nowL, nowH, nowSp
             end
             gainE, gainL, gainH, gainPin = de < 0 and -de or 0, dl < 0 and -dl or 0, dh < 0 and -dh or 0, R.pinT[s]
+            C.gainE, C.gainL, C.gainH, C.gainPin = gainE, gainL, gainH, gainPin
         end
         flight = 0
         rawset(NAMES, "cast_start", 0)
@@ -1178,6 +1236,7 @@ end
 -- applied at t. `late`: the point fact's, at the settle after the drain's reads (L1832). Allocates nothing.
 local function undo(a, castT, c, rowT, t, late)
     undoA = 0
+    C.a = 0
     settled(a, castT)
     forget(a, castT) -- refunded here: the CDM verdict's refund (I.VerdictRefund) gives it nothing more
     -- (L1810 F4b, L1770) a record this cast's `now` wrote whose Cooldown Manager item lit since the cast: it landed, so
@@ -1263,8 +1322,10 @@ end
 pointSilent = function(t)
     local a = ptA
     ptA = 0
+    C.ptA = 0
     if hHeld then
         hHeld = false
+        C.held = false
         if a == undoA and ptT == undoT then
             undo(a, ptT, hC, hT, t, true)
         end
@@ -1298,6 +1359,7 @@ I.On(Obs.Avoided, function(o, t)
     elseif ptA == o.a and ptT == o.b then -- (L1832) the point fact decides: held until the settle, or another's
         if ptGo == 0 and not hHeld then
             hHeld, hC, hT = true, o.c, o.t
+            C.held, C.hC, C.hT = true, o.c, o.t
         elseif ptGo == 1 then -- decided landed before this row (live: the point in the success's frame, rows ~0.47 s on)
             reopen(t)
         end
@@ -1322,11 +1384,13 @@ local function decide(t, final)
             reopen(t)
         end
         ptGo, hHeld = 1, false
+        C.ptGo, C.held = 1, false
         forget(ptA, ptT) -- proven landed: no CDM verdict refunds it
         settled(ptA, ptT)
     elseif ptV == ptV0 and ptVT - ptT >= PT_AVOID - 1e-6 then
         local a, held = ptA, hHeld
         ptA, hHeld = 0, false
+        C.ptA, C.held = 0, false
         if a == undoA and ptT == undoT then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
             undo(a, ptT, held and hC or MISS, held and hT or ptVT, t, true)
         end
@@ -1344,8 +1408,10 @@ I.On(Obs.Read, function(o, t)
     if ptA ~= 0 and o.c == I.ReadOf.Resource and r == ptR and o.t >= ptT then
         if I.readPlain[ptR] then
             ptV, ptVT = o.b, o.t
+            C.ptV, C.ptVT = o.b, o.t
         else
             ptVT = -2 -- the slot went secret: no fact
+            C.ptVT = -2
         end
         decide(t, false)
     end
@@ -1356,6 +1422,7 @@ I.On(Obs.TargetGone, function(_, t)
     if ptA ~= 0 and ptGo == 0 then
         if ptVT >= ptT and ptV > ptV0 then
             ptGo, hHeld = 1, false
+            C.ptGo, C.held = 1, false
             settled(ptA, ptT)
         else
             pointSilent(t)
@@ -1388,12 +1455,15 @@ function I.VerdictRefund(j, ap, t)
             I.Unrefund(r, gainE, gainE, gainL, gainH, t, gainPin)
             I.res.castGain[r] = I.res.castGain[r] - gainE
             gainE, gainL, gainH = 0, 0, 0
+            C.gainE, C.gainL, C.gainH = 0, 0, 0
         end
         -- the share and the target undo were this verdict's; a plain avoid row of the cast still gives back what its
         -- `now` took (the row is proof: no L1096 widening), so a `refundNowOnAvoid` cast keeps its undo for it
         paid, undoN = 0, 0
+        C.paid, C.n = 0, 0
         if nowH == 0 then
             undoA = 0
+            C.a = 0
         end
     end
     -- shortcut: a target immune to this debuff only (the cast landed, its record never lights) reads as a miss and is
