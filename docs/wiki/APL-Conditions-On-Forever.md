@@ -57,7 +57,7 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 |---|---|---|---|
 | `fight_remains`, `time_to_die` | Limited | With one enemy, the target's estimated time to die less the time the forecast looks ahead, no lower than 1; 3600 s less that time with several enemies or no estimate | `target.time_to_die` for the target alone |
 | `fight_remains_known` | Limited | True only while `fight_remains` reads a real estimate: false with several enemies or no estimate | n/a |
-| `target.ttd_known` | Estimated | True only while `target.time_to_die` reads a real estimate | n/a |
+| `target.ttd_known` | Estimated | True only while `target.time_to_die` reads a real estimate. On a line checked for a target swap it reads as `fight_remains_known` with several enemies, false with one | n/a |
 | `target.time_to_die` | Estimated | The target's estimated time to die less the time the forecast looks ahead and no lower than 1, at any number of enemies; 3600 s while there is no estimate. On a line checked for a target swap it reads as `fight_remains` does with several enemies | n/a |
 | `target.time_to_pct_<N>` | Estimated | The target's estimated time to die scaled by its health above N percent (0 at or below N), less the time the forecast looks ahead; 3600 s less that time while there is no estimate | n/a |
 | `time_to_pct_<N>` | Fixed | 3600 s, less the time the forecast looks ahead | `target.time_to_pct_<N>` |

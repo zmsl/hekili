@@ -62,6 +62,45 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
     end)
 end)
 
+-- X2 review M2: rule 10 drops a line's guards silently where, guarded, the line could never read true while the time is
+-- unknown; this pins which long claims (over M.TTD_LONG s) ship without their known term, so a re-pin sees a change.
+describe("the generated packs' long time-to-die claims left unguarded (X2, rule 10)", function()
+    it("are the Warriors' racial and trinket alignment lines only", function()
+        local long = require("tools.wowsims.apl").TTD_LONG
+        local KNOWN = { fight_remains = "fight_remains_known&", ["target.time_to_die"] = "target.ttd_known&" }
+        local got = {}
+        local function scan(name, action, crit, read)
+            local r = read:gsub("%.", "%%.")
+            for _, shape in ipairs({ "()" .. r .. ">=?(%d+)", "()(%d+)<=?" .. r, "()!%(" .. r .. "<=?(%d+)%)" }) do
+                for at, n in crit:gmatch(shape) do
+                    if tonumber(n) > long and crit:sub(at - #KNOWN[read], at - 1) ~= KNOWN[read] then
+                        got[#got + 1] = name .. " " .. action .. " " .. read .. ">" .. n
+                    end
+                end
+            end
+        end
+        local p = assert(io.popen("ls src/Hekili_*/APLs/*wowsims.com*"))
+        for path in p:read("*a"):gmatch("[^\n]+") do
+            for line in io.lines(path) do
+                local action, crit = line:match("^actions[%w_.]*%+?=/([%w_]+).-,if=(.*)$")
+                for read in pairs(crit and KNOWN or {}) do
+                    scan(path:match("([^/]+) %(wowsims"), action, crit, read)
+                end
+            end
+        end
+        p:close()
+        table.sort(got)
+        assert.are.same({
+            "Arms blackhands_breadth fight_remains>310",
+            "Arms blackhands_breadth fight_remains>320",
+            "Arms elunes_light fight_remains>195",
+            "Fury blackhands_breadth fight_remains>310",
+            "Fury blackhands_breadth fight_remains>320",
+            "Fury elunes_light fight_remains>195",
+        }, got)
+    end)
+end)
+
 -- Acceptance 3 (Fable): with the time to die unknown (3600: no estimate, or the library off) each switched line shape
 -- reads as it did on fight_remains, which counts an unknown 3600 down through the look-ahead while
 -- target.time_to_die keeps it.

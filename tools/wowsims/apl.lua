@@ -152,8 +152,10 @@
 --    the unknown 3600), so an unknown time no longer reads as a long fight. As before: `<`/`<=` (false at 3600), a claim
 --    under a `not` (`!(rt>N)`), a non-constant side, N of 60 or less; and every claim of a line that, guarded, could not
 --    read true while the time is unknown (each guarded claim false, other reads of the time at 3600; the Warriors'
---    `rt<=S|rt>L` trinket and racial lines), so with the library off every line reads as it did. `multipleCdUsages` without a
---    base spell is wowsims's GetBool on it: `alignCdEnd` `(fight_remains<=D|fight_remains>(CD+(D/2)))`, D the
+--    `rt<=S|rt>L` trinket and racial lines, pinned in tests/Forever/wowsims_ttd_split_spec.lua), so no line loses every
+--    way to read true while the time is unknown; a guarded line that keeps another way reads differently with the
+--    library off, by design (today's packs read as before: Balance's Innervate as R20a's line). `multipleCdUsages`
+--    without a base spell is wowsims's GetBool on it: `alignCdEnd` `(fight_remains<=D|fight_remains>(CD+(D/2)))`, D the
 --    spell's buff's duration (`buff.<key>.duration`), CD `cooldown.<key>.duration`; without `alignCdEnd` true; with a
 --    base spell unsupported.
 -- 11. `unitDistance` (wowsims's yards from the APL's unit to its target; the source unit is ignored, as wowsims does)
