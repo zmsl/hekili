@@ -168,6 +168,7 @@ local auras = {
     -- Thunderfury's slow (the weapon's proc; no cast of ours applies it, so it reads up only from the client: a target's
     -- auras are secret in combat, hence down there): registered so the wowsims priorities' `!debuff.thunderfury.up` term translates.
     thunderfury = {
+        reapplies = true, -- L451: it comes back on its own
         id = 27648,
         duration = 12,
         max_stack = 1,
@@ -183,7 +184,7 @@ local auras = {
 -- The weapon enchant 8217's proc buff (wowsims enchants.go revelationBuffs), one id per class group, 15 s, one charge: the
 -- mage, priest, druid, hunter and paladin ones (the Warlock's and Shaman's are their packs' own `revelation`).
 for _, id in ipairs({ 1248808, 1323377, 1323400, 1323410, 1323419 }) do
-    auras["revelation_" .. id] = { id = id, duration = 15, max_stack = 1 }
+    auras["revelation_" .. id] = { id = id, duration = 15, max_stack = 1, reapplies = true }
 end
 
 -- The player's magic debuffs only, as reversible_magic: a target's buffs are secret in combat (spec §4.1, rule 4).

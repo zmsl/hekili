@@ -73,6 +73,7 @@ bleed = {
 | `icdSpell` | number | The spell ID that wowsims names the internal cooldown by, for the translator |
 | `consumedBy` | set | Kinds of hit on the player that each spend one stack: `WOUND`, `BLOCKED`, `BLOCK`, `DODGE`, `PARRY`, `MISS`, `HEAL`, `DEFLECT`, `EVADE`. Belief only. |
 | `consumeIcd` | number | Limits `consumedBy` to one stack per this many seconds from the last spend |
+| `reapplies` | bool | `true`: the aura comes back on its own, with no cast of its own (a proc, or a buff a crit, a kill, a dodge or a swing puts up). Its Cooldown Manager light soon after the belief closed it is then taken as a new application, never as the entry being wrong, so it never stops the belief reading that entry. Belief only. |
 
 From `src/Hekili_Druid/Druid.lua`, Clearcasting procs at most once every 10 seconds:
 

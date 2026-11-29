@@ -291,11 +291,11 @@ spec:RegisterAuras({
     arcane_blast = { id = 400573, duration = 18, max_stack = 4 },
     -- The procs (unseen; the player aura walk reads them where plain): the next Arcane Missiles free in half the time;
     -- Pyroblast's cast -25% a stack; the next 2 spells as if the target were Frozen; the next spell free.
-    missile_barrage = { id = 400589, duration = 15, max_stack = 1 },
-    heating_up = { id = 400625, duration = 20, max_stack = 3 },
+    missile_barrage = { id = 400589, duration = 15, max_stack = 1, reapplies = true },
+    heating_up = { id = 400625, duration = 20, max_stack = 3, reapplies = true },
     -- 400670: the id the client's Cooldown Manager links for the talent's item (audit A1; the pin registers 400669 only)
-    fingers_of_frost = { id = 400669, copy = { 400670 }, duration = 15, max_stack = 2 },
-    clearcasting = { id = 12536, duration = 15, max_stack = 1 },
+    fingers_of_frost = { id = 400669, copy = { 400670 }, duration = 15, max_stack = 2, reapplies = true },
+    clearcasting = { id = 12536, duration = 15, max_stack = 1, reapplies = true },
     arcane_power = { id = 12042, duration = 15, max_stack = 1 },
     presence_of_mind = { id = 12043, duration = 3600, max_stack = 1 }, -- until the next cast (DB2 -1)
     -- until 3 crits (DB2 -1; unseen): the Cooldown Manager's item links 28682 (the crit counter, 10 stacks, applied and
@@ -964,11 +964,11 @@ spec:RegisterAuras({
     -- The talents' target auras, shown by the Cooldown Manager, never applied here (their producers are unseen crits,
     -- chills and interrupts): Ignite's DoT (4 s), Frostbite's root (5 s), Impact's stun (2 s), Improved Blizzard's and
     -- Frost Armor's chill (1.5 s, 5 s), Improved Counterspell's silence (4 s: the 10 s school lockout is the shared one).
-    ignite = { id = 412538, duration = 4, max_stack = 1 },
-    frostbite = { id = 12494, duration = 5, max_stack = 1 },
-    impact_stun = { id = 12355, duration = 2, max_stack = 1 }, -- `impact` is a core identifier
-    improved_blizzard_chill = { id = 12484, duration = 1.5, max_stack = 1 },
-    chilled = { id = 6136, duration = 5, max_stack = 1 },
+    ignite = { id = 412538, duration = 4, max_stack = 1, reapplies = true },
+    frostbite = { id = 12494, duration = 5, max_stack = 1, reapplies = true },
+    impact_stun = { id = 12355, duration = 2, max_stack = 1, reapplies = true }, -- `impact` is a core identifier
+    improved_blizzard_chill = { id = 12484, duration = 1.5, max_stack = 1, reapplies = true },
+    chilled = { id = 6136, duration = 5, max_stack = 1, reapplies = true },
     counterspell_silenced = { id = 1324401, copy = { 1329553 }, duration = 4, max_stack = 1 },
 })
 

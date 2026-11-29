@@ -340,7 +340,7 @@ spec:RegisterAuras({
     -- shortcut: the demon's attacks spend the charges (unseen); the model keeps them all for the 10 s.
     demonic_brand = { id = 1293696, duration = 10, max_stack = 6 },
     -- Improved Shadow Bolt's (a Shadow Bolt crit's: the belief's own crit, Shadow Bolt's `onCrit`).
-    shadow_vulnerability = { id = 17794, duration = 12, max_stack = 1 },
+    shadow_vulnerability = { id = 17794, duration = 12, max_stack = 1, reapplies = true },
 
     -- Bane of Havoc's (1225228, 300 s; wowsims bane_of_havoc.go): one target at a time, never the main one (the pack's
     -- other_target=1 line, option D).
@@ -349,21 +349,21 @@ spec:RegisterAuras({
     -- The player's. The procs (their rolls unseen; the player aura walk reads them where plain, in combat the glow of
     -- the spell they light: `overlay`, needs in-game check): Nightfall's next Shadow Bolt instant; Decimation's
     -- faster Soul Fire with no shard (below 35% target health).
-    shadow_trance = { id = 17941, duration = 10, max_stack = 1, overlay = 686 },
-    decimation = { id = 440873, duration = 10, max_stack = 1, overlay = 6353 },
+    shadow_trance = { id = 17941, duration = 10, max_stack = 1, overlay = 686, reapplies = true },
+    decimation = { id = 440873, duration = 10, max_stack = 1, overlay = 6353, reapplies = true },
     amplify_curse = { id = 18288, duration = 30, max_stack = 1 },
     -- The Doomcaller's Attire bonuses' hidden auras: tracked so set_bonus.doomcaller_* reads them.
     doomcaller_3pc = { id = 26116, duration = 3600, max_stack = 1 },
     doomcaller_5pc = { id = 26117, duration = 3600, max_stack = 1 },
     -- The weapon enchant 8217's proc (wowsims enchants.go revelationBuffs; each class has its own id): the next
     -- Shadow Bolt's crit chance +100%, one charge. A random proc: read, never predicted.
-    revelation = { id = 1323392, duration = 15, max_stack = 1 },
+    revelation = { id = 1323392, duration = 15, max_stack = 1, reapplies = true },
     -- Shadow and Flame's (Conflagrate: the Shadow buff, Shadowburn: the Fire buff; wowsims talents_destruction.go; its
     -- names.json calls the first plain `shadow`).
     shadow_and_flame_shadow = { id = 1293816, duration = 20, max_stack = 1 },
     shadow_and_flame_fire = { id = 426311, duration = 20, max_stack = 1 },
     -- Soul Harvest's kill buff (10 s, regen +100% at 2/2): opened at our kill (the "kill" reaction, below).
-    soul_harvest = { id = 1242853, copy = { 437032 }, duration = 10, max_stack = 1 }, -- 437032: the talent's, which the Cooldown Manager links
+    soul_harvest = { id = 1242853, copy = { 437032 }, duration = 10, max_stack = 1, reapplies = true }, -- 437032: the talent's, which the Cooldown Manager links
     -- No priority reads these (wowsims talents_demonology.go, armors.go): the player aura walk shows them where plain.
     fel_domination = { id = 18708, duration = 15, max_stack = 1 },
     soul_link = { id = 19028, copy = 25228, duration = 3600, max_stack = 1 },

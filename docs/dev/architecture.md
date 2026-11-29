@@ -502,6 +502,15 @@ member past its modelled duration. A plain
 direct read still wins: a form aura the shapeshift read owns is never judged by the Cooldown Manager. The family name
 is the pack's own; the core only compares it.
 
+**A light after a verdict that is the aura's own** (L451). A light within `STRIKE_WIN` and past `LATE` of a verdict,
+with no cast of ours since, strikes the item (two retire it for the map build) and takes the verdict's refund back
+(`Game/State/Sources/Auras.lua` verdict()). It strikes nothing, and still takes the refund back, when the aura came back
+on its own: the pack declares it `RegisterAura{ reapplies = true }` (a proc), or a client fact folded in a drain before
+the light's showed it gone after the verdict and then back (a flip: the overlay glow while the player walk is not
+plain, or a complete walk under its trust rule; per record, belief-internal, reset at the verdict's fold, decided at
+the light). A glow or walk of an aura up throughout (a wrong verdict) never shows it gone, so it strikes as before. A
+declared aura's wrong item is caught only by the silent-verdict suspension.
+
 **Cooldown Manager proof across sessions** (L1113-L1115). The verdict closes a record only through a proven item (one
 that lit for its aura). Each proven item that maps to one aura is saved at logout (and `/reload`) in the belief's own
 per-character saved global `HekiliCDMProof` (`Hekili.toc` `SavedVariablesPerCharacter`), with its aura key, the viewer

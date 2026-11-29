@@ -546,6 +546,7 @@ spec:RegisterAuras({
     -- procs at most once per 10 s (16864's SpellAuraOptions.ProcCategoryRecovery 10000; wowsims ICDMs 10000), the ICD
     -- wowsims names by 16864.
     clearcasting = {
+        reapplies = true, -- L451: it comes back on its own
         id = 16870,
         duration = 15,
         max_stack = 1,
