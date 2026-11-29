@@ -1,0 +1,193 @@
+local _, ns = ...
+-- UI/Kit/Style.lua (UI kit core, lane B): the kit's one theme table of tokens, the style merge and the style
+-- validator. Pure Lua, no frames: busted loads it alone. Each kit control has a default style from its type; an owner
+-- overrides only what it needs (no cascade). The validator rejects an unknown key, a key not built yet, an unknown
+-- token and a wrong value type, so a typo is an error instead of a silent no-op (review 2.3).
+
+local K = ns.UIKit or {}
+ns.UIKit = K
+
+local type, pairs, floor, format = type, pairs, math.floor, string.format
+
+-- Colours from the approved settings mock (settings-designs.html, the game's dark look).
+K.Theme = {
+    space = { xs = 2, s = 4, m = 8, l = 12, xl = 16 },
+    color = {
+        gold = { 1, 0.82, 0 }, -- #ffd100
+        text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
+        dim = { 0.631, 0.616, 0.573 }, -- #a19d92
+        line = { 0.227, 0.231, 0.267 }, -- #3a3b44
+        box = { 0.114, 0.118, 0.141 }, -- #1d1e24
+        bg = { 0.082, 0.086, 0.102 }, -- #15161a
+        advanced = { 1, 0.624, 0.251 }, -- #ff9f40
+        link = { 0.443, 0.835, 1 }, -- #71d5ff
+    },
+}
+
+--- A spacing value in UI units: a token name or a number (nil: 0).
+function K.Space(v)
+    if type(v) == "number" then
+        return v
+    end
+    return v and K.Theme.space[v] or 0
+end
+
+--- A colour token's { r, g, b } (nil for an unknown token).
+function K.Color(token)
+    return K.Theme.color[token]
+end
+
+-- The CSS vocabulary the kit documents but has not built (review 2.4): named, so the error says so.
+local NOT_BUILT = { alignSelf = true, width = true, height = true, minWidth = true }
+
+local function isSpace(v)
+    return (type(v) == "number" and v >= 0) or (type(v) == "string" and K.Theme.space[v] ~= nil)
+end
+
+local function spaceError(key, v)
+    if type(v) == "string" then
+        return format("unknown spacing token '%s' in %s", v, key)
+    end
+    return format("%s must be a spacing token or a number >= 0", key)
+end
+
+local function oneOf(...)
+    local set, names = {}, table.concat({ ... }, ", ")
+    for i = 1, select("#", ...) do
+        set[select(i, ...)] = true
+    end
+    return function(key, v)
+        if not set[v] then
+            return format("%s must be one of %s, not %s", key, names, tostring(v))
+        end
+    end
+end
+
+-- One check per built key: nil when the value is good, else the message.
+local CHECK = {
+    layout = oneOf("stack", "grid"),
+    direction = oneOf("row", "column"),
+    align = oneOf("start", "center", "end", "stretch"),
+    justify = oneOf("start", "center", "end", "between"),
+    wrap = function(key, v)
+        if type(v) ~= "boolean" then
+            return key .. " must be true or false"
+        end
+    end,
+    gap = function(key, v)
+        if type(v) == "table" then
+            if not (isSpace(v.row or 0) and isSpace(v.column or 0)) then
+                return key .. " must be { row = space, column = space }"
+            end
+        elseif not isSpace(v) then
+            return spaceError(key, v)
+        end
+    end,
+    columns = function(key, v)
+        if type(v) == "table" then
+            if not (type(v.minWidth) == "number" and v.minWidth > 0) then
+                return key .. " must be a whole number >= 1 or { minWidth = n > 0 }"
+            end
+        elseif not (type(v) == "number" and v >= 1 and v == floor(v)) then
+            return key .. " must be a whole number >= 1 or { minWidth = n > 0 }"
+        end
+    end,
+    span = function(key, v)
+        if v ~= "full" and not (type(v) == "number" and v >= 1 and v == floor(v)) then
+            return key .. ' must be a whole number >= 1 or "full"'
+        end
+    end,
+    grow = function(key, v)
+        if not (type(v) == "number" and v >= 0) then
+            return key .. " must be a number >= 0"
+        end
+    end,
+    border = function(key, v)
+        if v == false then
+            return
+        end
+        if type(v) ~= "table" or not (type(v.size) == "number" and v.size >= 0) then
+            return key .. " must be false or { size = n >= 0, color = token }"
+        end
+        if not K.Theme.color[v.color] then
+            return format("unknown colour token '%s' in %s", tostring(v.color), key)
+        end
+    end,
+    background = function(key, v)
+        if v ~= false and not K.Theme.color[v] then
+            return format("unknown colour token '%s' in %s", tostring(v), key)
+        end
+    end,
+    maxWidth = function(key, v)
+        if not (type(v) == "number" and v > 0) then
+            return key .. " must be a number > 0"
+        end
+    end,
+}
+local function edges(key, v)
+    if type(v) == "table" then
+        if #v ~= 4 then
+            return key .. " must be a spacing value or { top, right, bottom, left }"
+        end
+        for i = 1, 4 do
+            if not isSpace(v[i]) then
+                return spaceError(key, v[i])
+            end
+        end
+    elseif not isSpace(v) then
+        return spaceError(key, v)
+    end
+end
+CHECK.padding, CHECK.margin = edges, edges
+
+--- true, or false and the first problem.
+function K.ValidateStyle(style)
+    if style == nil then
+        return true
+    end
+    if type(style) ~= "table" then
+        return false, "a style must be a table, not " .. type(style)
+    end
+    for key, v in pairs(style) do
+        if NOT_BUILT[key] then
+            return false, format("style key '%s' is not built yet", tostring(key))
+        end
+        local check = CHECK[key]
+        if not check then
+            return false, format("unknown style key '%s'", tostring(key))
+        end
+        local err = check(key, v)
+        if err then
+            return false, err
+        end
+    end
+    return true
+end
+
+--- A new style: `defaults`' keys, then `override`'s (validated; raises on a bad one). Neither input is written.
+function K.MergeStyle(defaults, override)
+    local ok, err = K.ValidateStyle(override)
+    if not ok then
+        error("UI kit style: " .. err, 2)
+    end
+    local s = {}
+    for k, v in pairs(defaults or {}) do
+        s[k] = v
+    end
+    for k, v in pairs(override or {}) do
+        s[k] = v
+    end
+    return s
+end
+
+--- { top, right, bottom, left } in UI units from a padding or margin value (`out` reused when given).
+function K.Edges(v, out)
+    out = out or {}
+    if type(v) == "table" then
+        out[1], out[2], out[3], out[4] = K.Space(v[1]), K.Space(v[2]), K.Space(v[3]), K.Space(v[4])
+    else
+        local n = K.Space(v)
+        out[1], out[2], out[3], out[4] = n, n, n, n
+    end
+    return out
+end
