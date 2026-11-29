@@ -27,10 +27,6 @@ L["%s hold removed."] = "%s已解除暂缓。"
 L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."] = "%s尚未加载任何 Hekili Forever 模块。\n请留意后续更新。"
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = "Hekili Forever 专为 %s 级内容设计。\n低于 %s 级时可能无法正常工作。"
 
--- Hekili/Engine/Schema/Spec.lua
-L["on"] = "开"
-L["off"] = "关"
-
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "打断"
 L["Defensives"] = "防御"
@@ -74,6 +70,7 @@ L["Your pack has been reset to default"] = "优先级包已重置为默认"
 L["Your UI displays have been restored to default positions and visibility."] = "界面显示框已恢复为默认位置和可见性。"
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "所有标准开关均已修复（启用），“mode”除外（未更改）。"
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "打断显示框已恢复并设为独立模式，打断调校数值已重置。"
+L["%s matches several settings: %s."] = "%s 匹配多个设置：%s。"
 L["%s set to %s."] = "%s已设为%s。"
 L["%s set to |cFF00FF00ON|r."] = "%s已设为|cFF00FF00开|r。"
 L["%s set to |cFFFF0000OFF|r."] = "%s已设为|cFFFF0000关|r。"
@@ -1080,6 +1077,8 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000警告|r：此版本的 Hekili Forever 适用于更新的 WoW Forever 客户端；你应重新安装适用于 %s 的版本。"
 
 -- No longer used (the English changed or went away): reuse or delete
+L["on"] = "开"
+L["off"] = "关"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "指定时间（秒），可以是数字，也可以是计算结果为数字的表达式。\n默认为 |cFFFFD1000.5|r。表达式示例：|cFFFFD100energy.time_to_max|r。"
 L[" and "] = " 和 "
 L["The %s priority was retired; a spec that used it now runs its default priority."] = "%s优先级已停用；使用它的专精现在将运行其默认优先级。"

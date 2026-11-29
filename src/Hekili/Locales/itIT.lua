@@ -27,10 +27,6 @@ L["%s hold removed."] = "Pausa di %s rimossa."
 L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."] = "%s non ha ancora nessun modulo di Hekili Forever caricato.\nControlla gli aggiornamenti."
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = "Hekili Forever è pensato per contenuti di livello %s.\nSotto il livello %s potrebbe non funzionare come previsto."
 
--- Hekili/Engine/Schema/Spec.lua
-L["on"] = "attivo"
-L["off"] = "disattivo"
-
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "Interruzioni"
 L["Defensives"] = "Difese"
@@ -74,6 +70,7 @@ L["Your pack has been reset to default"] = "Il tuo pacchetto è stato riportato 
 L["Your UI displays have been restored to default positions and visibility."] = "I riquadri dell'interfaccia sono stati riportati alle posizioni e alla visibilità predefinite."
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "Tutti gli interruttori standard sono stati sistemati (attivati), tranne 'mode' (invariato)."
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "Il riquadro delle interruzioni è stato ripristinato, impostato in modalità separata, e i valori di regolazione delle interruzioni sono stati azzerati."
+L["%s matches several settings: %s."] = "%s corrisponde a più impostazioni: %s."
 L["%s set to %s."] = "%s impostato su %s."
 L["%s set to |cFF00FF00ON|r."] = "%s impostato su |cFF00FF00ATTIVO|r."
 L["%s set to |cFFFF0000OFF|r."] = "%s impostato su |cFFFF0000DISATTIVO|r."
@@ -1080,6 +1077,8 @@ L["The lane's time axis, the ruler and the focus zone."] = "L'asse del tempo del
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000ATTENZIONE|r: questa versione di Hekili Forever è per un client WoW Forever più recente; dovresti reinstallare per %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["on"] = "attivo"
+L["off"] = "disattivo"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica il tempo, in secondi, come numero o come espressione che dà un numero.\nIl valore predefinito è |cFFFFD1000.5|r.  Un esempio di espressione è |cFFFFD100energy.time_to_max|r."
 L["|cFFFFD100When should I do it|r\nYou should generate the snapshot when the issue is actively happening. If you look at the recommendations and think \"this seems wrong\", that's when you should do it. Most of the time, issues can be recreated at training dummies.\n\nFor example, if the issue usually happens 20 seconds into your rotation, then an out-of-combat prepull snapshot isn't going to help the Dev or other community members diagnose and fix the issue.\n\n|cFFFFD100How do I do it|r\nYou can generate a snapshot one of 2 ways:\n• Pressing the snapshot keybind: |cffffd100%s|r\n• Pressing the pause keybind: |cffffd100%s|r\n\n|cFFFFD100Okay I made one, where is it?|r\nThe snapshot can be retrieved by picking it from dropdown list near the top of this window, then copying it from the textbox that appears. Be sure to press |cFFFFD100Ctrl + A|r before copying it so that you get the entire thing. It should be very, very long."] = "|cFFFFD100Quando farla|r\nDevi generare l'istantanea mentre il problema si sta verificando. Se guardi le raccomandazioni e pensi \"questo sembra sbagliato\", è quello il momento. Quasi sempre i problemi si possono riprodurre sui manichini d'addestramento.\n\nPer esempio, se il problema di solito si presenta 20 secondi dopo l'inizio della rotazione, un'istantanea fatta prima dell'attacco fuori dal combattimento non aiuterà lo sviluppatore o gli altri membri della comunità a capire e risolvere il problema.\n\n|cFFFFD100Come si fa|r\nPuoi generare un'istantanea in 2 modi:\n• Premendo la scorciatoia dell'istantanea: |cffffd100%s|r\n• Premendo la scorciatoia della pausa: |cffffd100%s|r\n\n|cFFFFD100Ok, l'ho fatta, dov'è?|r\nL'istantanea si recupera scegliendola dal menu a tendina in alto in questa finestra e copiandola dalla casella di testo che compare. Premi |cFFFFD100Ctrl + A|r prima di copiarla per prenderla tutta. Dovrebbe essere molto, molto lunga."
 L[" and "] = " e "

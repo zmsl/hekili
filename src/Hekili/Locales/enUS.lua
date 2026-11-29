@@ -18,10 +18,6 @@ L["%s hold removed."] = true
 L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."] = true
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = true
 
--- Hekili/Engine/Schema/Spec.lua
-L["on"] = true
-L["off"] = true
-
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = true
 L["Defensives"] = true
@@ -54,7 +50,6 @@ L["|cFFFF0000OFF|r"] = true
 L["Target Swap toggle set to %s."] = true
 L["Invalid input for 'cycle'. Use 'on', 'off', leave blank to toggle, or provide a whole number from 0 to 20 to set the minimum time to die."] = true
 L["Invalid spec setting specified."] = true
-L["%s matches several settings: %s."] = true
 L["Invalid explicit state; use 'on' or 'off'."] = true
 L["PAUSED."] = true
 L["UNPAUSED."] = true
@@ -66,6 +61,7 @@ L["Your pack has been reset to default"] = true
 L["Your UI displays have been restored to default positions and visibility."] = true
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = true
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = true
+L["%s matches several settings: %s."] = true
 L["%s set to %s."] = true
 L["%s set to |cFF00FF00ON|r."] = true
 L["%s set to |cFFFF0000OFF|r."] = true

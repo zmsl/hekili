@@ -28,10 +28,6 @@ L["%s hold removed."] = "%s ya no está en espera."
 L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."] = "%s no tiene ningún módulo de Hekili Forever cargado (todavía).\nBusca actualizaciones."
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = "Hekili Forever está pensado para contenido de nivel %s.\nPor debajo del nivel %s puede no funcionar como esperas."
 
--- Hekili/Engine/Schema/Spec.lua
-L["on"] = "activado"
-L["off"] = "desactivado"
-
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "Interrupciones"
 L["Defensives"] = "Defensivas"
@@ -75,6 +71,7 @@ L["Your pack has been reset to default"] = "Tu paquete se ha restablecido al pre
 L["Your UI displays have been restored to default positions and visibility."] = "Tus paneles han vuelto a su posición y visibilidad predeterminadas."
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "Se han arreglado (activado) todos los interruptores estándar, salvo 'mode' (sin cambios)."
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "Se ha restaurado el panel de interrupciones en modo separado y se han restablecido sus valores de ajuste."
+L["%s matches several settings: %s."] = "%s coincide con varios ajustes: %s."
 L["%s set to %s."] = "%s: %s."
 L["%s set to |cFF00FF00ON|r."] = "%s: |cFF00FF00ACTIVADO|r."
 L["%s set to |cFFFF0000OFF|r."] = "%s: |cFFFF0000DESACTIVADO|r."
@@ -1081,4 +1078,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000AVISO|r: esta versión de Hekili Forever es para un cliente de WoW Forever más nuevo; reinstala la versión para %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["on"] = "activado"
+L["off"] = "desactivado"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica el tiempo en segundos, como número o como expresión que dé un número.\nEl valor predeterminado es |cFFFFD1000.5|r.  Un ejemplo de expresión sería |cFFFFD100energy.time_to_max|r."
