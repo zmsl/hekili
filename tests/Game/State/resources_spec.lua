@@ -769,6 +769,18 @@ describe("resources", function()
             assert.are.equal(100, r.hi) -- nothing bounded it from above yet
         end)
 
+        -- L2019 (1): a roll under half a proc (Unbridled Wrath below 5/5: 0.238 at 2/5, the top a whole 1) has a spread
+        -- over its mean; a gain never takes rage away, so its floor gains none and loses none
+        it("never lowers the floor by a gain whose spread is over its amount (I.ResourceGainSpread)", function()
+            local R = I.res
+            R.est0[1], R.lo0[1], R.hi0[1] = 12, 10, 20
+            I.ResourceGainSpread(1, 0.238, 0.762, 5, Obs.CastSuccess)
+            local r = VS.Power(fs.RAGE, 5)
+            within(10, r.lo)
+            within(12.238, r.est)
+            within(21, r.hi)
+        end)
+
         it("dates an avoided cast's refund at the cast: a short answer since bounds it (I.Refund)", function()
             local R = I.res
             R.est0[1], R.lo0[1], R.hi0[1] = 12, 10, 20
