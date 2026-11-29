@@ -587,13 +587,13 @@ local function aura(u, key, duration, stacks)
     -- it takes no slot, so the cast's own write is journalled
     if u == 2 and journal and (before > 0 or after > 0) then
         local first = true
-        for k = 1, undoN do
-            first = first and undoJ[k] ~= j
+        for k = 1, C.n do
+            first = first and C.j[k] ~= j
         end
-        if first and undoN < UNDO then -- as it was before the cast: a second write of the same aura keeps the first's
+        if first and C.n < UNDO then -- as it was before the cast: a second write of the same aura keeps the first's
             undoN = undoN + 1
             C.n = undoN
-            undoJ[undoN], undoE[undoN], undoAp[undoN], undoSt[undoN] = j, before, applied or 0, have or 0
+            C.j[C.n], C.e[C.n], C.ap[C.n], C.st[C.n] = j, before, applied or 0, have or 0
         elseif first then
             I.undoFull = I.undoFull + 1
         end
@@ -608,8 +608,8 @@ local function aura(u, key, duration, stacks)
         local r = curA > 0 and A.slot[curA] or 0
         -- a swap at or after the cast's success folded first (the success is staged): the cast was on the old
         -- target, this record is the new one's, and a verdict on it says nothing of the cast (viewer-swap trace)
-        if after > 0 and r > 0 and paid > 0 and A.refund[curA] > 0 and I.curSwapT < undoT then
-            vA[j], vT[j], vPaid[j], vAp[j] = curA, undoT, paid, I.auras.applied[2][j]
+        if after > 0 and r > 0 and C.paid > 0 and A.refund[curA] > 0 and I.curSwapT < C.t then
+            vA[j], vT[j], vPaid[j], vAp[j] = curA, C.t, C.paid, I.auras.applied[2][j]
             vSpends[j], vRaised[j] = I.res.spends[r], I.res.raised[r]
         else
             vA[j] = 0
