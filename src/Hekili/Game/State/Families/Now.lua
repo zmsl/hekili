@@ -1351,16 +1351,16 @@ I.On(Obs.Avoided, function(o, t)
     if o.c == DEFLECT or o.c == EVADE then -- staged for reactions only (Events/Rows.lua REACTED): no undo, no refund
         forget(o.a, o.b) -- nor by the verdict: the avoid path refunds none here (review 1b)
         return
-    elseif o.a ~= undoA or o.b ~= undoT then
+    elseif o.a ~= C.a or o.b ~= C.t then
         -- shortcut (L1832): a cast between a landed builder and this late row (off the GCD, inside the row's ~0.47 s)
         -- took the undo journal, so its records do not re-open and Hekili's missable hook drops them as before the
         -- point fact; upgrade (keep the builder's journal past an off-GCD cast) if a trace shows it
         return
-    elseif ptA == o.a and ptT == o.b then -- (L1832) the point fact decides: held until the settle, or another's
-        if ptGo == 0 and not hHeld then
+    elseif C.ptA == o.a and C.ptT == o.b then -- (L1832) the point fact decides: held until the settle, or another's
+        if C.ptGo == 0 and not C.held then
             hHeld, hC, hT = true, o.c, o.t
             C.held, C.hC, C.hT = true, o.c, o.t
-        elseif ptGo == 1 then -- decided landed before this row (live: the point in the success's frame, rows ~0.47 s on)
+        elseif C.ptGo == 1 then -- decided landed before this row (live: the point in the success's frame, rows ~0.47 s on)
             reopen(t)
         end
         return
