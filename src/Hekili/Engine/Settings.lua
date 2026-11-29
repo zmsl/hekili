@@ -24,9 +24,9 @@ local settings = {
 Engine.settings = settings
 -- The settings store (1.0.0 settings, lane A). A spec's saved values (profile.specs[id], `sp` below): a common setting's
 -- (entry.common: the shared content's, and every health threshold, ns.HealthOption) in sp.settings[key], every other
--- setting's per priority in
--- sp.packSettings[<priority name>][key]. An unset value is the default: nothing seeds defaults into the profile, so a
--- changed default reaches every player who never set the value. No setting reads both layers.
+-- setting's per priority in sp.packSettings[<priority id>][key] (ns.PackID: a priority's stable id, never its display
+-- name). An unset value is the default: nothing seeds defaults into the profile, so a changed default reaches every
+-- player who never set the value. No setting reads both layers.
 
 --- The default of setting `entry` (Spec.lua RegisterSetting's { name, default, defaults, common, ... }) under
 --- priority `pack`: the registration's per-priority default for it, else its `default`.
@@ -179,34 +179,80 @@ end
 --- `settings.<key>` and the belief's plain copy read this one table. Its identity never changes.
 Engine.effective = {}
 
---- Once per spec profile (`sp.settingsStore`): the values saved before the store (every default was seeded into
---- sp.settings) moved into its shape. A value equal to the setting's registered default is cleared (seeded and chosen
---- cannot be told apart; unset shows the same and lets a later default change through); a common setting's other
---- value stays; a per-priority setting's other value is copied into each priority of `packNames` that has none of its
---- own and differs from that priority's default, then removed from sp.settings. Unregistered keys are left alone.
---- With no priority yet nothing moves (false). True when it ran.
-function Engine.MigrateSettings(sp, entries, packNames)
-    if not sp or sp.settingsStore or #packNames == 0 then
+--- Store step 1: the values saved before the store (every default was seeded into sp.settings) moved into its shape,
+--- under the priority names `packNames` (step 2 moves them onto the ids). A value equal to the setting's registered
+--- default is cleared (seeded and chosen cannot be told apart; unset shows the same and lets a later default change
+--- through); a common setting's other value stays; a per-priority setting's other value is copied into each priority
+--- that has none of its own and differs from that priority's default (`idOf(name)`: the id its `defaults` use), then
+--- removed from sp.settings. Unregistered keys are left alone. With no priority yet nothing moves (false).
+function Engine.MigrateSettings(sp, entries, packNames, idOf)
+    if not sp or #packNames == 0 then
         return false
     end
     local saved = rawget(sp, "settings")
     for _, e in ipairs(saved and entries or {}) do
         local v = saved[e.name]
-        if v ~= nil then
-            if v == e.default then
-                saved[e.name] = nil
-            elseif not e.common then
-                saved[e.name] = nil
-                for _, p in ipairs(packNames) do
-                    local own = layer(sp, e, p)
-                    if (not own or own[e.name] == nil) and v ~= Engine.SettingDefault(e, p) then
-                        Engine.SetSetting(sp, e, p, v)
-                    end
+        if v ~= nil and v ~= e.default and not e.common then
+            for _, p in ipairs(packNames) do
+                local own = layer(sp, e, p)
+                local pid = idOf and idOf(p) or p
+                if (not own or own[e.name] == nil) and v ~= Engine.SettingDefault(e, pid) then
+                    Engine.SetSetting(sp, e, p, v)
                 end
             end
         end
+        if v ~= nil and (v == e.default or not e.common) then
+            saved[e.name] = nil -- step 1 deletes the original (owner question open: keep it, unread, until a cleanup)
+        end
     end
-    sp.settingsStore = 1
+    return true
+end
+
+--- Store step 2 (owner 2026-11-29): the values saved per priority name move onto the priority's stable id
+--- (`idOf(name)`, nil: no such priority; that key stays as it is). Copied first, fill-missing, sorted by name.
+function Engine.MigrateIDs(sp, idOf)
+    local ps = rawget(sp, "packSettings")
+    local names = {}
+    for k in pairs(ps or {}) do
+        names[#names + 1] = k
+    end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        local id = idOf(name)
+        if id and id ~= name then
+            local dst = ps[id] or {}
+            ps[id] = dst
+            for k, v in pairs(ps[name]) do
+                if dst[k] == nil then
+                    dst[k] = v
+                end
+            end
+            ps[name] = nil -- step 2 deletes the original (owner question open: keep it, unread, until a cleanup)
+        end
+    end
+    return true
+end
+
+--- The store's migration steps, in order: step n runs once on a spec profile whose marker (`sp.settingsStore`, 0 when
+--- unset) is below n, then sets the marker to n. A step that cannot run yet (false) stops the walk; the next call
+--- resumes there. `ctx`: { entries = the spec's registrations, names = its priority names, idOf = name -> id }.
+Engine.STORE_STEPS = {
+    function(sp, ctx)
+        return Engine.MigrateSettings(sp, ctx.entries, ctx.names, ctx.idOf)
+    end,
+    function(sp, ctx)
+        return Engine.MigrateIDs(sp, ctx.idOf)
+    end,
+}
+
+--- Runs every store step above spec profile `sp`'s marker, in order (Engine.STORE_STEPS). True when it is current.
+function Engine.MigrateStore(sp, ctx)
+    for n = (rawget(sp, "settingsStore") or 0) + 1, #Engine.STORE_STEPS do
+        if not Engine.STORE_STEPS[n](sp, ctx) then
+            return false
+        end
+        sp.settingsStore = n
+    end
     return true
 end
 

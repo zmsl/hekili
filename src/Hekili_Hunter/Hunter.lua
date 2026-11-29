@@ -1404,6 +1404,16 @@ spec:RegisterPack(
     [[Hekili:LJ12UnUnq0VL8IRnAQ8LSz72G1bOfTf7w0nOOk9vjtlnYMvuIcKu2ial83EhQlwu3SL9(utqaIPjN5mx0mdpwoZDE2X2NOaNNwmBX7NpFXDZMn3Xw9sc4yNq8cjBWfXKi8)2PID0De2HvFbyaCy14989sAK0YJhnrl(lmoXxd56ukt95yN1DIUmb8CS)0)80Z)2F)GSavh7TuFFixhq6Do79WHvQT4Mf7nnGlGDG4WkFiGKYuhw9Z)1FEyfU9HvTrkLov7fYPBtJvGyQFICQ2P9LtL7CJ0szHWYMClAgbjwYWWWhxZ1MLkpSI47ZJ)oCri8I06WQFLOip0H7m(lF(zeKTkvI8HPt3qvBtxRJGPneDcIj61K1ZcMndExG3hUZctQcEaLHzFINIYJLwjcavEnrT0JWyUjG6wAWYBWpD5PQr6fw(aXF0nkcdIvwmEm4UNZcSGyYAggf)rlS((LtrFGUdkXReLULnpPjDJiIWmR7dRtdcSm33knPBLj6ep6SbU4Zp31arMhbzi0XHMa9ThZNpsrj8bmmeqShCBQeqVjWDJN)Y5A53ceMARvymFF8OIVK4P(4sjOu04nsRkTDZp3e68DKk0bVgSnuVhWrXCt46DUw8RqOdtaS0yq6YOB2QABafncEC59MkSMX5(UbPIxgM4y9dicrFyqI7dr8yQNRiTR8zhkiiju0DOIHjEe5F5cSEoM0BsTBJOq1KkbnSPDc4EPYcnjIny13ECKanUga1AWY1yXqA0qvZ6qY)k(uc7T0dVxUNWcDPXzwLVzddSI47GiSxz04X3KlUL2F9bHBi1lmVi5RzwR2(PjtgvPbisqmWifFGvOsPpw)mTA60OUEZLXF8UztUMmwtFVifItbKOlEp6zvHdr4rW2e5wUQW164aASloEFdGb14Sf(UciIqJLFC5SVwFNhxwkcoLc8)H6FRUStMmPP21KEgkqTmawhVHZXaFnvbVYJvZcQx5H6E90upgn5vECE(Xo1dvtDPrrCKFLwvKRvYP7k6DMzRIQ(LmfniE5gzFy)pQ6wBRIiAzTPBMJO6B8xli0uHQEs21XrinwAXPo2ifrjkqdU06CTut5UqnC5tzS6li(48lo2Ecm5jOeh7(CUs6Li3CZtCSZcmnIk0UnGTufJOql2D9iwv04O)ZUGNExoCPkLS9QfcxaRVt51vSanrVeZUceJBL0U8rKQ47zI055A1INO2OVBGg1Gi4Lz12mi1M9(lWSv8dVCl3IBP24VFGg3K7PPPlyGPH6hhiuvSs7bOpmuGoYxThG(PbcKjt2EGA(SbIvfj3(qQzhxFi1I)BFa2SnZqQAtsngPCk3VImyg6nBfBprRbJyJkwJdoA8fzO2SxZWNVeoYxdj5HZsUX0qJRyZh(7M)Yzkh)RJRMnZNiUUmcixodKVrkiNNdY1vp1CIZXYDt6gVYtC68qZXLhzbyum)gin0CyFzA4iJW3a5GM3t1AaEz8D5dKw08ERsaAq8pt2(4c2FRz97x0y0hNVElRBdrFSyn(TdzY18oKtx600ok9l4T4vJ()hIWDF165VtUd6TLq1X79TgIN4Ld7u87jiPQTCHJ9NGqkJEy14FV49QNDSZ)9d]]
 )
 
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Survival (wowsims.com)"] = "hunter-survival-wowsims",
+    ["Beast Mastery Turret (wowsims.com)"] = "hunter-beast-mastery-turret-wowsims",
+    ["Marksmanship Turret (wowsims.com)"] = "hunter-marksmanship-turret-wowsims",
+    ["Survival Turret (wowsims.com)"] = "hunter-survival-turret-wowsims",
+    ["Survival Melee (wowsims.com)"] = "hunter-survival-melee-wowsims",
+})
+
 -- The hand-built lists the wowsims.com packs replaced: a saved choice of one falls back to the spec's default.
 spec:RetirePacks({ "BeastMastery", "Marksmanship", "Survival" })
 -- The Beast Mastery and Marksmanship weave packs, whose wowsims builds are gone (upstream PR #1041; owner L1154): a

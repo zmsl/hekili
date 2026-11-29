@@ -5061,6 +5061,7 @@ found = true end
                     end,
                     func = function ()
                         Hekili.DB.profile.packs[ packControl.newPackName ].spec = packControl.newPackSpec
+                        ns.PackID( packControl.newPackName ) -- its stable id, the key of its setting values
                         Hekili:EmbedPackOptions()
                         SelectPack( packControl.newPackName )
                         packControl.newPackName = ""
@@ -5255,7 +5256,7 @@ found = true end
                                                 return format( L["Create a new Priority named \"%s\" from the imported data?"], shareDB.imported.name )
                                             end,
                                             func = function ()
-                                                self.DB.profile.packs[ shareDB.imported.name ] = shareDB.imported.payload
+                                                ns.ImportPack( shareDB.imported.name, shareDB.imported.payload ) -- its id
                                                 shareDB.imported.payload.date = shareDB.imported.date
                                                 shareDB.imported.payload.version = shareDB.imported.date
 
@@ -5508,7 +5509,6 @@ found = true end
                                         for _, spec in pairs( Hekili.DB.profile.specs ) do
                                             if spec.package == pack then spec.package = val end
                                         end
-                                        Hekili.Engine.MovePackSettings( rawget( profile.specs, p.spec ), pack, val ) -- its setting values
                                         Hekili:SettingsChanged()
 
                                         Hekili:EmbedPackOptions()
@@ -5533,6 +5533,7 @@ found = true end
 
                                         local newPack = tableCopy( p )
                                         newPack.builtIn = false
+                                        newPack.id = nil -- a new priority: a new id (ns.PackID, below)
                                         newPack.basedOn = pack
 
                                         local newPackName, num = pack:match("^(.+) %((%d+)%)$")
@@ -5549,7 +5550,7 @@ found = true end
                                         newPackName = newPackName .. " (" .. num ..")"
 
                                         Hekili.DB.profile.packs[ newPackName ] = newPack
-                                        Hekili.Engine.MovePackSettings( rawget( Hekili.DB.profile.specs, p.spec ), pack, newPackName, true ) -- its setting values
+                                        Hekili.Engine.MovePackSettings( rawget( Hekili.DB.profile.specs, p.spec ), ns.PackID( pack ), ns.PackID( newPackName ), true ) -- its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
                                         SelectPack( newPackName )
@@ -5593,6 +5594,7 @@ found = true end
                                     func = function ()
                                         local specId = data.spec
                                         local spec = specId and Hekili.DB.profile.specs[ specId ]
+                                        local id = ns.PackID( pack )
 
                                         Hekili.DB.profile.packs[ pack ] = nil
 
@@ -5602,7 +5604,7 @@ found = true end
                                             spec.package = def and rawget( Hekili.DB.profile.packs, def ) and def or "(none)"
                                             spec.packManual, spec.packAuto = nil, nil
                                         end
-                                        Hekili.Engine.MovePackSettings( spec, pack, nil ) -- its setting values go with it
+                                        Hekili.Engine.MovePackSettings( spec, id, nil ) -- its setting values go with it
                                         Hekili:SettingsChanged()
                                         Hekili.Options.args.packs.plugins.packages[ pack ] = nil
                                         for _, nodes in pairs( packNodes ) do nodes[ pack ] = nil end

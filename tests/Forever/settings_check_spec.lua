@@ -44,6 +44,23 @@ local function headers(simc)
     return out
 end
 
+-- (owner 2026-11-29) a class file's priority ids: { [pack name] = id }, from its hand-written RegisterPackIDs
+local function packIDs(class)
+    local C = class:sub(1, 1):upper() .. class:sub(2)
+    local f = assert(io.open("src/Hekili_" .. C .. "/" .. C .. ".lua"))
+    local src = f:read("*a")
+    f:close()
+    local out = {}
+    for n, id in
+        assert(src:match("spec:RegisterPackIDs%(%{(.-)%}%)"), C .. ": no RegisterPackIDs"):gmatch(
+            '%["([^"]+)"%] = "([^"]+)"'
+        )
+    do
+        out[n] = id
+    end
+    return out
+end
+
 local function load(class)
     if class == "warrior" then
         return require("Forever.helpers.load_warrior").load()
@@ -99,12 +116,13 @@ describe("the settings default check", function()
             local setup = loop.SETTINGS[token] or {}
             local hits, checked = {}, 0
             local named = {} -- [key] = the harness value a header line of the class names
-            local packsOf = {} -- [specKey] = { [priority] = true }
+            local packsOf = {} -- [specKey] = { [priority id] = true }
+            local ids = packIDs(class)
             for _, p in ipairs(assert(loadfile("tools/make_pack.lua"))("lists", class)) do
                 local specKey = type(p.spec) == "string" and p.spec:match(":(.+)$")
                 if specKey then
                     packsOf[specKey] = packsOf[specKey] or {}
-                    packsOf[specKey][p.name] = true
+                    packsOf[specKey][ids[p.name] or p.name] = true
                     local C = class:sub(1, 1):upper() .. class:sub(2)
                     local f = assert(io.open("src/Hekili_" .. C .. "/APLs/" .. p.name .. ".simc"))
                     local simc = f:read("*a") -- the header comments (the records' text has none)
@@ -115,12 +133,12 @@ describe("the settings default check", function()
                         checked = checked + 1
                         if not e then
                             hits[#hits + 1] = p.name .. ": " .. key .. " is not registered on " .. specKey
-                        elseif Engine.SettingDefault(e, p.name) ~= v then
+                        elseif Engine.SettingDefault(e, ids[p.name]) ~= v then
                             hits[#hits + 1] = p.name
                                 .. ": "
                                 .. key
                                 .. " default "
-                                .. tostring(Engine.SettingDefault(e, p.name))
+                                .. tostring(Engine.SettingDefault(e, ids[p.name]))
                                 .. ", header "
                                 .. tostring(v)
                         end
@@ -179,6 +197,28 @@ describe("the settings default check", function()
             assert.is_true(checked > 0)
         end)
     end
+
+    -- (owner 2026-11-29) every built-in priority of every class has a hand-written id: a lowercase slug outside
+    -- custom-, unique across the classes
+    it("finds an id for every built-in priority, each a unique slug", function()
+        local seen, hits = {}, {}
+        for _, class in ipairs(CLASSES) do
+            local ids = packIDs(class)
+            for _, p in ipairs(assert(loadfile("tools/make_pack.lua"))("lists", class)) do
+                local id = ids[p.name]
+                if not id then
+                    hits[#hits + 1] = class .. ": " .. p.name .. " has no id"
+                elseif not id:match("^[a-z0-9][a-z0-9%-]*$") or id:match("^custom%-") then
+                    hits[#hits + 1] = class .. ": " .. id .. " is not a slug outside custom-"
+                elseif seen[id] then
+                    hits[#hits + 1] = class .. ": " .. id .. " is also " .. seen[id] .. "'s"
+                end
+                seen[id or ""] = p.name
+            end
+        end
+        assert.are.same({}, hits)
+        assert.is_truthy(next(seen))
+    end)
 
     it("reads the header forms the translator writes", function()
         assert.are.same(

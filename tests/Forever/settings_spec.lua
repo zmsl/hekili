@@ -102,7 +102,7 @@ describe("Engine.Configure (headless Arms boot)", function()
         assert.are.same({}, H.loadErrors)
         local p = H.Hekili.DB.profile
         -- the settings store's migration moved it under the spec's priority; the default stays unset
-        assert.is_true(p.specs[100011].packSettings[ww.PACK].wowsims_recklessness)
+        assert.is_true(p.specs[100011].packSettings["warrior-arms-wowsims"].wowsims_recklessness)
         assert.is_true(H.Hekili.State.settings.wowsims_recklessness)
         assert.is_false(H.Hekili.State.settings.wowsims_stance_dance) -- a default the spec registered
         assert.are.equal(p.iconStore, saved.profiles.Default.iconStore)
@@ -140,7 +140,10 @@ describe("the settings store at the boot", function()
         local H, id = boot()
         local hk = H.Hekili
         assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", true))
-        assert.are.same({ [ww.PACK] = { wowsims_stance_dance = true } }, hk.DB.profile.specs[id].packSettings)
+        assert.are.same(
+            { ["warrior-arms-wowsims"] = { wowsims_stance_dance = true } },
+            hk.DB.profile.specs[id].packSettings
+        )
         assert.is_true(hk.State.settings.wowsims_stance_dance)
         -- the priority switch (another priority of the spec, activated): its own values, the default here
         hk.DB.profile.packs.Other = { spec = id, lists = {}, builtIn = false }
@@ -150,7 +153,7 @@ describe("the settings store at the boot", function()
         assert.is_true(hk.State.settings.wowsims_stance_dance)
         assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", nil)) -- Reset
         assert.is_false(hk.State.settings.wowsims_stance_dance)
-        assert.is_nil(hk.DB.profile.specs[id].packSettings[ww.PACK].wowsims_stance_dance)
+        assert.is_nil(hk.DB.profile.specs[id].packSettings["warrior-arms-wowsims"].wowsims_stance_dance)
     end)
 
     it("saves a common setting on the spec, the same under every priority", function()
@@ -183,8 +186,8 @@ describe("the settings store at the boot", function()
         local H, id = boot(saved)
         local sp = H.Hekili.DB.profile.specs[id]
         assert.are.same({ healing_potion_health = 40 }, sp.settings)
-        assert.are.same({ [ww.PACK] = { wowsims_recklessness = true } }, sp.packSettings)
-        assert.are.equal(1, sp.settingsStore)
+        assert.are.same({ ["warrior-arms-wowsims"] = { wowsims_recklessness = true } }, sp.packSettings)
+        assert.are.equal(2, sp.settingsStore)
         local s = H.Hekili.State.settings
         assert.are.same({ true, false, 30, 40 }, {
             s.wowsims_recklessness,
@@ -485,23 +488,27 @@ describe("a setting's registry fields", function()
             max = 100,
             advanced = true,
             unit = "seconds",
-            defaults = { [ww.PACK] = 20, Other = 30 },
+            defaults = { ["warrior-arms-wowsims"] = 20, Other = 30 },
             showIf = { key = "base", value = true },
             section = { name = "Card", desc = "Text." },
         }
         s:RegisterSetting("depth", 10, o)
         local e = s.settings[#s.settings]
-        assert.are.same(
-            { "depth", 10, true, "seconds", { [ww.PACK] = 20, Other = 30 }, { key = "base", value = true } },
-            {
-                e.name,
-                e.default,
-                e.advanced,
-                e.unit,
-                e.defaults,
-                e.showIf,
-            }
-        )
+        assert.are.same({
+            "depth",
+            10,
+            true,
+            "seconds",
+            { ["warrior-arms-wowsims"] = 20, Other = 30 },
+            { key = "base", value = true },
+        }, {
+            e.name,
+            e.default,
+            e.advanced,
+            e.unit,
+            e.defaults,
+            e.showIf,
+        })
         assert.are.equal("Card", e.section.name)
         for _, k in ipairs({ "advanced", "unit", "defaults", "showIf", "section" }) do
             assert.is_nil(o[k], k)

@@ -143,6 +143,16 @@ end)
 describe("the retire hand-over when the spec's default retires too", function()
     local OTHER, MINE = "Other (test)", "Mine (test)"
 
+    local function gone(ps, keys) -- the keys still holding values
+        local out = {}
+        for _, k in ipairs(keys) do
+            if rawget(ps, k) ~= nil then
+                out[#out + 1] = k
+            end
+        end
+        return out
+    end
+
     local function run(order)
         local H = headless.new({ character = ww.character(), pack = ww.PACK })
         assert.are.same({}, H.loadErrors)
@@ -161,7 +171,8 @@ describe("the retire hand-over when the spec's default retires too", function()
             end
         end
         local sp = p.specs[id]
-        sp.package, sp.settingsStore = MINE, 1
+        sp.package, sp.settingsStore = MINE, 1 -- saved per priority name (store step 1): step 2 moves it onto ids
+        local ids = { [def] = H.ns.PackID(def), [OTHER] = H.ns.PackID(OTHER) }
         sp.packSettings = { [def] = { probe_a = 1, probe_c = 5 }, [OTHER] = { probe_b = 2, probe_c = 9 } }
         local first = order == "default" and def or OTHER
         local second = first == def and OTHER or def
@@ -171,8 +182,8 @@ describe("the retire hand-over when the spec's default retires too", function()
             if type(t) ~= "table" or rawget(t, first) == nil or rawget(t, second) == nil then
                 return pairs(t)
             end
-            if type(t[first]) == "number" then
-                walked[#walked + 1] = first -- the hand-over's table (pack -> spec id)
+            if type(t[first]) == "table" and rawget(t[first], 1) then
+                walked[#walked + 1] = first -- the hand-over's table (pack -> { spec id, pack id })
             end
             local keys = { first, second }
             for k in pairs(t) do
@@ -193,10 +204,9 @@ describe("the retire hand-over when the spec's default retires too", function()
         hk:RestoreDefaults()
         rawset(H.env, "pairs", envPairs)
         assert.are.same({ first }, walked) -- the hand-over really walked the given order
-        assert.is_nil(rawget(sp.packSettings, def))
-        assert.is_nil(rawget(sp.packSettings, OTHER))
+        assert.are.same({}, gone(sp.packSettings, { def, OTHER, ids[def], ids[OTHER] }))
         for _, name in ipairs(left) do
-            local got = sp.packSettings[name]
+            local got = sp.packSettings[H.ns.PackID(name)]
             assert.is_table(got, name)
             assert.are.equal(1, got.probe_a, name)
             assert.are.equal(2, got.probe_b, name)

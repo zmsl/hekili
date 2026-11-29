@@ -191,7 +191,7 @@ describe("the active spec (headless Warrior)", function()
         assert.are.equal(ARMS, H.Hekili.State.spec.id)
         -- the settings store's migration: under the spec's priority (Spec/Packs.lua MigrateSpecSettings)
         local sp = H.Hekili.DB.profile.specs[ARMS]
-        assert.is_true(sp.packSettings[sp.package].wowsims_recklessness)
+        assert.is_true(sp.packSettings[H.ns.PackID(sp.package)].wowsims_recklessness) -- under its id
         assert.is_true(H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
     end)
 
@@ -604,15 +604,15 @@ describe("the legacy profile and shares (headless Warrior)", function()
         -- so the merged value stays where the legacy merge put it
         local function value(hk, id, key)
             local sp = hk.DB.profile.specs[id]
-            return hk.Engine.SettingValue(sp, assert(H.ns.SettingEntry(id, key)), sp.package)
+            return hk.Engine.SettingValue(sp, assert(H.ns.SettingEntry(id, key)), H.ns.PackID(sp.package))
         end
         assert.are.same({ true, true, true }, {
             value(H.Hekili, ARMS, "wowsims_recklessness"),
             value(H.Hekili, FURY, "wowsims_recklessness"),
             p.specs[PROT].settings.wowsims_recklessness,
         })
-        assert.is_true(p.specs[ARMS].packSettings.Mine.wowsims_recklessness) -- each of Arms's priorities
-        assert.is_true(p.specs[ARMS].packSettings["Arms (wowsims.com)"].wowsims_recklessness)
+        assert.is_true(p.specs[ARMS].packSettings["custom-mine"].wowsims_recklessness) -- each of Arms's priorities
+        assert.is_true(p.specs[ARMS].packSettings["warrior-arms-wowsims"].wowsims_recklessness)
         assert.is_false(value(H.Hekili, ARMS, "wowsims_stance_dance")) -- a default the legacy table never saved
         assert.are.equal(0, p.specs[ARMS].abilities.mortal_strike.clash)
         assert.are.same(
@@ -651,8 +651,8 @@ describe("the legacy profile and shares (headless Warrior)", function()
         settle(H)
         local ps = H.Hekili.DB.profile.specs[ARMS].packSettings
         assert.are.equal(ARMS, H.Hekili.DB.profile.packs["Arms (wowsims.com)"].spec)
-        assert.is_true(ps.Mine.wowsims_recklessness)
-        assert.is_true(ps["Arms (wowsims.com)"] and ps["Arms (wowsims.com)"].wowsims_recklessness)
+        assert.is_true(ps["custom-mine"].wowsims_recklessness)
+        assert.is_true(ps["warrior-arms-wowsims"] and ps["warrior-arms-wowsims"].wowsims_recklessness)
     end)
 
     it("exports the spec as its share key and imports keys and legacy ids as this session's spec", function()

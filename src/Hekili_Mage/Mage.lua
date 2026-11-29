@@ -1453,3 +1453,12 @@ spec:RegisterPack(
     20261123000,
     [[Hekili:1EvuVTTnq4Fl9LUymdzRKMMMGOa0HTU1I1Ib4(SKPOozZzAsbsQ45Gb9BFhfTKLKLTv82EjrIK333X7UpDNd9d)E4SeIbc)21tV(9((xFZ0PtdNz2MbHZYi0vKf4dcYA8VFsj1MI5xTrUrZwR9OY1JShAlxssSafNZ4MplcJ7ftDgqdN91p(R)YdPwKcNTKLKaUJdAA)e8qXCZsOy(U1MKkvWZGQyEcKsY54X)4F87fZXLlMxzFoBILm9K1O3pjjtpHKXrtTB7Hp69NAPy0yezfrO5ORMGplTmX0fZjjjsXpGpSc2Q9kM)Zed5HE8GR(6N)ocYsJjt)WKjlyML5XwNEsNJocXe9ls800PtH3Ls)WnEyGtjtzCmUsOgMuO9YuaACmXeWOqumrPyGAmln4nX5PPEnw0lpR4lhy2pg4UIXsmSuTTdlUKUYI0sGWnl9wjKBeVD3lzuZJbAWyyIfAV6Jh52UgieD3kAJuaJZ1qKmnnAbnjWFyq3W8JaoESOmPDLlf)9i0dfucNh5EnIZ0MX266G1ebjYiLCTLg7BwCJ4YhdUTP1qUcwro0XktoPiXGsJ7e5kZAKHqBXiQmjknxT9cTh3duRWdDz2RKXwRIqPuerrxAfgxgswJygyT(YmVmyVawFzw3FcKibla21FgIabSMb6NcUPLLsEsKwqYoK4REJ7yOYvugKSN1vN93uSSibFO9EkynHjqkUBuBo2FMXPsAU2rqcuE32Weg7DJUKX5EAd(X12fywPhNiOqtJVQ)4IZC)3w781k)DE(bld)fqZTcLrJ6sA1NAC0E9(SHITGLG6Pn4NC2DPFSDC9Wp44TxpfOasseh2Ijlb03jSYQNLusPKVm(OYZmrT1HpfC)97ngZ2bhlsFIy1tb(TW4yX7xhe))uwD7O(C1EYsNUXGZ0yo7LxiQKIVeod7fPXT60y2QK02(3Ob4)(w5qbGGeZHKWFkCgvHcEfJyBWFQGtvNm0IgxRWzLoSfwds8)ASRZATb(Moa3iFyprdxBxgRj3NkxD(KLL(3D07vF5O23MDRxFFU2c4TDaSYGQ0jEgCcQ9kP(sCv20sg2xwOPYZbAdP3ECQLQoY3nb2PyUEAIMrKZ3jV7qi95Zhlb3ykJxhPhoEYRPUQ9WhVEMpyWLtxv1EmLgL3D6q6u3rUb4BuT0tf2XUzU5EoVuflRruF)arD)erdf57gkY1ZknuK)WarUVPOgkh3pqoQNVAOa7pDGixn61Gb(49bSq2AuRbwaABWyrEOA5)Z)y9DLFS2VROEp4NAwTH0FZ)4s2lDsUtok3z7l63vM3n53)mEdOdLFxPELf1oQRnr9Vp9SnkQy5mnp7Pzq)uJKtYnlLiK)gSIXz4Vz)t7(j5LBh(pp]]
 )
+
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Arcane (wowsims.com)"] = "mage-arcane-wowsims",
+    ["Fire (wowsims.com)"] = "mage-fire-wowsims",
+    ["Frostfire (wowsims.com)"] = "mage-frostfire-wowsims",
+    ["Frost (wowsims.com)"] = "mage-frost-wowsims",
+})

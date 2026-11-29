@@ -335,7 +335,7 @@ end
 -- The settings store's value of `setting` (a RegisterSetting entry) for the current spec under its selected priority.
 local function specValueOf( setting )
     local sp = rawget( Hekili.Engine.settings.specs, Status.specID )
-    return Hekili.Engine.SettingValue( sp, setting, sp and sp.package )
+    return Hekili.Engine.SettingValue( sp, setting, ns.PackID( sp and sp.package ) )
 end
 
 function Hekili:HandleSpecSetting( specSetting, specValue )

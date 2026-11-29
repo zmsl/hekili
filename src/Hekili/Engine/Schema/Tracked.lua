@@ -205,7 +205,8 @@ local function settingsOf()
     local id = state and state.spec and state.spec.id
     local spec = specs and id and rawget(specs, id)
     local reg = class.specs and class.specs[id or 0]
-    local src = e and e.FillSettings(e.effective, spec, reg and reg.settings, spec and spec.package) or NO_SETTINGS
+    local src = e and e.FillSettings(e.effective, spec, reg and reg.settings, ns.PackID(spec and spec.package))
+        or NO_SETTINGS
     local dst = def.settings
     wipe(dst)
     for k, v in pairs(src) do

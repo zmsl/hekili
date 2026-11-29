@@ -576,7 +576,7 @@ function M.applySettings(H)
             if type(pack) == "table" and pack.spec == spec.id then
                 for k, v in pairs(values) do
                     local entry = assert(H.ns.SettingEntry(spec.id, k), "loop.SETTINGS: no setting " .. k)
-                    assert(Engine.SetSetting(sp, entry, name, v))
+                    assert(Engine.SetSetting(sp, entry, H.ns.PackID(name), v))
                 end
             end
         end

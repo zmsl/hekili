@@ -528,6 +528,25 @@ local HekiliSpecMixin = {
         }
     end,
 
+    -- (1.0.0 settings, owner 2026-11-29) Each built-in priority's stable id, hand-written beside the generated
+    -- RegisterPack blocks (a changed block would bump the pack's version): { [pack name] = "<slug>" }, lowercase,
+    -- unique, never `custom-...` (custom priorities' ids), never changed. The store keys a priority's values by it.
+    RegisterPackIDs = function( self, ids )
+        for name, id in pairs( ids ) do
+            local pack = self.packs[ name ]
+            assert( pack, "RegisterPackIDs: " .. tostring( name ) .. " is not a registered pack" )
+            assert( type( id ) == "string" and id:match( "^[a-z0-9][a-z0-9%-]*$" ) and not id:match( "^custom%-" ),
+                "RegisterPackIDs: " .. name .. "'s id is not a lowercase slug outside custom-" )
+            for other, p in pairs( class.packs ) do
+                assert( other == name or p.id ~= id, "RegisterPackIDs: " .. id .. " is taken by " .. other )
+            end
+            for other, p in pairs( self.packs ) do
+                assert( other == name or p.id ~= id, "RegisterPackIDs: " .. id .. " is taken by " .. other )
+            end
+            pack.id = id
+        end
+    end,
+
     -- (selectors) A kit's spec and pack chooser, after the Hekili classic branch's RegisterPackSelector: `target` is
     -- { spec = a spec key of this class, pack = a built-in priority of that spec }, `condition( tab1, tab2, tab3 )`
     -- the points per tree, run in Selectors.lua's environment (`talent.<name>.rank`, `level`, `max`, `min`) on
@@ -731,7 +750,7 @@ local HekiliSpecMixin = {
     GetSetting = function( self, info )
         local entry = ns.SettingEntry( self.id, info[ #info ] )
         local sp = rawget( Hekili.Engine.settings.specs, self.id )
-        return entry and Hekili.Engine.SettingValue( sp, entry, sp and sp.package )
+        return entry and Hekili.Engine.SettingValue( sp, entry, ns.PackID( sp and sp.package ) )
     end,
 
     SetSetting = function( self, info, val )
@@ -823,7 +842,7 @@ local HekiliSpecMixin = {
 
         option.get = option.get or function()
             local sp = rawget( Hekili.Engine.settings.specs, self.id )
-            return Hekili.Engine.SettingValue( sp, entry, sp and sp.package )
+            return Hekili.Engine.SettingValue( sp, entry, ns.PackID( sp and sp.package ) )
         end
 
         option.set = option.set or function( _, val )
@@ -863,7 +882,7 @@ end
 function ns.SetSpecSetting( specID, key, value )
     local entry = ns.SettingEntry( specID, key )
     local sp = entry and rawget( Hekili.Engine.settings.specs, specID )
-    if not entry or not Hekili.Engine.SetSetting( sp, entry, sp and sp.package, value ) then return false end
+    if not entry or not Hekili.Engine.SetSetting( sp, entry, ns.PackID( sp and sp.package ), value ) then return false end
     Hekili:SettingsChanged()
     return true
 end

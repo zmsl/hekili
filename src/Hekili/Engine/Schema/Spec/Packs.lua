@@ -15,25 +15,103 @@ function ns.DefaultPackage( specID )
 end
 
 
---- The settings store's one-time migration (Engine.MigrateSettings) of each of the class's specs whose built-in
---- priorities are in the profile (its default one decoded and bound to it: a value moves into every priority of the spec,
---- built-in or custom). Login and profile changes (RestoreDefaults, after the decode), and after a legacy tree merge.
-function ns.MigrateSpecSettings()
+-- A priority name as an id's slug: lowercase letters and digits, runs of anything else one dash.
+local function slugOf( name )
+    local s = tostring( name ):lower():gsub( "[^%w]+", "-" ):gsub( "^%-+", "" ):gsub( "%-+$", "" )
+    return s ~= "" and s or "priority"
+end
+
+--- A new custom priority id for a priority named `name`: `custom-<slug>`, with a numeric suffix while any priority,
+--- any registered built-in or any saved values (a spec's packSettings key) already holds it.
+local function takenIDs( p )
+    local taken = {}
+    for _, pk in pairs( p.packs ) do
+        if type( pk ) == "table" and pk.id then taken[ pk.id ] = true end
+    end
+    for _, v in pairs( class.packs ) do
+        if v.id then taken[ v.id ] = true end
+    end
+    for _, sp in pairs( p.specs ) do
+        local ps = type( sp ) == "table" and rawget( sp, "packSettings" )
+        for k in pairs( ps or {} ) do taken[ k ] = true end
+    end
+    return taken
+end
+
+function ns.NewPackID( name )
+    local taken = takenIDs( Hekili.Engine.settings )
+    local base = "custom-" .. slugOf( name )
+    local id, n = base, 1
+    while taken[ id ] do
+        n = n + 1
+        id = base .. "-" .. n
+    end
+    return id
+end
+
+--- (1.0.0 settings, owner 2026-11-29) Priority `name`'s stable id, the key of its saved setting values (never its
+--- display name): a built-in's from its registration (RegisterPackIDs), a custom one's generated once and saved in its
+--- table (a rename keeps it). Nil for no priority, "(none)", and another class's built-in until that class loads.
+function ns.PackID( name )
+    local p = Hekili.Engine.settings
+    local pk = name and p.packs and rawget( p.packs, name )
+    if type( pk ) ~= "table" then
+        local reg = name and class.packs[ name ] -- a built-in not decoded yet: its registration names it
+        return reg and reg.id
+    end
+    if pk.builtIn then
+        local reg = class.packs[ name ]
+        if reg and reg.id then
+            pk.id = reg.id
+            return pk.id
+        end
+        if not class.retiredPacks[ name ] then return pk.id end
+    end
+    if not pk.id then pk.id = ns.NewPackID( name ) end
+    return pk.id
+end
+
+--- An imported priority `payload` saved as `name`: it keeps the id it carries (a custom one's) unless another
+--- priority, a built-in or saved values hold it, else it gets a new one. A priority it replaces under that name keeps
+--- its values only when the import carries its id (the same priority again); otherwise they go with it, as a delete.
+function ns.ImportPack( name, payload )
+    local p = Hekili.Engine.settings
+    local old = rawget( p.packs, name )
+    local oldID = type( old ) == "table" and ns.PackID( name ) or nil
+    local carried = payload.id
+    payload.id = nil
+    p.packs[ name ] = payload
+    if type( carried ) == "string" and carried:match( "^custom%-[a-z0-9%-]+$" )
+        and ( carried == oldID or not takenIDs( p )[ carried ] ) then
+        payload.id = carried
+    end
+    ns.PackID( name )
+    if oldID and oldID ~= payload.id then
+        Hekili.Engine.MovePackSettings( rawget( p.specs, old.spec ), oldID, nil )
+    end
+end
+
+--- The settings store's migration steps (Engine.MigrateStore) for each of the class's specs. Step 1 waits until the
+--- spec's built-in priorities are in the profile (its default decoded and bound to it: a value moves into every
+--- priority of the spec, built-in or custom); `early` (RestoreDefaults before the decode) runs only the later steps of
+--- a spec past step 1. Login and profile changes (RestoreDefaults), and after a legacy tree merge.
+function ns.MigrateSpecSettings( early )
     local p = Hekili.Engine.settings
     if not p.specs or not p.packs then return end
-    local names = {}
     for id, spec in pairs( class.specs ) do
         local sp = id > 0 and rawget( p.specs, id )
         local def = id > 0 and ns.DefaultPackage( id )
         local defPack = def and rawget( p.packs, def )
+        local done = type( sp ) == "table" and rawget( sp, "settingsStore" ) or 0
         -- the default decoded for this spec: one still bound to a legacy pseudo-spec id is not yet one of its priorities
-        if type( sp ) == "table" and not rawget( sp, "settingsStore" ) and ( not def or type( defPack ) == "table" and defPack.spec == id ) then
-            for i = #names, 1, -1 do names[ i ] = nil end
+        if type( sp ) == "table" and done < #Hekili.Engine.STORE_STEPS and ( early and done >= 1
+            or not early and ( not def or type( defPack ) == "table" and defPack.spec == id ) ) then
+            local names = {}
             for name, pack in pairs( p.packs ) do
                 if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
             end
             table.sort( names )
-            Hekili.Engine.MigrateSettings( sp, spec.settings, names )
+            Hekili.Engine.MigrateStore( sp, { entries = spec.settings, names = names, idOf = ns.PackID } )
         end
     end
 end
@@ -46,13 +124,20 @@ function Hekili:RestoreDefaults()
     local retired = {}
     local moved = {} -- retired pack -> the default a spec that had chosen it now runs
     local decoded = {} -- specID -> a built-in decoded for it this call
-    local handOver = {} -- retired pack -> its spec, whose priorities take the values the player set on it
+    local handOver = {} -- retired pack -> { its spec, its id }: the spec's priorities take the values set on it
+
+    -- every built-in has an id (RegisterPackIDs): the store keys a priority's values by it
+    for k, v in next, class.packs do
+        if not v.id then error( "RestoreDefaults: the built-in priority " .. k .. " has no id (RegisterPackIDs)" ) end
+    end
+    -- a spec saved by an older store moves onto the ids first (its retired priorities' values among them)
+    ns.MigrateSpecSettings( true )
 
     -- A retired built-in pack (kit:RetirePacks) leaves the profile; a spec that chose it falls back to its default.
     for k, v in pairs( p.packs ) do
         if class.retiredPacks[ k ] and v.builtIn then
+            handOver[ k ] = { v.spec, ns.PackID( k ) }
             p.packs[ k ] = nil
-            handOver[ k ] = v.spec
             for id, sp in pairs( p.specs ) do
                 -- AceDB copies a scalar default in (no __index), so nil would stay nil until the next login.
                 if type( sp ) == "table" and rawget( sp, "package" ) == k then
@@ -77,6 +162,7 @@ function Hekili:RestoreDefaults()
                 data.payload.version = v.version
                 data.payload.date = v.version
                 data.payload.builtIn = true
+                data.payload.id = v.id
 
                 if not existing or not existing.version or existing.version <= v.version then
                     insert( changed, k )
@@ -93,19 +179,20 @@ function Hekili:RestoreDefaults()
 
     -- The values the player set on a retired priority go to its successor (the spec's default, when it is one of the
     -- spec's priorities), else to each of the spec's priorities left (decoded above), where that one has none of its own.
-    for k, id in pairs( handOver ) do
+    for k, h in pairs( handOver ) do
+        local id = h[ 1 ]
         local sp = id and rawget( p.specs, id )
-        if type( sp ) == "table" and rawget( sp, "packSettings" ) then
-            local to, names = ns.DefaultPackage( id ), {}
+        if type( sp ) == "table" and rawget( sp, "packSettings" ) and h[ 2 ] then
+            local to, ids = ns.DefaultPackage( id ), {}
             local toPack = to and rawget( p.packs, to )
             if to ~= k and type( toPack ) == "table" and toPack.spec == id then
-                names[ 1 ] = to
+                ids[ 1 ] = ns.PackID( to )
             else
                 for name, pk in pairs( p.packs ) do
-                    if type( pk ) == "table" and pk.spec == id then insert( names, name ) end
+                    if type( pk ) == "table" and pk.spec == id then insert( ids, ns.PackID( name ) ) end
                 end
             end
-            Hekili.Engine.MergePackSettings( sp, k, names )
+            Hekili.Engine.MergePackSettings( sp, h[ 2 ], ids )
         end
     end
 
@@ -230,6 +317,7 @@ function Hekili:RestoreDefault( name )
             data.payload.version = default.version
             data.payload.date = default.version
             data.payload.builtIn = true
+            data.payload.id = default.id
 
             Hekili:ReviewPacks()
         end

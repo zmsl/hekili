@@ -1382,5 +1382,13 @@ spec:RegisterPack(
     [[Hekili:9Ev7UTTnu0NL(NmBSmjzNUUUGQbKHIHMHUGa48BjrtELfNPffePsMbc0Z(U0swIsww1AiRiajmxE55C4x3dvWIGNcwXiAi4HLEl)WIflVXZZlyLEFgeSkJq3s2Gnsj7WF)fPyFz0QejDBz0SxKVO47uou5U5Mu3lKeMbU1fCH((0G1dISkdObRE8UVE3NV)HBZbDoFDHMltdwLWzmOACGIogF3wgPtGYO6yUXYC4ziVmIbXKcHUm6Uh)AzegUmQlkfCxJcuUzebHXtDTuGljtOCtW8dvM0DW)3bXxm)AKVCsQsGZhg2wA4NRkJimMm9hWgBH9kNYOpt0KBhqxZ(R7FcbjrRZu366UHRtkwBMkU9sDoIjkFYAVypp49X0pEJdU6MlJ5cClGqncv5KLd4Gxt0(uIqewfouWv6Rn7v(MapJInKOu8nPalKuKtk)Ztg)p67omcuIs3o6)UGTb2bP6gi8z8N5PaUsXbb7AESFcqe6eNTPYxsVQ(FYO6p5RaTMNUr50ziHvP0aiQebzFikIesktDziApIAaVA27QqSlDvO867wxeh3RNIS52QOcgLwMcxxOGqzCC4gkZFXLjjRHpWu0ebtlmtAI8Ff)wegGIM9QUOBNcf)dqZjh0qSKwO8x2P)ZFKqbcGI3cWgeHrXZMvVCBcG0fMZ3KObzHkfuQ6zs1Y(WzGl)VoRztBeuEDeqYHDeEQ6t(l8MF1fbwts2lg19rLsbdB0TVAo(n)rrhxSNpvjyvZPNaS65)B6X6GBHH5VQRjiG5DVr1cID46BHXKNL5NEtyQloe2(bi9qzF7OKD7GCJQFb3vtQp8xr4r(6MIJ5yVV3RM5UPot4XLHMaOHcW(jpNLD4h(hzoLR21w0D4IY(woqhcy0s19L(9GxvAr7mfO9pURGgKH08cfHb5TqouVNcBNl5(dUp3w2iyf6BPWb3ZP3u4qzEqWPqIrF4WtpGuYAbWc(9JwB4degITGvhOdziqJ)SQ2NFmC6uJhfroxd5Cc(mJVzj2H8PqwrYhMkBxOPX0K9VoNbMrE30tEwxPmltnY1YHAAQ9uRndTVFc02ACnDMpX0Zq(pFHK3C)WmOpCM9r7Q9DoX9WV0BeTA)nX(7c9)EBnah1b87Lf4iEGFFmbhZf8nWg06WvV3uvvGmS6tRgOejEQ7JN5CQLAmP9Rx4DaB)2ohHN6wGXQ1q8cVrfOj7dP1VeTf1J75ErMUw02fLMRWloOIZv9(OrDLZsZxgnM3YO7LM4NAZpM)X3(OXP(8vQ9CDEb(R2VaWElz03juX6zMHJqA)xYCkHd8wNG6jjPqNyoX(fylxWXpM(pQ)w5dDh8V]]
 )
 
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Retribution (wowsims.com)"] = "paladin-retribution-wowsims",
+    ["Protection (wowsims.com)"] = "paladin-protection-wowsims",
+    ["Holy Shock (wowsims.com)"] = "paladin-holy-shock-wowsims",
+})
+
 -- The hand-built lists the wowsims.com priorities replaced: a saved choice of one falls back to its spec's default.
 spec:RetirePacks({ "Protection", "Retribution" })

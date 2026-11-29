@@ -1110,6 +1110,13 @@ spec:RegisterPack(
     [[Hekili:LAvxpUPoq0Fl9LTB0ncij7TFeTSs9Q2R6UQD1QY(mGdEi4gITLTzJYl8BVJH8bqGUjTksroJpZ5mm2Njeoj85WakXaHpo1B67Mmz6mpVjHbMTsimqsswrwIl4K143bRzgOm(6nInA2ATtIy9ilOT5cc1s0IcwU5EE4IE5ulHKWGN(X9Fj455uMoHjZzCK3mgLc1zb6K(1zEzSjddUlMBQqbVaQYykKskYnLXF6PVvgJHlJ3NFbZ1QP2vQyG24sLAxBjs1UAlKidgLXx6uf05NAbF0yuhfHRZX6NIRfwDz6YycLk4VfxSc2QDkJ)mXqM3t9C93V)zKKmJrQN76UKzYkwyFeC7aDeYjw2KfEPEEWnPjFyMd2nvIuwo2uijgMGRDKkatEbX4lfBaveJNwOXDgxOHirAA0YeQ)KYh2HFhQncfnsNXGC6ywQFgqYnzoR4In8R29dzI5wFnySDauMUPfvd7aX)JVlE6ibf2yIKkYwqDEm3nREiUoI2i4q7hRZtHgPpa5iSiPWCsB785)id9iHotimNY8AcNyPkkxCR)eVwfLiFBuktbJtfjfA)Pw8x)gkSOin15WUofYRAXYuVr)90CxV0WfVqQs)yUYcLuORs3c(fic4WA0lDN)SrTBaeQyt91hjHXBwo7RMUyqwBsHe4eEcyZOoOZUiokGq32snR59Kg8uVtWu(qya60S2LoZIYzAJUA2x94dC5JvZcrnxKd0W)BVdeTKDTgHbjkKDfJGZUE1Bpd5ScnynnGKD9mxMId44ScoRJGnUZABahkGgwQlt7t9IwzV5cK9Ot7Yv(exQv8)9mfVYf3uZo(xlxVRdxhb)QUUkZBJh19WcdQml2ldOaV)pxG7olb(Wax5omdOLMN5SalXFCWk)3mbOz3V9MTRAS7pG5SEirt56B8rfhdzWRMvm4b)0Qd(jdzvRt2GFco8x19nnzOBDT)x9kIqQifMmbA7)kSILZW3Q4)39sdvBh(Rd]]
 )
 
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Shadow (wowsims.com)"] = "priest-shadow-wowsims",
+    ["Smite (wowsims.com)"] = "priest-smite-wowsims",
+})
+
 -- Spirit Tap (15270, 5 ranks: 20-100% chance; wowsims talents_shadow.go applySpiritTap): its buff after a kill that
 -- yields XP. The belief opens it at our kill (the "kill" reaction: the client's grey line, UnitIsTrivial)
 -- at 5/5 only, where the chance is 100%; the lower ranks' rolls stay unassumed (dim). shortcut: wowsims and the tooltip

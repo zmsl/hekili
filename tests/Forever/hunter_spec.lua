@@ -1758,10 +1758,12 @@ describe("the retired Hunter weave packs", function()
             assert.are.same({}, H.loadErrors)
             local sp = H.Hekili.DB.profile.specs[id]
             assert.are.equal(new, sp.package)
-            assert.are.same({ [new] = { kept_up = 4, made_up = 3 } }, sp.packSettings)
+            -- saved per priority name (store step 1): onto the ids (step 2), then the hand-over by id
+            assert.are.same({ [H.ns.PackID(new)] = { kept_up = 4, made_up = 3 } }, sp.packSettings)
+            assert.are.equal(2, sp.settingsStore)
             -- Deterrence's threshold is common (owner 2026-11-29): the spec's, whichever priority runs
             local e = H.ns.SettingEntry(id, "deterrence_health")
-            assert.are.equal(50, H.Hekili.Engine.SettingValue(sp, e, sp.package)) -- the store reads it
+            assert.are.equal(50, H.Hekili.Engine.SettingValue(sp, e, H.ns.PackID(sp.package))) -- the store reads it
         end)
 
         it("says nothing to a profile that never picked " .. old .. " (the pack still leaves)", function()

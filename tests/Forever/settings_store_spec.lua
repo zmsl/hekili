@@ -1,6 +1,6 @@
 -- tests/Forever/settings_store_spec.lua (1.0.0 settings, lane A): the settings store in src/Hekili/Engine/Settings.lua.
 -- A spec's saved values: common settings (the shared content's) in profile.specs[id].settings, every other setting per
--- priority in profile.specs[id].packSettings[<priority>]; an unset value is the default (the priority's `defaults`
+-- priority in profile.specs[id].packSettings[<priority id>]; an unset value is the default (the priority's `defaults`
 -- entry, else `default`). One resolver, one setter, the effective flat table and the one-time migration.
 
 -- A fresh Settings.lua: returns Hekili.Engine.
@@ -100,33 +100,84 @@ describe("the effective table", function()
     end)
 end)
 
-describe("the one-time migration", function()
-    it("clears values equal to today's default, moves the rest of a per-priority setting into each priority", function()
+-- (owner 2026-11-29) The store's migrations are numbered steps on the per-spec marker sp.settingsStore: step 1 moves the
+-- flat pre-store values per priority name, step 2 moves per-name values onto each priority's stable id. A profile at any
+-- older number runs every later step, in order; each step sets the marker to its number.
+describe("the store's migration steps", function()
+    local ids = { Turret = "t-id", Weave = "w-id", Melee = "m-id" }
+    local function ctx(names)
+        return {
+            entries = {
+                { name = "multi", default = false, defaults = { ["w-id"] = true } },
+                { name = "depth", default = 50 },
+                { name = "stone", default = 30, common = true },
+            },
+            names = names,
+            idOf = function(n)
+                return ids[n]
+            end,
+        }
+    end
+
+    it("0 -> 2: clears today's defaults, moves a per-priority value into each priority, then onto its id", function()
         local sp = {
             settings = { multi = false, depth = 20, stone = 30, legacy_key = 3 },
             packSettings = { Melee = { depth = 65 } },
         }
-        assert.is_true(E.MigrateSettings(sp, entries(), { "Turret", "Weave", "Melee" }))
+        assert.is_true(E.MigrateStore(sp, ctx({ "Turret", "Weave", "Melee" })))
         assert.are.same({ legacy_key = 3 }, sp.settings) -- stone 30 = its default: unset; the others moved
-        assert.are.same({ Turret = { depth = 20 }, Weave = { depth = 20 }, Melee = { depth = 65 } }, sp.packSettings)
-        assert.are.equal(1, sp.settingsStore)
-        assert.is_false(E.MigrateSettings(sp, entries(), { "Turret" })) -- once
+        assert.are.same(
+            { ["t-id"] = { depth = 20 }, ["w-id"] = { depth = 20 }, ["m-id"] = { depth = 65 } },
+            sp.packSettings
+        )
+        assert.are.equal(2, sp.settingsStore)
     end)
 
-    it("keeps a non-default common value, and a per-priority one that equals another priority's default", function()
-        local sp = { settings = { stone = 45, multi = true } }
-        E.MigrateSettings(sp, entries(), { "Turret", "Weave" })
-        assert.are.same({ stone = 45 }, sp.settings)
-        -- true is today's value for both: Turret's default is false (kept), Weave's own default is true (left unset)
-        assert.are.same({ Turret = { multi = true } }, sp.packSettings)
-        assert.is_true(E.SettingValue(sp, entries()[1], "Weave"))
-    end)
+    it(
+        "0 -> 2: keeps a non-default common value, and a per-priority one equal to another priority's default",
+        function()
+            local sp = { settings = { stone = 45, multi = true } }
+            E.MigrateStore(sp, ctx({ "Turret", "Weave" }))
+            assert.are.same({ stone = 45 }, sp.settings)
+            -- true is today's value for both: Turret's default is false (kept), Weave's own default is true (left unset)
+            assert.are.same({ ["t-id"] = { multi = true } }, sp.packSettings)
+            assert.is_true(E.SettingValue(sp, ctx({}).entries[1], "w-id"))
+        end
+    )
 
-    it("keeps a spec's values when it has no priority yet, and marks nothing", function()
+    it("0: waits while the spec has no priority (marks nothing), then runs both steps", function()
         local sp = { settings = { depth = 20 } }
-        assert.is_false(E.MigrateSettings(sp, entries(), {}))
+        assert.is_false(E.MigrateStore(sp, ctx({})))
         assert.are.same({ depth = 20 }, sp.settings)
         assert.is_nil(sp.settingsStore)
+        assert.is_true(E.MigrateStore(sp, ctx({ "Turret" })))
+        assert.are.same({ ["t-id"] = { depth = 20 } }, sp.packSettings)
+        assert.are.equal(2, sp.settingsStore)
+    end)
+
+    it("1 -> 2: only step 2; a key naming no priority stays as it is", function()
+        local sp = {
+            settingsStore = 1,
+            settings = { depth = 20 }, -- step 1 never runs again: this stays (unread for a per-priority setting)
+            packSettings = { Turret = { depth = 1 }, Weave = { multi = true }, Gone = { depth = 2 } },
+        }
+        assert.is_true(E.MigrateStore(sp, ctx({ "Turret", "Weave" })))
+        assert.are.same({ depth = 20 }, sp.settings)
+        assert.are.same(
+            { ["t-id"] = { depth = 1 }, ["w-id"] = { multi = true }, Gone = { depth = 2 } },
+            sp.packSettings
+        )
+        assert.are.equal(2, sp.settingsStore)
+    end)
+
+    it("2 -> 2: nothing runs (idempotent)", function()
+        local sp = { settingsStore = 2, settings = { depth = 20 }, packSettings = { Turret = { depth = 1 } } }
+        assert.is_true(E.MigrateStore(sp, ctx({ "Turret" })))
+        assert.are.same({ settingsStore = 2, settings = { depth = 20 }, packSettings = { Turret = { depth = 1 } } }, sp)
+    end)
+
+    it("is one step per number, in order", function()
+        assert.are.equal(2, #E.STORE_STEPS)
     end)
 end)
 
