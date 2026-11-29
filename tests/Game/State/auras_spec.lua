@@ -1794,6 +1794,8 @@ describe("auras", function()
                     assert.are.equal(1, seen)
                 end)
 
+                -- A regression pin: green before lane R12 too (base never re-armed); it goes red if a verdict declined
+                -- for anything but time arms the wake (a mutant re-arming on verdictOff: 42 wakes, R12 review m5)
                 it("a verdict declined for anything but time arms nothing: no repeated wake", function()
                     prove()
                     cast(2, REND, 11, 15)
@@ -1811,6 +1813,69 @@ describe("auras", function()
                     end
                     I.verdictOff = was
                     assert.are.same({ 1, 0 }, { seen, I.auraVerdict.n[kT()] }) -- the wake armed before, once
+                end)
+
+                -- Owner ruling L1827 (refactor plan Q10, inside L1771's approval): the deadline wake is gated to the
+                -- target token. A player record waiting on a verdict, armed at the write or by the verdict (an item
+                -- dark only after the cast), forces no UNIT_AURA on "player"; the target's still does.
+                it(
+                    "the wake is target-only: no UNIT_AURA on player for a player record waiting on a verdict",
+                    function()
+                        local pseen, pf = 0, I.Events.CreateFrame("Frame")
+                        pf:SetScript("OnEvent", function(_, _, unit)
+                            if unit == "player" then
+                                pseen = pseen + 1
+                            end
+                        end)
+                        pf:RegisterUnitEvent("UNIT_AURA", "player")
+                        prove()
+                        ctl.ViewerAura(pi, "player") -- the player item proven the same way: lit, then its silence
+                        poll(10.6)
+                        ctl.ViewerClear(pi)
+                        poll(10.9)
+                        assert.is_true(P.fact.pdark[SHOUT]) -- proven dark at the write: the arm's path
+                        cast(1, SHOUT, 11, 15)
+                        cast(2, REND, 11, 15)
+                        seen, pseen = 0, 0
+                        for t = 11.1, 12, 0.1 do
+                            ctl.Tick(t)
+                        end
+                        assert.are.same({ 1, 0 }, { seen, pseen }) -- the target woke once, the player never
+                        -- the verdict's re-arm: an item dark only after the cast
+                        I.auras.exp0[1][SHOUT] = 0 -- (the model closed it) a fresh application
+                        ctl.viewer.shown.BuffIconCooldownViewer = false
+                        poll(12.5)
+                        cast(1, SHOUT, 13, 15) -- no proven dark at the write
+                        ctl.viewer.shown.BuffIconCooldownViewer = nil
+                        poll(13.1) -- dark since 13.1: a verdict pending, its deadline ahead
+                        assert.is_true(P.fact.pdark[SHOUT])
+                        assert.are.equal(28, est("player", fs.SPENDER_A, 13.1)) -- still up: the verdict declined for time
+                        pseen = 0
+                        for t = 13.2, 15, 0.1 do
+                            ctl.Tick(t)
+                        end
+                        pf:UnregisterAllEvents()
+                        assert.are.equal(0, pseen)
+                    end
+                )
+
+                -- (R12 review m4) a new application our cast wrote with no proven dark clears the old one's deadline:
+                -- a stale later one would block the verdict's earlier arm and the wake would fire at the stale time
+                it("a recast with no proven dark drops the old application's deadline", function()
+                    prove()
+                    I.AuraModel(2, REND, 11, 26, 1, 11, Obs.CastSuccess, true)
+                    I.AuraOurs(2, REND, 2) -- a long travel: W 2.5, armed at 13.5
+                    I.auras.exp0[2][REND] = 0 -- (the model closed it) the recast is a fresh application
+                    ctl.viewer.shown.BuffIconCooldownViewer = false
+                    poll(11.5)
+                    cast(2, REND, 12, 15) -- no travel (W0), no proven dark at the write
+                    ctl.viewer.shown.BuffIconCooldownViewer = nil
+                    poll(12.1) -- dark since 12.1: the verdict's deadline is 12.6
+                    seen = 0
+                    ctl.Tick(12.55)
+                    assert.are.equal(0, seen)
+                    ctl.Tick(12.6)
+                    assert.are.equal(1, seen) -- at the real deadline, not the old 13.5
                 end)
 
                 it("allocates nothing arming and firing the wake", function()

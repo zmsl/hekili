@@ -147,13 +147,15 @@ local FAM = {} -- aura index -> the pack's family name (compared, never interpre
 -- The verdict's deadline (cdm-facts item 2, L1764): poll 15 judges only in a drain and a drain runs only in a Hekili
 -- update, so with no update at the deadline the close waited for the next one (live: the next cast's, rake-miss
 -- investigation §1). dueAt[k]: the verdict's own deadline (due() below, refactor Pr-3: one computation for the verdict
--- and its wake) of a record our cast wrote, armed at the write over a proven item dark (a verdict possible) and moved
--- later by a verdict that declined only for time (the watch began after the write), 0 none; nextDue the earliest. The
--- OnUpdate lane forces one cycle at it through onEdge's own path (UNIT_AURA on the unit's token): that drain sweeps and
+-- and its wake) of a target record our cast wrote, armed at the write over a proven item dark (a verdict possible)
+-- and moved later by a verdict that declined only for time (the watch began after the write), 0 none; nextDue the
+-- earliest. The
+-- OnUpdate lane forces one cycle at it through onEdge's own path (UNIT_AURA on the target token): that drain sweeps and
 -- poll 15 judges, every guard as before. A light since the write, or the record no longer that cast's, cancels it. It
 -- fires only in combat and for a record judgeable then (fix round 1 M4: each fire is a forced update and a full core
 -- aura rescan; tested at the fire, so an opener cast just before the combat flag keeps its wake). The owner approved
--- this content-free target UNIT_AURA from a timer, through onEdge's own delivery (O2, L1771).
+-- this content-free target UNIT_AURA from a timer, through onEdge's own delivery (O2, L1771), gated to the target token
+-- (L1827, refactor plan Q10): a player record is never armed.
 local dueAt, nextDue = {}, HUGE
 local judgeable -- (j, u): defined below, with apply's guards
 -- The verdict's deadline for record k (refactor Pr-3, taxonomy D-A3; cdm-verdict §2.3): W past the latest of the
@@ -469,37 +471,39 @@ function I.AuraOurs(u, j, travel)
         oursSer[k] = I.auras.ser[u][j]
         local P = I.presence
         local F = P and P.fact
-        if F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
+        if u == 2 and F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
             dueAt[k] = due(k, oursAp[k], F) -- (Pr-3) a watch begun since applied counts from its start
             if dueAt[k] < nextDue then
                 nextDue = dueAt[k]
             end
+        else
+            dueAt[k] = 0 -- (R12 m4) a new application: an older one's later deadline would block the verdict's arm
         end
     end
 end
 
--- The OnUpdate lane (item 2): at the earliest deadline, the records still our cast's with no light since force one
--- cycle per unit. Allocates nothing.
+-- The OnUpdate lane (item 2): at the earliest deadline, the target records still our cast's with no light since force
+-- one cycle on the target token (only target records are armed, L1827 Q10). Allocates nothing.
 local function wake(now)
     if now < nextDue or not I.built then
         return
     end
-    local U, nxt, fire1, fire2 = I.auras, HUGE, false, false
-    for u = 1, (U.n < 2 and U.n or 2) do
+    local U, nxt, fire = I.auras, HUGE, false
+    if U.n >= 2 then
         for j = 1, U.nAura do
-            local k = (u - 1) * I.AURA_UNIT + j
+            local k = I.AURA_UNIT + j
             local d = dueAt[k]
             if d > 0 and now >= d then
                 dueAt[k] = 0
                 if
                     ours[k] == BY_CAST
-                    and oursSer[k] == U.ser[u][j]
+                    and oursSer[k] == U.ser[2][j]
                     and upAt[k] < oursAp[k]
-                    and U.exp0[u][j] > now
+                    and U.exp0[2][j] > now
                     and I.inCombat
-                    and judgeable(j, u)
+                    and judgeable(j, 2)
                 then
-                    fire1, fire2 = fire1 or u == 1, fire2 or u == 2
+                    fire = true
                 end
             elseif d > 0 and d < nxt then
                 nxt = d
@@ -507,11 +511,9 @@ local function wake(now)
         end
     end
     nextDue = nxt
-    for u = 1, 2 do
-        if u == 1 and fire1 or u == 2 and fire2 then
-            local token = U.token[u]
-            I.Events.Deliver("UNIT_AURA", token, I.Events.AURA_INFO[token])
-        end
+    if fire then
+        local token = U.token[2]
+        I.Events.Deliver("UNIT_AURA", token, I.Events.AURA_INFO[token])
     end
 end
 S.OnStart(function()
@@ -747,10 +749,10 @@ local function verdict(j, u, k, a, t, F)
     if t >= d then
         staged[k] = t
         Direct(Obs.Read, t, k, ap, ReadOf.AuraVerdict) -- names the application judged; counted when it folds
-    elseif d > dueAt[k] and ours[k] == BY_CAST and upAt[k] < oursAp[k] then
+    elseif k > I.AURA_UNIT and d > dueAt[k] and ours[k] == BY_CAST and upAt[k] < oursAp[k] then
         -- (Pr-3, lane R12) a watch that began after the wake's arm (a viewer shown again, a re-point; 0: fired, or
         -- no proven dark at the write): the wake moves to this deadline. Only a later one, and only from a verdict
-        -- declined for time, so a wake never repeats
+        -- declined for time, so a wake never repeats; the target only (L1827 Q10)
         dueAt[k] = d
         if d < nextDue then
             nextDue = d
