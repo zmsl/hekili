@@ -826,6 +826,7 @@ describe("now handlers", function()
         f("Hekili", {})
         h.Engine = env.Hekili.Engine
         h.Engine.settings.specs = { [7] = { settings = prof } }
+        ns.PackID = function() end -- Spec/Packs.lua's (no priority here): the spec's own values only
         start() -- the build copies the active spec's settings
         cast(6265, 10)
         assert.are.same({ true, 55 }, seen)
