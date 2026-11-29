@@ -90,6 +90,18 @@ describe("the ticket pool", function()
             assert.are.same({ 0, 0 }, { T.Release(s) })
         end)
 
+        -- (refactor lane 10, L1997 (1); R9 review I-2) The world: a holder's slot closes with its claim, then another
+        -- ticket refills that slot at the same anchor (a firm verdict's re-open in the slot the other hand's same-ms
+        -- swing freed). Before, the new ticket read the old claim and handed the avoid back to the still-open cast.
+        it("the holder's close releases its claim: a new ticket in its slot at the same anchor holds none", function()
+            local c, s = pair()
+            T.Hold(s, c, 10.03, 12)
+            T.Close(s, 10.5, "expired")
+            local again = T.OpenSwing(10.02, 2, "Creature-1", 1.5, 0, false, true)
+            assert.are.equal(s, again) -- the holder's slot, another ticket at the same anchor
+            assert.are.same({ 0, 0 }, { T.Release(again) })
+        end)
+
         it("holds and releases without allocating", function()
             local c, s = pair()
             local bytes = alloc.bytes(function()

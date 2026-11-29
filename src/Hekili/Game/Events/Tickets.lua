@@ -125,8 +125,9 @@ function T.Hold(i, rival, rowT, rule, n, pass)
     claimN[i], claimPass[i] = n or 1, pass or 1
 end
 
---- Ends swing i's claim, the one release every overturning fact calls (today the swing's own row; the window's close,
---- the verdict and the CDM light join in the Pr-4 lane, ledger L1997 (1)). Returns the cast still waiting for the avoid
+--- Ends swing i's claim and hands back its cast: the swing's own row (creditSwing). T.Close also ends a closing
+--- ticket's claim, handing back nothing; a usability verdict acts on a credit record, never a claim; a CDM light
+--- releasing it is a take-back not built (ledger L1997 (1)). Returns the cast still waiting for the avoid
 --- (open, both anchors unchanged), the row's time and the cast's candidates and pass, else 0, 0. Allocates nothing.
 function T.Release(i)
     local q = claimRival[i]
@@ -319,6 +320,9 @@ function T.Close(i, t, why)
     if state[i] == 0 then
         return
     end
+    -- (refactor lane 10, L1997 (1)) its claim ends with it: a later ticket in this slot at the same anchor (a firm
+    -- verdict's re-open) held none, but read this one (R9 review I-2). A cast waiting for the avoid keeps none.
+    claimRival[i] = 0
     move(i, 0)
     lr[i], avoid[i] = 0, ""
     paidAt[i] = 0
