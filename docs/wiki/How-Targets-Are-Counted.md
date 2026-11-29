@@ -14,6 +14,8 @@ The current target is always counted as an enemy, even when there is no target. 
 
 The game's soft targets, from its action targeting system, are not supported.
 
+For a tank specialization (Protection Warrior, Protection Paladin and Guardian Druid), an enemy that hits you in melee also counts before you attack it, outside dungeons and raids.
+
 ## Nameplates
 
 With **Count Nameplates Near You** checked, each enemy whose nameplate is shown counts when it is within **Enemy Range Radius** of the player. The game must show enemy nameplates: **Show Enemy Nameplates** and **Show All Nameplates** turn on the game's own settings for that. Beyond 10 yards, an enemy counts only while it is in combat, so that a group of idle enemies further away does not change the recommendations.
