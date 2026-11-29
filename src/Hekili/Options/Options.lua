@@ -5500,15 +5500,8 @@ found = true end
                                     set = function( info, val )
                                         local profile = Hekili.DB.profile
 
-                                        local p = rawget( Hekili.DB.profile.packs, pack )
-                                        Hekili.DB.profile.packs[ pack ] = nil
-
                                         val = val:trim()
-                                        Hekili.DB.profile.packs[ val ] = p
-
-                                        for _, spec in pairs( Hekili.DB.profile.specs ) do
-                                            if spec.package == pack then spec.package = val end
-                                        end
+                                        ns.RenamePack( pack, val ) -- its id, so its setting values, go with it
                                         Hekili:SettingsChanged()
 
                                         Hekili:EmbedPackOptions()
@@ -5533,7 +5526,6 @@ found = true end
 
                                         local newPack = tableCopy( p )
                                         newPack.builtIn = false
-                                        newPack.id = nil -- a new priority: a new id (ns.PackID, below)
                                         newPack.basedOn = pack
 
                                         local newPackName, num = pack:match("^(.+) %((%d+)%)$")
@@ -5549,8 +5541,7 @@ found = true end
                                         end
                                         newPackName = newPackName .. " (" .. num ..")"
 
-                                        Hekili.DB.profile.packs[ newPackName ] = newPack
-                                        Hekili.Engine.MovePackSettings( rawget( Hekili.DB.profile.specs, p.spec ), ns.PackID( pack ), ns.PackID( newPackName ), true ) -- its setting values
+                                        ns.CopyPack( pack, newPackName, newPack ) -- a new id, a copy of its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
                                         SelectPack( newPackName )
@@ -5594,9 +5585,8 @@ found = true end
                                     func = function ()
                                         local specId = data.spec
                                         local spec = specId and Hekili.DB.profile.specs[ specId ]
-                                        local id = ns.PackID( pack )
 
-                                        Hekili.DB.profile.packs[ pack ] = nil
+                                        ns.DeletePack( pack ) -- its setting values go with it
 
                                         if spec and spec.package == pack then
                                             -- after the delete: deleting the default must not point back at it
@@ -5604,7 +5594,6 @@ found = true end
                                             spec.package = def and rawget( Hekili.DB.profile.packs, def ) and def or "(none)"
                                             spec.packManual, spec.packAuto = nil, nil
                                         end
-                                        Hekili.Engine.MovePackSettings( spec, id, nil ) -- its setting values go with it
                                         Hekili:SettingsChanged()
                                         Hekili.Options.args.packs.plugins.packages[ pack ] = nil
                                         for _, nodes in pairs( packNodes ) do nodes[ pack ] = nil end

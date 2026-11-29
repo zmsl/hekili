@@ -78,7 +78,10 @@ describe("tools/make_pack.lua #puc", function()
 
         it("removes a block the manifest does not list", function()
             local zzz = 'spec:RegisterPack(\n    "Zzz",\n    1,\n    [[Hekili:x]]\n)\n'
-            local edited, n = src:gsub("%)\n\n%-%- The hand%-built lists", ")\n" .. zzz .. "\n-- The hand-built lists") -- after the last block
+            local edited, n = src:gsub(
+                "%)\n\n%-%- %(1%.0%.0 settings%) each priority's stable id",
+                ")\n" .. zzz .. "\n-- (1.0.0 settings) each priority's stable id"
+            ) -- after the last block
             assert.are.equal(1, n)
             local out, report = mp.sync(edited, packs)
             assert.is_true(src == out, "the source changed")

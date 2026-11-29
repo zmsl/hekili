@@ -242,7 +242,7 @@ local function restoreNotices(H, out)
                     -- a spec that chose it: the notice names where it went
                     p.specs[specIDs[i]] = { package = name }
                 else
-                    fresh[name] = { version = any.version, import = any.import }
+                    fresh[name] = { version = any.version, import = any.import, id = name:lower() }
                     p.packs[name] = kind == "reverted" and { version = any.version + 1, builtIn = true, lists = {} }
                         or nil
                 end

@@ -91,6 +91,34 @@ function ns.ImportPack( name, payload )
     end
 end
 
+--- Priority `from` renamed `to`: its table moves, its id (so its setting values) with it; a spec that chose it follows.
+function ns.RenamePack( from, to )
+    local p = Hekili.Engine.settings
+    local pk = rawget( p.packs, from )
+    p.packs[ from ] = nil
+    p.packs[ to ] = pk
+    for _, sp in pairs( p.specs ) do
+        if type( sp ) == "table" and sp.package == from then sp.package = to end
+    end
+end
+
+--- `newPack` (a copy of priority `from`'s table) saved as custom priority `to`: a new id, a copy of `from`'s values.
+function ns.CopyPack( from, to, newPack )
+    local p = Hekili.Engine.settings
+    newPack.builtIn, newPack.id = false, nil
+    p.packs[ to ] = newPack
+    Hekili.Engine.MovePackSettings( rawget( p.specs, newPack.spec ), ns.PackID( from ), ns.PackID( to ), true )
+end
+
+--- Priority `name` deleted: its setting values go with it.
+function ns.DeletePack( name )
+    local p = Hekili.Engine.settings
+    local pk = rawget( p.packs, name )
+    local id = ns.PackID( name )
+    p.packs[ name ] = nil
+    if type( pk ) == "table" then Hekili.Engine.MovePackSettings( rawget( p.specs, pk.spec ), id, nil ) end
+end
+
 --- The settings store's migration steps (Engine.MigrateStore) for each of the class's specs. Step 1 waits until the
 --- spec's built-in priorities are in the profile (its default decoded and bound to it: a value moves into every
 --- priority of the spec, built-in or custom); `early` (RestoreDefaults before the decode) runs only the later steps of
