@@ -1077,6 +1077,22 @@ L["Consumables"] = "消耗品"
 L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
 L["Open this priority and its action lists."] = "打开此优先级及其动作列表。"
 
+-- Hekili/Options/CdmPanelView.lua
+L["In combat"] = "战斗中"
+L["Reload pending"] = "等待重载"
+L["Managed by Hekili"] = "由Hekili管理"
+L["Your layout"] = "你的布局"
+L["All"] = "全部"
+L["On a bar"] = "在计时条上"
+L["Not on a bar"] = "不在计时条上"
+L["Layout"] = "布局"
+L["Auras Hekili reads"] = "Hekili读取的光环"
+L["Turn one off and Hekili ignores it."] = "关闭某项后Hekili将忽略它。"
+L["Search auras"] = "搜索光环"
+L["%d of %d read by Hekili"] = "Hekili读取 %d / %d"
+L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100金色|r：在计时条上   |cffa19d92灰色|r：不在计时条上"
+L["No aura matches."] = "没有匹配的光环。"
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "此优先级将%s与 %d 个精确数值作比较，而 Hekili 只能监视 %d 个。这些条件会改用最接近的 1%%。"
 -- L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = ""

@@ -4023,13 +4023,19 @@ found = true end
     end
 
     -- Exposed for the panel table below and its spec.
+    -- The switches as a plain list for the kit panel (Options/CdmPanelView.lua), by name: { key, text, icon, onBar,
+    -- tooltip }; rebuilt with the cards, kept through combat like them.
+    local cdmItems = {}
+
     ns.CdmPanel = { Act = CdmAct, ModeText = CdmModeText, ArrangeName = CdmArrangeName, ArrangeHidden = CdmArrangeHidden,
-        Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end }
+        Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end,
+        Items = function() return cdmItems end, Get = CdmGet, Set = function( key, val ) CdmSet( { key }, val ) end }
 
     function Hekili:EmbedCdmOptions( db )
         db = db or self.Options
         if not db then return end
         local panel = db.args.cdm
+        if ns.CdmPage then ns.CdmPage.Host( panel ) end -- the kit page over the entries below (Hekili.cdmPanelOff: these)
         CdmRefresh( 0 ) -- the managed layout's mode as the page opens (nothing without a saved table)
         local W, why = CdmWalk()
         panel.args.state.name = W and W.off
@@ -4039,6 +4045,7 @@ found = true end
 
         local args = panel.args.items.args
         wipe( args )
+        cdmItems = {}
         if not W then return end
         local auras, getName, getIcon = W.auras, C_Spell.GetSpellName, C_Spell.GetSpellTexture
         for _, id in ipairs( W.pool ) do
@@ -4075,7 +4082,9 @@ found = true end
         for k in pairs( args ) do keys[ #keys + 1 ] = k end
         sort( keys, function( a, b ) return args[ a ].label < args[ b ].label end )
         for i, k in ipairs( keys ) do
-            args[ k ].order, args[ k ].label = i, nil
+            local o = args[ k ]
+            cdmItems[ i ] = { key = k, text = o.label, icon = o.image, onBar = o.desc == CDM_ON_BAR, tooltip = o.desc }
+            o.order, o.label = i, nil
         end
     end
 

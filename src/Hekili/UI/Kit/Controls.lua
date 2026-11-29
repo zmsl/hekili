@@ -895,6 +895,13 @@ register("HekiliStatus", function()
     w.fs = w.frame:CreateFontString(nil, "OVERLAY", PILL_FONT)
     w.fs:SetPoint("CENTER", w.frame, "CENTER", 0, 0)
     w.fs:SetJustifyH("CENTER")
+    w.frame:EnableMouse(true) -- the owner's tooltip: OnEnter / OnLeave
+    w.frame:SetScript("OnEnter", function()
+        w:Fire("OnEnter")
+    end)
+    w.frame:SetScript("OnLeave", function()
+        w:Fire("OnLeave")
+    end)
     return w
 end)
 

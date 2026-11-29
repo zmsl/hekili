@@ -1068,6 +1068,22 @@ L["Consumables"] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Open this priority and its action lists."] = true
 
+-- Hekili/Options/CdmPanelView.lua
+L["In combat"] = true
+L["Reload pending"] = true
+L["Managed by Hekili"] = true
+L["Your layout"] = true
+L["All"] = true
+L["On a bar"] = true
+L["Not on a bar"] = true
+L["Layout"] = true
+L["Auras Hekili reads"] = true
+L["Turn one off and Hekili ignores it."] = true
+L["Search auras"] = true
+L["%d of %d read by Hekili"] = true
+L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = true
+L["No aura matches."] = true
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = true
 L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = true
