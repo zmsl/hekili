@@ -666,23 +666,28 @@ describe("Engine.Output (headless Arms)", function()
         assert.are.same({}, H.errors)
     end)
 
-    -- L1810 F3 is now the belief's fact counter (lane R14, Pr-5): the facts a target full update carried (a Cooldown
-    -- Manager edge, the verdict's wake, a whole-set change) bump Facade.FactCount where the belief takes them, so no
-    -- UNIT_AURA releases the hold through Output.Acted any more: not a full update, not a delta, not a player one
-    -- (finisher_miss_spec pins the behaviour: the verdict's change still shows at once)
-    it("steady icons: no UNIT_AURA releases the hold through Output.Acted (the belief's facts do)", function()
-        local acts, acted = 0, H.ns.Output.Acted
-        H.ns.Output.Acted = function()
-            acts = acts + 1
+    -- L1810 F3: a target full update is a fact (in combat only the belief's reach Hekili: a Cooldown Manager edge, the
+    -- verdict's deadline wake, a whole-set change, a death's cleared auras), so the change it brings shows at once; a
+    -- target delta (the drain's own bookkeeping: our write, a believed expiry) and a player event stay held
+    -- (finisher-miss-fix-2: a delta release moved Warrior recommendations with no new fact). Kept beside the fact
+    -- counter (lane R14 round 3): a death the core hears through the full update before the belief's death read
+    -- showed one publish late without it (shipped Arms party fight 3 t 83.8: Victory Rush)
+    it(
+        "steady icons: a target full update shows the next set at once; a target delta or a player one does not",
+        function()
+            local acts, acted = 0, H.ns.Output.Acted
+            H.ns.Output.Acted = function()
+                acts = acts + 1
+            end
+            H.Fire("UNIT_AURA", "target", { isFullUpdate = true })
+            local delta = { addedAuras = {}, updatedAuraInstanceIDs = {}, removedAuraInstanceIDs = { 7 } }
+            H.ns.VirtualStateInternal.Events.Deliver("UNIT_AURA", "target", delta) -- as the drain delivers it
+            H.Fire("UNIT_AURA", "player", { isFullUpdate = true })
+            H.ns.Output.Acted = acted
+            assert.are.equal(1, acts)
+            assert.are.same({}, H.errors)
         end
-        H.Fire("UNIT_AURA", "target", { isFullUpdate = true })
-        local delta = { addedAuras = {}, updatedAuraInstanceIDs = {}, removedAuraInstanceIDs = { 7 } }
-        H.ns.VirtualStateInternal.Events.Deliver("UNIT_AURA", "target", delta) -- as the drain delivers it
-        H.Fire("UNIT_AURA", "player", { isFullUpdate = true })
-        H.ns.Output.Acted = acted
-        assert.are.equal(0, acts)
-        assert.are.same({}, H.errors)
-    end)
+    )
 
     -- review M3: the behaviour, not the call: a countdown icon replaced by another at the first publish after the pull
     -- shows at once; the same swap with no pull between is held one publish.
