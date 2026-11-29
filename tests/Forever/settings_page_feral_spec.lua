@@ -318,8 +318,17 @@ describe("the settings page host (headless)", function()
         packs["My Feral"] = { spec = FERAL, builtIn = false, lists = { default = {} } }
         H.Hekili:EmbedPackOptions()
         H.Hekili:WrapOptionsDialog()
-        ACD:SelectGroup("Hekili", "packs", "feral", "core")
+        ACD:SelectGroup("Hekili", "packs", "feral", "core") -- queues a rebuild of its own (NotifyChange)
         ACD:Open("Hekili")
+        local function frame() -- the window's next frame: a queued rebuild runs, then clears itself
+            local u = ACD.frame:GetScript("OnUpdate")
+            if u then
+                u(ACD.frame, 0)
+            end
+            return u
+        end
+        frame()
+        assert.is_nil(ACD.frame:GetScript("OnUpdate")) -- nothing queued before the pick
         local function find(type)
             for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
                 if w.type == type then
@@ -344,7 +353,7 @@ describe("the settings page host (headless)", function()
         end
         local function pick(name) -- the page's Priority, then the window's next frame (its rebuild)
             field(find("HekiliSettingsPage"), "package"):Fire("OnValueChanged", name)
-            ACD.frame:GetScript("OnUpdate")(ACD.frame, 0)
+            assert.is_function(frame()) -- the pick queued the rebuild
             assert.are.equal(name, sp.package)
             local page = find("HekiliSettingsPage")
             assert.are.equal(name, page.ctx.priority) -- rendered again
