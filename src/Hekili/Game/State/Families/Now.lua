@@ -1491,7 +1491,12 @@ end
 --- (Families/Resources.lua pin). Allocates nothing.
 function I.RefundPending(r, t)
     -- the point fact decides the latest cast's refund, whatever a row paid to it said (a wound read as its landing)
-    if ptA ~= 0 and ptGo == 0 and A.slot[ptA] == r and (paid > 0 and A.refund[ptA] > 0 or A.refundNow[ptA]) then
+    if
+        C.ptA ~= 0
+        and C.ptGo == 0
+        and A.slot[C.ptA] == r
+        and (C.paid > 0 and A.refund[C.ptA] > 0 or A.refundNow[C.ptA])
+    then
         return true
     end
     local c = rfT[r] or -1
