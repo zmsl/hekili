@@ -5462,11 +5462,11 @@ found = true end
                                         -- again (Engine/Schema/Selectors.lua)
                                         if sp.package == pack then
                                             if p.builtIn then
-                                                sp.package, sp.packManual, sp.packAuto = "(none)", true, nil
+                                                Hekili:SwitchPriority( sp, "(none)", true )
                                             else
                                                 local def = ns.DefaultPackage( p.spec )
                                                 if def and rawget( Hekili.DB.profile.packs, def ) then
-                                                    sp.package, sp.packManual, sp.packAuto = def, nil, nil
+                                                    Hekili:SwitchPriority( sp, def )
                                                 end
                                             end
                                         else

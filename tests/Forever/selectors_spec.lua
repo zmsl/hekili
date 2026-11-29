@@ -565,6 +565,35 @@ describe("the shipped selectors (headless)", function()
         assert.are.equal("Fire (wowsims.com)", sp.package)
     end)
 
+    -- (1.0.0 settings, lane A fix I-1) every manual priority switch hands the simulation and the belief the new
+    -- priority's setting values, with no spec change to rebuild them
+    it("hands the new priority's setting values over on /hekili priority default", function()
+        local H = boot("mage", build("mage_frostfire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.are.equal("Frostfire (wowsims.com)", sp.package)
+        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40))
+        hk:SettingsChanged()
+        assert.are.equal(15, hk.State.settings.ice_block_health) -- Frostfire's: the default
+        hk:HandlePriorityCommand({ "priority", "default" }) -- Fire, the spec's default
+        assert.are.equal("Fire (wowsims.com)", sp.package)
+        assert.are.equal(40, hk.State.settings.ice_block_health)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+    end)
+
+    it("hands the defaults over when the player switches the selected priority's Active toggle off", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Fire (wowsims.com)", 40))
+        hk:SettingsChanged()
+        assert.are.equal(40, hk.State.settings.ice_block_health)
+        toggleActive(H, "fire", "Fire (wowsims.com)") -- off: the spec runs no priority
+        assert.are.equal("(none)", sp.package)
+        assert.are.equal(15, hk.State.settings.ice_block_health)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+    end)
+
     it("lets /hekili priority pick a Hunter weave pack by hand, and the default hands the Turret back", function()
         local H = boot("hunter", build("hunter_survival_melee", "hunter"))
         local sp = H.Hekili.DB.profile.specs[100033]

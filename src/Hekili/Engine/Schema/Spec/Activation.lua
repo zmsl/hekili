@@ -445,6 +445,14 @@ function Hekili:SettleSpecChoice( clientID )
     if tree then settledID = pick.id end
 end
 
+--- A manual priority switch: `name` becomes spec profile `sp`'s package, the player's pick (`manual`: no selector
+--- replaces it) or not (the selectors may pick again), and the settings store's values follow (SettingsChanged). Every
+--- single-spec switch goes through here: ActivatePack, `/hekili priority default`, a pack's Active toggle switched off.
+function Hekili:SwitchPriority( sp, name, manual )
+    sp.package, sp.packManual, sp.packAuto = name, manual or nil, nil
+    self:SettingsChanged()
+end
+
 --- (selectors) Activates a pack, the player's: `name` (nil: the one in place) becomes spec `specID`'s package, marked
 --- the player's (`packManual`: no selector replaces it), and the pack's spec this character's spec for the current
 --- dominant tree (activation is at the pack level, owner 2026-11-08: a spec is active through one of its packs).
@@ -453,9 +461,7 @@ end
 function Hekili:ActivatePack( specID, name )
     local sp = Hekili.Engine.settings.specs[ specID ]
     if type( sp ) ~= "table" then return false end
-    if name ~= nil then sp.package = name end
-    sp.packManual, sp.packAuto = true, nil
-    self:SettingsChanged() -- the settings store's values are the new priority's
+    self:SwitchPriority( sp, name or sp.package, true )
     local kit, s = class.kit, class.specs[ specID ]
     if not kit or not s or rawget( s, "kit" ) ~= kit then return true end -- a spec outside the class kit
     local tree = ns.DominantTree( ns.TreePoints( kit.talents, talentRank ) )

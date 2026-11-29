@@ -637,7 +637,7 @@ function Hekili:HandlePriorityCommand( args )
         -- Set the default priority if found
         if defaultPriority then
             local sp = Hekili.DB.profile.specs[ spec ]
-            sp.package, sp.packManual, sp.packAuto = defaultPriority, nil, nil -- the selectors may pick again
+            self:SwitchPriority( sp, defaultPriority ) -- the selectors may pick again
             local output = format(L["Switched to the built-in default priority for your specialization: %s%s|r."], Hekili.DB.profile.packs[ defaultPriority ].builtIn and BlizzBlue or "|cFFFFD100", defaultPriority )
             self:Print( output )
             self:ForceUpdate( "CLI_TOGGLE" )
