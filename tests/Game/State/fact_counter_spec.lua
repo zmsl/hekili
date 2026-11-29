@@ -1,7 +1,7 @@
 -- tests/Game/State/fact_counter_spec.lua (refactor Pr-5, lane R14; the owner's approved crossing L1819 (2)): the belief's
 -- fact counter (VirtualState.lua I.facts, read by the core as Facade.FactCount). It moves where an observed fact changes
--- a believed value (an exact read that moved a resource, a retarget, a verdict) and never on a model step: drains with
--- nothing new, a usable answer, a re-read that confirms the belief. Monotone; never reset by a build.
+-- a believed value (a retarget, a verdict; an aura edge and an avoid undo, by their sites) and never on a model step or
+-- a resource reading: drains with nothing new, a combo point read. Monotone; never reset by a build.
 local load = require("Game.State.helpers.load")
 local fake = require("Game.State.helpers.fake_api")
 local alloc = require("Game.State.helpers.alloc")
@@ -67,15 +67,15 @@ describe("the fact counter (lane R14)", function()
         assert.are.equal(41, ns.Facade.FactCount())
     end)
 
-    it("moves at an exact read that changes a resource, not at one that confirms it", function()
+    -- Resource values are not counted (measured, lane R14 gate rows): a combo point read (default arm) or a rage
+    -- point band (bands arm) after every swing released the hold so often that Feral, Rogue and rage flicker rose
+    -- (Feral 0 -> 0.12/min, Warrior Protection bands 0.20 -> 2.19/min). Only aura, verdict, undo and target facts count.
+    it("does not move at a resource read, even one that changes the value", function()
         drain()
         local n = drain()
-        assert.are.equal(n, drain()) -- the points read 0 again: nothing new
         ctl.power[POINTS] = 3 -- a builder's points, read plain
-        local m = drain()
-        assert.is_true(m > n)
-        assert.are.equal(m, drain()) -- read 3 again: no fact
-        assert.are.equal(m, drain())
+        assert.are.equal(n, drain())
+        assert.are.equal(3, VS.Power(POINTS, t).est)
     end)
 
     it("moves at a retarget", function()
@@ -110,12 +110,15 @@ describe("the fact counter (lane R14)", function()
     end)
 
     it("allocates nothing while it counts", function()
+        local fs = require("Game.State.helpers.fake_spec")
+        I.Build(fs.def(fs.new(9)), t) -- a spec with tracked auras, for the verdict
         drain()
         local k = 0
         local bytes = alloc.bytes(function()
             k = k + 1
-            ctl.power[POINTS] = k % 2 * 3 -- a fact every drain
+            ctl.power[POINTS] = k % 2 * 3
             drain()
+            I.AuraVerdictClosed(I.AURA_UNIT + 1, t, 0) -- a fact every drain
         end, 200)
         assert.are.equal(0, bytes)
     end)

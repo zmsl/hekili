@@ -76,8 +76,8 @@ apart from the core's own Cooldown Manager reader). Its readers are the APL cond
 generated line that reads the player's health with `health.known` (§6). The fifth is the fact counter (refactor Pr-5,
 lane R14; the owner's "Allow the crossing", L1819 (2)): `ns.Facade.FactCount()` -> one integer the belief bumps where an
 observed fact changes a believed value (an aura opened or closed by a read or the Cooldown Manager, a verdict, an avoid
-undo, a retarget or the target's death, an exact read or a live band that moved a resource; never a usable answer or a
-model step), monotone and never reset. Its one reader is `Engine/Output.lua`'s steady icons: a count moved since a
+undo, a retarget or the target's death; never a usable answer, a model step or a resource reading: a combo point or
+rage point read after every swing released the hold so often that flicker rose), monotone and never reset. Its one reader is `Engine/Output.lua`'s steady icons: a count moved since a
 display's last publish shows the new set at once, as our own cast does (L1768), and a return to the icon a shown
 change replaced waits one publish for a fact of its own (L1791, L1813). `tools/check_border.sh` passes exactly two lines
 naming it there, both inside `landsElsewhere` and each exactly the cast's pin or the compare, so the ID never feeds a

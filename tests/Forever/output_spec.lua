@@ -670,22 +670,19 @@ describe("Engine.Output (headless Arms)", function()
     -- Manager edge, the verdict's wake, a whole-set change) bump Facade.FactCount where the belief takes them, so no
     -- UNIT_AURA releases the hold through Output.Acted any more: not a full update, not a delta, not a player one
     -- (finisher_miss_spec pins the behaviour: the verdict's change still shows at once)
-    it(
-        "steady icons: no UNIT_AURA releases the hold through Output.Acted (the belief's facts do)",
-        function()
-            local acts, acted = 0, H.ns.Output.Acted
-            H.ns.Output.Acted = function()
-                acts = acts + 1
-            end
-            H.Fire("UNIT_AURA", "target", { isFullUpdate = true })
-            local delta = { addedAuras = {}, updatedAuraInstanceIDs = {}, removedAuraInstanceIDs = { 7 } }
-            H.ns.VirtualStateInternal.Events.Deliver("UNIT_AURA", "target", delta) -- as the drain delivers it
-            H.Fire("UNIT_AURA", "player", { isFullUpdate = true })
-            H.ns.Output.Acted = acted
-            assert.are.equal(0, acts)
-            assert.are.same({}, H.errors)
+    it("steady icons: no UNIT_AURA releases the hold through Output.Acted (the belief's facts do)", function()
+        local acts, acted = 0, H.ns.Output.Acted
+        H.ns.Output.Acted = function()
+            acts = acts + 1
         end
-    )
+        H.Fire("UNIT_AURA", "target", { isFullUpdate = true })
+        local delta = { addedAuras = {}, updatedAuraInstanceIDs = {}, removedAuraInstanceIDs = { 7 } }
+        H.ns.VirtualStateInternal.Events.Deliver("UNIT_AURA", "target", delta) -- as the drain delivers it
+        H.Fire("UNIT_AURA", "player", { isFullUpdate = true })
+        H.ns.Output.Acted = acted
+        assert.are.equal(0, acts)
+        assert.are.same({}, H.errors)
+    end)
 
     -- review M3: the behaviour, not the call: a countdown icon replaced by another at the first publish after the pull
     -- shows at once; the same swap with no pull between is held one publish.

@@ -503,16 +503,6 @@ local function apply(r, kind, e, l, h)
 end
 I.ResourceApply = apply
 
--- (lane R14, Pr-5) An observed fact's write to slot r (an exact read, a live band) counts as a fact (I.Fact) when it
--- moved the estimate by more than I.EPS from e: the fact contradicted the belief. A bound it only narrows (a band
--- crossing lifting a trailing floor, every 1% cell of a fast pool) or a read that confirms it bumps nothing (measured:
--- counting lo/hi moves bumped 34% of Feral's bands-arm polls, the hold then mostly off). Allocates nothing.
-local function factMoved(r, e)
-    if abs(R.est0[r] - e) > I.EPS then
-        I.Fact()
-    end
-end
-
 --- The bound helper (Pr-8): the three band rulings, stated once (owner L1672, L1675; lhv-live-band-is-fact). From the
 --- range (e, l, h) it returns the new e, l, h. Allocates nothing.
 --- `ruling` names which: "band", "yes" or "short"; any other value raises (a nil never means "band").
@@ -1451,11 +1441,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
     if origin == "pinned" then
         est = R.est0[r] < v and v or (R.est0[r] > v + width and v + width or R.est0[r])
     end
-    local e0 = R.est0[r]
     apply(r, "pin", est, v, top and top > v + width and top or v + width)
-    if origin == "observed" then -- an exact read (lane R14, Pr-5): a fact when it moved the belief; a usable pin is none
-        factMoved(r, e0)
-    end
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     R.swOpenV[r] = 0
@@ -2152,7 +2138,6 @@ local function applyBand(r, lo, hi, bt, t)
     else
         local est, floor0, ceil0 = bound(e, l, h, "band", nil, true, lo, top, false, R.max[r])
         apply(r, "band", est, floor0, ceil0)
-        factMoved(r, e)
         R.assume[r], R.over[r] = false, 0
         I.Sample(R.power[r], "observed", est, t, Obs.Band)
     end
