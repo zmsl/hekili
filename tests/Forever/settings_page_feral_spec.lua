@@ -145,6 +145,12 @@ describe("Feral's settings page (headless)", function()
         assert.is_true(behind:GetValue())
         assert.is_not_nil(behind.changedText)
         assert.is_false(reset.button.disabled)
+        -- the priority: "(none)" leaves nothing for the magnifier to open
+        local open = page.children[1].children[1].children[2]
+        assert.is_false(open.button.disabled)
+        field(page, "package"):Fire("OnValueChanged", "(none)")
+        assert.are.equal("(none)", H.Hekili.DB.profile.specs[FERAL].package)
+        assert.is_true(open.button.disabled)
         AceGUI:Release(page)
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
         saved.behind = false

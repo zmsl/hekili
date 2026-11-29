@@ -216,6 +216,9 @@ local BUILD = {
             ACTIONS[n.action](page)
         end)
         tip(w, n.tooltip)
+        if n.action == "open" then
+            page.open = w -- follows the priority (refresh)
+        end
         return w
     end,
 }
@@ -247,7 +250,7 @@ local live = setmetatable({}, { __mode = "k" }) -- the pages on screen: refreshe
 --- Builds the page of spec `id` on `page` (a HekiliSettingsPage): the controllers' tree, rendered once; the host's
 --- SetWidth lays it out.
 function P.Render(page, id)
-    page.ctx, page.store, page.fields, page.cards = P.Context(id), P.Store(id), {}, {}
+    page.ctx, page.store, page.fields, page.cards, page.open = P.Context(id), P.Store(id), {}, {}, nil
     local tree = P.View(page.ctx, page.store)
     page:PauseLayout() -- one layout for the whole tree (review 3.1 consequence 4)
     page:ReleaseChildren()
@@ -276,18 +279,21 @@ local function refresh(page)
         c.node.changed = changed
         c.reset:SetDisabled(not changed)
     end
+    if page.open then -- no priority ("(none)", or a deleted one): nothing to open
+        page.open:SetDisabled(rawget(Hekili.DB.profile.packs, page.store.get("package")) == nil)
+    end
 end
 
 AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
     return K.NewContainer("HekiliSettingsPage", "container", { layout = "stack", gap = "l" }, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.ctx, self.store, self.fields, self.cards, self.tree = nil, nil, nil, nil, nil
+            self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
         end,
         OnRelease = function(self)
             self:KitRelease()
             live[self] = nil
-            self.ctx, self.store, self.fields, self.cards, self.tree = nil, nil, nil, nil, nil
+            self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
         end,
         SetText = function() end, -- the description leaf's text: the page draws its own
         SetFontObject = function() end,
