@@ -43,6 +43,8 @@
 - Effects you put on your target that the Cooldown Manager tracks (such as Rip and Insect Swarm): when a miss right after your cast was taken as that cast missing, the effect could be treated as still on the target long after it fell off, so it was not recommended again on that target until you left combat. It is now recommended again once it falls off.
 - Stacking debuffs the Cooldown Manager tracks (such as Sunder Armor): when you switched to another target right as your cast landed, the first mob's stack count could be one too high. It now shows the right count.
 - Energy and mana users: when several abilities become usable at the same moment (a refund after a dodged attack, an energy or mana gain Hekili cannot see), your resource is no longer taken as sitting exactly at the cheapest one's cost, and, for energy, its estimated top almost never drops under what you really have (for mana it drops about half as often). Mana abilities behave about the same: in testing, some mana abilities (such as Fire Mage Scorch with an empty pool, Elemental Lightning Bolt) can show ready 0.06-0.21 seconds later, and a few more moments show waiting while castable.
+- With the Cooldown Manager on, a missed debuff (such as Rake or Rend) cast while the Cooldown Manager could not see it (hidden, or re-pointing just after you switched targets) is now noticed about half a second after it can see again, instead of only at your next action.
+- Hunters: with the Cooldown Manager on, a missed Serpent Sting is now noticed up to its travel time sooner (about half a second at 20 yards), so it is suggested again sooner.
 
 ### Known issues
 
