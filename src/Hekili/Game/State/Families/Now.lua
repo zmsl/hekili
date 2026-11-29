@@ -1244,16 +1244,16 @@ local function undo(a, castT, c, rowT, t, late)
     -- still runs: its close lets the lit item re-open the record at the next poll as the light's own application (Hekili's
     -- missable hook drops the cast's, Engine/Schema/Spec/Abilities.lua trackMisses)
     local lit = false
-    for k = 1, I.curSwapN == undoSwap and undoN or 0 do
-        lit = lit or I.AuraLitSince(undoJ[k], castT)
+    for k = 1, I.curSwapN == C.swap and C.n or 0 do
+        lit = lit or I.AuraLitSince(C.j[k], castT)
     end
-    for k = 1, I.curSwapN == undoSwap and undoN or 0 do -- another target since the cast: its auras are not these
-        local j = undoJ[k]
+    for k = 1, I.curSwapN == C.swap and C.n or 0 do -- another target since the cast: its auras are not these
+        local j = C.j[k]
         local rec = VS.Aura("target", auraSpell[j], t)
-        local was, back = rec and rec.est or 0, undoE[k] > t and undoE[k] or 0
-        I.AuraModel(2, j, undoAp[k], back, back > 0 and undoSt[k] or 0, t, Obs.Avoided, true)
+        local was, back = rec and rec.est or 0, C.e[k] > t and C.e[k] or 0
+        I.AuraModel(2, j, C.ap[k], back, back > 0 and C.st[k] or 0, t, Obs.Avoided, true)
         if back == 0 then
-            I.AuraUndone(j, castT, undoE[k], t) -- a close: an item lit since the cast re-opens it at once (Sources/Auras.lua)
+            I.AuraUndone(j, castT, C.e[k], t) -- a close: an item lit since the cast re-opens it at once (Sources/Auras.lua)
         end
         I.Log.Aura(2, j, auraSpell[j], was, back, t)
     end
@@ -1287,34 +1287,34 @@ local function undo(a, castT, c, rowT, t, late)
     -- shortcut (review M3, ledger L1844): an exact pin between the cast and a late row already holds the pool without
     -- the gain, and this takes it off again: est low by the gain until the next answer (rare: 100% Relentless, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
-    if r > 0 and gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-        I.Unrefund(r, gainE, gainE, gainL, gainH, t, gainPin)
-        I.res.castGain[r] = I.res.castGain[r] - gainE -- a cast's declared gain no longer explains a flip
+    if r > 0 and C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
+        I.Unrefund(r, C.gainE, C.gainE, C.gainL, C.gainH, t, C.gainPin)
+        I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
     end
-    local d = r > 0 and paid * A.refund[a] or 0
+    local d = r > 0 and C.paid * A.refund[a] or 0
     -- the `now`'s take comes back unless a pin since the cast (a plain read, a crossing) already measured the pool;
     -- a usable answer since (the poll's rung, every drain) only bounds it from below: the floors (I.Refund's fE, fL)
     -- and the rung's lift it explains (I.LiftExplained). A spend from the slot since (a reaction's) reset the marks
     -- that say an answer already holds part of it: no take back then (est low, the safe side).
     -- shortcut: that case gives back the share only; upgrade (the take less the lift since the cast) if a pack's
     -- reaction spends from the slot an avoid refunds
-    if r > 0 and nowH > 0 and I.res.pinT[r] == nowPin and I.res.spends[r] == nowSp then
-        I.Refund(r, d + nowE, t, false, d + nowL, d + nowH, nowE0 + d, nowL0 + d)
-        I.LiftExplained(r, nowLE, nowLL, nowLH, d + nowE, d + nowL, d + nowH)
-    elseif r > 0 and d > 0 and late and I.res.spends[r] == castSp then
+    if r > 0 and C.nowH > 0 and I.res.pinT[r] == C.nowPin and I.res.spends[r] == C.nowSp then
+        I.Refund(r, d + C.nowE, t, false, d + C.nowL, d + C.nowH, C.nowE0 + d, C.nowL0 + d)
+        I.LiftExplained(r, C.nowLE, C.nowLL, C.nowLH, d + C.nowE, d + C.nowL, d + C.nowH)
+    elseif r > 0 and d > 0 and late and I.res.spends[r] == C.castSp then
         -- the point fact's undo comes a drain or more after the row would have: a usable answer since only bounded the
         -- refunded pool, so the slot after the cast's spend plus the share is a floor (I.Refund's fE, fL); est adds the
         -- least regen since, lo none (continuous regen runs ahead of a ticking pool: lo would pass the truth)
         local g = I.RegenLo(r, castT, t - castT)
-        I.Refund(r, d, t, false, nil, nil, castE + d + g, castL + d)
+        I.Refund(r, d, t, false, nil, nil, C.castE + d + g, C.castL + d)
     elseif r > 0 and d > 0 then
         I.Refund(r, d, t) -- at the fold; the answers since the cast's spend already saw it
     end
     -- a pin since the cast already held the server's refund (at the success): the window after it would count it again
-    if r > 0 and (d > 0 or nowH > 0 or gainH > 0) and I.res.pinT[r] ~= castPin then
+    if r > 0 and (d > 0 or C.nowH > 0 or C.gainH > 0) and I.res.pinT[r] ~= C.castPin then
         I.res.pinValid[r] = false
     end
-    if r > 0 and nowH > 0 then
+    if r > 0 and C.nowH > 0 then
         I.Emptied(r, -1e9) -- the pool its `now` spent came back: a swing before the cast pays again
     end
 end
