@@ -1,6 +1,6 @@
 local addon, ns = ...
 -- Options/SettingsPageView.lua (settings lane C): the spec settings page in the options window. The value store over
--- today's saved settings (P.Store), the controllers' context from the game (P.Context), the renderer (view tree ->
+-- the settings store (P.Store), the controllers' context from the game (P.Context), the renderer (view tree ->
 -- UI kit controls), the host leaf (one AceConfig `description` whose dialogControl is HekiliSettingsPage: review 3.1),
 -- and the refresh on Hekili:SettingsChanged. Only the specs in P.HOSTS get the page; every other spec keeps its
 -- AceConfig page. The page replaces the whole Specialization Settings tab; the old entries stay in the options table
@@ -32,11 +32,10 @@ local function treeOf(id)
     end
 end
 
---- The page's value store for spec `id` over today's saved settings (review 2.2.3): get(key), set(key, value),
---- default(key) (nil: not a setting), reset(keys). Keys: the spec's registered settings, and the spec options
---- "potion", "package" (the priority) and "disabled" (the inverse of the stored `enabled`), which go through the
+--- The page's value store for spec `id` over the settings store (review 2.2.3, Engine/Settings.lua): get(key),
+--- set(key, value), default(key) (nil: not a setting), reset(keys). Keys: the spec's registered settings, and the spec
+--- options "potion", "package" (the priority) and "disabled" (the inverse of the stored `enabled`), which go through the
 --- options' own getter and setter (Hekili:SetSpecOption: the priority's activation and the potion's side effects).
---- Lane A (the settings store) replaces the three lines marked "lane A"; the page does not change.
 function P.Store(id)
     local spec = Registry().Specs()[id]
     local specKey = treeOf(id).key
@@ -54,7 +53,7 @@ function P.Store(id)
     function store.get(key)
         local e = byKey[key]
         if e then
-            return e.info.get({ key }) -- lane A: the option getter (its resolver once lane A lands)
+            return e.info.get({ key }) -- the option getter: the store's value under the selected priority
         elseif key == "potion" then
             local p = saved().potion or spec.options.potion or "default"
             return Registry().PotionList()[p] and p or "default"
@@ -75,14 +74,14 @@ function P.Store(id)
     function store.default(key)
         local e = byKey[key]
         if e then
-            return Hekili.Engine.SettingDefault(e) -- lane A: the resolver's default for the selected priority
+            return Hekili.Engine.SettingDefault(e, ns.PackID(saved().package)) -- `defaults` is keyed by priority id
         elseif key == "potion" then
             return spec.options.potion or "default"
         end
     end
     function store.reset(keys)
         for _, k in ipairs(keys) do
-            store.set(k, store.default(k)) -- lane A: set(k, nil) (unset means default); today a default is stored
+            store.set(k, nil) -- unset means default: a later change of the default reaches this player
         end
     end
     return store

@@ -1,6 +1,7 @@
 -- tests/Forever/settings_page_feral_spec.lua (settings lane C, ui-kit-review.md 5 lane C and "Testing"): Feral's
--- Specialization Settings page, headless: the cards from Feral's real registrations, the store over today's saved
--- settings, the renderer (a change updates its field in place, a card's Reset, a change made elsewhere), the text
+-- Specialization Settings page, headless: the cards from Feral's real registrations, the page's store over the
+-- settings store (a common value in sp.settings, a per-priority one under the selected priority's id; reset unsets),
+-- the renderer (a change updates its field in place, a card's Reset, a change made elsewhere), the text
 -- rule, and the host: one AceConfig description leaf on Feral's tab only, drawn by AceConfigDialog, with the hidden
 -- kill switch bringing the old page back.
 local headless = require("Game.harness.headless")
@@ -48,8 +49,17 @@ describe("Feral's settings page (headless)", function()
         H = feral()
         P = H.ns.SettingsPage
         AceGUI = H.env.LibStub("AceGUI-3.0")
-        saved = H.Hekili.DB.profile.specs[FERAL].settings
+        saved = H.Hekili.DB.profile.specs[FERAL].settings -- the common layer (health thresholds)
     end)
+    -- the selected priority's own layer (per-priority settings such as `behind`): sp.packSettings[<its id>]
+    local function own()
+        local sp = H.Hekili.DB.profile.specs[FERAL]
+        local ps = rawget(sp, "packSettings") or {}
+        sp.packSettings = ps
+        local id = H.ns.PackID(sp.package)
+        ps[id] = ps[id] or {}
+        return ps[id]
+    end
 
     it("builds the cards from Feral's registrations: Consumables, Feral's own, the Bear Form section", function()
         local tree = P.View(P.Context(FERAL), P.Store(FERAL))
@@ -79,7 +89,7 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal("Feral Preferences", tree.children[3].title)
     end)
 
-    it("reads and writes through the store: today's saved settings, the default stored on reset", function()
+    it("reads and writes through the settings store; reset unsets; defaults are the selected priority's", function()
         local st = P.Store(FERAL)
         local def = H.ns.VirtualStateInternal.def
         assert.are.equal(50, st.get("barkskin_cat_health"))
@@ -88,10 +98,21 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal(35, saved.barkskin_cat_health)
         assert.are.equal(35, def.settings.barkskin_cat_health) -- the belief's copy followed (SettingsChanged)
         st.set("behind", true)
+        assert.is_true(own().behind) -- per priority, under its id
         st.reset({ "barkskin_cat_health", "behind" })
-        assert.are.equal(50, saved.barkskin_cat_health) -- today's storage: the default is written
-        assert.is_false(saved.behind)
+        assert.is_nil(saved.barkskin_cat_health) -- unset: the default is never stored
+        assert.is_nil(own().behind)
+        assert.are.equal(50, st.get("barkskin_cat_health"))
+        assert.is_false(st.get("behind"))
         assert.are.equal(50, def.settings.barkskin_cat_health)
+        -- a per-priority default is keyed by the selected priority's id (R3-M3), never its display name
+        local entry = H.ns.SettingEntry(FERAL, "behind")
+        entry.defaults = { ["Feral (wowsims.com)"] = true }
+        assert.is_false(st.default("behind"))
+        entry.defaults = { [H.ns.PackID("Feral (wowsims.com)")] = true }
+        assert.is_true(st.default("behind"))
+        assert.is_true(st.get("behind"))
+        entry.defaults = nil
         -- the spec options: the potion, the priority, Disable (the inverse of `enabled`)
         assert.are.equal("default", st.get("potion"))
         assert.are.equal("default", st.default("potion"))
@@ -144,13 +165,13 @@ describe("Feral's settings page (headless)", function()
         layouts = 0
         reset:Fire("OnClick") -- two keys back to their defaults: one layout
         assert.are.equal(1, layouts)
-        assert.are.equal(50, saved.barkskin_cat_health)
-        assert.is_false(saved.behind)
+        assert.is_nil(saved.barkskin_cat_health)
+        assert.is_nil(own().behind)
         assert.are.equal(50, w:GetValue())
         assert.is_nil(w.changedText)
         assert.is_true(reset.button.disabled)
         -- a change made elsewhere (/hekili set spec writes and calls SettingsChanged) shows on the open page
-        saved.behind = true
+        own().behind = true
         layouts = 0
         H.Hekili:SettingsChanged()
         assert.are.equal(1, layouts)
@@ -160,7 +181,7 @@ describe("Feral's settings page (headless)", function()
         page.Relayout = relayout
         AceGUI:Release(page)
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
-        saved.behind = false
+        own().behind = nil
         H.Hekili:SettingsChanged() -- a released page is not refreshed
         assert.are.same({}, H.errors)
     end)
@@ -179,7 +200,8 @@ describe("Feral's settings page (headless)", function()
         stone:Fire("OnValueChanged", def - 10)
         assert.is_false(reset.button.disabled)
         reset:Fire("OnClick")
-        assert.are.equal(def, saved.healthstone_health)
+        assert.is_nil(saved.healthstone_health) -- unset: back to the default
+        assert.are.equal(def, stone:GetValue())
         assert.is_nil(rawget(sp, "potion")) -- not changed, not written
         assert.is_true(reset.button.disabled)
         local potion = field(page, "potion")
@@ -188,7 +210,7 @@ describe("Feral's settings page (headless)", function()
         assert.is_not_nil(potion.changedText)
         assert.is_false(reset.button.disabled)
         reset:Fire("OnClick")
-        assert.are.equal("default", sp.potion)
+        assert.is_nil(rawget(sp, "potion")) -- unset: back to the default
         assert.are.equal("default", potion:GetValue())
         assert.is_nil(potion.changedText)
         assert.is_true(reset.button.disabled)
@@ -216,11 +238,11 @@ describe("Feral's settings page (headless)", function()
         assert.is_truthy(H.errors[1]:find("store refused", 1, true))
         assert.is_nil(page.writing)
         page.store.set = set
-        saved.behind = true -- a change made elsewhere still shows
+        own().behind = true -- a change made elsewhere still shows
         H.Hekili:SettingsChanged()
         assert.is_true(field(page, "behind"):GetValue())
         AceGUI:Release(page)
-        saved.behind = false
+        own().behind = nil
     end)
 
     it("shows Activate while another specialization is active; the button activates Feral", function()
@@ -259,9 +281,7 @@ describe("Feral's settings page (headless)", function()
         walk(tree)
         assert.is_true(#texts > 20)
         for _, s in ipairs(texts) do
-            -- shortcut: the gate sentence RegisterSetting appends to a `sim` setting's tooltip (the roar's) is removed
-            -- by the settings store lane (lane A); drop this line once that is merged
-            s = s:gsub("\n\nThe wowsims gate runs this as %a+%.", "")
+            assert.is_nil(s:find("The wowsims gate runs this", 1, true), s) -- lane A removed the sentence (M4)
             s = s:gsub("%(wowsims%.com%)", "") -- a built-in priority's name, verbatim
             local low = s:lower()
             for _, word in ipairs({ "pack", "gate", "harness", "wowsims", "re%-pin", "used by", "line" }) do
