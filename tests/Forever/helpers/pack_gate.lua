@@ -378,19 +378,23 @@ M.FLICKER = {
     -- the boot's re-timed fights from seed 4 on and their learned state (re-timing, not located to a seed or tick; seeds
     -- 21-60 unmeasured): loOver 226 -> 245, readyShort 3 -> 6, heldReady 901 -> 1110, flicker 0.19 -> 0.22, retracted
     -- 0 -> 0.04 (one sunder_armor credit/cost retraction in the re-timed set, 0.03 + 0.01)
+    -- INTEG (integ/1.0.0-w3 stage 4, ROWS-1 + ENG-3 L138 merged; first_divergence ROWS-1 e0971a79b vs merged, seeds 1-20):
+    -- readyShort 6 -> 7: seed 18 only, ENG-3's Overpower span (shown at t 57.0 inside the dodge's own window, where
+    -- ROWS-1's tree showed rend) meets ROWS-1's re-timed seed-18 state: readyShort 3 -> 4, flips 0 -> 1, held 69 -> 66;
+    -- every other fight has the same ticks, readyShort and flips as ROWS-1's (seeds 1, 12, 19 differ in an icon or belief only). Measured: held 1107, flicker 0.21, retracted 0.03
     ["Fury L24"] = {
         loOver = 245,
         flicker = 0.22,
         flickerK = 0.6,
         retracted = 0.04,
-        readyShort = 6,
+        readyShort = 7,
         heldReady = 1110,
         cause = {
             loOver = "L138 + L1850",
             flicker = "L1832 + L1850",
             flickerK = "forever-repin@dd94c1854",
             retracted = "L1850",
-            readyShort = "L1992 + L1850",
+            readyShort = "L1992 + L1850 + L138",
             heldReady = "L1992 + L138 + L1850",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
