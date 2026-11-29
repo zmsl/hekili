@@ -152,6 +152,12 @@ describe("the settings store's migration matrix", function()
             builtin.builtIn = false
             H.ns.ImportPack("Arms Import", builtin)
             assert.are.equal("custom-arms-import", H.ns.PackID("Arms Import"))
+            -- another class's built-in id (an export of Paladin Protection on this Warrior): not in this class's
+            -- taken ids, so only ImportPack's `custom-` pattern refuses it (R3-M1)
+            local paladin = deepcopy(p.packs.Mine)
+            paladin.id = "paladin-protection-wowsims"
+            H.ns.ImportPack("Paladin Import", paladin)
+            assert.are.equal("custom-paladin-import", H.ns.PackID("Paladin Import"))
             assert.are.same(
                 { "custom-mine" },
                 (function()
