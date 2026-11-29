@@ -80,24 +80,31 @@ local function flushHeld(now)
     end
 end
 
--- The PROV swing on `g` holding a tied avoid whose core band holds a white wound at t (its own: it landed), or nil.
--- Allocates nothing.
-local function tieHolder(t, g, amount, flag)
+-- The PROV swing on `g` holding a tied avoid that a white wound at t names as its own (it landed), or nil: in its core
+-- band by its amount class (`secret`: none), or (L1850) anywhere in its window by the wound's own LR for it (as a swing
+-- holding nothing is scored; `unknown`: timing alone) over its bar while the cast the tie took the avoid from still
+-- waits for it and the swing's usability answers do not say it gave no rage (swing_score's veto, I.Missed). Also the
+-- credit's theta index: the core band's class, or the one its LR cleared. Allocates nothing.
+-- shortcut: past the core band another player's white wound whose LR clears the bar gives the held avoid back to the
+-- cast (refunded, its debuff dropped) though the swing truly missed: the bar is M.score's for any credit; upgrade if
+-- crowd bands (detect party/busy) show false give-backs.
+local function tieHolder(t, g, amount, flag, secret, unknown)
     for i = 1, T.CAP do
-        local h = T.x[i]
-        if
-            claimRival[i] > 0
-            and T.state[i] == T.PROV
-            and T.kind[i] == MELEE
-            and T.at[i] == claimAt[i]
-            and T.guid[i] == g
-            and math.abs(t - T.at[i] - L.med[h]) <= 2 * L.spr[h]
-            and M.classOf(h, amount, flag) > 0
-        then
-            return i
+        local h, q = T.x[i], claimRival[i]
+        if q > 0 and T.state[i] == T.PROV and T.kind[i] == MELEE and T.at[i] == claimAt[i] and T.guid[i] == g then
+            local cls = not secret and M.classOf(h, amount, flag) or 0
+            if cls > 0 and math.abs(t - T.at[i] - L.med[h]) <= 2 * L.spr[h] then
+                return i, M.thetaIndex(h, cls, h, t - T.at[i])
+            end
+            if T.state[q] == T.OPEN and T.at[q] == claimRivalAt[i] and not (I.Missed and I.Missed(h, T.at[i])) then
+                local lr, _, k = M.LR(i, t, amount, flag, false, unknown)
+                if lr >= L.theta[k] then
+                    return i, k
+                end
+            end
         end
     end
-    return nil
+    return nil, 1
 end
 
 -- The PROV swing on `g` whose tied avoid came in open cast ticket p's own frame (its claim), for a white wound at t that p
@@ -436,11 +443,13 @@ end)
 -- attribution-recovery decision 48) holds its Crit or Avoided and its row until it is final (T.onFinal) or replaced.
 local rerouting = false -- a displaced row re-offered (decision 48 as amended): it never teaches
 local quiet = T.quiet -- per ticket: its held payment is a divergent avoid (no row at T.onFinal either)
-local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit)
+-- `dpass` (nil: pass): the pass the tie and the divergence check read (a give-back pays at pass 1, L1304 A).
+local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit, dpass)
     local divergent, lands = false, false -- lands: only the same-ability direct-vs-tick crit diverged (landed either way)
+    local dp = dpass or pass
     -- (L1917) a refusing avoid in the frames of two casts of ours goes to the latest success, as a full resist: its
     -- target writes undone and its SPELL_MISSED, no refund or onAvoid (a wrong guess costs one recast)
-    local tie = avoid and n > 1 and pass == 1 and REFUSED[act] and T.Tie(p, t, act, flag, amount, school) or 0
+    local tie = avoid and n > 1 and dp == 1 and REFUSED[act] and T.Tie(p, t, act, flag, amount, school) or 0
     if tie > 0 then
         p, T.ties = tie, T.ties + 1
         mark(R.latest_success_tie)
@@ -449,7 +458,7 @@ local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit)
         Rows.trace("cast", p)
     end
     if (avoid or crit) and n > 1 and tie == 0 then
-        divergent, lands = T.Divergent(p, t, pass, act, flag, amount, school, avoid)
+        divergent, lands = T.Divergent(p, t, dp, act, flag, amount, school, avoid)
     end
     local kk, xx, dst, at0, sch = T.kind[p], T.x[p], T.guid[p], T.at[p], T.school[p]
     crit = crit and T.ab[p] > 0 and kk ~= TICKS and kk ~= CHANNEL -- `onCrit` is a direct hit's, as `landed`: no tick's
@@ -504,7 +513,7 @@ local function creditSwing(credited, t, act, flag, amount, avoid, unknown, lr, r
         L.avoidRowG = act == "PARRY" and T.guid[credited] or ""
         return
     end
-    local q, qT = T.Release(credited) -- the swing's own row ends its claim
+    local q, qT, qN, qPass = T.Release(credited) -- the swing's own row ends its claim
     if T.avoid[credited] ~= "" then
         L.avoidsBack = L.avoidsBack + 1 -- the avoid it held was someone else's after all
         if q > 0 then
@@ -512,7 +521,8 @@ local function creditSwing(credited, t, act, flag, amount, avoid, unknown, lr, r
             -- payment is final now; pass 2 would only hold it TENT to its narrow band's end (a later undo), and an
             -- avoid on a FRAME ticket (the forward order's only kind) teaches nothing at any pass (teachFrom)
             mark(R.give_back)
-            paySpell(q, 1, 1, qT, T.avoid[credited], "", 0, 1, true, false) -- the cast's, by the tie (AS)
+            -- with the cast's candidates when the tie took it (L1304 A): divergent where that payment would have been
+            paySpell(q, qN, 1, qT, T.avoid[credited], "", 0, 1, true, false, qPass) -- the cast's, by the tie (AS)
         end
     end
     -- a credit outside the hand's core band is provisional and never teaches the median (decision 48)
@@ -749,6 +759,7 @@ local p, n, pass, replacing = 0, 0, 1, 0
 -- avoid (held); the swing scored for the tie, its lag and band, and which branch of the tie applies (tieBranch: 0
 -- none, 1 a core-band avoid, 2 a core-band crit, 3 an avoid outside the band, -1 decided)
 local tied, tiedP, tiedN, frameSw, frameP, frameRule, owed, held = false, 0, 0, 0, 0, 0, 0, 0
+local frameN, framePass = 1, 1 -- the claim's cast: its candidates and pass (L1304 A)
 local tieScored, tieBranch, tieSw, tieLag, tieOwn = false, 0, 0, 0, false
 -- the swing candidate: the LR's credit and its scoring (lr, ref, lag, second, theta index k), unknown class, and the
 -- swing the LR refused a wound for (AS's reversed order)
@@ -948,7 +959,7 @@ step("swing_wins_tie", function(kk)
             tiedP, tiedN = p, n
         end
         if tieOwn then -- the cast's own frame: its again if the swing lands
-            frameSw, frameP, frameRule = tieSw, p, kk
+            frameSw, frameP, frameRule, frameN, framePass = tieSw, p, kk, n, pass
         end
         p, tied = 0, true -- the swing's (MELEE wins the tie): the LR below takes it, the spell keeps its effects
         mark(kk)
@@ -985,7 +996,7 @@ step("credit_core_band", function(kk)
         if pass == 1 then
             tiedP, tiedN = p, n
             if rT - T.at[p] <= SAME_FRAME then
-                frameSw, frameP, frameRule = r, p, kk
+                frameSw, frameP, frameRule, frameN, framePass = r, p, kk, n, pass
             end
         end
         p, tied, held = 0, true, r
@@ -1007,7 +1018,7 @@ step("swing_owes_row", function(kk)
         tieBranch = -1
         owed = owedSwing(rT, rG)
         if owed > 0 then
-            frameSw, frameP, p, tied, frameRule = owed, p, 0, true, kk
+            frameSw, frameP, p, tied, frameRule, frameN, framePass = owed, p, 0, true, kk, n, pass
             credited, lr, ref, lag, second = owed, 0, T.x[owed], rT - T.at[owed], 0
             mark(kk)
         end
@@ -1067,13 +1078,11 @@ step("swing_replaces_credit", function(kk)
 end)
 
 step("tie_holder_wound", function(kk)
-    if p == 0 and not credited and white and not avoid and not secret then -- its own wound: by its amount class
-        local i = tieHolder(rT, rG, rAmt, rFlag)
+    if p == 0 and not credited and white and not avoid then -- secret: a crit's (hidden wounds ended at secret_row)
+        local i, ki = tieHolder(rT, rG, rAmt, rFlag, secret, unknown)
         if i then -- its own wound: the avoid it held by the tie was the cast's
-            local h = T.x[i]
             lag = rT - T.at[i]
-            credited, lr, ref, second = i, math.huge, h, 0
-            k = M.thetaIndex(h, M.classOf(h, rAmt, rFlag), h, lag)
+            credited, lr, ref, second, k = i, math.huge, T.x[i], 0, ki
             mark(kk)
         end
     end
@@ -1190,7 +1199,7 @@ end)
 step("credit_swing", function(kk)
     if avoid and credited == frameSw then
         -- a held row (fix A) is paid back at its cast's success, never before the cast's own write
-        T.Hold(credited, frameP, rT < T.at[frameP] and T.at[frameP] or rT, frameRule)
+        T.Hold(credited, frameP, rT < T.at[frameP] and T.at[frameP] or rT, frameRule, frameN, framePass)
     end
     mark(kk)
     creditSwing(credited, rT, rAct, rFlag, rAmt, avoid, unknown, lr, ref, lag, second, k)
@@ -1227,6 +1236,7 @@ local function route(t, g, uid, act, flag, amount, school)
     crit = not avoid and flag == "CRITICAL"
     p, n, pass, replacing = 0, 0, 1, 0
     tied, tiedP, tiedN, frameSw, frameP, frameRule, owed, held = false, 0, 0, 0, 0, 0, 0, 0
+    frameN, framePass = 1, 1
     tieScored, tieBranch, tieSw, tieLag, tieOwn = false, 0, 0, 0, false
     credited, lr, ref, lag, second, k, unknown, refused = nil, 0, 0, 0, 0, 1, false, 0
     for kk = 1, STEPS do

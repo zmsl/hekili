@@ -886,6 +886,11 @@ spec:RegisterAbilities(rogue({
         known = knows(PREMEDITATION),
         toggle = "cooldowns",
 
+        -- the belief books the +2 at the cast (it opens no ticket: a builder's point fact must not read them as its own)
+        now = function()
+            gain(2, "combo_points")
+        end,
+
         handler = function()
             gain(2, "combo_points")
         end,

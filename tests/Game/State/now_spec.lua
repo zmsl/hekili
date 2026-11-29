@@ -1680,6 +1680,119 @@ describe("now handlers", function()
                     assert.is_true(rec ~= nil and math.abs(applied - 5) >= 0.01, tostring(applied))
                 end
             )
+            -- (L1848, cp-fact-3 open item 2) an off-GCD cast that opens no ticket (expects none: Feral Berserk/Dash,
+            -- Rogue Cold Blood/Sprint/Evasion) between the builder and its late row took the undo journal, so the row's
+            -- Obs.Avoided no longer named the latest cast: a landed builder's record was not re-opened (Hekili's missable
+            -- hook drops it: Rake suggested again), an avoided one's late row undid and refunded nothing
+            local function offGcd(t)
+                h.Class.abilities.spender_a.spend = 0 -- expects none (no startsCombat): no ticket, no avoid row
+                ctl.now = t
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_A)
+            end
+            it("an off-GCD cast between a landed builder and a foreign late avoid row: the record re-opens", function()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.02, 3) -- the fact: landed
+                offGcd(5.2)
+                readAt(5.22, 3)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 3)
+                local rec, _, applied = VS.Aura("target", fs.SPENDER_C, 5.5)
+                assert.are.same({ 20, 0, 0 }, landedState())
+                assert.is_true(rec ~= nil and math.abs(applied - 5) >= 0.01, tostring(applied))
+            end)
+            it("an off-GCD cast between an avoided builder and its own late avoid row: undone, 80% back", function()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.1, 2) -- no rise yet, inside PT_AVOID: the fact waits
+                offGcd(5.2)
+                readAt(5.22, 2)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 2)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            -- (review I2, re-review R1) a ticketless cast that gains the fact's own slot inside an avoided builder's
+            -- PT_AVOID: its points are no rise of the builder's, so it ends the fact silently (the rows' verdict
+            -- stands), whether the builder's row came before it or after. The cast is the real Rogue pack's
+            -- Premeditation (expects none, its `now`: +2)
+            local premeditation
+            local function pointsOffGcd()
+                premeditation = premeditation
+                    or require("Forever.helpers.load_druid").load(nil, "src/Hekili_Rogue/Rogue.lua", "ROGUE").abilities.premeditation
+                assert.is_false(premeditation.startsCombat)
+                h.Class.abilities.spender_a.funcs.now = premeditation.now
+            end
+            it("an avoided builder's early row, then a ticketless cast gaining 2 points: undone, 80% back", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.now = 5.08
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.09, 2) -- the row held by the fact, inside PT_AVOID
+                offGcd(5.1)
+                readAt(5.15, 4) -- the ticketless cast's two points
+                readAt(5.5, 4)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            it("a ticketless cast gaining 2 points, then the avoided builder's late row: undone, 80% back", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.1)
+                readAt(5.15, 4)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 4)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            -- (re-review R2) the fact ends after the ticketless cast's `now`, not inside its gain: the held row's undo
+            -- runs the builder's onAvoid (Rogue Ghostly Strike's), whose nested call must not leave the rest of the
+            -- cast's `now` inert or timed at the row
+            it(
+                "an early held row undone for a builder with an onAvoid: the ticketless cast's later verbs still run",
+                function()
+                    h.Class.abilities.spender_c.funcs.onAvoid = function() end
+                    h.Class.abilities.spender_a.funcs.now = function()
+                        gain(2, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
+                        applyBuff("spender_a", 120) -- luacheck: ignore 113
+                    end
+                    beginPoints(2)
+                    ctl.now = 5
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 5.08
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    readAt(5.09, 2)
+                    offGcd(5.1)
+                    readAt(5.15, 4)
+                    readAt(5.5, 4)
+                    local buff = VS.Aura("player", fs.SPENDER_A, 5.5)
+                    assert.are.same({ false, 8, 1 }, landedState())
+                    assert.is_true(buff ~= nil and buff.est > 120, buff and tostring(buff.est))
+                    assert.are.same({ 0, 4 }, { I.nowErrors, VS.Power(4, 5.5).est })
+                end
+            )
+            it(
+                "a landed builder, then a ticketless cast gaining 2 points and a foreign late row: still landed",
+                function()
+                    pointsOffGcd()
+                    beginPoints(2)
+                    ctl.now = 5
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    readAt(5.02, 3) -- the fact: landed, decided before the ticketless cast
+                    offGcd(5.1)
+                    readAt(5.15, 5)
+                    ctl.now = 5.47
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    readAt(5.5, 5)
+                    assert.are.same({ 20, 0, 0 }, landedState())
+                end
+            )
             -- the same with the Cooldown Manager on (its item proven, lit by the landing): no regression against the
             -- undo's close and the light's re-open that came before the point fact
             it("the same with the cast's Cooldown Manager item proven and lit: landed, no refund", function()
@@ -2187,6 +2300,22 @@ describe("now handlers", function()
                 assert.are.equal(8, VS.Power(fs.RAGE, 5.1).est)
             end
         )
+
+        -- (L1868, L1093/L1096 m6) a target change in the same drain as the cast's success, after it: the cast was on the
+        -- old target (its SENT's pin, L1734), so its `now` debuff is not the new target's
+        it("a target change after the cast in the same drain: the new target carries no debuff of the cast", function()
+            begin()
+            ctl.now = 4.99
+            ctl.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", fs.SPENDER_C)
+            ctl.now = 5
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- on Creature-1
+            ctl.now = 5.005
+            ctl.guid.target = "Creature-2"
+            ctl.Fire("PLAYER_TARGET_CHANGED")
+            ctl.Tick(5.01)
+            VS.Drain(5.02)
+            assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.1))
+        end)
 
         it("in the cast's frame the cast wins over a pending swing not due then", function()
             begin()
