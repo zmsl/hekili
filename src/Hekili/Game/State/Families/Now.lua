@@ -1320,14 +1320,14 @@ local function undo(a, castT, c, rowT, t, late)
 end
 
 pointSilent = function(t)
-    local a = ptA
+    local a = C.ptA
     ptA = 0
     C.ptA = 0
-    if hHeld then
+    if C.held then
         hHeld = false
         C.held = false
-        if a == undoA and ptT == undoT then
-            undo(a, ptT, hC, hT, t, true)
+        if a == C.a and C.ptT == C.t then
+            undo(a, C.ptT, C.hC, C.hT, t, true)
         end
     end
 end
