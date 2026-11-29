@@ -165,6 +165,13 @@ local R = {
     castGain = {}, -- the part of `gain` that is our casts' declared gains (trusted, unlike a refund or a hit's estimate)
     crossT = {}, -- the instant of the latest crossed() and lo before its first flip there (estimated gain given up once)
     crossLo = {},
+    -- (L1828) when a short answer or a pin last set the top (a fact under it), the instant a usable answer last
+    -- jumped it (a gain the belief has not booked: no short answer before it bounds the slot), and the instant of the
+    -- latest yes with the dearest cost it proved there
+    topT = {},
+    jumpT = {},
+    yesT = {},
+    yesC = {},
     taken = {},
     takenBin = {},
     takenSec = {},
@@ -745,6 +752,10 @@ for _, f in ipairs({
     { "castGain", 0 },
     { "crossT", NEG },
     { "crossLo", 0 },
+    { "topT", NEG },
+    { "jumpT", NEG },
+    { "yesT", NEG },
+    { "yesC", 0 },
     { "liftE", 0 },
     { "liftL", 0 },
     { "liftH", 0 },
@@ -1442,6 +1453,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
         est = R.est0[r] < v and v or (R.est0[r] > v + width and v + width or R.est0[r])
     end
     apply(r, "pin", est, v, top and top > v + width and top or v + width)
+    R.topT[r] = t -- (L1828) a fact under the top
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     R.swOpenV[r] = 0
@@ -1466,6 +1478,19 @@ local function bandTop(lo, hi)
     return hi > lo and hi - I.EPS or hi
 end
 
+-- (L1828) Whether a yes at c on slot r at t jumps the top: the believed top, plus the most regen since a fact last
+-- set it (R.topT: that regen counted twice, a slack for a learned rate under the truth), is still under c, so a gain
+-- the belief has not booked came since. With no such fact, never; nor on a swing-paid slot (no regen slack: a yes over
+-- its top is a swing's rage the row has not booked yet, the swing branch's ground). Allocates nothing.
+local function jump(r, c, t)
+    local from = R.topT[r]
+    if from <= NEG or R.swing[r] > 0 then
+        return false
+    end
+    local a, b, k = spans(r, from, t > from and t - from or 0)
+    return R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k < c - I.EPS - 1e-9
+end
+
 -- One rung of the cost ladder: the resource was at least `c` (affordable) or below it, `lag` before t. A late bound
 -- is moved by the most regen could have changed it; a late short one is dropped if it then conflicts with the floor,
 -- and an affordable one above the believed top opens the top to the maximum, as a timely one does; while a band is live
@@ -1488,6 +1513,7 @@ local function ladder(r, c, affordable, t, lag)
     end
     local was = R.lo0[r] + R.over[r]
     local e0, h0, bLo = R.est0[r], R.hi0[r], R.bandLo[r]
+    local jumped = affordable and jump(r, c, t)
     -- a yes above the believed top: a gain the belief did not see (a refill: a potion, a pause, a mana return) put the
     -- slot anywhere from c to its maximum; a bound, never the pin [c, c] (GAP V)
     local e, l, h = bound(
@@ -1511,8 +1537,17 @@ local function ladder(r, c, affordable, t, lag)
         if h0 < c then
             R.capT[r] = -1e9 -- a usable answer above the top: the short one is contradicted, the read stands
         end
+        if jumped then
+            -- (L1828) a short answer before it saw the pool without that gain, so it caps no refund dated before it
+            -- (I.Refund's top: the client may show an avoid's refund between our spend and the avoid row)
+            R.jumpT[r], R.sinceShort[r] = t, math.huge
+            R.pinValid[r] = false -- and the pin window holding it measures nothing (as an unbooked gain's, L1832)
+        end
     else
         local top = c - I.EPS
+        if h0 > top then
+            R.topT[r] = t - lag -- the answer cut the top: a fact under it (L1828)
+        end
         if was >= top then
             R.capT[r], R.capB[r] = t, false
         elseif R.swing[r] == 0 then
@@ -1983,7 +2018,18 @@ I.On(Obs.Usable, function(o, t, lag)
         else
             local wa, wb, wk = spans(r, shortT[a], t - shortT[a])
             local width = R.regH[r] * wa + R.spH[r] * wb + wk
-            pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable)
+            -- (L1828) no regen crossing, a rung (at least c: it never lowers a floor, and a jump opens the top): a yes
+            -- opened the top since the short answer (a gain the belief has not booked came between them), the top plus
+            -- the most regen since is still under the cost (this answer is that jump), or a dearer yes at this
+            -- instant already proved more
+            if shortT[a] < R.jumpT[r] or jump(r, c, t) or (R.yesT[r] == t and R.yesC[r] > c) then
+                if ladder(r, c, true, t, lag) then
+                    I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
+                end
+            else
+                -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
+                pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
+            end
         end
     else
         local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
@@ -2006,6 +2052,9 @@ I.On(Obs.Usable, function(o, t, lag)
             end
         end
     else
+        if R.yesT[r] ~= t or c > R.yesC[r] then
+            R.yesT[r], R.yesC[r] = t, c
+        end
         R.sinceYes[r] = R.sinceYes[r] or R.lo0[r] > lo1
         R.sinceSnap[r] = R.sinceSnap[r] or R.est0[r] > e1
         if R.lo0[r] > lo1 or R.est0[r] > e1 then

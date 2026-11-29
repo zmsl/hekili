@@ -820,13 +820,18 @@ M.FLICKER = {
     -- measured worst + 0.01: the line rounds to two decimals), cause "jitter rule L1762: press justified"
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): flicker 0.04
     -- -> 0, heldReady 107 -> 83
+    -- RES-1 L1828 same-instant rule (seeds 1-20 on 2e236fa65, the gate's set; 21-60 not re-measured): heldReady 83
+    -- -> 92. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): seeds 1-9
+    -- identical, seed 10 parts at the pre-pull: base's flips cut the top under the truth (856 < 886) and showed Raptor
+    -- Strike first, head keeps [239, 1063] and shows Hunter's Mark; fights 10-20 re-timed; dps A/B 0.992 -> 1.003
+
     ["Survival"] = {
         loOver = 5711,
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 83,
-        cause = { loOver = "untraced", heldReady = "L1814" },
+        heldReady = 92,
+        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
     }, -- 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661), first measured (R6; seeds 1-20 / 21-40 / 41-60, steady
     -- icons on): flicker 0 / 0 / 0 each (Survival Melee's oracle 0.02 / 0.03 / 0.02, the others' 0), retracted 0,
@@ -1179,13 +1184,24 @@ M.FLICKER = {
     -- pays no Master of Elements refund, the belief pays it as wowsims does
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): retracted
     -- 0.02 -> 0, readyShort 1 -> 0, heldReady 175 -> 168, loOver 2260 -> 1769
+    -- RES-1 L1828 same-instant rule (seeds 1-20 on 2e236fa65, the gate's set; 21-60 not re-measured): heldReady 168
+    -- -> 174. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): the 30 s gap's
+    -- usable flips (short answers a fight old) pin at their costs; base walked the pre-pull floor down to scorch's 150 and
+    -- pressed Evocation at the pull, head keeps the dearest (595) and precasts Pyroblast as the oracle does, so fights 2-20
+    -- start about 1200 mana lower (re-timed); dps A/B 0.982 -> 1.014, agreement 0.998 -> 0.982 (ours Evocation at the
+    -- start of the low fights; the stale-flip pins' floor, ledgered)
+
+    -- loOver 1769 -> 3150 (RES-1, the same gate run, default arm): the over-truth episodes are base's classes unchanged
+    -- (seeds 1-3 dumped: identical in fight 1; over 43 for about 4 s then decaying, the belief's Master of Elements refund
+    -- the world does not pay, the L1504 harness gap), more of them on the fights the L1828 pre-pull re-times (they run
+    -- dry longer); seeds 1-3 370 -> 458 polls
     ["Fire"] = {
-        loOver = 1769,
+        loOver = 3150,
         flicker = 0,
         retracted = 0,
-        heldReady = 168,
+        heldReady = 174,
         readyShort = 0,
-        cause = { loOver = "L1814", heldReady = "L1814" },
+        cause = { loOver = "L1814 + L1828", heldReady = "L1814 + L1828" },
     }, -- 0 / 0 / 0, 0
     -- 0.2 -> 0.3 (Task 6; seeds 1-20 / 21-40 / 41-60: 0.12 / 0.20 / 0.23, was 0.17 / 0.13 / 0.07): the world credits
     -- Evocation's mana on the 0.1 s regen tick (wowsims) instead of 1 s channel lumps; same total, every fight re-timed
@@ -1215,12 +1231,19 @@ M.FLICKER = {
     -- own fact"
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): flicker 0.03
     -- -> 0, heldReady 113 -> 109, loOver 877 -> 862
+    -- RES-1 L1828 same-instant rule (seeds 1-20 on 2e236fa65, the gate's set; 21-60 not re-measured): heldReady 109
+    -- -> 121. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): as Fire (seed 3
+    -- parts at the pre-pull: base's Evocation; fights 3-20 re-timed); dps A/B 0.981 -> 1.004
+
+    -- loOver 862 -> 1109 (RES-1, the same gate run, default arm): seeds 1-4 dumped: fights 1-2 identical, fights 3-4 (re-timed
+    -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): 340 -> 523;
+    -- the cause stays "untraced" (the base plateaus themselves are)
     ["Frostfire"] = {
-        loOver = 862,
+        loOver = 1109,
         flicker = 0,
         retracted = 0,
-        heldReady = 109,
-        cause = { loOver = "untraced", heldReady = "L1814" },
+        heldReady = 121,
+        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
     }, -- 0 / 0.02 / 0, 0 (oracle 0.05 / 0.03 / 0.68)
     -- new pack 2026-11-12 (R6 first measurement; seeds 1-20 / 21-40 / 41-60 flicker 0.00 / 0.00 / 0.00 (oracle 0 / 0 /
     -- 0), retracted 0, readyShort 0 / 0 / 0, heldReady 113 / 113 / 109, agreement .999 / .998 / .997): flicker 0.01 (the
@@ -1473,7 +1496,16 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 round 2, the band.stamp bound lowers the floor rate; integ/1.0.0-w1 stage 4 836403e07,
         -- seeds 1-20 0.10 + 0.01, bands and shipped the same): one new flip of L1813's flash, seed 15 i 742 t 151.40
         -- scorch > frostfire_bolt > scorch, the five above unchanged
-        ["Frostfire"] = { flicker = 0.11, cause = { flicker = "L1813 + L1791 + L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-2 identical, fight 3 parts at its pre-pull (start mana 2170 -> 947: the dearest flip's floor kept
+        -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
+        -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
+        -- heldReady 109 -> 122 (default floor 121)
+        ["Frostfire"] = {
+            flicker = 0.13,
+            heldReady = 122,
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+        },
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
         -- stormstrike > flame_shock, no fact (lo under flame_shock's cost for one poll). Pr-5 (L1813) removes it
@@ -1501,7 +1533,10 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
-        ["Survival"] = { flicker = 0.03, heldReady = 85, cause = { flicker = "untraced", heldReady = "L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
+        -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -1538,7 +1573,16 @@ M.ARM_FLOORS = {
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
         -- then band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.10 + 0.01, one new flip seed 15 t 151.40
-        ["Frostfire"] = { flicker = 0.11, cause = { flicker = "L1813 + L1791 + L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-2 identical, fight 3 parts at its pre-pull (start mana 2170 -> 947: the dearest flip's floor kept
+        -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
+        -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
+        -- heldReady 109 -> 122 (default floor 121)
+        ["Frostfire"] = {
+            flicker = 0.13,
+            heldReady = 122,
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+        },
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
         ["Enhancement"] = { flicker = 0.03, cause = { flicker = "L1947" } },
         -- T1 (L1794, see the bands arm's): a regen pair of band crossings stamped on the world's 0.1 s regen step;
@@ -1600,7 +1644,10 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
-        ["Survival"] = { flicker = 0.03, heldReady = 85, cause = { flicker = "untraced", heldReady = "L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
+        -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
 }
