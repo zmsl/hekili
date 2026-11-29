@@ -1715,13 +1715,16 @@ describe("now handlers", function()
                 readAt(5.5, 2)
                 assert.are.same({ false, 8, 1 }, landedState())
             end)
-            -- (review I2) a ticketless cast that gains the fact's own slot (Rogue Premeditation, +2) inside an avoided
-            -- builder's PT_AVOID: its points are no rise of the builder's, so it ends the fact silently (the rows'
-            -- verdict stands), whether the builder's row came before it or after
+            -- (review I2, re-review R1) a ticketless cast that gains the fact's own slot inside an avoided builder's
+            -- PT_AVOID: its points are no rise of the builder's, so it ends the fact silently (the rows' verdict
+            -- stands), whether the builder's row came before it or after. The cast is the real Rogue pack's
+            -- Premeditation (expects none, its `now`: +2)
+            local premeditation
             local function pointsOffGcd()
-                h.Class.abilities.spender_a.funcs.now = function()
-                    gain(2, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
-                end
+                premeditation = premeditation
+                    or require("Forever.helpers.load_druid").load(nil, "src/Hekili_Rogue/Rogue.lua", "ROGUE").abilities.premeditation
+                assert.is_false(premeditation.startsCombat)
+                h.Class.abilities.spender_a.funcs.now = premeditation.now
             end
             it("an avoided builder's early row, then a ticketless cast gaining 2 points: undone, 80% back", function()
                 pointsOffGcd()
@@ -1748,6 +1751,32 @@ describe("now handlers", function()
                 readAt(5.5, 4)
                 assert.are.same({ false, 8, 1 }, landedState())
             end)
+            -- (re-review R2) the fact ends after the ticketless cast's `now`, not inside its gain: the held row's undo
+            -- runs the builder's onAvoid (Rogue Ghostly Strike's), whose nested call must not leave the rest of the
+            -- cast's `now` inert or timed at the row
+            it(
+                "an early held row undone for a builder with an onAvoid: the ticketless cast's later verbs still run",
+                function()
+                    h.Class.abilities.spender_c.funcs.onAvoid = function() end
+                    h.Class.abilities.spender_a.funcs.now = function()
+                        gain(2, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
+                        applyBuff("spender_a", 120) -- luacheck: ignore 113
+                    end
+                    beginPoints(2)
+                    ctl.now = 5
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 5.08
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    readAt(5.09, 2)
+                    offGcd(5.1)
+                    readAt(5.15, 4)
+                    readAt(5.5, 4)
+                    local buff = VS.Aura("player", fs.SPENDER_A, 5.5)
+                    assert.are.same({ false, 8, 1 }, landedState())
+                    assert.is_true(buff ~= nil and buff.est > 120, buff and tostring(buff.est))
+                    assert.are.same({ 0, 4 }, { I.nowErrors, VS.Power(4, 5.5).est })
+                end
+            )
             it(
                 "a landed builder, then a ticketless cast gaining 2 points and a foreign late row: still landed",
                 function()

@@ -110,6 +110,7 @@ local nowE, nowL, nowH, nowE0, nowL0, nowPin, nowLE, nowLL, nowLH, nowSp = 0, 0,
 local gainE, gainL, gainH, gainPin = 0, 0, 0, 0
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
 local ticketless = false -- true while a cast with no ticket (expects none, L1848) runs its `now`
+local ptEnd = false -- that `now` gained the point fact's slot: run() ends the fact once the `now` returns
 local undoJ, undoE, undoAp, undoSt = {}, {}, {}, {}
 for k = 1, UNDO do
     undoJ[k], undoE[k], undoAp[k], undoSt[k] = 0, 0, 0, 0
@@ -428,9 +429,10 @@ local function shift(n, resource, spread)
         return
     end
     -- (review I2) a ticketless cast's own gain of the fact's slot (Rogue Premeditation's +2) is no rise of the
-    -- builder's: the fact ends silently, as when every cast ended it (the rows' verdict stands)
+    -- builder's: the fact ends silently once the `now` returns (run; an undo here would nest the builder's onAvoid
+    -- inside this `now`, re-review R2), and the rows' verdict stands
     if n > 0 and ticketless and ptA ~= 0 and ptGo == 0 and r == ptR then
-        pointSilent(T)
+        ptEnd = true
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832)
     local R = I.res
@@ -1075,6 +1077,10 @@ local function run(o, t)
         rawset(NAMES, "cast_start", 0)
         rawset(NAMES, "instant", false)
         rawset(NAMES, "cast_id", 0)
+        if ptEnd then -- (re-review R2) after the cast's effects, outside its `now`: the held row's undo (and onAvoid)
+            ptEnd = false
+            pointSilent(t)
+        end
         I.ShareRead() -- the `now` may have moved what a regen share reads (Families/Resources.lua)
     end
 end

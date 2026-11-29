@@ -181,6 +181,17 @@ describe("Forever Rogue", function()
         assert.are.same({}, env.applied)
     end)
 
+    -- (rows-1 re-review R1) Premeditation opens no ticket (startsCombat false): with no `now` the belief never booked its
+    -- +2, so the client's plain read of them proved an avoided builder's landing (Families/Now.lua point fact)
+    it("books Premeditation's 2 combo points in its `now`, as its handler does", function()
+        local a = w.abilities.premeditation
+        for _, field in ipairs({ "now", "handler" }) do
+            local env = ld.env(w)
+            ld.run(a[field], env)
+            assert.are.same({ { 2, "combo_points" } }, env.gained, field)
+        end
+    end)
+
     it("gives Shank's 2 combo points only at Boot Knife 5/5 (the chance at ranks 1-4 is not modelled)", function()
         local a = w.abilities.shank
         w.game.known = { [1329283] = true }
