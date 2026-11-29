@@ -359,10 +359,10 @@ describe("a choice setting", function()
     end)
 end)
 
--- (owner 2026-11-29) Warrior's defensive thresholds: Shield Wall, Stoneform and Shatter Curse (baseline, racials) common
--- on every spec; Last Stand, a Protection talent (Warrior.lua RegisterTalents { 3, 12975, 1 }), on Protection only
+-- (owner 2026-11-29) Warrior's defensive thresholds show only where a priority reads them (Protection's lines), common
+-- there: Shield Wall, Stoneform and Shatter Curse (baseline, racials) and Last Stand (a Protection talent)
 describe("the Warrior's health thresholds", function()
-    it("are common, the baseline ones on every spec, Last Stand on Protection only", function()
+    it("are common, on Protection only (the only priority that reads them)", function()
         local H = headless.new({ character = ww.character(), pack = ww.PACK })
         assert.are.same({}, H.loadErrors)
         local out = {}
@@ -378,13 +378,13 @@ describe("the Warrior's health thresholds", function()
             end
         end
         assert.are.same({
-            "arms shield_wall_health common",
-            "arms stoneform_health common",
-            "arms shatter_curse_health common",
+            "arms shield_wall_health none",
+            "arms stoneform_health none",
+            "arms shatter_curse_health none",
             "arms last_stand_health none",
-            "fury shield_wall_health common",
-            "fury stoneform_health common",
-            "fury shatter_curse_health common",
+            "fury shield_wall_health none",
+            "fury stoneform_health none",
+            "fury shatter_curse_health none",
             "fury last_stand_health none",
             "protection shield_wall_health common",
             "protection stoneform_health common",

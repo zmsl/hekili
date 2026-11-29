@@ -604,8 +604,8 @@ describe("the shipped selectors (headless)", function()
         assert.are.equal(15, hk.State.settings.ice_block_health)
     end)
 
-    -- (owner 2026-11-29) a class-baseline defensive's threshold is common and on every spec of the class; a talent
-    -- defensive's is common on the specs of the talent's tree; one read on a spec outside its tree stays per priority
+    -- (owner 2026-11-29) a defensive's threshold shows only on the specs whose priorities read it; it is common there,
+    -- except a talent's read on a spec outside the talent's tree, which stays per priority
     it("places each health threshold by the class's talents: baseline, talent, unclear", function()
         local function ids(H)
             local out = {}
@@ -619,14 +619,14 @@ describe("the shipped selectors (headless)", function()
             return e and (e.common and "common" or "priority") or "none"
         end
         local D = boot("druid", build("druid_guardian", "druid"))
-        assert.are.same({ "common", "common", "common", "common", "common", "common", "none" }, {
+        assert.are.same({ "common", "common", "common", "none", "common", "common", "none" }, {
             common(D, "barkskin_health", "balance"),
             common(D, "barkskin_health", "feral"), -- Feral's imported copy of Guardian's option
             common(D, "barkskin_health", "guardian"),
-            common(D, "frenzied_regeneration_health", "balance"), -- baseline: every spec (new on Balance)
-            common(D, "frenzied_regeneration_health", "feral"),
+            common(D, "frenzied_regeneration_health", "balance"), -- no Balance line reads it
+            common(D, "frenzied_regeneration_health", "feral"), -- Feral imports Guardian's lists
             common(D, "frenzied_regeneration_health", "guardian"),
-            common(D, "barkskin_cat_health", "balance"), -- the cat form's line only: flagged in the report
+            common(D, "barkskin_cat_health", "balance"), -- the cat form's line only
         })
         assert.are.same({ "priority", "priority" }, { common(D, "behind", "feral"), common(D, "behind", "guardian") })
         local M = boot("mage", build("mage_fire", "mage"))
@@ -642,13 +642,13 @@ describe("the shipped selectors (headless)", function()
             common(Hu, "deterrence_health", "survival"),
         })
         local P = boot("paladin", build("paladin_retribution", "paladin"))
-        assert.are.same({ "common", "common", "common", "common", "common", "common" }, {
+        assert.are.same({ "common", "common", "common", "common", "common", "none" }, {
             common(P, "divine_shield_health", "protection"),
             common(P, "divine_shield_health", "retribution"),
             common(P, "lay_on_hands_health", "protection"),
             common(P, "lay_on_hands_health", "retribution"),
             common(P, "stoneform_health", "protection"),
-            common(P, "stoneform_health", "retribution"), -- a racial every spec can have: new on Retribution
+            common(P, "stoneform_health", "retribution"), -- only Protection's line reads it
         })
     end)
 

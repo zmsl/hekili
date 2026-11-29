@@ -1360,9 +1360,8 @@ spec:RegisterSelector(
 spec:RegisterSetting("divine_shield_health", 20, spec:HealthOption("divine_shield"))
 spec:RegisterSetting("lay_on_hands_health", 15, spec:HealthOption("lay_on_hands"))
 -- (owner 2026-11-24) a Dwarf's Stoneform in Protection (wowsims.com) (translator rule 13: a tank's defensive racial) at
--- or below Protection Warrior's 50%; Protection's own line, not a shared setting (rule 25 would put the line in every
--- pack). Its threshold shows on every spec (owner 2026-11-29: a defensive every spec can have).
-spec:RegisterSetting("stoneform_health", 50, spec:HealthOption("stoneform"))
+-- or below Protection Warrior's 50%; Protection's own, not a shared setting (rule 25 would put the line in every pack)
+spec:RegisterSetting("stoneform_health", 50, spec:HealthOption("stoneform"), "protection")
 
 -- The priorities, one a spec, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit
 -- those (a wowsims.com pack: its recipe, tools/wowsims/specs/) and run it, never these blocks

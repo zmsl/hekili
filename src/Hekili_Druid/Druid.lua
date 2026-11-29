@@ -2373,9 +2373,6 @@ spec:RegisterSetting("behind", false, behind, "feral", "balance")
 -- its own page before any imported section; on Guardian's page too under Cat Form (below: Guardian imports Feral's
 -- lists). Feral's and Guardian's pages each show both, so each label names its form, as the sections do.
 spec:RegisterSetting("barkskin_health", 50, spec:HealthOption("barkskin"), "balance")
--- (owner 2026-11-29) Frenzied Regeneration, a defensive every Druid spec has: its threshold on Balance's page too (the
--- Guardian lines read it; Feral and Guardian register it below)
-spec:RegisterSetting("frenzied_regeneration_health", 25, spec:HealthOption("frenzied_regeneration"), "balance")
 spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "cat_form"), "feral")
 
 -- The maintenance debuff (tools/wowsims/apl.lua rule 15; the recipe's `maintenance`): a raid's debuff, off in game

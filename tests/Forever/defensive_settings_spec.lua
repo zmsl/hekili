@@ -279,11 +279,10 @@ describe("the health sliders", function()
     end)
 end)
 
--- (owner 2026-11-24) Protection Paladin's Stoneform threshold is the class's setting, not a shared one: a shared
--- `<action>_health` would give every pack of every class the line (translator rule 25). Owner 2026-11-29: a defensive
--- every spec of the class can have (a racial) shows its threshold on every spec of the class.
+-- (owner 2026-11-24) Protection Paladin's Stoneform threshold is that spec's own setting, not a shared one: a shared
+-- `<action>_health` would give every pack of every class the line (translator rule 25)
 describe("Protection Paladin's Stoneform setting", function()
-    it("is registered on every Paladin spec (Protection's line reads it)", function()
+    it("is registered on Protection, not on Retribution", function()
         local pw = require("Forever.helpers.paladin_world")
         local function has(C)
             local H = headless.new({ character = C.character(), pack = C.PACK })
@@ -295,6 +294,6 @@ describe("Protection Paladin's Stoneform setting", function()
             return false
         end
         assert.is_true(has(pw.Protection))
-        assert.is_true(has(pw.Retribution))
+        assert.is_false(has(pw.Retribution))
     end)
 end)
