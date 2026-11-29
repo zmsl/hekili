@@ -148,7 +148,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 327,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019" },
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
