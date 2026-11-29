@@ -108,6 +108,31 @@ describe(
             end
         )
 
+        -- wowsims rage.go at ab0f00e4fc (:105-135, :63-66): a landed physical melee auto attack on us pays 2.5 x (1 - A)
+        -- x the hit before armor / c (c 230.6 at 60), A by the attacker's level (:34-61: 0.38 at 59, 0.40 at 63, so 0.385
+        -- at 60); Berserker Rage doubles it (berserker_rage.go:9). No draw: the amount is the hit's, so no stream moves.
+        it("pays a landed hit on us wowsims's damage-taken rage, doubled under Berserker Rage", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local c = 0.0091107836 * 3600 + 3.225598133 * 60 + 4.2652911
+            local us = { auras = {} }
+            assert.is_near(2.5 * (1 - 0.385) * 1000 / c, ww.takenRage(us, 1000, 60), 1e-9)
+            assert.is_near(
+                2.5 * (1 - 0.40) * 1000 / (0.0091107836 * 63 * 63 + 3.225598133 * 63 + 4.2652911),
+                ww.takenRage(us, 1000, 63),
+                1e-9
+            )
+            assert.is_near(
+                2.5 * (1 - 0.218) * 100 / (0.0091107836 * 30 * 30 + 3.225598133 * 30 + 4.2652911),
+                ww.takenRage(us, 100, 30),
+                1e-9
+            ) -- below the table: its first row
+            us.auras[H.Hekili.Class.auras.berserker_rage.id] = { stacks = 1 }
+            assert.is_near(2 * 2.5 * (1 - 0.385) * 1000 / c, ww.takenRage(us, 1000, 60), 1e-9)
+            for _, w in ipairs({ ww.WORLD, ww.Fury.WORLD, ww.Protection.WORLD }) do
+                assert.are.equal(ww.takenRage, w.takenRage)
+            end
+        end)
+
         -- the roll draws from the world's own stream (its pull hands it over): the rate over many swings is the
         -- chance, and its draws leave every other stream of the world where it was
         it("rolls Unbridled Wrath from a stream of its own at about its chance", function()
