@@ -544,6 +544,31 @@ describe("resources", function()
             within(10, VS.Regen(ENERGY, T0 + 3).est)
         end)
 
+        -- L2049, RES-1 review m1 (probe C): the cheapest yes first, its own short the same instant (no regen can cross
+        -- in a frame): its top, cut to the cost by that short, plus no regen is still under it, so it is the jump, not
+        -- an exact crossing; pinned, it taught the window's unseen gain as regen (12 vs the truth's 10)
+        for _, order in ipairs({ { KICK, SS }, { SS, KICK } }) do
+            it(
+                "learns no regen from a same-instant flip whose own short cut the top (yes order " .. order[1] .. ")",
+                function()
+                    obs(Obs.Usable, T0, SS, 0, 1)
+                    obs(Obs.Usable, T0, SS, 1, 0) -- a pin at 40
+                    I.Fold(T0, false)
+                    I.ResourceShift(1, -40, T0, Obs.CastSuccess) -- 0
+                    obs(Obs.Usable, T0 + 1.5, KICK, 0, 1) -- 15 at 10/s: short at 25 and at 40
+                    obs(Obs.Usable, T0 + 1.5, SS, 0, 1)
+                    I.Fold(T0 + 1.5, false)
+                    for _, a in ipairs(order) do -- an unseen gain in the frame: 15 + 33 = 48
+                        obs(Obs.Usable, T0 + 1.5 + 1e-6, a, 1, 0)
+                    end
+                    I.Fold(T0 + 1.5 + 1e-6, false)
+                    within(10, VS.Regen(ENERGY, T0 + 1.5 + 1e-6).est)
+                    local e = VS.Power(ENERGY, T0 + 1.5 + 1e-6)
+                    assert.is_true(e.lo >= 40 - 1e-9 and e.lo <= 48 and e.hi >= 48, e.lo .. " " .. e.hi)
+                end
+            )
+        end
+
         it("still pins a lone regen crossing at its cost (the short and the yes a frame apart) #pin", function()
             I.Fold(T0, false)
             I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20
