@@ -67,12 +67,15 @@ end
 -- { key, value, option }: Shared:RegisterSetting's settings, registered on every spec of the class when its kit is
 -- built (Spec/Kits.lua NewClass: the shared content loads before the class pack).
 ns.sharedSettings = {}
+-- [key] = true: a shared content setting, common to the spec's priorities (saved per spec, Engine/Settings.lua)
+ns.commonSettings = {}
 
 --- (L1808) A spec setting every pack may read (a line the translator emits in every pack: the Healthstone's): kept
 --- here and registered on each of the class's specs, as the kit's own RegisterSetting with no spec list.
 function Shared:RegisterSetting(key, value, option)
     local s = ns.sharedSettings
     s[#s + 1] = { key, value, option }
+    ns.commonSettings[key] = true
 end
 
 --- (L1808, owner "Setting per line") A defensive line's player-health threshold setting's option (RegisterSetting's

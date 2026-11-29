@@ -21,7 +21,6 @@ L["Hekili Forever is designed for level %s content.\nIt may not work as expected
 -- Hekili/Engine/Schema/Spec.lua
 L["on"] = true
 L["off"] = true
-L["%s\n\nThe wowsims gate runs this as %s."] = true
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = true
@@ -55,6 +54,7 @@ L["|cFFFF0000OFF|r"] = true
 L["Target Swap toggle set to %s."] = true
 L["Invalid input for 'cycle'. Use 'on', 'off', leave blank to toggle, or provide a whole number from 0 to 20 to set the minimum time to die."] = true
 L["Invalid spec setting specified."] = true
+L["%s matches several settings: %s."] = true
 L["Invalid explicit state; use 'on' or 'off'."] = true
 L["PAUSED."] = true
 L["UNPAUSED."] = true

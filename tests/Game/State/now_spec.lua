@@ -819,7 +819,13 @@ describe("now handlers", function()
         })
         h.State.spec = { id = 7 }
         local prof = { behind = true, threshold = 55, nested = {} }
-        h.Engine = { settings = { specs = { [7] = { settings = prof } } } }
+        -- the shipped settings store (Engine/Settings.lua): unregistered keys pass through to the effective values
+        local env = setmetatable({ Hekili = { Engine = {} } }, { __index = _G })
+        local f = assert(loadfile("src/Hekili/Engine/Settings.lua"))
+        setfenv(f, env)
+        f("Hekili", {})
+        h.Engine = env.Hekili.Engine
+        h.Engine.settings.specs = { [7] = { settings = prof } }
         start() -- the build copies the active spec's settings
         cast(6265, 10)
         assert.are.same({ true, 55 }, seen)

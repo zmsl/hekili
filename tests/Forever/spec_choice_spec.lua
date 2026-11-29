@@ -189,20 +189,20 @@ describe("the active spec (headless Warrior)", function()
         local H = boot({ saved = saved })
         settle(H)
         assert.are.equal(ARMS, H.Hekili.State.spec.id)
-        assert.is_true(H.Hekili.DB.profile.specs[ARMS].settings.wowsims_recklessness)
+        -- the settings store's migration: under the spec's priority (Spec/Packs.lua MigrateSpecSettings)
+        local sp = H.Hekili.DB.profile.specs[ARMS]
+        assert.is_true(sp.packSettings[sp.package].wowsims_recklessness)
         assert.is_true(H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
     end)
 
-    it("refreshes the belief's settings copy when the options page fills a spec setting's default", function()
+    it("gives the belief's settings copy the defaults, which the options build no longer writes", function()
         local H = boot()
         settle(H)
         local prof = H.Hekili.DB.profile.specs[ARMS].settings
-        prof.wowsims_recklessness = nil
-        H.Hekili:SettingsChanged()
-        assert.is_nil(H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
+        assert.is_false(H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
         H.Hekili:EmbedSpecOptions()
-        assert.is_not_nil(prof.wowsims_recklessness)
-        assert.are.equal(prof.wowsims_recklessness, H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
+        assert.is_nil(rawget(prof, "wowsims_recklessness"))
+        assert.is_false(H.ns.VirtualStateInternal.def.settings.wowsims_recklessness)
     end)
 end)
 
@@ -600,12 +600,20 @@ describe("the legacy profile and shares (headless Warrior)", function()
         local H = boot({ saved = saved })
         settle(H)
         local p = H.Hekili.DB.profile
+        -- the value in force per spec (the settings store, Engine/Settings.lua); Protection registers no such setting,
+        -- so the merged value stays where the legacy merge put it
+        local function value(hk, id, key)
+            local sp = hk.DB.profile.specs[id]
+            return hk.Engine.SettingValue(sp, assert(H.ns.SettingEntry(id, key)), sp.package)
+        end
         assert.are.same({ true, true, true }, {
-            p.specs[ARMS].settings.wowsims_recklessness,
-            p.specs[FURY].settings.wowsims_recklessness,
+            value(H.Hekili, ARMS, "wowsims_recklessness"),
+            value(H.Hekili, FURY, "wowsims_recklessness"),
             p.specs[PROT].settings.wowsims_recklessness,
         })
-        assert.is_false(p.specs[ARMS].settings.wowsims_stance_dance) -- a default the legacy table never saved
+        assert.is_true(p.specs[ARMS].packSettings.Mine.wowsims_recklessness) -- each of Arms's priorities
+        assert.is_true(p.specs[ARMS].packSettings["Arms (wowsims.com)"].wowsims_recklessness)
+        assert.is_false(value(H.Hekili, ARMS, "wowsims_stance_dance")) -- a default the legacy table never saved
         assert.are.equal(0, p.specs[ARMS].abilities.mortal_strike.clash)
         assert.are.same(
             { "Mine", "Fury (wowsims.com)", "Protection (wowsims.com)" },
@@ -613,14 +621,14 @@ describe("the legacy profile and shares (headless Warrior)", function()
         )
         assert.are.equal(ARMS, p.packs.Mine.spec)
         assert.is_true(p.specMigrated.WARRIOR)
-        p.specs[ARMS].settings.wowsims_stance_dance = true
+        assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_stance_dance", true))
         H.Hekili:SpecializationChanged()
-        assert.is_true(p.specs[ARMS].settings.wowsims_stance_dance)
+        assert.is_true(value(H.Hekili, ARMS, "wowsims_stance_dance"))
         assert.is_true(p.specs[1491].settings.wowsims_recklessness)
         local H2 = boot({ saved = H.env.HekiliDB }) -- a /reload: the migration does not run again
         settle(H2)
         local p2 = H2.Hekili.DB.profile
-        assert.is_true(p2.specs[ARMS].settings.wowsims_stance_dance)
+        assert.is_true(value(H2.Hekili, ARMS, "wowsims_stance_dance"))
         assert.are.equal("Mine", p2.specs[ARMS].package)
         assert.is_true(p2.specMigrated.WARRIOR)
     end)

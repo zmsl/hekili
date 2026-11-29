@@ -4716,11 +4716,7 @@ found = true end
                             }
                         end
 
-                        options.args.core.plugins.settings[ option.name ] = option.info
-                        if self.DB.profile.specs[ id ].settings[ option.name ] == nil then
-                            self.DB.profile.specs[ id ].settings[ option.name ] = Hekili.Engine.SettingDefault( option )
-                            self:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua); options build only
-                        end
+                        options.args.core.plugins.settings[ option.name ] = option.info -- unset: the default (settings store)
                     end
                 end
 
@@ -5512,6 +5508,8 @@ found = true end
                                         for _, spec in pairs( Hekili.DB.profile.specs ) do
                                             if spec.package == pack then spec.package = val end
                                         end
+                                        Hekili.Engine.MovePackSettings( rawget( profile.specs, p.spec ), pack, val ) -- its setting values
+                                        Hekili:SettingsChanged()
 
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
@@ -5551,6 +5549,7 @@ found = true end
                                         newPackName = newPackName .. " (" .. num ..")"
 
                                         Hekili.DB.profile.packs[ newPackName ] = newPack
+                                        Hekili.Engine.MovePackSettings( rawget( Hekili.DB.profile.specs, p.spec ), pack, newPackName, true ) -- its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
                                         SelectPack( newPackName )
@@ -5603,6 +5602,8 @@ found = true end
                                             spec.package = def and rawget( Hekili.DB.profile.packs, def ) and def or "(none)"
                                             spec.packManual, spec.packAuto = nil, nil
                                         end
+                                        Hekili.Engine.MovePackSettings( spec, pack, nil ) -- its setting values go with it
+                                        Hekili:SettingsChanged()
                                         Hekili.Options.args.packs.plugins.packages[ pack ] = nil
                                         for _, nodes in pairs( packNodes ) do nodes[ pack ] = nil end
 

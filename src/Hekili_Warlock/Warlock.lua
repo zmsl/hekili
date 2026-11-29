@@ -1555,7 +1555,6 @@ spec:RegisterSetting("assigned_curse", "elements", {
         nocurse = L["No Curse"],
     },
     width = "full",
-    sim = "elements",
 })
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Death Coil defensive key (35%) lines (the recipes'

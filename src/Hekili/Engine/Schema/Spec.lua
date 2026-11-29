@@ -726,18 +726,27 @@ local HekiliSpecMixin = {
         end
     end,
 
+    -- The spec's setting `info[ #info ]` (an AceConfig path) through the settings store (Engine/Settings.lua): its
+    -- value under the spec's selected priority, and a write there.
     GetSetting = function( self, info )
-        local setting = info[ #info ]
-        return Hekili.Engine.settings.specs[ self.id ].settings[ setting ]
+        local entry = ns.SettingEntry( self.id, info[ #info ] )
+        local sp = rawget( Hekili.Engine.settings.specs, self.id )
+        return entry and Hekili.Engine.SettingValue( sp, entry, sp and sp.package )
     end,
 
     SetSetting = function( self, info, val )
-        local setting = info[ #info ]
-        Hekili.Engine.settings.specs[ self.id ].settings[ setting ] = val
-        Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
+        ns.SetSpecSetting( self.id, info[ #info ], val )
     end,
 
     -- option should be an AceOption table.
+    -- Beside AceConfig's keys, `option` may carry (each taken out of it here, and checked: a bad one raises at load):
+    --   section  { name, desc }: the card the setting sits in (the options page opens it before the setting)
+    --   advanced true: an advanced setting (shown when the page shows advanced settings)
+    --   defaults { [priority name] = value }: that priority's default instead of `value`; each value of `value`'s type
+    --            (a choice's: one of its candidates); `value` itself is never a table
+    --   unit     a non-empty string: the unit the value is in
+    --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
+    --            only while that setting has that value. Data only: never a talent or the level.
     RegisterSetting = function( self, key, value, option, ... )
         local trees = rawget( self, "trees" )
         if trees then -- the kit: every supported spec (or the specs named after `option`), each with its own option table
@@ -759,30 +768,48 @@ local HekiliSpecMixin = {
 
         CommitKey( key )
 
-        -- `option.sim`: the harness's default (Engine.SettingDefault); taken out, AceConfig rejects unknown keys
-        local sim = option.sim
-        option.sim = nil -- the caller's own table on a direct spec call (the kit path passes each spec a copy)
-        -- `option.section` ({ name, desc }): the options page opens a section (a header and its text) before it
-        local section = option.section
-        option.section = nil
-        -- a choice (`select`): its default and `sim` must be candidates (keys of `values`), the note names the choice
+        local function bad( why ) error( "RegisterSetting " .. key .. ": " .. why, 3 ) end
+        if type( value ) == "table" or type( value ) == "function" then bad( "the default is a " .. type( value ) .. " (per-priority defaults go in `defaults`)" ) end
+
+        -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
+        local section, advanced, defaults, unit, showIf = option.section, option.advanced, option.defaults, option.unit, option.showIf
+        option.section, option.advanced, option.defaults, option.unit, option.showIf = nil, nil, nil, nil, nil
+        if option.sim ~= nil then bad( "`sim` is gone: the harness sets its values on its own profile" ) end
+
+        -- a choice (`select`): its default and each per-priority default must be candidates (keys of `values`)
         local values = option.type == "select" and type( option.values ) == "table" and option.values
-        if values then
-            for _, v in ipairs( { value, sim } ) do
-                if values[ v ] == nil then error( "RegisterSetting " .. key .. ": " .. tostring( v ) .. " is not one of its values", 2 ) end
+        local function candidate( v )
+            if values and values[ v ] == nil then bad( tostring( v ) .. " is not one of its values" ) end
+        end
+        candidate( value )
+
+        if advanced ~= nil and type( advanced ) ~= "boolean" then bad( "advanced is not a boolean" ) end
+        if unit ~= nil and ( type( unit ) ~= "string" or unit == "" ) then bad( "unit is not a non-empty string" ) end
+        if defaults ~= nil then
+            if type( defaults ) ~= "table" then bad( "defaults is not a table" ) end
+            for p, v in pairs( defaults ) do
+                if type( p ) ~= "string" then bad( "a defaults key is not a priority name" ) end
+                if type( v ) ~= type( value ) then bad( "defaults[" .. p .. "] is not a " .. type( value ) ) end
+                candidate( v )
             end
         end
-        -- the gate's note only on a string `desc`; a function `desc` is the caller's to word
-        if sim ~= nil and type( option.desc ) == "string" then
-            local shown = sim and L["on"] or L["off"]
-            if values then shown = tostring( values[ sim ] ) end
-            option.desc = string.format( L["%s\n\nThe wowsims gate runs this as %s."], option.desc, shown )
+        if showIf ~= nil then
+            local other = type( showIf ) == "table" and type( showIf.key ) == "string" and ns.SettingEntry( self.id, showIf.key, self )
+            if not other then bad( "showIf names no setting registered before it on this spec" ) end
+            if showIf.value == nil or type( showIf.value ) ~= type( other.default ) then bad( "showIf.value is not a value of " .. showIf.key ) end
+            for k in pairs( showIf ) do
+                if k ~= "key" and k ~= "value" then bad( "showIf." .. tostring( k ) .. " is not a field (key, value)" ) end
+            end
         end
 
         local entry = {
             name = key,
             default = value,
-            sim = sim,
+            defaults = defaults,
+            common = ns.commonSettings and ns.commonSettings[ key ] or nil, -- the shared content's (Engine/Schema/Shared.lua): saved per spec
+            advanced = advanced,
+            unit = unit,
+            showIf = showIf,
             section = section,
             info = option
         }
@@ -790,18 +817,13 @@ local HekiliSpecMixin = {
 
         option.order = 100 + #self.settings
 
-        option.get = option.get or function( info )
-            local setting = info[ #info ]
-            local val = Hekili.Engine.settings.specs[ self.id ].settings[ setting ]
-
-            if val ~= nil then return val end
-            return Hekili.Engine.SettingDefault( entry )
+        option.get = option.get or function()
+            local sp = rawget( Hekili.Engine.settings.specs, self.id )
+            return Hekili.Engine.SettingValue( sp, entry, sp and sp.package )
         end
 
-        option.set = option.set or function( info, val )
-            local setting = info[ #info ]
-            Hekili.Engine.settings.specs[ self.id ].settings[ setting ] = val
-            Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
+        option.set = option.set or function( _, val )
+            ns.SetSpecSetting( self.id, key, val )
         end
     end,
 
@@ -821,6 +843,26 @@ local HekiliSpecMixin = {
 
 -- The mixin crosses files: Engine/Schema/Spec/*.lua add their methods to it (before All.lua builds spec 0).
 ns.SpecMixin = HekiliSpecMixin
+
+--- Spec `specID`'s registration of setting `key` (RegisterSetting's entry), or nil; `spec` the spec when the caller has
+--- it. Options, chat commands and the store's writes only: never per update.
+function ns.SettingEntry( specID, key, spec )
+    spec = spec or class.specs[ specID ]
+    for _, e in ipairs( spec and spec.settings or {} ) do
+        if e.name == key then return e end
+    end
+end
+
+--- Saves `value` (nil: back to the default) as spec `specID`'s setting `key` under its selected priority (a common
+--- setting: on the spec) through the settings store, and refreshes the effective values and the belief's copy. True
+--- when it was saved.
+function ns.SetSpecSetting( specID, key, value )
+    local entry = ns.SettingEntry( specID, key )
+    local sp = entry and rawget( Hekili.Engine.settings.specs, specID )
+    if not entry or not Hekili.Engine.SetSetting( sp, entry, sp and sp.package, value ) then return false end
+    Hekili:SettingsChanged()
+    return true
+end
 
 
 -- ns.addToggle and ns.addSetting (uncalled; they wrote "Toggle State: "/"Class Option: " keys onto the profile root)

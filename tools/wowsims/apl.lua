@@ -222,7 +222,7 @@
 --    `requires` placement); every other line's required read of its aura (the aura key is the action key:
 --    `buff.`/`debuff.<key>.up`, `.remains>`/`>=`) reads "up or disabled", `(<term>|!settings.<key>)` (inside an `or`,
 --    `|!settings.<key>` joins it); an absence read (`!...up`, `.remains<`) is left as is. The class registers the
---    setting with `default = false` (in game) and `sim = true` (the harness: wowsims's raid boss); the header lists it.
+--    setting with `default = false` (in game); the harness's setup turns it on (wowsims's raid boss); the header lists it.
 --    A key no line casts is an error. The rewrite is textual and reads the debuff as up while the setting is off, under
 --    a negation too: right for a negated copy of another line's condition (Guardian's Lacerate lines carry
 --    `!(<Berserk's condition>)`, so they still yield to a Berserk that no longer waits for the Roar); a negated group

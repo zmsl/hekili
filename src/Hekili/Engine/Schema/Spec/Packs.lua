@@ -15,6 +15,28 @@ function ns.DefaultPackage( specID )
 end
 
 
+--- The settings store's one-time migration (Engine.MigrateSettings) of each of the class's specs whose built-in
+--- priorities are in the profile (its default one decoded: a value moves into every priority of the spec, built-in or
+--- custom). Login and profile changes (RestoreDefaults, after the decode), and after a legacy tree merge.
+function ns.MigrateSpecSettings()
+    local p = Hekili.Engine.settings
+    if not p.specs or not p.packs then return end
+    local names = {}
+    for id, spec in pairs( class.specs ) do
+        local sp = id > 0 and rawget( p.specs, id )
+        local def = id > 0 and ns.DefaultPackage( id )
+        if type( sp ) == "table" and not rawget( sp, "settingsStore" ) and ( not def or rawget( p.packs, def ) ) then
+            for i = #names, 1, -1 do names[ i ] = nil end
+            for name, pack in pairs( p.packs ) do
+                if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
+            end
+            table.sort( names )
+            Hekili.Engine.MigrateSettings( sp, spec.settings, names )
+        end
+    end
+end
+
+
 function Hekili:RestoreDefaults()
     local p = Hekili.Engine.settings
     local reverted = {}
@@ -82,6 +104,10 @@ function Hekili:RestoreDefaults()
 
     -- the selectors' pack (Selectors.lua): at login the settle ran before the built-ins above existed
     ns.SelectPackForPick()
+    -- the saved setting values of the class's specs into the settings store's shape (once a spec), now that the
+    -- built-in priorities exist; then the effective values follow the priorities chosen above
+    ns.MigrateSpecSettings()
+    self:SettingsChanged()
 
     if #changed > 0 or #reverted > 0 or #retired > 0 then
         self:LoadScripts()

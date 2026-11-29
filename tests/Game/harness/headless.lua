@@ -257,8 +257,7 @@ end
 --- forms = { spellID... }, form }; `o.pack` the
 --- priority to select; `o.now` the clock [1000]; `o.raw` facade rows answered by the raw client (names: the oracle's
 --- secret-free client, §4), replaced as Facade.lua loads; `o.saved` the HekiliDB saved variables (default nil: a fresh
---- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in); `o.scenario` Hekili.Engine.scenario
---- ("sim": the settings' harness defaults; default nil: in game);
+--- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in);
 --- `o.beforeLogin` called with the loaded core, before ADDON_LOADED.
 --- Returns `H = { env, api, ctl, ns, Hekili, frames, timers, misses, errors, loadErrors, prints }`.
 function M.new(o)
@@ -1023,13 +1022,10 @@ function M.new(o)
     if lrc then
         H.realGetRange = fake.wrapRangeLib(lrc, ctl)
     end
-    -- the scenario the settings' defaults are for (Engine.SettingDefault: "sim" for the harness's own, nil in game),
-    -- set before ADDON_LOADED fills the profile
     local core = rawget(env, "Hekili")
     if not (core and core.Engine) then
         error("headless.new: the core did not load: " .. table.concat(H.loadErrors, "; "), 2)
     end
-    core.Engine.scenario = o.scenario
     if o.beforeLogin then
         o.beforeLogin(core)
     end
@@ -1061,6 +1057,7 @@ function M.new(o)
         local sp = rawget(hk.DB.profile.specs, hk.State.spec.id)
         if sp then
             sp.package = o.pack
+            hk:SettingsChanged() -- the settings store's values are this priority's
         end
     end
     H.phase = "run"

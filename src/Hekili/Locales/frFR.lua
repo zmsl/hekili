@@ -30,7 +30,6 @@ L["Hekili Forever is designed for level %s content.\nIt may not work as expected
 -- Hekili/Engine/Schema/Spec.lua
 L["on"] = "activé"
 L["off"] = "désactivé"
-L["%s\n\nThe wowsims gate runs this as %s."] = "%s\n\nLe test wowsims utilise : %s."
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "Interruptions"

@@ -305,16 +305,6 @@ function Hekili:SpecializationChanged()
                     end
                 end
             end
-
-            if spec.id > 0 then
-                local s = rawget( Hekili.Engine.settings.specs, spec.id )
-
-                if s then
-                    for k, v in pairs( spec.settings ) do
-                        if s.settings[ v.name ] == nil then s.settings[ v.name ] = Hekili.Engine.SettingDefault( v ) end
-                    end
-                end
-            end
         end
     end
 
@@ -413,6 +403,7 @@ local function selectPack()
     if not picked or not pickedTree or picked.unsupported or not settings.specs then return false end
     local changed, former = ns.SelectPack( rawget( settings.specs, picked.id ), settings.packs, picked, pickedBy )
     if not changed then return false end
+    Hekili:SettingsChanged() -- the settings store's values are the new priority's
     ns.queueGearUpdate() -- the gear re-read rebuilds the usable items for the new pack, as a spec change does
     Hekili:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
     if former then return true end -- the spec's default changed under a profile that never picked: no "picked from your talents"
@@ -433,6 +424,7 @@ function Hekili:SettleSpecChoice( clientID )
     if tree then choice.last = tree end
     local pick, source, _, sel = ns.PickSpec( kit, choice, talentRank, UnitLevel( "player" ), settings.specs, settledID and class.specs[ settledID ] )
     if ns.MigrateTrees( settings.specs, settings.packs, settings.specMigrated, kit, clientID, pick ) then
+        ns.MigrateSpecSettings() -- the merged values into the settings store's shape (Spec/Packs.lua)
         self:SettingsChanged() -- the migrated settings reach the belief's plain copy (Engine/Schema/Tracked.lua)
     end
     ns.ResolvePackSpecs( settings.packs, class.specByShare )
@@ -463,6 +455,7 @@ function Hekili:ActivatePack( specID, name )
     if type( sp ) ~= "table" then return false end
     if name ~= nil then sp.package = name end
     sp.packManual, sp.packAuto = true, nil
+    self:SettingsChanged() -- the settings store's values are the new priority's
     local kit, s = class.kit, class.specs[ specID ]
     if not kit or not s or rawget( s, "kit" ) ~= kit then return true end -- a spec outside the class kit
     local tree = ns.DominantTree( ns.TreePoints( kit.talents, talentRank ) )

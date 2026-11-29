@@ -2293,13 +2293,12 @@ spec:RegisterSetting("wowsims_rend_weave", true, {
 }, "fury")
 
 -- The maintenance debuffs (tools/wowsims/apl.lua rule 15; the recipes' `maintenance`): a raid's debuffs, off in game
--- (open-world mobs die before they pay off), on under the harness (`sim`: wowsims's raid boss).
+-- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, loop.lua).
 spec:RegisterSetting("maintain_demoralizing_shout", false, {
     type = "toggle",
     name = L["Maintain Demoralizing Shout"],
     desc = L["Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it."],
     width = "full",
-    sim = true,
 }, "protection")
 
 spec:RegisterSetting("maintain_thunder_clap", false, {
@@ -2307,7 +2306,6 @@ spec:RegisterSetting("maintain_thunder_clap", false, {
     name = L["Maintain Thunder Clap"],
     desc = L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never " .. "shows Thunder Clap."],
     width = "full",
-    sim = true,
 }, "arms")
 
 -- (L1808, owner "Setting per line") the health thresholds of Protection's defensive lines, wowsims's values (the

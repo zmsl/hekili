@@ -559,11 +559,41 @@ M.STEADY = tonumber(os.getenv("HEKILI_LOOP_STEADY")) or os.getenv("HEKILI_LOOP_H
 -- forms become buffs in the belief, and the client's list does not hold them.
 M.RAW = { "UnitHealth", "UnitHealthMax", "C_UnitAuras.GetDebuffDataByIndex" }
 
+-- The harness's setting values (wowsims's scenario: a raid boss, so the raid's maintenance debuffs are kept up), by
+-- class token and spec key: written on each instance's profile after its boot (M.applySettings), for every priority
+-- of that spec, as a player would set them. In game they keep their registered defaults (off). Each must equal its
+-- priority's `# Setting ... on in the harness` header line (tests/Forever/settings_check_spec.lua).
+M.SETTINGS = {
+    WARRIOR = { arms = { maintain_thunder_clap = true }, protection = { maintain_demoralizing_shout = true } },
+    DRUID = { guardian = { maintain_demoralizing_roar = true }, feral = { maintain_demoralizing_roar = true } },
+}
+
+--- Writes M.SETTINGS's values for instance `H`'s class on its profile, under each priority of each listed spec, through
+--- the settings store; then the effective values and the belief's copy follow.
+function M.applySettings(H)
+    local hk = H.Hekili
+    local kit = hk.Class.kit
+    local Engine = hk.Engine
+    for key, values in pairs(kit and M.SETTINGS[kit.token] or {}) do
+        local spec = assert(kit.specs[key], "loop.SETTINGS: no spec " .. key)
+        local sp = rawget(hk.DB.profile.specs, spec.id)
+        for name, pack in pairs(hk.DB.profile.packs) do
+            if type(pack) == "table" and pack.spec == spec.id then
+                for k, v in pairs(values) do
+                    local entry = assert(H.ns.SettingEntry(spec.id, k), "loop.SETTINGS: no setting " .. k)
+                    assert(Engine.SetSetting(sp, entry, name, v))
+                end
+            end
+        end
+    end
+    hk:SettingsChanged()
+end
+
 --- Boots the two instances for `content` (one boot per busted block, §1.3): { content, us, oracle }. `content`:
 --- character(), PACK, resolve(key, H, e) (`e`: the world's us at the press, its auras now), usable(H), gain(pt, hand, amount, flag, character) (what a landed wound of ours
 --- pays in power type `pt`, the character's), WORLD (scenario knobs), uptime(H); optional OBSERVE (observer knobs over
---- the loop's: another power's reads, the forms), SCENARIO (headless.new's `scenario`; default "sim": the settings'
---- harness defaults, wowsims's scenario; "game" boots both instances with the in-game ones).
+--- the loop's: another power's reads, the forms), SCENARIO (default "sim": the harness's setting values, M.SETTINGS,
+--- wowsims's scenario; "game" leaves both instances on the in-game defaults).
 function M.new(content)
     local L = { content = content }
     local character = content.character()
@@ -572,10 +602,12 @@ function M.new(content)
     L.gain = function(hand, amount, flag) -- the swing-paid power is the character's (scenarios.world's `pt`)
         return content.gain(pt, hand, amount, flag, character)
     end
-    local scenario = content.SCENARIO or "sim"
-    scenario = scenario ~= "game" and scenario or nil
-    L.us = headless.new({ character = character, pack = content.PACK, scenario = scenario })
-    L.oracle = headless.new({ character = character, pack = content.PACK, raw = M.RAW, scenario = scenario })
+    L.us = headless.new({ character = character, pack = content.PACK })
+    L.oracle = headless.new({ character = character, pack = content.PACK, raw = M.RAW })
+    if (content.SCENARIO or "sim") ~= "game" then
+        M.applySettings(L.us)
+        M.applySettings(L.oracle)
+    end
     -- the raw rows (M.RAW) take the player's health too, which State.lua does arithmetic on: the oracle reads the
     -- truth, plain in combat (ours is secret there, owner L1461)
     L.oracle.ctl.healthPlain = true
