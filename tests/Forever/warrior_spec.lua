@@ -1105,6 +1105,24 @@ describe("Forever Warrior", function()
         assert.are.same({}, applied(5, { dagger = true }, { fist = true }))
     end)
 
+    -- L2019 (8): a swap that keeps nothing empties the pool, so the belief's top reaches 0 with it (the emptied test,
+    -- Now.lua: a swing before it was in that pool); spending the estimate left a wide top above 0
+    it("takes the whole believed pool, its top too, on a stance swap that keeps nothing", function()
+        for _, k in ipairs({ "battle_stance", "defensive_stance", "berserker_stance" }) do
+            local e = lw.env(w)
+            e.rage.current, e.rage.hi = 7, 9
+            w.game.known[1310185] = nil -- below level 14: no Tactical Mastery
+            lw.run(w.abilities[k].now, e)
+            assert.are.same({ 9 }, e.spent, k)
+            e = lw.env(w)
+            e.rage.current, e.rage.hi = 30, 40
+            w.game.known[1310185] = true -- 10 kept: the estimate's rest, as before
+            lw.run(w.abilities[k].now, e)
+            assert.are.same({ 20 }, e.spent, k)
+        end
+        w.game.known[1310185] = nil
+    end)
+
     it("keeps Tactical Mastery's rage on a stance swap", function()
         local e = lw.env(w)
         w.game.known[1310185] = true
