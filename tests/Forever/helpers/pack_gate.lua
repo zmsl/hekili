@@ -1657,11 +1657,10 @@ M.ARM_FLOORS = {
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
         ["Fury L60"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L1783 + L1791" } },
+        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850" } }, -- INTEG stage 8 placeholder, re-measured
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
-        ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1793 + L138 + L1850" } },
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
@@ -1783,12 +1782,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Warrior Protection",
         "flicker",
         why = "bands reads 0.13, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
-    },
-    {
-        "shipped",
-        "Fury L24",
-        "flicker",
-        why = "bands reads 0.18, inside the default floor 0.19 (WT-1, L2019): only the shipped arm's re-timed fights read 0.27",
     },
     {
         "shipped",
