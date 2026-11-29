@@ -278,8 +278,13 @@ local function redraw()
         C.Render(page)
     end
 end
-ns.RegisterEvent("PLAYER_REGEN_DISABLED", redraw)
-ns.RegisterEvent("PLAYER_REGEN_ENABLED", redraw)
+-- One frame later: the client's lockdown starts after PLAYER_REGEN_DISABLED is delivered, so InCombatLockdown (the
+-- pill, the buttons' `disabled`) reads true only from the next frame.
+local function redrawSoon()
+    C_Timer.After(0, redraw)
+end
+ns.RegisterEvent("PLAYER_REGEN_DISABLED", redrawSoon)
+ns.RegisterEvent("PLAYER_REGEN_ENABLED", redrawSoon)
 
 -- The host ---------------------------------------------------------------------------------------------------------
 

@@ -1040,6 +1040,10 @@ local function countLine(self)
     end
     self.countText = self.countFormat and format(self.countFormat, on, #self.items) or nil
     self.countFs:SetText(self.countText or "")
+    local cw = self.countText and self.countFs:GetUnboundedStringWidth() or 0
+    if cw ~= self.cw then -- 9 -> 10: the note's room changes
+        K.RequestLayout(self)
+    end
 end
 
 -- shows the cells the filter keeps, then one layout
@@ -1266,7 +1270,8 @@ register("HekiliCheckGrid", function()
                 local y = self.toolsH + self.cellsH + (self.footH > 0 and K.Space("m") or 0)
                 at(self.noteFs, self.frame, 0, y)
                 self.noteFs:SetWidth(max(1, width - (self.cw > 0 and self.cw + GAP or 0)))
-                at(self.countFs, self.frame, width - self.cw, y)
+                self.countFs:ClearAllPoints() -- by its right edge: a wider count never runs off the grid
+                self.countFs:SetPoint("TOPRIGHT", self.frame, "TOPLEFT", Snap(width, K.px), -Snap(y, K.px))
             end,
         }
     )

@@ -236,8 +236,12 @@ describe("the Cooldown Manager panel page", function()
     it("shows combat on the pill and in the layout card, buttons disabled, without an error", function()
         layout(2, 1)
         local page = open()
-        ctl.combat = true
+        -- the client's order: the event first, the lockdown from the next frame
         H.Fire("PLAYER_REGEN_DISABLED")
+        ctl.combat = true
+        assert.falsy(texts(page):find("(In combat)", 1, true)) -- not drawn inside the event
+        ctl.now = ctl.now + 0.01
+        H.RunTimers(ctl.now)
         local t = texts(page)
         assert.truthy(t:find("(In combat)", 1, true))
         assert.truthy(t:find("Changes apply after combat.", 1, true))
@@ -251,6 +255,8 @@ describe("the Cooldown Manager panel page", function()
         assert.are.equal(false, spec().cdm[grid.cells[1].item.key])
         ctl.combat = false
         H.Fire("PLAYER_REGEN_ENABLED")
+        ctl.now = ctl.now + 0.01
+        H.RunTimers(ctl.now)
         nextFrame()
         page = find("HekiliCdmPanel")
         assert.falsy(texts(page):find("(In combat)", 1, true))
