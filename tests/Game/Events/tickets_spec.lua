@@ -1089,12 +1089,12 @@ describe("the ticket pool", function()
         -- so it went to the background and the MISS was never paid back (Faerie Fire believed up 40 s)
         describe("a tie holder's own wound past its core band (L1850)", function()
             local sw
-            local function faerieFire(amount, crit, crowd)
+            local function faerieFire(amount, crit, crowd, damage)
                 local c = fs.new(9, nil, nil, true)
                 c.Class.abilities.spender_c.expects = "debuff" -- Faerie Fire's declaration: its own avoid only
                 I.Build(fs.def(c), 1)
                 ctl.now = 150
-                ctl.damage = { 25, 35, 10, 12 }
+                ctl.damage = damage or { 25, 35, 10, 12 }
                 ctl.Fire("PLAYER_REGEN_ENABLED")
                 I.Log.med[1], I.Log.spr[1] = 0.469, 0.020 -- the trace's learned main-hand lag
                 ctl.now = 40.136 + 123
@@ -1126,6 +1126,28 @@ describe("the ticket pool", function()
             it("does the same with every amount secret (live: the crit's flag plain, its amount not)", function()
                 faerieFire(fake.SECRET, true)
                 assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+            end)
+
+            -- (review I1) no weapon damage read (a /reload in combat; another form or stance than the read's): timing
+            -- alone with a plain amount whose class is 0; the credit's theta index is the one its LR cleared
+            it("with no weapon damage read gives the miss back and its credit's verdict judges a real theta", function()
+                faerieFire(nil, true, nil, { 0, 0, 0, 0 })
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+                local ok, err = pcall(I.CreditVerdict, T.rec[sw], true, 163.9)
+                assert.is_true(ok, tostring(err))
+            end)
+
+            -- (review M1) the veto swing_score applies to any wound credit: that swing gave no rage, so it truly missed
+            it("leaves the wound foreign when the holder's usability answers say it gave no rage (the veto)", function()
+                local missed = I.Missed
+                I.Missed = function(hand)
+                    return hand == 1
+                end
+                finally(function()
+                    I.Missed = missed
+                end)
+                faerieFire(nil, true)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
             end)
 
             it("leaves the wound foreign once the cast stopped waiting (closed), as before", function()

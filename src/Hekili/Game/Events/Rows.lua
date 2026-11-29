@@ -83,7 +83,8 @@ end
 -- The PROV swing on `g` holding a tied avoid that a white wound at t names as its own (it landed), or nil: in its core
 -- band by its amount class (`secret`: none), or (L1850) anywhere in its window by the wound's own LR for it (as a swing
 -- holding nothing is scored; `unknown`: timing alone) over its bar while the cast the tie took the avoid from still
--- waits for it. Allocates nothing.
+-- waits for it and the swing's usability answers do not say it gave no rage (swing_score's veto, I.Missed). Also the
+-- credit's theta index: the core band's class, or the one its LR cleared. Allocates nothing.
 -- shortcut: past the core band another player's white wound whose LR clears the bar gives the held avoid back to the
 -- cast (refunded, its debuff dropped) though the swing truly missed: the bar is M.score's for any credit; upgrade if
 -- crowd bands (detect party/busy) show false give-backs.
@@ -91,18 +92,19 @@ local function tieHolder(t, g, amount, flag, secret, unknown)
     for i = 1, T.CAP do
         local h, q = T.x[i], claimRival[i]
         if q > 0 and T.state[i] == T.PROV and T.kind[i] == MELEE and T.at[i] == claimAt[i] and T.guid[i] == g then
-            if not secret and math.abs(t - T.at[i] - L.med[h]) <= 2 * L.spr[h] and M.classOf(h, amount, flag) > 0 then
-                return i
+            local cls = not secret and M.classOf(h, amount, flag) or 0
+            if cls > 0 and math.abs(t - T.at[i] - L.med[h]) <= 2 * L.spr[h] then
+                return i, M.thetaIndex(h, cls, h, t - T.at[i])
             end
-            if T.state[q] == T.OPEN and T.at[q] == claimRivalAt[i] then
+            if T.state[q] == T.OPEN and T.at[q] == claimRivalAt[i] and not (I.Missed and I.Missed(h, T.at[i])) then
                 local lr, _, k = M.LR(i, t, amount, flag, false, unknown)
                 if lr >= L.theta[k] then
-                    return i
+                    return i, k
                 end
             end
         end
     end
-    return nil
+    return nil, 1
 end
 
 -- The PROV swing on `g` whose tied avoid came in open cast ticket p's own frame (its claim), for a white wound at t that p
@@ -1077,12 +1079,10 @@ end)
 
 step("tie_holder_wound", function(kk)
     if p == 0 and not credited and white and not avoid then -- secret: a crit's (hidden wounds ended at secret_row)
-        local i = tieHolder(rT, rG, rAmt, rFlag, secret, unknown)
+        local i, ki = tieHolder(rT, rG, rAmt, rFlag, secret, unknown)
         if i then -- its own wound: the avoid it held by the tie was the cast's
-            local h = T.x[i]
             lag = rT - T.at[i]
-            credited, lr, ref, second = i, math.huge, h, 0
-            k = M.thetaIndex(h, secret and 4 or M.classOf(h, rAmt, rFlag), h, lag)
+            credited, lr, ref, second, k = i, math.huge, T.x[i], 0, ki
             mark(kk)
         end
     end
