@@ -3093,6 +3093,28 @@ describe("now handlers", function()
                 assert.are.same({ 0, 0, 0 }, { r.lo, r.est, r.hi })
             end)
 
+            -- RF-2 review I1: a cost-free cast (no `spend`, as a stance swap that keeps nothing: Warrior.lua stanceLost)
+            -- whose `now` spends the whole pool empties it too; ticketless (startsCombat false, ROWS-1's L1848) or not
+            for _, starts in ipairs({ false, true }) do
+                it(
+                    "a swing before a cost-free cast whose `now` emptied the pool, its wound after: no rage on top, "
+                        .. "startsCombat "
+                        .. tostring(starts),
+                    function()
+                        register("swap_test", { id = 2691, startsCombat = starts, now = spendRest() })
+                        rest(true, false)
+                        ctl.now = 4.9
+                        ctl.Fire("PLAYER_SWING", 3.6, 0) -- its rage (9) is in; the swap below loses it with the rest
+                        drain(4.95)
+                        cast(2691, 5)
+                        assert.are.equal(0, rage(5.04).est)
+                        assert.are.equal(5, I.res.emptyT[I.res.slotOf[fs.RAGE]])
+                        local r = wound()
+                        assert.are.same({ 0, 0, 0 }, { r.lo, r.est, r.hi })
+                    end
+                )
+            end
+
             -- review of swing-avoid-fix, Minor 5: the mark compares the swing's own time, not "a cast emptied it"
             it("a swing after a cast whose `now` emptied the pool still pays its step (0 + 9)", function()
                 rest(true, false)

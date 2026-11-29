@@ -1007,10 +1007,12 @@ function I.SwingCritMay(r, hand, at)
     return perSwing(r, hand, R.swingCritMay, R.swingOffCritMay, at)
 end
 
--- The most one landed swing of `hand` may pay slot r, for the top: (value + width) x the top factor, its crit and the
--- crit's possible proc (L1969). Allocates nothing.
-local function topSwing(r, hand, fh)
-    return (I.SwingValue(r, hand) + I.SwingWidth(r, hand)) * fh + I.SwingCrit(r, hand) + I.SwingCritMay(r, hand)
+-- The most one landed swing of `hand` (at `at`, default the clock) may pay slot r, for the top: (value + width) x the
+-- top factor, its crit and the crit's possible proc (L1969). Allocates nothing.
+local function topSwing(r, hand, fh, at)
+    return (I.SwingValue(r, hand, at) + I.SwingWidth(r, hand, at)) * fh
+        + I.SwingCrit(r, hand, at)
+        + I.SwingCritMay(r, hand, at)
 end
 
 -- Swing-paid slot r's step factors, floor and top: scale -/+ spread around the declared step (1), the floor's never
@@ -1846,15 +1848,16 @@ I.OnSettle(function()
 end)
 
 -- The low step of `hand`'s swing still pending (VS.SwingPending) for slot r, at its swing, if an answer at t can show
--- it (ORACLE_MIN after it); else 0. `proc`: the step with its width's whole proc, (value + width) x the floor factor
--- (stepFactors): what that hand alone may have paid. Allocates nothing.
+-- it (ORACLE_MIN after it); else 0. `proc`: what that hand alone may have paid, an upper bound: its top step (topSwing:
+-- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). Allocates nothing.
 local function pendingStep(r, hand, t, proc)
     local p = VS.SwingPending(hand)
     if p == 0 or t <= p + I.Log.ORACLE_MIN - 1e-6 then
         return 0
     end
     if proc then
-        return (I.SwingValue(r, hand, p) + I.SwingWidth(r, hand, p)) * stepFactors(r)
+        local _, fh = stepFactors(r)
+        return topSwing(r, hand, fh, p)
     end
     return lowStep(r, hand, p)
 end
@@ -2539,12 +2542,12 @@ end)
 --- unaffordable (Arms flicker 4.1/min); Engine/Sim/State.lua forecasts its gain instead, one poll after the answers can
 --- show it (no press before). Not pending once an answer above the floor since that point ended it, per hand: a short
 --- one only within the floor + the visible pending swings' low steps (above, a paid swing answers short too); a yes
---- only for the hand whose gain it could show (one the other hand's low step alone could not reach; neither: the
---- earlier swing); one under the floor proves nothing. Also not once its swing ticket closes (credited, or no credit
---- within its pending window: Events/Tickets.lua's T.SwingPending), after a spend from the slot (its cast's rung holds
---- what the game had), or for a slot read plain, or once an exact band stamped at or after the swing was applied, or
---- by an exact band past its delay behind the swing (I.bandShows: an older one may not show it yet, owner L1673).
---- Allocates nothing.
+--- only for the hand whose gain it could show (one the other hand's top step alone, a crit included, could not reach;
+--- neither: the earlier swing); one under the floor proves nothing. Also not once its swing ticket closes (credited, or
+--- no credit within its pending window: Events/Tickets.lua's T.SwingPending), after a spend from the slot (its cast's
+--- rung holds what the game had), or for a slot read plain, or once an exact band stamped at or after the swing was
+--- applied, or by an exact band past its delay behind the swing (I.bandShows: an older one may not show it yet, owner
+--- L1673). Allocates nothing.
 function VS.SwingPending(hand)
     local p = I.Tickets.SwingPending(hand, I.clock) -- the swing ticket owns it (open, uncredited, in its window)
     -- `not I.built`: no slot pays before a build (the harness's stub world ticks swings unbuilt; ORACLE_MIN arrives in it)
@@ -2924,8 +2927,9 @@ function I.ResourceMayGain(r, t)
 end
 
 --- Our own cast gained `d` (> 0) to slot r by a roll the belief does not see, `spread` either side (L481: a potion's
---- restore): the estimate takes the average as a cast's change (I.ResourceShift), the floor the roll's low end and the
---- top its high end, each from where it was; a gain the band already shows adds nothing to lo. Allocates nothing.
+--- restore): the estimate takes the average as a cast's change (I.ResourceShift), the floor the roll's low end (never
+--- a loss: a spread over the average, a roll under half a proc, L2019 (1)) and the top its high end, each from where it
+--- was; a gain the band already shows adds nothing to lo. Allocates nothing.
 function I.ResourceGainSpread(r, d, spread, t, event)
     local lo, hi = R.lo0[r], R.hi0[r]
     local shown = I.ResourceShift(r, d, t, event)
@@ -2933,7 +2937,7 @@ function I.ResourceGainSpread(r, d, spread, t, event)
         apply(r, "spread.keep", nil, lo)
         apply(r, "spread", nil, nil, hi + d + spread)
     else
-        apply(r, "spread", nil, lo + d - spread, hi + d + spread)
+        apply(r, "spread", nil, lo + (d > spread and d - spread or 0), hi + d + spread) -- a gain never lowers lo
     end
     norm(r)
 end
