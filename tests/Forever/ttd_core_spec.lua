@@ -370,6 +370,8 @@ describe("the time-to-die recheck (Scripts.lua)", function()
         assert.is_true(math.abs(at("target.time_to_die<6") - 4.01) < 1e-9)
         assert.is_true(math.abs(at("fight_remains<6") - 4.01) < 1e-9)
         assert.are.equal(4, at("target.time_to_die<=6"))
+        -- X2 review I1: a negated strict '<' is not captured with its `!(` (`(not x+0.01)-6` raised in Update)
+        assert.is_false(at("!(target.time_to_die<6)"))
     end)
 end)
 
@@ -477,6 +479,48 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.are.equal("battle_shout", first("live", 200))
         assert.are.equal("none", first("live", 100))
         assert.are.equal("none", first("priming", 400)) -- unknown: 3600 reads as no long fight
+    end)
+
+    -- X2 review I1: a custom line's negated strict '<' on a live estimate: its recheck reads, Update raises nothing
+    it("L1935: !(target.time_to_die<6) in a list with a live estimate runs without error", function()
+        local H = boot()
+        assert.are.equal(1, count(H, 1))
+        rawget(H.env, "LibStub").libs[MAJOR].h.est = 3
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = { { enabled = true, action = "battle_shout", criteria = "!(target.time_to_die<6)" } },
+        }
+        H.Hekili:LoadScripts()
+        H.Hekili:ReviewPacks()
+        H.ctl.now = H.ctl.now + 0.2
+        assert(headless.cycle(H, H.ctl.now))
+        assert.are.same({}, H.errors)
+        assert.is_nil(out.recs[1] and out.recs[1].actionName) -- 3 s left: the line reads false
+    end)
+
+    -- X2 review M4: on a line checked for a target swap, target.time_to_die is the fight's (raid_event.adds.remains), so
+    -- ttd_known answers as fight_remains_known, and false with one enemy (the adds' time is 0, not an estimate)
+    it("X2: target.ttd_known on a cycling line reads the fight's known term", function()
+        local H = boot()
+        local st = H.Hekili.State
+        local cycling = st.IsCycling
+        local function known(n, cycle, longest)
+            count(H, n)
+            assert.are.equal(n, count(H, n))
+            st.reset()
+            st.longest_ttd = longest or st.longest_ttd
+            st.IsCycling = cycle and function()
+                return true
+            end or cycling
+            local r = st.target.ttd_known
+            st.IsCycling = cycling
+            return r
+        end
+        assert.are.same({ true, false }, { known(3, false), known(3, true) }) -- several: the fight's time unknown
+        assert.are.same({ true, false }, { known(1, false), known(1, true) }) -- one: no adds
+        assert.is_true(known(3, true, 40)) -- several, the fight's time known (as X5 would read it)
     end)
 
     it("X2: three enemies: the fight's time unknown, the target's known", function()
