@@ -424,7 +424,9 @@ describe("the shipped selectors (headless)", function()
         local hk = H.Hekili
         assert.are.same({ 100082, "Fire (wowsims.com)" }, { active(H) })
         local sp = hk.DB.profile.specs[100082]
-        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Frostfire (wowsims.com)", 40))
+        assert.is_true(
+            hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Frostfire (wowsims.com)", 40)
+        )
         assert.are.equal(15, hk.State.settings.ice_block_health) -- Fire's: the default
         respec(H, build("mage_frostfire", "mage"))
         assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
