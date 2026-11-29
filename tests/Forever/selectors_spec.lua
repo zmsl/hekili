@@ -417,6 +417,24 @@ describe("the shipped selectors (headless)", function()
         assert.are.equal("default", F.Hekili.State.spec.source)
     end)
 
+    -- (1.0.0 settings, lane A) a selector's pack switch inside one spec is a priority switch for the settings store:
+    -- the effective values and the belief's copy become the new priority's
+    it("hands the simulation and the belief the new priority's setting values on an automatic pack switch", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        assert.are.same({ 100082, "Fire (wowsims.com)" }, { active(H) })
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, H.ns.SettingEntry(100082, "ice_block_health"), "Frostfire (wowsims.com)", 40))
+        assert.are.equal(15, hk.State.settings.ice_block_health) -- Fire's: the default
+        respec(H, build("mage_frostfire", "mage"))
+        assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
+        assert.are.equal(40, hk.State.settings.ice_block_health)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+        respec(H, build("mage_fire", "mage"))
+        assert.are.equal(15, hk.State.settings.ice_block_health)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+    end)
+
     it("gives one notice naming the pack when a selector switches the spec and its pack together", function()
         local H = boot("warlock", build("warlock_destruction", "warlock"))
         local n = #H.notes
