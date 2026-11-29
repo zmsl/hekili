@@ -130,12 +130,17 @@ M.FLICKER = {
     -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the
     -- readings on 628bed3d7 -> the lane tip; first divergence seed 1 tick 4, the first hit on us: world truth +rage the
     -- pack had booked, est = truth; later fights re-timed): loOver 2350 -> 2413 (ticks 15294 -> 16097; untraced, the
-    -- hit agrees), flicker 0.06 -> 0.04. heldReady 285 -> 327 UNTRACED (wt1-report fix round, STOP reported): seeds 21-40
-    -- move the same way (236 -> 284, ticks 15284 -> 15724), so not the seed set; per key sunder_armor 142 -> 170, slam
-    -- 42 -> 49, spearing_strike 18 -> 26, mortal_strike 44 -> 48, rend 22 -> 25, execute 16 -> 9; every held poll on
-    -- both trees is the same class (belief lo and est under the cost, est ~15.5 under the truth, about 38% at a usability
-    -- rung's x.99 cap; truth within 3 of the cost 45 -> 42), so the rise is in timing holds, not at the rage edge; what
-    -- adds them is not located
+    -- hit agrees), flicker 0.06 -> 0.04. heldReady 285 -> 327 (seeds 21-40: 236 -> 284), traced (wt1-report fix round
+    -- 2): every held poll is a landed white swing the world paid inside the 0.1 s usability delay before a poll (the
+    -- client still answers no, the belief has not credited it, the oracle shows the press ready). Per fight the count
+    -- follows the swing's phase on the 5 Hz grid: Arms's 3.6 s swing is exactly 18 polls, so a fight's swings all land
+    -- in that band or none do until a parry haste or a swing reset moves them (held per landed swing in the band 0.69
+    -- -> 0.73 / 0.69 -> 0.74; swings in the band 413 -> 449, 340 -> 384). The world change moves phases by re-timing
+    -- only, seed 4 on a fresh boot: base held 0 (1 of 32 swings in the band), head 19 (26 of 34): the taken rage leaves
+    -- 5.26 after the t 19.2 Sunder (base 4.80), so Overpower (5) is pressed at t 20.8, the shared outcome stream shifts
+    -- (the mob's t 20.904 swing: WOUND -> DODGE; ours at 22.612: MISS -> WOUND), and in head we parry the mob at
+    -- t 48.612, whose parry haste pulls our swing 51.412 -> 49.972 (0.012 s after a poll -> 0.028 s before one) for the rest of
+    -- the fight
 
     ["Arms"] = {
         loOver = 2413,
@@ -143,7 +148,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 327,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "untraced" },
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -253,11 +258,10 @@ M.FLICKER = {
     -- / DODGE / PARRY) and before its outcome row (0.35-1.1 s later), with the engine's swings.mh_pending or oh_pending
     -- set at every press: seeds 9 t 37.8 / 39.0, 10 t 53.6 / 53.8, 13 t 86.2 / 88.4, 17 t 15.6 / 15.8 / 16.0 / 73.8
     -- (Whirlwind / Bloodthirst 1.8-3.8 under cost; Execute at a true 0.14-0.22, two of them with the floor about 1.5
-    -- over the truth from a one-poll belief rise the world did not pay). A belief-side class (ledger-ready text in
-    -- wt1-report "## Fix round", pending its L line; not the swing-avoid-fix one, whose swing already held its avoid).
-    -- Same class on 628bed3d7, the count moved by the re-timed fights (no other locus found); 10 is the highest since
-    -- the 15 -> 6 tightening (2, 6, 8, 4, 4, 1). Cause token forever@628bed3d7: the class as on that commit, until the
-    -- line is numbered
+    -- over the truth from a one-poll belief rise the world did not pay, L2073). The class is L2072 (an avoided white
+    -- swing's rage counted before its outcome row; not the swing-avoid-fix one, whose swing already held its avoid),
+    -- one press of it on 628bed3d7; the count rise 1 -> 10 is not located (10 is the highest since the 15 -> 6
+    -- tightening: 2, 6, 8, 4, 4, 1)
 
     ["Fury L60"] = {
         loOver = 539,
@@ -270,7 +274,7 @@ M.FLICKER = {
             loOver = "L2019",
             flicker = "L1791 + L1992",
             flickerK = "forever-repin@9b802404f",
-            readyShort = "forever@628bed3d7 + L2019",
+            readyShort = "L2072",
             heldReady = "L2019",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
