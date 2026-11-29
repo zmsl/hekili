@@ -184,7 +184,7 @@ describe("the settings store at the boot", function()
         local sp = H.Hekili.DB.profile.specs[id]
         assert.are.same({ healing_potion_health = 40 }, sp.settings)
         assert.are.same({ [ww.PACK] = { wowsims_recklessness = true } }, sp.packSettings)
-        assert.are.equal(1, sp.settingsStore)
+        assert.are.equal(2, sp.settingsStore)
         local s = H.Hekili.State.settings
         assert.are.same({ true, false, 30, 40 }, {
             s.wowsims_recklessness,

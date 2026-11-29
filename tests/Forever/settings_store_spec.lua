@@ -109,7 +109,7 @@ describe("the one-time migration", function()
         assert.is_true(E.MigrateSettings(sp, entries(), { "Turret", "Weave", "Melee" }))
         assert.are.same({ legacy_key = 3 }, sp.settings) -- stone 30 = its default: unset; the others moved
         assert.are.same({ Turret = { depth = 20 }, Weave = { depth = 20 }, Melee = { depth = 65 } }, sp.packSettings)
-        assert.are.equal(1, sp.settingsStore)
+        assert.are.equal(2, sp.settingsStore)
         assert.is_false(E.MigrateSettings(sp, entries(), { "Turret" })) -- once
     end)
 
@@ -127,6 +127,48 @@ describe("the one-time migration", function()
         assert.is_false(E.MigrateSettings(sp, entries(), {}))
         assert.are.same({ depth = 20 }, sp.settings)
         assert.is_nil(sp.settingsStore)
+    end)
+end)
+
+-- (owner 2026-11-29) the class defensive health thresholds became common: a value saved per priority before (store
+-- version 1) moves into the spec's slot, the active priority's first, else the default priority's; a different value
+-- another priority holds stays where it is (never dropped)
+describe("the common-threshold step (store version 2)", function()
+    local function guard()
+        return { name = "guard", default = 50, common = true }
+    end
+
+    it("takes the active priority's value into the spec's slot, keeping a different one elsewhere", function()
+        local sp = {
+            settingsStore = 1,
+            package = "B",
+            packSettings = { A = { guard = 10, depth = 1 }, B = { guard = 20 }, C = { guard = 20 } },
+        }
+        assert.is_true(E.MigrateSettings(sp, { guard() }, { "A", "B", "C" }, "A"))
+        assert.are.same({ guard = 20 }, sp.settings)
+        assert.are.same({ A = { guard = 10, depth = 1 }, B = {}, C = {} }, sp.packSettings)
+        assert.are.equal(2, sp.settingsStore)
+        assert.are.equal(20, E.SettingValue(sp, guard(), "A"))
+        assert.is_false(E.MigrateSettings(sp, { guard() }, { "A" }, "A")) -- once
+    end)
+
+    it("takes the default priority's value when the active one has none, and leaves a spec value alone", function()
+        local sp = { settingsStore = 1, package = "B", packSettings = { A = { guard = 10 }, B = {} } }
+        E.MigrateSettings(sp, { guard() }, { "A", "B" }, "A")
+        assert.are.same({ guard = 10 }, sp.settings)
+        assert.are.same({ A = {}, B = {} }, sp.packSettings)
+        sp = { settingsStore = 1, package = "B", settings = { guard = 35 }, packSettings = { B = { guard = 20 } } }
+        E.MigrateSettings(sp, { guard() }, { "B" }, "B")
+        assert.are.same({ guard = 35 }, sp.settings) -- set on the spec already: it stays; B's 20 is kept, unread
+        assert.are.same({ B = { guard = 20 } }, sp.packSettings)
+    end)
+
+    it("keeps a value saved before the store on the spec (it was never per priority)", function()
+        local sp = { package = "B", settings = { guard = 40 } }
+        E.MigrateSettings(sp, { guard() }, { "B" }, "B")
+        assert.are.same({ guard = 40 }, sp.settings)
+        assert.is_nil(sp.packSettings)
+        assert.are.equal(2, sp.settingsStore)
     end)
 end)
 

@@ -774,6 +774,8 @@ local HekiliSpecMixin = {
         -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
         local section, advanced, defaults, unit, showIf = option.section, option.advanced, option.defaults, option.unit, option.showIf
         option.section, option.advanced, option.defaults, option.unit, option.showIf = nil, nil, nil, nil, nil
+        local healthCommon = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ] -- a health threshold (ns.HealthOption)
+        if ns.COMMON_OPTION then option[ ns.COMMON_OPTION ] = nil end
         if option.sim ~= nil then bad( "`sim` is gone: the harness sets its values on its own profile" ) end
 
         -- a choice (`select`): its default and each per-priority default must be candidates (keys of `values`)
@@ -806,7 +808,8 @@ local HekiliSpecMixin = {
             name = key,
             default = value,
             defaults = defaults,
-            common = ns.commonSettings and ns.commonSettings[ key ] or nil, -- the shared content's (Engine/Schema/Shared.lua): saved per spec
+            -- saved per spec: the shared content's, and every health threshold (Engine/Schema/Shared.lua)
+            common = ( ns.commonSettings and ns.commonSettings[ key ] or healthCommon ) and true or nil,
             advanced = advanced,
             unit = unit,
             showIf = showIf,

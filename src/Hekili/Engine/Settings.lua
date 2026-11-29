@@ -23,7 +23,7 @@ local settings = {
 }
 Engine.settings = settings
 -- The settings store (1.0.0 settings, lane A). A spec's saved values (profile.specs[id], `sp` below): a common setting's
--- (the shared content's, entry.common) in sp.settings[key], every other setting's per priority in
+-- (entry.common: the shared content's, and every health threshold, ns.HealthOption) in sp.settings[key], every other setting's per priority in
 -- sp.packSettings[<priority name>][key]. An unset value is the default: nothing seeds defaults into the profile, so a
 -- changed default reaches every player who never set the value. No setting reads both layers.
 
@@ -184,11 +184,15 @@ Engine.effective = {}
 --- value stays; a per-priority setting's other value is copied into each priority of `packNames` that has none of its
 --- own and differs from that priority's default, then removed from sp.settings. Unregistered keys are left alone.
 --- With no priority yet nothing moves (false). True when it ran.
-function Engine.MigrateSettings(sp, entries, packNames)
-    if not sp or sp.settingsStore or #packNames == 0 then
+--- Version 2 (owner 2026-11-29: the class defensive health thresholds became common): a common setting with no value
+--- on the spec takes the one saved under the active priority (sp.package), else under `default` (the spec's default
+--- priority); that value is cleared from each priority holding it, a different one stays (unread, never dropped).
+function Engine.MigrateSettings(sp, entries, packNames, default)
+    local done = sp and sp.settingsStore or 0
+    if not sp or done >= 2 or #packNames == 0 then
         return false
     end
-    local saved = rawget(sp, "settings")
+    local saved = done < 1 and rawget(sp, "settings")
     for _, e in ipairs(saved and entries or {}) do
         local v = saved[e.name]
         if v ~= nil then
@@ -205,7 +209,30 @@ function Engine.MigrateSettings(sp, entries, packNames)
             end
         end
     end
-    sp.settingsStore = 1
+    local ps = rawget(sp, "packSettings")
+    for _, e in ipairs(ps and entries or {}) do
+        if e.common then
+            local spec = rawget(sp, "settings")
+            local v = spec and spec[e.name]
+            if v == nil then
+                local own = ps[sp.package or ""]
+                v = own and own[e.name]
+                if v == nil then
+                    own = ps[default or ""]
+                    v = own and own[e.name]
+                end
+                if v ~= nil then
+                    Engine.SetSetting(sp, e, nil, v)
+                end
+            end
+            for _, t in pairs(ps) do
+                if v ~= nil and t[e.name] == v then
+                    t[e.name] = nil
+                end
+            end
+        end
+    end
+    sp.settingsStore = 2
     return true
 end
 

@@ -1757,7 +1757,9 @@ describe("the retired Hunter weave packs", function()
             assert.are.same({}, H.loadErrors)
             local sp = H.Hekili.DB.profile.specs[id]
             assert.are.equal(new, sp.package)
-            assert.are.same({ [new] = { deterrence_health = 50, made_up = 3 } }, sp.packSettings)
+            -- then the common-threshold step (store version 2): Deterrence's threshold is the spec's, from the successor
+            assert.are.same({ [new] = { made_up = 3 } }, sp.packSettings)
+            assert.are.equal(50, sp.settings.deterrence_health)
             local e = H.ns.SettingEntry(id, "deterrence_health")
             assert.are.equal(50, H.Hekili.Engine.SettingValue(sp, e, sp.package)) -- the store reads it
         end)
