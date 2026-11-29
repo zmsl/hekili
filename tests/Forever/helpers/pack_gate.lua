@@ -1504,7 +1504,7 @@ M.ARM_FLOORS = {
         ["Frostfire"] = {
             flicker = 0.13,
             heldReady = 122,
-            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1814 + L1828" },
         },
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
@@ -1536,7 +1536,7 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -1581,7 +1581,7 @@ M.ARM_FLOORS = {
         ["Frostfire"] = {
             flicker = 0.13,
             heldReady = 122,
-            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1814 + L1828" },
         },
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
         ["Enhancement"] = { flicker = 0.03, cause = { flicker = "L1947" } },
@@ -1647,7 +1647,7 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
 }
