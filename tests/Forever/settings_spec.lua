@@ -399,6 +399,13 @@ describe("/hekili set spec", function()
         assert.is_truthy(out:find("probe_more", 1, true) and out:find("probe_extra", 1, true))
     end)
 
+    it("answers a missing name as an invalid setting", function()
+        local H = boot()
+        H.Hekili:CmdLine("set spec")
+        assert.are.same({}, H.errors)
+        assert.is_truthy(H.said[#H.said]:find("Invalid spec setting", 1, true))
+    end)
+
     it("lists every setting with its value in force, an unset range included", function()
         local H = boot()
         local n = #H.said

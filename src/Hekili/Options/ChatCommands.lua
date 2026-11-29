@@ -340,6 +340,7 @@ end
 
 function Hekili:HandleSpecSetting( specSetting, specValue )
     local settings = Registry.Settings( Status.specID ) or {}
+    if type( specSetting ) ~= "string" then return false end -- `/hek set spec` with no name
 
     -- the setting: the key itself, else the one key it begins; several: list them, change nothing
     local setting, hits = nil, {}
