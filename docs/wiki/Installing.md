@@ -14,6 +14,8 @@ This page shows how to install Hekili Forever from CurseForge or from a GitHub r
   - `Hekili_Shared`, the content every class uses, such as racial abilities and items;
   - one class addon for each class: `Hekili_Warrior`, `Hekili_Druid`, `Hekili_Rogue`, `Hekili_Paladin`, `Hekili_Shaman`, `Hekili_Hunter`, `Hekili_Mage`, `Hekili_Priest` and `Hekili_Warlock`.
 
+Hekili Forever is fully translated into German, Spanish, French and Simplified Chinese. An Italian translation exists but is less complete, and every other game language shows English.
+
 Install all eleven together. The core loads only the class addon of the character you log in with.
 
 ## Install from CurseForge
