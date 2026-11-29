@@ -139,33 +139,14 @@ function M.gain(_, hand, _, flag, character)
     return 4.5 * 3.6 * (flag == "CRITICAL" and 2 or 1) + wrath(character and character.talents[UNBRIDLED_WRATH])
 end
 
--- The TRUE rage a landed hit on us pays (M.WORLD.takenRage, the world's `W.takenRage`), written from wowsims/forever's
--- source at ab0f00e4fc, NOT from the class file's `taken` (an independent truth): sim/core/rage.go:105-135 a landed
--- physical white hit pays 2.5 x (1 - A) x the hit before armor / c, :34-61 A by the attacker's level (rows interpolated,
--- the first row below the table), :63-66 c; sim/warrior/berserker_rage.go:9 doubles it while Berserker Rage is up. A
--- crit's or crush's multiplier is inside the amount; the world hands the hit before our armor. The loop worlds have no
--- block, so no Shield Specialization or Master of Defense roll, and no special or periodic hit on us (x2 there); no draw.
-local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }
-local A_REDUCTION = { 0.218, 0.239, 0.31, 0.36, 0.377, 0.38, 0.381, 0.38, 0.40 }
+-- The TRUE rage a landed hit on us pays (M.WORLD.takenRage, the world's `W.takenRage`): the shared rule
+-- (Game.harness.rage_taken, rage.go), doubled while Berserker Rage is up (sim/warrior/berserker_rage.go:9). The loop
+-- worlds have no block, so no Shield Specialization or Master of Defense roll, and no special or periodic hit on us.
+local rageTaken = require("Game.harness.rage_taken")
 local berserkerAura
 function M.takenRage(us, preArmor, level)
     berserkerAura = berserkerAura or loadWarrior.load().auras.berserker_rage.id
-    local a = A_REDUCTION[#A_REDUCTION]
-    if level <= A_LEVEL[1] then
-        a = A_REDUCTION[1]
-    else
-        for i = 2, #A_LEVEL do
-            if level <= A_LEVEL[i] then
-                a = A_REDUCTION[i - 1]
-                    + (A_REDUCTION[i] - A_REDUCTION[i - 1])
-                        * (level - A_LEVEL[i - 1])
-                        / (A_LEVEL[i] - A_LEVEL[i - 1])
-                break
-            end
-        end
-    end
-    local c = 0.0091107836 * level * level + 3.225598133 * level + 4.2652911
-    return (us.auras[berserkerAura] and 2 or 1) * 2.5 * (1 - a) * preArmor / c
+    return (us.auras[berserkerAura] and 2 or 1) * rageTaken.amount(preArmor, level)
 end
 M.WORLD.takenRage = M.takenRage
 
