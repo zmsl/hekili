@@ -25,16 +25,10 @@ local A = I.ab
 local SAME_FRAME, STRIKE_WINDOW = M.SAME_FRAME, M.STRIKE_WINDOW
 local AVOIDS, MELEE, TICKS, CHANNEL = M.AVOIDS, X.MELEE, X.TICKS, X.CHANNEL
 
--- Credit records (ids 1-8, a ring; `Swing` c = 1's b): the outcome's time, amount and flag, the swing's time, hand,
--- destination, window and main reference, the class index, LR, and whether a verdict is still open.
-local RECORDS = 8
+-- The credit records (refactor Pr-4, ledger L1997 (3)) live in Events/Tickets.lua beside the claim record.
+local RECORDS = T.RECORDS
 local recT, recAmount, recFlag, recAt, recHand, recDst, recW, recRef, recK, recLR, recOpen =
-    {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
-for k = 1, RECORDS do
-    recT[k], recAmount[k], recFlag[k], recAt[k], recHand[k], recDst[k], recW[k], recRef[k] = 0, 0, "", 0, 0, "", 0, 0
-    recK[k], recLR[k], recOpen[k] = 1, 0, false
-end
-local recNext = 0
+    T.recT, T.recAmount, T.recFlag, T.recAt, T.recHand, T.recDst, T.recW, T.recRef, T.recK, T.recLR, T.recOpen
 
 local lastMain, lastW0, fresh = 0, -1, false
 
@@ -544,8 +538,8 @@ local function creditSwing(credited, t, act, flag, amount, avoid, unknown, lr, r
     local confirm = T.state[credited] == T.ASSUMED and T.rec[credited] > 0 -- the assumption's record becomes the credit
     local id = T.rec[credited]
     if not confirm then
-        recNext = recNext % RECORDS + 1
-        id = recNext
+        T.recNext = T.recNext % RECORDS + 1
+        id = T.recNext
     end
     recT[id], recAmount[id], recFlag[id], recAt[id], recHand[id] = t, amount, flag, at0, xx
     recDst[id], recW[id], recRef[id], recK[id], recLR[id], recOpen[id] =
@@ -630,8 +624,8 @@ T.onAssume = function(i, now)
     if T.kind[i] ~= MELEE then
         return -- a spell: nothing to believe; the ticket only waits as a shadow
     end
-    recNext = recNext % RECORDS + 1
-    local id = recNext
+    T.recNext = T.recNext % RECORDS + 1
+    local id = T.recNext
     recT[id], recAmount[id], recFlag[id], recAt[id], recHand[id] = now, 0, "", T.at[i], T.x[i]
     recDst[id], recW[id], recRef[id], recK[id], recLR[id], recOpen[id] = T.guid[i], T.w[i], T.ref[i], 1, 0, true
     T.rec[i] = id

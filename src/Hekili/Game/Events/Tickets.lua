@@ -104,6 +104,20 @@ for i = 1, CAP do
     T.quiet[i] = false
 end
 
+-- The credit records (ids 1-8, a ring; `Swing` c = 1's b; refactor Pr-4, ledger L1997 (3): moved from Events/Rows.lua
+-- beside the claim record, Rows writes and reads them, T.rec[i] names a ticket's): the outcome's time, amount and flag,
+-- the swing's time, hand, destination, window and main reference, the class index, LR, and whether a verdict is still
+-- open; T.recNext the last slot taken.
+T.RECORDS = 8
+T.recT, T.recAmount, T.recFlag, T.recAt, T.recHand, T.recDst, T.recW, T.recRef = {}, {}, {}, {}, {}, {}, {}, {}
+T.recK, T.recLR, T.recOpen = {}, {}, {}
+for k = 1, T.RECORDS do
+    T.recT[k], T.recAmount[k], T.recFlag[k], T.recAt[k], T.recHand[k], T.recDst[k], T.recW[k], T.recRef[k] =
+        0, 0, "", 0, 0, "", 0, 0
+    T.recK[k], T.recLR[k], T.recOpen[k] = 1, 0, false
+end
+T.recNext = 0
+
 --- Swing i holds the avoid row at rowT that it took by the tie in cast ticket `rival`'s own frame, by rule `rule`,
 --- the cast picked at pass `pass` with `n` candidates (default 1, 1). Allocates nothing.
 function T.Hold(i, rival, rowT, rule, n, pass)
