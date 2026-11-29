@@ -202,7 +202,7 @@ function Engine.MigrateSettings(sp, entries, packNames, idOf)
             end
         end
         if v ~= nil and (v == e.default or not e.common) then
-            saved[e.name] = nil -- step 1 deletes the original (owner question open: keep it, unread, until a cleanup)
+            saved[e.name] = nil -- step 1 deletes the original (owner 2026-11-29: no unread copies kept)
         end
     end
     return true
@@ -227,7 +227,7 @@ function Engine.MigrateIDs(sp, idOf)
                     dst[k] = v
                 end
             end
-            ps[name] = nil -- step 2 deletes the original (owner question open: keep it, unread, until a cleanup)
+            ps[name] = nil -- step 2 deletes the original (owner 2026-11-29: no unread copies kept)
         end
     end
     return true
@@ -236,6 +236,10 @@ end
 --- The store's migration steps, in order: step n runs once on a spec profile whose marker (`sp.settingsStore`, 0 when
 --- unset) is below n, then sets the marker to n. A step that cannot run yet (false) stops the walk; the next call
 --- resumes there. `ctx`: { entries = the spec's registrations, names = its priority names, idOf = name -> id }.
+--- Adding a step (owner 2026-11-29: settings upgrade through versioning): append it as the next number; never edit or
+--- reorder a shipped step (a saved profile's marker counts them); move the value, then delete the original; give it
+--- its own spec from every older version (tests/Forever/settings_store_spec.lua "the store's migration steps", and
+--- tests/Forever/settings_migration_spec.lua for a profile end to end).
 Engine.STORE_STEPS = {
     function(sp, ctx)
         return Engine.MigrateSettings(sp, ctx.entries, ctx.names, ctx.idOf)
