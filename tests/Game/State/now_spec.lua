@@ -2740,6 +2740,29 @@ describe("now handlers", function()
             assert.are.equal(0, I.auraVerdict.refunds[k])
         end)
 
+        -- (refactor Pr-4, lane R13, axis c) Landing evidence counts from the cast, not from the modelled landing: a
+        -- startsAtLanding cast's write starts at the cast plus its worst-case travel, but its light can come before it
+        -- (a nearer target, a faster missile); one that came and went before the modelled landing still proves it.
+        it("a light after the cast but before its modelled landing, gone before it: it landed, no refund", function()
+            h.Class.abilities.spender_c.startsAtLanding = true
+            begin(40)
+            I.ab.velocity[I.ab.bySpell[fs.SPENDER_C]] = 40 -- a projectile (the def keeps it for `expects = "travel"`)
+            I.Sources.Direct(VS.Obs.TargetRange, 4.6, 10, 15) -- 12.5 yd: lands 0.3125 s after the cast
+            drain(4.6)
+            cast(fs.SPENDER_C, 5)
+            local _, _, applied = VS.Aura("target", fs.SPENDER_C, 5.05)
+            assert.is_true(math.abs(applied - 5.3125) < 1e-9, applied)
+            ctl.ViewerAura(ti, "target")
+            drain(5.1) -- lit after the cast, before its modelled landing
+            ctl.ViewerClear(ti)
+            for t = 5.2, 7.6, 0.2 do
+                drain(t)
+            end
+            assert.are.equal(1, I.auraVerdict.n[k])
+            assert.are.equal(0, I.auraVerdict.refunds[k])
+            assert.are.equal(30, rage(7.6).est) -- base: 38 (refunded: no UP answer at or after the modelled landing)
+        end)
+
         it(
             "a usable answer since the cast already holds the refund: no over-count, no floor above the truth",
             function()
