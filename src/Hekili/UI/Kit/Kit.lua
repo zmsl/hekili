@@ -120,6 +120,8 @@ local function drawEdges(frame, edges, w, h, size, color, alpha, inset)
     edges[4]:SetSize(size, max(0, b - top))
 end
 
+K.DrawEdges = drawEdges -- a control that draws its own outline (the status pill, the segmented control)
+
 local function hideEdges(edges)
     for i = 1, 4 do
         if edges[i] then
@@ -311,6 +313,8 @@ local function kidEntry(c)
     e.width = c.kit and c:MinWidth() or (type(c.width) == "number" and c.width or c.frame.width or 0)
     return e
 end
+
+K.KidEntry = kidEntry -- a container that picks its own laid-out children (the check-box grid's shown cells)
 
 --- The children the solver lays out (a card's action slot is drawn by the card itself).
 function Container:LayoutKids()

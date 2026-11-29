@@ -41,6 +41,9 @@ local TYPES = {
     "HekiliKitToggle",
     "HekiliKitSlider",
     "HekiliKitChoice",
+    "HekiliStatus",
+    "HekiliSegmented",
+    "HekiliCheckGrid",
 }
 
 describe("the UI kit controls, headless", function()
@@ -450,6 +453,171 @@ describe("the UI kit controls, headless", function()
         assert.are.same({ "atrue" }, set)
         AceGUI:Release(c)
         assert.are.same({}, H.errors)
+    end)
+
+    it("draws a status pill in a colour token, and resets it from the pool", function()
+        local p = AceGUI:Create("HekiliStatus")
+        p:SetText("Managed")
+        p:SetColor("good")
+        assert.are.equal("good", p.color)
+        p:SetColor("no such token") -- an unknown token falls back to dim
+        assert.are.equal("dim", p.color)
+        assert.is_true(p:MinWidth() > 10)
+        local page = AceGUI:Create("HekiliKitPage")
+        page:AddChild(p)
+        page:SetWidth(300)
+        page:SetWidth(0)
+        assert.is_true(p:Measure(300) > 0)
+        AceGUI:Release(page)
+        local q = AceGUI:Create("HekiliStatus")
+        assert.are.equal(p, q)
+        assert.are.equal("dim", q.color)
+        assert.are.equal("", q.text)
+        AceGUI:Release(q)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("picks one segment of a segmented control; a click fires once, the picked one and a disabled one not", function()
+        local s = AceGUI:Create("HekiliSegmented")
+        s:SetList({ { key = "all", text = "All" }, { key = "bar", text = "On a bar" }, { key = "off", text = "Off" } })
+        s:SetValue("all")
+        local fired = {}
+        s:SetCallback("OnValueChanged", function(_, _, v)
+            fired[#fired + 1] = v
+        end)
+        local function click(i)
+            local b = s.buttons[i]
+            b:GetScript("OnClick")(b)
+        end
+        click(2)
+        assert.are.equal("bar", s:GetValue())
+        click(2) -- already picked
+        s:SetDisabled(true)
+        click(3)
+        s:SetDisabled(false)
+        click(3)
+        assert.are.same({ "bar", "off" }, fired)
+        assert.is_true(s:MinWidth() > 0)
+        local page = AceGUI:Create("HekiliKitPage")
+        page:AddChild(s)
+        page:SetWidth(500)
+        page:SetWidth(5) -- narrower than the segments: they shrink, nothing raises
+        page:SetWidth(0)
+        AceGUI:Release(page)
+        local t = AceGUI:Create("HekiliSegmented") -- the pool's object: no list, no value, its buttons hidden
+        assert.are.equal(s, t)
+        assert.is_nil(t:GetValue())
+        assert.are.equal(0, t:MinWidth())
+        t:SetList({ { key = "a", text = "A" } })
+        assert.are.equal(1, t.count)
+        AceGUI:Release(t)
+        assert.are.same({}, H.errors)
+    end)
+
+    describe("the check-box grid", function()
+        local ITEMS = {
+            { key = "rake", text = "Rake", icon = 132122, value = true, group = "bar", tooltip = "t" },
+            { key = "rip", text = "Rip", icon = 132152, value = true, group = "bar" },
+            { key = "prowl", text = "Prowl (Cat)", value = false, group = "off", color = "dim" },
+            { key = "thorns", text = "Thorns", value = true, group = "off" },
+        }
+        local SEGMENTS = {
+            { key = "all", text = "All" },
+            {
+                key = "bar",
+                text = "On a bar",
+                match = function(item)
+                    return item.group == "bar"
+                end,
+            },
+            {
+                key = "off",
+                text = "Not on a bar",
+                match = function(item)
+                    return item.group == "off"
+                end,
+            },
+        }
+        local function grid()
+            local page = AceGUI:Create("HekiliKitPage")
+            local g = AceGUI:Create("HekiliCheckGrid")
+            g:SetSearch("Search")
+            g:SetSegments(SEGMENTS, "all")
+            g:SetCountFormat("%d of %d on")
+            g:SetNote("note")
+            g:SetEmptyText("Nothing")
+            g:SetItems(ITEMS)
+            page:AddChild(g)
+            page:SetWidth(700)
+            return page, g
+        end
+
+        it("filters as you type (plain, any case) and by segment, with one layout per change", function()
+            local page, g = grid()
+            assert.are.same({ "rake", "rip", "prowl", "thorns" }, g:Shown())
+            assert.are.equal("3 of 4 on", g.countText)
+            local n0 = K.passes
+            g.search:Fire("OnTextChanged", "rI")
+            assert.are.equal(1, K.passes - n0)
+            assert.are.same({ "rip" }, g:Shown()) -- any case
+            g.search:Fire("OnTextChanged", "(cat")
+            assert.are.same({ "prowl" }, g:Shown()) -- a pattern character is plain text
+            g.search:Fire("OnTextChanged", "")
+            n0 = K.passes
+            g.segmented.buttons[2]:GetScript("OnClick")(g.segmented.buttons[2])
+            assert.are.equal(1, K.passes - n0)
+            assert.are.same({ "rake", "rip" }, g:Shown())
+            g.search:Fire("OnTextChanged", "zz")
+            assert.are.same({}, g:Shown())
+            assert.is_true(g.emptyShown)
+            assert.are.same({ "zz", "bar" }, { g:GetFilter() })
+            g:SetFilter("", "off")
+            assert.are.same({ "prowl", "thorns" }, g:Shown())
+            assert.is_false(g.emptyShown)
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("fires a cell's change with its key, keeps the count, and takes values in place", function()
+            local page, g = grid()
+            local fired = {}
+            g:SetCallback("OnValueChanged", function(_, _, key, v)
+                fired[#fired + 1] = key .. tostring(v)
+            end)
+            g.cells[1]:Fire("OnValueChanged", false) -- the stock check box's path ends in the cell's own callback
+            assert.are.same({ "rakefalse" }, fired)
+            assert.are.equal("2 of 4 on", g.countText)
+            local cell = g.cells[3]
+            g:SetItemValue("prowl", true)
+            assert.are.equal(cell, g.cells[3]) -- the same widget
+            assert.is_true(cell:GetValue())
+            assert.are.equal("3 of 4 on", g.countText)
+            AceGUI:Release(page)
+        end)
+
+        it("lays out at any width (0 too), columns fixed by its style; pooled cells come back clean", function()
+            local page, g = grid()
+            g:SetStyle({ columns = 3 })
+            page:SetWidth(240)
+            page:SetWidth(0)
+            page:SetWidth(1)
+            g:SetStyle({ columns = 1 })
+            page:SetWidth(700)
+            assert.is_true(page.frame.height > 0)
+            local live0 = live()
+            g:SetItems({ ITEMS[1] }) -- fewer items: the extra cells go back to the pool
+            assert.are.equal(live0 - 3, live())
+            g:SetItems(ITEMS)
+            assert.are.equal(live0, live())
+            AceGUI:Release(page)
+            local g2 = AceGUI:Create("HekiliCheckGrid")
+            assert.are.equal(g, g2)
+            assert.are.same({}, g2:Shown())
+            assert.are.same({ "" }, { g2:GetFilter() })
+            assert.is_nil(g2.segmented or g2.countFormat or g2.search)
+            AceGUI:Release(g2)
+            assert.are.same({}, H.errors)
+        end)
     end)
 
     it("builds the gallery, soaks it without growing the pools, and releases everything on close", function()

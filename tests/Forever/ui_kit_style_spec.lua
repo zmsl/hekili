@@ -81,7 +81,7 @@ describe("the UI kit style validator", function()
         assert.are.equal(8, K.Space("m"))
         assert.are.equal(5, K.Space(5))
         assert.are.equal(0, K.Space(nil))
-        for _, name in ipairs({ "gold", "text", "dim", "line", "box", "bg", "advanced", "link" }) do
+        for _, name in ipairs({ "gold", "text", "dim", "line", "box", "bg", "advanced", "link", "good" }) do
             local c = K.Color(name)
             assert.are.equal(3, #c, name)
         end

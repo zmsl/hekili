@@ -270,6 +270,70 @@ local function content(page)
     for i = 1, 5 do
         toggle(c, "g" .. i, "Cell " .. i)
     end
+
+    -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
+    c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {
+        layout = "stack",
+        direction = "row",
+        wrap = true,
+        align = "center",
+    })
+    for _, p in ipairs({ { "good", "Managed" }, { "dim", "Yours" }, { "advanced", "Pending" }, { "gold", "Gold" } }) do
+        local pill = AceGUI:Create("HekiliStatus")
+        pill:SetText(text(p[2]))
+        pill:SetColor(p[1])
+        c:AddChild(pill)
+    end
+    local SEGS = { { key = "all", text = "All" }, { key = "a", text = "Group A" }, { key = "b", text = "Group B" } }
+    for _, disabled in ipairs({ false, true }) do
+        local seg = AceGUI:Create("HekiliSegmented")
+        seg:SetList(SEGS)
+        seg:SetValue(value("seg", "all"))
+        seg:SetDisabled(disabled)
+        seg:SetCallback("OnValueChanged", function(_, _, v)
+            values.seg = v
+        end)
+        c:AddChild(seg)
+    end
+
+    c = card(page, "Check-box grid", "Search, segment filter, note and count; three columns, then two below.")
+    for _, cols in ipairs({ 3, 2 }) do
+        local items = {}
+        for i = 1, 9 do
+            local key = "cg" .. i
+            local id = spells[(i - 1) % #spells + 1]
+            items[i] = {
+                key = key,
+                text = text("Item " .. i),
+                icon = id and ns.Facade.C_Spell.GetSpellTexture(id) or nil,
+                value = value(key, i % 4 ~= 0),
+                group = i % 2 == 0 and "a" or "b",
+                color = i % 2 == 0 and "gold" or "dim",
+                tooltip = "Item " .. i .. " of the grid.",
+            }
+        end
+        local grid = AceGUI:Create("HekiliCheckGrid")
+        grid:SetStyle({ span = "full", columns = cols })
+        grid:SetSearch("Search")
+        local segs = {}
+        for i, s in ipairs(SEGS) do
+            segs[i] = { key = s.key, text = s.text }
+            if s.key ~= "all" then
+                segs[i].match = function(item)
+                    return item.group == s.key
+                end
+            end
+        end
+        grid:SetSegments(segs, "all")
+        grid:SetCountFormat("%d of %d on")
+        grid:SetNote("|cffffd100Gold|r: group A   |cffa19d92Dim|r: group B")
+        grid:SetEmptyText("Nothing matches.")
+        grid:SetItems(items)
+        grid:SetCallback("OnValueChanged", function(_, _, key, v)
+            values[key] = v
+        end)
+        c:AddChild(grid)
+    end
 end
 
 -- the stock widgets' and the kit's constructions so far (a pool leak shows as a count that keeps climbing)
@@ -309,7 +373,13 @@ function build()
     page:DoLayout()
     local ms = debugprofilestop() - t0
     gallery.readout:SetText(
-        format("build + layout %.1f ms, %d layout passes so far, %d kit controls live, page %d wide", ms, K.passes, live(), state.width)
+        format(
+            "build + layout %.1f ms, %d layout passes so far, %d kit controls live, page %d wide",
+            ms,
+            K.passes,
+            live(),
+            state.width
+        )
     )
     return ms
 end

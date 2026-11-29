@@ -13,6 +13,7 @@ local GameTooltip = GameTooltip
 
 local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
+local format = string.format
 
 local VERSION = 1
 local GAP = 8 -- between a field's label and its control
@@ -850,4 +851,428 @@ register("HekiliKitChoice", function()
             self:DrawEdge(height)
         end,
     })
+end)
+
+-- Status: a coloured pill (outlined, its text in the same colour token) ----------------------------------------------
+
+local PILL_H, PILL_PAD, PILL_FONT = 18, 8, "GameFontHighlightSmall"
+
+register("HekiliStatus", function()
+    local w = K.NewWidget("HekiliStatus", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.text, self.tw, self.color = "", 0, "dim"
+            self.fs:SetText("")
+            tint(self.fs, "dim")
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        SetText = function(self, text)
+            self.text = text or ""
+            self.fs:SetText(self.text)
+            self.tw = K.TextWidth(self.text, PILL_FONT)
+            K.RequestLayout(self)
+        end,
+        --- A colour token (unknown: dim): the outline and the text.
+        SetColor = function(self, token)
+            self.color = K.Color(token) and token or "dim"
+            tint(self.fs, self.color)
+            K.RequestLayout(self)
+        end,
+        Measure = function()
+            return PILL_H
+        end,
+        MinWidth = function(self)
+            return self.tw + 2 * PILL_PAD
+        end,
+        Arrange = function(self, width, height)
+            K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.color, 1)
+            self.fs:SetWidth(max(1, width))
+        end,
+    })
+    w.edges = {}
+    w.fs = w.frame:CreateFontString(nil, "OVERLAY", PILL_FONT)
+    w.fs:SetPoint("CENTER", w.frame, "CENTER", 0, 0)
+    w.fs:SetJustifyH("CENTER")
+    return w
+end)
+
+-- Segmented: joined buttons, one of them picked; plain Button frames (the stock button cannot show "picked") ----------
+
+local SEG_H, SEG_PAD, SEG_FONT = 22, 10, "GameFontHighlightSmall"
+
+local function paintSegments(self)
+    for i = 1, self.count do
+        local b = self.buttons[i]
+        local on = b.key == self.value
+        local c = K.Color(on and "line" or "box")
+        b.bg:SetColorTexture(c[1], c[2], c[3], 1)
+        tint(b.text, self.disabled and "dim" or on and "gold" or "text")
+    end
+end
+
+local function newSegment(self, i)
+    local b = CreateFrame("Button", nil, self.frame)
+    b.bg = b:CreateTexture(nil, "BACKGROUND")
+    b.bg:SetAllPoints(b)
+    b.text = b:CreateFontString(nil, "OVERLAY", SEG_FONT)
+    b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b:SetScript("OnClick", function(btn)
+        if self.disabled or btn.key == self.value then
+            return
+        end
+        self.value = btn.key
+        paintSegments(self)
+        self:Fire("OnValueChanged", btn.key)
+    end)
+    self.buttons[i] = b
+    return b
+end
+
+register("HekiliSegmented", function()
+    local w = K.NewWidget("HekiliSegmented", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.value, self.disabled, self.count = nil, false, 0
+            for _, b in ipairs(self.buttons) do
+                b:Hide()
+            end
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        --- `list` { { key = k, text = shown }, ... } in order.
+        SetList = function(self, list)
+            self.count = #(list or {})
+            for i = 1, self.count do
+                local b = self.buttons[i] or newSegment(self, i)
+                b.key = list[i].key
+                b.text:SetText(list[i].text)
+                b.tw = K.TextWidth(list[i].text, SEG_FONT) + 2 * SEG_PAD
+                b:Show()
+            end
+            for i = self.count + 1, #self.buttons do
+                self.buttons[i]:Hide()
+            end
+            paintSegments(self)
+            K.RequestLayout(self)
+        end,
+        SetValue = function(self, key)
+            self.value = key
+            paintSegments(self)
+        end,
+        GetValue = function(self)
+            return self.value
+        end,
+        SetDisabled = function(self, disabled)
+            self.disabled = disabled and true or false
+            paintSegments(self)
+        end,
+        Measure = function()
+            return SEG_H
+        end,
+        MinWidth = function(self)
+            local n = 0
+            for i = 1, self.count do
+                n = n + self.buttons[i].tw
+            end
+            return n
+        end,
+        Arrange = function(self, width, height)
+            local nat = self:MinWidth()
+            local scale = (nat > width and nat > 0) and width / nat or 1 -- too narrow: every segment shrinks alike
+            local x = 0
+            for i = 1, self.count do
+                local b = self.buttons[i]
+                local x1 = x + b.tw * scale
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", self.frame, "TOPLEFT", Snap(x, K.px), 0)
+                b:SetSize(max(1, Snap(x1, K.px) - Snap(x, K.px)), height)
+                x = x1
+            end
+            K.DrawEdges(self.frame, self.edges, min(nat, width), height, K.px or 1, "line", 1)
+        end,
+    })
+    w.buttons, w.edges = {}, {}
+    return w
+end)
+
+-- Check-box grid: the owner's items (icon + name + on/off) as check boxes on a fixed number of columns (style
+-- `columns`), a search box that filters as you type, an optional segmented filter, a note and a count under it. Knows
+-- nothing about what an item is: the owner passes items { key, text (plain: the search reads it), icon, value,
+-- tooltip, color (a token) } and segments { key, text, match = function(item) (nil: every item) }. A filter change
+-- hides cells and lays out once; nothing is rebuilt. Fires OnValueChanged(key, value), OnFilterChanged(query, segment).
+
+local TOOL_H, SEARCH_W, GRID_FONT = 26, 220, "GameFontHighlightSmall"
+
+local function hexOf(token)
+    local c = token and K.Color(token)
+    return c and format("|cff%02x%02x%02x", floor(c[1] * 255 + 0.5), floor(c[2] * 255 + 0.5), floor(c[3] * 255 + 0.5))
+end
+
+local function matches(self, item)
+    local q = self.query
+    if q ~= "" and not (item.text or ""):lower():find(q:lower(), 1, true) then
+        return false
+    end
+    for _, s in ipairs(self.segments or {}) do
+        if s.key == self.segment and s.match then
+            return s.match(item) and true or false
+        end
+    end
+    return true
+end
+
+local function countLine(self)
+    local on = 0
+    for _, item in ipairs(self.items) do
+        if item.value then
+            on = on + 1
+        end
+    end
+    self.countText = self.countFormat and format(self.countFormat, on, #self.items) or nil
+    self.countFs:SetText(self.countText or "")
+end
+
+-- shows the cells the filter keeps, then one layout
+local function applyFilter(self)
+    local n = 0
+    for _, cell in ipairs(self.cells) do
+        cell.shown = matches(self, cell.item)
+        if cell.shown then
+            n = n + 1
+            cell.frame:Show()
+        else
+            cell.frame:Hide()
+        end
+    end
+    self.emptyShown = n == 0
+    self.emptyFs:SetText(self.emptyShown and self.emptyText or "")
+    if self.search and self.query == "" then
+        self.placeholder:Show()
+    else
+        self.placeholder:Hide()
+    end
+    K.RequestLayout(self)
+end
+
+local function newCell(self)
+    local cell = AceGUI:Create("HekiliKitToggle")
+    cell:SetCallback("OnValueChanged", function(_, _, v)
+        cell.item.value = v
+        countLine(self)
+        self:Fire("OnValueChanged", cell.item.key, v)
+    end)
+    return cell
+end
+
+local function removeChild(self, w)
+    for i, c in ipairs(self.children) do
+        if c == w then
+            table.remove(self.children, i)
+            return
+        end
+    end
+end
+
+register("HekiliCheckGrid", function()
+    local w = K.NewContainer(
+        "HekiliCheckGrid",
+        "container",
+        { layout = "grid", columns = 3, gap = { row = "xs", column = "l" } },
+        {
+            OnAcquire = function(self)
+                self:KitAcquire()
+                self.items, self.cells = {}, {}
+                self.query, self.segment, self.segments = "", nil, nil
+                self.search, self.segmented, self.countFormat, self.countText = nil, nil, nil, nil
+                self.emptyText, self.emptyShown, self.toolsH, self.cellsH, self.footH, self.cw = nil, false, 0, 0, 0, 0
+                self.countFs:SetText("")
+                self.noteFs:SetText("")
+                self.emptyFs:SetText("")
+                self.placeholder:SetText("")
+                self.placeholder:Hide()
+            end,
+            OnRelease = function(self)
+                self:KitRelease()
+                self.items, self.cells, self.search, self.segmented, self.segments = nil, nil, nil, nil, nil
+            end,
+            --- The search box, `placeholder` shown in it while it is empty.
+            SetSearch = function(self, placeholder)
+                if not self.search then
+                    local box = AceGUI:Create("EditBox")
+                    box:SetLabel("")
+                    box:DisableButton(true)
+                    box:SetCallback("OnTextChanged", function(_, _, text)
+                        self.query = text or ""
+                        applyFilter(self)
+                        self:Fire("OnFilterChanged", self.query, self.segment)
+                    end)
+                    self.search = box
+                    self:AddChild(box)
+                end
+                self.placeholder:SetText(placeholder or "")
+                applyFilter(self)
+            end,
+            --- The segmented filter: `segments` { { key, text, match }, ... }, `selected` a key.
+            SetSegments = function(self, segments, selected)
+                self.segments, self.segment = segments, selected
+                if not self.segmented then
+                    local s = AceGUI:Create("HekiliSegmented")
+                    s:SetCallback("OnValueChanged", function(_, _, key)
+                        self.segment = key
+                        applyFilter(self)
+                        self:Fire("OnFilterChanged", self.query, self.segment)
+                    end)
+                    self.segmented = s
+                    self:AddChild(s)
+                end
+                self.segmented:SetList(segments)
+                self.segmented:SetValue(selected)
+                applyFilter(self)
+            end,
+            --- The filter the owner kept (a page built again): the search text and the segment.
+            SetFilter = function(self, query, segment)
+                self.query, self.segment = query or "", segment
+                if self.search then
+                    self.search:SetText(self.query)
+                end
+                if self.segmented then
+                    self.segmented:SetValue(segment)
+                end
+                applyFilter(self)
+            end,
+            GetFilter = function(self)
+                return self.query, self.segment
+            end,
+            --- format(fmt, items on, items) under the grid, on the right.
+            SetCountFormat = function(self, fmt)
+                self.countFormat = fmt
+                countLine(self)
+                K.RequestLayout(self)
+            end,
+            --- A line under the grid, on the left (a legend).
+            SetNote = function(self, text)
+                self.noteFs:SetText(text or "")
+                K.RequestLayout(self)
+            end,
+            --- Shown when the filter keeps no item.
+            SetEmptyText = function(self, text)
+                self.emptyText = text
+                applyFilter(self)
+            end,
+            --- The items, one cell each (cells are reused; extra ones go back to the pool).
+            SetItems = function(self, items)
+                self.items = items or {}
+                local cells = self.cells
+                for i = #cells, #self.items + 1, -1 do
+                    local cell = table.remove(cells, i)
+                    removeChild(self, cell)
+                    AceGUI:Release(cell)
+                end
+                local paused = self.LayoutPaused
+                self.LayoutPaused = true -- AddChild lays out once at the end, not per cell
+                for i, item in ipairs(self.items) do
+                    local cell = cells[i]
+                    if not cell then
+                        cell = newCell(self)
+                        cells[i] = cell
+                        self:AddChild(cell)
+                    end
+                    cell.item = item
+                    local hex = hexOf(item.color)
+                    cell:SetLabel(hex and (hex .. (item.text or "") .. "|r") or item.text or "")
+                    cell:SetImage(item.icon)
+                    cell:SetTooltip(item.tooltip)
+                    cell:SetValue(item.value)
+                end
+                self.LayoutPaused = paused
+                countLine(self)
+                applyFilter(self)
+            end,
+            --- One item's value from the owner, in place.
+            SetItemValue = function(self, key, value)
+                for _, cell in ipairs(self.cells) do
+                    if cell.item.key == key then
+                        cell.item.value = value
+                        cell:SetValue(value)
+                    end
+                end
+                countLine(self)
+            end,
+            --- The keys of the cells the filter shows, in order.
+            Shown = function(self)
+                local out = {}
+                for _, cell in ipairs(self.cells or {}) do
+                    if cell.shown then
+                        out[#out + 1] = cell.item.key
+                    end
+                end
+                return out
+            end,
+            LayoutKids = function(self)
+                local kids, kw, n = self.kids, self.kidWidgets, 0
+                for _, cell in ipairs(self.cells) do
+                    if cell.shown then
+                        n = n + 1
+                        kids[n], kw[n] = K.KidEntry(cell), cell
+                    end
+                end
+                for i = n + 1, max(#kids, #kw) do
+                    kids[i], kw[i] = nil, nil
+                end
+                return kids
+            end,
+            Measure = function(self, width)
+                local px, gap = K.px, K.Space("m")
+                self.toolsH = (self.search or self.segmented) and TOOL_H + gap or 0
+                local _, h = K.Solve(self.style, width, self:LayoutKids(), self.rects, px)
+                self.solvedW = width
+                if self.emptyShown then
+                    h = textHeight(self.emptyFs, width)
+                end
+                self.cellsH = h
+                local cw = self.countText and self.countFs:GetUnboundedStringWidth() or 0
+                local foot = max(textHeight(self.noteFs, width - (cw > 0 and cw + GAP or 0)), cw > 0 and 12 or 0)
+                self.cw, self.footH = cw, foot > 0 and gap + foot or 0
+                return SnapUp(self.toolsH + h + self.footH, px)
+            end,
+            Arrange = function(self, width, height)
+                self:ArrangeKids(width, height, self.toolsH)
+                local sw = self.segmented and min(self.segmented:MinWidth(), width) or 0
+                if self.search then
+                    local bw = max(1, min(SEARCH_W, width - (sw > 0 and sw + GAP or 0)))
+                    at(self.search.frame, self.frame, 0, 0)
+                    self.search:SetWidth(bw)
+                    self.search:SetHeight(TOOL_H)
+                    self.phFrame:SetFrameLevel((self.search.frame:GetFrameLevel() or 1) + 5)
+                    at(self.phFrame, self.frame, 8, 0)
+                    self.phFrame:SetSize(max(1, bw - 8), TOOL_H)
+                end
+                if self.segmented then
+                    at(self.segmented.frame, self.frame, width - sw, (TOOL_H - SEG_H) / 2)
+                    self.segmented:KitPlace(sw, SEG_H)
+                end
+                at(self.emptyFs, self.frame, 0, self.toolsH)
+                self.emptyFs:SetWidth(max(1, width))
+                local y = self.toolsH + self.cellsH + (self.footH > 0 and K.Space("m") or 0)
+                at(self.noteFs, self.frame, 0, y)
+                self.noteFs:SetWidth(max(1, width - (self.cw > 0 and self.cw + GAP or 0)))
+                at(self.countFs, self.frame, width - self.cw, y)
+            end,
+        }
+    )
+    w.countFs = fontString(w.frame, GRID_FONT)
+    tint(w.countFs, "dim")
+    w.noteFs = fontString(w.frame, GRID_FONT)
+    tint(w.noteFs, "dim")
+    w.emptyFs = fontString(w.frame, GRID_FONT)
+    tint(w.emptyFs, "dim")
+    w.phFrame = CreateFrame("Frame", nil, w.frame) -- over the search box; takes no mouse, so the box gets the click
+    w.phFrame:EnableMouse(false)
+    w.placeholder = w.phFrame:CreateFontString(nil, "OVERLAY", GRID_FONT)
+    w.placeholder:SetPoint("LEFT", w.phFrame, "LEFT", 0, 0)
+    tint(w.placeholder, "dim")
+    return w
 end)

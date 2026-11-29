@@ -21,6 +21,7 @@ K.Theme = {
         bg = { 0.082, 0.086, 0.102 }, -- #15161a
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff
+        good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
     },
 }
 
