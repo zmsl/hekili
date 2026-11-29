@@ -36,9 +36,10 @@ The top of the panel shows the state of the Cooldown Manager's layout:
 | Managed by Hekili | The Hekili layout is active (see below) |
 | Your layout | Your own Cooldown Manager layout is in use; Hekili Forever reads it as it is |
 | Reload pending | A layout change is written and waits for a reload |
+| Checking layout | After a reload, Hekili Forever checks that the game kept the Hekili layout: a few seconds, or until combat ends |
 | In combat | Changes apply after combat; the layout buttons wait until then |
 
-The Layout card says what state the layout is in and holds its buttons (see below). A button's tooltip explains what it does.
+The status's tooltip explains the panel and the Hekili layout. The Layout card says what state the layout is in and holds its buttons (see below). A button's tooltip explains what it does.
 
 ## The per-aura switches
 
@@ -49,7 +50,7 @@ The **Auras Hekili reads** card shows a check box for each aura that both the ga
 
 The search box above the check boxes keeps only the auras whose name holds what you type. The All, On a bar and Not on a bar buttons show every aura, only the gold ones, or only the grey ones. Under the check boxes, a count says how many of the auras Hekili Forever reads.
 
-Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. **Reset** returns every switch of the current specialization to its default; it is greyed out while no switch was changed.
+Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. **Reset** returns every switch of the current specialization to its default; it is greyed out while every switch is at its default.
 
 A switch changed during combat takes effect when combat ends.
 

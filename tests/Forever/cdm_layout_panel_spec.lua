@@ -156,6 +156,15 @@ describe("the managed Cooldown Manager layout's panel glue", function()
             local d = H.env.StaticPopupDialogs.HEKILI_CDM_RELOAD
             assert.are.equal("Reload now", d.button1)
             assert.are.equal("Later", d.button2)
+            local dialog = {} -- over the options window (FULLSCREEN_DIALOG): a StaticPopup shows in DIALOG
+            function dialog:SetFrameStrata(st)
+                self.strata = st
+            end
+            function dialog:SetFrameLevel(n)
+                self.level = n
+            end
+            d.OnShow(dialog)
+            assert.are.same({ "FULLSCREEN_DIALOG", 3000 }, { dialog.strata, dialog.level })
             d.OnAccept()
             assert.are.equal(1, reloads)
         end)

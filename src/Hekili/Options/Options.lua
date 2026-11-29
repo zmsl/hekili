@@ -3832,13 +3832,18 @@ found = true end
         return spec and type( specs[ spec ] ) == "table" and specs[ spec ]
     end
 
+    -- A switch's value with nothing saved: on, unless the class addon sets the aura's cdm off.
+    local function CdmDefault( key )
+        local aura = Registry.Auras()[ key ]
+        return not ( aura and rawget( aura, "cdm" ) == false )
+    end
+
     local function CdmGet( info )
         local key = type( info ) == "table" and info[ #info ] or info
         local cdm = CdmSpec()
         cdm = cdm and cdm.cdm
         if type( cdm ) == "table" and type( cdm[ key ] ) == "boolean" then return cdm[ key ] end
-        local aura = Registry.Auras()[ key ]
-        return not ( aura and rawget( aura, "cdm" ) == false )
+        return CdmDefault( key )
     end
 
     local function CdmSet( info, val )
@@ -3992,6 +3997,8 @@ found = true end
                 text = L["Reload now to finish the Cooldown Manager layout."],
                 button1 = L["Reload now"], button2 = L["Later"],
                 OnAccept = function() ReloadUI() end,
+                -- over the options window (FULLSCREEN_DIALOG); StaticPopup_Show puts DIALOG back on each show
+                OnShow = function( dialog ) dialog:SetFrameStrata( "FULLSCREEN_DIALOG" ) dialog:SetFrameLevel( 3000 ) end,
                 timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
             }
             StaticPopup_Show( "HEKILI_CDM_RELOAD" )
@@ -4029,7 +4036,8 @@ found = true end
 
     ns.CdmPanel = { Act = CdmAct, ModeText = CdmModeText, ArrangeName = CdmArrangeName, ArrangeHidden = CdmArrangeHidden,
         Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end,
-        Items = function() return cdmItems end, Get = CdmGet, Set = function( key, val ) CdmSet( { key }, val ) end }
+        Items = function() return cdmItems end, Get = CdmGet, Set = function( key, val ) CdmSet( { key }, val ) end,
+        Default = CdmDefault }
 
     function Hekili:EmbedCdmOptions( db )
         db = db or self.Options

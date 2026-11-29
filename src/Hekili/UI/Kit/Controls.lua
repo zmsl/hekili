@@ -1018,9 +1018,22 @@ local function hexOf(token)
     return c and format("|cff%02x%02x%02x", floor(c[1] * 255 + 0.5), floor(c[2] * 255 + 0.5), floor(c[3] * 255 + 0.5))
 end
 
+-- UTF-8 Latin-1 capitals A-grave..Thorn to their small letters (lower() is byte-wise): the translated clients' names;
+-- the multiplication sign (\195\151) has no small letter
+local FOLD = {}
+for b = 128, 158 do
+    if b ~= 151 then
+        FOLD["\195" .. string.char(b)] = "\195" .. string.char(b + 32)
+    end
+end
+
+local function fold(s)
+    return (s:lower():gsub("\195[\128-\158]", FOLD))
+end
+
 local function matches(self, item)
     local q = self.query
-    if q ~= "" and not (item.text or ""):lower():find(q:lower(), 1, true) then
+    if q ~= "" and not fold(item.text or ""):find(fold(q), 1, true) then
         return false
     end
     for _, s in ipairs(self.segments or {}) do

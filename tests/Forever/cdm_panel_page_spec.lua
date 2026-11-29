@@ -125,7 +125,7 @@ describe("the Cooldown Manager panel page", function()
             { "player", "check-failed", "Your layout", "dim" },
             { "player", "restore-failed", "Your layout", "dim" },
             { "pending", "reload", "Reload pending", "advanced" },
-            { "pending", "checking", "Reload pending", "advanced" },
+            { "pending", "checking", "Checking layout", "advanced" },
             { "managed", nil, "Managed by Hekili", "good" },
             { "managed", "update", "Managed by Hekili", "good" },
             { "drift", "switched", "Your layout", "dim" },
@@ -134,8 +134,8 @@ describe("the Cooldown Manager panel page", function()
             { "drift", "cdm-off", "Your layout", "dim" },
         }
         for _, c in ipairs(cases) do
-            assert.are.same({ c[3], c[4] }, { C.Status(c[1], false) }, c[1] .. ":" .. tostring(c[2]))
-            assert.are.same({ "In combat", "advanced" }, { C.Status(c[1], true) })
+            assert.are.same({ c[3], c[4] }, { C.Status(c[1], c[2], false) }, c[1] .. ":" .. tostring(c[2]))
+            assert.are.same({ "In combat", "advanced" }, { C.Status(c[1], c[2], true) })
         end
     end)
 
@@ -182,6 +182,17 @@ describe("the Cooldown Manager panel page", function()
         assert.are.equal(false, spec().cdm[k])
         assert.are.equal("2 of 3 read by Hekili", grid.countText)
         assert.is_false(reset.button.disabled)
+        local cell3
+        for _, cell in ipairs(grid.cells) do
+            if cell.item.key == k then
+                cell3 = cell
+            end
+        end
+        cell3:Fire("OnValueChanged", true) -- back to its default: saved, nothing to reset
+        assert.are.equal(true, spec().cdm[k])
+        assert.is_true(reset.button.disabled)
+        cell3:Fire("OnValueChanged", false)
+        assert.is_false(reset.button.disabled)
         reset:Fire("OnClick")
         assert.is_nil(spec().cdm)
         assert.are.equal("3 of 3 read by Hekili", grid.countText)
@@ -223,6 +234,15 @@ describe("the Cooldown Manager panel page", function()
         end
         arrange:Fire("OnClick")
         assert.are.equal(1, #shown)
+        local dialog = {} -- over the options window (FULLSCREEN_DIALOG): a StaticPopup shows in DIALOG
+        function dialog:SetFrameStrata(s)
+            self.strata = s
+        end
+        function dialog:SetFrameLevel(n)
+            self.level = n
+        end
+        H.env.StaticPopupDialogs[shown[1][1]].OnShow(dialog)
+        assert.are.same({ "FULLSCREEN_DIALOG", 3000 }, { dialog.strata, dialog.level })
         assert.truthy(shown[1][2]:find("Let Hekili arrange the Cooldown Manager?", 1, true))
         assert.is_nil(H.env.HekiliCDMLayout) -- nothing written yet
         H.env.StaticPopupDialogs[shown[1][1]].OnAccept()
@@ -231,6 +251,46 @@ describe("the Cooldown Manager panel page", function()
             texts(page):find("This game client has no Cooldown Manager layout support: nothing was changed.", 1, true)
         )
         assert.are.same({}, H.errors)
+    end)
+
+    it("explains the panel and the managed layout on the pill's tooltip, in every mode", function()
+        layout(2, 1)
+        local page = open()
+        local lines = {}
+        rawset(H.env.GameTooltip, "SetText", function(_, t)
+            lines[#lines + 1] = t
+        end)
+        rawset(H.env.GameTooltip, "AddLine", function(_, t)
+            lines[#lines + 1] = t
+        end)
+        local pill = find("HekiliStatus")
+        pill.frame:GetScript("OnEnter")(pill.frame)
+        local all = table.concat(lines, "\n")
+        assert.truthy(all:find("Hekili reads the Cooldown Manager to see when your buffs and debuffs are up.", 1, true))
+        assert.truthy(all:find("|cffa19d92Grey|r: not on a bar", 1, true)) -- the dim token, as the grid's legend
+        assert.truthy(all:find("Let Hekili set it up for you for more accurate recommendations", 1, true))
+        assert.are.same({}, H.errors)
+        rawset(H.env.GameTooltip, "SetText", nil)
+        rawset(H.env.GameTooltip, "AddLine", nil)
+    end)
+
+    it("redraws on a combat edge only while a page is on screen", function()
+        layout(2, 1)
+        local function timers(event)
+            local n = #H.timers
+            H.Fire(event)
+            return #H.timers - n
+        end
+        local open0 = timers("PLAYER_REGEN_DISABLED")
+        open()
+        local open1 = timers("PLAYER_REGEN_DISABLED")
+        assert.are.equal(1, open1 - open0)
+        local win = ACD.OpenFrames.Hekili.frame
+        ACD:Close("Hekili")
+        nextFrame() -- the close runs on the window's next frame: it hides the window, whose OnHide releases it
+        win:GetScript("OnHide")(win)
+        assert.is_nil(ACD.OpenFrames.Hekili)
+        assert.are.equal(open0, timers("PLAYER_REGEN_DISABLED"))
     end)
 
     it("shows combat on the pill and in the layout card, buttons disabled, without an error", function()

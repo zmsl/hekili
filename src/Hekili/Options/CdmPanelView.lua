@@ -25,12 +25,12 @@ ns.CdmPage = C
 local filter = { query = "", segment = "all" } -- the grid's filter, kept across the window's rebuilds
 local live = setmetatable({}, { __mode = "k" }) -- the pages on screen
 
---- The status pill's text and colour token for the managed layout's mode (CdmLayout.Mode) and combat.
-function C.Status(mode, combat)
+--- The status pill's text and colour token for the managed layout's mode and reason (CdmLayout.Mode) and combat.
+function C.Status(mode, why, combat)
     if combat then
         return L["In combat"], "advanced"
     elseif mode == "pending" then
-        return L["Reload pending"], "advanced"
+        return why == "checking" and L["Checking layout"] or L["Reload pending"], "advanced"
     elseif mode == "managed" then
         return L["Managed by Hekili"], "good"
     end
@@ -71,12 +71,18 @@ local function run(page, old)
     end
 end
 
+-- over the options window (FULLSCREEN_DIALOG); StaticPopup_Show puts DIALOG back on each show
+local function overOptions(dialog)
+    dialog:SetFrameStrata("FULLSCREEN_DIALOG")
+    dialog:SetFrameLevel(3000)
+end
+
 -- an old execute entry's click: its confirm first (AceConfigDialog asked the same), nothing written before accept
 local function click(page, old)
     local ask = val(old.confirm)
     if type(ask) == "string" and StaticPopup_Show then
         StaticPopupDialogs.HEKILI_CDM_CONFIRM = StaticPopupDialogs.HEKILI_CDM_CONFIRM
-            or { text = "%s", timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3 }
+            or { text = "%s", timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3, OnShow = overOptions }
         local d = StaticPopupDialogs.HEKILI_CDM_CONFIRM
         d.button1, d.button2 = ACCEPT, CANCEL
         d.OnAccept = function()
@@ -122,10 +128,19 @@ local function segments()
     return SEGMENTS
 end
 
-local function saved()
+-- any saved switch away from its default (Reset has something to do)
+local function changed()
     local spec = Hekili.Engine.Output.status.specID
     local sp = spec and Hekili.DB.profile.specs[spec]
-    return type(sp) == "table" and type(sp.cdm) == "table" and next(sp.cdm) ~= nil
+    if type(sp) ~= "table" or type(sp.cdm) ~= "table" then
+        return false
+    end
+    for k, v in pairs(sp.cdm) do
+        if v ~= ns.CdmPanel.Default(k) then
+            return true
+        end
+    end
+    return false
 end
 
 local function layoutCard(page, panel, combat)
@@ -175,7 +190,7 @@ local function aurasCard(page, panel)
     card:SetStyle({ columns = 1 })
     local reset = AceGUI:Create("HekiliKitButton")
     reset:SetText(L["Reset"])
-    reset:SetDisabled(not saved())
+    reset:SetDisabled(not changed())
     page.resetButton = reset
     card:SetAction(reset)
 
@@ -205,14 +220,14 @@ local function aurasCard(page, panel)
     grid:SetCallback("OnValueChanged", function(_, _, key, v)
         report(pcall(P.Set, key, v))
         grid:SetItemValue(key, P.Get(key) and true or false)
-        reset:SetDisabled(not saved())
+        reset:SetDisabled(not changed())
     end)
     reset:SetCallback("OnClick", function()
         report(pcall(panel.args.reset.func))
         for _, item in ipairs(items) do
             grid:SetItemValue(item.key, P.Get(item.key) and true or false)
         end
-        reset:SetDisabled(not saved())
+        reset:SetDisabled(not changed())
     end)
     card:AddChild(grid)
     return card
@@ -233,10 +248,13 @@ function C.Render(page)
     local title = text(head, L["Cooldown Manager"], "gold")
     title:SetFontObject("GameFontNormalLarge")
     local pill = AceGUI:Create("HekiliStatus")
-    local status, color = C.Status((ns.CdmLayout.Mode()), combat)
+    local mode, why = ns.CdmLayout.Mode()
+    local status, color = C.Status(mode, why, combat)
     pill:SetText(status)
     pill:SetColor(color)
-    tip(pill, status, panel.args.intro.name) -- what the panel is about
+    -- what the panel and the managed layout are about (the intro's grey in the dim token, as the grid's legend)
+    local intro = panel.args.intro.name:gsub("|cff808080", "|cffa19d92")
+    tip(pill, status, intro .. "\n\n" .. panel.args.managed.args.about.name)
     head:AddChild(pill)
     page:AddChild(head)
 
@@ -281,7 +299,9 @@ end
 -- One frame later: the client's lockdown starts after PLAYER_REGEN_DISABLED is delivered, so InCombatLockdown (the
 -- pill, the buttons' `disabled`) reads true only from the next frame.
 local function redrawSoon()
-    C_Timer.After(0, redraw)
+    if next(live) then
+        C_Timer.After(0, redraw)
+    end
 end
 ns.RegisterEvent("PLAYER_REGEN_DISABLED", redrawSoon)
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", redrawSoon)

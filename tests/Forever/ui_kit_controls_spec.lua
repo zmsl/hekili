@@ -504,6 +504,24 @@ describe("the UI kit controls, headless", function()
         page:SetWidth(5) -- narrower than the segments: they shrink, nothing raises
         page:SetWidth(0)
         AceGUI:Release(page)
+        local right = {} -- each button's right edge (the stub frames record nothing)
+        for i = 1, 3 do
+            local b, x = s.buttons[i], 0
+            rawset(b, "SetPoint", function(_, _, _, _, px)
+                x = px
+            end)
+            rawset(b, "SetSize", function(_, bw)
+                right[i] = x + bw
+            end)
+        end
+        local half = math.floor(s:MinWidth() / 2)
+        s:Arrange(half, 20) -- under its minimum: the last button still ends within the width
+        assert.is_true(right[3] <= half, right[3] .. " > " .. half)
+        assert.is_true(right[1] < right[2] and right[2] < right[3])
+        for i = 1, 3 do
+            rawset(s.buttons[i], "SetPoint", nil)
+            rawset(s.buttons[i], "SetSize", nil)
+        end
         local t = AceGUI:Create("HekiliSegmented") -- the pool's object: no list, no value, its buttons hidden
         assert.are.equal(s, t)
         assert.is_nil(t:GetValue())
@@ -574,6 +592,24 @@ describe("the UI kit controls, headless", function()
             g:SetFilter("", "off")
             assert.are.same({ "prowl", "thorns" }, g:Shown())
             assert.is_false(g.emptyShown)
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("finds accented names in any case (the translated clients' capitals)", function()
+            local page, g = grid()
+            g:SetItems({
+                { key = "eclipse", text = "Éclipse lunaire", value = true },
+                { key = "ecran", text = "écran", value = true },
+                { key = "mult", text = "x×y", value = true },
+                { key = "rip", text = "Rip", value = true },
+            })
+            g.search:Fire("OnTextChanged", "é")
+            assert.are.same({ "eclipse", "ecran" }, g:Shown())
+            g.search:Fire("OnTextChanged", "ÉCL")
+            assert.are.same({ "eclipse" }, g:Shown())
+            g.search:Fire("OnTextChanged", "÷") -- the multiplication sign is no capital: not folded to the division sign
+            assert.are.same({}, g:Shown())
             AceGUI:Release(page)
             assert.are.same({}, H.errors)
         end)

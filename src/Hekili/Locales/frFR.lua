@@ -1079,6 +1079,7 @@ L["Open this priority and its action lists."] = "Ouvre cette priorité et ses li
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = "En combat"
+L["Checking layout"] = "Vérification de la disposition"
 L["Reload pending"] = "Rechargement en attente"
 L["Managed by Hekili"] = "Géré par Hekili"
 L["Your layout"] = "Ta disposition"

@@ -1070,6 +1070,7 @@ L["Open this priority and its action lists."] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true
+L["Checking layout"] = true
 L["Reload pending"] = true
 L["Managed by Hekili"] = true
 L["Your layout"] = true
