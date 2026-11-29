@@ -2542,12 +2542,12 @@ end)
 --- unaffordable (Arms flicker 4.1/min); Engine/Sim/State.lua forecasts its gain instead, one poll after the answers can
 --- show it (no press before). Not pending once an answer above the floor since that point ended it, per hand: a short
 --- one only within the floor + the visible pending swings' low steps (above, a paid swing answers short too); a yes
---- only for the hand whose gain it could show (one the other hand's low step alone could not reach; neither: the
---- earlier swing); one under the floor proves nothing. Also not once its swing ticket closes (credited, or no credit
---- within its pending window: Events/Tickets.lua's T.SwingPending), after a spend from the slot (its cast's rung holds
---- what the game had), or for a slot read plain, or once an exact band stamped at or after the swing was applied, or
---- by an exact band past its delay behind the swing (I.bandShows: an older one may not show it yet, owner L1673).
---- Allocates nothing.
+--- only for the hand whose gain it could show (one the other hand's top step alone, a crit included, could not reach;
+--- neither: the earlier swing); one under the floor proves nothing. Also not once its swing ticket closes (credited, or
+--- no credit within its pending window: Events/Tickets.lua's T.SwingPending), after a spend from the slot (its cast's
+--- rung holds what the game had), or for a slot read plain, or once an exact band stamped at or after the swing was
+--- applied, or by an exact band past its delay behind the swing (I.bandShows: an older one may not show it yet, owner
+--- L1673). Allocates nothing.
 function VS.SwingPending(hand)
     local p = I.Tickets.SwingPending(hand, I.clock) -- the swing ticket owns it (open, uncredited, in its window)
     -- `not I.built`: no slot pays before a build (the harness's stub world ticks swings unbuilt; ORACLE_MIN arrives in it)
