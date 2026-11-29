@@ -633,6 +633,28 @@ describe("the legacy profile and shares (headless Warrior)", function()
         assert.is_true(p2.specMigrated.WARRIOR)
     end)
 
+    -- (1.0.0 settings, review I-3) the built-in default still bound to the pseudo-spec is not yet the spec's priority:
+    -- the settings migration waits for it (RestoreDefaults), so the custom priority alone does not take the values
+    it("migrates the legacy settings into the built-in default too when it was saved on the pseudo-spec", function()
+        local saved = {
+            profiles = {
+                Default = {
+                    specs = { [1491] = { package = "Mine", settings = { wowsims_recklessness = true } } },
+                    packs = {
+                        Mine = { spec = 1491, builtIn = false, lists = { default = {} } },
+                        ["Arms (wowsims.com)"] = { spec = 1491, builtIn = true, version = 1, lists = {} },
+                    },
+                },
+            },
+        }
+        local H = boot({ saved = saved })
+        settle(H)
+        local ps = H.Hekili.DB.profile.specs[ARMS].packSettings
+        assert.are.equal(ARMS, H.Hekili.DB.profile.packs["Arms (wowsims.com)"].spec)
+        assert.is_true(ps.Mine.wowsims_recklessness)
+        assert.is_true(ps["Arms (wowsims.com)"] and ps["Arms (wowsims.com)"].wowsims_recklessness)
+    end)
+
     it("exports the spec as its share key and imports keys and legacy ids as this session's spec", function()
         local H = boot()
         settle(H)

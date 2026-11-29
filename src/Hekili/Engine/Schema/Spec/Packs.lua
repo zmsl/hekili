@@ -16,8 +16,8 @@ end
 
 
 --- The settings store's one-time migration (Engine.MigrateSettings) of each of the class's specs whose built-in
---- priorities are in the profile (its default one decoded: a value moves into every priority of the spec, built-in or
---- custom). Login and profile changes (RestoreDefaults, after the decode), and after a legacy tree merge.
+--- priorities are in the profile (its default one decoded and bound to it: a value moves into every priority of the spec,
+--- built-in or custom). Login and profile changes (RestoreDefaults, after the decode), and after a legacy tree merge.
 function ns.MigrateSpecSettings()
     local p = Hekili.Engine.settings
     if not p.specs or not p.packs then return end
@@ -25,7 +25,9 @@ function ns.MigrateSpecSettings()
     for id, spec in pairs( class.specs ) do
         local sp = id > 0 and rawget( p.specs, id )
         local def = id > 0 and ns.DefaultPackage( id )
-        if type( sp ) == "table" and not rawget( sp, "settingsStore" ) and ( not def or rawget( p.packs, def ) ) then
+        local defPack = def and rawget( p.packs, def )
+        -- the default decoded for this spec: one still bound to a legacy pseudo-spec id is not yet one of its priorities
+        if type( sp ) == "table" and not rawget( sp, "settingsStore" ) and ( not def or type( defPack ) == "table" and defPack.spec == id ) then
             for i = #names, 1, -1 do names[ i ] = nil end
             for name, pack in pairs( p.packs ) do
                 if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
