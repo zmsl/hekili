@@ -147,6 +147,29 @@ function Engine.MovePackSettings(sp, from, to, copy)
     end
 end
 
+--- A retired priority's saved values in spec profile `sp` fill each priority of `names` (its successor, or the spec's
+--- remaining ones) for every key that one has no value of its own, then the retired entry goes: no value the player set
+--- is dropped, none set on the destination is overwritten.
+function Engine.MergePackSettings(sp, from, names)
+    local ps = sp and rawget(sp, "packSettings")
+    local t = ps and ps[from]
+    if not t then
+        return
+    end
+    for _, to in ipairs(names) do
+        if to ~= from and not NO_PACK[to] then
+            local dst = ps[to] or {}
+            ps[to] = dst
+            for k, v in pairs(t) do
+                if dst[k] == nil then
+                    dst[k] = v
+                end
+            end
+        end
+    end
+    ps[from] = nil
+end
+
 --- The active spec's effective values (Engine.FillSettings), rebuilt by Hekili:SettingsChanged: the simulation's
 --- `settings.<key>` and the belief's plain copy read this one table. Its identity never changes.
 Engine.effective = {}

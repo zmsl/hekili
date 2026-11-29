@@ -1730,6 +1730,35 @@ describe("the retired Hunter weave packs", function()
             assert.is_falsy(table.concat(lines, "\n"):find("retired", 1, true))
         end)
 
+        -- (1.0.0 settings, review I-2) the values the player set on the retired priority follow to its successor
+        it("moves the values set on " .. old .. " to " .. new .. ", keeping the ones set there", function()
+            local hw = require("Forever.helpers.hunter_world")
+            local saved = {
+                profiles = {
+                    Default = {
+                        packs = {
+                            [old] = { builtIn = true, spec = id, version = 1, date = 1, lists = {}, profile = "" },
+                        },
+                        specs = {
+                            [id] = {
+                                package = old,
+                                packManual = true,
+                                settingsStore = 1,
+                                packSettings = { [old] = { deterrence_health = 50, made_up = 7 }, [new] = { made_up = 3 } },
+                            },
+                        },
+                    },
+                },
+            }
+            local H = headless.new({ character = hw[world].character(), saved = saved })
+            assert.are.same({}, H.loadErrors)
+            local sp = H.Hekili.DB.profile.specs[id]
+            assert.are.equal(new, sp.package)
+            assert.are.same({ [new] = { deterrence_health = 50, made_up = 3 } }, sp.packSettings)
+            local e = H.ns.SettingEntry(id, "deterrence_health")
+            assert.are.equal(50, H.Hekili.Engine.SettingValue(sp, e, sp.package)) -- the store reads it
+        end)
+
         it("says nothing to a profile that never picked " .. old .. " (the pack still leaves)", function()
             local hw = require("Forever.helpers.hunter_world")
             local saved = {

@@ -144,4 +144,19 @@ describe("a priority's values follow it", function()
         E.MovePackSettings(nil, "Ours (2)", nil)
         assert.are.same({ ["Ours (2)"] = { depth = 10 } }, sp.packSettings)
     end)
+
+    -- (review I-2) a retired built-in's values fill its successor, or every remaining priority, never overwriting
+    it("fill the priorities a retired one hands over to, keeping their own values, then go", function()
+        local sp = { packSettings = { Old = { depth = 70, multi = true }, New = { depth = 10 } } }
+        E.MergePackSettings(sp, "Old", { "New" })
+        assert.are.same({ New = { depth = 10, multi = true } }, sp.packSettings)
+        sp.packSettings.Old = { depth = 70 }
+        E.MergePackSettings(sp, "Old", { "A", "B", "Old", "(none)" }) -- itself and "(none)" take nothing
+        assert.are.same({ New = { depth = 10, multi = true }, A = { depth = 70 }, B = { depth = 70 } }, sp.packSettings)
+        sp.packSettings.A.depth = 5 -- each its own table
+        assert.are.equal(70, sp.packSettings.B.depth)
+        E.MergePackSettings(sp, "None", { "A" }) -- nothing saved: nothing made
+        E.MergePackSettings(nil, "A", { "B" })
+        assert.are.equal(5, sp.packSettings.A.depth)
+    end)
 end)

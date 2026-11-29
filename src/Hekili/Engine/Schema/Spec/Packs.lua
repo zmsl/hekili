@@ -49,6 +49,19 @@ function Hekili:RestoreDefaults()
     for k, v in pairs( p.packs ) do
         if class.retiredPacks[ k ] and v.builtIn then
             p.packs[ k ] = nil
+            -- the values the player set on it go to its successor (the spec's default), else to the spec's other priorities
+            local sp = v.spec and rawget( p.specs, v.spec )
+            if type( sp ) == "table" and rawget( sp, "packSettings" ) then
+                local to, names = ns.DefaultPackage( v.spec ), {}
+                if to and to ~= k then
+                    names[ 1 ] = to
+                else
+                    for name, pk in pairs( p.packs ) do
+                        if type( pk ) == "table" and pk.spec == v.spec then insert( names, name ) end
+                    end
+                end
+                Hekili.Engine.MergePackSettings( sp, k, names )
+            end
             for id, sp in pairs( p.specs ) do
                 -- AceDB copies a scalar default in (no __index), so nil would stay nil until the next login.
                 if type( sp ) == "table" and rawget( sp, "package" ) == k then
