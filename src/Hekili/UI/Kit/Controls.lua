@@ -1,0 +1,742 @@
+local _, ns = ...
+-- UI/Kit/Controls.lua (UI kit core, lane B): the controls the first settings page needs (review 5, lane B): page,
+-- card, row, text, divider, button, and the toggle, slider and choice fields with their shared field mixin. Each is an
+-- AceGUI widget type; stock AceGUI pieces (CheckBox, Dropdown, EditBox, Button) are used only as leaves inside a
+-- kit field, through their public methods, acquired in the field's OnAcquire and released with it (review 3.2). The
+-- kit owns no player strings: every label, tooltip, title and blurb comes in translated; `{spell:id}` / `{item:id}`
+-- tokens are resolved here (Tokens.lua). Value changes fire AceGUI callbacks only, never NotifyChange (review L8).
+
+local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
+local CreateFrame = ns.Facade.CreateFrame
+local GameTooltip = GameTooltip
+
+local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
+local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
+
+local VERSION = 1
+local GAP = 8 -- between a field's label and its control
+local LABEL_MIN = 80 -- a field's label never narrower than this on one line (review L5)
+local LABEL_SHARE = 0.45 -- nor wider than this share of the row
+local SLIDER_MIN, VALUE_W, CHOICE_MIN = 60, 56, 120
+local ROW_H = 26 -- the stock EditBox and Dropdown without a label
+local BOX = 24 -- the stock CheckBox's box
+local EDGE = 8 -- an advanced field's edge: 2 pixels, then the rest as space
+local COG = "|TInterface\\Buttons\\UI-OptionsButton:0|t "
+local DOT = "  |TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100"
+
+local function at(region, parent, x, y)
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", parent, "TOPLEFT", Snap(x, K.px), -Snap(y, K.px))
+end
+
+local function tint(region, token)
+    local c = K.Color(token)
+    region:SetTextColor(c[1], c[2], c[3])
+end
+
+local function fontString(frame, font)
+    local fs = frame:CreateFontString(nil, "OVERLAY", font)
+    fs:SetJustifyH("LEFT")
+    fs:SetJustifyV("TOP")
+    fs:SetWordWrap(true)
+    return fs
+end
+
+-- the height of `fs`'s text at width `w` (0 when empty)
+local function textHeight(fs, w)
+    if (fs:GetText() or "") == "" then
+        return 0
+    end
+    fs:SetWidth(max(1, w))
+    return fs:GetStringHeight()
+end
+
+local function register(name, constructor)
+    AceGUI:RegisterWidgetType(name, constructor, VERSION)
+end
+
+-- Page: the host leaf -------------------------------------------------------------------------------------------
+-- One AceConfig `description` leaf whose dialogControl is HekiliKitPage (review 3.1): AceConfig gives the width
+-- (SetWidth), the page lays out its whole tree and sets its height before returning; a later height change asks the
+-- host to lay out again. Not a scroll frame: the host scrolls. Page state lives with the caller, not here (L8).
+
+register("HekiliKitPage", function()
+    return K.NewContainer("HekiliKitPage", "container", { layout = "stack", gap = "l" }, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.customData = nil
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            self.customData = nil
+        end,
+        SetText = function() end, -- the description leaf's text: the page draws its own content
+        SetFontObject = function() end,
+        SetCustomData = function(self, arg)
+            self.customData = arg
+        end,
+        GetCustomData = function(self)
+            return self.customData
+        end,
+    })
+end)
+
+-- Row: children left to right; two children sit in the left and right slots ---------------------------------------
+
+register("HekiliKitRow", function()
+    return K.NewContainer(
+        "HekiliKitRow",
+        "container",
+        { layout = "stack", direction = "row", justify = "between", align = "center", gap = "m" },
+        {
+            OnAcquire = function(self)
+                self:KitAcquire()
+            end,
+            OnRelease = function(self)
+                self:KitRelease()
+            end,
+        }
+    )
+end)
+
+-- Card: a titled box (title, an action slot on the title row, a blurb), then its children on a grid ---------------
+
+register("HekiliKitCard", function()
+    local w = K.NewContainer("HekiliKitCard", "container", {
+        layout = "grid",
+        columns = 2,
+        gap = "m",
+        padding = "m",
+        border = { size = 1, color = "line" },
+        background = "box",
+    }, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
+            self.title:SetText("")
+            self.blurb:SetText("")
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
+        end,
+        SetTitle = function(self, text)
+            self.rawTitle = text
+            self.title:SetText((Resolve(text, self)))
+            K.RequestLayout(self)
+        end,
+        SetBlurb = function(self, text)
+            self.rawBlurb = text
+            self.blurb:SetText((Resolve(text, self)))
+            K.RequestLayout(self)
+        end,
+        --- A widget on the title row's right (a "Reset to defaults" button); released with the card.
+        SetAction = function(self, widget)
+            if self.action then
+                local old = self.action
+                for i, c in ipairs(self.children) do
+                    if c == old then
+                        table.remove(self.children, i)
+                        break
+                    end
+                end
+                AceGUI:Release(old)
+            end
+            self.action = widget
+            if widget then
+                self:AddChild(widget) -- AddChild asks for a layout
+            else
+                K.RequestLayout(self)
+            end
+        end,
+        OnTokenData = function(self)
+            self.title:SetText((Resolve(self.rawTitle, self)))
+            self.blurb:SetText((Resolve(self.rawBlurb, self)))
+            K.RequestLayout(self)
+        end,
+        Measure = function(self, width)
+            local s, px = self.style, K.px
+            local bw = s.border and s.border.size * (px or 1) or 0
+            local pad = K.Edges(s.padding, self.edgeScratch)
+            local inner = max(0, width - 2 * bw - pad[2] - pad[4])
+            local a = self.action
+            local aw = a and a:MinWidth() or 0
+            local ah = a and a:CachedMeasure(aw) or 0
+            local th = textHeight(self.title, inner - (aw > 0 and aw + GAP or 0))
+            local head = max(th, ah)
+            local bh = textHeight(self.blurb, inner)
+            local hdr = head + (bh > 0 and (head > 0 and K.Space("s") or 0) + bh or 0)
+            local kids = self:LayoutKids()
+            if hdr > 0 and #kids > 0 then
+                hdr = hdr + (type(s.gap) == "table" and K.Space(s.gap.row) or K.Space(s.gap))
+            end
+            self.hdr, self.head, self.aw, self.ah, self.inner = SnapUp(hdr, px), head, aw, ah, inner
+            local _, h = K.Solve(s, width, kids, self.rects, px)
+            self.solvedW = width
+            return h + self.hdr
+        end,
+        Arrange = function(self, width, height)
+            self:ArrangeKids(width, height, self.hdr)
+            local s, px = self.style, K.px
+            local bw = s.border and s.border.size * (px or 1) or 0
+            local pad = K.Edges(s.padding, self.edgeScratch)
+            local left, top = bw + pad[4], bw + pad[1]
+            at(self.title, self.frame, left, top)
+            self.title:SetWidth(max(1, self.inner - (self.aw > 0 and self.aw + GAP or 0)))
+            at(self.blurb, self.frame, left, top + self.head + K.Space("s"))
+            self.blurb:SetWidth(max(1, self.inner))
+            local a = self.action
+            if a then
+                at(a.frame, self.frame, width - bw - pad[2] - self.aw, top)
+                a:KitPlace(self.aw, self.ah)
+            end
+        end,
+    })
+    w.title = fontString(w.frame, "GameFontNormal")
+    tint(w.title, "gold")
+    w.blurb = fontString(w.frame, "GameFontHighlightSmall")
+    tint(w.blurb, "dim")
+    return w
+end)
+
+-- Text: rich text with tokens, wrapping -----------------------------------------------------------------------------
+
+register("HekiliKitText", function()
+    local w = K.NewWidget("HekiliKitText", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.raw, self.color = nil, "text"
+            self.fs:SetFontObject("GameFontHighlight")
+            self.fs:SetText("")
+            tint(self.fs, "text")
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            self.raw = nil
+        end,
+        SetText = function(self, text)
+            self.raw = text
+            self.shown = (Resolve(text, self))
+            self.fs:SetText(self.shown)
+            K.RequestLayout(self)
+        end,
+        --- A colour token from the theme (default "text").
+        SetColor = function(self, token)
+            self.color = K.Color(token) and token or "text"
+            tint(self.fs, self.color)
+        end,
+        SetFontObject = function(self, font)
+            self.fs:SetFontObject(font or "GameFontHighlight")
+            K.RequestLayout(self)
+        end,
+        OnTokenData = function(self)
+            self:SetText(self.raw)
+        end,
+        Measure = function(self, width)
+            return textHeight(self.fs, width)
+        end,
+        MinWidth = function(self)
+            return self.fs:GetUnboundedStringWidth()
+        end,
+        Arrange = function(self, width)
+            self.fs:SetWidth(max(1, width))
+        end,
+    })
+    w.fs = fontString(w.frame, "GameFontHighlight")
+    w.fs:SetPoint("TOPLEFT")
+    return w
+end)
+
+-- Divider: a one-pixel line ----------------------------------------------------------------------------------------
+
+register("HekiliKitDivider", function()
+    local w = K.NewWidget("HekiliKitDivider", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        Measure = function()
+            return K.px or 1
+        end,
+    })
+    local t = w.frame:CreateTexture(nil, "ARTWORK")
+    t:SetAllPoints(w.frame)
+    local c = K.Color("line")
+    t:SetColorTexture(c[1], c[2], c[3], 1)
+    w.line = t
+    return w
+end)
+
+-- Button: the stock Button inside -----------------------------------------------------------------------------------
+
+register("HekiliKitButton", function()
+    return K.NewContainer("HekiliKitButton", "widget", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.raw = nil
+            self:PauseLayout()
+            local b = AceGUI:Create("Button")
+            b:SetCallback("OnClick", function()
+                self:Fire("OnClick")
+            end)
+            self:AddChild(b)
+            self.button = b
+            self:ResumeLayout()
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            self.button, self.raw = nil, nil -- the stock button went back to its pool with our children
+        end,
+        SetText = function(self, text)
+            self.raw = text
+            self.button:SetText((Resolve(text, self)))
+            K.RequestLayout(self)
+        end,
+        SetDisabled = function(self, disabled)
+            self.button:SetDisabled(disabled)
+        end,
+        OnTokenData = function(self)
+            self:SetText(self.raw)
+        end,
+        Measure = function()
+            return 24
+        end,
+        MinWidth = function(self)
+            return K.TextWidth((Resolve(self.raw)), "GameFontNormal") + 24
+        end,
+        Arrange = function(self, width, height)
+            local f = self.button.frame
+            f:ClearAllPoints()
+            f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
+            self.button:SetWidth(width)
+            self.button:SetHeight(height)
+        end,
+    })
+end)
+
+-- The field mixin: label, tooltip, advanced colour + cog + edge, changed marker, disabled ---------------------------
+
+local Field = {}
+K.Field = Field
+
+function Field:FieldAcquire()
+    self.rawLabel, self.tipText, self.tipFooter, self.changedText = nil, nil, nil, nil
+    self.advanced, self.disabled, self.resolvedLabel = false, false, ""
+    self.label:SetText("")
+    tint(self.label, "text")
+    self.edge:Hide()
+end
+
+--- The field's name (tokens allowed); it wraps.
+function Field:SetLabel(text)
+    self.rawLabel = text
+    self:RefreshLabel()
+end
+
+function Field:RefreshLabel()
+    self.resolvedLabel = (Resolve(self.rawLabel, self))
+    local s = (self.advanced and COG or "") .. self.resolvedLabel
+    if self.changedText then
+        s = s .. DOT .. (Resolve(self.changedText, self)) .. "|r"
+    end
+    self.label:SetText(s)
+    tint(self.label, self.disabled and "dim" or self.advanced and "advanced" or "text")
+    K.RequestLayout(self)
+end
+
+--- The tooltip's text under the name, and a dim last line (the caller's "Default: x").
+function Field:SetTooltip(text, footer)
+    self.tipText, self.tipFooter = text, footer
+end
+
+--- Advanced: orange name, a cog before it, an orange edge on the left.
+function Field:SetAdvanced(on)
+    self.advanced = on and true or false
+    self:RefreshLabel()
+end
+
+--- Changed from its default: a gold dot after the name, then `text` (the caller's "default 40%"); nil hides it.
+function Field:SetChanged(text)
+    self.changedText = text or nil
+    self:RefreshLabel()
+end
+
+function Field:SetDisabled(disabled)
+    self.disabled = disabled and true or false
+    self:LeafDisabled(self.disabled)
+    self:RefreshLabel()
+end
+
+function Field:OnTokenData()
+    self:RefreshLabel()
+end
+
+function Field:ShowTooltip()
+    if not (self.tipText or self.tipFooter) then
+        return
+    end
+    GameTooltip:SetOwner(self.frame, "ANCHOR_TOPRIGHT")
+    GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
+    if self.tipText then
+        GameTooltip:AddLine((Resolve(self.tipText)), 1, 0.82, 0, true)
+    end
+    if self.tipFooter then
+        local c = K.Color("dim")
+        GameTooltip:AddLine((Resolve(self.tipFooter)), c[1], c[2], c[3], true)
+    end
+    GameTooltip:Show()
+end
+
+function Field:HideTooltip()
+    if GameTooltip:GetOwner() == self.frame then
+        GameTooltip:Hide()
+    end
+end
+
+function Field:EdgeOffset()
+    return self.advanced and EDGE or 0
+end
+
+function Field:DrawEdge(height)
+    if self.advanced then
+        local px = K.px or 1
+        local c = K.Color("advanced")
+        self.edge:SetColorTexture(c[1], c[2], c[3], 1)
+        self.edge:ClearAllPoints()
+        self.edge:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
+        self.edge:SetSize(2 * px, height)
+        self.edge:Show()
+    else
+        self.edge:Hide()
+    end
+end
+
+--- The label's width on one line beside a control: its natural width, within [LABEL_MIN, LABEL_SHARE of the row].
+function Field:LabelWidth(avail)
+    local nat = self.label:GetUnboundedStringWidth()
+    return min(max(nat, LABEL_MIN), max(LABEL_MIN, floor(avail * LABEL_SHARE)))
+end
+
+-- Hooks a stock leaf's hover to the field's tooltip.
+local function hover(self, leaf)
+    leaf:SetCallback("OnEnter", function()
+        self:ShowTooltip()
+    end)
+    leaf:SetCallback("OnLeave", function()
+        self:HideTooltip()
+    end)
+end
+
+local function newField(typeName, methods)
+    local w = K.NewContainer(typeName, "field", {}, methods)
+    for k, v in pairs(Field) do
+        if w[k] == nil then
+            w[k] = v
+        end
+    end
+    w.label = fontString(w.frame, "GameFontHighlight")
+    w.edge = w.frame:CreateTexture(nil, "ARTWORK")
+    w.edge:Hide()
+    w.frame:EnableMouse(true)
+    w.frame:SetScript("OnEnter", function()
+        w:ShowTooltip()
+    end)
+    w.frame:SetScript("OnLeave", function()
+        w:HideTooltip()
+    end)
+    return w
+end
+
+-- Toggle: the stock CheckBox (no label of its own) and the kit's wrapping label --------------------------------------
+
+register("HekiliKitToggle", function()
+    return newField("HekiliKitToggle", {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self:FieldAcquire()
+            self.value = false
+            self:PauseLayout()
+            local cb = AceGUI:Create("CheckBox")
+            cb:SetLabel("")
+            cb:SetCallback("OnValueChanged", function(_, _, v)
+                self.value = v and true or false
+                self:Fire("OnValueChanged", self.value)
+            end)
+            hover(self, cb)
+            self:AddChild(cb)
+            self.cb = cb
+            self:ResumeLayout()
+        end,
+        OnRelease = function(self)
+            self:HideTooltip()
+            self:KitRelease()
+            self.cb = nil
+        end,
+        SetValue = function(self, v)
+            self.value = v and true or false
+            self.cb:SetValue(self.value)
+        end,
+        GetValue = function(self)
+            return self.value
+        end,
+        LeafDisabled = function(self, disabled)
+            self.cb:SetDisabled(disabled)
+        end,
+        Measure = function(self, width)
+            local x = self:EdgeOffset() + BOX + K.Space("s")
+            return max(BOX, textHeight(self.label, width - x) + 10)
+        end,
+        MinWidth = function(self)
+            return self:EdgeOffset() + BOX + K.Space("s") + self.label:GetUnboundedStringWidth()
+        end,
+        Arrange = function(self, width, height)
+            local off = self:EdgeOffset()
+            local x = off + BOX + K.Space("s")
+            local f = self.cb.frame
+            at(f, self.frame, off, 0)
+            self.cb:SetWidth(width - off) -- the whole row toggles
+            self.cb:SetHeight(height)
+            at(self.label, self.frame, x, 5)
+            self.label:SetWidth(max(1, width - x))
+            self:DrawEdge(height)
+        end,
+    })
+end)
+
+-- Slider: the compact one-line row (label, slider, value box); the label goes above when the row is too narrow -------
+
+local SliderBackdrop = { -- AceGUI's own slider art (AceGUIWidget-Slider.lua)
+    bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
+    edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+    tile = true,
+    tileSize = 8,
+    edgeSize = 8,
+    insets = { left = 3, right = 3, top = 6, bottom = 6 },
+}
+
+register("HekiliKitSlider", function()
+    local w = newField("HekiliKitSlider", {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self:FieldAcquire()
+            self.lo, self.hi, self.step, self.unit, self.value = 0, 100, 1, nil, 0
+            local s = self.slider
+            s:SetMinMaxValues(0, 100)
+            s:SetValueStep(1)
+            s:SetObeyStepOnDrag(true)
+            s:EnableMouseWheel(false) -- the wheel scrolls the page (review 2.3)
+            s:EnableMouse(true)
+            s:SetAlpha(1)
+            self:PauseLayout()
+            local box = AceGUI:Create("EditBox")
+            box:SetLabel("")
+            box:DisableButton(true)
+            box:SetCallback("OnEnterPressed", function(_, _, text)
+                self:CommitText(text)
+            end)
+            hover(self, box)
+            self:AddChild(box)
+            self.box = box
+            self:ResumeLayout()
+            self:SetValue(0)
+        end,
+        OnRelease = function(self)
+            self:HideTooltip()
+            self:KitRelease()
+            self.box = nil
+        end,
+        --- The range and step (a step of 0: any value).
+        SetSliderValues = function(self, lo, hi, step)
+            self.lo, self.hi, self.step = lo or 0, max(lo or 0, hi or 0), step
+            self.slider:SetMinMaxValues(self.lo, self.hi)
+            if step and step > 0 then
+                self.slider:SetValueStep(step)
+            end
+            self:SetValue(self.value)
+        end,
+        --- A suffix after the number ("%", " s").
+        SetUnit = function(self, unit)
+            self.unit = unit
+            self:SetValue(self.value)
+        end,
+        SetValue = function(self, v)
+            v = K.SnapValue(v, self.lo, self.hi, self.step)
+            self.value = v
+            self.setting = true
+            self.slider:SetValue(v)
+            self.setting = false
+            self.box:SetText(K.FormatValue(v, self.step, self.unit))
+        end,
+        GetValue = function(self)
+            return self.value
+        end,
+        --- Commits `v` (clamped, snapped): fires OnValueChanged when it differs from the value.
+        Commit = function(self, v)
+            v = K.SnapValue(v, self.lo, self.hi, self.step)
+            local changed = v ~= self.value
+            self:SetValue(v)
+            if changed then
+                self:Fire("OnValueChanged", v)
+            end
+        end,
+        CommitText = function(self, text)
+            local n = tonumber((text or ""):match("%-?%d+%.?%d*"))
+            if n then
+                self:Commit(n)
+            else
+                self:SetValue(self.value)
+            end
+        end,
+        LeafDisabled = function(self, disabled)
+            self.slider:EnableMouse(not disabled)
+            self.slider:SetAlpha(disabled and 0.5 or 1)
+            self.box:SetDisabled(disabled)
+        end,
+        OneLine = function(self, avail)
+            return avail >= LABEL_MIN + GAP + SLIDER_MIN + GAP + VALUE_W
+        end,
+        Measure = function(self, width)
+            local avail = width - self:EdgeOffset()
+            if self:OneLine(avail) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail)) + 12)
+            end
+            return textHeight(self.label, avail) + K.Space("s") + ROW_H
+        end,
+        MinWidth = function(self)
+            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + SLIDER_MIN + GAP + VALUE_W
+        end,
+        Arrange = function(self, width, height)
+            local off = self:EdgeOffset()
+            local avail = width - off
+            local y, x, lw
+            if self:OneLine(avail) then
+                lw = self:LabelWidth(avail)
+                at(self.label, self.frame, off, 6)
+                self.label:SetWidth(max(1, lw))
+                x, y = off + lw + GAP, 0
+            else
+                at(self.label, self.frame, off, 0)
+                self.label:SetWidth(max(1, avail))
+                x, y = off, textHeight(self.label, avail) + K.Space("s")
+            end
+            at(self.slider, self.frame, x, y + (ROW_H - 15) / 2)
+            self.slider:SetWidth(max(1, width - x - GAP - VALUE_W))
+            at(self.box.frame, self.frame, width - VALUE_W, y)
+            self.box:SetWidth(VALUE_W)
+            self:DrawEdge(height)
+        end,
+    })
+    local s = CreateFrame("Slider", nil, w.frame, "BackdropTemplate")
+    s:SetOrientation("HORIZONTAL")
+    s:SetHeight(15)
+    s:SetHitRectInsets(0, 0, -10, 0)
+    s:SetBackdrop(SliderBackdrop)
+    s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+    s:SetScript("OnValueChanged", function(_, v) -- a drag: the box follows, nothing is committed yet
+        if not w.setting and w.box then
+            w.box:SetText(K.FormatValue(K.SnapValue(v, w.lo, w.hi, w.step), w.step, w.unit))
+        end
+    end)
+    s:SetScript("OnMouseUp", function() -- commit on release (review 2.3)
+        if not w.disabled then
+            w:Commit(s:GetValue())
+        end
+    end)
+    s:SetScript("OnEnter", function()
+        w:ShowTooltip()
+    end)
+    s:SetScript("OnLeave", function()
+        w:HideTooltip()
+    end)
+    w.slider = s
+    return w
+end)
+
+-- Choice: the stock Dropdown (no label of its own); entries may carry tokens (icon + name) ---------------------------
+
+register("HekiliKitChoice", function()
+    return newField("HekiliKitChoice", {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self:FieldAcquire()
+            self.rawList, self.order, self.value = nil, nil, nil
+            self:PauseLayout()
+            local dd = AceGUI:Create("Dropdown")
+            dd:SetLabel()
+            dd:SetCallback("OnValueChanged", function(_, _, v)
+                self.value = v
+                self:Fire("OnValueChanged", v)
+            end)
+            hover(self, dd)
+            self:AddChild(dd)
+            self.dd = dd
+            self:ResumeLayout()
+        end,
+        OnRelease = function(self)
+            self:HideTooltip()
+            self:KitRelease()
+            self.dd, self.rawList, self.order = nil, nil, nil
+        end,
+        --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
+        SetList = function(self, list, order)
+            self.rawList, self.order = list, order
+            self:RefreshList()
+        end,
+        RefreshList = function(self)
+            local shown = {}
+            for k, v in pairs(self.rawList or {}) do
+                shown[k] = (Resolve(v, self))
+            end
+            self.dd:SetList(shown, self.order)
+            self.dd:SetValue(self.value)
+        end,
+        SetValue = function(self, v)
+            self.value = v
+            self.dd:SetValue(v)
+        end,
+        GetValue = function(self)
+            return self.value
+        end,
+        OnTokenData = function(self)
+            self:RefreshLabel()
+            self:RefreshList()
+        end,
+        LeafDisabled = function(self, disabled)
+            self.dd:SetDisabled(disabled)
+        end,
+        OneLine = function(self, avail)
+            return avail >= LABEL_MIN + GAP + CHOICE_MIN
+        end,
+        Measure = function(self, width)
+            local avail = width - self:EdgeOffset()
+            if self:OneLine(avail) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail)) + 12)
+            end
+            return textHeight(self.label, avail) + K.Space("s") + ROW_H
+        end,
+        MinWidth = function(self)
+            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
+        end,
+        Arrange = function(self, width, height)
+            local off = self:EdgeOffset()
+            local avail = width - off
+            local x, y
+            if self:OneLine(avail) then
+                local lw = self:LabelWidth(avail)
+                at(self.label, self.frame, off, 6)
+                self.label:SetWidth(max(1, lw))
+                x, y = off + lw + GAP, 0
+            else
+                at(self.label, self.frame, off, 0)
+                self.label:SetWidth(max(1, avail))
+                x, y = off, textHeight(self.label, avail) + K.Space("s")
+            end
+            at(self.dd.frame, self.frame, x, y)
+            self.dd:SetWidth(max(1, width - x))
+            self:DrawEdge(height)
+        end,
+    })
+end)

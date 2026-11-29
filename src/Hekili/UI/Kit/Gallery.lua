@@ -1,0 +1,437 @@
+local addon, ns = ...
+-- UI/Kit/Gallery.lua (UI kit core, lane B): the hidden developer gallery, `/hek uikit` (unlisted; English only, no
+-- locale strings: developer output). Every kit control in every state (plain, changed, advanced, disabled, long text,
+-- spell and item names, data the client has not loaded), a page-width drag, an outlines switch (each control's box,
+-- padding box and type name), a soak button (build and release the page many times) and a build-time readout.
+-- The page sits in a stock scroll frame here: in the options window AceConfig's scroll hosts it the same way.
+-- Spell and item tokens come from the registry at runtime (no class content named here), plus an id no client knows.
+
+local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
+local Hekili = _G[addon]
+
+local format, pairs, ipairs, sort, type, tostring, select =
+    string.format, pairs, ipairs, table.sort, type, tostring, select
+local debugprofilestop = debugprofilestop
+
+local UNKNOWN_ID = 999999 -- no client has it: the "not loaded" rows stay so, after one failed request
+
+local state = { width = 640, long = false, advanced = true }
+local values, defaults = {}, {}
+local gallery -- { frame, page, readout }
+
+-- a few spell ids and one item id from the registry, sorted by key so the page is the same each time
+local function samples()
+    local spells, item = {}, nil
+    local keys = {}
+    for key, a in pairs(Hekili.Engine.Registry.Abilities() or {}) do
+        if type(key) == "string" and type(a) == "table" then
+            keys[#keys + 1] = key
+        end
+    end
+    sort(keys)
+    local abilities = Hekili.Engine.Registry.Abilities()
+    for _, key in ipairs(keys) do
+        local a = abilities[key]
+        if type(a.item) == "number" and a.item > 0 then
+            item = item or a.item
+        elseif type(a.id) == "number" and a.id > 0 and #spells < 3 then
+            spells[#spells + 1] = a.id
+        end
+    end
+    return spells, item
+end
+
+local function spellTok(id)
+    return id and format("{spell:%d}", id) or "a spell"
+end
+
+local LONG = " that is much longer than any English label, the way a translated one can be, so it has to wrap"
+
+local function text(s)
+    return state.long and (s .. LONG) or s
+end
+
+-- the stored value; `start` seeds a "changed" row with a value off its default
+local function value(key, default, start)
+    if defaults[key] == nil then
+        defaults[key] = default
+    end
+    if values[key] == nil then
+        if start ~= nil then
+            values[key] = start
+        else
+            values[key] = default
+        end
+    end
+    return values[key]
+end
+
+local function changedText(key, shown)
+    if values[key] ~= defaults[key] then
+        return "default " .. tostring(shown or defaults[key])
+    end
+end
+
+-- A field bound to the fake store: a value change updates the field in place (no rebuild: review 2.3).
+local function bind(field, key, default, shown, start)
+    field:SetValue(value(key, default, start))
+    field:SetChanged(changedText(key, shown and shown(defaults[key])))
+    field:SetCallback("OnValueChanged", function(_, _, v)
+        values[key] = v
+        field:SetChanged(changedText(key, shown and shown(defaults[key])))
+    end)
+end
+
+local function toggle(parent, key, label, o)
+    o = o or {}
+    local f = AceGUI:Create("HekiliKitToggle")
+    f:SetLabel(text(label))
+    f:SetTooltip("What this does to the recommendations: " .. label .. ".", "Default: " .. tostring(o.default or false))
+    bind(f, key, o.default or false, nil, o.start)
+    f:SetAdvanced(o.advanced)
+    f:SetDisabled(o.disabled)
+    if o.style then
+        f:SetStyle(o.style)
+    end
+    parent:AddChild(f)
+    return f
+end
+
+local function slider(parent, key, label, o)
+    local f = AceGUI:Create("HekiliKitSlider")
+    f:SetLabel(text(label))
+    f:SetSliderValues(o.min, o.max, o.step)
+    f:SetUnit(o.unit)
+    f:SetTooltip("A number the priority compares with.", "Default: " .. K.FormatValue(o.default, o.step, o.unit))
+    bind(f, key, o.default, function(v)
+        return K.FormatValue(v, o.step, o.unit)
+    end, o.start)
+    f:SetAdvanced(o.advanced)
+    f:SetDisabled(o.disabled)
+    if o.style then
+        f:SetStyle(o.style)
+    end
+    parent:AddChild(f)
+    return f
+end
+
+local function choice(parent, key, label, list, order, o)
+    o = o or {}
+    local f = AceGUI:Create("HekiliKitChoice")
+    f:SetLabel(text(label))
+    f:SetList(list, order)
+    f:SetTooltip("Pick one.", "Default: " .. tostring(list[o.default]))
+    bind(f, key, o.default, function(v)
+        return list[v]
+    end, o.start)
+    f:SetAdvanced(o.advanced)
+    f:SetDisabled(o.disabled)
+    parent:AddChild(f)
+    return f
+end
+
+local function card(page, title, blurb, style)
+    local c = AceGUI:Create("HekiliKitCard")
+    c:SetTitle(title)
+    c:SetBlurb(blurb)
+    if style then
+        c:SetStyle(style)
+    end
+    page:AddChild(c)
+    return c
+end
+
+local function label(parent, s, o)
+    local t = AceGUI:Create("HekiliKitText")
+    t:SetText(s)
+    if o and o.color then
+        t:SetColor(o.color)
+    end
+    if o and o.style then
+        t:SetStyle(o.style)
+    end
+    parent:AddChild(t)
+    return t
+end
+
+local function button(parent, s, o)
+    local b = AceGUI:Create("HekiliKitButton")
+    b:SetText(s)
+    if o and o.style then
+        b:SetStyle(o.style)
+    end
+    if o and o.disabled then
+        b:SetDisabled(true)
+    end
+    parent:AddChild(b)
+    return b
+end
+
+local build -- forward: the header's advanced switch rebuilds
+
+--- The gallery's content on `page` (released and built again on each call).
+local function content(page)
+    local spells, item = samples()
+    local s1, s2, s3 = spells[1], spells[2], spells[3]
+
+    -- the header row: a choice in the left slot, a toggle in the right one
+    local head = AceGUI:Create("HekiliKitRow")
+    page:AddChild(head)
+    local order = { "a", "b", "c" }
+    choice(
+        head,
+        "priority",
+        "Priority",
+        { a = spellTok(s1) .. " First", b = spellTok(s2) .. " Second", c = "Third" },
+        order,
+        { default = "a" }
+    )
+    local adv = toggle(head, "advanced", "Show advanced settings", { default = true })
+    adv:SetCallback("OnValueChanged", function(_, _, v) -- a structure change: the page is built again
+        values.advanced, state.advanced = v, v
+        build()
+    end)
+
+    local c = card(page, "Toggles", "Every toggle state; the action slot holds a reset button.")
+    local reset = AceGUI:Create("HekiliKitButton")
+    reset:SetText("Reset to defaults")
+    reset:SetCallback("OnClick", function()
+        for k in pairs(values) do
+            if k ~= "advanced" then
+                values[k] = defaults[k]
+            end
+        end
+        build()
+    end)
+    c:SetAction(reset)
+    toggle(c, "t_plain", "Plain toggle")
+    toggle(c, "t_changed", "Changed toggle", { default = true, start = false })
+    toggle(c, "t_spell", "Use " .. spellTok(s1))
+    toggle(c, "t_missing", "Not loaded {spell:" .. UNKNOWN_ID .. "}")
+    toggle(c, "t_disabled", "Disabled toggle", { disabled = true })
+    if state.advanced then
+        toggle(c, "t_adv", "Advanced toggle", { advanced = true })
+    end
+
+    c = card(page, "Sliders", "The compact row: label, slider and value; the label goes above when the row is narrow.")
+    slider(c, "s_plain", "Percent", { min = 0, max = 100, step = 1, unit = "%", default = 40 })
+    slider(c, "s_changed", "Seconds", { min = 0, max = 5, step = 0.1, unit = " s", default = 1.5, start = 2.3 })
+    slider(c, "s_disabled", "Disabled slider", { min = 0, max = 10, step = 1, default = 3, disabled = true })
+    if state.advanced then
+        slider(c, "s_adv", "Advanced " .. spellTok(s2), { min = 1, max = 5, step = 1, default = 2, advanced = true })
+    end
+    slider(
+        c,
+        "s_full",
+        "A slider spanning the card",
+        { min = 0, max = 1, step = 0.05, default = 0.5, style = { span = "full" } }
+    )
+
+    c = card(page, "Choices", "The stock drop-down inside a kit field; entries show icon and name.")
+    local list = { a = spellTok(s1), b = spellTok(s2), c = spellTok(s3), x = "Not loaded {spell:" .. UNKNOWN_ID .. "}" }
+    local lorder = { "a", "b", "c", "x" }
+    choice(c, "c_plain", "Choice", list, lorder, { default = "a" })
+    choice(c, "c_changed", "Changed choice", list, lorder, { default = "b", start = "c" })
+    choice(c, "c_disabled", "Disabled choice", list, lorder, { default = "a", disabled = true })
+    if state.advanced then
+        choice(c, "c_adv", "Advanced choice", list, lorder, { default = "c", advanced = true })
+    end
+
+    c = card(page, "Text, divider, button", "Three columns; a divider and a text spanning the card.", { columns = 3 })
+    label(c, text("Spell: " .. spellTok(s1)))
+    label(c, text(item and ("Item: {item:" .. item .. "}") or "Item: (no item in this class's registry)"))
+    label(c, "Not loaded: {item:" .. UNKNOWN_ID .. "}", { color = "dim" })
+    local d = AceGUI:Create("HekiliKitDivider")
+    d:SetStyle({ span = "full" })
+    c:AddChild(d)
+    button(c, "Button")
+    button(c, "Disabled button", { disabled = true })
+    label(
+        c,
+        text("A text spanning all three columns, in the dim colour."),
+        { color = "dim", style = { span = "full" } }
+    )
+
+    c = card(page, "Stack row", "A wrapping row stack; the middle child grows.", {
+        layout = "stack",
+        direction = "row",
+        wrap = true,
+        align = "center",
+    })
+    button(c, "One")
+    button(c, "Grows", { style = { grow = 1 } })
+    button(c, "Three")
+    label(c, text("A label in the row"))
+
+    c = card(page, "Grid by width", "Columns at least 200 wide: drag the page width to see them reflow.", {
+        columns = { minWidth = 200 },
+    })
+    for i = 1, 5 do
+        toggle(c, "g" .. i, "Cell " .. i)
+    end
+end
+
+-- the stock widgets' and the kit's constructions so far (a pool leak shows as a count that keeps climbing)
+local STOCK = { "Dropdown", "EditBox" }
+local function counts()
+    local t, n = {}, 0
+    for name, v in pairs(K.created) do
+        t[name] = v
+        n = n + v
+    end
+    for _, name in ipairs(STOCK) do
+        t[name] = AceGUI:GetWidgetCount(name)
+        n = n + t[name]
+    end
+    return t, n
+end
+
+local function live()
+    local n = 0
+    for _, v in pairs(K.live) do
+        n = n + v
+    end
+    return n
+end
+
+--- Builds the gallery page again; returns the milliseconds the build and layout took.
+function build()
+    local page = gallery and gallery.page
+    if not page then
+        return 0
+    end
+    local t0 = debugprofilestop()
+    page:PauseLayout() -- one layout for the whole tree, not one per child (review 3.1 consequence 4)
+    page:ReleaseChildren()
+    content(page)
+    page:ResumeLayout()
+    page:DoLayout()
+    local ms = debugprofilestop() - t0
+    gallery.readout:SetText(
+        format("build + layout %.1f ms, %d kit controls live, page %d wide", ms, live(), state.width)
+    )
+    return ms
+end
+
+--- Builds and releases the page `n` times, alternating long and short text; reports the time and whether the pools
+--- stopped growing (the second half of the soak must construct nothing new).
+local function soak(n)
+    local long = state.long
+    local total, half = 0, nil
+    for i = 1, n do
+        state.long = i % 2 == 0
+        total = total + build()
+        if i == 2 then
+            half = select(2, counts())
+        end
+    end
+    state.long = long
+    build()
+    local _, after = counts()
+    gallery.readout:SetText(
+        format(
+            "soak %d: %.1f ms a build; constructed after the first two builds: %d (0 = pools hold); %d kit controls live",
+            n,
+            total / n,
+            after - (half or after),
+            live()
+        )
+    )
+end
+
+--- Opens the gallery (one window; `/hek uikit` again shows it).
+function K.OpenGallery()
+    if gallery then
+        gallery.frame:Show()
+        return
+    end
+    local f = AceGUI:Create("Frame")
+    f:SetTitle("Hekili UI kit gallery")
+    f:SetStatusText("Developer page: every kit control in every state.")
+    f:SetLayout("Flow")
+    f:SetWidth(1000)
+    f:SetHeight(760)
+    f:SetCallback("OnClose", function(w)
+        gallery = nil
+        AceGUI:Release(w)
+    end)
+
+    local width = AceGUI:Create("Slider")
+    width:SetLabel("Page width")
+    width:SetSliderValues(200, 940, 10)
+    width:SetValue(state.width)
+    width:SetWidth(260)
+    f:AddChild(width)
+
+    local outlines = AceGUI:Create("CheckBox")
+    outlines:SetLabel("Outlines")
+    outlines:SetValue(K.outlines)
+    outlines:SetWidth(110)
+    f:AddChild(outlines)
+
+    local long = AceGUI:Create("CheckBox")
+    long:SetLabel("Long text")
+    long:SetValue(state.long)
+    long:SetWidth(110)
+    f:AddChild(long)
+
+    local rebuild = AceGUI:Create("Button")
+    rebuild:SetText("Rebuild")
+    rebuild:SetWidth(100)
+    f:AddChild(rebuild)
+
+    local soakButton = AceGUI:Create("Button")
+    soakButton:SetText("Soak x50")
+    soakButton:SetWidth(110)
+    f:AddChild(soakButton)
+
+    local readout = AceGUI:Create("Label")
+    readout:SetFullWidth(true)
+    f:AddChild(readout)
+
+    local scroll = AceGUI:Create("ScrollFrame")
+    scroll:SetLayout("List")
+    scroll:SetFullWidth(true)
+    scroll:SetFullHeight(true)
+    f:AddChild(scroll)
+
+    local page = AceGUI:Create("HekiliKitPage")
+    scroll:AddChild(page)
+    gallery = { frame = f, page = page, readout = readout }
+
+    width:SetCallback("OnValueChanged", function(_, _, v) -- a resize only lays out again, never rebuilds (review L7)
+        state.width = v
+        page:SetWidth(v)
+        scroll:DoLayout()
+    end)
+    outlines:SetCallback("OnValueChanged", function(_, _, v)
+        K.outlines = v and true or false
+        K.RelayoutAll()
+    end)
+    long:SetCallback("OnValueChanged", function(_, _, v)
+        state.long = v and true or false
+        build()
+    end)
+    rebuild:SetCallback("OnClick", function()
+        build()
+    end)
+    soakButton:SetCallback("OnClick", function()
+        soak(50)
+    end)
+
+    page:SetWidth(state.width)
+    build()
+end
+
+-- tests and the soak spec
+K.GalleryBuild, K.GallerySoak = function()
+    return build()
+end, function(n)
+    return soak(n)
+end
+K.GalleryClose = function()
+    if gallery then
+        gallery.frame:Fire("OnClose")
+    end
+end

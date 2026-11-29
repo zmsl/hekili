@@ -8,7 +8,8 @@ local addon, ns = ...
 local K = ns.UIKit or {}
 ns.UIKit = K
 
-local tonumber, tostring, gsub, next, pairs, ipairs, select = tonumber, tostring, string.gsub, next, pairs, ipairs, select
+local tonumber, tostring, gsub, next, pairs, ipairs, select =
+    tonumber, tostring, string.gsub, next, pairs, ipairs, select
 
 --- `text` with its tokens resolved by `lookup.spell(id)` / `lookup.item(id)` (markup, or nil when the client has not
 --- loaded that id: the id is shown and `missing` is true). Malformed tokens, other kinds and id 0 stay as written.
@@ -113,8 +114,8 @@ K.gameLookup = game
 --- once the client has it.
 function K.Resolve(text, control)
     local s, missing = K.ResolveText(text, game)
-    if control then
-        waiting[control] = missing or nil
+    if control and missing then
+        waiting[control] = true -- cleared when the data arrives (a control may resolve several texts)
     end
     return s, missing
 end

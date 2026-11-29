@@ -231,6 +231,7 @@ local NUM = {
     GetNumRegions = 0,
     GetNumChildren = 0,
     GetStringWidth = 10,
+    GetUnboundedStringWidth = 10,
     GetStringHeight = 10,
     GetCenter = 0,
     GetEffectiveAlpha = 1,
@@ -413,7 +414,10 @@ function M.new(o)
     local function stub(name)
         return setmetatable({ __stub = name or "?" }, stubMT)
     end
-    local function frame(kind, name, parent)
+    local frame
+    -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
+    local TEMPLATE_PARTS = { UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" } }
+    function frame(kind, name, parent, template)
         local f = stub(kind)
         rawset(f, "__name", name)
         rawset(f, "__parent", parent)
@@ -421,6 +425,9 @@ function M.new(o)
         rawset(f, "__scripts", {})
         if name then
             env[name] = f
+            for _, part in ipairs(TEMPLATE_PARTS[template] or {}) do
+                frame("Region", name .. part, f)
+            end
         end
         H.frames[#H.frames + 1] = f
         return f
@@ -489,6 +496,7 @@ function M.new(o)
         return rawget(self, "__parent")
     end
     methods.GetChildren, methods.GetRegions, methods.GetAttribute, methods.GetScript = nil, nil, nil, nil
+    function methods.GetChildren() end -- no child frames (a stub child would recurse: AceGUI Dropdown's fixlevels)
     function methods.RegisterEvent(self, e)
         self.__events[e] = true
         return true

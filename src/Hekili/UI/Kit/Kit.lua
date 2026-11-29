@@ -1,0 +1,466 @@
+local _, ns = ...
+-- UI/Kit/Kit.lua (UI kit core, lane B): the applier and the machinery every kit control shares. Kit containers are
+-- bare frames (review L2: never InlineGroup/SimpleGroup/TabGroup, whose hidden spacing no style can reach), registered
+-- with AceGUI through its public surface only (RegisterAsContainer/RegisterAsWidget, RegisterLayout). One layout owner:
+-- only the root kit control (the top one, whose parent is not a kit control) solves and applies the whole tree, in one
+-- synchronous pass: widths top-down, heights measured at the width each control got (Measure), then positions; an inner
+-- container's own layout calls only ask the root. The root reports its height to its AceGUI parent (width in, height
+-- out: the host contract, review 3.1) and asks that parent to lay out again when its height changes later.
+-- Plain frames only (review 3.3): no secure template, no protected call, so the kit works with the options open in
+-- combat. Nothing here reads game state but the pixel size (PixelUtil) and the UI scale event.
+
+local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
+local Facade = ns.Facade
+local CreateFrame = Facade.CreateFrame
+local PixelUtil, UIParent, GameTooltip = PixelUtil, UIParent, GameTooltip
+
+local type, pairs, ipairs, next, select, max = type, pairs, ipairs, next, select, math.max
+local geterrorhandler = geterrorhandler
+local Solve = K.Solve
+
+K.outlines = false -- the gallery's outlines switch (developer only)
+K.px = nil -- UI units per screen pixel during the current layout pass
+local roots = setmetatable({}, { __mode = "k" }) -- the live roots: re-laid on a UI scale change
+K.created, K.live = {}, {} -- per kit type: frames built, and widgets acquired and not released (the gallery's soak)
+
+--- UI units per screen pixel at `frame`'s scale (nil when the client gives no usable number).
+function K.PixelSize(frame)
+    local f = PixelUtil and PixelUtil.GetPixelToUIUnitFactor and PixelUtil.GetPixelToUIUnitFactor()
+    local s = frame and frame:GetEffectiveScale()
+    if type(f) == "number" and type(s) == "number" and f > 0 and s > 0 then
+        return f / s
+    end
+end
+
+--- Marks `w` and its kit ancestors stale and lays the tree out again from its root, unless the root is paused, already
+--- laying out, or has no width yet (it lays out when the host gives it one).
+function K.RequestLayout(w)
+    w.dirty = true
+    local root = w
+    while root.parent and root.parent.kit do
+        root = root.parent
+        root.dirty = true
+    end
+    if root.LayoutPaused or root.inLayout or not root.layoutWidth then
+        return
+    end
+    root:Relayout(true)
+end
+
+--- Marks every kit control under `w` stale (an outlines switch, a UI scale change, the long-text switch).
+function K.MarkAll(w)
+    w.dirty = true
+    for _, c in ipairs(w.children or {}) do
+        if c.kit then
+            K.MarkAll(c)
+        end
+    end
+    if w.action then
+        K.MarkAll(w.action)
+    end
+end
+
+--- Lays every live root out again (after K.MarkAll).
+function K.RelayoutAll()
+    for root in pairs(roots) do
+        K.MarkAll(root)
+        root:Relayout(true)
+    end
+end
+
+AceGUI:RegisterLayout("HekiliKit", function(content)
+    local w = content.obj
+    if w and w.kit then
+        K.RequestLayout(w)
+    end
+end)
+
+-- Textures --------------------------------------------------------------------------------------------------------
+
+local function colorTexture(frame, layer, sub)
+    local t = frame:CreateTexture(nil, layer, nil, sub)
+    t:Hide()
+    return t
+end
+
+local function setColor(t, token, alpha)
+    local c = K.Color(token) or K.Color("text")
+    t:SetColorTexture(c[1], c[2], c[3], alpha or 1)
+end
+
+-- Four edge textures `size` units thick around (0, 0, w, h) of the frame (review L6: exact pixels, no backdrop).
+local function drawEdges(frame, edges, w, h, size, color, alpha, inset)
+    inset = inset or 0
+    for i = 1, 4 do
+        local t = edges[i]
+        if not t then
+            t = colorTexture(frame, "BORDER")
+            edges[i] = t
+        end
+        setColor(t, color, alpha)
+        t:ClearAllPoints()
+        t:Show()
+    end
+    local l, r, top, b = inset, w - inset, inset, h - inset
+    edges[1]:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -top) -- top
+    edges[1]:SetSize(max(0, r - l), size)
+    edges[2]:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -(b - size)) -- bottom
+    edges[2]:SetSize(max(0, r - l), size)
+    edges[3]:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -top) -- left
+    edges[3]:SetSize(size, max(0, b - top))
+    edges[4]:SetPoint("TOPLEFT", frame, "TOPLEFT", r - size, -top) -- right
+    edges[4]:SetSize(size, max(0, b - top))
+end
+
+local function hideEdges(edges)
+    for i = 1, 4 do
+        if edges[i] then
+            edges[i]:Hide()
+        end
+    end
+end
+
+-- The base every kit control shares -------------------------------------------------------------------------------
+
+local Base = {}
+K.Base = Base
+
+--- A new style from the control type's defaults and `override` (validated: a bad key raises).
+function Base:SetStyle(override)
+    self.style = override and K.MergeStyle(self.defaultStyle, override) or self.baseStyle
+    K.RequestLayout(self)
+end
+
+-- AceGUI:Create resets every container to its "List" layout; a kit control keeps the kit's.
+function Base:SetLayout()
+    self.LayoutFunc = AceGUI:GetLayout("HekiliKit")
+end
+
+--- The control's height at `w`, cached until it is marked stale or asked at another width.
+function Base:CachedMeasure(w)
+    if self.dirty or self.mw ~= w then
+        self.mh = self:Measure(w)
+        self.mw, self.dirty = w, false
+    end
+    return self.mh
+end
+
+function Base:Measure()
+    return 0
+end
+
+function Base:MinWidth()
+    return 0
+end
+
+--- Sizes the frame to (w, h) and lays out what is inside it.
+function Base:KitPlace(w, h)
+    local f = self.frame
+    f:SetSize(w, h)
+    f.width, f.height = w, h
+    self:Arrange(w, h)
+    self:DrawOutline(w, h)
+end
+
+function Base:Arrange() end
+
+local OUTLINE = { container = "link", field = "advanced", widget = "gold" }
+
+--- The gallery's outlines: each control's box, its padding box, and its type name.
+function Base:DrawOutline(w, h)
+    local o = self.outline
+    if not K.outlines then
+        if o then
+            hideEdges(o.box)
+            hideEdges(o.pad)
+            o.name:Hide()
+        end
+        return
+    end
+    if not o then
+        o = { box = {}, pad = {}, name = self.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") }
+        self.outline = o
+    end
+    local px = K.px or 1
+    drawEdges(self.frame, o.box, w, h, px, OUTLINE[self.kitKind] or "gold", 0.9)
+    local s = self.style
+    local pt = s and s.padding and K.Edges(s.padding)
+    if pt and (pt[1] > 0 or pt[2] > 0) then
+        drawEdges(self.frame, o.pad, w, h, px, "dim", 0.6, K.Space(pt[1]))
+    else
+        hideEdges(o.pad)
+    end
+    o.name:SetText(self.type)
+    o.name:SetTextColor(1, 1, 1, 0.8)
+    o.name:ClearAllPoints()
+    o.name:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -1, 1)
+    o.name:Show()
+end
+
+--- The root's whole pass: measure at the host's width, place, then report the height.
+local function layoutPass(self)
+    local w = self.layoutWidth
+    K.px = K.PixelSize(self.frame)
+    local h = self:CachedMeasure(w)
+    self:Arrange(w, h)
+    self:DrawOutline(w, h)
+    return h
+end
+
+function Base:Relayout(notify)
+    if self.inLayout or not self.layoutWidth then
+        return
+    end
+    self.inLayout = true
+    local ok, h = pcall(layoutPass, self)
+    self.inLayout = false
+    if not ok then
+        geterrorhandler()(h)
+        return
+    end
+    if h ~= self.lastH then
+        self.lastH = h
+        self.frame:SetHeight(h)
+        self.frame.height = h
+        local p = self.parent
+        if notify and p and not p.kit and p.DoLayout then
+            p:DoLayout() -- the host's own layout reads the new height (review 3.1 consequence 2)
+        end
+    end
+end
+
+--- AceGUI's SetWidth hook: a root lays its tree out at once (in one pass, before the host reads its height);
+--- a control inside a kit container ignores it (its root placed it).
+function Base:OnWidthSet(width)
+    if self.parent and self.parent.kit then
+        return
+    end
+    roots[self] = true
+    if width ~= self.layoutWidth or self.dirty then
+        self.layoutWidth = width
+        self:Relayout(false)
+    end
+end
+
+function Base:OnHeightSet() end
+
+--- The reset every kit control runs on acquire (AceGUI's Release clears only userdata, callbacks and sizes: review 3.2).
+function Base:KitAcquire()
+    K.live[self.type] = (K.live[self.type] or 0) + 1
+    self.style = self.baseStyle
+    self.dirty, self.mw, self.mh = true, nil, nil
+    self.layoutWidth, self.lastH, self.inLayout, self.solvedW = nil, nil, false, nil
+    self.LayoutPaused = nil
+    if self.outline then
+        hideEdges(self.outline.box)
+        hideEdges(self.outline.pad)
+        self.outline.name:Hide()
+    end
+    self.frame:SetAlpha(1)
+end
+
+function Base:KitRelease()
+    K.live[self.type] = (K.live[self.type] or 0) - 1
+    roots[self] = nil
+    K.Unwait(self)
+    if GameTooltip:GetOwner() == self.frame then
+        GameTooltip:Hide()
+    end
+end
+
+-- Containers ------------------------------------------------------------------------------------------------------
+
+local Container = {}
+K.Container = Container
+
+-- The solver's view of a child: a kit control measures itself; a stock AceGUI widget is an adapter (its frame's height,
+-- its own width as the natural width).
+local function kidEntry(c)
+    local e = c.kitEntry
+    if not e then
+        e = {}
+        e.measure = function(w)
+            if c.kit then
+                return c:CachedMeasure(w)
+            end
+            return c.frame.height or c.frame:GetHeight() or 0
+        end
+        c.kitEntry = e
+    end
+    e.style = c.kit and c.style or nil
+    e.width = c.kit and c:MinWidth() or (type(c.width) == "number" and c.width or c.frame.width or 0)
+    return e
+end
+
+--- The children the solver lays out (a card's action slot is drawn by the card itself).
+function Container:LayoutKids()
+    local kids, n = self.kids, 0
+    for _, c in ipairs(self.children) do
+        if c ~= self.action then
+            n = n + 1
+            kids[n] = kidEntry(c)
+            self.kidWidgets[n] = c
+        end
+    end
+    for i = n + 1, #kids do
+        kids[i], self.kidWidgets[i] = nil, nil
+    end
+    return kids
+end
+
+function Container:Measure(w)
+    local _, h = Solve(self.style, w, self:LayoutKids(), self.rects, K.px)
+    self.solvedW = w
+    return h
+end
+
+--- The natural width: a row's children side by side, a column's or a grid's widest child, plus padding and border.
+function Container:MinWidth()
+    local s, kids = self.style, self:LayoutKids()
+    local pt = K.Edges(s.padding, self.edgeScratch)
+    local bw = s.border and s.border.size or 0
+    local gap = type(s.gap) == "table" and K.Space(s.gap.column) or K.Space(s.gap)
+    local sum, widest = 0, 0
+    for i, e in ipairs(kids) do
+        sum = sum + e.width + (i > 1 and gap or 0)
+        widest = max(widest, e.width)
+    end
+    local inner = (s.layout ~= "grid" and s.direction == "row") and sum or widest
+    return inner + pt[2] + pt[4] + 2 * bw
+end
+
+--- Places each child on its rectangle (shifted down by `dy`, a card's header) and draws the box.
+function Container:ArrangeKids(w, h, dy)
+    if self.solvedW ~= w or self.dirty then
+        self:Measure(w)
+    end
+    local content = self.content
+    for i, c in ipairs(self.kidWidgets) do
+        local r = self.rects[i]
+        local f = c.frame
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", content, "TOPLEFT", r.x, -(r.y + (dy or 0)))
+        if c.kit then
+            c:KitPlace(r.w, r.h)
+        else
+            c:SetWidth(r.w)
+        end
+    end
+    self:DrawBox(w, h)
+end
+
+function Container:Arrange(w, h)
+    self:ArrangeKids(w, h, 0)
+end
+
+--- The style's background and border (four textures, `size` pixels, at least one pixel).
+function Container:DrawBox(w, h)
+    local s = self.style
+    if s.background then
+        local bg = self.bg
+        if not bg then
+            bg = colorTexture(self.frame, "BACKGROUND")
+            self.bg = bg
+        end
+        setColor(bg, s.background)
+        bg:ClearAllPoints()
+        bg:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
+        bg:SetSize(w, h)
+        bg:Show()
+    elseif self.bg then
+        self.bg:Hide()
+    end
+    local b = s.border
+    if b and b.size > 0 then
+        local px = K.px or 1
+        drawEdges(self.frame, self.edges, w, h, max(px, b.size * px), b.color, 1)
+    else
+        hideEdges(self.edges)
+    end
+end
+
+function Container:PauseLayout()
+    self.LayoutPaused = true
+end
+
+function Container:ResumeLayout()
+    self.LayoutPaused = nil
+end
+
+-- Construction ----------------------------------------------------------------------------------------------------
+
+local function mixin(widget, ...)
+    for i = 1, select("#", ...) do
+        for k, v in pairs((select(i, ...))) do
+            widget[k] = v
+        end
+    end
+end
+
+--- A kit container on a bare frame: `kind` "container" or "field", `defaultStyle` its type's style, `methods` its own.
+function K.NewContainer(typeName, kind, defaultStyle, methods)
+    K.created[typeName] = (K.created[typeName] or 0) + 1
+    local frame = CreateFrame("Frame", nil, UIParent)
+    frame:Hide()
+    local widget = {
+        type = typeName,
+        kit = true,
+        kitKind = kind,
+        frame = frame,
+        content = frame,
+        defaultStyle = defaultStyle,
+        baseStyle = K.MergeStyle(defaultStyle),
+        rects = {},
+        kids = {},
+        kidWidgets = {},
+        edges = {},
+        edgeScratch = {},
+    }
+    mixin(widget, Base, Container, methods)
+    AceGUI:RegisterAsContainer(widget)
+    return widget
+end
+
+--- A kit leaf widget (text, divider) on a bare frame.
+function K.NewWidget(typeName, defaultStyle, methods)
+    K.created[typeName] = (K.created[typeName] or 0) + 1
+    local frame = CreateFrame("Frame", nil, UIParent)
+    frame:Hide()
+    local widget = {
+        type = typeName,
+        kit = true,
+        kitKind = "widget",
+        frame = frame,
+        defaultStyle = defaultStyle,
+        baseStyle = K.MergeStyle(defaultStyle),
+    }
+    mixin(widget, Base, methods)
+    AceGUI:RegisterAsWidget(widget)
+    return widget
+end
+
+-- A hidden font string for natural widths (a button's text) -------------------------------------------------------
+
+local measurer
+--- The width `text` takes in `font` (one line, unbounded).
+function K.TextWidth(text, font)
+    if not measurer then
+        local f = CreateFrame("Frame", nil, UIParent)
+        f:Hide()
+        measurer = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    end
+    measurer:SetFontObject(font or "GameFontNormal")
+    measurer:SetText(text or "")
+    return measurer:GetUnboundedStringWidth()
+end
+
+-- UI scale: re-lay every live root (review L6) ----------------------------------------------------------------------
+
+local scale = CreateFrame("Frame")
+scale:RegisterEvent("UI_SCALE_CHANGED")
+scale:SetScript("OnEvent", function()
+    if next(roots) then
+        K.RelayoutAll()
+    end
+end)

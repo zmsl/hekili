@@ -94,12 +94,20 @@ describe("the UI kit solver: grid", function()
         )
         assert.are.same({ 13, 13, 174, 20 }, rect(out[1]))
         assert.are.equal(1 + 8 + 4 + 20 + 4 + 8 + 1, h)
-        out = solve({ layout = "grid", columns = 1, padding = { 1, 2, 3, 4 } }, 100, { box(10, 0, { margin = { 5, 6, 7, 8 } }) })
+        out = solve(
+            { layout = "grid", columns = 1, padding = { 1, 2, 3, 4 } },
+            100,
+            { box(10, 0, { margin = { 5, 6, 7, 8 } }) }
+        )
         assert.are.same({ 12, 6, 80, 10 }, rect(out[1]))
     end)
 
     it("fits as many columns as { minWidth } allows, at least one", function()
-        local out = solve({ layout = "grid", columns = { minWidth = 140 }, gap = 10 }, 300, { box(10), box(10), box(10) })
+        local out = solve(
+            { layout = "grid", columns = { minWidth = 140 }, gap = 10 },
+            300,
+            { box(10), box(10), box(10) }
+        )
         assert.are.same({ 0, 0, 145, 10 }, rect(out[1]))
         assert.are.same({ 155, 0, 145, 10 }, rect(out[2]))
         assert.are.same({ 0, 20, 145, 10 }, rect(out[3]))
@@ -122,8 +130,13 @@ describe("the UI kit solver: grid", function()
     end)
 
     it("caps the content at maxWidth", function()
-        local out, h, used = {}, nil, nil
-        _, h, used = K.Solve(K.MergeStyle(nil, { layout = "grid", columns = 2, maxWidth = 600 }), 1000, { box(10), box(10) }, out)
+        local out = {}
+        local _, _, used = K.Solve(
+            K.MergeStyle(nil, { layout = "grid", columns = 2, maxWidth = 600 }),
+            1000,
+            { box(10), box(10) },
+            out
+        )
         assert.are.equal(600, used)
         assert.are.same({ 300, 0, 300, 10 }, rect(out[2]))
     end)
@@ -200,7 +213,11 @@ describe("the UI kit solver: stack", function()
     end)
 
     it("measures a long label in a row at the width it gets", function()
-        local out, h = solve({ layout = "stack", direction = "row", gap = 10 }, 210, { label(100, { grow = 1 }), box(20, 100) })
+        local out, h = solve(
+            { layout = "stack", direction = "row", gap = 10 },
+            210,
+            { label(100, { grow = 1 }), box(20, 100) }
+        )
         assert.are.same({ 0, 0 }, { out[1].x, out[1].y })
         assert.is_true(out[1].w < 210 and out[1].w > 0)
         assert.are.equal(h, out[1].h)
@@ -208,7 +225,11 @@ describe("the UI kit solver: stack", function()
     end)
 
     it("survives width 0", function()
-        local out, h = solve({ layout = "stack", direction = "row", justify = "between", gap = 4 }, 0, { box(10, 40), box(10) })
+        local out, h = solve(
+            { layout = "stack", direction = "row", justify = "between", gap = 4 },
+            0,
+            { box(10, 40), box(10) }
+        )
         assert.are.equal(0, out[1].w)
         assert.are.equal(10, h)
     end)
@@ -222,7 +243,12 @@ describe("the UI kit solver: pixel rounding", function()
 
     it("puts every edge on the pixel grid and keeps neighbours flush", function()
         local px = 0.7111 -- a 1080p screen at UI scale 1.0: 768 / 1080
-        local out, h = solve({ layout = "grid", columns = 3, gap = 5, padding = 3 }, 101, { box(10.3), box(9), box(9), box(9) }, px)
+        local out, h = solve(
+            { layout = "grid", columns = 3, gap = 5, padding = 3 },
+            101,
+            { box(10.3), box(9), box(9), box(9) },
+            px
+        )
         for i = 1, 4 do
             local r = out[i]
             assert.is_true(onGrid(r.x, px) and onGrid(r.y, px) and onGrid(r.x + r.w, px) and onGrid(r.y + r.h, px), i)

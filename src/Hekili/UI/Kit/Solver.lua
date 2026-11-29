@@ -11,7 +11,8 @@ local _, ns = ...
 local K = ns.UIKit or {}
 ns.UIKit = K
 
-local type, tonumber, floor, ceil, max, min, abs, format = type, tonumber, math.floor, math.ceil, math.max, math.min, math.abs, string.format
+local type, tonumber, floor, ceil, max, min, abs, format =
+    type, tonumber, math.floor, math.ceil, math.max, math.min, math.abs, string.format
 
 --- v on the pixel grid (nearest).
 function K.Snap(v, px)
