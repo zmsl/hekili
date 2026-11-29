@@ -111,6 +111,9 @@ local gainE, gainL, gainH, gainPin = 0, 0, 0, 0
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
 local ticketless = false -- true while a cast with no ticket (expects none, L1848) runs its `now`
 local ptEnd = false -- that `now` gained the point fact's slot: run() ends the fact once the `now` returns
+-- the slot run()'s emptied test reads and its top before the `now`: the ability's `spend` slot, else (0) the first slot
+-- its `now` spends (a stance swap's rage: no `spend`, review I1); -1 outside run's `now`
+local emptyR, emptyTop = -1, 0
 local undoJ, undoE, undoAp, undoSt = {}, {}, {}, {}
 for k = 1, UNDO do
     undoJ[k], undoE[k], undoAp[k], undoSt[k] = 0, 0, 0, 0
@@ -456,6 +459,9 @@ local function shift(n, resource, spread)
         if v0 >= 0 and v0 < R.max[r] then
             ptA, ptT, ptR, ptV0, ptSwap, ptGo, ptVT = curA, undoT, r, v0, I.curSwapN, 0, -1
         end
+    end
+    if n < 0 and emptyR == 0 then
+        emptyR, emptyTop = r, R.hi0[r]
     end
     if not (onUs and I.res.bandOn[r]) then -- a hit's row on us trails what it gave: a live band has it (owner L1723)
         if n > 0 and type(spread) == "number" and spread > 0 then
@@ -1057,13 +1063,14 @@ local function run(o, t)
         pinned = I.CastSlot(a, o.t)
         local s, R = A.slot[a], I.res
         local e, l, h = R.est0[s], R.lo0[s], R.hi0[s] -- nil with no slot (s 0): not read
-        local top = s > 0 and R.hi0[s] or 0
+        emptyR, emptyTop = s, s > 0 and R.hi0[s] or 0
         journal, ticketless = own, not own
         call(A.now[a], a, t)
         journal, ticketless = true, false
-        if top > 0 and R.hi0[s] <= 0 then -- the `now` spent the whole pool (L1793): a swing before it was in it
-            I.Emptied(s, o.t)
+        if emptyTop > 0 and R.hi0[emptyR] <= 0 then -- the `now` spent the whole pool (L1793): a swing before it was in it
+            I.Emptied(emptyR, o.t)
         end
+        emptyR = -1
         pinned = 0
         if s > 0 and own then -- the belief's own numbers (never a secret)
             local de, dl, dh = e - R.est0[s], l - R.lo0[s], h - R.hi0[s]
