@@ -51,7 +51,13 @@ return {
     },
     ["expressions-time-to-die"] = {
         collector = "expressions",
-        keys = { "fight_remains", "target.time_to_die", "target.time_to_pct_<N>" },
+        keys = {
+            "fight_remains",
+            "fight_remains_known",
+            "target.time_to_die",
+            "target.ttd_known",
+            "target.time_to_pct_<N>",
+        },
         headers = EXPRESSION_HEADERS,
     },
 

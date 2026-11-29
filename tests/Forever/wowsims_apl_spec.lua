@@ -4945,4 +4945,74 @@ describe("L1902: target-bound remaining time", function()
             }, tctx())
         end, "CN25: variable Big reads remainingTime that its readers classify differently (L1902)")
     end)
+
+    -- X2 (L1885 D5): a long-fight claim (the time left against a constant above 60 s) waits for a known time to die,
+    -- the known term the occurrence's own (fight or target); unknown reads it false. A claim of 60 s or less, a `<`/`<=`,
+    -- `!(rt>N)` and a non-constant side are as before; so is every claim of a line the guard would leave no path while
+    -- the time is unknown (library-off identity).
+    it("X2: a long-fight claim waits for a known time to die, in every spelling", function()
+        local mana = cmp("OpLt", { currentManaPercent = {} }, const("40%"))
+        local text = apl.translate({
+            priorityList = {
+                cast(200, OR(AND(cmp("OpGt", rt, const("380s")), mana), AND(mana, cmp("OpGt", rt, const("30s"))))),
+                cast(200, OR(mana, cmp("OpGe", rt, const("61")))),
+                cast(200, OR(mana, cmp("OpLt", const("61"), rt))),
+                cast(200, OR(mana, cmp("OpLe", const("61"), rt))),
+                cast(200, OR(mana, NOT(cmp("OpLe", rt, const("61"))))),
+                cast(200, OR(mana, NOT(cmp("OpLt", rt, const("61"))))),
+                cast(200, OR(mana, NOT(cmp("OpGt", rt, const("61"))))), -- a short claim: as before
+                cast(200, OR(mana, cmp("OpGt", rt, const("60")))), -- not above the bound
+                cast(200, OR(mana, cmp("OpGt", rt, spell("spellFullCooldown", 200)))), -- not a constant
+                cast(100, OR(mana, cmp("OpGt", rt, const("120")))), -- applies a target aura: the target's
+                cast(200, OR(mana, cmp("OpGt", dies, const("120")))), -- rule 0's read: the target's
+            },
+        }, tctx())
+        assert.are.equal(
+            table.concat({
+                "actions=big_hit,if=(((fight_remains_known&fight_remains>380)&mana.pct_lo<40)|(mana.pct_lo<40&fight_remains>30))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&fight_remains>=61))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&61<fight_remains))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&61<=fight_remains))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&fight_remains>61))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&fight_remains>=61))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|!(fight_remains>61))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|fight_remains>60)",
+                "actions+=/big_hit,if=(mana.pct_lo<40|fight_remains>cooldown.big_hit.duration)",
+                "actions+=/rend,if=(mana.pct_lo<40|(target.ttd_known&target.time_to_die>120))",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(target.ttd_known&target.time_to_die>120))",
+            }, "\n"),
+            text
+        )
+    end)
+
+    it("X2: no guard where it would leave the line no path while the time is unknown (library-off identity)", function()
+        local mana = cmp("OpLt", { currentManaPercent = {} }, const("40%"))
+        local alone = { name = "Long", value = cmp("OpGt", rt, const("310s")) }
+        local text = apl.translate({
+            valueVariables = { alone },
+            priorityList = {
+                cast(200, OR(cmp("OpLe", rt, const("20s")), cmp("OpGt", rt, const("310s")))), -- the end or a long fight
+                cast(
+                    200,
+                    AND(
+                        cmp("OpGt", rt, const("15s")),
+                        OR(cmp("OpGt", rt, const("195s")), cmp("OpLe", rt, const("30s")))
+                    )
+                ),
+                cast(200, { variableRef = { name = "Long" } }),
+                cast(200, AND(mana, { variableRef = { name = "Long" } })),
+                cast(200, OR(mana, { variableRef = { name = "Long" } })), -- a path: guarded through the variable
+            },
+        }, tctx())
+        assert.are.equal(
+            table.concat({
+                "actions=big_hit,if=(fight_remains<=20|fight_remains>310)",
+                "actions+=/big_hit,if=(fight_remains>15&(fight_remains>195|fight_remains<=30))",
+                "actions+=/big_hit,if=fight_remains>310",
+                "actions+=/big_hit,if=(mana.pct_lo<40&fight_remains>310)",
+                "actions+=/big_hit,if=(mana.pct_lo<40|(fight_remains_known&fight_remains>310))",
+            }, "\n"),
+            text
+        )
+    end)
 end)

@@ -791,7 +791,9 @@ never fed here, was removed: L1703) and the target's estimate (§3, Time to die)
 3600 s, a fight that never ends soon, a grey (trivial) target's too (wowsims's `remainingTime` has no trivial case).
 Everything else stays unknown: another unit's time to die, a bare `time_to_pct_N`, and `GetNumTTDsAfter` counts every
 enemy as after any time. A priority may read them without a load warning (none is written for any
-token); wowsims's `remainingTime` maps to `fight_remains` with that deviation.
+token); wowsims's `remainingTime` maps to `fight_remains` with that deviation. `fight_remains_known` and
+`target.ttd_known` (State.lua, X2) are true only while `longest_ttd` / `target.real_ttd` hold a real estimate (not
+`FOREVER`, not a dummy's assumed 180); the translator guards a long-fight claim with them (tools/wowsims/apl.lua rule 10).
 
 **Resource bands.** While a power's hidden-value band is live (`Game/State/Sources/Bands.lua`, channel r >= 1: the 1%
 cell in points, cut at the priority's points), `Game/State/Families/Resources.lua` (`applyBand`) takes it as a ceiling,

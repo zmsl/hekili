@@ -188,7 +188,7 @@ Translation:
   from `weave`). A name the APL's variables lack is an error (CN12).
 - `condition` (`{ [action] = SimC expression }`): replaces the APL's condition of each cast line of that action, in
   every list (`requires` and `guard` still apply; an error when no line casts it). A deviation from wowsims, so only on
-  the user's ruling, named in the recipe and under "Deviations by ruling" below (Balance's Innervate, R20a). A
+  the user's ruling, named in the recipe and under "Deviations by ruling" below (Feral's Ravage opener, R69a). A
   `cancelAura` line is addressed as `cancel_buff`, and `condition = { cancel_buff = false }` omits that line (listed in
   the `# Omitted:` header as "the recipe's condition is false"; R69a, Feral's Ravage opener). The key `cancel_buff` is shared by every `cancelAura` line, so `condition = { cancel_buff = false }` omits all of them
   in a recipe that has several.
@@ -398,11 +398,6 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   "!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains)" }`
   (`stance_rage_kept`: the kit's state expression for the rage a swap keeps; Tactical Mastery is a passive no priority
   reads).
-- Druid Balance, Innervate (owner R20a, 2026-11-04): wowsims's `(fight_remains>380&mana<70%)|(mana<40%&fight_remains>30)`
-  keeps only its low-mana branch: an unknown fight length reads as a long one (gap AN: `fight_remains` reads 3600 with
-  several enemies or no estimate), so "fight > 380 s" cannot be told from unknown and the long-fight branch would fire
-  under 70% mana in every such fight.
-  `condition = { innervate = "mana.pct_lo<40&fight_remains>30" }`.
 - Druid Feral, the Ravage opener (owner R69, 2026-11-06): "We should have it cast Ravage if we're prowling up to a mob"
   and "the player can make the decision to not ravage if they can't get behind. We're recommending the optimal
   ability." wowsims's 'Drop Prowl for this opener' folds to always-true solo (its Ravage opener needs another druid's

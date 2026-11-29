@@ -15,7 +15,7 @@ actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healths
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/elunes_light,use_off_gcd=1
 actions+=/weakness_analyzer,use_off_gcd=1
-actions+=/innervate,if=mana.pct_lo<40&fight_remains>30
+actions+=/innervate,if=(((fight_remains_known&fight_remains>380)&mana.pct_lo<70)|(mana.pct_lo<40&fight_remains>30))
 actions+=/moonfire,focus=2,if=!debuff.moonfire.up
 actions+=/insect_swarm,focus=2,if=!debuff.insect_swarm.up
 actions+=/hurricane,if=active_enemies>=4

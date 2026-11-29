@@ -144,6 +144,42 @@ describe("time to die from LibTimeToDie (lane B8)", function()
         end
     )
 
+    -- X2 (L1885 D5): the known terms read the raw values (longest_ttd, target.real_ttd): known only with a real
+    -- estimate, never on today's unknown 3600 (library missing, any other library state) nor a dummy's fixed 180;
+    -- unmoved by the look-ahead, which counts an unknown fight_remains down off 3600.
+    it("X2: fight_remains_known and target.ttd_known read a live estimate only", function()
+        local st = hk.State
+        local function known()
+            st.reset()
+            return { st.fight_remains_known, st.target.ttd_known }
+        end
+        assert.are.same({ false, false }, known()) -- no library
+        install(H, lib)
+        lib.h.est = 9
+        for _, s in ipairs({ "priming", "unknown", "gone", "unavailable", "paused" }) do
+            lib.h.state = s
+            assert.are.same({ false, false }, known(), s)
+        end
+        lib.h.state, lib.h.reason = "live", "seed" -- a seed answer reads unknown (owner L1742)
+        assert.are.same({ false, false }, known())
+        lib.h.reason = "fit"
+        assert.are.same({ true, true }, known())
+        st.advance(30) -- the look-ahead past the estimate: still the estimate's
+        assert.are.same({ true, true }, { st.fight_remains_known, st.target.ttd_known })
+        lib.h.state = "unknown"
+        st.reset()
+        st.advance(3) -- fight_remains counts 3600 down; the known term does not follow it
+        assert.are.same({ false, false, 3597 }, { st.fight_remains_known, st.target.ttd_known, st.fight_remains })
+        hk.bandOff = true
+        assert.are.same({ false, false }, known())
+        hk.bandOff = nil
+        lib.h.state = "live"
+        st.reset()
+        rawset(st.target, "is_dummy", true) -- a dummy's 180 is an assumed number
+        assert.are.equal(180, st.fight_remains)
+        assert.are.same({ false, false }, { st.fight_remains_known, st.target.ttd_known })
+    end)
+
     it("priming, unknown, gone, unavailable and paused answer 3600", function()
         install(H, lib)
         lib.h.est = 9
@@ -391,6 +427,15 @@ describe("time to die with more than one enemy (lane B8)", function()
         st.reset()
         assert.are.same({ 3, 3600, 5 }, { st.active_enemies, st.fight_remains, st.target.time_to_die })
         assert.are.same({ 3600, 3600, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("target") })
+    end)
+
+    it("X2: three enemies: the fight's time unknown, the target's known", function()
+        local H = boot()
+        count(H, 3)
+        assert.are.equal(3, count(H, 3))
+        local st = H.Hekili.State
+        st.reset()
+        assert.are.same({ false, true }, { st.fight_remains_known, st.target.ttd_known })
     end)
 
     it("exactly two enemies: fight_remains 3600", function()
