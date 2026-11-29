@@ -107,6 +107,17 @@ I.ReadOf = {
     AuraVerdict = 14,
 }
 
+-- The fact counter (refactor Pr-5, lane R14; the owner's approved crossing L1819 (2)): one integer the belief bumps
+-- where an OBSERVED fact changes a believed value (an aura opened or closed by a read or the Cooldown Manager, a verdict,
+-- an avoid undo, a death or retarget, an exact read or a live band that moved a resource). A usable answer, a model
+-- step (regen, decay, an expiry), a re-read that changes nothing bumps nothing. Monotone, never reset: its one reader
+-- (Engine/Output.lua's steady icons, through Facade.FactCount) asks only whether it moved since its last publish.
+I.facts = 0
+--- Counts one fact. Allocates nothing.
+function I.Fact()
+    I.facts = I.facts + 1
+end
+
 --- What a `TargetCast` observation reports (its `a`): TDF's Enum.TargetCastOf integers.
 I.TargetCastOf = { Start = 1, ChannelStart = 2, End = 3, Interrupted = 4, Kickable = 5 }
 

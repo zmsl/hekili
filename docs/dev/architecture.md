@@ -73,7 +73,13 @@ one held after a re-prime, false when it reads full; `KNOWN_POWER` 2: that power
 false when the model alone answers; `KNOWN_AURA` 3: the hidden-value library's aura kind, by its capability report (asked with no spec, so it follows the library's shared bar self-test: a failed self-test turns `aura.known` off with health and power, while the Cooldown Manager's presence reads still stand),
 apart from the core's own Cooldown Manager reader). Its readers are the APL conditions `health.known`,
 `<power>.known` (the resource metatable) and `aura.known` (`Engine/Sim/State.lua`); the translator guards every
-generated line that reads the player's health with `health.known` (§6). `tools/check_border.sh` passes exactly two lines
+generated line that reads the player's health with `health.known` (§6). The fifth is the fact counter (refactor Pr-5,
+lane R14; the owner's "Allow the crossing", L1819 (2)): `ns.Facade.FactCount()` -> one integer the belief bumps where an
+observed fact changes a believed value (an aura opened or closed by a read or the Cooldown Manager, a verdict, an avoid
+undo, a retarget or the target's death, an exact read or a live band that moved a resource; never a usable answer or a
+model step), monotone and never reset. Its one reader is `Engine/Output.lua`'s steady icons: a count moved since a
+display's last publish shows the new set at once, as our own cast does (L1768), and a return to the icon a shown
+change replaced waits one publish for a fact of its own (L1791, L1813). `tools/check_border.sh` passes exactly two lines
 naming it there, both inside `landsElsewhere` and each exactly the cast's pin or the compare, so the ID never feeds a
 GUID field; it fails a read elsewhere in State.lua, a third read, a change to either line, and any other core file or
 pack that names `TargetID`. `def` carries plain records (batch 4, the owner's

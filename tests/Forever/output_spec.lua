@@ -7,12 +7,23 @@ local fake = require("Game.State.helpers.fake_api")
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 
+-- The belief's fact counter as the pure Output reads it (Facade.FactCount, lane R14): FACTS.n, bumped by fact().
+local FACTS = { n = 0 }
+local function fact()
+    FACTS.n = FACTS.n + 1
+end
+
 -- A fresh Output.lua: returns Hekili.Engine (public) and ns.Output (private).
 local function load()
     local env = setmetatable({ Hekili = { Engine = {} } }, { __index = _G })
     local f = assert(loadfile("src/Hekili/Engine/Output.lua"))
     setfenv(f, env)
     local ns = { READY = 0.05, UPDATE_INTERVAL = 0.2 } -- Engine/Sim/Constants.lua's, which loads first in game
+    ns.Facade = { -- Game/API/Facade.lua's, which loads first in game
+        FactCount = function()
+            return FACTS.n
+        end,
+    }
     f("Hekili", ns)
     return env.Hekili.Engine, ns.Output
 end
@@ -427,9 +438,11 @@ describe("Engine.Output steady icons (the experimental hold, pure)", function()
             shown(Out, { { { "a", 0.8 } }, { { "b", 0.69 } }, { { "b", 0.49 } }, { { "b", 0.29 } }, { { "a", 0.2 } } })
         )
         Out = select(2, load())
-        Out.steady, Out.hold = true, 1 -- a hold cut short by an in-window c is no held change coming through
+        -- a hold cut short by an in-window c still shows c, and the return to a with no fact since is held (lane
+        -- R14, L1791 at the display: every shown change arms the return hold, not only a held one coming through)
+        Out.steady, Out.hold = true, 1
         assert.are.same(
-            { "a", "a", "c", "a" },
+            { "a", "a", "c", "c" },
             shown(Out, { { { "a", 0.8 } }, { { "b", 0.49 } }, { { "c", 0.2 } }, { { "a", 0.2 } } })
         )
         Out = select(2, load())
@@ -458,6 +471,65 @@ describe("Engine.Output steady icons (the experimental hold, pure)", function()
         end, 1000)
         assert.are.equal(0, bytes)
         assert.is_true(holds > 0)
+    end)
+
+    -- Lane R14 (Pr-5, the owner's approved crossing L1819; L1768, L1813): the belief's fact counter. A fact since the last
+    -- publish shows the new set at once (as our own cast does), and a return to the icon a shown change replaced needs a
+    -- fact of its own (L1791): without one it is held one publish, inside the window too; a ready return never waits.
+    describe("the fact counter (lane R14)", function()
+        it("a fact since the last publish shows a countdown swap at once (L1768)", function()
+            Out.steady, Out.hold = true, 1
+            pub(Out, { { "a", 1.0 } })
+            fact()
+            assert.are.same({ "b" }, shown(Out, { { { "b", 0.8 } } }))
+            assert.are.same({ "b", "b" }, shown(Out, { { { "b", 0.6 } }, { { "c", 0.6 } } })) -- no fact: held again
+        end)
+
+        it("holds a no-fact return after a change shown at once (the Frostfire band edge, L1813)", function()
+            Out.steady, Out.hold = true, 1
+            -- bands seed 2 t 144.4-145.0: Scorch 0.51, the band crossing (a fact) shows Frostfire Bolt 0.21 at once
+            -- (inside the window), Scorch back at 0.11 with nothing new: held; Scorch ready at 145.0 shows at once
+            pub(Out, { { "scorch", 0.51 } })
+            fact()
+            local q = shown(Out, { { { "ffb", 0.21 } }, { { "scorch", 0.11 } }, { { "scorch", 0 } } })
+            assert.are.same({ "ffb", "ffb", "scorch" }, q)
+        end)
+
+        it("a fact before the return shows it at once", function()
+            Out.steady, Out.hold = true, 1
+            pub(Out, { { "scorch", 0.51 } })
+            fact()
+            pub(Out, { { "ffb", 0.21 } })
+            fact()
+            assert.are.same({ "scorch" }, shown(Out, { { { "scorch", 0.11 } } }))
+            Out = select(2, load())
+            Out.steady, Out.hold = true, 1
+            pub(Out, { { "scorch", 0.51 } })
+            pub(Out, { { "ffb", 0.21 } })
+            Out.Acted() -- our own cast is a fact too
+            assert.are.same({ "scorch" }, shown(Out, { { { "scorch", 0.11 } } }))
+        end)
+
+        it("no fact: the counter unmoved changes nothing of the hold (every case above as before)", function()
+            Out.steady, Out.hold = true, 1
+            local n = FACTS.n
+            assert.are.same({ "a", "a", "b" }, shown(Out, { { { "a", 1.0 } }, { { "b", 0.8 } }, { { "b", 0.6 } } }))
+            assert.are.equal(n, FACTS.n)
+        end)
+
+        it("allocates nothing on the fact path over 1000 publishes", function()
+            Out.steady, Out.hold = true, 1
+            local names, times = { "a", "b", "a", "a" }, { 0.51, 0.21, 0.11, 0 }
+            local bytes = alloc.bytes(function(r)
+                if r % 4 == 1 then
+                    fact()
+                end
+                local sc = Out.Begin("Primary")
+                sc[1].actionName, sc[1].time = names[r % 4 + 1], times[r % 4 + 1]
+                Out.Publish("Primary", 1)
+            end, 1000)
+            assert.are.equal(0, bytes)
+        end)
     end)
 
     it("N=2 hides a two-publish countdown blip", function()
@@ -594,12 +666,12 @@ describe("Engine.Output (headless Arms)", function()
         assert.are.same({}, H.errors)
     end)
 
-    -- L1810 F3: a target full update is a fact (in combat only the belief's reach Hekili: a Cooldown Manager edge, the
-    -- verdict's deadline wake, a whole-set change), so the change it brings shows at once; a target delta (the drain's
-    -- own bookkeeping: our write, a believed expiry) and a player event stay held (finisher-miss-fix-2: a delta release
-    -- moved Warrior recommendations with no new fact)
+    -- L1810 F3 is now the belief's fact counter (lane R14, Pr-5): the facts a target full update carried (a Cooldown
+    -- Manager edge, the verdict's wake, a whole-set change) bump Facade.FactCount where the belief takes them, so no
+    -- UNIT_AURA releases the hold through Output.Acted any more: not a full update, not a delta, not a player one
+    -- (finisher_miss_spec pins the behaviour: the verdict's change still shows at once)
     it(
-        "steady icons: a target full update shows the next set at once; a target delta or a player one does not",
+        "steady icons: no UNIT_AURA releases the hold through Output.Acted (the belief's facts do)",
         function()
             local acts, acted = 0, H.ns.Output.Acted
             H.ns.Output.Acted = function()
@@ -610,7 +682,7 @@ describe("Engine.Output (headless Arms)", function()
             H.ns.VirtualStateInternal.Events.Deliver("UNIT_AURA", "target", delta) -- as the drain delivers it
             H.Fire("UNIT_AURA", "player", { isFullUpdate = true })
             H.ns.Output.Acted = acted
-            assert.are.equal(1, acts)
+            assert.are.equal(0, acts)
             assert.are.same({}, H.errors)
         end
     )

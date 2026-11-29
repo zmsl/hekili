@@ -68,6 +68,7 @@ function M.frame(ev)
     end
     f.lo, f.est, f.hi, f.truth, f.pend, f.cd, f.gcd, f.t = {}, {}, {}, {}, {}, {}, {}, {}
     f.bLo, f.bHi = {}, {}
+    f.facts = {} -- by tick the belief's fact counter (Facade.FactCount, lane R14): beside the ledger's own facts
     return f
 end
 

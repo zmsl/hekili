@@ -1153,6 +1153,7 @@ end
 -- applied at t. `late`: the point fact's, at the settle after the drain's reads (L1832). Allocates nothing.
 local function undo(a, castT, c, rowT, t, late)
     undoA = 0
+    I.Fact() -- the avoid undo (lane R14, Pr-5): an observed fact changes the cast's believed results
     settled(a, castT)
     forget(a, castT) -- refunded here: the CDM verdict's refund (I.VerdictRefund) gives it nothing more
     -- (L1810 F4b, L1770) a record this cast's `now` wrote whose Cooldown Manager item lit since the cast: it landed, so
@@ -1251,6 +1252,7 @@ end
 -- each record its `now` wrote re-opens at t, its expiry and stacks kept (as F4b's light re-opens one, L1810). Allocates
 -- nothing.
 local function reopen(t)
+    I.Fact() -- the point fact proved a held avoid another's (lane R14): the undone records come back
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do
         local j = undoJ[k]
         local rec, st = VS.Aura("target", auraSpell[j], t)

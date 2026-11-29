@@ -143,6 +143,7 @@ local function announce(api, t, s, fresh)
     local attackable = s > 0 and Plain(api, api.UnitCanAttack("player", "target")) == true
     dead, seen, lastLo, lastHi = false, false, -1, -1
     Direct(Obs.TargetSwap, t, s, fresh and 1 or 0, attackable and 1 or 0)
+    I.Fact() -- a retarget or a revive (lane R14, Pr-5)
     I.targetSwapN = I.targetSwapN + 1 -- I.curSwapN copies it at the fold (Sources/Auras.lua waits for it)
 end
 
@@ -386,6 +387,7 @@ S.Poll(4, function(api, t)
             if not dead and (u > 0 or I.Units.Secret(api, 1)) then
                 Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
             end
+            I.Fact() -- the target's death (lane R14, Pr-5)
             dead = true
         end
     end

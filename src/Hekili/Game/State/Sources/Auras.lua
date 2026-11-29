@@ -601,6 +601,7 @@ local function apply(j, u, up, t, edge)
         return false -- staged already in this drain (an edge, then the poll): the fold has not taken it yet
     end
     facts[k], staged[k] = facts[k] + 1, t
+    I.Fact() -- the edge opens or closes the record (lane R14, Pr-5); an edge the belief already holds bumps nothing
     if not up then
         -- rule 1's close (§2.6)
         lateTo[k] = t + STRIKE_WIN
@@ -735,6 +736,7 @@ end
 --- refunded. Allocates nothing.
 function I.AuraVerdictClosed(k, t, ap)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
+    I.Fact() -- the verdict (lane R14, Pr-5)
     closeRecord(k)
     if k > I.AURA_UNIT and ours[k] == BY_CAST and oursAp[k] == ap and upAt[k] < ap and I.VerdictRefund then
         if I.VerdictRefund(k - I.AURA_UNIT, ap, t) then

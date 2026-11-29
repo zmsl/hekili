@@ -1534,6 +1534,7 @@ function M.run(L, seed, o, drivers)
                 -- the power band the belief applied (the jitter rule's band fact, L1762 round 2): its slot's last
                 f.bLo[n], f.bHi[n] = band(st.H.ns.VirtualStateInternal, L.power.type)
                 bands(f, n, VS, st.H.ns.VirtualStateInternal, now)
+                f.facts[n] = st.H.ns.VirtualStateInternal.facts -- the belief's fact counter (lane R14, L2004's reconcile)
                 f.cd[n], f.gcd[n], f.t[n], f.n = cd, math.max(0, us.gcdUntil - t), t, n
             end
             for _, key in ipairs(ledger and flicker.EVENTS or {}) do
