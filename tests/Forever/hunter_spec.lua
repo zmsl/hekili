@@ -1744,8 +1744,9 @@ describe("the retired Hunter weave packs", function()
                                 package = old,
                                 packManual = true,
                                 settingsStore = 1,
+                                settings = { deterrence_health = 50 }, -- a common threshold: the spec's
                                 packSettings = {
-                                    [old] = { deterrence_health = 50, made_up = 7 },
+                                    [old] = { kept_up = 4, made_up = 7 },
                                     [new] = { made_up = 3 },
                                 },
                             },
@@ -1757,8 +1758,8 @@ describe("the retired Hunter weave packs", function()
             assert.are.same({}, H.loadErrors)
             local sp = H.Hekili.DB.profile.specs[id]
             assert.are.equal(new, sp.package)
-            -- Deterrence, a Survival talent, stays per priority on Beast Mastery and Marksmanship (owner 2026-11-29)
-            assert.are.same({ [new] = { deterrence_health = 50, made_up = 3 } }, sp.packSettings)
+            assert.are.same({ [new] = { kept_up = 4, made_up = 3 } }, sp.packSettings)
+            -- Deterrence's threshold is common (owner 2026-11-29): the spec's, whichever priority runs
             local e = H.ns.SettingEntry(id, "deterrence_health")
             assert.are.equal(50, H.Hekili.Engine.SettingValue(sp, e, sp.package)) -- the store reads it
         end)

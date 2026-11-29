@@ -23,8 +23,8 @@ local settings = {
 }
 Engine.settings = settings
 -- The settings store (1.0.0 settings, lane A). A spec's saved values (profile.specs[id], `sp` below): a common setting's
--- (entry.common: the shared content's, and a health threshold, ns.HealthOption, unless it is a talent's registered off
--- the talent's tree) in sp.settings[key], every other setting's per priority in
+-- (entry.common: the shared content's, and every health threshold, ns.HealthOption) in sp.settings[key], every other
+-- setting's per priority in
 -- sp.packSettings[<priority name>][key]. An unset value is the default: nothing seeds defaults into the profile, so a
 -- changed default reaches every player who never set the value. No setting reads both layers.
 

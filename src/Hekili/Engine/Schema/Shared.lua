@@ -88,7 +88,7 @@ end
 --- `qualifier`, an ability key too, in parentheses after it when given (two sliders of one ability on a page: the
 --- form each is for). A fresh table each call (load only). The registry is read when the options ask, not here.
 --- The line fires once the health is under the setting: the reading comes in 1% steps, each read at its middle.
---- Common to the spec's priorities (saved per spec, owner 2026-11-29): ns.COMMON_OPTION marks it with `ability`.
+--- Common to the spec's priorities (saved per spec, owner 2026-11-29): ns.COMMON_OPTION marks it.
 function ns.HealthOption(ability, qualifier)
     local function named(key)
         local a = Hekili.Class.abilities[key]
@@ -101,7 +101,7 @@ function ns.HealthOption(ability, qualifier)
         return named(ability)
     end
     return {
-        [ns.COMMON_OPTION] = ability,
+        [ns.COMMON_OPTION] = true,
         type = "range",
         min = 1,
         max = 100,

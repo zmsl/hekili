@@ -591,22 +591,24 @@ describe("the shipped selectors (headless)", function()
     end)
 
     -- Ice Block is a Frost talent (Mage.lua RegisterTalents { 3, 11958, 1 }) that the Arcane and Fire priorities read
-    -- too, and the Frostfire build (Fire's spec) takes: which specs have it is unclear there, so on Arcane and Fire it
-    -- stays per priority (owner 2026-11-29: unclear keeps today's behaviour, flagged in the report)
-    it("keeps a talent defensive's threshold per priority on a spec outside the talent's tree", function()
+    -- too, and the Frostfire build (Fire's spec) takes: its threshold is common there as well (owner 2026-11-29, "just
+    -- keep the settings common"), so the Fire -> Frostfire respec keeps it
+    it("keeps a talent defensive's threshold common on a spec outside the talent's tree", function()
         local H = boot("mage", build("mage_fire", "mage"))
         local hk = H.Hekili
         local sp = hk.DB.profile.specs[100082]
         assert.is_true(H.ns.SetSpecSetting(100082, "ice_block_health", 40))
-        assert.are.equal(40, sp.packSettings["Fire (wowsims.com)"].ice_block_health)
+        assert.are.equal(40, sp.settings.ice_block_health)
+        assert.is_nil(rawget(sp, "packSettings") and sp.packSettings["Fire (wowsims.com)"])
         respec(H, build("mage_frostfire", "mage"))
         assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
-        assert.are.equal(15, hk.State.settings.ice_block_health)
+        assert.are.equal(40, hk.State.settings.ice_block_health)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.ice_block_health)
     end)
 
-    -- (owner 2026-11-29) a defensive's threshold shows only on the specs whose priorities read it; it is common there,
-    -- except a talent's read on a spec outside the talent's tree, which stays per priority
-    it("places each health threshold by the class's talents: baseline, talent, unclear", function()
+    -- (owner 2026-11-29) a defensive's threshold shows only on the specs whose priorities read it, and is common there,
+    -- a talent's too on a spec outside the talent's tree
+    it("makes each health threshold common on the specs whose priorities read it", function()
         local function ids(H)
             local out = {}
             for _, t in ipairs(H.Hekili.Class.kit.trees) do
@@ -630,13 +632,13 @@ describe("the shipped selectors (headless)", function()
         })
         assert.are.same({ "priority", "priority" }, { common(D, "behind", "feral"), common(D, "behind", "guardian") })
         local M = boot("mage", build("mage_fire", "mage"))
-        assert.are.same({ "priority", "priority", "common" }, {
+        assert.are.same({ "common", "common", "common" }, {
             common(M, "ice_block_health", "arcane"),
             common(M, "ice_block_health", "fire"),
             common(M, "ice_block_health", "frost"),
         })
         local Hu = boot("hunter", build("hunter_survival_turret", "hunter"))
-        assert.are.same({ "priority", "priority", "common" }, {
+        assert.are.same({ "common", "common", "common" }, {
             common(Hu, "deterrence_health", "beast_mastery"),
             common(Hu, "deterrence_health", "marksmanship"),
             common(Hu, "deterrence_health", "survival"),
