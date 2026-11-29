@@ -359,10 +359,11 @@ M.FLICKER = {
     -- seed 4 t14.2 Sunder Armor is parried in its own frame (world: the kit's 12 rage back) while the main hand's swing
     -- lands 0.568 s later, past its core band; the tie gave the PARRY to the swing and its wound read foreign (Sunder
     -- unrefunded, est 10 vs truth 12.27); now the wound takes the swing back and the PARRY goes to Sunder (est 12).
-    -- Every L1850 give-back in the set (3) matches the world's avoid; each seed alone on a fresh boot is unchanged, so
-    -- the move is the boot's re-timed fights from seed 4 on and their learned state: loOver 226 -> 245, readyShort 3 ->
-    -- 6, heldReady 901 -> 1110, flicker 0.19 -> 0.22, retracted 0 -> 0.04 (one sunder_armor credit/cost retraction in
-    -- the re-timed set, 0.03 + 0.01)
+    -- Every tie_holder_wound give-back in the set (3) matches the world's avoid, the splits by commit leave L1850 the
+    -- only change moving the set, and its first divergence (seed 4 tick 58) is that verified give-back, so the rest is
+    -- the boot's re-timed fights from seed 4 on and their learned state (re-timing, not located to a seed or tick; seeds
+    -- 21-60 unmeasured): loOver 226 -> 245, readyShort 3 -> 6, heldReady 901 -> 1110, flicker 0.19 -> 0.22, retracted
+    -- 0 -> 0.04 (one sunder_armor credit/cost retraction in the re-timed set, 0.03 + 0.01)
     ["Fury L24"] = {
         loOver = 245,
         flicker = 0.22,
@@ -1514,8 +1515,9 @@ M.ARM_FLOORS = {
         -- Fury L24 0.19 -> 0.22
         -- then lane ROWS-1 (L1850, traced; seeds 1-20 on 53639bfca 0.23 + 0.01): seed 4's t14.2 Sunder Armor PARRY goes
         -- back to Sunder when the swing's own wound lands past its core band (the default arm's row), so Sunder is
-        -- shown again at t16.2 as the oracle shows it; the boot's later fights re-time. Every L1850 give-back in the
-        -- set (Sunder PARRY / MISS, Rend DODGE) matches the world's avoid: Fury L24 0.22 -> 0.24
+        -- shown again at t16.2 as the oracle shows it; the boot's later fights re-time (not located). Every
+        -- tie_holder_wound give-back in the set (Sunder PARRY / MISS, Rend DODGE) matches the world's avoid: Fury L24
+        -- 0.22 -> 0.24
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
         ["Fury L24"] = { flicker = 0.24, cause = { flicker = "L1783 + L1793 + L1850" } },
