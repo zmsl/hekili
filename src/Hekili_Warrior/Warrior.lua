@@ -109,6 +109,12 @@ local function stanceKeep(improvedRank)
     return (knownRank(TACTICAL_MASTERY_IDS) > 0 and 10 or 0) + 5 * improvedRank
 end
 
+-- The rage a stance swap takes in the belief's `now`, kept `keep`: the estimate's rest; with nothing kept the whole
+-- pool, its top too (as Execute's: the emptied test, Now.lua, sees the pool spent; L2019 (8)).
+local function stanceLost(rage, keep)
+    return (keep > 0 and rage.current or rage.hi) - keep
+end
+
 local function knows(ids)
     return function()
         return knownRank(ids) > 0
@@ -1105,7 +1111,7 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("defensive_stance")
             removeBuff("berserker_stance")
-            local lost = rage.current - stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
             if lost > 0 then
                 spend(lost, "rage")
             end
@@ -1165,7 +1171,7 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("battle_stance")
             removeBuff("defensive_stance")
-            local lost = rage.current - stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
             if lost > 0 then
                 spend(lost, "rage")
             end
@@ -1403,7 +1409,7 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("battle_stance")
             removeBuff("berserker_stance")
-            local lost = rage.current - stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
             if lost > 0 then
                 spend(lost, "rage")
             end
