@@ -187,6 +187,7 @@ describe("the UI kit controls, headless", function()
         card:ResumeLayout()
         page:DoLayout()
         assert.are.equal(1, K.passes - n0)
+        assert.is_true(page.frame.height > h0)
         AceGUI:Release(page)
     end)
 
@@ -403,15 +404,51 @@ describe("the UI kit controls, headless", function()
         end
         tog:Fire("OnValueChanged", false)
         assert.is_false(db.t)
+        local opens, open = 0, ACD.Open
+        ACD.Open = function(...)
+            opens = opens + 1
+            return open(...)
+        end
+        local bar, entered = sl.slider, 0
+        sl:SetCallback("OnEnter", function()
+            entered = entered + 1
+        end)
+        bar:GetScript("OnEnter")(bar)
+        assert.are.equal(1, entered) -- the bar's hover fires OnEnter too, so ACD's tooltip stays
         sl:Commit(0.5)
+        ACD.Open = open
         assert.are.equal(0.5, db.r)
+        assert.is_true(opens >= 1) -- OnMouseUp: AceConfigDialog refreshed the page
         local fin
-        tog.LayoutFinished = function(_, w, h)
+        local hook = function(_, w, h)
             fin = { w, h }
         end
+        tog.LayoutFinished = hook
         tog:KitPlace(300, 24)
         assert.are.same({ 300, 24 }, fin)
+        local t2 = AceGUI:Create("HekiliKitToggle")
+        t2.LayoutFinished = hook
+        AceGUI:Release(t2)
+        assert.is_nil(AceGUI:Create("HekiliKitToggle").LayoutFinished) -- pool hygiene
         ACD:Close("HekiliKitFieldTest")
+        assert.are.same({}, H.errors)
+    end)
+
+    it("keeps multiselect checkmarks when the list is rebuilt for late token data", function()
+        local c = AceGUI:Create("HekiliKitChoice")
+        c:SetMultiselect(true)
+        c:SetList({ a = "A", b = "{spell:1}" })
+        c:SetItemValue("a", true)
+        local set = {}
+        local dd = c.dd
+        local orig = dd.SetItemValue
+        dd.SetItemValue = function(self, k, v)
+            set[#set + 1] = k .. tostring(v)
+            return orig(self, k, v)
+        end
+        c:RefreshList()
+        assert.are.same({ "atrue" }, set)
+        AceGUI:Release(c)
         assert.are.same({}, H.errors)
     end)
 

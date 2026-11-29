@@ -668,6 +668,7 @@ register("HekiliKitSlider", function()
             if changed then
                 self:Fire("OnValueChanged", v)
             end
+            self:Fire("OnMouseUp", v) -- AceConfigDialog refreshes a range only on this
         end,
         CommitText = function(self, text)
             local n = tonumber(((text or ""):gsub(",", ".")):match("%-?%d*%.?%d+")) -- ".5" and "0,5" read as 0.5
@@ -724,7 +725,7 @@ register("HekiliKitSlider", function()
     s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
     s:SetScript("OnValueChanged", function(_, v) -- a drag: the box follows, nothing is committed yet
         if not w.setting and w.box then
-            w.box:SetText(K.FormatValue(K.SnapValue(v, w.lo, w.hi, w.step), w.step, w.unit))
+            w.box:SetText(w:Display(K.SnapValue(v, w.lo, w.hi, w.step)))
         end
     end)
     s:SetScript("OnMouseUp", function() -- commit on release (review 2.3)
@@ -733,10 +734,10 @@ register("HekiliKitSlider", function()
         end
     end)
     s:SetScript("OnEnter", function()
-        w:ShowTooltip()
+        w:HoverIn()
     end)
     s:SetScript("OnLeave", function()
-        w:HideTooltip()
+        w:HoverOut()
     end)
     w.slider = s
     return w
@@ -750,11 +751,14 @@ register("HekiliKitChoice", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
+            self.items = {}
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
             dd:SetLabel()
             dd:SetCallback("OnValueChanged", function(_, _, v, ...)
-                if not self.multi then
+                if self.multi then
+                    self.items[v] = (...) -- kept for a list rebuild
+                else
                     self.value = v
                 end
                 self:Fire("OnValueChanged", v, ...) -- multiselect: (key, checked)
@@ -783,7 +787,11 @@ register("HekiliKitChoice", function()
                 shown[k] = (Resolve(v, self))
             end
             self.dd:SetList(shown, self.order, self.itemType)
-            if not self.multi then
+            if self.multi then
+                for k, v in pairs(self.items) do -- the rebuilt pull-out has lost its checkmarks
+                    self.dd:SetItemValue(k, v)
+                end
+            else
                 self.dd:SetValue(self.value)
             end
         end,
@@ -793,6 +801,7 @@ register("HekiliKitChoice", function()
             self.dd:SetMultiselect(multi)
         end,
         SetItemValue = function(self, key, value)
+            self.items[key] = value
             self.dd:SetItemValue(key, value)
         end,
         SetValue = function(self, v)

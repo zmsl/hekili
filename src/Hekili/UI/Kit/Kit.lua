@@ -266,6 +266,7 @@ function Base:OnHeightSet() end
 function Base:KitAcquire()
     K.live[self.type] = (K.live[self.type] or 0) + 1
     self.style = self.baseStyle
+    self.LayoutFinished = nil -- a caller-set hook (AceGUI containers take it per instance)
     self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
     self.layoutWidth, self.lastH, self.inLayout, self.solvedW = nil, nil, false, nil
