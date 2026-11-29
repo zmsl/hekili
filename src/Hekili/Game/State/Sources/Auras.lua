@@ -144,18 +144,19 @@ I.auraLateTo = lateTo
 local FAM = {} -- aura index -> the pack's family name (compared, never interpreted), false none
 -- The verdict's deadline (cdm-facts item 2, L1764): poll 15 judges only in a drain and a drain runs only in a Hekili
 -- update, so with no update at the deadline the close waited for the next one (live: the next cast's, rake-miss
--- investigation §1). dueAt[k]: applied + W of a record our cast wrote over a proven item dark at the write (a verdict
--- possible), 0 none; nextDue the earliest. The OnUpdate lane forces one cycle at it through onEdge's own path
--- (UNIT_AURA on the unit's token): that drain sweeps and poll 15 judges, every guard as before. A light since the
--- write, or the record no longer that cast's, cancels it. It fires only in combat and for a record judgeable then
--- (fix round 1 M4: each fire is a forced update and a full core aura rescan; tested at the fire, so an opener cast just
--- before the combat flag keeps its wake). The owner approved this content-free target UNIT_AURA from a timer, through
--- onEdge's own delivery (O2, L1771).
+-- investigation §1). dueAt[k]: the verdict's own deadline (due() below, refactor Pr-3: one computation for the verdict
+-- and its wake) of a record our cast wrote, armed at the write over a proven item dark (a verdict possible) and moved
+-- later by a verdict that declined only for time (the watch began after the write), 0 none; nextDue the earliest. The
+-- OnUpdate lane forces one cycle at it through onEdge's own path (UNIT_AURA on the unit's token): that drain sweeps and
+-- poll 15 judges, every guard as before. A light since the write, or the record no longer that cast's, cancels it. It
+-- fires only in combat and for a record judgeable then (fix round 1 M4: each fire is a forced update and a full core
+-- aura rescan; tested at the fire, so an opener cast just before the combat flag keeps its wake). The owner approved
+-- this content-free target UNIT_AURA from a timer, through onEdge's own delivery (O2, L1771).
 local dueAt, nextDue = {}, HUGE
 local judgeable -- (j, u): defined below, with apply's guards
 -- The verdict's deadline for record k (refactor Pr-3, taxonomy D-A3; cdm-verdict §2.3): W past the latest of the
 -- application judged (ap), the last UP and the start of the watched dark (fact.pdarkT: a swap back, a viewer shown
--- again, a re-point: W counts from when the watching began). Allocates nothing.
+-- again, a re-point: W counts from when the watching began). The verdict and its wake both read it. Allocates nothing.
 local function due(k, ap, F)
     local from, since = upAt[k] > ap and upAt[k] or ap, F.pdarkT[k]
     if since > from then
@@ -467,7 +468,7 @@ function I.AuraOurs(u, j, travel)
         local P = I.presence
         local F = P and P.fact
         if F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
-            dueAt[k] = oursAp[k] + W[k]
+            dueAt[k] = due(k, oursAp[k], F) -- (Pr-3) a watch begun since applied counts from its start
             if dueAt[k] < nextDue then
                 nextDue = dueAt[k]
             end
@@ -738,9 +739,18 @@ local function verdict(j, u, k, a, t, F)
     if U.exp0[u][j] <= t or ours[k] == 0 or oursSer[k] ~= U.ser[u][j] or staged[k] == t then
         return
     end
-    if t >= due(k, ap, F) then
+    local d = due(k, ap, F)
+    if t >= d then
         staged[k] = t
         Direct(Obs.Read, t, k, ap, ReadOf.AuraVerdict) -- names the application judged; counted when it folds
+    elseif d > dueAt[k] and ours[k] == BY_CAST and upAt[k] < oursAp[k] then
+        -- (Pr-3, lane R12) a watch that began after the wake's arm (a viewer shown again, a re-point; 0: fired, or
+        -- no proven dark at the write): the wake moves to this deadline. Only a later one, and only from a verdict
+        -- declined for time, so a wake never repeats
+        dueAt[k] = d
+        if d < nextDue then
+            nextDue = d
+        end
     end
 end
 
