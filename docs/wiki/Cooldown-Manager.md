@@ -27,29 +27,41 @@ The game's Cooldown Manager must be turned on in the game's options. When it is 
 
 Hekili Forever always uses the Cooldown Manager this way; there is no setting that turns the whole feature off.
 
+## The panel
+
+The top of the panel shows the state of the Cooldown Manager's layout:
+
+| Status | Meaning |
+|---|---|
+| Managed by Hekili | The Hekili layout is active (see below) |
+| Your layout | Your own Cooldown Manager layout is in use; Hekili Forever reads it as it is |
+| Reload pending | A layout change is written and waits for a reload |
+| In combat | Changes apply after combat; the layout buttons wait until then |
+
+The Layout card says what state the layout is in and holds its buttons (see below). A button's tooltip explains what it does.
+
 ## The per-aura switches
 
-The panel shows one switch for each aura that both the game's Cooldown Manager and the class addon know:
+The **Auras Hekili reads** card shows a check box for each aura that both the game's Cooldown Manager and the class addon know, with the aura's icon:
 
 - a **gold** name: the aura is on one of the Cooldown Manager's bars, so Hekili Forever reads it there;
 - a **grey** name: the aura is not on a bar. Its switch takes effect once the aura is added to a bar in the game's settings.
 
-Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. **Reset** returns every switch of the current specialization to its default.
+The search box above the check boxes keeps only the auras whose name holds what you type. The All, On a bar and Not on a bar buttons show every aura, only the gold ones, or only the grey ones. Under the check boxes, a count says how many of the auras Hekili Forever reads.
 
-A switch changed during combat takes effect when combat ends; the panel says so.
+Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. **Reset** returns every switch of the current specialization to its default; it is greyed out while no switch was changed.
 
-![The Cooldown Manager panel: every aura has its switch on; auras on a Cooldown Manager bar are gold, the others (Eclipse, Insect Swarm, Nature's Grace, Wild Growth and more) are grey](images/Cooldown-Manager-1.png)
-<!-- Hekili Forever 0.11.0; Druid Feral; options, Cooldown Manager -->
+A switch changed during combat takes effect when combat ends.
 
-Each switch's tooltip says what Hekili Forever sees for that aura, and how to fix an aura that is not on a bar.
+Each aura's tooltip says what Hekili Forever sees for that aura, and how to fix an aura that is not on a bar.
 
 ## Letting Hekili arrange the Cooldown Manager
 
-Instead of placing each aura yourself in the game's Cooldown Settings, you can let Hekili Forever do it. The button **Let Hekili arrange the Cooldown Manager** on the panel asks first, then:
+Instead of placing each aura yourself in the game's Cooldown Settings, you can let Hekili Forever do it. The button **Let Hekili arrange the Cooldown Manager** in the Layout card asks first, then:
 
 - saves your current Cooldown Manager layout;
 - adds one layout named Hekili. It is a copy of your active layout in which every aura with its switch on is shown, and it uses one of the game's five layout slots;
-- makes Hekili the active layout once you reload. **Reload now** on the panel reloads at once.
+- makes Hekili the active layout once you reload. **Reload now** in the Layout card reloads at once.
 
 After the reload, Hekili Forever checks that the game built the layout. While the Hekili layout is active, the Cooldown Manager's icons and bars are invisible: Hekili Forever still reads them, and the rest of your interface is unchanged. Each character on Forever has one specialization slot, so the one layout serves every talent tree and every priority of the class.
 
