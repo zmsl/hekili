@@ -1230,13 +1230,14 @@ local function undo(a, castT, c, rowT, t, late)
     C.a = 0
     settled(a, castT)
     forget(a, castT) -- refunded here: the CDM verdict's refund (I.VerdictRefund) gives it nothing more
-    -- (L1810 F4b, L1770) a record this cast's `now` wrote whose Cooldown Manager item lit since the cast: it landed, so
+    -- (L1810 F4b, L1770) a record this cast's `now` wrote whose Cooldown Manager item lit since the cast (even if dark
+    -- or hidden again by its row: lane R13): it landed, so
     -- the avoid is another's in its frame (the owner's tie ruling gave it the cast): no onAvoid, no refund. The undo
     -- still runs: its close lets the lit item re-open the record at the next poll as the light's own application (Hekili's
     -- missable hook drops the cast's, Engine/Schema/Spec/Abilities.lua trackMisses)
     local lit = false
     for k = 1, I.curSwapN == C.swap and C.n or 0 do
-        lit = lit or I.LandedSince(I.AURA_UNIT + C.j[k], castT, I.LANDED_NOW)
+        lit = lit or I.LandedSince(I.AURA_UNIT + C.j[k], castT, I.LANDED_FLIP)
     end
     -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
     -- the undo bookkeeping the light re-opens (Fury L24: a white swing's MISS row given to Rend showed Rend a publish)

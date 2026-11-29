@@ -16,6 +16,7 @@
 - Retribution (wowsims.com): the opener at the pull (Judgement, then a seal, while moving to melee) is now a sequence in the priority itself, ended by the fight's first main-hand swing, instead of a rotation window inside the class pack.
 
 ### Fixed
+- Druids, Rogues and Warriors with the debuff on the Cooldown Manager: when a spell's debuff lit there and went out again (or the Cooldown Manager was hidden) before a miss, dodge or parry counted as that spell's came in, Hekili gave back part of the spell's cost as if it had missed. The light now counts as the spell landing: no cost back.
 - Warriors: Overpower is no longer missed when the game shows it usable again within a second after an earlier dodge's window ran out (a new dodge or a Bloodthrill proc).
 - Combat Rogues: Riposte is no longer dropped when a second parry keeps it usable past the first 5 seconds.
 - Druids and Warriors: Hekili no longer loses track of your form or stance after a shapeshift, powershift or stance swap (it could recommend Bear Form while you were in Bear Form, treat Cat Form as gone after a powershift, or lose a stance for a moment at a swap).

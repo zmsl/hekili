@@ -60,7 +60,7 @@ local KEY = {} -- aura index -> its key, for the Snapshot lines
 -- fact read UP. claimT[k]: the t of the CDM UP or walk read that set ours; its fold re-anchors oursAp and oursSer
 -- (I.AuraClaimFolded).
 local BY_CAST, BY_CDM, BY_WALK = 1, 2, 3
-local POLL, NOW = 1, 2 -- I.LandedSince's two bases (below)
+local POLL, FLIP = 1, 2 -- I.LandedSince's two bases (below)
 local ours, oursAp, upAt, claimT = {}, {}, {}, {}
 -- oursSer[k]: the application serial (Families/Auras.lua U.ser) ours names; oursAp stays its applied time, for the
 -- windows that count from it (refactor Pr-6: identity by serial, time by time).
@@ -771,16 +771,17 @@ function I.AuraVerdictClosed(k, t, ap, ser)
 end
 
 --- (refactor Pr-4, lane R13) Whether record k's Cooldown Manager item says our cast at `since` landed: the one
---- "landed since the cast" (it was spelled four ways). Two bases, each a caller's today: POLL, an UP answer at or
---- after `since` (upAt; the verdict's refund, L1029); NOW, lit now and turned UP at or after `since` (dark before it,
---- so a refresh proves nothing; the avoid undo, L1810 F4b). Allocates nothing.
-I.LANDED_POLL, I.LANDED_NOW = POLL, NOW
+--- "landed since the cast" (it was spelled four ways). Two bases: POLL, an UP answer at or after `since` (upAt; the
+--- verdict's refund, L1029); FLIP, the item turned UP at or after `since` (dark before it, so a refresh proves
+--- nothing; the avoid undo, L1810 F4b), kept once it went dark or UNKNOWN again: a light that came after the cast is
+--- its landing whatever the item shows later (the router's fact.t moves only on a change to UP). Allocates nothing.
+I.LANDED_POLL, I.LANDED_FLIP = POLL, FLIP
 function I.LandedSince(k, since, basis)
     if basis == POLL then
         return upAt[k] >= since
     end
     local F = I.presence and I.presence.fact
-    return F ~= nil and F.state[k] == I.UP and (F.t[k] or 0) >= since
+    return F ~= nil and (F.t[k] or 0) >= since
 end
 
 --- Our cast's avoid undo closed target record j (Families/Now.lua) at t; castT the undone cast's time, preE the
@@ -791,7 +792,7 @@ end
 function I.AuraUndone(j, castT, preE, t)
     local k = I.AURA_UNIT + j
     local F = I.presence and I.presence.fact
-    if F and F.state[k] == I.UP and not I.LandedSince(k, castT, NOW) then
+    if F and F.state[k] == I.UP and not I.LandedSince(k, castT, FLIP) then
         lastE[k], anyLast = preE > 0 and preE or t, true -- kept: judged against the earlier application
     else
         closeRecord(k)
