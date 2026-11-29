@@ -615,7 +615,7 @@ describe("the headless loop's replay injection (o.replay)", function()
             return scenarios.world(wo, seed)
         end
         function R.next(t) -- world time `t`: the log's t - 3; wowsims's remaining time 6 - (t - 3)
-            seen[#seen + 1] = { t, hk:GetGreatestTTD() }
+            seen[#seen + 1] = { t, hk:GetGreatestTTD(), hk.State.fight_remains_known } -- X2: a replay's time is known
             return false
         end
         local before = hk:GetGreatestTTD()
@@ -623,9 +623,12 @@ describe("the headless loop's replay injection (o.replay)", function()
         assert.is_true(#seen > 0)
         for _, s in ipairs(seen) do
             assert.is_near(9 - s[1], s[2], 1e-6)
+            assert.is_true(s[3])
         end
         assert.are.equal(before, hk:GetGreatestTTD()) -- restored: the game's unknown
         assert.are.equal(3600, before)
+        rawset(hk.State, "longest_ttd", nil) -- the reset's cached read, taken again
+        assert.is_false(hk.State.fight_remains_known)
     end)
 end)
 

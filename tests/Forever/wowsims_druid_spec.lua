@@ -278,6 +278,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             "Balance (wowsims.com)",
             content("druid_balance", W.Balance, "Balance (wowsims.com)", 60),
             "druid_balance",
+            -- X2 retired R20a (wowsims's whole Innervate line, its 380 s claim waiting for fight_remains_known): 0.975
+            -- unchanged, the replay's 180 s fight is known (R42) and under 380 s.
             -- 0.93 -> 0.97 (0.975, 77/79) (task #3, gear-aware: the Swarming Idol's 16 s): the replay wears the
             -- request's gear, so the kit's Insect Swarm is the log's 16 s (R32) and the 3 wrath -> insect_swarm misses
             -- go; left: the 2 missed Wraths' Eclipse (wrath -> starfire, a replay limit).

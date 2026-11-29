@@ -445,6 +445,40 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.are.same({ 3600, 3600, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("target") })
     end)
 
+    -- X2: the translator's guarded long claims in a list: shown only while the time is known and above the claim
+    it("X2: a guarded long-fight line shows only with a known time above its bound", function()
+        local H = boot()
+        assert.are.equal(1, count(H, 1))
+        local lib = rawget(H.env, "LibStub").libs[MAJOR]
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = {
+                {
+                    enabled = true,
+                    action = "defensive_stance",
+                    use_off_gcd = 1,
+                    criteria = "fight_remains_known&fight_remains>380",
+                },
+                { enabled = true, action = "battle_shout", criteria = "target.ttd_known&target.time_to_die>120" },
+            },
+        }
+        H.Hekili:LoadScripts()
+        H.Hekili:ReviewPacks()
+        local function first(state, est)
+            lib.h.state, lib.h.est = state, est
+            H.ctl.now = H.ctl.now + 0.2
+            assert(headless.cycle(H, H.ctl.now))
+            assert.are.same({}, H.errors)
+            return out.recs[1] and out.recs[1].actionName or "none"
+        end
+        assert.are.equal("defensive_stance", first("live", 400))
+        assert.are.equal("battle_shout", first("live", 200))
+        assert.are.equal("none", first("live", 100))
+        assert.are.equal("none", first("priming", 400)) -- unknown: 3600 reads as no long fight
+    end)
+
     it("X2: three enemies: the fight's time unknown, the target's known", function()
         local H = boot()
         count(H, 3)
