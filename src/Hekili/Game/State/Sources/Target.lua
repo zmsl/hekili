@@ -384,10 +384,12 @@ S.Poll(4, function(api, t)
             if u > 0 then
                 I.Units.Dead(u, t) -- its first death logs the slot and sets the latch (died, below)
             end
-            if not dead and (u > 0 or I.Units.Secret(api, 1)) then
-                Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
+            if not dead then -- died() counted nothing: no registry slot told it
+                if u > 0 or I.Units.Secret(api, 1) then
+                    Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
+                end
+                I.Fact() -- the target's death (lane R14, Pr-5)
             end
-            I.Fact() -- the target's death (lane R14, Pr-5)
             dead = true
         end
     end
@@ -443,8 +445,9 @@ local function died(uid, g, why, t)
     for s = 1, I.TARGET_CAP do
         if guid[s] == g then
             gone(t, s)
-            if s == I.targetSlot then
+            if s == I.targetSlot and not dead then
                 dead = true
+                I.Fact() -- the target's death, told first by the registry (lane R14, Pr-5; once: poll 4 then skips)
             end
             return
         end

@@ -1256,13 +1256,17 @@ end
 -- each record its `now` wrote re-opens at t, its expiry and stacks kept (as F4b's light re-opens one, L1810). Allocates
 -- nothing.
 local function reopen(t)
-    I.Fact() -- the point fact proved a held avoid another's (lane R14): the undone records come back
+    local any = false
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do
         local j = undoJ[k]
         local rec, st = VS.Aura("target", auraSpell[j], t)
         if rec and rec.est > t then
             I.AuraModel(2, j, t, rec.est, st or 1, t, Obs.Landed, true)
+            any = true
         end
+    end
+    if any then
+        I.Fact() -- the point fact proved a held avoid another's (lane R14): a record came back (none: no fact)
     end
 end
 

@@ -1,7 +1,8 @@
 -- tests/Game/State/fact_counter_spec.lua (refactor Pr-5, lane R14; the owner's approved crossing L1819 (2)): the belief's
 -- fact counter (VirtualState.lua I.facts, read by the core as Facade.FactCount). It moves where an observed fact changes
--- a believed value (a retarget, a verdict; an aura edge and an avoid undo, by their sites) and never on a model step or
--- a resource reading: drains with nothing new, a combo point read. Monotone; never reset by a build.
+-- a believed value (a retarget, the target's death, a verdict; an avoid undo and a point-fact re-open in now_spec /
+-- auras_spec) and never on a model step or a resource reading: drains with nothing new, a combo point read. Monotone;
+-- never reset by a build.
 local load = require("Game.State.helpers.load")
 local fake = require("Game.State.helpers.fake_api")
 local alloc = require("Game.State.helpers.alloc")
@@ -88,6 +89,38 @@ describe("the fact counter (lane R14)", function()
         I.Sources.Flush()
         I.Fold(t)
         assert.is_true(ns.Facade.FactCount() > n)
+    end)
+
+    -- (lane R14, review I1) the target's death is a fact once, whichever tell comes first: the registry's event
+    -- (UNIT_DIED, PLAYER_TARGET_DIED: Sources/Target.lua died) or poll 4's plain UnitIsDead read
+    local function targeted(g)
+        ctl.guid.target = g
+        ctl.Fire("PLAYER_TARGET_CHANGED")
+        drain()
+        return drain()
+    end
+    it("moves once at an event-told death of the target; poll 4's read of it adds nothing", function()
+        local n = targeted("Creature-0-0-0-0-1-0")
+        ctl.Fire("UNIT_DIED", "Creature-0-0-0-0-1-0")
+        assert.are.equal(n + 1, ns.Facade.FactCount())
+        ctl.dead.target = true
+        assert.are.equal(n + 1, drain())
+        assert.are.equal(n + 1, drain())
+    end)
+
+    it("moves once at a poll-told death; the event after it adds nothing", function()
+        local n = targeted("Creature-0-0-0-0-1-0")
+        ctl.dead.target = true
+        assert.are.equal(n + 1, drain())
+        ctl.Fire("UNIT_DIED", "Creature-0-0-0-0-1-0")
+        assert.are.equal(n + 1, drain())
+    end)
+
+    it("does not move at a remembered mob's death that is not the target", function()
+        targeted("Creature-0-0-0-0-2-0")
+        local n = targeted("Creature-0-0-0-0-1-0")
+        ctl.Fire("UNIT_DIED", "Creature-0-0-0-0-2-0")
+        assert.are.equal(n, drain())
     end)
 
     it("moves at a verdict", function()

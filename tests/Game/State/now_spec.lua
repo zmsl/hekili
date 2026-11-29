@@ -1573,10 +1573,12 @@ describe("now handlers", function()
         describe("the point fact (a `now` gain of a slot read plain in combat)", function()
             local POINTS = 4
             local TARGET_POINTS = { onTarget = true, points = true } -- the packs' combo points (L1827 rows 1, 3)
-            local function beginPoints(before)
+            local function beginPoints(before, noAura)
                 h.Class.resources.combo_points = { type = POINTS, state = { meta = TARGET_POINTS } }
                 h.Class.abilities.spender_c.funcs.now = function()
-                    applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    if not noAura then -- noAura: a builder that writes no target aura (Shred)
+                        applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    end
                     gain(1, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
                 end
                 ctl.power[POINTS], ctl.powerMax[POINTS] = before, 5
@@ -1680,6 +1682,25 @@ describe("now handlers", function()
                     assert.is_true(rec ~= nil and math.abs(applied - 5) >= 0.01, tostring(applied))
                 end
             )
+            -- (lane R14, review m2) the re-open is a fact only when a record comes back: a builder whose `now` wrote no
+            -- target aura (Shred) re-opens nothing, and its point is a resource reading (not counted)
+            for _, aura in ipairs({ true, false }) do
+                it(
+                    ("a foreign avoid after the deciding read counts %s"):format(aura and "one fact" or "none"),
+                    function()
+                        beginPoints(2, not aura)
+                        ctl.now = 5
+                        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                        readAt(5.02, 3) -- the fact: landed
+                        readAt(5.3, 3)
+                        local n = ns.Facade.FactCount()
+                        ctl.now = 5.47
+                        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                        readAt(5.5, 3)
+                        assert.are.equal(n + (aura and 1 or 0), ns.Facade.FactCount())
+                    end
+                )
+            end
             -- the same with the Cooldown Manager on (its item proven, lit by the landing): no regression against the
             -- undo's close and the light's re-open that came before the point fact
             it("the same with the cast's Cooldown Manager item proven and lit: landed, no refund", function()
