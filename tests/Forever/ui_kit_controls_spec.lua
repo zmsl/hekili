@@ -319,8 +319,21 @@ describe("the UI kit controls, headless", function()
 
     it("is reachable as /hekili uikit, an unlisted command", function()
         assert.is_function(H.ns.ChatCommands.handlers.uikit)
+        H.Hekili.IsDev = true
         H.Hekili:CmdLine("uikit")
         assert.are.same({}, H.errors)
+        assert.is_true(H.ns.UIKit.GalleryOpen())
         H.ns.UIKit.GalleryClose()
+    end)
+
+    it("builds no gallery in a release build (IsDev false), while the controls stay available", function()
+        H.Hekili.IsDev = false
+        local before = live()
+        H.Hekili:CmdLine("uikit")
+        H.ns.UIKit.OpenGallery()
+        assert.is_false(H.ns.UIKit.GalleryOpen())
+        assert.are.equal(before, live())
+        assert.is_truthy(AceGUI:Create("HekiliKitPage"))
+        assert.are.same({}, H.errors)
     end)
 end)

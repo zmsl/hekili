@@ -340,8 +340,16 @@ local function soak(n)
     )
 end
 
+--- Whether the gallery window exists.
+function K.GalleryOpen()
+    return gallery ~= nil
+end
+
 --- Opens the gallery (one window; `/hek uikit` again shows it).
 function K.OpenGallery()
+    if not Hekili.IsDev then
+        return -- developer builds only
+    end
     if gallery then
         gallery.frame:Show()
         return
