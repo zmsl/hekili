@@ -1715,6 +1715,55 @@ describe("now handlers", function()
                 readAt(5.5, 2)
                 assert.are.same({ false, 8, 1 }, landedState())
             end)
+            -- (review I2) a ticketless cast that gains the fact's own slot (Rogue Premeditation, +2) inside an avoided
+            -- builder's PT_AVOID: its points are no rise of the builder's, so it ends the fact silently (the rows'
+            -- verdict stands), whether the builder's row came before it or after
+            local function pointsOffGcd()
+                h.Class.abilities.spender_a.funcs.now = function()
+                    gain(2, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
+                end
+            end
+            it("an avoided builder's early row, then a ticketless cast gaining 2 points: undone, 80% back", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.now = 5.08
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.09, 2) -- the row held by the fact, inside PT_AVOID
+                offGcd(5.1)
+                readAt(5.15, 4) -- the ticketless cast's two points
+                readAt(5.5, 4)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            it("a ticketless cast gaining 2 points, then the avoided builder's late row: undone, 80% back", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.1)
+                readAt(5.15, 4)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 4)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            it(
+                "a landed builder, then a ticketless cast gaining 2 points and a foreign late row: still landed",
+                function()
+                    pointsOffGcd()
+                    beginPoints(2)
+                    ctl.now = 5
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    readAt(5.02, 3) -- the fact: landed, decided before the ticketless cast
+                    offGcd(5.1)
+                    readAt(5.15, 5)
+                    ctl.now = 5.47
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    readAt(5.5, 5)
+                    assert.are.same({ 20, 0, 0 }, landedState())
+                end
+            )
             -- the same with the Cooldown Manager on (its item proven, lit by the landing): no regression against the
             -- undo's close and the light's re-open that came before the point fact
             it("the same with the cast's Cooldown Manager item proven and lit: landed, no refund", function()

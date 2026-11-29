@@ -109,6 +109,7 @@ local nowE, nowL, nowH, nowE0, nowL0, nowPin, nowLE, nowLL, nowLH, nowSp = 0, 0,
 -- landing gives), with the slot's pin time after the `now` (gainPin); 0 otherwise.
 local gainE, gainL, gainH, gainPin = 0, 0, 0, 0
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
+local ticketless = false -- true while a cast with no ticket (expects none, L1848) runs its `now`
 local undoJ, undoE, undoAp, undoSt = {}, {}, {}, {}
 for k = 1, UNDO do
     undoJ[k], undoE[k], undoAp[k], undoSt[k] = 0, 0, 0, 0
@@ -425,6 +426,11 @@ local function shift(n, resource, spread)
     end
     if type(n) ~= "number" or n == 0 then
         return
+    end
+    -- (review I2) a ticketless cast's own gain of the fact's slot (Rogue Premeditation's +2) is no rise of the
+    -- builder's: the fact ends silently, as when every cast ended it (the rows' verdict stands)
+    if n > 0 and ticketless and ptA ~= 0 and ptGo == 0 and r == ptR then
+        pointSilent(T)
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832)
     local R = I.res
@@ -1012,7 +1018,7 @@ local function run(o, t)
 
     -- (L1848) a cast that opens no ticket (expects none, Events/Tickets.lua: Feral Berserk, Rogue Cold Blood, Sprint) has
     -- no avoid row: the latest avoidable cast keeps its undo and point fact (its late row may follow), and this cast's
-    -- writes and cost are no avoid's to undo or refund
+    -- writes and cost are no avoid's to undo or refund; its gain of the fact's own slot ends the fact (shift, review I2)
     -- shortcut: an off-GCD cast that opens a ticket (Rogue Riposte) still takes the journal; upgrade (a journal per
     -- ticket) if a trace shows a landed builder's record dropped after one
     local own = A.expKind[a] ~= I.Expect.NONE
@@ -1049,9 +1055,9 @@ local function run(o, t)
         local s, R = A.slot[a], I.res
         local e, l, h = R.est0[s], R.lo0[s], R.hi0[s] -- nil with no slot (s 0): not read
         local top = s > 0 and R.hi0[s] or 0
-        journal = own
+        journal, ticketless = own, not own
         call(A.now[a], a, t)
-        journal = true
+        journal, ticketless = true, false
         if top > 0 and R.hi0[s] <= 0 then -- the `now` spent the whole pool (L1793): a swing before it was in it
             I.Emptied(s, o.t)
         end
