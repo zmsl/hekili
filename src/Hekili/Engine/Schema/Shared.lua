@@ -69,8 +69,9 @@ end
 ns.sharedSettings = {}
 -- [key] = true: a shared content setting, common to the spec's priorities (saved per spec, Engine/Settings.lua)
 ns.commonSettings = {}
--- (owner 2026-11-29) the key ns.HealthOption marks its option with: a defensive health threshold is common to the spec's
--- priorities too. A table key, private to the core (a pack cannot write it); a pack's copy of the option carries it.
+-- (owner 2026-11-29) the key ns.HealthOption marks its option with (its value: the ability key): a defensive health
+-- threshold is common to the spec's priorities too (Spec.lua RegisterSetting: except a talent's off its tree). A table
+-- key, private to the core (a pack cannot write it); a pack's copy of the option carries it.
 ns.COMMON_OPTION = {}
 
 --- (L1808) A spec setting every pack may read (a line the translator emits in every pack: the Healthstone's): kept
@@ -87,7 +88,7 @@ end
 --- `qualifier`, an ability key too, in parentheses after it when given (two sliders of one ability on a page: the
 --- form each is for). A fresh table each call (load only). The registry is read when the options ask, not here.
 --- The line fires once the health is under the setting: the reading comes in 1% steps, each read at its middle.
---- Common to the spec's priorities (saved per spec, owner 2026-11-29): ns.COMMON_OPTION marks it.
+--- Common to the spec's priorities (saved per spec, owner 2026-11-29): ns.COMMON_OPTION marks it with `ability`.
 function ns.HealthOption(ability, qualifier)
     local function named(key)
         local a = Hekili.Class.abilities[key]
@@ -100,7 +101,7 @@ function ns.HealthOption(ability, qualifier)
         return named(ability)
     end
     return {
-        [ns.COMMON_OPTION] = true,
+        [ns.COMMON_OPTION] = ability,
         type = "range",
         min = 1,
         max = 100,

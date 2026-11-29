@@ -482,7 +482,8 @@ What players read in a pack's description (the recipe's `notes`), and why. Warri
   Stoneform (owner 2026-11-24): no aura gate (wowsims racials.go:18-48 has no dispel requirement; the game's usable
   answer decides in game). Both tank packs show a Dwarf's Stoneform at or below 50%: Protection Warrior's from its
   wowsims line (rule 23), Protection Paladin's from rule 13 (a tank's defensive racial, which wowsims autocasts on
-  cooldown: a `# Deviation:` line), each a Protection setting `stoneform_health`.
+  cooldown: a `# Deviation:` line), each reading `stoneform_health`, registered on every spec of the class (owner
+  2026-11-29: a defensive every spec can have shows its threshold on every spec).
 - Protection's Demoralizing Shout (off unless Maintain Demoralizing Shout is on, rule 15) and Thunder Clap: a player
   keeps them for bosses with the per-ability Boss Encounter Only option or the Custom 1 toggle (no code change; the
   user approved the audit's proposal).

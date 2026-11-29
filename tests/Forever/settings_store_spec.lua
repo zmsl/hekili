@@ -144,7 +144,8 @@ describe("the common-threshold step (store version 2)", function()
             package = "B",
             packSettings = { A = { guard = 10, depth = 1 }, B = { guard = 20 }, C = { guard = 20 } },
         }
-        assert.is_true(E.MigrateSettings(sp, { guard() }, { "A", "B", "C" }, "A"))
+        local depth = { name = "depth", default = 50 } -- per priority (a talent threshold off its tree): untouched
+        assert.is_true(E.MigrateSettings(sp, { guard(), depth }, { "A", "B", "C" }, "A"))
         assert.are.same({ guard = 20 }, sp.settings)
         assert.are.same({ A = { guard = 10, depth = 1 }, B = {}, C = {} }, sp.packSettings)
         assert.are.equal(2, sp.settingsStore)

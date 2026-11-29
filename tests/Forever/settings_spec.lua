@@ -359,6 +359,41 @@ describe("a choice setting", function()
     end)
 end)
 
+-- (owner 2026-11-29) Warrior's defensive thresholds: Shield Wall, Stoneform and Shatter Curse (baseline, racials) common
+-- on every spec; Last Stand, a Protection talent (Warrior.lua RegisterTalents { 3, 12975, 1 }), on Protection only
+describe("the Warrior's health thresholds", function()
+    it("are common, the baseline ones on every spec, Last Stand on Protection only", function()
+        local H = headless.new({ character = ww.character(), pack = ww.PACK })
+        assert.are.same({}, H.loadErrors)
+        local out = {}
+        for _, t in ipairs(H.Hekili.Class.kit.trees) do
+            for _, key in ipairs({
+                "shield_wall_health",
+                "stoneform_health",
+                "shatter_curse_health",
+                "last_stand_health",
+            }) do
+                local e = H.ns.SettingEntry(t.id, key)
+                out[#out + 1] = t.key .. " " .. key .. " " .. (e and (e.common and "common" or "priority") or "none")
+            end
+        end
+        assert.are.same({
+            "arms shield_wall_health common",
+            "arms stoneform_health common",
+            "arms shatter_curse_health common",
+            "arms last_stand_health none",
+            "fury shield_wall_health common",
+            "fury stoneform_health common",
+            "fury shatter_curse_health common",
+            "fury last_stand_health none",
+            "protection shield_wall_health common",
+            "protection stoneform_health common",
+            "protection shatter_curse_health common",
+            "protection last_stand_health common",
+        }, out)
+    end)
+end)
+
 -- (1.0.0 settings, lane A) /hekili set spec through the settings store: the exact key first, then the one key it begins;
 -- several: the candidates listed, nothing changed. A toggle flips the value in force (an unset default-on one goes off).
 describe("/hekili set spec", function()

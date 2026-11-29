@@ -203,10 +203,13 @@ describe("the form-following Druid packs", function()
         end)
 
         it("leaves Balance's page without a section (its own Barkskin, L1808)", function()
-            assert.are.same(
-                { "range healthstone_health", "range healing_potion_health", "toggle behind", "range barkskin_health" },
-                page("balance")
-            )
+            assert.are.same({
+                "range healthstone_health",
+                "range healing_potion_health",
+                "toggle behind",
+                "range barkskin_health",
+                "range frenzied_regeneration_health", -- owner 2026-11-29: a defensive every Druid spec has
+            }, page("balance"))
         end)
     end)
 end)

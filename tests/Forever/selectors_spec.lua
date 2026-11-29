@@ -576,30 +576,80 @@ describe("the shipped selectors (headless)", function()
 
     -- (owner 2026-11-29) a class defensive health threshold is common to the spec's priorities: saved per spec, the
     -- same under every priority, so a respec's priority switch keeps it
-    it("keeps a class defensive health threshold across the spec's priorities", function()
+    it("keeps a class-baseline defensive's health threshold across the spec's priorities", function()
+        local H = boot("warlock", build("warlock_affliction", "warlock")) -- Death Coil: every Warlock spec has it
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100091]
+        assert.are.same({ 100091, "Affliction (wowsims.com)" }, { active(H) })
+        assert.is_true(H.ns.SetSpecSetting(100091, "death_coil_defensive_health", 50))
+        assert.are.equal(50, sp.settings.death_coil_defensive_health)
+        assert.is_nil(rawget(sp, "packSettings") and sp.packSettings["Affliction (wowsims.com)"])
+        respec(H, build("warlock_sm_ruin", "warlock"))
+        assert.are.same({ 100091, "SM Ruin (wowsims.com)" }, { active(H) })
+        assert.are.equal(50, hk.State.settings.death_coil_defensive_health)
+        assert.are.equal(50, H.ns.VirtualStateInternal.def.settings.death_coil_defensive_health)
+    end)
+
+    -- Ice Block is a Frost talent (Mage.lua RegisterTalents { 3, 11958, 1 }) that the Arcane and Fire priorities read
+    -- too, and the Frostfire build (Fire's spec) takes: which specs have it is unclear there, so on Arcane and Fire it
+    -- stays per priority (owner 2026-11-29: unclear keeps today's behaviour, flagged in the report)
+    it("keeps a talent defensive's threshold per priority on a spec outside the talent's tree", function()
         local H = boot("mage", build("mage_fire", "mage"))
         local hk = H.Hekili
         local sp = hk.DB.profile.specs[100082]
         assert.is_true(H.ns.SetSpecSetting(100082, "ice_block_health", 40))
-        assert.are.equal(40, sp.settings.ice_block_health)
-        assert.is_nil(rawget(sp, "packSettings") and sp.packSettings["Fire (wowsims.com)"])
+        assert.are.equal(40, sp.packSettings["Fire (wowsims.com)"].ice_block_health)
         respec(H, build("mage_frostfire", "mage"))
         assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
-        assert.are.equal(40, hk.State.settings.ice_block_health)
-        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+        assert.are.equal(15, hk.State.settings.ice_block_health)
     end)
 
-    it("makes every health threshold option common, through a pack's copy of it too, and nothing else", function()
-        local H = boot("druid", build("druid_guardian", "druid"))
-        local e = H.ns.SettingEntry
-        assert.are.same({ true, true, true, true }, {
-            e(100113, "barkskin_health").common, -- the kit's per-spec registration
-            e(100112, "barkskin_health").common, -- Feral's imported copy of Guardian's option
-            e(100113, "barkskin_cat_health").common,
-            e(100111, "barkskin_health").common,
+    -- (owner 2026-11-29) a class-baseline defensive's threshold is common and on every spec of the class; a talent
+    -- defensive's is common on the specs of the talent's tree; one read on a spec outside its tree stays per priority
+    it("places each health threshold by the class's talents: baseline, talent, unclear", function()
+        local function ids(H)
+            local out = {}
+            for _, t in ipairs(H.Hekili.Class.kit.trees) do
+                out[t.key] = t.id
+            end
+            return out
+        end
+        local function common(H, key, spec)
+            local e = H.ns.SettingEntry(ids(H)[spec], key)
+            return e and (e.common and "common" or "priority") or "none"
+        end
+        local D = boot("druid", build("druid_guardian", "druid"))
+        assert.are.same({ "common", "common", "common", "common", "common", "common", "none" }, {
+            common(D, "barkskin_health", "balance"),
+            common(D, "barkskin_health", "feral"), -- Feral's imported copy of Guardian's option
+            common(D, "barkskin_health", "guardian"),
+            common(D, "frenzied_regeneration_health", "balance"), -- baseline: every spec (new on Balance)
+            common(D, "frenzied_regeneration_health", "feral"),
+            common(D, "frenzied_regeneration_health", "guardian"),
+            common(D, "barkskin_cat_health", "balance"), -- the cat form's line only: flagged in the report
         })
-        assert.is_nil(e(100112, "behind").common)
-        assert.is_nil(e(100113, "behind").common)
+        assert.are.same({ "priority", "priority" }, { common(D, "behind", "feral"), common(D, "behind", "guardian") })
+        local M = boot("mage", build("mage_fire", "mage"))
+        assert.are.same({ "priority", "priority", "common" }, {
+            common(M, "ice_block_health", "arcane"),
+            common(M, "ice_block_health", "fire"),
+            common(M, "ice_block_health", "frost"),
+        })
+        local Hu = boot("hunter", build("hunter_survival_turret", "hunter"))
+        assert.are.same({ "priority", "priority", "common" }, {
+            common(Hu, "deterrence_health", "beast_mastery"),
+            common(Hu, "deterrence_health", "marksmanship"),
+            common(Hu, "deterrence_health", "survival"),
+        })
+        local P = boot("paladin", build("paladin_retribution", "paladin"))
+        assert.are.same({ "common", "common", "common", "common", "common", "common" }, {
+            common(P, "divine_shield_health", "protection"),
+            common(P, "divine_shield_health", "retribution"),
+            common(P, "lay_on_hands_health", "protection"),
+            common(P, "lay_on_hands_health", "retribution"),
+            common(P, "stoneform_health", "protection"),
+            common(P, "stoneform_health", "retribution"), -- a racial every spec can have: new on Retribution
+        })
     end)
 
     -- (1.0.0 settings, lane A fix I-1) every manual priority switch hands the simulation and the belief the new

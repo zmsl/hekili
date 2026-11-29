@@ -774,8 +774,14 @@ local HekiliSpecMixin = {
         -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
         local section, advanced, defaults, unit, showIf = option.section, option.advanced, option.defaults, option.unit, option.showIf
         option.section, option.advanced, option.defaults, option.unit, option.showIf = nil, nil, nil, nil, nil
-        local healthCommon = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ] -- a health threshold (ns.HealthOption)
+        -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common, a class-baseline defensive's and a talent's on
+        -- a spec of the talent's tree alike; a talent's on a spec outside that tree (its priorities read it, the spec's
+        -- builds may take it: which specs have it is unclear) stays per priority. By the class's talent table, never the
+        -- character's talents.
+        local healthAbility = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ]
         if ns.COMMON_OPTION then option[ ns.COMMON_OPTION ] = nil end
+        local talentOf = healthAbility and self.talents and self.talents[ healthAbility ]
+        local healthCommon = healthAbility and not ( talentOf and rawget( self, "tree" ) and talentOf[ 1 ] ~= self.tree )
         if option.sim ~= nil then bad( "`sim` is gone: the harness sets its values on its own profile" ) end
 
         -- a choice (`select`): its default and each per-priority default must be candidates (keys of `values`)

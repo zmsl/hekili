@@ -243,7 +243,10 @@ What a content addon may use, and nothing else (`tests/boundary_spec.lua` enforc
   passes through the script language as is: `Engine/Sim/Scripts.lua` never extends a resource name inside quotes).
   A defensive line's player-health threshold (owner L1808, "Setting per line") is a setting whose option comes from
   `spec:HealthOption(ability)` (`ns.HealthOption`, `Engine/Schema/Spec.lua`): a 1-100 slider named after the ability
-  (the client's name, read when the options open); the line reads `health.pct<=settings.<action>_health`. Shared
+  (the client's name, read when the options open); the line reads `health.pct<=settings.<action>_health`. The
+  threshold is common to the spec's priorities (saved per spec), except a talent's registered on a spec outside the
+  talent's tree (the class's RegisterTalents entry), which stays per priority (owner 2026-11-29). A class file
+  registers a baseline defensive's threshold on every spec, a talent's on the specs of its tree. Shared
   content registers a setting for every spec with `shared:RegisterSetting(key, value, option)` (and
   `shared:HealthOption`): kept in `ns.sharedSettings` and registered on each spec when `NewClass` builds the kit (the
   shared content loads first).

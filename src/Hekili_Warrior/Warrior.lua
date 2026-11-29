@@ -2309,14 +2309,16 @@ spec:RegisterSetting("maintain_thunder_clap", false, {
 }, "arms")
 
 -- (L1808, owner "Setting per line") the health thresholds of Protection's defensive lines, wowsims's values (the
--- Healthstone's is the shared content's, on every spec)
+-- Healthstone's is the shared content's, on every spec). Owner 2026-11-29: a defensive every spec can have (Shield
+-- Wall, the Dwarf's and the Orc's racials) shows its threshold on every spec; Last Stand, a Protection talent, on
+-- Protection only.
+spec:RegisterSetting("last_stand_health", 40, spec:HealthOption("last_stand"), "protection")
 for _, s in ipairs({
-    { "last_stand_health", 40, "last_stand" },
     { "shield_wall_health", 35, "shield_wall" },
     { "stoneform_health", 50, "stoneform" },
     { "shatter_curse_health", 50, "shatter_curse" },
 }) do
-    spec:RegisterSetting(s[1], s[2], spec:HealthOption(s[3]), "protection")
+    spec:RegisterSetting(s[1], s[2], spec:HealthOption(s[3]))
 end
 
 -- The three priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit
