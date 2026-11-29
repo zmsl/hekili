@@ -71,6 +71,7 @@ L["Your UI displays have been restored to default positions and visibility."] = 
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "所有标准开关均已修复（启用），“mode”除外（未更改）。"
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "打断显示框已恢复并设为独立模式，打断调校数值已重置。"
 L["%s matches several settings: %s."] = "%s 匹配多个设置：%s。"
+L["%s was not saved: your specialization has no priority selected."] = "%s 未保存：你的专精没有选择优先级。"
 L["%s set to %s."] = "%s已设为%s。"
 L["%s set to |cFF00FF00ON|r."] = "%s已设为|cFF00FF00开|r。"
 L["%s set to |cFFFF0000OFF|r."] = "%s已设为|cFFFF0000关|r。"

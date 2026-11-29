@@ -71,6 +71,7 @@ L["Your UI displays have been restored to default positions and visibility."] = 
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "Tutti gli interruttori standard sono stati sistemati (attivati), tranne 'mode' (invariato)."
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "Il riquadro delle interruzioni è stato ripristinato, impostato in modalità separata, e i valori di regolazione delle interruzioni sono stati azzerati."
 L["%s matches several settings: %s."] = "%s corrisponde a più impostazioni: %s."
+L["%s was not saved: your specialization has no priority selected."] = "%s non è stato salvato: nessuna priorità selezionata per la tua specializzazione."
 L["%s set to %s."] = "%s impostato su %s."
 L["%s set to |cFF00FF00ON|r."] = "%s impostato su |cFF00FF00ATTIVO|r."
 L["%s set to |cFFFF0000OFF|r."] = "%s impostato su |cFFFF0000DISATTIVO|r."

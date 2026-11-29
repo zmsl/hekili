@@ -62,6 +62,7 @@ L["Your UI displays have been restored to default positions and visibility."] = 
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = true
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = true
 L["%s matches several settings: %s."] = true
+L["%s was not saved: your specialization has no priority selected."] = true
 L["%s set to %s."] = true
 L["%s set to |cFF00FF00ON|r."] = true
 L["%s set to |cFFFF0000OFF|r."] = true

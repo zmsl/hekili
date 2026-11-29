@@ -352,25 +352,29 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
         local names = {}
         for i, s in ipairs( hits ) do names[ i ] = s.name end
         self:Print( format( L["%s matches several settings: %s."], specSetting, table.concat( names, ", " ) ) )
-        return false
+        return true -- answered: the caller adds no "invalid" line
     end
     setting = setting or hits[ 1 ]
 
     if setting then
-        local function save( v ) return ns.SetSpecSetting( Status.specID, setting.name, v ) end
+        -- false (said why) when the value has nowhere to go: a per-priority setting while the spec runs no priority
+        local function save( v )
+            if ns.SetSpecSetting( Status.specID, setting.name, v ) then return true end
+            self:Print( format( L["%s was not saved: your specialization has no priority selected."], setting.name ) )
+            return false
+        end
         if setting.info.type == "toggle" then
             -- If specValue is nil, treat it as a toggle command
             if specValue == nil or specValue == "toggle" then
                 local newValue = not specValueOf( setting ) -- an unset setting toggles from its default
-                save( newValue )
-                local stateText = newValue and L["|cFF00FF00ON|r"] or L["|cFFFF0000OFF|r"]
-                self:Print( format( L["%s set to %s."], setting.name, stateText ) )
+                if save( newValue ) then
+                    local stateText = newValue and L["|cFF00FF00ON|r"] or L["|cFFFF0000OFF|r"]
+                    self:Print( format( L["%s set to %s."], setting.name, stateText ) )
+                end
             elseif specValue == "on" then
-                save( true )
-                self:Print( format( L["%s set to |cFF00FF00ON|r."], setting.name ) )
+                if save( true ) then self:Print( format( L["%s set to |cFF00FF00ON|r."], setting.name ) ) end
             elseif specValue == "off" then
-                save( false )
-                self:Print( format( L["%s set to |cFFFF0000OFF|r."], setting.name ) )
+                if save( false ) then self:Print( format( L["%s set to |cFFFF0000OFF|r."], setting.name ) ) end
             else
                 self:Print( L["Invalid input. Use 'on', 'off', or leave blank to toggle for toggle settings."] )
             end
@@ -380,8 +384,7 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
             -- Ensure specValue is a number within the allowed range
             local newValue = tonumber( specValue )
             if newValue and newValue >= ( setting.info.min or -math.huge ) and newValue <= ( setting.info.max or math.huge ) then
-                save( newValue )
-                self:Print( format( L["%s set to |cFF00B4FF%.2f|r."], setting.name, newValue ) )
+                if save( newValue ) then self:Print( format( L["%s set to |cFF00B4FF%.2f|r."], setting.name, newValue ) ) end
             else
                 self:Print( format( L["Invalid value for %s. Must be between %.2f and %.2f."], setting.name, setting.info.min or 0, setting.info.max or 100 ) )
             end
@@ -392,8 +395,7 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
             local values = setting.info.values
             if type( values ) == "function" then values = values() end
             if specValue and values and values[ specValue ] ~= nil then
-                save( specValue )
-                self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) )
+                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) ) end
             else
                 self:Print( format( L["Invalid value for %s. Use one of: %s."], setting.name, table.concat( setting.info.sorting or {}, ", " ) ) )
             end

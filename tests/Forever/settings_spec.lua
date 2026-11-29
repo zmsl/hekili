@@ -397,6 +397,20 @@ describe("/hekili set spec", function()
         assert.are.same({ false, true, 5 }, { s.probe, s.probe_more, s.probe_extra })
         local out = table.concat(H.said, "\n", n + 1)
         assert.is_truthy(out:find("probe_more", 1, true) and out:find("probe_extra", 1, true))
+        assert.are.equal(n + 1, #H.said) -- the list only, no "Invalid spec setting" after it (review M-2)
+    end)
+
+    -- (review M-1) with no priority selected a per-priority value has nowhere to go: say so, never "set to"
+    it("says a value was not saved while the spec runs no priority", function()
+        local H, s = boot()
+        H.Hekili.DB.profile.specs[H.Hekili.State.spec.id].package = "(none)"
+        H.Hekili:CmdLine("set spec probe_extra 7")
+        assert.are.equal(5, s.probe_extra)
+        assert.is_falsy(H.said[#H.said]:find("set to", 1, true), H.said[#H.said])
+        assert.is_truthy(H.said[#H.said]:find("not saved", 1, true), H.said[#H.said])
+        H.Hekili:CmdLine("set spec probe")
+        assert.is_true(s.probe)
+        assert.is_truthy(H.said[#H.said]:find("not saved", 1, true), H.said[#H.said])
     end)
 
     it("answers a missing name as an invalid setting", function()
