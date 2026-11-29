@@ -13,11 +13,4 @@ describe("the shared damage-taken rage rule (rage.go)", function()
         assert.is_near(2.5 * (1 - 0.40) * 1000 / c(70), rage.amount(1000, 70), 1e-9) -- above the table: its last row
         assert.is_near(2.5 * (1 - 0.218) * 100 / c(30), rage.amount(100, 30), 1e-9) -- below it: its first row
     end)
-
-    it("reads the pin the opting specs sit at", function()
-        local M = loadfile("tools/wowsims/export.lua")()
-        for _, spec in ipairs({ "druid_feral", "druid_guardian", "warrior_arms", "warrior_fury", "warrior_protection" }) do
-            assert.are.equal(rage.PIN, M.pin(spec), spec)
-        end
-    end)
 end)

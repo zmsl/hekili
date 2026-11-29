@@ -15,7 +15,7 @@ describe("pack_gate's arm floors", function()
             end
         end
         local fl = pack_gate.FLICKER["Arms"]
-        local r = { flicker = 0.40, retracted = 0, readyShort = 0, heldReady = fl.heldReady + 1, loOver = 0 }
+        local r = { flicker = 0.30, retracted = 0, readyShort = 0, heldReady = fl.heldReady + 1, loOver = 0 }
         for name, want in pairs({
             default = { "flicker floor", "held-while-ready floor" },
             bands = { "held-while-ready floor" },

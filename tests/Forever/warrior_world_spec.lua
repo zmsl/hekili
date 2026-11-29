@@ -133,6 +133,21 @@ describe(
             end
         end)
 
+        -- the shared rule's table is the pin's: every spec that opts into it sits at that pin (tools/wowsims/export.lua)
+        it("opts into a damage-taken rage rule written at its own pin", function()
+            local rage = require("Game.harness.rage_taken")
+            local M = loadfile("tools/wowsims/export.lua")()
+            for _, spec in ipairs({
+                "druid_feral",
+                "druid_guardian",
+                "warrior_arms",
+                "warrior_fury",
+                "warrior_protection",
+            }) do
+                assert.are.equal(rage.PIN, M.pin(spec), spec)
+            end
+        end)
+
         -- the roll draws from the world's own stream (its pull hands it over): the rate over many swings is the
         -- chance, and its draws leave every other stream of the world where it was
         it("rolls Unbridled Wrath from a stream of its own at about its chance", function()

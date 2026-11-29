@@ -134,7 +134,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
     -- L60 6.2 -> 9.6 (0.8.5 accuracy-timing, controller L1098): rage-starved (R41), 33.6-43.0 s: truth 4.1 rage, only
     -- the racial defensive (Shatter Curse) usable; Mortal Strike cooling, then Rend waiting on rage. The fight is
     -- re-timed because the live world now accepts Overpower (731c670e2: the world's own dodge rule)
-    local ARMS_LIVE = { [10] = 7.4, [40] = 10.0, [60] = 9.6 } -- 7.4 / 10.0 / 9.6
+    -- L10 7.4 -> 9.0 (WT-1, L2019 (3): the Warrior worlds pay damage-taken rage, so the fight re-times; traced, seed 1 t 25.4-35.6 s:
+    -- rage 0.5-21, the only on-GCD abilities the world would accept were Shatter Curse (the racial defensive, never pressed
+    -- at full health) and Rend, whose debuff is up: nothing useful to cast, as the L40 / L60 notes above)
+    local ARMS_LIVE = { [10] = 9.0, [40] = 10.0, [60] = 9.6 } -- 9.0 / 10.0 / 9.6
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Arms (wowsims.com) stays live at level " .. level, function()
             ws.live(

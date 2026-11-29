@@ -137,7 +137,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 327,
-        cause = { loOver = "L2019 (3)", flicker = "L2019 (3)", heldReady = "L1814 + L138 + L2019 (3)" },
+        cause = { loOver = "L2019", flicker = "L2019", heldReady = "L1814 + L138 + L2019" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -247,12 +247,11 @@ M.FLICKER = {
         readyShort = 10,
         heldReady = 240,
         cause = {
-            loOver = "L2019 (3)",
-            flicker = "L2019 (3)",
+            loOver = "L2019",
+            flicker = "L2019",
             flickerK = "forever-repin@9b802404f",
-            retracted = "L2019 (3)",
-            readyShort = "L1814 + L2019 (3)",
-            heldReady = "L2019 (3)",
+            readyShort = "L1814 + L2019",
+            heldReady = "L2019",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
@@ -408,12 +407,11 @@ M.FLICKER = {
         readyShort = 5,
         heldReady = 1091,
         cause = {
-            loOver = "L2019 (3)",
-            flicker = "L2019 (3)",
+            loOver = "L2019",
+            flicker = "L2019",
             flickerK = "forever-repin@dd94c1854",
-            retracted = "L2019 (3)",
-            readyShort = "L2019 (3)",
-            heldReady = "L2019 (3)",
+            readyShort = "L2019",
+            heldReady = "L2019",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -506,7 +504,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 325,
-        cause = { loOver = "L2019 (3)", flicker = "L2019 (3)", heldReady = "L2019 (3)" },
+        cause = { loOver = "L2019", flicker = "L2019", heldReady = "L2019" },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
@@ -1523,8 +1521,8 @@ M.ARM_FLOORS = {
         -- sunder_armor come (a band rising under the truth: the L1783 class), seed 4 t 54.4 whirlwind > reckless_swings >
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
-        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019 (3)" } },
-        ["Fury L60"] = { flicker = 0.44, cause = { flicker = "L2019 (3)" } },
+        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L60"] = { flicker = 0.44, cause = { flicker = "L2019" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
@@ -1609,9 +1607,9 @@ M.ARM_FLOORS = {
         -- 0.22 -> 0.24
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.29 -> 0.30, Fury L24 0.21 -> 0.27 (re-timed fights; the
         -- oracle's own flicker 0.38 -> 0.36), Protection 0.20 -> 0.15, heldReady 422 -> 322, the measured + 0.01
-        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019 (3)" } },
-        ["Fury L60"] = { flicker = 0.31, cause = { flicker = "L2019 (3)" } },
-        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L2019 (3)" } },
+        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L60"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L2019" } },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
@@ -1658,8 +1656,7 @@ M.ARM_FLOORS = {
         -- (+10), 8 (+11), 15 (+4): heldReady 391 -> 422
         ["Warrior Protection"] = {
             flicker = 0.16,
-            heldReady = 322,
-            cause = { flicker = "L2019 (3)", heldReady = "L2019 (3)" },
+            cause = { flicker = "L2019" },
         },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
@@ -1723,13 +1720,13 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Warrior Protection",
         "flicker",
-        why = "bands reads 0.30, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
+        why = "bands reads 0.15, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
     },
     {
         "shipped",
-        "Warrior Protection",
-        "heldReady",
-        why = "bands reads 391, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
+        "Fury L24",
+        "flicker",
+        why = "bands reads 0.18, inside the default floor 0.19 (WT-1, L2019): only the shipped arm's re-timed fights read 0.27",
     },
     {
         "shipped",
@@ -1753,7 +1750,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "FLICKER",
         "Fury L60",
         "retracted",
-        why = "reads its floor 0.04 (672c0df31): the one rule's + 0.01 would loosen it, and a floor only moves down",
+        why = "reads 0.00 (WT-1, L2019) and floors 0: the one rule's + 0.01 would loosen it, and a floor only moves down",
     },
 }
 
