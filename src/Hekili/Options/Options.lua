@@ -3832,13 +3832,18 @@ found = true end
         return spec and type( specs[ spec ] ) == "table" and specs[ spec ]
     end
 
+    -- A switch's value with nothing saved: on, unless the class addon sets the aura's cdm off.
+    local function CdmDefault( key )
+        local aura = Registry.Auras()[ key ]
+        return not ( aura and rawget( aura, "cdm" ) == false )
+    end
+
     local function CdmGet( info )
         local key = type( info ) == "table" and info[ #info ] or info
         local cdm = CdmSpec()
         cdm = cdm and cdm.cdm
         if type( cdm ) == "table" and type( cdm[ key ] ) == "boolean" then return cdm[ key ] end
-        local aura = Registry.Auras()[ key ]
-        return not ( aura and rawget( aura, "cdm" ) == false )
+        return CdmDefault( key )
     end
 
     local function CdmSet( info, val )
@@ -3992,6 +3997,8 @@ found = true end
                 text = L["Reload now to finish the Cooldown Manager layout."],
                 button1 = L["Reload now"], button2 = L["Later"],
                 OnAccept = function() ReloadUI() end,
+                -- over the options window (FULLSCREEN_DIALOG); StaticPopup_Show puts DIALOG back on each show
+                OnShow = function( dialog ) dialog:SetFrameStrata( "FULLSCREEN_DIALOG" ) dialog:SetFrameLevel( 3000 ) end,
                 timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
             }
             StaticPopup_Show( "HEKILI_CDM_RELOAD" )
@@ -4023,13 +4030,20 @@ found = true end
     end
 
     -- Exposed for the panel table below and its spec.
+    -- The switches as a plain list for the kit panel (Options/CdmPanelView.lua), by name: { key, text, icon, onBar,
+    -- tooltip }; rebuilt with the cards, kept through combat like them.
+    local cdmItems = {}
+
     ns.CdmPanel = { Act = CdmAct, ModeText = CdmModeText, ArrangeName = CdmArrangeName, ArrangeHidden = CdmArrangeHidden,
-        Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end }
+        Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end,
+        Items = function() return cdmItems end, Get = CdmGet, Set = function( key, val ) CdmSet( { key }, val ) end,
+        Default = CdmDefault }
 
     function Hekili:EmbedCdmOptions( db )
         db = db or self.Options
         if not db then return end
         local panel = db.args.cdm
+        if ns.CdmPage then ns.CdmPage.Host( panel ) end -- the kit page over the entries below (Hekili.cdmPanelOff: these)
         CdmRefresh( 0 ) -- the managed layout's mode as the page opens (nothing without a saved table)
         local W, why = CdmWalk()
         panel.args.state.name = W and W.off
@@ -4039,6 +4053,7 @@ found = true end
 
         local args = panel.args.items.args
         wipe( args )
+        cdmItems = {}
         if not W then return end
         local auras, getName, getIcon = W.auras, C_Spell.GetSpellName, C_Spell.GetSpellTexture
         for _, id in ipairs( W.pool ) do
@@ -4075,7 +4090,9 @@ found = true end
         for k in pairs( args ) do keys[ #keys + 1 ] = k end
         sort( keys, function( a, b ) return args[ a ].label < args[ b ].label end )
         for i, k in ipairs( keys ) do
-            args[ k ].order, args[ k ].label = i, nil
+            local o = args[ k ]
+            cdmItems[ i ] = { key = k, text = o.label, icon = o.image, onBar = o.desc == CDM_ON_BAR, tooltip = o.desc }
+            o.order, o.label = i, nil
         end
     end
 
@@ -4726,6 +4743,8 @@ found = true end
 
                 if tree then
                     AddActivateOptions( options.args.core.args, sName, name, texture )
+                    -- the spec settings page on the UI kit (Options/SettingsPageView.lua): its specs only
+                    if not tree.unsupported and ns.SettingsPage.HOSTS[ sName ] then ns.SettingsPage.Host( options.args.core, id ) end
                     if tree.unsupported then -- no priorities on Forever: the page says why nothing shows
                         specs[ id ] = nil -- and no priority can be made for it (the spec lists of the Priorities)
                         options.args = {

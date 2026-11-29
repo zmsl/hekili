@@ -34,6 +34,7 @@ describe("the /hekili command table", function()
             "snapshot",
             "spec",
             "stress",
+            "uikit",
             "unlock",
         }, names)
         assert.are.equal("snapshot", cc.aliases[1].snap)

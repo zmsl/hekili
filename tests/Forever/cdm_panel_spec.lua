@@ -153,6 +153,10 @@ describe("the Cooldown Manager switches", function()
     end)
 
     describe("the panel", function()
+        -- today's AceConfig panel, as the hidden kill switch shows it (the kit page: cdm_panel_page_spec.lua)
+        before_each(function()
+            H.Hekili.cdmPanelOff = true
+        end)
         local function panel()
             H.Hekili:EmbedCdmOptions()
             return H.Hekili.Options.args.cdm.args

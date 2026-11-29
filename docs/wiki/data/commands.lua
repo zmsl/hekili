@@ -36,6 +36,7 @@ return {
         recover = "restores the default displays and priorities",
         fix = "repairs for specific broken settings",
         skeleton = "a developer tool that gathers specialization data",
+        uikit = "the UI kit's developer gallery: every kit control in every state",
     },
     -- words a command accepts under another name (`/hekili set cds`): the word, and what it names
     wordAliases = {

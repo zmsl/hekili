@@ -1069,6 +1069,28 @@ L["The next box and the alternatives."] = "Das Nächstes-Feld und die Alternativ
 L["The picks on the lane."] = "Die Symbole auf der Spur."
 L["The lane's time axis, the ruler and the focus zone."] = "Die Zeitachse der Spur, das Lineal und die Fokuszone."
 
+-- Hekili/Options/SettingsPage.lua
+L["Consumables"] = "Verbrauchsgüter"
+L["The priority Hekili uses for this specialization's recommendations."] = "Die Priorität, nach der Hekili für diese Spezialisierung empfiehlt."
+L["Open this priority and its action lists."] = "Öffne diese Priorität und ihre Aktionslisten."
+
+-- Hekili/Options/CdmPanelView.lua
+L["In combat"] = "Im Kampf"
+L["Checking layout"] = "Layout wird geprüft"
+L["Reload pending"] = "Neuladen ausstehend"
+L["Managed by Hekili"] = "Von Hekili verwaltet"
+L["Your layout"] = "Dein Layout"
+L["All"] = "Alle"
+L["On a bar"] = "Auf einer Leiste"
+L["Not on a bar"] = "Auf keiner Leiste"
+L["Layout"] = "Layout"
+L["Auras Hekili reads"] = "Auren, die Hekili liest"
+L["Turn one off and Hekili ignores it."] = "Schalte eine aus, und Hekili ignoriert sie."
+L["Search auras"] = "Auren suchen"
+L["%d of %d read by Hekili"] = "Hekili liest %d von %d"
+L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100Gold|r: auf einer Leiste   |cffa19d92Grau|r: auf keiner Leiste"
+L["No aura matches."] = "Keine Aura passt."
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "Diese Priorität vergleicht %s mit %d exakten Werten; Hekili kann %d beobachten. Diese Bedingungen nutzen stattdessen den nächsten 1-%%-Schritt."
 -- L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = ""
