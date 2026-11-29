@@ -1602,8 +1602,10 @@ M.ARM_FLOORS = {
         -- lane R14 (e39b2db1a, seeds 1-20): Balance flicker 0 -> 0.03 (0.02, one flip: seed 14 t 27.8): a white swing's
         -- MISS row landing just after Insect Swarm's refresh (the aura already up, so no light since the cast) is paid to
         -- Insect Swarm (cast_avoid_wide); the undo is a counted fact, Insect Swarm shows one publish, the next read
-        -- re-opens it (lane report 1c; base's hold hid it). Feral reads 0.02 (one flip, seed 2 t 59.0: the point-fact undo
-        -- class), inside M.FLICKER's 0.13: no row
+        -- re-opens it (lane report 1c; base's hold hid it)
+        -- lane R14 review round (aa1123e17, seeds 1-20): Feral reads 0.02 (one flip, seed 2 t 59.0: the point-fact undo
+        -- class, as M.FLICKER's row); M.FLICKER's 0.13 would leave the arm loose, so its own row at the reading + 0.01
+        ["Feral"] = { flicker = 0.03, cause = { flicker = "L1832 + L1768" } },
         ["Balance"] = {
             flicker = 0.03,
             heldReady = 202,
@@ -1659,6 +1661,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Warrior Protection",
         "heldReady",
         why = "bands reads 391, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
+    },
+    {
+        "shipped",
+        "Feral",
+        "flicker",
+        why = "lane R14 review round: bands reads 0, under M.FLICKER's 0.13, and a bands row names only a worse reading",
     },
     {
         "shipped",
