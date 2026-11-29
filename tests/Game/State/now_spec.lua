@@ -167,6 +167,24 @@ describe("now handlers", function()
             assert.is_nil(debuffAt(20.32))
         end)
 
+        -- L1781 M6 (lane R12, on the verdict's deadline): the write already starts at the landing (applied = cast +
+        -- flight), so its window adds only the rest of the longest travel: the deadline is the cast + the longest
+        -- travel + TOL, as for a cast that does not start at its landing (it counted the flight twice)
+        it("its verdict window counts the travel once: the deadline is the cast + the longest travel + TOL", function()
+            begin()
+            I.Sources.Direct(VS.Obs.TargetRange, 4, 10, 15) -- 12.5 yd: flight 0.3125 s
+            VS.Drain(4)
+            local a, k = I.ab.bySpell[2688], I.AURA_UNIT + I.auras.bySpell[fs.SPENDER_C]
+            I.ab.rMax[a] = 30 -- the longest travel 0.75 s
+            cast(2688, 5)
+            local _, applied = debuffAt(5.1)
+            assert.is_true(math.abs(I.auraVerdict.W[k] - 0.9375) < 1e-9, I.auraVerdict.W[k]) -- 0.75 - 0.3125 + 0.5
+            assert.is_true(math.abs(applied + I.auraVerdict.W[k] - 6.25) < 1e-9) -- 5 + 0.75 + 0.5
+            I.ab.rMax[a] = 10 -- a believed distance past the range: the flight covers it, W0
+            cast(2688, 8)
+            assert.are.equal(0.5, I.auraVerdict.W[k])
+        end)
+
         it("starts it at the cast with no range known (the old timing)", function()
             begin()
             cast(2688, 5)
