@@ -125,36 +125,98 @@ describe("Feral's settings page (headless)", function()
         local w = field(page, "barkskin_cat_health")
         local card = page.children[3]
         local reset = page.cards[2].reset
+        local layouts, relayout = 0, page.Relayout -- the page's whole-tree layouts
+        page.Relayout = function(...)
+            layouts = layouts + 1
+            return relayout(...)
+        end
         assert.is_nil(w.changedText)
         assert.is_true(reset.button.disabled)
         w:Fire("OnValueChanged", 30)
+        assert.are.equal(1, layouts) -- one refresh, one layout (not one per field, not again from the hook)
         assert.are.equal(30, saved.barkskin_cat_health)
         assert.are.equal("Default |cffffd100(50)|r", w.changedText) -- the changed marker, the default shown
         assert.is_false(reset.button.disabled)
         assert.are.equal(card, page.children[3]) -- updated in place: the same widgets
         assert.are.equal(w, field(page, "barkskin_cat_health"))
-        reset:Fire("OnClick")
+        local behind = field(page, "behind")
+        behind:Fire("OnValueChanged", true)
+        layouts = 0
+        reset:Fire("OnClick") -- two keys back to their defaults: one layout
+        assert.are.equal(1, layouts)
         assert.are.equal(50, saved.barkskin_cat_health)
+        assert.is_false(saved.behind)
         assert.are.equal(50, w:GetValue())
         assert.is_nil(w.changedText)
         assert.is_true(reset.button.disabled)
         -- a change made elsewhere (/hekili set spec writes and calls SettingsChanged) shows on the open page
         saved.behind = true
+        layouts = 0
         H.Hekili:SettingsChanged()
-        local behind = field(page, "behind")
+        assert.are.equal(1, layouts)
         assert.is_true(behind:GetValue())
         assert.is_not_nil(behind.changedText)
         assert.is_false(reset.button.disabled)
-        -- the priority: "(none)" leaves nothing for the magnifier to open
-        local open = page.children[1].children[1].children[2]
-        assert.is_false(open.button.disabled)
-        field(page, "package"):Fire("OnValueChanged", "(none)")
-        assert.are.equal("(none)", H.Hekili.DB.profile.specs[FERAL].package)
-        assert.is_true(open.button.disabled)
+        page.Relayout = relayout
         AceGUI:Release(page)
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
         saved.behind = false
         H.Hekili:SettingsChanged() -- a released page is not refreshed
+        assert.are.same({}, H.errors)
+    end)
+
+    it("Consumables: Reset writes only the changed fields; the potion goes back; Disable writes `enabled`", function()
+        local R = H.Hekili.Engine.Registry
+        R.PotionList().test_potion = "Test Potion" -- headless lists only "default"
+        local sp = H.Hekili.DB.profile.specs[FERAL]
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local reset = page.cards[1].reset
+        local stone = field(page, "healthstone_health")
+        local def = page.store.default("healthstone_health")
+        assert.is_nil(rawget(sp, "potion")) -- never picked
+        stone:Fire("OnValueChanged", def - 10)
+        assert.is_false(reset.button.disabled)
+        reset:Fire("OnClick")
+        assert.are.equal(def, saved.healthstone_health)
+        assert.is_nil(rawget(sp, "potion")) -- not changed, not written
+        assert.is_true(reset.button.disabled)
+        local potion = field(page, "potion")
+        potion:Fire("OnValueChanged", "test_potion")
+        assert.are.equal("test_potion", sp.potion)
+        assert.is_not_nil(potion.changedText)
+        assert.is_false(reset.button.disabled)
+        reset:Fire("OnClick")
+        assert.are.equal("default", sp.potion)
+        assert.are.equal("default", potion:GetValue())
+        assert.is_nil(potion.changedText)
+        assert.is_true(reset.button.disabled)
+        -- Disable: the stored `enabled` is its inverse
+        local disable = field(page, "disabled")
+        disable:Fire("OnValueChanged", true)
+        assert.is_false(sp.enabled)
+        assert.is_true(disable:GetValue())
+        disable:Fire("OnValueChanged", false)
+        assert.is_true(sp.enabled)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("shows Activate while another specialization is active; the button activates Feral", function()
+        assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
+        H.Hekili:SpecializationChanged()
+        assert.are_not.equal(FERAL, H.Hekili.State.spec.id)
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local activate = page.children[1].children[2]
+        assert.are.equal("HekiliKitButton", activate.type)
+        assert.are.equal("Activate Feral", activate.raw)
+        activate:Fire("OnClick")
+        H.Hekili:SpecializationChanged()
+        assert.are.equal(FERAL, H.Hekili.State.spec.id)
+        AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
 
@@ -182,7 +244,7 @@ describe("Feral's settings page (headless)", function()
             s = s:gsub("\n\nThe wowsims gate runs this as %a+%.", "")
             s = s:gsub("%(wowsims%.com%)", "") -- a built-in priority's name, verbatim
             local low = s:lower()
-            for _, word in ipairs({ "pack", "gate", "harness", "wowsims", "re%-pin", "used by" }) do
+            for _, word in ipairs({ "pack", "gate", "harness", "wowsims", "re%-pin", "used by", "line" }) do
                 assert.is_nil(low:find("%f[%a]" .. word), word .. " in: " .. s)
             end
         end
@@ -245,6 +307,58 @@ describe("the settings page host (headless)", function()
         assert.is_nil(found.HekiliSettingsPage)
         assert.is_nil(found.HekiliKitCard)
         assert.is_true((found.Slider or 0) >= 5) -- the old page's sliders
+        ACD:Close("Hekili")
+        assert.are.same({}, H.errors)
+    end)
+
+    it("rebuilds the window on a priority pick: the page and the tree's ready check follow", function()
+        local H = feral()
+        local ACD = H.env.LibStub("AceConfigDialog-3.0")
+        local packs, sp = H.Hekili.DB.profile.packs, H.Hekili.DB.profile.specs[FERAL]
+        packs["My Feral"] = { spec = FERAL, builtIn = false, lists = { default = {} } }
+        H.Hekili:EmbedPackOptions()
+        H.Hekili:WrapOptionsDialog()
+        ACD:SelectGroup("Hekili", "packs", "feral", "core")
+        ACD:Open("Hekili")
+        local function find(type)
+            for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+                if w.type == type then
+                    return w
+                end
+            end
+        end
+        -- the priorities whose tree row wears the ready check
+        local function marked()
+            local out = {}
+            local function walk(entries)
+                for _, e in ipairs(entries or {}) do
+                    if packs[e.value] and e.text:find("ReadyCheck-Ready", 1, true) then
+                        out[#out + 1] = e.value
+                    end
+                    walk(e.children)
+                end
+            end
+            walk(find("TreeGroup").tree)
+            table.sort(out)
+            return out
+        end
+        local function pick(name) -- the page's Priority, then the window's next frame (its rebuild)
+            field(find("HekiliSettingsPage"), "package"):Fire("OnValueChanged", name)
+            ACD.frame:GetScript("OnUpdate")(ACD.frame, 0)
+            assert.are.equal(name, sp.package)
+            local page = find("HekiliSettingsPage")
+            assert.are.equal(name, page.ctx.priority) -- rendered again
+            assert.are.equal(name, field(page, "package"):GetValue())
+            return page.children[1].children[1].children[2] -- the magnifier
+        end
+        assert.are.same({ "Feral (wowsims.com)" }, marked())
+        assert.is_false(pick("My Feral").button.disabled)
+        assert.are.equal(FERAL, H.Hekili.Engine.Output.status.specID) -- Feral stays active: no spec change rebuilt it
+        assert.are.same({ "My Feral" }, marked())
+        assert.is_true(pick("(none)").button.disabled) -- nothing to open
+        assert.are.same({}, marked())
+        assert.is_false(pick("Feral (wowsims.com)").button.disabled)
+        assert.are.same({ "Feral (wowsims.com)" }, marked())
         ACD:Close("Hekili")
         assert.are.same({}, H.errors)
     end)

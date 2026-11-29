@@ -6,11 +6,12 @@ local addon, ns = ...
 -- AceConfig page. The page replaces the whole Specialization Settings tab; the old entries stay in the options table
 -- (the wiki, the locale walker and the tests read them), hidden while the page shows. Hekili.settingsPageOff (a
 -- session-only debug switch, never documented) shows the old page again.
--- A value change updates its field in place and never calls NotifyChange (review L8); a structure change (another
--- priority, the spec activated) comes back through AceConfig's own rebuild of the tab.
+-- A value change updates its field in place and never calls NotifyChange (review L8); a structure change rebuilds the
+-- window: the page's own priority pick asks for it (NotifyChange), the spec activated gets it from UI.lua's.
 
 local P, K = ns.SettingsPage, ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
+local ACR = LibStub("AceConfigRegistry-3.0")
 local Hekili = _G[addon]
 local L = ns.L
 local GameTooltip = GameTooltip
@@ -172,6 +173,14 @@ local ACTIONS = {
     end,
 }
 
+-- the page's own write: the SettingsChanged hook skips the page, which refreshes once after (n keys: one layout)
+local function write(page, fn, ...)
+    page.writing = true
+    fn(...)
+    page.writing = nil
+    page:Refresh()
+end
+
 local build
 local BUILD = {
     row = function(page, n)
@@ -193,8 +202,13 @@ local BUILD = {
         reset:SetText(L["Reset"])
         reset:SetDisabled(not n.changed)
         reset:SetCallback("OnClick", function()
-            page.store.reset(n.resetKeys)
-            page:Refresh()
+            local keys = {} -- the changed fields only: an untouched one keeps its unset value
+            for _, f in ipairs(n.children) do
+                if f.changed then
+                    keys[#keys + 1] = f.key
+                end
+            end
+            write(page, page.store.reset, keys)
         end)
         w:SetAction(reset)
         page.cards[#page.cards + 1] = { node = n, reset = reset }
@@ -238,8 +252,12 @@ function build(page, n)
     w:SetAdvanced(n.advanced)
     show(w, n)
     w:SetCallback("OnValueChanged", function(_, _, v)
-        page.store.set(n.key, v)
-        page:Refresh()
+        if n.key == "package" then -- a structure change: the tree's ready check and the page's context follow
+            page.store.set(n.key, v)
+            ACR:NotifyChange("Hekili")
+            return
+        end
+        write(page, page.store.set, n.key, v)
     end)
     page.fields[#page.fields + 1] = { node = n, widget = w }
     return w
@@ -268,6 +286,7 @@ local function refresh(page)
     if not page.store then
         return
     end
+    page:PauseLayout() -- one layout for the whole page, not one per field
     for _, f in ipairs(page.fields) do
         show(f.widget, P.BindField(f.node, page.store, page.ctx))
     end
@@ -282,6 +301,8 @@ local function refresh(page)
     if page.open then -- no priority ("(none)", or a deleted one): nothing to open
         page.open:SetDisabled(rawget(Hekili.DB.profile.packs, page.store.get("package")) == nil)
     end
+    page:ResumeLayout()
+    K.RequestLayout(page)
 end
 
 AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
@@ -289,10 +310,12 @@ AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
+            self.writing = nil
         end,
         OnRelease = function(self)
             self:KitRelease()
             live[self] = nil
+            self.writing = nil
             self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
         end,
         SetText = function() end, -- the description leaf's text: the page draws its own
@@ -304,10 +327,13 @@ AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
     })
 end, 1)
 
--- `/hekili set spec`, a profile switch, the minimap menu: a change made elsewhere shows on an open page
+-- `/hekili set spec`, the minimap menu: a change made elsewhere shows on an open page (a profile switch comes another
+-- way: ProfileChanged -> TotalRefresh -> RefreshOptions and the window's rebuild render the page again)
 hooksecurefunc(Hekili, "SettingsChanged", function()
     for page in pairs(live) do
-        page:Refresh()
+        if not page.writing then
+            page:Refresh()
+        end
     end
 end)
 
