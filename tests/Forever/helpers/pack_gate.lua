@@ -379,18 +379,23 @@ M.FLICKER = {
     -- 21-60 unmeasured): loOver 226 -> 245, readyShort 3 -> 6, heldReady 901 -> 1110, flicker 0.19 -> 0.22, retracted
     -- 0 -> 0.04 (one sunder_armor credit/cost retraction in the re-timed set, 0.03 + 0.01)
     -- INTEG (integ/1.0.0-w3 stage 4, ROWS-1 + ENG-3 L138 merged; first_divergence ROWS-1 e0971a79b vs merged, seeds 1-20):
-    -- readyShort 6 -> 7: seed 18 only, ENG-3's Overpower span (shown at t 57.0 inside the dodge's own window, where
-    -- ROWS-1's tree showed rend) meets ROWS-1's re-timed seed-18 state: readyShort 3 -> 4, flips 0 -> 1, held 69 -> 66;
-    -- every other fight has the same ticks, readyShort and flips as ROWS-1's (seeds 1, 12, 19 differ in an icon or belief only). Measured: held 1107, flicker 0.21, retracted 0.03
+    -- readyShort 6 -> 7: seed 18 only, ENG-3's Overpower span (at t 57.0, inside the dodge's own window, the oracle shadow's
+    -- icon changes, `theirs` rend -> overpower; ours shows rend on both trees and the belief is identical at that tick)
+    -- meets ROWS-1's re-timed seed-18 state: readyShort 3 -> 4, flips 0 -> 1, held 69 -> 66; every other fight has the
+    -- same ticks, readyShort and flips as ROWS-1's (seeds 1, 12 and 19 differ in an icon or belief only; seed 20's boot
+    -- clock moves too). The trace locates the extra tick to a fight, not to a tick or an ability, and the cause is by
+    -- elimination (base to head spans stages 2-3). loOver 245 is ROWS-1's reading alone: seed 18 reads 13 on both sides
+    -- of the trace, so ENG-3's own seed-18 rise (14 -> 21) is not in it. Measured (stage 5 gate): held 1107, flicker
+    -- 0.21, retracted 0.03
     ["Fury L24"] = {
         loOver = 245,
         flicker = 0.22,
         flickerK = 0.6,
         retracted = 0.04,
         readyShort = 7,
-        heldReady = 1110,
+        heldReady = 1107,
         cause = {
-            loOver = "L138 + L1850",
+            loOver = "L1850",
             flicker = "L1832 + L1850",
             flickerK = "forever-repin@dd94c1854",
             retracted = "L1850",
@@ -1587,7 +1592,8 @@ M.ARM_FLOORS = {
         -- 0.22 -> 0.24
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
-        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L1783 + L1793 + L138 + L1850" } },
+        -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
+        -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
@@ -1675,12 +1681,6 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
-    {
-        "shipped",
-        "Fury L24",
-        "flicker",
-        why = "bands reads 0.21 (53639bfca), under the default floor 0.22 since lane ROWS-1's re-floor (L1850)",
-    },
     {
         "shipped",
         "Combat",
