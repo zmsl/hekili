@@ -1075,7 +1075,7 @@ local function run(o, t)
     -- shortcut: an off-GCD cast that opens a ticket (Rogue Riposte) still takes the journal; upgrade (a journal per
     -- ticket) if a trace shows a landed builder's record dropped after one
     local own = A.expKind[a] ~= I.Expect.NONE
-    local keep = paid
+    local keep = C.paid
     if own then
         pointSilent(t) -- the last cast's undo is about to go: an avoid it still holds gets the rows' verdict first
         undoA, undoT, undoSwap, paid, undoN = a, o.t, I.curSwapN, 0, 0
@@ -1094,7 +1094,7 @@ local function run(o, t)
     elseif cs > 0 then
         castE, castL, castSp, castPin = R.est0[cs], R.lo0[cs], R.spends[cs], R.pinT[cs]
         C.castE, C.castL, C.castSp, C.castPin = castE, castL, castSp, castPin
-        if paid > 0 and A.refund[a] > 0 or A.refundNow[a] then
+        if C.paid > 0 and A.refund[a] > 0 or A.refundNow[a] then
             if rfT[cs] >= 0 and rfT[cs] + rowWindow() > rfOld[cs] then
                 rfOld[cs] = rfT[cs] + rowWindow() -- an earlier cast's row may still come for the server's refund
             end
