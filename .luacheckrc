@@ -32,12 +32,12 @@ ignore = {
 
 -- Hekili's own globals (written and read)
 globals = {
-    "Hekili", "HekiliDB", "HekiliEngine", "HekiliDisplayPrimary", "HekiliDisplayAOE", "HekiliDisplayCooldowns",
+    "Hekili", "HekiliDB", "HekiliCDMLayout", "HekiliEngine", "HekiliDisplayPrimary", "HekiliDisplayAOE", "HekiliDisplayCooldowns",
     "HekiliDisplayDefensives", "HekiliDisplayInterrupts", "HekiliNotification", "HekiliNotificationMover",
     "HekiliNotificationText", "HekiliTooltip", "HekiliCustomEditorInsertLink", "Hekili_Keyhandler",
     "Hekili_OnAddonCompartmentClick", "Hekili_OnAddonCompartmentEnter",
     "Hekili_OnAddonCompartmentLeave", "HandleSpellData", "BlizzBlue",
-    "HekiliPopupDropdownMixin", "HekiliPopupDropdownSliderMixin",
+    "HekiliPopupDropdownMixin", "HekiliPopupDropdownSliderMixin", "StaticPopupDialogs",
 }
 
 -- WoW Lua extensions, FrameXML utilities, other addons and constants that are not game-state reads.
@@ -60,7 +60,7 @@ read_globals = {
     "ClassTalentImportExportMixin", "Item", "ItemLocation", "Mixin", "hooksecurefunc", "CreateAtlasMarkup",
     "BackdropTemplateMixin", "AddonCompartmentFrame", "DEFAULT_CHAT_FRAME", "ChatFontNormal", "DevTools_Dump",
     "Screenshot", "SetCVar", "SetOverrideBindingClick", "ClearOverrideBindings",
-    "ClearCursor", "C_Timer", "Enum", "RAID_CLASS_COLORS", "NORMAL_FONT_COLOR", "TOOLTIP_UPDATE_TIME",
+    "ClearCursor", "C_Timer", "Enum", "C_EncodingUtil", "ReloadUI", "StaticPopup_Show", "EventRegistry", "RAID_CLASS_COLORS", "NORMAL_FONT_COLOR", "TOOLTIP_UPDATE_TIME",
     "MAX_PLAYER_LEVEL", "LOCALIZED_CLASS_NAMES_MALE", "LOCALIZED_CLASS_NAMES_FEMALE", "ACCEPT",
     "INVTYPE_WEAPONMAINHAND", "INVSLOT_NECK", "INVSLOT_LAST_EQUIPPED", "ITEM_SPELL_TRIGGER_ONEQUIP",
     "COMBATLOG_OBJECT_REACTION_FRIENDLY",

@@ -41,6 +41,32 @@ A switch changed during combat takes effect when combat ends; the panel says so.
 ![The Cooldown Manager panel: every aura has its switch on; auras on a Cooldown Manager bar are gold, the others (Eclipse, Insect Swarm, Nature's Grace, Wild Growth and more) are grey](images/Cooldown-Manager-1.png)
 <!-- Hekili Forever 0.11.0; Druid Feral; options, Cooldown Manager -->
 
+Each switch's tooltip says what Hekili Forever sees for that aura, and how to fix an aura that is not on a bar.
+
+## Letting Hekili arrange the Cooldown Manager
+
+Instead of placing each aura yourself in the game's Cooldown Settings, you can let Hekili Forever do it. The button **Let Hekili arrange the Cooldown Manager** on the panel asks first, then:
+
+- saves your current Cooldown Manager layout;
+- adds one layout named Hekili. It is a copy of your active layout in which every aura with its switch on is shown, and it uses one of the game's five layout slots;
+- makes Hekili the active layout once you reload. **Reload now** on the panel reloads at once.
+
+After the reload, Hekili Forever checks that the game built the layout. While the Hekili layout is active, the Cooldown Manager's icons and bars are invisible: Hekili Forever still reads them, and the rest of your interface is unchanged. Each character on Forever has one specialization slot, so the one layout serves every talent tree and every priority of the class.
+
+**Restore my Cooldown Manager** puts your own layout back. When nothing else changed, it is written back exactly as it was. When you changed other layouts in the meantime, only the Hekili layout is removed and your changes stay. A reload finishes the restore. Before the first reload, the same button is named Undo and needs no reload.
+
+The panel says what state the Cooldown Manager is in, and Hekili Forever never fights your choices:
+
+- You can edit the Hekili layout in the Cooldown Settings: reorder it, move or resize its bars, or add entries of your own. Hekili Forever keeps managing as long as every aura it reads is still on a Tracked Bar there.
+- If you take an aura Hekili Forever reads off the Tracked Bars of the Hekili layout, or hide it, Hekili Forever shows the Cooldown Manager again and names the aura. Put it back in the Cooldown Settings, or click **Update the Hekili layout**: it adds back only the missing auras and keeps your order and your own entries (a reload finishes it). Restore still puts your own layout back.
+- If you switch to another layout, or delete the Hekili layout in the Cooldown Settings, Hekili Forever reads your layout again and shows the Cooldown Manager. **Use the Hekili layout** switches back.
+- If a priority needs an aura the Hekili layout does not show yet (after a talent change, for example), **Update the Hekili layout** rewrites only that layout; a reload finishes it.
+- If the Cooldown Manager is turned off in the game options, Hekili Forever changes nothing and estimates every aura.
+- With all five layout slots in use, nothing is written: delete a layout in the Cooldown Settings first.
+- Nothing is written in combat; the buttons wait until combat ends.
+
+When one of these happens on its own (at a login, or when the game changes the layout), Hekili Forever also says it once in chat.
+
 ## Effect on accuracy
 
 The more of a priority's own buffs are on the Cooldown Manager's bars, the closer its recommendations stay to what it would show with every value known. The [Accuracy](Accuracy) page reports two numbers per specialization. The "live-like" number assumes the Cooldown Manager shows none of the player's auras, so it is the lower bound.

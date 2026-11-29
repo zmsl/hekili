@@ -3728,8 +3728,9 @@ found = true end
 
     -- The walk: out of combat, from the client. nil and the reason when it cannot read (in combat: "combat"; not
     -- available: the game's reason, or the plain text). Else { auras, toKey (cooldownID -> aura key, or false: names
-    -- several), onBar (cooldownID -> true), pool (cooldownIDs in category order), info (cooldownID -> its info), off
-    -- (the player turned the Cooldown Manager off) }. Allocates: on draw only.
+    -- several), onBar (cooldownID -> true), pool (cooldownIDs in category order), info (cooldownID -> its info), cat
+    -- (cooldownID -> its default category), off (the player turned the Cooldown Manager off) }. Allocates: on draw, and
+    -- once a second while the managed layout's check waits.
     local function CdmWalk()
         if InCombatLockdown() then return nil, "combat" end
         local CV = Facade.C_CooldownViewer
@@ -3757,7 +3758,7 @@ found = true end
             end
         end
 
-        local toKey, pool, infos = {}, {}, {} -- cooldownID -> aura key, or false (names more than one)
+        local toKey, pool, infos, cats = {}, {}, {}, {} -- cooldownID -> aura key, or false (names more than one)
         for c = 0, 8 do
             local okS, set = pcall( CV.GetCooldownViewerCategorySet, c, true )
             set = okS and CdmPlain( set )
@@ -3785,7 +3786,7 @@ found = true end
                         end
                         if one then
                             toKey[ id ] = not ( many or keys[ 0 ] ) and one
-                            pool[ #pool + 1 ], infos[ id ] = id, info
+                            pool[ #pool + 1 ], infos[ id ], cats[ id ] = id, info, c
                         end
                     end
                 end
@@ -3810,7 +3811,7 @@ found = true end
             end
         end
 
-        return { auras = auras, toKey = toKey, onBar = onBar, pool = pool, info = infos,
+        return { auras = auras, toKey = toKey, onBar = onBar, pool = pool, info = infos, cat = cats,
             off = CdmPlain( GetCVar( "cooldownViewerEnabled" ) ) ~= "1" }
     end
 
@@ -3822,6 +3823,8 @@ found = true end
     -- Hekili:CdmSwitchChanged (Tracked.lua): the leaf's map is rebuilt out of combat, at combat end otherwise.
     -- Rebuilt when the options open (ns.StartConfiguration), out of combat; in combat the last cards stay.
     local CDM_GOLD, CDM_GREY = "|cffffd100", "|cff808080"
+    local CDM_ON_BAR = L["On a bar: Hekili reads when it is up, and its stacks from Tracked Buffs and Tracked Bars."]
+    local CDM_OFF_BAR = L["Not on a bar: Hekili estimates it. Show it in the game's Cooldown Settings, or let Hekili arrange the Cooldown Manager."]
 
     local function CdmSpec()
         local spec = Status.specID
@@ -3830,7 +3833,7 @@ found = true end
     end
 
     local function CdmGet( info )
-        local key = info[ #info ]
+        local key = type( info ) == "table" and info[ #info ] or info
         local cdm = CdmSpec()
         cdm = cdm and cdm.cdm
         if type( cdm ) == "table" and type( cdm[ key ] ) == "boolean" then return cdm[ key ] end
@@ -3846,10 +3849,188 @@ found = true end
         Hekili:CdmSwitchChanged()
     end
 
+    -- (lane C5, L1631-L1634) The managed layout's glue: Options/CooldownManagerLayout.lua (ns.CdmLayout) does the work,
+    -- this file holds the words, the buttons and when it runs. Nothing is written until the player clicks "Let Hekili
+    -- arrange the Cooldown Manager"; the saved table (HekiliCDMLayout, per character) is made at that click. With no
+    -- saved table every handler below returns at its first line (no read, no write, no alpha: the harness never opts
+    -- in). Runs at PLAYER_ENTERING_WORLD, PLAYER_REGEN_ENABLED, CVAR_UPDATE, the options opening, the Cooldown Manager
+    -- settings' OnDataChanged (a flag and a timer, never work inside the client's callback), and once a second while
+    -- the post-reload check waits.
+    local CdmLayout = ns.CdmLayout
+    local cdmStore, cdmTold, cdmErr, cdmTicking, cdmDataQueued, cdmHooked, cdmMissing
+
+    local CDM_MODE = {
+        [ "pending:reload" ] = L["The Hekili layout is written and your own layout is saved. Reload to switch to it."],
+        [ "pending:checking" ] = L["Checking the Hekili layout after the reload."],
+        [ "managed:" ] = L["Hekili arranges the Cooldown Manager: its layout \"Hekili\" is active and hidden. You can reorder it or add your own entries; keep the auras Hekili reads on Tracked Bars. Your own layout is saved."],
+        [ "managed:update" ] = L["An aura Hekili reads is not in the Hekili layout yet: update it (a reload)."],
+        [ "drift:switched" ] = L["You switched to another Cooldown Manager layout, so Hekili reads that one. To use the Hekili layout again, open /hekili > Cooldown Manager."],
+        [ "drift:deleted" ] = L["Hekili stopped managing your Cooldown Manager because its layout was changed or removed in Cooldown Settings. To set it up again, open /hekili > Cooldown Manager."],
+        [ "drift:missing" ] = L["Hekili stopped managing your Cooldown Manager because the Hekili layout no longer shows %s on a Tracked Bar. Put it back in Cooldown Settings, or open /hekili > Cooldown Manager and click Update or Restore."],
+        [ "drift:cdm-off" ] = L["The Cooldown Manager is turned off, so Hekili has to estimate your auras. Turn it on in the game options for better recommendations."],
+        [ "player:check-failed" ] = L["The Hekili layout did not take after the reload, so your own layout is still in use. To try again, open /hekili > Cooldown Manager."],
+        [ "player:restore-failed" ] = L["The restore did not take: the Hekili layout is back after the reload. To try again, open /hekili > Cooldown Manager and click Restore."],
+    }
+    -- One chat line, only when a load or an event makes it worse, never twice for the same mode.
+    local CDM_WORSE = { [ "drift:switched" ] = true, [ "drift:deleted" ] = true, [ "drift:missing" ] = true, [ "drift:cdm-off" ] = true,
+        [ "player:check-failed" ] = true, [ "player:restore-failed" ] = true }
+    local CDM_ERR = {
+        [ "cdm-combat" ] = L["Not in combat: try again after combat."],
+        [ "cdm-slots-full" ] = L["No free layout slot (5 of 5 used): delete one in the game's Cooldown Settings, then try again."],
+        [ "cdm-off" ] = L["Turn on the Cooldown Manager in the game options first."],
+        [ "cdm-nothing" ] = L["The Cooldown Manager offers none of the auras Hekili reads for this priority: nothing to arrange."],
+        [ "cdm-write-failed" ] = L["The layout write did not read back as written. Hekili tried to put back what was there."],
+        [ "cdm-not-managed" ] = L["Nothing to restore."],
+        [ "cdm-api" ] = L["This game client has no Cooldown Manager layout support: nothing was changed."],
+    }
+
+    local function CdmKey()
+        local mode, why = CdmLayout.Mode()
+        return mode .. ":" .. ( why or "" )
+    end
+
+    -- The mode's words; drift "missing" names the auras (cdmMissing: from the last walk, kept through combat).
+    local function CdmLine( key )
+        local line = CDM_MODE[ key ]
+        if key == "drift:missing" and line then return format( line, cdmMissing or "" ) end
+        return line
+    end
+
+    -- The names of cooldownIDs, as the cards name them: the entry's spell, else the aura's name.
+    local function CdmNames( W, cds )
+        local out, getName = {}, C_Spell and C_Spell.GetSpellName
+        for _, cd in ipairs( cds ) do
+            local info, key = W and W.info[ cd ], W and W.toKey[ cd ]
+            local sid = info and ( CdmPlain( info.overrideSpellID ) or CdmPlain( info.spellID ) )
+            local name = type( sid ) == "number" and getName and CdmPlain( getName( sid ) )
+            if type( name ) ~= "string" or name == "" then
+                local aura = key and W.auras[ key ]
+                name = aura and type( aura.name ) == "string" and aura.name or tostring( cd )
+            end
+            out[ #out + 1 ] = name
+        end
+        return table.concat( out, ", " )
+    end
+
+    -- The module's ctx from a walk: each card's aura (one the pool names alone) whose switch is on, its cooldownIDs.
+    local function CdmContext( W )
+        local want, slot = {}, {}
+        for _, id in ipairs( W and W.pool or {} ) do
+            local key = W.toKey[ id ]
+            if key and CdmGet( key ) then
+                if not slot[ key ] then
+                    slot[ key ] = { }
+                    want[ #want + 1 ] = slot[ key ]
+                end
+                insert( slot[ key ], id )
+            end
+        end
+        return { want = want, catOf = W and W.cat or {}, items = W and W.onBar or {}, hide = Hekili.cdmOff ~= true }
+    end
+
+    local CdmRefresh
+
+    local function CdmTick()
+        cdmTicking = false
+        CdmRefresh( InCombatLockdown() and 0 or 1 )
+    end
+
+    local function CdmOnData()
+        if not cdmDataQueued then
+            cdmDataQueued = true
+            C_Timer.After( 1, function() cdmDataQueued = false CdmRefresh( 0 ) end )
+        end
+    end
+
+    -- The mode again (out of combat with a fresh walk; in combat the module keeps its last answer).
+    function CdmRefresh( elapsed )
+        if not CdmLayout.Holds( cdmStore ) then return end
+        if not cdmHooked and type( EventRegistry ) == "table" and EventRegistry.RegisterCallback then
+            cdmHooked = true
+            pcall( EventRegistry.RegisterCallback, EventRegistry, "CooldownViewerSettings.OnDataChanged", CdmOnData, CdmLayout )
+        end
+        local before, ctx, W = CdmKey(), nil, nil
+        if not InCombatLockdown() then
+            W = CdmWalk()
+            ctx = CdmContext( W )
+            ctx.elapsed = elapsed
+        end
+        CdmLayout.Update( cdmStore, ctx )
+        local key = CdmKey()
+        if ctx and key == "drift:missing" then cdmMissing = CdmNames( W, CdmLayout.Missing() ) end
+        if key ~= before then
+            if CDM_WORSE[ key ] and key ~= cdmTold then Hekili:Print( CdmLine( key ) ) end
+            cdmTold = key
+            LibStub( "AceConfigRegistry-3.0" ):NotifyChange( "Hekili" )
+        end
+        if CdmLayout.Checking() and not cdmTicking then
+            cdmTicking = true
+            C_Timer.After( 1, CdmTick )
+        end
+    end
+
+    ns.RegisterEvent( "PLAYER_ENTERING_WORLD", function()
+        if cdmStore == nil then cdmStore = _G.HekiliCDMLayout or false end -- read once: the saved variables are in
+        CdmRefresh( 0 )
+    end )
+    ns.RegisterEvent( "PLAYER_REGEN_ENABLED", function() CdmRefresh( 0 ) end )
+    ns.RegisterEvent( "CVAR_UPDATE", function( _, cvar ) if cvar == "cooldownViewerEnabled" then CdmRefresh( 0 ) end end )
+
+    local function CdmAct( call )
+        cdmErr = nil
+        if not cdmStore then
+            cdmStore = {}
+            _G.HekiliCDMLayout = cdmStore -- made at the player's click, never before
+        end
+        local W = CdmWalk()
+        local ok, code = CdmLayout[ call ]( cdmStore, CdmContext( W ) )
+        if not ok then
+            cdmErr = CDM_ERR[ code ] or L["The Cooldown Manager's saved layouts cannot be read: nothing was changed."]
+        elseif CdmLayout.Pending() and not InCombatLockdown() and StaticPopup_Show then
+            -- ReloadUI straight from the popup's accept (a timer-deferred call is blocked, L1608)
+            StaticPopupDialogs.HEKILI_CDM_RELOAD = StaticPopupDialogs.HEKILI_CDM_RELOAD or {
+                text = L["Reload now to finish the Cooldown Manager layout."],
+                button1 = L["Reload now"], button2 = L["Later"],
+                OnAccept = function() ReloadUI() end,
+                timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+            }
+            StaticPopup_Show( "HEKILI_CDM_RELOAD" )
+        end
+        CdmRefresh( 0 )
+    end
+
+    -- The panel's mode line: the last refusal, else the mode's words, else nothing.
+    local function CdmModeText()
+        local key = CdmKey()
+        if key == "pending:reload" and select( 2, CdmLayout.Pending() ) == "restore" then
+            return L["Your own layout is written back. Reload to finish."]
+        end
+        return cdmErr or CdmLine( key ) or ""
+    end
+
+    local function CdmArrangeName()
+        local key = CdmKey()
+        if key == "managed:update" or key == "drift:missing" then return L["Update the Hekili layout"] end
+        if key == "drift:switched" or key == "drift:deleted" or key == "player:check-failed" then
+            return L["Use the Hekili layout"]
+        end
+        return L["Let Hekili arrange the Cooldown Manager"]
+    end
+
+    local function CdmArrangeHidden()
+        local mode, why = CdmLayout.Mode()
+        return mode == "pending" or mode == "managed" and why ~= "update" or why == "cdm-off"
+    end
+
+    -- Exposed for the panel table below and its spec.
+    ns.CdmPanel = { Act = CdmAct, ModeText = CdmModeText, ArrangeName = CdmArrangeName, ArrangeHidden = CdmArrangeHidden,
+        Refresh = function( e ) CdmRefresh( e or 0 ) end, Store = function() return cdmStore end }
+
     function Hekili:EmbedCdmOptions( db )
         db = db or self.Options
         if not db then return end
         local panel = db.args.cdm
+        CdmRefresh( 0 ) -- the managed layout's mode as the page opens (nothing without a saved table)
         local W, why = CdmWalk()
         panel.args.state.name = W and W.off
             and L["Turn on the Cooldown Manager in the game options: it tells Hekili when your buffs and debuffs are up."]
@@ -3866,7 +4047,7 @@ found = true end
             if aura then
                 local card = args[ key ]
                 if card then -- one card per aura: gold when any of its items is on a bar
-                    if W.onBar[ id ] then card.name = CDM_GOLD .. card.label .. "|r" end
+                    if W.onBar[ id ] then card.name, card.desc = CDM_GOLD .. card.label .. "|r", CDM_ON_BAR end
                 else
                     local sid = CdmPlain( info.overrideSpellID ) or CdmPlain( info.spellID )
                     local name = type( sid ) == "number" and getName and CdmPlain( getName( sid ) )
@@ -3881,6 +4062,7 @@ found = true end
                         type = "toggle",
                         name = ( W.onBar[ id ] and CDM_GOLD or CDM_GREY ) .. name .. "|r",
                         label = name,
+                        desc = W.onBar[ id ] and CDM_ON_BAR or CDM_OFF_BAR, -- the card's badge: what Hekili sees, the fix
                         image = icon or nil, -- AceConfig validates a toggle's keys: image yes, imageWidth/Height no; never false
                         width = 1,
                         get = CdmGet,
@@ -7961,6 +8143,68 @@ do
                         order = 2,
                         width = "full",
                         hidden = function( info ) return info.option.name == "" end,
+                    },
+                    managed = { -- the managed layout's controls, boxed together (no title)
+                        type = "group",
+                        inline = true,
+                        name = "",
+                        order = 2.5,
+                        args = {
+                            about = {
+                                type = "description",
+                                name = L["Hekili tracks your buffs, debuffs and their stacks through the Cooldown Manager. Let Hekili set it up for you for more accurate recommendations; allowing Hekili to manage your cooldown manager will hide its icons, and you can switch back any time."],
+                                fontSize = "medium",
+                                order = 1,
+                                width = "full",
+                            },
+                            layout = { -- (lane C5) the managed layout's mode, or the last refusal
+                                type = "description",
+                                name = function() return ns.CdmPanel.ModeText() end,
+                                fontSize = "medium",
+                                order = 2,
+                                width = "full",
+                                hidden = function() return ns.CdmPanel.ModeText() == "" end,
+                            },
+                            arrange = {
+                                type = "execute",
+                                name = function() return ns.CdmPanel.ArrangeName() end,
+                                desc = L["Adds a layout \"Hekili\" that shows every aura Hekili reads, and hides the Cooldown Manager's icons and bars. Your own layout is saved first."],
+                                order = 3,
+                                width = "full",
+                                confirm = function()
+                                    if ns.CdmLayout.Holds( ns.CdmPanel.Store() ) then return false end
+                                    return L["Let Hekili arrange the Cooldown Manager?\n\nA new layout \"Hekili\" (1 of your 5 layout slots) shows every aura Hekili reads. The Cooldown Manager's icons and bars become invisible. Your current layout is saved first: Restore puts it back exactly. A reload is needed to finish. Not available in combat."]
+                                end,
+                                func = function() ns.CdmPanel.Act( "Manage" ) end,
+                                hidden = function() return ns.CdmPanel.ArrangeHidden() end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                            reload = { -- ReloadUI straight from the click (proven, L1608); a delayed one is blocked
+                                type = "execute",
+                                name = L["Reload now"],
+                                order = 4,
+                                width = "full",
+                                func = function() ReloadUI() end,
+                                hidden = function() return not ns.CdmLayout.Pending() end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                            restore = {
+                                type = "execute",
+                                name = function()
+                                    local _, what = ns.CdmLayout.Pending()
+                                    return what == "manage" and L["Undo"] or L["Restore my Cooldown Manager"]
+                                end,
+                                desc = L["Puts your own Cooldown Manager layout back: exactly as it was when nothing else changed, else only the Hekili layout is removed."],
+                                order = 5,
+                                width = "full",
+                                func = function() ns.CdmPanel.Act( "Restore" ) end,
+                                hidden = function()
+                                    local st = ns.CdmPanel.Store()
+                                    return not ( type( st ) == "table" and st.orig ~= nil )
+                                end,
+                                disabled = function() return InCombatLockdown() end,
+                            },
+                        },
                     },
                     combat = {
                         type = "description",

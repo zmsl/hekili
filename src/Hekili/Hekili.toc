@@ -8,7 +8,7 @@
 ## X-Website: https://github.com/zmsl/hekili
 ## X-Curse-Project-ID: 1753387
 ## SavedVariables: HekiliDB
-## SavedVariablesPerCharacter: HekiliCDMProof
+## SavedVariablesPerCharacter: HekiliCDMProof, HekiliCDMLayout
 ## OptionalDeps: ConsolePort, ElvUI, LibDualSpec-1.0, LibHiddenValues, LibTimeToDie, Masque, WeakAuras
 
 embeds.xml
@@ -108,6 +108,7 @@ Engine\Sim\Targets.lua
 Options\DevTools.lua
 Options\ChatCommands.lua
 Options\StyleOptions.lua
+Options\CooldownManagerLayout.lua
 Options\Options.lua
 Options\Profile.lua
 Engine\Driver.lua

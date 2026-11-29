@@ -1280,7 +1280,15 @@ local PASSTHROUGH = {
         "C_CooldownViewer.GetCooldownViewerCooldownInfo",
         "out of combat only; Plain-gated (Presence/CooldownViewer.lua)",
     },
+    {
+        "C_CooldownViewer.GetLayoutData",
+        "out of combat; a string, secret-gated (Options/CooldownManagerLayout.lua, the player's consented layout only)",
+    },
     { "C_CooldownViewer.IsCooldownViewerAvailable", "Plain-gated (Presence/CooldownViewer.lua)" },
+    {
+        "C_CooldownViewer.SetLayoutData",
+        "writes the layout store raw (L1596, proven clean); only Options/CooldownManagerLayout.lua, after consent",
+    },
     {
         "C_DamageMeter.GetCombatSessionFromType",
         "out of combat only; every field issecretvalue-gated (Outcomes/Meter.lua)",
