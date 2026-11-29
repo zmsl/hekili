@@ -1472,7 +1472,16 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 round 2, the band.stamp bound lowers the floor rate; integ/1.0.0-w1 stage 4 836403e07,
         -- seeds 1-20 0.10 + 0.01, bands and shipped the same): one new flip of L1813's flash, seed 15 i 742 t 151.40
         -- scorch > frostfire_bolt > scorch, the five above unchanged
-        ["Frostfire"] = { flicker = 0.11, cause = { flicker = "L1813 + L1791 + L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-2 identical, fight 3 parts at its pre-pull (start mana 2170 -> 947: the dearest flip's floor kept
+        -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
+        -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
+        -- heldReady 109 -> 122 (default floor 121)
+        ["Frostfire"] = {
+            flicker = 0.13,
+            heldReady = 122,
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+        },
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
         -- stormstrike > flame_shock, no fact (lo under flame_shock's cost for one poll). Pr-5 (L1813) removes it
@@ -1500,8 +1509,10 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
-        -- heldReady 85 dropped (RES-1): the default floor 92 (L1828) now covers it
-        ["Survival"] = { flicker = 0.03, cause = { flicker = "untraced" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
+        -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -1534,7 +1545,16 @@ M.ARM_FLOORS = {
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
         -- then band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.10 + 0.01, one new flip seed 15 t 151.40
-        ["Frostfire"] = { flicker = 0.11, cause = { flicker = "L1813 + L1791 + L1947" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-2 identical, fight 3 parts at its pre-pull (start mana 2170 -> 947: the dearest flip's floor kept
+        -- after the 30 s gap, no pre-pull Evocation), fights 3-20 re-timed. flicker 0.10 -> 0.12 + 0.01: every counted
+        -- flip on both trees is L1813's scorch > frostfire_bolt > scorch at lo 308.4, 6 -> 7 on the re-timed fights;
+        -- heldReady 109 -> 122 (default floor 121)
+        ["Frostfire"] = {
+            flicker = 0.13,
+            heldReady = 122,
+            cause = { flicker = "L1813 + L1791 + L1947 + L1828", heldReady = "L1828" },
+        },
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
         ["Enhancement"] = { flicker = 0.03, cause = { flicker = "L1947" } },
         -- T1 (L1794, see the bands arm's): a regen pair of band crossings stamped on the world's 0.1 s regen step;
@@ -1591,8 +1611,10 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
-        -- heldReady 85 dropped (RES-1): the default floor 92 (L1828) now covers it
-        ["Survival"] = { flicker = 0.03, cause = { flicker = "untraced" } },
+        -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
+        -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
+        -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1828" } },
         ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
     },
 }
