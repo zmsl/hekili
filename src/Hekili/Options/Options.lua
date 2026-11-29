@@ -2932,7 +2932,7 @@ do
         -- only marks it, activating nothing (as a pack's Active toggle switched off)
         if option == "package" then
             if val == "(none)" then
-                self.DB.profile.specs[ spec ].packManual, self.DB.profile.specs[ spec ].packAuto = true, nil
+                self:SwitchPriority( self.DB.profile.specs[ spec ], "(none)", true )
             else
                 self:ActivatePack( spec )
             end

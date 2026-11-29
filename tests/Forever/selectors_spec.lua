@@ -681,6 +681,21 @@ describe("the shipped selectors (headless)", function()
         assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.probe_depth)
     end)
 
+    -- (review R2 M-a) the spec page's Priority drop-down set to "(none)" switches through SwitchPriority too
+    it("hands the defaults over when the player picks (none) on the spec page", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, probe(H), "Fire (wowsims.com)", 40))
+        hk:SettingsChanged()
+        assert.are.equal(40, hk.State.settings.probe_depth)
+        hk:EmbedSpecOptions()
+        hk:SetSpecOption({ "packs", "fire", "core", "package" }, "(none)")
+        assert.are.same({ "(none)", true }, { sp.package, sp.packManual })
+        assert.are.equal(15, hk.State.settings.probe_depth)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.probe_depth)
+    end)
+
     it("lets /hekili priority pick a Hunter weave pack by hand, and the default hands the Turret back", function()
         local H = boot("hunter", build("hunter_survival_melee", "hunter"))
         local sp = H.Hekili.DB.profile.specs[100033]

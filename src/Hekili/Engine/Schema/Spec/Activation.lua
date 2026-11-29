@@ -447,7 +447,8 @@ end
 
 --- A manual priority switch: `name` becomes spec profile `sp`'s package, the player's pick (`manual`: no selector
 --- replaces it) or not (the selectors may pick again), and the settings store's values follow (SettingsChanged). Every
---- single-spec switch goes through here: ActivatePack, `/hekili priority default`, a pack's Active toggle switched off.
+--- single-spec switch goes through here: ActivatePack, `/hekili priority default`, a pack's Active toggle switched off,
+--- the spec page's "(none)".
 function Hekili:SwitchPriority( sp, name, manual )
     sp.package, sp.packManual, sp.packAuto = name, manual or nil, nil
     self:SettingsChanged()
