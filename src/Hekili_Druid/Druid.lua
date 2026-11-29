@@ -2376,7 +2376,7 @@ spec:RegisterSetting("barkskin_health", 50, spec:HealthOption("barkskin"), "bala
 spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "cat_form"), "feral")
 
 -- The maintenance debuff (tools/wowsims/apl.lua rule 15; the recipe's `maintenance`): a raid's debuff, off in game
--- (open-world mobs die before it pays off); the harness turns it on for wowsims's raid boss (its own setup, loop.lua).
+-- (open-world mobs die before it pays off); the harness turns it on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 local roar = {
     type = "toggle",
     name = L["Maintain Demoralizing Roar"],

@@ -2,11 +2,11 @@
 -- harness value in shipped code. For every built-in priority and each `# Setting <key> (...), default <v>[ in game,
 -- <h> in the harness | in game and in the harness].` header line of its .simc: the settings store's default of that
 -- setting for that priority (Engine.SettingDefault: the registration's `defaults[<priority>]`, else its `default`)
--- equals <v>; a harness value <h> other than <v> is the harness setup's (tests/Game/harness/loop.lua SETTINGS) for that
+-- equals <v>; a harness value <h> other than <v> is the harness setup's (tests/Forever/helpers/harness_settings.lua) for that
 -- spec; the setup sets only keys a header gives a harness value, registered on the spec. Every `defaults` key names a
 -- built-in priority of the setting's spec.
 
-local loop = require("Game.harness.loop")
+local loop = require("Game.harness.loop") -- loop.SETTINGS: Forever/helpers/harness_settings.lua
 
 local CLASSES = { "druid", "hunter", "mage", "paladin", "priest", "rogue", "shaman", "warlock", "warrior" }
 

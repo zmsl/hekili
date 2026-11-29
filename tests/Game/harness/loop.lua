@@ -559,14 +559,9 @@ M.STEADY = tonumber(os.getenv("HEKILI_LOOP_STEADY")) or os.getenv("HEKILI_LOOP_H
 -- forms become buffs in the belief, and the client's list does not hold them.
 M.RAW = { "UnitHealth", "UnitHealthMax", "C_UnitAuras.GetDebuffDataByIndex" }
 
--- The harness's setting values (wowsims's scenario: a raid boss, so the raid's maintenance debuffs are kept up), by
--- class token and spec key: written on each instance's profile after its boot (M.applySettings), for every priority
--- of that spec, as a player would set them. In game they keep their registered defaults (off). Each must equal its
--- priority's `# Setting ... on in the harness` header line (tests/Forever/settings_check_spec.lua).
-M.SETTINGS = {
-    WARRIOR = { arms = { maintain_thunder_clap = true }, protection = { maintain_demoralizing_shout = true } },
-    DRUID = { guardian = { maintain_demoralizing_roar = true }, feral = { maintain_demoralizing_roar = true } },
-}
+-- The class setups' setting values for wowsims's scenario, by class token and spec key (written on each instance's
+-- profile after its boot, M.applySettings): the content side's table, so this file names no class or key.
+M.SETTINGS = require("Forever.helpers.harness_settings")
 
 --- Writes M.SETTINGS's values for instance `H`'s class on its profile, under each priority of each listed spec, through
 --- the settings store; then the effective values and the belief's copy follow.

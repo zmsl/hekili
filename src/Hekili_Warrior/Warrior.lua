@@ -2293,7 +2293,7 @@ spec:RegisterSetting("wowsims_rend_weave", true, {
 }, "fury")
 
 -- The maintenance debuffs (tools/wowsims/apl.lua rule 15; the recipes' `maintenance`): a raid's debuffs, off in game
--- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, loop.lua).
+-- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 spec:RegisterSetting("maintain_demoralizing_shout", false, {
     type = "toggle",
     name = L["Maintain Demoralizing Shout"],
