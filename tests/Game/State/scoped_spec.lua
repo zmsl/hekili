@@ -46,6 +46,7 @@ local AURA_ARRAYS = {
     "cyMod",
     "seedAp",
     "floor",
+    "lateN", -- (lane R12, L1781 M-b) appended: the sentinels above keep their numbers
 }
 
 describe("scoped state: the reset matrix", function()
@@ -317,6 +318,7 @@ describe("scoped state: the reset matrix", function()
             "facts",
             "lastE",
             "lastSt",
+            "lateN",
             "lateTo",
             "longE",
             "refPend",
