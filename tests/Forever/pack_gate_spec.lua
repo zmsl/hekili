@@ -219,3 +219,55 @@ describe("pack_gate's floor causes", function()
         end
     end)
 end)
+
+--- Every ["key"] that repeats inside one table literal of `src` (Lua keeps the last one, so the first row would vanish
+--- with no error: WT-1 review H1), as "line: key (first at line)". A table opens at a line ending in "{" and closes at
+--- the next line at its indent that starts with "}"; a key line's table is the innermost one open.
+local function duplicateKeys(src)
+    local out, open, n = {}, {}, 0
+    for line in (src .. "\n"):gmatch("(.-)\n") do
+        n = n + 1
+        local ind = #line:match("^%s*")
+        local top = open[#open]
+        if top and top.ind == ind and line:match("^%s*}") then
+            open[#open] = nil
+        end
+        top = open[#open]
+        local key = line:match('^%s*%["([^"]+)"%]%s*=')
+        if key and top then
+            if top.keys[key] then
+                out[#out + 1] = ("%d: %s (first at %d)"):format(n, key, top.keys[key])
+            end
+            top.keys[key] = top.keys[key] or n
+        end
+        if line:gsub("%-%-.*$", ""):match("{%s*$") then
+            open[#open + 1] = { ind = ind, keys = {} }
+        end
+    end
+    return out
+end
+
+describe("pack_gate's floor tables", function()
+    it("repeat no row key inside one table literal (a repeat hides the first row) #self", function()
+        assert.are.same(
+            { "9: Fury L24 (first at 8)" },
+            duplicateKeys(table.concat({
+                "M.T = {",
+                "    shipped = {",
+                '        ["Fury L24"] = { flicker = 0.28 },',
+                '        ["Arms"] = { flicker = 0.1 },',
+                "    },",
+                '    ["Fury L24"] = { flicker = 0.1 }, -- another table: no repeat',
+                "    bands = {",
+                '        ["Fury L24"] = { flicker = 0.2 },',
+                '        ["Fury L24"] = { flicker = 0.22 },',
+                "    },",
+                "}",
+            }, "\n"))
+        )
+        local fh = assert(io.open("tests/Forever/helpers/pack_gate.lua"))
+        local src = fh:read("*a")
+        fh:close()
+        assert.are.same({}, duplicateKeys(src))
+    end)
+end)
