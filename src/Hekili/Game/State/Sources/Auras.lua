@@ -60,6 +60,7 @@ local KEY = {} -- aura index -> its key, for the Snapshot lines
 -- fact read UP. claimT[k]: the t of the CDM UP or walk read that set ours; its fold re-anchors oursAp and oursSer
 -- (I.AuraClaimFolded).
 local BY_CAST, BY_CDM, BY_WALK = 1, 2, 3
+local POLL, NOW = 1, 2 -- I.LandedSince's two bases (below)
 local ours, oursAp, upAt, claimT = {}, {}, {}, {}
 -- oursSer[k]: the application serial (Families/Auras.lua U.ser) ours names; oursAp stays its applied time, for the
 -- windows that count from it (refactor Pr-6: identity by serial, time by time).
@@ -568,7 +569,7 @@ local function apply(j, u, up, t, edge)
     if up then
         upAt[k] = t
         if u == 2 and I.VerdictLit then -- any record of our cast lit: it landed, no verdict refunds it (L1029)
-            I.VerdictLit(j, t)
+            I.VerdictLit(j)
         end
     end
     if not judgeable(j, u) then
@@ -751,7 +752,13 @@ function I.AuraVerdictClosed(k, t, ap, ser)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
     I.Fact() -- the verdict (lane R14, Pr-5)
     closeRecord(k)
-    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and upAt[k] < ap and I.VerdictRefund then
+    if
+        k > I.AURA_UNIT
+        and ours[k] == BY_CAST
+        and oursSer[k] == ser
+        and not I.LandedSince(k, ap, POLL)
+        and I.VerdictRefund
+    then
         if I.VerdictRefund(k - I.AURA_UNIT, ser, t) then
             refundN[k], refPend[k] = refundN[k] + 1, 1
         end
@@ -763,12 +770,17 @@ function I.AuraVerdictClosed(k, t, ap, ser)
     end
 end
 
---- (L1810 F4b) Whether target record j's Cooldown Manager item lit since castT (UP, its state changed at or after the
---- cast: dark before it, so a refresh proves nothing): our cast of it landed. Allocates nothing.
-function I.AuraLitSince(j, castT)
+--- (refactor Pr-4, lane R13) Whether record k's Cooldown Manager item says our cast at `since` landed: the one
+--- "landed since the cast" (it was spelled four ways). Two bases, each a caller's today: POLL, an UP answer at or
+--- after `since` (upAt; the verdict's refund, L1029); NOW, lit now and turned UP at or after `since` (dark before it,
+--- so a refresh proves nothing; the avoid undo, L1810 F4b). Allocates nothing.
+I.LANDED_POLL, I.LANDED_NOW = POLL, NOW
+function I.LandedSince(k, since, basis)
+    if basis == POLL then
+        return upAt[k] >= since
+    end
     local F = I.presence and I.presence.fact
-    local k = I.AURA_UNIT + j
-    return F ~= nil and F.state[k] == I.UP and (F.t[k] or 0) >= castT
+    return F ~= nil and F.state[k] == I.UP and (F.t[k] or 0) >= since
 end
 
 --- Our cast's avoid undo closed target record j (Families/Now.lua) at t; castT the undone cast's time, preE the
@@ -779,7 +791,7 @@ end
 function I.AuraUndone(j, castT, preE, t)
     local k = I.AURA_UNIT + j
     local F = I.presence and I.presence.fact
-    if F and F.state[k] == I.UP and (F.t[k] or 0) < castT then
+    if F and F.state[k] == I.UP and not I.LandedSince(k, castT, NOW) then
         lastE[k], anyLast = preE > 0 and preE or t, true -- kept: judged against the earlier application
     else
         closeRecord(k)

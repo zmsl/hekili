@@ -1236,7 +1236,7 @@ local function undo(a, castT, c, rowT, t, late)
     -- missable hook drops the cast's, Engine/Schema/Spec/Abilities.lua trackMisses)
     local lit = false
     for k = 1, I.curSwapN == C.swap and C.n or 0 do
-        lit = lit or I.AuraLitSince(C.j[k], castT)
+        lit = lit or I.LandedSince(I.AURA_UNIT + C.j[k], castT, I.LANDED_NOW)
     end
     -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
     -- the undo bookkeeping the light re-opens (Fury L24: a white swing's MISS row given to Rend showed Rend a publish)
@@ -1505,12 +1505,13 @@ function I.VerdictTakeBack(j, t)
     return true
 end
 
---- Target aura j read UP at t (Sources/Auras.lua, every UP: the polls run before the fold): when the memory names a
---- cast whose write it was (an UP since that write), the cast landed, so no verdict refunds it on any record it wrote
---- (a stun and a bleed of one cast: the bleed lights, the stun's item never does). Allocates nothing.
-function I.VerdictLit(j, t)
+--- Target aura j read UP (Sources/Auras.lua, every UP: the polls run before the fold): when the memory names a
+--- cast whose write it was and the record landed since (I.LandedSince: an UP since that write), the cast landed, so no
+--- verdict refunds it on any record it wrote (a stun and a bleed of one cast: the bleed lights, the stun's item never
+--- does). Allocates nothing.
+function I.VerdictLit(j)
     local a = vA[j]
-    if a ~= 0 and t >= vAp[j] then
+    if a ~= 0 and I.LandedSince(I.AURA_UNIT + j, vAp[j], I.LANDED_POLL) then
         forget(a, vT[j])
     end
 end
