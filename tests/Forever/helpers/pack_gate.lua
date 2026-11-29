@@ -274,7 +274,7 @@ M.FLICKER = {
             loOver = "L2019",
             flicker = "L1791 + L1992",
             flickerK = "forever-repin@9b802404f",
-            readyShort = "L2072",
+            readyShort = "L2072 + L2073",
             heldReady = "L2019",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
