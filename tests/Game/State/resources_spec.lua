@@ -820,6 +820,21 @@ describe("resources", function()
             assert.are.same({ true, false }, { R.pinValid[1], R.jumpT[1] > 0 })
         end)
 
+        -- (L1828 b, arms-trace-2 item 5: Fury 83.19 bloodthirst 30, cleave 20, mortal strike 30, whirlwind 25 at one
+        -- instant: the floor went 30, 20, 30, 25, truth 35.33) a swing crossed both costs at once: at least the dearer
+        it("keeps the floor a dearer flip proved at the same instant past a cheaper one's swing pin", function()
+            local R = I.res
+            local A, B = I.ab.bySpell[fs.SPENDER_A], I.ab.bySpell[fs.SPENDER_B]
+            R.est0[1], R.lo0[1], R.hi0[1] = 5, 0, 9
+            obs(Obs.Usable, 5, A, 0, 1) -- short of 10
+            obs(Obs.Usable, 5, B, 0, 1) -- short of 15
+            I.Fold(5, false)
+            obs(Obs.Usable, 5.5, B, 1, 0) -- a swing crossed 15 ...
+            obs(Obs.Usable, 5.5, A, 1, 0) -- ... and so 10: the instant proved at least 15
+            I.Fold(5.5, false)
+            assert.is_true(VS.Power(fs.RAGE, 5.5).lo >= 15 - 1e-9, tostring(VS.Power(fs.RAGE, 5.5).lo))
+        end)
+
         it("moves a short answer's cap on a refund by what the slot gained since that answer", function()
             local R = I.res
             R.est0[1], R.lo0[1], R.hi0[1] = 12, 10, 20
