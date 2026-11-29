@@ -132,6 +132,7 @@ function ns.MigrateTrees(specs, packs, done, kit, legacyID, active)
             end
             merge(dst, old, "package")
             dst.package = s.options.package
+            dst.settingsStore = nil -- the merged values go through the settings store's migration (Spec/Packs.lua)
         end
     end
     -- An unsupported (healing) spec has no priorities: the custom choice goes to the first supported spec instead.

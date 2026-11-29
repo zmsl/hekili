@@ -332,59 +332,74 @@ function Hekili:HandleFixCommand( args )
 
 end
 
-function Hekili:HandleSpecSetting( specSetting, specValue )
-    local profile = self.DB.profile
-    local settings = Registry.Settings( Status.specID )
+-- The settings store's value of `setting` (a RegisterSetting entry) for the current spec under its selected priority.
+local function specValueOf( setting )
+    local sp = rawget( Hekili.Engine.settings.specs, Status.specID )
+    return Hekili.Engine.SettingValue( sp, setting, ns.PackID( sp and sp.package ) )
+end
 
-    -- Search for the spec setting within the settings table
-    for i, setting in ipairs( settings ) do
-        if setting.name:match( "^" .. specSetting ) then
-            if setting.info.type == "toggle" then
-                -- If specValue is nil, treat it as a toggle command
-                if specValue == nil or specValue == "toggle" then
-                    local newValue = not profile.specs[ Status.specID ].settings[ setting.name ]
-                    profile.specs[ Status.specID ].settings[ setting.name ] = newValue
-                    Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
+function Hekili:HandleSpecSetting( specSetting, specValue )
+    local settings = Registry.Settings( Status.specID ) or {}
+    if type( specSetting ) ~= "string" then return false end -- `/hek set spec` with no name
+
+    -- the setting: the key itself, else the one key it begins; several: list them, change nothing
+    local setting, hits = nil, {}
+    for _, s in ipairs( settings ) do
+        if s.name == specSetting then setting = s break end
+        if s.name:sub( 1, #specSetting ) == specSetting then hits[ #hits + 1 ] = s end
+    end
+    if not setting and #hits > 1 then
+        local names = {}
+        for i, s in ipairs( hits ) do names[ i ] = s.name end
+        self:Print( format( L["%s matches several settings: %s."], specSetting, table.concat( names, ", " ) ) )
+        return true -- answered: the caller adds no "invalid" line
+    end
+    setting = setting or hits[ 1 ]
+
+    if setting then
+        -- false (said why) when the value has nowhere to go: a per-priority setting while the spec runs no priority
+        local function save( v )
+            if ns.SetSpecSetting( Status.specID, setting.name, v ) then return true end
+            self:Print( format( L["%s was not saved: your specialization has no priority selected."], setting.name ) )
+            return false
+        end
+        if setting.info.type == "toggle" then
+            -- If specValue is nil, treat it as a toggle command
+            if specValue == nil or specValue == "toggle" then
+                local newValue = not specValueOf( setting ) -- an unset setting toggles from its default
+                if save( newValue ) then
                     local stateText = newValue and L["|cFF00FF00ON|r"] or L["|cFFFF0000OFF|r"]
                     self:Print( format( L["%s set to %s."], setting.name, stateText ) )
-                elseif specValue == "on" then
-                    profile.specs[Status.specID].settings[setting.name] = true
-                    Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
-                    self:Print( format( L["%s set to |cFF00FF00ON|r."], setting.name ) )
-                elseif specValue == "off" then
-                    profile.specs[Status.specID].settings[setting.name] = false
-                    Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
-                    self:Print( format( L["%s set to |cFFFF0000OFF|r."], setting.name ) )
-                else
-                    self:Print( L["Invalid input. Use 'on', 'off', or leave blank to toggle for toggle settings."] )
                 end
-                return true
-
-            elseif setting.info.type == "range" then
-                -- Ensure specValue is a number within the allowed range
-                local newValue = tonumber( specValue )
-                if newValue and newValue >= ( setting.info.min or -math.huge ) and newValue <= ( setting.info.max or math.huge ) then
-                    profile.specs[ Status.specID ].settings[ setting.name ] = newValue
-                    Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
-                    self:Print( format( L["%s set to |cFF00B4FF%.2f|r."], setting.name, newValue ) )
-                else
-                    self:Print( format( L["Invalid value for %s. Must be between %.2f and %.2f."], setting.name, setting.info.min or 0, setting.info.max or 100 ) )
-                end
-                return true
-
-            elseif setting.info.type == "select" then
-                -- a choice: one of its candidates (the keys of `values`)
-                local values = setting.info.values
-                if type( values ) == "function" then values = values() end
-                if specValue and values and values[ specValue ] ~= nil then
-                    profile.specs[ Status.specID ].settings[ setting.name ] = specValue
-                    Hekili:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua)
-                    self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) )
-                else
-                    self:Print( format( L["Invalid value for %s. Use one of: %s."], setting.name, table.concat( setting.info.sorting or {}, ", " ) ) )
-                end
-                return true
+            elseif specValue == "on" then
+                if save( true ) then self:Print( format( L["%s set to |cFF00FF00ON|r."], setting.name ) ) end
+            elseif specValue == "off" then
+                if save( false ) then self:Print( format( L["%s set to |cFFFF0000OFF|r."], setting.name ) ) end
+            else
+                self:Print( L["Invalid input. Use 'on', 'off', or leave blank to toggle for toggle settings."] )
             end
+            return true
+
+        elseif setting.info.type == "range" then
+            -- Ensure specValue is a number within the allowed range
+            local newValue = tonumber( specValue )
+            if newValue and newValue >= ( setting.info.min or -math.huge ) and newValue <= ( setting.info.max or math.huge ) then
+                if save( newValue ) then self:Print( format( L["%s set to |cFF00B4FF%.2f|r."], setting.name, newValue ) ) end
+            else
+                self:Print( format( L["Invalid value for %s. Must be between %.2f and %.2f."], setting.name, setting.info.min or 0, setting.info.max or 100 ) )
+            end
+            return true
+
+        elseif setting.info.type == "select" then
+            -- a choice: one of its candidates (the keys of `values`)
+            local values = setting.info.values
+            if type( values ) == "function" then values = values() end
+            if specValue and values and values[ specValue ] ~= nil then
+                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) ) end
+            else
+                self:Print( format( L["Invalid value for %s. Use one of: %s."], setting.name, table.concat( setting.info.sorting or {}, ", " ) ) )
+            end
+            return true
         end
     end
 
@@ -445,7 +460,7 @@ function Hekili:DisplayChatCommandList( list )
                     output = output .. format(
                         " - |cFFFFD100%s|r = %s|r (%s)\n",
                         setting.name,
-                        profile.specs[ Status.specID ].settings[ setting.name ] and L["|cFF00FF00ON"] or L["|cFFFF0000OFF"],
+                        specValueOf( setting ) and L["|cFF00FF00ON"] or L["|cFFFF0000OFF"],
                         type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
                     )
                     hasToggle = true
@@ -454,7 +469,7 @@ function Hekili:DisplayChatCommandList( list )
                     output = output .. format(
                         L[" - |cFFFFD100%s|r = |cFF00FF00%.2f|r, min: %.2f, max: %.2f\n"],
                         setting.name,
-                        profile.specs[ Status.specID ].settings[ setting.name ],
+                        specValueOf( setting ),
                         setting.info.min and format( "%.2f", setting.info.min ) or L["N/A"],
                         setting.info.max and format( "%.2f", setting.info.max ) or L["N/A"]
                     )
@@ -467,7 +482,7 @@ function Hekili:DisplayChatCommandList( list )
                     output = output .. format(
                         L[" - |cFFFFD100%s|r = |cFF00B4FF%s|r, one of: %s\n"],
                         setting.name,
-                        tostring( profile.specs[ Status.specID ].settings[ setting.name ] ),
+                        tostring( specValueOf( setting ) ),
                         table.concat( setting.info.sorting or {}, ", " )
                     )
                 end
@@ -624,7 +639,7 @@ function Hekili:HandlePriorityCommand( args )
         -- Set the default priority if found
         if defaultPriority then
             local sp = Hekili.DB.profile.specs[ spec ]
-            sp.package, sp.packManual, sp.packAuto = defaultPriority, nil, nil -- the selectors may pick again
+            self:SwitchPriority( sp, defaultPriority ) -- the selectors may pick again
             local output = format(L["Switched to the built-in default priority for your specialization: %s%s|r."], Hekili.DB.profile.packs[ defaultPriority ].builtIn and BlizzBlue or "|cFFFFD100", defaultPriority )
             self:Print( output )
             self:ForceUpdate( "CLI_TOGGLE" )

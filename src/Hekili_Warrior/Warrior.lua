@@ -2293,13 +2293,12 @@ spec:RegisterSetting("wowsims_rend_weave", true, {
 }, "fury")
 
 -- The maintenance debuffs (tools/wowsims/apl.lua rule 15; the recipes' `maintenance`): a raid's debuffs, off in game
--- (open-world mobs die before they pay off), on under the harness (`sim`: wowsims's raid boss).
+-- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 spec:RegisterSetting("maintain_demoralizing_shout", false, {
     type = "toggle",
     name = L["Maintain Demoralizing Shout"],
     desc = L["Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it."],
     width = "full",
-    sim = true,
 }, "protection")
 
 spec:RegisterSetting("maintain_thunder_clap", false, {
@@ -2307,7 +2306,6 @@ spec:RegisterSetting("maintain_thunder_clap", false, {
     name = L["Maintain Thunder Clap"],
     desc = L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never " .. "shows Thunder Clap."],
     width = "full",
-    sim = true,
 }, "arms")
 
 -- (L1808, owner "Setting per line") the health thresholds of Protection's defensive lines, wowsims's values (the
@@ -2339,6 +2337,14 @@ spec:RegisterPack(
     20261126000,
     [[Hekili:DVv7VTnUz8)wYx8Sr7KFRP7AqCaAx3H1HBDhIpG7BwMwI2sZksAKuXlaf(V998qjlrstjlz7eGDFObkIKpV)I4ZV0fJx8BlM7te0fFFYOjFC84jFC0OrlMlEjLUyEkXBlzd8qm5j4NFM9eF)Y(7s2XdFI74L80aCpVeLq8r6Sklms8T4fRSssEk1BX8F)Zp(43(xpEhbO1I5bH((08dq5Ew5WD7xkcO7xw8UHRty0NPS9l9PRjzrI9l)8V(l7xcVgEk)4zHdrMXhUJWyHjSH(P8HK0i4hWgCGNC(38K4bVhinJeZJaH1hEobzviqbIVFs8FcEyl9fUZ(LFLii3zre6)p)2Vbejqis53nC4Mqrq2kuQhAS1banbjLSA06rJOFyT3pnfi7FnjjYpzxmh59MnrGwcgekhy1xPerW(L)EipayWJuVTruopg(hWvsehe1v0GWyqSdfW7qp1(LCQqegVborY61WoEP0kH668DuAkSm8KGfULIkksaP5Lr8cb6cu)lrjjWB)5m2lWH(cLXPST5u9VLXOBj4drzXu0a9lHBcedaD57GeffgJQaLb)KlfRSyF0oj5WVMictqDf9uFLUMgZdFMwQ7OD(rQuHWdYrpss8(LO5d0dbHTHkawVkHxqJ4eHde)XswhgbrNepj9DszuWdSIiMTkx2Pmxgef)(W1ZeKiASWj8j4upt9D13HdnMSkcy8)4iA9Uzd9irrU5l4gfYfVhtkMb7WnndwHliXEu7hDfAsLYaOxUGVXDJN)SX1SzIqerD5bjzcuMVzv261oQV1jl9SeXNaDU8GZcOKiraxKeBiwitZx0zBmeE2R4xs9e3pRieJ7OCC38Nljnij4BGT5MkD6Nl9ROGfwyxz98DHG74Tui87KBMlJpDHQcjmuQWn8m1LgtFkKYvCqnXUdzok71hZED3HjVav7VgtsCz0NiHX87Nj9NvBXXpJrWt(dT99qFVIYd22776xhvgozWGbQcdtP4HuC6xAJlQs5QULEhTAEKTRp(Zb9SQnQe406J1DxOrwxtQtAkfVOwgiCYszhhHP7lFqZx(CONiH9Illd8qRt8Ym81q4auPOG2iXA0MOjxWr8eUC6)jJclLhKCi3n)mqsilnzhL9E4fmHlepToKXfGyhagiDTWIZsL19UH(FPEzcibpGWP96FtUO4uvylF75zA)iVuI5AzPduoPQWwCSspN(ILXaJgmONK0L6g41j(Vau2(7peta65HN7jRahL8WSBReMYZzkivlOke3PjF6Xe3vz3T4XpArPXVjBIwv5s7OknnTZhhJ2VF)BA2)AefpBIINAxqilAh8naMgNQfKwBW5uABNCBpfBoy06DtTXeQ6sjjZTlDvOBm5QzQPLDfrEsZXOrRcZqXs4ED8iCX9w3lyfg0Xexg81j)XkNTKaOQvCoFArD4yLWe1THwUQaQXJAoRtA0YZPMO3vQ695U06SkTo3RxReD7Xt1W82eF9WSAdW6HYqa8r2LnbNv(g4gku))C)rVBKZuJEBPucRQ321Osu9oO2KpFJvo07M3OQxDTOAZY0zyklmawAU1xlU5h9pkDYwm5dMHKdQVuBRlnwii4z0KjTpHnIsE20IPMdA4VgxLM)Hrd0)8EwsO3Ha06jOrEvj5(e03X8UyYeQIBG1vx(BuKy9nln6QQl)2V9hk4fgK7)0iBPRhUbiQEnuqQuE1xSSKt9LN6Oz7(jdkdXnmA9SA00fGQvYd67D8fBlTGJpR4TgSsvXEt1S1IG87a6frs1s4qbra)ZvDh9AId3uKRREa1RQJL2nUWztKRGAQhXbCoEBV)2ss6ym(HzNOsFDvYBxzghTjjmZlaNjJT2jDUcBnSaSyGtGY8OPIM4th)WPkUvD99zYSu314uVoMt2UZB1bo9nETS3I77Azf9BWRiJv1cXXX1sPS8aTqkpEVhKYJxPjPKMpNW2jH5B(0sNX(kKmJ32OuHdTK7gH03w00RWCruzzl0qB7(GEABnJ5I0j19c12QBoOmVM88UBoEqo4hrPR1JV1WI9W4pD7pmSHthPQDQvcpA0DTQAPYWbNHZvgY926MsebEeg8R1nDwLJjBNduf)eEU7k87cebV(bttgze0mD8idhFxLWluaV(()PMkj4)VfvYfZbFdhyMbGs4uy5iUtkAp8RFxIPvXhsU4llMRO74IfafaB54iGfcGhT84hBLbjHfcTRcjlM)kebyleaf4Pxhb(cL3gciUKicBHeGslqedLiB1fpUcMfQQE7aJqhSJUePOdLr35COjmi286hyMjof55jU5i4QMPa04dg0OsWqcOIeslPVA5xKb3EMczrxmKeFSgsub9HwuCBXA5kc2ckL)LAKs1y(Rz2w7bH5AJcdQT)uld8nrPP(iShgJ09t1yfvXRzXC5f(q(aNy8OAoI2nQu5BJwwjjnRMGxznzxrWzny5CcFR(40628Fp3ba3Qjax3GTS((dXqB6iQnNc2gWPiOPv9UlByPk3hfLDOa8HDR4luIqGslQtOxgEY1MHVEeRomaY4bZY8Qn5BY(B)QUNsG)(4w3p3iKqpgSBJ2P5jID1HwsQNMDFoOxL8q3u3v1rYJ6AavB5HMzJKM11rchGP1OdBdTRdWujzQzdMgkkHZv()xRhzdrQZasQRtfLCdzrU5KRtXeZwNQHlDabSlccSg0WVpUUEWhhD3bmZEDant6WQ7damqr7IlBJ8QT3ZWimR9vXEtqARjO2KQzBVxtJnGUau4Uuy4oFC4KQFD3SYAFPt2UysDT5kKzvIPPgYdB2)sXaB4Y1bRtjPUw3xoCGs2y2sR(082dHxBebnCDKsIzFUZk27TkDP94bk1T2ETPsadvvQkOcL0QUY0QWPzAtAQa9BkiIVHOiIgRPM9iu(CV6TjQigEwXYtnBxCyNQaeATwck(xfShLIHz58YoKQdRPL2KggZE(3hv(NJ8clZL74KxZO829hOD5xQ11rlzaxQ0805KsXXdo7uzFw)B4gj0znGmnmsZn7A(YgS815ZBJFvHNDyMR5OeFv(8RwYXsiJTZ0UERMC9xzOKDq5Rq3DXPgsPn4KVI4j3fdyfAVNwQTaV8veF5UKGMJe8jLyt4MVc4nBRIqTsPcQS6XNVcte2o8ZxB8NTvhRZQ)fQ9VcOpH4rBdqAJ6HfDs6srH6UD4z9xNJuCabIKjcWA6)D62WOW9l7)Zf)xptU8I)h]]
 )
+
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Protection (wowsims.com)"] = "warrior-protection-wowsims",
+    ["Fury (wowsims.com)"] = "warrior-fury-wowsims",
+    ["Arms (wowsims.com)"] = "warrior-arms-wowsims",
+})
 
 -- The hand-built lists the wowsims.com packs replace (wowsims packs plan, P9): a saved choice of one falls back to the
 -- spec's default.

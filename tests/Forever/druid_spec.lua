@@ -1153,7 +1153,8 @@ describe("Forever Druid", function()
             n = n + 1
         end
         local roar = w.settings.maintain_demoralizing_roar
-        assert.are.same({ 5, false, false, true }, { n, w.settings.behind.default, roar.default, roar.option.sim })
+        assert.are.same({ 5, false, false }, { n, w.settings.behind.default, roar.default })
+        assert.is_nil(roar.option.sim) -- the harness turns it on itself (tests/Forever/helpers/harness_settings.lua)
         -- L1808: the recorder keeps the first default, Balance's own Barkskin 50 (Guardian's and Feral's bear line 60
         -- is registered after it, on those specs: tests/Forever/defensive_settings_spec.lua reads each spec's)
         assert.are.same({ 50, 25, 50 }, {
@@ -2087,7 +2088,7 @@ describe("Forever Druid Claw vs Shred (L602)", function()
             end
         end
         H.Hekili.DB.profile.packs[PACK].lists = { precombat = {}, default = list }
-        H.Hekili.DB.profile.specs[dlw.Feral.SPEC].settings.behind = o.behind or false
+        assert.is_true(H.ns.SetSpecSetting(dlw.Feral.SPEC, "behind", o.behind or false))
         H.Hekili:LoadScripts()
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState

@@ -27,11 +27,6 @@ L["%s hold removed."] = "%s nicht mehr zurückgestellt."
 L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."] = "%s hat (noch) keine Module von Hekili Forever geladen.\nAchte auf Updates."
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = "Hekili Forever ist für Inhalte der Stufe %s ausgelegt.\nUnterhalb von Stufe %s funktioniert es eventuell nicht wie erwartet."
 
--- Hekili/Engine/Schema/Spec.lua
-L["on"] = "an"
-L["off"] = "aus"
-L["%s\n\nThe wowsims gate runs this as %s."] = "%s\n\nDie wowsims-Prüfung nutzt hier: %s."
-
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "Unterbrechungen"
 L["Defensives"] = "Defensive"
@@ -75,6 +70,8 @@ L["Your pack has been reset to default"] = "Dein Paket wurde auf den Standard zu
 L["Your UI displays have been restored to default positions and visibility."] = "Deine Anzeigen wurden auf Standardposition und -sichtbarkeit zurückgesetzt."
 L["All standard toggles have been fixed (enabled), except 'mode' (unchanged)."] = "Alle Standardschalter wurden repariert (aktiviert), außer 'mode' (unverändert)."
 L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] = "Die Unterbrechungsanzeige wurde wiederhergestellt, auf getrennten Modus gesetzt und ihre Feineinstellungen zurückgesetzt."
+L["%s matches several settings: %s."] = "%s passt auf mehrere Einstellungen: %s."
+L["%s was not saved: your specialization has no priority selected."] = "%s wurde nicht gespeichert: Für deine Spezialisierung ist keine Priorität ausgewählt."
 L["%s set to %s."] = "%s auf %s gesetzt."
 L["%s set to |cFF00FF00ON|r."] = "%s auf |cFF00FF00AN|r gesetzt."
 L["%s set to |cFFFF0000OFF|r."] = "%s auf |cFFFF0000AUS|r gesetzt."
@@ -1081,4 +1078,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000WARNUNG|r: Diese Version von Hekili Forever ist für einen neueren Client von WoW Forever; installiere neu für %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["on"] = "an"
+L["off"] = "aus"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Gib die Zeit in Sekunden an, als Zahl oder als Ausdruck, der eine Zahl ergibt.\nStandard ist |cFFFFD1000.5|r. Ein Beispielausdruck wäre |cFFFFD100energy.time_to_max|r."

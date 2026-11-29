@@ -241,8 +241,7 @@ for _, P in ipairs(LINES) do
         local H, lhv, S
 
         local function setting(k, v)
-            H.Hekili.Engine.settings.specs[S.spec.id].settings[k] = v
-            H.Hekili:SettingsChanged()
+            assert.is_true(H.ns.SetSpecSetting(S.spec.id, k, v)) -- the settings store: the line's priority or the spec
         end
 
         before_each(function()

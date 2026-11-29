@@ -19,8 +19,7 @@ local function shown(race, on)
         kit = race == "NightElf" and { "starshards" } or {},
     })
     local L = loop.new(C)
-    local specs = L.us.Hekili.Engine.settings.specs
-    specs[100053].settings.prefer_starshards = on -- Shadow's spec ID
+    assert.is_true(L.us.ns.SetSpecSetting(100053, "prefer_starshards", on)) -- Shadow's spec ID
     local keys = {}
     loop.run(L, 1, {
         duration = 90,

@@ -1101,7 +1101,7 @@ describe("Forever Warlock priorities", function()
         }, names)
     end)
 
-    -- rule 16: wowsims's Curses option as a choice, every build's (and the harness's) Elements
+    -- rule 16: wowsims's Curses option as a choice, every build's (and the harness's) Elements: its default
     it("registers the assigned curse as a choice for every spec, Elements in game and in the harness", function()
         local s = ld.load(nil, FILE, "WARLOCK").settings.assigned_curse
         local keys = {}
@@ -1110,9 +1110,10 @@ describe("Forever Warlock priorities", function()
         end
         table.sort(keys)
         assert.are.same(
-            { "elements", "select", "elements", { "elements", "nocurse", "recklessness", "weakness" } },
-            { s.default, s.option.type, s.option.sim, keys }
+            { "elements", "select", { "elements", "nocurse", "recklessness", "weakness" } },
+            { s.default, s.option.type, keys }
         )
+        assert.is_nil(s.option.sim)
         assert.is_nil(s.specs)
     end)
 

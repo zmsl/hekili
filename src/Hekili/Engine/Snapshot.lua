@@ -524,7 +524,7 @@ function Hekili:GenerateProfile()
                 else settings = format( "%s = %s", k, tostring( v ) ) end
             end
         end
-        for k, v in orderedPairs( state.settings.spec.settings ) do
+        for k, v in orderedPairs( Hekili.Engine.effective ) do -- the spec's values, defaults included (Engine/Settings.lua)
             if type( v ) ~= "table" then
                 if settings then settings = format( "%s\n    %s = %s", settings, k, tostring( v ) )
                 else settings = format( "%s = %s", k, tostring( v ) ) end

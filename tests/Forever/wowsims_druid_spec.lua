@@ -176,9 +176,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             local H = headless.new({ character = c, pack = "Guardian (wowsims.com)" })
             assert.are.same({}, H.loadErrors)
             local hk = H.Hekili
-            local settings = hk.DB.profile.specs[hk.State.spec.id].settings
-            assert.is_false(settings.maintain_demoralizing_roar) -- the in-game default (a direct boot is in game)
-            settings.maintain_demoralizing_roar = on
+            assert.is_false(hk.State.settings.maintain_demoralizing_roar) -- the in-game default (a direct boot)
+            assert.is_true(H.ns.SetSpecSetting(hk.State.spec.id, "maintain_demoralizing_roar", on))
             H.ctl.inRange.target, H.ctl.level.target = true, level
             H.Fire("PLAYER_TARGET_CHANGED")
             if up then -- the debuff on the target: the line stands aside (R45)

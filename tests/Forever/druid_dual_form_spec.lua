@@ -131,14 +131,17 @@ describe("the form-following Druid packs", function()
     it("reads Feral's own stored Demoralizing Roar setting in Bear Form, Guardian's untouched", function()
         local function names(on)
             local H, out = boot(bear(), FERAL, true, function(H)
-                H.Hekili.DB.profile.specs[H.Hekili.State.spec.id].settings.maintain_demoralizing_roar = on
-                H.Hekili:SettingsChanged()
+                assert.is_true(H.ns.SetSpecSetting(H.Hekili.State.spec.id, "maintain_demoralizing_roar", on))
             end)
-            local g
+            local g, gid
             for id, sp in pairs(H.Hekili.Engine.Registry.Specs()) do
-                g = sp.key == "guardian" and rawget(H.Hekili.DB.profile.specs, id) or g
+                if sp.key == "guardian" then
+                    g, gid = rawget(H.Hekili.DB.profile.specs, id), id
+                end
             end
-            assert.is_not_true(g and g.settings.maintain_demoralizing_roar) -- Guardian's own value: untouched
+            local entry = H.ns.SettingEntry(gid, "maintain_demoralizing_roar")
+            -- Guardian's own value: untouched (unset, its default)
+            assert.is_false(H.Hekili.Engine.SettingValue(g, entry, g and g.package))
             return table.concat(out, " ")
         end
         assert.matches("demoralizing_roar", names(true))

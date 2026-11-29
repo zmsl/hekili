@@ -194,24 +194,28 @@ end
 -- (providers spec §3.4, decision 82) The build config's providers. The router is always injected; without the viewer
 -- leaf it covers nothing (the Default path). No engine where a test loads the schema alone.
 local NO_META, NO_SETTINGS = {}, {}
--- The active spec's settings (Engine.settings.specs[id].settings, the profile's) copied as plain values into
--- def.settings, which Families/Now.lua's `settings` reads: a pack's `usable` may gate on one (`settings.behind`).
--- The sim's `state.settings` reads the profile live; the record is refreshed by Hekili:SettingsChanged at every write.
+-- The active spec's effective setting values (the settings store, Engine/Settings.lua: saved for its selected priority,
+-- else the default) rebuilt into Engine.effective, which the sim's `state.settings` reads (Sim/State.lua mt_settings),
+-- and copied as plain values into def.settings, which Families/Now.lua's `settings` reads: a pack's `usable` may gate
+-- on one (`settings.behind`). Refreshed by Hekili:SettingsChanged: a setting written, the spec, its priority or the
+-- profile changed.
 local function settingsOf()
     local e = Hekili.Engine
     local specs = e and e.settings.specs
-    local spec = specs and state and state.spec and specs[state.spec.id]
-    local src = spec and spec.settings or NO_SETTINGS
+    local id = state and state.spec and state.spec.id
+    local spec = specs and id and rawget(specs, id)
+    local reg = class.specs and class.specs[id or 0]
+    local src = e and e.FillSettings(e.effective, spec, reg and reg.settings, ns.PackID(spec and spec.package))
+        or NO_SETTINGS
     local dst = def.settings
     wipe(dst)
     for k, v in pairs(src) do
-        if type(v) ~= "table" and type(v) ~= "function" then
-            dst[k] = v
-        end
+        dst[k] = v
     end
 end
 
---- A spec setting changed (Spec.lua's setters, Options/ChatCommands.lua): the belief's plain copy follows. No rebuild.
+--- A spec setting, the spec's priority or the profile changed (the store's writes, Options/ChatCommands.lua, the
+--- priority switches): the effective values and the belief's plain copy follow. No rebuild.
 function Hekili:SettingsChanged()
     settingsOf()
 end

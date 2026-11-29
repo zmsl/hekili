@@ -13,7 +13,7 @@ A **class setting** is an option a class pack adds to its specializations' optio
 | Kinds | Toggle (`"toggle"`), number (`"range"`), choice (`"select"`) |
 | Shown on | The specialization's page under **Priorities** |
 | Read as | `settings.<key>` in a priority, a `handler`, a `now` or a `usable` |
-| Saved | Per specialization, in the player's profile |
+| Saved | Per priority (a shared content setting: per specialization), in the player's profile, only once the player changes it |
 
 ## RegisterSetting
 
@@ -24,8 +24,8 @@ kit:RegisterSetting(key, default, option, specKey, ...)
 | Parameter | Meaning |
 |---|---|
 | `key` | The setting's key: what `settings.<key>` reads and what the profile stores |
-| `default` | The value until the player changes it |
-| `option` | An AceConfig option table: `type`, `name`, `desc`, `width` and, for a choice, `values` and `sorting`. Two extra fields are described below. |
+| `default` | The value until the player changes it. Never a table: a priority's own default goes in `defaults`. |
+| `option` | An AceConfig option table: `type`, `name`, `desc`, `width` and, for a choice, `values` and `sorting`. The extra fields are described below. |
 | `specKey, ...` | The specs that get the setting, by key. Without any, every supported spec gets it. An unknown key is an error. |
 
 Called on the class kit, the setting is registered on each wanted spec with its own copy of `option`, so each spec keeps its own value. From `src/Hekili_Druid/Druid.lua`:
@@ -44,14 +44,19 @@ The `name` and `desc` are player text, so they are written as `L["..."]`.
 
 ### Extra option fields
 
-Two fields of `option` are read by the core and removed before the table reaches AceConfig:
+These fields of `option` are read by the core and removed before the table reaches AceConfig. Each is checked when the class pack loads; a wrong one raises an error naming the setting.
 
 | Field | Meaning |
 |---|---|
-| `sim` | The setting's value in the test harness, where it differs from the default in game. A setting with `sim` and a text description gets a sentence added to the description that says how the harness runs it. |
-| `section` | `{ name, desc }`: the options page opens a section, with a header and a line of text, before this setting |
+| `section` | `{ name, desc }`: the card the setting sits in; the options page opens a section, with a header and a line of text, before this setting |
+| `defaults` | `{ [priority id] = value }` (a built-in priority's id, its class file's `RegisterPackIDs`): that priority's default instead of `default`. Each value has the type of `default`; a choice's is one of its candidates. |
+| `advanced` | `true`: an advanced setting |
+| `unit` | A non-empty string: the unit the value is in, such as `"seconds"` |
+| `showIf` | `{ key = <setting>, value = <value> }`: the setting is shown only while another setting of the same spec, registered before it, has that value. It never names a talent or the level. |
 
-From `src/Hekili_Druid/Druid.lua`: keeping Demoralizing Roar on the target is off in game and on in the harness, which models a raid boss.
+The test harness's own values (a raid boss's maintenance debuffs on) are not part of the registration: the harness sets them on its test profile (`tests/Forever/helpers/harness_settings.lua`, which the loop writes after each boot).
+
+From `src/Hekili_Druid/Druid.lua`: keeping Demoralizing Roar on the target is off in game.
 
 ```lua
 local roar = {
@@ -59,16 +64,15 @@ local roar = {
     name = L["Maintain Demoralizing Roar"],
     desc = L["Keep Demoralizing Roar on the target, as a raid tank does, ..."],
     width = "full",
-    sim = true,
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 ```
 
 ## Kinds of setting
 
-- Toggle, `type = "toggle"`: true or false. `/hekili set spec <key>` flips it; `on` or `off` sets it.
+- Toggle, `type = "toggle"`: true or false. `/hekili set spec <key>` flips the value in force; `on` or `off` sets it.
 - Number, `type = "range"` with `min`, `max` and `step`: `/hekili set spec <key> <number>` sets it within its range.
-- Choice, `type = "select"`: one of several candidates. `values` maps each candidate key to the name shown, and `sorting` lists their order. The default and `sim` must be candidates, or `RegisterSetting` raises an error. The options page shows a dropdown, and `/hekili set spec <key> <candidate>` sets it.
+- Choice, `type = "select"`: one of several candidates. `values` maps each candidate key to the name shown, and `sorting` lists their order. The default and each of `defaults` must be candidates, or `RegisterSetting` raises an error. The options page shows a dropdown, and `/hekili set spec <key> <candidate>` sets it.
 
 From `src/Hekili_Warlock/Warlock.lua`, shortened:
 
@@ -84,7 +88,6 @@ spec:RegisterSetting("assigned_curse", "elements", {
         nocurse = L["No Curse"],
     },
     width = "full",
-    sim = "elements",
 })
 ```
 
@@ -100,8 +103,16 @@ The script language passes a quoted string through as it is, so a candidate key 
 
 Class pack code reads the same name in both layers:
 
-- **In the simulation** (a `handler`, a `usable`, a state expression), `settings.<key>` reads the active spec's value from the profile at the moment of the read. An unset value reads the setting's default.
-- **In the belief** (a `now`, a window's evaluator), `settings.<key>` reads a plain copy of the active spec's values, which the core refreshes whenever a setting changes.
+- **In the simulation** (a `handler`, a `usable`, a state expression), `settings.<key>` reads the active spec's value under its selected priority.
+- **In the belief** (a `now`, a window's evaluator), `settings.<key>` reads a plain copy of the same values.
+
+The core keeps one table of those values (`Hekili.Engine.effective`) and rebuilds it, with the belief's copy, when a setting is changed, the spec or its priority changes, or the profile changes.
+
+## Where a value is saved
+
+Nothing is saved until the player changes a setting; an unset setting reads its default, so a changed default reaches every player who never changed it. A value is saved for the priority it was set under, in `specs[<spec id>].packSettings[<priority id>]`, so each priority of a spec keeps its own. A priority's id never changes: a built-in's is written by hand in its class file (`spec:RegisterPackIDs({ [<name>] = "<class>-<spec>-wowsims" })`, beside the generated `RegisterPack` blocks), a custom one's is made once (`custom-<name as a slug>`, a number added if taken) and saved in the priority (`packs[<name>].id`). A setting the shared content registers on every spec (the Healthstone and Healing Potion thresholds), and every health threshold made with `HealthOption` (the class defensives, such as Divine Shield or Shield Wall), is common to the spec's priorities and saved in `specs[<spec id>].settings`. Copying a priority copies its values to the copy's new id, renaming one changes nothing (the id stays) and deleting one removes them. An imported priority keeps the id it carries unless another priority holds it; one imported over a priority of the same name keeps that priority's values only when it carries its id. The saved values migrate in numbered steps (`Hekili.Engine.STORE_STEPS`, the spec's `settingsStore` marker): 1 moves values saved before the store under each priority, 2 moves values saved under a priority's name onto its id. When an update retires a built-in priority, its values go to the priority that replaces it (the spec's default; with none, every remaining priority of the spec), where that priority has none of its own.
+
+`/hekili set spec <key>` changes the value under the active priority. It takes the exact key, else the one key the text begins; when the text begins several keys, it lists them and changes nothing.
 
 Each spec keeps its own value, and `settings.<key>` always reads the active spec's. A setting that another spec's imported lists read must therefore also be registered on the importing spec; the Druid registers `behind` on Guardian, and `maintain_demoralizing_roar` on Feral, each under a section that names where it comes from.
 

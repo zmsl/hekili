@@ -2376,13 +2376,12 @@ spec:RegisterSetting("barkskin_health", 50, spec:HealthOption("barkskin"), "bala
 spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "cat_form"), "feral")
 
 -- The maintenance debuff (tools/wowsims/apl.lua rule 15; the recipe's `maintenance`): a raid's debuff, off in game
--- (open-world mobs die before it pays off), on under the harness (`sim`: wowsims's raid boss).
+-- (open-world mobs die before it pays off); the harness turns it on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 local roar = {
     type = "toggle",
     name = L["Maintain Demoralizing Roar"],
     desc = L["Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "Lacerate). Off: the priority never shows it, and Berserk no longer waits for it."],
     width = "full",
-    sim = true,
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 
@@ -2465,6 +2464,14 @@ spec:RegisterPack(
     20261126000,
     [[Hekili:TZ16oUnUv4NL5pU2yM6BZLDs6ObOlcsBw0UOyN0)AzAjAB2rw0qIYgoWWp79qkkzDHuswsjzNeTlsISe55op8q(rWztM95zVyJy4z)(0XtFyYKPpmE84zVWoSfp7LTiRxrRGhCrBG)(FeG8Sji3tZ7VNU3NSXFOfDZaE7o4qr2CATiG4W(K7SfkjR)wS1Sx(WF8F)0hE)kj1M9YAITnoSlyFlT859NMZwJpnx(UrlPE4DyVtZTXlrboStZ)7)N)1P5WRpnpbjciJ4S1FKTxaXE0sShYzbg5ncT1XFeYgTLr2Hhc)A4)ZN6o4gGnEixFhq8THNPC2s8pnhzBtD)lWdVIp4p808pGyO3RqC6)V)0NbISMX26)(rJwryRdwW1GrzA6aGMGuJwmE54X47wA94Taz)vK3R(Vsarh5c8)JEy3Vq4sYFGxHDbPNrOWh3JimPY6q3dSdJCyRH()514dNM7VM)sQRd88(1ehWU9pXVsCiNMBXnlEyeqYd0aVOUEAoNNGyUaX(B8oHHFY5b0Exkd0OaFSWfS508fazxdYhWVpTzl1JbMLpYTSz8zGs4lDBwCD1H4Z8bsHDzypUsjLTfblxoeAHjOqBggSDieu5rxcFB2lilUg7ByHCCmd)HjNo3WJkH3YUHS0ilbo9BYUDTXiU3w8EEd7FLOPXVdA7GExvu3frmMwRrERW3a2at6YLMRSSnMiOhJ)E2qAaZNyJVVeITq6DfDv6ZE1LU3TN8hBTypz4JzmI7k)Hrn3m8R96ZORw5GhUHUdVbmI9YW9JYFVhc6iU3pOePb7e4I9bR5Q1mfQwydhMSvsHTLLJLYGCtVeX4fAIITqk76xjZviv9zuxvbcL7nt0FPewbgc90ClvyqQlpptIQXwSRhszSEueHdYIBPXsgdnyOhEdI46)KX4E9VszZoYj6qh6tz)Qf1NbM(w2zTeH9iyZLepCkzpX7LIVnwqNKF4S206YLnEdfsOq(c3R4rrE3SKAf4BmviLX(no)zWFmZ1EW(c)VuOZ91KIEnK9se(TEKnqYWfegozgIeV(RtcIOyLu2QwMhBGIiYeZNIBYW3NnMMiepNMFuVnXIsDSHhs9jP765jdVFqb9nI7)vzl4cB4aNNnu0PWHu1W)3itKwJsjKDhYJGw4GdNrFN5weX2KxjPngMKMW8nHkim5z3xDasKrDUzBGhgy(oKtag4B)(X8oMfHEJSSDaybCadbiJyOavQ3btBIVfzlKKepe7Yfd7EqOvuReAYYaVdXFKxIefedy8juKtGhmbe7zJ7aV3vxCV4w8czwSE5r2kvj5iF(lIcEmUDqjSNBHKFMSbkTAhmJP)AWge3IRkS)L05QyuLTXFnzjlCgP9yV4Vk0jIn1bITmHsUOwe2bHdRpJSbF9sE1hMsfEWtgpWZmxnJZuHX5Nx9)UbI)d0W(HdhCGIFTq(CPa4qVWbwIuB3XtcDLYw1prZ(L7p2VVMi6JQcNHfu9k4ikXmcYycMaA4GWCyQPNXKJPA9X(f5bluSuoem6Jf63g8DmYaSnQ8bpXtfvKp4TP2QwxHeFdINkHNO3i5kSkV844fyXNJqUq4KKRSQ(lNd5l6xfdkQk)QXJCf5NLnzliU21dFEAE6EhzENWCgHVbCwz5ThAhFffPls4CVt35lUQLSClA(Eo)Yv4rJPEyqjnW)CzWxs1hcAZtPBYOWWd8tgt0uCW0MBjkEb(sHUfwFFvSrxIrQ8SiDLO9JujkDLOjR15nAfAnlBrA79fMrnwEEY4(B7j7vgpiF3Up0C5Srz(14msuER(aZJjvY7volYJnx9eEA5c6NCHANQasE485cTWapTpELugiWA6fpjCsoOdyVZv6Nj2tgAEujpAUAddetVrpvwP1ma7UE9lmtvHJ)kU(7bh1nM(Q(5dkE2O)JxpjX0xAsngRXHVouDt9QObqQA450oxpz8GNJlSmSn8DI66e5aL7m1XYY1F2l4G2NwKeVjReLOz6eirt0ipI1hNiZmKovL98X2iEd9kUUbCXIiqdnY4dTGigMj4YKTIDNjM1ix4rVO9)Byf26V3ijv4XAPtLwDlzjJmYBkJdSVmljmi8sel1d(VkJZONEFXr9EINM2tznnd0W2cSbqpurPJDBsC3kq6wbsPRa5T5MeN(L5sj0LpVlFEPd96YN)Ju(SU85D5ZliFoXfi)oun2fh5z4iMaHRevMUti0KVaAh34Tb5I47zZK7gpUN4hBTyMWl47HtMdnvID452XQtE2lv4WZgtUVH2bti0n8aFAiaFjpcbPH1rtN5hQjK)609(CBpZeTNGZZ0IZ0SwDfK66MDQotriDN2nfDF2l7WE(afYCUMfhRv(XFgAn8p)U4yvlJVN9RrhH1zVeH2i0qpcddZTp7LYr3tbgLZyGeWzscPMZ2lIU5rM8SKM4Bj1eGT32gSLKfSY0C(8NZW870yytGvzsHPDX4mliNCb6EncuiGNPKfLKmnflF4C2XZCz4bnYquOBsPOgWHQIL)Io)qQDipL6Rlh73aqsvPbpwCySuwRd0O54wS1jj1Yey)UAyqVilA5LQuV6F)wvaS2kG7kbwR5zAO55NylWLHRAfRcUGYGB76GRr2gizYKXAYMK2du30ZTjIRkfFDLp1oZU0iGyBjKyvQ2t161ajQUARQa6bkWqPrGOuBuuYpxPyp24tgZTi3QR6kY26ApQlMTnc0wTO22(W2wDCBRjWT1c52QcD73DSB1gqoveqQB9hC8yRDezBbQBjYUULQ0O0lfhk8vf13)KKXIBA1UcmiQT21S)Td2GIWnOQahCzih0IqhuhSdkc8GUvp1T6PUvpvhme(Z3YNAomcLuGQU9bRlXFxI)Ue)Vrt71L4VlXFzj(FutI)yyHR7cQEZbWSIfeXcXEkgK1yir1J3sAO1oBpfVjdwjkb(mQdCKOt3Eg)ELsCdrPcA2ZIqwFrsG0sJBDiGVMH3kwqpIfkfbeXqsNglqbZkbU6kG2A)mEdvuj52NIIUiJQiUQQaSUcx6mx81wu2GinwJ7lXAihL1gO2vOLSaG80TvakVNIQKzTLUQJQIcgHSBbM4YD(5pwbfAl1FsdkbI2kkkKSh1GsLgIUtFW7krGA21JuJVFKQIh(CiS4uVKrb1cCKUZxr9pGfTHYuewr5UyKsj3FRVMLYPnk9nP2UwDtOiRqkhcysprIp3MP(kcnMOa10rgTbxlEZ3tYTkE5m1OBNPVdxptxMrsBrrCXrjgakpEszuUMYtDZigTxfINKftvHTTagbeazH4SsC9pXf9Uf13TO(Uf1)J(I67PJEgtoM5QGQK7cQFUUmO(562GkCf)537bLZ6v)18Ny3n(UT6)lS8EHHbfWwtHIHJUnO7)r5LrT4ZZ()]]
 )
+
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Feral (wowsims.com)"] = "druid-feral-wowsims",
+    ["Balance (wowsims.com)"] = "druid-balance-wowsims",
+    ["Guardian (wowsims.com)"] = "druid-guardian-wowsims",
+})
 
 -- The hand-built lists the wowsims.com packs replace (wowsims packs plan, P9): a saved choice of one falls back to the
 -- spec's default.

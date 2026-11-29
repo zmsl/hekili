@@ -305,6 +305,17 @@ local function respec(H, talents)
     H.RunTimers(H.ctl.now)
 end
 
+-- A per-priority setting on Mage (its own setting, Ice Block's health threshold, is common to the spec): default 15.
+local function probe(H)
+    H.Hekili.Class.specs[100082]:RegisterSetting(
+        "probe_depth",
+        15,
+        { type = "range", name = "Probe", min = 0, max = 100 }
+    )
+    H.Hekili:SettingsChanged()
+    return H.ns.SettingEntry(100082, "probe_depth")
+end
+
 local function active(H)
     local id = H.Hekili.State.spec.id
     return id, H.Hekili.DB.profile.specs[id].package
@@ -415,6 +426,24 @@ describe("the shipped selectors (headless)", function()
         local F = boot("druid", {}) -- no settle with points yet: the first supported spec, as before
         assert.are.equal(100111, (active(F)))
         assert.are.equal("default", F.Hekili.State.spec.source)
+    end)
+
+    -- (1.0.0 settings, lane A) a selector's pack switch inside one spec is a priority switch for the settings store:
+    -- the effective values and the belief's copy become the new priority's
+    it("hands the simulation and the belief the new priority's setting values on an automatic pack switch", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        assert.are.same({ 100082, "Fire (wowsims.com)" }, { active(H) })
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, probe(H), H.ns.PackID("Frostfire (wowsims.com)"), 40))
+        assert.are.equal(15, hk.State.settings.probe_depth) -- Fire's: the default
+        respec(H, build("mage_frostfire", "mage"))
+        assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
+        assert.are.equal(40, hk.State.settings.probe_depth)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.probe_depth)
+        respec(H, build("mage_fire", "mage"))
+        assert.are.equal(15, hk.State.settings.probe_depth)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.probe_depth)
     end)
 
     it("gives one notice naming the pack when a selector switches the spec and its pack together", function()
@@ -543,6 +572,130 @@ describe("the shipped selectors (headless)", function()
         assert.is_true(sp.packManual)
         respec(H, build("mage_frostfire", "mage"))
         assert.are.equal("Fire (wowsims.com)", sp.package)
+    end)
+
+    -- (owner 2026-11-29) a class defensive health threshold is common to the spec's priorities: saved per spec, the
+    -- same under every priority, so a respec's priority switch keeps it
+    it("keeps a class-baseline defensive's health threshold across the spec's priorities", function()
+        local H = boot("warlock", build("warlock_affliction", "warlock")) -- Death Coil: every Warlock spec has it
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100091]
+        assert.are.same({ 100091, "Affliction (wowsims.com)" }, { active(H) })
+        assert.is_true(H.ns.SetSpecSetting(100091, "death_coil_defensive_health", 50))
+        assert.are.equal(50, sp.settings.death_coil_defensive_health)
+        assert.is_nil(rawget(sp, "packSettings") and sp.packSettings["Affliction (wowsims.com)"])
+        respec(H, build("warlock_sm_ruin", "warlock"))
+        assert.are.same({ 100091, "SM Ruin (wowsims.com)" }, { active(H) })
+        assert.are.equal(50, hk.State.settings.death_coil_defensive_health)
+        assert.are.equal(50, H.ns.VirtualStateInternal.def.settings.death_coil_defensive_health)
+    end)
+
+    -- Ice Block is a Frost talent (Mage.lua RegisterTalents { 3, 11958, 1 }) that the Arcane and Fire priorities read
+    -- too, and the Frostfire build (Fire's spec) takes: its threshold is common there as well (owner 2026-11-29, "just
+    -- keep the settings common"), so the Fire -> Frostfire respec keeps it
+    it("keeps a talent defensive's threshold common on a spec outside the talent's tree", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(H.ns.SetSpecSetting(100082, "ice_block_health", 40))
+        assert.are.equal(40, sp.settings.ice_block_health)
+        assert.is_nil(rawget(sp, "packSettings") and sp.packSettings["Fire (wowsims.com)"])
+        respec(H, build("mage_frostfire", "mage"))
+        assert.are.same({ 100082, "Frostfire (wowsims.com)" }, { active(H) })
+        assert.are.equal(40, hk.State.settings.ice_block_health)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.ice_block_health)
+    end)
+
+    -- (owner 2026-11-29) a defensive's threshold shows only on the specs whose priorities read it, and is common there,
+    -- a talent's too on a spec outside the talent's tree
+    it("makes each health threshold common on the specs whose priorities read it", function()
+        local function ids(H)
+            local out = {}
+            for _, t in ipairs(H.Hekili.Class.kit.trees) do
+                out[t.key] = t.id
+            end
+            return out
+        end
+        local function common(H, key, spec)
+            local e = H.ns.SettingEntry(ids(H)[spec], key)
+            return e and (e.common and "common" or "priority") or "none"
+        end
+        local D = boot("druid", build("druid_guardian", "druid"))
+        assert.are.same({ "common", "common", "common", "none", "common", "common", "none" }, {
+            common(D, "barkskin_health", "balance"),
+            common(D, "barkskin_health", "feral"), -- Feral's imported copy of Guardian's option
+            common(D, "barkskin_health", "guardian"),
+            common(D, "frenzied_regeneration_health", "balance"), -- no Balance line reads it
+            common(D, "frenzied_regeneration_health", "feral"), -- Feral imports Guardian's lists
+            common(D, "frenzied_regeneration_health", "guardian"),
+            common(D, "barkskin_cat_health", "balance"), -- the cat form's line only
+        })
+        assert.are.same({ "priority", "priority" }, { common(D, "behind", "feral"), common(D, "behind", "guardian") })
+        local M = boot("mage", build("mage_fire", "mage"))
+        assert.are.same({ "common", "common", "common" }, {
+            common(M, "ice_block_health", "arcane"),
+            common(M, "ice_block_health", "fire"),
+            common(M, "ice_block_health", "frost"),
+        })
+        local Hu = boot("hunter", build("hunter_survival_turret", "hunter"))
+        assert.are.same({ "common", "common", "common" }, {
+            common(Hu, "deterrence_health", "beast_mastery"),
+            common(Hu, "deterrence_health", "marksmanship"),
+            common(Hu, "deterrence_health", "survival"),
+        })
+        local P = boot("paladin", build("paladin_retribution", "paladin"))
+        assert.are.same({ "common", "common", "common", "common", "common", "none" }, {
+            common(P, "divine_shield_health", "protection"),
+            common(P, "divine_shield_health", "retribution"),
+            common(P, "lay_on_hands_health", "protection"),
+            common(P, "lay_on_hands_health", "retribution"),
+            common(P, "stoneform_health", "protection"),
+            common(P, "stoneform_health", "retribution"), -- only Protection's line reads it
+        })
+    end)
+
+    -- (1.0.0 settings, lane A fix I-1) every manual priority switch hands the simulation and the belief the new
+    -- priority's setting values, with no spec change to rebuild them
+    it("hands the new priority's setting values over on /hekili priority default", function()
+        local H = boot("mage", build("mage_frostfire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.are.equal("Frostfire (wowsims.com)", sp.package)
+        assert.is_true(hk.Engine.SetSetting(sp, probe(H), H.ns.PackID("Fire (wowsims.com)"), 40))
+        hk:SettingsChanged()
+        assert.are.equal(15, hk.State.settings.probe_depth) -- Frostfire's: the default
+        hk:HandlePriorityCommand({ "priority", "default" }) -- Fire, the spec's default
+        assert.are.equal("Fire (wowsims.com)", sp.package)
+        assert.are.equal(40, hk.State.settings.probe_depth)
+        assert.are.equal(40, H.ns.VirtualStateInternal.def.settings.probe_depth)
+    end)
+
+    it("hands the defaults over when the player switches the selected priority's Active toggle off", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, probe(H), H.ns.PackID("Fire (wowsims.com)"), 40))
+        hk:SettingsChanged()
+        assert.are.equal(40, hk.State.settings.probe_depth)
+        toggleActive(H, "fire", "Fire (wowsims.com)") -- off: the spec runs no priority
+        assert.are.equal("(none)", sp.package)
+        assert.are.equal(15, hk.State.settings.probe_depth)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.probe_depth)
+    end)
+
+    -- (review R2 M-a) the spec page's Priority drop-down set to "(none)" switches through SwitchPriority too
+    it("hands the defaults over when the player picks (none) on the spec page", function()
+        local H = boot("mage", build("mage_fire", "mage"))
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100082]
+        assert.is_true(hk.Engine.SetSetting(sp, probe(H), H.ns.PackID("Fire (wowsims.com)"), 40))
+        hk:SettingsChanged()
+        assert.are.equal(40, hk.State.settings.probe_depth)
+        hk:EmbedSpecOptions()
+        hk:SetSpecOption({ "packs", "fire", "core", "package" }, "(none)")
+        assert.are.same({ "(none)", true }, { sp.package, sp.packManual })
+        assert.are.equal(15, hk.State.settings.probe_depth)
+        assert.are.equal(15, H.ns.VirtualStateInternal.def.settings.probe_depth)
     end)
 
     it("lets /hekili priority pick a Hunter weave pack by hand, and the default hands the Turret back", function()

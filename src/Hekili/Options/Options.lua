@@ -2932,7 +2932,7 @@ do
         -- only marks it, activating nothing (as a pack's Active toggle switched off)
         if option == "package" then
             if val == "(none)" then
-                self.DB.profile.specs[ spec ].packManual, self.DB.profile.specs[ spec ].packAuto = true, nil
+                self:SwitchPriority( self.DB.profile.specs[ spec ], "(none)", true )
             else
                 self:ActivatePack( spec )
             end
@@ -4716,11 +4716,7 @@ found = true end
                             }
                         end
 
-                        options.args.core.plugins.settings[ option.name ] = option.info
-                        if self.DB.profile.specs[ id ].settings[ option.name ] == nil then
-                            self.DB.profile.specs[ id ].settings[ option.name ] = Hekili.Engine.SettingDefault( option )
-                            self:SettingsChanged() -- the belief's plain copy (Engine/Schema/Tracked.lua); options build only
-                        end
+                        options.args.core.plugins.settings[ option.name ] = option.info -- unset: the default (settings store)
                     end
                 end
 
@@ -5065,6 +5061,7 @@ found = true end
                     end,
                     func = function ()
                         Hekili.DB.profile.packs[ packControl.newPackName ].spec = packControl.newPackSpec
+                        ns.PackID( packControl.newPackName ) -- its stable id, the key of its setting values
                         Hekili:EmbedPackOptions()
                         SelectPack( packControl.newPackName )
                         packControl.newPackName = ""
@@ -5259,7 +5256,7 @@ found = true end
                                                 return format( L["Create a new Priority named \"%s\" from the imported data?"], shareDB.imported.name )
                                             end,
                                             func = function ()
-                                                self.DB.profile.packs[ shareDB.imported.name ] = shareDB.imported.payload
+                                                ns.ImportPack( shareDB.imported.name, shareDB.imported.payload ) -- its id
                                                 shareDB.imported.payload.date = shareDB.imported.date
                                                 shareDB.imported.payload.version = shareDB.imported.date
 
@@ -5466,11 +5463,11 @@ found = true end
                                         -- again (Engine/Schema/Selectors.lua)
                                         if sp.package == pack then
                                             if p.builtIn then
-                                                sp.package, sp.packManual, sp.packAuto = "(none)", true, nil
+                                                Hekili:SwitchPriority( sp, "(none)", true )
                                             else
                                                 local def = ns.DefaultPackage( p.spec )
                                                 if def and rawget( Hekili.DB.profile.packs, def ) then
-                                                    sp.package, sp.packManual, sp.packAuto = def, nil, nil
+                                                    Hekili:SwitchPriority( sp, def )
                                                 end
                                             end
                                         else
@@ -5503,15 +5500,9 @@ found = true end
                                     set = function( info, val )
                                         local profile = Hekili.DB.profile
 
-                                        local p = rawget( Hekili.DB.profile.packs, pack )
-                                        Hekili.DB.profile.packs[ pack ] = nil
-
                                         val = val:trim()
-                                        Hekili.DB.profile.packs[ val ] = p
-
-                                        for _, spec in pairs( Hekili.DB.profile.specs ) do
-                                            if spec.package == pack then spec.package = val end
-                                        end
+                                        ns.RenamePack( pack, val ) -- its id, so its setting values, go with it
+                                        Hekili:SettingsChanged()
 
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
@@ -5550,7 +5541,7 @@ found = true end
                                         end
                                         newPackName = newPackName .. " (" .. num ..")"
 
-                                        Hekili.DB.profile.packs[ newPackName ] = newPack
+                                        ns.CopyPack( pack, newPackName, newPack ) -- a new id, a copy of its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
                                         SelectPack( newPackName )
@@ -5595,7 +5586,7 @@ found = true end
                                         local specId = data.spec
                                         local spec = specId and Hekili.DB.profile.specs[ specId ]
 
-                                        Hekili.DB.profile.packs[ pack ] = nil
+                                        ns.DeletePack( pack ) -- its setting values go with it
 
                                         if spec and spec.package == pack then
                                             -- after the delete: deleting the default must not point back at it
@@ -5603,6 +5594,7 @@ found = true end
                                             spec.package = def and rawget( Hekili.DB.profile.packs, def ) and def or "(none)"
                                             spec.packManual, spec.packAuto = nil, nil
                                         end
+                                        Hekili:SettingsChanged()
                                         Hekili.Options.args.packs.plugins.packages[ pack ] = nil
                                         for _, nodes in pairs( packNodes ) do nodes[ pack ] = nil end
 

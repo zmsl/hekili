@@ -157,6 +157,7 @@ function M.load()
         w.exprs[call[1]] = call[2]
     end
     w.settings = {}
+    w.settingCalls = reg.RegisterSetting or {} -- each call's arguments (key, default, option, spec keys...), in order
     for _, call in ipairs(reg.RegisterSetting or {}) do
         local prev, specs = w.settings[call[1]], call[4] and { unpack(call, 4) } or nil
         -- the same key registered per spec (wowsims_* toggles): one entry, every spec; the first registration's default

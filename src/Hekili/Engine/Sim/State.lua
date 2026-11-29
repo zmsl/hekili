@@ -3236,12 +3236,14 @@ local mt_toggle = {
 ns.metatables.mt_toggle = mt_toggle
 
 
+local effective = Hekili.Engine.effective -- one table for the session (Engine/Settings.lua, rebuilt in place)
 local mt_settings = {
     __index = function( t, k )
         local ability = state.this_action and class.abilities[ state.this_action ]
 
         if rawget( t, "spec" ) then
-            if t.spec.settings[ k ] ~= nil then return t.spec.settings[ k ] end
+            local v = effective[ k ] -- the settings store's values for the spec's priority (Engine/Settings.lua)
+            if v ~= nil then return v end
             if t.spec[ k ] ~= nil then return t.spec[ k ] end
 
             if ability then

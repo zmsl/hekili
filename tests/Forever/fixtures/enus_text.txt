@@ -19485,7 +19485,7 @@ options.packs.affliction.core	name	Specialization Settings
 options.packs.affliction.core.activate	desc	Recommend for Affliction from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.affliction.core.activate	name	Activate Affliction
 options.packs.affliction.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.affliction.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.\n\nThe wowsims gate runs this as Curse of the Elements.
+options.packs.affliction.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.
 options.packs.affliction.core.assigned_curse	name	Assigned Curse
 options.packs.affliction.core.assigned_curse	values.elements	Curse of the Elements
 options.packs.affliction.core.assigned_curse	values.nocurse	No Curse
@@ -20285,7 +20285,7 @@ options.packs.arms.core.healing_potion_health	desc	The priority shows Healing Po
 options.packs.arms.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.arms.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.arms.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.arms.core.maintain_thunder_clap	desc	Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never shows Thunder Clap.\n\nThe wowsims gate runs this as on.
+options.packs.arms.core.maintain_thunder_clap	desc	Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never shows Thunder Clap.
 options.packs.arms.core.maintain_thunder_clap	name	Maintain Thunder Clap
 options.packs.arms.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.arms.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -22588,7 +22588,7 @@ options.packs.demonology.core	name	Specialization Settings
 options.packs.demonology.core.activate	desc	Recommend for Demonology from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.demonology.core.activate	name	Activate Demonology
 options.packs.demonology.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.demonology.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.\n\nThe wowsims gate runs this as Curse of the Elements.
+options.packs.demonology.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.
 options.packs.demonology.core.assigned_curse	name	Assigned Curse
 options.packs.demonology.core.assigned_curse	values.elements	Curse of the Elements
 options.packs.demonology.core.assigned_curse	values.nocurse	No Curse
@@ -23007,7 +23007,7 @@ options.packs.destruction.core	name	Specialization Settings
 options.packs.destruction.core.activate	desc	Recommend for Destruction from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.destruction.core.activate	name	Activate Destruction
 options.packs.destruction.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.destruction.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.\n\nThe wowsims gate runs this as Curse of the Elements.
+options.packs.destruction.core.assigned_curse	desc	The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none.
 options.packs.destruction.core.assigned_curse	name	Assigned Curse
 options.packs.destruction.core.assigned_curse	values.elements	Curse of the Elements
 options.packs.destruction.core.assigned_curse	values.nocurse	No Curse
@@ -24607,7 +24607,7 @@ options.packs.feral.core.healing_potion_health	desc	The priority shows Healing P
 options.packs.feral.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.feral.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.feral.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.\n\nThe wowsims gate runs this as on.
+options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.feral.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.feral.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.feral.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -26492,7 +26492,7 @@ options.packs.guardian.core.healing_potion_health	desc	The priority shows Healin
 options.packs.guardian.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.guardian.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.guardian.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.\n\nThe wowsims gate runs this as on.
+options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.guardian.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.guardian.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.guardian.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -27461,7 +27461,7 @@ options.packs.protection.core.last_stand_health	desc	The priority shows Spell 12
 options.packs.protection.core.last_stand_health	name	Spell 12975: once health is under (%)
 options.packs.protection.core.lay_on_hands_health	desc	The priority shows Spell 633 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.protection.core.lay_on_hands_health	name	Spell 633: once health is under (%)
-options.packs.protection.core.maintain_demoralizing_shout	desc	Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it.\n\nThe wowsims gate runs this as on.
+options.packs.protection.core.maintain_demoralizing_shout	desc	Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it.
 options.packs.protection.core.maintain_demoralizing_shout	name	Maintain Demoralizing Shout
 options.packs.protection.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.protection.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -30343,6 +30343,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set mode	Mode: Single-Target
 ~message	/hekili set mode aoe	Mode: AOE (Multi-Target)
 ~message	/hekili set nope	Invalid toggle or setting specified.
+~message	/hekili set spec	Invalid spec setting specified.
 ~message	/hekili set spec assigned_curse	Invalid value for assigned_curse. Use one of: .
 ~message	/hekili set spec barkskin_health	Invalid value for barkskin_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec behind	behind set to |cFF00FF00ON|r.

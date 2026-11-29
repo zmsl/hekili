@@ -1555,7 +1555,6 @@ spec:RegisterSetting("assigned_curse", "elements", {
         nocurse = L["No Curse"],
     },
     width = "full",
-    sim = "elements",
 })
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Death Coil defensive key (35%) lines (the recipes'
@@ -1590,6 +1589,16 @@ spec:RegisterPack(
     20261126001,
     [[Hekili:TV1AVTTnx4Fl5lowOzYxstwxqCaAxXW6766kMlW(MKPLOTzTKOHiv8mqG)T)EOUzkjsDXX5c2gkAHI0HN78WZ5HPwJS(M1uxehB9LXdhF9OrJVE4Wrwt572GTMUb5SgTeEia5d)70vix629Z(qikWD)S(BPBzeFMPd13qq8opkYvWW5rep(NcSMRK3SnyhRP)17)Zp)h)8VDJl2Ngq9Ol3znDfX1fNSmmZPEbEZ(z8v49ZsF3Gf0q894W9ZCXlqrE89ZE)x)8(zWR3pRmFIidekbBWwuOh1z9a3nSbcL2LnqOp2S4fypxqVz8hm)oJgyCbiu4DmpWQagXPcLGW2pd56sdohEynEhZC)SpI4OBuOC9)9p9nGjR48nSBgmyjHVkAUWEguIudGNGnGMpCXWH43UW5DxcS9dyXNtT8pk8CeNCZIJ8WbCG7tXOqsWY9Z(kIeSFMhg5YsxJhHbCTpHdVyEYYeQFqI2fTryHiwUIlSi62GS1TLgbEciuhsxq8GmcKdNqdyMBcXGnmhXNK55OE8lilMKqGP0Bn5eFSnJe4GVt1xdr3J9SfeT))vH9VzYahAyy0gX7f8)mx88Oflmp8wZOn5lCIlgXxz7qjE2qAboGrUhlw2kmYJVYCDayC9s)Hno8BNWWCo46yMQwPDcL5Sh0MK3W40a8frmSnDXc7LoUtg1oPiTCnmhiZEdn2Cps(FGdkeHGNeo2NvK7YK4MKMzhgv2gLPYh9DAOTpkaPuDLj1b55zN8J2I8QlevxMazel9W2(WwxInhfUeZTDIcbMa1gGS8c(fpVfKqCwcgezWbyFcMD3Kl7XPlbgz6tVh7d7h61xbjXS3KgXzex8vgYmFokqO32UuQ)flOorSjJfckDnXzVCQTlbFxAUN8kmDJcrcwjZswY(r7nW2rzw2VFw6BMpoPGt0Mhu((qSpWb2TJnVYO3zzBEKyUj(VXorIqFV(Nv1UnEOSHB064sAeXLYtIhv99Tjixi6wdVURf8YHs9GYgbSexzQ7OqWizNb4M1(Xh63VAG9hUYyqDXwJBhz0RoMEMQvdfxnmEOofvZQEqFg8w48dsaehleilvdUFYbdMeFOU99yxB56T4a0CpSBVyjlo5XdLwfTxE2zk93h5fGdrZjEe(oPKuLFolxTVIA8oig)n1x73qkbxwBZYVn6q9GcUQwTVuLOttxosZ5UQzzgflYMDCtrfqEZDIgO6lcnOjj4rwi2fVjM)I60IJkG9F3E5WElilxXTtdz3D9qDzt64NE)vSGaHOYTrzhyOzdL)NK8mSRaAJXg7fxANDHZoN8Atqbi5Gy(zGigJSmas7JzXKZZw85IAK9BbzzTyOsdoS)eSUCkG2vw7HzSa4VP7T1khzARkRcCsPS2IrRBJCYORQmY5GOcvVZ07scOXpCUu1MMIBIQ3QSLJkYv0vjIELDgfcnn4q6saULQ0)KJEzY5OIChu)NZO2Z52Ywy6N0iN6oPMK17aAjnyxPEn7E)k9k)Hy2k6nO4XS3EvJAwXj3QjhQVYr66PV9Bj6YAqRZD)QxPj((uX0(TsLZiUEfoNQJxD10u(Zw4V5HHsinVJ5gv9I5hN48Hwj(8i9jmYkj48XvGjjHHyGgJeUj8MvqfRqKhm18wCy1z8RF2fTFR(HEufVZAyF0v1pBtnJ2OxB0pqKcheelWrH41OxbEJ39kWzm3JsDTxefU7vGd5vr6XCmCCy4AyR8)5r2QCK)UQqpsJPu)atgPrnlme6XgPQt)hp(iDRq8pBwvX1u0tEc53o2O6iYGfAn9EireevPl4qGrfl(IvsUkc4XVeFrlPGTy9HmKZfKufNzRPoHeooKGSM2mgV1GuTfh0SscwAdJqRYvejOO7M8RIHTqSx2bXsYrOU7sMugDBHWFBlfEo63IfDvlxKmE4I1DDlxxfeYfl(h1KwugYZKKk7K7HRHP2e89DA4BguzYo6I7Dpsi0fc9Nkj0dIO5(fJ3jM120b9v(ZwtJ7mtKsdcB0qTsRgC1FQawVAZ6hSbzgvYgkxvqxqzYOULAuU92yHvUsG2mG2km1dnflRYB)Ldo6lpx7rcpnq1xhw9D(uibsaTcT(w6GZp6m2NwUQwE(1HZ(l4OFQG9)ff3)ypr5s1DS6wHOrmdlxdxYlQhB7t6Lb0QYf6oT4qlaQv9Q3IqNUgHyzR7eLSw6ki5MUFHyow(4cv5ZIgykxOVojxt0QHRIWs8NP5)MguxpBA2WPkQ32Fxhu1PwEjICankyPQGfjXiAQ)GAmnLOPcVwg8R4UAYZlLuPwaA7P6kxEwb39vcS91MJOs5F0XTxSlC50DJlVIIDL7jQsSlJVp642lY1T8mVLSfg)PjUX13vTIcPfMcj1H0L2opHyUxDkQyck2tH(HcojaVR(umzfOMjfESGVFq4zFRGO5YnyRiuQBq(AWVxz7xQNLr7hBykOhd6D1Gf5XHAwxaykbt)xypud45)K4GAluyhW5)f2j9IKg1wm7oG9))g9s6M8vhgaDwbFSwx1BcqfgPzQTYHhp6yzD2J4Iboo3E3VzGKZw0Go2ZApdfdg3E1X1tq2skmiAR6q9u0dr7rCTMESp0aqhv8JS3JUO0XzlOi(kk0)WVIxt8i7N1)xs))bs8NT()]]
 )
+
+-- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
+-- them. Hand-written, never changed.
+spec:RegisterPackIDs({
+    ["Affliction (wowsims.com)"] = "warlock-affliction-wowsims",
+    ["Demonology (wowsims.com)"] = "warlock-demonology-wowsims",
+    ["Destruction (wowsims.com)"] = "warlock-destruction-wowsims",
+    ["SM Ruin (wowsims.com)"] = "warlock-sm-ruin-wowsims",
+    ["Shadow Brand (wowsims.com)"] = "warlock-shadow-brand-wowsims",
+})
 
 -- Soul Harvest: its buff after our kill of a target that yields XP (the "kill" reaction: the client's grey line) while
 -- our Drain Soul is on it, as wowsims (e5a9cd2a2d talents_affliction.go: Drain Soul's kill flag; the talent row states
