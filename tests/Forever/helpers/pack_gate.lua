@@ -127,13 +127,28 @@ M.FLICKER = {
     -- earlier: seed 6 t 28.4 shows Overpower inside the world's span (24.81-29.81; base's ended 29.32) and ends 135
     -- ticks sooner; the re-timed seed 7 meets one slam > mortal_strike > slam flip (t 68.8, not Overpower): flicker
     -- 0.05 -> 0.07 (reading + 0.01); heldReady 282 -> 285 (seeds 6-7: execute +2, mortal_strike / spearing_strike +1)
+    -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the
+    -- readings on 628bed3d7 -> the lane tip; first divergence seed 1 tick 4, the first hit on us: world truth +rage the
+    -- pack had booked, est = truth; later fights re-timed): loOver 2350 -> 2413 (ticks 15294 -> 16097; untraced, the
+    -- hit agrees), flicker 0.06 -> 0.04. heldReady 285 -> 327 (seeds 21-40: 236 -> 284), traced (wt1-report fix round
+    -- 2): every held poll is a landed white swing the world paid inside the 0.1 s usability delay before a poll (the
+    -- client still answers no, the belief has not credited it, the oracle shows the press ready). Per fight the count
+    -- follows the swing's phase on the 5 Hz grid: Arms's 3.6 s swing is exactly 18 polls, so a fight's swings all land
+    -- in that band or none do until a parry haste or a swing reset moves them (held per landed swing in the band 0.69
+    -- -> 0.73 / 0.69 -> 0.74; swings in the band 413 -> 449, 340 -> 384). The world change moves phases by re-timing
+    -- only, seed 4 on a fresh boot: base held 0 (1 of 32 swings in the band), head 19 (26 of 34): the taken rage leaves
+    -- 5.26 after the t 19.2 Sunder (base 4.80), so Overpower (5) is pressed at t 20.8, the shared outcome stream shifts
+    -- (the mob's t 20.904 swing: WOUND -> DODGE; ours at 22.612: MISS -> WOUND), and in head we parry the mob at
+    -- t 48.612, whose parry haste pulls our swing 51.412 -> 49.972 (0.012 s after a poll -> 0.028 s before one) for the rest of
+    -- the fight
+
     ["Arms"] = {
-        loOver = 2465,
-        flicker = 0.07,
+        loOver = 2413,
+        flicker = 0.05,
         retracted = 0,
         readyShort = 0,
-        heldReady = 285,
-        cause = { loOver = "untraced", flicker = "L1814 + L138", heldReady = "L1814 + L138" },
+        heldReady = 327,
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -229,20 +244,38 @@ M.FLICKER = {
     -- +55 sits in seeds 10 (+34: seed 9 ends mid-weave in Battle Stance, seed 10 is 43 ticks longer) and 13 (+20: one
     -- stance press a tick later, 87 ticks longer), not near stance swaps (450 -> 451 polls within 3 s of one):
     -- loOver 676 -> 731
+    -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the
+    -- readings on 628bed3d7 -> the lane tip; first divergence seed 1 tick 5, the first hit on us: world truth +rage the
+    -- pack had booked; later fights re-timed): loOver 731 -> 539, heldReady 238 -> 240 (floor 264 -> 240), retracted
+    -- 0.03 -> 0.00, flicker 0.07 -> 0.18, readyShort 1 -> 10. Flicker, traced (wt1-report fix round): 2 -> 5 flips;
+    -- both base flips stay (seed 15 t 3.8 death_wish > sunder_armor > death_wish, no fact either way; seed 16 t 73.0
+    -- rend > heroic_strike > rend, the return at an avoid); added: seed 13 t 90.6 sunder_armor > execute > sunder_armor
+    -- and seed 16 t 9.6 sunder_armor > death_wish > sunder_armor (the change at an avoid / an aura edge, the return with
+    -- no fact: L1791; the seed 16 one is the flip listed above at t 9.4, re-timed), seed 7 t 19.2 bloodthirst > rend >
+    -- bloodthirst (no fact either way at Bloodthirst's cost edge, the floor 29.33 over the truth 28.36: L1992's
+    -- floor-over-truth signature, which this row's flicker carried; the floor's source at that tick not traced).
+    -- readyShort, traced: all 10 (and base's one, seed 3 t 55.6) are presses after our own white swing was avoided (MISS
+    -- / DODGE / PARRY) and before its outcome row (0.35-1.1 s later), with the engine's swings.mh_pending or oh_pending
+    -- set at every press: seeds 9 t 37.8 / 39.0, 10 t 53.6 / 53.8, 13 t 86.2 / 88.4, 17 t 15.6 / 15.8 / 16.0 / 73.8
+    -- (Whirlwind / Bloodthirst 1.8-3.8 under cost; Execute at a true 0.14-0.22, two of them with the floor about 1.5
+    -- over the truth from a one-poll belief rise the world did not pay, L2073). The class is L2072 (an avoided white
+    -- swing's rage counted before its outcome row; not the swing-avoid-fix one, whose swing already held its avoid),
+    -- one press of it on 628bed3d7; the count rise 1 -> 10 is not located (10 is the highest since the 15 -> 6
+    -- tightening: 2, 6, 8, 4, 4, 1)
+
     ["Fury L60"] = {
-        loOver = 731,
-        flicker = 0.11,
+        loOver = 539,
+        flicker = 0.19,
         flickerK = 0.6,
-        retracted = 0.04,
-        readyShort = 4,
-        heldReady = 264,
+        retracted = 0,
+        readyShort = 10,
+        heldReady = 240,
         cause = {
-            loOver = "L138",
-            flicker = "L1992",
+            loOver = "L2019",
+            flicker = "L1791 + L1992",
             flickerK = "forever-repin@9b802404f",
-            retracted = "L1456",
-            readyShort = "L1814",
-            heldReady = "L1992",
+            readyShort = "L2072",
+            heldReady = "L2019",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
@@ -391,20 +424,22 @@ M.FLICKER = {
     -- one flip fewer, the same field-by-field delta R14 read on its base, .18 -> .15; the flip not traced by name);
     -- every other field unchanged.
     -- Shipped and bands read 0.21, so both arms name their own row again
+    -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the readings on
+    -- 628bed3d7 -> the lane tip; first divergence seed 1: the first hit on us, world truth +rage the pack had booked): loOver 245 -> 79, readyShort 7 -> 5, heldReady 1107 -> 1091, flicker 0.21 -> 0.18, retracted 0.03 -> 0.00 (all better)
+
     ["Fury L24"] = {
-        loOver = 245,
+        loOver = 79,
         flicker = 0.19,
         flickerK = 0.6,
-        retracted = 0.04,
-        readyShort = 7,
-        heldReady = 1107,
+        retracted = 0,
+        readyShort = 5,
+        heldReady = 1091,
         cause = {
-            loOver = "L1850",
-            flicker = "L1832 + L1850",
+            loOver = "L2019",
+            flicker = "L2019",
             flickerK = "forever-repin@dd94c1854",
-            retracted = "L1850",
-            readyShort = "L1992 + L1850 + L138",
-            heldReady = "L1992 + L138 + L1850",
+            readyShort = "L2019",
+            heldReady = "L2019",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -488,14 +523,21 @@ M.FLICKER = {
     -- 5.00: the window ends at open + 5, the world keeps it usable through 5.00 inclusive), 26 polls per 20 fights;
     -- first divergence seed 2 t 116.6 (base pressed Revenge, the head Shield Block), later fights re-timed; the +10 is
     -- spread over keys (shield_block 127 -> 135, thunder_clap 20 -> 26, sunder_armor 56 -> 51): heldReady 379 -> 389
+    -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the
+    -- readings on 628bed3d7 -> the fix-round tip, all better): the world's hits on us now meet the client's 5693 armor
+    -- (scenarios armorShare, wowsims's GetArmorDamageModifier), so the pack's pre-armor rebuild books what the world pays
+    -- (first divergence seed 1 tick 4, the first hit on us: est 6.3450 = truth 6.3450; without the armor the pack booked
+    -- 2.04x the paid rage). loOver 1905 -> 1289 (the residual is not taken rage, the hit agrees: untraced), heldReady
+    -- 389 -> 318, flicker 0.08 -> 0.03 (2 flips: seed 2 t 169.4 sunder_armor > shield_slam > sunder_armor, the change
+    -- with no fact; seed 8 t 123.2 sunder_armor > demoralizing_shout > sunder_armor, no fact either way)
     ["Warrior Protection"] = {
-        loOver = 1939,
+        loOver = 1289,
         -- lane R14 (e39b2db1a, seeds 1-20): 0.11 -> 0.04 (0.03): a return with no fact of its own waits one publish
         flicker = 0.04,
         retracted = 0,
         readyShort = 0,
-        heldReady = 389,
-        cause = { loOver = "untraced", flicker = "L1791", heldReady = "L1814 + L138" },
+        heldReady = 318,
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019" },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
@@ -1520,8 +1562,9 @@ M.ARM_FLOORS = {
         -- seed 3 t 80.0 reckless_swings > execute > reckless_swings and seed 4 t 12.4 sunder_armor > death_wish >
         -- sunder_armor come (a band rising under the truth: the L1783 class), seed 4 t 54.4 whirlwind > reckless_swings >
         -- whirlwind goes: Fury L60 0.45 -> 0.48
-        ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
-        ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L1783 + L1793 + L138" } },
+        -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
+        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L60"] = { flicker = 0.44, cause = { flicker = "L2019" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1791" } },
@@ -1604,8 +1647,17 @@ M.ARM_FLOORS = {
         -- shown again at t16.2 as the oracle shows it; the boot's later fights re-time (not located). Every
         -- tie_holder_wound give-back in the set (Sunder PARRY / MISS, Rend DODGE) matches the world's avoid: Fury L24
         -- 0.22 -> 0.24
-        ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
-        ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
+        -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.29 -> 0.30 (floor 0.37 -> 0.31), the measured + 0.01.
+        -- Fury L24 0.21 -> 0.27 (floor 0.28; the oracle's own 0.38 -> 0.36), traced (wt1-report fix round): 7 -> 9 flips,
+        -- the same two on both trees (seed 7 t 12.8 rend > sunder_armor > rend, no fact / a stale band; seed 9 t 5.0 rend >
+        -- sunder_armor > rend, an avoid / no fact); gone: seeds 7 t 61.0, 10 t 8.2, 11 t 80.8, 12 t 56.6, 20 t 17.8; new:
+        -- seeds 1 t 91.2 sunder_armor > rend (stale / aura), 3 t 91.0 rend > sunder_armor (avoid / none), 10 t 4.2 rend >
+        -- sunder_armor (none / band), 15 t 56.0 and t 101.6 overpower > sunder_armor (band / stale), 17 t 60.2
+        -- sunder_armor > rend (stale / none), 18 t 50.2 heroic_strike > sunder_armor (none / band). Every flip, gone or
+        -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
+        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L60"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L1783 + L1791" } },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
@@ -1650,10 +1702,12 @@ M.ARM_FLOORS = {
         -- polls in 20 fights, 16 yes and 5 short, none with the window up and the client's no); first divergence seed 3 t 69.8 (base
         -- pressed Revenge, the head Shield Block; that fight 22 ticks longer, held 2 -> 15), then re-timed seeds 7
         -- (+10), 8 (+11), 15 (+4): heldReady 391 -> 422
+        -- then WT-1 (L2019 (3), the Protection world's armor included; seeds 1-20, shipped and bands the same per fight):
+        -- flicker 0.20 -> 0.13 (8 flips, each a stale band read or a fact-less change), heldReady 422 -> 304 (under the
+        -- default floor 318: no row)
         ["Warrior Protection"] = {
-            flicker = 0.31,
-            heldReady = 422,
-            cause = { flicker = "untraced", heldReady = "L138" },
+            flicker = 0.14,
+            cause = { flicker = "L2019" },
         },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
@@ -1728,13 +1782,13 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Warrior Protection",
         "flicker",
-        why = "bands reads 0.30, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
+        why = "bands reads 0.13, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
     },
     {
         "shipped",
-        "Warrior Protection",
-        "heldReady",
-        why = "bands reads 391, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
+        "Fury L24",
+        "flicker",
+        why = "bands reads 0.18, inside the default floor 0.19 (WT-1, L2019): only the shipped arm's re-timed fights read 0.27",
     },
     {
         "shipped",
@@ -1770,7 +1824,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "FLICKER",
         "Fury L60",
         "retracted",
-        why = "reads its floor 0.04 (672c0df31): the one rule's + 0.01 would loosen it, and a floor only moves down",
+        why = "reads 0.00 (WT-1, L2019) and floors 0: the one rule's + 0.01 would loosen it, and a floor only moves down",
     },
 }
 

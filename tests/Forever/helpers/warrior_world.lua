@@ -139,6 +139,17 @@ function M.gain(_, hand, _, flag, character)
     return 4.5 * 3.6 * (flag == "CRITICAL" and 2 or 1) + wrath(character and character.talents[UNBRIDLED_WRATH])
 end
 
+-- The TRUE rage a landed hit on us pays (M.WORLD.takenRage, the world's `W.takenRage`): the shared rule
+-- (Game.harness.rage_taken, rage.go), doubled while Berserker Rage is up (sim/warrior/berserker_rage.go:9). The loop
+-- worlds have no block, so no Shield Specialization or Master of Defense roll, and no special or periodic hit on us.
+local rageTaken = require("Game.harness.rage_taken")
+local berserkerAura
+function M.takenRage(us, preArmor, level)
+    berserkerAura = berserkerAura or loadWarrior.load().auras.berserker_rage.id
+    return (us.auras[berserkerAura] and 2 or 1) * rageTaken.amount(preArmor, level)
+end
+M.WORLD.takenRage = M.takenRage
+
 -- The avoids each press rolls when not the special melee tables' (world.OUTCOMES, from wowsims/forever's warrior/*.go):
 -- Overpower can be missed only (OutcomeMeleeSpecialNoBlockDodgeParry), the shouts and Thunder Clap are magic hits
 -- (OutcomeMagicHit*), Intercept always hits.

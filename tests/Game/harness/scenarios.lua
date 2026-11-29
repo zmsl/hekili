@@ -104,6 +104,16 @@ M.ARCHETYPES = ARCHETYPES
 -- shortcut: only the other sources on our target are simulated (the rest fire rows on tokens nothing reads), with no
 -- heals on party members; add them when a customer reads them.
 
+-- The share of a hit on us our armor takes, the client's (stats.armor, UnitArmor) against an attacker of `level`
+-- (the mobs share ours): wowsims's GetArmorDamageModifier at ab0f00e4fc (sim/core/spell_resistances.go:149-162),
+-- at most 75%.
+local function armorShare(armor, level)
+    if not armor or armor <= 0 then
+        return 0
+    end
+    return math.min(armor / (armor + 400 + 85 * level), 0.75)
+end
+
 --- The world of one fight. Knobs `o` (defaults in brackets): duration [120], level [22], dr [0], rates (ours),
 --- lag (observer knobs), others { archetype, ... } on our target [none], attackers [1] (mobs on us; the first is our
 --- target), mobPeriod [2.0], mobDamage { lo, hi } [10-14], plainSpeed, damageBuff (t: +20% in combat), formAt (t),
@@ -120,8 +130,8 @@ M.ARCHETYPES = ARCHETYPES
 --- ({ main, off }), gcdOrder (1, 2 or "mixed") and gcdLatency [0] (W.press), script (fn(W, us): our presses, started
 --- at the pull), after (seconds the world runs past the stop [3]), distance (yards from our target from the start
 --- [none: no positions]; W.moveTo changes it), buffs ({ { id, duration } }: ours on us from the world's start, cast
---- before the pull [none]), bags, pet and stats (ours: entities.new's; the pet regenerates from the
---- start, W.startPetRegen), canParry (false: we never parry a swing at us, so no parry haste of ours; wowsims's
+--- before the pull [none]), bags, pet and stats (ours: entities.new's; stats.armor is also our dr, armorShare; the pet
+--- regenerates from the start, W.startPetRegen), canParry (false: we never parry a swing at us, so no parry haste of ours; wowsims's
 --- PseudoStats.CanParry, true only for some classes [true]), mobAvoid (the mobs' avoid table of our hits, entities.new's
 --- `avoid` [its 5/5/5]), crit (our crit rate on an instant hit or strike, W.crit [world.CRIT]) and takenRage (W.takenRage:
 --- the swing-paid power a landed wound on us pays [none]), heals ({ every, amount }: a healer of no entity heals us
@@ -149,6 +159,7 @@ function M.world(o, seed)
         bags = o.bags,
         pet = o.pet,
         stats = o.stats,
+        dr = armorShare(o.stats and o.stats.armor, lvl),
     }))
     if o.canParry == false then
         us.avoid.parry = 0

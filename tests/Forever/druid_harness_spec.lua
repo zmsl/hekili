@@ -11,10 +11,10 @@ describe("the Druid world's true rage from a hit on us (wowsims rage.go)", funct
     it("pays in Bear Form only, by the attacker's level, as the Guardian log's 6.03 hit", function()
         local bear, cat = { form = dw.BEAR }, { form = dw.CAT }
         assert.are.equal(0, dw.takenRage(cat, 1000, 60))
-        -- L60: A between the 50 and 63 rows (0.3954), c 230.60
-        local l60 = 2.5 * (1 - 0.38 - 0.02 * 10 / 13) * 1000 / 230.60
+        -- L60: A between the 59 and 63 rows (0.385), c 230.60 (the pin ab0f00e4fc's table, Game.harness.rage_taken)
+        local l60 = 2.5 * (1 - 0.385) * 1000 / 230.60
         assert.is_true(math.abs(dw.takenRage(bear, 1000, 60) - l60) < 1e-3)
-        local l10 = 2.5 * 0.8 * 100 / (0.91107836 + 32.25598133 + 4.2652911) -- A 0.20 up to 42
+        local l10 = 2.5 * (1 - 0.218) * 100 / (0.91107836 + 32.25598133 + 4.2652911) -- A 0.218 up to 38
         assert.is_true(math.abs(dw.takenRage(bear, 100, 10) - l10) < 1e-9)
         -- the log's 6.03 hit: 1216.573 after its 66.2 absorb, at 7395.6 armor against a level 63 attacker
         -- (armor / (armor + 400 + 85 x 63) mitigated): 18.046 rage
