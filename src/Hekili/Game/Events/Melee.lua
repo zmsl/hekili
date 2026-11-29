@@ -170,6 +170,26 @@ function M.thetaIndex(h, cls, r, d)
     return (h - 1) * 8 + (cls - 1) * 2 + band
 end
 
+--- Swing ticket i's LR for an outcome at t (an avoid, or a wound of `amount`/`flag`, `unknown`: by timing alone), its
+--- reference and its theta index. Allocates nothing.
+function M.LR(i, t, amount, flag, avoid, unknown)
+    local f, r = M.density(i, t)
+    local q, c, cls = L.Q_AVOID, 7, 4
+    if not avoid then
+        if unknown then
+            q, c = 1, 8
+        else
+            cls = M.classOf(T.x[i], amount, flag)
+            q, c = cls > 0 and L.Q[cls] or 0, (T.x[i] - 1) * 3 + cls
+        end
+    end
+    if f <= 0 or q <= 0 then
+        return 0, r, 1 -- outside its window (r 0) or no class
+    end
+    local d = r == 3 and t - T.ref[i] or t - T.at[i]
+    return q * f / M.lambda(c), r, M.thetaIndex(T.x[i], cls, r, d)
+end
+
 --- The best open swing ticket on `g` (nil: any) for an outcome at t: its index, LR, reference, lag, the runner-up's LR
 --- and its theta index. Allocates nothing.
 function M.score(t, g, amount, flag, avoid, unknown)
@@ -183,22 +203,11 @@ function M.score(t, g, amount, flag, avoid, unknown)
             and not (avoid and T.avoid[i] ~= "")
             and not (not avoid and T.told[i] == 2) -- the provider said AVOID: no wound is its (providers decision 70)
         then
-            local f, r = M.density(i, t)
-            local q, c, cls = L.Q_AVOID, 7, 4
-            if not avoid then
-                if unknown then
-                    q, c = 1, 8
-                else
-                    cls = M.classOf(T.x[i], amount, flag)
-                    q, c = cls > 0 and L.Q[cls] or 0, (T.x[i] - 1) * 3 + cls
-                end
-            end
-            local lri = f > 0 and q > 0 and q * f / M.lambda(c) or 0
+            local lri, r, ki = M.LR(i, t, amount, flag, avoid, unknown)
             if lri > T.lr[i] or T.avoid[i] == "" then -- a wound takes a provisionally avoided swing only by beating it
                 if lri > bestLR then
-                    local d = r == 3 and t - T.ref[i] or t - T.at[i]
                     best, bestLR, r0, lag, second = i, lri, r, t - T.at[i], bestLR
-                    idx = M.thetaIndex(T.x[i], cls, r, d)
+                    idx = ki
                 elseif lri > second then
                     second = lri
                 end

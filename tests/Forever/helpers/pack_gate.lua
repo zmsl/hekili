@@ -369,19 +369,29 @@ M.FLICKER = {
     -- world's own expiry (the dodge's settled outcome, 50.27-55.27 in seed 18; the swing row's stamp gave 54.83), so seed
     -- 18 presses Overpower at 55.2 and re-times; the whole move is seed 18: heldReady 901 -> 917 (Heroic Strike swing
     -- waits 43 -> 60, the L1992 class), loOver 226 -> 233 (14 -> 21)
+    -- lane ROWS-1 (L1850, traced; seeds 1-20 on 53639bfca: loOver 245, readyShort 6, heldReady 1110, flicker 0.21):
+    -- seed 4 t14.2 Sunder Armor is parried in its own frame (world: the kit's 12 rage back) while the main hand's swing
+    -- lands 0.568 s later, past its core band; the tie gave the PARRY to the swing and its wound read foreign (Sunder
+    -- unrefunded, est 10 vs truth 12.27); now the wound takes the swing back and the PARRY goes to Sunder (est 12).
+    -- Every tie_holder_wound give-back in the set (3) matches the world's avoid, the splits by commit leave L1850 the
+    -- only change moving the set, and its first divergence (seed 4 tick 58) is that verified give-back, so the rest is
+    -- the boot's re-timed fights from seed 4 on and their learned state (re-timing, not located to a seed or tick; seeds
+    -- 21-60 unmeasured): loOver 226 -> 245, readyShort 3 -> 6, heldReady 901 -> 1110, flicker 0.19 -> 0.22, retracted
+    -- 0 -> 0.04 (one sunder_armor credit/cost retraction in the re-timed set, 0.03 + 0.01)
     ["Fury L24"] = {
-        loOver = 233,
-        flicker = 0.19,
+        loOver = 245,
+        flicker = 0.22,
         flickerK = 0.6,
-        retracted = 0,
-        readyShort = 3,
-        heldReady = 917,
+        retracted = 0.04,
+        readyShort = 6,
+        heldReady = 1110,
         cause = {
-            loOver = "L138",
-            flicker = "L1832",
+            loOver = "L138 + L1850",
+            flicker = "L1832 + L1850",
             flickerK = "forever-repin@dd94c1854",
-            readyShort = "L1992",
-            heldReady = "L1992 + L138",
+            retracted = "L1850",
+            readyShort = "L1992 + L1850",
+            heldReady = "L1992 + L138 + L1850",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -1489,7 +1499,7 @@ M.ARM_FLOORS = {
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.48, cause = { flicker = "L1783 + L1793 + L138" } },
-        ["Fury L24"] = { flicker = 0.22, cause = { flicker = "L1783 + L1791" } },
+        -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1566,9 +1576,14 @@ M.ARM_FLOORS = {
         -- seed 3 t 99.0 shows Overpower inside it (96.16-101.16, the client's yes) and seed 9's oracle at 96.8; the
         -- boot re-times from seed 10, and the re-timed seed 19 meets one bloodrage > sunder_armor > bloodrage at t 100.8
         -- (the oracle changes there too; the near-tie class above): Fury L24 0.22 -> 0.25
+        -- then lane ROWS-1 (L1850, traced; seeds 1-20 on 53639bfca 0.23 + 0.01): seed 4's t14.2 Sunder Armor PARRY goes
+        -- back to Sunder when the swing's own wound lands past its core band (the default arm's row), so Sunder is
+        -- shown again at t16.2 as the oracle shows it; the boot's later fights re-time (not located). Every
+        -- tie_holder_wound give-back in the set (Sunder PARRY / MISS, Rend DODGE) matches the world's avoid: Fury L24
+        -- 0.22 -> 0.24
         ["Arms"] = { flicker = 0.43, cause = { flicker = "L1783 + L1793" } },
         ["Fury L60"] = { flicker = 0.37, cause = { flicker = "L1783 + L1791" } },
-        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L1783 + L1793 + L138" } },
+        ["Fury L24"] = { flicker = 0.25, cause = { flicker = "L1783 + L1793 + L138 + L1850" } },
         -- L1813, a real flash (Fable batch 4 I2, owner ruling owed): scorch > frostfire_bolt > scorch at the mana
         -- band's crossing of 308.4, counted under L1791. 0.08 / 0.07 / 0.10, the bands arm the same; default 0 /
         -- 0.02 / 0
@@ -1656,6 +1671,12 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
+    {
+        "shipped",
+        "Fury L24",
+        "flicker",
+        why = "bands reads 0.21 (53639bfca), under the default floor 0.22 since lane ROWS-1's re-floor (L1850)",
+    },
     {
         "shipped",
         "Combat",

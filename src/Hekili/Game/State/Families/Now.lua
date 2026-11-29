@@ -109,6 +109,8 @@ local nowE, nowL, nowH, nowE0, nowL0, nowPin, nowLE, nowLL, nowLH, nowSp = 0, 0,
 -- landing gives), with the slot's pin time after the `now` (gainPin); 0 otherwise.
 local gainE, gainL, gainH, gainPin = 0, 0, 0, 0
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
+local ticketless = false -- true while a cast with no ticket (expects none, L1848) runs its `now`
+local ptEnd = false -- that `now` gained the point fact's slot: run() ends the fact once the `now` returns
 local undoJ, undoE, undoAp, undoSt = {}, {}, {}, {}
 for k = 1, UNDO do
     undoJ[k], undoE[k], undoAp[k], undoSt[k] = 0, 0, 0, 0
@@ -425,6 +427,12 @@ local function shift(n, resource, spread)
     end
     if type(n) ~= "number" or n == 0 then
         return
+    end
+    -- (review I2) a ticketless cast's own gain of the fact's slot (Rogue Premeditation's +2) is no rise of the
+    -- builder's: the fact ends silently once the `now` returns (run; an undo here would nest the builder's onAvoid
+    -- inside this `now`, re-review R2), and the rows' verdict stands
+    if n > 0 and ticketless and ptA ~= 0 and ptGo == 0 and r == ptR then
+        ptEnd = true
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832)
     local R = I.res
@@ -1011,14 +1019,25 @@ local function run(o, t)
         return
     end
 
-    pointSilent(t) -- the last cast's undo is about to go: an avoid it still holds gets the rows' verdict first
-    undoA, undoT, undoSwap, paid, undoN = a, o.t, I.curSwapN, 0, 0
-    nowE, nowL, nowH = 0, 0, 0
-    gainE, gainL, gainH = 0, 0, 0
+    -- (L1848) a cast that opens no ticket (expects none, Events/Tickets.lua: Feral Berserk, Rogue Cold Blood, Sprint) has
+    -- no avoid row: the latest avoidable cast keeps its undo and point fact (its late row may follow), and this cast's
+    -- writes and cost are no avoid's to undo or refund; its gain of the fact's own slot ends the fact (shift, review I2)
+    -- shortcut: an off-GCD cast that opens a ticket (Rogue Riposte) still takes the journal; upgrade (a journal per
+    -- ticket) if a trace shows a landed builder's record dropped after one
+    local own = A.expKind[a] ~= I.Expect.NONE
+    local keep = paid
+    if own then
+        pointSilent(t) -- the last cast's undo is about to go: an avoid it still holds gets the rows' verdict first
+        undoA, undoT, undoSwap, paid, undoN = a, o.t, I.curSwapN, 0, 0
+        nowE, nowL, nowH = 0, 0, 0
+        gainE, gainL, gainH = 0, 0, 0
+    end
     local started = o.kind == CAST and A.castStartT[a] or 0 -- read before `automatic` and the line after clear it
     automatic(a, t, o.kind, o)
     local cs, R = A.slot[a], I.res
-    if cs > 0 then
+    if not own then
+        paid = keep -- automatic's `paid` is the latest avoidable cast's
+    elseif cs > 0 then
         castE, castL, castSp, castPin = R.est0[cs], R.lo0[cs], R.spends[cs], R.pinT[cs]
         if paid > 0 and A.refund[a] > 0 or A.refundNow[a] then
             if rfT[cs] >= 0 and rfT[cs] + rowWindow() > rfOld[cs] then
@@ -1039,12 +1058,14 @@ local function run(o, t)
         local s, R = A.slot[a], I.res
         local e, l, h = R.est0[s], R.lo0[s], R.hi0[s] -- nil with no slot (s 0): not read
         local top = s > 0 and R.hi0[s] or 0
+        journal, ticketless = own, not own
         call(A.now[a], a, t)
+        journal, ticketless = true, false
         if top > 0 and R.hi0[s] <= 0 then -- the `now` spent the whole pool (L1793): a swing before it was in it
             I.Emptied(s, o.t)
         end
         pinned = 0
-        if s > 0 then -- the belief's own numbers (never a secret)
+        if s > 0 and own then -- the belief's own numbers (never a secret)
             local de, dl, dh = e - R.est0[s], l - R.lo0[s], h - R.hi0[s]
             if A.refundNow[a] then -- what it took (a gain nets nothing back here)
                 nowE0, nowL0, nowPin, nowLE, nowLL, nowLH = e, l, R.pinT[s], R.liftE[s], R.liftL[s], R.liftH[s]
@@ -1057,6 +1078,10 @@ local function run(o, t)
         rawset(NAMES, "cast_start", 0)
         rawset(NAMES, "instant", false)
         rawset(NAMES, "cast_id", 0)
+        if ptEnd then -- (re-review R2) after the cast's effects, outside its `now`: the held row's undo (and onAvoid)
+            ptEnd = false
+            pointSilent(t)
+        end
         I.ShareRead() -- the `now` may have moved what a regen share reads (Families/Resources.lua)
     end
 end

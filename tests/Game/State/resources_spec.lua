@@ -4408,7 +4408,9 @@ describe("resource bands (lane B4)", function()
                 },
                 { key = "nuke", spend = 100 },
                 { key = "smash", spend = 60 },
-                { key = "jab", spend = 30, refundOnAvoid = 0.8 },
+                -- startsCombat: a ticket (expects "instant") as every pack's refundable strike; one with expects none
+                -- has no avoid row to name it (L1848)
+                { key = "jab", spend = 30, refundOnAvoid = 0.8, startsCombat = true },
                 { key = "bane", spend = 658.8 },
             },
             abilityIds = { { 1001 }, { 1002 }, { 1003 }, { 1004 }, { 1005 }, { 1006 }, { 1007 }, { 1008 } },

@@ -72,7 +72,7 @@ describe("the ticket pool", function()
             local c, s = pair()
             T.Hold(s, c, 10.03, 12)
             assert.are.same({ c, 10.03, 12 }, { T.claimRival[s], T.claimRowT[s], T.claimRule[s] })
-            assert.are.same({ c, 10.03 }, { T.Release(s) })
+            assert.are.same({ c, 10.03, 1, 1 }, { T.Release(s) }) -- (L1304 A) candidates and pass: 1, 1 by default
             assert.are.same({ 0, 0 }, { T.Release(s) })
             assert.are.equal(0, T.claimRival[s])
         end)
@@ -774,6 +774,31 @@ describe("the ticket pool", function()
                 )
             end)
 
+            -- (L1304 (A)) the give-back paid with one candidate, so with two casts' bands holding the avoid (the latest
+            -- among them) it undid a cast the pass-2/3 payment would have held divergent (spec 4.2)
+            it("goes back divergent when a second cast, the latest, also took the avoid (L1304 A)", function()
+                ctl.now = 50
+                ctl.damage = { 40, 50, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff"
+                I.Build(fs.def(c), 1)
+                ctl.now = 59.749
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                mh = T.lastSwing[1]
+                ctl.now = 60.4
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.now = 60.42
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+                ctl.now = 60.48 -- past both casts' frames
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1)
+                assert.are.same({ T.PROV, 0 }, { T.state[mh], count(VS.Obs.Avoided) })
+                local d0 = T.divergent
+                ctl.now = 60.55
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1)
+                assert.are.same({ 1, 0, d0 + 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.divergent })
+            end)
+
             -- fix round 1 I1: a row held on a committed instant (fix A) is scored at its own time, so the tie may give it
             -- to a swing in the cast's frame; the swing's own wound hands it back, paid at the cast's success (not at
             -- the row's time, before the cast's own write)
@@ -1056,6 +1081,99 @@ describe("the ticket pool", function()
             ctl.now = 163.804
             ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 30, 1)
             assert.are.same({ 1, 1, 0 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), count(VS.Obs.Landed) })
+        end)
+
+        -- L1850 (Tracer A move 1, Feral seed 6 t40.6): Faerie Fire (avoids only) misses at its own stamp, in the core band
+        -- of the main-hand swing from 0.464 s before, so the tie holds the MISS on the swing; the swing's own CRITICAL
+        -- wound comes at lag 0.520 (learned median 0.469 +- 0.020: past the core band) and scores below the held avoid,
+        -- so it went to the background and the MISS was never paid back (Faerie Fire believed up 40 s)
+        describe("a tie holder's own wound past its core band (L1850)", function()
+            local sw
+            local function faerieFire(amount, crit, crowd, damage)
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff" -- Faerie Fire's declaration: its own avoid only
+                I.Build(fs.def(c), 1)
+                ctl.now = 150
+                ctl.damage = damage or { 25, 35, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                I.Log.med[1], I.Log.spr[1] = 0.469, 0.020 -- the trace's learned main-hand lag
+                ctl.now = 40.136 + 123
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                sw = T.lastSwing[1]
+                ctl.now = 40.6 + 123
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", amount or 0, 1)
+                assert.are.same({ T.PROV, 0 }, { T.state[sw], count(VS.Obs.Avoided) }) -- MELEE wins the tie
+                if crowd then
+                    for k = 1, 8 do
+                        I.Log.bg[k] = 50 -- a crowd: the wound's LR stays below its bar
+                    end
+                end
+                ctl.now = 40.656 + 123
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", crit and "CRITICAL" or "", amount or 60, 1)
+            end
+
+            it("credits the holder its own crit past the core band and pays the miss back to the cast", function()
+                rt.on(I)
+                faerieFire(nil, true)
+                assert.are.equal(
+                    "cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1>tie_holder_wound>credit_swing>=swing1>give_back>=cast",
+                    rt.chain("tie_holder_tail")
+                )
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+            end)
+
+            it("does the same with every amount secret (live: the crit's flag plain, its amount not)", function()
+                faerieFire(fake.SECRET, true)
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+            end)
+
+            -- (review I1) no weapon damage read (a /reload in combat; another form or stance than the read's): timing
+            -- alone with a plain amount whose class is 0; the credit's theta index is the one its LR cleared
+            it("with no weapon damage read gives the miss back and its credit's verdict judges a real theta", function()
+                faerieFire(nil, true, nil, { 0, 0, 0, 0 })
+                assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+                local ok, err = pcall(I.CreditVerdict, T.rec[sw], true, 163.9)
+                assert.is_true(ok, tostring(err))
+            end)
+
+            -- (review M1) the veto swing_score applies to any wound credit: that swing gave no rage, so it truly missed
+            it("leaves the wound foreign when the holder's usability answers say it gave no rage (the veto)", function()
+                local missed = I.Missed
+                I.Missed = function(hand)
+                    return hand == 1
+                end
+                finally(function()
+                    I.Missed = missed
+                end)
+                faerieFire(nil, true)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
+            end)
+
+            it("leaves the wound foreign once the cast stopped waiting (closed), as before", function()
+                local c = fs.new(9, nil, nil, true)
+                c.Class.abilities.spender_c.expects = "debuff"
+                I.Build(fs.def(c), 1)
+                ctl.now = 150
+                ctl.damage = { 25, 35, 10, 12 }
+                ctl.Fire("PLAYER_REGEN_ENABLED")
+                I.Log.med[1], I.Log.spr[1] = 0.469, 0.020
+                ctl.now = 163.136
+                ctl.Fire("PLAYER_SWING", 2.6, 0)
+                sw = T.lastSwing[1]
+                ctl.now = 163.6
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1)
+                T.Close(T.claimRival[sw], 163.62, "expired")
+                ctl.now = 163.656
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 60, 1)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
+            end)
+
+            it("leaves the wound foreign when its LR stays under the bar (a crowd), as before", function()
+                faerieFire(nil, true, true)
+                assert.are.same({ 0, 0, T.PROV }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.state[sw] })
+            end)
         end)
 
         -- L1810 F1 (live: every amount secret): the swing's own secret white wound in its core band says it landed, so
