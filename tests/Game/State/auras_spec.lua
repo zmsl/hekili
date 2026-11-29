@@ -2229,6 +2229,147 @@ describe("auras", function()
                 assert.are.same({ 1, 1 }, { I.auraVerdict.strikes[kT()], I.PRESENCE.viewer.strikes[502] })
             end)
 
+            -- L451 (D): a client fact (the overlay glow, a plain walk) that saw the aura gone after the verdict and then
+            -- back, in a drain before the light's, makes the light the proc's own: no strike. The level-triggered glow
+            -- or walk of an aura up throughout (a wrong verdict) never shows it gone: the strike stands.
+            describe("a proc's own light after a correct verdict (L451)", function()
+                local OVERLAY = 5001
+                local lit
+                -- SHOUT with `overlay` (and `extra` fields), its player item proven dark since 10.5; our cast at 11
+                -- with the item dark: the verdict at 11.5. `glow` the overlay's answer until then (nil: no answer).
+                local function verdictOnPlayer(glow, extra)
+                    local def = fs.def(fs.new(9))
+                    def.auras[SHOUT].overlay = OVERLAY
+                    for f, v in pairs(extra or {}) do
+                        def.auras[SHOUT][f] = v
+                    end
+                    start(def)
+                    lit = { [OVERLAY] = glow }
+                    api.C_SpellActivationOverlay.IsSpellOverlayed = function(id)
+                        return lit[id]
+                    end
+                    ctl.ViewerAura(pi, "player")
+                    poll(10.2)
+                    ctl.ViewerClear(pi)
+                    poll(10.5)
+                    assert.is_true(P.fact.pdark[SHOUT])
+                end
+                local function verdict11()
+                    cast(1, SHOUT, 11, 15)
+                    poll(11.2)
+                    poll(11.5)
+                    assert.are.same({ 1, 11.5 }, { I.auraVerdict.n[SHOUT], I.auraVerdict.at[SHOUT] })
+                end
+                -- the CDM light at `t` (past LATE), judged at the next poll
+                local function light(t)
+                    ctl.ViewerAura(pi, "player")
+                    poll(t)
+                    poll(t + 0.2)
+                    return I.auraVerdict.strikes[SHOUT]
+                end
+
+                it("the glow off, then on, in drains before the light: no strike", function()
+                    verdictOnPlayer(nil)
+                    verdict11()
+                    lit[OVERLAY] = false -- gone
+                    poll(11.7)
+                    lit[OVERLAY] = true -- back: the glow re-opens the record
+                    poll(12.0)
+                    assert.is_not_nil(VS.Aura("player", fs.SPENDER_A, 12.0))
+                    assert.are.same({ 0, 0 }, { light(12.7), I.PRESENCE.viewer.strikes[501] or 0 })
+                end)
+
+                it("the glow back only in the light's own drain: struck", function()
+                    verdictOnPlayer(nil)
+                    verdict11()
+                    lit[OVERLAY] = false
+                    poll(11.7)
+                    lit[OVERLAY] = true
+                    assert.are.equal(1, light(12.7))
+                end)
+
+                it("a wrong verdict, the glow on throughout (re-read every poll): struck", function()
+                    verdictOnPlayer(true)
+                    verdict11()
+                    poll(11.7) -- the level-triggered glow re-opens the closed record at once
+                    assert.is_not_nil(VS.Aura("player", fs.SPENDER_A, 11.7))
+                    poll(12.0)
+                    assert.are.equal(1, light(12.7))
+                end)
+
+                -- the plain player walk: seen readable in combat once (so its miss is a fact), then secret to the verdict
+                local function walk(t, up)
+                    ctl.now = t
+                    ctl.auras.player.HELPFUL[1] = up
+                            and { spellId = fs.SPENDER_A, expirationTime = 100, applications = 0 }
+                        or nil
+                    ctl.Fire("UNIT_AURA", "player")
+                end
+                local function seenPlain()
+                    walk(10.6, true)
+                    poll(10.6)
+                    walk(10.7, false)
+                    poll(10.7)
+                    ctl.auras.player.HELPFUL[1] = fake.SECRET
+                    ctl.Fire("UNIT_AURA", "player")
+                end
+
+                it("a plain walk's miss, then its find, before the light: no strike", function()
+                    verdictOnPlayer(nil)
+                    seenPlain()
+                    verdict11()
+                    walk(11.7, false)
+                    poll(11.7)
+                    walk(12.0, true)
+                    poll(12.0)
+                    assert.are.equal(0, light(12.7))
+                end)
+
+                it("a wrong verdict, a plain walk finding it at every aura event: struck", function()
+                    verdictOnPlayer(nil)
+                    seenPlain()
+                    verdict11()
+                    walk(11.7, true)
+                    poll(11.7)
+                    walk(12.0, true)
+                    poll(12.0)
+                    assert.are.equal(1, light(12.7))
+                end)
+
+                it("a walk's find in the light's own drain does not count: struck", function()
+                    verdictOnPlayer(nil)
+                    seenPlain()
+                    verdict11()
+                    walk(11.7, false)
+                    poll(11.7)
+                    walk(12.6, true) -- folded by the light's drain
+                    assert.are.equal(1, light(12.7))
+                end)
+
+                -- L451 (A): an aura its pack declares `reapplies` comes back on its own: a light after a verdict is no
+                -- wrong item, with no client fact at all
+                it("a declared aura (`reapplies`): a light past LATE is not struck", function()
+                    verdictOnPlayer(nil, { reapplies = true })
+                    verdict11()
+                    assert.are.same({ 0, 0 }, { light(12.7), I.PRESENCE.viewer.strikes[501] or 0 })
+                    assert.is_not_nil(VS.Aura("player", fs.SPENDER_A, 12.9)) -- re-opened by its light as before
+                end)
+
+                it("a declared target aura: no strike either", function()
+                    local def = fs.def(fs.new(9))
+                    def.auras[REND].reapplies = true
+                    start(def)
+                    prove()
+                    cast(2, REND, 11, 15)
+                    poll(11.5)
+                    poll(12) -- the verdict
+                    ctl.ViewerAura(ti, "target") -- 1.2 s after it
+                    poll(13.2)
+                    poll(13.4)
+                    assert.are.same({ 0, 0 }, { I.auraVerdict.strikes[kT()], I.PRESENCE.viewer.strikes[502] or 0 })
+                end)
+            end)
+
             -- L2005 fix round 1 (review finding 1): the recast's own-frame avoid undoes its write and its light's open
             -- folds after, in the same drain; the open takes the claim, but the recast still came since the verdict.
             for _, V in ipairs({ { 12.8, { 13, 13.2, 13.5, 14 } }, { 13.3, { 13.5, 13.7, 14, 14.5 } } }) do

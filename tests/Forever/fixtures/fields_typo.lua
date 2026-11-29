@@ -47,6 +47,26 @@ return {
         field = "spiritual",
     },
     {
+        what = "an aura's `reapplies` misspelt (L451)",
+        call = "RegisterAura",
+        args = { "typo_proc", { id = 990020, duration = 10, reaplies = true } },
+        check = "V1",
+        field = "reaplies",
+    },
+    {
+        what = "an aura's `reapplies` that is not a bool (L451)",
+        call = "RegisterAura",
+        args = { "typo_proc2", { id = 990021, duration = 10, reapplies = 1 } },
+        check = "V2",
+        field = "reapplies",
+    },
+    {
+        what = "an aura that declares `reapplies` (L451)",
+        call = "RegisterAura",
+        args = { "typo_proc3", { id = 990022, duration = 10, reapplies = true } },
+        passes = true,
+    },
+    {
         what = "an aura field of the wrong type",
         call = "RegisterAura",
         args = { "typo_aura", { id = 990005, duration = "long" } },

@@ -2839,6 +2839,42 @@ describe("now handlers", function()
             })
         end)
 
+        -- L451 (D): a plain target walk that saw the debuff gone after the verdict and then back spares the light's
+        -- strike, never the take-back: here the "back" is our own cast landing late, and the refund it kept would put
+        -- the floor above the truth (30)
+        it("a late landing a walk saw gone then back: no strike, the refund still taken back", function()
+            begin(40)
+            local function walk(t, up)
+                ctl.now = t
+                ctl.auras.target.HARMFUL[1] = up
+                        and { spellId = fs.SPENDER_C, expirationTime = 30, applications = 0, sourceUnit = "player" }
+                    or nil
+                ctl.Fire("UNIT_AURA", "target")
+                drain(t)
+            end
+            walk(4.6, true) -- seen readable in combat: its miss is a fact
+            walk(4.8, false)
+            cast(fs.SPENDER_C, 5)
+            drain(5.3)
+            drain(5.5)
+            assert.are.same({ 1, 5.5, 38 }, { I.auraVerdict.n[k], I.auraVerdict.at[k], rage(5.5).est })
+            walk(5.7, false) -- gone after the verdict
+            walk(6.0, true) -- back: it landed late
+            ctl.ViewerAura(ti, "target") -- its light, 1.2 s after the verdict (past LATE)
+            drain(6.7)
+            drain(6.9)
+            local r = rage(6.9)
+            assert.are.same({ 0, 0, 1 }, {
+                I.auraVerdict.strikes[k],
+                I.PRESENCE.viewer.strikes[502] or 0,
+                I.auraVerdict.back[k],
+            })
+            assert.is_true(
+                r.lo <= 30 and 30 <= r.hi and r.est == 30,
+                ("lo %.2f est %.2f hi %.2f"):format(r.lo, r.est, r.hi)
+            )
+        end)
+
         it("our recast's light after the verdict is no strike: the refund stands", function()
             begin(40)
             cast(fs.SPENDER_C, 5)

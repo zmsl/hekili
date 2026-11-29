@@ -573,6 +573,13 @@ row("aura", "consumeIcd", "number", 0, "seconds between two spends by consumedBy
 row("aura", "icd", "number", nil, "seconds before it can proc again", { min = 0 })
 row("aura", "icdSpell", "number", nil, "the spell of that internal cooldown (no reader in the core today)")
 row("aura", "overlay", "number", nil, "the spell whose overlay glow shows the proc while the aura walk is secret")
+row(
+    "aura",
+    "reapplies",
+    "bool",
+    false,
+    "true: it comes back on its own (a proc): a light after a verdict is no wrong item"
+)
 row("aura", "isStealthed", "bool", false, "true: up while the client says the player is stealthed")
 row("aura", "weaponEnchant", "number", nil, "the weapon slot (0 main, 1 off) whose enchant it is", { min = 0, max = 1 })
 row("aura", "enchants", "list:number", nil, "the enchant IDs that put it up on either weapon")
