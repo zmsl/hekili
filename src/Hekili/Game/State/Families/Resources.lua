@@ -1997,9 +1997,8 @@ I.On(Obs.Usable, function(o, t, lag)
             -- if ours, is still to come: the lift owe() records is its, netted when that wound is credited; a wound
             -- that never comes loses only its row, the rage stays right); a credit of ours across c (confirmed now, or
             -- awaiting its verdict) already explains it.
-            if explained or (R.yesT[r] == t and R.yesC[r] > c) then
-                -- a credited swing crossed it (its crit included), or a dearer yes at this instant already proved more
-                -- (L1828 b, L2048: its pin would lower that floor): the flip proves only "at least c", a rung
+            if explained then
+                -- a credited swing crossed it (its crit included): the flip proves only "at least c", a rung
                 local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
                 if ladder(r, c, true, t, lag) then
                     I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
