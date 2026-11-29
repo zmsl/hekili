@@ -357,6 +357,22 @@ describe("time to die from LibTimeToDie (lane B8)", function()
     end)
 end)
 
+-- L1935 (a-ttd review I1): a strict `target.time_to_die<X` is rechecked 0.01 past x - X, where it first holds (as the
+-- generic rule gives `fight_remains<X`); `<=` at x - X itself.
+describe("the time-to-die recheck (Scripts.lua)", function()
+    it("L1935: a strict '<' lands 0.01 past the crossing, '<=' on it, as fight_remains", function()
+        local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
+        local function at(cond)
+            local rs = assert(Sc:BuildRecheck(cond), cond)
+            local env = { target = { time_to_die = 10 }, fight_remains = 10, safenum = tonumber }
+            return setfenv(assert(loadstring("return " .. rs)), env)()
+        end
+        assert.is_true(math.abs(at("target.time_to_die<6") - 4.01) < 1e-9)
+        assert.is_true(math.abs(at("fight_remains<6") - 4.01) < 1e-9)
+        assert.are.equal(4, at("target.time_to_die<=6"))
+    end)
+end)
+
 -- Upstream's meaning (owner decision 2026-11-22): fight_remains and longest_ttd are the LONGEST time to die among the
 -- enemies. Only the target is tracked, so with more than one enemy the longest (and the shortest) is unknown; the
 -- target's own time_to_die is its estimate at any count. The count is the real one, from plates (caster_range_spec's).

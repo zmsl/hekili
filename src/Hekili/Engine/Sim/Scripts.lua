@@ -496,6 +496,7 @@ do
         { "^full_recharge_time[<>]=?(.-)$"                       , "0.01+full_recharge_time-%1"               },
         { "^!(action%.[a-z0-9]+)%.executing$"                    , "%1.execute_remains"                       },
         { "^!(action%.[a-z0-9]+)%.channeling$"                   , "%1.channel_remains"                       },
+        { "^(.-time_to_die)<([^=].*)$"                           , "(%1+0.01)-(%2)"                           }, -- Forever (L1935): a strict '<' holds 0.01 past x - X
         { "^(.-time_to_die)<=?(.-)$"                             , "%1-%2"                                    },
 
         { "^(.-)%.time_to_(.-)<=?(.-)$", "%1.time_to_%2-%3" },
