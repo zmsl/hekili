@@ -22,6 +22,7 @@ local Solve = K.Solve
 K.outlines = false -- the gallery's outlines switch (developer only)
 K.px = nil -- UI units per screen pixel during the current layout pass
 local roots = setmetatable({}, { __mode = "k" }) -- the live roots: re-laid on a UI scale change
+K.passes = 0 -- layout passes run (the spec counts them)
 K.created, K.live = {}, {} -- per kit type: frames built, and widgets acquired and not released (the gallery's soak)
 
 --- UI units per screen pixel at `frame`'s scale (nil when the client gives no usable number).
@@ -71,7 +72,7 @@ end
 
 AceGUI:RegisterLayout("HekiliKit", function(content)
     local w = content.obj
-    if w and w.kit then
+    if w and w.kit and w.dirty then -- AddChild, ReleaseChildren and style changes mark it; the host's repeat call is a no-op
         K.RequestLayout(w)
     end
 end)
@@ -201,6 +202,7 @@ end
 --- The root's whole pass: measure at the host's width, place, then report the height.
 local function layoutPass(self)
     local w = self.layoutWidth
+    K.passes = K.passes + 1
     K.px = K.PixelSize(self.frame)
     local h = self:CachedMeasure(w)
     self:Arrange(w, h)
@@ -307,6 +309,21 @@ function Container:LayoutKids()
         kids[i], self.kidWidgets[i] = nil, nil
     end
     return kids
+end
+
+function Container:AddChild(...)
+    self.dirty = true
+    return AceGUI.WidgetContainerBase.AddChild(self, ...)
+end
+
+function Container:AddChildren(...)
+    self.dirty = true
+    return AceGUI.WidgetContainerBase.AddChildren(self, ...)
+end
+
+function Container:ReleaseChildren()
+    self.dirty = true
+    return AceGUI.WidgetContainerBase.ReleaseChildren(self)
 end
 
 function Container:Measure(w)

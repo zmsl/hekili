@@ -270,6 +270,30 @@ describe("the UI kit controls, headless", function()
         end
     )
 
+    it(
+        "lays out once when the host calls DoLayout right after SetWidth, and again only when something changed",
+        function()
+            local page = AceGUI:Create("HekiliKitPage")
+            local card = AceGUI:Create("HekiliKitCard")
+            page:AddChild(card)
+            local n0 = K.passes
+            page:SetWidth(600)
+            page:DoLayout() -- AceConfig's Flow does this right after SetWidth
+            assert.are.equal(1, K.passes - n0)
+            n0 = K.passes
+            page:DoLayout() -- nothing changed
+            assert.are.equal(0, K.passes - n0)
+            page:AddChild(AceGUI:Create("HekiliKitDivider"))
+            assert.is_true(K.passes - n0 >= 1) -- a new child is a change
+            n0 = K.passes
+            page:ReleaseChildren()
+            page:DoLayout()
+            assert.are.equal(1, K.passes - n0) -- released children are a change
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end
+    )
+
     it("builds the gallery, soaks it without growing the pools, and releases everything on close", function()
         local before = live()
         K.OpenGallery()
