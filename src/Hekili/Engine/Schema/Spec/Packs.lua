@@ -91,13 +91,14 @@ function Hekili:RestoreDefaults()
         end
     end
 
-    -- The values the player set on a retired priority go to its successor (the spec's default), else to each of the
-    -- spec's priorities left (decoded above), where that one has none of its own.
+    -- The values the player set on a retired priority go to its successor (the spec's default, when it is one of the
+    -- spec's priorities), else to each of the spec's priorities left (decoded above), where that one has none of its own.
     for k, id in pairs( handOver ) do
         local sp = id and rawget( p.specs, id )
         if type( sp ) == "table" and rawget( sp, "packSettings" ) then
             local to, names = ns.DefaultPackage( id ), {}
-            if to and to ~= k then
+            local toPack = to and rawget( p.packs, to )
+            if to ~= k and type( toPack ) == "table" and toPack.spec == id then
                 names[ 1 ] = to
             else
                 for name, pk in pairs( p.packs ) do
