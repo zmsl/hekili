@@ -153,6 +153,16 @@ local FAM = {} -- aura index -> the pack's family name (compared, never interpre
 -- onEdge's own delivery (O2, L1771).
 local dueAt, nextDue = {}, HUGE
 local judgeable -- (j, u): defined below, with apply's guards
+-- The verdict's deadline for record k (refactor Pr-3, taxonomy D-A3; cdm-verdict §2.3): W past the latest of the
+-- application judged (ap), the last UP and the start of the watched dark (fact.pdarkT: a swap back, a viewer shown
+-- again, a re-point: W counts from when the watching began). Allocates nothing.
+local function due(k, ap, F)
+    local from, since = upAt[k] > ap and upAt[k] or ap, F.pdarkT[k]
+    if since > from then
+        from = since
+    end
+    return from + W[k]
+end
 
 -- Scoped state (refactor Pr-10, VirtualState.lua's I.Scope): each per-record array (by key k) with the scopes that
 -- reset it. build: every record (OnBuild); pull: a fight's start (PLAYER_REGEN_DISABLED, dueAt kept by design: a wake
@@ -728,11 +738,7 @@ local function verdict(j, u, k, a, t, F)
     if U.exp0[u][j] <= t or ours[k] == 0 or oursSer[k] ~= U.ser[u][j] or staged[k] == t then
         return
     end
-    local from, since = upAt[k] > ap and upAt[k] or ap, F.pdarkT[k]
-    if since > from then
-        from = since -- a swap back, a viewer shown again, a re-point: W counts from when the watching began
-    end
-    if t >= from + W[k] then
+    if t >= due(k, ap, F) then
         staged[k] = t
         Direct(Obs.Read, t, k, ap, ReadOf.AuraVerdict) -- names the application judged; counted when it folds
     end
