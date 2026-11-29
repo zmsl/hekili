@@ -103,7 +103,6 @@ M.scopes = {
         "bP=0",
         "bR=0",
         "vA=0",
-        "vAp=0",
         "vPaid=0",
         "vRaised=0",
         "vSer=0",

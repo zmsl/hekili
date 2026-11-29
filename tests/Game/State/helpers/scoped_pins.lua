@@ -97,8 +97,6 @@ return {
         "usableAns[3]=false",
         "vA[1]=0",
         "vA[2]=0",
-        "vAp[1]=0",
-        "vAp[2]=0",
         "vPaid[1]=0",
         "vPaid[2]=0",
         "vRaised[1]=0",

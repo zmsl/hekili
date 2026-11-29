@@ -744,21 +744,14 @@ end
 --- drain, Fable 5.2 review M1) is no verdict, opens no strike window and counts nothing. Like any close it drops the
 --- debounce's memory, so a late light re-opens at once (rule 4) instead of waiting on the old expiry. The provider
 --- counts it against the items dark for the thing (review M3: silent verdicts suspend a proof). A target record our
---- cast wrote (`ap` the application judged) that never read UP since that write is the cast's miss: its cost share
---- comes back (L1029, Families/Now.lua I.VerdictRefund). One that read UP since landed and was then removed (no
---- refund); the error: a refresh into a still-lit item reads UP from the old application, so its miss is not
---- refunded. Allocates nothing.
+--- cast wrote (`ap` the application judged) is the cast's miss unless it landed since the cast (I.LandedSince, read
+--- by Families/Now.lua I.VerdictRefund): its cost share comes back (L1029). One that landed and was then removed
+--- gives no refund. Allocates nothing.
 function I.AuraVerdictClosed(k, t, ap, ser)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
     I.Fact() -- the verdict (lane R14, Pr-5)
     closeRecord(k)
-    if
-        k > I.AURA_UNIT
-        and ours[k] == BY_CAST
-        and oursSer[k] == ser
-        and not I.LandedSince(k, ap, POLL)
-        and I.VerdictRefund
-    then
+    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and I.VerdictRefund then
         if I.VerdictRefund(k - I.AURA_UNIT, ser, t) then
             refundN[k], refPend[k] = refundN[k] + 1, 1
         end
@@ -772,8 +765,9 @@ end
 
 --- (refactor Pr-4, lane R13) Whether record k's Cooldown Manager item says our cast at `since` landed: the one
 --- "landed since the cast" (it was spelled four ways). Two bases: POLL, an UP answer at or after `since` (upAt; the
---- verdict's refund, L1029); FLIP, the item turned UP at or after `since` (dark before it, so a refresh proves
---- nothing; the avoid undo, L1810 F4b), kept once it went dark or UNKNOWN again: a light that came after the cast is
+--- verdict's refund, L1029, counted from the cast: a light can come before a projectile's modelled landing); FLIP,
+--- the item turned UP at or after `since` (dark before it, so a refresh proves nothing; the avoid undo, L1810 F4b),
+--- kept once it went dark or UNKNOWN again: a light that came after the cast is
 --- its landing whatever the item shows later (the router's fact.t moves only on a change to UP). Allocates nothing.
 I.LANDED_POLL, I.LANDED_FLIP = POLL, FLIP
 function I.LandedSince(k, since, basis)

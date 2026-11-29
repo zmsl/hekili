@@ -109,9 +109,9 @@ for k = 1, UNDO do
     undoJ[k], undoE[k], undoAp[k], undoSt[k] = 0, 0, 0, 0
 end
 -- By target aura index (L1029): the refundable cast whose own `now` wrote that record (vA its ability, 0 none; vT its
--- success time, the cast record's t; vPaid; vAp the record's applied time then; vSpends / vRaised the slot's spend and
+-- success time, the cast record's t; vPaid; vSpends / vRaised the slot's spend and
 -- raise serials after its spend), for the CDM verdict's refund (I.VerdictRefund). Filled at OnBuild.
-local vA, vT, vPaid, vAp, vSpends, vRaised = {}, {}, {}, {}, {}, {}
+local vA, vT, vPaid, vSpends, vRaised = {}, {}, {}, {}, {}
 local vSer = {} -- and that record's application serial then (Families/Auras.lua U.ser): the verdict names it
 -- And the refund the verdict gave on that record (bR its slot, 0 none; bD the share; bE/bL/bH what est, lo and hi took;
 -- bP the slot's pin time then), until a strike takes it back (I.VerdictTakeBack) or another refund on the record
@@ -200,7 +200,7 @@ I.Scope(rdV2, 0, "now.build.resource")
 I.Scope(rdT2, -1e9, "now.build.resource")
 I.Scope(rfT, -1, "now.build.refund")
 I.Scope(rfOld, -1, "now.build.refund")
-for _, a in ipairs({ vA, vT, vPaid, vAp, vSer, vSpends, vRaised, bR, bD, bE, bL, bH, bP }) do
+for _, a in ipairs({ vA, vT, vPaid, vSer, vSpends, vRaised, bR, bD, bE, bL, bH, bP }) do
     I.Scope(a, 0, "now.build.aura")
 end
 -- How long after its success a cast's own avoid row may still come: its cast ticket's window (Events/Tickets.lua arm:
@@ -606,7 +606,7 @@ local function aura(u, key, duration, stacks)
         -- a swap at or after the cast's success folded first (the success is staged): the cast was on the old
         -- target, this record is the new one's, and a verdict on it says nothing of the cast (viewer-swap trace)
         if after > 0 and r > 0 and C.paid > 0 and A.refund[curA] > 0 and I.curSwapT < C.t then
-            vA[j], vT[j], vPaid[j], vAp[j] = curA, C.t, C.paid, I.auras.applied[2][j]
+            vA[j], vT[j], vPaid[j] = curA, C.t, C.paid
             vSer[j] = I.auras.ser[2][j]
             vSpends[j], vRaised[j] = I.res.spends[r], I.res.raised[r]
         else
@@ -1436,8 +1436,8 @@ end)
 --- Allocates nothing.
 function I.VerdictRefund(j, ser, t)
     local a = vA[j]
-    if not a or a == 0 or vSer[j] ~= ser then
-        return nil
+    if not a or a == 0 or vSer[j] ~= ser or I.LandedSince(I.AURA_UNIT + j, vT[j], I.LANDED_POLL) then
+        return nil -- (lane R13) landed since the cast: its record lit, only to be removed
     end
     local castT, r = vT[j], A.slot[a]
     forget(a, castT)
@@ -1507,12 +1507,12 @@ function I.VerdictTakeBack(j, t)
 end
 
 --- Target aura j read UP (Sources/Auras.lua, every UP: the polls run before the fold): when the memory names a
---- cast whose write it was and the record landed since (I.LandedSince: an UP since that write), the cast landed, so no
+--- cast whose write it was and the record landed since (I.LandedSince: an UP since the cast), the cast landed, so no
 --- verdict refunds it on any record it wrote (a stun and a bleed of one cast: the bleed lights, the stun's item never
 --- does). Allocates nothing.
 function I.VerdictLit(j)
     local a = vA[j]
-    if a ~= 0 and I.LandedSince(I.AURA_UNIT + j, vAp[j], I.LANDED_POLL) then
+    if a ~= 0 and I.LandedSince(I.AURA_UNIT + j, vT[j], I.LANDED_POLL) then
         forget(a, vT[j])
     end
 end
