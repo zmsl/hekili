@@ -2124,6 +2124,40 @@ describe("auras", function()
                 assert.is_not_nil(VS.Aura("target", fs.SPENDER_C, 11.5)) -- not debounced against the old 26
             end)
 
+            -- (lane R14 continuation) The fact counter (Facade.FactCount) at an avoid undo: lit since the cast, the
+            -- avoid is another's (F4b) and the undo only bookkeeping, so it counts no fact (live-like Fury L24 fight
+            -- 1: a white swing's MISS row given to Rend showed Rend for one publish); with no light, the undo of our
+            -- cast is the fact the hold must not delay (L1768).
+            for _, lit in ipairs({ true, false }) do
+                it(
+                    ("an avoid undo %s"):format(
+                        lit and "lit since the cast counts no fact" or "with no light counts one"
+                    ),
+                    function()
+                        local def = fs.def(fs.new(9))
+                        for _, ab in ipairs(def.abilities) do
+                            ab.now = ab.funcs and ab.funcs.now
+                        end
+                        def.abilities[3].refundOnAvoid = 0.8
+                        start(def)
+                        drain(10.5)
+                        ctl.now = 11
+                        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                        if lit then
+                            ctl.ViewerAura(ti, "target")
+                        end
+                        drain(11)
+                        drain(11.2)
+                        local n = I.facts -- Facade.FactCount() reads it (fact_counter_spec)
+                        ctl.now = 11.3
+                        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- credited to the cast: the undo
+                        drain(11.3)
+                        assert.are.equal(1, I.avoidsRun)
+                        assert.are.equal(lit and n or n + 1, I.facts)
+                    end
+                )
+            end
+
             -- (L1918, fable-tr1-decision.md D4) a `now` that first removes four auras of its group that are down (a
             -- Warlock curse's) then writes its own: the four 0 -> 0 writes take no journal slot, so the undo still
             -- reaches the cast's own record, and the lit rule reads that record's light: closed, re-opened, no refund.

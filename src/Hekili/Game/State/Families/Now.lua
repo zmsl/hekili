@@ -1153,7 +1153,6 @@ end
 -- applied at t. `late`: the point fact's, at the settle after the drain's reads (L1832). Allocates nothing.
 local function undo(a, castT, c, rowT, t, late)
     undoA = 0
-    I.Fact() -- the avoid undo (lane R14, Pr-5): an observed fact changes the cast's believed results
     settled(a, castT)
     forget(a, castT) -- refunded here: the CDM verdict's refund (I.VerdictRefund) gives it nothing more
     -- (L1810 F4b, L1770) a record this cast's `now` wrote whose Cooldown Manager item lit since the cast: it landed, so
@@ -1163,6 +1162,11 @@ local function undo(a, castT, c, rowT, t, late)
     local lit = false
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do
         lit = lit or I.AuraLitSince(undoJ[k], castT)
+    end
+    -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
+    -- the undo bookkeeping the light re-opens (Fury L24: a white swing's MISS row given to Rend showed Rend a publish)
+    if not lit then
+        I.Fact()
     end
     for k = 1, I.curSwapN == undoSwap and undoN or 0 do -- another target since the cast: its auras are not these
         local j = undoJ[k]
