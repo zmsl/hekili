@@ -1419,11 +1419,11 @@ end)
 -- A death since the cast: its points went with the target (wowsims core/energy.go:233-243), so only a rise read before
 -- it still proves the landing (the drain's poll 1 read folds before poll 4's TargetGone).
 I.On(Obs.TargetGone, function(_, t)
-    if ptA ~= 0 and ptGo == 0 then
-        if ptVT >= ptT and ptV > ptV0 then
+    if C.ptA ~= 0 and C.ptGo == 0 then
+        if C.ptVT >= C.ptT and C.ptV > C.ptV0 then
             ptGo, hHeld = 1, false
             C.ptGo, C.held = 1, false
-            settled(ptA, ptT)
+            settled(C.ptA, C.ptT)
         else
             pointSilent(t)
         end
