@@ -1464,6 +1464,44 @@ describe("resources", function()
                 assert.is_true(R.lo0[1] <= 10 + I.EPS, "lo " .. R.lo0[1]) -- the rung, not 6 + 7 x 0.98
             end)
 
+            -- L2019 (6), review m1: "what the other hand alone may have paid" is an upper bound: the top factor, its
+            -- crit and the crit's possible proc, never the floor factor
+            it(
+                "bounds the other hand's pay by its top step (top factor, crit, critMay) before a yes shows a hand",
+                function()
+                    -- floor 4, spread 0.1: the off hand (4.5 +- 1) alone may have paid 5.5 x 1.1 = 6.05, so a yes at 10 (6
+                    -- over the floor) does not show the main hand (its low step 7 x 0.9 would lift lo to 10.3)
+                    widths(2, 1)
+                    local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = 4, 4, 30
+                    obs(Obs.Swing, 4.8, 2, 1.8, 4)
+                    obs(Obs.Swing, 5.1, 1, 2.6, 4)
+                    I.Fold(5.1, false)
+                    obs(Obs.Usable, 5.3, A, 1, 0)
+                    I.Fold(5.3, false)
+                    assert.is_true(R.lo0[1] <= 10 + I.EPS, "lo " .. R.lo0[1]) -- the rung, not 4 + 7 x 0.9
+                end
+            )
+
+            it("counts the other hand's crit and its possible proc in what it alone may have paid", function()
+                -- no spread; off hand 4.5 +- 1, crit 4.5, critMay 2: alone up to 5.5 + 6.5 = 12 over the floor 4, so
+                -- a yes at 10 (6 over it) shows no main-hand swing: lo is the rung 10, not 4 + 7
+                local def = fs.def(fs.new(9))
+                local d = def.resources[1]
+                d.swingWidth, d.swingOff, d.swingOffWidth, d.swingOffCrit, d.swingOffCritMay = 2, 4.5, 1, 4.5, 2
+                boot(def)
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                R.scale[1], R.spread[1] = 1, 0
+                R.est0[1], R.lo0[1], R.hi0[1] = 4, 4, 40
+                obs(Obs.Swing, 4.8, 2, 1.8, 4)
+                obs(Obs.Swing, 5.1, 1, 2.6, 4)
+                I.Fold(5.1, false)
+                obs(Obs.Usable, 5.3, A, 1, 0)
+                I.Fold(5.3, false)
+                assert.is_true(R.lo0[1] <= 10 + I.EPS, "lo " .. R.lo0[1])
+            end)
+
             -- the top holds the most that one swing may have paid (its width; L1969, L1992 round 4), the midpoint
             -- stays on the value step
             it("pins a swing's crossing to one value step, measured at its midpoint: no width (review M1)", function()
