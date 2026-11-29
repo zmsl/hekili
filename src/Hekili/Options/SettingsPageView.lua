@@ -1,0 +1,350 @@
+local addon, ns = ...
+-- Options/SettingsPageView.lua (settings lane C): the spec settings page in the options window. The value store over
+-- today's saved settings (P.Store), the controllers' context from the game (P.Context), the renderer (view tree ->
+-- UI kit controls), the host leaf (one AceConfig `description` whose dialogControl is HekiliSettingsPage: review 3.1),
+-- and the refresh on Hekili:SettingsChanged. Only the specs in P.HOSTS get the page; every other spec keeps its
+-- AceConfig page. The page replaces the whole Specialization Settings tab; the old entries stay in the options table
+-- (the wiki, the locale walker and the tests read them), hidden while the page shows. Hekili.settingsPageOff (a
+-- session-only debug switch, never documented) shows the old page again.
+-- A value change updates its field in place and never calls NotifyChange (review L8); a structure change (another
+-- priority, the spec activated) comes back through AceConfig's own rebuild of the tab.
+
+local P, K = ns.SettingsPage, ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
+local Hekili = _G[addon]
+local L = ns.L
+local GameTooltip = GameTooltip
+
+local pairs, ipairs, type, format, sort, rawget = pairs, ipairs, type, string.format, table.sort, rawget
+
+P.HOSTS = { feral = true } -- the specs (kit tree keys) whose tab is the page; the rest keep the AceConfig page
+
+local function Registry()
+    return Hekili.Engine.Registry
+end
+
+local function treeOf(id)
+    for _, t in ipairs(Registry().Kit().trees) do
+        if t.id == id then
+            return t
+        end
+    end
+end
+
+--- The page's value store for spec `id` over today's saved settings (review 2.2.3): get(key), set(key, value),
+--- default(key) (nil: not a setting), reset(keys). Keys: the spec's registered settings, and the spec options
+--- "potion", "package" (the priority) and "disabled" (the inverse of the stored `enabled`), which go through the
+--- options' own getter and setter (Hekili:SetSpecOption: the priority's activation and the potion's side effects).
+--- Lane A (the settings store) replaces the three lines marked "lane A"; the page does not change.
+function P.Store(id)
+    local spec = Registry().Specs()[id]
+    local specKey = treeOf(id).key
+    local byKey = {}
+    for _, e in ipairs(spec.settings) do
+        byKey[e.name] = e
+    end
+    local function saved()
+        return Hekili.DB.profile.specs[id]
+    end
+    local function info(option) -- the info path Hekili:SetSpecOption reads: { "packs", <spec>, ..., <option> }
+        return { "packs", specKey, "core", option }
+    end
+    local store = {}
+    function store.get(key)
+        local e = byKey[key]
+        if e then
+            return e.info.get({ key }) -- lane A: the option getter (its resolver once lane A lands)
+        elseif key == "potion" then
+            local p = saved().potion or spec.options.potion or "default"
+            return Registry().PotionList()[p] and p or "default"
+        elseif key == "disabled" then
+            return saved().enabled == false
+        end
+        return saved()[key]
+    end
+    function store.set(key, value)
+        local e = byKey[key]
+        if e then
+            return e.info.set({ key }, value) -- calls Hekili:SettingsChanged (the belief's copy)
+        elseif key == "disabled" then
+            return Hekili:SetSpecOption(info("enabled"), not value)
+        end
+        return Hekili:SetSpecOption(info(key), value)
+    end
+    function store.default(key)
+        local e = byKey[key]
+        if e then
+            return Hekili.Engine.SettingDefault(e) -- lane A: the resolver's default for the selected priority
+        elseif key == "potion" then
+            return spec.options.potion or "default"
+        end
+    end
+    function store.reset(keys)
+        for _, k in ipairs(keys) do
+            store.set(k, store.default(k)) -- lane A: set(k, nil) (unset means default); today a default is stored
+        end
+    end
+    return store
+end
+
+--- The controllers' context for spec `id` from the game: the spec, its registrations, the locale, the class
+--- abilities, the Consumables keys (the shared content's settings), the priorities and potions for the drop-downs.
+function P.Context(id)
+    local R = Registry()
+    local tree, prof = treeOf(id), Hekili.DB.profile
+    local sp = prof.specs[id]
+    local priorities, order = {}, {}
+    for name, pkg in pairs(prof.packs) do
+        if pkg.spec == id then
+            local label = R.PackLabel(name)
+            priorities[name] =
+                Hekili:ZoomedTextureWithText(tree.texture, pkg.builtIn and ("|cFF00B4FF" .. label .. "|r") or label)
+            order[#order + 1] = name
+        end
+    end
+    sort(order)
+    priorities["(none)"] = L["(none)"]
+    order[#order + 1] = "(none)"
+    local potions, porder = {}, {}
+    for k, v in pairs(R.PotionList()) do
+        local p = k ~= "default" and R.Potions()[k]
+        potions[k] = (p and type(p.item) == "number") and format("{item:%d}", p.item) or v -- icon + name (kit token)
+        porder[#porder + 1] = k
+    end
+    sort(porder, function(a, b)
+        if (a == "default") ~= (b == "default") then
+            return a == "default"
+        end
+        return a < b
+    end)
+    local common = {}
+    for _, s in ipairs(ns.sharedSettings or {}) do
+        common[s[1]] = true
+    end
+    return {
+        id = id,
+        key = tree.key,
+        name = tree.name,
+
+        entries = R.Specs()[id].settings,
+        abilities = R.Abilities(),
+        common = common,
+        priority = sp.package,
+        priorities = priorities,
+        priorityOrder = order,
+        packExists = rawget(prof.packs, sp.package) ~= nil,
+        potion = { list = potions, order = porder },
+        active = Hekili.Engine.Output.status.specKey == tree.key,
+        activeText = Hekili:ZoomedTextureWithText(tree.texture, L["|cFFFFD100Active|r"]),
+    }
+end
+
+-- The renderer -----------------------------------------------------------------------------------------------------
+
+local FIELDS = { toggle = "HekiliKitToggle", slider = "HekiliKitSlider", choice = "HekiliKitChoice" }
+
+-- a bound field's value, tooltip and changed marker on its widget
+local function show(w, f)
+    w:SetValue(f.value)
+    w:SetTooltip(f.tooltip, f.footer)
+    w:SetChanged(f.changed)
+end
+
+local function tip(w, text)
+    w:SetCallback("OnEnter", function()
+        GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
+        GameTooltip:SetText(text, 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    w:SetCallback("OnLeave", function()
+        if GameTooltip:GetOwner() == w.frame then
+            GameTooltip:Hide()
+        end
+    end)
+end
+
+local ACTIONS = {
+    open = function(page)
+        Hekili:SelectPack(page.store.get("package"))
+    end,
+    activate = function(page)
+        Hekili:SetSpecChoice(page.ctx.key)
+    end,
+}
+
+local build
+local BUILD = {
+    row = function(page, n)
+        local w = AceGUI:Create("HekiliKitRow")
+        if n.style then
+            w:SetStyle(n.style)
+        end
+        for _, c in ipairs(n.children) do
+            w:AddChild(build(page, c))
+        end
+        return w
+    end,
+    card = function(page, n)
+        local w = AceGUI:Create("HekiliKitCard")
+        w:SetTitle(n.title)
+        w:SetBlurb(n.blurb)
+        w:SetStyle(n.style)
+        local reset = AceGUI:Create("HekiliKitButton")
+        reset:SetText(L["Reset"])
+        reset:SetDisabled(not n.changed)
+        reset:SetCallback("OnClick", function()
+            page.store.reset(n.resetKeys)
+            page:Refresh()
+        end)
+        w:SetAction(reset)
+        page.cards[#page.cards + 1] = { node = n, reset = reset }
+        for _, c in ipairs(n.children) do
+            w:AddChild(build(page, c))
+        end
+        return w
+    end,
+    text = function(_, n)
+        local w = AceGUI:Create("HekiliKitText")
+        w:SetText(n.text)
+        return w
+    end,
+    button = function(page, n)
+        local w = AceGUI:Create("HekiliKitButton")
+        w:SetText(n.text)
+        w:SetDisabled(n.disabled)
+        w:SetCallback("OnClick", function()
+            ACTIONS[n.action](page)
+        end)
+        tip(w, n.tooltip)
+        return w
+    end,
+}
+
+function build(page, n)
+    if BUILD[n.type] then
+        return BUILD[n.type](page, n)
+    end
+    local w = AceGUI:Create(FIELDS[n.type])
+    w:SetLabel(n.label)
+    if n.type == "slider" then
+        w:SetSliderValues(n.min, n.max, n.step)
+        w:SetUnit(n.unit)
+    elseif n.type == "choice" then
+        w:SetList(n.list, n.order)
+    end
+    w:SetAdvanced(n.advanced)
+    show(w, n)
+    w:SetCallback("OnValueChanged", function(_, _, v)
+        page.store.set(n.key, v)
+        page:Refresh()
+    end)
+    page.fields[#page.fields + 1] = { node = n, widget = w }
+    return w
+end
+
+local live = setmetatable({}, { __mode = "k" }) -- the pages on screen: refreshed on Hekili:SettingsChanged
+
+--- Builds the page of spec `id` on `page` (a HekiliSettingsPage): the controllers' tree, rendered once; the host's
+--- SetWidth lays it out.
+function P.Render(page, id)
+    page.ctx, page.store, page.fields, page.cards = P.Context(id), P.Store(id), {}, {}
+    local tree = P.View(page.ctx, page.store)
+    page:PauseLayout() -- one layout for the whole tree (review 3.1 consequence 4)
+    page:ReleaseChildren()
+    page:SetStyle(tree.style)
+    for _, n in ipairs(tree.children) do
+        page:AddChild(build(page, n))
+    end
+    page:ResumeLayout()
+    page.tree = tree
+    live[page] = true
+end
+
+--- Every field's value, default line and changed marker again, and each card's Reset, in place (no rebuild).
+local function refresh(page)
+    if not page.store then
+        return
+    end
+    for _, f in ipairs(page.fields) do
+        show(f.widget, P.BindField(f.node, page.store, page.ctx))
+    end
+    for _, c in ipairs(page.cards) do
+        local changed = false
+        for _, f in ipairs(c.node.children) do
+            changed = changed or f.changed ~= nil
+        end
+        c.node.changed = changed
+        c.reset:SetDisabled(not changed)
+    end
+end
+
+AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
+    return K.NewContainer("HekiliSettingsPage", "container", { layout = "stack", gap = "l" }, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.ctx, self.store, self.fields, self.cards, self.tree = nil, nil, nil, nil, nil
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            live[self] = nil
+            self.ctx, self.store, self.fields, self.cards, self.tree = nil, nil, nil, nil, nil
+        end,
+        SetText = function() end, -- the description leaf's text: the page draws its own
+        SetFontObject = function() end,
+        SetCustomData = function(self, id) -- the leaf's `arg`: the spec id
+            P.Render(self, id)
+        end,
+        Refresh = refresh,
+    })
+end, 1)
+
+-- `/hekili set spec`, a profile switch, the minimap menu: a change made elsewhere shows on an open page
+hooksecurefunc(Hekili, "SettingsChanged", function()
+    for page in pairs(live) do
+        page:Refresh()
+    end
+end)
+
+-- The host --------------------------------------------------------------------------------------------------------
+
+local function off()
+    return Hekili.settingsPageOff == true
+end
+
+local wrapped = setmetatable({}, { __mode = "k" }) -- the registered settings' options are reused by every build
+
+--- Puts the page on spec `id`'s Specialization Settings group `core` (Options.lua EmbedSpecOptions): one
+--- description leaf; every old entry is hidden while the page shows (Hekili.settingsPageOff shows them instead).
+function P.Host(core, id)
+    local function hide(o)
+        if wrapped[o] then
+            return
+        end
+        wrapped[o] = true
+        local h = o.hidden -- nil, a boolean or a function: none of this tab's entries names a handler method
+        o.hidden = function(...)
+            if not off() then
+                return true
+            end
+            if type(h) == "function" then
+                return h(...)
+            end
+            return h
+        end
+    end
+    for _, o in pairs(core.args) do
+        hide(o)
+    end
+    for _, o in pairs(core.plugins and core.plugins.settings or {}) do
+        hide(o)
+    end
+    core.args.settingsPage = {
+        type = "description",
+        name = "",
+        order = 0,
+        width = "full",
+        dialogControl = "HekiliSettingsPage",
+        arg = id,
+        hidden = off,
+    }
+end

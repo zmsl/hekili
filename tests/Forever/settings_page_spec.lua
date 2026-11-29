@@ -1,0 +1,258 @@
+-- tests/Forever/settings_page_spec.lua (settings lane C, ui-kit-review.md 5 lane C and "Testing"): the spec settings
+-- page's controllers, pure (collect, scope, group, filter, bind, compose: registrations and a context in, the view
+-- tree out), on fake registrations and a fake store.
+
+-- the locale: every string its own key (as enUS)
+local L = setmetatable({}, {
+    __index = function(_, k)
+        return k
+    end,
+})
+
+local function page()
+    local ns = { L = L }
+    for _, f in ipairs({ "src/Hekili/UI/Kit/Style.lua", "src/Hekili/UI/Kit/Solver.lua", "src/Hekili/Options/SettingsPage.lua" }) do
+        assert(loadfile(f))("Hekili", ns)
+    end
+    return ns.SettingsPage
+end
+
+local P = page()
+
+local SECTION = { name = "Bear Form (Guardian)", desc = "These settings come from the Guardian priority." }
+
+-- Spec.lua RegisterSetting's entries: { name, default, section, info }
+local function entries()
+    return {
+        { name = "healthstone_health", default = 30, info = { type = "range", min = 1, max = 100, step = 1, name = function()
+            return "Healthstone: once health is under (%)"
+        end, desc = "Healthstone tip" } },
+        { name = "behind", default = false, info = { type = "toggle", name = "Always Behind", desc = "Behind tip" } },
+        { name = "barkskin_cat_health", default = 50, info = { type = "range", min = 1, max = 100, step = 1, name = "Barkskin (Cat Form): once health is under (%)", desc = "Bark tip" } },
+        { name = "maintain_demoralizing_roar", default = false, section = SECTION, info = { type = "toggle", name = "Maintain Demoralizing Roar", desc = "Roar tip" } },
+        { name = "frenzied_regeneration_health", default = 25, section = SECTION, info = { type = "range", min = 1, max = 100, step = 1, name = "Frenzied Regeneration: once health is under (%)", desc = "Frenzy tip" } },
+        { name = "fine_tune", default = 3, advanced = true, info = { type = "range", min = 1, max = 5, step = 1, name = "Fine tune", desc = "Advanced tip" } },
+    }
+end
+
+local ABILITIES = {
+    barkskin = { id = 22812, name = "Barkskin" },
+    cat_form = { id = 768, name = "Cat Form" },
+    healthstone = { id = -102, name = "Healthstone", listName = "|T538745:0|t [Healthstone]" },
+    demoralizing_roar = { id = 99, name = "Demoralizing Roar" },
+    frenzied_regeneration = { id = 22842, name = "Frenzied Regeneration" },
+}
+
+local function ctx(o)
+    o = o or {}
+    return {
+        id = 100112,
+        key = "feral",
+        name = "Feral",
+
+        entries = entries(),
+        abilities = ABILITIES,
+        common = { healthstone_health = true },
+        priority = "Feral (wowsims.com)",
+        priorities = { ["Feral (wowsims.com)"] = "Feral (wowsims.com)", ["(none)"] = "(none)" },
+        priorityOrder = { "Feral (wowsims.com)", "(none)" },
+        packExists = true,
+        potion = { list = { default = "Default", major = "{item:13444}" }, order = { "default", "major" } },
+        active = o.active ~= false,
+        activeText = "[icon] Active",
+        advanced = o.advanced,
+    }
+end
+
+-- a store over plain tables (review 2.2.3: get, set, default, reset)
+local function store(values, defaults)
+    local s = { values = values, defaults = defaults }
+    function s.get(k)
+        local v = values[k]
+        if v == nil then
+            return defaults[k]
+        end
+        return v
+    end
+    function s.set(k, v)
+        values[k] = v
+    end
+    function s.default(k)
+        return defaults[k]
+    end
+    function s.reset(keys)
+        for _, k in ipairs(keys) do
+            values[k] = nil
+        end
+    end
+    return s
+end
+
+local DEFAULTS = {
+    potion = "default",
+    healthstone_health = 30,
+    behind = false,
+    barkskin_cat_health = 50,
+    maintain_demoralizing_roar = false,
+    frenzied_regeneration_health = 25,
+    fine_tune = 3,
+}
+
+describe("the settings page controllers", function()
+    it("finds the ability a setting's key names: the longest run of its words that is an ability", function()
+        assert.are.equal(ABILITIES.barkskin, P.AbilityOf("barkskin_cat_health", ABILITIES))
+        assert.are.equal(ABILITIES.demoralizing_roar, P.AbilityOf("maintain_demoralizing_roar", ABILITIES))
+        assert.are.equal(ABILITIES.healthstone, P.AbilityOf("healthstone_health", ABILITIES))
+        assert.is_nil(P.AbilityOf("behind", ABILITIES))
+    end)
+
+    it("collects each registration as a field: kind, label with the spell's icon and name, tooltip, range", function()
+        local s = P.Collect(entries(), ctx())
+        local keys = {}
+        for i, f in ipairs(s) do
+            keys[i] = f.key
+        end
+        -- the potion choice first (the spec's own option), then the registrations in order
+        assert.are.same({
+            "potion",
+            "healthstone_health",
+            "behind",
+            "barkskin_cat_health",
+            "maintain_demoralizing_roar",
+            "frenzied_regeneration_health",
+            "fine_tune",
+        }, keys)
+        assert.are.same({ "choice", "slider", "toggle", "slider", "toggle", "slider", "slider" }, (function()
+            local t = {}
+            for i, f in ipairs(s) do
+                t[i] = f.type
+            end
+            return t
+        end)())
+        assert.are.equal("Potion", s[1].label)
+        assert.are.equal("{item:13444}", s[1].list.major) -- drop-down entries carry icon tokens
+        assert.are.equal("|T538745:0|t [Healthstone]: once health is under (%)", s[2].label) -- an item: its list label
+        assert.are.equal("Always Behind", s[3].label) -- no ability: as registered
+        assert.are.equal("{spell:22812} (Cat Form): once health is under (%)", s[4].label) -- a spell: its token
+        assert.are.equal("Maintain {spell:99}", s[5].label)
+        assert.are.same({ 1, 100, 1 }, { s[4].min, s[4].max, s[4].step })
+        assert.are.equal("Bark tip", s[4].tooltip)
+        assert.is_true(s[1].common and s[2].common)
+        assert.is_nil(s[3].common)
+        assert.is_true(s[7].advanced)
+    end)
+
+    it("refuses a registration it has no field for", function()
+        local e = { { name = "odd", default = "", info = { type = "input", name = "Odd" } } }
+        assert.has_error(function()
+            P.Collect(e, ctx())
+        end)
+    end)
+
+    it("scopes common settings to the spec and the rest to the selected priority", function()
+        local s = P.Scope(P.Collect(entries(), ctx()), ctx())
+        assert.are.equal("spec", s[1].scope)
+        assert.are.equal("spec", s[2].scope)
+        assert.are.equal("Feral (wowsims.com)", s[3].scope)
+    end)
+
+    it("groups into cards: Consumables first, the spec's own preferences, then each section in order", function()
+        local cards = P.Group(P.Collect(entries(), ctx()), ctx())
+        local t = {}
+        for i, c in ipairs(cards) do
+            local keys = {}
+            for j, f in ipairs(c.fields) do
+                keys[j] = f.key
+            end
+            t[i] = { c.id, c.title, c.blurb or false, keys }
+        end
+        assert.are.same({
+            { "feral/consumables", "Consumables", false, { "potion", "healthstone_health" } },
+            { "feral/preferences", "Feral Preferences", false, { "behind", "barkskin_cat_health", "fine_tune" } },
+            {
+                "feral/section/maintain_demoralizing_roar",
+                "Bear Form (Guardian)",
+                "These settings come from the Guardian priority.",
+                { "maintain_demoralizing_roar", "frenzied_regeneration_health" },
+            },
+        }, t)
+    end)
+
+    it("filters out advanced settings unless advanced is on, and drops a card left empty", function()
+        local function keys(cards)
+            local t = {}
+            for _, c in ipairs(cards) do
+                for _, f in ipairs(c.fields) do
+                    t[#t + 1] = f.key
+                end
+            end
+            return t
+        end
+        local off = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx())
+        assert.are.equal(3, #off)
+        assert.is_falsy(table.concat(keys(off), " "):find("fine_tune", 1, true))
+        local on = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx({ advanced = true }))
+        assert.is_truthy(table.concat(keys(on), " "):find("fine_tune", 1, true))
+        local only = { { name = "fine_tune", default = 3, advanced = true, info = { type = "range", min = 1, max = 5, step = 1, name = "F" } } }
+        local c = ctx()
+        c.potion = nil
+        assert.are.same({}, P.Filter(P.Group(P.Collect(only, c), c), c))
+    end)
+
+    it("binds value, default and the changed marker; a card is changed when one of its fields is", function()
+        local st = store({ barkskin_cat_health = 35, behind = false }, DEFAULTS)
+        local cards = P.Bind(P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx()), st, ctx())
+        local bark, behind, potion = cards[2].fields[2], cards[2].fields[1], cards[1].fields[1]
+        assert.are.equal(35, bark.value)
+        assert.are.equal(50, bark.default)
+        assert.are.equal("Default |cffffd100(%s)|r", L["Default |cffffd100(%s)|r"])
+        assert.are.equal("Default |cffffd100(50)|r", bark.footer)
+        assert.are.equal(bark.footer, bark.changed)
+        assert.are.equal("Default |cffffd100(off)|r", behind.footer)
+        assert.is_nil(behind.changed) -- a stored value equal to the default is not a change
+        assert.are.equal("Default |cffffd100(Default)|r", potion.footer)
+        assert.is_true(cards[2].changed)
+        assert.is_false(cards[1].changed)
+        st.set("barkskin_cat_health", 50)
+        P.BindField(bark, st, ctx())
+        assert.is_nil(bark.changed)
+    end)
+
+    it("composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row", function()
+        local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
+        local tree = P.View(ctx(), st)
+        assert.are.equal("page", tree.type)
+        assert.are.equal("feral", tree.id)
+        assert.are.equal(P.PAGE_WIDTH, tree.style.maxWidth)
+        local head = tree.children[1]
+        assert.are.equal("row", head.type)
+        local left, right = head.children[1], head.children[2]
+        assert.are.same({ "feral/package", "feral/open" }, { left.children[1].id, left.children[2].id })
+        assert.are.equal("Feral (wowsims.com)", left.children[1].value)
+        assert.is_nil(left.children[1].footer) -- the priority is no setting: no default, no reset
+        assert.are.same({ "text", "[icon] Active" }, { right.type, right.text })
+        local inactive = P.View(ctx({ active = false }), st).children[1].children[2]
+        assert.are.same({ "button", "activate", "Activate Feral" }, { inactive.type, inactive.action, inactive.text })
+        local ids = {}
+        for i = 2, #tree.children - 1 do
+            local c = tree.children[i]
+            assert.are.equal("card", c.type)
+            assert.are.equal(P.COLUMNS, c.style.columns)
+            assert.are.equal("number", type(c.style.columns)) -- a fixed count, never "as many as fit" (review L1)
+            ids[#ids + 1] = c.id
+            for _, f in ipairs(c.children) do
+                assert.is_string(f.tooltip, f.key) -- a tooltip on every setting
+                assert.is_string(f.footer, f.key) -- and its default shown
+            end
+        end
+        assert.are.same({ "feral/consumables", "feral/preferences", "feral/section/maintain_demoralizing_roar" }, ids)
+        local foot = tree.children[#tree.children]
+        assert.are.same({ "row", "feral/disabled", "toggle" }, { foot.type, foot.children[1].id, foot.children[1].type })
+        assert.are.equal("Disable Feral", foot.children[1].label)
+    end)
+
+    it("gives every field the reset keys of its card", function()
+        local tree = P.View(ctx(), store({}, DEFAULTS))
+        assert.are.same({ "potion", "healthstone_health" }, tree.children[2].resetKeys)
+    end)
+end)

@@ -1063,6 +1063,11 @@ L["The next box and the alternatives."] = true
 L["The picks on the lane."] = true
 L["The lane's time axis, the ruler and the focus zone."] = true
 
+-- Hekili/Options/SettingsPage.lua
+L["Consumables"] = true
+L["The priority Hekili uses for this specialization's recommendations."] = true
+L["Open this priority and its action lists."] = true
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = true
 L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = true

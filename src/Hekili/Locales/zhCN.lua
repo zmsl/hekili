@@ -1072,6 +1072,11 @@ L["The next box and the alternatives."] = "下一个方框及备选。"
 L["The picks on the lane."] = "轨道上的推荐。"
 L["The lane's time axis, the ruler and the focus zone."] = "轨道的时间轴、标尺和焦点区域。"
 
+-- Hekili/Options/SettingsPage.lua
+L["Consumables"] = "消耗品"
+L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
+L["Open this priority and its action lists."] = "打开此优先级及其动作列表。"
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "此优先级将%s与 %d 个精确数值作比较，而 Hekili 只能监视 %d 个。这些条件会改用最接近的 1%%。"
 -- L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = ""

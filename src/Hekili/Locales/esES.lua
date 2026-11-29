@@ -1073,6 +1073,11 @@ L["The next box and the alternatives."] = "La casilla de siguiente y las alterna
 L["The picks on the lane."] = "Las elecciones del carril."
 L["The lane's time axis, the ruler and the focus zone."] = "El eje de tiempo del carril, la regla y la zona de foco."
 
+-- Hekili/Options/SettingsPage.lua
+L["Consumables"] = "Consumibles"
+L["The priority Hekili uses for this specialization's recommendations."] = "La prioridad que Hekili usa para las recomendaciones de esta especialización."
+L["Open this priority and its action lists."] = "Abre esta prioridad y sus listas de acciones."
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "Esta prioridad compara %s con %d valores exactos; Hekili puede vigilar %d. Esas condiciones usan en su lugar el paso del 1 %% más cercano."
 -- L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = ""
