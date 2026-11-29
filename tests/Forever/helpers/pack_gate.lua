@@ -388,7 +388,8 @@ M.FLICKER = {
     -- of the trace, so ENG-3's own seed-18 rise (14 -> 21) is not in it. Measured (stage 5 gate): held 1107, flicker
     -- 0.21, retracted 0.03
     -- INTEG (integ/1.0.0-w3 stage 6, R14 merged; seeds 1-20, the reading): flicker 0.21 -> 0.18 + 0.01 (lane R14, L1813:
-    -- the one sunder_armor > rend flip R14 removed on its base, the same delta here); every other field unchanged.
+    -- one flip fewer, the same field-by-field delta R14 read on its base, .18 -> .15; the flip not traced by name);
+    -- every other field unchanged.
     -- Shipped and bands read 0.21, so both arms name their own row again
     ["Fury L24"] = {
         loOver = 245,
