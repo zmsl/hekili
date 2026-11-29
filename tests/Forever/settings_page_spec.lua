@@ -26,6 +26,19 @@ local P = page()
 local SECTION = { name = "Bear Form (Guardian)", desc = "These settings come from the Guardian priority." }
 
 -- Spec.lua RegisterSetting's entries: { name, default, section, info }
+-- a card list as { id, title, blurb or false, field keys }
+local function groups(cards)
+    local t = {}
+    for i, c in ipairs(cards) do
+        local keys = {}
+        for j, f in ipairs(c.fields) do
+            keys[j] = f.key
+        end
+        t[i] = { c.id, c.title, c.blurb or false, keys }
+    end
+    return t
+end
+
 local function entries()
     return {
         {
@@ -209,14 +222,6 @@ describe("the settings page controllers", function()
 
     it("groups into cards: Consumables first, the spec's own preferences, then each section in order", function()
         local cards = P.Group(P.Collect(entries(), ctx()), ctx())
-        local t = {}
-        for i, c in ipairs(cards) do
-            local keys = {}
-            for j, f in ipairs(c.fields) do
-                keys[j] = f.key
-            end
-            t[i] = { c.id, c.title, c.blurb or false, keys }
-        end
         assert.are.same({
             { "feral/consumables", "Consumables", false, { "potion", "healthstone_health" } },
             { "feral/preferences", "Feral Preferences", false, { "behind", "barkskin_cat_health", "fine_tune" } },
@@ -226,7 +231,33 @@ describe("the settings page controllers", function()
                 "These settings come from the Guardian priority.",
                 { "maintain_demoralizing_roar", "frenzied_regeneration_health" },
             },
-        }, t)
+        }, groups(cards))
+    end)
+
+    it("keeps a class defensive saved per spec (common) on its own card, not on Consumables", function()
+        local e = entries()
+        for _, x in ipairs(e) do
+            if x.name == "barkskin_cat_health" or x.name == "frenzied_regeneration_health" then
+                x.common = true -- the settings store marks class defensive thresholds common (owner 11-29)
+            end
+        end
+        local fields = P.Scope(P.Collect(e, ctx()), ctx())
+        for _, f in ipairs(fields) do
+            if f.key == "barkskin_cat_health" or f.key == "frenzied_regeneration_health" then
+                assert.are.equal("spec", f.scope)
+            end
+        end
+        local cards = P.Group(fields, ctx())
+        assert.are.same({
+            { "feral/consumables", "Consumables", false, { "potion", "healthstone_health" } },
+            { "feral/preferences", "Feral Preferences", false, { "behind", "barkskin_cat_health", "fine_tune" } },
+            {
+                "feral/section/maintain_demoralizing_roar",
+                "Bear Form (Guardian)",
+                "These settings come from the Guardian priority.",
+                { "maintain_demoralizing_roar", "frenzied_regeneration_health" },
+            },
+        }, groups(cards)) -- the grouping above, unchanged
     end)
 
     it("filters out advanced settings unless advanced is on, and drops a card left empty", function()
@@ -320,9 +351,4 @@ describe("the settings page controllers", function()
             assert.are.equal("Disable Feral", foot.children[1].label)
         end
     )
-
-    it("gives every field the reset keys of its card", function()
-        local tree = P.View(ctx(), store({}, DEFAULTS))
-        assert.are.same({ "potion", "healthstone_health" }, tree.children[2].resetKeys)
-    end)
 end)

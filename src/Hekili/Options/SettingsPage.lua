@@ -70,6 +70,7 @@ function P.Collect(entries, ctx)
             list = ctx.potion.list,
             order = ctx.potion.order,
             common = true,
+            consumable = true,
         }
     end
     for _, e in ipairs(entries) do
@@ -90,14 +91,17 @@ function P.Collect(entries, ctx)
             list = kind == "choice" and call(o.values) or nil,
             section = e.section,
             advanced = e.advanced or nil,
-            common = (e.common or ctx.common[e.name]) and true or nil,
+            common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)
+            -- shortcut: the shared content's settings are the consumables (Healthstone, Healing Potion); a shared
+            -- setting that is not one needs its own marker
+            consumable = ctx.common[e.name] or nil, -- placed on the Consumables card (P.Group)
         }
     end
     return out
 end
 
---- scope: the layer each setting is saved in: "spec" for a common one (the Consumables card), else the selected
---- priority's (one priority on today's pages; the priority tabs pass each tab's).
+--- scope: the layer each setting is saved in: "spec" for a common one (a consumable, a class defensive), else the
+--- selected priority's (one priority on today's pages; the priority tabs pass each tab's).
 function P.Scope(fields, ctx)
     for _, f in ipairs(fields) do
         f.scope = f.common and "spec" or ctx.priority
@@ -105,7 +109,7 @@ function P.Scope(fields, ctx)
     return fields
 end
 
---- group: the cards: Consumables (common settings) first, then the spec's own (no section), then each section (a
+--- group: the cards: Consumables (the consumables) first, then the spec's own (no section), then each section (a
 --- registration's `section`: title and blurb) in the order it first appears.
 function P.Group(fields, ctx)
     local key = ctx.key
@@ -114,7 +118,7 @@ function P.Group(fields, ctx)
     local cards, bySection = { common, own }, {}
     for _, f in ipairs(fields) do
         local card = own
-        if f.common then
+        if f.consumable then -- not `common`: a class defensive is saved per spec but stays on its own card
             card = common
         elseif f.section then
             card = bySection[f.section]
@@ -246,13 +250,11 @@ function P.Compose(ctx, cards, store)
             blurb = c.blurb,
             style = { columns = P.COLUMNS },
             changed = c.changed,
-            resetKeys = {},
             children = {},
         }
         for i, f in ipairs(c.fields) do
             f.id = key .. "/" .. f.key
             node.children[i] = f
-            node.resetKeys[i] = f.key
         end
         tree.children[#tree.children + 1] = node
     end

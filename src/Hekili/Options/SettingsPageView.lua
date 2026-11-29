@@ -173,12 +173,16 @@ local ACTIONS = {
     end,
 }
 
--- the page's own write: the SettingsChanged hook skips the page, which refreshes once after (n keys: one layout)
+-- the page's own write: the SettingsChanged hook skips the page, which refreshes once after (n keys: one layout); a
+-- write that raises still clears the skip and refreshes, then reports the error
 local function write(page, fn, ...)
     page.writing = true
-    fn(...)
+    local ok, err = pcall(fn, ...)
     page.writing = nil
     page:Refresh()
+    if not ok then
+        geterrorhandler()(err)
+    end
 end
 
 local build

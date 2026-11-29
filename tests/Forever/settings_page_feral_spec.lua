@@ -203,6 +203,26 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("keeps following outside changes after its own write raised; the error is reported", function()
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local set = page.store.set
+        page.store.set = function()
+            error("store refused")
+        end
+        field(page, "barkskin_cat_health"):Fire("OnValueChanged", 30)
+        assert.are.equal(1, #H.errors)
+        assert.is_truthy(H.errors[1]:find("store refused", 1, true))
+        assert.is_nil(page.writing)
+        page.store.set = set
+        saved.behind = true -- a change made elsewhere still shows
+        H.Hekili:SettingsChanged()
+        assert.is_true(field(page, "behind"):GetValue())
+        AceGUI:Release(page)
+        saved.behind = false
+    end)
+
     it("shows Activate while another specialization is active; the button activates Feral", function()
         assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
         H.Hekili:SpecializationChanged()
