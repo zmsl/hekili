@@ -161,7 +161,7 @@ describe("the retire hand-over when the spec's default retires too", function()
             end
         end
         local sp = p.specs[id]
-        sp.package, sp.settingsStore = MINE, 2
+        sp.package, sp.settingsStore = MINE, 1
         sp.packSettings = { [def] = { probe_a = 1, probe_c = 5 }, [OTHER] = { probe_b = 2, probe_c = 9 } }
         local first = order == "default" and def or OTHER
         local second = first == def and OTHER or def

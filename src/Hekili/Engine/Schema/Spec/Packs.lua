@@ -27,13 +27,13 @@ function ns.MigrateSpecSettings()
         local def = id > 0 and ns.DefaultPackage( id )
         local defPack = def and rawget( p.packs, def )
         -- the default decoded for this spec: one still bound to a legacy pseudo-spec id is not yet one of its priorities
-        if type( sp ) == "table" and ( rawget( sp, "settingsStore" ) or 0 ) < 2 and ( not def or type( defPack ) == "table" and defPack.spec == id ) then
+        if type( sp ) == "table" and not rawget( sp, "settingsStore" ) and ( not def or type( defPack ) == "table" and defPack.spec == id ) then
             for i = #names, 1, -1 do names[ i ] = nil end
             for name, pack in pairs( p.packs ) do
                 if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
             end
             table.sort( names )
-            Hekili.Engine.MigrateSettings( sp, spec.settings, names, def )
+            Hekili.Engine.MigrateSettings( sp, spec.settings, names )
         end
     end
 end
