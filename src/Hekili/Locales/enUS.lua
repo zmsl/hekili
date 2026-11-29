@@ -1062,6 +1062,8 @@ L["The lane's time axis, the ruler and the focus zone."] = true
 
 -- Hekili/Options/SettingsPage.lua
 L["Consumables"] = true
+L["on"] = true
+L["off"] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Open this priority and its action lists."] = true
 

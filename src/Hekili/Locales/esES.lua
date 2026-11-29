@@ -1072,6 +1072,8 @@ L["The lane's time axis, the ruler and the focus zone."] = "El eje de tiempo del
 
 -- Hekili/Options/SettingsPage.lua
 L["Consumables"] = "Consumibles"
+L["on"] = "activado"
+L["off"] = "desactivado"
 L["The priority Hekili uses for this specialization's recommendations."] = "La prioridad que Hekili usa para las recomendaciones de esta especialización."
 L["Open this priority and its action lists."] = "Abre esta prioridad y sus listas de acciones."
 
@@ -1101,6 +1103,4 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000AVISO|r: esta versión de Hekili Forever es para un cliente de WoW Forever más nuevo; reinstala la versión para %s."
 
 -- No longer used (the English changed or went away): reuse or delete
-L["on"] = "activado"
-L["off"] = "desactivado"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica el tiempo en segundos, como número o como expresión que dé un número.\nEl valor predeterminado es |cFFFFD1000.5|r.  Un ejemplo de expresión sería |cFFFFD100energy.time_to_max|r."
