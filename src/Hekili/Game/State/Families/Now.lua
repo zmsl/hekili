@@ -1375,26 +1375,26 @@ end)
 -- (I.Refund) and it is lost. At the settle (`final`), no plain read past PT_AVOID is silent. Allocates nothing.
 local MISS = I.HitKind.MISS
 local function decide(t, final)
-    if ptA == 0 or ptGo ~= 0 then
+    if C.ptA == 0 or C.ptGo ~= 0 then
         return
-    elseif I.curSwapN ~= ptSwap or ptVT == -2 then
+    elseif I.curSwapN ~= C.ptSwap or C.ptVT == -2 then
         return pointSilent(t)
-    elseif ptVT >= ptT and ptV > ptV0 then
-        if hHeld then
+    elseif C.ptVT >= C.ptT and C.ptV > C.ptV0 then
+        if C.held then
             reopen(t)
         end
         ptGo, hHeld = 1, false
         C.ptGo, C.held = 1, false
-        forget(ptA, ptT) -- proven landed: no CDM verdict refunds it
-        settled(ptA, ptT)
-    elseif ptV == ptV0 and ptVT - ptT >= PT_AVOID - 1e-6 then
-        local a, held = ptA, hHeld
+        forget(C.ptA, C.ptT) -- proven landed: no CDM verdict refunds it
+        settled(C.ptA, C.ptT)
+    elseif C.ptV == C.ptV0 and C.ptVT - C.ptT >= PT_AVOID - 1e-6 then
+        local a, held = C.ptA, C.held
         ptA, hHeld = 0, false
         C.ptA, C.held = 0, false
-        if a == undoA and ptT == undoT then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
-            undo(a, ptT, held and hC or MISS, held and hT or ptVT, t, true)
+        if a == C.a and C.ptT == C.t then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
+            undo(a, C.ptT, held and C.hC or MISS, held and C.hT or C.ptVT, t, true)
         end
-    elseif final and t - ptT >= PT_AVOID - 1e-6 then
+    elseif final and t - C.ptT >= PT_AVOID - 1e-6 then
         pointSilent(t)
     end
 end
