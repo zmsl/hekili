@@ -600,6 +600,9 @@ local function aura(u, key, duration, stacks)
     -- verdict's window (cdm-verdict §2.3; velocity > 0 only: the client raises on x/0); with no range read, 40 yd
     -- (every spell range, as Events/Tickets.lua's flight): a window too short would close a landed cast. A target
     -- write that starts at the landing already counts the flight: only the rest widens it (L1781 M6)
+    -- shortcut: rMax is the client's range to the hitbox edge, so a big target at max range can need more flight than
+    -- rMax / v (under 0.18 s of TOL left past the worst light measured, 323 ms); upgrade on a long-range Serpent Sting
+    -- light capture
     local v, rm = A.velocity[curA] or 0, A.rMax[curA] or 0
     local x = (v > 0 and (rm > 0 and rm or 40) / v or 0) - (u == 2 and flight or 0)
     I.AuraOurs(u, j, x > 0 and x or 0)
