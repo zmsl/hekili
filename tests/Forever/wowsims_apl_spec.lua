@@ -459,6 +459,165 @@ describe("the wowsims APL translator", function()
         }, toggles)
     end)
 
+    -- rule 27 (lane SET-D2): wowsims's simple-rotation knobs (a group reference's hide, a constant, a group's cast)
+    -- as a class choice setting; the request's value is the harness's, the declared default the game's
+    it(
+        "shows a group reference under its choice's term, hidden or not, and reads actionGroupUsed as it (rule 27)",
+        function()
+            local r = {
+                executePhase = "execute_phase",
+                choices = {
+                    {
+                        key = "sunder",
+                        values = { "none", "help", "maintain" },
+                        shows = { Help = { "help", "maintain" }, Keep = { "maintain" } },
+                    },
+                    { key = "weave", shows = { Weave = true } },
+                    { key = "absent", shows = { Nowhere = true } }, -- no target in this APL: no setting
+                },
+            }
+            local text, omitted, toggles = apl.translate({
+                priorityList = {
+                    {
+                        action = {
+                            groupReference = { groupName = "Help" },
+                            condition = cmp("OpEq", { numberTargets = {} }, const("1")),
+                        },
+                    },
+                    { action = { groupReference = { groupName = "Keep" } }, hide = true },
+                    { action = { groupReference = { groupName = "Weave" } } },
+                    cast(100, NOT({ actionGroupUsed = { name = "Weave" } })),
+                },
+                groups = {
+                    { name = "Help", actions = { cast(200) } },
+                    { name = "Keep", actions = { cast(300) } },
+                    { name = "Weave", actions = { cast(400) } },
+                },
+            }, ctx(r))
+            assert.are.equal(
+                table.concat({
+                    "actions=call_action_list,name=help,if=(settings.sunder!='none'&active_enemies=1)",
+                    "actions+=/call_action_list,name=keep,if=settings.sunder='maintain'",
+                    "actions+=/call_action_list,name=weave,if=settings.weave",
+                    "actions+=/strike,if=!settings.weave",
+                    "actions.help=big_hit",
+                    "actions.keep=roar,use_off_gcd=1",
+                    "actions.weave=dot",
+                }, "\n"),
+                text
+            )
+            assert.are.same({}, omitted)
+            assert.are.same({
+                { "sunder", "help", "choice: none, help, maintain" },
+                { "weave", true, "group toggle" },
+            }, toggles)
+        end
+    )
+
+    it(
+        "reads a constant and replaces a group's cast under a choice, its default apart from the request's (rule 27)",
+        function()
+            local r = {
+                executePhase = "execute_phase",
+                choices = {
+                    {
+                        key = "judge",
+                        values = { "none", "red", "blue" },
+                        default = "none",
+                        reads = { ["Has judge"] = { "red", "blue" } },
+                        casts = { Judge = { red = 200, blue = 400 } },
+                    },
+                },
+            }
+            local text, omitted, toggles = apl.translate({
+                valueVariables = { { name = "Has judge", value = const("true") } },
+                priorityList = {
+                    { action = { groupReference = { groupName = "Judge" } } },
+                    cast(100, NOT({ variableRef = { name = "Has judge" } })),
+                },
+                groups = { { name = "Judge", actions = { cast(200, { variableRef = { name = "Has judge" } }) } } },
+            }, ctx(r))
+            assert.are.equal(
+                table.concat({
+                    "actions=call_action_list,name=judge",
+                    "actions+=/strike,if=!(settings.judge!='none')",
+                    "actions.judge=big_hit,if=settings.judge='red'",
+                    "actions.judge+=/dot,if=settings.judge='blue'",
+                }, "\n"),
+                text
+            )
+            assert.are.same({}, omitted)
+            assert.are.same({ { "judge", "none in game, red in the harness", "choice: none, red, blue" } }, toggles)
+        end
+    )
+
+    it("refuses a choice the request does not pin to one value, or finds only in part (rule 27)", function()
+        local function run(choice, hide)
+            return pcall(apl.translate, {
+                valueVariables = { { name = "Has judge", value = const("true") } },
+                priorityList = { { action = { groupReference = { groupName = "Judge" } }, hide = hide } },
+                groups = { { name = "Judge", actions = { cast(200) } } },
+            }, ctx({ choices = { choice } }))
+        end
+        -- the constant says red or blue, the cast says neither
+        local ok, err = run({
+            key = "j",
+            values = { "none", "red", "blue" },
+            reads = { ["Has judge"] = { "red", "blue" } },
+            casts = { Judge = { red = 100, blue = 400 } },
+        })
+        assert.is_false(ok)
+        assert.matches("rule 27: j: the request agrees with 0 values", err)
+        ok, err = run({ key = "j", values = { "none", "red" }, shows = { Judge = { "red" }, Gone = { "red" } } })
+        assert.is_false(ok)
+        assert.matches("rule 27: j: Gone is not in this APL", err)
+    end)
+
+    it("guards each candidate of a choice by its own aura only (rules 1 and 27)", function()
+        local r = {
+            choices = {
+                { key = "judge", values = { "red", "blue" }, casts = { Judge = { red = 1100, blue = 1200 } } },
+            },
+        }
+        local kit = {
+            abilities = {
+                red_seal = {
+                    key = "red_seal",
+                    id = 1100,
+                    gcd = "spell",
+                    handler = function()
+                        removeBuff("blue_seal")
+                        applyBuff("red_seal")
+                    end,
+                },
+                blue_seal = {
+                    key = "blue_seal",
+                    id = 1200,
+                    gcd = "spell",
+                    handler = function()
+                        removeBuff("red_seal")
+                        applyBuff("blue_seal")
+                    end,
+                },
+            },
+            auras = { red_seal = { id = 1100, duration = 30 }, blue_seal = { id = 1200, duration = 30 } },
+            talents = {},
+        }
+        local text = apl.translate({
+            prepullActions = { { action = { groupReference = { groupName = "Judge" } }, doAtValue = const("-1.5s") } },
+            priorityList = {},
+            groups = { { name = "Judge", actions = { cast(1100) } } },
+        }, apl.context(kit, r))
+        assert.are.equal(
+            table.concat({
+                "actions.precombat=call_action_list,name=judge",
+                "actions.judge=red_seal,if=!buff.red_seal.up&settings.judge='red'",
+                "actions.judge+=/blue_seal,if=!buff.blue_seal.up&settings.judge='blue'",
+            }, "\n"),
+            text
+        )
+    end)
+
     it("leaves a declared variable alone where the APL derives it (rule 26)", function()
         assert.are.equal("actions=strike,if=energy.lo>=energy.lo", (apl.translate({
             valueVariables = { { name = "Derived", value = { currentEnergy = {} } } },

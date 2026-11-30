@@ -361,6 +361,18 @@
 --    own line (a wowsims line: Protection's Healthstone), and the next such line goes after it. The header lists the
 --    setting as rule 23's (the shared content registers it on every spec). No content is named here: the shared
 --    registration says which lines.
+-- 27. A wowsims simple-rotation knob (lane SET-D2): the class declaration's choice settings (tools/wowsims/settings/
+--    <class>.lua entries with `values`, `shows`, `reads` or `casts`; `choice` below). wowsims sets such a knob by
+--    flipping a priority-list group reference's `hide` (`shows = { [group] = { values } | true }`: each reference is
+--    emitted, hidden or not, under the values' term, and `actionGroupUsed` of the group reads the term), writing a
+--    constant (`reads = { [variable] = { values } }`: read as the term where rule 26 reads its setting) or replacing a
+--    group's cast (`casts = { [group] = { [value] = spell ID } }`: the group is one cast line a value under its term,
+--    wowsims's castGroup, which keeps no condition). The term of a value set: one value `settings.<k>='<v>'`, all but
+--    one `settings.<k>!='<v>'`, else an or of `=` terms; a toggle (no `values`) `settings.<k>`. The request's value
+--    (every target agreeing on one, else an error; a choice none of whose targets is in the APL is no setting, one
+--    found in part an error) is the harness's; the entry's `default` the game's, the header saying both when they
+--    differ (`default <v> in game, <pin> in the harness.`, the harness setup sets the pin's). Rule 1's exclusive guard
+--    never joins two candidate lines of one choice (only one is live: each needs its own aura's guard alone).
 -- 14b. A `sequence` (wowsims: its members in order, each once, once per reset; design §3a) is a stepped window `<w>`
 --    (the snake of its name) whose steps are its cast members: one line a cast, `<key>,if=window.<w>.next.<key>`, its
 --    own condition after, consecutive equal lines once. A distance-only waitUntil member is the next cast's range gate,
@@ -669,6 +681,7 @@ function M.context(set, r, log, player, encounter, tank)
         extra = r.extra or {},
         settings = r.settings or {},
         variables = r.variables or {}, -- rule 26: { [wowsims constant's name] = setting key }
+        choices = r.choices or {}, -- rule 27: the class declaration's choice settings
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
@@ -1450,8 +1463,8 @@ local function value(c, n, pct)
             c.known[M.KNOWN[k]] = true
         end
         return k == "remainingTime" and remaining(c) or M.VALUES[k], false
-    elseif k == "variableRef" and c.settingVars[v.name] then -- rule 26
-        return "settings." .. c.settingVars[v.name], false
+    elseif k == "variableRef" and c.settingVars[v.name] then -- rules 26, 27
+        return c.settingVars[v.name], false
     elseif k == "variableRef" then
         local n0, outer = c.movedN or 0, c.varName
         c.varName = v.name
@@ -1980,6 +1993,9 @@ local function bool(c, n)
         end
         unsupported("isExecutePhase " .. tostring(v.threshold))
     elseif k == "actionGroupUsed" then
+        if c.shownBy[v.name] then -- rule 27: the choice that shows its references
+            return c.shownBy[v.name], nil, false
+        end
         if c.toggles[v.name] then
             return "settings." .. c.toggles[v.name], nil, false
         end
@@ -2006,8 +2022,8 @@ local function bool(c, n)
             x = "(" .. x .. ")"
         end
         return "(window." .. w .. ".up&window." .. w .. ".elapsed" .. op .. x .. ")", nil, u
-    elseif k == "variableRef" and c.settingVars[v.name] then -- rule 26
-        return "settings." .. c.settingVars[v.name], nil, false
+    elseif k == "variableRef" and c.settingVars[v.name] then -- rules 26, 27
+        return c.settingVars[v.name], nil, false
     elseif k == "variableRef" then
         local n0, outer = c.movedN or 0, c.varName
         c.varName = v.name
@@ -2846,6 +2862,10 @@ function guard(c, name, out, origin, omitted)
             local parts = { "!" .. r.unit .. "." .. x .. ".up" }
             for j = i + 1, later[i] and 0 or #out do
                 local y, s = keys[j], eff[j]
+                local one = b:match("settings%.([%w_]+)!?='") -- rule 27: two candidates of one choice never meet
+                if one and one == out[j]:match("settings%.([%w_]+)!?='") then
+                    y = nil
+                end
                 if y and y ~= x and s.unit == r.unit and (r.removes[y] or s.removes[x]) then
                     local k = knownTest(c, y) -- rule 6: another ability's aura, read only once it is learned
                     parts[#parts + 1], later[j] = "(!" .. k .. "|!" .. s.unit .. "." .. y .. ".up)", true
@@ -3402,6 +3422,141 @@ local function rewrite(c, lists, byName, origin, pre, omitted)
     return header
 end
 
+-- Rule 27: choice setting `ch` of the class declaration applied to `rotation` (its references shown, constants read and
+-- group casts replaced under the value's term, in place); returns its header entry { key, default text, source }, or
+-- nil when none of its targets is in this APL. The request's value (the one value every target agrees with) is the
+-- harness's; `ch.default` the game's.
+local function choice(c, rotation, ch)
+    local values = ch.values or { true, false }
+    local key = ch.key
+    local function set(x)
+        local s = {}
+        for _, v in ipairs(x == true and { true } or x) do
+            s[v] = true
+        end
+        return s
+    end
+    local function term(x)
+        local s = set(x)
+        if not ch.values then
+            return s[true] and ("settings." .. key) or ("!settings." .. key)
+        end
+        local yes, no = {}, {}
+        for _, v in ipairs(values) do
+            local t = s[v] and yes or no
+            t[#t + 1] = ("settings.%s%s'%s'"):format(key, s[v] and "=" or "!=", v)
+        end
+        if #yes == 1 or #no == 1 then
+            return #yes == 1 and yes[1] or no[1]
+        end
+        return "(" .. table.concat(yes, "|") .. ")"
+    end
+    local groups, refs = {}, {}
+    for _, g in ipairs(rotation.groups or {}) do
+        groups[g.name] = g
+    end
+    for _, e in ipairs(rotation.priorityList or {}) do
+        local g = e.action and e.action.groupReference
+        if g then
+            refs[g.groupName] = refs[g.groupName] or {}
+            table.insert(refs[g.groupName], e)
+        end
+    end
+    local targets, found = {}, {}
+    for name in pairs(ch.reads or {}) do
+        targets[#targets + 1], found[#targets + 1] = name, (c.vars[name] or {}).const ~= nil
+    end
+    for name in pairs(ch.shows or {}) do
+        targets[#targets + 1], found[#targets + 1] = name, refs[name] ~= nil
+    end
+    for name in pairs(ch.casts or {}) do
+        targets[#targets + 1], found[#targets + 1] = name, groups[name] ~= nil
+    end
+    local any = false
+    for _, f in ipairs(found) do
+        any = any or f
+    end
+    if not any then
+        return nil
+    end
+    for i, f in ipairs(found) do
+        if not f then
+            error(("rule 27: %s: %s is not in this APL"):format(key, targets[i]), 0)
+        end
+    end
+    local pin = set(values) -- the values the request agrees with
+    local function agree(x, on)
+        local s = set(x)
+        for _, v in ipairs(values) do
+            if (s[v] == true) ~= on then
+                pin[v] = nil
+            end
+        end
+    end
+    for name, x in pairs(ch.reads or {}) do
+        local raw = c.vars[name].const.val
+        if raw ~= "true" and raw ~= "false" then
+            error(("rule 27: %s: %s is not a boolean constant"):format(key, name), 0)
+        end
+        agree(x, raw == "true")
+        c.settingVars[name] = term(x)
+    end
+    for name, x in pairs(ch.shows or {}) do
+        local syn = "\0rule 27 " .. name
+        c.settingVars[syn], c.shownBy[name] = term(x), term(x)
+        for _, e in ipairs(refs[name]) do
+            agree(x, not e.hide)
+            e.hide = nil
+            local ref = { variableRef = { name = syn } }
+            e.action.condition = e.action.condition and { ["and"] = { vals = { ref, e.action.condition } } } or ref
+        end
+    end
+    for name, spells in pairs(ch.casts or {}) do
+        local g = groups[name]
+        local a = #(g.actions or {}) == 1 and g.actions[1].action.castSpell
+        local id = a and a.spellId and a.spellId.spellId
+        if not id then
+            error(("rule 27: %s: group %s is not one cast"):format(key, name), 0)
+        end
+        local is = {}
+        for _, v in ipairs(values) do
+            is[#is + 1] = spells[v] == id and v or nil
+        end
+        agree(is, true)
+        -- wowsims's castGroup: the group is the chosen spell's cast alone (Ret spec.ts), one line a value here
+        local actions = {}
+        for _, v in ipairs(values) do
+            if spells[v] then
+                local syn = "\0rule 27 " .. key .. "=" .. tostring(v)
+                c.settingVars[syn] = term({ v })
+                actions[#actions + 1] = {
+                    action = {
+                        castSpell = { spellId = { spellId = spells[v] } },
+                        condition = { variableRef = { name = syn } },
+                    },
+                }
+            end
+        end
+        g.actions = actions
+    end
+    local p = {}
+    for _, v in ipairs(values) do
+        p[#p + 1] = pin[v] and v or nil
+    end
+    if #p ~= 1 then
+        error(("rule 27: %s: the request agrees with %d values"):format(key, #p), 0)
+    end
+    local default = ch.default
+    if default == nil then
+        default = p[1]
+    end
+    return {
+        key,
+        default == p[1] and default or (tostring(default) .. " in game, " .. tostring(p[1]) .. " in the harness"),
+        ch.values and ("choice: " .. table.concat(values, ", ")) or "group toggle",
+    }
+end
+
 --- The SimC text of `rotation` (a wowsims APL table) under context `c`, the omitted entries
 --- ({ "<list> #<n>: <why>" }) and the settings an emitted line reads ({ { setting key, default, source } }: the APL's
 --- ON/OFF groups in its order, then the recipe's `settings` by key).
@@ -3415,7 +3570,8 @@ function M.translate(rotation, c)
     c.seqSize = {} -- rules 14, 14b (recipe `sequences`): [name] = its member count, the lines joined into its line
     c.conditioned = {} -- rule 7: the recipe's condition keys a line took
     c.keyUsed = {} -- CN12: "<field>:<key>" of each recipe guard, requires and windowVars key a line took
-    c.settingVars = {} -- rule 26: { [variable name] = setting key }, of the constants the class declares
+    c.settingVars = {} -- rules 26, 27: { [variable name] = the text it reads as }
+    c.shownBy = {} -- rule 27: { [group name] = the term its references are shown under }
     for _, v in ipairs(rotation.valueVariables or {}) do
         c.vars[v.name] = v.value
     end
@@ -3423,7 +3579,7 @@ function M.translate(rotation, c)
     for name, key in pairs(c.variables) do
         local n = c.vars[name]
         if n and n.const and n.const.val then -- a variable another build derives (Doom tick) stays the APL's
-            c.settingVars[name] = key
+            c.settingVars[name] = "settings." .. key
             local raw, v = n.const.val, nil
             if raw == "true" or raw == "false" then
                 v = raw == "true"
@@ -3432,6 +3588,9 @@ function M.translate(rotation, c)
             end
             declared[#declared + 1] = { key, v, "wowsims variable: " .. name }
         end
+    end
+    for _, ch in ipairs(c.choices) do
+        declared[#declared + 1] = choice(c, rotation, ch)
     end
     table.sort(declared, function(a, b)
         return a[1] < b[1]
@@ -4020,6 +4179,7 @@ function M.render(spec, ex)
     local json = require("dkjson")
     local r = ex.recipe(spec)
     r.variables = r.variables or require("tools.wowsims.settings").variables(r.class) -- rule 26
+    r.choices = r.choices or require("tools.wowsims.settings").choices(r.class) -- rule 27
     local f = assert(io.open(ex.OUT .. spec .. ".json", "rb"))
     local req = json.decode(f:read("*a"))
     f:close()

@@ -43,6 +43,18 @@ function M.variables(class)
     return out
 end
 
+--- The rule 27 choice settings of class `class`'s declaration (the translator's): each entry with `values`, `shows`,
+--- `reads` or `casts` (tools/wowsims/apl.lua's `choice`).
+function M.choices(class)
+    local out = {}
+    for _, s in ipairs((M.declaration(class) or {}).settings or {}) do
+        if s.values or s.shows or s.reads or s.casts then
+            out[#out + 1] = s
+        end
+    end
+    return out
+end
+
 --- The class's built-in priorities in manifest order: { { name, spec, id, headers = { [key] = default } } }.
 function M.packs(class)
     local C = Class(class)
@@ -58,6 +70,7 @@ function M.packs(class)
         for line in slurp("src/Hekili_" .. C .. "/APLs/" .. name .. ".simc"):gmatch("[^\n]+") do
             local key, v = line:match("^# Setting ([%w_]+) %b(), default (.-)%.$")
             if key then
+                v = v:match("^(%S+) in game") or v -- the game's value (the harness's may follow)
                 h[key] = v == "true" or (v ~= "false" and (tonumber(v) or v))
             end
         end
@@ -94,6 +107,20 @@ local function lit(v)
         return ("%q"):format(v)
     end
     return tostring(v)
+end
+
+-- `o` gains field `name` = a table of `entries`, on one line when it fits stylua's column width
+local function table_(o, name, entries)
+    local one = "    " .. name .. " = { " .. table.concat(entries, ", ") .. " },"
+    if #one <= 120 then
+        o[#o + 1] = one
+        return
+    end
+    o[#o + 1] = "    " .. name .. " = {"
+    for _, x in ipairs(entries) do
+        o[#o + 1] = "        " .. x .. ","
+    end
+    o[#o + 1] = "    },"
 end
 
 local function L(s)
@@ -171,10 +198,28 @@ function M.block(class)
         end
         for _, g in ipairs(groups) do
             local o = {}
-            local kind = type(g.default) == "boolean" and "toggle" or "range"
+            local kind = s.values and "select" or type(g.default) == "boolean" and "toggle" or "range"
             o[#o + 1] = ('    type = "%s",'):format(kind)
             o[#o + 1] = "    name = " .. L(s.name) .. ","
             o[#o + 1] = "    desc = " .. L(s.desc) .. ","
+            if kind == "select" then -- a choice: its labels, their order, and the ability each value casts (its icon)
+                local labels, order, spells = {}, {}, {}
+                for _, v in ipairs(s.values) do
+                    labels[#labels + 1] = ("%s = %s"):format(
+                        v,
+                        L(assert(s.labels and s.labels[v], s.key .. ": no label " .. v))
+                    )
+                    order[#order + 1] = ("%q"):format(v)
+                    if s.spells and s.spells[v] then
+                        spells[#spells + 1] = ("%s = %q"):format(v, s.spells[v])
+                    end
+                end
+                table_(o, "values", labels)
+                table_(o, "sorting", order)
+                if #spells > 0 then
+                    table_(o, "spells", spells)
+                end
+            end
             if kind == "range" then
                 o[#o + 1] = ("    min = %s,"):format(lit(assert(s.min, s.key .. ": no min")))
                 o[#o + 1] = ("    max = %s,"):format(lit(assert(s.max, s.key .. ": no max")))

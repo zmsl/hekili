@@ -101,7 +101,8 @@ return {
             .. "&cooldown.overpower.remains<buff.overpower_ready.remains)",
     },
     leveling = {
-        "sunder_armor,if=!action.bloodthirst.known&debuff.sunder_armor.stack<5",
+        -- the Sunder Armor choice (rule 27) holds this one too: None never shows Sunder
+        "sunder_armor,if=settings.sunder_armor!='none'&!action.bloodthirst.known&debuff.sunder_armor.stack<5",
     },
     -- extra (content outside wowsims's model): Victory Rush; wowsims never goes mob to mob, so its kill window never
     -- opens there. The user's ruling (2026-10-21): "just above bloodthirst (since it's a mini bloodthirst)". The bare

@@ -11,7 +11,7 @@ local P = ns.SettingsPage or {}
 ns.SettingsPage = P
 
 local format, find, sub, concat = string.format, string.find, string.sub, table.concat
-local type, ipairs, tostring, error = type, ipairs, tostring, error
+local type, ipairs, pairs, tostring, error = type, ipairs, pairs, tostring, error
 
 P.PAGE_WIDTH = 760 -- the page's maximum content width (review L1): cards never stretch across a wide window
 P.COLUMNS = 2 -- every card's fixed column count (review L1: never "as many as fit")
@@ -38,6 +38,19 @@ function P.Mark(label, a)
         return label
     end
     return sub(label, 1, s - 1) .. mark .. sub(label, e + 1)
+end
+
+-- a choice's entries, each value its registration's `spells` names drawn as that ability's icon + name (a copy)
+local function marked(values, spells, ctx)
+    if not spells then
+        return values
+    end
+    local out = {}
+    for v, label in pairs(values) do
+        local a = spells[v] and ctx.abilities[spells[v]]
+        out[v] = a and P.Mark(a.name, a) or label
+    end
+    return out
 end
 
 --- collect: the spec's own Potion choice (ctx.potion), then each registration, as a field node.
@@ -70,7 +83,8 @@ function P.Collect(entries, ctx)
             max = o.max,
             step = o.step,
             unit = e.unit,
-            list = kind == "choice" and call(o.values) or nil,
+            list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
+            order = kind == "choice" and o.sorting or nil,
             section = e.section,
             advanced = e.advanced or nil,
             common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)

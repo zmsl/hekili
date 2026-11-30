@@ -215,6 +215,27 @@ describe("the settings page controllers", function()
         assert.is_true(s[7].advanced)
     end)
 
+    -- lane SET-D2: a choice's entries carry their ability's icon + name (the registration's `spells`), in its order
+    it("marks a choice's entries from its spells field, in its sorting order", function()
+        local e = {
+            {
+                name = "assigned_judgement",
+                default = "none",
+                spells = { crusader = "barkskin" },
+                info = {
+                    type = "select",
+                    name = "Assigned judgement",
+                    values = { none = "None", crusader = "Seal of the Crusader" },
+                    sorting = { "none", "crusader" },
+                },
+            },
+        }
+        local s = P.Collect(e, ctx())
+        assert.are.same({ none = "None", crusader = "{spell:22812}" }, s[2].list)
+        assert.are.same({ "none", "crusader" }, s[2].order)
+        assert.are.same({ none = "None", crusader = "Seal of the Crusader" }, e[1].info.values) -- the option is untouched
+    end)
+
     it("refuses a registration it has no field for", function()
         local e = { { name = "odd", default = "", info = { type = "input", name = "Odd" } } }
         assert.has_error(function()
