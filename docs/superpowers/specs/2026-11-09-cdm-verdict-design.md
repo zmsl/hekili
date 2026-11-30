@@ -107,23 +107,34 @@ verdict finds the record closed and does nothing (§2.3 keys on the record's app
   Flush, polls, fold in log order, so our recast's cast event, logged before the poll staged the close, folds first:
   without the name the close took down the NEW, landed application and the light then filed a strike (review M1; W0 is
   the Cat and Rogue GCD, and "it dodged, press it again" is the normal reaction).
-  A verdict is counted when its close folds, not when it is staged: the fold calls `I.AuraVerdictClosed(k, t)`
+  A verdict is counted when its close folds, not when it is staged: the fold calls `I.AuraVerdictClosed(k, t, ap, ser)`
   (`Sources/Auras.lua`), which sets `verdictAt[k] = t`, `verdictN[k] += 1`, drops `lastE/lastSt/longE` (§2.6) and feeds
   the silent count (§2.5). A dropped close counts nothing and leaves no strike window: the recast is a new application
   with its own W (amended 2026-11-10 after the Fable 5.2 review, M1).
   No ticket change (brief-1 M1/N3: tickets expire on their own). The close label stays `expired`.
   Refund (L1029, owner 2026-11-14, reverses L318(3); amended): when the close folds, a target record our cast wrote
-  (`ours[k] == BY_CAST`, `oursAp[k]` the application judged) that never read UP since that write (`upAt[k] < applied`)
-  is that cast's miss: `I.AuraVerdictClosed(k, t, applied)` calls Families/Now.lua's `I.VerdictRefund`, which gives the
-  cast's `refundOnAvoid` share of what it paid through the avoid's own `I.Refund`. Now.lua keeps, per target aura, the
-  refundable cast whose own `now` wrote the record (ability, success time, paid, applied, the slot's spend and raise
-  serials). Exactly once: an avoid or a hand-back of the cast (`Obs.Avoided`) refunded first clears it; the verdict's
+  (`ours[k] == BY_CAST`, `oursSer[k]` the application judged) is that cast's miss unless it landed since the cast:
+  `I.LandedSince(k, castT)` (Sources/Auras.lua, lane R13), true when the item turned UP (from dark or UNKNOWN) at or
+  after the cast. It is latched (the router's `fact.t` moves only on a change to UP, so a light that came and went
+  still proves the landing) and counted from the cast, not the modelled landing (a light can come before a
+  projectile's worst-case travel). A light already on at the cast (a refresh into a lit item, the old application's
+  lag) proves nothing. `I.AuraVerdictClosed(k, t, ap, ser)` calls Families/Now.lua's `I.VerdictRefund`, which gives
+  the cast's `refundOnAvoid` share of what it paid through the avoid's own `I.Refund`. Now.lua keeps, per target aura,
+  the refundable cast whose own `now` wrote the record (ability, success time, paid, the slot's spend and raise
+  serials, the record's application serial; no applied time). Exactly once: an avoid or a hand-back of the cast (`Obs.Avoided`) refunded first clears it; the verdict's
   refund clears every record of that cast and consumes the latest-cast undo when it still names it, so a later avoid
   undoes and refunds nothing. Past another spend since the cast, an answer since the cast that raised the slot held the
-  refund (`I.Refund`'s `held`: lo and est stay). Landed: an UP read since the write of ANY target record the cast wrote
-  (`I.VerdictLit`, at every UP: the polls run before the fold) clears the cast's memory on all of them, so a cast whose
-  one debuff lights and whose other never does (a stun and a bleed) is not refunded; the error is a refresh into a
-  still-lit item (the old application's light reads UP), whose miss is not refunded. A deflected or evaded cast
+  refund (`I.Refund`'s `held`: lo and est stay). Landed: a light since the cast (`I.LandedSince`) of ANY target record
+  the cast wrote (`I.VerdictLit`, at every UP: the polls run before the fold) clears the cast's memory on all of them,
+  so a cast whose one debuff lights and whose other never does (a stun and a bleed) is not refunded. A refresh into a
+  still-lit item that missed with no row is refunded once the old light goes dark inside REFRESH_LAG and stays dark W.
+  Exposure (owner-approved, lane R13 axis a): a refresh that LANDED and whose debuff is then removed inside
+  REFRESH_LAG (before Hekili next reads it lit, normally within 0.35 s) reads the same and is refunded, so est and lo
+  sit over the truth by the share until the next re-pin: a plain read or a band stamp at once, else (the pool secret,
+  no band) the next cost crossing, which sets lo to the cost; a short answer only trims lo to the cost line
+  (now_spec "axis a's exposure"). Limit: a refresh that missed with no row and whose old light goes dark past
+  REFRESH_LAG is closed by rule 1, which has no refund hook, so its cost stays spent (est and lo low, the safe side).
+  A deflected or evaded cast
   (`Obs.Avoided` DEFLECT/EVADE, which the avoid path refunds nothing) clears it too. Limit (owner, L1096, accepted): a cast that
   lands on a target immune to its own debuff reads as a miss and is refunded; it is bounded: two unlit verdicts
   suspend the item's proof until it lights again, so at most about two wrong refunds per item per immune target.
