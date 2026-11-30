@@ -102,6 +102,7 @@ return {
     ["Game/State/Families/Totems.lua: rec"] = BASE,
     ["Game/State/Families/Windows.lua: NONE"] = BASE,
     ["Game/State/ObsLog.lua: ObsLog"] = BASE,
+    ["Game/State/Sources/Auras.lua: AGAIN"] = "the pack's per-aura `reapplies`, rewritten at each build like FAM (L451)",
     ["Game/State/Sources/Auras.lua: DUR"] = BASE,
     ["Game/State/Sources/Auras.lua: FAM"] = BASE,
     ["Game/State/Sources/Auras.lua: KEY"] = BASE,

@@ -608,6 +608,7 @@ spec:RegisterAuras({
         duration = 6,
         tick_time = 1,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerBloodCraze: a crit or big hit taken
     },
     bloodrage = {
         id = 29131,
@@ -650,6 +651,7 @@ spec:RegisterAuras({
         copy = { 23256, 412609 }, -- 412609: the CDM item's spell
         duration = 12,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_arms.go registerDeepWounds: any physical crit
     },
     defensive_stance = {
         id = 71,
@@ -673,6 +675,7 @@ spec:RegisterAuras({
         copy = { 14201, 14202, 14203, 14204 },
         duration = 12,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerEnrage: a roll on damage taken
     },
     -- A rogue's armor debuff; the Sunder Armor condition skips a target that has it.
     expose_armor = {
@@ -686,6 +689,7 @@ spec:RegisterAuras({
         copy = { 12967, 12968, 12969, 12970 },
         duration = 15,
         max_stack = 3,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerFlurry: any melee crit
     },
     -- Gore Drinker's heal buff (the talent's trigger): 3 charges, 8 s, from the five abilities the tooltip names.
     gore_drinker = {
@@ -709,6 +713,7 @@ spec:RegisterAuras({
         id = 23694,
         duration = 5,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_arms.go registerImprovedHamstring: a roll on Hamstring
     },
     -- a priest's armor buff on us (rage from damage taken: ARMOR_BUFFS); the one Forever ID (DB2), 15 s
     inspiration = {
@@ -749,6 +754,7 @@ spec:RegisterAuras({
     -- Forever's Overpower window: a 5 s player aura (DB2 1282733, "Overpower"), unseen in combat (checkpoint Q6: the
     -- aura walk raises). Modelled as Classic did, from the dodge in the combat log (reset_precast).
     overpower_ready = {
+        reapplies = true, -- L451: it comes back on its own
         id = 1282733,
         duration = 5,
         max_stack = 1,
@@ -757,6 +763,7 @@ spec:RegisterAuras({
     -- the plain usability read observes. Declared for the CDM mapping only: never applied. The 5 s is unsourced:
     -- it matches the Overpower window 1282733 (1289681 is not in the pin's spell data).
     bloodthrill = {
+        reapplies = true, -- L451: it comes back on its own
         id = 1289681,
         duration = 5,
         max_stack = 1,
@@ -792,6 +799,7 @@ spec:RegisterAuras({
     },
     -- Revenge's window from the block, dodge or parry on us in the combat log, while Revenge is usable (reset_precast).
     revenge_usable = {
+        reapplies = true, -- L451: it comes back on its own
         id = 5302, -- Defensive State, wowsims G/revenge.go:19-26: the same 5 s window
         duration = 5,
         max_stack = 1,
@@ -799,6 +807,7 @@ spec:RegisterAuras({
     -- Victory Rush's window: 20 s from a kill that yields XP or honor (DB2 402974's PROC_FLAG_KILL triggers 402975).
     -- Timed from the plain usability flip (reset_precast), as the aura walk is secret in combat.
     victorious = {
+        reapplies = true, -- L451: it comes back on its own
         id = 402975,
         duration = 20,
         max_stack = 1,

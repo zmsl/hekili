@@ -143,6 +143,17 @@ I.presenceVerdict, I.presenceStrike = verdictN, strikeN -- the harness's names (
 -- strikes as a one-aura item's does (cdm-verdict §2.7).
 local lateTo = {}
 I.auraLateTo = lateTo
+-- L451: a light past LATE within STRIKE_WIN of a verdict that is the aura's own re-application is no strike (the
+-- refund take-back stands: a client fact after the verdict may be our cast landing late, L1029). (A) AGAIN[j]: the pack
+-- declares the aura `reapplies` (it comes back on its own). (D) a flip: a client fact (the overlay glow while the walk
+-- is not plain, a complete walk under its trust rule) showed it gone after the verdict, then back, folded in a drain
+-- before the light's. By key, while a strike window is open (verdictAt), reset at the verdict's fold: goneD the drain
+-- serial folding the latest gone, backD the first back after it. spare[k] 1: the light pending a strike is the
+-- aura's own (decided at the light). drains counts the drains (poll 10); foldD the serial a walk inside poll 10 gets
+-- (an event's walk folds at the next drain: drains + 1). A level-triggered glow or walk of an aura up throughout (a
+-- wrong verdict) never shows it gone: no flip, the strike stands.
+local AGAIN, goneD, backD, spare = {}, {}, {}, {}
+local drains, foldD = 0, nil
 local FAM = {} -- aura index -> the pack's family name (compared, never interpreted), false none
 -- The verdict's deadline (cdm-facts item 2, L1764): poll 15 judges only in a drain and a drain runs only in a Hekili
 -- update, so with no update at the deadline the close waited for the next one (live: the next cast's, rake-miss
@@ -187,7 +198,7 @@ for _, a in ipairs({ emcN, emcSum, emcLast, cyN, cySum, cyObs, cyMod, verdictN, 
     I.Scope(a, 0, B, P)
 end
 I.Scope(W, W0, B)
-for _, a in ipairs({ cyT, verdictAt, strikePend, refPend, lateTo }) do
+for _, a in ipairs({ cyT, verdictAt, strikePend, refPend, lateTo, goneD, backD, spare }) do
     I.Scope(a, 0, B, P, TG)
 end
 I.Scope(dueAt, 0, B, TG)
@@ -243,6 +254,7 @@ I.OnBuild(function(def)
     for j = 1, U.nAura do
         KEY[j] = tostring(def.auras[j].key)
         FAM[j] = type(def.auras[j].family) == "string" and def.auras[j].family
+        AGAIN[j] = rawget(def.auras[j], "reapplies") == true
         local d = rawget(def.auras[j], "duration")
         DUR[j], floor[j] = type(d) == "number" and d or -1, 0
         I.Reset(B, j)
@@ -268,10 +280,22 @@ local function foldSer(u, j)
     return U.exp0[u][j] > 0 and U.ser[u][j] or -1
 end
 
+-- (L451 D) A client fact folded at drain serial d showed record k's aura up or gone: stamped only in a strike window.
+local function flip(k, up, d)
+    if verdictAt[k] == 0 then
+        return
+    elseif not up then
+        goneD[k] = d
+    elseif backD[k] <= goneD[k] then
+        backD[k] = d
+    end
+end
+
 -- One unit's walk at t; returns whether it completed. Allocates nothing (the client allocates its aura tables).
 local function walk(api, u, unit, t)
     local U = I.auras
     serial = serial + 1
+    local d = foldD or drains + 1
     local complete = true
     local count = exiting and u <= 2 and not I.inCombat
     for f = 1, #FILTERS do
@@ -321,6 +345,9 @@ local function walk(api, u, unit, t)
                         exitFix[(u - 1) * I.AURA_UNIT + j] = 1
                     end
                     local k = (u - 1) * I.AURA_UNIT + j
+                    if u <= 2 then
+                        flip(k, true, d)
+                    end
                     if u <= 2 and not I.inCombat then -- rule 2.5.1: its source says whose it is (out of combat only)
                         local src = Plain(api, data.sourceUnit)
                         if src == "player" or src == "pet" then
@@ -351,15 +378,19 @@ local function walk(api, u, unit, t)
         for j = 1, U.nAura do
             -- a form or stealth aura is left to its reads (Sources/Forms.lua), a weapon enchant to Sources/Enchants.lua
             if
-                e[j] > 0
-                and found[u][j] ~= serial
+                found[u][j] ~= serial
                 and (not I.inCombat or seen[u][j])
                 and not (u == 1 and (I.formAura[j] or I.enchantAura[j]))
             then
-                if count and exitFix[(u - 1) * I.AURA_UNIT + j] == 0 and e[j] > t then -- lapsed by time: no change
-                    exitFix[(u - 1) * I.AURA_UNIT + j] = 1
+                if u <= 2 then
+                    flip((u - 1) * I.AURA_UNIT + j, false, d) -- (L451) gone, the record down or up
                 end
-                Direct(Obs.Read, t, (u - 1) * I.AURA_UNIT + j, 0, ReadOf.Aura)
+                if e[j] > 0 then
+                    if count and exitFix[(u - 1) * I.AURA_UNIT + j] == 0 and e[j] > t then -- lapsed by time: no change
+                        exitFix[(u - 1) * I.AURA_UNIT + j] = 1
+                    end
+                    Direct(Obs.Read, t, (u - 1) * I.AURA_UNIT + j, 0, ReadOf.Aura)
+                end
             end
         end
     end
@@ -399,13 +430,16 @@ end)
 -- Poll 10 (after the form read, 9, so a walk's form-aura skip sees this frame's form): once combat has ended, walk the
 -- player and an existing target again; retried each poll until the player walk completes.
 S.Poll(10, function(api, t)
+    drains = drains + 1 -- (L451) the first of this file's polls: one per drain
     if not pending or I.inCombat or not I.built then
         return
     end
+    foldD = drains -- these walks fold in this drain
     pending = not walk(api, 1, "player", t)
     if I.auras.n >= 2 and Plain(api, api.UnitExists("target")) == true then
         walk(api, 2, "target", t)
     end
+    foldD = nil
     exiting = exiting and pending
 end)
 
@@ -422,6 +456,9 @@ S.Poll(11, function(api, t)
         local on = nil
         if ok then
             on = Plain(api, raw)
+        end
+        if not playerPlain and (on == true or on == false) then
+            flip(j, on, drains) -- (L451) the glow's fact, the record down or up
         end
         if on == true and not playerPlain and e[j] <= t then
             Direct(Obs.Read, t, j, -1, ReadOf.Aura)
@@ -592,6 +629,8 @@ local function apply(j, u, up, t, edge)
     if up and verdictAt[k] > 0 and strikePend[k] == 0 then -- a light after a verdict (cdm-verdict §2.5)
         if t - verdictAt[k] <= STRIKE_WIN then
             strikePend[k] = t -- judged at the next poll, once this drain's fold wrote any recast of ours (review M2)
+            -- (L451) the aura's own: declared, or a flip folded before this drain (a light's drain fact never counts)
+            spare[k] = (AGAIN[j] or goneD[k] > 0 and backD[k] > goneD[k] and backD[k] < drains) and 1 or 0
         else
             verdictAt[k] = 0
         end
@@ -716,10 +755,12 @@ local function verdict(j, u, k, a, t, F)
         -- that drain) is a new cast too; the judged application is at least W older than verdictAt, never equal
         if not (ours[k] == BY_CAST and oursAp[k] >= verdictAt[k]) then
             if strikePend[k] - verdictAt[k] > LATE then
-                strikeN[k] = strikeN[k] + 1
-                local P = I.presence
-                if P.Strike then
-                    P.Strike(j, u)
+                if spare[k] == 0 then -- (L451) the aura's own light strikes nothing; the take-back below stands
+                    strikeN[k] = strikeN[k] + 1
+                    local P = I.presence
+                    if P.Strike then
+                        P.Strike(j, u)
+                    end
                 end
             else
                 lateN[k] = lateN[k] + 1 -- (L1781 M-b) a late light: the close undone, no strike
@@ -770,6 +811,7 @@ end
 --- gives no refund. Allocates nothing.
 function I.AuraVerdictClosed(k, t, ap, ser)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
+    goneD[k], backD[k] = 0, 0 -- (L451) a flip counts only from here
     I.Fact() -- the verdict (lane R14, Pr-5)
     closeRecord(k)
     if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and I.VerdictRefund then

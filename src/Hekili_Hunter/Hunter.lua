@@ -450,22 +450,22 @@ spec:RegisterAuras({
     -- Aspect of the Cheetah (5118; no APL casts it: for display and custom priorities) and the Dazed it proc'd when
     -- struck (15571: 4 s, -70% speed), and the set's hidden auras (tracked so set_bonus reads them).
     aspect_of_the_cheetah = { id = 5118, duration = 3600, max_stack = 1 },
-    dazed = { id = 15571, duration = 4, max_stack = 1 },
+    dazed = { id = 15571, duration = 4, max_stack = 1, reapplies = true },
     cryptstalker_2pc = { id = 28755, duration = 3600, max_stack = 1 },
     cryptstalker_8pc = { id = 28751, duration = 3600, max_stack = 1 },
     -- Aspect of the Hawk's proc (Deadly Aspects) on an Auto Shot: +30% ranged haste.
-    quick_shots = { id = 6150, duration = 12, max_stack = 1 },
+    quick_shots = { id = 6150, duration = 12, max_stack = 1, reapplies = true },
     -- Resourcefulness (talent 440529): a melee or ranged ability's crit gives +50% Spirit regen while casting (the mana
     -- entry; opened at 2/2 by the abilities' `onCrit`). Rapid Recuperation (talent 1223987): 25/50% by rank at a Serpent
     -- Sting (its `now`), or 50/100% spending Rapid Killing (unmodelled: the mana entry's note).
-    resourcefulness = { id = 1242688, duration = 30, max_stack = 1 },
+    resourcefulness = { id = 1242688, duration = 30, max_stack = 1, reapplies = true },
     rapid_recuperation = { id = 1242512, duration = 15, max_stack = 1 },
     -- Rapid Killing's buff (415407, a kill proc: +20% on the next Shot, 20 s, one charge), Sniper Shot's (1310786: 10 s,
     -- three charges, +10 yd range on the Shots), Expose Prey's Mongoose Bite window (1310726: 10 s, one charge), Strider
     -- Kick's speed (1317257, 3 s), Lacerating Strikes' bleed and Immolation Trap's burn (target debuffs, from our casts):
     -- registered as the pin states them (wowsims sim/hunter). The kick's speed (Survival Melee's run out for the Sting
     -- reads it), the bleed and the burn have handlers; the rest no list reads.
-    rapid_killing = { id = 415407, duration = 20, max_stack = 1 },
+    rapid_killing = { id = 415407, duration = 20, max_stack = 1, reapplies = true },
     sniper_shot = { id = 1310786, copy = { 1310687, 1310785 }, duration = 10, max_stack = 3 }, -- the Cooldown Manager links all three
     expose_prey = { id = 1310726, duration = 10, max_stack = 1 },
     strider_kick = { id = 1317257, duration = 3, max_stack = 1 },
@@ -492,14 +492,15 @@ spec:RegisterAuras({
     deterrence = { id = 19263, duration = 10, max_stack = 1 },
     entrapment = { id = 19185, duration = 4, max_stack = 1 },
     improved_concussive_shot = { id = 1324511, duration = 3, max_stack = 1 },
-    frenzy = { id = 19621, duration = 8, max_stack = 1 }, -- the pet's haste
+    -- the pet's haste; L451: wowsims ab0f00e4fc talents_beast_mastery.go registerFrenzy: the pet's crit
+    frenzy = { id = 19621, duration = 8, max_stack = 1, reapplies = true },
     trueshot_aura = { id = 1299346, copy = rest(TRUESHOT_AURA), duration = 1800, max_stack = 1 },
     aspect_of_the_monkey = { id = 13163, duration = 3600, max_stack = 1 },
     aspect_of_the_pack = { id = 13159, duration = 3600, max_stack = 1 },
     aspect_of_the_wild = { id = 20043, copy = { 20190 }, duration = 3600, max_stack = 1 },
     aspect_of_the_viper = { id = 415423, duration = 3600, max_stack = 1 },
     -- Mongoose Bite's window after we dodge (Defensive State, 5 s), timed from the plain usability flip (reset_precast).
-    defensive_state = { id = 5302, duration = 5, max_stack = 1 },
+    defensive_state = { id = 5302, duration = 5, max_stack = 1, reapplies = true },
     -- Raptor Strike queued on the next main-hand swing (C_Spell.IsCurrentSpell, applied in reset_precast).
     raptor_strike = {
         duration = function() -- until the swing that takes it (R13); out of combat no swing runs: a whole one

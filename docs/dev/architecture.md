@@ -504,6 +504,15 @@ member past its modelled duration. A plain
 direct read still wins: a form aura the shapeshift read owns is never judged by the Cooldown Manager. The family name
 is the pack's own; the core only compares it.
 
+**A light after a verdict that is the aura's own** (L451). A light within `STRIKE_WIN` and past `LATE` of a verdict,
+with no cast of ours since, strikes the item (two retire it for the map build) and takes the verdict's refund back
+(`Game/State/Sources/Auras.lua` verdict()). It strikes nothing, and still takes the refund back, when the aura came back
+on its own: the pack declares it `RegisterAura{ reapplies = true }` (a proc), or a client fact folded in a drain before
+the light's showed it gone after the verdict and then back (a flip: the overlay glow while the player walk is not
+plain, or a complete walk under its trust rule; per record, belief-internal, reset at the verdict's fold, decided at
+the light). A glow or walk of an aura up throughout (a wrong verdict) never shows it gone, so it strikes as before. A
+declared aura's wrong item is caught only by the silent-verdict suspension.
+
 **Cooldown Manager proof across sessions** (L1113-L1115). The verdict closes a record only through a proven item (one
 that lit for its aura). Each proven item that maps to one aura is saved at logout (and `/reload`) in the belief's own
 per-character saved global `HekiliCDMProof` (`Hekili.toc` `SavedVariablesPerCharacter`), with its aura key, the viewer
@@ -639,10 +648,14 @@ class token, a missing pack, a mismatch or a failed pack load keeps one notice, 
 
 **What bumps what.** A class release bumps `## Version` in its pack's TOC. `CONTENT_API` and every content TOC's
 `## X-Hekili-ContentAPI` change together, only when the content surface changes: the Register* API, `Hekili.Client`,
-or the environment names above (now 14: 10 added `Hekili:GetLocale` and the packs' `Locales/`, 11 the aura field
+or the environment names above (now 18: 10 added `Hekili:GetLocale` and the packs' `Locales/`, 11 the aura field
 `enchants`, 12 `kit:RegisterSelector`, 13 the `now` verb `removeStack`, the aura fields `consumeIcd` and `swingHaste`
 and the reaction outcome `land`, 14 the `now` names `instant`, `cast_start` and `target.health`, the ability fields
-`onLand` and `now_finish` and `spec:RegisterGcdMod`). `tests/Forever/content_spec.lua` checks the TOCs and the constant agree.
+`onLand` and `now_finish` and `spec:RegisterGcdMod`, 15 a cost modifier's `talent` and its per-rank `pct` /
+`flat`, 16 the ability fields `ranks` and `effect`, 17 the ability field `variantOf`, `Shared:RegisterSetting` and the
+HealthOption method, 18 `spec:RegisterTotemSlots` and a resource meta's `onTarget`, `rest` and `points`; the
+optional fields added without a bump are listed under each number in `Engine/Content.lua`).
+`tests/Forever/content_spec.lua` checks the TOCs and the constant agree.
 
 **Active spec.** The client reports one pseudo-spec per class, so the core picks the spec (`ns.PickSpec`,
 `Engine/Schema/Selectors.lua`; the tree arithmetic, ids, share keys and migration are `Engine/Schema/Trees.lua`'s) from

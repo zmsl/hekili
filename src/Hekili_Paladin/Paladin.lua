@@ -390,12 +390,12 @@ spec:RegisterAuras({
     seal_of_fury = { id = 1311649, copy = rest(SEAL_OF_FURY), duration = 30, max_stack = 1, family = "seals" },
     -- Unsealed Wrath's Echoes (hotfix 113554 rows: 15 s, 3 stacks): each landed white swing stores a stack of the
     -- active seal's; a swing under another seal spends them (the `unsealed_wrath` reaction, below).
-    echo_of_command = { id = 1311703, duration = 15, max_stack = 3 },
-    echo_of_righteousness = { id = 1311704, duration = 15, max_stack = 3 },
-    echo_of_fury = { id = 1311701, duration = 15, max_stack = 3 },
-    echo_of_justice = { id = 1311705, duration = 15, max_stack = 3 },
-    echo_of_light = { id = 1328198, duration = 15, max_stack = 3 },
-    echo_of_wisdom = { id = 1328206, duration = 15, max_stack = 3 },
+    echo_of_command = { id = 1311703, duration = 15, max_stack = 3, reapplies = true },
+    echo_of_righteousness = { id = 1311704, duration = 15, max_stack = 3, reapplies = true },
+    echo_of_fury = { id = 1311701, duration = 15, max_stack = 3, reapplies = true },
+    echo_of_justice = { id = 1311705, duration = 15, max_stack = 3, reapplies = true },
+    echo_of_light = { id = 1328198, duration = 15, max_stack = 3, reapplies = true },
+    echo_of_wisdom = { id = 1328206, duration = 15, max_stack = 3, reapplies = true },
     seal_of_justice = { id = 20164, duration = 30, max_stack = 1, family = "seals" },
     seal_of_light = { id = 20165, copy = rest(SEAL_OF_LIGHT), duration = 30, max_stack = 1, family = "seals" },
     seal_of_wisdom = { id = 20166, copy = rest(SEAL_OF_WISDOM), duration = 30, max_stack = 1, family = "seals" },
@@ -429,7 +429,7 @@ spec:RegisterAuras({
     judgement_of_justice = { id = 20184, duration = 10, max_stack = 1 },
     judgement_of_fury = { id = 20232, duration = 3, max_stack = 1 },
     -- Vindication's debuff on the target (B5, wowsims talents_retribution.go:82-121: -AP, 30 s, a proc: observed only).
-    vindication = { id = 440667, duration = 30, max_stack = 1 },
+    vindication = { id = 440667, duration = 30, max_stack = 1, reapplies = true },
 
     -- Templar's Bulwark's absorb (B2, 8 s) and the Forbearance it brings (60 s less Sacred Duty's 5 s a rank).
     templars_bulwark = { id = 1311015, duration = 8, max_stack = 1 },
@@ -437,16 +437,17 @@ spec:RegisterAuras({
 
     -- Own procs (B3; no priority reads them, the Cooldown Manager follows their presence): Vengeance 5 stacks 30 s, a
     -- landed crit; Redoubt 5 charges 10 s, one a block; Reckoning's stored extra attacks (4, until the next swing).
-    vengeance = { id = 20050, duration = 30, max_stack = 5 },
+    vengeance = { id = 20050, duration = 30, max_stack = 5, reapplies = true },
     -- (the Cooldown Manager's items link the talents' own IDs too: 20127, 20177)
     redoubt = {
+        reapplies = true, -- L451: it comes back on its own
         id = 20128,
         copy = { 20127 },
         duration = 10,
         max_stack = 5,
         consumedBy = { BLOCK = true, BLOCKED = true },
     },
-    reckoning = { id = 1326084, copy = { 20177 }, duration = 3600, max_stack = 4 },
+    reckoning = { id = 1326084, copy = { 20177 }, duration = 3600, max_stack = 4, reapplies = true },
     -- Iron Creed's 6 s (-2/4/6% damage taken, a Holy Strike under Righteous Fury) and Shieldsworn's spell block (6 s, every
     -- Holy Strike with a shield, landed or avoided: wowsims 61607b27d7): modelled from our Holy Strikes, neither has a Cooldown Manager item.
     iron_creed = { id = 1311033, copy = { 440668 }, duration = 6, max_stack = 1 }, -- 440668: the ID the Cooldown Manager links
@@ -466,7 +467,8 @@ spec:RegisterAuras({
         duration = 8,
         max_stack = 1,
     },
-    infusion_of_light = { id = 437063, duration = 15, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_holy.go applyInfusionOfLight: a Holy Shock or Flash of Light crit
+    infusion_of_light = { id = 437063, duration = 15, max_stack = 1, reapplies = true },
     lights_vigil = { id = 1310909, copy = { 1311593, 1311597 }, duration = 30, max_stack = 1 },
     lights_vigil_target = { id = 1310910, copy = { 1311594, 1311599 }, duration = 30, max_stack = 1 },
     oath_of_light = { id = 1328548, duration = 300, max_stack = 1 },
@@ -496,7 +498,8 @@ spec:RegisterAuras({
     divine_shield = { id = 642, copy = { 1020, 498, 5573 }, duration = 12, max_stack = 1 },
     voice_of_truth = { id = 1310897, duration = 6, max_stack = 1 },
     -- Librams (item_librams.go; item-level, external: the walk reads them where plain).
-    holy_alacrity = { id = 449982, duration = 10, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc item_librams.go Holy Alacrity: every Holy Shock (no handler here writes it)
+    holy_alacrity = { id = 449982, duration = 10, max_stack = 1, reapplies = true },
     tenets_of_the_silver_hand = { id = 1302545, duration = 3600, max_stack = 1 },
 })
 

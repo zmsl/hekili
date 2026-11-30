@@ -246,6 +246,7 @@ spec:RegisterAuras({
     -- Remorseless (14143, the talent 14144's buff: 20 s, one charge, +40% crit on the strikes the pin's mask names): a
     -- kill opens it and no event here ties a death to our kill, so only a client or Cooldown Manager read shows it.
     remorseless = {
+        reapplies = true, -- L451: it comes back on its own
         id = 14143,
         copy = { 14144 }, -- the Cooldown Manager's entry links the talent's id
         duration = 20,

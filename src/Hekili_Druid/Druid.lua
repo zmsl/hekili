@@ -546,6 +546,7 @@ spec:RegisterAuras({
     -- procs at most once per 10 s (16864's SpellAuraOptions.ProcCategoryRecovery 10000; wowsims ICDMs 10000), the ICD
     -- wowsims names by 16864.
     clearcasting = {
+        reapplies = true, -- L451: it comes back on its own
         id = 16870,
         duration = 15,
         max_stack = 1,
@@ -697,6 +698,7 @@ spec:RegisterAuras({
         copy = { 16880 }, -- the talent's CDM item (cooldownID 199845)
         duration = 3,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_balance.go applyNaturesGrace: a spell crit
     },
     -- The next Wrath is instant (it spends the buff; the pin's flags reach Wrath, not Starfire).
     natures_swiftness = {

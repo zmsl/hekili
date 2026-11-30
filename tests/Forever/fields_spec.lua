@@ -360,6 +360,84 @@ describe("the pack field registry", function()
         assert.is_true(seen >= 13) -- every class's resources: 9 pools, 2 rages, 2 combo points
     end)
 
+    -- L451 (A): the auras each pack declares `reapplies` (they come back on its own: a proc, a crit's, a kill's, a
+    -- dodge's or a swing's), exactly, with the shared weapon procs every class carries. The evidence per aura is the
+    -- pack's own comment beside it (l451-report.md §1), or the wowsims pin's proc trigger it names (fix round, I1).
+    it("L451: every shipped pack declares `reapplies` on exactly its own procs", function()
+        local SHARED = { "thunderfury", "revelation_1248808", "revelation_1323377", "revelation_1323400" }
+        SHARED[#SHARED + 1], SHARED[#SHARED + 2] = "revelation_1323410", "revelation_1323419"
+        local OWN = {
+            DRUID = { "clearcasting", "natures_grace" },
+            HUNTER = { "dazed", "defensive_state", "frenzy", "quick_shots", "rapid_killing", "resourcefulness" },
+            MAGE = {
+                "chilled",
+                "clearcasting",
+                "fingers_of_frost",
+                "frostbite",
+                "heating_up",
+                "ignite",
+                "impact_stun",
+                "improved_blizzard_chill",
+                "missile_barrage",
+            },
+            PALADIN = {
+                "echo_of_command",
+                "echo_of_fury",
+                "echo_of_justice",
+                "echo_of_light",
+                "echo_of_righteousness",
+                "echo_of_wisdom",
+                "holy_alacrity",
+                "infusion_of_light",
+                "reckoning",
+                "redoubt",
+                "vengeance",
+                "vindication",
+            },
+            PRIEST = { "dark_inspiration", "holy_purpose", "inspiration", "shadow_weaving", "spirit_tap" },
+            ROGUE = { "remorseless" },
+            SHAMAN = {
+                "clearcasting",
+                "elemental_devastation",
+                "flurry",
+                "improved_stormstrike",
+                "maelstrom_weapon",
+                "revelation",
+            },
+            WARLOCK = { "decimation", "revelation", "shadow_trance", "shadow_vulnerability", "soul_harvest" },
+            WARRIOR = {
+                "blood_craze",
+                "bloodthrill",
+                "deep_wound",
+                "enrage",
+                "flurry",
+                "improved_hamstring",
+                "overpower_ready",
+                "revenge_usable",
+                "victorious",
+            },
+        }
+        for _, c in ipairs(CLASSES) do
+            local env = engine.load(c)
+            assert.are.same({}, env.loadErrors, c)
+            local want, got = {}, {}
+            for _, k in ipairs(OWN[c]) do
+                want[k] = true
+            end
+            for _, k in ipairs(SHARED) do
+                want[k] = true
+            end
+            for _, auras in ipairs({ env.class.kit.auras, env.class.specs[0].auras }) do -- the pack's, the shared ones
+                for k, a in pairs(auras) do
+                    if type(k) == "string" and type(a) == "table" and rawget(a, "reapplies") == true then
+                        got[k] = true
+                    end
+                end
+            end
+            assert.are.same(want, got, c)
+        end
+    end)
+
     it("has one row per field with a type, a doc line and its bounds in order", function()
         local F = druid().ns.Fields
         local n = 0

@@ -391,8 +391,15 @@ spec:RegisterAuras({
     -- absent from the DB2), Holy Purpose from Holy Fire's ticks (Searing Light).
     -- Spirit Tap's Spirit +100% (wowsims spells_auto_gen.go 15271: aura 137, misc 4): its part of Spirit (the stat
     -- split, L971), so a fall in combat takes it out of the belief's Spirit.
-    spirit_tap = { id = 15271, copy = { 15270 }, duration = 15, max_stack = 1, statsPct = { [5] = 2 } },
-    dark_inspiration = { id = 1326168, duration = 10, max_stack = 1 },
+    spirit_tap = {
+        id = 15271,
+        copy = { 15270 },
+        duration = 15,
+        max_stack = 1,
+        statsPct = { [5] = 2 },
+        reapplies = true,
+    },
+    dark_inspiration = { id = 1326168, duration = 10, max_stack = 1, reapplies = true },
     -- The utility spells' auras (no priority casts them; registered for the displays and custom priorities).
     fade_buff = { id = 586, copy = rest(FADE), duration = 10, max_stack = 1 },
     renew = { id = 139, copy = rest(RENEW), duration = 15, tick_time = 3, max_stack = 1 },
@@ -416,14 +423,15 @@ spec:RegisterAuras({
     shadow_protection = { id = 976, copy = { 10957, 10958, 27683 }, duration = 600, max_stack = 1 },
     -- divine_spirit (Prayer of Spirit's too) is Hekili_Shared/Shared/Auras.lua's: every class carries it (L971).
     blessed_recovery = { id = 27811, copy = { 27813 }, duration = 6, max_stack = 1 },
-    inspiration = { id = 14892, copy = { 14893 }, duration = 15, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_holy.go applyInspiration: a crit heal
+    inspiration = { id = 14892, copy = { 14893 }, duration = 15, max_stack = 1, reapplies = true },
     spirit_of_redemption = { id = 20711, copy = { 27827 }, duration = 15, max_stack = 1 },
     blackout = { id = 15326, copy = { 15269 }, duration = 3600, max_stack = 1 },
     focused_casting = { id = 27828, duration = 6, max_stack = 1 }, -- Martyrdom's
     hex_of_weakness = { id = 9035, copy = rest(HEX_OF_WEAKNESS), duration = 120, max_stack = 1 },
     power_word_fortitude = { id = 1243, copy = FORTITUDE_BUFF, duration = 3600, max_stack = 1 }, -- the Prayer's ranks too (the CDM links them)
     divine_aegis = { id = 431624, copy = { 431622 }, duration = 12, max_stack = 1 },
-    holy_purpose = { id = 1284536, duration = 10, max_stack = 1 }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing the Smite priority
+    holy_purpose = { id = 1284536, duration = 10, max_stack = 1, reapplies = true }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing the Smite priority
     dark_sacrifice = { id = 1277324, copy = rest(DARK_SACRIFICE), duration = 15, tick_time = 3, max_stack = 1 },
     -- The target's (unreadable in combat), modelled from our casts.
     shadow_word_pain = {
@@ -436,7 +444,7 @@ spec:RegisterAuras({
     devouring_plague = { id = 2944, copy = rest(DEVOURING_PLAGUE), duration = 24, tick_time = 3, max_stack = 1 },
     holy_fire = { id = 14914, copy = rest(HOLY_FIRE), duration = 10, tick_time = 2, max_stack = 1 },
     vampiric_embrace = { id = 15286, duration = 30, max_stack = 1 },
-    shadow_weaving = { id = 15258, copy = { 15257 }, duration = 15, max_stack = 5 },
+    shadow_weaving = { id = 15258, copy = { 15257 }, duration = 15, max_stack = 5, reapplies = true },
     -- The channels' auras on the target (wowsims's logs key each by the cast's ID; the client's Penance channel aura is
     -- the DB2's 1316994-family child: unmeasured).
     mind_flay = { id = 15407, copy = rest(MIND_FLAY), duration = 3, tick_time = 1, max_stack = 1 },

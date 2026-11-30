@@ -631,9 +631,9 @@ spec:RegisterAuras({
     -- "Lasts"; its TODO: in game).
     elemental_mastery = { id = 16166, duration = 15, max_stack = 1 },
     -- Revelation (1323418; wowsims's data): the weapon enchant's (8217) Shaman buff, one charge, 15 s.
-    revelation = { id = 1323418, duration = 15, max_stack = 1 },
+    revelation = { id = 1323418, duration = 15, max_stack = 1, reapplies = true },
     -- Maelstrom Weapon (408498, a rune: D4, inert until learned): our melee hits stack it to 5, Lightning Bolt spends it.
-    maelstrom_weapon = { id = 408505, duration = 30, max_stack = 5 },
+    maelstrom_weapon = { id = 408505, duration = 30, max_stack = 5, reapplies = true },
     -- The weapon imbues (id-less): up while a weapon carries one of the rank's enchant IDs (DB2 70707, Effect 360's
     -- misc value, lowest rank first; Rockbiter rank 2's 6 read in game, 2026-11-05), read from the client.
     rockbiter_weapon = { enchants = { 29, 6, 1, 503, 1663, 683, 1664 }, duration = 3600, max_stack = 1 },
@@ -644,13 +644,13 @@ spec:RegisterAuras({
     -- its outcome, and so does a Windfury Weapon or Windfury Totem strike, 0.5 s apart; Stormstrike and spells spend
     -- none) and Elemental Devastation (30165: 10 s, +3/6/9% melee crit after a spell crit): registered for reads; crits
     -- are unobservable live, so nothing here applies them.
-    flurry = { id = 16257, copy = { 16256 }, duration = 15, max_stack = 3 }, -- 16256: the talent's CDM item
-    elemental_devastation = { id = 30165, copy = { 30160 }, duration = 10, max_stack = 1 },
+    flurry = { id = 16257, copy = { 16256 }, duration = 15, max_stack = 3, reapplies = true }, -- 16256: the talent's CDM item
+    elemental_devastation = { id = 30165, copy = { 30160 }, duration = 10, max_stack = 1, reapplies = true },
     -- Nature's Swiftness (16188): until used (wowsims DurationMs -1), one charge; the next Lightning Bolt or Chain
     -- Lightning (its mask) is instant and spends it.
     natures_swiftness = { id = 16188, duration = 3600, max_stack = 1 },
     -- Improved Stormstrike (DB2 1238931): Stormstrike's 15 s buff, +50% Spirit regen while casting (the mana entry).
-    improved_stormstrike = { id = 1238931, copy = { 1223031 }, duration = 15, max_stack = 1 }, -- 1223031: the talent's CDM item
+    improved_stormstrike = { id = 1238931, copy = { 1223031 }, duration = 15, max_stack = 1, reapplies = true }, -- 1223031: the talent's CDM item
     -- The totems' buffs on us (wowsims e2842f0a78's ids, ranks 1..n; copy leads with the `<name>_totem` alias), read like
     -- any aura: observed out of combat, applied by the summon (TOTEM_BUFF; owner 2026-11-11, as wowsims does). Mana
     -- Spring's is up while its water totem stands (the mana entry). Tremor, the cleansers, Sentry, Earthbind, Stoneclaw, Grounding, Searing and Magma leave none.
@@ -729,7 +729,8 @@ spec:RegisterAuras({
         max_stack = 1,
     },
     -- Elemental Focus's Clearcasting (16246): the next elemental damage spell costs nothing (1 charge, 15 s).
-    clearcasting = { id = 16246, duration = 15, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_elemental.go applyElementalFocus: a roll on a damage spell
+    clearcasting = { id = 16246, duration = 15, max_stack = 1, reapplies = true },
     -- The target's DoT, modelled from our cast (target auras are unreadable in combat).
     -- Call of Flame: wowsims spell data, absent from DB2 (wowdb effects 16038 has none): +3 s a rank (its effect 2,
     -- 3000/6000/9000). IN-GAME CHECK: Flame Shock duration with Call of Flame: 21 s?
