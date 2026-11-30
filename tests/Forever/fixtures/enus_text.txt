@@ -19661,8 +19661,8 @@ options.packs.affliction.core.assigned_curse	values.weakness	Curse of Weakness
 options.packs.affliction.core.death_coil_defensive_health	desc	Recommend Spell 6789 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.affliction.core.death_coil_defensive_health	name	Spell 6789 Threshold
 options.packs.affliction.core.disableSpacer	name	\032
-options.packs.affliction.core.doom_tick	desc	Bane of Doom is cast only on a target with at least this long left to live.
-options.packs.affliction.core.doom_tick	name	Bane of Doom Minimum Time to Die
+options.packs.affliction.core.doom_tick	desc	Spell 603 is cast only on a target with at least this long left to live.
+options.packs.affliction.core.doom_tick	name	Spell 603 Minimum Time to Die
 options.packs.affliction.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.affliction.core.enabled	name	Disable Affliction
 options.packs.affliction.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
@@ -28589,18 +28589,18 @@ options.packs.retribution.core.activate	name	Activate Retribution
 options.packs.retribution.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.retribution.core.assigned_aura	desc	The aura you turn on before the pull.
 options.packs.retribution.core.assigned_aura	name	Assigned Aura
-options.packs.retribution.core.assigned_aura	values.concentration	Concentration Aura
-options.packs.retribution.core.assigned_aura	values.devotion	Devotion Aura
-options.packs.retribution.core.assigned_aura	values.fire_resistance	Fire Resistance Aura
-options.packs.retribution.core.assigned_aura	values.frost_resistance	Frost Resistance Aura
-options.packs.retribution.core.assigned_aura	values.retribution	Retribution Aura
-options.packs.retribution.core.assigned_aura	values.shadow_resistance	Shadow Resistance Aura
-options.packs.retribution.core.assigned_judgement	desc	The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
-options.packs.retribution.core.assigned_judgement	name	Assigned Judgement
-options.packs.retribution.core.assigned_judgement	values.crusader	Seal of the Crusader
-options.packs.retribution.core.assigned_judgement	values.light	Seal of Light
+options.packs.retribution.core.assigned_aura	values.concentration	Spell 19746
+options.packs.retribution.core.assigned_aura	values.devotion	Spell 465
+options.packs.retribution.core.assigned_aura	values.fire_resistance	Spell 19891
+options.packs.retribution.core.assigned_aura	values.frost_resistance	Spell 19888
+options.packs.retribution.core.assigned_aura	values.retribution	Spell 7294
+options.packs.retribution.core.assigned_aura	values.shadow_resistance	Spell 19876
+options.packs.retribution.core.assigned_judgement	desc	The Spell 20271 your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
+options.packs.retribution.core.assigned_judgement	name	Assigned Spell 20271
+options.packs.retribution.core.assigned_judgement	values.crusader	Spell 21082
+options.packs.retribution.core.assigned_judgement	values.light	Spell 20165
 options.packs.retribution.core.assigned_judgement	values.none	None
-options.packs.retribution.core.assigned_judgement	values.wisdom	Seal of Wisdom
+options.packs.retribution.core.assigned_judgement	values.wisdom	Spell 20166
 options.packs.retribution.core.delay_major_cds	desc	Holds your major cooldowns until this many seconds into the fight.
 options.packs.retribution.core.delay_major_cds	name	Delay Major Cooldowns
 options.packs.retribution.core.disableSpacer	name	\032
@@ -28631,11 +28631,11 @@ options.packs.retribution.core.retributionSection8	name	Seals
 options.packs.retribution.core.retributionSectionText5	name	When the priority recommends its cooldowns.
 options.packs.retribution.core.retributionSectionText6	name	What the priority casts before the fight starts.
 options.packs.retribution.core.retributionSectionText8	name	Which seals the priority keeps up.
-options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Seal of Command (Holy Shock keeps Seal of Righteousness). With Unsealed Wrath, Retribution twists both whichever you pick.
+options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Spell 20375 (Spell 1311606 keeps Spell 20154). With Unsealed Wrath, Retribution twists both whichever you pick.
 options.packs.retribution.core.seal	name	Seal
 options.packs.retribution.core.seal	values.both	Both
-options.packs.retribution.core.seal	values.command	Seal of Command
-options.packs.retribution.core.seal	values.righteousness	Seal of Righteousness
+options.packs.retribution.core.seal	values.command	Spell 20375
+options.packs.retribution.core.seal	values.righteousness	Spell 20154
 options.packs.retribution.performance	name	Performance
 options.packs.retribution.performance.forecastHeader	name	Forecast
 options.packs.retribution.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
