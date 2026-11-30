@@ -64,7 +64,7 @@ end
 -- host to lay out again. Not a scroll frame: the host scrolls. Page state lives with the caller, not here (L8).
 
 register("HekiliKitPage", function()
-    return K.NewContainer("HekiliKitPage", "container", { layout = "stack", gap = "l" }, {
+    return K.NewContainer("HekiliKitPage", "container", { layout = "stack", gap = "l", background = false }, {
         OnAcquire = function(self)
             self:KitAcquire()
             self.customData = nil
@@ -289,12 +289,14 @@ register("HekiliKitButton", function()
             b:SetCallback("OnLeave", function()
                 self:Fire("OnLeave")
             end)
+            b.text:SetWordWrap(true) -- narrower than its text (the narrowest window): two lines, never "..."
             self:AddChild(b)
             self.button = b
             self:ResumeLayout()
         end,
         OnRelease = function(self)
             self:KitRelease()
+            self.button.text:SetWordWrap(false) -- pooled: AceConfigDialog's own buttons stay stock
             self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
         end,
         SetText = function(self, text)
@@ -311,8 +313,11 @@ register("HekiliKitButton", function()
         OnTokenData = function(self)
             self:SetText(self.raw)
         end,
-        Measure = function()
-            return 24
+        Measure = function(self, width)
+            if not self.tw or width >= self.tw then
+                return 24
+            end
+            return max(24, textHeight(self.button.text, width - BUTTON_INSET) + 10)
         end,
         MinWidth = function(self)
             return self.tw or BUTTON_MIN
