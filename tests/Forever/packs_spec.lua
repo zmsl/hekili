@@ -41,10 +41,10 @@ describe("Forever priorities", function()
         assert.are.same({}, hits)
     end)
 
-    -- Per-enemy time to die is never known on Forever (option D): `max_ttd` would make cycle_enemies 1 (State.lua's
-    -- GetNumTTDsAfter answers every enemy) and spell_targets 0, `min_ttd` would gate on a number that never comes. No
-    -- content addon may declare either.
-    it("declare no min_ttd or max_ttd on any ability (time to die is never known on Forever)", function()
+    -- Per-enemy time to die is known only for the joined enemies in combat (X5); whenever none is known (one enemy, out
+    -- of combat, the library off, priming) `max_ttd` would make cycle_enemies 1 (GetNumTTDsAfter answers every enemy)
+    -- and spell_targets 0, `min_ttd` would gate on a number that is not there. No content addon may declare either.
+    it("declare no min_ttd or max_ttd on any ability (per-enemy time to die is mostly unknown on Forever)", function()
         local hits = {}
         local pipe = assert(io.popen("find src/Hekili_* -name '*.lua' | sort"))
         for file in pipe:lines() do

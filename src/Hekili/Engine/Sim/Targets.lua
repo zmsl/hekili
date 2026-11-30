@@ -337,8 +337,10 @@ local several, sawSeveral = false, false -- time to die's one or several enemies
 -- (X5 H-MT2) the forced count's enemies for the time-to-die join, written in place: [1..n] the counted plate tokens that
 -- are not the target, `target` whether the target was counted, `other` the counted enemies with no plate token.
 -- `lastJoin`: a copy of the last pass's, put back while the token count holds its fall (one update: X5 fix round I2;
--- copied, not swapped, so both arrays grow in the same pass)
+-- copied, not swapped, so both arrays grow in the same pass). `passJoin` (X5 H-MT3): this pass's own, unheld, which the
+-- swap counts read as the swaps read the unheld count (L709)
 local join, lastJoin = { n = 0, target = false, other = 0 }, { n = 0, target = false, other = 0 }
+local passJoin = { n = 0, target = false, other = 0 }
 
 local function copyJoin( to, from )
     to.n, to.target, to.other = from.n, from.target, from.other
@@ -761,6 +763,7 @@ do
         -- B8 I2: one or several follows a change that held one update; unheld, so a fall held below waits no second one
         if ( count > 1 ) == sawSeveral then several = sawSeveral end
         sawSeveral = count > 1
+        copyJoin( passJoin, join )
         if tokenMode and count < lastCount and not heldLow then
             heldLow = true
             count, stationary = lastCount, lastStationary
@@ -1632,13 +1635,35 @@ do
         return joined( true ) or FOREVER
     end
 
+    -- (X5 H-MT3, L1903 4) The swap counts: of this pass's members (unheld, as the swaps read the count), those with a
+    -- live estimate at most x, by the join's own reads (seed rule, 1 s hold, slots tracked in combat), and those a fact
+    -- ended (plainly dead, plate gone, watch gone) as 0: a kill leaves the swap count as it was. Unknown members are
+    -- After. Today's 0 with one enemy, no library or Hekili.bandOff. Allocates nothing but a plate's first Track.
     function Hekili:GetNumTTDsWithin( x )
-        return 0
+        if not several then return 0 end
+        local est = hostileTargetTTD() -- finds the library; on bandOff releases every track
+        if not ttdLib or Hekili.bandOff then return 0 end
+        local now, m = GetTime(), heldLow and passJoin or join
+        local n = m.target and ( est and est <= x or plain( UnitIsDead( "target" ) ) == true ) and 1 or 0
+        local track = sweep( now )
+        for i = 1, m.n do
+            local tok = m[ i ]
+            if ( npGUIDs[ tok ] or npTokens[ tok ] ) and plain( UnitIsDead( tok ) ) ~= true then
+                local sl = slotOf( tok, now, track )
+                local e, s
+                if sl and sl.h then e, s = plateTTD( sl ) end
+                if e and e <= x or s == "gone" then n = n + 1 end
+            else
+                n = n + 1
+            end
+        end
+        return n
     end
     Hekili.GetNumTTDsBefore = Hekili.GetNumTTDsWithin
 
+    -- The rest of active_enemies: known over x, unknown, and any beyond the members (min_targets).
     function Hekili:GetNumTTDsAfter( x )
-        return state.active_enemies -- Forever: no enemy's time is known, so all count as after x
+        return max( 0, state.active_enemies - self:GetNumTTDsBefore( x ) )
     end
 
     function Hekili:GetNumTargetsAboveHealthPct( amount, inclusive, minTTD )
