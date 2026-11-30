@@ -1095,6 +1095,13 @@ describe("time to die with more than one enemy (lane B8)", function()
         counts(H, 6)
         plate(lib, "nameplate2", "live", 20, 2)
         plate(lib, "nameplate3", "live", 3, 3)
+        ctl.dead.target = true -- the target plainly dead: ended, Before (its 30 is over 6)
+        assert.are.same({ 2, 1 }, counts(H, 6))
+        ctl.dead.target = nil
+        assert.are.same({ 0, 3 }, counts(H, 2))
+        H.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate3") -- its plate gone, no forced count since: ended, Before
+        assert.are.same({ 1, 2 }, counts(H, 2), "nameplate3's 3 is over 2")
+        H.Fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
         local seen = { swaps(H) }
         ctl.dead.nameplate3 = true -- no forced count since
         seen[2] = swaps(H)
