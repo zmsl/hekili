@@ -12,8 +12,39 @@ local ww = require("Forever.helpers.warrior_world")
 
 local UNKNOWN = 3600
 
+-- (x5 fix round M1; round 2 ruling: read time) The client's plain compare on the GUID path: our target's plate is the
+-- target (UnitIsUnit(plate, "target")), so it is no join member and takes no slot, as in game. The fake answers it from
+-- ctl.unitIs only; here an __index answers a nameplateN whose GUID plainly equals the target's at the moment it is read
+-- (a swap, W6's reused token), an explicitly set key wins, and a secret GUID answers nil. Installed at the first tick's
+-- end (o.on, the only hook), before the pull.
+local function followTarget(o)
+    local on = o.on
+    o.on = function(run, steps, t)
+        if on then
+            on(run, steps, t)
+        end
+        for _, st in ipairs(steps) do
+            local ctl = st.H.ctl
+            if getmetatable(ctl.unitIs) == nil then
+                setmetatable(ctl.unitIs, {
+                    __index = function(_, k)
+                        if type(k) == "string" and k:match("^nameplate%d+$") then
+                            local id = ctl.guid[k]
+                            if type(id) == "string" and id == ctl.guid.target then
+                                return "target"
+                            end
+                        end
+                    end,
+                })
+            end
+        end
+    end
+    return o
+end
+
 -- One fight of `o` on a fresh boot: the ttdm row's line, the run and the instance.
 local function fight(o, arm, seed)
+    followTarget(o)
     local L, rows = loop.new(ww), {}
     local record, check = ab.record, ab.check
     ab.record = function(label, line)
@@ -57,6 +88,64 @@ local function world(lives)
     return o
 end
 
+-- (lane x5) The wobble of a time-to-die series sampled at each poll of ours: `samples[k] = { t, est }` (UNKNOWN for none).
+-- Between two live polls a perfect countdown moves by -dt, so d = est_k - est_(k-1) + dt is the wobble; returned: live
+-- polls, median and p90 of |d|, up-steps (d > 0.5 s) and flips between unknown and live.
+local function wobble(samples)
+    local ds, live, ups, flips = {}, 0, 0, 0
+    for k = 1, #samples do
+        local t, e = samples[k][1], samples[k][2]
+        live = live + (e < UNKNOWN and 1 or 0)
+        local p = samples[k - 1]
+        if p then
+            if (p[2] < UNKNOWN) ~= (e < UNKNOWN) then
+                flips = flips + 1
+            elseif e < UNKNOWN then
+                local d = e - p[2] + (t - p[1])
+                ds[#ds + 1] = math.abs(d)
+                ups = ups + (d > 0.5 and 1 or 0)
+            end
+        end
+    end
+    table.sort(ds)
+    local function q(f)
+        return #ds > 0 and ds[math.max(1, math.ceil(f * #ds))] or 0
+    end
+    return ("live %d |d| med %.2f p90 %.2f ups %d flips %d"):format(live, q(0.5), q(0.9), ups, flips)
+end
+
+-- (lane x5) An o.on sampler: fight_remains (GetGreatestTTD) and each plate's GetTTD at each in-combat poll of the run's
+-- driver (steps[1]: ours in fight(), each run's driver in a tally).
+local function sampler(o, plates)
+    local s = { fr = {}, runs = {} }
+    for i = 1, plates do
+        s[i] = {}
+    end
+    local on = o.on
+    o.on = function(run, steps, t)
+        if on then
+            on(run, steps, t)
+        end
+        s.runs[run] = true
+        if t >= loop.PULL and not steps[1].plain then
+            local hk = steps[1].H.Hekili
+            s.fr[#s.fr + 1] = { t, hk:GetGreatestTTD() }
+            for i = 1, plates do
+                s[i][#s[i] + 1] = { t, hk:GetTTD("nameplate" .. i) }
+            end
+        end
+    end
+    return s
+end
+
+local function wobbleLine(s, plates)
+    local out = { "fight_remains " .. wobble(s.fr) }
+    for i = 1, plates do
+        out[#out + 1] = "nameplate" .. i .. " " .. wobble(s[i])
+    end
+    return table.concat(out, " | ")
+end
+
 local function figures(row)
     local live = {}
     for n in row:gmatch(" live (%d+) scored") do
@@ -69,9 +158,11 @@ describe("multi-life worlds (record-only) #slow", function()
     local function record(name, build, arm, expectLast)
         it(name, function()
             local o = build()
+            local s = sampler(o, #o.mobHealths)
             local row, run = fight(o, arm or "ttd", 5)
             assert.is_string(row)
             print("ttdm " .. name .. ": " .. row)
+            print("wobble " .. name .. ": " .. wobbleLine(s, #o.mobHealths))
             assert.is_true(run.ttdm[1] ~= nil, "polls recorded")
             assert.is_truthy(run.W.killAt, "every life ended: " .. row)
             local last = run.W.killAt - loop.PULL
@@ -129,7 +220,7 @@ describe("multi-life worlds (record-only) #slow", function()
                 local tok = "nameplate2"
                 f.__scripts.OnEvent(f, "NAME_PLATE_UNIT_REMOVED", tok)
                 ctl.lhv:Push("health", tok, nil, nil, nil, ctl.now)
-                ctl.guid[tok] = "Creature-reused"
+                ctl.guid[tok], ctl.dead[tok] = "Creature-reused", nil -- (x5) the dead mob's plate flag goes with it
                 ctl.lhv:Prime(tok, ctl.now)
                 ctl.lhv:Push("health", tok, nil, 800, 1000, ctl.now)
                 f.__scripts.OnEvent(f, "NAME_PLATE_UNIT_ADDED", tok)
@@ -139,5 +230,58 @@ describe("multi-life worlds (record-only) #slow", function()
         print("ttdm W6 token reused: " .. row)
         assert.is_true(reused, "the reuse ran")
         assert.is_true(run.ttdm[1] ~= nil)
+    end)
+end)
+
+-- (lane x5, H-MT2 jitter) W7: the swap lines that read the joined time. Destruction's multi-target DoT lines are
+-- `cycle_targets=1` with `target.time_to_die>debuff.X.duration`; while a swap is checked, target.time_to_die is the
+-- fight's (raid_event.adds.remains = fight_remains), so the plate join reaches them. Three lives (ours 60 s, the group's
+-- 45 s and 90 s), Recommend Target Swaps on, the driver following the cycle icon, the ttd arm's library and plates.
+-- Record-only: flicker/min, the swaps and fight_remains's and each plate's wobble, against the same world at the base.
+ab.ARMS["x5-cycle-ttd"] = {
+    outcomes = "default",
+    presence = "router",
+    viewer = false,
+    bands = true,
+    ttd = true,
+    bandKnobs = { plateBands = true },
+    world = { extraMobs = 2, plates = true, cycle = true, followCycle = true },
+}
+describe("multi-life swap world (record-only) #warlock", function()
+    it("W7 Destruction swaps on three lives: flicker and the joined time's wobble", function()
+        local w = require("Forever.helpers.warlock_world")
+        local content = loop.new(w.Destruction).content -- our rate on one mob (the world's mob never dies: 1e9)
+        local rate = loop.truthRate(content, { duration = 60, arm = "ttd", mobHealth = 1e6 }).A
+        local o = {
+            arm = "x5-cycle-ttd",
+            duration = 150,
+            mobHealths = { rate * 60, 100 * 45, 100 * 90 },
+            drains = { { mob = 2, dps = 100 }, { mob = 3, dps = 100 } },
+        }
+        local s = sampler(o, 3)
+        followTarget(o)
+        local record, check = ab.record, ab.check
+        ab.record = function() end
+        ab.check = function(ok, label, line) -- as fight(): the bands row unjudged across a death (h-hw review Minor 1)
+            assert(ok or label == "bands", label .. ": " .. tostring(line))
+        end
+        local ok, m = pcall(loop.tally, loop.new(w.Destruction), 3, o)
+        ab.record, ab.check = record, check
+        assert(ok, m)
+        local r = loop.summary(m)
+        local presses, landed = 0, 0
+        for run in pairs(s.runs) do
+            presses, landed = presses + (run.cyclePresses or 0), landed + (run.cycleLanded or 0)
+        end
+        print(
+            ("\nW7 Destruction x5-cycle-ttd: flicker %.2f/min agreement %.3f cycle presses %d landed %d | %s"):format(
+                r.flicker,
+                r.agreement,
+                presses,
+                landed,
+                wobbleLine(s, 3)
+            )
+        )
+        assert.is_true(#s.fr > 0, "polls sampled")
     end)
 end)

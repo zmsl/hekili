@@ -447,6 +447,32 @@ describe("the plate enemy count under the Map restriction (T1)", function()
         assert.are.equal(4, count(H))
     end)
 
+    -- L671 (TGT-1, the engaged filter within 10 yd): while we fight, a token plate inside the near band (or of unknown
+    -- range on a 10 yd radius) whose UnitAffectingCombat is a plain false is an idle mob and is not counted; a secret
+    -- answer keeps today's count there; the target always counts. Out of combat every mob reads idle: unchanged.
+    it("L671: in combat an idle token plate within 10 yd is not counted; secret or engaged it is", function()
+        local H, ctl = world("C")
+        plates(H, 4)
+        mw.target(H, 1)
+        ctl.distance.nameplate2, ctl.distance.nameplate3, ctl.distance.nameplate4 = 5, 5, nil
+        ctl.unitCombat.nameplate1 = false -- the target: counted whatever it answers
+        ctl.unitCombat.nameplate2, ctl.unitCombat.nameplate3, ctl.unitCombat.nameplate4 = true, false, false
+        ctl.now = ctl.now + 0.2 -- past LibRangeCheck's cache (an earlier case's ranges)
+        assert.are.equal(2, count(H), "the target and the engaged near plate; idle near and idle unknown-range out")
+        ctl.unitCombat.nameplate3 = SECRET
+        assert.are.equal(3, count(H), "a secret combat answer within 10 yd: counted, as before")
+        ctl.unitCombat.nameplate3, ctl.unitCombat.nameplate4 = true, true
+        assert.are.equal(4, count(H), "all engaged")
+        clean(H)
+        local B, bctl = world("B") -- out of combat (a pre-pull): idle near plates count, as before
+        plates(B, 3)
+        mw.target(B, 1)
+        bctl.distance.nameplate2, bctl.distance.nameplate3 = 5, 5
+        bctl.unitCombat.nameplate2, bctl.unitCombat.nameplate3 = false, false
+        bctl.now = bctl.now + 0.2 -- past LibRangeCheck's cache (an earlier case's ranges)
+        assert.are.equal(3, count(B))
+    end)
+
     it("world C (in combat, the target's auras raising, health secret): the same counts, no error", function()
         local H = world("C")
         plates(H, 3)

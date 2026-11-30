@@ -1072,6 +1072,7 @@ function M.run(L, seed, o, drivers)
         for key, v in pairs(bands and arm.bandKnobs or {}) do -- a lead arm's (ab.lua): the run's arm, HEKILI_AB's or its own
             k[key] = v
         end
+        k.platesDie = wo.mobHealths and true or nil -- (lane x5) several lives: a dead mob's plate reads dead
         ab.observe(k) -- and its other knobs (the meter arm's taken lead, as the gates' streams)
         for key, v in pairs(content.OBSERVE or {}) do -- the content's client knobs (other powers' reads, forms)
             k[key] = v

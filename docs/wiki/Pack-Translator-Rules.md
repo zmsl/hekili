@@ -61,7 +61,7 @@ Some wowsims values map one to one. A resource the game hides reads its low end 
 | `inputDelay` | `0` |
 
 > [!NOTE]
-> **On Forever:** The game hides target health, so in game `fight_remains` is an estimate of the target's time to die. With several enemies, or while there is no estimate, it answers 3600 seconds ("unknown"), and a wowsims line that tests the fight's remaining time reads a long fight, except a test of more than 60 seconds left that rule 10 guards with `fight_remains_known` or `target.ttd_known`.
+> **On Forever:** The game hides target health, so in game `fight_remains` is an estimate: the target's time to die with one enemy and, with several enemies, the longest estimate among the target and up to four other enemies with a nameplate. It answers 3600 seconds ("unknown") while any counted enemy has no estimate yet (another enemy's takes 10 to 25 seconds), when more than four other enemies are counted, or when a counted enemy has no nameplate, and a wowsims line that tests the fight's remaining time reads a long fight, except a test of more than 60 seconds left that rule 10 guards with `fight_remains_known` or `target.ttd_known`.
 
 ## One-line reads
 

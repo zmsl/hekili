@@ -26,7 +26,7 @@ A rising count is used at once. A falling count is held for a moment, so that th
 
 ### In dungeons and raids
 
-In dungeons and raids, the game hides which enemy each nameplate belongs to. Hekili Forever counts the nameplates there, and tells the enemies apart by their nameplates. With enemy nameplates or **Count Nameplates Near You** off, it counts one enemy.
+In dungeons and raids, the game hides which enemy each nameplate belongs to. Hekili Forever counts the nameplates there, and tells the enemies apart by their nameplates. While you are in combat, an idle enemy (one not in combat) does not count there, even within 10 yards. With enemy nameplates or **Count Nameplates Near You** off, it counts one enemy.
 
 ## Damaged enemies
 
@@ -41,7 +41,7 @@ With **Allow Target Swaps** checked, a priority that keeps a debuff on several e
 
 Target swaps need enemy nameplates: **Show Enemy Nameplates** and **Show All Nameplates** on, in the open world too. Hekili Forever remembers the debuffs placed on each enemy that was targeted. In dungeons and raids, an enemy with no nameplate is forgotten once it is no longer the target, so its debuff may be suggested again. On enemies other than the current target, the time left on a debuff is estimated, not read.
 
-The original Hekili could skip enemies about to die. On Forever only the current target's time to die is estimated, so the time until another enemy dies is unknown, and the **Filter by Time-to-Die** option is hidden.
+The original Hekili could skip enemies about to die. On Forever the time to die of up to four other enemies is estimated for the fight's remaining time, but target swaps do not use it to skip an enemy yet, so the **Filter by Time-to-Die** option is hidden.
 
 ## Minimum targets for area-of-effect
 

@@ -323,7 +323,10 @@ end )
 
 
 local RC = Facade.LibRangeCheck -- the one range source (range plan R2): LibRangeCheck through the facade
-local NEAR_YD = 10 -- caster range (L644): within this many yards a plate counts in or out of combat, as melee always did
+-- caster range (L644): within this many yards a plate counts in or out of combat, as melee always did. Except (L671) on
+-- the token path (Map) while the player is plainly in combat: a plate within it (or of unknown range on a radius of 10 yd
+-- or less), not the target, whose UnitAffectingCombat is a plain false is not counted (a secret answer still counts)
+local NEAR_YD = 10
 local LSR = LibStub( "SpellRange-1.0" )
 
 local lastCount = 1
@@ -331,6 +334,16 @@ local lastStationary = 1
 local heldLow = false -- the token count's fall held this update (T1)
 local unheldCount = 1 -- the count before the hold: what target swaps read (integ/dot I1)
 local several, sawSeveral = false, false -- time to die's one or several enemies (B8 I2), and the last update's
+-- (X5 H-MT2) the forced count's enemies for the time-to-die join, written in place: [1..n] the counted plate tokens that
+-- are not the target, `target` whether the target was counted, `other` the counted enemies with no plate token.
+-- `lastJoin`: a copy of the last pass's, put back while the token count holds its fall (one update: X5 fix round I2;
+-- copied, not swapped, so both arrays grow in the same pass)
+local join, lastJoin = { n = 0, target = false, other = 0 }, { n = 0, target = false, other = 0 }
+
+local function copyJoin( to, from )
+    to.n, to.target, to.other = from.n, from.target, from.other
+    for i = 1, from.n do to[ i ] = from[ i ] end
+end
 
 
 -- War Mode
@@ -424,6 +437,7 @@ do
         local showNPs = GetCVar( "nameplateShowEnemies" ) == "1" and GetCVar( "nameplateShowAll" ) == "1"
 
         wipe( counted )
+        join.n, join.target, join.other = 0, false, 0
 
         local count, stationary = 0, 0
         -- T1: a plate counted as the target; a target compare answered secret; token plates counted (the hold's mode)
@@ -523,6 +537,7 @@ do
                             local rate, n = Hekili:GetTTD( unit )
                             count = count + 1
                             counted[ guid ] = true
+                            if isT then join.target = true else join.n = join.n + 1; join[ join.n ] = unit end
 
                             local moving = GetUnitSpeed( unit ) > 0
 
@@ -542,6 +557,7 @@ do
                 -- secret and never excludes. Deliberately absent: UnitHealth (its row answers 0 for a secret UnitIsDead
                 -- and would drop every plate), UnitInPhase (identity, a constant under Map), the npcid exclusions (no
                 -- GUID), GetUnitSpeed (0 for any other unit: stationary), time to die, and `counted` (GUID-keyed).
+                local fighting = plain( UnitAffectingCombat( "player" ) ) == true -- L671's engaged filter applies
                 for unit in pairs( npTokens ) do
                     tokenMode = true
                     if plain( UnitExists( unit ) ) and plain( UnitCanAttack( "player", unit ) ) and plain( UnitIsDead( unit ) ) ~= true
@@ -559,12 +575,16 @@ do
                             -- (UnitAffectingCombat on plates plain under forced Map: owner 2026-11-12, 109/120 ticks)
                             if not excluded and checkPlates > NEAR_YD and ( maxR == nil or maxR > NEAR_YD ) then
                                 excluded = plain( UnitAffectingCombat( unit ) ) ~= true
+                            elseif not excluded and fighting then
+                                -- L671: within it, while we fight, an idle mob (a plain false) is not counted; a secret is
+                                excluded = plain( UnitAffectingCombat( unit ) ) == false
                             end
                         end
 
                         if not excluded then
                             count = count + 1
                             stationary = stationary + 1
+                            if isT == true then join.target = true else join.n = join.n + 1; join[ join.n ] = unit end
                         end
 
                         if debugging then details = format( "%s\n    %-12s - token - %s%s", details, unit, isT == nil and "S" or isT and "T" or "-", excluded and " (excluded)" or "" ) end
@@ -623,6 +643,7 @@ do
                                 local rate, n = Hekili:GetTTD(unit)
                                 count = count + 1
                                 counted[ guid ] = true
+                                if plain( UnitIsUnit( unit, "target" ) ) == true then join.target = true else join.other = join.other + 1 end
 
                                 local moving = GetUnitSpeed( unit ) > 0
 
@@ -687,6 +708,7 @@ do
                     if not excluded then
                         count = count + 1
                         counted[ guid ] = true
+                        if unit and plain( UnitIsUnit( unit, "target" ) ) == true then join.target = true else join.other = join.other + 1 end
 
                         local moving = unit and GetUnitSpeed( unit ) > 0
 
@@ -707,6 +729,7 @@ do
             if not targetSeen and counted[ targetGUID ] == nil and UnitExists( "target" ) and not UnitIsDead( "target" ) and UnitCanAttack( "player", "target" ) and UnitInPhase( "target" ) and ( UnitIsPVP( "player" ) or not UnitIsPlayer( "target" ) ) then
                 count = count + 1
                 counted[ targetGUID ] = true
+                join.target = true
 
                 local moving = GetUnitSpeed( "target" ) > 0
 
@@ -725,6 +748,7 @@ do
                 and plain( UnitIsDead( "target" ) ) ~= true and ( plain( UnitIsPVP( "player" ) ) or not plain( UnitIsPlayer( "target" ) ) ) then
                 count = count + 1
                 stationary = stationary + 1
+                join.target = true
                 if debugging then details = format( "%s\n    %-12s - token", details, "target" ) end
             end
         end
@@ -740,9 +764,11 @@ do
         if tokenMode and count < lastCount and not heldLow then
             heldLow = true
             count, stationary = lastCount, lastStationary
+            copyJoin( join, lastJoin ) -- the join holds with the count (a kill still leaves it: joined's facts)
         else
             heldLow = false
         end
+        copyJoin( lastJoin, join )
 
         if count ~= lastCount or stationary ~= lastStationary then
             lastCount = count
@@ -1239,11 +1265,56 @@ do
         return false
     end
 
+    -- (X5 H-MT2, L1903 3) the counted plates joined to the target's time: at most PLATES tracked (5% on LibTimeToDie
+    -- minor 5), one slot a token, tracked at the join's first read in combat, released RELEASE s after its token was
+    -- last counted, at combat's end, on Hekili.bandOff and at disable. Preallocated; a refused Track waits TTD_RETRY.
+    -- A token named again after its REMOVED keeps its slot: the library gives a tracked plate a new life (a new id).
+    local PLATES, RELEASE = 4, 5
+    local slots = {}
+    for i = 1, PLATES do
+        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0 }
+    end
+    local tgtHold = { held = false, death = 0, at = 0 } -- the target's hold (below)
+    -- The last counted plate that found no slot in combat, and when: while it is still there (not gone, not plainly dead,
+    -- still slotless) within RELEASE s, more than PLATES plates are in play (a fifth trading places with a tracked one at
+    -- the range edge), so the join reads unknown until the release, not unknown and known in turn (X5 fix round I1)
+    local noSlotTok, noSlotAt = false, 0
+
+    local function slotRelease( sl )
+        if sl.h then sl.h:Release() end
+        sl.tok, sl.h, sl.real, sl.held = false, false, false, false
+    end
+
+    -- L1903 (5), one helper for the target and each plate: a live answer is kept as a death time with its life (id);
+    -- while the library reports that same life with its read missing (priming), the kept time answers, counting down,
+    -- for at most HOLD s. Anything else (unknown: the rate is wrong; gone; a new life or token; no id) clears it.
+    local HOLD = 1
+    local function held( m, est, s, id, now )
+        if est then
+            m.held, m.death, m.at = id or false, now + est, now
+            return est
+        end
+        if s == "priming" and id and m.held == id and now - m.at <= HOLD then return max( 0, m.death - now ) end
+        m.held = false
+    end
+
     local function ttdRelease()
         if ttdTrack then
             ttdTrack:Release()
             ttdTrack = nil
         end
+        for i = 1, PLATES do slotRelease( slots[ i ] ) end
+        tgtHold.held, noSlotTok = false, false
+    end
+
+    -- Whether a life (its id) has given a non-seed answer: on the target (the ring) or on a plate's slot.
+    local function wasReal( id )
+        if not id then return false end
+        if hadReal( id ) then return true end
+        for i = 1, PLATES do
+            if slots[ i ].real == id then return true end
+        end
+        return false
     end
 
     -- Hints: read out of combat only (UnitClass and roles on group tokens probed plain out of combat, L1658).
@@ -1313,6 +1384,8 @@ do
 
     -- Events.lua's PLAYER_REGEN_ENABLED handler.
     function ns.TtdCombatEnded()
+        for i = 1, PLATES do slotRelease( slots[ i ] ) end -- the plates are tracked in combat only
+        noSlotTok = false
         if hintsDirty then sendHints() end
     end
 
@@ -1342,7 +1415,7 @@ do
             if hintsDirty then sendHints() end
         end
         local est, _, _, s, why, id = ttdTrack:Get()
-        if s ~= "live" then return nil end
+        if s ~= "live" then return held( tgtHold, nil, s, id, GetTime() ) end
         -- shortcut: a seed answer reads unknown (owner L1742) until its life has given a non-seed answer. LibTimeToDie
         -- minor 4 seeds only after 1.5 s of loss, but a burst then a far slower fall still seeds at about half the true
         -- time; vendor-libs kept the rule on its fight runs (removing it raised the swap set's flicker, L1736). A life
@@ -1350,13 +1423,85 @@ do
         -- known, unknown, known). Drop the rule when a library minor or a re-run shows no cost.
         if why ~= "seed" then
             if id then noteReal( id ) end
-            return est
+            return held( tgtHold, est, s, id, GetTime() )
         end
-        if id and hadReal( id ) then
+        if wasReal( id ) then
             noteReal( id )
-            return est
+            return held( tgtHold, est, s, id, GetTime() )
         end
+        tgtHold.held = false
         return nil
+    end
+
+    -- A plate slot's live estimate or nil, and the library's state; the target's seed rule (its own life's first real
+    -- answer kept on the slot). Allocates nothing.
+    local function plateTTD( sl )
+        local est, _, _, s, why, id = sl.h:Get()
+        if s == "live" then
+            if why ~= "seed" then
+                sl.real = id or false
+            elseif not wasReal( id ) then
+                est = nil
+            end
+        end
+        return held( sl, est, s, id, GetTime() ), s
+    end
+
+    -- Whether a slot whose plate was not counted this pass may be taken at once: its plate is now plainly the target
+    -- (an old target's plate after a swap takes the new target's), gone or plainly dead. Any other waits for RELEASE (X5
+    -- fix round I1: a plate flapping at the range edge is not re-tracked, which would prime it again and allocate).
+    local function takeable( tok )
+        if npTokens[ tok ] then -- T1: the measured order ("target", plate)
+            return plain( UnitIsUnit( "target", tok ) ) == true or plain( UnitIsDead( tok ) ) == true
+        end
+        return not npGUIDs[ tok ] or plain( UnitIsUnit( tok, "target" ) ) == true or plain( UnitIsDead( tok ) ) == true
+    end
+
+    -- The slot of plate token `tok` (or nil); `track` (in combat, the library found, not bandOff): its slot refreshed,
+    -- a free one taken, its Track asked (allocates: once a plate).
+    local function slotOf( tok, now, track )
+        local free, stale
+        for i = 1, PLATES do
+            local sl = slots[ i ]
+            if sl.tok == tok then
+                if track then
+                    sl.seen = now
+                    if not sl.h and now >= sl.retryAt then
+                        sl.h = ttdLib:Track( TTD_OWNER, tok ) or false
+                        if not sl.h then sl.retryAt = now + TTD_RETRY end
+                    end
+                end
+                return sl
+            elseif not sl.tok then
+                free = free or sl
+            elseif sl.seen < now and takeable( sl.tok ) then -- not counted this pass: taken if none is free
+                stale = stale or sl
+            end
+        end
+        free = free or stale
+        if track and free then
+            slotRelease( free )
+            free.tok, free.seen, free.real, free.held = tok, now, false, false
+            free.h = ttdLib:Track( TTD_OWNER, tok ) or false
+            if not free.h then free.retryAt = now + TTD_RETRY end
+            return free
+        end
+    end
+
+    -- This pass's members keep their slots; a slot whose token has not been counted for RELEASE s is released (with one
+    -- enemy too: X5 fix round I3). Returns whether plates are tracked now (in combat, the library found, not bandOff).
+    local function sweep( now )
+        local track = ttdLib and not Hekili.bandOff and InCombatLockdown()
+        for i = 1, track and join.n or 0 do
+            for j = 1, PLATES do
+                if slots[ j ].tok == join[ i ] then slots[ j ].seen = now end
+            end
+        end
+        for i = 1, PLATES do
+            local sl = slots[ i ]
+            if sl.tok and now - sl.seen > RELEASE then slotRelease( sl ) end
+        end
+        return track
     end
 
     -- targetTTD's answer when the target is plainly attackable, else nil. The library first, so with none (or
@@ -1368,13 +1513,41 @@ do
         end
     end
 
-    -- The longest (and the shortest) time to die among the enemies (owner L1694): the target's with one enemy, unknown
-    -- with several (only the target is tracked; no scan here: that scan calls GetTTD itself). The core keeps nothing
-    -- across a target change: the library's answer is about whatever the target is now (a mob targeted again resumes
-    -- from its plate, LibTimeToDie minor 5; a new one reads nothing before 1.5 s of its loss).
-    local function onlyEnemyTTD()
-        if several then return nil end
-        return hostileTargetTTD()
+    -- The longest (and the shortest) time to die among the enemies (owner L1694): the target's with one enemy; with
+    -- several (X5 H-MT2, L1903 1) the join over the forced count's enemies (`join`): the target and the counted plates.
+    -- Strict: nil while a counted one has no estimate (no plate, no slot, priming, a seed, refused), never the maximum of
+    -- the known ones; the target's own estimate, when known, is always in it. One a fact ends (plainly dead, its plate
+    -- gone from the client's list, its watch gone) leaves at once. `lowest`: the shortest of the known ones (unknown
+    -- skipped). No scan here: the count calls GetTTD itself. Allocates nothing but a plate's first Track.
+    local function joined( lowest )
+        local now = GetTime()
+        local best = hostileTargetTTD()
+        local unknown = join.other > 0 or join.n > PLATES
+            or join.target and not best and plain( UnitIsDead( "target" ) ) ~= true
+        local track = sweep( now )
+        for i = 1, join.n do
+            local tok = join[ i ]
+            if ( npGUIDs[ tok ] or npTokens[ tok ] ) and plain( UnitIsDead( tok ) ) ~= true then
+                local sl = slotOf( tok, now, track )
+                local est, s
+                if sl and sl.h then est, s = plateTTD( sl ) elseif track and not sl then noSlotTok, noSlotAt = tok, now end
+                if est then
+                    if not best or ( lowest and est < best ) or ( not lowest and est > best ) then best = est end
+                elseif s ~= "gone" then
+                    unknown = true
+                end
+            end
+        end
+        if unknown and not lowest then return nil end
+        if noSlotTok and not lowest then
+            -- ended by RELEASE, a slot, or a fact: now plainly the target, gone or plainly dead (takeable)
+            if now - noSlotAt > RELEASE or takeable( noSlotTok ) or slotOf( noSlotTok, now, false ) then
+                noSlotTok = false
+            else
+                return nil
+            end
+        end
+        return best
     end
 
     -- Forever: the getters below keep the answers of the old GUID tracker's empty table (L1703); only the target's time
@@ -1389,6 +1562,13 @@ do
 
         if unit == "target" and not isGUID then
             return hostileTargetTTD() or FOREVER
+        end
+
+        if not isGUID and not Hekili.bandOff then -- (X5 H-MT2) a joined plate's own time (the swap counts' per-target time)
+            for i = 1, PLATES do
+                local sl = slots[ i ]
+                if sl.tok == unit and sl.h then return ( plateTTD( sl ) ) or FOREVER end
+            end
         end
 
         -- Forever: unknown for every other unit, a grey one too, as fight_remains (wowsims's remainingTime has no trivial case)
@@ -1428,10 +1608,14 @@ do
     function Hekili:GetGreatestTTD()
         if state.target.is_dummy then return 180 end
 
-        -- Forever: fight_remains (longest_ttd) is the only enemy's estimate.
-        -- shortcut: only the target is tracked, so with more than one enemy the longest is unknown (FOREVER); track
-        -- the others when LibTimeToDie proves their tokens (plates, boss: its version 2).
-        return onlyEnemyTTD() or FOREVER
+        -- Forever: fight_remains (longest_ttd): the only enemy's estimate; with several, the plate join (X5 H-MT2).
+        -- shortcut: plates and the target only (no boss token, L1903 2); a boss with no plate counts by its GUID
+        -- (L674), so it reads unknown: add boss streams once PRB-B shows the tokens and LibTimeToDie serves them.
+        if not several then
+            sweep( GetTime() )
+            return hostileTargetTTD() or FOREVER
+        end
+        return joined( false ) or FOREVER
     end
 
     function Hekili:GetGreatestTimeToPct( percent )
@@ -1441,7 +1625,11 @@ do
     function Hekili:GetLowestTTD()
         if state.target.is_dummy then return 180 end
 
-        return onlyEnemyTTD() or FOREVER -- Forever: the only enemy's estimate, as GetGreatestTTD
+        if not several then -- Forever: as GetGreatestTTD
+            sweep( GetTime() )
+            return hostileTargetTTD() or FOREVER
+        end
+        return joined( true ) or FOREVER
     end
 
     function Hekili:GetNumTTDsWithin( x )
@@ -1478,7 +1666,17 @@ do
             output = output .. "    Target TTDs overridden; target is a training dummy"
         end
 
-        return output .. "  none"
+        local plates = ""
+        for i = 1, PLATES do -- (X5) the joined plates (English only)
+            local sl = slots[ i ]
+            if sl.tok then
+                local est, _, _, s, why, id
+                if sl.h then est, _, _, s, why, id = sl.h:Get() end
+                plates = format( "%s\n    %s: %s %s est %s life %s", plates, sl.tok, s or "refused", tostring( why ), tostring( est ), tostring( id ) ) -- l10n: verbatim
+            end
+        end
+
+        return output .. ( plates ~= "" and plates or "  none" )
     end
 
     function Hekili:ExpireTTDs( all )
