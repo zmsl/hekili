@@ -12,8 +12,30 @@ local ww = require("Forever.helpers.warrior_world")
 
 local UNKNOWN = 3600
 
+-- (x5 fix round M1) The client's plain compare on the GUID path: our target's plate is the target
+-- (UnitIsUnit(plate, "target")), so it is no join member and takes no slot, as in game. The fake answers it from
+-- ctl.unitIs only, which these worlds left unset; set at each tick's end for the next tick's count (one tick late at a
+-- swap: W2, W7; W6's reused token follows its new GUID).
+local function followTarget(o, plates)
+    local on = o.on
+    o.on = function(run, steps, t)
+        if on then
+            on(run, steps, t)
+        end
+        for _, st in ipairs(steps) do
+            local ctl = st.H.ctl
+            for i = 1, plates do
+                local tok = "nameplate" .. i
+                ctl.unitIs[tok] = ctl.guid[tok] ~= nil and ctl.guid[tok] == ctl.guid.target and "target" or nil
+            end
+        end
+    end
+    return o
+end
+
 -- One fight of `o` on a fresh boot: the ttdm row's line, the run and the instance.
 local function fight(o, arm, seed)
+    followTarget(o, #o.mobHealths)
     local L, rows = loop.new(ww), {}
     local record, check = ab.record, ab.check
     ab.record = function(label, line)
@@ -228,6 +250,7 @@ describe("multi-life swap world (record-only) #warlock", function()
             drains = { { mob = 2, dps = 100 }, { mob = 3, dps = 100 } },
         }
         local s = sampler(o, 3)
+        followTarget(o, 3)
         local record, check = ab.record, ab.check
         ab.record = function() end
         ab.check = function(ok, label, line) -- as fight(): the bands row unjudged across a death (h-hw review Minor 1)
