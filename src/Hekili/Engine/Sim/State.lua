@@ -766,7 +766,8 @@ do
             cycle.minTTD  = max( state.settings.cycle_min, ability.min_ttd or 0, cDebuff.duration / 2 )
             cycle.maxTTD  = ability.max_ttd
             cycle.aura = aura
-            if state.active_dot[ aura ] >= state.cycle_enemies then
+            -- the current target counts among those lacking it: another must lack it too
+            if state.active_dot[ aura ] + ( cDebuff.up and 0 or 1 ) >= state.cycle_enemies then
                 if not quiet then debug( " - no other target lacks %s: %d vs %d.", aura, state.active_dot[ aura ], state.cycle_enemies ) end
                 state.ClearCycle()
                 return

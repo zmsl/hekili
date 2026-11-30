@@ -226,6 +226,17 @@ describe("target swaps (cycle_targets, option D)", function()
             assert.are.same({ "battle_shout" }, { update() })
         end)
 
+        it("counts the current target among those lacking it: no swap when only it lacks it", function()
+            boot()
+            local line = { enabled = true, action = "sunder_armor", other_target = 1 }
+            H.Hekili.DB.profile.packs[ww.PACK].lists.default = { line, { enabled = true, action = "battle_shout" } }
+            H.Hekili:LoadScripts()
+            enemies, others = 2, 1 -- ours lacks Sunder, the one other enemy carries it
+            assert.are.same({ "battle_shout" }, { update() })
+            enemies = 3 -- a second other enemy lacks it
+            assert.are.same({ "sunder_armor", "cycle" }, { update() })
+        end)
+
         it("is parsed by the importer as the number 1", function()
             boot()
             local lines = H.Hekili:ParseActionList("actions=sunder_armor,other_target=1,if=active_dot.sunder_armor=0")
