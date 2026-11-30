@@ -402,7 +402,8 @@ and at disable; a slot whose plate was not counted this pass is taken at once on
 target (an old target's plate after a swap), gone or plainly dead (a plate flapping at the range edge is not tracked
 again). While the token plates' count holds a fall one update, the join keeps the last pass's members. Strict:
 `GetGreatestTTD` is the maximum of the target's estimate (always in it when known) and the plates', unknown while any
-counted one has none (no plate, more than four, priming, a seed, refused); a member a fact ends (plainly dead, its plate
+counted one has none (no plate, more than four, priming, a seed, refused), and while a counted plate that found no
+slot is still there, slotless, within 5 s (a fifth plate trading places with a tracked one); a member a fact ends (plainly dead, its plate
 gone from the client's list, its watch `gone`) leaves at once. `GetLowestTTD` is the shortest known one.
 `GetTTD("nameplateN")` answers a tracked plate's own time. The target's seed rule runs per slot (a slot's real life
 counts for the target too). One enemy, no library, bandOff: today's answers. The 1 s hold (L1903 5, one helper for the
