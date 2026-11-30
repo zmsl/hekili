@@ -15,10 +15,10 @@ if not L then
 end
 
 -- Hekili_Mage/Mage.lua
--- L["Arcane"] = ""
--- L["Fire"] = ""
--- L["Frost"] = ""
--- L["Arcane (wowsims.com)"] = ""
--- L["Fire (wowsims.com)"] = ""
--- L["Frostfire (wowsims.com)"] = ""
--- L["Frost (wowsims.com)"] = ""
+L["Arcane"] = "Arcano"
+L["Fire"] = "Fuoco"
+L["Frost"] = "Gelo"
+L["Arcane (wowsims.com)"] = "Arcano (wowsims.com)"
+L["Fire (wowsims.com)"] = "Fuoco (wowsims.com)"
+L["Frostfire (wowsims.com)"] = "Fuocogelo (wowsims.com)"
+L["Frost (wowsims.com)"] = "Gelo (wowsims.com)"

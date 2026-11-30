@@ -308,6 +308,58 @@ describe("the settings page controllers", function()
     end)
 
     it(
+        "with no priority, disables the per-priority fields and says why; common fields and the page's own stay",
+        function()
+            local none = ctx()
+            none.priority, none.packExists = "(none)", false
+            local st = store({ package = "(none)", disabled = false, barkskin_cat_health = 35 }, DEFAULTS)
+            local tree = P.View(none, st)
+            local byKey = {}
+            local function walk(n)
+                if n.key then
+                    byKey[n.key] = n
+                end
+                for _, c in ipairs(n.children or {}) do
+                    walk(c)
+                end
+            end
+            walk(tree)
+            local note = L["Select a priority to change this setting."]
+            for _, k in ipairs({ "behind", "maintain_demoralizing_roar" }) do
+                assert.is_true(byKey[k].disabled, k)
+                assert.are.equal("Default |cffffd100(off)|r\n" .. note, byKey[k].footer)
+            end
+            for _, k in ipairs({ "potion", "healthstone_health", "package", "disabled" }) do
+                assert.is_nil(byKey[k].disabled, k)
+            end
+            -- a common field (a class defensive threshold, as in the game: HealthOption) stays enabled and keeps its
+            -- changed marker (the Default line only); a selected priority enables the rest again
+            local e = entries()
+            for _, x in ipairs(e) do
+                if x.name == "barkskin_cat_health" or x.name == "frenzied_regeneration_health" then
+                    x.common = true
+                end
+            end
+            none.entries = e
+            byKey = {}
+            local view = P.View(none, st)
+            walk(view)
+            local bark = view.children[3].children[2]
+            assert.are.equal("barkskin_cat_health", bark.key)
+            assert.is_nil(bark.disabled)
+            assert.is_nil(byKey.frenzied_regeneration_health.disabled)
+            assert.are.equal("Default |cffffd100(25)|r", byKey.frenzied_regeneration_health.footer)
+            assert.is_true(byKey.behind.disabled)
+            assert.are.equal("Default |cffffd100(50)|r", bark.changed)
+            none.packExists = true
+            local behind = byKey.behind
+            P.BindField(behind, st, none)
+            assert.is_nil(behind.disabled)
+            assert.are.equal("Default |cffffd100(off)|r", behind.footer)
+        end
+    )
+
+    it(
         "composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row",
         function()
             local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)

@@ -59,6 +59,7 @@ Each entry of `specs` in `Hekili:NewClass(token, { specs = { ... } })` is one sp
 | `movement` | True when the spec's priorities read the Movement toggle, whose options row is then shown |
 | `fillWindow` | A resource key, such as `"energy"`: the forecast window reaches at least the time that pool takes to fill from empty at its combined regeneration |
 | `unsupported` | True for a spec with no priorities on Forever: its displays are off and its options page says so |
+| `settingsPage` | True when the spec's **Specialization Settings** tab is the settings page in cards; the other specs keep the plain list of settings |
 
 From `src/Hekili_Druid/Druid.lua`:
 

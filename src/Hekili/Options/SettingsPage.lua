@@ -163,16 +163,22 @@ end
 
 --- bind (one field): its value from `store`, its default, the tooltip's "Default (x)" line (generated from the bound
 --- default, never written into a string: review 2.3) and the changed text (that line, while the value differs).
---- A field with no default (the priority, Disable) gets neither.
+--- A field with no default (the priority, Disable) gets neither. A per-priority field (P.Scope) with no priority
+--- (ctx.packExists false: "(none)" or a deleted one, where the store refuses the write) is disabled, and its tooltip says
+--- why.
 function P.BindField(f, store, ctx)
     f.value = store.get(f.key)
     f.default = store.default(f.key)
+    f.disabled = (f.scope ~= nil and f.scope ~= "spec" and not ctx.packExists) or nil
     if f.default == nil then
         f.footer, f.changed = nil, nil
         return f
     end
     f.footer = format(L["Default |cffffd100(%s)|r"], shown(f, f.default))
     f.changed = f.value ~= f.default and f.footer or nil
+    if f.disabled then
+        f.footer = f.footer .. "\n" .. L["Select a priority to change this setting."]
+    end
     return f
 end
 

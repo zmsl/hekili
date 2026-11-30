@@ -50,6 +50,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "attack",
             package = "Feral (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the run into melee reaches the damage lines (R8)
+            settingsPage = true, -- its Specialization Settings tab is the settings page (the staged roll-out)
         },
         {
             key = "guardian",

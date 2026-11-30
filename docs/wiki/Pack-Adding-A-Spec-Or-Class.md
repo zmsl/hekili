@@ -121,6 +121,7 @@ Each entry of `def.specs` in `Hekili:NewClass` describes one spec. The fields, f
 | `movement` | `true` when the spec's priority reads `toggle.movement`; the options then show the Movement toggle for it. `tests/Forever/packs_spec.lua` checks that the two agree. |
 | `fillWindow` | A resource key, such as `"energy"`. Every forecast window of the spec reaches at least the time that pool takes to fill from empty at its combined regeneration. Assassination sets it. |
 | `unsupported` | `true` for a spec with no priority on Forever. Its displays are off, the engine idles and the options page says so. |
+| `settingsPage` | `true` when the spec's Specialization Settings tab is the settings page in cards (`src/Hekili/Options/SettingsPageView.lua`). The other specs keep the plain list of settings. |
 | `formerPackages` | Priority names that count as the spec's default: a player on one of them counts as on the default when the spec picks its priority. |
 
 From `src/Hekili_Druid/Druid.lua`:

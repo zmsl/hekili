@@ -186,6 +186,45 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("with no priority, a field is disabled exactly where the store refuses its write (S9-1)", function()
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local sp, E = H.Hekili.DB.profile.specs[FERAL], H.Hekili.Engine
+        local function check(none)
+            for _, f in ipairs(page.fields) do
+                local entry = H.ns.SettingEntry(FERAL, f.node.key)
+                local refused = entry and not E.SetSetting(sp, entry, H.ns.PackID(sp.package), entry.default) or false
+                assert.are.equal(none and refused, f.widget.disabled, f.node.key)
+                if entry then
+                    E.SetSetting(sp, entry, H.ns.PackID(sp.package), nil)
+                end
+            end
+        end
+        check(false)
+        assert.is_false(field(page, "behind").disabled)
+        sp.package = "(none)" -- picked elsewhere (the minimap menu): the open page follows without a rebuild
+        H.Hekili:SettingsChanged()
+        check(true)
+        assert.is_true(field(page, "behind").disabled)
+        assert.is_false(field(page, "barkskin_cat_health").disabled) -- common: saved per spec
+        assert.is_false(field(page, "potion").disabled)
+        assert.is_false(field(page, "package").disabled)
+        assert.is_false(field(page, "disabled").disabled)
+        assert.is_truthy(
+            field(page, "behind").tipFooter:find(H.ns.L["Select a priority to change this setting."], 1, true)
+        )
+        sp.package = "Gone" -- a deleted priority: PackID nil, so the store refuses as for "(none)"
+        H.Hekili:SettingsChanged()
+        check(true)
+        assert.is_true(field(page, "behind").disabled)
+        sp.package = "Feral (wowsims.com)"
+        H.Hekili:SettingsChanged()
+        check(false)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
     it("Consumables: Reset writes only the changed fields; the potion goes back; Disable writes `enabled`", function()
         local R = H.Hekili.Engine.Registry
         R.PotionList().test_potion = "Test Potion" -- headless lists only "default"
@@ -322,6 +361,18 @@ describe("the settings page host (headless)", function()
         assert.is_nil(f.plugins.settings.behind.hidden())
         assert.is_false(f.args.activeMarker.hidden()) -- its own rule again: Feral is active
         assert.is_true(f.args.activate.hidden())
+    end)
+
+    it("goes on the specs whose class pack declares settingsPage; the core names no spec (S9-6)", function()
+        local H = feral()
+        assert.is_nil(H.ns.SettingsPage.HOSTS)
+        local specs = H.Hekili.Engine.Registry.Kit().specs
+        assert.is_true(specs.feral.settingsPage)
+        assert.is_nil(specs.guardian.settingsPage)
+        specs.guardian.settingsPage = true
+        H.Hekili:EmbedSpecOptions()
+        assert.are.equal("HekiliSettingsPage", core(H, "guardian").args.settingsPage.dialogControl)
+        assert.is_nil(core(H, "balance").args.settingsPage)
     end)
 
     it("draws the page in the options window, and the old page with the kill switch on", function()

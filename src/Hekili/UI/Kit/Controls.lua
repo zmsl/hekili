@@ -495,6 +495,7 @@ register("HekiliKitToggle", function()
         OnRelease = function(self)
             self:HideTooltip()
             self:KitRelease()
+            self.cb.frame:SetMotionScriptsWhileDisabled(false) -- pooled: AceConfigDialog's own checkbox stays stock
             self.cb = nil
         end,
         --- A tri-state toggle keeps nil as its third value.
@@ -542,6 +543,7 @@ register("HekiliKitToggle", function()
         end,
         LeafDisabled = function(self, disabled)
             self.cb:SetDisabled(disabled)
+            self.cb.frame:SetMotionScriptsWhileDisabled(disabled) -- a disabled Button fires no OnEnter: the tooltip
         end,
         LabelX = function(self)
             return self:EdgeOffset() + BOX + K.Space("s") + (self.image and BOX + K.Space("s") or 0)
@@ -775,6 +777,7 @@ register("HekiliKitChoice", function()
         OnRelease = function(self)
             self:HideTooltip()
             self:KitRelease()
+            self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
         end,
         --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
@@ -818,6 +821,12 @@ register("HekiliKitChoice", function()
         end,
         LeafDisabled = function(self, disabled)
             self.dd:SetDisabled(disabled)
+            self:LeafMotion(disabled)
+        end,
+        --- A disabled Button fires no OnEnter unless told to: the tooltip over the drop-down too.
+        LeafMotion = function(self, on)
+            self.dd.button:SetMotionScriptsWhileDisabled(on)
+            self.dd.button_cover:SetMotionScriptsWhileDisabled(on)
         end,
         OneLine = function(self, avail)
             return avail >= LABEL_MIN + GAP + CHOICE_MIN

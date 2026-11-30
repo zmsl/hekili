@@ -136,6 +136,13 @@ describe("the settings store's migration matrix", function()
             H.ns.ImportPack("Mine", again)
             assert.are.equal("custom-mine", H.ns.PackID("Mine"))
             assert.is_true(value(H, ARMS, "wowsims_recklessness", "Mine"))
+            -- an export made before 1.0.0 carries no id: over Mine it is Mine from before ids, so Mine's id and values
+            -- stay (S9-2, FABLE-FOR-OWNER ruling)
+            local preID = deepcopy(p.packs.Mine)
+            preID.id = nil
+            H.ns.ImportPack("Mine", preID)
+            assert.are.equal("custom-mine", H.ns.PackID("Mine"))
+            assert.is_true(value(H, ARMS, "wowsims_recklessness", "Mine"))
             -- another priority (Other's export) over Other's name... under a new name: Other's id is taken, so a new one
             local otherCopy = deepcopy(p.packs.Other)
             H.ns.ImportPack("Third", otherCopy)
@@ -170,6 +177,30 @@ describe("the settings store's migration matrix", function()
                     return out
                 end)()
             )
+        end
+    )
+
+    it(
+        "(e2) an import over a built-in's name is a custom priority; the built-in's values stay and return with it",
+        function()
+            local H, p = boot({})
+            local hk, sp = H.Hekili, p.specs[ARMS]
+            assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_recklessness", true))
+            -- id-less (an export from before ids) and carried-id (a 1.0.0 export of the built-in) alike
+            for _, id in ipairs({ false, ARMS_ID }) do
+                local copy = deepcopy(p.packs[ww.PACK])
+                copy.builtIn, copy.id = false, id or nil
+                H.ns.ImportPack(ww.PACK, copy)
+                assert.are.equal("custom-arms-wowsims-com", H.ns.PackID(ww.PACK)) -- a built-in's id is never an import's
+                assert.is_true(rawget(sp.packSettings, ARMS_ID).wowsims_recklessness) -- kept under the built-in's id
+                -- the import's version is its own date (the import UI), so the next RestoreDefaults decodes the built-in
+                copy.version = copy.version + 1
+                copy.date = copy.version
+                hk:RestoreDefaults()
+                assert.are.equal(ARMS_ID, H.ns.PackID(ww.PACK))
+                assert.is_true(value(H, ARMS, "wowsims_recklessness"))
+                assert.is_true(hk.State.settings.wowsims_recklessness)
+            end
         end
     )
 

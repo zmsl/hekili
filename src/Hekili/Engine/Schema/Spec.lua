@@ -761,7 +761,7 @@ local HekiliSpecMixin = {
     -- Beside AceConfig's keys, `option` may carry (each taken out of it here, and checked: a bad one raises at load):
     --   section  { name, desc }: the card the setting sits in (the options page opens it before the setting)
     --   advanced true: an advanced setting (shown when the page shows advanced settings)
-    --   defaults { [priority name] = value }: that priority's default instead of `value`; each value of `value`'s type
+    --   defaults { [priority id] = value }: that priority's default instead of `value`; each value of `value`'s type
     --            (a choice's: one of its candidates); `value` itself is never a table
     --   unit     a non-empty string: the unit the value is in
     --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
@@ -810,7 +810,7 @@ local HekiliSpecMixin = {
         if defaults ~= nil then
             if type( defaults ) ~= "table" then bad( "defaults is not a table" ) end
             for p, v in pairs( defaults ) do
-                if type( p ) ~= "string" then bad( "a defaults key is not a priority name" ) end
+                if type( p ) ~= "string" then bad( "a defaults key is not a priority id" ) end
                 if type( v ) ~= type( value ) then bad( "defaults[" .. p .. "] is not a " .. type( value ) ) end
                 candidate( v )
             end
