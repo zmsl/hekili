@@ -139,17 +139,17 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({
             { "Consumables", "potion healthstone_health healing_potion_health" },
             { "Feral Preferences", "behind barkskin_cat_health" },
-            { "Rip", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
+            { "{spell:1079}", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
             {
-                "Ferocious Bite Timing",
+                "{spell:1328618} Timing",
                 "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
             },
-            { "Ferocious Bite Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
+            { "{spell:1328618} Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
             { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
             { "Short fights", "short_fight_rip_remains short_fight_length" },
             { "Energy cooldowns", "shifting_power_energy" },
             {
-                "Bear Form (Guardian)",
+                "{spell:5487} (Guardian)",
                 "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health - maul_min_rage",
             },
         }, t)
@@ -292,7 +292,7 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal("53", pow:Display(pow:GetValue()))
         assert.are.equal("A fight this long or shorter counts as a short fight.\nEntered in seconds.", len.tipText)
         assert.are.equal("Default: |cffffd10060 seconds|r", len.tipFooter)
-        assert.are.equal("Shifting Power is used at or below this energy.\nEntered in Energie.", pow.tipText)
+        assert.are.equal("{spell:1322605} is used at or below this energy.\nEntered in Energie.", pow.tipText)
         assert.are.equal("Default: |cffffd10053 Energie|r", pow.tipFooter)
         len:CommitText("45")
         assert.are.equal(45, len:GetValue())

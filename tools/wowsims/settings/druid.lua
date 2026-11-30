@@ -7,25 +7,25 @@
 -- of wowsims-settings-plan.md. A minimum of 1 everywhere: no setting reaches 0.
 return {
     sections = {
-        rip = { name = "Rip", desc = "When Rip is applied and refreshed." },
-        bite_when = { name = "Ferocious Bite Timing", desc = "The combo points and Rip time a Ferocious Bite needs." },
-        bite_energy = { name = "Ferocious Bite Energy", desc = "Energy pooled before a Ferocious Bite." },
+        rip = { name = "{spell:1079}", desc = "When {spell:1079} is applied and refreshed." },
+        bite_when = { name = "{spell:1328618} Timing", desc = "The combo points and {spell:1079} time a {spell:1328618} needs." },
+        bite_energy = { name = "{spell:1328618} Energy", desc = "Energy pooled before a {spell:1328618}." },
         builders = {
             name = "Builders and pooling",
             desc = "When a builder that costs energy is used or energy is pooled.",
         },
-        short_fights = { name = "Short fights", desc = "The Claw and Ferocious Bite window for fights that end soon." },
-        energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which Shifting Power is used." },
+        short_fights = { name = "Short fights", desc = "The {spell:1082} and {spell:1328618} window for fights that end soon." },
+        energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which {spell:1322605} is used." },
         rage = { name = "Rage", desc = "Rage kept before a rage spender." },
         -- (SET-D review M3) the cards of the settings a spec reads only through the other's imported lists: the same
         -- tables Druid.lua's hand-written imported settings use
         cat_form = {
-            name = "Cat Form (Feral)",
-            desc = "These settings come from the Feral priority. They apply only while you are in Cat Form.",
+            name = "{spell:768} (Feral)",
+            desc = "These settings come from the Feral priority. They apply only while you are in {spell:768}.",
         },
         bear_form = {
-            name = "Bear Form (Guardian)",
-            desc = "These settings come from the Guardian priority. They apply only while you are in Bear Form.",
+            name = "{spell:5487} (Guardian)",
+            desc = "These settings come from the Guardian priority. They apply only while you are in {spell:5487}.",
         },
     },
     -- a setting a spec reads only through an import sits in the import's card: { [source spec] = section id }
@@ -41,8 +41,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Rip Combo Points",
-            desc = "The combo points Rip is applied with.",
+            name = "{spell:1079} Combo Points",
+            desc = "The combo points {spell:1079} is applied with.",
         },
         {
             key = "rip_preferred_cp",
@@ -54,8 +54,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Rip Combo Points (Blood Frenzy 0 or 2)",
-            desc = "The combo points Rip waits for when Blood Frenzy has 0 or 2 points.",
+            name = "{spell:1079} Combo Points (Blood Frenzy 0 or 2)",
+            desc = "The combo points {spell:1079} waits for when Blood Frenzy has 0 or 2 points.",
         },
         {
             key = "rip_min_fight_left",
@@ -67,8 +67,8 @@ return {
             min = 1,
             max = 60,
             step = 1,
-            name = "Rip Minimum Time to Die",
-            desc = "No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.",
+            name = "{spell:1079} Minimum Time to Die",
+            desc = "No new {spell:1079} once the target has less than this left to live; below it, the fight-end {spell:1328618} is used instead.",
         },
         {
             key = "bite_min_cp",
@@ -80,8 +80,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite Minimum Combo Points",
-            desc = "The combo points Ferocious Bite needs without Blood Frenzy.",
+            name = "{spell:1328618} Minimum Combo Points",
+            desc = "The combo points {spell:1328618} needs without Blood Frenzy.",
         },
         {
             key = "bite_min_cp_blood_frenzy",
@@ -93,8 +93,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite Combo Points (Frenzy)",
-            desc = "The combo points Ferocious Bite needs with Blood Frenzy.",
+            name = "{spell:1328618} Combo Points (Frenzy)",
+            desc = "The combo points {spell:1328618} needs with Blood Frenzy.",
         },
         {
             key = "bite_min_rip_remains",
@@ -106,8 +106,8 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Ferocious Bite Minimum Rip Time",
-            desc = "The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.",
+            name = "{spell:1328618} Minimum {spell:1079} Time",
+            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, without Blood Frenzy.",
         },
         {
             key = "bite_min_rip_remains_blood_frenzy",
@@ -119,8 +119,8 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Ferocious Bite Rip Time (Frenzy)",
-            desc = "The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.",
+            name = "{spell:1328618} {spell:1079} Time (Frenzy)",
+            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, with Blood Frenzy.",
         },
         {
             key = "bite_fight_end_cp",
@@ -132,8 +132,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite Fight-End Combo Points",
-            desc = "The combo points of the last Ferocious Bite before the target dies.",
+            name = "{spell:1328618} Fight-End Combo Points",
+            desc = "The combo points of the last {spell:1328618} before the target dies.",
         },
         {
             key = "bite_energy",
@@ -145,8 +145,8 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite Energy",
-            desc = "The energy pooled before a Ferocious Bite.",
+            name = "{spell:1328618} Energy",
+            desc = "The energy pooled before a {spell:1328618}.",
         },
         {
             key = "bite_energy_reduced",
@@ -158,8 +158,8 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite Reduced Energy",
-            desc = "The lower energy pooled before a Ferocious Bite at 5 combo points.",
+            name = "{spell:1328618} Reduced Energy",
+            desc = "The lower energy pooled before a {spell:1328618} at 5 combo points.",
         },
         {
             key = "bite_energy_clearcasting",
@@ -171,8 +171,8 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite Clearcasting Energy",
-            desc = "The energy pooled before a Ferocious Bite while Clearcasting is up.",
+            name = "{spell:1328618} {spell:16870} Energy",
+            desc = "The energy pooled before a {spell:1328618} while {spell:16870} is up.",
         },
         {
             key = "builder_energy",
@@ -220,9 +220,9 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Minimum Rip Time",
-            importName = "Short Fight Rip Time", -- (SET-D3 M7) another card's title says no "Short fights"
-            desc = "In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.",
+            name = "Minimum {spell:1079} Time",
+            importName = "Short Fight {spell:1079} Time", -- (SET-D3 M7) another card's title says no "Short fights"
+            desc = "In a short fight with {spell:1082}, the time {spell:1079} must have left on the target before a {spell:1328618}.",
         },
         {
             key = "short_fight_length",
@@ -247,8 +247,8 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Shifting Power Energy",
-            desc = "Shifting Power is used at or below this energy.",
+            name = "{spell:1322605} Energy",
+            desc = "{spell:1322605} is used at or below this energy.",
         },
         {
             key = "maul_min_rage",
@@ -260,8 +260,8 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Maul Minimum Rage",
-            desc = "Maul is used only with at least this much rage.",
+            name = "{spell:6807} Minimum Rage",
+            desc = "{spell:6807} is used only with at least this much rage.",
         },
     },
 }

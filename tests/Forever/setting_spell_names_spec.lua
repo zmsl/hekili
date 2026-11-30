@@ -1,12 +1,16 @@
 -- tests/Forever/setting_spell_names_spec.lua (lane SET-G, owner 2026-11-30): every spell name inside our own text comes
--- from the client at runtime, in every language: a string names a spell through the kit's token ("Maintain {spell:6343}": the
--- client's icon and name of that id), never a name typed in a locale file. For each class, the spells its settings declare (`spell`, a choice's `spells`), named as each language's
--- client names them (tests/Forever/fixtures/spell_client_names.lua): no string of that class's locale files (the
--- English keys, each translation) types one. PENDING lists the strings that still do (the conversion is under way: the
--- lane's report, "Scope addition"); the list is exact, so a new typed name fails and a converted string must leave it.
+-- from the client at runtime, in every language: a string names a spell through the kit's token ("Maintain
+-- {spell:6343}": the client's icon and name of that id), never a name typed in a locale file. For each class's locale
+-- files (the English keys, each translation), no string types, as a whole word:
+--   - a spell its settings declare (`spell`, a choice's `spells`) by any language's client name
+--     (tests/Forever/fixtures/spell_client_names.lua);
+--   - any ability or aura the class registers (its pack's, the shared content's), by its English name, which is the
+--     key's words ("multi_shot" reads Multi-Shot): an English string, and a translation that keeps English names.
+-- A translation of an English string that types a name counts too, whatever name it uses. A spec's or a priority's own
+-- name is a name, not text that names a spell: it is left out. Not covered: a talent or a racial no pack registers
+-- as an ability or aura ("Shredding Attacks", "Blood Frenzy").
 local headless = require("Game.harness.headless")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
-local PENDING = dofile("tests/Forever/fixtures/typed_spell_names_pending.lua")
 
 local LOCALES = { "enUS", "deDE", "esES", "frFR", "itIT", "zhCN" }
 local CLASSES = {
@@ -100,7 +104,7 @@ end
 describe("our own text", function()
     for token in pairs(CLASSES) do
         local class = token:sub(1, 1) .. token:sub(2):lower()
-        it("names a declared spell only through a placeholder (" .. class .. ")", function()
+        it("types no spell name, only {spell:id} tokens (" .. class .. ")", function()
             local ids, specNames, registered = declared(token)
             local found, missing, english = {}, {}, {}
             for _, loc in ipairs(LOCALES) do -- enUS first
@@ -135,32 +139,7 @@ describe("our own text", function()
             end
             assert.are.same({}, missing) -- every declared spell has the client's names in the fixture
             table.sort(found)
-            if os.getenv("SPELL_NAMES_PENDING") == "update" then -- rewrites the list (say why in the commit)
-                PENDING[class] = #found > 0 and found or nil
-                local out, classes =
-                    { "-- tests/Forever/fixtures/typed_spell_names_pending.lua: the strings that still type a" }, {}
-                out[2] =
-                    "-- declared spell's name (setting_spell_names_spec.lua; SPELL_NAMES_PENDING=update rewrites it)."
-                out[3] = "return {"
-                for c in pairs(PENDING) do
-                    classes[#classes + 1] = c
-                end
-                table.sort(classes)
-                for _, c in ipairs(classes) do
-                    out[#out + 1] = "    " .. c .. " = {"
-                    for _, s in ipairs(PENDING[c]) do
-                        out[#out + 1] = ("        %q,"):format(s)
-                    end
-                    out[#out + 1] = "    },"
-                end
-                out[#out + 1] = "}"
-                local f = assert(io.open("tests/Forever/fixtures/typed_spell_names_pending.lua", "wb"))
-                f:write(table.concat(out, "\n") .. "\n")
-                f:close()
-            end
-            local want = PENDING[class] or {}
-            table.sort(want)
-            assert.are.same(want, found)
+            assert.are.same({}, found)
         end)
     end
 end)

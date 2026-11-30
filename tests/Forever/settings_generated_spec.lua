@@ -155,7 +155,9 @@ describe("the wowsims settings generator", function()
             for _, loc in ipairs({ "deDE", "esES", "frFR", "itIT", "zhCN" }) do
                 local lf = slurp("src/Hekili_" .. C .. "/Locales/" .. loc .. ".lua")
                 for id, sec in pairs(d.sections or {}) do
-                    if not lf:find('\nL%["' .. sec.name:gsub("%p", "%%%0") .. '"%] = "') then
+                    -- (a title that is only a {spell:id} token is the client's own name: nothing to translate)
+                    local token = sec.name:match("^{spell:%d+}$")
+                    if not token and not lf:find('\nL%["' .. sec.name:gsub("%p", "%%%0") .. '"%] = "') then
                         hits[#hits + 1] = loc .. ": section " .. id .. " title not translated"
                     end
                 end
