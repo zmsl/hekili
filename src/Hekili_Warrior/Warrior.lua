@@ -2296,8 +2296,8 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("sunder_armor", "help", {
     type = "select",
-    name = L["Sunder Armor"],
-    desc = L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."],
+    name = "{spell:7386}",
+    desc = L["None: never uses {spell:7386}. Help: stacks {spell:7386} to 5 on a single target. Maintain: also refreshes it before it runs out."],
     values = { none = L["None"], help = L["Help"], maintain = L["Maintain"] },
     sorting = { "none", "help", "maintain" },
     width = "full",
@@ -2306,8 +2306,8 @@ spec:RegisterSetting("sunder_armor", "help", {
 }, "fury", "arms")
 spec:RegisterSetting("overpower_weaving", true, {
     type = "toggle",
-    name = L["Overpower Weaving"],
-    desc = L["Swaps to Battle Stance for Overpower when it becomes usable, then back to Berserker Stance."],
+    name = L["{spell:7384} Weaving"],
+    desc = L["Swaps to {spell:2457} for {spell:7384} when it becomes usable, then back to {spell:2458}."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "overpower",
@@ -2319,8 +2319,8 @@ spec:RegisterSetting("overpower_weaving", true, {
 -- Rotation card, after it (SET-D3 M7: one card title above them all).
 spec:RegisterSetting("wowsims_recklessness", false, {
     type = "toggle",
-    name = L["Use Recklessness"],
-    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."],
+    name = L["Use {spell:1719}"],
+    desc = L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "recklessness",
@@ -2329,15 +2329,15 @@ spec:RegisterSetting("wowsims_recklessness", false, {
 spec:RegisterSetting("wowsims_stance_dance", false, {
     type = "toggle",
     name = L["Stance Dance"],
-    desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
+    desc = L["Fights from {spell:2458} and swaps to {spell:2457} for {spell:7384} and {spell:772}. Off: stays in {spell:2457} and swaps to {spell:2458} only for {spell:1680} on two or more targets."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
 }, "arms")
 
 spec:RegisterSetting("wowsims_recklessness", false, {
     type = "toggle",
-    name = L["Use Recklessness"],
-    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."],
+    name = L["Use {spell:1719}"],
+    desc = L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "recklessness",
@@ -2345,8 +2345,8 @@ spec:RegisterSetting("wowsims_recklessness", false, {
 
 spec:RegisterSetting("wowsims_rend_weave", true, {
     type = "toggle",
-    name = L["Rend Weave"],
-    desc = L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."],
+    name = L["{spell:772} Weave"],
+    desc = L["Swaps to {spell:2457} to keep {spell:772} on a single target outside {spell:5308} range, then back to {spell:2458}."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "rend",
@@ -2358,7 +2358,7 @@ spec:RegisterSetting("maintain_demoralizing_shout", false, {
     type = "toggle",
     name = L["Maintain {spell:1160}"],
     spell = "demoralizing_shout",
-    desc = L["Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it."],
+    desc = L["Keep {spell:1160} on the target, as a raid tank does. Off: the priority never shows it."],
     width = "full",
 }, "protection")
 
@@ -2366,7 +2366,7 @@ spec:RegisterSetting("maintain_thunder_clap", false, {
     type = "toggle",
     name = L["Maintain {spell:6343}"],
     spell = "thunder_clap",
-    desc = L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never " .. "shows Thunder Clap."],
+    desc = L["Keep {spell:6343}'s slow on the target, recasting it only when it is missing (that includes the levels before {spell:12294}). Off: the priority never " .. "shows {spell:6343}."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
 }, "arms")
