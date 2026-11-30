@@ -178,8 +178,8 @@ anew, and so does one that starts at or after the pinned finish, one after the a
 after an update that found the pinned cast gone from the real queue. The belief lands such a cast's target auras on the
 mob it was sent at: the memory slot pinned at UNIT_SPELLCAST_SENT and kept through the cast's START, or nowhere once
 that slot is forgotten (the mob died, lost its plate or was evicted). The queue therefore does not change at the cast's
-success. A target change before the first update after the cast starts pins the new mob (a known limit). No enemy's time to die but the target's is known, so `cycle_min` and the TTD filters exclude nobody (only the
-target is tracked); no pack may declare `min_ttd` or `max_ttd` (`tests/Forever/packs_spec.lua`), and the slider is hidden. Under the
+success. A target change before the first update after the cast starts pins the new mob (a known limit). The swap count leaves out the
+enemies dying within `cycle_min` (6 s; the slider is hidden) by the joined estimates (§3, Time to die: `GetNumTTDsBefore`); no pack may declare `min_ttd` or `max_ttd` (`tests/Forever/packs_spec.lua`): with nothing known they would read 0 or every enemy. Under the
 Map restriction `active_enemies` is 1 until a GUID-free enemy count exists, so no cycle arms in dungeons yet.
 
 **`Engine.Configure(profile)`** and **`Engine.settings`** (`Engine/Settings.lua`). The engine reads configuration only
@@ -819,8 +819,12 @@ default list from the forecast window `state.delayMax` as it would after an empt
 never fed here, was removed: L1703) and the target's estimate and the joined plates' (§3, Time to die) are the only ones: `fight_remains`,
 `longest_ttd`, `target.time_to_die` and `target.time_to_pct_N` answer from them as §3 says, or "unknown": `FOREVER`,
 3600 s, a fight that never ends soon, a grey (trivial) target's too (wowsims's `remainingTime` has no trivial case).
-Everything else stays unknown: another unit's time to die (a joined plate's aside), a bare `time_to_pct_N`, and `GetNumTTDsAfter` counts every
-enemy as after any time. A priority may read them without a load warning (none is written for any
+Everything else stays unknown: another unit's time to die (a joined plate's aside) and a bare `time_to_pct_N`. The swap counts
+(X5 H-MT3): `GetNumTTDsBefore(x)` (= `GetNumTTDsWithin`) counts the members of the forced count's own pass (unheld, as
+`cycle_enemies` reads the count, L709) with a live estimate at most x, by the join's per-member reads (seed rule, 1 s hold,
+slots tracked in combat), and those a fact ended (plainly dead, plate gone, watch gone) as 0, so a kill leaves the swap
+count as it was; `GetNumTTDsAfter(x)` is the rest of `active_enemies` (unknown members included). One enemy, no library
+or `bandOff`: 0 and `active_enemies`, as before. The health-percent counters answer 0. A priority may read them without a load warning (none is written for any
 token); wowsims's `remainingTime` maps to `fight_remains` with that deviation. `fight_remains_known` and
 `target.ttd_known` (State.lua, X2) are true only while `longest_ttd` / `target.real_ttd` hold a real estimate (not
 `FOREVER`, not a dummy's assumed 180); the translator guards a long-fight claim with them (tools/wowsims/apl.lua rule 10).
@@ -1072,8 +1076,8 @@ show in two slots when a held slot's icon is the next slot's new icon.
   test this path; see `docs/research/2026-10-17-content-addon-spike.md`);
   icons, minimap and compartment entries, the pack editor, `/hekili snapshot`, combat alpha, a spec swap, the minimap
   position surviving `/reload`, and a third class (neither Warrior nor Druid) seeing the "no Forever pack" notice.
-- **Time to die of more than the target** (§3, Time to die): plates are joined (X5 H-MT2); still to come: the
-  target-swap counts from the plates' times (`GetNumTTDsBefore/After`, H-MT3), 1% plate steps and boss tokens (L1903).
+- **Time to die of more than the target** (§3, Time to die): plates are joined (X5 H-MT2) and the target-swap counts read
+  them (H-MT3); still to come: 1% plate steps and boss tokens (L1903).
 - **ForeverProbe**: `Hekili.VirtualState` became `Hekili.Virtual.State`; update its calls.
 
 ## 9. Localization

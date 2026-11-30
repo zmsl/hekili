@@ -41,7 +41,7 @@ With **Allow Target Swaps** checked, a priority that keeps a debuff on several e
 
 Target swaps need enemy nameplates: **Show Enemy Nameplates** and **Show All Nameplates** on, in the open world too. Hekili Forever remembers the debuffs placed on each enemy that was targeted. In dungeons and raids, an enemy with no nameplate is forgotten once it is no longer the target, so its debuff may be suggested again. On enemies other than the current target, the time left on a debuff is estimated, not read.
 
-The original Hekili could skip enemies about to die. On Forever the time to die of up to four other enemies is estimated for the fight's remaining time, but target swaps do not use it to skip an enemy yet, so the **Filter by Time-to-Die** option is hidden.
+Target swaps skip enemies about to die, as in the original Hekili: in combat with several enemies, an enemy (your target or one of up to four others with a nameplate) whose estimated time to die is at most the **Filter by Time-to-Die** time, or that has just died, is not counted when Hekili Forever decides whether another enemy still needs the debuff. An enemy with no estimate yet (10 to 25 seconds for a new enemy that is not your target) still counts. The **Filter by Time-to-Die** option, 6 seconds by default, is hidden.
 
 ## Minimum targets for area-of-effect
 

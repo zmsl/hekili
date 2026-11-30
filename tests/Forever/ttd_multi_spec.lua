@@ -117,7 +117,7 @@ end
 -- (lane x5) An o.on sampler: fight_remains (GetGreatestTTD) and each plate's GetTTD at each in-combat poll of the run's
 -- driver (steps[1]: ours in fight(), each run's driver in a tally).
 local function sampler(o, plates)
-    local s = { fr = {}, runs = {} }
+    local s = { fr = {}, runs = {}, before = {} }
     for i = 1, plates do
         s[i] = {}
     end
@@ -130,6 +130,7 @@ local function sampler(o, plates)
         if t >= loop.PULL and not steps[1].plain then
             local hk = steps[1].H.Hekili
             s.fr[#s.fr + 1] = { t, hk:GetGreatestTTD() }
+            s.before[#s.before + 1] = hk:GetNumTTDsBefore(6) -- (X5 H-MT3) the swap count's subtrahend at cycle_min 6
             for i = 1, plates do
                 s[i][#s[i] + 1] = { t, hk:GetTTD("nameplate" .. i) }
             end
@@ -144,6 +145,16 @@ local function wobbleLine(s, plates)
         out[#out + 1] = "nameplate" .. i .. " " .. wobble(s[i])
     end
     return table.concat(out, " | ")
+end
+
+-- (X5 H-MT3) GetNumTTDsBefore(6) over the polls: those above 0, its changes, its maximum.
+local function countsLine(s)
+    local pos, changes, top = 0, 0, 0
+    for k, n in ipairs(s.before) do
+        pos, top = pos + (n > 0 and 1 or 0), math.max(top, n)
+        changes = changes + ((k > 1 and n ~= s.before[k - 1]) and 1 or 0)
+    end
+    return ("before(6) >0 %d/%d changes %d max %d"):format(pos, #s.before, changes, top)
 end
 
 local function figures(row)
@@ -163,6 +174,7 @@ describe("multi-life worlds (record-only) #slow", function()
             assert.is_string(row)
             print("ttdm " .. name .. ": " .. row)
             print("wobble " .. name .. ": " .. wobbleLine(s, #o.mobHealths))
+            print("counts " .. name .. ": " .. countsLine(s))
             assert.is_true(run.ttdm[1] ~= nil, "polls recorded")
             assert.is_truthy(run.W.killAt, "every life ended: " .. row)
             local last = run.W.killAt - loop.PULL
@@ -282,6 +294,7 @@ describe("multi-life swap world (record-only) #warlock", function()
                 wobbleLine(s, 3)
             )
         )
+        print("counts W7 Destruction x5-cycle-ttd: " .. countsLine(s))
         assert.is_true(#s.fr > 0, "polls sampled")
     end)
 end)
