@@ -422,15 +422,20 @@ spec:RegisterAuras({
     mind_soothe = { id = 453, copy = { 8192, 10953 }, duration = 15, max_stack = 1 },
     shadow_protection = { id = 976, copy = { 10957, 10958, 27683 }, duration = 600, max_stack = 1 },
     -- divine_spirit (Prayer of Spirit's too) is Hekili_Shared/Shared/Auras.lua's: every class carries it (L971).
-    blessed_recovery = { id = 27811, copy = { 27813 }, duration = 6, max_stack = 1 },
+    -- L451: proc per the spell text at the pin (wowsims ab0f00e4fc talents_holy.go applyBlessedRecovery: "after being
+    -- struck by a melee or ranged critical hit")
+    blessed_recovery = { id = 27811, copy = { 27813 }, duration = 6, max_stack = 1, reapplies = true },
     -- L451: wowsims ab0f00e4fc talents_holy.go applyInspiration: a crit heal
     inspiration = { id = 14892, copy = { 14893 }, duration = 15, max_stack = 1, reapplies = true },
     spirit_of_redemption = { id = 20711, copy = { 27827 }, duration = 15, max_stack = 1 },
     blackout = { id = 15326, copy = { 15269 }, duration = 3600, max_stack = 1 },
-    focused_casting = { id = 27828, duration = 6, max_stack = 1 }, -- Martyrdom's
+    -- Martyrdom's; L451: proc per the spell text at the pin (wowsims ab0f00e4fc talents_discipline.go applyMartyrdom:
+    -- "a X% chance to gain Focused Casting ... after being the victim of a ... critical strike")
+    focused_casting = { id = 27828, duration = 6, max_stack = 1, reapplies = true },
     hex_of_weakness = { id = 9035, copy = rest(HEX_OF_WEAKNESS), duration = 120, max_stack = 1 },
     power_word_fortitude = { id = 1243, copy = FORTITUDE_BUFF, duration = 3600, max_stack = 1 }, -- the Prayer's ranks too (the CDM links them)
-    divine_aegis = { id = 431624, copy = { 431622 }, duration = 12, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_discipline.go applyDivineAegis: a crit heal
+    divine_aegis = { id = 431624, copy = { 431622 }, duration = 12, max_stack = 1, reapplies = true },
     holy_purpose = { id = 1284536, duration = 10, max_stack = 1, reapplies = true }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing the Smite priority
     dark_sacrifice = { id = 1277324, copy = rest(DARK_SACRIFICE), duration = 15, tick_time = 3, max_stack = 1 },
     -- The target's (unreadable in combat), modelled from our casts.

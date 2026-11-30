@@ -362,13 +362,23 @@ describe("the pack field registry", function()
 
     -- L451 (A): the auras each pack declares `reapplies` (they come back on its own: a proc, a crit's, a kill's, a
     -- dodge's or a swing's), exactly, with the shared weapon procs every class carries. The evidence per aura is the
-    -- pack's own comment beside it (l451-report.md §1), or the wowsims pin's proc trigger it names (fix round, I1).
+    -- pack's own comment beside it (l451-report.md §1), or the wowsims pin's proc trigger it names (fix round, I1; and at
+    -- integration, review r2-m1, expose_prey and divine_aegis), or the proc the pin's spell text states (starfire_stun,
+    -- aftermath, blessed_recovery, focused_casting; not blackout, whose record is the talent passive 15326).
     it("L451: every shipped pack declares `reapplies` on exactly its own procs", function()
         local SHARED = { "thunderfury", "revelation_1248808", "revelation_1323377", "revelation_1323400" }
         SHARED[#SHARED + 1], SHARED[#SHARED + 2] = "revelation_1323410", "revelation_1323419"
         local OWN = {
-            DRUID = { "clearcasting", "natures_grace" },
-            HUNTER = { "dazed", "defensive_state", "frenzy", "quick_shots", "rapid_killing", "resourcefulness" },
+            DRUID = { "clearcasting", "natures_grace", "starfire_stun" },
+            HUNTER = {
+                "dazed",
+                "defensive_state",
+                "expose_prey",
+                "frenzy",
+                "quick_shots",
+                "rapid_killing",
+                "resourcefulness",
+            },
             MAGE = {
                 "chilled",
                 "clearcasting",
@@ -394,7 +404,16 @@ describe("the pack field registry", function()
                 "vengeance",
                 "vindication",
             },
-            PRIEST = { "dark_inspiration", "holy_purpose", "inspiration", "shadow_weaving", "spirit_tap" },
+            PRIEST = {
+                "blessed_recovery",
+                "dark_inspiration",
+                "divine_aegis",
+                "focused_casting",
+                "holy_purpose",
+                "inspiration",
+                "shadow_weaving",
+                "spirit_tap",
+            },
             ROGUE = { "remorseless" },
             SHAMAN = {
                 "clearcasting",
@@ -404,7 +423,14 @@ describe("the pack field registry", function()
                 "maelstrom_weapon",
                 "revelation",
             },
-            WARLOCK = { "decimation", "revelation", "shadow_trance", "shadow_vulnerability", "soul_harvest" },
+            WARLOCK = {
+                "aftermath",
+                "decimation",
+                "revelation",
+                "shadow_trance",
+                "shadow_vulnerability",
+                "soul_harvest",
+            },
             WARRIOR = {
                 "blood_craze",
                 "bloodthrill",

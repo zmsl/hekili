@@ -778,7 +778,9 @@ spec:RegisterAuras({
     },
     soothe_animal = { id = 2908, copy = { 8955, 9901 }, duration = 15, max_stack = 1 },
     abolish_poison = { id = 2893, duration = 8, max_stack = 1 },
-    starfire_stun = { id = 16922, duration = 3, max_stack = 1 }, -- Improved Starfire's stun
+    -- Improved Starfire's stun; L451: proc per the spell text at the pin (wowsims ab0f00e4fc talents_balance.go
+    -- applyImprovedStarfire: "the chance to stun")
+    starfire_stun = { id = 16922, duration = 3, max_stack = 1, reapplies = true },
     leader_of_the_pack = { id = 24932, duration = 3600, max_stack = 1 },
     moonkin_aura = { id = 24907, duration = 3600, max_stack = 1 },
 })

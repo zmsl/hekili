@@ -399,7 +399,9 @@ spec:RegisterAuras({
     banish = { id = 1324462, copy = { 1324463 }, duration = 30, max_stack = 1 },
     death_coil = { id = 1324459, duration = 3, max_stack = 1 }, -- the horror
     subjugate_demon = { id = 1324468, duration = 300, max_stack = 1 },
-    aftermath = { id = 18118, copy = { 18119 }, duration = 5, max_stack = 1 }, -- Conflagrate's daze
+    -- Conflagrate's daze; L451: proc per the spell text at the pin (wowsims ab0f00e4fc talents_destruction.go
+    -- applyAftermath: "Conflagrate's chance to daze")
+    aftermath = { id = 18118, copy = { 18119 }, duration = 5, max_stack = 1, reapplies = true },
     curse_of_tongues = { id = 1714, copy = { 11719 }, duration = 30, max_stack = 1 },
     curse_of_exhaustion = { id = 18223, duration = 12, max_stack = 1 },
     shadow_ward = { id = 6229, copy = { 11739, 11740, 28610 }, duration = 30, max_stack = 1 },
