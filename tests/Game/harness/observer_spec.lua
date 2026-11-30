@@ -224,6 +224,28 @@ describe("the observer", function()
         }, got)
     end)
 
+    -- (x5-hmt3 review Minor 2) UnitIsDead("target") follows the target: after our target's death the next target event
+    -- to a live mob clears `@dead target`; a target event back to the corpse keeps it
+    it("clears our dead target's @dead at a target event to a live mob, not to the corpse", function()
+        local function deads(toCorpse)
+            setup()
+            local mob2 = W.add(entities.new({ guid = "Creature-2", kind = "mob" }))
+            W.t = 2
+            W.emit({ kind = "spell", src = us, dst = mob, act = "WOUND", amount = 2e9 })
+            us.target = toCorpse and mob or mob2
+            W.emit({ t = 3, kind = "target" })
+            local got = {}
+            for _, e in ipairs(events(observer.observe(W, observer.DEFAULTS))) do
+                if e[2] == "@dead" and e[3] == "target" then
+                    got[#got + 1] = e[1] .. " " .. tostring(e[4])
+                end
+            end
+            return got
+        end
+        assert.are.same({ "2.002 true", "3 nil" }, deads(false))
+        assert.are.same({ "2.002 true" }, deads(true))
+    end)
+
     -- (integration design 5.4, lane B4) the unmeasured knobs: the displayed power ahead of or behind the pool by one
     -- regen tick; the display shows a spend before or after its cast event; off, the stream is today's
     it("(bands) bandLead moves the shown power a tick, spendFirst a spend against its cast event", function()
