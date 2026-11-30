@@ -136,6 +136,13 @@ describe("the settings store's migration matrix", function()
             H.ns.ImportPack("Mine", again)
             assert.are.equal("custom-mine", H.ns.PackID("Mine"))
             assert.is_true(value(H, ARMS, "wowsims_recklessness", "Mine"))
+            -- an export made before 1.0.0 carries no id: over Mine it is Mine from before ids, so Mine's id and values
+            -- stay (S9-2, FABLE-FOR-OWNER ruling)
+            local preID = deepcopy(p.packs.Mine)
+            preID.id = nil
+            H.ns.ImportPack("Mine", preID)
+            assert.are.equal("custom-mine", H.ns.PackID("Mine"))
+            assert.is_true(value(H, ARMS, "wowsims_recklessness", "Mine"))
             -- another priority (Other's export) over Other's name... under a new name: Other's id is taken, so a new one
             local otherCopy = deepcopy(p.packs.Other)
             H.ns.ImportPack("Third", otherCopy)
