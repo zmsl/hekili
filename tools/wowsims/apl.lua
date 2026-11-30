@@ -3421,10 +3421,7 @@ function M.translate(rotation, c)
     local declared = {}
     for name, key in pairs(c.variables) do
         local n = c.vars[name]
-        if n then
-            if not (n.const and n.const.val) then
-                error(("rule 26: %s (setting %s) is not a constant"):format(name, key), 0)
-            end
+        if n and n.const and n.const.val then -- a variable another build derives (Doom tick) stays the APL's
             c.settingVars[name] = key
             local raw, v = n.const.val, nil
             if raw == "true" or raw == "false" then

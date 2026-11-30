@@ -1563,6 +1563,26 @@ spec:RegisterSetting("assigned_curse", "elements", {
 -- `extra`, the def-int-beyond-wowsims review's defaults): a 1-100 slider on every spec
 spec:RegisterSetting("death_coil_defensive_health", 35, spec:HealthOption("death_coil_defensive"))
 
+-- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warlock.lua
+-- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["When the priority recommends its spells."] },
+}
+spec:RegisterSetting("doom_tick", 60, {
+    type = "range",
+    name = L["Bane of Doom minimum time to die"],
+    desc = L["Bane of Doom is cast only on a target with at least this long left to live."],
+    min = 1,
+    max = 120,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "bane_of_doom",
+    advanced = true,
+    unit = L["seconds"],
+}, "affliction")
+-- END generated settings
+
 -- The priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit those and
 -- run it, never this block (tests/Forever/warlock_spec.lua checks it matches). Each pack's .simc is generated from its
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/warlock_*.lua).
@@ -1583,8 +1603,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "SM Ruin (wowsims.com)",
-    20261126000,
-    [[Hekili:nJvBVTTnq4Fl9lj2ybsYjDEDbXfOBddRBTDdvfyFtsuINSyTePajvncqH(TpszllAk5e6HUKHGeiZ7UNN7fzEpirlI(uuigjHOpCDW1lxS46LbbbrHY7RHOWAu2g0A1duuL6VHVVn5JneABYSTSTcsLWlJvnx739LmewJvAdPu(wAu6KWkQHSOW)(nF8D)5p)h3IYZljzscJgfwqWyyxyGi7KCDBBISaAt2FMFoJdFb4Tjyih1ukBtEZF9U2e1XTjgq0q81ul83I4LSSn(4AHVovXcFrvmx5Lx3h9(SGrNFLIfoIkkvvaw9mtZkr0MGWyg9s1dBG7fETj)csIUDISz27F7NuGuiL1IB99xtKfnP6cW3Y15kmvjnknipiaEzE2RUXt1p5SCsPQJJ66oIvyajlIZyKYyvHcub5lWvK8vfaQuw4THY2sVy)hQZK3TsasjHUw4nvKX78S933d)3TYF3jcjJcx1iGywEE86m8QfUXIr4NaCLBX1m9j)BXFaHjOaA4Wg0XqBApTKXWX5n87FaFaUa4Bu8CAF0gisOsCAxWqfJsYuVuz3ln9Qc9zgpUcrrt2wmDnRH3zkw9MFmucvavkUkNL1iwDTU)DOnHecYAkGJ7cz1L9oF5fZEXSzo4ggsBYZ9MKrVM65FD2U0AWdoKTPeecQ639tWtYJPVJ56iKMKRTaAJl8073yooGGc)5ZNSjBMgo1KpUQ0nA78(OU4JK7NZSWXu6)Pn6ExCQjpW0tzd(P8LDhkD3BYPiANhygRYS)kr81G0tsQGyjlgtGxVAzGzKIceMTnoLvk3hy3v0DeV3ME1ygOi9OXkJZBQ7UiZGV(m(GrpouHiuXDR67TdMYqc5rPcPUqDzFjjhMatdRJa10MnQKQkMEV(eq2BAeEhmydMMHyjQwdYm9L569wXLS7Uj4ICY6cz8EOE9YG5NOnFk8ErFXm46U35(AhrksMWHmMobJcvslekBwYVkjcPOtX3o1sQh)qNcqGIslbC0p1l5q7YyHdrHzC12pobPeS9OlTFaPhrsvMzrSX(pDwDirm0wCE8pwuIM2BodAhKCC(mpsUIM8x6i57KZOJ47DmIbbo6Ow6AuhK8OJ6hCmQdIG0b9khdYuwKoUF0X4gjush8IaROhMooCX)3kXqpPli(VFl9qpFYsokS7gt9xC1ta77nCyc8SPu6BNuPNLPGzwynfSVe1HPWZIuQN4VQ4qXF2tHEhSMa27tgMatl2Y4YxdrAwGAVNya0jfInGPHwGdqUOds7fjdqE2I0mAohmyva2lGgX25iFZO8gSyrO9URre6M4UbQ6p2Ih71D9U3RCZK5hvryhI2lcNAuQLlzVY7Hy(0AhFmXJr7(je1ily8OWFd2qkjTjZ(19)dR6mh9pd]]
+    20261130000,
+    [[Hekili:nJvyVTTnq0Fl9lj2ybs2jDzDbXdOBddRBTDdvfOFts0KNSyLePGivncqH(TpszljAk5y6HUK1IeiZ7DV3XJY8EiHld)yyabjHW3F9IRVD5YBwO(xyG8HsimOeHZqBupWqfQFh8UM4putznXZ2Y3kOfcpmVyUg3d5CerZ16AAU8nSW1tsROeWHbF61F4T)1V8N3HssYPyjLZcdsPecSlnqGpQw31eltHM49R5NWRGVavnXeibvNlBIF9F)2My1YnXguut91sl83IQY54mFsPWxxQeHVOiQsHYR9JEFwWzZVsPsfIjYv7aI6zUwvQOjgriC2LQhYGheEnX)ksIUBIQz27EZhvKKkLLI7893qLP1R1BaFlOZvCQkA06fjlwaVmb)QB8u9ZkEcnx1XrTDhXkcGKPryonpsTrbMG(f4kAYQuaLlt9Yy8TSl2)HsS8(vcqkPSncVPYmAhYM)yp9F3k)DRiKCgCvTaI4jjrBWKvlDtfJ0pc5kyrLC9k)B5FGHjKaQRGm0HuBgFDoNtIsQRE4rWavcOktPZXXOdqLqH44qiqbNrXQxQS7LMOkqFMxfvGyOjBlMqX1vTHIuV5hb5qbWKIRs44AXQR19V(2esiOByajQnLvx2b(YlM9IzZCagbwxNK4nPIE1LZ)6SDL1aIkaNLdcbt9Z(tWJQJj2XADattQ1waL5IoD4gRrpdk(NpFYMSzz4ut(WDLUrBx3h0fprTFoNfows)pTr3bXPM8GspLn4NYx2DyR7EtEnI1IGW5fM93e6MuPs8ceLj(jJPekCrskoZKerkIW3gTMNl3Zr7T1T1W(y6PKyqP)bNW8QQ6Y270mKUR47d6TVmUFvxBEiegjKhuk0Yu19(50eyconIoIuZy2Sslk46r8tqzxOr81hWMmTcrsuPMKz6711JWIY53FZIloSTF7I5hPnFm(Er3Mza6Ux)(ARqkrMaaMRlWWaLldHkMLtSCQqkAn)TZ4K6X33AgeyO15aj8N7CFOHm2dryaUsniSIIuE3o587hXfsOuvzwcBmkuxv9fIHnJZt)X(t0YEZzi7G7JZx5rox0I)shfFNZgDgFVJzm41rN1TUMvV7hDw)GJz17hsN0RCmjths68(rhZBKNjDYlxyL9WPJdZa(w5l6jDwX)9dSh65tULddAVXu)fx9jG99goCc8SzA6BNRPNLtbZQW6uW(suhofEwCv9e)vfh28N9PqhaRta75jdNaN03LX9Wgw3S43EKXa)t6jBGtdBb9uUSLs7zkduE2(1m6t9bS2a2ZIgP254KZy7neXsq7XyJe0nFEds1TSLo2t(6G3zIZu5tAoSLr7zItDuQDozp97Xu(42ipLpYWD)pavlt5vHb)oKrZPnXZ(T9)zSAdh(pd]]
 )
 spec:RegisterPack(
     "Shadow Brand (wowsims.com)",

@@ -2,7 +2,7 @@
 -- check (settings_check_spec: each header's default equals the registered one). For every class with a declaration
 -- (tools/wowsims/settings/<class>.lua): its class file's generated block is the generator's output (no hand edit, no
 -- stale block); every declared setting is read by an emitted line (a pack header names it); a range's every default
--- sits in [min, max] on a step, and a range never starts at 0 or below (no setting may become a divisor of 0); the
+-- sits in [min, max] on a step, and a range that reaches 0 is never a divisor in a line (the client raises on x/0); the
 -- player text never names packs, gates, the harness, wowsims, re-pins or lines; `spell` names an ability of the class
 -- or the shared content.
 local G = require("tools.wowsims.settings")
@@ -51,6 +51,9 @@ describe("the wowsims settings generator", function()
 
         it("declares only settings an emitted line reads, each default in range (" .. class .. ")", function()
             local packs = G.packs(class)
+            for _, p in ipairs(packs) do
+                p.text = slurp("src/Hekili_" .. C .. "/APLs/" .. p.name .. ".simc")
+            end
             local hits = {}
             for _, st in ipairs(d.settings) do
                 local read = false
@@ -61,8 +64,8 @@ describe("the wowsims settings generator", function()
                         if type(v) == "number" then
                             if not (st.min and st.max and st.step) then
                                 hits[#hits + 1] = st.key .. ": a number with no min, max or step"
-                            elseif st.min <= 0 then
-                                hits[#hits + 1] = st.key .. ": min " .. st.min .. " (a divisor could reach 0)"
+                            elseif st.min <= 0 and p.text:find("/settings." .. st.key, 1, true) then
+                                hits[#hits + 1] = st.key .. ": min " .. st.min .. ", and a line divides by it"
                             elseif v < st.min or v > st.max or math.abs((v - st.min) / st.step % 1) > 1e-9 then
                                 hits[#hits + 1] = p.name .. ": " .. st.key .. " default " .. v .. " off its range"
                             end

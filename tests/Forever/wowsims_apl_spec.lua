@@ -459,15 +459,13 @@ describe("the wowsims APL translator", function()
         }, toggles)
     end)
 
-    it("refuses a declared variable that is not a constant (rule 26)", function()
-        assert.has_error(function()
-            apl.translate({
-                valueVariables = { { name = "Derived", value = { currentEnergy = {} } } },
-                priorityList = {
-                    cast(100, cmp("OpGe", { currentEnergy = {} }, { variableRef = { name = "Derived" } })),
-                },
-            }, ctx({ variables = { Derived = "derived" } }))
-        end)
+    it("leaves a declared variable alone where the APL derives it (rule 26)", function()
+        assert.are.equal("actions=strike,if=energy.lo>=energy.lo", (apl.translate({
+            valueVariables = { { name = "Derived", value = { currentEnergy = {} } } },
+            priorityList = {
+                cast(100, cmp("OpGe", { currentEnergy = {} }, { variableRef = { name = "Derived" } })),
+            },
+        }, ctx({ variables = { Derived = "derived" } }))))
     end)
 
     it("orders the prepull by doAtValue, earliest first, ties in the APL's order, with no prepull_at", function()
