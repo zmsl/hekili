@@ -18,7 +18,7 @@ end
 L["Discipline"] = "Disciplina"
 L["Holy"] = "Sacro"
 L["Shadow"] = "Ombra"
-L["Prefer %s"] = "Preferisci %s"
+L["Prefer {spell:10797}"] = "Preferisci {spell:10797}"
 L["Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards."] = "Solo Ombra, e solo se conosci Frammenti Stellari (il razziale degli elfi della notte). Se attivo, la priorità mostra Frammenti Stellari prima di Flagello Mentale quando a Detonazione Mentale mancano 4 secondi o più. Disattivato: la priorità non mostra mai Frammenti Stellari."
 L["Shadow (wowsims.com)"] = "Ombra (wowsims.com)"
 L["Smite (wowsims.com)"] = "Punizione (wowsims.com)"

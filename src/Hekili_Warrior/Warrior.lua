@@ -2356,7 +2356,7 @@ spec:RegisterSetting("wowsims_rend_weave", true, {
 -- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 spec:RegisterSetting("maintain_demoralizing_shout", false, {
     type = "toggle",
-    name = L["Maintain %s"],
+    name = L["Maintain {spell:1160}"],
     spell = "demoralizing_shout",
     desc = L["Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it."],
     width = "full",
@@ -2364,7 +2364,7 @@ spec:RegisterSetting("maintain_demoralizing_shout", false, {
 
 spec:RegisterSetting("maintain_thunder_clap", false, {
     type = "toggle",
-    name = L["Maintain %s"],
+    name = L["Maintain {spell:6343}"],
     spell = "thunder_clap",
     desc = L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never " .. "shows Thunder Clap."],
     width = "full",

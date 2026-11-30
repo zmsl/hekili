@@ -91,6 +91,39 @@ local toggleLabels = {
     cooldowns = L["Cooldowns"], minor_cooldowns = L["Minor CDs"], defensives = L["Defensives"],
     interrupts = L["Interrupts"], potions = L["Potions"], custom1 = L["Custom 1"], custom2 = L["Custom 2"],
 }
+-- A pack setting for the old options page: its name, description and drop-down entries carry the kit's {spell:id} /
+-- {item:id} tokens (the settings page draws icon + name), which this page shows as the client's plain names, read when
+-- the page draws. A copy: the settings page reads the registration's own table.
+local function PlainTokens( info )
+    local function tokened( v ) -- text with a token, or a function (read when drawn: its text may have one)
+        if type( v ) == "function" then return true end
+        if type( v ) == "string" then return v:find( "{%a+:%d+}" ) ~= nil end
+        if type( v ) == "table" then for _, text in pairs( v ) do if tokened( text ) then return true end end end
+        return false
+    end
+    local function plain( v )
+        if type( v ) == "function" then return function( ... ) return plain( v( ... ) ) end end
+        if type( v ) == "string" then return ns.UIKit.Plain( v ) end
+        if type( v ) == "table" then
+            local t = {}
+            for key, text in pairs( v ) do t[ key ] = plain( text ) end
+            return t
+        end
+        return v
+    end
+    local out
+    for _, field in ipairs( { "name", "desc", "values" } ) do
+        if tokened( info[ field ] ) then
+            if not out then
+                out = {}
+                for k, v in pairs( info ) do out[ k ] = v end
+            end
+            out[ field ] = plain( info[ field ] )
+        end
+    end
+    return out or info
+end
+
 local function toggleLabel( key ) return toggleLabels[ key ] or key end
 
 local GetSpecialization = C_SpecializationInfo.GetSpecialization
@@ -4722,19 +4755,19 @@ found = true end
                         if section and section ~= ( specCfg[ i - 1 ] or {} ).section then
                             options.args.core.plugins.settings[ sName .. "Section" .. i ] = {
                                 type = "header",
-                                name = section.name,
+                                name = function() return ns.UIKit.Plain( section.name ) end,
                                 order = option.info.order - 0.04
                             }
                             options.args.core.plugins.settings[ sName .. "SectionText" .. i ] = {
                                 type = "description",
-                                name = section.desc,
+                                name = function() return ns.UIKit.Plain( section.desc ) end,
                                 fontSize = "medium",
                                 width = "full",
                                 order = option.info.order - 0.03
                             }
                         end
 
-                        options.args.core.plugins.settings[ option.name ] = option.info -- unset: the default (settings store)
+                        options.args.core.plugins.settings[ option.name ] = PlainTokens( option.info ) -- unset: the default (settings store)
                     end
                 end
 

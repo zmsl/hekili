@@ -25,8 +25,9 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = true
 L["Rend Weave"] = true
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = true
-L["Maintain %s"] = true
+L["Maintain {spell:1160}"] = true
 L["Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it."] = true
+L["Maintain {spell:6343}"] = true
 L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never shows Thunder Clap."] = true
 L["Protection (wowsims.com)"] = true
 L["Fury (wowsims.com)"] = true

@@ -7,6 +7,13 @@ local enus = require("Forever.helpers.enus_text")
 local addons = require("helpers.addons")
 
 local MAX = 40
+local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
+-- a label as the player reads it: each {spell:id} token as the client's English name of that spell
+local function shown(label)
+    return (label:gsub("{spell:(%d+)}", function(id)
+        return NAMES[tonumber(id)] and NAMES[tonumber(id)].enUS or ("Spell " .. id)
+    end))
+end
 
 -- `label` has a colon of our own: an ability's name is the game's ("Power Word: Shield Threshold" passes)
 local function ownColon(label, abilities)
@@ -49,7 +56,7 @@ describe("every setting's label", function()
                             bad[#bad + 1] = ("%s %s %s: no short name"):format(token, tostring(id), e.name)
                         end
                         for _, label in ipairs({ call(o.name), short and short() or nil }) do
-                            if type(label) ~= "string" or #label > MAX or ownColon(label, H.Hekili.Class.abilities) then
+                            if type(label) ~= "string" or #shown(label) > MAX or ownColon(shown(label), H.Hekili.Class.abilities) then
                                 bad[#bad + 1] = ("%s %s %s: %q"):format(token, tostring(id), e.name, tostring(label))
                             end
                         end

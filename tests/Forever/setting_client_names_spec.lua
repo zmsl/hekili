@@ -47,9 +47,10 @@ describe("setting labels that name an ability", function()
                 local label, key = p[1], p[2]
                 local id = assert(abilities[key], key .. ": no ability").id
                 local names = assert(NAMES[id], key .. ": no client names for " .. tostring(id))
-                -- "Maintain %s": the client's name, filled when read (SET-G): every translation keeps the %s, none
-                -- types the name
-                local filled = label:find("%s", 1, true)
+                -- "Maintain {spell:6343}": the client's name and icon through the kit's token (SET-G 2B): every
+                -- translation keeps the token, none types the name
+                local token = "{spell:" .. id .. "}"
+                local filled = label:find(token, 1, true)
                 if not filled and not label:find(names.enUS, 1, true) then
                     hits[#hits + 1] = ("enUS: %q lacks %q"):format(label, names.enUS)
                 end
@@ -58,7 +59,7 @@ describe("setting labels that name an ability", function()
                     local want = names[loc]
                     local declined = (DECLINED[loc] or {})[want]
                     if filled then
-                        if not got:find("%s", 1, true) or got:find(want, 1, true) then
+                        if not got:find(token, 1, true) or got:find(want, 1, true) then
                             hits[#hits + 1] = ("%s: %q -> %q types the name"):format(loc, label, got)
                         end
                     elseif not (got:find(want, 1, true) or (declined and got:find(declined, 1, true))) then

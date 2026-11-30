@@ -121,6 +121,23 @@ function K.Resolve(text, control)
     return s, missing
 end
 
+-- plain: the client's name alone, for text that cannot draw an icon (chat, the old options page)
+local plain = {
+    spell = function(id)
+        local info = ns.Facade.C_Spell.GetSpellInfo(id)
+        return info and info.name
+    end,
+    item = function(id)
+        return (ns.Facade.C_Item.GetItemInfo(id))
+    end,
+}
+
+--- `text` with its tokens as the client's plain names (no icon, no waiting: an id the client has not loaded stays the
+--- number). For chat and the old options page; the kit's own controls use K.Resolve.
+function K.Plain(text)
+    return (K.ResolveText(text, plain))
+end
+
 --- Stops waiting for data on `control`'s behalf (its release).
 function K.Unwait(control)
     waiting[control] = nil

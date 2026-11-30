@@ -179,12 +179,12 @@ describe("every specialization's settings page", function()
         end
     end
 
-    it("fills a name's %s with the client's name of its `spell`; a %s without `spell` is refused", function()
+    it("keeps a name's {spell:id} token as written: the kit resolves it, no %s is filled", function()
         local H = boot("WARRIOR")
         local A = H.Hekili.Class.abilities
-        rawset(A.thunder_clap, "name", "Donnerknall") -- the client's name, read when the name is
+        local token = "Maintain {spell:" .. A.thunder_clap.id .. "}"
         local e = H.ns.SettingEntry(100011, "maintain_thunder_clap")
-        assert.are.equal("Maintain Donnerknall", e.info.name())
+        assert.are.equal(token, e.info.name) -- a plain string: nothing fills it
         local tree = H.ns.SettingsPage.View(H.ns.SettingsPage.Context(100011), H.ns.SettingsPage.Store(100011))
         local label
         for _, c in ipairs(tree.children) do
@@ -194,15 +194,10 @@ describe("every specialization's settings page", function()
                 end
             end
         end
-        assert.are.equal("Maintain {spell:" .. A.thunder_clap.id .. "}", label) -- the page's icon + name
-        local kit = H.Hekili.Engine.Registry.Kit()
-        local ok, err = pcall(kit.trees[1].RegisterSetting, kit.trees[1], "set_g_bad", false, {
-            type = "toggle",
-            name = "Use %s",
-            desc = "tip",
-        })
-        assert.is_false(ok)
-        assert.is_truthy(tostring(err):find("a %s in the name needs `spell`", 1, true), err)
+        assert.are.equal(token, label) -- the page's icon + name, drawn by the kit from the token
+        -- chat and the old page show the client's plain name (the headless client names a spell "Spell <id>")
+        assert.are.equal("Maintain Spell " .. A.thunder_clap.id, H.ns.UIKit.Plain(token))
+        assert.are.equal("{spell:0} and 42", H.ns.UIKit.Plain("{spell:0} and 42"))
     end)
 
     it("hides a setting the old page hides: Desperate Prayer's threshold for a priest who is not a Dwarf", function()

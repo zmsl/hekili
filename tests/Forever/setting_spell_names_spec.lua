@@ -1,7 +1,6 @@
 -- tests/Forever/setting_spell_names_spec.lua (lane SET-G, owner 2026-11-30): every spell name inside our own text comes
--- from the client at runtime, in every language: a string names a spell through a placeholder ("Maintain %s", the
--- registration's `spell`) filled with the client's name of the ability the pack declares, never a name typed in a
--- locale file. For each class, the spells its settings declare (`spell`, a choice's `spells`), named as each language's
+-- from the client at runtime, in every language: a string names a spell through the kit's token ("Maintain {spell:6343}": the
+-- client's icon and name of that id), never a name typed in a locale file. For each class, the spells its settings declare (`spell`, a choice's `spells`), named as each language's
 -- client names them (tests/Forever/fixtures/spell_client_names.lua): no string of that class's locale files (the
 -- English keys, each translation) types one. PENDING lists the strings that still do (the conversion is under way: the
 -- lane's report, "Scope addition"); the list is exact, so a new typed name fails and a converted string must leave it.
@@ -58,6 +57,7 @@ end
 -- a spell key's words ("multi_shot") and a text's, lower case with every run of other characters one space, so
 -- "Multi-Shot" and "Seal of the Crusader" read as the keys
 local function words(s)
+    s = s:gsub("{%a+:%d+}", " ") -- a token is not typed text
     return " " .. s:lower():gsub("[^%w]+", " "):gsub("^ ", ""):gsub(" $", "") .. " "
 end
 
@@ -70,7 +70,7 @@ local function declared(token)
     local A, ids, specNames, registered = H.Hekili.Class.abilities, {}, {}, {}
     for _, set in ipairs({ H.Hekili.Class.abilities, H.Hekili.Class.auras or {} }) do
         for key, a in pairs(set) do
-            if type(key) == "string" and #key >= 4 and type(a) == "table" and type(a.id) == "number" and a.id > 0 then
+            if type(key) == "string" and #key >= 3 and type(a) == "table" and type(a.id) == "number" and a.id > 0 then
                 registered[key] = words(key)
             end
         end

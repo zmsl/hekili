@@ -770,7 +770,7 @@ local HekiliSpecMixin = {
     --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
     --            only while that setting has that value. Data only: never a talent or the level.
     --   spell    an ability key: the label shows that ability's icon + name (a spell's, an item ability's list label);
-    --            a "%s" in `name` is that ability's name in the client ("Maintain %s")
+    --            a name inside a phrase is written as the kit's token ("Maintain {spell:6343}"), never typed
     --   spells   a choice's { [value] = ability key }: that value's entry shows the ability's icon + name
     RegisterSetting = function( self, key, value, option, ... )
         local trees = rawget( self, "trees" )
@@ -820,16 +820,6 @@ local HekiliSpecMixin = {
         if unit ~= nil and units and not units[ unit ] then bad( ( "unit %q is not a unit kind" ):format( tostring( unit ) ) ) end
         if item ~= nil and ( type( item ) ~= "number" or item < 1 or item % 1 ~= 0 ) then bad( "item is not an item id" ) end
         if spell ~= nil and ( type( spell ) ~= "string" or spell == "" ) then bad( "spell is not an ability key" ) end
-        -- (owner 11-30) a name naming its spell inside a phrase says "%s" ("Maintain %s"): filled with the client's
-        -- name of `spell` when read, in every language; never a name typed in a locale file
-        if type( option.name ) == "string" and option.name:find( "%s", 1, true ) then
-            if not spell then bad( "a %s in the name needs `spell`" ) end
-            local text = option.name
-            option.name = function()
-                local a = Hekili.Class.abilities[ spell ]
-                return string.format( text, a and a.name or spell )
-            end
-        end
         if spells ~= nil then
             if not values or type( spells ) ~= "table" then bad( "spells is not a choice's table" ) end
             for v, k in pairs( spells ) do

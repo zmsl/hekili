@@ -54,7 +54,7 @@ These fields of `option` are read by the core and removed before the table reach
 | `unit` | The kind of unit the value is in: `"seconds"`, `"percent"`, `"combo_points"`, or a resource whose name the game gives (`"energy"`, `"rage"`, `"mana"`, `"focus"`, `"runic_power"`). Never a translated word: the settings page names it in the player's language (a resource by the game's own name) on its own line of the tooltip ("Entered in seconds.") and in the default ("Default: 60 seconds"); the value box shows the number only |
 | `item` | An item ID: the item the setting is for (the Healthstone's 5509). The settings page draws the ability's name in the label as that item's icon and name, the way a spell is drawn. |
 | `showIf` | `{ key = <setting>, value = <value> }`: the setting is shown only while another setting of the same spec, registered before it, has that value. It never names a talent or the level. |
-| `spell` | An ability key of the class or the shared content: the setting's label shows that ability's icon and in-game name (a spell's icon, an item's list label) where the label names it. A label that names the spell inside a phrase writes `%s` for it (`L["Maintain %s"]`): the client's own name of that ability fills it, in every language, so no translation types a spell name |
+| `spell` | An ability key of the class or the shared content: the setting's label shows that ability's icon and in-game name (a spell's icon, an item's list label) where the label names it. Text that names a spell, in the label, the description, a card title or a drop-down entry, writes the kit's token `{spell:<id>}` for it (`L["Maintain {spell:99}"]`), and an item `{item:<id>}`: the settings page draws the client's own icon and name, in every language, so no string and no translation types a spell name. A translation keeps each token of its English text (`python3 tools/locales.py --check` fails otherwise) |
 | `spells` | A choice's `{ [value] = ability key }`: that value's drop-down entry shows the ability's icon and in-game name (each value must be one of `values`) |
 
 The test harness's own values (a raid boss's maintenance debuffs on) are not part of the registration: the harness sets them on its test profile (`tests/Forever/helpers/harness_settings.lua`, which the loop writes after each boot).
@@ -64,9 +64,9 @@ From `src/Hekili_Druid/Druid.lua`: keeping Demoralizing Roar on the target is of
 ```lua
 local roar = {
     type = "toggle",
-    name = L["Maintain %s"],
-    spell = "demoralizing_roar", -- fills the %s with the client's name, and draws the icon
-    desc = L["Keep Demoralizing Roar on the target, as a raid tank does, ..."],
+    name = L["Maintain {spell:99}"], -- the token: the client's icon and name of Demoralizing Roar
+    spell = "demoralizing_roar", -- the setting's ability: its icon where the label names it
+    desc = L["Keep {spell:99} on the target, as a raid tank does, ..."],
     width = "full",
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
