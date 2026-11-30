@@ -353,6 +353,19 @@ describe("the build's plain records at every pack #slow", function()
             def = I.def
         end)
 
+        -- L451 review m2: a pack's `reapplies` reaches the belief through the real class + shared merge (recordOf)
+        if name == "druid_loop_world Feral" then
+            it(name .. ": `reapplies` reaches def.auras (clearcasting, thunderfury; not rake)", function()
+                local got = {}
+                for j = 1, #def.auras do
+                    got[def.auras[j].key] = def.auras[j]
+                end
+                assert.is_truthy(got.clearcasting and got.thunderfury and got.rake)
+                assert.are.same({ true, true }, { got.clearcasting.reapplies, got.thunderfury.reapplies })
+                assert.is_nil(got.rake.reapplies)
+            end)
+        end
+
         it(name .. ": nothing in def has a metatable", function()
             local hits = {}
             metatabled(def, "def", {}, hits)

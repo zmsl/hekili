@@ -646,10 +646,14 @@ class token, a missing pack, a mismatch or a failed pack load keeps one notice, 
 
 **What bumps what.** A class release bumps `## Version` in its pack's TOC. `CONTENT_API` and every content TOC's
 `## X-Hekili-ContentAPI` change together, only when the content surface changes: the Register* API, `Hekili.Client`,
-or the environment names above (now 14: 10 added `Hekili:GetLocale` and the packs' `Locales/`, 11 the aura field
+or the environment names above (now 18: 10 added `Hekili:GetLocale` and the packs' `Locales/`, 11 the aura field
 `enchants`, 12 `kit:RegisterSelector`, 13 the `now` verb `removeStack`, the aura fields `consumeIcd` and `swingHaste`
 and the reaction outcome `land`, 14 the `now` names `instant`, `cast_start` and `target.health`, the ability fields
-`onLand` and `now_finish` and `spec:RegisterGcdMod`). `tests/Forever/content_spec.lua` checks the TOCs and the constant agree.
+`onLand` and `now_finish` and `spec:RegisterGcdMod`, 15 a cost modifier's `talent` and its per-rank `pct` /
+`flat`, 16 the ability fields `ranks` and `effect`, 17 the ability field `variantOf`, `Shared:RegisterSetting` and the
+HealthOption method, 18 `spec:RegisterTotemSlots` and a resource meta's `onTarget`, `rest` and `points`; the
+optional fields added without a bump are listed under each number in `Engine/Content.lua`).
+`tests/Forever/content_spec.lua` checks the TOCs and the constant agree.
 
 **Active spec.** The client reports one pseudo-spec per class, so the core picks the spec (`ns.PickSpec`,
 `Engine/Schema/Selectors.lua`; the tree arithmetic, ids, share keys and migration are `Engine/Schema/Trees.lua`'s) from

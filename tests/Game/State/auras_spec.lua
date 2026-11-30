@@ -2279,6 +2279,30 @@ describe("auras", function()
                     assert.are.same({ 0, 0 }, { light(12.7), I.PRESENCE.viewer.strikes[501] or 0 })
                 end)
 
+                -- review m1: the stamps reset at each verdict (I.AuraVerdictClosed), so window 1's flip never spares
+                -- window 2's light; the glow stays on from window 1's back through window 2 (no new flip)
+                it(
+                    "a flip spares its own window only: the next verdict's light, glow on throughout, is struck",
+                    function()
+                        verdictOnPlayer(nil)
+                        verdict11()
+                        lit[OVERLAY] = false
+                        poll(11.7)
+                        lit[OVERLAY] = true
+                        poll(12.0)
+                        assert.are.equal(0, light(12.7)) -- window 1: spared
+                        ctl.ViewerClear(pi)
+                        poll(13.2)
+                        poll(13.5)
+                        cast(1, SHOUT, 14, 15)
+                        poll(14.2)
+                        poll(14.5)
+                        assert.are.same({ 2, 14.5 }, { I.auraVerdict.n[SHOUT], I.auraVerdict.at[SHOUT] })
+                        poll(14.7)
+                        assert.are.equal(1, light(15.7))
+                    end
+                )
+
                 it("the glow back only in the light's own drain: struck", function()
                     verdictOnPlayer(nil)
                     verdict11()

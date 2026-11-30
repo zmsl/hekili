@@ -77,6 +77,7 @@ local format = string.format
 -- combo points no target binding, its energy and mana no rest at the maximum and its element names no slot.
 --   Since then, without a bump: the ability field `cooldownAfter` (cooldown on event, L2012); an older core ignores it
 --   and starts the cooldown at the press, as before.
+--   Also without a bump: the aura field `reapplies` (L451); an older core ignores it and strikes the light, as before.
 local CONTENT_API = 18
 
 local done, notice = false, nil
