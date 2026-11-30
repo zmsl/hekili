@@ -203,7 +203,9 @@ describe("time to die from LibTimeToDie (lane B8)", function()
     -- vendor-libs: B8's 0.5 s keep is gone. LibTimeToDie answers priming only with no estimate, after a target change
     -- (a re-prime of the same unit keeps answering), and minor 4 then answers nothing before 1.5 s of the new target's
     -- loss: the keep bridged to no answer and showed the last target's time on this one.
-    it("priming after a live answer: fight_remains reads 3600 too, the last answer is not kept", function()
+    -- X5 (L1903 5) amends it: the one-second hold below needs the library to name the same life; with no life id
+    -- nothing is kept.
+    it("priming after a live answer with no life id: fight_remains reads 3600 too, the last answer is not kept", function()
         install(H, lib)
         lib.h.state, lib.h.est = "live", 12
         assert.are.equal(12, hk:GetGreatestTTD())
@@ -213,6 +215,41 @@ describe("time to die from LibTimeToDie (lane B8)", function()
         local st = hk.State
         st.reset()
         assert.are.same({ 3600, 3600 }, { st.fight_remains, st.target.time_to_die })
+    end)
+
+    -- X5 (L1903 5): the 1 s hold, per enemy: while the library reports the same life (id) with its read missing
+    -- (priming), the last death time is kept, counting down, for at most 1 s; never across unknown, a new life, bandOff.
+    it("the 1 s hold: the same life priming keeps its death time, counting down, at most 1 s", function()
+        install(H, lib)
+        local now = H.ctl.now
+        lib.h.state, lib.h.est, lib.h.id = "live", 12, 4
+        assert.are.equal(12, hk:GetTTD("target"))
+        lib.h.state, lib.h.est = "priming", nil
+        H.ctl.now = now + 0.5
+        assert.near(11.5, hk:GetTTD("target"), 1e-9)
+        assert.near(11.5, hk:GetGreatestTTD(), 1e-9)
+        H.ctl.now = now + 1.01
+        assert.are.equal(3600, hk:GetTTD("target"), "past 1 s")
+        local function after(state, id)
+            H.ctl.now = H.ctl.now + 0.1
+            lib.h.state, lib.h.est, lib.h.id = "live", 12, 4
+            assert.are.equal(12, hk:GetTTD("target"))
+            H.ctl.now = H.ctl.now + 0.1
+            lib.h.state, lib.h.est, lib.h.id = state, nil, id
+            return hk:GetTTD("target")
+        end
+        assert.near(11.9, after("priming", 4), 1e-9)
+        assert.are.equal(3600, after("priming", 5), "a new life")
+        assert.are.equal(3600, after("unknown", 4), "the library says the rate is wrong")
+        assert.are.equal(3600, after("gone", 4))
+        H.ctl.now = H.ctl.now + 0.1
+        lib.h.state, lib.h.est, lib.h.id = "live", 12, 4
+        hk:GetTTD("target")
+        hk.bandOff = true
+        hk:GetTTD("target")
+        hk.bandOff = nil
+        lib.h.state, lib.h.est = "priming", nil
+        assert.are.equal(3600, hk:GetTTD("target"), "bandOff in between")
     end)
 
     it("a secret answer to the hostility test is never truth-tested: 3600", function()
@@ -707,6 +744,23 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.are.equal(11, hk:GetGreatestTTD(), "the same life: its seed counts")
         plate(lib, "nameplate2", "live", 11, 8, "seed")
         assert.are.equal(3600, hk:GetGreatestTTD(), "a new life's seed")
+    end)
+
+    it("X5: a plate's 1 s hold (L1903 5): the same life priming keeps the join's maximum, then 3600", function()
+        local H = boot()
+        fighting(H)
+        count(H, 2)
+        count(H, 2)
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        hk:GetGreatestTTD()
+        local now = H.ctl.now
+        plate(lib, "nameplate2", "live", 20, 2)
+        assert.are.equal(20, hk:GetGreatestTTD())
+        plate(lib, "nameplate2", "priming", nil, 2)
+        H.ctl.now = now + 0.5
+        assert.near(19.5, hk:GetGreatestTTD(), 1e-9)
+        H.ctl.now = now + 1.2
+        assert.are.equal(3600, hk:GetGreatestTTD())
     end)
 
     it("X5: the join's reads allocate nothing, three plates live", function()

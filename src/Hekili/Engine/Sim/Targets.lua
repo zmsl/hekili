@@ -1260,12 +1260,26 @@ do
     local PLATES, RELEASE = 4, 5
     local slots = {}
     for i = 1, PLATES do
-        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false }
+        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0 }
     end
+    local tgtHold = { held = false, death = 0, at = 0 } -- the target's hold (below)
 
     local function slotRelease( sl )
         if sl.h then sl.h:Release() end
-        sl.tok, sl.h, sl.real = false, false, false
+        sl.tok, sl.h, sl.real, sl.held = false, false, false, false
+    end
+
+    -- L1903 (5), one helper for the target and each plate: a live answer is kept as a death time with its life (id);
+    -- while the library reports that same life with its read missing (priming), the kept time answers, counting down,
+    -- for at most HOLD s. Anything else (unknown: the rate is wrong; gone; a new life or token; no id) clears it.
+    local HOLD = 1
+    local function held( m, est, s, id, now )
+        if est then
+            m.held, m.death, m.at = id or false, now + est, now
+            return est
+        end
+        if s == "priming" and id and m.held == id and now - m.at <= HOLD then return max( 0, m.death - now ) end
+        m.held = false
     end
 
     local function ttdRelease()
@@ -1274,6 +1288,7 @@ do
             ttdTrack = nil
         end
         for i = 1, PLATES do slotRelease( slots[ i ] ) end
+        tgtHold.held = false
     end
 
     -- Whether a life (its id) has given a non-seed answer: on the target (the ring) or on a plate's slot.
@@ -1383,7 +1398,7 @@ do
             if hintsDirty then sendHints() end
         end
         local est, _, _, s, why, id = ttdTrack:Get()
-        if s ~= "live" then return nil end
+        if s ~= "live" then return held( tgtHold, nil, s, id, GetTime() ) end
         -- shortcut: a seed answer reads unknown (owner L1742) until its life has given a non-seed answer. LibTimeToDie
         -- minor 4 seeds only after 1.5 s of loss, but a burst then a far slower fall still seeds at about half the true
         -- time; vendor-libs kept the rule on its fight runs (removing it raised the swap set's flicker, L1736). A life
@@ -1391,12 +1406,13 @@ do
         -- known, unknown, known). Drop the rule when a library minor or a re-run shows no cost.
         if why ~= "seed" then
             if id then noteReal( id ) end
-            return est
+            return held( tgtHold, est, s, id, GetTime() )
         end
         if wasReal( id ) then
             noteReal( id )
-            return est
+            return held( tgtHold, est, s, id, GetTime() )
         end
+        tgtHold.held = false
         return nil
     end
 
@@ -1404,13 +1420,14 @@ do
     -- answer kept on the slot). Allocates nothing.
     local function plateTTD( sl )
         local est, _, _, s, why, id = sl.h:Get()
-        if s ~= "live" then return nil, s end
-        if why ~= "seed" then
-            sl.real = id or false
-        elseif not wasReal( id ) then
-            return nil, s
+        if s == "live" then
+            if why ~= "seed" then
+                sl.real = id or false
+            elseif not wasReal( id ) then
+                est = nil
+            end
         end
-        return est, s
+        return held( sl, est, s, id, GetTime() ), s
     end
 
     -- The slot of plate token `tok` (or nil); `track` (in combat, the library found, not bandOff): its slot refreshed,
@@ -1433,7 +1450,7 @@ do
             end
         end
         if track and free then
-            free.tok, free.seen, free.real = tok, now, false
+            free.tok, free.seen, free.real, free.held = tok, now, false, false
             free.h = ttdLib:Track( TTD_OWNER, tok ) or false
             if not free.h then free.retryAt = now + TTD_RETRY end
             return free
