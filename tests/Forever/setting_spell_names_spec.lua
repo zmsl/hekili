@@ -32,12 +32,18 @@ local function slurp(path)
     return s
 end
 
--- the ids of the abilities class `token`'s settings declare
+-- A spec's or a priority's own name is a name, not text that names a spell ("Assassination", "Smite (wowsims.com)"; the
+-- two deDE ones that read as Backstab's German "Meucheln"): the check leaves them out.
+local function isPackName(key, specNames)
+    return specNames[key] or key:find(" (wowsims.com)", 1, true) ~= nil
+end
+
+-- the ids of the abilities class `token`'s settings declare, and the class's spec names
 local function declared(token)
     local c = CLASSES[token]
     local H = headless.new({ character = { class = token, classID = c[1], specID = c[2], level = 60 } })
     assert.are.same({}, H.loadErrors)
-    local A, ids = H.Hekili.Class.abilities, {}
+    local A, ids, specNames = H.Hekili.Class.abilities, {}, {}
     local function add(key)
         local a = A[key]
         if a and type(a.id) == "number" and a.id > 0 then
@@ -45,6 +51,9 @@ local function declared(token)
         end
     end
     for _, spec in pairs(H.Hekili.Engine.Registry.Specs()) do
+        if type(spec) == "table" and type(spec.name) == "string" then
+            specNames[spec.name] = true
+        end
         for _, e in ipairs(type(spec) == "table" and spec.settings or {}) do
             if e.spell then
                 add(e.spell)
@@ -54,14 +63,15 @@ local function declared(token)
             end
         end
     end
-    return ids
+    return ids, specNames
 end
 
 describe("our own text", function()
     for token in pairs(CLASSES) do
         local class = token:sub(1, 1) .. token:sub(2):lower()
         it("names a declared spell only through a placeholder (" .. class .. ")", function()
-            local ids, found, missing, english = declared(token), {}, {}, {}
+            local ids, specNames = declared(token)
+            local found, missing, english = {}, {}, {}
             for _, loc in ipairs(LOCALES) do -- enUS first
                 local src = slurp("src/Hekili_" .. class .. "/Locales/" .. loc .. ".lua") or ""
                 for key, rest in src:gmatch('\nL%["(.-)"%] = ([^\n]*)') do
@@ -69,6 +79,7 @@ describe("our own text", function()
                     -- a translation of an English string that types a name types one too, whatever name it uses
                     -- (a retail Italian name, a declined German one, an accent the client lacks)
                     local typed = text ~= nil and loc ~= "enUS" and english[key]
+                    local exempt = isPackName(key, specNames)
                     for id, akey in pairs(ids) do
                         local n = NAMES[id]
                         if not n then
@@ -77,7 +88,7 @@ describe("our own text", function()
                             typed = true
                         end
                     end
-                    if typed then
+                    if typed and not exempt then
                         found[#found + 1] = loc .. ": " .. key
                         english[key] = english[key] or loc == "enUS"
                     end

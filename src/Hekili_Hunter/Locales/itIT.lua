@@ -39,6 +39,3 @@ L["Beast Mastery Turret (wowsims.com)"] = "Affinità Animale in torretta (wowsim
 L["Marksmanship Turret (wowsims.com)"] = "Precisione di Tiro in torretta (wowsims.com)"
 L["Survival Turret (wowsims.com)"] = "Sopravvivenza in torretta (wowsims.com)"
 L["Survival Melee (wowsims.com)"] = "Sopravvivenza in mischia (wowsims.com)"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Rapid Fire at the pull"] = "Rapid Fire all'inizio"

@@ -33,6 +33,3 @@ L["Demonology (wowsims.com)"] = "恶魔学识（wowsims）"
 L["Destruction (wowsims.com)"] = "毁灭（wowsims）"
 L["SM Ruin (wowsims.com)"] = "暗影掌握/毁灭（wowsims）"
 L["Shadow Brand (wowsims.com)"] = "暗影烙印（wowsims）"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Bane of Doom minimum time to die"] = "末日灾祸最短剩余存活时间"

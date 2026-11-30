@@ -35,7 +35,3 @@ L["Refreshes Slice and Dice before your damage finishers."] = "Erneuert Zerhäck
 L["Combat (wowsims.com)"] = "Kampf (wowsims.com)"
 L["Assassination (wowsims.com)"] = "Meucheln (wowsims.com)"
 L["Subtlety (wowsims.com)"] = "Täuschung (wowsims.com)"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = "Eröffnet den Kampf mit Hinterhalt aus der Verstohlenheit und nutzt Verschwinden für einen weiteren Hinterhalt."
-L["Recommends Vanish during the fight for its damage."] = "Empfiehlt Verschwinden im Kampf für seinen Schaden."

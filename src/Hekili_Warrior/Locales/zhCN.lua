@@ -40,6 +40,3 @@ L["Keep Thunder Clap's slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "防护（wowsims）"
 L["Fury (wowsims.com)"] = "狂怒（wowsims）"
 L["Arms (wowsims.com)"] = "武器（wowsims）"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。武器专精仅在开启姿态切换时使用。"

@@ -41,6 +41,5 @@ L["Survival Turret (wowsims.com)"] = "生存站桩（wowsims）"
 L["Survival Melee (wowsims.com)"] = "生存近战（wowsims）"
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Rapid Fire at the pull"] = "开怪时急速射击"
 L["Beast Mastery (wowsims.com)"] = "野兽控制（wowsims）"
 L["Marksmanship (wowsims.com)"] = "射击（wowsims）"

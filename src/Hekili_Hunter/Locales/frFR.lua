@@ -39,6 +39,3 @@ L["Beast Mastery Turret (wowsims.com)"] = "Maîtrise des bêtes en tourelle (wow
 L["Marksmanship Turret (wowsims.com)"] = "Précision en tourelle (wowsims.com)"
 L["Survival Turret (wowsims.com)"] = "Survie en tourelle (wowsims.com)"
 L["Survival Melee (wowsims.com)"] = "Survie en mêlée (wowsims.com)"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Rapid Fire at the pull"] = "Tir rapide au pull"

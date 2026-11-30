@@ -42,7 +42,6 @@ L["Fury (wowsims.com)"] = "Furia (wowsims.com)"
 L["Arms (wowsims.com)"] = "Armi (wowsims.com)"
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Raccomanda Recklessness quando un altro uso entra ancora nel combattimento o il combattimento sta per finire, e vi allinea i tuoi tempi di recupero razziali e dei monili. Armi la usa solo con il cambio di postura attivo."
 L["Recklessness (wowsims.com)"] = "Avventatezza (wowsims.com)"
 L["The wowsims.com priority's Recklessness ON/OFF switch (its default in wowsims's own APL)."] = "L'interruttore Avventatezza ON/OFF della priorità wowsims.com (il suo valore predefinito nell'APL di wowsims)."
 L["Stance Dance (wowsims.com)"] = "Danza delle posizioni (wowsims.com)"
