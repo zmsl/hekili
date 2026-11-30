@@ -324,6 +324,18 @@ describe("the settings page host (headless)", function()
         assert.is_true(f.args.activate.hidden())
     end)
 
+    it("goes on the specs whose class pack declares settingsPage; the core names no spec (S9-6)", function()
+        local H = feral()
+        assert.is_nil(H.ns.SettingsPage.HOSTS)
+        local specs = H.Hekili.Engine.Registry.Kit().specs
+        assert.is_true(specs.feral.settingsPage)
+        assert.is_nil(specs.guardian.settingsPage)
+        specs.guardian.settingsPage = true
+        H.Hekili:EmbedSpecOptions()
+        assert.are.equal("HekiliSettingsPage", core(H, "guardian").args.settingsPage.dialogControl)
+        assert.is_nil(core(H, "balance").args.settingsPage)
+    end)
+
     it("draws the page in the options window, and the old page with the kill switch on", function()
         local H = feral()
         local ACD = H.env.LibStub("AceConfigDialog-3.0")

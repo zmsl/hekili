@@ -2,8 +2,8 @@ local addon, ns = ...
 -- Options/SettingsPageView.lua (settings lane C): the spec settings page in the options window. The value store over
 -- the settings store (P.Store), the controllers' context from the game (P.Context), the renderer (view tree ->
 -- UI kit controls), the host leaf (one AceConfig `description` whose dialogControl is HekiliSettingsPage: review 3.1),
--- and the refresh on Hekili:SettingsChanged. Only the specs in P.HOSTS get the page; every other spec keeps its
--- AceConfig page. The page replaces the whole Specialization Settings tab; the old entries stay in the options table
+-- and the refresh on Hekili:SettingsChanged. Only the specs whose class pack declares `settingsPage` (Hekili:NewClass)
+-- get the page; every other spec keeps its AceConfig page. The page replaces the whole Specialization Settings tab; the old entries stay in the options table
 -- (the wiki, the locale walker and the tests read them), hidden while the page shows. Hekili.settingsPageOff (a
 -- session-only debug switch, never documented) shows the old page again.
 -- A value change updates its field in place and never calls NotifyChange (review L8); a structure change rebuilds the
@@ -17,8 +17,6 @@ local L = ns.L
 local GameTooltip = GameTooltip
 
 local pairs, ipairs, type, format, sort, rawget = pairs, ipairs, type, string.format, table.sort, rawget
-
-P.HOSTS = { feral = true } -- the specs (kit tree keys) whose tab is the page; the rest keep the AceConfig page
 
 local function Registry()
     return Hekili.Engine.Registry

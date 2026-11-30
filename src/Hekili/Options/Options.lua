@@ -4744,8 +4744,8 @@ found = true end
 
                 if tree then
                     AddActivateOptions( options.args.core.args, sName, name, texture )
-                    -- the spec settings page on the UI kit (Options/SettingsPageView.lua): its specs only
-                    if not tree.unsupported and ns.SettingsPage.HOSTS[ sName ] then ns.SettingsPage.Host( options.args.core, id ) end
+                    -- the spec settings page on the UI kit (Options/SettingsPageView.lua): the specs whose pack declares it
+                    if not tree.unsupported and tree.settingsPage then ns.SettingsPage.Host( options.args.core, id ) end
                     if tree.unsupported then -- no priorities on Forever: the page says why nothing shows
                         specs[ id ] = nil -- and no priority can be made for it (the spec lists of the Priorities)
                         options.args = {
