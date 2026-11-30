@@ -762,13 +762,14 @@ do
         end
 
         if force then
+            -- the current target counts among those lacking it (read before the cycle: then it reads the candidate's)
+            local lacking = cDebuff.up and 0 or 1
             cycle.expires = math.huge
             cycle.minTTD  = max( state.settings.cycle_min, ability.min_ttd or 0, cDebuff.duration / 2 )
             cycle.maxTTD  = ability.max_ttd
             cycle.aura = aura
-            -- the current target counts among those lacking it: another must lack it too
-            if state.active_dot[ aura ] + ( cDebuff.up and 0 or 1 ) >= state.cycle_enemies then
-                if not quiet then debug( " - no other target lacks %s: %d vs %d.", aura, state.active_dot[ aura ], state.cycle_enemies ) end
+            if state.active_dot[ aura ] + lacking >= state.cycle_enemies then
+                if not quiet then debug( " - no other target lacks %s: %d vs %d (ours lacks it: %d).", aura, state.active_dot[ aura ], state.cycle_enemies, lacking ) end
                 state.ClearCycle()
                 return
             end

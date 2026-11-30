@@ -235,6 +235,18 @@ describe("target swaps (cycle_targets, option D)", function()
             assert.are.same({ "battle_shout" }, { update() })
             enemies = 3 -- a second other enemy lacks it
             assert.are.same({ "sunder_armor", "cycle" }, { update() })
+            -- ours carries it (read as ours, not as the swap's candidate), the one other lacks it: the swap
+            H.ctl.auras.target.HARMFUL[1] = {
+                name = "Sunder Armor",
+                spellId = H.Hekili.Class.auras.sunder_armor.id,
+                expirationTime = H.ctl.now + 20,
+                duration = 30,
+                applications = 1,
+                sourceUnit = "player",
+            }
+            H.Fire("UNIT_AURA", "target")
+            enemies = 2
+            assert.are.same({ "sunder_armor", "cycle" }, { update() })
         end)
 
         it("is parsed by the importer as the number 1", function()
