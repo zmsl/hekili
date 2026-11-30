@@ -109,7 +109,7 @@ end
 local ABILITIES = {
     barkskin = { id = 22812, name = "Barkskin" },
     cat_form = { id = 768, name = "Cat Form" },
-    healthstone = { id = -102, name = "Healthstone", listName = "|T538745:0|t [Healthstone]" },
+    healthstone = { id = -102, name = "Healthstone", listName = "|T538745:0|t [Healthstone]", listItem = 5509 },
     demoralizing_roar = { id = 99, name = "Demoralizing Roar" },
     frenzied_regeneration = { id = 22842, name = "Frenzied Regeneration" },
 }
@@ -205,8 +205,8 @@ describe("the settings page controllers", function()
         )
         assert.are.equal("Potion", s[1].label)
         assert.are.equal("{item:13444}", s[1].list.major) -- drop-down entries carry icon tokens
-        -- an item: its list label without the brackets (as a spell's: icon + name)
-        assert.are.equal("|T538745:0|t Healthstone Threshold", s[2].label)
+        -- an item: its `listItem`'s token, drawn as a spell's (icon + name, one piece, the spell colour)
+        assert.are.equal("{item:5509} Threshold", s[2].label)
         assert.are.equal("Always Behind", s[3].label) -- no ability: as registered
         assert.are.equal("{spell:22812} Threshold", s[4].label) -- a spell: its token; the card's short name
         assert.are.equal("Maintain {spell:99}", s[5].label)

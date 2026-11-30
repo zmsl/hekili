@@ -140,6 +140,21 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.is_true(short.frame.width >= #"Undo" * CW + 30)
     end)
 
+    it("measures a button's text on the kit's own measurer: shrunk below its text, it takes two lines", function()
+        local b
+        local p = page(WIDE, function(p)
+            b = AceGUI:Create("HekiliKitButton")
+            b:SetText("Let Hekili arrange the Cooldown Manager")
+            p:AddChild(b)
+        end)
+        assert.are.equal(24, b.frame.height)
+        -- in the client the stock text's two anchors (TOPLEFT, BOTTOMRIGHT) win over SetWidth (review m1)
+        b.button.text.SetWidth = function() end
+        p:SetWidth(200)
+        assert.are.equal(2 * LH + 10, b.frame.height)
+        assert.are.equal(2 * LH, K.TextHeight("Let Hekili arrange the Cooldown Manager", nil, 150))
+    end)
+
     it("draws an icon button from a real atlas, with its tooltip even while disabled", function()
         local icon
         page(MEDIUM, function(p)

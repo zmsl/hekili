@@ -183,7 +183,9 @@ local ACTIONS = {
     -- checked: this specialization is recommended for; there is no "none": another one's Active unchecks this one
     activate = function(page, on, w)
         if on then
-            Hekili:SetSpecChoice(page.ctx.key)
+            if not Hekili:SetSpecChoice(page.ctx.key) then -- refused (no spec profile): not active
+                w:SetValue(false)
+            end
         else
             w:SetValue(true)
         end

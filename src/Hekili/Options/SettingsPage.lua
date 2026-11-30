@@ -44,13 +44,14 @@ function P.AbilityOf(key, abilities)
 end
 
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
---- Hekili:GetSpellLinkWithTexture), an item's own list label; unchanged when the label does not name it.
+--- Hekili:GetSpellLinkWithTexture), an item's `{item:<listItem>}` token (drawn as a spell's: owner 11-30), else its
+--- list label without the brackets; unchanged when the label does not name it.
 function P.Mark(label, a)
     if type(a) ~= "table" or type(a.name) ~= "string" or a.name == "" then
         return label
     end
-    -- an item: its list label without the brackets, icon + name as a spell's (owner 11-30)
     local mark = (type(a.id) == "number" and a.id > 0) and format("{spell:%d}", a.id)
+        or (type(a.listItem) == "number" and format("{item:%d}", a.listItem))
         or (type(a.listName) == "string" and (a.listName:gsub("%[(.-)%]", "%1")))
     local s, e = find(label, a.name, 1, true)
     if not mark or not s then

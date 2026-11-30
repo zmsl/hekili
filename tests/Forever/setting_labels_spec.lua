@@ -8,6 +8,17 @@ local addons = require("helpers.addons")
 
 local MAX = 40
 
+-- `label` has a colon of our own: an ability's name is the game's ("Power Word: Shield Threshold" passes)
+local function ownColon(label, abilities)
+    for _, a in pairs(abilities) do
+        local name = type(a) == "table" and a.name
+        if type(name) == "string" and name ~= "" then
+            label = label:gsub(name:gsub("%p", "%%%0"), "")
+        end
+    end
+    return label:find(":", 1, true) ~= nil
+end
+
 local function call(v)
     if type(v) == "function" then
         return v()
@@ -16,6 +27,13 @@ local function call(v)
 end
 
 describe("every setting's label", function()
+    it("exempts an ability's own colon, not ours", function()
+        local abilities = { power_word_shield = { name = "Power Word: Shield" } }
+        assert.is_false(ownColon("Power Word: Shield Threshold", abilities))
+        assert.is_true(ownColon("Power Word: Shield: once health is under", abilities))
+        assert.is_true(ownColon("Barkskin: once health is under", abilities))
+    end)
+
     it("is a short name without a colon, with a tooltip, on every class", function()
         local bad, n = {}, 0
         for _, name in ipairs(addons.CONTENT) do
@@ -31,7 +49,7 @@ describe("every setting's label", function()
                             bad[#bad + 1] = ("%s %s %s: no short name"):format(token, tostring(id), e.name)
                         end
                         for _, label in ipairs({ call(o.name), short and short() or nil }) do
-                            if type(label) ~= "string" or #label > MAX or label:find(":", 1, true) then
+                            if type(label) ~= "string" or #label > MAX or ownColon(label, H.Hekili.Class.abilities) then
                                 bad[#bad + 1] = ("%s %s %s: %q"):format(token, tostring(id), e.name, tostring(label))
                             end
                         end

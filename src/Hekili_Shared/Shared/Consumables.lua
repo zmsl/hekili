@@ -105,6 +105,7 @@ end
 
 shared:RegisterAbility("healthstone", {
     name = itemName(5509, L["Healthstone"]),
+    listItem = 5509, -- the settings page's icon + name (Options/SettingsPage.lua P.Mark)
     listName = "|T538745:0|t |cff00ccff[" .. itemName(5509, L["Healthstone"]) .. "]|r",
     cast = 0,
     cooldown = 120, -- Classic's shared Healthstone cooldown; the item's own is read in game (spec §7 Q5)
@@ -152,6 +153,7 @@ end
 
 shared:RegisterAbility("healing_potion", {
     name = itemName(929, L["Healing Potion"]),
+    listItem = 929,
     -- one name for every rank, not the bags' item's
     listName = "|T136243:0|t |cff00ccff[" .. itemName(929, L["Healing Potion"]) .. "]|r",
     cast = 0,

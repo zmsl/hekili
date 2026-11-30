@@ -31,6 +31,7 @@ The belief reads the declared fields it needs to model a cast (cost, cooldown, c
 | `ranks` | list | Every rank's spell ID, rank 1 first. Gives `id` (rank 1), `copy` (ranks 2 and up) and `known` (true while the spellbook knows any rank). A declared `copy` or `known` wins; a declared `id` must be rank 1. With `ranks`, any field may be `{ byRank = { v1, v2, ... } }`: the value of the highest known rank, rank 1's before any is known. Such a field is a function, so a `cast` or `cooldown` given this way is not multiplied by haste. |
 | `name` | string | The name shown, when it should not come from the spell's own name |
 | `listName` | string | The text the options' ability list shows |
+| `listItem` | number | The item the settings page draws the ability as (its icon and name, as a spell is drawn); for a bag item whose `item` is a function |
 | `texture` | number | The icon, when it should not come from the spell |
 | `unlisted` | boolean | Leaves the ability out of the options' ability list |
 | `item` | number | The item ID of an item ability; the ability is usable only while the item is worn, unless `bagItem` is set |

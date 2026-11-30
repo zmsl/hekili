@@ -533,16 +533,32 @@ end
 -- A hidden font string for natural widths (a button's text) -------------------------------------------------------
 
 local measurer
---- The width `text` takes in `font` (one line, unbounded).
-function K.TextWidth(text, font)
+local function measure(text, font)
     if not measurer then
         local f = CreateFrame("Frame", nil, UIParent)
         f:Hide()
         measurer = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        measurer:SetWordWrap(true)
     end
     measurer:SetFontObject(font or "GameFontNormal")
     measurer:SetText(text or "")
-    return measurer:GetUnboundedStringWidth()
+    return measurer
+end
+
+--- The width `text` takes in `font` (one line, unbounded).
+function K.TextWidth(text, font)
+    return measure(text, font):GetUnboundedStringWidth()
+end
+
+--- The height `text` takes in `font` wrapped at width `w` (0 when empty). The measurer has no anchor, so SetWidth
+--- holds: a font string anchored on two sides (the stock Button's) keeps its anchored width instead (review m1).
+function K.TextHeight(text, font, w)
+    if (text or "") == "" then
+        return 0
+    end
+    local fs = measure(text, font)
+    fs:SetWidth(max(1, w))
+    return fs:GetStringHeight()
 end
 
 --- The widest piece of `text` that cannot wrap, in `font`: a word, or a |W..|w group (an icon and its name, as

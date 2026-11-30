@@ -318,7 +318,9 @@ register("HekiliKitButton", function()
             if not self.tw or width >= self.tw then
                 return 24
             end
-            return max(24, textHeight(self.button.text, width - BUTTON_INSET) + 10)
+            -- on the kit's measurer: the stock text's two anchors override SetWidth (review m1)
+            local t = self.button.text
+            return max(24, K.TextHeight(t:GetText(), t:GetFontObject(), width - BUTTON_INSET) + 10)
         end,
         MinWidth = function(self)
             return self.tw or BUTTON_MIN

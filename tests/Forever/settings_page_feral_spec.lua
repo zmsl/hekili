@@ -150,10 +150,9 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal(cat.rawLabel, bear.rawLabel)
         assert.is_nil(cat.rawLabel:find("(", 1, true))
         assert.is_truthy(cat.rawLabel:find("Threshold", 1, true))
-        for _, k in ipairs({ "healthstone_health", "healing_potion_health" }) do
+        for k, id in pairs({ healthstone_health = 5509, healing_potion_health = 929 }) do
             local l = field(page, k).rawLabel
-            assert.is_nil(l:find("[", 1, true), l)
-            assert.is_truthy(l:find("Threshold", 1, true), l)
+            assert.are.equal("{item:" .. id .. "} Threshold", l) -- the item token: as a spell's (review m2)
         end
         local r = page.cards[1].reset
         assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { r.type, r.atlas }) -- the old pages' reload icon
@@ -316,6 +315,13 @@ describe("Feral's settings page (headless)", function()
         active:Fire("OnValueChanged", false) -- no "deactivate": another specialization's Active does that
         assert.is_true(active:GetValue())
         assert.are.equal(FERAL, H.Hekili.State.spec.id)
+        -- the switch refused (no spec profile: SetSpecChoice returns nil): the box does not claim Active
+        local choose = H.Hekili.SetSpecChoice
+        H.Hekili.SetSpecChoice = function() end
+        active:SetValue(true) -- the click ticks the box, then reports it
+        active:Fire("OnValueChanged", true)
+        H.Hekili.SetSpecChoice = choose
+        assert.is_false(active:GetValue())
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
@@ -395,6 +401,20 @@ describe("Feral's settings page (headless)", function()
         assert.is_true(card.reset.disabled)
         card.reset:Fire("OnClick")
         assert.are.equal(5, page.store.get("kit_fix_fine"))
+        AceGUI:Release(page)
+        -- the same saved value on a fresh page with Advanced off: its card starts unchanged (P.Bind, no refresh yet)
+        page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        local checked = 0
+        for _, c in ipairs(page.cards) do
+            for _, f in ipairs(c.node.children) do
+                if f.key == "kit_fix_fine" then
+                    checked = checked + 1
+                    assert.is_true(c.reset.disabled, c.node.id)
+                end
+            end
+        end
+        assert.are.equal(1, checked)
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
