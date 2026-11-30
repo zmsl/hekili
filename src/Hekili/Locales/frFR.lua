@@ -1078,10 +1078,13 @@ L["on"] = "activé"
 L["off"] = "désactivé"
 L["Select a priority to change this setting."] = "Sélectionne une priorité pour modifier ce réglage."
 L["The priority Hekili uses for this specialization's recommendations."] = "La priorité qu’Hekili utilise pour les recommandations de cette spécialisation."
+L["Show advanced settings"] = "Afficher les réglages avancés"
 L["Show each card's advanced settings in orange, below its other settings."] = "Affiche les réglages avancés de chaque carte en orange, sous ses autres réglages."
 L["This specialization has no advanced settings yet."] = "Cette spécialisation n'a pas encore de réglages avancés."
 L["To switch, tick Active on another specialization's page."] = "Pour changer, coche Active sur la page d'une autre spécialisation."
+L["Disable"] = "Désactiver"
 L["Open this priority and its action lists."] = "Ouvre cette priorité et ses listes d’actions."
+L["Settings"] = "Réglages"
 L["Reset %s to defaults"] = "Réinitialiser %s aux valeurs par défaut"
 
 -- Hekili/Options/CdmPanelView.lua

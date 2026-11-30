@@ -209,15 +209,15 @@ function P.Bind(cards, store, ctx)
     return cards
 end
 
---- compose: the page: the header row (the Priority choice and the spyglass left; the Advanced and Active switches
---- right), the cards (at most P.COLUMNS columns, a Reset icon in the title row), the Disable row.
+--- compose: the page: the header band (the spec's icon and name, then the Active and Disable check boxes, left; the
+--- Priority choice with the spyglass and the Advanced switch as labelled rows, right), then the cards (at most
+--- P.COLUMNS columns, a Reset icon in the title row).
 function P.Compose(ctx, cards, store)
     local key = ctx.key
     local priority = P.BindField({
         id = key .. "/package",
         key = "package",
-        type = "choice",
-        label = L["Priority"],
+        type = "choice", -- no label of its own: the header's row names it
         tooltip = L["The priority Hekili uses for this specialization's recommendations."],
         list = ctx.priorities,
         order = ctx.priorityOrder,
@@ -228,36 +228,37 @@ function P.Compose(ctx, cards, store)
             hasAdvanced = hasAdvanced or (f.advanced and f.type ~= "divider") or false
         end
     end
-    local right = {
-        id = key .. "/switches",
-        type = "row",
-        style = { justify = "end" },
-        children = {
-            {
-                id = key .. "/advanced",
-                type = "switch",
-                action = "advanced",
-                label = L["Advanced"],
-                value = ctx.advanced and true or false,
-                disabled = not hasAdvanced or nil,
-                tooltip = hasAdvanced and L["Show each card's advanced settings in orange, below its other settings."]
-                    or L["This specialization has no advanced settings yet."],
-            },
-            {
-                id = key .. "/active",
-                type = "switch",
-                action = "activate",
-                label = L["Active"],
-                value = ctx.active and true or false,
-                -- (owner 11-30) the active spec's box is greyed: switching is ticking another spec's empty box
-                disabled = ctx.active or nil,
-                tooltip = ctx.active and L["To switch, tick Active on another specialization's page."] or format(
-                    L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
-                    ctx.name
-                ),
-            },
-        },
+    local advanced = {
+        id = key .. "/advanced",
+        type = "switch",
+        action = "advanced",
+        label = L["Show advanced settings"],
+        value = ctx.advanced and true or false,
+        disabled = not hasAdvanced or nil,
+        tooltip = hasAdvanced and L["Show each card's advanced settings in orange, below its other settings."]
+            or L["This specialization has no advanced settings yet."],
     }
+    local active = {
+        id = key .. "/active",
+        type = "switch",
+        action = "activate",
+        label = L["Active"],
+        value = ctx.active and true or false,
+        -- (owner 11-30) the active spec's box is greyed: switching is ticking another spec's empty box
+        disabled = ctx.active or nil,
+        tooltip = ctx.active and L["To switch, tick Active on another specialization's page."]
+            or format(
+                L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
+                ctx.name
+            ),
+    }
+    local disable = P.BindField({
+        id = key .. "/disabled",
+        key = "disabled",
+        type = "toggle",
+        label = L["Disable"],
+        tooltip = L["No recommendations while this specialization is active."],
+    }, store, ctx)
     local tree = {
         id = key,
         type = "page",
@@ -265,12 +266,14 @@ function P.Compose(ctx, cards, store)
         children = {
             {
                 id = key .. "/header",
-                type = "row",
-                children = {
+                type = "header",
+                icon = ctx.icon,
+                title = ctx.name,
+                left = { active, disable },
+                rows = {
                     {
                         id = key .. "/header/priority",
-                        type = "row",
-                        style = { justify = "start" },
+                        label = L["Priority"],
                         children = {
                             priority,
                             {
@@ -283,7 +286,7 @@ function P.Compose(ctx, cards, store)
                             },
                         },
                     },
-                    right,
+                    { id = key .. "/header/settings", label = L["Settings"], children = { advanced } },
                 },
             },
         },
@@ -306,20 +309,6 @@ function P.Compose(ctx, cards, store)
         end
         tree.children[#tree.children + 1] = node
     end
-    tree.children[#tree.children + 1] = {
-        id = key .. "/footer",
-        type = "row",
-        style = { justify = "start" },
-        children = {
-            P.BindField({
-                id = key .. "/disabled",
-                key = "disabled",
-                type = "toggle",
-                label = format(L["Disable %s"], ctx.name),
-                tooltip = L["No recommendations while this specialization is active."],
-            }, store, ctx),
-        },
-    }
     return tree
 end
 

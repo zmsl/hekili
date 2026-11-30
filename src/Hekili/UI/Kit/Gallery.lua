@@ -193,6 +193,31 @@ local function content(page)
         build()
     end)
 
+    -- the spec header (sample data): icon and title, two check boxes, then two labelled rows
+    local function bag() -- the helpers add to a parent: this one only collects
+        return {
+            AddChild = function(self, w)
+                self[#self + 1] = w
+            end,
+        }
+    end
+    local left, prio, more = bag(), bag(), bag()
+    toggle(left, "h_active", "Active", { default = true })
+    toggle(left, "h_disable", "Disable")
+    choice(prio, "h_priority", "", { a = spellTok(s1) .. " First", b = "Second" }, { "a", "b" }, { default = "a" })
+    local spy = AceGUI:Create("HekiliKitIcon")
+    spy:SetIcon("communities-icon-searchmagnifyingglass", 24)
+    prio[2] = spy
+    toggle(more, "h_advanced", "Show advanced settings")
+    local header = AceGUI:Create("HekiliSpecHeader")
+    page:AddChild(header)
+    header:SetContent({
+        icon = spells[1] and ns.Facade.C_Spell.GetSpellTexture(s1) or nil,
+        title = text("Sample Spec"),
+        left = left,
+        rows = { { label = "Priority", children = prio }, { label = "Settings", children = more } },
+    })
+
     local c = card(page, "Toggles", "Every toggle state; the action slot holds a reset button.")
     local reset = AceGUI:Create("HekiliKitButton")
     reset:SetText("Reset to defaults")
@@ -507,6 +532,9 @@ K.GalleryBuild, K.GallerySoak = function()
     return build()
 end, function(n)
     return soak(n)
+end
+K.GalleryPage = function() -- the page the gallery builds into (tests)
+    return gallery and gallery.page
 end
 K.GalleryClose = function()
     if gallery then

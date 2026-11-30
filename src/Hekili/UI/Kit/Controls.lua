@@ -412,7 +412,7 @@ K.Field = Field
 
 function Field:FieldAcquire()
     self.rawLabel, self.tipText, self.tipFooter, self.changedText = nil, nil, nil, nil
-    self.advanced, self.disabled, self.resolvedLabel = false, false, ""
+    self.advanced, self.disabled, self.resolvedLabel, self.bare = false, false, "", false
     self.label:SetText("")
     tint(self.label, "text")
     self.edge:Hide()
@@ -426,6 +426,7 @@ end
 
 function Field:RefreshLabel()
     self.resolvedLabel = (Resolve(self.rawLabel, self))
+    self.bare = self.resolvedLabel == "" -- a drop-down with no label takes no label room
     local s = (self.advanced and COG or "") .. self.resolvedLabel
     if self.changedText then
         s = s .. DOT .. (Resolve(self.changedText, self)) .. "|r"
@@ -966,15 +967,24 @@ register("HekiliKitChoice", function()
         end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
+            if self.bare then
+                return ROW_H
+            end
             if self:FitsOneLine(avail, CHOICE_MIN) then
                 return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, CHOICE_MIN)) + 12)
             end
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
         MinWidth = function(self)
+            if self.bare then
+                return self:EdgeOffset() + CHOICE_MIN
+            end
             return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
         end,
         FitWidth = function(self)
+            if self.bare then
+                return self:EdgeOffset() + CHOICE_MIN
+            end
             return self:EdgeOffset() + self:LabelMin() + GAP + CHOICE_MIN
         end,
         Arrange = function(self, width, height)
@@ -982,7 +992,10 @@ register("HekiliKitChoice", function()
             local avail = width - off
             local x, y
             self.oneLine = self:FitsOneLine(avail, CHOICE_MIN)
-            if self.oneLine then
+            if self.bare then -- no label (a header row names it): the drop-down takes the whole width
+                self.label:SetWidth(1)
+                x, y = off, 0
+            elseif self.oneLine then
                 local lw = self:LabelWidth(avail, CHOICE_MIN)
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
@@ -1454,5 +1467,215 @@ register("HekiliCheckGrid", function()
     w.placeholder = w.phFrame:CreateFontString(nil, "OVERLAY", GRID_FONT)
     w.placeholder:SetPoint("LEFT", w.phFrame, "LEFT", 0, 0)
     tint(w.placeholder, "dim")
+    return w
+end)
+
+-- Spec header: a full-width band; its left column (an icon, a title, then child controls) and a thin divider, then a
+-- right column of labelled rows (a gold label, then its controls). The caller gives the content as data
+-- (SetContent) and keeps all logic: the header only lays it out. Its fill is the theme's `band`, a darker one than the
+-- cards under it, and its one border is a line along the bottom edge. Where the right column would not fit beside the
+-- left one it goes under it (nothing truncates).
+
+local HEAD_LEFT, HEAD_ICON, HEAD_FONT = 170, 36, "GameFontNormalLarge"
+local HEAD_COLUMN = K.MergeStyle(nil, { layout = "stack", direction = "column", align = "stretch", gap = "s" })
+local HEAD_ROW = K.MergeStyle(
+    nil,
+    { layout = "stack", direction = "row", align = "center", justify = "start", gap = "m", wrap = true }
+)
+
+-- a kit control's solver entries for `kids`, in `entries`
+local function entriesOf(entries, kids)
+    for i, c in ipairs(kids) do
+        entries[i] = K.KidEntry(c)
+    end
+    return entries
+end
+
+-- A line `w` by `h` at (x, y) of `frame`, in `token`'s colour; its numbers kept on `rec`.
+local function line(t, frame, rec, x, y, w, h, token)
+    local c = K.Color(token)
+    t:SetColorTexture(c[1], c[2], c[3], 1)
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
+    t:SetSize(max(0, w), h)
+    t:Show()
+    rec.x, rec.y, rec.w, rec.h = x, y, w, h
+end
+
+-- The geometry at `width`, in the header's own coordinates (kept on self.geometry); returns the band's height.
+local function headerMeasure(self, width)
+    local s, px = self.style, K.px
+    local pad = K.Edges(s.padding, self.edgeScratch)
+    local gap, small, rowGap = K.Space(s.gap), K.Space("s"), K.Space("m")
+    local inner = max(0, width - pad[2] - pad[4])
+    local g = self.geometry or { leftY = {}, rowY = {} }
+    self.geometry = g
+    -- the left column: the icon and the title, then its controls under them
+    local leftW = min(HEAD_LEFT, inner)
+    local titleW = max(1, leftW - HEAD_ICON - GAP)
+    local titleH = textHeight(self.titleFs, titleW)
+    local head = max(HEAD_ICON, titleH)
+    local _, listH = K.Solve(HEAD_COLUMN, leftW, entriesOf(self.leftEntries, self.left), self.rects, px)
+    local leftH = head + (#self.left > 0 and small + listH or 0)
+    -- the right column: the widest label, each row's controls beside it
+    local labelW, kidW = 0, 0
+    for i, row in ipairs(self.rows) do
+        labelW = max(labelW, self.rowLabels[i]:GetUnboundedStringWidth())
+        for _, c in ipairs(row.children) do
+            kidW = max(kidW, K.KidEntry(c).width)
+        end
+    end
+    local thick = px or 1
+    local side = leftW + 2 * gap + thick
+    local stacked = inner - side < labelW + GAP + kidW
+    local rightW = stacked and inner or (inner - side)
+    local controlsW = max(0, rightW - labelW - GAP)
+    local y = 0
+    for i, row in ipairs(self.rows) do
+        local _, rh = K.Solve(HEAD_ROW, controlsW, entriesOf(row.entries, row.children), row.rects, px)
+        row.labelH = textHeight(self.rowLabels[i], labelW + 1)
+        row.h, row.y = max(rh, row.labelH), y
+        y = y + row.h + (i < #self.rows and rowGap or 0)
+    end
+    local rightH = y
+    local body = stacked and (leftH + (rightH > 0 and gap + rightH or 0)) or max(leftH, rightH)
+    g.stacked, g.leftW, g.titleW, g.titleH, g.labelW = stacked, leftW, titleW, titleH, labelW
+    g.iconX, g.iconY, g.titleX = pad[4], pad[1], pad[4] + HEAD_ICON + GAP
+    g.headH, g.leftBottom = pad[1] + head, pad[1] + leftH
+    g.dividerX = pad[4] + leftW + gap
+    g.rightX = stacked and pad[4] or (g.dividerX + thick + gap)
+    g.rightY = stacked and (g.leftBottom + gap) or pad[1]
+    g.controlX = g.rightX + labelW + GAP
+    g.dividerY = pad[1]
+    local h = SnapUp(pad[1] + body + pad[3], px)
+    g.dividerH = max(0, h - pad[1] - pad[3])
+    return h
+end
+
+register("HekiliSpecHeader", function()
+    local w = K.NewContainer("HekiliSpecHeader", "container", {
+        layout = "stack",
+        gap = "l",
+        padding = "l",
+        background = "band",
+        border = false, -- the one border is the bottom line (Arrange)
+    }, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.geometry = nil
+            self.titleFs:SetText("")
+            self.icon:Hide()
+            self.bottom:Hide()
+            self.divider:Hide()
+            self.borderSides = nil
+            for _, fs in ipairs(self.rowLabels) do
+                fs:SetText("")
+                fs:Hide()
+            end
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        ReleaseChildren = function(self)
+            self.left, self.rows = {}, {}
+            self.geometry = nil
+            return K.Container.ReleaseChildren(self)
+        end,
+        --- The header's content: { icon = texture, title = text, left = { control, ... }, rows = { { label = text,
+        --- children = { control, ... } }, ... } }. The controls are the caller's, made with AceGUI:Create; they are
+        --- released with the header. Giving content again replaces the old.
+        SetContent = function(self, content)
+            self:ReleaseChildren()
+            self.titleFs:SetText(content.title or "")
+            if content.icon then
+                self.icon:SetTexture(content.icon)
+                self.icon:Show()
+            else
+                self.icon:Hide()
+            end
+            for i, c in ipairs(content.left or {}) do
+                self:AddChild(c)
+                self.left[i] = c
+            end
+            for i, r in ipairs(content.rows or {}) do
+                local fs = self.rowLabels[i]
+                if not fs then
+                    fs = fontString(self.frame, "GameFontNormal")
+                    fs:SetWordWrap(false)
+                    tint(fs, "gold")
+                    self.rowLabels[i] = fs
+                end
+                fs:SetText(r.label or "")
+                fs:Show()
+                local row = { children = {}, entries = {}, rects = {} }
+                for j, c in ipairs(r.children or {}) do
+                    self:AddChild(c)
+                    row.children[j] = c
+                end
+                self.rows[i] = row
+            end
+            for i = #self.rows + 1, #self.rowLabels do
+                self.rowLabels[i]:SetText("")
+                self.rowLabels[i]:Hide()
+            end
+            K.RequestLayout(self)
+        end,
+        Measure = headerMeasure,
+        MinWidth = function(self)
+            local pad = K.Edges(self.style.padding, self.edgeScratch)
+            return HEAD_LEFT + pad[2] + pad[4]
+        end,
+        FitWidth = function(self)
+            return self:MinWidth()
+        end,
+        Arrange = function(self, width, height)
+            if self.solvedW ~= width or self.dirty then
+                self:Measure(width)
+                self.solvedW = width
+            end
+            local g, px = self.geometry, K.px
+            local f = self.frame
+            at(self.icon, f, g.iconX, g.iconY)
+            self.icon:SetSize(HEAD_ICON, HEAD_ICON)
+            at(self.titleFs, f, g.titleX, g.iconY + (g.headH - g.iconY - g.titleH) / 2)
+            self.titleFs:SetWidth(g.titleW)
+            for i, c in ipairs(self.left) do
+                local r = self.rects[i]
+                g.leftY[i] = g.headH + K.Space("s") + r.y
+                at(c.frame, f, g.iconX + r.x, g.leftY[i])
+                c:KitPlace(r.w, r.h)
+            end
+            for i, row in ipairs(self.rows) do
+                g.rowY[i] = g.rightY + row.y
+                local label = self.rowLabels[i]
+                at(label, f, g.rightX, g.rowY[i] + (row.h - row.labelH) / 2)
+                label:SetWidth(g.labelW + 1)
+                for j, c in ipairs(row.children) do
+                    local r = row.rects[j]
+                    at(c.frame, f, g.controlX + r.x, g.rowY[i] + r.y)
+                    c:KitPlace(r.w, r.h)
+                end
+            end
+            self:DrawBox(width, height) -- the band's fill (no border: style.border is false)
+            local thick = px or 1
+            line(self.bottom, f, self.bottomEdge, 0, height - thick, width, thick, "line")
+            self.borderSides = "bottom"
+            if g.stacked then
+                self.divider:Hide()
+                self.dividerEdge.w = thick
+            else
+                line(self.divider, f, self.dividerEdge, g.dividerX, g.dividerY, thick, g.dividerH, "line")
+            end
+        end,
+    })
+    w.left, w.rows, w.leftEntries, w.rowLabels = {}, {}, {}, {}
+    w.bottomEdge, w.dividerEdge = {}, {}
+    w.icon = w.frame:CreateTexture(nil, "ARTWORK")
+    w.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- the spec icons' own margin
+    w.bottom = w.frame:CreateTexture(nil, "BORDER")
+    w.divider = w.frame:CreateTexture(nil, "BORDER")
+    w.titleFs = fontString(w.frame, HEAD_FONT)
+    w.titleFs:SetWordWrap(true)
+    tint(w.titleFs, "gold")
     return w
 end)

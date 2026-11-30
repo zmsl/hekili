@@ -64,7 +64,7 @@ describe("Feral's settings page (headless)", function()
     it("builds the cards from Feral's registrations: Consumables, Feral's own, the Bear Form section", function()
         local tree = P.View(P.Context(FERAL), P.Store(FERAL))
         local t = {}
-        for i = 2, #tree.children - 1 do
+        for i = 2, #tree.children do
             local c, keys = tree.children[i], {}
             for j, f in ipairs(c.children) do
                 keys[j] = (f.key or "-") .. ":" .. f.type -- "-": the divider before a card's advanced settings
@@ -199,18 +199,31 @@ describe("Feral's settings page (headless)", function()
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         assert.is_true(page.frame.height > 0)
-        local kinds = {} -- the header row, nine cards (six advanced-only, hidden: SET-D), the Disable row
+        local kinds = {} -- the header band, nine cards (six advanced-only, hidden: SET-D); no footer row
         for i, c in ipairs(page.children) do
             kinds[i] = c.type .. (c.kitHidden and " hidden" or "")
         end
         local kc, kh = "HekiliKitCard", "HekiliKitCard hidden"
-        assert.are.same({ "HekiliKitRow", kc, kc, kh, kh, kh, kh, kh, kh, kc, "HekiliKitRow" }, kinds)
-        local left, right = page.children[1].children[1], page.children[1].children[2]
+        assert.are.same({ "HekiliSpecHeader", kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
+        local head = page.children[1]
+        assert.are.same({ "Active", "Disable" }, { head.left[1].rawLabel, head.left[2].rawLabel })
         assert.are.same(
-            { "HekiliKitChoice", "HekiliKitIcon", "HekiliKitToggle", "HekiliKitToggle" },
-            { left.children[1].type, left.children[2].type, right.children[1].type, right.children[2].type }
+            { "HekiliKitToggle", "HekiliKitToggle", "HekiliKitChoice", "HekiliKitIcon", "HekiliKitToggle" },
+            {
+                head.left[1].type,
+                head.left[2].type,
+                head.rows[1].children[1].type,
+                head.rows[1].children[2].type,
+                head.rows[2].children[1].type,
+            }
         )
-        assert.are.equal("communities-icon-searchmagnifyingglass", left.children[2].atlas) -- the old spyglass
+        assert.are.equal("communities-icon-searchmagnifyingglass", head.rows[1].children[2].atlas) -- the old spyglass
+        -- the band: the page's full width, above the first card, a bottom border only; no footer after the cards
+        assert.are.equal(page.frame.width, head.frame.width)
+        assert.is_false(head.style.border)
+        assert.are.equal("bottom", head.borderSides)
+        assert.are.equal("HekiliKitCard", page.children[2].type)
+        assert.are.equal("HekiliKitCard", page.children[#page.children].type)
         assert.is_nil(page.style.maxWidth) -- the cards fill the window (owner 11-30)
         -- the card's short names on the real registrations (ns.shortNames found them): no form, no brackets
         local cat, bear = field(page, "barkskin_cat_health"), field(page, "barkskin_health")
@@ -373,7 +386,7 @@ describe("Feral's settings page (headless)", function()
             local page = AceGUI:Create("HekiliSettingsPage")
             page:SetCustomData(FERAL)
             page:SetWidth(700)
-            return page, page.children[1].children[2].children[2]
+            return page, page.children[1].left[1]
         end
         local function tick(box)
             box:SetValue(true) -- the click ticks the box, then reports it
@@ -415,6 +428,30 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("the header band at the narrowest tested width (300): under the page's width, nothing truncates", function()
+        H.FontMetrics(7, 14)
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(300)
+        local head = page.children[1]
+        assert.are.equal("HekiliSpecHeader", head.type)
+        assert.are.equal(page.frame.width, head.frame.width)
+        assert.is_true(head.geometry.stacked) -- the right column went under the left one
+        assert.are.equal("Feral", head.titleFs:GetText())
+        assert.is_false(head.titleFs:IsTruncated())
+        for _, fs in ipairs(head.rowLabels) do
+            if fs:GetText() ~= "" then
+                assert.is_false(fs:IsTruncated(), fs:GetText())
+            end
+        end
+        for _, kid in ipairs({ head.left[1], head.left[2], head.rows[2].children[1] }) do
+            assert.is_false(kid.label:IsTruncated(), kid.rawLabel)
+        end
+        assert.is_true(head.frame.height > 0)
+        assert.are.same({}, H.errors)
+        AceGUI:Release(page)
+    end)
+
     it("the Advanced switch: disabled while Feral has none; shows and hides advanced fields in place", function()
         local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
         local was = {} -- SET-D gave Feral advanced settings: take them off for the "none" case, then put them back
@@ -425,8 +462,8 @@ describe("Feral's settings page (headless)", function()
         local page = AceGUI:Create("HekiliSettingsPage")
         page:SetCustomData(FERAL)
         page:SetWidth(700)
-        local adv = page.children[1].children[2].children[1]
-        assert.are.equal("Advanced", adv.rawLabel)
+        local adv = page.children[1].rows[2].children[1]
+        assert.are.equal("Show advanced settings", adv.rawLabel)
         assert.is_true(adv.disabled) -- no advanced setting
         assert.are.equal("This specialization has no advanced settings yet.", adv.tipText)
         AceGUI:Release(page)
@@ -453,7 +490,7 @@ describe("Feral's settings page (headless)", function()
         page = AceGUI:Create("HekiliSettingsPage")
         page:SetCustomData(FERAL)
         page:SetWidth(700)
-        adv = page.children[1].children[2].children[1]
+        adv = page.children[1].rows[2].children[1]
         assert.is_false(adv.disabled)
         assert.is_false(adv:GetValue())
         local fine = field(page, "kit_fix_fine")
@@ -664,7 +701,7 @@ describe("the settings page host (headless)", function()
             local page = find("HekiliSettingsPage")
             assert.are.equal(name, page.ctx.priority) -- rendered again
             assert.are.equal(name, field(page, "package"):GetValue())
-            return page.children[1].children[1].children[2] -- the magnifier
+            return page.children[1].rows[1].children[2] -- the magnifier
         end
         assert.are.same({ "Feral (wowsims.com)" }, marked())
         assert.is_false(pick("My Feral").disabled)
