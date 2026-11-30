@@ -25,7 +25,7 @@ In the tables, "n/a" in the "Write this instead" column means the expression can
 |---|---|---|
 | `mana.pct<30` | `mana.pct_lo<30` | The game hides mana; the low end is the amount certain to be there. |
 | `energy.current>=50` | `energy.lo>=50` | The same for energy and rage |
-| `time_to_pct_20>5` | `target.time_to_pct_20>5` | Only the current target's time to die is estimated. |
+| `time_to_pct_20>5` | `target.time_to_pct_20>5` | Only the current target's time to a health percent is estimated (time to die is estimated for each counted enemy with a nameplate, up to four besides the target). |
 
 From Affliction (wowsims.com), a line written this way:
 

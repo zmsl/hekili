@@ -397,7 +397,10 @@ x (h - p) / h, h the facade's target health, 0 at or below p) answer its live es
 enemy. With several (X5 H-MT2, L1903) they join the target with the counted plates: the forced count writes its
 enemies in place (`join`: the counted plate tokens that are not the target, whether the target was counted, and the
 counted enemies with no plate token); four slots track the plate tokens (5% streams on minor 5) at the join's first
-read in combat, released 5 s after their token was last counted, at combat's end, on bandOff and at disable. Strict:
+read in combat, released 5 s after their token was last counted (with one enemy left too), at combat's end, on bandOff
+and at disable; a slot whose plate was not counted this pass is taken at once only when that plate is now plainly the
+target (an old target's plate after a swap), gone or plainly dead (a plate flapping at the range edge is not tracked
+again). While the token plates' count holds a fall one update, the join keeps the last pass's members. Strict:
 `GetGreatestTTD` is the maximum of the target's estimate (always in it when known) and the plates', unknown while any
 counted one has none (no plate, more than four, priming, a seed, refused); a member a fact ends (plainly dead, its plate
 gone from the client's list, its watch `gone`) leaves at once. `GetLowestTTD` is the shortest known one.
