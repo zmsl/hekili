@@ -44,6 +44,7 @@ local spec = Hekili:NewClass("PALADIN", {
             icon = 135893,
             role = "tank",
             package = "Protection (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "retribution",
@@ -53,6 +54,7 @@ local spec = Hekili:NewClass("PALADIN", {
             role = "attack",
             package = "Retribution (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the opener's move reaches the Judgement chain (R5/R12)
+            settingsPage = true,
         },
     },
 })

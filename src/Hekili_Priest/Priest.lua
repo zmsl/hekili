@@ -52,6 +52,7 @@ local spec = Hekili:NewClass("PRIEST", {
             role = "attack",
             ranged = true,
             package = "Smite (wowsims.com)",
+            settingsPage = true,
         },
         { key = "holy", name = L["Holy"], tree = 2, icon = 237542, role = "healer", unsupported = true },
         {
@@ -62,6 +63,7 @@ local spec = Hekili:NewClass("PRIEST", {
             role = "attack",
             ranged = true,
             package = "Shadow (wowsims.com)",
+            settingsPage = true,
         },
     },
 })

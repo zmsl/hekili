@@ -115,6 +115,12 @@ function P.Context(id)
         end
         return a < b
     end)
+    local entries = {} -- the settings the old page shows (P.OwnHidden)
+    for _, e in ipairs(R.Specs()[id].settings) do
+        if not P.OwnHidden(e.info, { "packs", tree.key, "core", e.name }) then
+            entries[#entries + 1] = e
+        end
+    end
     local common = {}
     for _, s in ipairs(ns.sharedSettings or {}) do
         common[s.key] = true
@@ -124,7 +130,7 @@ function P.Context(id)
         key = tree.key,
         name = tree.name,
         icon = tree.texture,
-        entries = R.Specs()[id].settings,
+        entries = entries,
         abilities = R.Abilities(),
         common = common,
         priority = sp.package,
@@ -439,17 +445,34 @@ local function off()
     return Hekili.settingsPageOff == true
 end
 
-local wrapped = setmetatable({}, { __mode = "k" }) -- the registered settings' options are reused by every build
+-- [option] = its own `hidden` (false: none): the registered settings' options are reused by every build, wrapped once
+local wrapped = setmetatable({}, { __mode = "k" })
+
+--- Whether option `o` hides itself (its own `hidden`, not the page's wrapper): the page leaves out what the old page
+--- does not show (a setting for one race).
+function P.OwnHidden(o, info)
+    local h = wrapped[o]
+    if h == nil then
+        h = o.hidden
+    end
+    if type(h) == "function" then
+        return h(info) and true or false
+    end
+    return h == true
+end
 
 --- Puts the page on spec `id`'s Specialization Settings group `core` (Options.lua EmbedSpecOptions): one
 --- description leaf; every old entry is hidden while the page shows (Hekili.settingsPageOff shows them instead).
 function P.Host(core, id)
     local function hide(o)
-        if wrapped[o] then
+        if wrapped[o] ~= nil then
             return
         end
-        wrapped[o] = true
-        local h = o.hidden -- nil, a boolean or a function: none of this tab's entries names a handler method
+        local h = o.hidden
+        wrapped[o] = h
+        if h == nil then
+            wrapped[o] = false
+        end -- nil, a boolean or a function: none of this tab's entries names a handler method
         o.hidden = function(...)
             if not off() then
                 return true

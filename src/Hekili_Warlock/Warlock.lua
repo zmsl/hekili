@@ -62,6 +62,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             role = "attack",
             ranged = true,
             package = "Affliction (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "demonology",
@@ -72,6 +73,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             ranged = true,
             package = "Demonology (wowsims.com)",
             movement = true, -- the Demonology and Shadow Brand packs read toggle.movement: the move reaches Hellfire (R8)
+            settingsPage = true,
         },
         {
             key = "destruction",
@@ -82,6 +84,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             ranged = true,
             package = "Destruction (wowsims.com)",
             movement = true, -- the Destruction pack's Hellfire line reads toggle.movement (re-pin e5a9cd2a2d, R8)
+            settingsPage = true,
         },
     },
 })

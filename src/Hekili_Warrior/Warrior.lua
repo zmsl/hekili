@@ -38,8 +38,24 @@ local floor, max, min = math.floor, math.max, math.min
 -- TalentTab.SpellIconID), numeric: Options formats them with %d.
 local spec = Hekili:NewClass("WARRIOR", {
     specs = {
-        { key = "arms", name = L["Arms"], tree = 1, icon = 132292, role = "attack", package = "Arms (wowsims.com)" },
-        { key = "fury", name = L["Fury"], tree = 2, icon = 132347, role = "attack", package = "Fury (wowsims.com)" },
+        {
+            key = "arms",
+            name = L["Arms"],
+            tree = 1,
+            icon = 132292,
+            role = "attack",
+            package = "Arms (wowsims.com)",
+            settingsPage = true,
+        },
+        {
+            key = "fury",
+            name = L["Fury"],
+            tree = 2,
+            icon = 132347,
+            role = "attack",
+            package = "Fury (wowsims.com)",
+            settingsPage = true,
+        },
         {
             key = "protection",
             name = L["Protection"],
@@ -47,6 +63,7 @@ local spec = Hekili:NewClass("WARRIOR", {
             icon = 134952,
             role = "tank",
             package = "Protection (wowsims.com)",
+            settingsPage = true,
         },
     },
 })

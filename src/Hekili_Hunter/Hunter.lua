@@ -46,6 +46,7 @@ local spec = Hekili:NewClass("HUNTER", {
             ranged = true,
             nameplateRange = 35, -- Auto Shot reaches 35 yd
             package = "Beast Mastery Turret (wowsims.com)", -- the default (owner 2026-11-13, L859)
+            settingsPage = true,
         },
         {
             key = "marksmanship",
@@ -56,6 +57,7 @@ local spec = Hekili:NewClass("HUNTER", {
             ranged = true,
             nameplateRange = 35, -- Auto Shot reaches 35 yd
             package = "Marksmanship Turret (wowsims.com)", -- the default (owner 2026-11-13, L859)
+            settingsPage = true,
         },
         {
             key = "survival",
@@ -68,6 +70,7 @@ local spec = Hekili:NewClass("HUNTER", {
             package = "Survival Turret (wowsims.com)", -- the default (owner 2026-11-13, L859); the weave is picked by hand
             formerPackages = { ["Survival (wowsims.com)"] = true }, -- the weave was the default: a profile that never picked moves
             movement = true, -- the pack reads toggle.movement: the weave's move reaches the strikes (R5/R12)
+            settingsPage = true,
         },
     },
 })

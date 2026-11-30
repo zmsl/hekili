@@ -434,6 +434,7 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         local core = function(key)
             return nodes[key].args.core.args
         end
+        H.Hekili.settingsPageOff = true -- the old page (the settings page's kill switch): its entries' own rules
         assert.are.same({ true, false }, { core("arms").activate.hidden(), core("arms").activeMarker.hidden() })
         assert.are.same({ false, true }, { core("fury").activate.hidden(), core("fury").activeMarker.hidden() })
         assert.are.equal("Activate Fury", core("fury").activate.name)

@@ -41,6 +41,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "attack",
             ranged = true,
             package = "Balance (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "feral",
@@ -50,7 +51,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "attack",
             package = "Feral (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the run into melee reaches the damage lines (R8)
-            settingsPage = true, -- its Specialization Settings tab is the settings page (the staged roll-out)
+            settingsPage = true,
         },
         {
             key = "guardian",
@@ -60,6 +61,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "tank",
             package = "Guardian (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the run into melee reaches the damage lines (R8)
+            settingsPage = true,
         },
         { key = "restoration", name = L["Restoration"], tree = 3, icon = 136041, role = "healer", unsupported = true },
     },

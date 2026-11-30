@@ -482,6 +482,12 @@ describe("Feral's settings page (headless)", function()
     it("the Advanced switch: disabled while Feral has none; shows and hides advanced fields in place", function()
         local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
         local was = {} -- SET-D gave Feral advanced settings: take them off for the "none" case, then put them back
+        local function restore()
+            for e, v in pairs(was) do
+                e.advanced = v
+            end
+        end
+        finally(restore) -- even when an assertion below fails (stage 13 N4)
         for _, e in ipairs(spec.settings) do
             was[e] = e.advanced
             e.advanced = nil
@@ -494,9 +500,7 @@ describe("Feral's settings page (headless)", function()
         assert.is_true(adv.disabled) -- no advanced setting
         assert.are.equal("This specialization has no advanced settings yet.", adv.tipText)
         AceGUI:Release(page)
-        for e, v in pairs(was) do
-            e.advanced = v
-        end
+        restore()
         -- two advanced settings: one on Feral's own card, one alone in a section (a card of advanced ones only)
         spec:RegisterSetting("kit_fix_fine", 3, {
             type = "range",
@@ -614,7 +618,7 @@ describe("the settings page host (headless)", function()
         return H.Hekili.Options.args.packs.plugins.specializations[key].args.core
     end
 
-    it("is one description leaf on Feral's tab only; the old entries stay in the table, hidden", function()
+    it("is one description leaf on each supported spec's tab; the old entries stay in the table, hidden", function()
         local H = feral()
         local f = core(H, "feral")
         assert.are.same({ "description", "HekiliSettingsPage", FERAL }, {
@@ -627,9 +631,9 @@ describe("the settings page host (headless)", function()
         assert.is_true(f.args.enabled.hidden())
         assert.is_true(f.plugins.settings.behind.hidden())
         assert.is_true(f.args.activeMarker.hidden())
-        assert.is_nil(core(H, "balance").args.settingsPage)
-        assert.is_nil(core(H, "guardian").args.settingsPage)
-        assert.is_nil(core(H, "balance").plugins.settings.barkskin_health.hidden) -- another spec's entries: untouched
+        assert.are.equal(100111, core(H, "balance").args.settingsPage.arg) -- every supported spec (SET-G)
+        assert.are.equal(100113, core(H, "guardian").args.settingsPage.arg)
+        assert.is_true(core(H, "balance").plugins.settings.barkskin_health.hidden())
         H.Hekili:EmbedSpecOptions() -- a second build wraps nothing twice
         f = core(H, "feral")
         assert.is_true(f.plugins.settings.behind.hidden())
@@ -646,12 +650,12 @@ describe("the settings page host (headless)", function()
         local H = feral()
         assert.is_nil(H.ns.SettingsPage.HOSTS)
         local specs = H.Hekili.Engine.Registry.Kit().specs
-        assert.is_true(specs.feral.settingsPage)
-        assert.is_nil(specs.guardian.settingsPage)
-        specs.guardian.settingsPage = true
+        assert.is_true(specs.feral.settingsPage and specs.guardian.settingsPage and specs.balance.settingsPage)
+        assert.is_nil(specs.restoration.settingsPage) -- no priorities on Forever: the notice
+        specs.balance.settingsPage = nil -- a spec whose pack does not declare it keeps the AceConfig page
         H.Hekili:EmbedSpecOptions()
-        assert.are.equal("HekiliSettingsPage", core(H, "guardian").args.settingsPage.dialogControl)
         assert.is_nil(core(H, "balance").args.settingsPage)
+        assert.are.equal("HekiliSettingsPage", core(H, "guardian").args.settingsPage.dialogControl)
     end)
 
     it("draws the page in the options window, and the old page with the kill switch on", function()

@@ -47,6 +47,7 @@ local spec = Hekili:NewClass("MAGE", {
             role = "attack",
             ranged = true,
             package = "Arcane (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "fire",
@@ -56,6 +57,7 @@ local spec = Hekili:NewClass("MAGE", {
             role = "attack",
             ranged = true,
             package = "Fire (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "frost",
@@ -65,6 +67,7 @@ local spec = Hekili:NewClass("MAGE", {
             role = "attack",
             ranged = true,
             package = "Frost (wowsims.com)",
+            settingsPage = true,
         },
     },
 })

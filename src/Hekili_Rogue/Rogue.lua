@@ -41,6 +41,7 @@ local spec = Hekili:NewClass("ROGUE", {
             role = "attack",
             package = "Assassination (wowsims.com)",
             fillWindow = "energy", -- the forecast window reaches a full energy bar's regen (upstream Hekili's)
+            settingsPage = true,
         },
         {
             key = "combat",
@@ -49,6 +50,7 @@ local spec = Hekili:NewClass("ROGUE", {
             icon = 132090,
             role = "attack",
             package = "Combat (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "subtlety",
@@ -57,6 +59,7 @@ local spec = Hekili:NewClass("ROGUE", {
             icon = 132320,
             role = "attack",
             package = "Subtlety (wowsims.com)",
+            settingsPage = true,
         },
     },
     gcd = "totem", -- the Rogue's own GCD (a wait, gcd.max of an off-GCD ability): the 1 s of its strikes
