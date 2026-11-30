@@ -118,6 +118,37 @@ describe("the Cooldown Manager panel page", function()
         H.Hekili.cdmPanelOff = nil
     end)
 
+    it("fills the width, titles every card, resets with the icon, and truncates nothing when narrow", function()
+        H.FontMetrics(7, 14)
+        layout(6, 2)
+        local page = open()
+        assert.is_nil(page.style.maxWidth)
+        assert.is_false(page.style.background) -- the content pane's own backdrop shows; the cards are the grey
+        local reset = page.resetButton
+        assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { reset.type, reset.atlas })
+        local said
+        rawset(H.env.GameTooltip, "SetText", function(_, t)
+            said = t
+        end)
+        reset:Fire("OnEnter")
+        assert.are.equal("Reset Auras Hekili reads to defaults", said)
+        for _, width in ipairs({ 300, 560, 1100 }) do
+            page:SetWidth(width)
+            for _, w in ipairs(widgets(page)) do
+                if w.type == "HekiliKitCard" then
+                    assert.is_true((w.rawTitle or "") ~= "", "an untitled card")
+                    assert.are.equal("panel", w.style.backdrop)
+                elseif w.type == "HekiliKitButton" then -- whole, or on two lines when even its row is narrower
+                    assert.is_false(w.button.text:IsTruncated(), w.raw)
+                    assert.is_true(w.frame.width >= w.tw or w.frame.height > 24, w.raw)
+                elseif w.type == "HekiliKitToggle" and w.label then
+                    assert.is_false(w.label:IsTruncated(), w.label:GetText())
+                end
+            end
+        end
+        assert.are.same({}, H.errors)
+    end)
+
     it("names the layout's state on the pill for every mode, combat first", function()
         local C = H.ns.CdmPage
         local cases = {
@@ -170,7 +201,7 @@ describe("the Cooldown Manager panel page", function()
         local page = open()
         local grid = find("HekiliCheckGrid")
         local reset = find("HekiliKitCard") and page.resetButton
-        assert.is_true(reset.button.disabled) -- nothing saved
+        assert.is_true(reset.disabled) -- nothing saved
         local k = picked[3].key
         for _, cell in ipairs(grid.cells) do
             if cell.item.key == k then
@@ -181,7 +212,7 @@ describe("the Cooldown Manager panel page", function()
         assert.are.equal(page, find("HekiliCdmPanel"))
         assert.are.equal(false, spec().cdm[k])
         assert.are.equal("2 of 3 read by Hekili", grid.countText)
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         local cell3
         for _, cell in ipairs(grid.cells) do
             if cell.item.key == k then
@@ -190,13 +221,13 @@ describe("the Cooldown Manager panel page", function()
         end
         cell3:Fire("OnValueChanged", true) -- back to its default: saved, nothing to reset
         assert.are.equal(true, spec().cdm[k])
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         cell3:Fire("OnValueChanged", false)
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         reset:Fire("OnClick")
         assert.is_nil(spec().cdm)
         assert.are.equal("3 of 3 read by Hekili", grid.countText)
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         assert.is_nil(nextFrame())
         assert.are.same({}, H.errors)
     end)

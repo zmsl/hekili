@@ -50,7 +50,7 @@ The **Auras Hekili reads** card shows a check box for each aura that both the ga
 
 The search box above the check boxes keeps only the auras whose name holds what you type. The All, On a bar and Not on a bar buttons show every aura, only the gold ones, or only the grey ones. Under the check boxes, a count says how many of the auras Hekili Forever reads.
 
-Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. **Reset** returns every switch of the current specialization to its default; it is greyed out while every switch is at its default.
+Turning a switch off makes Hekili Forever ignore that aura on the bars, and go back to its own estimate. A class addon can set a switch off by default when reading that aura from the bars does more harm than good. The switches are saved for each specialization. The reset icon in the card's title row returns every switch of the current specialization to its default; it is greyed out while every switch is at its default.
 
 A switch changed during combat takes effect when combat ends.
 

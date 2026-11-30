@@ -138,11 +138,25 @@ describe("Feral's settings page (headless)", function()
             kinds[i] = c.type
         end
         assert.are.same({ "HekiliKitRow", "HekiliKitCard", "HekiliKitCard", "HekiliKitCard", "HekiliKitRow" }, kinds)
+        local left, right = page.children[1].children[1], page.children[1].children[2]
         assert.are.same(
-            { "HekiliKitRow", "HekiliKitText" },
-            { page.children[1].children[1].type, page.children[1].children[2].type }
+            { "HekiliKitChoice", "HekiliKitIcon", "HekiliKitToggle", "HekiliKitToggle" },
+            { left.children[1].type, left.children[2].type, right.children[1].type, right.children[2].type }
         )
-        assert.are.equal(P.PAGE_WIDTH, page.style.maxWidth)
+        assert.are.equal("communities-icon-searchmagnifyingglass", left.children[2].atlas) -- the old spyglass
+        assert.is_nil(page.style.maxWidth) -- the cards fill the window (owner 11-30)
+        -- the card's short names on the real registrations (ns.shortNames found them): no form, no brackets
+        local cat, bear = field(page, "barkskin_cat_health"), field(page, "barkskin_health")
+        assert.are.equal(cat.rawLabel, bear.rawLabel)
+        assert.is_nil(cat.rawLabel:find("(", 1, true))
+        assert.is_truthy(cat.rawLabel:find("Threshold", 1, true))
+        for k, id in pairs({ healthstone_health = 5509, healing_potion_health = 929 }) do
+            local l = field(page, k).rawLabel
+            assert.are.equal("{item:" .. id .. "} Threshold", l) -- the item token: as a spell's (review m2)
+        end
+        local r = page.cards[1].reset
+        assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { r.type, r.atlas }) -- the old pages' reload icon
+        assert.are.equal("Reset Consumables to defaults", page.cards[1].tip)
         local w = field(page, "barkskin_cat_health")
         local card = page.children[3]
         local reset = page.cards[2].reset
@@ -152,12 +166,12 @@ describe("Feral's settings page (headless)", function()
             return relayout(...)
         end
         assert.is_nil(w.changedText)
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         w:Fire("OnValueChanged", 30)
         assert.are.equal(1, layouts) -- one refresh, one layout (not one per field, not again from the hook)
         assert.are.equal(30, saved.barkskin_cat_health)
         assert.are.equal("Default |cffffd100(50)|r", w.changedText) -- the changed marker, the default shown
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         assert.are.equal(card, page.children[3]) -- updated in place: the same widgets
         assert.are.equal(w, field(page, "barkskin_cat_health"))
         local behind = field(page, "behind")
@@ -169,7 +183,7 @@ describe("Feral's settings page (headless)", function()
         assert.is_nil(own().behind)
         assert.are.equal(50, w:GetValue())
         assert.is_nil(w.changedText)
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         -- a change made elsewhere (/hekili set spec writes and calls SettingsChanged) shows on the open page
         own().behind = true
         layouts = 0
@@ -177,7 +191,7 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal(1, layouts)
         assert.is_true(behind:GetValue())
         assert.is_not_nil(behind.changedText)
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         page.Relayout = relayout
         AceGUI:Release(page)
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
@@ -237,22 +251,22 @@ describe("Feral's settings page (headless)", function()
         local def = page.store.default("healthstone_health")
         assert.is_nil(rawget(sp, "potion")) -- never picked
         stone:Fire("OnValueChanged", def - 10)
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         reset:Fire("OnClick")
         assert.is_nil(saved.healthstone_health) -- unset: back to the default
         assert.are.equal(def, stone:GetValue())
         assert.is_nil(rawget(sp, "potion")) -- not changed, not written
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         local potion = field(page, "potion")
         potion:Fire("OnValueChanged", "test_potion")
         assert.are.equal("test_potion", sp.potion)
         assert.is_not_nil(potion.changedText)
-        assert.is_false(reset.button.disabled)
+        assert.is_false(reset.disabled)
         reset:Fire("OnClick")
         assert.is_nil(rawget(sp, "potion")) -- unset: back to the default
         assert.are.equal("default", potion:GetValue())
         assert.is_nil(potion.changedText)
-        assert.is_true(reset.button.disabled)
+        assert.is_true(reset.disabled)
         -- Disable: the stored `enabled` is its inverse
         local disable = field(page, "disabled")
         disable:Fire("OnValueChanged", true)
@@ -284,19 +298,145 @@ describe("Feral's settings page (headless)", function()
         own().behind = nil
     end)
 
-    it("shows Activate while another specialization is active; the button activates Feral", function()
+    -- owner 2026-11-30 (b): the active spec's box is ticked and greyed (no unticking); another spec's is an empty box
+    -- whose tick activates that spec
+    it("shows Active empty while another specialization is active; ticking it activates Feral and greys it", function()
+        local GREYED = "To switch, tick Active on another specialization's page."
+        local function open()
+            local page = AceGUI:Create("HekiliSettingsPage")
+            page:SetCustomData(FERAL)
+            page:SetWidth(700)
+            return page, page.children[1].children[2].children[2]
+        end
+        local function tick(box)
+            box:SetValue(true) -- the click ticks the box, then reports it
+            box:Fire("OnValueChanged", true)
+        end
         assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
         H.Hekili:SpecializationChanged()
         assert.are_not.equal(FERAL, H.Hekili.State.spec.id)
+        local page, active = open()
+        assert.are.equal("HekiliKitToggle", active.type)
+        assert.are.equal("Active", active.rawLabel)
+        assert.is_false(active:GetValue())
+        assert.is_falsy(active.disabled)
+        assert.is_truthy(active.tipText:find("Feral", 1, true)) -- names the spec
+        tick(active)
+        H.Hekili:SpecializationChanged()
+        assert.are.equal(FERAL, H.Hekili.State.spec.id)
+        assert.is_true(active:GetValue())
+        assert.is_true(active.disabled) -- greyed at once: it cannot be unticked
+        assert.are.equal(GREYED, active.tipText)
+        AceGUI:Release(page)
+        -- a fresh page while Feral is active: ticked and greyed
+        page, active = open()
+        assert.is_true(active:GetValue())
+        assert.is_true(active.disabled)
+        assert.are.equal(GREYED, active.tipText)
+        AceGUI:Release(page)
+        -- the switch refused (no spec profile: SetSpecChoice returns nil): the box does not claim Active
+        assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
+        H.Hekili:SpecializationChanged()
+        page, active = open()
+        local choose = H.Hekili.SetSpecChoice
+        H.Hekili.SetSpecChoice = function() end
+        tick(active)
+        H.Hekili.SetSpecChoice = choose
+        assert.is_false(active:GetValue())
+        assert.is_falsy(active.disabled)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("the Advanced switch: disabled while Feral has none; shows and hides advanced fields in place", function()
         local page = AceGUI:Create("HekiliSettingsPage")
         page:SetCustomData(FERAL)
         page:SetWidth(700)
-        local activate = page.children[1].children[2]
-        assert.are.equal("HekiliKitButton", activate.type)
-        assert.are.equal("Activate Feral", activate.raw)
-        activate:Fire("OnClick")
-        H.Hekili:SpecializationChanged()
-        assert.are.equal(FERAL, H.Hekili.State.spec.id)
+        local adv = page.children[1].children[2].children[1]
+        assert.are.equal("Advanced", adv.rawLabel)
+        assert.is_true(adv.disabled) -- no advanced setting on Feral yet (lane SET-D adds them)
+        assert.are.equal("This specialization has no advanced settings yet.", adv.tipText)
+        AceGUI:Release(page)
+        -- two advanced settings: one on Feral's own card, one alone in a section (a card of advanced ones only)
+        local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
+        spec:RegisterSetting("kit_fix_fine", 3, {
+            type = "range",
+            min = 1,
+            max = 5,
+            step = 1,
+            name = "Fine Tune",
+            desc = "tip",
+            advanced = true,
+        })
+        spec:RegisterSetting("kit_fix_deep", false, {
+            type = "toggle",
+            name = "Deep Option",
+            desc = "tip",
+            advanced = true,
+            section = { name = "Deep Section", desc = "" },
+        })
+        page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        adv = page.children[1].children[2].children[1]
+        assert.is_false(adv.disabled)
+        assert.is_false(adv:GetValue())
+        local fine = field(page, "kit_fix_fine")
+        local own = fine.parent
+        local divider
+        for _, c in ipairs(own.children) do
+            if c.type == "HekiliKitDivider" then
+                divider = c
+            end
+        end
+        local deepCard = field(page, "kit_fix_deep").parent
+        assert.is_true(fine.kitHidden and divider.kitHidden and deepCard.kitHidden) -- off: hidden
+        assert.is_true(fine.advanced) -- orange name, cog, edge (the field's advanced look)
+        local h, layouts, relayout = page.frame.height, 0, page.Relayout
+        page.Relayout = function(...)
+            layouts = layouts + 1
+            return relayout(...)
+        end
+        local cards = #page.children
+        adv:Fire("OnValueChanged", true)
+        assert.are.equal(1, layouts) -- one layout, nothing rebuilt
+        assert.are.equal(cards, #page.children)
+        assert.are.equal(own, fine.parent)
+        assert.is_nil(fine.kitHidden or divider.kitHidden or deepCard.kitHidden)
+        assert.is_true(page.frame.height > h)
+        assert.is_true(H.Hekili.DB.profile.settingsAdvanced) -- saved per profile
+        adv:Fire("OnValueChanged", false)
+        assert.is_true(fine.kitHidden and deepCard.kitHidden)
+        assert.are.equal(h, page.frame.height)
+        page.Relayout = relayout
+        -- a hidden advanced change is not the card's to reset: Reset neither lights for it nor writes it
+        local card
+        for _, c in ipairs(page.cards) do
+            if c.node.id == own.kitId or c.node.children[1] and c.node.children[1].key == "behind" then
+                card = c
+            end
+        end
+        adv:Fire("OnValueChanged", true)
+        fine:Fire("OnValueChanged", 5)
+        assert.is_false(card.reset.disabled)
+        adv:Fire("OnValueChanged", false)
+        assert.is_true(card.reset.disabled)
+        card.reset:Fire("OnClick")
+        assert.are.equal(5, page.store.get("kit_fix_fine"))
+        AceGUI:Release(page)
+        -- the same saved value on a fresh page with Advanced off: its card starts unchanged (P.Bind, no refresh yet)
+        page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        local checked = 0
+        for _, c in ipairs(page.cards) do
+            for _, f in ipairs(c.node.children) do
+                if f.key == "kit_fix_fine" then
+                    checked = checked + 1
+                    assert.is_true(c.reset.disabled, c.node.id)
+                end
+            end
+        end
+        assert.are.equal(1, checked)
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
@@ -452,12 +592,12 @@ describe("the settings page host (headless)", function()
             return page.children[1].children[1].children[2] -- the magnifier
         end
         assert.are.same({ "Feral (wowsims.com)" }, marked())
-        assert.is_false(pick("My Feral").button.disabled)
+        assert.is_false(pick("My Feral").disabled)
         assert.are.equal(FERAL, H.Hekili.Engine.Output.status.specID) -- Feral stays active: no spec change rebuilt it
         assert.are.same({ "My Feral" }, marked())
-        assert.is_true(pick("(none)").button.disabled) -- nothing to open
+        assert.is_true(pick("(none)").disabled) -- nothing to open
         assert.are.same({}, marked())
-        assert.is_false(pick("Feral (wowsims.com)").button.disabled)
+        assert.is_false(pick("Feral (wowsims.com)").disabled)
         assert.are.same({ "Feral (wowsims.com)" }, marked())
         ACD:Close("Hekili")
         assert.are.same({}, H.errors)

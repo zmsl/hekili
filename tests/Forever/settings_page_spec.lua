@@ -9,8 +9,10 @@ local L = setmetatable({}, {
     end,
 })
 
+local SHORT = setmetatable({}, { __mode = "k" }) -- ns.shortNames: the card's own short label of an option
+
 local function page()
-    local ns = { L = L }
+    local ns = { L = L, shortNames = SHORT }
     for _, f in ipairs({
         "src/Hekili/UI/Kit/Style.lua",
         "src/Hekili/UI/Kit/Solver.lua",
@@ -39,18 +41,19 @@ local function groups(cards)
     return t
 end
 
-local function entries()
+local function rawEntries()
     return {
         {
             name = "healthstone_health",
             default = 30,
+            item = 5509, -- the registration's item: the label draws it (icon + name)
             info = {
                 type = "range",
                 min = 1,
                 max = 100,
                 step = 1,
                 name = function()
-                    return "Healthstone: once health is under (%)"
+                    return "Healthstone Threshold"
                 end,
                 desc = "Healthstone tip",
             },
@@ -64,7 +67,7 @@ local function entries()
                 min = 1,
                 max = 100,
                 step = 1,
-                name = "Barkskin (Cat Form): once health is under (%)",
+                name = "Barkskin Threshold (Cat Form)", -- the old page's name: the form told apart
                 desc = "Bark tip",
             },
         },
@@ -83,7 +86,7 @@ local function entries()
                 min = 1,
                 max = 100,
                 step = 1,
-                name = "Frenzied Regeneration: once health is under (%)",
+                name = "Frenzied Regeneration Threshold",
                 desc = "Frenzy tip",
             },
         },
@@ -94,6 +97,14 @@ local function entries()
             info = { type = "range", min = 1, max = 5, step = 1, name = "Fine tune", desc = "Advanced tip" },
         },
     }
+end
+
+local function entries()
+    local e = rawEntries()
+    SHORT[e[3].info.name] = function() -- barkskin_cat_health: the card's label, its title says the form
+        return "Barkskin Threshold"
+    end
+    return e
 end
 
 local ABILITIES = {
@@ -195,9 +206,13 @@ describe("the settings page controllers", function()
         )
         assert.are.equal("Potion", s[1].label)
         assert.are.equal("{item:13444}", s[1].list.major) -- drop-down entries carry icon tokens
-        assert.are.equal("|T538745:0|t [Healthstone]: once health is under (%)", s[2].label) -- an item: its list label
+        -- an item: the registration's `item` token, drawn as a spell's (icon + name, one piece, the spell colour)
+        assert.are.equal("{item:5509} Threshold", s[2].label)
+        -- an item setting with no `item`: the ability's list label without the brackets
+        local stone = { id = -102, name = "Healthstone", listName = "|T538745:0|t [Healthstone]" }
+        assert.are.equal("|T538745:0|t Healthstone Threshold", P.Mark("Healthstone Threshold", stone))
         assert.are.equal("Always Behind", s[3].label) -- no ability: as registered
-        assert.are.equal("{spell:22812} (Cat Form): once health is under (%)", s[4].label) -- a spell: its token
+        assert.are.equal("{spell:22812} Threshold", s[4].label) -- a spell: its token; the card's short name
         assert.are.equal("Maintain {spell:99}", s[5].label)
         assert.are.same({ 1, 100, 1 }, { s[4].min, s[4].max, s[4].step })
         assert.are.equal("Bark tip", s[4].tooltip)
@@ -260,32 +275,55 @@ describe("the settings page controllers", function()
         }, groups(cards)) -- the grouping above, unchanged
     end)
 
-    it("filters out advanced settings unless advanced is on, and drops a card left empty", function()
-        local function keys(cards)
-            local t = {}
-            for _, c in ipairs(cards) do
-                for _, f in ipairs(c.fields) do
-                    t[#t + 1] = f.key
-                end
-            end
-            return t
-        end
-        local off = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx())
-        assert.are.equal(3, #off)
-        assert.is_falsy(table.concat(keys(off), " "):find("fine_tune", 1, true))
-        local on = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx({ advanced = true }))
-        assert.is_truthy(table.concat(keys(on), " "):find("fine_tune", 1, true))
+    it("keeps advanced settings in their card after a divider; a card of only advanced ones is marked", function()
+        local cards = P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx())
+        assert.are.equal(3, #cards)
+        local own = cards[2].fields
+        assert.are.same(
+            { "behind", "barkskin_cat_health", "divider", "fine_tune" },
+            { own[1].key, own[2].key, own[3].type, own[4].key }
+        )
+        assert.is_true(own[3].advanced and own[4].advanced) -- both shown only with the Advanced switch
+        assert.are.equal("full", own[3].style.span)
+        assert.is_nil(cards[2].advancedOnly)
         local only = {
             {
                 name = "fine_tune",
                 default = 3,
                 advanced = true,
-                info = { type = "range", min = 1, max = 5, step = 1, name = "F" },
+                info = { type = "range", min = 1, max = 5, step = 1, name = "F", desc = "tip" },
             },
         }
         local c = ctx()
         c.potion = nil
-        assert.are.same({}, P.Filter(P.Group(P.Collect(only, c), c), c))
+        local o = P.Filter(P.Group(P.Collect(only, c), c), c)
+        assert.are.equal(1, #o)
+        assert.is_true(o[1].advancedOnly) -- shown only with the switch on
+        assert.are.equal("fine_tune", o[1].fields[1].key) -- no divider before nothing
+        assert.are.same({}, P.Filter(P.Group(P.Collect({}, c), c), c)) -- an empty card is dropped
+    end)
+
+    it("gives every card a title: an untitled section falls back to the spec's preferences title", function()
+        local e = entries()
+        e[#e + 1] = {
+            name = "untitled_one",
+            default = false,
+            section = { name = "" },
+            info = { type = "toggle", name = "Untitled", desc = "tip" },
+        }
+        local c = ctx()
+        c.entries = e
+        local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
+        local tree = P.View(c, st)
+        local n = 0
+        for _, card in ipairs(tree.children) do
+            if card.type == "card" then
+                n = n + 1
+                assert.is_true(type(card.title) == "string" and card.title ~= "", card.id)
+            end
+        end
+        assert.are.equal(4, n)
+        assert.are.equal("Feral Preferences", tree.children[5].title)
     end)
 
     it("binds value, default and the changed marker; a card is changed when one of its fields is", function()
@@ -360,35 +398,55 @@ describe("the settings page controllers", function()
     )
 
     it(
-        "composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row",
+        "composes the page: full width, the header (priority, spyglass; Advanced, Active), titled cards, Disable",
         function()
             local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
             local tree = P.View(ctx(), st)
             assert.are.equal("page", tree.type)
             assert.are.equal("feral", tree.id)
-            assert.are.equal(P.PAGE_WIDTH, tree.style.maxWidth)
+            assert.is_nil(tree.style and tree.style.maxWidth) -- the cards fill the window (owner 11-30)
             local head = tree.children[1]
             assert.are.equal("row", head.type)
             local left, right = head.children[1], head.children[2]
             assert.are.same({ "feral/package", "feral/open" }, { left.children[1].id, left.children[2].id })
             assert.are.equal("Feral (wowsims.com)", left.children[1].value)
             assert.is_nil(left.children[1].footer) -- the priority is no setting: no default, no reset
-            assert.are.same({ "text", "[icon] Active" }, { right.type, right.text })
-            local inactive = P.View(ctx({ active = false }), st).children[1].children[2]
+            local open = left.children[2]
+            assert.are.same({ "icon", "open", P.OPEN }, { open.type, open.action, open.icon }) -- the old spyglass
+            assert.is_string(open.tooltip)
+            local adv, active = right.children[1], right.children[2]
+            assert.are.same({ "switch", "advanced", "Advanced" }, { adv.type, adv.action, adv.label })
+            assert.is_nil(adv.disabled) -- the fixture has an advanced setting (fine_tune)
+            assert.is_string(adv.tooltip)
             assert.are.same(
-                { "button", "activate", "Activate Feral" },
-                { inactive.type, inactive.action, inactive.text }
+                { "switch", "activate", "Active", true },
+                { active.type, active.action, active.label, active.value }
             )
+            -- the active spec's box: ticked and greyed, it says how to switch (owner 11-30)
+            assert.is_true(active.disabled)
+            assert.are.equal("To switch, tick Active on another specialization's page.", active.tooltip)
+            local inactive = P.View(ctx({ active = false }), st).children[1].children[2].children[2]
+            assert.are.same({ "switch", "activate", false }, { inactive.type, inactive.action, inactive.value })
+            assert.is_nil(inactive.disabled)
+            assert.is_truthy(inactive.tooltip:find("Feral", 1, true)) -- names the spec
+            local plain = ctx()
+            plain.entries = {}
+            local none = P.View(plain, st).children[1].children[2].children[1]
+            assert.is_true(none.disabled) -- no advanced setting: greyed, and says so
+            assert.are.equal("This specialization has no advanced settings yet.", none.tooltip)
             local ids = {}
             for i = 2, #tree.children - 1 do
                 local c = tree.children[i]
                 assert.are.equal("card", c.type)
+                assert.is_true(type(c.title) == "string" and c.title ~= "")
                 assert.are.equal(P.COLUMNS, c.style.columns)
-                assert.are.equal("number", type(c.style.columns)) -- a fixed count, never "as many as fit" (review L1)
+                assert.are.equal("number", type(c.style.columns)) -- a most: fewer only when a field would not fit
                 ids[#ids + 1] = c.id
                 for _, f in ipairs(c.children) do
-                    assert.is_string(f.tooltip, f.key) -- a tooltip on every setting
-                    assert.is_string(f.footer, f.key) -- and its default shown
+                    if f.type ~= "divider" then
+                        assert.is_string(f.tooltip, f.key) -- a tooltip on every setting
+                        assert.is_string(f.footer, f.key) -- and its default shown
+                    end
                 end
             end
             assert.are.same(

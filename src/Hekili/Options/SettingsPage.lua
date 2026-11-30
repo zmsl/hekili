@@ -13,9 +13,8 @@ ns.SettingsPage = P
 local format, find, sub, concat, gmatch = string.format, string.find, string.sub, table.concat, string.gmatch
 local type, ipairs, tostring, error = type, ipairs, tostring, error
 
-P.PAGE_WIDTH = 760 -- the page's maximum content width (review L1): cards never stretch across a wide window
-P.COLUMNS = 2 -- every card's fixed column count (review L1: never "as many as fit")
-P.OPEN = "|A:communities-icon-searchmagnifyingglass:16:16|a" -- the magnifier (the old page's atlas)
+P.COLUMNS = 2 -- every card's most columns (the kit uses fewer when a field would not fit: owner 11-30)
+P.OPEN = "communities-icon-searchmagnifyingglass" -- the old page's spyglass (its openPackage image), an atlas
 
 local KINDS = { toggle = "toggle", range = "slider", select = "choice" }
 
@@ -45,12 +44,15 @@ function P.AbilityOf(key, abilities)
 end
 
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
---- Hekili:GetSpellLinkWithTexture), an item's own list label; unchanged when the label does not name it.
-function P.Mark(label, a)
+--- Hekili:GetSpellLinkWithTexture); for an item, the setting's `item` as an `{item:id}` token (drawn as a spell's:
+--- owner 11-30), else its list label without the brackets; unchanged when the label does not name it.
+function P.Mark(label, a, item)
     if type(a) ~= "table" or type(a.name) ~= "string" or a.name == "" then
         return label
     end
-    local mark = (type(a.id) == "number" and a.id > 0) and format("{spell:%d}", a.id) or a.listName
+    local mark = (type(a.id) == "number" and a.id > 0) and format("{spell:%d}", a.id)
+        or (item and format("{item:%d}", item))
+        or (type(a.listName) == "string" and (a.listName:gsub("%[(.-)%]", "%1")))
     local s, e = find(label, a.name, 1, true)
     if not mark or not s then
         return label
@@ -82,7 +84,12 @@ function P.Collect(entries, ctx)
         out[#out + 1] = {
             key = e.name,
             type = kind,
-            label = P.Mark(call(o.name) or e.name, P.AbilityOf(e.name, ctx.abilities)),
+            -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form)
+            label = P.Mark(
+                call(ns.shortNames and ns.shortNames[o.name] or o.name) or e.name,
+                P.AbilityOf(e.name, ctx.abilities),
+                e.item
+            ),
             tooltip = call(o.desc),
             min = o.min,
             max = o.max,
@@ -123,7 +130,9 @@ function P.Group(fields, ctx)
         elseif f.section then
             card = bySection[f.section]
             if not card then
-                card = { id = key .. "/section/" .. f.key, title = f.section.name, blurb = f.section.desc, fields = {} }
+                local title = f.section.name -- every card has a title (owner 11-30): else the spec's own
+                title = (type(title) == "string" and title ~= "") and title or own.title
+                card = { id = key .. "/section/" .. f.key, title = title, blurb = f.section.desc, fields = {} }
                 bySection[f.section] = card
                 cards[#cards + 1] = card
             end
@@ -133,18 +142,24 @@ function P.Group(fields, ctx)
     return cards
 end
 
---- filter: advanced settings only with ctx.advanced; a card left with nothing is dropped.
-function P.Filter(cards, ctx)
+--- filter: each card's advanced settings after its other ones and a divider (both `advanced`: the page's Advanced
+--- switch shows them in place); a card of advanced settings only is `advancedOnly`; a card with none is dropped.
+function P.Filter(cards)
     local out = {}
     for _, c in ipairs(cards) do
-        local kept = {}
+        local plain, adv = {}, {}
         for _, f in ipairs(c.fields) do
-            if ctx.advanced or not f.advanced then
-                kept[#kept + 1] = f
-            end
+            local t = f.advanced and adv or plain
+            t[#t + 1] = f
         end
-        c.fields = kept
-        if #kept > 0 then
+        if #plain > 0 and #adv > 0 then
+            plain[#plain + 1] = { type = "divider", advanced = true, style = { span = "full" } }
+        end
+        for _, f in ipairs(adv) do
+            plain[#plain + 1] = f
+        end
+        c.fields, c.advancedOnly = plain, (#adv > 0 and #adv == #plain) or nil
+        if #plain > 0 then
             out[#out + 1] = c
         end
     end
@@ -187,15 +202,18 @@ function P.Bind(cards, store, ctx)
     for _, c in ipairs(cards) do
         c.changed = false
         for _, f in ipairs(c.fields) do
-            P.BindField(f, store, ctx)
-            c.changed = c.changed or f.changed ~= nil
+            if f.type ~= "divider" then
+                P.BindField(f, store, ctx)
+                -- a hidden advanced field (the switch off) is not the card's to reset
+                c.changed = c.changed or (f.changed ~= nil and (ctx.advanced or not f.advanced))
+            end
         end
     end
     return cards
 end
 
---- compose: the page: the header row (the Priority choice and the magnifier left; the Active marker, or Activate
---- while another spec is active, right), the cards (fixed columns, Reset in the title row), the Disable row.
+--- compose: the page: the header row (the Priority choice and the spyglass left; the Advanced and Active switches
+--- right), the cards (at most P.COLUMNS columns, a Reset icon in the title row), the Disable row.
 function P.Compose(ctx, cards, store)
     local key = ctx.key
     local priority = P.BindField({
@@ -207,21 +225,46 @@ function P.Compose(ctx, cards, store)
         list = ctx.priorities,
         order = ctx.priorityOrder,
     }, store, ctx)
-    local right = ctx.active and { id = key .. "/active", type = "text", text = ctx.activeText }
-        or {
-            id = key .. "/activate",
-            type = "button",
-            action = "activate",
-            text = format(L["Activate %s"], ctx.name),
-            tooltip = format(
-                L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
-                ctx.name
-            ),
-        }
+    local hasAdvanced = false
+    for _, c in ipairs(cards) do
+        for _, f in ipairs(c.fields) do
+            hasAdvanced = hasAdvanced or (f.advanced and f.type ~= "divider") or false
+        end
+    end
+    local right = {
+        id = key .. "/switches",
+        type = "row",
+        style = { justify = "end" },
+        children = {
+            {
+                id = key .. "/advanced",
+                type = "switch",
+                action = "advanced",
+                label = L["Advanced"],
+                value = ctx.advanced and true or false,
+                disabled = not hasAdvanced or nil,
+                tooltip = hasAdvanced and L["Show each card's advanced settings in orange, below its other settings."]
+                    or L["This specialization has no advanced settings yet."],
+            },
+            {
+                id = key .. "/active",
+                type = "switch",
+                action = "activate",
+                label = L["Active"],
+                value = ctx.active and true or false,
+                -- (owner 11-30) the active spec's box is greyed: switching is ticking another spec's empty box
+                disabled = ctx.active or nil,
+                tooltip = ctx.active and L["To switch, tick Active on another specialization's page."] or format(
+                    L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
+                    ctx.name
+                ),
+            },
+        },
+    }
     local tree = {
         id = key,
         type = "page",
-        style = { maxWidth = P.PAGE_WIDTH },
+        hasAdvanced = hasAdvanced,
         children = {
             {
                 id = key .. "/header",
@@ -235,9 +278,9 @@ function P.Compose(ctx, cards, store)
                             priority,
                             {
                                 id = key .. "/open",
-                                type = "button",
+                                type = "icon",
                                 action = "open",
-                                text = P.OPEN,
+                                icon = P.OPEN,
                                 tooltip = L["Open this priority and its action lists."],
                                 disabled = not ctx.packExists,
                             },
@@ -256,10 +299,12 @@ function P.Compose(ctx, cards, store)
             blurb = c.blurb,
             style = { columns = P.COLUMNS },
             changed = c.changed,
+            advancedOnly = c.advancedOnly,
+            reset = format(L["Reset %s to defaults"], c.title),
             children = {},
         }
         for i, f in ipairs(c.fields) do
-            f.id = key .. "/" .. f.key
+            f.id = f.type == "divider" and c.id .. "/advanced" or key .. "/" .. f.key
             node.children[i] = f
         end
         tree.children[#tree.children + 1] = node

@@ -103,7 +103,8 @@ local game = {
         local name, _, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(id)
         if name then
             icon = icon or select(5, C_Item.GetItemInfoInstant(id))
-            return icon and _G[addon]:ZoomedTextureWithText(icon, name) or name
+            -- as a spell's token (owner 11-30): icon + name in the link colour, one unbroken piece
+            return icon and _G[addon]:ZoomedTextureWithText(icon, "|cff71d5ff" .. name .. "|r") or name
         end
         request("item", id)
     end,

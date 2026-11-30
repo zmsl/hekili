@@ -17,9 +17,10 @@ local format = string.format
 
 local VERSION = 1
 local GAP = 8 -- between a field's label and its control
-local LABEL_MIN = 80 -- a field's label never narrower than this on one line (review L5)
-local LABEL_SHARE = 0.45 -- nor wider than this share of the row
+local LABEL_SHARE = 0.45 -- a label beside its control takes this share of the row (controls line up), or what it needs
 local SLIDER_MIN, VALUE_W, CHOICE_MIN = 60, 56, 120
+local SLIDER_CTRL = SLIDER_MIN + GAP + VALUE_W -- the slider and its value box at their minimum
+local BUTTON_INSET, BUTTON_MIN = 30, 80 -- AceGUI's Button insets its text 15 each side; the narrowest button
 local ROW_H = 26 -- the stock EditBox and Dropdown without a label
 local BOX = 24 -- the stock CheckBox's box
 local EDGE = 8 -- an advanced field's edge: 2 pixels, then the rest as space
@@ -63,7 +64,7 @@ end
 -- host to lay out again. Not a scroll frame: the host scrolls. Page state lives with the caller, not here (L8).
 
 register("HekiliKitPage", function()
-    return K.NewContainer("HekiliKitPage", "container", { layout = "stack", gap = "l" }, {
+    return K.NewContainer("HekiliKitPage", "container", { layout = "stack", gap = "l", background = false }, {
         OnAcquire = function(self)
             self:KitAcquire()
             self.customData = nil
@@ -89,7 +90,7 @@ register("HekiliKitRow", function()
     return K.NewContainer(
         "HekiliKitRow",
         "container",
-        { layout = "stack", direction = "row", justify = "between", align = "center", gap = "m" },
+        { layout = "stack", direction = "row", justify = "between", align = "center", gap = "m", wrap = true },
         {
             OnAcquire = function(self)
                 self:KitAcquire()
@@ -107,10 +108,9 @@ register("HekiliKitCard", function()
     local w = K.NewContainer("HekiliKitCard", "container", {
         layout = "grid",
         columns = 2,
-        gap = "m",
-        padding = "m",
-        border = { size = 1, color = "line" },
-        background = "box",
+        gap = { row = "m", column = "column" },
+        padding = "l", -- at least the backdrop's inset: content never sits on the bevel
+        backdrop = "panel",
     }, {
         OnAcquire = function(self)
             self:KitAcquire()
@@ -174,7 +174,7 @@ register("HekiliKitCard", function()
             end
             self.hdr, self.head, self.aw, self.ah, self.inner = SnapUp(hdr, px), head, aw, ah, inner
             local _, h = K.Solve(s, width, kids, self.rects, px)
-            self.solvedW = width
+            self.solvedW, self.columnsUsed = width, self.rects.cols
             return h + self.hdr
         end,
         Arrange = function(self, width, height)
@@ -289,19 +289,23 @@ register("HekiliKitButton", function()
             b:SetCallback("OnLeave", function()
                 self:Fire("OnLeave")
             end)
+            self.wrapWas = b.text:CanWordWrap() -- the pooled stock button's, given back on release
+            b.text:SetWordWrap(true) -- narrower than its text (the narrowest window): two lines, never "..."
             self:AddChild(b)
             self.button = b
             self:ResumeLayout()
         end,
         OnRelease = function(self)
             self:KitRelease()
+            self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
             self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
         end,
         SetText = function(self, text)
             self.raw = text
             local shown = Resolve(text, self)
             self.button:SetText(shown)
-            self.tw = K.TextWidth(shown, "GameFontNormal") + 24 -- measured once, not on every pass
+            -- its own font string's width (the template's font), measured once, not on every pass
+            self.tw = max(BUTTON_MIN, self.button.text:GetUnboundedStringWidth() + BUTTON_INSET + 2)
             K.RequestLayout(self)
         end,
         SetDisabled = function(self, disabled)
@@ -310,11 +314,19 @@ register("HekiliKitButton", function()
         OnTokenData = function(self)
             self:SetText(self.raw)
         end,
-        Measure = function()
-            return 24
+        Measure = function(self, width)
+            if not self.tw or width >= self.tw then
+                return 24
+            end
+            -- on the kit's measurer: the stock text's two anchors override SetWidth (review m1)
+            local t = self.button.text
+            return max(24, K.TextHeight(t:GetText(), t:GetFontObject(), width - BUTTON_INSET) + 10)
         end,
         MinWidth = function(self)
-            return self.tw or 24
+            return self.tw or BUTTON_MIN
+        end,
+        FitWidth = function(self)
+            return self.tw or BUTTON_MIN
         end,
         Arrange = function(self, width, height)
             local f = self.button.frame
@@ -324,6 +336,73 @@ register("HekiliKitButton", function()
             self.button:SetHeight(height)
         end,
     })
+end)
+
+-- Icon: a square icon button (an atlas), as the old AceConfig pages' image buttons; the owner hangs a tooltip on its
+-- OnEnter/OnLeave, which fire while disabled too ---------------------------------------------------------------------
+
+local ICON = 24
+
+register("HekiliKitIcon", function()
+    local w = K.NewWidget("HekiliKitIcon", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.atlas, self.size, self.disabled = nil, ICON, false
+            self.frame:Enable()
+            self.tex:SetDesaturated(false)
+            self.tex:SetAlpha(1)
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        --- `atlas` an atlas name (check it exists on the client: a wrong name draws nothing), `size` its square side.
+        SetIcon = function(self, atlas, size)
+            self.atlas, self.size = atlas, size or ICON
+            self.tex:SetAtlas(atlas)
+            K.RequestLayout(self)
+        end,
+        SetDisabled = function(self, disabled)
+            self.disabled = disabled and true or false
+            if self.disabled then
+                self.frame:Disable()
+            else
+                self.frame:Enable()
+            end
+            self.tex:SetDesaturated(self.disabled)
+            self.tex:SetAlpha(self.disabled and 0.5 or 1)
+        end,
+        Measure = function(self)
+            return self.size
+        end,
+        MinWidth = function(self)
+            return self.size
+        end,
+        FitWidth = function(self)
+            return self.size
+        end,
+        Arrange = function(self, width, height)
+            self.tex:SetSize(min(width, height), min(width, height))
+        end,
+    }, "Button")
+    local f = w.frame
+    f:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
+    w.tex = f:CreateTexture(nil, "ARTWORK")
+    w.tex:SetPoint("CENTER", f, "CENTER", 0, 0)
+    local hl = f:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(w.tex)
+    hl:SetColorTexture(1, 1, 1, 0.15)
+    f:SetScript("OnClick", function()
+        if not w.disabled then
+            w:Fire("OnClick")
+        end
+    end)
+    f:SetScript("OnEnter", function()
+        w:Fire("OnEnter")
+    end)
+    f:SetScript("OnLeave", function()
+        w:Fire("OnLeave")
+    end)
+    return w
 end)
 
 -- The field mixin: label, tooltip, advanced colour + cog + edge, changed marker, disabled ---------------------------
@@ -383,10 +462,22 @@ function Field:OnTokenData()
     self:RefreshLabel()
 end
 
+-- The tooltip line given the small font (the "Default (x)" footer, owner 11-30): the shared GameTooltip keeps a
+-- line's font, so it goes back to the tooltip's own when the tooltip hides or is shown again.
+local smallLine
+local function restoreLine()
+    if smallLine then
+        smallLine:SetFontObject(GameTooltipText)
+        smallLine = nil
+    end
+end
+local hooked
+
 function Field:ShowTooltip()
     if not (self.tipText or self.tipFooter) then
         return
     end
+    restoreLine()
     GameTooltip:SetOwner(self.frame, "ANCHOR_TOPRIGHT")
     GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
     if self.tipText then
@@ -395,6 +486,15 @@ function Field:ShowTooltip()
     if self.tipFooter then
         local c = K.Color("dim")
         GameTooltip:AddLine((Resolve(self.tipFooter)), c[1], c[2], c[3], true)
+        local fs = _G[(GameTooltip:GetName() or "GameTooltip") .. "TextLeft" .. GameTooltip:NumLines()]
+        if fs and GameTooltipTextSmall then
+            fs:SetFontObject(GameTooltipTextSmall)
+            smallLine = fs
+            if not hooked then
+                hooked = true
+                GameTooltip:HookScript("OnHide", restoreLine)
+            end
+        end
     end
     GameTooltip:Show()
 end
@@ -434,10 +534,42 @@ function Field:DrawEdge(height)
     end
 end
 
---- The label's width on one line beside a control: its natural width, within [LABEL_MIN, LABEL_SHARE of the row].
-function Field:LabelWidth(avail)
-    local nat = self.label:GetUnboundedStringWidth()
-    return min(max(nat, LABEL_MIN), max(LABEL_MIN, floor(avail * LABEL_SHARE)))
+--- The narrowest the label goes beside its control: whole (no unit wider than it: review L5) and in at most two
+--- lines. Measured with the label's own font string, cached per text.
+function Field:LabelMin()
+    local fs = self.label
+    local text = fs:GetText() or ""
+    if self.lmText == text then
+        return self.lm
+    end
+    local nat = fs:GetUnboundedStringWidth()
+    local widest = K.WidestUnit(text, fs:GetFontObject())
+    local lo, hi = max(widest, nat / 2), max(widest, nat / 2 + widest) -- greedy wrap fits two lines at hi
+    local one = textHeight(fs, nat + 1)
+    if one > 0 and textHeight(fs, lo) > 2 * one + 0.5 then
+        for _ = 1, 8 do
+            local mid = (lo + hi) / 2
+            if textHeight(fs, mid) > 2 * one + 0.5 then
+                lo = mid
+            else
+                hi = mid
+            end
+        end
+        lo = hi
+    end
+    self.lmText, self.lm = text, floor(min(nat, lo)) + 1
+    return self.lm
+end
+
+--- The label's width beside a control of minimum width `ctrl`: the row's share when the label fits in it, more when
+--- it needs more (never under LabelMin), never so much the control falls under its minimum.
+function Field:LabelWidth(avail, ctrl)
+    return min(max(floor(avail * LABEL_SHARE), self:LabelMin()), avail - GAP - ctrl)
+end
+
+--- Label beside a control of minimum width `ctrl` (else the label goes above it).
+function Field:FitsOneLine(avail, ctrl)
+    return avail >= self:LabelMin() + GAP + ctrl
 end
 
 -- Hooks a stock leaf's hover to the field's tooltip.
@@ -558,6 +690,9 @@ register("HekiliKitToggle", function()
         end,
         MinWidth = function(self)
             return self:LabelX() + self.label:GetUnboundedStringWidth()
+        end,
+        FitWidth = function(self)
+            return self:LabelX() + self:LabelMin()
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()
@@ -686,25 +821,26 @@ register("HekiliKitSlider", function()
             self.slider:SetAlpha(disabled and 0.5 or 1)
             self.box:SetDisabled(disabled)
         end,
-        OneLine = function(self, avail)
-            return avail >= LABEL_MIN + GAP + SLIDER_MIN + GAP + VALUE_W
-        end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
-            if self:OneLine(avail) then
-                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail)) + 12)
+            if self:FitsOneLine(avail, SLIDER_CTRL) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, SLIDER_CTRL)) + 12)
             end
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
         MinWidth = function(self)
-            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + SLIDER_MIN + GAP + VALUE_W
+            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + SLIDER_CTRL
+        end,
+        FitWidth = function(self)
+            return self:EdgeOffset() + self:LabelMin() + GAP + SLIDER_CTRL
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()
             local avail = width - off
             local y, x, lw
-            if self:OneLine(avail) then
-                lw = self:LabelWidth(avail)
+            self.oneLine = self:FitsOneLine(avail, SLIDER_CTRL)
+            if self.oneLine then
+                lw = self:LabelWidth(avail, SLIDER_CTRL)
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
                 x, y = off + lw + GAP, 0
@@ -828,25 +964,26 @@ register("HekiliKitChoice", function()
             self.dd.button:SetMotionScriptsWhileDisabled(on)
             self.dd.button_cover:SetMotionScriptsWhileDisabled(on)
         end,
-        OneLine = function(self, avail)
-            return avail >= LABEL_MIN + GAP + CHOICE_MIN
-        end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
-            if self:OneLine(avail) then
-                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail)) + 12)
+            if self:FitsOneLine(avail, CHOICE_MIN) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, CHOICE_MIN)) + 12)
             end
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
         MinWidth = function(self)
             return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
         end,
+        FitWidth = function(self)
+            return self:EdgeOffset() + self:LabelMin() + GAP + CHOICE_MIN
+        end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()
             local avail = width - off
             local x, y
-            if self:OneLine(avail) then
-                local lw = self:LabelWidth(avail)
+            self.oneLine = self:FitsOneLine(avail, CHOICE_MIN)
+            if self.oneLine then
+                local lw = self:LabelWidth(avail, CHOICE_MIN)
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
                 x, y = off + lw + GAP, 0
@@ -1020,7 +1157,7 @@ end)
 -- tooltip, color (a token) } and segments { key, text, match = function(item) (nil: every item) }. A filter change
 -- hides cells and lays out once; nothing is rebuilt. Fires OnValueChanged(key, value), OnFilterChanged(query, segment).
 
-local TOOL_H, SEARCH_W, GRID_FONT = 26, 220, "GameFontHighlightSmall"
+local TOOL_H, SEARCH_W, SEARCH_MIN, GRID_FONT = 26, 220, 120, "GameFontHighlightSmall"
 
 local function hexOf(token)
     local c = token and K.Color(token)
@@ -1113,7 +1250,7 @@ register("HekiliCheckGrid", function()
     local w = K.NewContainer(
         "HekiliCheckGrid",
         "container",
-        { layout = "grid", columns = 3, gap = { row = "xs", column = "l" } },
+        { layout = "grid", columns = 3, gap = { row = "xs", column = "column" } },
         {
             OnAcquire = function(self)
                 self:KitAcquire()
@@ -1259,9 +1396,12 @@ register("HekiliCheckGrid", function()
             end,
             Measure = function(self, width)
                 local px, gap = K.px, K.Space("m")
-                self.toolsH = (self.search or self.segmented) and TOOL_H + gap or 0
+                -- the filter goes under the search when both do not fit on one line at their minimums
+                local sw = self.segmented and self.segmented:MinWidth() or 0
+                self.toolsStacked = (self.search and sw > 0 and width < SEARCH_MIN + GAP + sw) and true or false
+                self.toolsH = (self.search or self.segmented) and (self.toolsStacked and 2 or 1) * TOOL_H + gap or 0
                 local _, h = K.Solve(self.style, width, self:LayoutKids(), self.rects, px)
-                self.solvedW = width
+                self.solvedW, self.columnsUsed = width, self.rects.cols
                 if self.emptyShown then
                     h = textHeight(self.emptyFs, width)
                 end
@@ -1274,8 +1414,9 @@ register("HekiliCheckGrid", function()
             Arrange = function(self, width, height)
                 self:ArrangeKids(width, height, self.toolsH)
                 local sw = self.segmented and min(self.segmented:MinWidth(), width) or 0
+                local stacked = self.toolsStacked
                 if self.search then
-                    local bw = max(1, min(SEARCH_W, width - (sw > 0 and sw + GAP or 0)))
+                    local bw = max(1, min(SEARCH_W, width - ((sw > 0 and not stacked) and sw + GAP or 0)))
                     at(self.search.frame, self.frame, 0, 0)
                     self.search:SetWidth(bw)
                     self.search:SetHeight(TOOL_H)
@@ -1284,7 +1425,12 @@ register("HekiliCheckGrid", function()
                     self.phFrame:SetSize(max(1, bw - 8), TOOL_H)
                 end
                 if self.segmented then
-                    at(self.segmented.frame, self.frame, width - sw, (TOOL_H - SEG_H) / 2)
+                    at(
+                        self.segmented.frame,
+                        self.frame,
+                        stacked and 0 or width - sw,
+                        (stacked and TOOL_H or 0) + (TOOL_H - SEG_H) / 2
+                    )
                     self.segmented:KitPlace(sw, SEG_H)
                 end
                 at(self.emptyFs, self.frame, 0, self.toolsH)

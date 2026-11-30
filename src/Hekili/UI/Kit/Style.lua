@@ -11,7 +11,7 @@ local type, pairs, floor, format = type, pairs, math.floor, string.format
 
 -- Colours from the approved settings mock (settings-designs.html, the game's dark look).
 K.Theme = {
-    space = { xs = 2, s = 4, m = 8, l = 12, xl = 16 },
+    space = { xs = 2, s = 4, m = 8, l = 12, xl = 16, column = 32 }, -- column: between a grid's columns (owner 11-30)
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -22,6 +22,24 @@ K.Theme = {
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
+    },
+    -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
+    -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never
+    -- less, so content never sits on the bevel).
+    backdrop = {
+        panel = {
+            backdrop = {
+                bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+                edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                tile = true,
+                tileSize = 16,
+                edgeSize = 16,
+                insets = { left = 3, right = 3, top = 5, bottom = 3 },
+            },
+            color = { 0.1, 0.1, 0.1, 0.5 },
+            border = { 0.4, 0.4, 0.4, 1 },
+            inset = 5,
+        },
     },
 }
 
@@ -134,6 +152,11 @@ local CHECK = {
     background = function(key, v)
         if v ~= false and not K.Theme.color[v] then
             return format("unknown colour token '%s' in %s", tostring(v), key)
+        end
+    end,
+    backdrop = function(key, v)
+        if v ~= false and not K.Theme.backdrop[v] then
+            return format("unknown backdrop token '%s' in %s", tostring(v), key)
         end
     end,
     maxWidth = function(key, v)

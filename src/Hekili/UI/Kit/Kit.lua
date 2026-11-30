@@ -163,6 +163,12 @@ function Base:MinWidth()
     return 0
 end
 
+--- The narrowest width the control shows whole at (no truncation, a field's label in at most two lines): a grid
+--- uses fewer columns rather than give it less (Solver.lua).
+function Base:FitWidth()
+    return 0
+end
+
 --- Sizes the frame to (w, h) and lays out what is inside it.
 function Base:KitPlace(w, h)
     local f = self.frame
@@ -249,11 +255,18 @@ function Base:Relayout(notify)
     end
 end
 
+K.SCROLLBAR = 20 -- AceGUI's ScrollFrame gives its content 20 units less while its bar shows (FixScroll, OnWidthSet)
+
 --- AceGUI's SetWidth hook: a root lays its tree out at once (in one pass, before the host reads its height);
---- a control inside a kit container ignores it (its root placed it).
+--- a control inside a kit container ignores it (its root placed it). In AceGUI's ScrollFrame the root always lays out
+--- as if the bar showed (review L1): the bar coming or going at the scroll threshold never changes the layout width.
 function Base:OnWidthSet(width)
-    if self.parent and self.parent.kit then
+    local p = self.parent
+    if p and p.kit then
         return
+    end
+    if p and p.type == "ScrollFrame" and not p.scrollBarShown then
+        width = width - K.SCROLLBAR
     end
     roots[self] = true
     if width ~= self.layoutWidth or self.dirty then
@@ -271,7 +284,7 @@ function Base:KitAcquire()
     self.LayoutFinished = nil -- a caller-set hook (AceGUI containers take it per instance)
     self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
-    self.layoutWidth, self.lastH, self.inLayout, self.solvedW = nil, nil, false, nil
+    self.layoutWidth, self.lastH, self.inLayout, self.solvedW, self.kitHidden = nil, nil, false, nil, nil
     self.LayoutPaused = nil
     if self.outline then
         hideEdges(self.outline.box)
@@ -311,6 +324,7 @@ local function kidEntry(c)
     end
     e.style = c.kit and c.style or nil
     e.width = c.kit and c:MinWidth() or (type(c.width) == "number" and c.width or c.frame.width or 0)
+    e.fit = c.kit and c:FitWidth() or 0
     return e
 end
 
@@ -320,7 +334,7 @@ K.KidEntry = kidEntry -- a container that picks its own laid-out children (the c
 function Container:LayoutKids()
     local kids, n = self.kids, 0
     for _, c in ipairs(self.children) do
-        if c ~= self.action then
+        if c ~= self.action and not c.kitHidden then
             n = n + 1
             kids[n] = kidEntry(c)
             self.kidWidgets[n] = c
@@ -349,8 +363,25 @@ end
 
 function Container:Measure(w)
     local _, h = Solve(self.style, w, self:LayoutKids(), self.rects, K.px)
-    self.solvedW = w
+    self.solvedW, self.columnsUsed = w, self.rects.cols
     return h
+end
+
+--- Hides (or shows again) a child of a kit container in place: it takes no room; one layout, nothing rebuilt.
+function K.SetHidden(w, hidden)
+    hidden = hidden and true or nil
+    if w.kitHidden == hidden then
+        return
+    end
+    w.kitHidden = hidden
+    if hidden then
+        w.frame:Hide()
+    else
+        w.frame:Show()
+    end
+    if w.parent and w.parent.kit then
+        K.RequestLayout(w.parent)
+    end
 end
 
 --- The natural width: a row's children side by side, a column's or a grid's widest child, plus padding and border.
@@ -409,6 +440,27 @@ function Container:DrawBox(w, h)
     elseif self.bg then
         self.bg:Hide()
     end
+    local bd = s.backdrop and K.Theme.backdrop[s.backdrop]
+    if bd then -- the client draws it: a child frame under the content, the panes' own backdrop
+        local f = self.backdropFrame
+        if not f then
+            f = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
+            self.backdropFrame = f
+        end
+        f:SetFrameLevel(max(0, (self.frame:GetFrameLevel() or 1) - 1)) -- every pass: a pooled card is reparented
+        if f.kitBackdrop ~= bd then
+            f:SetBackdrop(bd.backdrop)
+            f:SetBackdropColor(bd.color[1], bd.color[2], bd.color[3], bd.color[4])
+            f:SetBackdropBorderColor(bd.border[1], bd.border[2], bd.border[3], bd.border[4])
+            f.kitBackdrop = bd
+        end
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
+        f:SetSize(w, h)
+        f:Show()
+    elseif self.backdropFrame then
+        self.backdropFrame:Hide()
+    end
     local b = s.border
     if b and b.size > 0 then
         local px = K.px or 1
@@ -460,10 +512,10 @@ function K.NewContainer(typeName, kind, defaultStyle, methods)
     return widget
 end
 
---- A kit leaf widget (text, divider) on a bare frame.
-function K.NewWidget(typeName, defaultStyle, methods)
+--- A kit leaf widget (text, divider) on a bare frame (`frameType`, default "Frame": the icon button's is a Button).
+function K.NewWidget(typeName, defaultStyle, methods, frameType)
     K.created[typeName] = (K.created[typeName] or 0) + 1
-    local frame = CreateFrame("Frame", nil, UIParent)
+    local frame = CreateFrame(frameType or "Frame", nil, UIParent)
     frame:Hide()
     local widget = {
         type = typeName,
@@ -481,16 +533,46 @@ end
 -- A hidden font string for natural widths (a button's text) -------------------------------------------------------
 
 local measurer
---- The width `text` takes in `font` (one line, unbounded).
-function K.TextWidth(text, font)
+local function measure(text, font)
     if not measurer then
         local f = CreateFrame("Frame", nil, UIParent)
         f:Hide()
         measurer = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        measurer:SetWordWrap(true)
+        measurer:SetPoint("TOPLEFT") -- one anchor: its SetWidth holds (an unanchored string may not measure)
     end
     measurer:SetFontObject(font or "GameFontNormal")
     measurer:SetText(text or "")
-    return measurer:GetUnboundedStringWidth()
+    return measurer
+end
+
+--- The width `text` takes in `font` (one line, unbounded).
+function K.TextWidth(text, font)
+    return measure(text, font):GetUnboundedStringWidth()
+end
+
+--- The height `text` takes in `font` wrapped at width `w` (0 when empty). The measurer has one anchor, so SetWidth
+--- holds: a font string anchored on two sides (the stock Button's) keeps its anchored width instead (review m1).
+function K.TextHeight(text, font, w)
+    if (text or "") == "" then
+        return 0
+    end
+    local fs = measure(text, font)
+    fs:SetWidth(max(1, w))
+    return fs:GetStringHeight()
+end
+
+--- The widest piece of `text` that cannot wrap, in `font`: a word, or a |W..|w group (an icon and its name, as
+--- Hekili:GetSpellLinkWithTexture draws them) with the word glued to it. A label narrower than this truncates.
+function K.WidestUnit(text, font)
+    local s = (text or ""):gsub("|W(.-)|w", function(inner)
+        return "|W" .. inner:gsub(" ", "\1") .. "|w"
+    end)
+    local widest = 0
+    for unit in s:gmatch("%S+") do
+        widest = max(widest, K.TextWidth((unit:gsub("\1", " ")), font))
+    end
+    return widest
 end
 
 -- UI scale: re-lay every live root (review L6) ----------------------------------------------------------------------

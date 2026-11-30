@@ -133,7 +133,7 @@ function P.Context(id)
         packExists = rawget(prof.packs, sp.package) ~= nil,
         potion = { list = potions, order = porder },
         active = Hekili.Engine.Output.status.specKey == tree.key,
-        activeText = Hekili:ZoomedTextureWithText(tree.texture, L["|cFFFFD100Active|r"]),
+        advanced = prof.settingsAdvanced == true, -- the Advanced switch, saved per profile (every spec's page)
     }
 end
 
@@ -162,12 +162,42 @@ local function tip(w, text)
     end)
 end
 
+-- shows the advanced fields, their dividers and the cards of advanced fields only, or hides them: one layout
+local function showAdvanced(page)
+    page:PauseLayout()
+    for _, w in ipairs(page.adv) do
+        K.SetHidden(w, not page.ctx.advanced)
+    end
+    page:Refresh() -- each card's reset follows what shows; it lays out once
+end
+
+-- a field the card's reset takes: changed, and shown (an advanced one only with the switch on)
+local function resettable(page, f)
+    return f.changed ~= nil and (page.ctx.advanced or not f.advanced)
+end
+
 local ACTIONS = {
     open = function(page)
         Hekili:SelectPack(page.store.get("package"))
     end,
-    activate = function(page)
-        Hekili:SetSpecChoice(page.ctx.key)
+    -- checked: this specialization is recommended for, the box greyed (owner 11-30); there is no "none": ticking
+    -- another one's empty box switches
+    activate = function(page, on, w)
+        if on then
+            if not Hekili:SetSpecChoice(page.ctx.key) then -- refused (no spec profile): not active
+                w:SetValue(false)
+            else
+                w:SetDisabled(true)
+                w:SetTooltip(L["To switch, tick Active on another specialization's page."])
+            end
+        else
+            w:SetValue(true)
+        end
+    end,
+    advanced = function(page, on)
+        Hekili.DB.profile.settingsAdvanced = on and true or nil
+        page.ctx.advanced = on and true or false
+        showAdvanced(page)
     end,
 }
 
@@ -200,23 +230,58 @@ local BUILD = {
         w:SetTitle(n.title)
         w:SetBlurb(n.blurb)
         w:SetStyle(n.style)
-        local reset = AceGUI:Create("HekiliKitButton")
-        reset:SetText(L["Reset"])
+        local reset = AceGUI:Create("HekiliKitIcon")
+        reset:SetIcon("UI-RefreshButton", 16) -- the old pages' reload icon (Options.lua reloadPack)
         reset:SetDisabled(not n.changed)
+        tip(reset, n.reset)
         reset:SetCallback("OnClick", function()
             local keys = {} -- the changed fields only: an untouched one keeps its unset value
             for _, f in ipairs(n.children) do
-                if f.changed then
+                if resettable(page, f) then
                     keys[#keys + 1] = f.key
                 end
             end
             write(page, page.store.reset, keys)
         end)
         w:SetAction(reset)
-        page.cards[#page.cards + 1] = { node = n, reset = reset }
+        page.cards[#page.cards + 1] = { node = n, reset = reset, tip = n.reset }
+        if n.advancedOnly then
+            page.adv[#page.adv + 1] = w
+        end
         for _, c in ipairs(n.children) do
             w:AddChild(build(page, c))
         end
+        return w
+    end,
+    divider = function(page, n)
+        local w = AceGUI:Create("HekiliKitDivider")
+        w:SetStyle(n.style)
+        page.adv[#page.adv + 1] = w
+        return w
+    end,
+    icon = function(page, n)
+        local w = AceGUI:Create("HekiliKitIcon")
+        w:SetIcon(n.icon, 24)
+        w:SetDisabled(n.disabled)
+        w:SetCallback("OnClick", function()
+            ACTIONS[n.action](page)
+        end)
+        tip(w, n.tooltip)
+        if n.action == "open" then
+            page.open = w -- follows the priority (refresh)
+        end
+        return w
+    end,
+    -- a header check box that acts (Advanced, Active): not a setting, no default
+    switch = function(page, n)
+        local w = AceGUI:Create("HekiliKitToggle")
+        w:SetLabel(n.label)
+        w:SetValue(n.value)
+        w:SetTooltip(n.tooltip)
+        w:SetDisabled(n.disabled)
+        w:SetCallback("OnValueChanged", function(_, _, v)
+            ACTIONS[n.action](page, v, w)
+        end)
         return w
     end,
     text = function(_, n)
@@ -252,6 +317,9 @@ function build(page, n)
         w:SetList(n.list, n.order)
     end
     w:SetAdvanced(n.advanced)
+    if n.advanced then
+        page.adv[#page.adv + 1] = w
+    end
     show(w, n)
     w:SetCallback("OnValueChanged", function(_, _, v)
         if n.key == "package" then -- a structure change: the tree's ready check and the page's context follow
@@ -271,12 +339,16 @@ local live = setmetatable({}, { __mode = "k" }) -- the pages on screen: refreshe
 --- SetWidth lays it out.
 function P.Render(page, id)
     page.ctx, page.store, page.fields, page.cards, page.open = P.Context(id), P.Store(id), {}, {}, nil
+    page.adv = {}
     local tree = P.View(page.ctx, page.store)
     page:PauseLayout() -- one layout for the whole tree (review 3.1 consequence 4)
     page:ReleaseChildren()
     page:SetStyle(tree.style)
     for _, n in ipairs(tree.children) do
         page:AddChild(build(page, n))
+    end
+    for _, w in ipairs(page.adv) do -- after AddChild, which shows every frame
+        K.SetHidden(w, not page.ctx.advanced)
     end
     page:ResumeLayout()
     page.tree = tree
@@ -296,8 +368,8 @@ local function refresh(page)
     end
     for _, c in ipairs(page.cards) do
         local changed = false
-        for _, f in ipairs(c.node.children) do
-            changed = changed or f.changed ~= nil
+        for _, f in ipairs(c.node.children) do -- a divider is never changed
+            changed = changed or resettable(page, f)
         end
         c.node.changed = changed
         c.reset:SetDisabled(not changed)
@@ -310,17 +382,19 @@ local function refresh(page)
 end
 
 AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
-    return K.NewContainer("HekiliSettingsPage", "container", { layout = "stack", gap = "l" }, {
+    return K.NewContainer("HekiliSettingsPage", "container", { layout = "stack", gap = "l", background = false }, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
+            self.ctx, self.store, self.fields, self.cards, self.tree, self.open, self.adv =
+                nil, nil, nil, nil, nil, nil, nil
             self.writing = nil
         end,
         OnRelease = function(self)
             self:KitRelease()
             live[self] = nil
             self.writing = nil
-            self.ctx, self.store, self.fields, self.cards, self.tree, self.open = nil, nil, nil, nil, nil, nil
+            self.ctx, self.store, self.fields, self.cards, self.tree, self.open, self.adv =
+                nil, nil, nil, nil, nil, nil, nil
         end,
         SetText = function() end, -- the description leaf's text: the page draws its own
         SetFontObject = function() end,

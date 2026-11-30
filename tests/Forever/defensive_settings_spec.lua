@@ -219,8 +219,8 @@ describe("the Healthstone and healing potion sliders", function()
 
     it("read the shared content's string when the client has no item name yet (English, French)", function()
         local H = headless.new({ character = ww.Protection.character(), pack = "Protection (wowsims.com)" })
-        assert.are.equal("Healthstone: once health is under (%)", label(H, "healthstone_health"))
-        assert.are.equal("Healing Potion: once health is under (%)", label(H, "healing_potion_health"))
+        assert.are.equal("Healthstone Threshold", label(H, "healthstone_health"))
+        assert.are.equal("Healing Potion Threshold", label(H, "healing_potion_health"))
         local fr =
             headless.new({ character = ww.Protection.character(), pack = "Protection (wowsims.com)", locale = "frFR" })
         assert.is_truthy(label(fr, "healthstone_health"):find("Pierre de soins", 1, true))
@@ -237,8 +237,8 @@ describe("the Healthstone and healing potion sliders", function()
                 end
             end,
         })
-        assert.are.equal("Client Stone: once health is under (%)", label(H, "healthstone_health"))
-        assert.are.equal("Client Potion: once health is under (%)", label(H, "healing_potion_health"))
+        assert.are.equal("Client Stone Threshold", label(H, "healthstone_health"))
+        assert.are.equal("Client Potion Threshold", label(H, "healing_potion_health"))
     end)
 end)
 

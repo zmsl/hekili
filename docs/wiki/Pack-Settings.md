@@ -52,6 +52,7 @@ These fields of `option` are read by the core and removed before the table reach
 | `defaults` | `{ [priority id] = value }` (a built-in priority's id, its class file's `RegisterPackIDs`): that priority's default instead of `default`. Each value has the type of `default`; a choice's is one of its candidates. |
 | `advanced` | `true`: an advanced setting |
 | `unit` | A non-empty string: the unit the value is in, such as `"seconds"` |
+| `item` | An item ID: the item the setting is for (the Healthstone's 5509). The settings page draws the ability's name in the label as that item's icon and name, the way a spell is drawn. |
 | `showIf` | `{ key = <setting>, value = <value> }`: the setting is shown only while another setting of the same spec, registered before it, has that value. It never names a talent or the level. |
 
 The test harness's own values (a raid boss's maintenance debuffs on) are not part of the registration: the harness sets them on its test profile (`tests/Forever/helpers/harness_settings.lua`, which the loop writes after each boot).

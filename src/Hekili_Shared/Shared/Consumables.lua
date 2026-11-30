@@ -136,7 +136,9 @@ shared:RegisterAbility("healthstone", {
 
 -- (L1808, owner "Setting per line") the Healthstone line's player-health threshold, on every spec: the translator puts
 -- the line in every pack (wowsims's Protection threshold, 30%)
-shared:RegisterSetting("healthstone_health", 30, shared:HealthOption("healthstone"))
+local stoneOption = shared:HealthOption("healthstone")
+stoneOption.item = 5509 -- the settings page draws the item (icon + name)
+shared:RegisterSetting("healthstone_health", 30, stoneOption)
 
 -- The healing potions (L1808: under Defensives, the owner's 2026-10-21 ruling for health consumables), best first:
 -- item IDs, heals and cooldowns from the wowsims pin's db.json and spelldata (ab0f00e4fc; ItemSparse rows): Major
@@ -183,7 +185,9 @@ shared:RegisterAbility("healing_potion", {
 })
 
 -- the healing potion line's threshold, on every spec (rule 25 puts the line in every pack): 25%, the review's value
-shared:RegisterSetting("healing_potion_health", 25, shared:HealthOption("healing_potion"))
+local potionOption = shared:HealthOption("healing_potion")
+potionOption.item = 929
+shared:RegisterSetting("healing_potion_health", 25, potionOption)
 
 -- The mana and energy consumables (C12), best first: item IDs from ItemSparse (DB2 1.60.1.70338); each cooldown from
 -- wowsims/forever's db.json (MIT, a reference only): the potion's own 2 min category, and the 2 min category the rune,

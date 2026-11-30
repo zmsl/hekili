@@ -17,7 +17,7 @@ local L = ns.L
 local InCombatLockdown = ns.Facade.InCombatLockdown
 local GameTooltip = GameTooltip
 
-local pairs, ipairs, type, next, pcall = pairs, ipairs, type, next, pcall
+local pairs, ipairs, type, next, pcall, format = pairs, ipairs, type, next, pcall, string.format
 
 local C = {}
 ns.CdmPage = C
@@ -83,7 +83,14 @@ local function click(page, old)
     local ask = val(old.confirm)
     if type(ask) == "string" and StaticPopup_Show then
         StaticPopupDialogs.HEKILI_CDM_CONFIRM = StaticPopupDialogs.HEKILI_CDM_CONFIRM
-            or { text = "%s", timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3, OnShow = overOptions }
+            or {
+                text = "%s",
+                timeout = 0,
+                whileDead = true,
+                hideOnEscape = true,
+                preferredIndex = 3,
+                OnShow = overOptions,
+            }
         local d = StaticPopupDialogs.HEKILI_CDM_CONFIRM
         d.button1, d.button2 = ACCEPT, CANCEL
         d.OnAccept = function()
@@ -189,9 +196,11 @@ local function aurasCard(page, panel)
     card:SetTitle(L["Auras Hekili reads"])
     card:SetBlurb(L["Turn one off and Hekili ignores it."])
     card:SetStyle({ columns = 1 })
-    local reset = AceGUI:Create("HekiliKitButton")
-    reset:SetText(L["Reset"])
+    local reset = AceGUI:Create("HekiliKitIcon") -- the settings cards' reset icon (the old pages' reload icon)
+    reset:SetIcon("UI-RefreshButton", 16)
     reset:SetDisabled(not changed())
+    local title = L["Auras Hekili reads"]
+    tip(reset, format(L["Reset %s to defaults"], title), L["Turn one off and Hekili ignores it."])
     page.resetButton = reset
     card:SetAction(reset)
 
@@ -273,7 +282,7 @@ function C.Render(page)
 end
 
 AceGUI:RegisterWidgetType("HekiliCdmPanel", function()
-    return K.NewContainer("HekiliCdmPanel", "container", { layout = "stack", gap = "l", maxWidth = 760 }, {
+    return K.NewContainer("HekiliCdmPanel", "container", { layout = "stack", gap = "l", background = false }, {
         OnAcquire = function(self)
             self:KitAcquire()
             self.resetButton = nil

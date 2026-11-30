@@ -19491,15 +19491,15 @@ options.packs.affliction.core.assigned_curse	values.elements	Curse of the Elemen
 options.packs.affliction.core.assigned_curse	values.nocurse	No Curse
 options.packs.affliction.core.assigned_curse	values.recklessness	Curse of Recklessness
 options.packs.affliction.core.assigned_curse	values.weakness	Curse of Weakness
-options.packs.affliction.core.death_coil_defensive_health	desc	The priority shows Spell 6789 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.affliction.core.death_coil_defensive_health	name	Spell 6789: once health is under (%)
+options.packs.affliction.core.death_coil_defensive_health	desc	Recommend Spell 6789 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.affliction.core.death_coil_defensive_health	name	Spell 6789 Threshold
 options.packs.affliction.core.disableSpacer	name	\032
 options.packs.affliction.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.affliction.core.enabled	name	Disable Affliction
-options.packs.affliction.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.affliction.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.affliction.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.affliction.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.affliction.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.affliction.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.affliction.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.affliction.core.healthstone_health	name	Healthstone Threshold
 options.packs.affliction.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.affliction.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.affliction.core.package	name	Priority
@@ -19865,12 +19865,12 @@ options.packs.arcane.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.arcane.core.disableSpacer	name	\032
 options.packs.arcane.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.arcane.core.enabled	name	Disable Arcane
-options.packs.arcane.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.arcane.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.arcane.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.arcane.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.arcane.core.ice_block_health	desc	The priority shows Spell 11958 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.arcane.core.ice_block_health	name	Spell 11958: once health is under (%)
+options.packs.arcane.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arcane.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.arcane.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arcane.core.healthstone_health	name	Healthstone Threshold
+options.packs.arcane.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arcane.core.ice_block_health	name	Spell 11958 Threshold
 options.packs.arcane.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.arcane.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.arcane.core.package	name	Priority
@@ -20281,10 +20281,10 @@ options.packs.arms.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.arms.core.disableSpacer	name	\032
 options.packs.arms.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.arms.core.enabled	name	Disable Arms
-options.packs.arms.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.arms.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.arms.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.arms.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.arms.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arms.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.arms.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arms.core.healthstone_health	name	Healthstone Threshold
 options.packs.arms.core.maintain_thunder_clap	desc	Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never shows Thunder Clap.
 options.packs.arms.core.maintain_thunder_clap	name	Maintain Thunder Clap
 options.packs.arms.core.openPackage	desc	Open and view this priority pack and its action lists.
@@ -20657,12 +20657,12 @@ options.packs.assassination.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.assassination.core.disableSpacer	name	\032
 options.packs.assassination.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.assassination.core.enabled	name	Disable Assassination
-options.packs.assassination.core.evasion_health	desc	The priority shows Spell 5277 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.assassination.core.evasion_health	name	Spell 5277: once health is under (%)
-options.packs.assassination.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.assassination.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.assassination.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.assassination.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.assassination.core.evasion_health	desc	Recommend Spell 5277 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.assassination.core.evasion_health	name	Spell 5277 Threshold
+options.packs.assassination.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.assassination.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.assassination.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.assassination.core.healthstone_health	name	Healthstone Threshold
 options.packs.assassination.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.assassination.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.assassination.core.package	name	Priority
@@ -21070,17 +21070,17 @@ options.packs.balance.core	name	Specialization Settings
 options.packs.balance.core.activate	desc	Recommend for Balance from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.balance.core.activate	name	Activate Balance
 options.packs.balance.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.balance.core.barkskin_health	desc	The priority shows Spell 22812 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.balance.core.barkskin_health	name	Spell 22812: once health is under (%)
+options.packs.balance.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.balance.core.barkskin_health	name	Spell 22812 Threshold
 options.packs.balance.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
 options.packs.balance.core.behind	name	Always Behind
 options.packs.balance.core.disableSpacer	name	\032
 options.packs.balance.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.balance.core.enabled	name	Disable Balance
-options.packs.balance.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.balance.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.balance.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.balance.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.balance.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.balance.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.balance.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.balance.core.healthstone_health	name	Healthstone Threshold
 options.packs.balance.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.balance.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.balance.core.package	name	Priority
@@ -21464,15 +21464,15 @@ options.packs.beast_mastery.core	name	Specialization Settings
 options.packs.beast_mastery.core.activate	desc	Recommend for Beast Mastery from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.beast_mastery.core.activate	name	Activate Beast Mastery
 options.packs.beast_mastery.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.beast_mastery.core.deterrence_health	desc	The priority shows Spell 19263 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.beast_mastery.core.deterrence_health	name	Spell 19263: once health is under (%)
+options.packs.beast_mastery.core.deterrence_health	desc	Recommend Spell 19263 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.beast_mastery.core.deterrence_health	name	Spell 19263 Threshold
 options.packs.beast_mastery.core.disableSpacer	name	\032
 options.packs.beast_mastery.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.beast_mastery.core.enabled	name	Disable Beast Mastery
-options.packs.beast_mastery.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.beast_mastery.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.beast_mastery.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.beast_mastery.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.beast_mastery.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.beast_mastery.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.beast_mastery.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.beast_mastery.core.healthstone_health	name	Healthstone Threshold
 options.packs.beast_mastery.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.beast_mastery.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.beast_mastery.core.package	name	Priority
@@ -21841,12 +21841,12 @@ options.packs.combat.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.combat.core.disableSpacer	name	\032
 options.packs.combat.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.combat.core.enabled	name	Disable Combat
-options.packs.combat.core.evasion_health	desc	The priority shows Spell 5277 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.combat.core.evasion_health	name	Spell 5277: once health is under (%)
-options.packs.combat.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.combat.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.combat.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.combat.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.combat.core.evasion_health	desc	Recommend Spell 5277 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.combat.core.evasion_health	name	Spell 5277 Threshold
+options.packs.combat.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.combat.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.combat.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.combat.core.healthstone_health	name	Healthstone Threshold
 options.packs.combat.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.combat.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.combat.core.package	name	Priority
@@ -22594,15 +22594,15 @@ options.packs.demonology.core.assigned_curse	values.elements	Curse of the Elemen
 options.packs.demonology.core.assigned_curse	values.nocurse	No Curse
 options.packs.demonology.core.assigned_curse	values.recklessness	Curse of Recklessness
 options.packs.demonology.core.assigned_curse	values.weakness	Curse of Weakness
-options.packs.demonology.core.death_coil_defensive_health	desc	The priority shows Spell 6789 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.demonology.core.death_coil_defensive_health	name	Spell 6789: once health is under (%)
+options.packs.demonology.core.death_coil_defensive_health	desc	Recommend Spell 6789 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.demonology.core.death_coil_defensive_health	name	Spell 6789 Threshold
 options.packs.demonology.core.disableSpacer	name	\032
 options.packs.demonology.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.demonology.core.enabled	name	Disable Demonology
-options.packs.demonology.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.demonology.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.demonology.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.demonology.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.demonology.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.demonology.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.demonology.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.demonology.core.healthstone_health	name	Healthstone Threshold
 options.packs.demonology.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.demonology.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.demonology.core.package	name	Priority
@@ -23013,15 +23013,15 @@ options.packs.destruction.core.assigned_curse	values.elements	Curse of the Eleme
 options.packs.destruction.core.assigned_curse	values.nocurse	No Curse
 options.packs.destruction.core.assigned_curse	values.recklessness	Curse of Recklessness
 options.packs.destruction.core.assigned_curse	values.weakness	Curse of Weakness
-options.packs.destruction.core.death_coil_defensive_health	desc	The priority shows Spell 6789 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.destruction.core.death_coil_defensive_health	name	Spell 6789: once health is under (%)
+options.packs.destruction.core.death_coil_defensive_health	desc	Recommend Spell 6789 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.destruction.core.death_coil_defensive_health	name	Spell 6789 Threshold
 options.packs.destruction.core.disableSpacer	name	\032
 options.packs.destruction.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.destruction.core.enabled	name	Disable Destruction
-options.packs.destruction.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.destruction.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.destruction.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.destruction.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.destruction.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.destruction.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.destruction.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.destruction.core.healthstone_health	name	Healthstone Threshold
 options.packs.destruction.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.destruction.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.destruction.core.package	name	Priority
@@ -23396,15 +23396,15 @@ options.packs.discipline.core	name	Specialization Settings
 options.packs.discipline.core.activate	desc	Recommend for Discipline from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.discipline.core.activate	name	Activate Discipline
 options.packs.discipline.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.discipline.core.desperate_prayer_health	desc	The priority shows Spell 13908 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.discipline.core.desperate_prayer_health	name	Spell 13908: once health is under (%)
+options.packs.discipline.core.desperate_prayer_health	desc	Recommend Spell 13908 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.discipline.core.desperate_prayer_health	name	Spell 13908 Threshold
 options.packs.discipline.core.disableSpacer	name	\032
 options.packs.discipline.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.discipline.core.enabled	name	Disable Discipline
-options.packs.discipline.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.discipline.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.discipline.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.discipline.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.discipline.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.discipline.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.discipline.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.discipline.core.healthstone_health	name	Healthstone Threshold
 options.packs.discipline.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.discipline.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.discipline.core.package	name	Priority
@@ -23413,8 +23413,8 @@ options.packs.discipline.core.package	values.Smite (wowsims.com)	|W|T135987:0:::
 options.packs.discipline.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
 options.packs.discipline.core.potion	name	Potion
 options.packs.discipline.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
-options.packs.discipline.core.power_word_shield_health	desc	The priority shows Spell 17 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.discipline.core.power_word_shield_health	name	Spell 17: once health is under (%)
+options.packs.discipline.core.power_word_shield_health	desc	Recommend Spell 17 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.discipline.core.power_word_shield_health	name	Spell 17 Threshold
 options.packs.discipline.core.prefHeader	name	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w Preferences
 options.packs.discipline.core.prefSpacer	name	\032
 options.packs.discipline.performance	name	Performance
@@ -23783,10 +23783,10 @@ options.packs.elemental.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.elemental.core.disableSpacer	name	\032
 options.packs.elemental.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.elemental.core.enabled	name	Disable Elemental
-options.packs.elemental.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.elemental.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.elemental.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.elemental.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.elemental.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.elemental.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.elemental.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.elemental.core.healthstone_health	name	Healthstone Threshold
 options.packs.elemental.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.elemental.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.elemental.core.package	name	Priority
@@ -24167,10 +24167,10 @@ options.packs.enhancement.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.enhancement.core.disableSpacer	name	\032
 options.packs.enhancement.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.enhancement.core.enabled	name	Disable Enhancement
-options.packs.enhancement.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.enhancement.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.enhancement.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.enhancement.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.enhancement.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.enhancement.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.enhancement.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.enhancement.core.healthstone_health	name	Healthstone Threshold
 options.packs.enhancement.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.enhancement.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.enhancement.core.package	name	Priority
@@ -24590,10 +24590,10 @@ options.packs.feral.core	name	Specialization Settings
 options.packs.feral.core.activate	desc	Recommend for Feral from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.feral.core.activate	name	Activate Feral
 options.packs.feral.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.feral.core.barkskin_cat_health	desc	The priority shows Spell 22812 (Spell 768) in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.feral.core.barkskin_cat_health	name	Spell 22812 (Spell 768): once health is under (%)
-options.packs.feral.core.barkskin_health	desc	The priority shows Spell 22812 (Spell 5487) in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.feral.core.barkskin_health	name	Spell 22812 (Spell 5487): once health is under (%)
+options.packs.feral.core.barkskin_cat_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 768. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.feral.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
+options.packs.feral.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.feral.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
 options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
 options.packs.feral.core.behind	name	Always Behind
 options.packs.feral.core.disableSpacer	name	\032
@@ -24601,12 +24601,12 @@ options.packs.feral.core.enabled	desc	No recommendations while this specializati
 options.packs.feral.core.enabled	name	Disable Feral
 options.packs.feral.core.feralSection5	name	Bear Form (Guardian)
 options.packs.feral.core.feralSectionText5	name	These settings come from the Guardian priority. They apply only while you are in Bear Form.
-options.packs.feral.core.frenzied_regeneration_health	desc	The priority shows Spell 22842 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.feral.core.frenzied_regeneration_health	name	Spell 22842: once health is under (%)
-options.packs.feral.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.feral.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.feral.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.feral.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.feral.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.feral.core.frenzied_regeneration_health	name	Spell 22842 Threshold
+options.packs.feral.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.feral.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.feral.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.feral.core.healthstone_health	name	Healthstone Threshold
 options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.feral.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.feral.core.openPackage	desc	Open and view this priority pack and its action lists.
@@ -25271,12 +25271,12 @@ options.packs.fire.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.fire.core.disableSpacer	name	\032
 options.packs.fire.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.fire.core.enabled	name	Disable Fire
-options.packs.fire.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.fire.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.fire.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.fire.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.fire.core.ice_block_health	desc	The priority shows Spell 11958 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.fire.core.ice_block_health	name	Spell 11958: once health is under (%)
+options.packs.fire.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fire.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.fire.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fire.core.healthstone_health	name	Healthstone Threshold
+options.packs.fire.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fire.core.ice_block_health	name	Spell 11958 Threshold
 options.packs.fire.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.fire.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.fire.core.package	name	Priority
@@ -25642,12 +25642,12 @@ options.packs.frost.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.frost.core.disableSpacer	name	\032
 options.packs.frost.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.frost.core.enabled	name	Disable Frost
-options.packs.frost.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.frost.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.frost.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.frost.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.frost.core.ice_block_health	desc	The priority shows Spell 11958 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.frost.core.ice_block_health	name	Spell 11958: once health is under (%)
+options.packs.frost.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.frost.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.frost.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.frost.core.healthstone_health	name	Healthstone Threshold
+options.packs.frost.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.frost.core.ice_block_health	name	Spell 11958 Threshold
 options.packs.frost.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.frost.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.frost.core.package	name	Priority
@@ -26052,10 +26052,10 @@ options.packs.fury.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.fury.core.disableSpacer	name	\032
 options.packs.fury.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.fury.core.enabled	name	Disable Fury
-options.packs.fury.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.fury.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.fury.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.fury.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.fury.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fury.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.fury.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fury.core.healthstone_health	name	Healthstone Threshold
 options.packs.fury.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.fury.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.fury.core.package	name	Priority
@@ -26475,23 +26475,23 @@ options.packs.guardian.core	name	Specialization Settings
 options.packs.guardian.core.activate	desc	Recommend for Guardian from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.guardian.core.activate	name	Activate Guardian
 options.packs.guardian.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.guardian.core.barkskin_cat_health	desc	The priority shows Spell 22812 (Spell 768) in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.guardian.core.barkskin_cat_health	name	Spell 22812 (Spell 768): once health is under (%)
-options.packs.guardian.core.barkskin_health	desc	The priority shows Spell 22812 (Spell 5487) in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.guardian.core.barkskin_health	name	Spell 22812 (Spell 5487): once health is under (%)
+options.packs.guardian.core.barkskin_cat_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 768. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.guardian.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
+options.packs.guardian.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.guardian.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
 options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
 options.packs.guardian.core.behind	name	Always Behind
 options.packs.guardian.core.disableSpacer	name	\032
 options.packs.guardian.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.guardian.core.enabled	name	Disable Guardian
-options.packs.guardian.core.frenzied_regeneration_health	desc	The priority shows Spell 22842 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.guardian.core.frenzied_regeneration_health	name	Spell 22842: once health is under (%)
+options.packs.guardian.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.guardian.core.frenzied_regeneration_health	name	Spell 22842 Threshold
 options.packs.guardian.core.guardianSection6	name	Cat Form (Feral)
 options.packs.guardian.core.guardianSectionText6	name	These settings come from the Feral priority. They apply only while you are in Cat Form.
-options.packs.guardian.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.guardian.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.guardian.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.guardian.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.guardian.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.guardian.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.guardian.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.guardian.core.healthstone_health	name	Healthstone Threshold
 options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.guardian.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.guardian.core.openPackage	desc	Open and view this priority pack and its action lists.
@@ -26881,15 +26881,15 @@ options.packs.marksmanship.core	name	Specialization Settings
 options.packs.marksmanship.core.activate	desc	Recommend for Marksmanship from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.marksmanship.core.activate	name	Activate Marksmanship
 options.packs.marksmanship.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.marksmanship.core.deterrence_health	desc	The priority shows Spell 19263 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.marksmanship.core.deterrence_health	name	Spell 19263: once health is under (%)
+options.packs.marksmanship.core.deterrence_health	desc	Recommend Spell 19263 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.marksmanship.core.deterrence_health	name	Spell 19263 Threshold
 options.packs.marksmanship.core.disableSpacer	name	\032
 options.packs.marksmanship.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.marksmanship.core.enabled	name	Disable Marksmanship
-options.packs.marksmanship.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.marksmanship.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.marksmanship.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.marksmanship.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.marksmanship.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.marksmanship.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.marksmanship.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.marksmanship.core.healthstone_health	name	Healthstone Threshold
 options.packs.marksmanship.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.marksmanship.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.marksmanship.core.package	name	Priority
@@ -27449,18 +27449,18 @@ options.packs.protection.core.activate	desc	Recommend for Protection from now on
 options.packs.protection.core.activate	name	Activate Protection
 options.packs.protection.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.protection.core.disableSpacer	name	\032
-options.packs.protection.core.divine_shield_health	desc	The priority shows Spell 642 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.divine_shield_health	name	Spell 642: once health is under (%)
+options.packs.protection.core.divine_shield_health	desc	Recommend Spell 642 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.divine_shield_health	name	Spell 642 Threshold
 options.packs.protection.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.protection.core.enabled	name	Disable Protection
-options.packs.protection.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.protection.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.protection.core.last_stand_health	desc	The priority shows Spell 12975 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.last_stand_health	name	Spell 12975: once health is under (%)
-options.packs.protection.core.lay_on_hands_health	desc	The priority shows Spell 633 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.lay_on_hands_health	name	Spell 633: once health is under (%)
+options.packs.protection.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.protection.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.healthstone_health	name	Healthstone Threshold
+options.packs.protection.core.last_stand_health	desc	Recommend Spell 12975 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.last_stand_health	name	Spell 12975 Threshold
+options.packs.protection.core.lay_on_hands_health	desc	Recommend Spell 633 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.lay_on_hands_health	name	Spell 633 Threshold
 options.packs.protection.core.maintain_demoralizing_shout	desc	Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it.
 options.packs.protection.core.maintain_demoralizing_shout	name	Maintain Demoralizing Shout
 options.packs.protection.core.openPackage	desc	Open and view this priority pack and its action lists.
@@ -27475,12 +27475,12 @@ options.packs.protection.core.potion	values.default	|T967533:0|t |cFFFFD100Defau
 options.packs.protection.core.prefHeader	name	|W|T134952:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefHeader	name	|W|T135893:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefSpacer	name	\032
-options.packs.protection.core.shatter_curse_health	desc	The priority shows Spell 1299026 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.shatter_curse_health	name	Spell 1299026: once health is under (%)
-options.packs.protection.core.shield_wall_health	desc	The priority shows Spell 871 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.shield_wall_health	name	Spell 871: once health is under (%)
-options.packs.protection.core.stoneform_health	desc	The priority shows Spell 20594 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.protection.core.stoneform_health	name	Spell 20594: once health is under (%)
+options.packs.protection.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.shatter_curse_health	name	Spell 1299026 Threshold
+options.packs.protection.core.shield_wall_health	desc	Recommend Spell 871 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.shield_wall_health	name	Spell 871 Threshold
+options.packs.protection.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.protection.core.stoneform_health	name	Spell 20594 Threshold
 options.packs.protection.performance	name	Performance
 options.packs.protection.performance.forecastHeader	name	Forecast
 options.packs.protection.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -28182,16 +28182,16 @@ options.packs.retribution.core.activate	desc	Recommend for Retribution from now 
 options.packs.retribution.core.activate	name	Activate Retribution
 options.packs.retribution.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.retribution.core.disableSpacer	name	\032
-options.packs.retribution.core.divine_shield_health	desc	The priority shows Spell 642 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.retribution.core.divine_shield_health	name	Spell 642: once health is under (%)
+options.packs.retribution.core.divine_shield_health	desc	Recommend Spell 642 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.retribution.core.divine_shield_health	name	Spell 642 Threshold
 options.packs.retribution.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.retribution.core.enabled	name	Disable Retribution
-options.packs.retribution.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.retribution.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.retribution.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.retribution.core.healthstone_health	name	Healthstone: once health is under (%)
-options.packs.retribution.core.lay_on_hands_health	desc	The priority shows Spell 633 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.retribution.core.lay_on_hands_health	name	Spell 633: once health is under (%)
+options.packs.retribution.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.retribution.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.retribution.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.retribution.core.healthstone_health	name	Healthstone Threshold
+options.packs.retribution.core.lay_on_hands_health	desc	Recommend Spell 633 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.retribution.core.lay_on_hands_health	name	Spell 633 Threshold
 options.packs.retribution.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.retribution.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.retribution.core.package	name	Priority
@@ -28576,15 +28576,15 @@ options.packs.shadow.core	name	Specialization Settings
 options.packs.shadow.core.activate	desc	Recommend for Shadow from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.shadow.core.activate	name	Activate Shadow
 options.packs.shadow.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.shadow.core.desperate_prayer_health	desc	The priority shows Spell 13908 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.shadow.core.desperate_prayer_health	name	Spell 13908: once health is under (%)
+options.packs.shadow.core.desperate_prayer_health	desc	Recommend Spell 13908 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.shadow.core.desperate_prayer_health	name	Spell 13908 Threshold
 options.packs.shadow.core.disableSpacer	name	\032
 options.packs.shadow.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.shadow.core.enabled	name	Disable Shadow
-options.packs.shadow.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.shadow.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.shadow.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.shadow.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.shadow.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.shadow.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.shadow.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.shadow.core.healthstone_health	name	Healthstone Threshold
 options.packs.shadow.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.shadow.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.shadow.core.package	name	Priority
@@ -28593,8 +28593,8 @@ options.packs.shadow.core.package	values.Shadow (wowsims.com)	|W|T136207:0::::64
 options.packs.shadow.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
 options.packs.shadow.core.potion	name	Potion
 options.packs.shadow.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
-options.packs.shadow.core.power_word_shield_health	desc	The priority shows Spell 17 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.shadow.core.power_word_shield_health	name	Spell 17: once health is under (%)
+options.packs.shadow.core.power_word_shield_health	desc	Recommend Spell 17 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.shadow.core.power_word_shield_health	name	Spell 17 Threshold
 options.packs.shadow.core.prefHeader	name	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w Preferences
 options.packs.shadow.core.prefSpacer	name	\032
 options.packs.shadow.core.prefer_starshards	desc	Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards.
@@ -29008,12 +29008,12 @@ options.packs.subtlety.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.subtlety.core.disableSpacer	name	\032
 options.packs.subtlety.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.subtlety.core.enabled	name	Disable Subtlety
-options.packs.subtlety.core.evasion_health	desc	The priority shows Spell 5277 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.subtlety.core.evasion_health	name	Spell 5277: once health is under (%)
-options.packs.subtlety.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.subtlety.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.subtlety.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.subtlety.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.subtlety.core.evasion_health	desc	Recommend Spell 5277 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.subtlety.core.evasion_health	name	Spell 5277 Threshold
+options.packs.subtlety.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.subtlety.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.subtlety.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.subtlety.core.healthstone_health	name	Healthstone Threshold
 options.packs.subtlety.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.subtlety.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.subtlety.core.package	name	Priority
@@ -30075,15 +30075,15 @@ options.packs.survival.core	name	Specialization Settings
 options.packs.survival.core.activate	desc	Recommend for Survival from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.survival.core.activate	name	Activate Survival
 options.packs.survival.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.survival.core.deterrence_health	desc	The priority shows Spell 19263 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.survival.core.deterrence_health	name	Spell 19263: once health is under (%)
+options.packs.survival.core.deterrence_health	desc	Recommend Spell 19263 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.survival.core.deterrence_health	name	Spell 19263 Threshold
 options.packs.survival.core.disableSpacer	name	\032
 options.packs.survival.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.survival.core.enabled	name	Disable Survival
-options.packs.survival.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.survival.core.healing_potion_health	name	Healing Potion: once health is under (%)
-options.packs.survival.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
-options.packs.survival.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.survival.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.survival.core.healing_potion_health	name	Healing Potion Threshold
+options.packs.survival.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.survival.core.healthstone_health	name	Healthstone Threshold
 options.packs.survival.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.survival.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.survival.core.package	name	Priority
