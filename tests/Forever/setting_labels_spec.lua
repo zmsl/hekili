@@ -12,7 +12,7 @@ local MAX = 40
 local function ownColon(label, abilities)
     for _, a in pairs(abilities) do
         local name = type(a) == "table" and a.name
-        if type(name) == "string" and name ~= "" then
+        if type(name) == "string" and name:find(":", 1, true) then -- only a colon name (no order dependence)
             label = label:gsub(name:gsub("%p", "%%%0"), "")
         end
     end

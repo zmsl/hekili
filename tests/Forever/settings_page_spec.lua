@@ -207,6 +207,9 @@ describe("the settings page controllers", function()
         assert.are.equal("{item:13444}", s[1].list.major) -- drop-down entries carry icon tokens
         -- an item: its `listItem`'s token, drawn as a spell's (icon + name, one piece, the spell colour)
         assert.are.equal("{item:5509} Threshold", s[2].label)
+        -- an item with no `listItem`: its list label without the brackets
+        local stone = { id = -102, name = "Healthstone", listName = "|T538745:0|t [Healthstone]" }
+        assert.are.equal("|T538745:0|t Healthstone Threshold", P.Mark("Healthstone Threshold", stone))
         assert.are.equal("Always Behind", s[3].label) -- no ability: as registered
         assert.are.equal("{spell:22812} Threshold", s[4].label) -- a spell: its token; the card's short name
         assert.are.equal("Maintain {spell:99}", s[5].label)
