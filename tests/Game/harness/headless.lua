@@ -498,6 +498,18 @@ function M.new(o)
     -- keys found not to be methods (a frame's own unset fields): a repeat lookup returns nil without isVerb's substrings
     local plain = {}
     local newMethod
+    -- names the stub would invent (Get*, verbs) that Forever's widgets lack: nil, so a call fails here as in game
+    -- (KIT-FIX in-game crash: FontString:GetWordWrap; Forever has CanWordWrap)
+    for _, k in ipairs({ "GetWordWrap" }) do
+        plain[k] = true
+    end
+    -- a font string's word wrap (the client's default: on)
+    function methods.SetWordWrap(self, on)
+        rawset(self, "__nowrap", not on or nil)
+    end
+    function methods.CanWordWrap(self)
+        return not rawget(self, "__nowrap")
+    end
     stubMT.__index = function(_, k) -- the hot path; the closures live in newMethod (lj-speed P3: NYI UCLO here)
         if type(k) ~= "string" or plain[k] then
             return nil

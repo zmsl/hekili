@@ -155,6 +155,18 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.are.equal(2 * LH, K.TextHeight("Let Hekili arrange the Cooldown Manager", nil, 150))
     end)
 
+    it("wraps the pooled stock button's text while it holds it and gives the stock wrap back on release", function()
+        assert.is_nil(H.stub("FontString").GetWordWrap) -- not on Forever's FontString (CanWordWrap is): in-game crash
+        local stock = AceGUI:Create("Button")
+        stock.text:SetWordWrap(false) -- AceConfigDialog's own: one line
+        AceGUI:Release(stock)
+        local b = AceGUI:Create("HekiliKitButton")
+        assert.are.equal(stock, b.button) -- the pool's
+        assert.is_true(b.button.text:CanWordWrap())
+        AceGUI:Release(b)
+        assert.is_false(stock.text:CanWordWrap())
+    end)
+
     it("draws an icon button from a real atlas, with its tooltip even while disabled", function()
         local icon
         page(MEDIUM, function(p)

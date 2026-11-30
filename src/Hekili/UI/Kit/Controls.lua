@@ -289,7 +289,7 @@ register("HekiliKitButton", function()
             b:SetCallback("OnLeave", function()
                 self:Fire("OnLeave")
             end)
-            self.wrapWas = b.text:GetWordWrap() -- the pooled stock button's own, given back on release
+            self.wrapWas = b.text:CanWordWrap() -- the pooled stock button's, given back on release
             b.text:SetWordWrap(true) -- narrower than its text (the narrowest window): two lines, never "..."
             self:AddChild(b)
             self.button = b
