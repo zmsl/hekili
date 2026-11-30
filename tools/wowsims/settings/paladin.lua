@@ -87,13 +87,16 @@ return {
             values = { "command", "righteousness", "both" },
             labels = { command = "Seal of Command", righteousness = "Seal of Righteousness", both = "Both" },
             spells = { command = "seal_of_command", righteousness = "seal_of_righteousness" },
+            -- wowsims spec.ts:157-158 also sets each Use with Unsealed Wrath (1310735, the kit's twist_of_light); not
+            -- mapped (SET-D3 M2): the longer seal term is hoisted into a pure variable in Holy Shock, which moves its
+            -- replay at the default (0.977 -> 0.932). Retribution's twist lines carry the talent term already.
             reads = {
                 ["Use Seal of Command"] = { "command", "both" },
                 ["Use Seal of Righteousness"] = { "righteousness", "both" },
             },
             section = "seals",
             name = "Seal",
-            desc = "The seal you keep up during the fight. Both: twists Seal of Command and Seal of Righteousness.",
+            desc = "Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Seal of Command (Holy Shock keeps Seal of Righteousness). With Unsealed Wrath both are twisted whichever you pick.",
         },
     },
 }

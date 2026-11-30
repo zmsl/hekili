@@ -208,7 +208,11 @@ describe("the wowsims APL translator", function()
     it("puts a line for each shared health setting in the default list (rule 25)", function()
         local function build(r, list)
             local c = ctx(r)
-            c.set.sharedSettings = { { "stone_health", 30 }, { "trinket_health", 25 }, { "nothing_health", 10 } }
+            c.set.sharedSettings = {
+                { key = "stone_health", default = 30 },
+                { key = "trinket_health", default = 25 },
+                { key = "nothing_health", default = 10 },
+            }
             return apl.translate({ priorityList = list }, c)
         end
         local text, _, toggles = build(
@@ -242,7 +246,7 @@ describe("the wowsims APL translator", function()
         -- def-2 review Minor 9 (stick with wowsims): wowsims's own defensive lines (an ability on the Defensives
         -- toggle) keep their order; the shared lines come after the last of them, the pack's own stone line included
         local c = ctx({})
-        c.set.sharedSettings = { { "stone_health", 30 }, { "trinket_health", 25 } }
+        c.set.sharedSettings = { { key = "stone_health", default = 30 }, { key = "trinket_health", default = 25 } }
         c.set.abilities.big_hit.toggle = "defensives"
         c.set.abilities.stone.toggle = "defensives"
         text = apl.translate({ priorityList = { cast(100), cast(200), cast(300), cast(200), cast(100) } }, c)
@@ -259,7 +263,7 @@ describe("the wowsims APL translator", function()
             text
         )
         c = ctx({})
-        c.set.sharedSettings = { { "stone_health", 30 }, { "trinket_health", 25 } }
+        c.set.sharedSettings = { { key = "stone_health", default = 30 }, { key = "trinket_health", default = 25 } }
         c.set.abilities.big_hit.toggle = "defensives"
         c.set.abilities.stone.toggle = "defensives"
         text = apl.translate(
@@ -3439,6 +3443,35 @@ describe("the wowsims APL translator's move rewrite and sequences as windows", f
             "default #1: sequence s: its condition is not readable by the belief (execute_phase)",
             "default #2: reads window s, whose sequence was omitted",
         }, omitted)
+    end)
+
+    it("a sequence's condition on a choice setting is readable: a quoted value is no read (SET-D3 M3)", function()
+        local seq = {
+            action = {
+                condition = NOT({ variableRef = { name = "Has judge" } }),
+                sequence = { name = "S", actions = { { castSpell = { spellId = { spellId = 100 } } } } },
+            },
+        }
+        local _, omitted, _, header = apl.translate(
+            {
+                valueVariables = { { name = "Has judge", value = const("true") } },
+                priorityList = { seq, cast(200) },
+            },
+            ctx({
+                choices = {
+                    {
+                        key = "judge",
+                        values = { "none", "red" },
+                        default = "none",
+                        reads = { ["Has judge"] = { "red" } },
+                    },
+                },
+            })
+        )
+        assert.are.same({}, omitted)
+        assert.are.same({
+            "# Window: s: steps strike; on_deviation stay; evaluator settings.judge='none' (the class registers it).",
+        }, header)
     end)
 
     it("a double not over a bracket is the bracket; a not over and/or with one pushes inside (De Morgan)", function()

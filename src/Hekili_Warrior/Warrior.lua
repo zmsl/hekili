@@ -2272,39 +2272,6 @@ spec:RegisterStateExpr("offhand_remains", function()
     return offhand_speed - (query_time - oh) % offhand_speed
 end)
 
--- The wowsims.com priorities' switches (each .simc header's Setting lines), on the specs whose priority reads them.
--- Their keys keep the wowsims_ prefix (saved values); the text is the player's (SET-D).
-spec:RegisterSetting("wowsims_recklessness", false, {
-    type = "toggle",
-    name = L["Use Recklessness"],
-    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."],
-    width = "full",
-    spell = "recklessness",
-}, "arms")
-
-spec:RegisterSetting("wowsims_stance_dance", false, {
-    type = "toggle",
-    name = L["Stance Dance"],
-    desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
-    width = "full",
-}, "arms")
-
-spec:RegisterSetting("wowsims_recklessness", false, {
-    type = "toggle",
-    name = L["Use Recklessness"],
-    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."],
-    width = "full",
-    spell = "recklessness",
-}, "fury")
-
-spec:RegisterSetting("wowsims_rend_weave", true, {
-    type = "toggle",
-    name = L["Rend Weave"],
-    desc = L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."],
-    width = "full",
-    spell = "rend",
-}, "fury")
-
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warrior.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
 local SETTINGS_SECTIONS = {
@@ -2330,6 +2297,44 @@ spec:RegisterSetting("overpower_weaving", true, {
 }, "fury")
 -- END generated settings
 
+-- The wowsims.com priorities' switches (each .simc header's Setting lines), on the specs whose priority reads them.
+-- Their keys keep the wowsims_ prefix (saved values); the text is the player's (SET-D); in the generated block's
+-- Rotation card, after it (SET-D3 M7: one card title above them all).
+spec:RegisterSetting("wowsims_recklessness", false, {
+    type = "toggle",
+    name = L["Use Recklessness"],
+    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "recklessness",
+}, "arms")
+
+spec:RegisterSetting("wowsims_stance_dance", false, {
+    type = "toggle",
+    name = L["Stance Dance"],
+    desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "arms")
+
+spec:RegisterSetting("wowsims_recklessness", false, {
+    type = "toggle",
+    name = L["Use Recklessness"],
+    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "recklessness",
+}, "fury")
+
+spec:RegisterSetting("wowsims_rend_weave", true, {
+    type = "toggle",
+    name = L["Rend Weave"],
+    desc = L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "rend",
+}, "fury")
+
 -- The maintenance debuffs (tools/wowsims/apl.lua rule 15; the recipes' `maintenance`): a raid's debuffs, off in game
 -- (open-world mobs die before they pay off); the harness turns them on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 spec:RegisterSetting("maintain_demoralizing_shout", false, {
@@ -2344,17 +2349,18 @@ spec:RegisterSetting("maintain_thunder_clap", false, {
     name = L["Maintain Thunder Clap"],
     desc = L["Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never " .. "shows Thunder Clap."],
     width = "full",
+    section = SETTINGS_SECTIONS.rotation,
 }, "arms")
 
 -- (L1808, owner "Setting per line") the health thresholds of Protection's defensive lines, wowsims's values (the
 -- Healthstone's is the shared content's, on every spec)
 for _, s in ipairs({
-    { "last_stand_health", 40, "last_stand" },
-    { "shield_wall_health", 35, "shield_wall" },
-    { "stoneform_health", 50, "stoneform" },
-    { "shatter_curse_health", 50, "shatter_curse" },
+    { key = "last_stand_health", default = 40, ability = "last_stand" },
+    { key = "shield_wall_health", default = 35, ability = "shield_wall" },
+    { key = "stoneform_health", default = 50, ability = "stoneform" },
+    { key = "shatter_curse_health", default = 50, ability = "shatter_curse" },
 }) do
-    spec:RegisterSetting(s[1], s[2], spec:HealthOption(s[3]), "protection")
+    spec:RegisterSetting(s.key, s.default, spec:HealthOption(s.ability), "protection")
 end
 
 -- The three priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit

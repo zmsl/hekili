@@ -21,6 +21,25 @@ local function slurp(path)
     return s
 end
 
+local M = {}
+
+--- The translation of English key `key` (its literal text as written) in locale file text `lf`, nil when untranslated.
+function M.translation(lf, key)
+    local _, e = lf:find('\nL["' .. key .. '"] = "', 1, true)
+    return e and lf:match('^(.-)"\n', e + 1) or nil
+end
+
+--- A registration body's `field = L[...]` key as the locale files write it (literals joined with `..` are one key).
+function M.key(body, field)
+    local k = body:match("\n    " .. field .. ' = L%[(".-")%],\n')
+    return k and k:gsub('"%s*%.%.%s*"', ""):sub(2, -2) or nil
+end
+
+--- A UTF-8 string's characters (continuation bytes not counted).
+function M.chars(s)
+    return #s:gsub("[\128-\191]", "")
+end
+
 local WORDS = { "pack", "packs", "gate", "gates", "harness", "wowsims", "re%-pin", "line", "lines" }
 
 local function badWords(s)
@@ -135,6 +154,31 @@ describe("the wowsims settings generator", function()
                 for id, sec in pairs(d.sections or {}) do
                     if not lf:find('\nL%["' .. sec.name:gsub("%p", "%%%0") .. '"%] = "') then
                         hits[#hits + 1] = loc .. ": section " .. id .. " title not translated"
+                    end
+                end
+            end
+            table.sort(hits)
+            assert.are.same({}, hits)
+        end)
+    end
+
+    -- (SET-D3 M6) the translations of every registration's text, generated or hand-written: a translated label is a
+    -- short name too (40 characters, no colon), and each tooltip is translated in every locale
+    for _, class in ipairs(CLASSES) do
+        local C = class:sub(1, 1):upper() .. class:sub(2)
+        it("translates every label short and every tooltip (" .. class .. ")", function()
+            local src = slurp("src/Hekili_" .. C .. "/" .. C .. ".lua")
+            local hits = {}
+            for _, loc in ipairs({ "deDE", "esES", "frFR", "itIT", "zhCN" }) do
+                local lf = slurp("src/Hekili_" .. C .. "/Locales/" .. loc .. ".lua")
+                for body in src:gmatch("spec:RegisterSetting%((.-)\n}") do
+                    local label, desc = M.key(body, "name"), M.key(body, "desc")
+                    local tl = label and M.translation(lf, label)
+                    if tl and (M.chars(tl) > 40 or tl:find(":", 1, true) or tl:find("：", 1, true)) then
+                        hits[#hits + 1] = loc .. ": label " .. label .. " -> " .. tl .. " is not a short name"
+                    end
+                    if desc and not M.translation(lf, desc) then
+                        hits[#hits + 1] = loc .. ": tooltip of " .. tostring(label) .. " not translated"
                     end
                 end
             end

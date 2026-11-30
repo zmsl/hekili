@@ -30,13 +30,14 @@ In these steps `<class>_<spec>` is the recipe name (`warrior_arms`), `<Pack>` th
 5. **Register the priority.** In `src/Hekili_<Class>/APLs/packs.lua`, add `<Pack>` to `packs` and map it to `<key>` in `specs`. Set the spec entry's `package` to `<Pack>`. For each `# Setting` line in the priority's header, register the setting on the spec with a player-facing name and tooltip, as in `src/Hekili_Warrior/Warrior.lua` (a declared wowsims constant is generated instead: [Pack settings](Pack-Settings), Generated settings):
 
    ```lua
-   spec:RegisterSetting("wowsims_stance_dance", false, {
+   spec:RegisterSetting("wowsims_rend_weave", true, {
        type = "toggle",
-       name = L["Stance Dance"],
-       desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
+       name = L["Rend Weave"],
+       desc = L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."],
        width = "full",
-       spell = "battle_stance", -- the ability whose icon and name the label shows
-   }, "arms") -- the spec key it belongs to
+       section = SETTINGS_SECTIONS.rotation, -- its card (a titled section)
+       spell = "rend", -- the ability whose icon and name the label shows
+   }, "fury") -- the spec key it belongs to
    ```
 
    Then run `make packs`, which writes the priority's block into the class file.

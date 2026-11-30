@@ -2392,11 +2392,11 @@ spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 -- (L1808, owner "Setting per line") the health thresholds of Guardian's defensive lines (its wowsims values), on
 -- Guardian's page with its own settings (before the generated cards; Feral's page shows them under Bear Form, below)
 local GUARDIAN_HEALTH = {
-    { "barkskin_health", 60, "barkskin", "bear_form" },
-    { "frenzied_regeneration_health", 25, "frenzied_regeneration" },
+    { key = "barkskin_health", default = 60, ability = "barkskin", form = "bear_form" },
+    { key = "frenzied_regeneration_health", default = 25, ability = "frenzied_regeneration" },
 }
 for _, s in ipairs(GUARDIAN_HEALTH) do
-    spec:RegisterSetting(s[1], s[2], spec:HealthOption(s[3], s[4]), "guardian")
+    spec:RegisterSetting(s.key, s.default, spec:HealthOption(s.ability, s.form), "guardian")
 end
 
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/druid.lua
@@ -2406,8 +2406,11 @@ local SETTINGS_SECTIONS = {
         name = L["Bear Form (Guardian)"],
         desc = L["These settings come from the Guardian priority. They apply only while you are in Bear Form."],
     },
-    bite_energy = { name = L["Ferocious Bite: energy"], desc = L["Energy pooled before a Ferocious Bite."] },
-    bite_when = { name = L["Ferocious Bite: when"], desc = L["The combo points and Rip time a Ferocious Bite needs."] },
+    bite_energy = { name = L["Ferocious Bite Energy"], desc = L["Energy pooled before a Ferocious Bite."] },
+    bite_when = {
+        name = L["Ferocious Bite Timing"],
+        desc = L["The combo points and Rip time a Ferocious Bite needs."],
+    },
     builders = {
         name = L["Builders and pooling"],
         desc = L["When a builder that costs energy is used or energy is pooled."],
@@ -2835,7 +2838,7 @@ spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
 }, "guardian")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
-    name = L["Minimum Rip Time"],
+    name = L["Short Fight Rip Time"],
     desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
     min = 1,
     max = 20,
@@ -2848,7 +2851,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
 }, "guardian")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
-    name = L["Length Limit"],
+    name = L["Short Fight Length"],
     desc = L["A fight this long or shorter counts as a short fight."],
     min = 1,
     max = 300,
@@ -2901,7 +2904,12 @@ spec:RegisterSetting("maintain_demoralizing_roar", false, imported(roar, SETTING
 -- (L1808, owner "Setting per line") the health thresholds of Guardian's defensive lines (its wowsims values), on Feral's
 -- page too under Bear Form: Feral imports those lines
 for _, s in ipairs(GUARDIAN_HEALTH) do
-    spec:RegisterSetting(s[1], s[2], imported(spec:HealthOption(s[3], s[4]), SETTINGS_SECTIONS.bear_form), "feral")
+    spec:RegisterSetting(
+        s.key,
+        s.default,
+        imported(spec:HealthOption(s.ability, s.form), SETTINGS_SECTIONS.bear_form),
+        "feral"
+    )
 end
 spec:RegisterSetting("behind", false, imported(behind, SETTINGS_SECTIONS.cat_form), "guardian")
 spec:RegisterSetting(

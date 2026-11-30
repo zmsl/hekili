@@ -19,7 +19,7 @@ end
 -- L["Demonology"] = ""
 -- L["Destruction"] = ""
 -- L["Assigned Curse"] = ""
--- L["The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none."] = ""
+L["The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none."] = "La maledizione che la priorità di wowsims.com tiene sul bersaglio (l'opzione Curses di wowsims). No Curse: nessuna."
 -- L["Curse of the Elements"] = ""
 -- L["Curse of Recklessness"] = ""
 -- L["Curse of Weakness"] = ""

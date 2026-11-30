@@ -108,10 +108,10 @@ describe("Feral's settings page (headless)", function()
             { "Feral Preferences", "behind barkskin_cat_health" },
             { "Rip", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
             {
-                "Ferocious Bite: when",
+                "Ferocious Bite Timing",
                 "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
             },
-            { "Ferocious Bite: energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
+            { "Ferocious Bite Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
             { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
             { "Short fights", "short_fight_rip_remains short_fight_length" },
             { "Energy cooldowns", "shifting_power_energy" },

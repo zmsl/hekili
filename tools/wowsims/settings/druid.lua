@@ -8,8 +8,8 @@
 return {
     sections = {
         rip = { name = "Rip", desc = "When Rip is applied and refreshed." },
-        bite_when = { name = "Ferocious Bite: when", desc = "The combo points and Rip time a Ferocious Bite needs." },
-        bite_energy = { name = "Ferocious Bite: energy", desc = "Energy pooled before a Ferocious Bite." },
+        bite_when = { name = "Ferocious Bite Timing", desc = "The combo points and Rip time a Ferocious Bite needs." },
+        bite_energy = { name = "Ferocious Bite Energy", desc = "Energy pooled before a Ferocious Bite." },
         builders = {
             name = "Builders and pooling",
             desc = "When a builder that costs energy is used or energy is pooled.",
@@ -221,6 +221,7 @@ return {
             max = 20,
             step = 1,
             name = "Minimum Rip Time",
+            importName = "Short Fight Rip Time", -- (SET-D3 M7) another card's title says no "Short fights"
             desc = "In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.",
         },
         {
@@ -233,6 +234,7 @@ return {
             max = 300,
             step = 1,
             name = "Length Limit",
+            importName = "Short Fight Length",
             desc = "A fight this long or shorter counts as a short fight.",
         },
         {

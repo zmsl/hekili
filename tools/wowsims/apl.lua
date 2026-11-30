@@ -2508,7 +2508,7 @@ local BELIEF = {
 }
 local function unreadable(s)
     local bad = {}
-    for tok in s:gmatch("[%a_][%w_.]*") do
+    for tok in s:gsub("'[^']*'", ""):gmatch("[%a_][%w_.]*") do -- a quoted value (a choice's) is no read
         local ok = false
         for _, p in ipairs(BELIEF) do
             ok = ok or tok:find(p) ~= nil
@@ -3942,7 +3942,7 @@ function M.translate(rotation, c)
         end
     end
     for _, s in ipairs(c.set.sharedSettings or {}) do
-        local key = s[1]
+        local key = s.key
         local action = key:match("^([%w_]+)_health$")
         local a = action and c.set.abilities[action]
         if a then
@@ -3966,7 +3966,7 @@ function M.translate(rotation, c)
                 )
                 table.insert(origin.default, at, false)
                 c.healthSettings = c.healthSettings or {}
-                c.healthSettings[key] = s[2]
+                c.healthSettings[key] = s.default
             end
         end
     end

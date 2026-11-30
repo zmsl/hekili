@@ -219,7 +219,8 @@ function M.block(class)
             local o, target = {}, g.imported and late or out
             local kind = s.values and "select" or type(g.default) == "boolean" and "toggle" or "range"
             o[#o + 1] = ('    type = "%s",'):format(kind)
-            o[#o + 1] = "    name = " .. L(s.name) .. ","
+            -- `importName`: the label in an import's card, whose title does not name the setting's own card
+            o[#o + 1] = "    name = " .. L(g.imported and s.importName or s.name) .. ","
             o[#o + 1] = "    desc = " .. L(s.desc) .. ","
             if kind == "select" then -- a choice: its labels, their order, and the ability each value casts (its icon)
                 local labels, order, spells = {}, {}, {}
