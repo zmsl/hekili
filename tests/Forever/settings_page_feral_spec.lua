@@ -452,6 +452,33 @@ describe("Feral's settings page (headless)", function()
         AceGUI:Release(page)
     end)
 
+    it(
+        "the priority drop-down shows its longest entry whole at 700, and its tooltip keeps the title (I2, I3)",
+        function()
+            H.FontMetrics(7, 14)
+            local page = AceGUI:Create("HekiliSettingsPage")
+            page:SetCustomData(FERAL)
+            page:SetWidth(700)
+            local choice = page.children[1].rows[1].children[1]
+            assert.are.equal("HekiliKitChoice", choice.type)
+            local longest = 0
+            for _, text in pairs(choice.shownList) do
+                longest = math.max(longest, H.ns.UIKit.TextWidth(text, "GameFontHighlightSmall"))
+            end
+            assert.is_true(longest > 120)
+            assert.is_true(choice.frame.width >= longest + 36) -- the drop-down's text area is 36 narrower than it
+            -- the tooltip: "Priority" is its white first line again, then the explanation
+            local first
+            rawset(H.env.GameTooltip, "SetText", function(_, text)
+                first = text
+            end)
+            choice:ShowTooltip()
+            assert.are.equal("Priority", first)
+            assert.is_true(choice:Bare())
+            AceGUI:Release(page)
+        end
+    )
+
     it("the Advanced switch: disabled while Feral has none; shows and hides advanced fields in place", function()
         local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
         local was = {} -- SET-D gave Feral advanced settings: take them off for the "none" case, then put them back

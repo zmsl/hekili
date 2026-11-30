@@ -217,7 +217,9 @@ function P.Compose(ctx, cards, store)
     local priority = P.BindField({
         id = key .. "/package",
         key = "package",
-        type = "choice", -- no label of its own: the header's row names it
+        type = "choice",
+        label = L["Priority"], -- the tooltip's title; the header's row is what names it on the page
+        bare = true, -- so the drop-down takes no room for the label
         tooltip = L["The priority Hekili uses for this specialization's recommendations."],
         list = ctx.priorities,
         order = ctx.priorityOrder,

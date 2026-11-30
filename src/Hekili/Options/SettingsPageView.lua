@@ -332,6 +332,7 @@ function build(page, n)
         w:SetUnit(n.unit)
     elseif n.type == "choice" then
         w:SetList(n.list, n.order)
+        w:SetBare(n.bare)
     end
     w:SetAdvanced(n.advanced)
     if n.advanced then

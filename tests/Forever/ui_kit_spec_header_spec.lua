@@ -143,6 +143,118 @@ describe("HekiliSpecHeader", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- fix round 1 (review I1, m1, m2, m3, m4, m5, m7)
+    it("a pooled header measured with fewer left controls than before has a fresh header's height (I1)", function()
+        local function build(count)
+            local h = AceGUI:Create("HekiliSpecHeader")
+            local left = {}
+            for i = 1, count do
+                left[i] = toggle("Box " .. i)
+            end
+            h:SetContent({ title = "Sample", left = left, rows = {} })
+            local page = AceGUI:Create("HekiliKitPage")
+            page:AddChild(h)
+            page:SetWidth(WIDE)
+            return page, h
+        end
+        local page, h = build(3)
+        local tall = h.frame.height
+        h:SetContent({ title = "Sample", left = { toggle("Only box") }, rows = {} })
+        page:SetWidth(WIDE + 1)
+        page:SetWidth(WIDE)
+        local reused = h.frame.height
+        local fresh, f = build(1)
+        assert.is_true(tall > f.frame.height)
+        assert.are.equal(f.frame.height, reused)
+        AceGUI:Release(fresh)
+        AceGUI:Release(page)
+    end)
+
+    it("the left column grows to the title's widest word, and the title does not truncate (m7)", function()
+        local page = AceGUI:Create("HekiliKitPage")
+        local h = AceGUI:Create("HekiliSpecHeader")
+        h:SetContent({ title = "Wiederherstellungsbonuskategorie", left = { toggle("Active") }, rows = {} })
+        page:AddChild(h)
+        page:SetWidth(WIDE)
+        local g = h.geometry
+        assert.is_true(g.leftW > 170) -- 32 letters, 7 units each, the icon and the gap
+        assert.is_false(h.titleFs:IsTruncated())
+        local short = AceGUI:Create("HekiliSpecHeader")
+        short:SetContent({ title = "Feral", left = { toggle("Active") }, rows = {} })
+        page:AddChild(short)
+        page:SetWidth(WIDE + 1)
+        assert.are.equal(170, short.geometry.leftW) -- a short name keeps the fixed width
+        AceGUI:Release(page)
+    end)
+
+    it("reports the width it needs when stacked, and decides to stack on a row's whole width (m1, m2)", function()
+        local page, h = onPage(NARROW)
+        local g = h.geometry
+        -- stacked: the right column needs the widest label, a gap, and the widest row at its fit widths
+        assert.is_true(h:MinWidth() >= g.labelW + 8 + 120 + 8 + 24) -- the drop-down, the gap, the spyglass
+        assert.is_true(h:MinWidth() > 170 + 24)
+        -- at a width where the widest single child fits beside the left column but not a whole row, it stacks
+        local c = select(3, onPage(WIDE))
+        local choice, spy = c.rows[1].children[1], c.rows[1].children[2]
+        local row = choice:FitWidth() + 8 + spy:FitWidth() -- fit widths, not the natural ones
+        page:SetWidth(24 + 170 + 16 + 1 + g.labelW + 8 + row - 1) -- one unit short of the row beside the column
+        assert.is_true(h.geometry.stacked)
+        AceGUI:Release(page)
+    end)
+
+    it("a measure at another width between two arranges at the same width does not leak its geometry (m5)", function()
+        local page, h = onPage(WIDE)
+        local wide = h.geometry.stacked
+        h:Measure(NARROW) -- a parent probing a narrower width
+        assert.are.equal(NARROW, h.solvedW)
+        h:Arrange(WIDE, h.frame.height) -- the layout at the real width measures again
+        assert.are.equal(wide, h.geometry.stacked)
+        AceGUI:Release(page)
+    end)
+
+    it(
+        "a bare drop-down is as wide as its longest entry, narrows to its row, and hides its label (I2, m3, m4)",
+        function()
+            local choice = AceGUI:Create("HekiliKitChoice")
+            assert.are.equal(120, choice:MinWidth()) -- never labelled, no entries: bare, the drop-down's own minimum
+            choice:SetList({ a = "A rather long priority name here", b = "B" }, { "a", "b" })
+            choice:SetLabel("Priority")
+            choice:SetBare(true)
+            local longest = K.TextWidth("A rather long priority name here", "GameFontHighlightSmall")
+            assert.is_true(longest > 120)
+            assert.is_true(choice:MinWidth() >= longest) -- as wide as its longest entry (and the chrome)
+            assert.are.equal(120, choice:FitWidth())
+            assert.are.equal(26, choice:Measure(300))
+            assert.are.equal("Priority", choice.resolvedLabel) -- the tooltip's title stays
+            choice:SetAdvanced(true) -- a cog in the label: still no label room
+            local hidden = 0
+            rawset(choice.label, "Hide", function()
+                hidden = hidden + 1
+            end)
+            local page = AceGUI:Create("HekiliKitPage")
+            page:AddChild(choice)
+            page:SetWidth(300)
+            assert.is_true(hidden > 0)
+            AceGUI:Release(page)
+        end
+    )
+
+    it("squeezes a long drop-down before its spyglass when the row is short of room (I2)", function()
+        local page, h, c = onPage(WIDE)
+        local choice, spy = c.rows[1].children[1], c.rows[1].children[2]
+        choice:SetLabel("Priority")
+        choice:SetBare(true)
+        choice:SetList({ a = string.rep("x", 100) }, { "a" }) -- 700 units of text: wider than the row
+        page:SetWidth(WIDE + 1)
+        page:SetWidth(WIDE)
+        local g = h.geometry
+        assert.is_true(choice.frame.width < choice:MinWidth()) -- narrowed to the row
+        assert.is_true(choice.frame.width >= 120)
+        assert.are.equal(spy:MinWidth(), spy.frame.width) -- the spyglass kept its size
+        assert.is_true(g.controlX + choice.frame.width + 8 + spy.frame.width <= WIDE)
+        AceGUI:Release(page)
+    end)
+
     it("names no class or spec in its code", function()
         local f = assert(io.open("src/Hekili/UI/Kit/Controls.lua", "r"))
         local src = f:read("*a")
@@ -175,6 +287,8 @@ describe("HekiliSpecHeader", function()
             if w.type == "HekiliSpecHeader" then
                 found = true
                 assert.is_true(#w.left > 0 and #w.rows > 0)
+                local prio = w.rows[1].children[1] -- m6: the sample's drop-down is bare, its label kept for the tooltip
+                assert.are.same({ "Priority", true }, { prio.rawLabel, prio.noLabelRoom })
             end
             for _, c in ipairs(w.children or {}) do
                 walk(c)

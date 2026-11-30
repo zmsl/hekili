@@ -471,6 +471,8 @@ describe("the settings page controllers", function()
             assert.are.same({ "feral/package", "feral/open" }, { prio.children[1].id, prio.children[2].id })
             assert.are.equal("Feral (wowsims.com)", prio.children[1].value)
             assert.is_nil(prio.children[1].footer) -- the priority is no setting: no default, no reset
+            assert.are.equal("Priority", prio.children[1].label) -- the tooltip's title (fix round 1: I3)
+            assert.is_true(prio.children[1].bare) -- no label room beside the drop-down
             local open = prio.children[2]
             assert.are.same({ "icon", "open", P.OPEN }, { open.type, open.action, open.icon }) -- the old spyglass
             assert.is_string(open.tooltip)

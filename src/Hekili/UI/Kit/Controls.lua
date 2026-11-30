@@ -19,6 +19,7 @@ local VERSION = 1
 local GAP = 8 -- between a field's label and its control
 local LABEL_SHARE = 0.45 -- a label beside its control takes this share of the row (controls line up), or what it needs
 local SLIDER_MIN, VALUE_W, CHOICE_MIN = 60, 56, 120
+local ITEM_FONT, DD_CHROME = "GameFontHighlightSmall", 44 -- the stock drop-down's entry font; its text area is 36 narrower
 local SLIDER_CTRL = SLIDER_MIN + GAP + VALUE_W -- the slider and its value box at their minimum
 local BUTTON_INSET, BUTTON_MIN = 30, 80 -- AceGUI's Button insets its text 15 each side; the narrowest button
 local ROW_H = 26 -- the stock EditBox and Dropdown without a label
@@ -412,10 +413,21 @@ K.Field = Field
 
 function Field:FieldAcquire()
     self.rawLabel, self.tipText, self.tipFooter, self.changedText = nil, nil, nil, nil
-    self.advanced, self.disabled, self.resolvedLabel, self.bare = false, false, "", false
+    self.advanced, self.disabled, self.resolvedLabel, self.noLabelRoom = false, false, "", nil
     self.label:SetText("")
     tint(self.label, "text")
     self.edge:Hide()
+end
+
+--- A field that takes no room for its label (the label still titles the tooltip): a header row names it. A field
+--- with no label at all takes none either.
+function Field:Bare()
+    return self.noLabelRoom or self.resolvedLabel == ""
+end
+
+function Field:SetBare(on)
+    self.noLabelRoom = on and true or nil
+    K.RequestLayout(self)
 end
 
 --- The field's name (tokens allowed); it wraps.
@@ -426,7 +438,6 @@ end
 
 function Field:RefreshLabel()
     self.resolvedLabel = (Resolve(self.rawLabel, self))
-    self.bare = self.resolvedLabel == "" -- a drop-down with no label takes no label room
     local s = (self.advanced and COG or "") .. self.resolvedLabel
     if self.changedText then
         s = s .. DOT .. (Resolve(self.changedText, self)) .. "|r"
@@ -927,6 +938,7 @@ register("HekiliKitChoice", function()
             for k, v in pairs(self.rawList or {}) do
                 shown[k] = (Resolve(v, self))
             end
+            self.shownList, self.itemW = shown, nil
             self.dd:SetList(shown, self.order, self.itemType)
             if self.multi then
                 for k, v in pairs(self.items) do -- the rebuilt pull-out has lost its checkmarks
@@ -965,9 +977,20 @@ register("HekiliKitChoice", function()
             self.dd.button:SetMotionScriptsWhileDisabled(on)
             self.dd.button_cover:SetMotionScriptsWhileDisabled(on)
         end,
+        --- The widest entry's text plus the drop-down's own chrome: a bare drop-down is as wide as its longest entry.
+        ItemWidth = function(self)
+            if not self.itemW then
+                local widest = 0
+                for _, text in pairs(self.shownList or {}) do
+                    widest = max(widest, K.TextWidth(text, ITEM_FONT))
+                end
+                self.itemW = widest + DD_CHROME
+            end
+            return self.itemW
+        end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
-            if self.bare then
+            if self:Bare() then
                 return ROW_H
             end
             if self:FitsOneLine(avail, CHOICE_MIN) then
@@ -976,13 +999,13 @@ register("HekiliKitChoice", function()
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
         MinWidth = function(self)
-            if self.bare then
-                return self:EdgeOffset() + CHOICE_MIN
+            if self:Bare() then
+                return self:EdgeOffset() + max(CHOICE_MIN, self:ItemWidth())
             end
             return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
         end,
         FitWidth = function(self)
-            if self.bare then
+            if self:Bare() then
                 return self:EdgeOffset() + CHOICE_MIN
             end
             return self:EdgeOffset() + self:LabelMin() + GAP + CHOICE_MIN
@@ -992,15 +1015,17 @@ register("HekiliKitChoice", function()
             local avail = width - off
             local x, y
             self.oneLine = self:FitsOneLine(avail, CHOICE_MIN)
-            if self.bare then -- no label (a header row names it): the drop-down takes the whole width
-                self.label:SetWidth(1)
+            if self:Bare() then -- no label room (a header row names it): the drop-down takes the whole width
+                self.label:Hide()
                 x, y = off, 0
             elseif self.oneLine then
+                self.label:Show()
                 local lw = self:LabelWidth(avail, CHOICE_MIN)
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
                 x, y = off + lw + GAP, 0
             else
+                self.label:Show()
                 at(self.label, self.frame, off, 0)
                 self.label:SetWidth(max(1, avail))
                 x, y = off, textHeight(self.label, avail) + K.Space("s")
@@ -1488,7 +1513,52 @@ local function entriesOf(entries, kids)
     for i, c in ipairs(kids) do
         entries[i] = K.KidEntry(c)
     end
+    for i = #kids + 1, #entries do -- a pooled header's earlier, longer list
+        entries[i] = nil
+    end
     return entries
+end
+
+-- The narrowest a row of controls shows whole: each at its fit width (its natural one when it has no fit), one gap between.
+local function rowNeed(entries, gap)
+    local sum = 0
+    for i, e in ipairs(entries) do
+        sum = sum + (e.fit > 0 and e.fit or e.width) + (i > 1 and gap or 0)
+    end
+    return sum
+end
+
+-- A row's controls take their natural width; when that is over `avail`, each one wider than its fit gives up the
+-- excess (down to its fit): a long drop-down narrows before the spyglass beside it does.
+local function squeeze(entries, gap, avail)
+    local excess = -avail
+    for i, e in ipairs(entries) do
+        excess = excess + e.width + (i > 1 and gap or 0)
+    end
+    for _, e in ipairs(entries) do
+        if excess <= 0 then
+            return
+        end
+        if e.fit > 0 and e.width > e.fit then
+            local cut = min(excess, e.width - e.fit)
+            e.width, excess = e.width - cut, excess - cut
+        end
+    end
+end
+
+-- The left column's width: HEAD_LEFT, or what the icon and the title's widest word need.
+local function leftNeed(self)
+    return max(HEAD_LEFT, HEAD_ICON + GAP + (self.titleUnit or 0) + 1)
+end
+
+-- The widest right-column need: the widest label, one gap, the widest row at its fit widths.
+local function rightNeed(self)
+    local labelW, rowW = 0, 0
+    for i, row in ipairs(self.rows) do
+        labelW = max(labelW, self.rowLabels[i]:GetUnboundedStringWidth())
+        rowW = max(rowW, rowNeed(entriesOf(row.entries, row.children), K.Space("m")))
+    end
+    return labelW, labelW + GAP + rowW
 end
 
 -- A line `w` by `h` at (x, y) of `frame`, in `token`'s colour; its numbers kept on `rec`.
@@ -1511,28 +1581,23 @@ local function headerMeasure(self, width)
     local g = self.geometry or { leftY = {}, rowY = {} }
     self.geometry = g
     -- the left column: the icon and the title, then its controls under them
-    local leftW = min(HEAD_LEFT, inner)
+    local leftW = min(leftNeed(self), inner)
     local titleW = max(1, leftW - HEAD_ICON - GAP)
     local titleH = textHeight(self.titleFs, titleW)
     local head = max(HEAD_ICON, titleH)
     local _, listH = K.Solve(HEAD_COLUMN, leftW, entriesOf(self.leftEntries, self.left), self.rects, px)
     local leftH = head + (#self.left > 0 and small + listH or 0)
     -- the right column: the widest label, each row's controls beside it
-    local labelW, kidW = 0, 0
-    for i, row in ipairs(self.rows) do
-        labelW = max(labelW, self.rowLabels[i]:GetUnboundedStringWidth())
-        for _, c in ipairs(row.children) do
-            kidW = max(kidW, K.KidEntry(c).width)
-        end
-    end
+    local labelW, need = rightNeed(self)
     local thick = px or 1
     local side = leftW + 2 * gap + thick
-    local stacked = inner - side < labelW + GAP + kidW
+    local stacked = inner - side < need
     local rightW = stacked and inner or (inner - side)
     local controlsW = max(0, rightW - labelW - GAP)
     local y = 0
     for i, row in ipairs(self.rows) do
-        local _, rh = K.Solve(HEAD_ROW, controlsW, entriesOf(row.entries, row.children), row.rects, px)
+        squeeze(entriesOf(row.entries, row.children), rowGap, controlsW)
+        local _, rh = K.Solve(HEAD_ROW, controlsW, row.entries, row.rects, px)
         row.labelH = textHeight(self.rowLabels[i], labelW + 1)
         row.h, row.y = max(rh, row.labelH), y
         y = y + row.h + (i < #self.rows and rowGap or 0)
@@ -1549,6 +1614,7 @@ local function headerMeasure(self, width)
     g.dividerY = pad[1]
     local h = SnapUp(pad[1] + body + pad[3], px)
     g.dividerH = max(0, h - pad[1] - pad[3])
+    self.solvedW = width
     return h
 end
 
@@ -1562,7 +1628,7 @@ register("HekiliSpecHeader", function()
     }, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.geometry = nil
+            self.geometry, self.titleUnit, self.leftEntries = nil, nil, {}
             self.titleFs:SetText("")
             self.icon:Hide()
             self.bottom:Hide()
@@ -1577,7 +1643,7 @@ register("HekiliSpecHeader", function()
             self:KitRelease()
         end,
         ReleaseChildren = function(self)
-            self.left, self.rows = {}, {}
+            self.left, self.rows, self.leftEntries = {}, {}, {}
             self.geometry = nil
             return K.Container.ReleaseChildren(self)
         end,
@@ -1587,6 +1653,7 @@ register("HekiliSpecHeader", function()
         SetContent = function(self, content)
             self:ReleaseChildren()
             self.titleFs:SetText(content.title or "")
+            self.titleUnit = K.WidestUnit(content.title or "", HEAD_FONT)
             if content.icon then
                 self.icon:SetTexture(content.icon)
                 self.icon:Show()
@@ -1623,7 +1690,8 @@ register("HekiliSpecHeader", function()
         Measure = headerMeasure,
         MinWidth = function(self)
             local pad = K.Edges(self.style.padding, self.edgeScratch)
-            return HEAD_LEFT + pad[2] + pad[4]
+            local _, need = rightNeed(self) -- stacked: the right column is the wider need
+            return max(leftNeed(self), need) + pad[2] + pad[4]
         end,
         FitWidth = function(self)
             return self:MinWidth()

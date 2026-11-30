@@ -204,7 +204,8 @@ local function content(page)
     local left, prio, more = bag(), bag(), bag()
     toggle(left, "h_active", "Active", { default = true })
     toggle(left, "h_disable", "Disable")
-    choice(prio, "h_priority", "", { a = spellTok(s1) .. " First", b = "Second" }, { "a", "b" }, { default = "a" })
+    choice(prio, "h_priority", "Priority", { a = spellTok(s1) .. " First", b = "Second" }, { "a", "b" }, { default = "a" })
+    prio[1]:SetBare(true) -- as the settings page's: the row's label names it
     local spy = AceGUI:Create("HekiliKitIcon")
     spy:SetIcon("communities-icon-searchmagnifyingglass", 24)
     prio[2] = spy
