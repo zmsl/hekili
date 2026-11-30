@@ -27,14 +27,15 @@ In these steps `<class>_<spec>` is the recipe name (`warrior_arms`), `<Pack>` th
    .lua/bin/lua tools/check_pack_levels.lua "src/Hekili_<Class>/APLs/<Pack>.simc"
    ```
 
-5. **Register the priority.** In `src/Hekili_<Class>/APLs/packs.lua`, add `<Pack>` to `packs` and map it to `<key>` in `specs`. Set the spec entry's `package` to `<Pack>`. For each `# Setting` line in the priority's header, register the setting on the spec, as in `src/Hekili_Warrior/Warrior.lua`:
+5. **Register the priority.** In `src/Hekili_<Class>/APLs/packs.lua`, add `<Pack>` to `packs` and map it to `<key>` in `specs`. Set the spec entry's `package` to `<Pack>`. For each `# Setting` line in the priority's header, register the setting on the spec with a player-facing name and tooltip, as in `src/Hekili_Warrior/Warrior.lua` (a declared wowsims constant is generated instead: [Pack settings](Pack-Settings), Generated settings):
 
    ```lua
    spec:RegisterSetting("wowsims_stance_dance", false, {
        type = "toggle",
-       name = L["Stance Dance (wowsims.com)"],
-       desc = L["The wowsims.com priority's Stance Dance ON/OFF switch (its default in wowsims's own APL)."],
+       name = L["Stance Dance"],
+       desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
        width = "full",
+       spell = "battle_stance", -- the ability whose icon and name the label shows
    }, "arms") -- the spec key it belongs to
    ```
 

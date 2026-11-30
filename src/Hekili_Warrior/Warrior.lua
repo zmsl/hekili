@@ -2273,32 +2273,37 @@ spec:RegisterStateExpr("offhand_remains", function()
 end)
 
 -- The wowsims.com priorities' switches (each .simc header's Setting lines), on the specs whose priority reads them.
+-- Their keys keep the wowsims_ prefix (saved values); the text is the player's (SET-D).
 spec:RegisterSetting("wowsims_recklessness", false, {
     type = "toggle",
-    name = L["Recklessness (wowsims.com)"],
-    desc = L["The wowsims.com priority's Recklessness ON/OFF switch (its default in wowsims's own APL)."],
+    name = L["Use Recklessness"],
+    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."],
     width = "full",
+    spell = "recklessness",
 }, "arms")
 
 spec:RegisterSetting("wowsims_stance_dance", false, {
     type = "toggle",
-    name = L["Stance Dance (wowsims.com)"],
-    desc = L["The wowsims.com priority's Stance Dance ON/OFF switch (its default in wowsims's own APL)."],
+    name = L["Stance Dance"],
+    desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
     width = "full",
+    spell = "battle_stance",
 }, "arms")
 
 spec:RegisterSetting("wowsims_recklessness", false, {
     type = "toggle",
-    name = L["Recklessness (wowsims.com)"],
-    desc = L["The wowsims.com priority's Recklessness ON/OFF switch (its default in wowsims's own APL)."],
+    name = L["Use Recklessness"],
+    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."],
     width = "full",
+    spell = "recklessness",
 }, "fury")
 
 spec:RegisterSetting("wowsims_rend_weave", true, {
     type = "toggle",
-    name = L["Rend Weave (wowsims.com)"],
-    desc = L["The wowsims.com priority's Rend Weave ON/OFF switch (its default in wowsims's own APL)."],
+    name = L["Rend Weave"],
+    desc = L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."],
     width = "full",
+    spell = "rend",
 }, "fury")
 
 -- The maintenance debuffs (tools/wowsims/apl.lua rule 15; the recipes' `maintenance`): a raid's debuffs, off in game
