@@ -2831,6 +2831,74 @@ describe("now handlers", function()
             assert.are.equal(20, rage(21.4).est)
         end)
 
+        -- (lane R13 axis a, the owner's condition; R13 review m1) The approved exposure: a refresh that LANDED and whose
+        -- debuff is then removed inside REFRESH_LAG reads as a miss, so est and lo sit over the truth by the share. The
+        -- owner's condition is that a re-pin corrects it: a plain read or a band stamp at once, else (the pool secret,
+        -- no band) the next cost crossing sets lo to the cost; a short answer only trims lo to the cost line.
+        local function landedThenRemoved()
+            begin(40)
+            cast(fs.SPENDER_C, 5)
+            ctl.ViewerAura(ti, "target")
+            for t = 5.2, 19.8, 0.4 do
+                drain(t)
+            end
+            cast(fs.SPENDER_C, 19.9) -- the truth: it landed (40 - 10 - 10 = 20); its debuff removed at 20
+            drain(19.95)
+            ctl.now = 20
+            ctl.ViewerClear(ti)
+            for t = 20, 21.4, 0.2 do
+                drain(t)
+            end
+            assert.are.equal(1, I.auraVerdict.refunds[k])
+            local p = rage(21.4)
+            assert.are.same({ 28, 28, 28 }, { p.lo, p.est, p.hi }) -- the exposure: the truth is 20
+        end
+
+        it("axis a's exposure: without a band, the next cost crossing re-pins lo under the truth", function()
+            landedThenRemoved()
+            cast(fs.SPENDER_A, 22) -- the truth 10
+            drain(22.1)
+            local p = rage(22.1)
+            assert.are.same({ 18, 18, 18 }, { p.lo, p.est, p.hi }) -- still over by the share
+            ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short: the truth (10) under it
+            drain(22.3)
+            p = rage(22.3)
+            assert.is_true(p.lo > 10 and p.lo < 15, p.lo) -- a short answer only trims lo to the cost line
+            ctl.now = 22.5
+            ctl.Fire("PLAYER_SWING", 3.6, 0) -- the truth 10 + 9 = 19 (a hit)
+            drain(22.5)
+            ctl.now = 22.97
+            ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1)
+            drain(22.97)
+            drain(23.1)
+            ctl.usable[fs.SPENDER_B] = { true, false } -- 15 usable again: the crossing
+            drain(23.3)
+            p = rage(23.3)
+            assert.are.equal(15, p.lo) -- re-pinned at the cost
+            assert.is_true(p.lo <= 19 and 19 <= p.hi, ("lo %.2f hi %.2f, truth 19"):format(p.lo, p.hi))
+        end)
+
+        it("axis a's exposure: a plain read re-pins at once", function()
+            landedThenRemoved()
+            ctl.power[fs.RAGE] = 20
+            ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+            drain(21.5)
+            ctl.power[fs.RAGE] = nil
+            local p = rage(21.5)
+            assert.are.same({ 20, 20, 20 }, { p.lo, p.est, p.hi })
+        end)
+
+        it("axis a's exposure: a band stamp re-pins at once", function()
+            landedThenRemoved()
+            local s = I.res.slotOf[fs.RAGE]
+            I.bandT[s], I.bandShows[s] = 21.5, 1 / 6 -- a live band [15, 25) stamped now
+            I.Sources.Direct(VS.Obs.Band, 21.5, s, 15, 25)
+            drain(21.5)
+            local p = rage(21.5)
+            assert.are.equal(15, p.lo)
+            assert.is_true(p.lo <= 20 and 20 <= p.hi, ("lo %.2f hi %.2f, truth 20"):format(p.lo, p.hi))
+        end)
+
         it(
             "a usable answer since the cast already holds the refund: no over-count, no floor above the truth",
             function()
