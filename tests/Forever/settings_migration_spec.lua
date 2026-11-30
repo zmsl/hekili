@@ -181,18 +181,37 @@ describe("the settings store's migration matrix", function()
     )
 
     it(
-        "(e2) an id-less import over a built-in's name is a custom priority: the built-in's values go (today's rule)",
+        "(e2) an import over a built-in's name is a custom priority; the built-in's values stay and return with it",
         function()
             local H, p = boot({})
-            local sp = p.specs[ARMS]
+            local hk, sp = H.Hekili, p.specs[ARMS]
             assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_recklessness", true))
-            local copy = deepcopy(p.packs[ww.PACK])
-            copy.builtIn, copy.id = false, nil
-            H.ns.ImportPack(ww.PACK, copy)
-            assert.are.equal("custom-arms-wowsims-com", H.ns.PackID(ww.PACK)) -- a built-in's id is never an import's
-            assert.is_nil(rawget(sp.packSettings, ARMS_ID))
+            -- id-less (an export from before ids) and carried-id (a 1.0.0 export of the built-in) alike
+            for _, id in ipairs({ false, ARMS_ID }) do
+                local copy = deepcopy(p.packs[ww.PACK])
+                copy.builtIn, copy.id = false, id or nil
+                H.ns.ImportPack(ww.PACK, copy)
+                assert.are.equal("custom-arms-wowsims-com", H.ns.PackID(ww.PACK)) -- a built-in's id is never an import's
+                assert.is_true(rawget(sp.packSettings, ARMS_ID).wowsims_recklessness) -- kept under the built-in's id
+                -- the import's version is its own date (the import UI), so the next RestoreDefaults decodes the built-in
+                copy.version = copy.version + 1
+                copy.date = copy.version
+                hk:RestoreDefaults()
+                assert.are.equal(ARMS_ID, H.ns.PackID(ww.PACK))
+                assert.is_true(value(H, ARMS, "wowsims_recklessness"))
+                assert.is_true(hk.State.settings.wowsims_recklessness)
+            end
         end
     )
+
+    it("(e3) an id-less import of another spec over a priority's name is another priority: Mine's values go", function()
+        local H, p = boot({ packs = { Mine = custom(ARMS) } })
+        local sp = p.specs[ARMS]
+        H.Hekili.Engine.SetSetting(sp, H.ns.SettingEntry(ARMS, "wowsims_recklessness"), H.ns.PackID("Mine"), true)
+        H.ns.ImportPack("Mine", custom(PROT))
+        assert.are_not.equal("custom-mine", H.ns.PackID("Mine"))
+        assert.are.same({}, keys(sp)) -- as a replace by a different priority (a delete), not an orphan under Mine's id
+    end)
 
     it("(f) a retired built-in's values go to its successor by id, with or without values of its own", function()
         local H, p = boot({})
