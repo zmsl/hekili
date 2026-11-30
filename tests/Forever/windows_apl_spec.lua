@@ -3380,6 +3380,27 @@ describe("the shipped plain sequences are fight-bound (fable-eng3b-decision.md Q
             return require("Forever.helpers.paladin_world").Retribution
         end,
     }
+    -- (SET-D) the other Hunter priorities run the same hha sequence under Use Summon Hawk and Use Arcane Shot (both on;
+    -- the hawk is off by default there), in a character that knows Summon Hawk
+    local HAWK = { use_summon_hawk = true, use_arcane_shot = true }
+    local SETTINGS = {}
+    for _, name in ipairs({ "MarksmanshipTurret", "Survival", "SurvivalTurret" }) do
+        local hw = require("Forever.helpers.hunter_world")
+        local pack = hw[name].PACK
+        SETTINGS[pack] = HAWK
+        WORLDS[pack] = function()
+            return setmetatable({
+                character = function()
+                    hw.BeastMasteryTurret.character() -- its IDS: Summon Hawk's ranks
+                    local c = hw[name].character()
+                    for _, id in ipairs(hw.BeastMasteryTurret.IDS.summon_hawk) do
+                        c.known[#c.known + 1] = id
+                    end
+                    return c
+                end,
+            }, { __index = hw[name] })
+        end
+    end
 
     it("lists a world for every shipped pack with a plain sequence line", function()
         local found = {}
@@ -3408,6 +3429,12 @@ describe("the shipped plain sequences are fight-bound (fable-eng3b-decision.md Q
             assert.are.equal(pack, C.PACK)
             local h = headless.new({ character = C.character(), pack = C.PACK })
             assert.are.same({}, h.loadErrors)
+            local entry = h.Hekili.DB.profile.packs[pack]
+            for k, v in pairs(SETTINGS[pack] or {}) do
+                local sp = rawget(h.Hekili.DB.profile.specs, entry.spec)
+                assert(h.Hekili.Engine.SetSetting(sp, assert(h.ns.SettingEntry(entry.spec, k)), h.ns.PackID(pack), v))
+            end
+            h.Hekili:SettingsChanged()
             local seqs, lines = {}, {}
             for _, entries in pairs(h.Hekili.DB.profile.packs[pack].lists) do
                 for _, e in ipairs(entries) do
