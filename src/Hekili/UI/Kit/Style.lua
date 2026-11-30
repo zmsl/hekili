@@ -19,6 +19,7 @@ K.Theme = {
         line = { 0.227, 0.231, 0.267 }, -- #3a3b44
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
         bg = { 0.082, 0.086, 0.102 }, -- #15161a
+        band = { 0.043, 0.047, 0.059 }, -- #0b0c0f (the spec header's fill: darker than the cards under it)
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)

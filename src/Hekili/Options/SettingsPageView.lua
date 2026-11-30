@@ -123,7 +123,7 @@ function P.Context(id)
         id = id,
         key = tree.key,
         name = tree.name,
-
+        icon = tree.texture,
         entries = R.Specs()[id].settings,
         abilities = R.Abilities(),
         common = common,
@@ -225,6 +225,23 @@ local BUILD = {
         end
         return w
     end,
+    -- the header band: the controller's columns built as controls, the kit's HekiliSpecHeader lays them out
+    header = function(page, n)
+        local w = AceGUI:Create("HekiliSpecHeader")
+        local left, rows = {}, {}
+        for i, c in ipairs(n.left) do
+            left[i] = build(page, c)
+        end
+        for i, r in ipairs(n.rows) do
+            local kids = {}
+            for j, c in ipairs(r.children) do
+                kids[j] = build(page, c)
+            end
+            rows[i] = { label = r.label, children = kids }
+        end
+        w:SetContent({ icon = n.icon, title = n.title, left = left, rows = rows })
+        return w
+    end,
     card = function(page, n)
         local w = AceGUI:Create("HekiliKitCard")
         w:SetTitle(n.title)
@@ -315,6 +332,7 @@ function build(page, n)
         w:SetUnit(n.unit)
     elseif n.type == "choice" then
         w:SetList(n.list, n.order)
+        w:SetBare(n.bare)
     end
     w:SetAdvanced(n.advanced)
     if n.advanced then

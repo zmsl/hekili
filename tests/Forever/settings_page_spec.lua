@@ -125,7 +125,7 @@ local function ctx(o)
         id = 100112,
         key = "feral",
         name = "Feral",
-
+        icon = 136097,
         entries = entries(),
         abilities = ABILITIES,
         common = { healthstone_health = true },
@@ -390,6 +390,14 @@ describe("the settings page controllers", function()
                 for _, c in ipairs(n.children or {}) do
                     walk(c)
                 end
+                for _, c in ipairs(n.left or {}) do -- the header's own columns
+                    walk(c)
+                end
+                for _, r in ipairs(n.rows or {}) do
+                    for _, c in ipairs(r.children) do
+                        walk(c)
+                    end
+                end
             end
             walk(tree)
             local note = L["Select a priority to change this setting."]
@@ -428,7 +436,7 @@ describe("the settings page controllers", function()
     )
 
     it(
-        "composes the page: full width, the header (priority, spyglass; Advanced, Active), titled cards, Disable",
+        "composes the page: full width, the header (icon, name, Active, Disable; Priority, spyglass; Advanced), titled cards",
         function()
             local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)
             local tree = P.View(ctx(), st)
@@ -436,36 +444,54 @@ describe("the settings page controllers", function()
             assert.are.equal("feral", tree.id)
             assert.is_nil(tree.style and tree.style.maxWidth) -- the cards fill the window (owner 11-30)
             local head = tree.children[1]
-            assert.are.equal("row", head.type)
-            local left, right = head.children[1], head.children[2]
-            assert.are.same({ "feral/package", "feral/open" }, { left.children[1].id, left.children[2].id })
-            assert.are.equal("Feral (wowsims.com)", left.children[1].value)
-            assert.is_nil(left.children[1].footer) -- the priority is no setting: no default, no reset
-            local open = left.children[2]
-            assert.are.same({ "icon", "open", P.OPEN }, { open.type, open.action, open.icon }) -- the old spyglass
-            assert.is_string(open.tooltip)
-            local adv, active = right.children[1], right.children[2]
-            assert.are.same({ "switch", "advanced", "Advanced" }, { adv.type, adv.action, adv.label })
-            assert.is_nil(adv.disabled) -- the fixture has an advanced setting (fine_tune)
-            assert.is_string(adv.tooltip)
+            assert.are.same(
+                { "header", "feral/header", 136097, "Feral" },
+                { head.type, head.id, head.icon, head.title }
+            )
+            -- the left column: Active (ticked and greyed while active), then Disable (the footer row's, moved here)
+            local active, disable = head.left[1], head.left[2]
+            assert.are.equal(2, #head.left)
             assert.are.same(
                 { "switch", "activate", "Active", true },
                 { active.type, active.action, active.label, active.value }
             )
-            -- the active spec's box: ticked and greyed, it says how to switch (owner 11-30)
             assert.is_true(active.disabled)
             assert.are.equal("To switch, tick Active on another specialization's page.", active.tooltip)
-            local inactive = P.View(ctx({ active = false }), st).children[1].children[2].children[2]
+            assert.are.same(
+                { "feral/disabled", "disabled", "toggle", "Disable" },
+                { disable.id, disable.key, disable.type, disable.label }
+            )
+            assert.are.equal("No recommendations while this specialization is active.", disable.tooltip)
+            assert.is_false(disable.value) -- the store's value, bound as before
+            assert.is_nil(disable.footer) -- no setting: no default
+            -- the right column: a labelled form
+            assert.are.equal(2, #head.rows)
+            local prio, set = head.rows[1], head.rows[2]
+            assert.are.equal("Priority", prio.label)
+            assert.are.same({ "feral/package", "feral/open" }, { prio.children[1].id, prio.children[2].id })
+            assert.are.equal("Feral (wowsims.com)", prio.children[1].value)
+            assert.is_nil(prio.children[1].footer) -- the priority is no setting: no default, no reset
+            assert.are.equal("Priority", prio.children[1].label) -- the tooltip's title (fix round 1: I3)
+            assert.is_true(prio.children[1].bare) -- no label room beside the drop-down
+            local open = prio.children[2]
+            assert.are.same({ "icon", "open", P.OPEN }, { open.type, open.action, open.icon }) -- the old spyglass
+            assert.is_string(open.tooltip)
+            assert.are.equal("Settings", set.label)
+            local adv = set.children[1]
+            assert.are.same({ "switch", "advanced", "Show advanced settings" }, { adv.type, adv.action, adv.label })
+            assert.is_nil(adv.disabled) -- the fixture has an advanced setting (fine_tune)
+            assert.is_string(adv.tooltip)
+            local inactive = P.View(ctx({ active = false }), st).children[1].left[1]
             assert.are.same({ "switch", "activate", false }, { inactive.type, inactive.action, inactive.value })
             assert.is_nil(inactive.disabled)
             assert.is_truthy(inactive.tooltip:find("Feral", 1, true)) -- names the spec
             local plain = ctx()
             plain.entries = {}
-            local none = P.View(plain, st).children[1].children[2].children[1]
+            local none = P.View(plain, st).children[1].rows[2].children[1]
             assert.is_true(none.disabled) -- no advanced setting: greyed, and says so
             assert.are.equal("This specialization has no advanced settings yet.", none.tooltip)
             local ids = {}
-            for i = 2, #tree.children - 1 do
+            for i = 2, #tree.children do -- the footer row is gone: the last child is a card
                 local c = tree.children[i]
                 assert.are.equal("card", c.type)
                 assert.is_true(type(c.title) == "string" and c.title ~= "")
@@ -483,12 +509,6 @@ describe("the settings page controllers", function()
                 { "feral/consumables", "feral/preferences", "feral/section/maintain_demoralizing_roar" },
                 ids
             )
-            local foot = tree.children[#tree.children]
-            assert.are.same(
-                { "row", "feral/disabled", "toggle" },
-                { foot.type, foot.children[1].id, foot.children[1].type }
-            )
-            assert.are.equal("Disable Feral", foot.children[1].label)
         end
     )
 end)

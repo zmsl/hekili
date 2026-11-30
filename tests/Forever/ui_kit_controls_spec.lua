@@ -45,6 +45,7 @@ local TYPES = {
     "HekiliSegmented",
     "HekiliCheckGrid",
     "HekiliKitIcon",
+    "HekiliSpecHeader",
 }
 
 describe("the UI kit controls, headless", function()
