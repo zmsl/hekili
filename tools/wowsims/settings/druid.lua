@@ -8,13 +8,19 @@
 return {
     sections = {
         rip = { name = "{spell:1079}", desc = "When {spell:1079} is applied and refreshed." },
-        bite_when = { name = "{spell:1328618} Timing", desc = "The combo points and {spell:1079} time a {spell:1328618} needs." },
+        bite_when = {
+            name = "{spell:1328618} Timing",
+            desc = "The combo points and {spell:1079} time a {spell:1328618} needs.",
+        },
         bite_energy = { name = "{spell:1328618} Energy", desc = "Energy pooled before a {spell:1328618}." },
         builders = {
             name = "Builders and pooling",
             desc = "When a builder that costs energy is used or energy is pooled.",
         },
-        short_fights = { name = "Short fights", desc = "The {spell:1082} and {spell:1328618} window for fights that end soon." },
+        short_fights = {
+            name = "Short fights",
+            desc = "The {spell:1082} and {spell:1328618} window for fights that end soon.",
+        },
         energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which {spell:1322605} is used." },
         rage = { name = "Rage", desc = "Rage kept before a rage spender." },
         -- (SET-D review M3) the cards of the settings a spec reads only through the other's imported lists: the same

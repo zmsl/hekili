@@ -166,7 +166,9 @@ describe("the form-following Druid packs", function()
             end)
             local out = {}
             for i, r in ipairs(rows) do
-                out[i] = r[2] .. " " .. ((r[2] == "toggle" or r[2] == "range") and r[3] or r[4])
+                out[i] = r[2]
+                    .. " "
+                    .. ((r[2] == "toggle" or r[2] == "range") and r[3] or (type(r[4]) == "function" and r[4]() or r[4]))
             end
             return out
         end
@@ -179,20 +181,20 @@ describe("the form-following Druid packs", function()
                     "range healing_potion_health",
                     "toggle behind",
                     "range barkskin_cat_health",
-                    "header Rip",
-                    "description When Rip is applied and refreshed.",
+                    "header Spell 1079",
+                    "description When Spell 1079 is applied and refreshed.",
                     "range rip_target_cp",
                     "range rip_preferred_cp",
                     "range rip_min_fight_left",
-                    "header Ferocious Bite Timing",
-                    "description The combo points and Rip time a Ferocious Bite needs.",
+                    "header Spell 1328618 Timing",
+                    "description The combo points and Spell 1079 time a Spell 1328618 needs.",
                     "range bite_min_cp",
                     "range bite_min_cp_blood_frenzy",
                     "range bite_min_rip_remains",
                     "range bite_min_rip_remains_blood_frenzy",
                     "range bite_fight_end_cp",
-                    "header Ferocious Bite Energy",
-                    "description Energy pooled before a Ferocious Bite.",
+                    "header Spell 1328618 Energy",
+                    "description Energy pooled before a Spell 1328618.",
                     "range bite_energy",
                     "range bite_energy_reduced",
                     "range bite_energy_clearcasting",
@@ -202,14 +204,14 @@ describe("the form-following Druid packs", function()
                     "range builder_pool_cp",
                     "range builder_pool_cp_blood_frenzy",
                     "header Short fights",
-                    "description The Claw and Ferocious Bite window for fights that end soon.",
+                    "description The Spell 1082 and Spell 1328618 window for fights that end soon.",
                     "range short_fight_rip_remains",
                     "range short_fight_length",
                     "header Energy cooldowns",
-                    "description The energy below which Shifting Power is used.",
+                    "description The energy below which Spell 1322605 is used.",
                     "range shifting_power_energy",
-                    "header Bear Form (Guardian)",
-                    "description These settings come from the Guardian priority. They apply only while you are in Bear Form.",
+                    "header Spell 5487 (Guardian)",
+                    "description These settings come from the Guardian priority. They apply only while you are in Spell 5487.",
                     "range maul_min_rage",
                     "toggle maintain_demoralizing_roar",
                     "range barkskin_health",
@@ -229,8 +231,8 @@ describe("the form-following Druid packs", function()
                 "header Rage",
                 "description Rage kept before a rage spender.",
                 "range maul_min_rage",
-                "header Cat Form (Feral)",
-                "description These settings come from the Feral priority. They apply only while you are in Cat Form.",
+                "header Spell 768 (Feral)",
+                "description These settings come from the Feral priority. They apply only while you are in Spell 768.",
                 "range rip_target_cp",
                 "range rip_preferred_cp",
                 "range rip_min_fight_left",

@@ -27,7 +27,11 @@ local function pairsOf(src)
         end
         local values, spells = body:match("\n    values = (%b{})"), body:match("\n    spells = (%b{})")
         for v, key in (spells or ""):gmatch('([%w_]+) = "([%w_]+)"') do
-            local l = values and (values:match("[{,%s]" .. v .. ' = L%["(.-)"%]') or values:match("[{,%s]" .. v .. ' = "({spell:%d+})"'))
+            local l = values
+                and (
+                    values:match("[{,%s]" .. v .. ' = L%["(.-)"%]')
+                    or values:match("[{,%s]" .. v .. ' = "({spell:%d+})"')
+                )
             out[#out + 1] = l and { l, key } or nil
         end
     end

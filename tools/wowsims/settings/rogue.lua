@@ -11,7 +11,7 @@ return {
     settings = {
         {
             key = "use_backstab",
-            var = "Use {spell:53}",
+            var = "Use Backstab",
             section = "rotation",
             spell = "backstab",
             name = "Use {spell:53}",
@@ -19,7 +19,7 @@ return {
         },
         {
             key = "use_expose_armor",
-            var = "Use {spell:8647}",
+            var = "Use Expose Armor",
             section = "rotation",
             spell = "expose_armor",
             name = "Use {spell:8647}",
@@ -35,7 +35,7 @@ return {
         },
         {
             key = "use_ambush_opener",
-            var = "Use {spell:8676} Opener",
+            var = "Use Ambush Opener",
             section = "rotation",
             spell = "ambush",
             advanced = true,
@@ -44,7 +44,7 @@ return {
         },
         {
             key = "use_vanish_for_damage",
-            var = "Use {spell:1856} for Damage",
+            var = "Use Vanish for Damage",
             section = "rotation",
             spell = "vanish",
             advanced = true,

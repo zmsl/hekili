@@ -50,7 +50,11 @@ describe("every setting's label", function()
                             bad[#bad + 1] = ("%s %s %s: no short name"):format(token, tostring(id), e.name)
                         end
                         for _, label in ipairs({ call(o.name), short and short() or nil }) do
-                            if type(label) ~= "string" or #shown(label) > MAX or ownColon(shown(label), H.Hekili.Class.abilities) then
+                            if
+                                type(label) ~= "string"
+                                or #shown(label) > MAX
+                                or ownColon(shown(label), H.Hekili.Class.abilities)
+                            then
                                 bad[#bad + 1] = ("%s %s %s: %q"):format(token, tostring(id), e.name, tostring(label))
                             end
                         end

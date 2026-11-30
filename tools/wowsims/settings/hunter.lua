@@ -11,7 +11,7 @@ return {
     settings = {
         {
             key = "use_multi_shot",
-            var = "Use {spell:2643}",
+            var = "Use Multi-Shot",
             section = "rotation",
             spell = "multi_shot",
             name = "Use {spell:2643}",
@@ -19,7 +19,7 @@ return {
         },
         {
             key = "use_aimed_shot",
-            var = "Use {spell:19434}",
+            var = "Use Aimed Shot",
             section = "rotation",
             spell = "aimed_shot",
             name = "Use {spell:19434}",
@@ -27,7 +27,7 @@ return {
         },
         {
             key = "use_sniper_shot",
-            var = "Use {spell:1310687}",
+            var = "Use Sniper Shot",
             section = "rotation",
             spell = "sniper_shot",
             name = "Use {spell:1310687}",
@@ -35,7 +35,7 @@ return {
         },
         {
             key = "use_summon_hawk",
-            var = "Use {spell:1293241}",
+            var = "Use Summon Hawk",
             section = "rotation",
             spell = "summon_hawk",
             name = "Use {spell:1293241}",
@@ -43,7 +43,7 @@ return {
         },
         {
             key = "use_arcane_shot",
-            var = "Use {spell:3044}",
+            var = "Use Arcane Shot",
             section = "rotation",
             spell = "arcane_shot",
             name = "Use {spell:3044}",

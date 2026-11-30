@@ -12,7 +12,7 @@ return {
             key = "sunder_armor",
             values = { "none", "help", "maintain" },
             labels = { none = "None", help = "Help", maintain = "Maintain" },
-            shows = { ["{spell:7386}"] = { "help", "maintain" }, ["Sunder Armor: Refresh"] = { "maintain" } },
+            shows = { ["Sunder Armor"] = { "help", "maintain" }, ["Sunder Armor: Refresh"] = { "maintain" } },
             spell = "sunder_armor",
             section = "rotation",
             name = "{spell:7386}",
@@ -20,7 +20,7 @@ return {
         },
         {
             key = "overpower_weaving",
-            shows = { ["{spell:7384} Weaving"] = true },
+            shows = { ["Overpower Weaving"] = true },
             spell = "overpower",
             section = "rotation",
             name = "{spell:7384} Weaving",
