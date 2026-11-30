@@ -180,6 +180,20 @@ describe("the settings store's migration matrix", function()
         end
     )
 
+    it(
+        "(e2) an id-less import over a built-in's name is a custom priority: the built-in's values go (today's rule)",
+        function()
+            local H, p = boot({})
+            local sp = p.specs[ARMS]
+            assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_recklessness", true))
+            local copy = deepcopy(p.packs[ww.PACK])
+            copy.builtIn, copy.id = false, nil
+            H.ns.ImportPack(ww.PACK, copy)
+            assert.are.equal("custom-arms-wowsims-com", H.ns.PackID(ww.PACK)) -- a built-in's id is never an import's
+            assert.is_nil(rawget(sp.packSettings, ARMS_ID))
+        end
+    )
+
     it("(f) a retired built-in's values go to its successor by id, with or without values of its own", function()
         local H, p = boot({})
         local hk, sp = H.Hekili, p.specs[ARMS]
