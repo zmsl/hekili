@@ -130,52 +130,55 @@ describe("the UI kit controls, headless", function()
         assert.are.same({}, H.errors)
     end)
 
-    it("shows a disabled toggle's or choice's tooltip over its box and drop-down too, and clears that on release", function()
-        local lines = {}
-        rawset(H.env.GameTooltip, "AddLine", function(_, t)
-            lines[#lines + 1] = t
-        end)
-        -- the client: a disabled Button fires no OnEnter unless SetMotionScriptsWhileDisabled(true) (S9F M1)
-        local function track(b)
-            local st = { enabled = true, motion = false }
-            rawset(b, "Disable", function()
-                st.enabled = false
+    it(
+        "shows a disabled toggle's or choice's tooltip over its box and drop-down too, and clears that on release",
+        function()
+            local lines = {}
+            rawset(H.env.GameTooltip, "AddLine", function(_, t)
+                lines[#lines + 1] = t
             end)
-            rawset(b, "Enable", function()
-                st.enabled = true
-            end)
-            rawset(b, "SetMotionScriptsWhileDisabled", function(_, v)
-                st.motion = v and true or false
-            end)
-            st.enter = function()
-                if st.enabled or st.motion then
-                    b:GetScript("OnEnter")(b)
+            -- the client: a disabled Button fires no OnEnter unless SetMotionScriptsWhileDisabled(true) (S9F M1)
+            local function track(b)
+                local st = { enabled = true, motion = false }
+                rawset(b, "Disable", function()
+                    st.enabled = false
+                end)
+                rawset(b, "Enable", function()
+                    st.enabled = true
+                end)
+                rawset(b, "SetMotionScriptsWhileDisabled", function(_, v)
+                    st.motion = v and true or false
+                end)
+                st.enter = function()
+                    if st.enabled or st.motion then
+                        b:GetScript("OnEnter")(b)
+                    end
+                end
+                return st
+            end
+            for _, kind in ipairs({ "HekiliKitToggle", "HekiliKitChoice" }) do
+                local f = AceGUI:Create(kind)
+                local sts = {}
+                for _, b in ipairs(kind == "HekiliKitToggle" and { f.cb.frame } or { f.dd.button, f.dd.button_cover }) do
+                    sts[#sts + 1] = track(b)
+                end
+                f:SetLabel("x")
+                f:SetTooltip(nil, "Select a priority to change this setting.")
+                f:SetDisabled(true)
+                for _, st in ipairs(sts) do
+                    lines = {}
+                    st.enter()
+                    assert.are.same({ "Select a priority to change this setting." }, lines)
+                end
+                AceGUI:Release(f)
+                for _, st in ipairs(sts) do
+                    assert.is_false(st.motion) -- pooled: AceConfigDialog's own disabled widget stays stock
                 end
             end
-            return st
+            assert.are.same({}, H.errors)
+            rawset(H.env.GameTooltip, "AddLine", nil)
         end
-        for _, kind in ipairs({ "HekiliKitToggle", "HekiliKitChoice" }) do
-            local f = AceGUI:Create(kind)
-            local sts = {}
-            for _, b in ipairs(kind == "HekiliKitToggle" and { f.cb.frame } or { f.dd.button, f.dd.button_cover }) do
-                sts[#sts + 1] = track(b)
-            end
-            f:SetLabel("x")
-            f:SetTooltip(nil, "Select a priority to change this setting.")
-            f:SetDisabled(true)
-            for _, st in ipairs(sts) do
-                lines = {}
-                st.enter()
-                assert.are.same({ "Select a priority to change this setting." }, lines)
-            end
-            AceGUI:Release(f)
-            for _, st in ipairs(sts) do
-                assert.is_false(st.motion) -- pooled: AceConfigDialog's own disabled widget stays stock
-            end
-        end
-        assert.are.same({}, H.errors)
-        rawset(H.env.GameTooltip, "AddLine", nil)
-    end)
+    )
 
     it("resets every field when a control comes back from the pool", function()
         local f = AceGUI:Create("HekiliKitToggle")

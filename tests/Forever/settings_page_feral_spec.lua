@@ -214,6 +214,10 @@ describe("Feral's settings page (headless)", function()
         assert.is_truthy(
             field(page, "behind").tipFooter:find(H.ns.L["Select a priority to change this setting."], 1, true)
         )
+        sp.package = "Gone" -- a deleted priority: PackID nil, so the store refuses as for "(none)"
+        H.Hekili:SettingsChanged()
+        check(true)
+        assert.is_true(field(page, "behind").disabled)
         sp.package = "Feral (wowsims.com)"
         H.Hekili:SettingsChanged()
         check(false)

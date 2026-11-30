@@ -325,27 +325,31 @@ describe("the settings page controllers", function()
             end
             walk(tree)
             local note = L["Select a priority to change this setting."]
-            for _, k in ipairs({ "behind", "maintain_demoralizing_roar", "frenzied_regeneration_health" }) do
+            for _, k in ipairs({ "behind", "maintain_demoralizing_roar" }) do
                 assert.is_true(byKey[k].disabled, k)
-                assert.are.equal(
-                    "Default |cffffd100(" .. (k == "frenzied_regeneration_health" and "25" or "off") .. ")|r\n" .. note,
-                    byKey[k].footer
-                )
+                assert.are.equal("Default |cffffd100(off)|r\n" .. note, byKey[k].footer)
             end
             for _, k in ipairs({ "potion", "healthstone_health", "package", "disabled" }) do
                 assert.is_nil(byKey[k].disabled, k)
             end
-            -- a common field keeps its changed marker (the Default line only); a selected priority enables them again
+            -- a common field (a class defensive threshold, as in the game: HealthOption) stays enabled and keeps its
+            -- changed marker (the Default line only); a selected priority enables the rest again
             local e = entries()
             for _, x in ipairs(e) do
-                if x.name == "barkskin_cat_health" then
+                if x.name == "barkskin_cat_health" or x.name == "frenzied_regeneration_health" then
                     x.common = true
                 end
             end
             none.entries = e
-            local bark = P.View(none, st).children[3].children[2]
+            byKey = {}
+            local view = P.View(none, st)
+            walk(view)
+            local bark = view.children[3].children[2]
             assert.are.equal("barkskin_cat_health", bark.key)
             assert.is_nil(bark.disabled)
+            assert.is_nil(byKey.frenzied_regeneration_health.disabled)
+            assert.are.equal("Default |cffffd100(25)|r", byKey.frenzied_regeneration_health.footer)
+            assert.is_true(byKey.behind.disabled)
             assert.are.equal("Default |cffffd100(50)|r", bark.changed)
             none.packExists = true
             local behind = byKey.behind
