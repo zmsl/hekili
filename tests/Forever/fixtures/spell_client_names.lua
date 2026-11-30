@@ -451,4 +451,20 @@ return {
         itIT = "Mind Flay",
         zhCN = "精神鞭笞",
     },
+    [20271] = {
+        enUS = "Judgement",
+        deDE = "Richturteil",
+        esES = "Sentencia",
+        frFR = "Jugement",
+        itIT = "Judgement",
+        zhCN = "审判",
+    },
+    [1311606] = {
+        enUS = "Holy Shock",
+        deDE = "Heiliger Schock",
+        esES = "Choque Sagrado",
+        frFR = "Horion sacré",
+        itIT = "Holy Shock",
+        zhCN = "神圣震击",
+    },
 }

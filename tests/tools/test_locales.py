@@ -197,6 +197,9 @@ class Sinks(unittest.TestCase):
     def test_no_letters_codes_only_and_verbatim(self):
         self.assertEqual(self.hits('t:AddLine( " " ) x = { name = "|cFFFFD100%s|r: %d" } y = { name = "|T136243:0|t" }'), [])
         self.assertEqual(self.hits('x = { name = "Hekili Forever" } -- l10n: verbatim'), [])
+        # a token alone is the client's own name and icon, no text of ours; a token with words is text
+        self.assertEqual(self.hits('x = { name = "{spell:99}", desc = "{item:5}" }'), [])
+        self.assertEqual(self.hits('x = { name = "Maintain {spell:99}" }'), ["field name"])
         self.assertEqual(self.hits('-- x = { name = "Commented" }\ns = [[ t:AddLine( "in a string" ) ]]'), [])
 
     def test_skipped_files(self):

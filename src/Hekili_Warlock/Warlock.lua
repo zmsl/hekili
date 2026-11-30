@@ -1547,9 +1547,9 @@ spec:RegisterSetting("assigned_curse", "elements", {
     name = L["Assigned Curse"],
     desc = L["The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none."],
     values = { -- a curse's entry is its token: the kit draws the client's own icon and name
-        elements = "{spell:440892}", -- l10n: verbatim
-        recklessness = "{spell:704}", -- l10n: verbatim
-        weakness = "{spell:702}", -- l10n: verbatim
+        elements = "{spell:440892}",
+        recklessness = "{spell:704}",
+        weakness = "{spell:702}",
         nocurse = L["No Curse"],
     },
     width = "full",

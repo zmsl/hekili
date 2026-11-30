@@ -1399,14 +1399,9 @@ spec:RegisterSetting("delay_major_cds", 0, {
 }, "retribution")
 spec:RegisterSetting("assigned_judgement", "none", {
     type = "select",
-    name = L["Assigned Judgement"],
-    desc = L["The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal."],
-    values = {
-        none = L["None"],
-        crusader = L["Seal of the Crusader"],
-        light = L["Seal of Light"],
-        wisdom = L["Seal of Wisdom"],
-    },
+    name = L["Assigned {spell:20271}"],
+    desc = L["The {spell:20271} your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal."],
+    values = { none = L["None"], crusader = "{spell:21082}", light = "{spell:20165}", wisdom = "{spell:20166}" },
     sorting = { "none", "crusader", "light", "wisdom" },
     spells = { crusader = "seal_of_the_crusader", light = "seal_of_light", wisdom = "seal_of_wisdom" },
     width = "full",
@@ -1417,12 +1412,12 @@ spec:RegisterSetting("assigned_aura", "retribution", {
     name = L["Assigned Aura"],
     desc = L["The aura you turn on before the pull."],
     values = {
-        retribution = L["Retribution Aura"],
-        devotion = L["Devotion Aura"],
-        concentration = L["Concentration Aura"],
-        fire_resistance = L["Fire Resistance Aura"],
-        frost_resistance = L["Frost Resistance Aura"],
-        shadow_resistance = L["Shadow Resistance Aura"],
+        retribution = "{spell:7294}",
+        devotion = "{spell:465}",
+        concentration = "{spell:19746}",
+        fire_resistance = "{spell:19891}",
+        frost_resistance = "{spell:19888}",
+        shadow_resistance = "{spell:19876}",
     },
     sorting = {
         "retribution",
@@ -1446,8 +1441,8 @@ spec:RegisterSetting("assigned_aura", "retribution", {
 spec:RegisterSetting("seal", "both", {
     type = "select",
     name = L["Seal"],
-    desc = L["Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Seal of Command (Holy Shock keeps Seal of Righteousness). With Unsealed Wrath, Retribution twists both whichever you pick."],
-    values = { command = L["Seal of Command"], righteousness = L["Seal of Righteousness"], both = L["Both"] },
+    desc = L["Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With Unsealed Wrath, Retribution twists both whichever you pick."],
+    values = { command = "{spell:20375}", righteousness = "{spell:20154}", both = L["Both"] },
     sorting = { "command", "righteousness", "both" },
     spells = { command = "seal_of_command", righteousness = "seal_of_righteousness" },
     width = "full",

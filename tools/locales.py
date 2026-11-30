@@ -403,7 +403,9 @@ LINT_SKIP = re.compile(
     r"^src/Hekili/Engine/Snapshot\.lua$|^src/Hekili/Game/State/Snapshot\.lua$"
 )
 VERBATIM = "-- l10n: verbatim"
-NOT_TEXT = re.compile(r"\|c[0-9A-Fa-f]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]")
+NOT_TEXT = re.compile(
+    r"\|c[0-9A-Fa-f]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]|\{(?:spell|item):\d+\}"
+)
 
 
 def lua_files():

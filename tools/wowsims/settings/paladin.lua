@@ -31,16 +31,16 @@ return {
             default = "none",
             labels = {
                 none = "None",
-                crusader = "Seal of the Crusader",
-                light = "Seal of Light",
-                wisdom = "Seal of Wisdom",
+                crusader = "{spell:21082}",
+                light = "{spell:20165}",
+                wisdom = "{spell:20166}",
             },
             spells = { crusader = "seal_of_the_crusader", light = "seal_of_light", wisdom = "seal_of_wisdom" },
             reads = { ["Has assigned judgement"] = { "crusader", "light", "wisdom" } },
             casts = { ["Cast assigned judgement"] = { crusader = 20308, light = 20349, wisdom = 20357 } },
             section = "pull",
-            name = "Assigned Judgement",
-            desc = "The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.",
+            name = "Assigned {spell:20271}",
+            desc = "The {spell:20271} your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.",
         },
         {
             key = "assigned_aura",
@@ -53,12 +53,12 @@ return {
                 "shadow_resistance",
             },
             labels = {
-                retribution = "Retribution Aura",
-                devotion = "Devotion Aura",
-                concentration = "Concentration Aura",
-                fire_resistance = "Fire Resistance Aura",
-                frost_resistance = "Frost Resistance Aura",
-                shadow_resistance = "Shadow Resistance Aura",
+                retribution = "{spell:7294}",
+                devotion = "{spell:465}",
+                concentration = "{spell:19746}",
+                fire_resistance = "{spell:19891}",
+                frost_resistance = "{spell:19888}",
+                shadow_resistance = "{spell:19876}",
             },
             spells = {
                 retribution = "retribution_aura",
@@ -85,7 +85,7 @@ return {
         {
             key = "seal",
             values = { "command", "righteousness", "both" },
-            labels = { command = "Seal of Command", righteousness = "Seal of Righteousness", both = "Both" },
+            labels = { command = "{spell:20375}", righteousness = "{spell:20154}", both = "Both" },
             spells = { command = "seal_of_command", righteousness = "seal_of_righteousness" },
             -- wowsims spec.ts:157-158 also sets each Use with Unsealed Wrath (1310735, the kit's twist_of_light); not
             -- mapped (SET-D3 M2): the longer seal term is hoisted into a pure variable in Holy Shock, which moves its
@@ -96,7 +96,7 @@ return {
             },
             section = "seals",
             name = "Seal",
-            desc = "Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Seal of Command (Holy Shock keeps Seal of Righteousness). With Unsealed Wrath, Retribution twists both whichever you pick.",
+            desc = "Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With Unsealed Wrath, Retribution twists both whichever you pick.",
         },
     },
 }

@@ -133,7 +133,11 @@ local function table_(o, name, entries)
     o[#o + 1] = "    },"
 end
 
+-- a string that is only a kit token ({spell:id}) is the client's own name: no L[], no translation
 local function L(s)
+    if s:match("^{%a+:%d+}$") then
+        return ("%q"):format(s)
+    end
     return "L[" .. ("%q"):format(s) .. "]"
 end
 
