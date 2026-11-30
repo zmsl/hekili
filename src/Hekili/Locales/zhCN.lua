@@ -439,7 +439,7 @@ L["If set above zero, the addon will only allow %s to be recommended via [Use It
 L["If set above zero, the addon will only allow %s to be recommended via [Use Items] if there are this many detected enemies (or fewer).\nSet to zero to ignore."] = "如果设为大于零，只有在检测到的敌人数量不超过此数值时，插件才会允许通过[使用物品]推荐%s。\n设为零则忽略。"
 L["The Cooldown Manager is not available: %s"] = "冷却管理器不可用：%s"
 L["The Cooldown Manager is not available."] = "冷却管理器不可用。"
-L["On a bar: Hekili reads when it is up, and its stacks from Tracked Buffs and Tracked Bars."] = "在计时条上：Hekili 从“追踪的增益效果”和“追踪的状态栏”中读取它何时生效及其层数。"
+L["On a bar: Hekili reads when it is up, and its stacks from Tracked Buffs and Tracked Bars."] = "在状态栏上：Hekili 从“追踪的增益效果”和“追踪的状态栏”中读取它何时生效及其层数。"
 L["Not on a bar: Hekili estimates it. Show it in the game's Cooldown Settings, or let Hekili arrange the Cooldown Manager."] = "不在计时条上：Hekili 会估算它。请在游戏的冷却设置中显示它，或让 Hekili 来布置冷却管理器。"
 L["The Hekili layout is written and your own layout is saved. Reload to switch to it."] = "Hekili 布局已写入，你自己的布局已保存。重载界面即可切换到该布局。"
 L["Checking the Hekili layout after the reload."] = "重载后正在检查 Hekili 布局。"

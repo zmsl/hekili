@@ -451,7 +451,7 @@ L["Hekili stopped managing your Cooldown Manager because the Hekili layout no lo
 L["The Cooldown Manager is turned off, so Hekili has to estimate your auras. Turn it on in the game options for better recommendations."] = "Il Gestore dei cooldown è disattivato, quindi Hekili deve stimare le tue aure. Attivalo nelle opzioni di gioco per raccomandazioni migliori."
 L["The Hekili layout did not take after the reload, so your own layout is still in use. To try again, open /hekili > Cooldown Manager."] = "Il layout Hekili non si è applicato dopo il ricaricamento, quindi è ancora in uso il tuo layout. Per riprovare, apri /hekili > Gestore dei cooldown."
 L["The restore did not take: the Hekili layout is back after the reload. To try again, open /hekili > Cooldown Manager and click Restore."] = "Il ripristino non si è applicato: dopo il ricaricamento il layout Hekili è tornato. Per riprovare, apri /hekili > Gestore dei cooldown e fai clic su Ripristina."
-L["Not in combat: try again after combat."] = "Non in combattimento: riprova dopo il combattimento."
+L["Not in combat: try again after combat."] = "Non disponibile in combattimento: riprova dopo il combattimento."
 L["No free layout slot (5 of 5 used): delete one in the game's Cooldown Settings, then try again."] = "Nessuno spazio libero per i layout (5 su 5 usati): eliminane uno nelle Impostazioni del tempo di recupero del gioco, poi riprova."
 L["Turn on the Cooldown Manager in the game options first."] = "Prima attiva il Gestore dei cooldown nelle opzioni di gioco."
 L["The Cooldown Manager offers none of the auras Hekili reads for this priority: nothing to arrange."] = "Il Gestore dei cooldown non offre nessuna delle aure che Hekili legge per questa priorità: niente da organizzare."
