@@ -1326,6 +1326,7 @@ local newModifiers = {
 
     sync = 'string', -- should be an ability's name.
     cycle_aura = 'string', -- a swap line's key aura, not its ability's own (lane FMT; State.SetupCycle)
+    -- shortcut: a queued cast's resolve keys SetupCycle on the ability's own aura, not the line's cycle_aura; upgrade when a cycle_aura line uses an ability that carries its own aura
     action_name = 'string',
     buff_name = 'string',
     list_name = 'string',

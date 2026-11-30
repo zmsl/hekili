@@ -23,7 +23,7 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | `cycle_targets` | 1 | Checks the other enemies and shows a target swap when the line suits another target better ([Target swaps](#target-swaps)) | **Cycle Targets** |
 | `max_cycle_targets` | Number | The most targets `cycle_targets` checks | **Max Cycle Targets** |
 | `other_target` | 1 | The line is for another enemy only, never the current target: it is shown only while another counted enemy lacks the ability's debuff | none |
-| `cycle_aura` | an aura | The swap is keyed on this aura instead of the ability's own: a line with `other_target=1` is shown only while the current target carries the aura and another counted enemy lacks it | the ability's own |
+| `cycle_aura` | Aura key | The swap is keyed on this aura instead of the ability's own (the default): a line with `other_target=1` is shown only while the current target carries the aura and another counted enemy lacks it | none |
 | `buff_name` | Aura key | The aura `cancel_buff` removes | **Buff Name** |
 | `sec` | Seconds, or an expression | How long a `wait` line waits (0.5 when not given) | **Seconds** |
 | `for_next` | 1 | `pool_resource` delays the walk for the next line ([Pooling](#pooling)) | Pool for Next Entry (*ability*) |

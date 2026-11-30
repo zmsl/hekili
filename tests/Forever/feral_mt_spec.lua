@@ -3,7 +3,7 @@
 -- the same world with it off (single-target play). The world: 2-4 mobs whose lives a group's damage sets (trash dying
 -- in ~20 s, 30 s+ and mixed), combo points on one mob (world.lua W.comboMove; the observer answers GetComboPoints per
 -- mob), the driver pressing a swapped icon on the first live mob whose truth lacks the line's key aura and STAYING there
--- (loop.lua o.stayCycle). Record-only: printed rows, never floors.
+-- (loop.lua o.stayCycle). Record-only: printed rows, never floors; the recording is tagged #bench (opt-in).
 -- The damage is a MODEL scored after the run, the same for both arms (the loop world's own hit amounts are UNMEASURED
 -- and it deals no bleed ticks): wowsims's per-cast averages at the pin ab0f00e4fc (fmt-research.md section 2, two mobs,
 -- 180 s, single target: Shred 96 dps over 37.1 casts, Rip 159 dps over 13.2, Rake ~88 dps over 18.6, autos 100 dps),
@@ -197,14 +197,20 @@ local WORLDS = {
     { "mixed 90+30+20+20", { 90, 30, 20, 20 } },
 }
 
-describe("Feral bleed spread on several enemies (lane FMT, record-only) #druid", function()
-    it("one mob: no swap icon ever; the toggle off: none either", function()
+describe("Feral bleed spread on several enemies: the cheap properties (lane FMT) #druid", function()
+    it("one mob: no swap icon ever; the toggle off: none either; no library: none", function()
         local one = world({ 30 }, "fmt-on", 1)
         assert.are.equal(0, one.cycleShown)
         local off = world({ 30, 30 }, "fmt-off", 1)
         assert.are.equal(0, off.cycleShown)
+        local nolib = world({ 20, 20, 20 }, "fmt-on", 1)
+        assert.are.equal(0, nolib.cycleShown)
+        assert.are.equal(0, nolib.badShown)
     end)
+end)
 
+-- the long recording (about 6 minutes on LuaJIT): opt-in, `busted --tags=bench tests/Forever/feral_mt_spec.lua`
+describe("Feral bleed spread on several enemies: the recorded worlds (lane FMT, record-only) #bench", function()
     for _, lib in ipairs({ "", "-ttd" }) do
         it("swaps only at 0 combo points; gains and flicker against single-target play (" .. lib .. ")", function()
             local FIGHTS = tonumber(os.getenv("FMT_FIGHTS")) or 2
