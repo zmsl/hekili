@@ -364,7 +364,8 @@ describe("the pack field registry", function()
     -- dodge's or a swing's), exactly, with the shared weapon procs every class carries. The evidence per aura is the
     -- pack's own comment beside it (l451-report.md §1), or the wowsims pin's proc trigger it names (fix round, I1; and at
     -- integration, review r2-m1, expose_prey and divine_aegis), or the proc the pin's spell text states (starfire_stun,
-    -- aftermath, blessed_recovery, focused_casting; not blackout, whose record is the talent passive 15326).
+    -- aftermath, blessed_recovery, focused_casting, and at stage 11 blackout: its record's shape, talent id first, is
+    -- ledger L2079's, apart from the declaration).
     it("L451: every shipped pack declares `reapplies` on exactly its own procs", function()
         local SHARED = { "thunderfury", "revelation_1248808", "revelation_1323377", "revelation_1323400" }
         SHARED[#SHARED + 1], SHARED[#SHARED + 2] = "revelation_1323410", "revelation_1323419"
@@ -405,6 +406,7 @@ describe("the pack field registry", function()
                 "vindication",
             },
             PRIEST = {
+                "blackout",
                 "blessed_recovery",
                 "dark_inspiration",
                 "divine_aegis",

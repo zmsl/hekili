@@ -428,7 +428,8 @@ spec:RegisterAuras({
     -- L451: wowsims ab0f00e4fc talents_holy.go applyInspiration: a crit heal
     inspiration = { id = 14892, copy = { 14893 }, duration = 15, max_stack = 1, reapplies = true },
     spirit_of_redemption = { id = 20711, copy = { 27827 }, duration = 15, max_stack = 1 },
-    blackout = { id = 15326, copy = { 15269 }, duration = 3600, max_stack = 1 },
+    -- L451: proc per the spell text at the pin (talents_shadow.go applyBlackout: "a 10% chance to stun"); shape: L2079
+    blackout = { id = 15326, copy = { 15269 }, duration = 3600, max_stack = 1, reapplies = true },
     -- Martyrdom's; L451: proc per the spell text at the pin (wowsims ab0f00e4fc talents_discipline.go applyMartyrdom:
     -- "a X% chance to gain Focused Casting ... after being the victim of a ... critical strike")
     focused_casting = { id = 27828, duration = 6, max_stack = 1, reapplies = true },
