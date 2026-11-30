@@ -177,6 +177,27 @@ describe("every settings page fits", function()
                                 if w.kit and w.label and w.oneLine and w.label:GetStringHeight() > 2 * LH then
                                     bad[#bad + 1] = ("%s @%d three lines %q"):format(where, width, w.label:GetText())
                                 end
+                                -- a drop-down shows its longest entry whole: its text area is 36 narrower than it
+                                -- (the stock text is anchored, so no font string reports it truncated). At the
+                                -- narrowest width only a drop-down that already has its whole row may fall short (the
+                                -- header's Priority beside its spyglass, a card's under its label): the page's width,
+                                -- not the layout, cuts it (listed for the owner in the lane's report)
+                                local whole = width == WIDTHS[1]
+                                    and w.type == "HekiliKitChoice"
+                                    and (w:Bare() or not w.oneLine)
+                                if
+                                    w.type == "HekiliKitChoice"
+                                    and not whole
+                                    and w.dd.frame.width < w:ItemWidth() - 8
+                                then
+                                    bad[#bad + 1] = ("%s @%d drop-down %s %d < %d"):format(
+                                        where,
+                                        width,
+                                        tostring(w.rawLabel),
+                                        w.dd.frame.width,
+                                        w:ItemWidth() - 8
+                                    )
+                                end
                             end
                             assert.is_true(n > 10, where)
                             AceGUI:Release(page)

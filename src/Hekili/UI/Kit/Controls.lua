@@ -988,13 +988,18 @@ register("HekiliKitChoice", function()
             end
             return self.itemW
         end,
+        --- The drop-down's width beside its label: its longest entry whole (the text area is 36 narrower than the
+        --- drop-down), at least CHOICE_MIN; when that does not fit beside the label, the label goes above (SET-G).
+        Ctrl = function(self)
+            return max(CHOICE_MIN, self:ItemWidth() - DD_CHROME + 36)
+        end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
             if self:Bare() then
                 return ROW_H
             end
-            if self:FitsOneLine(avail, CHOICE_MIN) then
-                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, CHOICE_MIN)) + 12)
+            if self:FitsOneLine(avail, self:Ctrl()) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, self:Ctrl())) + 12)
             end
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
@@ -1014,13 +1019,13 @@ register("HekiliKitChoice", function()
             local off = self:EdgeOffset()
             local avail = width - off
             local x, y
-            self.oneLine = self:FitsOneLine(avail, CHOICE_MIN)
+            self.oneLine = self:FitsOneLine(avail, self:Ctrl())
             if self:Bare() then -- no label room (a header row names it): the drop-down takes the whole width
                 self.label:Hide()
                 x, y = off, 0
             elseif self.oneLine then
                 self.label:Show()
-                local lw = self:LabelWidth(avail, CHOICE_MIN)
+                local lw = self:LabelWidth(avail, self:Ctrl())
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
                 x, y = off + lw + GAP, 0

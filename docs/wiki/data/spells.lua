@@ -1,6 +1,26 @@
 -- docs/wiki/data/spells.lua: the client's English names of the spells an option label names (the headless client
 -- answers "Spell <id>"), read by tools/wiki/boot.lua while it builds the options tree.
 return {
+    [17] = "Power Word: Shield",
+    [99] = "Demoralizing Roar",
+    [633] = "Lay on Hands",
+    [642] = "Divine Shield",
+    [768] = "Cat Form",
+    [871] = "Shield Wall",
+    [1160] = "Demoralizing Shout",
     [2825] = "Bloodlust",
+    [5277] = "Evasion",
+    [5487] = "Bear Form",
+    [6343] = "Thunder Clap",
+    [6789] = "Death Coil",
     [10060] = "Power Infusion",
+    [10797] = "Starshards",
+    [11958] = "Ice Block",
+    [12975] = "Last Stand",
+    [13908] = "Desperate Prayer",
+    [19263] = "Deterrence",
+    [20594] = "Stoneform",
+    [22812] = "Barkskin",
+    [22842] = "Frenzied Regeneration",
+    [1299026] = "Shatter Curse",
 }

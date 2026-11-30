@@ -61,19 +61,25 @@ describe("our own text", function()
     for token in pairs(CLASSES) do
         local class = token:sub(1, 1) .. token:sub(2):lower()
         it("names a declared spell only through a placeholder (" .. class .. ")", function()
-            local ids, found, missing = declared(token), {}, {}
-            for _, loc in ipairs(LOCALES) do
+            local ids, found, missing, english = declared(token), {}, {}, {}
+            for _, loc in ipairs(LOCALES) do -- enUS first
                 local src = slurp("src/Hekili_" .. class .. "/Locales/" .. loc .. ".lua") or ""
                 for key, rest in src:gmatch('\nL%["(.-)"%] = ([^\n]*)') do
                     local text = loc == "enUS" and key or rest:match('^"(.*)"$')
+                    -- a translation of an English string that types a name types one too, whatever name it uses
+                    -- (a retail Italian name, a declined German one, an accent the client lacks)
+                    local typed = text ~= nil and loc ~= "enUS" and english[key]
                     for id, akey in pairs(ids) do
                         local n = NAMES[id]
                         if not n then
                             missing[akey] = id
                         elseif text and text:find(n[loc], 1, true) then
-                            found[#found + 1] = loc .. ": " .. key
-                            break
+                            typed = true
                         end
+                    end
+                    if typed then
+                        found[#found + 1] = loc .. ": " .. key
+                        english[key] = english[key] or loc == "enUS"
                     end
                 end
             end
