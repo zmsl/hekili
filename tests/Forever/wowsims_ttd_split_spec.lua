@@ -7,10 +7,11 @@ local PACKS = {
     -- Balance: Innervate's 380 s claim and its X2 known term (`fight_remains_known` counts as a fight term), R20a retired
     ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 0, 3 },
     ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 5, 9 },
-    -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 19 lines a pack
-    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 21 },
-    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 21 },
-    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 21 },
+    -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
+    -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up)
+    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 23 },
+    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 23 },
+    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 23 },
     ["Hekili_Warlock/APLs/Affliction (wowsims.com).simc"] = { 9, 16 },
     ["Hekili_Warlock/APLs/Demonology (wowsims.com).simc"] = { 9, 2 },
     ["Hekili_Warlock/APLs/Destruction (wowsims.com).simc"] = { 12, 2 },
@@ -33,7 +34,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 51 / 140", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 51 / 146", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -58,7 +59,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 51, 140 }, { t, f })
+        assert.are.same({ 51, 146 }, { t, f })
     end)
 end)
 
