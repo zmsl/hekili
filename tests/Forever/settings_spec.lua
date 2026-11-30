@@ -529,6 +529,7 @@ describe("a setting's registry fields", function()
         refused("t1", { a = 1 }, { type = "toggle", name = "T" }, "the default is a table")
         refused("t2", false, { type = "toggle", name = "T", advanced = "yes" }, "advanced is not a boolean")
         refused("t3", 1, { type = "range", name = "T", unit = "" }, "unit is not a non-empty string")
+        refused("t3s", 1, { type = "range", name = "T", spell = 53 }, "spell is not an ability key")
         refused("t4", 1, { type = "range", name = "T", defaults = 5 }, "defaults is not a table")
         refused(
             "t5",

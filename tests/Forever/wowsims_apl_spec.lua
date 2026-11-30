@@ -422,6 +422,54 @@ describe("the wowsims APL translator", function()
         }, toggles)
     end)
 
+    -- rule 26 (lane SET-D): a declared wowsims constant is read as its setting, bool or number, never folded; the
+    -- header lists it with the request's value as its default, only when an emitted line reads it
+    it("reads a declared constant as its setting (rule 26)", function()
+        local r = {
+            executePhase = "execute_phase",
+            variables = { ["Use Big"] = "use_big", ["Big Energy"] = "big_energy", ["Unread"] = "unread_var" },
+        }
+        local text, omitted, toggles = apl.translate({
+            valueVariables = {
+                { name = "Use Big", value = const("false") },
+                { name = "Big Energy", value = const("40s") },
+                { name = "Unread", value = const("true") },
+            },
+            priorityList = {
+                cast(
+                    200,
+                    AND(
+                        { variableRef = { name = "Use Big" } },
+                        cmp("OpGe", { currentEnergy = {} }, {
+                            variableRef = { name = "Big Energy" },
+                        })
+                    )
+                ),
+                cast(100, NOT({ variableRef = { name = "Use Big" } })),
+            },
+        }, ctx(r))
+        assert.are.equal(
+            "actions=big_hit,if=(settings.use_big&energy.lo>=settings.big_energy)\nactions+=/strike,if=!settings.use_big",
+            text
+        )
+        assert.are.same({}, omitted)
+        assert.are.same({
+            { "big_energy", 40, "wowsims variable: Big Energy" },
+            { "use_big", false, "wowsims variable: Use Big" },
+        }, toggles)
+    end)
+
+    it("refuses a declared variable that is not a constant (rule 26)", function()
+        assert.has_error(function()
+            apl.translate({
+                valueVariables = { { name = "Derived", value = { currentEnergy = {} } } },
+                priorityList = {
+                    cast(100, cmp("OpGe", { currentEnergy = {} }, { variableRef = { name = "Derived" } })),
+                },
+            }, ctx({ variables = { Derived = "derived" } }))
+        end)
+    end)
+
     it("orders the prepull by doAtValue, earliest first, ties in the APL's order, with no prepull_at", function()
         local function at(id, v, cond)
             local e = cast(id, cond)

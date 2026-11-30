@@ -2370,7 +2370,7 @@ local behind = {
     desc = L["Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free."],
     width = "full",
 }
-spec:RegisterSetting("behind", false, behind, "feral", "balance")
+spec:RegisterSetting("behind", false, behind, "feral") -- (lane SET-D) not Balance: no Balance line reads it
 -- (L1808) Barkskin outside Bear Form, 50% (the review's value; the owner: "barkskin is available in all forms", so no
 -- line is gated on a form): Balance's own line reads barkskin_health (any form), Feral's own list barkskin_cat_health
 -- (every form but Bear, where the imported Guardian line reads barkskin_health: one line a form, never two), each on
@@ -2384,6 +2384,7 @@ spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "c
 local roar = {
     type = "toggle",
     name = L["Maintain Demoralizing Roar"],
+    spell = "demoralizing_roar", -- the label's icon + name
     desc = L["Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "Lacerate). Off: the priority never shows it, and Berserk no longer waits for it."],
     width = "full",
 }

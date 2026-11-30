@@ -667,6 +667,7 @@ function M.context(set, r, log, player, encounter, tank)
         levelingFirst = r.levelingFirst or {},
         extra = r.extra or {},
         settings = r.settings or {},
+        variables = r.variables or {}, -- rule 26: { [wowsims constant's name] = setting key }
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
@@ -1035,6 +1036,8 @@ local function folded(c, n)
     local k, v = next(n)
     if k == "const" then
         return tonumber((const(v.val)))
+    elseif k == "variableRef" and c.settingVars[v.name] then -- rule 26: a setting is no build-time number
+        error(("rule 26: %s is a setting, read where the build needs a number (a pre-pull time)"):format(v.name), 0)
     elseif k == "variableRef" then
         return c.vars[v.name] and folded(c, c.vars[v.name])
     elseif k == "spellCastTime" then
@@ -1446,6 +1449,8 @@ local function value(c, n, pct)
             c.known[M.KNOWN[k]] = true
         end
         return k == "remainingTime" and remaining(c) or M.VALUES[k], false
+    elseif k == "variableRef" and c.settingVars[v.name] then -- rule 26
+        return "settings." .. c.settingVars[v.name], false
     elseif k == "variableRef" then
         local n0, outer = c.movedN or 0, c.varName
         c.varName = v.name
@@ -2000,6 +2005,8 @@ local function bool(c, n)
             x = "(" .. x .. ")"
         end
         return "(window." .. w .. ".up&window." .. w .. ".elapsed" .. op .. x .. ")", nil, u
+    elseif k == "variableRef" and c.settingVars[v.name] then -- rule 26
+        return "settings." .. c.settingVars[v.name], nil, false
     elseif k == "variableRef" then
         local n0, outer = c.movedN or 0, c.varName
         c.varName = v.name
@@ -3407,9 +3414,30 @@ function M.translate(rotation, c)
     c.seqSize = {} -- rules 14, 14b (recipe `sequences`): [name] = its member count, the lines joined into its line
     c.conditioned = {} -- rule 7: the recipe's condition keys a line took
     c.keyUsed = {} -- CN12: "<field>:<key>" of each recipe guard, requires and windowVars key a line took
+    c.settingVars = {} -- rule 26: { [variable name] = setting key }, of the constants the class declares
     for _, v in ipairs(rotation.valueVariables or {}) do
         c.vars[v.name] = v.value
     end
+    local declared = {}
+    for name, key in pairs(c.variables) do
+        local n = c.vars[name]
+        if n then
+            if not (n.const and n.const.val) then
+                error(("rule 26: %s (setting %s) is not a constant"):format(name, key), 0)
+            end
+            c.settingVars[name] = key
+            local raw, v = n.const.val, nil
+            if raw == "true" or raw == "false" then
+                v = raw == "true"
+            else
+                v = tonumber((const(raw))) or error(("rule 26: %s is not a boolean or a number"):format(name), 0)
+            end
+            declared[#declared + 1] = { key, v, "wowsims variable: " .. name }
+        end
+    end
+    table.sort(declared, function(a, b)
+        return a[1] < b[1]
+    end)
     -- the IDs the APL casts itself (wowsims takes them out of its automatic cooldowns: rule 13). L1246: the keys only
     -- the priority list and the groups cast (sim/core/apl.go allAPLActions: not a pre-pull cast; a sequence's members
     -- too); a sequence whose condition tests `spellIsKnown` is pruned where one is unknown (apl_action.go
@@ -3528,6 +3556,9 @@ function M.translate(rotation, c)
             c.toggles[g.name] = "wowsims_" .. M.snake((g.name:gsub(" ON/OFF$", "")))
             toggles[#toggles + 1] = { c.toggles[g.name], shown[g.name] == true, "wowsims ON/OFF group" }
         end
+    end
+    for _, d in ipairs(declared) do
+        toggles[#toggles + 1] = d
     end
     local own = {}
     for key in pairs(c.settings) do
@@ -3990,6 +4021,7 @@ end
 function M.render(spec, ex)
     local json = require("dkjson")
     local r = ex.recipe(spec)
+    r.variables = r.variables or require("tools.wowsims.settings").variables(r.class) -- rule 26
     local f = assert(io.open(ex.OUT .. spec .. ".json", "rb"))
     local req = json.decode(f:read("*a"))
     f:close()

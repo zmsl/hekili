@@ -1,0 +1,112 @@
+-- tests/Forever/settings_generated_spec.lua (lane SET-D): the wowsims settings generator's checks, beside the default
+-- check (settings_check_spec: each header's default equals the registered one). For every class with a declaration
+-- (tools/wowsims/settings/<class>.lua): its class file's generated block is the generator's output (no hand edit, no
+-- stale block); every declared setting is read by an emitted line (a pack header names it); a range's every default
+-- sits in [min, max] on a step, and a range never starts at 0 or below (no setting may become a divisor of 0); the
+-- player text never names packs, gates, the harness, wowsims, re-pins or lines; `spell` names an ability of the class
+-- or the shared content.
+local G = require("tools.wowsims.settings")
+
+local CLASSES = {}
+for _, class in ipairs({ "druid", "hunter", "mage", "paladin", "priest", "rogue", "shaman", "warlock", "warrior" }) do
+    if G.declaration(class) then
+        CLASSES[#CLASSES + 1] = class
+    end
+end
+
+local function slurp(path)
+    local f = assert(io.open(path, "rb"))
+    local s = f:read("*a")
+    f:close()
+    return s
+end
+
+local WORDS = { "pack", "packs", "gate", "gates", "harness", "wowsims", "re%-pin", "line", "lines" }
+
+local function badWords(s)
+    local out = {}
+    for _, w in ipairs(WORDS) do
+        if s:lower():find("%f[%w%-]" .. w .. "%f[^%w%-]") then
+            out[#out + 1] = w
+        end
+    end
+    return out
+end
+
+describe("the wowsims settings generator", function()
+    it("has a declaration to check", function()
+        assert.is_true(#CLASSES > 0)
+    end)
+
+    for _, class in ipairs(CLASSES) do
+        local C = class:sub(1, 1):upper() .. class:sub(2)
+        local d = G.declaration(class)
+
+        it("matches the class file's generated block (" .. class .. ")", function()
+            local src = slurp("src/Hekili_" .. C .. "/" .. C .. ".lua")
+            local s = assert(src:find(G.BEGIN:format(class), 1, true), "no generated block")
+            local _, e = assert(src:find(G.END, s, true))
+            assert.are.equal(G.block(class), src:sub(s, e))
+        end)
+
+        it("declares only settings an emitted line reads, each default in range (" .. class .. ")", function()
+            local packs = G.packs(class)
+            local hits = {}
+            for _, st in ipairs(d.settings) do
+                local read = false
+                for _, p in ipairs(packs) do
+                    local v = p.headers[st.key]
+                    if v ~= nil then
+                        read = true
+                        if type(v) == "number" then
+                            if not (st.min and st.max and st.step) then
+                                hits[#hits + 1] = st.key .. ": a number with no min, max or step"
+                            elseif st.min <= 0 then
+                                hits[#hits + 1] = st.key .. ": min " .. st.min .. " (a divisor could reach 0)"
+                            elseif v < st.min or v > st.max or math.abs((v - st.min) / st.step % 1) > 1e-9 then
+                                hits[#hits + 1] = p.name .. ": " .. st.key .. " default " .. v .. " off its range"
+                            end
+                        end
+                    end
+                end
+                if not read then
+                    hits[#hits + 1] = st.key .. ": no priority reads it"
+                end
+            end
+            assert.are.same({}, hits)
+        end)
+
+        it("writes player text only, and names real abilities (" .. class .. ")", function()
+            local src = slurp("src/Hekili_" .. C .. "/" .. C .. ".lua")
+            local shared = io.popen("cat src/Hekili_Shared/Shared/*.lua"):read("*a")
+            local hits = {}
+            local function text(where, s)
+                for _, w in ipairs(badWords(s or "")) do
+                    hits[#hits + 1] = where .. ": says " .. w
+                end
+            end
+            for id, sec in pairs(d.sections or {}) do
+                text("section " .. id, sec.name)
+                text("section " .. id, sec.desc)
+            end
+            for _, st in ipairs(d.settings) do
+                text(st.key, st.name)
+                text(st.key, st.desc)
+                text(st.key, st.unit)
+                if st.spell then
+                    local pat = "\n%s+" .. st.spell .. " = {"
+                    if not (src:find(pat) or shared:find(pat)) then
+                        hits[#hits + 1] = st.key .. ": spell " .. st.spell .. " is no ability of the class"
+                    end
+                end
+            end
+            table.sort(hits)
+            assert.are.same({}, hits)
+        end)
+    end
+
+    it("finds the forbidden words as words", function()
+        assert.are.same({ "pack", "harness" }, badWords("A Pack for the harness"))
+        assert.are.same({}, badWords("Backpack, packed, outlines, gateway"))
+    end)
+end)

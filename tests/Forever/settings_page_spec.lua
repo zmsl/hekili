@@ -43,6 +43,7 @@ local function entries()
     return {
         {
             name = "healthstone_health",
+            spell = "healthstone",
             default = 30,
             info = {
                 type = "range",
@@ -58,6 +59,7 @@ local function entries()
         { name = "behind", default = false, info = { type = "toggle", name = "Always Behind", desc = "Behind tip" } },
         {
             name = "barkskin_cat_health",
+            spell = "barkskin",
             default = 50,
             info = {
                 type = "range",
@@ -70,12 +72,14 @@ local function entries()
         },
         {
             name = "maintain_demoralizing_roar",
+            spell = "demoralizing_roar",
             default = false,
             section = SECTION,
             info = { type = "toggle", name = "Maintain Demoralizing Roar", desc = "Roar tip" },
         },
         {
             name = "frenzied_regeneration_health",
+            spell = "frenzied_regeneration",
             default = 25,
             section = SECTION,
             info = {
@@ -160,11 +164,16 @@ local DEFAULTS = {
 }
 
 describe("the settings page controllers", function()
-    it("finds the ability a setting's key names: the longest run of its words that is an ability", function()
-        assert.are.equal(ABILITIES.barkskin, P.AbilityOf("barkskin_cat_health", ABILITIES))
-        assert.are.equal(ABILITIES.demoralizing_roar, P.AbilityOf("maintain_demoralizing_roar", ABILITIES))
-        assert.are.equal(ABILITIES.healthstone, P.AbilityOf("healthstone_health", ABILITIES))
-        assert.is_nil(P.AbilityOf("behind", ABILITIES))
+    -- lane SET-D: the label's icon + name come from the registration's `spell` (an ability key), never the key's words
+    it("marks a label from its registration's spell field, and only from it", function()
+        local e = entries()
+        e[3].spell = nil -- barkskin_cat_health without its field: no icon, though its key names Barkskin
+        e[2].spell = "barkskin" -- a field names the ability even when the key does not
+        e[2].info.name = "Barkskin behind"
+        local s = P.Collect(e, ctx())
+        assert.are.equal("{spell:22812} behind", s[3].label)
+        assert.are.equal("Barkskin (Cat Form): once health is under (%)", s[4].label)
+        assert.is_nil(P.AbilityOf)
     end)
 
     it("collects each registration as a field: kind, label with the spell's icon and name, tooltip, range", function()

@@ -311,7 +311,7 @@ describe("the settings page host (headless)", function()
         assert.is_true(f.args.activeMarker.hidden())
         assert.is_nil(core(H, "balance").args.settingsPage)
         assert.is_nil(core(H, "guardian").args.settingsPage)
-        assert.is_nil(core(H, "balance").plugins.settings.behind.hidden) -- another spec's entries: untouched
+        assert.is_nil(core(H, "balance").plugins.settings.barkskin_health.hidden) -- another spec's entries: untouched
         H.Hekili:EmbedSpecOptions() -- a second build wraps nothing twice
         f = core(H, "feral")
         assert.is_true(f.plugins.settings.behind.hidden())

@@ -10,7 +10,7 @@ local L = ns.L
 local P = ns.SettingsPage or {}
 ns.SettingsPage = P
 
-local format, find, sub, concat, gmatch = string.format, string.find, string.sub, table.concat, string.gmatch
+local format, find, sub, concat = string.format, string.find, string.sub, table.concat
 local type, ipairs, tostring, error = type, ipairs, tostring, error
 
 P.PAGE_WIDTH = 760 -- the page's maximum content width (review L1): cards never stretch across a wide window
@@ -24,24 +24,6 @@ local function call(v)
         return v()
     end
     return v
-end
-
---- The class ability a setting's key names: the longest run of the key's words that is an ability key
---- (barkskin_cat_health: barkskin; maintain_demoralizing_roar: demoralizing_roar), or nil.
---- shortcut: inferred from the key; upgrade to a registration field when the settings generator (lane D) writes one.
-function P.AbilityOf(key, abilities)
-    local parts = {}
-    for w in gmatch(key, "[^_]+") do
-        parts[#parts + 1] = w
-    end
-    for len = #parts, 1, -1 do
-        for i = 1, #parts - len + 1 do
-            local a = abilities[concat(parts, "_", i, i + len - 1)]
-            if a then
-                return a
-            end
-        end
-    end
 end
 
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
@@ -82,7 +64,7 @@ function P.Collect(entries, ctx)
         out[#out + 1] = {
             key = e.name,
             type = kind,
-            label = P.Mark(call(o.name) or e.name, P.AbilityOf(e.name, ctx.abilities)),
+            label = P.Mark(call(o.name) or e.name, e.spell and ctx.abilities[e.spell]), -- the registration's `spell`
             tooltip = call(o.desc),
             min = o.min,
             max = o.max,

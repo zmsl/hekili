@@ -102,6 +102,7 @@ function ns.HealthOption(ability, qualifier)
     end
     return {
         [ns.COMMON_OPTION] = true,
+        spell = ability, -- the label's icon + name (RegisterSetting's `spell`)
         type = "range",
         min = 1,
         max = 100,
