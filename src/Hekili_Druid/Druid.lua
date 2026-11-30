@@ -2441,7 +2441,7 @@ spec:RegisterSetting("rip_target_cp", 4, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
@@ -2454,7 +2454,7 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
@@ -2467,7 +2467,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
@@ -2480,7 +2480,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
@@ -2493,7 +2493,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
@@ -2506,7 +2506,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
@@ -2519,7 +2519,7 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
@@ -2532,7 +2532,7 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
@@ -2545,7 +2545,7 @@ spec:RegisterSetting("bite_energy", 75, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
@@ -2558,7 +2558,7 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
@@ -2571,7 +2571,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
@@ -2583,7 +2583,7 @@ spec:RegisterSetting("builder_energy", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
@@ -2595,7 +2595,7 @@ spec:RegisterSetting("builder_pool_cp", 4, {
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
@@ -2607,7 +2607,7 @@ spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
@@ -2620,7 +2620,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
     section = SETTINGS_SECTIONS.short_fights,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
@@ -2632,7 +2632,7 @@ spec:RegisterSetting("short_fight_length", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.short_fights,
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
@@ -2645,7 +2645,7 @@ spec:RegisterSetting("shifting_power_energy", 53, {
     section = SETTINGS_SECTIONS.energy_cooldowns,
     spell = "shifting_power",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
@@ -2658,7 +2658,7 @@ spec:RegisterSetting("maul_min_rage", 20, {
     section = SETTINGS_SECTIONS.rage,
     spell = "maul",
     advanced = true,
-    unit = L["rage"],
+    unit = "rage",
 }, "guardian")
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
@@ -2671,7 +2671,7 @@ spec:RegisterSetting("rip_target_cp", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
@@ -2684,7 +2684,7 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
@@ -2697,7 +2697,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
@@ -2710,7 +2710,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
@@ -2723,7 +2723,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
@@ -2736,7 +2736,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
@@ -2749,7 +2749,7 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
@@ -2762,7 +2762,7 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
@@ -2775,7 +2775,7 @@ spec:RegisterSetting("bite_energy", 75, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
@@ -2788,7 +2788,7 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
@@ -2801,7 +2801,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
@@ -2813,7 +2813,7 @@ spec:RegisterSetting("builder_energy", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
@@ -2825,7 +2825,7 @@ spec:RegisterSetting("builder_pool_cp", 4, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
@@ -2837,7 +2837,7 @@ spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
@@ -2850,7 +2850,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
@@ -2862,7 +2862,7 @@ spec:RegisterSetting("short_fight_length", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
@@ -2875,7 +2875,7 @@ spec:RegisterSetting("shifting_power_energy", 53, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "shifting_power",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
@@ -2888,7 +2888,7 @@ spec:RegisterSetting("maul_min_rage", 20, {
     section = SETTINGS_SECTIONS.bear_form,
     spell = "maul",
     advanced = true,
-    unit = L["rage"],
+    unit = "rage",
 }, "feral")
 -- END generated settings
 

@@ -748,7 +748,7 @@ register("HekiliKitSlider", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.lo, self.hi, self.step, self.unit, self.value, self.percent = 0, 100, 1, nil, 0, false
+            self.lo, self.hi, self.step, self.value, self.percent = 0, 100, 1, 0, false
             local s = self.slider
             s:SetMinMaxValues(0, 100)
             s:SetValueStep(1)
@@ -783,11 +783,6 @@ register("HekiliKitSlider", function()
             self.slider:SetObeyStepOnDrag(not any)
             self:SetValue(self.value)
         end,
-        --- A suffix after the number ("%", " s").
-        SetUnit = function(self, unit)
-            self.unit = unit
-            self:SetValue(self.value)
-        end,
         SetValue = function(self, v)
             v = K.SnapValue(v, self.lo, self.hi, self.step)
             self.value = v
@@ -800,7 +795,7 @@ register("HekiliKitSlider", function()
             if self.percent then -- the range is a fraction; the box shows a percentage
                 return format("%s%%", floor(v * 10000 + 0.5) / 100)
             end
-            return K.FormatValue(v, self.step, self.unit)
+            return K.FormatValue(v, self.step) -- the number only (owner 11-30); the tooltip says the unit
         end,
         --- AceConfig's isPercent: the value is a fraction shown (and typed) as a percentage.
         SetIsPercent = function(self, percent)

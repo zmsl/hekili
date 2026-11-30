@@ -19,7 +19,6 @@ L["Rotation"] = true
 L["When the priority recommends its spells."] = true
 L["Bane of Doom Minimum Time to Die"] = true
 L["Bane of Doom is cast only on a target with at least this long left to live."] = true
-L["seconds"] = true
 L["Affliction (wowsims.com)"] = true
 L["Demonology (wowsims.com)"] = true
 L["Destruction (wowsims.com)"] = true

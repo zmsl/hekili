@@ -356,18 +356,74 @@ describe("the settings page controllers", function()
         assert.are.equal("Feral Preferences", tree.children[5].title)
     end)
 
+    -- (owner 11-30, in-game "60secon", "Default (60seconds)"): a registration declares a unit KIND; the box shows the
+    -- number only, the tooltip states the unit on its own line after the description, the default line is spaced;
+    -- a power's name is the client's (ctx.powerName: GlobalStrings), the rest the locale's
+    it(
+        "states a setting's unit on its own tooltip line and in the spaced default, a power by the client's name",
+        function()
+            local function range(key, unit, desc)
+                return {
+                    name = key,
+                    default = 5,
+                    unit = unit,
+                    info = { type = "range", min = 0, max = 120, step = 1, name = key, desc = desc },
+                }
+            end
+            local c = ctx()
+            c.entries = {
+                range("delay", "seconds", "Delay tip"),
+                range("pool", "energy", "Pool tip"),
+                range("rage_min", "rage"),
+                range("points", "combo_points", "Points tip"),
+                range("share", "percent", "Share tip"),
+                range("plain", nil, "Plain tip"),
+            }
+            c.powerName = function(k)
+                return k == "energy" and "Energie" or nil -- the client's ENERGY; no RAGE here: the key stands in
+            end
+            local st = store(
+                { delay = 60 },
+                { delay = 60, pool = 50, rage_min = 20, points = 5, share = 40, plain = 3 }
+            )
+            local f = {}
+            for _, x in ipairs(P.Collect(c.entries, c)) do
+                f[x.key] = P.BindField(x, st, c)
+            end
+            assert.are.equal("Delay tip\nEntered in seconds.", f.delay.tooltip)
+            assert.are.equal("Default: |cffffd10060 seconds|r", f.delay.footer)
+            assert.are.equal("Pool tip\nEntered in Energie.", f.pool.tooltip)
+            assert.are.equal("Default: |cffffd10050 Energie|r", f.pool.footer)
+            assert.are.equal("Entered in rage.", f.rage_min.tooltip) -- no description: the unit line alone
+            assert.are.equal("Default: |cffffd10020 rage|r", f.rage_min.footer)
+            assert.are.equal("Points tip\nEntered in combo points.", f.points.tooltip)
+            assert.are.equal("Default: |cffffd1005 combo points|r", f.points.footer)
+            assert.are.equal("Share tip\nEntered in percent.", f.share.tooltip)
+            assert.are.equal("Default: |cffffd10040%|r", f.share.footer)
+            assert.are.equal("Plain tip", f.plain.tooltip) -- no unit: no line
+            assert.are.equal("Default: |cffffd1003|r", f.plain.footer)
+            -- every kind the registry takes says its line and its amount
+            for kind in pairs(P.UNITS) do
+                local line, amount = P.Unit(kind, c)
+                assert.is_true(type(line) == "string" and line:find("%S") ~= nil, kind)
+                assert.is_true(string.format(amount, "7"):find("7", 1, true) ~= nil, kind)
+            end
+            assert.is_nil(P.Unit(nil, c))
+        end
+    )
+
     it("binds value, default and the changed marker; a card is changed when one of its fields is", function()
         local st = store({ barkskin_cat_health = 35, behind = false }, DEFAULTS)
         local cards = P.Bind(P.Filter(P.Group(P.Collect(entries(), ctx()), ctx()), ctx()), st, ctx())
         local bark, behind, potion = cards[2].fields[2], cards[2].fields[1], cards[1].fields[1]
         assert.are.equal(35, bark.value)
         assert.are.equal(50, bark.default)
-        assert.are.equal("Default |cffffd100(%s)|r", L["Default |cffffd100(%s)|r"])
-        assert.are.equal("Default |cffffd100(50)|r", bark.footer)
+        assert.are.equal("Default: |cffffd100%s|r", L["Default: |cffffd100%s|r"])
+        assert.are.equal("Default: |cffffd10050|r", bark.footer)
         assert.are.equal(bark.footer, bark.changed)
-        assert.are.equal("Default |cffffd100(off)|r", behind.footer)
+        assert.are.equal("Default: |cffffd100off|r", behind.footer)
         assert.is_nil(behind.changed) -- a stored value equal to the default is not a change
-        assert.are.equal("Default |cffffd100(Default)|r", potion.footer)
+        assert.are.equal("Default: |cffffd100Default|r", potion.footer)
         assert.is_true(cards[2].changed)
         assert.is_false(cards[1].changed)
         st.set("barkskin_cat_health", 50)
@@ -403,7 +459,7 @@ describe("the settings page controllers", function()
             local note = L["Select a priority to change this setting."]
             for _, k in ipairs({ "behind", "maintain_demoralizing_roar" }) do
                 assert.is_true(byKey[k].disabled, k)
-                assert.are.equal("Default |cffffd100(off)|r\n" .. note, byKey[k].footer)
+                assert.are.equal("Default: |cffffd100off|r\n" .. note, byKey[k].footer)
             end
             for _, k in ipairs({ "potion", "healthstone_health", "package", "disabled" }) do
                 assert.is_nil(byKey[k].disabled, k)
@@ -424,14 +480,14 @@ describe("the settings page controllers", function()
             assert.are.equal("barkskin_cat_health", bark.key)
             assert.is_nil(bark.disabled)
             assert.is_nil(byKey.frenzied_regeneration_health.disabled)
-            assert.are.equal("Default |cffffd100(25)|r", byKey.frenzied_regeneration_health.footer)
+            assert.are.equal("Default: |cffffd10025|r", byKey.frenzied_regeneration_health.footer)
             assert.is_true(byKey.behind.disabled)
-            assert.are.equal("Default |cffffd100(50)|r", bark.changed)
+            assert.are.equal("Default: |cffffd10050|r", bark.changed)
             none.packExists = true
             local behind = byKey.behind
             P.BindField(behind, st, none)
             assert.is_nil(behind.disabled)
-            assert.are.equal("Default |cffffd100(off)|r", behind.footer)
+            assert.are.equal("Default: |cffffd100off|r", behind.footer)
         end
     )
 

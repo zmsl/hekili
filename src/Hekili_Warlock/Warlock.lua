@@ -1582,7 +1582,7 @@ spec:RegisterSetting("doom_tick", 60, {
     section = SETTINGS_SECTIONS.rotation,
     spell = "bane_of_doom",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "affliction")
 -- END generated settings
 

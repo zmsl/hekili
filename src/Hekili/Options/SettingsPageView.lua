@@ -132,6 +132,11 @@ function P.Context(id)
         icon = tree.texture,
         entries = entries,
         abilities = R.Abilities(),
+        -- a power unit's name (P.Unit): the client's power token string (ENERGY: "Energy", "Energie"), nil without one
+        powerName = function(kind)
+            local s = _G[kind:upper()]
+            return type(s) == "string" and s or nil
+        end,
         common = common,
         priority = sp.package,
         priorities = priorities,
@@ -335,7 +340,6 @@ function build(page, n)
     w:SetLabel(n.label)
     if n.type == "slider" then
         w:SetSliderValues(n.min, n.max, n.step)
-        w:SetUnit(n.unit)
     elseif n.type == "choice" then
         w:SetList(n.list, n.order)
         w:SetBare(n.bare)

@@ -1064,9 +1064,17 @@ L["The picks on the lane."] = true
 L["The lane's time axis, the ruler and the focus zone."] = true
 
 -- Hekili/Options/SettingsPage.lua
+L["Entered in seconds."] = true
+L["%s seconds"] = true
+L["Entered in percent."] = true
+L["%s%%"] = true
+L["Entered in combo points."] = true
+L["%s combo points"] = true
+L["Entered in %s."] = true
 L["Consumables"] = true
 L["on"] = true
 L["off"] = true
+L["Default: |cffffd100%s|r"] = true
 L["Select a priority to change this setting."] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Show advanced settings"] = true

@@ -763,7 +763,9 @@ local HekiliSpecMixin = {
     --   advanced true: an advanced setting (shown when the page shows advanced settings)
     --   defaults { [priority id] = value }: that priority's default instead of `value`; each value of `value`'s type
     --            (a choice's: one of its candidates); `value` itself is never a table
-    --   unit     a non-empty string: the unit the value is in
+    --   unit     the unit KIND the value is in ("seconds", "percent", "combo_points", or a power: "energy",
+    --            "rage", "mana", "focus", "runic_power"; Options/SettingsPage.lua P.UNITS), never a translated word:
+    --            the settings page names it in the player's language (a power by the client's own name)
     --   item     an item id: the item the setting is for; the label draws it as that item's icon + name
     --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
     --            only while that setting has that value. Data only: never a talent or the level.
@@ -812,7 +814,8 @@ local HekiliSpecMixin = {
         candidate( value )
 
         if advanced ~= nil and type( advanced ) ~= "boolean" then bad( "advanced is not a boolean" ) end
-        if unit ~= nil and ( type( unit ) ~= "string" or unit == "" ) then bad( "unit is not a non-empty string" ) end
+        local units = ns.SettingsPage and ns.SettingsPage.UNITS
+        if unit ~= nil and units and not units[ unit ] then bad( ( "unit %q is not a unit kind" ):format( tostring( unit ) ) ) end
         if item ~= nil and ( type( item ) ~= "number" or item < 1 or item % 1 ~= 0 ) then bad( "item is not an item id" ) end
         if spell ~= nil and ( type( spell ) ~= "string" or spell == "" ) then bad( "spell is not an ability key" ) end
         -- (owner 11-30) a name naming its spell inside a phrase says "%s" ("Maintain %s"): filled with the client's

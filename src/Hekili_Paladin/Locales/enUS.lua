@@ -17,7 +17,6 @@ L["Seals"] = true
 L["Which seals the priority keeps up."] = true
 L["Delay Major Cooldowns"] = true
 L["Holds your major cooldowns until this many seconds into the fight."] = true
-L["seconds"] = true
 L["Assigned Judgement"] = true
 L["The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal."] = true
 L["None"] = true

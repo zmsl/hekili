@@ -118,7 +118,7 @@ describe("Feral's settings page (headless)", function()
         end
         local bark = tree.children[3].children[2]
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
-        assert.are.equal("Default |cffffd100(50)|r", bark.footer)
+        assert.are.equal("Default: |cffffd10050|r", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
     end)
 
@@ -250,7 +250,7 @@ describe("Feral's settings page (headless)", function()
         w:Fire("OnValueChanged", 30)
         assert.are.equal(1, layouts) -- one refresh, one layout (not one per field, not again from the hook)
         assert.are.equal(30, saved.barkskin_cat_health)
-        assert.are.equal("Default |cffffd100(50)|r", w.changedText) -- the changed marker, the default shown
+        assert.are.equal("Default: |cffffd10050|r", w.changedText) -- the changed marker, the default shown
         assert.is_false(reset.disabled)
         assert.are.equal(card, page.children[3]) -- updated in place: the same widgets
         assert.are.equal(w, field(page, "barkskin_cat_health"))
@@ -277,6 +277,32 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
         own().behind = nil
         H.Hekili:SettingsChanged() -- a released page is not refreshed
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (owner 11-30, in-game screenshot: "60secon", "53energ", "Default (60seconds)") the box holds the number only; the
+    -- tooltip names the unit on its own line, a power by the client's GlobalStrings name; the default line is spaced
+    it("shows a slider's number alone, its unit on the tooltip's own line, the client's power name", function()
+        H.env.ENERGY = "Energie" -- the client's power token string (a German client's)
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local len, pow = field(page, "short_fight_length"), field(page, "shifting_power_energy")
+        assert.are.equal("60", len:Display(len:GetValue()))
+        assert.are.equal("53", pow:Display(pow:GetValue()))
+        assert.are.equal("A fight this long or shorter counts as a short fight.\nEntered in seconds.", len.tipText)
+        assert.are.equal("Default: |cffffd10060 seconds|r", len.tipFooter)
+        assert.are.equal("Shifting Power is used at or below this energy.\nEntered in Energie.", pow.tipText)
+        assert.are.equal("Default: |cffffd10053 Energie|r", pow.tipFooter)
+        len:CommitText("45")
+        assert.are.equal(45, len:GetValue())
+        AceGUI:Release(page)
+        H.env.ENERGY = nil -- no client string: the kind's key
+        page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        assert.are.equal("Default: |cffffd10053 energy|r", field(page, "shifting_power_energy").tipFooter)
+        AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
 

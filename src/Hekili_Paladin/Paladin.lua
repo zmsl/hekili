@@ -1395,7 +1395,7 @@ spec:RegisterSetting("delay_major_cds", 0, {
     step = 1,
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "retribution")
 spec:RegisterSetting("assigned_judgement", "none", {
     type = "select",

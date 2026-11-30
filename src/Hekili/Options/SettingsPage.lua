@@ -25,6 +25,41 @@ local function call(v)
     return v
 end
 
+-- (owner 11-30) a setting's unit KIND (RegisterSetting's `unit`, checked there): the box shows the number only; the
+-- tooltip says the unit on its own line, the default line the amount. [kind] = { line, amount format } from the
+-- locale, or true: a power, named by the client (ctx.powerName: its GlobalStrings ENERGY, RAGE...).
+P.UNITS = {
+    seconds = { L["Entered in seconds."], L["%s seconds"] },
+    percent = { L["Entered in percent."], L["%s%%"] },
+    combo_points = { L["Entered in combo points."], L["%s combo points"] },
+    mana = true,
+    rage = true,
+    energy = true,
+    focus = true,
+    runic_power = true,
+}
+
+--- kind's tooltip line and its amount format ("%s seconds"; nil, nil with no kind). A power the client does not
+--- name reads as its key.
+function P.Unit(kind, ctx)
+    local u = kind and P.UNITS[kind]
+    if u == true then
+        local name = ctx.powerName and ctx.powerName(kind) or (kind:gsub("_", " "))
+        return format(L["Entered in %s."], name), "%s " .. name:gsub("%%", "%%%%")
+    elseif u then
+        return u[1], u[2]
+    end
+end
+
+--- `text` (a tooltip), then the unit's line on its own (none without a unit).
+function P.UnitLine(text, kind, ctx)
+    local line = P.Unit(kind, ctx)
+    if not line then
+        return text
+    end
+    return text and text ~= "" and (text .. "\n" .. line) or line
+end
+
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
 --- Hekili:GetSpellLinkWithTexture); for an item, the setting's `item` as an `{item:id}` token (drawn as a spell's:
 --- owner 11-30), else its list label without the brackets; unchanged when the label does not name it.
@@ -86,11 +121,11 @@ function P.Collect(entries, ctx)
                 e.spell and ctx.abilities[e.spell],
                 e.item
             ),
-            tooltip = call(o.desc),
+            tooltip = P.UnitLine(call(o.desc), e.unit, ctx),
             min = o.min,
             max = o.max,
             step = o.step,
-            unit = e.unit,
+            amount = select(2, P.Unit(e.unit, ctx)), -- the default line's "%s seconds"
             list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
             order = kind == "choice" and o.sorting or nil,
             section = e.section,
@@ -163,17 +198,18 @@ function P.Filter(cards)
     return out
 end
 
--- a value as the player reads it: on/off, the choice's entry, the number with its unit
+-- a value as the player reads it: on/off, the choice's entry, the number with its unit ("60 seconds")
 local function shown(f, v)
     if f.type == "toggle" then
         return v and L["on"] or L["off"]
     elseif f.type == "choice" then
         return f.list and f.list[v] or tostring(v)
     end
-    return ns.UIKit.FormatValue(v, f.step, f.unit)
+    local n = ns.UIKit.FormatValue(v, f.step)
+    return f.amount and format(f.amount, n) or n
 end
 
---- bind (one field): its value from `store`, its default, the tooltip's "Default (x)" line (generated from the bound
+--- bind (one field): its value from `store`, its default, the tooltip's "Default: x" line (generated from the bound
 --- default, never written into a string: review 2.3) and the changed text (that line, while the value differs).
 --- A field with no default (the priority, Disable) gets neither. A per-priority field (P.Scope) with no priority
 --- (ctx.packExists false: "(none)" or a deleted one, where the store refuses the write) is disabled, and its tooltip says
@@ -186,7 +222,7 @@ function P.BindField(f, store, ctx)
         f.footer, f.changed = nil, nil
         return f
     end
-    f.footer = format(L["Default |cffffd100(%s)|r"], shown(f, f.default))
+    f.footer = format(L["Default: |cffffd100%s|r"], shown(f, f.default))
     f.changed = f.value ~= f.default and f.footer or nil
     if f.disabled then
         f.footer = f.footer .. "\n" .. L["Select a priority to change this setting."]
