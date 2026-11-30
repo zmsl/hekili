@@ -1433,6 +1433,17 @@ function M.run(L, seed, o, drivers)
                 W.emit({ kind = "target", relist = true })
             end
         end
+        -- (lane FMT) a player re-targets after the death (once the client has cleared the dead target: the observer's
+        -- clear lands a few ms after the kill): the first live mob
+        if stay and us.target and us.target.dead and t - us.target.diedAt > 0.1 then
+            for _, e in ipairs(W.ents) do
+                if e.kind == "mob" and not e.dead then
+                    us.target = e
+                    W.emit({ kind = "target", relist = true })
+                    break
+                end
+            end
+        end
         visited[us.target or false] = true
         local rec1 = follow and steps[1].H.Hekili.Engine.Output.Primary.recs[1]
         if press and rec1 and rec1.indicator == "cycle" and rec1.actionName == key then

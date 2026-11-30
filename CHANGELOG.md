@@ -21,6 +21,7 @@
 - Balance (wowsims.com): Innervate now also follows wowsims.com's early use below 70% mana when the fight is known to last more than 380 seconds (one enemy, with a time-to-die estimate). While the fight's length is unknown it waits for 40% mana as before. Custom priorities can test `fight_remains_known` and `target.ttd_known`, true only while there is a real time-to-die estimate.
 
 ### Fixed
+- Custom and imported priorities with target swaps on: a line with `other_target=1` is no longer shown when your current target is the only enemy without its debuff.
 - Warriors: Overpower is no longer missed when the game shows it usable again within a second after an earlier dodge's window ran out (a new dodge or a Bloodthrill proc).
 - Combat Rogues: Riposte is no longer dropped when a second parry keeps it usable past the first 5 seconds.
 - Druids and Warriors: Hekili no longer loses track of your form or stance after a shapeshift, powershift or stance swap (it could recommend Bear Form while you were in Bear Form, treat Cat Form as gone after a powershift, or lose a stance for a moment at a swap).

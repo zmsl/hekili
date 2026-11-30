@@ -8,12 +8,15 @@
 -- and it deals no bleed ticks): wowsims's per-cast averages at the pin ab0f00e4fc (fmt-research.md section 2, two mobs,
 -- 180 s, single target: Shred 96 dps over 37.1 casts, Rip 159 dps over 13.2, Rake ~88 dps over 18.6, autos 100 dps),
 -- each landed press of ours at its average, Rake's and Rip's bleeds by their true uptime on each mob (clipped at its
--- death), the white swings a constant 100 a second of the fight. Rend and Tear and armor are left out.
+-- death), the white swings a constant 100 a second of the fight. Rend and Tear and armor are left out. Ferocious Bite at
+-- its pin average per cast on one target (913-951 over 20-180 s fights, rounded).
+-- Noise (round 2): one fight's dps moves +-15% between seeds, so 2 fights a world cannot show a 1-5% gain; the row
+-- prints the seed-paired gain's mean and standard error, and FMT_FIGHTS=<n> runs more fights (the page's figures: 20).
 local loop = require("Game.harness.loop")
 local ab = require("Game.harness.ab")
 local dlw = require("Forever.helpers.druid_loop_world")
 
-local PER_CAST = { shred = 466, claw = 330, rake = 100, ferocious_bite = 1500 }
+local PER_CAST = { shred = 466, claw = 330, rake = 100, ferocious_bite = 940 }
 local BLEED = { rake = 750 / 9, rip = 2168 / 12 } -- a second while up
 local AUTO = 100
 local DRAIN = 1500 -- the group's damage a second on each mob: its life is health / DRAIN (ours adds ~10%)
@@ -107,10 +110,22 @@ end
 
 -- One world: lives `lives` (seconds), arm `arm`, `fights` seeds. Returns { dps, time, swaps, landed, returns, flicker,
 -- uptime, cycleShown, badShown } summed/averaged over the fights; checks each poll's swap icon (cycleShown: polls with
--- a swap icon first; badShown: of those, with combo points held on our target, or with the toggle off).
+-- a swap icon first; badShown: of those, with combo points held on our target, or with the toggle off), each (dps per
+-- fight). `landed` is the swap's key aura up on the new mob after the press: a Rip-keyed builder never applies Rip, so
+-- it counts the Rake swaps only. `flicker` is the first icon's (loop.summary), every line, not the swap lines alone.
 local function world(lives, arm, fights)
-    local out =
-        { dps = 0, time = 0, swaps = 0, landed = 0, returns = 0, cycleShown = 0, badShown = 0, rake = 0, rip = 0 }
+    local out = {
+        dps = 0,
+        time = 0,
+        swaps = 0,
+        landed = 0,
+        returns = 0,
+        cycleShown = 0,
+        badShown = 0,
+        rake = 0,
+        rip = 0,
+        each = {},
+    }
     local healths, drains = {}, {}
     local longest = 0
     for i, l in ipairs(lives) do
@@ -156,6 +171,7 @@ local function world(lives, arm, fights)
     for _, a in ipairs(order) do
         local d, time, u = score(a, auras)
         out.dps = out.dps + d / time / #order
+        out.each[#out.each + 1] = d / time -- per fight, in seed order (the paired gain)
         out.time = out.time + time / #order
         out.swaps, out.landed = out.swaps + a.cyclePresses, out.landed + a.cycleLanded
         out.returns = out.returns + a.cycleReturns
@@ -186,19 +202,31 @@ describe("Feral bleed spread on several enemies (lane FMT, record-only) #druid",
 
     for _, lib in ipairs({ "", "-ttd" }) do
         it("swaps only at 0 combo points; gains and flicker against single-target play (" .. lib .. ")", function()
-            local FIGHTS = 2
+            local FIGHTS = tonumber(os.getenv("FMT_FIGHTS")) or 2
             for _, w in ipairs(WORLDS) do
                 local on, off = world(w[2], "fmt-on" .. lib, FIGHTS), world(w[2], "fmt-off" .. lib, FIGHTS)
+                -- the seed-paired gain: its mean and standard error over the fights
+                local n, mean, var = math.min(#on.each, #off.each), 0, 0
+                for i = 1, n do
+                    mean = mean + (on.each[i] / off.each[i] - 1) / n
+                end
+                for i = 1, n do
+                    var = var + (on.each[i] / off.each[i] - 1 - mean) ^ 2 / math.max(1, n - 1)
+                end
                 print(
                     (
-                        "\nFMT%s %s: dps on %.1f off %.1f (%+.1f%%), fight %.1f/%.1f s | swaps %d landed %d returns %d"
-                        .. " | flicker on %.2f off %.2f /min | swap icon polls %d | uptime rake %.0f/%.0f rip %.0f/%.0f s"
+                        "\nFMT%s %s: dps on %.1f off %.1f (%+.1f%%; paired %+.1f%% se %.1f, %d fights), fight %.1f/%.1f s"
+                        .. " | swaps %d landed %d returns %d | flicker on %.2f off %.2f /min | swap icon polls %d"
+                        .. " | uptime rake %.0f/%.0f rip %.0f/%.0f s"
                     ):format(
                         lib,
                         w[1],
                         on.dps,
                         off.dps,
                         100 * (on.dps / off.dps - 1),
+                        100 * mean,
+                        100 * math.sqrt(var / n),
+                        n,
                         on.time,
                         off.time,
                         on.swaps,
