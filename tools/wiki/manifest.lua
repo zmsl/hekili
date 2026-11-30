@@ -85,9 +85,8 @@ return {
     ["options-spec"] = {
         collector = "options",
         path = { "packs", "<spec>" },
-        exclude = { "<pack>", "cycleGroup" }, -- the priority editor: options-editor; Filter by Time-to-Die, always hidden
+        exclude = { "<pack>", "cycleGroup", "package", "activate", "activeMarker", "enabled", "potion" }, -- the priority editor: options-editor; Filter by Time-to-Die, always hidden; the header rows: the hand-written paragraph
         noSettings = true, -- the class settings: spec-settings
-        perSpec = { "package", "potion" },
         perSpecDefault = { "nameplateRange" }, -- the default is per specialization (Setting-Up-Target-Counting)
         noDefault = { "nameplateShowEnemies", "nameplateShowAll" }, -- they follow the game's nameplate settings
         columns = OPTION_COLUMNS,

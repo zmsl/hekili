@@ -10,7 +10,7 @@ local addons = require("helpers.addons")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
 local CW, LH = 7, 14 -- the kit specs' metrics
-local WIDTHS = { 300, 1100 }
+local WIDTHS = { 300, 420, 520, 620, 1100 }
 local MAX = 40
 local LOCALES = { "enUS", "deDE", "esES", "frFR", "itIT", "zhCN" }
 local CLASSES = {
@@ -55,6 +55,11 @@ local function boot(token, locale)
     return H
 end
 
+-- a colon of ours: ASCII or the full-width one (zhCN)
+local function colon(s)
+    return s:find(":", 1, true) or s:find("：", 1, true)
+end
+
 -- the characters a player reads: a spell token as its client name, markup dropped
 local function readable(s, abilities, locale)
     s = s:gsub("{spell:(%d+)}", function(id)
@@ -65,7 +70,7 @@ local function readable(s, abilities, locale)
     s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
     for _, a in pairs(abilities) do -- the game's own colon ("Power Word: Shield") is not ours
         local name = type(a) == "table" and a.name
-        if type(name) == "string" and name:find(":", 1, true) then
+        if type(name) == "string" and colon(name) then
             s = s:gsub(name:gsub("%p", "%%%0"), "")
         end
     end
@@ -141,13 +146,13 @@ describe("every settings page fits", function()
                             local card = view.children[i]
                             if type(card.title) ~= "string" or card.title == "" then
                                 bad[#bad + 1] = where .. " " .. card.id .. ": no title"
-                            elseif readable(card.title, abilities, locale):find(":", 1, true) then
+                            elseif colon(readable(card.title, abilities, locale)) then
                                 bad[#bad + 1] = ("%s card %q: a colon"):format(where, card.title)
                             end
                             for _, f in ipairs(card.children) do
                                 if f.type ~= "divider" then
                                     local s, n = readable(f.label, abilities, locale)
-                                    if n > MAX or s:find(":", 1, true) then
+                                    if n > MAX or colon(s) then
                                         bad[#bad + 1] = ("%s %s: %q (%d)"):format(where, f.key, s, n)
                                     end
                                     if type(f.tooltip) ~= "string" or f.tooltip == "" then
@@ -174,7 +179,12 @@ describe("every settings page fits", function()
                                         )
                                     end
                                 end
-                                if w.kit and w.label and w.oneLine and w.label:GetStringHeight() > 2 * LH then
+                                if
+                                    w.kit
+                                    and w.label
+                                    and (w.oneLine or w.type == "HekiliKitToggle")
+                                    and w.label:GetStringHeight() > 2 * LH
+                                then
                                     bad[#bad + 1] = ("%s @%d three lines %q"):format(where, width, w.label:GetText())
                                 end
                                 -- a drop-down shows its longest entry whole: its text area is 36 narrower than it
@@ -182,9 +192,11 @@ describe("every settings page fits", function()
                                 -- narrowest width only a drop-down that already has its whole row may fall short (the
                                 -- header's Priority beside its spyglass, a card's under its label): the page's width,
                                 -- not the layout, cuts it (listed for the owner in the lane's report)
-                                local whole = width == WIDTHS[1]
-                                    and w.type == "HekiliKitChoice"
-                                    and (w:Bare() or not w.oneLine)
+                                -- (the bare header drop-down is SET-H's approved squeeze, cut up to about 620 wide:
+                                -- listed for the owner too; a card's drop-down must hold its entry from 420 up)
+                                local whole = w.type == "HekiliKitChoice"
+                                    and width < WIDTHS[#WIDTHS]
+                                    and (w:Bare() or (width == WIDTHS[1] and not w.oneLine))
                                 if
                                     w.type == "HekiliKitChoice"
                                     and not whole

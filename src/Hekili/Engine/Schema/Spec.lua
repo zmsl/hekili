@@ -804,6 +804,8 @@ local HekiliSpecMixin = {
         -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common to the spec's priorities, a talent's too
         local healthCommon = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ]
         if ns.COMMON_OPTION then option[ ns.COMMON_OPTION ] = nil end
+        -- the page honours `hidden` (SettingsPageView P.OwnHidden) and the priority scope, never a setting's own `disabled`
+        if option.disabled ~= nil then bad( "`disabled` is not honoured by the settings page (use `hidden`)" ) end
         if option.sim ~= nil then bad( "`sim` is gone: the harness sets its values on its own profile" ) end
 
         -- a choice (`select`): its default and each per-priority default must be candidates (keys of `values`)

@@ -566,6 +566,7 @@ describe("a setting's registry fields", function()
         refused("t3", 1, { type = "range", name = "T", unit = "" }, 'unit "" is not a unit kind')
         -- (owner 11-30) a kind, never a translated word: the page says it in the player's language
         refused("t3u", 1, { type = "range", name = "T", unit = "Sekunden" }, 'unit "Sekunden" is not a unit kind')
+        refused("t3d", false, { type = "toggle", name = "T", disabled = true }, "`disabled` is not honoured")
         refused("t3b", 1, { type = "range", name = "T", item = "5509" }, "item is not an item id")
         refused("t3s", 1, { type = "range", name = "T", spell = 53 }, "spell is not an ability key")
         refused("t3c", 1, { type = "range", name = "T", spells = { a = "x" } }, "spells is not a choice's table")

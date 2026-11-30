@@ -1008,13 +1008,13 @@ register("HekiliKitChoice", function()
             if self:Bare() then
                 return self:EdgeOffset() + max(CHOICE_MIN, self:ItemWidth())
             end
-            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
+            return self:EdgeOffset() + max(self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN, self:Ctrl())
         end,
         FitWidth = function(self)
             if self:Bare() then
                 return self:EdgeOffset() + CHOICE_MIN
             end
-            return self:EdgeOffset() + self:LabelMin() + GAP + CHOICE_MIN
+            return self:EdgeOffset() + max(self:LabelMin() + GAP + CHOICE_MIN, self:Ctrl())
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()

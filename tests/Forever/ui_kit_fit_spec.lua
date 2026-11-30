@@ -340,6 +340,9 @@ describe("the UI kit at narrow, medium and wide widths", function()
 
     -- stage 14 review M1: every spec page reuses the pooled priority drop-down; a list from an earlier life, or a
     -- live bare choice whose entries change, must size as a fresh one does
+    -- (set-g review m5: only the live re-list half can fail today. The pooled half passes without OnAcquire's itemW
+    -- clear, because SetList resets itemW before any layout can read it; the clear is a guard for a pooled widget
+    -- laid out before its first SetList, which no page does.)
     it("sizes a pooled or re-listed bare drop-down from its own entries", function()
         local LONG = { a = "A priority name long enough to widen the drop-down a lot", b = "B" }
         local SHORT = { c = "Short" }
