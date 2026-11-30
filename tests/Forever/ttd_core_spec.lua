@@ -144,6 +144,42 @@ describe("time to die from LibTimeToDie (lane B8)", function()
         end
     )
 
+    -- X2 (L1885 D5): the known terms read the raw values (longest_ttd, target.real_ttd): known only with a real
+    -- estimate, never on today's unknown 3600 (library missing, any other library state) nor a dummy's fixed 180;
+    -- unmoved by the look-ahead, which counts an unknown fight_remains down off 3600.
+    it("X2: fight_remains_known and target.ttd_known read a live estimate only", function()
+        local st = hk.State
+        local function known()
+            st.reset()
+            return { st.fight_remains_known, st.target.ttd_known }
+        end
+        assert.are.same({ false, false }, known()) -- no library
+        install(H, lib)
+        lib.h.est = 9
+        for _, s in ipairs({ "priming", "unknown", "gone", "unavailable", "paused" }) do
+            lib.h.state = s
+            assert.are.same({ false, false }, known(), s)
+        end
+        lib.h.state, lib.h.reason = "live", "seed" -- a seed answer reads unknown (owner L1742)
+        assert.are.same({ false, false }, known())
+        lib.h.reason = "fit"
+        assert.are.same({ true, true }, known())
+        st.advance(30) -- the look-ahead past the estimate: still the estimate's
+        assert.are.same({ true, true }, { st.fight_remains_known, st.target.ttd_known })
+        lib.h.state = "unknown"
+        st.reset()
+        st.advance(3) -- fight_remains counts 3600 down; the known term does not follow it
+        assert.are.same({ false, false, 3597 }, { st.fight_remains_known, st.target.ttd_known, st.fight_remains })
+        hk.bandOff = true
+        assert.are.same({ false, false }, known())
+        hk.bandOff = nil
+        lib.h.state = "live"
+        st.reset()
+        rawset(st.target, "is_dummy", true) -- a dummy's 180 is an assumed number
+        assert.are.equal(180, st.fight_remains)
+        assert.are.same({ false, false }, { st.fight_remains_known, st.target.ttd_known })
+    end)
+
     it("priming, unknown, gone, unavailable and paused answer 3600", function()
         install(H, lib)
         lib.h.est = 9
@@ -321,6 +357,24 @@ describe("time to die from LibTimeToDie (lane B8)", function()
     end)
 end)
 
+-- L1935 (a-ttd review I1): a strict `target.time_to_die<X` is rechecked 0.01 past x - X, where it first holds (as the
+-- generic rule gives `fight_remains<X`); `<=` at x - X itself.
+describe("the time-to-die recheck (Scripts.lua)", function()
+    it("L1935: a strict '<' lands 0.01 past the crossing, '<=' on it, as fight_remains", function()
+        local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
+        local function at(cond)
+            local rs = assert(Sc:BuildRecheck(cond), cond)
+            local env = { target = { time_to_die = 10 }, fight_remains = 10, safenum = tonumber }
+            return setfenv(assert(loadstring("return " .. rs)), env)()
+        end
+        assert.is_true(math.abs(at("target.time_to_die<6") - 4.01) < 1e-9)
+        assert.is_true(math.abs(at("fight_remains<6") - 4.01) < 1e-9)
+        assert.are.equal(4, at("target.time_to_die<=6"))
+        -- X2 review I1: a negated strict '<' is not captured with its `!(` (`(not x+0.01)-6` raised in Update)
+        assert.is_false(at("!(target.time_to_die<6)"))
+    end)
+end)
+
 -- Upstream's meaning (owner decision 2026-11-22): fight_remains and longest_ttd are the LONGEST time to die among the
 -- enemies. Only the target is tracked, so with more than one enemy the longest (and the shortest) is unknown; the
 -- target's own time_to_die is its estimate at any count. The count is the real one, from plates (caster_range_spec's).
@@ -391,6 +445,92 @@ describe("time to die with more than one enemy (lane B8)", function()
         st.reset()
         assert.are.same({ 3, 3600, 5 }, { st.active_enemies, st.fight_remains, st.target.time_to_die })
         assert.are.same({ 3600, 3600, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("target") })
+    end)
+
+    -- X2: the translator's guarded long claims in a list: shown only while the time is known and above the claim
+    it("X2: a guarded long-fight line shows only with a known time above its bound", function()
+        local H = boot()
+        assert.are.equal(1, count(H, 1))
+        local lib = rawget(H.env, "LibStub").libs[MAJOR]
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = {
+                {
+                    enabled = true,
+                    action = "defensive_stance",
+                    use_off_gcd = 1,
+                    criteria = "fight_remains_known&fight_remains>380",
+                },
+                { enabled = true, action = "battle_shout", criteria = "target.ttd_known&target.time_to_die>120" },
+            },
+        }
+        H.Hekili:LoadScripts()
+        H.Hekili:ReviewPacks()
+        local function first(state, est)
+            lib.h.state, lib.h.est = state, est
+            H.ctl.now = H.ctl.now + 0.2
+            assert(headless.cycle(H, H.ctl.now))
+            assert.are.same({}, H.errors)
+            return out.recs[1] and out.recs[1].actionName or "none"
+        end
+        assert.are.equal("defensive_stance", first("live", 400))
+        assert.are.equal("battle_shout", first("live", 200))
+        assert.are.equal("none", first("live", 100))
+        assert.are.equal("none", first("priming", 400)) -- unknown: 3600 reads as no long fight
+    end)
+
+    -- X2 review I1: a custom line's negated strict '<' on a live estimate: its recheck reads, Update raises nothing
+    it("L1935: !(target.time_to_die<6) in a list with a live estimate runs without error", function()
+        local H = boot()
+        assert.are.equal(1, count(H, 1))
+        rawget(H.env, "LibStub").libs[MAJOR].h.est = 3
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = { { enabled = true, action = "battle_shout", criteria = "!(target.time_to_die<6)" } },
+        }
+        H.Hekili:LoadScripts()
+        H.Hekili:ReviewPacks()
+        H.ctl.now = H.ctl.now + 0.2
+        assert(headless.cycle(H, H.ctl.now))
+        assert.are.same({}, H.errors)
+        assert.is_nil(out.recs[1] and out.recs[1].actionName) -- 3 s left: the line reads false
+    end)
+
+    -- X2 review M4: on a line checked for a target swap, target.time_to_die is the fight's (raid_event.adds.remains), so
+    -- ttd_known answers as fight_remains_known; the one-enemy case pins the term's `active_enemies > 1` (in play a
+    -- swap is never set up with one enemy: cycle_enemies is 1)
+    it("X2: target.ttd_known on a cycling line reads the fight's known term", function()
+        local H = boot()
+        local st = H.Hekili.State
+        local cycling = st.IsCycling
+        local function known(n, cycle, longest)
+            count(H, n)
+            assert.are.equal(n, count(H, n))
+            st.reset()
+            st.longest_ttd = longest or st.longest_ttd
+            st.IsCycling = cycle and function()
+                return true
+            end or cycling
+            local r = st.target.ttd_known
+            st.IsCycling = cycling
+            return r
+        end
+        assert.are.same({ true, false }, { known(3, false), known(3, true) }) -- several: the fight's time unknown
+        assert.are.same({ true, false }, { known(1, false), known(1, true) }) -- one: the guard term
+        assert.is_true(known(3, true, 40)) -- several, the fight's time known (as X5 would read it)
+    end)
+
+    it("X2: three enemies: the fight's time unknown, the target's known", function()
+        local H = boot()
+        count(H, 3)
+        assert.are.equal(3, count(H, 3))
+        local st = H.Hekili.State
+        st.reset()
+        assert.are.same({ false, true }, { st.fight_remains_known, st.target.ttd_known })
     end)
 
     it("exactly two enemies: fight_remains 3600", function()

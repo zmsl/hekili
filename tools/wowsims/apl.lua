@@ -145,8 +145,17 @@
 --    recipe's `targetBound` ({ [action key] = the wowsims variable it is read through, or true inline }; one that
 --    matches nothing is an error). A racial, item or own-cooldown line (it reads `cooldown.<key>.duration`) and an
 --    automatic one stay `fight_remains`; so does every other read. A hoisted variable (CN25) whose readers classify it
---    differently is an error. `multipleCdUsages` without a
---    base spell is wowsims's GetBool on it: `alignCdEnd` `(fight_remains<=D|fight_remains>(CD+(D/2)))`, D the
+--    differently is an error. X2 (L1885 D5, retiring R20a): a long-fight claim, a time-to-die read (`remainingTime`,
+--    `timeUntilTargetDies`) above a constant over M.TTD_LONG (60) s (`rt>N`, `rt>=N`, `N<rt`, `N<=rt`, and `!(rt<=N)`
+--    / `!(rt<N)`, written as the `>` form), is `(<known>&<cmp>)`: `fight_remains_known` where the occurrence reads
+--    `fight_remains`, `target.ttd_known` where it reads `target.time_to_die` (the engine's terms: a real estimate, never
+--    the unknown 3600), so an unknown time no longer reads as a long fight. As before: `<`/`<=` (false at 3600), a claim
+--    under a `not` (`!(rt>N)`), a non-constant side, N of 60 or less; and every claim of a line that, guarded, could not
+--    read true while the time is unknown (each guarded claim false, other reads of the time at 3600; the Warriors'
+--    `rt<=S|rt>L` trinket and racial lines, pinned in tests/Forever/wowsims_ttd_split_spec.lua), so no line loses every
+--    way to read true while the time is unknown; a guarded line that keeps another way reads differently with the
+--    library off, by design (today's packs read as before: Balance's Innervate as R20a's line). `multipleCdUsages`
+--    without a base spell is wowsims's GetBool on it: `alignCdEnd` `(fight_remains<=D|fight_remains>(CD+(D/2)))`, D the
 --    spell's buff's duration (`buff.<key>.duration`), CD `cooldown.<key>.duration`; without `alignCdEnd` true; with a
 --    base spell unsupported.
 -- 11. `unitDistance` (wowsims's yards from the APL's unit to its target; the source unit is ignored, as wowsims does)
@@ -1136,6 +1145,102 @@ local function marked(s, o)
     end
     return s
 end
+
+-- X2 (L1885 D5): a long-fight claim, a time to die above a constant over M.TTD_LONG s, waits for a known time to die;
+-- its known term is marked as its remainingTime occurrence is and resolved with it (`resolved`)
+M.TTD_LONG = 60
+local KN = { U = "wowsims_ttdk_u", A = "wowsims_ttdk_a", T = "wowsims_ttdk_t" }
+local TTD_READS = { remainingTime = true, timeUntilTargetDies = true }
+
+-- X2: value node `n` with its variables followed
+local function deref(c, n)
+    while n and n.variableRef do
+        n = c.vars[n.variableRef.name]
+    end
+    return n
+end
+
+-- X2: whether value node `n` is a time-to-die read (variables followed)
+local function ttdRead(c, n)
+    n = deref(c, n)
+    return n ~= nil and TTD_READS[next(n)] == true
+end
+
+-- X2: whether cmp `v` claims a long time left: one side a time-to-die read, the other a constant over M.TTD_LONG
+local function longClaim(c, v)
+    local left, right = ttdRead(c, v.lhs), ttdRead(c, v.rhs)
+    if left == right then
+        return false
+    end
+    local op, n = left and v.op or FLIP[v.op], deref(c, left and v.rhs or v.lhs)
+    local k, x = next(n or {})
+    local num = k == "const" and tonumber((const(x.val))) or nil
+    return (op == "OpGt" or op == "OpGe") and num ~= nil and num > M.TTD_LONG
+end
+
+local AT_3600 = {
+    OpGt = function(n)
+        return 3600 > n
+    end,
+    OpGe = function(n)
+        return 3600 >= n
+    end,
+    OpLt = function(n)
+        return 3600 < n
+    end,
+    OpLe = function(n)
+        return 3600 <= n
+    end,
+    OpEq = function(n)
+        return 3600 == n
+    end,
+    OpNe = function(n)
+        return 3600 ~= n
+    end,
+}
+
+-- X2: whether condition node `n` can read `want` while the time to die is unknown: each guarded long claim false, any
+-- other time-to-die read 3600 (against a non-constant: a duration under it), every other read free. A line that cannot
+-- read true so gets no guard: the guard never takes a line shown today away (library-off identity). `neg`: under an odd
+-- number of `not`s, where a long claim is not guarded (`!(rt>N)` says "not long", which an unknown time is not).
+local function canRead(c, n, want, neg)
+    local k, v = next(n or {})
+    if k == "variableRef" then
+        return canRead(c, c.vars[v.name], want, neg)
+    elseif k == "and" or k == "or" then
+        local all = (k == "and") == want -- every child must read `want`, else any one may
+        for _, x in ipairs(v.vals or {}) do
+            if canRead(c, x, want, neg) ~= all then
+                return not all
+            end
+        end
+        return all
+    elseif k == "not" then
+        local r = deref(c, v.val)
+        local opp = r and r.cmp and NEGATE[r.cmp.op] and { op = NEGATE[r.cmp.op], lhs = r.cmp.lhs, rhs = r.cmp.rhs }
+        if not neg and opp and longClaim(c, opp) then
+            return not want -- written as the guarded opposite (bool)
+        end
+        return canRead(c, v.val, not want, not neg)
+    elseif k == "const" then
+        local _, b = const(v.val)
+        return b == nil or b == want
+    elseif k == "cmp" then
+        local left, right = ttdRead(c, v.lhs), ttdRead(c, v.rhs)
+        if not neg and longClaim(c, v) then
+            return not want
+        elseif left == right then
+            return true
+        end
+        local o = deref(c, left and v.rhs or v.lhs)
+        local ok, x = next(o or {})
+        local at = AT_3600[left and v.op or FLIP[v.op]]
+        return at == nil or at(ok == "const" and tonumber((const(x.val))) or 0) == want
+    elseif k == "multipleCdUsages" then
+        return want -- alignCdEnd's `rt<=D|rt>CD+D/2` reads true at 3600, as does no alignment
+    end
+    return true
+end
 local FACING = "frontOfTarget is the request's in-front setting (%s the target); the client gives no facing."
 local MOB_TYPE = "targetIsMobType is the request's target type (%s); the client's creature type is not read."
 local SWAP_SET = "activeItemSwapSet %s is a constant: Hekili never swaps items, so the main set is always the one on."
@@ -1275,6 +1380,9 @@ local function resolved(c, s)
     if not fight and ((fx and fx.unit == "debuff" and n > 0) or hits > 0) then
         deviate(c, TARGET_BOUND)
     end
+    s = s:gsub(KN.T, fight and "fight_remains_known" or "target.ttd_known") -- X2: each known term as its read
+    s = s:gsub(KN.A, (fx and fx.unit == "debuff") and "target.ttd_known" or "fight_remains_known")
+    s = s:gsub(KN.U, "fight_remains_known")
     return (s:gsub(RT.U, "fight_remains"))
 end
 
@@ -1566,8 +1674,15 @@ local function bool(c, n)
                 vals[i] = { ["not"] = { val = x } }
             end
             return bool(c, { [r["and"] and "or" or "and"] = { vals = vals } })
+        elseif c.ttdGuard and not c.ttdNeg and r and r.cmp and NEGATE[r.cmp.op] then
+            local opp = { op = NEGATE[r.cmp.op], lhs = r.cmp.lhs, rhs = r.cmp.rhs }
+            if longClaim(c, opp) then -- X2: `!(rt<=N)` is the long claim `rt>N`, guarded as written that way
+                return bool(c, { cmp = opp })
+            end
         end
+        c.ttdNeg = not c.ttdNeg -- X2: a long claim under a `not` is not guarded (canRead)
         local s, b, u = bool(c, v.val)
+        c.ttdNeg = not c.ttdNeg
         if u == true then
             return nil, nil, true
         elseif b ~= nil then
@@ -1627,6 +1742,13 @@ local function bool(c, n)
             return nil, nil, true
         end
         l, r = marked(l, r), marked(r, l)
+        if c.ttdGuard and not c.ttdNeg and longClaim(c, v) then -- X2: the claim waits for its read's known term
+            local t = ttdRead(c, v.lhs) and l or r
+            local known = t == "target.time_to_die" and "target.ttd_known"
+                or t:match("^wowsims_rt_(%a)$") and (t:gsub("^wowsims_rt_", "wowsims_ttdk_"))
+                or error("X2: a long claim on " .. t, 0)
+            return "(" .. known .. "&" .. l .. op .. r .. ")", nil, u
+        end
         -- rule 22: our mana under a number, as the number's share of the kit's pool too
         -- shortcut: a whole-number share with `<=` can miss lo == N at the kit's pool by float error (the engine's
         -- 100*(lo/max)); none at the pins, add a margin if one appears.
@@ -2082,10 +2204,11 @@ local function paren(s) -- `s` as one term of an `&`
 end
 
 local function condition(c, n)
-    local outer, mine = c.known, {} -- rule 23: the enablement terms this condition's reads need
+    local outer, mine, guard, neg = c.known, {}, c.ttdGuard, c.ttdNeg -- rule 23: the enablement terms its reads need
     c.known, c.varName = mine, nil
+    c.ttdGuard = canRead(c, n, true, neg) -- X2: long claims guarded where the line keeps a path while the time is unknown
     local ok, s, b, u = pcall(bool, c, n)
-    c.known = outer
+    c.known, c.ttdGuard, c.ttdNeg = outer, guard, neg
     if not ok then
         error(s, 0)
     end

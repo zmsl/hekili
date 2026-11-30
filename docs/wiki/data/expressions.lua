@@ -107,6 +107,18 @@ return {
         forever = "An estimate; 3600 (unknown) while there is none",
         example = "target.time_to_die>12",
     },
+    ["fight_remains_known"] = {
+        type = "boolean",
+        meaning = "Whether the time until the longest-lived enemy dies is known",
+        forever = "True only while fight_remains reads a real estimate: false with several enemies or no estimate",
+        example = "fight_remains_known&fight_remains>380",
+    },
+    ["target.ttd_known"] = {
+        type = "boolean",
+        meaning = "Whether the target's time to die is known",
+        forever = "True only while target.time_to_die reads a real estimate; on a line checked for a target swap it reads as fight_remains_known",
+        example = "target.ttd_known&target.time_to_die>120",
+    },
     ["target.time_to_pct_<N>"] = {
         type = "seconds",
         meaning = "Time until the target falls to N percent health",

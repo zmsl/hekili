@@ -17,6 +17,7 @@
 - Arms (wowsims.com) with Stance Dance on: the Battle Stance, then Overpower (or Rend) pairs are now strict sequences in the priority itself; while one runs, the display shows only its next step. With Stance Dance off (the default), in fights with two or more enemies, Rend is no longer suggested right after the return to Battle Stance during the execute phase; Execute shows instead.
 - Beast Mastery Turret (wowsims.com): the Summon Hawk, Summon Hawk, Arcane Shot loop is now a sequence in the priority itself instead of a rotation window inside the class pack. It starts only in combat, at its first Summon Hawk in every fight.
 - Retribution (wowsims.com): the opener at the pull (Judgement, then a seal, while moving to melee) is now a sequence in the priority itself, ended by the fight's first main-hand swing, instead of a rotation window inside the class pack.
+- Balance (wowsims.com): Innervate now also follows wowsims.com's early use below 70% mana when the fight is known to last more than 380 seconds (one enemy, with a time-to-die estimate). While the fight's length is unknown it waits for 40% mana as before. Custom priorities can test `fight_remains_known` and `target.ttd_known`, true only while there is a real time-to-die estimate.
 
 ### Fixed
 - Warriors: Overpower is no longer missed when the game shows it usable again within a second after an earlier dodge's window ran out (a new dodge or a Bloodthrill proc).

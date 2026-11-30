@@ -38,9 +38,10 @@
 --   Next (1): wrath -> starfire 55.73: the kit's Wrath grants Eclipse at its cast end; the 52.73 Wrath missed (no proc).
 --   LIVE L10 0.2, L40 0.2, L60 0.2 s. The ready-time row (tests/Forever/helpers/wowsims.lua M.READY) 17 -> 22 real:
 --   the new log's 79 decisions (42 Wraths, was 28 of 55), 17 of the 22 a Wrath at the mana floor (cost class).
--- Owner deviation R20a (2026-11-04): Innervate keeps only wowsims's low-mana branch, `condition = { innervate =
--- "mana.pct_lo<40&fight_remains>30" }` (apl.lua rule 7): the fight's length is unknown in game (gap AN), so "fight >
--- 380 s" can't be known, and the long-fight branch showed Innervate under 70% mana in every fight.
+-- Owner deviation R20a (2026-11-04) kept only wowsims's low-mana Innervate branch: an unknown fight length read as a
+-- long one (gap AN), so the `fight_remains>380` branch fired under 70% mana in every fight. Retired by X2 (L1885 D5):
+-- the line is wowsims's again, its 380 s claim guarded by `fight_remains_known` (apl.lua rule 10), so with the time
+-- unknown it reads R20a's `mana.pct_lo<40&fight_remains>30`, and with a live estimate wowsims's whole line.
 -- Disagreements (P7; floor 0.93), decisions on-GCD 0.937 (79) top [wrath -> insect_swarm 3; wrath -> starfire 2]
 -- (the 8 Innervate misses gone; the rest were behind them):
 --   wrath -> insect_swarm (19.59, 36.73, 52.73): Insect Swarm's 16 s (4.23 -> 20.23 in the log too), the idol's,
@@ -76,8 +77,6 @@ return {
     focus = { moonfire = 2, insect_swarm = 2, starfire = 1 }, -- by role (docs/dev/wowsims-packs.md); Starfire on Eclipse 1
     -- wowsims's sim starts in Moonkin Form (its list never casts it): the form first, once known (a talent, 40)
     levelingFirst = { "moonkin_form,if=!buff.moonkin_form.up" },
-    -- owner R20a: wowsims's low-mana branch only (the fight's length is unknown in game, gap AN)
-    condition = { innervate = "mana.pct_lo<40&fight_remains>30" },
     -- extra (L1808, owner "Setting per line"; content outside wowsims's model, which never casts it): Barkskin at or below
     -- 50%, each the def-int-beyond-wowsims review's default and a per-spec setting, shown in the Defensives display
     -- only while the player's health is read (rule 23). The Healthstone and healing potion lines come from the shared

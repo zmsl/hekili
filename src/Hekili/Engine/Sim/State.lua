@@ -2395,6 +2395,8 @@ do
                 return max( 1, t.longest_ttd - ( t.offset + t.delay ) )
             elseif k == "index" then t[k] = 0
             elseif k == "longest_ttd" then t[k] = Hekili:GetGreatestTTD()
+            -- Forever (X2): a real estimate behind fight_remains, never the unknown 3600 nor a dummy's assumed 180
+            elseif k == "fight_remains_known" then return t.longest_ttd ~= 3600 and not t.target.is_dummy
             elseif k == "now" then t[k] = GetTime()
             elseif k == "offset" then t[k] = 0
             elseif k == "shortest_ttd" then t[k] = Hekili:GetLowestTTD()
@@ -3410,6 +3412,10 @@ do
 
             elseif k == "level" then t[k] = UnitLevel( "target" ) or UnitLevel( "player" ) or MAX_PLAYER_LEVEL
             elseif k == "moving" then t[k] = GetUnitSpeed( "target" ) > 0
+            elseif k == "ttd_known" then -- Forever (X2): a real estimate behind time_to_die (a cycle's: the fight's)
+                if state.IsCycling() then return state.active_enemies > 1 and state.fight_remains_known end
+                return t.real_ttd ~= 3600 and not t.is_dummy
+
             elseif k == "real_ttd" or k == "true_ttd" then
                 t[k] = Hekili:GetTTD( "target" )
 
