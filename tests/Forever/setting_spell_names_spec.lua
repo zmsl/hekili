@@ -1,0 +1,110 @@
+-- tests/Forever/setting_spell_names_spec.lua (lane SET-G, owner 2026-11-30): every spell name inside our own text comes
+-- from the client at runtime, in every language: a string names a spell through a placeholder ("Maintain %s", the
+-- registration's `spell`) filled with the client's name of the ability the pack declares, never a name typed in a
+-- locale file. For each class, the spells its settings declare (`spell`, a choice's `spells`), named as each language's
+-- client names them (tests/Forever/fixtures/spell_client_names.lua): no string of that class's locale files (the
+-- English keys, each translation) types one. PENDING lists the strings that still do (the conversion is under way: the
+-- lane's report, "Scope addition"); the list is exact, so a new typed name fails and a converted string must leave it.
+local headless = require("Game.harness.headless")
+local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
+local PENDING = dofile("tests/Forever/fixtures/typed_spell_names_pending.lua")
+
+local LOCALES = { "enUS", "deDE", "esES", "frFR", "itIT", "zhCN" }
+local CLASSES = {
+    WARRIOR = { 1, 1491 },
+    PALADIN = { 2, 1486 },
+    HUNTER = { 3, 1484 },
+    ROGUE = { 4, 1488 },
+    PRIEST = { 5, 1487 },
+    SHAMAN = { 7, 1489 },
+    MAGE = { 8, 1485 },
+    WARLOCK = { 9, 1490 },
+    DRUID = { 11, 1483 },
+}
+
+local function slurp(path)
+    local f = io.open(path, "rb")
+    if not f then
+        return nil
+    end
+    local s = f:read("*a")
+    f:close()
+    return s
+end
+
+-- the ids of the abilities class `token`'s settings declare
+local function declared(token)
+    local c = CLASSES[token]
+    local H = headless.new({ character = { class = token, classID = c[1], specID = c[2], level = 60 } })
+    assert.are.same({}, H.loadErrors)
+    local A, ids = H.Hekili.Class.abilities, {}
+    local function add(key)
+        local a = A[key]
+        if a and type(a.id) == "number" and a.id > 0 then
+            ids[a.id] = key
+        end
+    end
+    for _, spec in pairs(H.Hekili.Engine.Registry.Specs()) do
+        for _, e in ipairs(type(spec) == "table" and spec.settings or {}) do
+            if e.spell then
+                add(e.spell)
+            end
+            for _, k in pairs(e.spells or {}) do
+                add(k)
+            end
+        end
+    end
+    return ids
+end
+
+describe("our own text", function()
+    for token in pairs(CLASSES) do
+        local class = token:sub(1, 1) .. token:sub(2):lower()
+        it("names a declared spell only through a placeholder (" .. class .. ")", function()
+            local ids, found, missing = declared(token), {}, {}
+            for _, loc in ipairs(LOCALES) do
+                local src = slurp("src/Hekili_" .. class .. "/Locales/" .. loc .. ".lua") or ""
+                for key, rest in src:gmatch('\nL%["(.-)"%] = ([^\n]*)') do
+                    local text = loc == "enUS" and key or rest:match('^"(.*)"$')
+                    for id, akey in pairs(ids) do
+                        local n = NAMES[id]
+                        if not n then
+                            missing[akey] = id
+                        elseif text and text:find(n[loc], 1, true) then
+                            found[#found + 1] = loc .. ": " .. key
+                            break
+                        end
+                    end
+                end
+            end
+            assert.are.same({}, missing) -- every declared spell has the client's names in the fixture
+            table.sort(found)
+            if os.getenv("SPELL_NAMES_PENDING") == "update" then -- rewrites the list (say why in the commit)
+                PENDING[class] = #found > 0 and found or nil
+                local out, classes =
+                    { "-- tests/Forever/fixtures/typed_spell_names_pending.lua: the strings that still type a" }, {}
+                out[2] =
+                    "-- declared spell's name (setting_spell_names_spec.lua; SPELL_NAMES_PENDING=update rewrites it)."
+                out[3] = "return {"
+                for c in pairs(PENDING) do
+                    classes[#classes + 1] = c
+                end
+                table.sort(classes)
+                for _, c in ipairs(classes) do
+                    out[#out + 1] = "    " .. c .. " = {"
+                    for _, s in ipairs(PENDING[c]) do
+                        out[#out + 1] = ("        %q,"):format(s)
+                    end
+                    out[#out + 1] = "    },"
+                end
+                out[#out + 1] = "}"
+                local f = assert(io.open("tests/Forever/fixtures/typed_spell_names_pending.lua", "wb"))
+                f:write(table.concat(out, "\n") .. "\n")
+                f:close()
+            end
+            local want = PENDING[class] or {}
+            table.sort(want)
+            assert.are.same(want, found)
+        end)
+    end
+end)

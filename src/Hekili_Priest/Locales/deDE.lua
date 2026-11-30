@@ -18,7 +18,7 @@ end
 L["Discipline"] = "Disziplin"
 L["Holy"] = "Heilig"
 L["Shadow"] = "Schatten"
-L["Prefer Starshards"] = "Sternensplitter bevorzugen"
+L["Prefer %s"] = "%s bevorzugen"
 L["Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards."] = "Nur Schatten, und nur wenn du Sternensplitter kennst (die Volksfähigkeit der Nachtelfen). Wenn aktiviert, zeigt die Priorität Sternensplitter vor Gedankenschinden, sobald Gedankenschlag noch 4 Sekunden oder länger braucht. Aus: Die Priorität zeigt Sternensplitter nie."
 L["Shadow (wowsims.com)"] = "Schatten (wowsims.com)"
 L["Smite (wowsims.com)"] = "Göttliche Pein (wowsims.com)"

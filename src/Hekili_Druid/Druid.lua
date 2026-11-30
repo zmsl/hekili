@@ -2386,7 +2386,7 @@ spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "c
 -- (open-world mobs die before it pays off); the harness turns it on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 local roar = {
     type = "toggle",
-    name = L["Maintain Demoralizing Roar"],
+    name = L["Maintain %s"],
     spell = "demoralizing_roar", -- the label's icon + name
     desc = L["Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "Lacerate). Off: the priority never shows it, and Berserk no longer waits for it."],
     width = "full",

@@ -179,6 +179,32 @@ describe("every specialization's settings page", function()
         end
     end
 
+    it("fills a name's %s with the client's name of its `spell`; a %s without `spell` is refused", function()
+        local H = boot("WARRIOR")
+        local A = H.Hekili.Class.abilities
+        rawset(A.thunder_clap, "name", "Donnerknall") -- the client's name, read when the name is
+        local e = H.ns.SettingEntry(100011, "maintain_thunder_clap")
+        assert.are.equal("Maintain Donnerknall", e.info.name())
+        local tree = H.ns.SettingsPage.View(H.ns.SettingsPage.Context(100011), H.ns.SettingsPage.Store(100011))
+        local label
+        for _, c in ipairs(tree.children) do
+            for _, f in ipairs(c.children or {}) do
+                if f.key == "maintain_thunder_clap" then
+                    label = f.label
+                end
+            end
+        end
+        assert.are.equal("Maintain {spell:" .. A.thunder_clap.id .. "}", label) -- the page's icon + name
+        local kit = H.Hekili.Engine.Registry.Kit()
+        local ok, err = pcall(kit.trees[1].RegisterSetting, kit.trees[1], "set_g_bad", false, {
+            type = "toggle",
+            name = "Use %s",
+            desc = "tip",
+        })
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find("a %s in the name needs `spell`", 1, true), err)
+    end)
+
     it("hides a setting the old page hides: Desperate Prayer's threshold for a priest who is not a Dwarf", function()
         for race, shown in pairs({ Dwarf = true, Human = false }) do
             local H = boot("PRIEST", race)

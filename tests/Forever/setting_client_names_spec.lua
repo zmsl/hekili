@@ -37,7 +37,7 @@ local function pairsOf(src)
 end
 
 describe("setting labels that name an ability", function()
-    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Rogue", "Warlock", "Warrior" }) do
+    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Priest", "Rogue", "Warlock", "Warrior" }) do
         it("carry the client's name of it in every locale (" .. C .. ")", function()
             local abilities = require("Forever.helpers.engine").abilitySet(C:upper()).abilities
             local list = pairsOf(slurp("src/Hekili_" .. C .. "/" .. C .. ".lua"))
@@ -47,14 +47,21 @@ describe("setting labels that name an ability", function()
                 local label, key = p[1], p[2]
                 local id = assert(abilities[key], key .. ": no ability").id
                 local names = assert(NAMES[id], key .. ": no client names for " .. tostring(id))
-                if not label:find(names.enUS, 1, true) then
+                -- "Maintain %s": the client's name, filled when read (SET-G): every translation keeps the %s, none
+                -- types the name
+                local filled = label:find("%s", 1, true)
+                if not filled and not label:find(names.enUS, 1, true) then
                     hits[#hits + 1] = ("enUS: %q lacks %q"):format(label, names.enUS)
                 end
                 for _, loc in ipairs(LOCALES) do
                     local got = translation(slurp("src/Hekili_" .. C .. "/Locales/" .. loc .. ".lua"), label) or label
                     local want = names[loc]
                     local declined = (DECLINED[loc] or {})[want]
-                    if not (got:find(want, 1, true) or (declined and got:find(declined, 1, true))) then
+                    if filled then
+                        if not got:find("%s", 1, true) or got:find(want, 1, true) then
+                            hits[#hits + 1] = ("%s: %q -> %q types the name"):format(loc, label, got)
+                        end
+                    elseif not (got:find(want, 1, true) or (declined and got:find(declined, 1, true))) then
                         hits[#hits + 1] = ("%s: %q -> %q lacks %q"):format(loc, label, got, want)
                     end
                 end
