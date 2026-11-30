@@ -29030,7 +29030,7 @@ options.packs.shadow.core.power_word_shield_health	desc	Recommend Spell 17 in th
 options.packs.shadow.core.power_word_shield_health	name	Spell 17 Threshold
 options.packs.shadow.core.prefHeader	name	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w Preferences
 options.packs.shadow.core.prefSpacer	name	\032
-options.packs.shadow.core.prefer_starshards	desc	Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards.
+options.packs.shadow.core.prefer_starshards	desc	Shadow only, and only when you know Spell 10797 (the Night Elf racial). When enabled, the priority shows Spell 10797 before Spell 15407 whenever Spell 8092 is 4 seconds or more from ready. Off: the priority never shows Spell 10797.
 options.packs.shadow.core.prefer_starshards	name	Prefer Spell 10797
 options.packs.shadow.performance	name	Performance
 options.packs.shadow.performance.forecastHeader	name	Forecast
