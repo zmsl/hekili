@@ -33,7 +33,7 @@ A priority whose name ends in "(wowsims.com)" is the translation of that special
 
 The translation follows wowsims.com as closely as the Forever client allows. Where the client forces a difference, the translator records it. The main ones:
 
-- **Time to die.** wowsims.com knows when the fight ends. On Forever, `fight_remains` is an estimate of the target's time to die. With several enemies, or while there is no estimate, it reads 3600 seconds, so lines that act near the end of the fight do not fire then, and a test for more than a minute left waits for a real estimate where the line can pass another way.
+- **Time to die.** wowsims.com knows when the fight ends. On Forever, `fight_remains` is an estimate: the target's time to die with one enemy and, with several enemies, the longest estimate among the target and up to four other enemies with a nameplate. It reads 3600 seconds (unknown) while any counted enemy has no estimate yet (another enemy's takes 10 to 25 seconds), when more than four other enemies are counted, or when a counted enemy has no nameplate, so lines that act near the end of the fight do not fire then, and a test for more than a minute left waits for a real estimate where the line can pass another way.
 - **Distance.** wowsims.com knows the distance in yards. Hekili Forever brackets it with range checks, so a distance test becomes `target.within<N>` or `target.outside<N>`.
 - **Movement.** wowsims.com walks the character. Hekili Forever cannot move the player, so movement terms are dropped, and the **Movement** toggle decides whether an ability out of range is shown ([Why a built-in looks verbose](#why-a-built-in-looks-verbose)).
 

@@ -44,7 +44,7 @@ An ability that needs a toggle that is off, such as **Major Cooldowns** for a co
 
 ## Common causes
 
-- **The line waits for the target to die.** `fight_remains` reads 3600 with several enemies, and it and the target's time-to-die values read 3600 while there is no estimate, so a test such as `fight_remains<8` does not pass then. A snapshot's Targets section shows the estimate on its `time to die` line.
+- **The line waits for the target to die.** `fight_remains` and the target's time-to-die values read 3600 while there is no estimate; with several enemies `fight_remains` reads 3600 until every counted enemy has one (10 to 25 seconds for an enemy that is not the target), so a test such as `fight_remains<8` does not pass then. A snapshot's Targets section shows the target's estimate on its `time to die` line and each other enemy's under `targets:`.
 - **The line reads target health.** It reads in whole-percent steps, no lower than 2 while the target lives (`target.health.pct<2` never passes), and 100 for a moment after a target change. If the game offers no reading, it reads 100 unless an ability usable only at low target health has narrowed it, so a test such as `target.health.pct<20` never passes.
 - **The line tests a range that is not known yet.** While Hekili Forever cannot bracket the distance, `target.withinN` and `target.outsideN` are both true. Add `action.<key>.in_range` when the line must wait for range.
 - **A line above it always wins.** The walk keeps the line that is ready soonest. Move the line up, or narrow the condition of the line above.

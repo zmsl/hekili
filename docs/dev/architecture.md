@@ -394,7 +394,17 @@ request `mobType` through `tests/Forever/helpers/wowsims.lua` `creatureType`), a
 target by token, tracked on the first query): `Hekili:GetTTD("target")` and `GetTimeToPct("target", p)` (the estimate
 x (h - p) / h, h the facade's target health, 0 at or below p) answer its live estimate at any enemy count.
 `GetGreatestTTD` (`fight_remains`, `longest_ttd`: the longest among the enemies) and `GetLowestTTD` answer it with one
-enemy; with more they are unknown (only the target is tracked). One or several follows the enemy count's change after
+enemy. With several (X5 H-MT2, L1903) they join the target with the counted plates: the forced count writes its
+enemies in place (`join`: the counted plate tokens that are not the target, whether the target was counted, and the
+counted enemies with no plate token); four slots track the plate tokens (5% streams on minor 5) at the join's first
+read in combat, released 5 s after their token was last counted, at combat's end, on bandOff and at disable. Strict:
+`GetGreatestTTD` is the maximum of the target's estimate (always in it when known) and the plates', unknown while any
+counted one has none (no plate, more than four, priming, a seed, refused); a member a fact ends (plainly dead, its plate
+gone from the client's list, its watch `gone`) leaves at once. `GetLowestTTD` is the shortest known one.
+`GetTTD("nameplateN")` answers a tracked plate's own time. The target's seed rule runs per slot (a slot's real life
+counts for the target too). One enemy, no library, bandOff: today's answers. The 1 s hold (L1903 5, one helper for the
+target and each plate): a live answer is kept as a death time with its life id; while the library reports that same
+life `priming`, the kept time answers, counting down, for at most 1 s; anything else clears it. One or several follows the enemy count's change after
 it held one update, read before the token plates' hold of a fall; it is the count `active_enemies` starts from, so
 with plates off or the others outside the radius it is one. The core keeps nothing across a target change (B8's
 0.5 s keep went with vendor-libs, L1730): it reads the library's answer for whatever the target is now. The library
@@ -786,10 +796,10 @@ default list from the forecast window `state.delayMax` as it would after an empt
 (`tests/Forever/apl_entry_spec.lua`).
 
 **Time to die.** Target health is secret on Forever, so `Engine/Sim/Targets.lua` keeps no per-GUID tracker (upstream's,
-never fed here, was removed: L1703) and the target's estimate (§3, Time to die) is the only one: `fight_remains`,
-`longest_ttd`, `target.time_to_die` and `target.time_to_pct_N` answer from it as §3 says, or "unknown": `FOREVER`,
+never fed here, was removed: L1703) and the target's estimate and the joined plates' (§3, Time to die) are the only ones: `fight_remains`,
+`longest_ttd`, `target.time_to_die` and `target.time_to_pct_N` answer from them as §3 says, or "unknown": `FOREVER`,
 3600 s, a fight that never ends soon, a grey (trivial) target's too (wowsims's `remainingTime` has no trivial case).
-Everything else stays unknown: another unit's time to die, a bare `time_to_pct_N`, and `GetNumTTDsAfter` counts every
+Everything else stays unknown: another unit's time to die (a joined plate's aside), a bare `time_to_pct_N`, and `GetNumTTDsAfter` counts every
 enemy as after any time. A priority may read them without a load warning (none is written for any
 token); wowsims's `remainingTime` maps to `fight_remains` with that deviation. `fight_remains_known` and
 `target.ttd_known` (State.lua, X2) are true only while `longest_ttd` / `target.real_ttd` hold a real estimate (not
@@ -1042,8 +1052,8 @@ show in two slots when a held slot's icon is the next slot's new icon.
   test this path; see `docs/research/2026-10-17-content-addon-spike.md`);
   icons, minimap and compartment entries, the pack editor, `/hekili snapshot`, combat alpha, a spec swap, the minimap
   position surviving `/reload`, and a third class (neither Warrior nor Druid) seeing the "no Forever pack" notice.
-- **Time to die of more than the target** (§3, Time to die): track the other enemies once their tokens (plates, boss)
-  can be watched, so `fight_remains` is the longest over several enemies and the target-swap filters have times.
+- **Time to die of more than the target** (§3, Time to die): plates are joined (X5 H-MT2); still to come: the
+  target-swap counts from the plates' times (`GetNumTTDsBefore/After`, H-MT3), 1% plate steps and boss tokens (L1903).
 - **ForeverProbe**: `Hekili.VirtualState` became `Hekili.Virtual.State`; update its calls.
 
 ## 9. Localization

@@ -205,17 +205,20 @@ describe("time to die from LibTimeToDie (lane B8)", function()
     -- loss: the keep bridged to no answer and showed the last target's time on this one.
     -- X5 (L1903 5) amends it: the one-second hold below needs the library to name the same life; with no life id
     -- nothing is kept.
-    it("priming after a live answer with no life id: fight_remains reads 3600 too, the last answer is not kept", function()
-        install(H, lib)
-        lib.h.state, lib.h.est = "live", 12
-        assert.are.equal(12, hk:GetGreatestTTD())
-        lib.h.state = "priming"
-        H.ctl.now = H.ctl.now + 0.1
-        assert.are.same({ 3600, 3600 }, { hk:GetGreatestTTD(), hk:GetLowestTTD() })
-        local st = hk.State
-        st.reset()
-        assert.are.same({ 3600, 3600 }, { st.fight_remains, st.target.time_to_die })
-    end)
+    it(
+        "priming after a live answer with no life id: fight_remains reads 3600 too, the last answer is not kept",
+        function()
+            install(H, lib)
+            lib.h.state, lib.h.est = "live", 12
+            assert.are.equal(12, hk:GetGreatestTTD())
+            lib.h.state = "priming"
+            H.ctl.now = H.ctl.now + 0.1
+            assert.are.same({ 3600, 3600 }, { hk:GetGreatestTTD(), hk:GetLowestTTD() })
+            local st = hk.State
+            st.reset()
+            assert.are.same({ 3600, 3600 }, { st.fight_remains, st.target.time_to_die })
+        end
+    )
 
     -- X5 (L1903 5): the 1 s hold, per enemy: while the library reports the same life (id) with its read missing
     -- (priming), the last death time is kept, counting down, for at most 1 s; never across unknown, a new life, bandOff.
@@ -625,10 +628,13 @@ describe("time to die with more than one enemy (lane B8)", function()
         plate(lib, "nameplate2", "live", 20, 2)
         assert.are.equal(3600, hk:GetGreatestTTD(), "nameplate3 still priming")
         plate(lib, "nameplate3", "live", 30, 3)
-        assert.are.same(
-            { 30, 5, 20, 30, 5 },
-            { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("nameplate2"), hk:GetTTD("nameplate3"), hk:GetTTD("target") }
-        )
+        assert.are.same({ 30, 5, 20, 30, 5 }, {
+            hk:GetGreatestTTD(),
+            hk:GetLowestTTD(),
+            hk:GetTTD("nameplate2"),
+            hk:GetTTD("nameplate3"),
+            hk:GetTTD("target"),
+        })
         st.reset()
         assert.are.same({ 30, true, 5 }, { st.fight_remains, st.fight_remains_known, st.target.time_to_die })
         lib.h.est = 40 -- the target's own estimate is always in the maximum

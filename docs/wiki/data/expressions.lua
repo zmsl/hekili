@@ -98,7 +98,7 @@ return {
     ["fight_remains"] = {
         type = "seconds",
         meaning = "Time until the longest-lived enemy dies",
-        forever = "With one enemy, the target's estimated time to die; 3600 (unknown) with several or no estimate",
+        forever = "With one enemy, the target's estimated time to die; with several, the longest estimate among the target and up to four other enemies with a nameplate; 3600 (unknown) while a counted enemy has none",
         example = "fight_remains>60",
     },
     ["target.time_to_die"] = {
@@ -110,7 +110,7 @@ return {
     ["fight_remains_known"] = {
         type = "boolean",
         meaning = "Whether the time until the longest-lived enemy dies is known",
-        forever = "True only while fight_remains reads a real estimate: false with several enemies or no estimate",
+        forever = "True only while fight_remains reads a real estimate",
         example = "fight_remains_known&fight_remains>380",
     },
     ["target.ttd_known"] = {

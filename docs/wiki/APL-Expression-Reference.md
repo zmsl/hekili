@@ -41,7 +41,7 @@ When a comparison asks a resource to reach a value, as in `energy.lo>=60` or `60
 <!-- /GENERATED -->
 
 > [!NOTE]
-> **On Forever:** The game hides target health, so the time to die is an estimate, and only for the current target. With several enemies, or while there is no estimate, `fight_remains` reads 3600 seconds, meaning unknown: in the Affliction line above, `fight_remains>60` then passes, and a line that needs `fight_remains<8` does not fire. `fight_remains_known` and `target.ttd_known` are true only while there is a real estimate.
+> **On Forever:** The game hides target health, so the time to die is an estimate. `fight_remains` is the target's with one enemy and, with several enemies, the longest estimate among the target and up to four other enemies with a nameplate. It reads 3600 seconds (unknown) while any counted enemy has no estimate yet (another enemy's takes 10 to 25 seconds), when more than four other enemies are counted, or when a counted enemy has no nameplate, meaning unknown: in the Affliction line above, `fight_remains>60` then passes, and a line that needs `fight_remains<8` does not fire. `fight_remains_known` and `target.ttd_known` are true only while there is a real estimate.
 
 ### Edge cases
 
