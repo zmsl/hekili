@@ -73,15 +73,14 @@ end
 
 --- An imported priority `payload` saved as `name`: it keeps the id it carries (a custom one's) unless another
 --- priority, a built-in or saved values hold it, else it gets a new one. A priority it replaces under that name keeps
---- its values when the import carries its id (the same priority again) or none and is of its spec (an export from before
---- ids: the same priority, S9-2); a built-in's stay under its id and return with it; otherwise they go with it, as a delete.
+--- its values when the import carries its id (the same priority again) or none (an export from before ids: the same
+--- priority, S9-2); a built-in's stay under its id and return with it; otherwise they go with it, as a delete.
 function ns.ImportPack( name, payload )
     local p = Hekili.Engine.settings
     local old = rawget( p.packs, name )
     local oldID = type( old ) == "table" and ns.PackID( name ) or nil
     local carried = payload.id
-    -- an id-less payload of the same spec is that priority from before ids; a built-in's id still fails the pattern
-    if carried == nil and oldID and old.spec == payload.spec then carried = oldID end
+    if carried == nil then carried = oldID end -- a built-in's id still fails the `custom-` pattern below
     payload.id = nil
     p.packs[ name ] = payload
     if type( carried ) == "string" and carried:match( "^custom%-[a-z0-9%-]+$" )

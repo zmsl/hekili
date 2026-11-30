@@ -204,15 +204,6 @@ describe("the settings store's migration matrix", function()
         end
     )
 
-    it("(e3) an id-less import of another spec over a priority's name is another priority: Mine's values go", function()
-        local H, p = boot({ packs = { Mine = custom(ARMS) } })
-        local sp = p.specs[ARMS]
-        H.Hekili.Engine.SetSetting(sp, H.ns.SettingEntry(ARMS, "wowsims_recklessness"), H.ns.PackID("Mine"), true)
-        H.ns.ImportPack("Mine", custom(PROT))
-        assert.are_not.equal("custom-mine", H.ns.PackID("Mine"))
-        assert.are.same({}, keys(sp)) -- as a replace by a different priority (a delete), not an orphan under Mine's id
-    end)
-
     it("(f) a retired built-in's values go to its successor by id, with or without values of its own", function()
         local H, p = boot({})
         local hk, sp = H.Hekili, p.specs[ARMS]
