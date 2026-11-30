@@ -530,12 +530,7 @@ describe("a setting's registry fields", function()
         refused("t2", false, { type = "toggle", name = "T", advanced = "yes" }, "advanced is not a boolean")
         refused("t3", 1, { type = "range", name = "T", unit = "" }, "unit is not a non-empty string")
         refused("t4", 1, { type = "range", name = "T", defaults = 5 }, "defaults is not a table")
-        refused(
-            "t5",
-            1,
-            { type = "range", name = "T", defaults = { [1] = 2 } },
-            "a defaults key is not a priority name"
-        )
+        refused("t5", 1, { type = "range", name = "T", defaults = { [1] = 2 } }, "a defaults key is not a priority id")
         refused("t6", 1, { type = "range", name = "T", defaults = { P = true } }, "defaults[P] is not a number")
         refused("t7", 1, { type = "range", name = "T", showIf = { key = "later" } }, "showIf names no setting")
         refused("t8", 1, { type = "range", name = "T", showIf = { key = "base", value = 1 } }, "showIf.value is not")
