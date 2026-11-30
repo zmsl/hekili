@@ -1073,6 +1073,7 @@ L["The lane's time axis, the ruler and the focus zone."] = "Die Zeitachse der Sp
 L["Consumables"] = "Verbrauchsgüter"
 L["on"] = "an"
 L["off"] = "aus"
+-- L["Select a priority to change this setting."] = ""
 L["The priority Hekili uses for this specialization's recommendations."] = "Die Priorität, nach der Hekili für diese Spezialisierung empfiehlt."
 L["Open this priority and its action lists."] = "Öffne diese Priorität und ihre Aktionslisten."
 

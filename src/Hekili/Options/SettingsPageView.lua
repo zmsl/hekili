@@ -141,11 +141,12 @@ end
 
 local FIELDS = { toggle = "HekiliKitToggle", slider = "HekiliKitSlider", choice = "HekiliKitChoice" }
 
--- a bound field's value, tooltip and changed marker on its widget
+-- a bound field's value, tooltip, changed marker and disabled state on its widget
 local function show(w, f)
     w:SetValue(f.value)
     w:SetTooltip(f.tooltip, f.footer)
     w:SetChanged(f.changed)
+    w:SetDisabled(f.disabled)
 end
 
 local function tip(w, text)
@@ -287,6 +288,8 @@ local function refresh(page)
     if not page.store then
         return
     end
+    -- the priority may have changed elsewhere (the minimap menu, a delete): the per-priority fields follow (P.BindField)
+    page.ctx.packExists = rawget(Hekili.DB.profile.packs, page.store.get("package")) ~= nil
     page:PauseLayout() -- one layout for the whole page, not one per field
     for _, f in ipairs(page.fields) do
         show(f.widget, P.BindField(f.node, page.store, page.ctx))
@@ -300,7 +303,7 @@ local function refresh(page)
         c.reset:SetDisabled(not changed)
     end
     if page.open then -- no priority ("(none)", or a deleted one): nothing to open
-        page.open:SetDisabled(rawget(Hekili.DB.profile.packs, page.store.get("package")) == nil)
+        page.open:SetDisabled(not page.ctx.packExists)
     end
     page:ResumeLayout()
     K.RequestLayout(page)

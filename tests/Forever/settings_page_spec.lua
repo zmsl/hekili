@@ -308,6 +308,54 @@ describe("the settings page controllers", function()
     end)
 
     it(
+        "with no priority, disables the per-priority fields and says why; common fields and the page's own stay",
+        function()
+            local none = ctx()
+            none.priority, none.packExists = "(none)", false
+            local st = store({ package = "(none)", disabled = false, barkskin_cat_health = 35 }, DEFAULTS)
+            local tree = P.View(none, st)
+            local byKey = {}
+            local function walk(n)
+                if n.key then
+                    byKey[n.key] = n
+                end
+                for _, c in ipairs(n.children or {}) do
+                    walk(c)
+                end
+            end
+            walk(tree)
+            local note = L["Select a priority to change this setting."]
+            for _, k in ipairs({ "behind", "maintain_demoralizing_roar", "frenzied_regeneration_health" }) do
+                assert.is_true(byKey[k].disabled, k)
+                assert.are.equal(
+                    "Default |cffffd100(" .. (k == "frenzied_regeneration_health" and "25" or "off") .. ")|r\n" .. note,
+                    byKey[k].footer
+                )
+            end
+            for _, k in ipairs({ "potion", "healthstone_health", "package", "disabled" }) do
+                assert.is_nil(byKey[k].disabled, k)
+            end
+            -- a common field keeps its changed marker (the Default line only); a selected priority enables them again
+            local e = entries()
+            for _, x in ipairs(e) do
+                if x.name == "barkskin_cat_health" then
+                    x.common = true
+                end
+            end
+            none.entries = e
+            local bark = P.View(none, st).children[3].children[2]
+            assert.are.equal("barkskin_cat_health", bark.key)
+            assert.is_nil(bark.disabled)
+            assert.are.equal("Default |cffffd100(50)|r", bark.changed)
+            none.packExists = true
+            local behind = byKey.behind
+            P.BindField(behind, st, none)
+            assert.is_nil(behind.disabled)
+            assert.are.equal("Default |cffffd100(off)|r", behind.footer)
+        end
+    )
+
+    it(
         "composes the page: maximum width, the header row, cards with fixed columns and a reset, the disable row",
         function()
             local st = store({ package = "Feral (wowsims.com)", disabled = false }, DEFAULTS)

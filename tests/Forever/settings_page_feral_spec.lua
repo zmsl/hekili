@@ -186,6 +186,41 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("with no priority, a field is disabled exactly where the store refuses its write (S9-1)", function()
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local sp, E = H.Hekili.DB.profile.specs[FERAL], H.Hekili.Engine
+        local function check(none)
+            for _, f in ipairs(page.fields) do
+                local entry = H.ns.SettingEntry(FERAL, f.node.key)
+                local refused = entry and not E.SetSetting(sp, entry, H.ns.PackID(sp.package), entry.default) or false
+                assert.are.equal(none and refused, f.widget.disabled, f.node.key)
+                if entry then
+                    E.SetSetting(sp, entry, H.ns.PackID(sp.package), nil)
+                end
+            end
+        end
+        check(false)
+        assert.is_false(field(page, "behind").disabled)
+        sp.package = "(none)" -- picked elsewhere (the minimap menu): the open page follows without a rebuild
+        H.Hekili:SettingsChanged()
+        check(true)
+        assert.is_true(field(page, "behind").disabled)
+        assert.is_false(field(page, "barkskin_cat_health").disabled) -- common: saved per spec
+        assert.is_false(field(page, "potion").disabled)
+        assert.is_false(field(page, "package").disabled)
+        assert.is_false(field(page, "disabled").disabled)
+        assert.is_truthy(
+            field(page, "behind").tipFooter:find(H.ns.L["Select a priority to change this setting."], 1, true)
+        )
+        sp.package = "Feral (wowsims.com)"
+        H.Hekili:SettingsChanged()
+        check(false)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
     it("Consumables: Reset writes only the changed fields; the potion goes back; Disable writes `enabled`", function()
         local R = H.Hekili.Engine.Registry
         R.PotionList().test_potion = "Test Potion" -- headless lists only "default"

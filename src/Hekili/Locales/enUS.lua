@@ -1064,6 +1064,7 @@ L["The lane's time axis, the ruler and the focus zone."] = true
 L["Consumables"] = true
 L["on"] = true
 L["off"] = true
+L["Select a priority to change this setting."] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Open this priority and its action lists."] = true
 

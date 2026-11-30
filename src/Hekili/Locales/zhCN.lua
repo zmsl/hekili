@@ -1073,6 +1073,7 @@ L["The lane's time axis, the ruler and the focus zone."] = "轨道的时间轴�
 L["Consumables"] = "消耗品"
 L["on"] = "开"
 L["off"] = "关"
+-- L["Select a priority to change this setting."] = ""
 L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
 L["Open this priority and its action lists."] = "打开此优先级及其动作列表。"
 
