@@ -349,12 +349,14 @@ def render(app, locale, grouped, translations):
     return "\n".join(lines) + "\n"
 
 
-# Codes a translation keeps from its English: format specifiers, colours, textures, atlases, line breaks.
+# Codes a translation keeps from its English: format specifiers, colours, textures, atlases, line breaks, the kit's
+# {spell:id}/{item:id} tokens (the client's own name and icon: a translation never types the name instead).
 CODES = [
     ("format code", re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]")),
     ("colour", re.compile(r"\|c[0-9A-Fa-f]{8}|\|r")),
     ("texture", re.compile(r"\|T[^|]*\|t|\|A[^|]*\|a")),
     ("line break", re.compile(r"\n")),
+    ("spell/item token", re.compile(r"\{(?:spell|item):\d+\}")),
 ]
 
 

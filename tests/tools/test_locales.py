@@ -146,6 +146,13 @@ class Codes(unittest.TestCase):
         self.assertTrue(locales.code_problems("|cFFFFD100x|r", "x"))
         self.assertTrue(locales.code_problems("a\nb", "ab"))
 
+    def test_spell_and_item_tokens_must_survive(self):
+        self.assertEqual(locales.code_problems("Use {spell:53} and {item:5}", "{item:5} 和 {spell:53}"), [])
+        self.assertTrue(locales.code_problems("Use {spell:53}", "Meucheln verwenden"))
+        self.assertTrue(locales.code_problems("Use {spell:53}", "Use {spell:54}"))
+        self.assertTrue(locales.code_problems("Use {spell:53} {spell:53}", "Use {spell:53}"))
+        self.assertTrue(locales.code_problems("Use {item:53}", "Use {spell:53}"))
+
     def test_reordered_arguments_count_as_the_same_codes(self):
         self.assertEqual(locales.code_problems("%s at %d", "%2$d 处的 %1$s"), [])
 
