@@ -583,7 +583,7 @@ local function apply(j, u, up, t, edge)
     if up then
         upAt[k] = t
         if u == 2 and I.VerdictLit then -- any record of our cast lit: it landed, no verdict refunds it (L1029)
-            I.VerdictLit(j, t)
+            I.VerdictLit(j)
         end
     end
     if not judgeable(j, u) then
@@ -765,15 +765,14 @@ end
 --- drain, Fable 5.2 review M1) is no verdict, opens no strike window and counts nothing. Like any close it drops the
 --- debounce's memory, so a late light re-opens at once (rule 4) instead of waiting on the old expiry. The provider
 --- counts it against the items dark for the thing (review M3: silent verdicts suspend a proof). A target record our
---- cast wrote (`ap` the application judged) that never read UP since that write is the cast's miss: its cost share
---- comes back (L1029, Families/Now.lua I.VerdictRefund). One that read UP since landed and was then removed (no
---- refund); the error: a refresh into a still-lit item reads UP from the old application, so its miss is not
---- refunded. Allocates nothing.
+--- cast wrote (`ap` the application judged) is the cast's miss unless it landed since the cast (I.LandedSince, read
+--- by Families/Now.lua I.VerdictRefund): its cost share comes back (L1029). One that landed and was then removed
+--- gives no refund. Allocates nothing.
 function I.AuraVerdictClosed(k, t, ap, ser)
     verdictAt[k], verdictN[k], refPend[k], lateTo[k] = t, verdictN[k] + 1, 0, t + STRIKE_WIN
     I.Fact() -- the verdict (lane R14, Pr-5)
     closeRecord(k)
-    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and upAt[k] < ap and I.VerdictRefund then
+    if k > I.AURA_UNIT and ours[k] == BY_CAST and oursSer[k] == ser and I.VerdictRefund then
         if I.VerdictRefund(k - I.AURA_UNIT, ser, t) then
             refundN[k], refPend[k] = refundN[k] + 1, 1
         end
@@ -785,12 +784,15 @@ function I.AuraVerdictClosed(k, t, ap, ser)
     end
 end
 
---- (L1810 F4b) Whether target record j's Cooldown Manager item lit since castT (UP, its state changed at or after the
---- cast: dark before it, so a refresh proves nothing): our cast of it landed. Allocates nothing.
-function I.AuraLitSince(j, castT)
+--- (refactor Pr-4, lane R13) Whether record k's Cooldown Manager item says our cast at `since` landed: the one
+--- "landed since the cast" (it was spelled four ways: the avoid undo's L1810 F4b and its close, the verdict's refund
+--- and its memory, L1029). The item turned UP (from dark or UNKNOWN) at or after the cast: a light already on at the
+--- cast (a refresh into a lit item, the old application's lag) proves nothing; one that came after it proves the
+--- landing whatever the item shows later (the router's fact.t moves only on a change to UP); counted from the cast,
+--- not the modelled landing (a light can come before a projectile's worst-case travel). Allocates nothing.
+function I.LandedSince(k, since)
     local F = I.presence and I.presence.fact
-    local k = I.AURA_UNIT + j
-    return F ~= nil and F.state[k] == I.UP and (F.t[k] or 0) >= castT
+    return F ~= nil and (F.t[k] or 0) >= since
 end
 
 --- Our cast's avoid undo closed target record j (Families/Now.lua) at t; castT the undone cast's time, preE the
@@ -801,7 +803,7 @@ end
 function I.AuraUndone(j, castT, preE, t)
     local k = I.AURA_UNIT + j
     local F = I.presence and I.presence.fact
-    if F and F.state[k] == I.UP and (F.t[k] or 0) < castT then
+    if F and F.state[k] == I.UP and not I.LandedSince(k, castT) then
         lastE[k], anyLast = preE > 0 and preE or t, true -- kept: judged against the earlier application
     else
         closeRecord(k)

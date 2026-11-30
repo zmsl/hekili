@@ -2296,6 +2296,38 @@ describe("auras", function()
                 assert.is_not_nil(VS.Aura("target", fs.SPENDER_C, 11.5)) -- not debounced against the old 26
             end)
 
+            -- (refactor Pr-4, lane R13, axis b) The light is landing evidence once it turned on after the cast, whatever
+            -- it shows at the avoid row: lit since the cast, then dark (the debuff removed) or UNKNOWN (the viewer
+            -- hidden) before the row, the cast still landed; the row is another's (F4b): no refund.
+            for _, gone in ipairs({ "dark", "unknown" }) do
+                it(("lit since the cast, %s again before its avoid row: it landed, no refund"):format(gone), function()
+                    local def = fs.def(fs.new(9))
+                    for _, ab in ipairs(def.abilities) do
+                        ab.now = ab.funcs and ab.funcs.now
+                    end
+                    def.abilities[3].refundOnAvoid = 0.8 -- spender_c: an avoid would give 8 of its 10 back
+                    start(def)
+                    ctl.usable[fs.SPENDER_C] = { true, false } -- rage >= 10: pinned at 10 before the cast
+                    drain(10.5)
+                    ctl.usable[fs.SPENDER_C] = nil
+                    ctl.now = 11
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- 10 paid: 0
+                    ctl.ViewerAura(ti, "target") -- it landed and lights
+                    drain(11)
+                    if gone == "dark" then
+                        ctl.ViewerClear(ti)
+                    else
+                        ctl.ViewerRelease(ti)
+                    end
+                    drain(11.2)
+                    ctl.now = 11.3
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- credited to the cast: the undo
+                    drain(11.3)
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.are.equal(0, VS.Power(fs.RAGE, 11.3).est) -- base: 8 (the light no longer shown)
+                end)
+            end
+
             -- (lane R14 continuation) The fact counter (Facade.FactCount) at an avoid undo: lit since the cast, the
             -- avoid is another's (F4b) and the undo only bookkeeping, so it counts no fact (live-like Fury L24 fight
             -- 1: a white swing's MISS row given to Rend showed Rend for one publish); with no light, the undo of our
