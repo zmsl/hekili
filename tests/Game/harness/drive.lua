@@ -418,6 +418,8 @@ local function op(c, ctl, ev, a1, a2, a3, a4, a5)
         ctl.powerMax[a1] = a2
     elseif ev == "@power" then
         ctl.power[a1] = a2
+    elseif ev == "@combo" then -- (lane FMT) GetComboPoints("player", unit): the points usable on that unit
+        ctl.comboPoints[a1] = a2
     elseif ev == "@health" then
         ctl.unitHealth[a1], ctl.unitHealthMax[a1] = a2, a3
     elseif ev == "@cooldown" then -- spellID, start, duration: on cooldown; start 0: ready (plain); nil: ready (secret);

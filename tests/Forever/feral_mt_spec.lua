@@ -1,0 +1,221 @@
+-- tests/Forever/feral_mt_spec.lua (lane FMT, owner 2026-11-29): Feral's bleed spread on several enemies (the pack's
+-- `other_target=1` Rake line and its Rip-keyed builder lines, `cycle_aura=rip`), with Recommend Target Swaps on against
+-- the same world with it off (single-target play). The world: 2-4 mobs whose lives a group's damage sets (trash dying
+-- in ~20 s, 30 s+ and mixed), combo points on one mob (world.lua W.comboMove; the observer answers GetComboPoints per
+-- mob), the driver pressing a swapped icon on the first live mob whose truth lacks the line's key aura and STAYING there
+-- (loop.lua o.stayCycle). Record-only: printed rows, never floors.
+-- The damage is a MODEL scored after the run, the same for both arms (the loop world's own hit amounts are UNMEASURED
+-- and it deals no bleed ticks): wowsims's per-cast averages at the pin ab0f00e4fc (fmt-research.md section 2, two mobs,
+-- 180 s, single target: Shred 96 dps over 37.1 casts, Rip 159 dps over 13.2, Rake ~88 dps over 18.6, autos 100 dps),
+-- each landed press of ours at its average, Rake's and Rip's bleeds by their true uptime on each mob (clipped at its
+-- death), the white swings a constant 100 a second of the fight. Rend and Tear and armor are left out.
+local loop = require("Game.harness.loop")
+local ab = require("Game.harness.ab")
+local dlw = require("Forever.helpers.druid_loop_world")
+
+local PER_CAST = { shred = 466, claw = 330, rake = 100, ferocious_bite = 1500 }
+local BLEED = { rake = 750 / 9, rip = 2168 / 12 } -- a second while up
+local AUTO = 100
+local DRAIN = 1500 -- the group's damage a second on each mob: its life is health / DRAIN (ours adds ~10%)
+
+-- the arms: plates shown, the driver following the swap icon; `-ttd` with the bands and the real LibTimeToDie (the
+-- swap count's 6 s filter only exists with the library on)
+for _, lib in ipairs({ false, true }) do
+    for _, on in ipairs({ true, false }) do
+        ab.ARMS["fmt-" .. (on and "on" or "off") .. (lib and "-ttd" or "")] = {
+            outcomes = "default",
+            presence = "router",
+            viewer = false,
+            bands = lib or nil,
+            ttd = lib or nil,
+            bandKnobs = lib and { plateBands = true } or nil,
+            world = { plates = true, cycle = on or nil, followCycle = true },
+        }
+    end
+end
+
+-- (x5's followTarget) the client's plain compare on the GUID path: our target's plate is the target
+local function followTarget(o)
+    local on = o.on
+    o.on = function(run, steps, t)
+        if on then
+            on(run, steps, t)
+        end
+        for _, st in ipairs(steps) do
+            local ctl = st.H.ctl
+            if getmetatable(ctl.unitIs) == nil then
+                setmetatable(ctl.unitIs, {
+                    __index = function(_, k)
+                        if type(k) == "string" and k:match("^nameplate%d+$") then
+                            local id = ctl.guid[k]
+                            if type(id) == "string" and id == ctl.guid.target then
+                                return "target"
+                            end
+                        end
+                    end,
+                })
+            end
+        end
+    end
+    return o
+end
+
+-- The model's damage of run `run` (loop.fight's A), its fight time (pull to the last death) and the bleeds' uptime.
+local function score(run, auras)
+    local W, us = run.W, run.us
+    local ids = {}
+    for key, a in pairs(auras) do
+        ids[a.id] = key
+        for _, id in ipairs(type(a.copy) == "table" and a.copy or {}) do
+            ids[id] = key
+        end
+    end
+    local up, dmg = {}, 0 -- up[mob][key] = { from = t or nil }
+    local uptime = { rake = 0, rip = 0 }
+    local function close(mob, key, t)
+        local u = up[mob] and up[mob][key]
+        if u and u.from then
+            local stop = math.min(t, u.expires, mob.diedAt or math.huge)
+            if stop > u.from then
+                uptime[key] = uptime[key] + (stop - u.from)
+            end
+            u.from = nil
+        end
+    end
+    for _, ev in ipairs(W.truth) do
+        local key = ev.kind == "aura" and ev.dst and ev.dst.kind == "mob" and ids[ev.aura]
+        if key then
+            up[ev.dst] = up[ev.dst] or {}
+            close(ev.dst, key, ev.t)
+            if ev.stacks > 0 then
+                up[ev.dst][key] = { from = ev.t, expires = ev.expires }
+            end
+        end
+    end
+    for mob, keys in pairs(up) do
+        for key in pairs(keys) do
+            close(mob, key, math.huge)
+        end
+    end
+    for key, n in pairs(run.pressedBy) do
+        dmg = dmg + (PER_CAST[key] or 0) * n
+    end
+    local time = (W.killAt or W.t) - loop.PULL
+    dmg = dmg + BLEED.rake * uptime.rake + BLEED.rip * uptime.rip + AUTO * time
+    return dmg, time, uptime
+end
+
+-- One world: lives `lives` (seconds), arm `arm`, `fights` seeds. Returns { dps, time, swaps, landed, returns, flicker,
+-- uptime, cycleShown, badShown } summed/averaged over the fights; checks each poll's swap icon (cycleShown: polls with
+-- a swap icon first; badShown: of those, with combo points held on our target, or with the toggle off).
+local function world(lives, arm, fights)
+    local out =
+        { dps = 0, time = 0, swaps = 0, landed = 0, returns = 0, cycleShown = 0, badShown = 0, rake = 0, rip = 0 }
+    local healths, drains = {}, {}
+    local longest = 0
+    for i, l in ipairs(lives) do
+        healths[i], drains[i] = DRAIN * l, { mob = i, dps = DRAIN }
+        longest = math.max(longest, l)
+    end
+    local swaps = ab.ARMS[arm].world.cycle
+    local runs, order = {}, {}
+    local o = {
+        arm = arm,
+        duration = longest + 20,
+        mobHealths = healths,
+        drains = drains,
+        comboTarget = true,
+        stayCycle = true,
+    }
+    o.on = function(run, steps, t)
+        if steps[1].plain then -- run B, the oracle driving alone
+            return
+        end
+        if not runs[run] then
+            runs[run], order[#order + 1] = true, run
+        end
+        local rec = t >= loop.PULL and steps[1].H.Hekili.Engine.Output.Primary.recs[1]
+        if rec and rec.indicator == "cycle" then
+            out.cycleShown = out.cycleShown + 1
+            if (steps[1].H.ctl.comboPoints.target or 0) > 0 or not swaps then
+                out.badShown = out.badShown + 1
+            end
+        end
+    end
+    followTarget(o)
+    local record, check = ab.record, ab.check
+    ab.record = function() end
+    ab.check = function(ok, label, line) -- record-only: a bands row is unjudged across a death (h-hw review Minor 1)
+        assert(ok or label == "bands", label .. ": " .. tostring(line))
+    end
+    local L = loop.new(dlw.Feral)
+    local ok, m = pcall(loop.tally, L, fights, o)
+    ab.record, ab.check = record, check
+    assert(ok, m)
+    local auras = { rake = L.oracle.Hekili.Class.auras.rake, rip = L.oracle.Hekili.Class.auras.rip }
+    for _, a in ipairs(order) do
+        local d, time, u = score(a, auras)
+        out.dps = out.dps + d / time / #order
+        out.time = out.time + time / #order
+        out.swaps, out.landed = out.swaps + a.cyclePresses, out.landed + a.cycleLanded
+        out.returns = out.returns + a.cycleReturns
+        out.rake, out.rip = out.rake + u.rake / #order, out.rip + u.rip / #order
+    end
+    out.flicker = loop.summary(m).flicker
+    return out
+end
+
+local WORLDS = {
+    { "2 mobs 20 s", { 20, 20 } },
+    { "3 mobs 20 s", { 20, 20, 20 } },
+    { "4 mobs 20 s", { 20, 20, 20, 20 } },
+    { "2 mobs 40 s", { 40, 40 } },
+    { "3 mobs 40 s", { 40, 40, 40 } },
+    { "4 mobs 40 s", { 40, 40, 40, 40 } },
+    { "mixed 60+20+20", { 60, 20, 20 } },
+    { "mixed 90+30+20+20", { 90, 30, 20, 20 } },
+}
+
+describe("Feral bleed spread on several enemies (lane FMT, record-only) #druid", function()
+    it("one mob: no swap icon ever; the toggle off: none either", function()
+        local one = world({ 30 }, "fmt-on", 1)
+        assert.are.equal(0, one.cycleShown)
+        local off = world({ 30, 30 }, "fmt-off", 1)
+        assert.are.equal(0, off.cycleShown)
+    end)
+
+    for _, lib in ipairs({ "", "-ttd" }) do
+        it("swaps only at 0 combo points; gains and flicker against single-target play (" .. lib .. ")", function()
+            local FIGHTS = 2
+            for _, w in ipairs(WORLDS) do
+                local on, off = world(w[2], "fmt-on" .. lib, FIGHTS), world(w[2], "fmt-off" .. lib, FIGHTS)
+                print(
+                    (
+                        "\nFMT%s %s: dps on %.1f off %.1f (%+.1f%%), fight %.1f/%.1f s | swaps %d landed %d returns %d"
+                        .. " | flicker on %.2f off %.2f /min | swap icon polls %d | uptime rake %.0f/%.0f rip %.0f/%.0f s"
+                    ):format(
+                        lib,
+                        w[1],
+                        on.dps,
+                        off.dps,
+                        100 * (on.dps / off.dps - 1),
+                        on.time,
+                        off.time,
+                        on.swaps,
+                        on.landed,
+                        on.returns,
+                        on.flicker,
+                        off.flicker,
+                        on.cycleShown,
+                        on.rake,
+                        off.rake,
+                        on.rip,
+                        off.rip
+                    )
+                )
+                assert.are.equal(0, on.badShown, w[1] .. ": a swap icon with combo points held on our target")
+                assert.are.equal(0, off.cycleShown, w[1] .. ": a swap icon with the toggle off")
+            end
+        end)
+    end
+end)
