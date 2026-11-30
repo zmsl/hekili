@@ -432,6 +432,68 @@ function M.new(o)
         return f
     end
     H.stub, H.CreateFrame = stub, frame
+
+    --- Font strings that measure (the UI kit's width specs; off by default: every stub measures 10). Each object keeps
+    --- its text and width; a visible character is `charW` units wide, an inline texture (|T..|t, |A..|a) one `lineH`
+    --- square; colour, link and |W/|w codes take no room. Text wraps greedily at spaces into `lineH` lines at the
+    --- width last set; a |W..|w group (Hekili:GetSpellLinkWithTexture's icon + name) never breaks, and a unit wider
+    --- than the width is truncated (IsTruncated, as the client's "...").
+    function H.FontMetrics(charW, lineH)
+        local function units(t)
+            t = t:gsub("|W(.-)|w", function(inner)
+                return (inner:gsub(" ", "\2"))
+            end)
+            t = t:gsub("|T.-|t", "\1"):gsub("|A.-|a", "\1")
+            t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")
+            return t
+        end
+        local function width(u)
+            local glyphs = select(2, u:gsub("\1", ""))
+            return (#u - glyphs) * charW + glyphs * lineH
+        end
+        local function lines(self)
+            local t, w = units(rawget(self, "__text") or ""), rawget(self, "__w")
+            if t == "" then
+                return 0, false
+            end
+            local n, cur, cut = 1, 0, false
+            local space = width(" ")
+            for word in t:gmatch("[^ ]+") do
+                local ww = width(word)
+                if w and ww > w then
+                    cut = true
+                end
+                if cur > 0 and w and cur + space + ww > w then
+                    n, cur = n + 1, ww
+                else
+                    cur = cur + (cur > 0 and space or 0) + ww
+                end
+            end
+            return n, cut
+        end
+        function methods.SetText(self, t)
+            rawset(self, "__text", t ~= nil and tostring(t) or nil)
+        end
+        function methods.GetText(self)
+            return rawget(self, "__text") or ""
+        end
+        function methods.SetWidth(self, w)
+            rawset(self, "__w", w)
+        end
+        function methods.GetUnboundedStringWidth(self)
+            return width(units(rawget(self, "__text") or ""))
+        end
+        function methods.GetStringWidth(self)
+            local u, w = methods.GetUnboundedStringWidth(self), rawget(self, "__w")
+            return w and math.min(u, w) or u
+        end
+        function methods.GetStringHeight(self)
+            return (lines(self)) * lineH
+        end
+        function methods.IsTruncated(self)
+            return select(2, lines(self))
+        end
+    end
     -- keys found not to be methods (a frame's own unset fields): a repeat lookup returns nil without isVerb's substrings
     local plain = {}
     local newMethod

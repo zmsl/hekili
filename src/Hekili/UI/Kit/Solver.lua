@@ -84,6 +84,18 @@ local function grid(style, kids, out, px, left, top, inner, gapR, gapC)
         cols = mw > 0 and floor((inner + gapC) / (mw + gapC)) or 1
     end
     cols = max(1, floor(tonumber(cols) or 1))
+    -- a column never narrower than a child's fit width (kid.fit: what it needs without truncating): fewer columns
+    local fit = 0
+    for i = 1, n do
+        local ks = kids[i].style
+        if not (ks and ks.span == "full") then
+            fit = max(fit, kids[i].fit or 0)
+        end
+    end
+    while cols > 1 and (inner - gapC * (cols - 1)) / cols < fit do
+        cols = cols - 1
+    end
+    out.cols = cols
     local colW = max(0, (inner - gapC * (cols - 1)) / cols)
     local align = style.align or "stretch"
     local y, col, rowStart, rowH = Snap(top, px), 0, 1, 0
@@ -221,7 +233,9 @@ end
 
 --- The layout of one container: fills out[i] = { x, y, w, h } for each child and returns out, the container's outer
 --- height and the width it used (`maxWidth` caps it). `style` is a merged style (UIKit.MergeStyle); `kids[i]` is
---- { style = the child's style or nil, measure = function(w) return height end, width = natural width }.
+--- { style = the child's style or nil, measure = function(w) return height end, width = natural width, fit = the
+--- narrowest width it shows whole at (nil: 0) }. A grid's `columns` is a most: it uses fewer while a column would be
+--- narrower than a child's fit (out.cols: the count used).
 function K.Solve(style, width, kids, out, px)
     if px and px <= 0 then
         px = nil
