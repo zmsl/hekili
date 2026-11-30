@@ -4937,6 +4937,23 @@ describe("L1902: target-bound remaining time", function()
         )
     end)
 
+    -- rule 26 x L1902 (SET-D r2): a declared constant read as its setting stands where the flat number stood, so a DoT
+    -- line against it still reads the target's time to die (SM Ruin's Bane of Doom); a buff of ours keeps the fight
+    it("a declared constant's setting counts as the flat number it replaced", function()
+        local text, _, _, header = apl.translate({
+            valueVariables = { { name = "Doom Tick", value = const("60s") } },
+            priorityList = {
+                cast(100, cmp("OpGe", rt, { variableRef = { name = "Doom Tick" } })),
+                cast(600, cmp("OpGe", rt, { variableRef = { name = "Doom Tick" } })),
+            },
+        }, tctx({ variables = { ["Doom Tick"] = "doom_tick" } }))
+        assert.are.equal(
+            "actions=rend,if=target.time_to_die>=settings.doom_tick\nactions+=/mend,if=fight_remains>=settings.doom_tick",
+            text
+        )
+        assert.are.same({ "# Deviation: default #1: " .. DEV }, header)
+    end)
+
     it(
         "the recipe's targetBound: by action and wowsims variable (true: inline); one that matches nothing raises",
         function()

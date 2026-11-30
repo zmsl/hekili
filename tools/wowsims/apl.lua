@@ -141,11 +141,12 @@
 --    target-bound occurrence, its value lost if this target dies first, is `target.time_to_die` instead, with a
 --    `# Deviation:` line. Per occurrence, a side holding only it and numbers, in a cmp or math node: against a target
 --    aura's duration or remaining time (`debuff.`), or a cast (+ travel) landing on the target (`action.<key>.cast`);
---    against a flat number where the line's action applies a target aura (its handler, rule 1's `effect`); the
---    recipe's `targetBound` ({ [action key] = the wowsims variable it is read through, or true inline }; one that
---    matches nothing is an error). A racial, item or own-cooldown line (it reads `cooldown.<key>.duration`) and an
---    automatic one stay `fight_remains`; so does every other read. A hoisted variable (CN25) whose readers classify it
---    differently is an error. X2 (L1885 D5, retiring R20a): a long-fight claim, a time-to-die read (`remainingTime`,
+--    against a flat number (or a rule 26 setting) where the line's action applies a target aura (its handler, rule
+--    1's `effect`); the recipe's `targetBound` ({ [action key] = the wowsims variable it is read through, or true
+--    inline }; one that matches nothing is an error). A racial, item or own-cooldown line (it reads
+--    `cooldown.<key>.duration`) and an automatic one stay `fight_remains`; so does every other read. A hoisted
+--    variable (CN25) whose readers classify it differently is an error. X2 (L1885 D5, retiring R20a): a long-fight
+--    claim, a time-to-die read (`remainingTime`,
 --    `timeUntilTargetDies`) above a constant over M.TTD_LONG (60) s (`rt>N`, `rt>=N`, `N<rt`, `N<=rt`, and `!(rt<=N)`
 --    / `!(rt<N)`, written as the `>` form), is `(<known>&<cmp>)`: `fight_remains_known` where the occurrence reads
 --    `fight_remains`, `target.ttd_known` where it reads `target.time_to_die` (the engine's terms: a real estimate, never
@@ -1133,7 +1134,7 @@ end
 
 -- L1902, per occurrence: side `s` holding only remainingTime marks and numbers, against the other side `o` of a cmp or
 -- math node: T against a target aura's duration or remaining time or a cast (+ travel) landing on the target, A against
--- a flat number
+-- a flat number (a rule 26 setting stands for one)
 local function marked(s, o)
     if not (s and o and s:find("wowsims_rt_", 1, true)) or (s:gsub("wowsims_rt_%a", "")):find("%a") then
         return s
@@ -1143,7 +1144,7 @@ local function marked(s, o)
         or o:find("action%.[%w_]+%.cast")
     then
         return (s:gsub("wowsims_rt_[ua]", RT.T))
-    elseif not o:find("%a") then
+    elseif not (o:gsub("settings%.[%w_]+", "")):find("%a") then -- rule 26: a setting is the constant it replaced
         return (s:gsub(RT.U, RT.A))
     end
     return s
