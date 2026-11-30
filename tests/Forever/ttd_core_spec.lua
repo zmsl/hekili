@@ -750,6 +750,42 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.are.same({ tracks, released }, { lib.tracks, lib.released })
     end)
 
+    -- X5 fix round I1 (its residue): with the slots taken by four plates counted within 5 s, a fifth counted in turn
+    -- with one of them has no slot: fight_remains reads 3600 until the release (the cap, L1903 3), never 3600 and the
+    -- known time in turn; 5 s after the fifth was last counted the four tracked ones answer again
+    it("X5: a fifth plate trading places with a tracked one: 3600 until the release, then known", function()
+        local H = boot()
+        fighting(H)
+        count(H, 6)
+        assert.are.equal(6, count(H, 6))
+        local hk, lib, ctl = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR], H.ctl
+        local function pass()
+            ctl.now = ctl.now + 0.2
+            H.ns.getNumberTargets(true)
+            return hk:GetGreatestTTD()
+        end
+        ctl.distance.nameplate6 = 20
+        pass()
+        for _, p in pairs(lib.plates) do
+            p.state, p.est, p.id, p.reason = "live", 20, 9, "fit"
+        end
+        assert.are.equal(20, pass(), "four plates tracked and live")
+        local trade = {}
+        for k = 1, 10 do
+            local out, inn = k % 2 == 1 and "nameplate5" or "nameplate6", k % 2 == 1 and "nameplate6" or "nameplate5"
+            ctl.distance[out], ctl.distance[inn] = 20, 3
+            trade[k] = pass()
+        end
+        assert.are.same({ 3600, 3600, 3600, 3600, 3600, 3600, 3600, 3600, 3600, 3600 }, trade)
+        ctl.distance.nameplate6 = 20 -- the fifth leaves (nameplate5 counted)
+        local last = ctl.now
+        while ctl.now < last + 4.5 do -- nameplate6 last counted 0.2 s before `last`
+            assert.are.equal(3600, pass())
+        end
+        ctl.now = last + 5.5
+        assert.are.equal(20, pass())
+    end)
+
     -- X5 fix round I2: on a pass where the token count holds its fall (one update), the join keeps the last pass's
     -- members, so fight_remains does not contradict the held active_enemies (L1903 5: no X, other, X with no new fact)
     it("X5: dungeon plates, one flapping at the range edge or idle/engaged (L671): fight_remains steady", function()
