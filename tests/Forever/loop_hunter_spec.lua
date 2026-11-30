@@ -359,3 +359,62 @@ describe("Beast Mastery Turret's hha sequence", function()
         end
     )
 end)
+
+-- SET-D (r2): the Use Summon Hawk / Use Arcane Shot settings. Off by default on Marksmanship Turret (rows unchanged);
+-- on, its priority runs the same hha APL sequence as Beast Mastery Turret's (rule 14b, the recipe's `sequences`);
+-- with Use Arcane Shot off the lone Summon Hawk line takes over; Beast Mastery with the hawk off never recommends it.
+describe("the Use Summon Hawk and Use Arcane Shot settings", function()
+    -- one 40 s fight of `content` with `values` set on its priority, as a player sets them: presses by key, and the
+    -- in-combat order of the hawk and Arcane Shot presses
+    local function fight(content, values)
+        local L = loop.new(content)
+        local hk = L.us.Hekili
+        local pack = hk.DB.profile.packs[content.PACK]
+        local sp = rawget(hk.DB.profile.specs, pack.spec)
+        for k, v in pairs(values) do
+            local entry = assert(L.us.ns.SettingEntry(pack.spec, k), "no setting " .. k)
+            assert(hk.Engine.SetSetting(sp, entry, L.us.ns.PackID(content.PACK), v))
+        end
+        hk:SettingsChanged()
+        local run = loop.run(L, 1, { duration = 40 }, { { H = L.us } })
+        local seq = {}
+        for n = 1, #run.pressed do
+            local k = run.pressed[n]
+            if k == "summon_hawk" or k == "arcane_shot" then
+                seq[#seq + 1] = k
+            end
+        end
+        assert.are.same({}, L.us.errors)
+        return run.pressedBy, seq
+    end
+    -- Marksmanship's build has no Summon Hawk (wowsims's kit): this one knows it, as a player who trained it
+    local MM = setmetatable({
+        character = function()
+            hw.BeastMasteryTurret.character() -- its IDS: Summon Hawk's ranks
+            local c = hw.MarksmanshipTurret.character()
+            for _, id in ipairs(hw.BeastMasteryTurret.IDS.summon_hawk) do
+                c.known[#c.known + 1] = id
+            end
+            return c
+        end,
+    }, { __index = hw.MarksmanshipTurret })
+
+    it("Marksmanship Turret, Use Summon Hawk on: hawk, hawk, Arcane Shot, looping", function()
+        local by, seq = fight(MM, { use_summon_hawk = true })
+        assert.is_true((by.summon_hawk or 0) >= 4, "hawks " .. tostring(by.summon_hawk))
+        local H3 = { "summon_hawk", "summon_hawk", "arcane_shot" }
+        assert.are.same({ H3, H3 }, { { seq[1], seq[2], seq[3] }, { seq[4], seq[5], seq[6] } })
+    end)
+
+    it("Marksmanship Turret, Use Summon Hawk on and Use Arcane Shot off: Summon Hawk alone", function()
+        local by = fight(MM, { use_summon_hawk = true, use_arcane_shot = false })
+        assert.is_true((by.summon_hawk or 0) > 0)
+        assert.is_nil(by.arcane_shot)
+    end)
+
+    it("Beast Mastery Turret, Use Summon Hawk off: never Summon Hawk", function()
+        local by = fight(hw.BeastMasteryTurret, { use_summon_hawk = false })
+        assert.is_nil(by.summon_hawk)
+        assert.is_true((by.arcane_shot or 0) > 0)
+    end)
+end)

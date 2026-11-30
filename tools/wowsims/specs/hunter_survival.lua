@@ -36,6 +36,8 @@ return {
     class = "HUNTER",
     pack = "Survival (wowsims.com)",
     spec = "survival",
+    sequences = true, -- rule 14b: hha as an APL sequence (as Beast Mastery Turret; SET-D: Use Summon Hawk emits it)
+    sequenceIf = { hha = "time>0" }, -- fight-bound (L1919), as Beast Mastery Turret
     name = "Survival",
     talentTree = "hunter",
     siml = "ui/specs/hunter/dps/builds/sv_weave.siml",

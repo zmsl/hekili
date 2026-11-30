@@ -13,6 +13,8 @@ return {
     class = "HUNTER",
     pack = "Marksmanship Turret (wowsims.com)",
     spec = "marksmanship",
+    sequences = true, -- rule 14b: hha as an APL sequence (as Beast Mastery Turret; SET-D: Use Summon Hawk emits it)
+    sequenceIf = { hha = "time>0" }, -- fight-bound (L1919), as Beast Mastery Turret
     name = "Marksmanship Turret",
     talentTree = "hunter",
     siml = "ui/specs/hunter/dps/builds/mm.siml",

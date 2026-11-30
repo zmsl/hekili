@@ -1371,39 +1371,131 @@ spec:RegisterTalents({
 
 -- Beast Mastery's HHA (re-pin ruling R15; wowsims's turret_hawk APL): Summon Hawk, Summon Hawk, Arcane Shot, reset when
 -- complete, is the Beast Mastery Turret pack's own APL sequence (windows design v6 10.2, Phase 3 Part B, L1374); this
--- file registered it as a looping Lua window until then.
+-- file registered it as a looping Lua window until then. The other priorities carry the same sequence under the Use
+-- Summon Hawk and Use Arcane Shot settings (both on), each its own APL sequence too (lane SET-D).
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Deterrence (35%) lines (the recipes'
 -- `extra`, the def-int-beyond-wowsims review's defaults): a 1-100 slider on every spec
 spec:RegisterSetting("deterrence_health", 35, spec:HealthOption("deterrence"))
+
+-- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/hunter.lua
+-- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    opener = { name = L["Opener"], desc = L["How the priority starts the fight."] },
+    rotation = { name = L["Rotation"], desc = L["Which shots the priority recommends."] },
+}
+spec:RegisterSetting("use_multi_shot", false, {
+    type = "toggle",
+    name = L["Use Multi-Shot"],
+    desc = L["Recommends Multi-Shot in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "multi_shot",
+    defaults = { ["hunter-survival-wowsims"] = true },
+}, "survival")
+spec:RegisterSetting("use_multi_shot", false, {
+    type = "toggle",
+    name = L["Use Multi-Shot"],
+    desc = L["Recommends Multi-Shot in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "multi_shot",
+}, "beast_mastery", "marksmanship")
+spec:RegisterSetting("use_aimed_shot", true, {
+    type = "toggle",
+    name = L["Use Aimed Shot"],
+    desc = L["Recommends Aimed Shot in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "aimed_shot",
+    defaults = { ["hunter-survival-wowsims"] = false },
+}, "survival")
+spec:RegisterSetting("use_aimed_shot", true, {
+    type = "toggle",
+    name = L["Use Aimed Shot"],
+    desc = L["Recommends Aimed Shot in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "aimed_shot",
+}, "beast_mastery", "marksmanship")
+spec:RegisterSetting("use_sniper_shot", true, {
+    type = "toggle",
+    name = L["Use Sniper Shot"],
+    desc = L["Recommends Sniper Shot before the pull and in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "sniper_shot",
+}, "marksmanship", "survival")
+spec:RegisterSetting("use_summon_hawk", false, {
+    type = "toggle",
+    name = L["Use Summon Hawk"],
+    desc = L["Recommends Summon Hawk in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "summon_hawk",
+    defaults = { ["hunter-survival-melee-wowsims"] = true },
+}, "survival")
+spec:RegisterSetting("use_summon_hawk", true, {
+    type = "toggle",
+    name = L["Use Summon Hawk"],
+    desc = L["Recommends Summon Hawk in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "summon_hawk",
+}, "beast_mastery")
+spec:RegisterSetting("use_summon_hawk", false, {
+    type = "toggle",
+    name = L["Use Summon Hawk"],
+    desc = L["Recommends Summon Hawk in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "summon_hawk",
+}, "marksmanship")
+spec:RegisterSetting("use_arcane_shot", true, {
+    type = "toggle",
+    name = L["Use Arcane Shot"],
+    desc = L["Recommends Arcane Shot in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "arcane_shot",
+}, "survival", "beast_mastery", "marksmanship")
+spec:RegisterSetting("rapid_fire_at_pull", false, {
+    type = "toggle",
+    name = L["Rapid Fire at the pull"],
+    desc = L["Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight."],
+    width = "full",
+    section = SETTINGS_SECTIONS.opener,
+    spell = "rapid_fire",
+}, "survival")
+-- END generated settings
 
 -- The priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit those and
 -- run it, never this block (tests/Forever/hunter_spec.lua checks it matches). Each pack's .simc is generated from its
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/hunter_*.lua).
 spec:RegisterPack(
     "Survival (wowsims.com)",
-    20261125000,
-    [[Hekili:LV1BpoQTt4pl7BstuVss2)C)2U6Yj1QFT6UQ2tvnBFlehWeCdGr2MeTsNYN9oMesmgi4eiNufV5ooW(zE8ypZ8CJvSNA)Q9CpKaB)L7NC)7No9(NMmzI9CXBjy75ji31OvWdXOi4pNNY2q2Gc3Ty4w6wojIB5sJgjh3BHuKNeRLPKqXNJTxwjS8eSR98p93F51F5VEHFao75bepp8(5G5U1AOx2TqeG3T4W7g7tz4ny2UfEyFuAOy3IF6p)9DlGxVBHcePKXs7YhhKglWSXEj8XsA6XhZ34SfJ2GTa8ch9oaFgkMhce3dEMkThHVBbYZJg)DWdRXVXT2T4)JeOxQGhd)Jp)kasGqKWFz84verq6sj1hRn0raMaDrlN4pzc(rF3NFWcCJmQpjeC0ixbHgZTsyyyYlrIzUOWqNeS4De)z3b)Tdnvmq(GLhg5n4obkehlScPXyNT0qFlCmAziSk(Tsy99ZgdCGSbNJxokvp29onUteIToZ6E4LP((wQV3knP6jJKoEGS(oWgNtaA7EiYaO83uHP9R4MxNWi8WWIGHJDXVlLJbY47SY1B2u54dWOqrG16y624bh(hjUIpmJJfcs8kU1Pz7S)7QqV)nCbqWRbBLPxd4WWCsOY3CT4FcHkmbdLq8C8jSkOVaXwbEtylHt8WpnqqIWFC2tQthhMgJ5oHKvbIkay)egObKkaldPuW(PS3UUPdhoXS1Ws86MEiK7laf7XDwYGdnIGRcgpCenM46WsR6uGbaeH(hkdcYIr1UxBakfcI9PUP8z3BsW8(JbcGbCbJSwFjShj1teBHuEK4c2wotpmZznXD95hj4QwrPGfwse4Zpusuefstlp5cPSto)G3kpN7gsYg2W72)blvETpq5RdR9tdCP0qp4HIFJHJqKy(hNA90OrdoJpaZsGSvGxuEEuXTLVbuyaWoG2M5ZQGHyUiiPapGkkhlwyKrqrrIjd8SX60vRcXwr0n4iGIdgkxYYidNdR(pC8fqgDS3pippoy4Ddp6Pvi8bhDfFGe7a1ExHhny4WShoH)SjFT4B(4S8HS3If)xfh7OrJ0NDHrpbgWOwKaRh4DU4SY9nFIjLA6B(KlP(zpZ3yOOGEMx5su60ZCnxH8HEMhsxtupB5Rj0RNT6Ve1R3nuNyf5LMNr3Z1LsfBnvARUSULaxHiOULaTqXrNsKRR8ENsHwulTt5r7lC1P0PHQeDQToFk5o1uM2Igno0ogC2w8CZSu5weDZmvvTy6MzSVzTOQJxb2Z3a59bcPDrpHeUGND3s7VAg4XVKDxth6sV9pNFlh2ZZ70p8ed2vzeK98lPJ)2cW41G9PBaqf9CmLZ8bTzQe(iP8rKo1RFvKAUp7LUJaPrF0qJQCjaxMvlF7bsZ(0fy2t3nWLB5s3RG04V3qJFsnNQHR5ghKa))meyvvAfGU6(NlH(zdH(K6ldb(hnf4JQQme4Ptmf5sYLm1c6XX1hXCshKPyRhhxh2Le4yQb0d3vs5u9DHOevO8b75zfwLjEKOQhpx6C7H7e440ME2Z)NQMNHUEyB(ivZZFgBkHqp47OFuTEAdyOhNLJHwHYgqrpKkhLJvavN)5Qe26sHL5MEuz5dhnDpnkBoQJuzFxwSspgnFok6tRp33ZzquxX0tYoBcbtd1QjF8nOhdxEtgAzxgAUndQ1zU3uPcnwOPF47Y8zMQ0PHkO9ipMPI0AqAqpYJzQYsdL80J8CMkDUrPC9iFMP)FcmtIApYXDnQR6jUhtun(WLQASN47KUMlunCpYZ0TQ8BDBRv1t)WTspDRzzg7Unkx7gUDB0i2nC72QgRB44Ts3t3WUBQcJUHIDqT82tetQA(ylRA2Ewkjr7Qp1nCqVsq92RDw7Q6X5J61coU1wxpo7wolPGEc)JBs12J0UNd11Q3Z1J1UNf11T4V99OTRxBc5VYQd)(KS)pZDsMpZI3ar5CU6xDHO8nnEm9hx)xFvbaR)xOvMteyokveqz2Z)eEnjKSBXWF9WpTTSpB)Vd]]
+    20261130000,
+    [[Hekili:LZvxVTTnx4Fl5gplSozN4KUSG6cSHTH2HTGH5(ERKPLOT4RLf1ePSxak8V9DOSTefLPn1hPaRQx0Ois(CE4HFCEip2X5wNp5mZhXXopF347E7T3ozm8pNz8xIXoZIrERrRGhIqBG)FwAYwYwu4(5d3r3XiBy2E0nwI69sif5lWArkjK)XiNfNfwwm2Zz2h(Fp)PF5VEIDeoNzbeFF8H2GzEAn0t7NZdW7NF8DJwstWBXj7N7JxIsd57N)J)5VVFo869ZLGiLmsyx2OG0ioozKFmBKGM(SrSTU7WOTyBaVqR3a4NGIyHaX9HNPc7ry7NJ89PrFd8WA8lm79Z)zeh90z4XW)4JFcajGZJzpnA0kcpiDHG6JuQQfGjqx0IXlhpgF)sVhNydUXe6ssi4OrECcnIzhNGHgVaXN6HcdDJX83qwo9g4NU0u(aXd2(yK)GB4OqCe3oKgHD3rdxAJJqlcHEXVvbRVD6iGdKT4t4DcLZx3donM7guY6mR7JxKUCPT87TtJpFJrchpq2LUWaNBaA3biYaOAzYW0(E817Nqn8XqNibh5HFtkddKzP7kp)P3kQFagfYdSxhr3fn44Ve7XF3ugMZjrRy2fT29q5YqF4nmoqWMGTuZ1aoun3yQ4nnf)ceoJjsqXeF3LKKZqFokzf4nHHegXh)WGH5Ww0kxe3nonm8ZCYg87N(GLm44W0imZnKSkGFg4p0IbkMrgGfHukyN0KxAwZHPU4K1aLBwZdHDgdqr(m3fjWukEqJGXhVHgr8Ctsp3Cedayd6)ttGLGriTZemaLslXxs9sztVZKL6hMKWbgW4jK1QDHdijpFzhSHijQKTfT0hN4UM4T(Y1eCvROuWcliC8LRkzZgkSjUyEnSHE8LR8oXQaVqsw1gEZHcSL51HLrFEO2Ig4rPH(WdLllbVbrIyV)w7hSSgCbFaojg2ld8II5JsUTtdaLQamcOmy(y598yqPqDX)DA2(AIy3tdcqzDVIfQIXkwk4OIY27DqPcqjEiyFhwaLBnaCqqFZgGWgcdITktDvRSH6JN6rJaWsZgMAIjZM0o(jPkx6zP6wD3OsEdPwDzUCJwYidNIH11gf0KTZf46gqcd58yxu0LaabEn)Cak3xlkBWXPXfVX2dXGqdIjRI90CpoV1Y4Ob0vRcX2BOBXBGPPdgQI07YFbeZh7)DIH3bdVzy(QnjF3XfBNPasKlOoBf2AWWHzpuG)0XFU8BE)0tv5Gfl)BLRRLLLARlv7XqfSE1cX1d8D1oUDFZNyIyK(MpPokS6z(gdLn2Z8k1rlCpZ10abM9mpKIWojjVr4)HlZ5(URPjAE7zEmdfY3Z8k15ee3muLyL5LINr1Z9LtUERjAB1g3TeObcr7wc0cvFDkrAMeRoLcTqptNYJ2lEOtPtlIu)AYJoiSyNsVMfdQtPGP3nSchAhdknZv9ULF1Su17M(vZuN7UTF1m2xS7gVJ7boZ2cHYacPK)5qcJZYs59Hmgdp(CwkWpM8qNF6uYxDMDkbKWtjWOAcb5mRojI0Hdgxd2fjMug9tykA5eLwkT8rq5CKksbPmsxp9FvsDPWO3BOrLYnz9SA1KAkm7d1WSK8uwwFltut3PW4V1qJxiJu2W1krO56of297n0UY6slz5ZNxpb0pAi0f6nne4FWuGZ1rAiW3o2uKRiq0ulOUmx)cQcLFMIT6YCDyxrsNPgqD3aPDKoFoALw0ivGZSS4UI9LeOQUCVY06J5QmVz3EXLhfb7ZqxDv9PAkhg4c2uaH6AZC)OC42RGH66StyOeh9kOOUK6ek5biLB)Lcu26iLv5M6QYQtoUw(JLgCKRP04UiwM6A0dsVDp8zddeGlhERCoOl5CAs(GvtbDgFuxrxLpswTbgnBbP4dTghhZYvkK7PkWipsVMYMixMKj0hi5rOzCX8CFHV7yY0LhLo6xfgwNgdzsyKNqFkWZSJ6EqxPd1KdevXh88DQ7rLVfq(Hy0Au9jnpdzD7pvKxC9UTMKn9mJ2s1gVcxzy9VZWwEPHx)wdRHkQ76mzu9dxBMpRJ0h2J8yDKW3(JhBshlOVh556SdQ0J8zD7bW6roURFWYRE7(FT6Em5mrt0jpvJO46KTIVw9Rc3MwT3D3zj6rEtTxts9oJupYJz6Pgm7yyToRz14aptmv8EDpWtR7ezSZyHY16OfDc3U3yjP1seF3Wntf91m5YDdhnvKvDfM2nSZ0eM1ijGDdf1FF7gl2Q9eXezn3xZ4Z1rwt77bccQlK3RNaIUH36Ygr7cv3nCtnYI(aETZAnkDs3RgzjFASU0j1TCgOWdQbqYh80MoQUNd6(0kCP0z19Sqxoh(YNoSUUVXfFn8p(fy35)mF6qo1YYj7TA8f1SeZR(z(iFNuM6xp)saQ)RWFMteyokLhqtCM9b8Asiz)8H)6X)2hKvSZ)o]]
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261126000,
-    [[Hekili:vFzBVTTnqC8pl9nznybYYjTzzgtdyfBdRfRbdtzVvYuINS4mfPgjvnYB0N9DuswIwpGO09QHayttE3VJpD)VWOTrpffsjgi6XB9V9(TBV9EFF)OqZZLquyjj9i5a2qqkWp)aq0M69Fg)eupxV)PkLcWoE7j5jnRq7LklU261ZCjHAjNuX4MpkIsMni6sink83(RhF6x(ZDjw4XfTSJcZzuk06iOtxzS3vV3Kd1776BtMubFbu17PqgPIJM)t)XVxVh7UE)IaRyBStm9M8kbo0gAPEJDDqXVk8qU8RVbJJIi0CCnrX2sBCz669ekvk(gSXr4zTx9(FMyi7Mz(82p)XNqi5gtPE3MnhyM8Qe7syZitVgzItksIFMVp8US0hUZd3HvYmghpriPgMuO9kva6CcXeKs484sWCdll4n43XYkZv2gEuGqV6ngchegpUuaXNK8mpqqs44Q4tty9TbBW5a7lWzENPmVTTBxA8iuDSj6uiPklZZTFVQY5DMy3YXjBwmEagNto1IObW0XCX8FFf)YRt0ckGlcfisHBQ0aozYIpKsd2ATphiCtU3rH8K4QUFuMA(HanymmXbT3G3XTJ7IUThTbNGFnSDCFb4OzXLsBpFT8himtiaELa0XC2HCZ0ayyfWpg8Exhs4sjnoRs986mhV9aQJ4CyDMZrvRCIGQJtu4POjFDUbAdJWJpPiR0dfPKHldMAMJTzmNcfsblnwvn358mouq(BPctBeKfp9MXRlsdZKPv6GBxt6i6kUlxIPkXA7bFNVBD99cdg5Sc3)ikCm4FQAstS1mcYZjwaNycQ8Kh(lpuGeUmOJTVqsHGuPadsf0Vk93PRkkSxarbGlAtuPe8UVoxACbtqVOt7DW4Mvw7iEo86YfWfZbuhaft0mk8q9NIcr9ynA8OQyCM2OBkJ2wKbB(ytz1oDMOpCwNok8Swf2sXWJbgjk81OzfzWGVa7bnmx6NzA98UrE6CDYoL7jnOw5s6LvkMOYzd67wzqDKXEDrDQ(NnSV)ve2b1TxFKNOmAd(9Rm4UkNUHUlT2I67wjQbn1fa9WAb1R2UaOVFTGMOdVaWT(RLORe9sWgN6TeSb17LinorB50LbH9LyT2uVjA(lbCCALJEY8c9ox5DgikSrM3QQyPooRzk1XLagWEXi9C32WDCcrB9G42NvGA(UQyxwgXDomQksd5X5htjpA)Z(UdduQ7LP7N)dLa6LzxyS7ChZPIsK9VqB9lmSDfWC3G6ws25940XEA9vTAmBCY2Cb19uATLZANP9)h4))PM18xIF5B)ZujQFVCY7lUa4YVbjQ7aNuzYLk8LSWrgNHVU7x7E8wZWr)7p]]
+    20261130000,
+    [[Hekili:vJ12UnUnq0VL8sAmAGSDYUBtnQlqx0wS7IUbfvPVkjAXrwSMsuLKAn8l6BVdLSLOUWnkP9LMayZOzMZz4LzoujyDWtb(uIgcE8Uv39U1RVFf(tGV(ube4xqIpq2JdYjz4NVhikDv0NXpb5PQONkLsaFWnhfhvSmLxSiBHjQtCbHAqExjJR)yEWUjjrvaXb(F4pF8PF5p2SZaEywd2b(PmkfAceuXZK7nvr6uOk68ZwMiKWxazvefsiLC09F63)TQi8XvrobSKT0KyQLPL5OPL0c1sZ8GIFL5H4YxClYJKKR44CIIJfgEzQQicLkY)gCWb4KYRk6NjAYMjYNB(8hFcbjvRluBwUCptNwUZmfwoW1fiMysr2Tkz1k4njXpCVhUclfjmoUJqI1mrUYRqcyW7i6TXeopSa03Ys2Ef(DOOuFTzGhfi0RVst4qU2JlYHWJcEIhKt2XXzXNgH13UDjMdSVaxW7ckt7BZYLc3cLhQzNc7kts8SFUxzX0btml5yYMeIBGHPKJnqudWyB2W8VFg)8Zt0dkGtcjKhd3wQamzsc3ht3U24Fkq46uVd5IJ5xF(pkI1)WwfO1S89kVUOdBSBdDZtuAmbFnyBfUdWr3cleMN8AXVdHjOa4L5GkKZ2NQhtGMLb)423AhWoUqqdtkLNMN74PhqEaZH55oh7ALsYPQWDsCxuNoVWaLMr4HhLKzgHKuWWPbtoX22eUtHmrolouwo1(8ebKr(lHelBYjo39MiQELHjI4s127Mt5igkUkxGLkHkZg)5yxBhBphgeSex)is0g83L1LjgnJTPPeda3Ct7XjZCqvMLzokHLYx3ZargtWJXQuHEX1hz5uXrpecpSRkSOFQoKLmbf2glYrWkHAoFfuwVEUAJLZ9gB5BVKPZLVoXx5KzB4SE(y4SmoaolI6dhoNOTO1hSwt9o3HkLSPdOZ0xjHVQXINvcDU)cEazp2BfBqRyu4HQpf4JACk05b3mGZuAv9vtAeUXHpwFvLZ9UdE)fTVa)l9)XrsgE0Mrc8Fj6abAKChy3PlyJ(fmnrE)GiTkrnPClsDka2i98DFhPCyi9nZKulPHxgRJ1um0(2xaTDkgVCMhP2yi)DZKCB1iBQp3Q0a13ntO60PCa0dZfOwfmha99ZfOrABoaC9Q5IOTSNlWgw65cSofrxinSqZD5sNyPlSMBP3iDuxaoSSYQFY0INwh5Tme4xlDA6QyqDyvZyuhkR2bBplT4UUg3HfenYLHnVQgQiA3fRV0SDo8FIYCD(mSQAC(yX6RG0gTzCnrdfQwbH2vQomABO7W2922SOiW8RV5EeyQE(Ie2BfNx8mZ1Hf(tX0SMUUVrqnpd7lmvw7KN5DvH6vRHDlA5P9cc2044oe1i5sLU7MdorYYfdsU0KDm3N9ToA2MBF5Z))C1IP7188nPM4cdTRLJE16Ea6(1VdoxTqk1PczG)hGdmoRk6MF98)3IAZb)Zp]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",
-    20261125000,
-    [[Hekili:vF53VTTnqC8)w6lznybs2UnDTgZdOfDfRdnbftzVsjkXtwSMIuGKkg5f93(okBljRFGiN9urbAyiV7ZDKhVVIHSK8ajGrTa5(vlw9ULlxD7Iflib2NkasqbnzhDloqsZX))oQENjNknz8IQOhk1AWwf969Q9gEUXlrLFTZNNekkZXnUKlSFvsIhneMciHe8x)79p8N)Z68oOjbzCgdo4hysMvGxxfzZGQOJZ5NQ0WJGUkIbP0sbA(h)(3QIWPRIMaxj33Ltg)SsPf0(ScJVBlWm(55EivX13GrrJokWTddhRCrLBQIOmMs(l4GDWtgVQOptT01JKnV(UV(acjZAlmR993YTzLXUnGFptVgzIjfnEr6IfWBttE)B8WdxTkLlWsbnXYvsJxHgqNJP2njuHiSaS3Wt38k8NHQs7vUbEmGYU6vwQaKwpHscH7vIupqsJf4U4VhW6x34J5a)r4eVtug32dhxMqxnSo6miUmn1R78ELfJ7m1DKJjBAiw(cZO7pGOgWW1MeJrYlaDOjtzBm4))rYZFqGwWaCxQbzcCtPbWSnnCBcBZsN9zavyZ82jv7LxD8xksS)(gdyTC5wJxR3HhwVl6dZySyc(sy3X9jGJMfwOCZ8s53syKqaIsjycf8Tz2HbWYZH)yZTDDiwOuSW0s9tZZC86fO3H5W8mxG6zzujZegRXQOnBwUPPfCmP46rkcJyodYvsEsOUCSQ2ioKt)HsJDjs6K1Ir86SUUuvsPzZQ5095AwaDbEXp04kJh9DzxFpZGEot1ju8(0zDAUPXmKny2ZAljbOUMbxP3hceCJ1u)DOds14W7R)U0X2rYNoP3rco1sJJ0CC)XPKGlP1MyXGpb72w9U0pX055B65zN6KlLBi12u3L0Z3qnqmWf03oZG2PB)YI6qzcxyV9ccBRiWLh5bciUG)Uzg8UcmDd9X(fhQFBMOALEMa07NlOgrPja9H5cAGC1eaxUyMeBvYMIu)(UPVH3kYnfR(9ztXAG(3ua73(1rcyCrVo3s7SajOwYZje4O2V)Ai1(YHTypBLgUlR52Vb6KpDeqRTR)D9g7AuuRnR)94MuOvIL4(xqZZI(5rhD8Q0ZxEhrDS50BWBhpd40VVCmTVPoRXniT0MP04FhdSJl44d8)YX3VxVm5)c]]
+    20261130000,
+    [[Hekili:vJvtVnUnq0Fl5IRnAGKDYUB3AuxGw0wSBr3GIQ0RsIwCKfRLivjPwJCr)27qzBjQpyJs2EPjajmAM59gYHZ8Ss4MWhddOene(WDRV7DB2C)A8RWa9tLqyqjj5i5aUGtkWF(jI8OQGWvzSY64hRKsqxhV8K4KIvO8sefRmX8uUGqn4UVILR)ipC)KuOkHKWGp8Np84p)hBlSGomiJrPW54avYSiEBDSodQJV8m)uHe(miRJPqkPkhD)h(9FRogFCDSd4Qy(MCs5NvX1G0NwQ8nBbQYVOWdrnF1TilsmWCC7qX1cdRmvDmHsf8VcxCeEs5vh)tenz7ezZYp9XhrqY06s1wF)dmDw1EZgWFGRRqmXKISFD661WBstE)9E4HRuKYYXsbjrZeCLxPeWG3t07si55rLG(ww6UBWFhjQ0lml8OaHU4gnjh4AVCbhIojYt9aozFoUl(1ry9178XCG9z4kExrzAFpFCPIm1Wg2PW(Q0up7N7vvoDWeZroMSPry5lkJC6menam2MtyuCwjiJuzIMewbAnJFq5vPGilBTb)LFC98hsOhuapbKapbU1KjI00Odj0DBm(NbKCDM3rU4eFXL)Omr)DDjFx0rNTBd95NO0yc(AW2kChGJUfvkmp51IFhctqbKxXbvuo7qMEmbAwb897ERDa7ZfcAuAL8P55oE1dKhXCyEUNJZ6YiCQkAVeRI6SzfMKuYWKIjNOimH7uOqWzjrYQPQAteqb5VesSdItCwlMiQEDKPIKk1U7MtNPPrcKL4f)iLPmEj2n2X2ZHbblbLMirBWFx1CP3OBSllJyay5Y(DLvffMlgyx9IEgiYecEP00UUAXjgNko5Hq4HdyHv9t1HSuiOWUebhbRcA48vqzZ556Two3BTLV9sMox(3j(gNmBdN1ZhdNLXbWzruF4W9eD6PJDM6DVdLmzthqNPE7)5oaomav3uyud(4a5mLw18ProlyJlFO5tNCzWB4pEv1lm46WBCLKH3KzKWGxYq8qnsUdS7gQBJ(vmnrE)GiT6inPClsDJVTr65hDoASVH03mtsTMR)YyDSGGH23(cOTBC)lN5rsfgYF3mj3wkXM6ltgnq9nZeQorgha9(5cuR8JdG(25c0iHjhaUz9mrStZYfsd77CFdVtoZfwd7ZCH1iLoxaoS9ZAeW0YBw3sTmeg0iUzgeyqDy)1yuhk81bBplT4UPb3HnqNf0Io)cvOML9GN(IN25W)jANn5ZWEQX5JfRVcspREINjAOu1odV9KQdJ2zWoSDVTnlkcnFhyu6Xu9IuVDP4YHNzVoSPFkMM121TMDdpdNjmvw7KN5jM3WZWrgT80kHBtJdv(MZ9HJkABcB12DIKLlgKCjrBP57ekBFAQQTVr3)Fe)NE0YZptAcj92Y5Ox7ThGUF14PeS)sQhONKkDMqgg8b4ilNvhV8xU8VNOXC4)8d]]
 )
 spec:RegisterPack(
     "Survival Turret (wowsims.com)",
-    20261125000,
-    [[Hekili:vF5BVTTnqy8pl9nznybsYUnTPbZdyfBfldBbfvEVLsuINS4mnPajLnYB0N9Du2wsw)brj9vfbiMH8UF3js(8yfYcYAsiJAbYJldw(HflwEBqqaj0(ubqclOPBPBWbs6o83HL6989urv86sTgSvXV9G6GHVZ4LQ2DTl(NekkZXmPKlSpijjJI3uaPKW)8FFC9F8T7nNWscZ5mgCmhWK(Sf8(QyBoufFAo)mLg2d6QygKrlfy4)2x)7QyC6Q4rqvY9D9HXpVuAbTpRW47ABMX3S3djkU(gScAQ0iWhbgow5Qi3uftzmL8NWbBHNmEvX)o1sVFKo5T)ZdRri5wBH5EF)nCBEzIR597f61itSPOjbzbbW7ZsV7DE4gQwLXf4wpn1YvsJxHgWKtO2vPuHiQaS3WZw9g8ZivP9k3apgqzx9glvasRNqjHOdkrMhiPjc8P4VgW6Nx5J9aFpCM3zkJh7XTlt0oQEBD1zqszwMx359klgpzQBlhB2Si8OlkNE4iIAadxBsmgjVa0rMCLTjGV)TKNFJaJGb4tPgKPWnLga72SOnPSvlCXNduHn3BRuDqE1P)Oi1(lRmG1YLBmETzhDC9UOpoJXIn4RHDN0NaogwuHYnZRLFlHrkbikLGjsW3KBhwalFh8RRUTBcjcLIfLvQFAEHJxVa9wShMx4c0)kNkzMOenEkAZNvAAAbhBkUEKdHrcNb7usEAKUCStTrsyh9)uAuLiPtEwmswxO6YuPLMvlNJ6ZjwaDbEXpY4ogpL7IU5Era9sMQtP49PluAUPXoKny2lKLKq0xZGR0Z8xWnwt937C0Mgh(y93dDsos(8z)os4zjnosZXNpoLe(sK2elw8jy3k17s)mtxMVRxMDoNCTCdPwrDxspVGAGzGROVFMfTJA)Lv1H2eUYE7lOSTMaV8kpWaXv8pmZI31GPBPpPxCO(4mr1A9mbO7MlOgtPja9P5cAGD1eaxemtIToztrQVUB6B4TMCtXQVoBkwd8)McyF5xhlGXn96ClTZcKWAlpNrGJAF91qQ9TdBXEXknCxuZTVa6CoDmqRJR)D9M4ACuRdR)94MwO1IL4(jS51I(XXhD8tPN)4De3XMDVbV74faN(9lhZ7BQ9A8bKwAZvA8)Db2YfC8f8)YP3FVEzY)p]]
+    20261130000,
+    [[Hekili:vJ13Vronq4)w6llTIQKDVE3XXkwKabO7qq1js51K4nEsJzDSd2oDvFj)TZ4SBtC(HPP94fALADZmZ334XEMVnnEt8DXruIbIV9nRFZ73S5M14xXrMhRG4Oks2bY94cbPe)zuT6b2deEt6D1kfyAsV8O8OMvQdYKLxz9)rUKqTyUVMXnFseVFw41vqwC0h)ZBV7N)JT6ZWghvWOu4umGo7zjCBtQPaAsp)SWCPcEaunPuiNuZr3)Hp)BnP4JBsNbQAwOnp0Hf1cdOcPv6qBAt1H6hcqe5xDnYGIi0CClqX1slJmDtkHsLIVcxCaEuh0K(tedz7mzYL)(NUdbPWyQ0BddVNzkQ3Bt(WrUEfIjMuK9RZxVgEBE2hUjalOkzoJJLEsMHjf6GkfGbVNy2Lr48KkWCnlF3f4VtK1Mv2fbuGqxDHHWbHjGlfqYrjppaeK9CCx8RtW6R3fI5a7b4j8EcL599u5sNusuhAzNc7RZZdCFEqD18btSLCmzZtWJUKcYXtq0cWuBEHrlyvGkrxiBtynymmX96GAnK4yRl4V8Y1ZxKqpOawbuGidU2MjY88K7ZO72y9VaiCtrWbH8Oy15)OkZ8D9jFF0jNS7c9PNOnyc(AW2jCpGJULujTp51IFpcZqbWRfGoHZUVWmLadRe((DVZnG9CPKMKxRECzUJx9a1bmhwM7CC2wbrq1j7v4POPyrHPivmmPyQzoeMXDkukfSSev9CNAZeqj5VKkSdsq8Ewmtud6iZLz16DVzjDM2gjqvHx8t02JXZXUXn2bomkyfOnefAd(762l9wDIDffelaxE5WUY6Ys7fdSRE1adevgbVuABxVA1rMGkpgGqeGdyHRgMQJzPusHDzsbcwn0Y5RGY2656ToopyTJVdsMEx(3j(cVm7cNZZNcNJXrW5q0q4W9eD(PJ9MgCVdLlzZhqVPb7)Loaoocv30yuJ(iaCM2OB)0hNeRXL32(Prop4n(hFs1lo6PH34kfdVjZiXrVKH4XgKCpy3pu3f9NW0g5nJI0PJ0MYDi1p(2fPNF05KX(wsF7cj1zU(lJ1PccwAF3lG2(X9VCMNivyj)9lKCxPexQppz0c13SqO6fz8a0hwkqDYpEa6BxkqteM8a4M1leXEnlFinUVZ)n8E5mFynUpZhwtu68b442pNraZlV5Cl1XqCuR4MDqGf1X9xtrDSWxpSdS0H7MwCh3aDsql50lqHAwUdEgkE6Md)NOD2MpJ7PMMpoS(ki9K6jwtmqLUBgExLQhJUzWESDJRnhkITFhzv6Xu9SuV7rX5INDVoUPFoMw021VMDlpJNjmxw7LNLjM3YZ4rgD80jH7sJhv(26(4rfDnHDA7ErYXfls(KOD089cLRpTNQDVr3)Fe)NF0YZptAgj9UJZjV27aa9)QXZjy)LCEGEsQnfsvC0hHdmoRj9YF58)EIwZX)d]]
 )
 spec:RegisterPack(
     "Survival Melee (wowsims.com)",
-    20261123001,
-    [[Hekili:LJ12UnUnq0VL8IRnAQ8LSz72G1bOfTf7w0nOOk9vjtlnYMvuIcKu2ial83EhQlwu3SL9(utqaIPjN5mx0mdpwoZDE2X2NOaNNwmBX7NpFXDZMn3Xw9sc4yNq8cjBWfXKi8)2PID0De2HvFbyaCy14989sAK0YJhnrl(lmoXxd56ukt95yN1DIUmb8CS)0)80Z)2F)GSavh7TuFFixhq6Do79WHvQT4Mf7nnGlGDG4WkFiGKYuhw9Z)1FEyfU9HvTrkLov7fYPBtJvGyQFICQ2P9LtL7CJ0szHWYMClAgbjwYWWWhxZ1MLkpSI47ZJ)oCri8I06WQFLOip0H7m(lF(zeKTkvI8HPt3qvBtxRJGPneDcIj61K1ZcMndExG3hUZctQcEaLHzFINIYJLwjcavEnrT0JWyUjG6wAWYBWpD5PQr6fw(aXF0nkcdIvwmEm4UNZcSGyYAggf)rlS((LtrFGUdkXReLULnpPjDJiIWmR7dRtdcSm33knPBLj6ep6SbU4Zp31arMhbzi0XHMa9ThZNpsrj8bmmeqShCBQeqVjWDJN)Y5A53ceMARvymFF8OIVK4P(4sjOu04nsRkTDZp3e68DKk0bVgSnuVhWrXCt46DUw8RqOdtaS0yq6YOB2QABafncEC59MkSMX5(UbPIxgM4y9dicrFyqI7dr8yQNRiTR8zhkiiju0DOIHjEe5F5cSEoM0BsTBJOq1KkbnSPDc4EPYcnjIny13ECKanUga1AWY1yXqA0qvZ6qY)k(uc7T0dVxUNWcDPXzwLVzddSI47GiSxz04X3KlUL2F9bHBi1lmVi5RzwR2(PjtgvPbisqmWifFGvOsPpw)mTA60OUEZLXF8UztUMmwtFVifItbKOlEp6zvHdr4rW2e5wUQW164aASloEFdGb14Sf(UciIqJLFC5SVwFNhxwkcoLc8)H6FRUStMmPP21KEgkqTmawhVHZXaFnvbVYJvZcQx5H6E90upgn5vECE(Xo1dvtDPrrCKFLwvKRvYP7k6DMzRIQ(LmfniE5gzFy)pQ6wBRIiAzTPBMJO6B8xli0uHQEs21XrinwAXPo2ifrjkqdU06CTut5UqnC5tzS6li(48lo2Ecm5jOeh7(CUs6Li3CZtCSZcmnIk0UnGTufJOql2D9iwv04O)ZUGNExoCPkLS9QfcxaRVt51vSanrVeZUceJBL0U8rKQ47zI055A1INO2OVBGg1Gi4Lz12mi1M9(lWSv8dVCl3IBP24VFGg3K7PPPlyGPH6hhiuvSs7bOpmuGoYxThG(PbcKjt2EGA(SbIvfj3(qQzhxFi1I)BFa2SnZqQAtsngPCk3VImyg6nBfBprRbJyJkwJdoA8fzO2SxZWNVeoYxdj5HZsUX0qJRyZh(7M)Yzkh)RJRMnZNiUUmcixodKVrkiNNdY1vp1CIZXYDt6gVYtC68qZXLhzbyum)gin0CyFzA4iJW3a5GM3t1AaEz8D5dKw08ERsaAq8pt2(4c2FRz97x0y0hNVElRBdrFSyn(TdzY18oKtx600ok9l4T4vJ()hIWDF165VtUd6TLq1X79TgIN4Ld7u87jiPQTCHJ9NGqkJEy14FV49QNDSZ)9d]]
+    20261130000,
+    [[Hekili:LJvBVTTnq4Fl5lE2yzY2jnDDb1fydBdTdRbdtzFvY0sNS5mLOajLncqH)TVJ6flkkjBz3pT0eGejY7EUx0DhFK8M79SNBirbEpD3S7E7853pd)XZv9sk45Msc2swJxKqIX)6Mj2r3ryhw(zGbWHLJ3Z3lPXsNaE8eT4VW4KqnKRYOm1Ns8w1j6YuiWZ9J)Ztp)B)9JYsu9C3qddHcDazW5S3JhwQ2GlwU20iUa2bIdldHisgtDy5p)x)5HL4Yhw2gPm6uTxiNUjlrbIPHPYPANouovUZpwlLdclBYTOzeKejddJq8AU2Su5HLKWqEY3HxSfEr6Cy5VsuKh7WDg)5p9mcYgLkv(40PRPQnzR0rWulrNGyIEnz1SOzZG3ef8U7DWKQGhrzy2NeOO8ePtQaqLxrulcimMFkOULgT4g8)(8m1i9foHajC0nkcdsuomEc4VNZICGeYkggf)rlS((ftrFGUdQWRcLULTiPj9JjIT5wpewLff5yUUtwA3kt0jE0zJ8XNF(RaISicYrOJnnb6RpMpFKIsecyyiGKa42mjGEtK)6GWfZ1YVbim1gNTj89jJkVjnq9(fsqPOjRLo1A7xSVj0fRivOdEnyBOEpGJI5NY1RCT4xJqhMayzjG0NrxVr12akAm8HfpyQWkgNh6hLjEzyIJ1pGyl6dds8qiMNqd8fzDLp7qbbjLIUdvmmXJj)lxG1ZjKEtQDBefQMujOBTTtepitwQjrSgR(2JJeOjnaOrdwHg3nKgnu18oKIBXNsyVLE49I9e2wFAsUv5RxZaNy(oig7vgnE8nfI7O93qq4VLgSTOi5l5wRX6zPtgvRbisrmWifFGvQsLp2CpTA60OUEZNX)W9ZMCnzmBFVmfItbKOl(a6z1HdreqW2e5gUQ016ydAIpoEFnGb148lc9fqmHMiF)IzFP5kFyrLi4uki8hAExtzNmzIT2nKEgkqJmawhVMZXaFfvbVYJvZcQx5H6E900agn9vECE(XondvtDPXXCKFLwvKRv6P7k6DMzRIQ(LmdniE4gzFUGhp8tp2XyV(Fm2nYoLr7Igt(mhF13OXwqOPjv)uURTJrkU0YD9Cr6JsualE26NdsnD8s1WlFkNXFjPiVFXZnqGjwbL452NZvr9e5TBUJNBEGPruH21c2kvmIcTy33Jy1rJN(x3so8D5WvQuXeSriCbmcpLxxZq0e9km7kqmoXs7YhrQMlOjsNNhwloKAJ(MbAudsIxMvBZUuB2hUaZwZD8YTClENAJ)2bACtEPMMUKDMgQFCGqvZyThGE3qb6ix2Ea6NgiqMSC7bQ5Zgiw1eG7dj7oU(qQf34(a0UnZqQgtsngPCk3VMOyo62TITNOzXw2OI1yJJg)UCuT71m85lH)81qGE4mOTMgAC8BXWF)IpCt14FDCz3mFI46YiNC5St(kPNCE(jxx9K9eNJL7MurELN405b7XLhzbyum)nqAWEyFvA4iJWVbYb2Nt1AaEv8D5dKUZ(CRkaSEPGCz7Jly)TMnpFrJrFC(6TSUne9XI14DhmrOV3Vihl7ZzoD5LTVO0FG4YpT6)Fil39XVN)C7oOaxbvhF34giEIpUSx57CqYuB4cp3pcBPm6HLJ)9YVlF(2E)3p]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
