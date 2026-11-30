@@ -87,6 +87,8 @@ M.DEFAULTS = {
     bands = false,
     -- (the ttd arm, with bands) each mob's plate health for the library's nameplate watches (fake_lhv.lua `plates`)
     plateBands = false,
+    -- (mobHealths worlds, lane x5) a dead mob's plate answers UnitIsDead plainly true, so the count drops it
+    platesDie = false,
     -- (integration design 5.4, lane B4; both UNMEASURED: study 3.1, whether the bars' displayed power leads what the
     -- server honours; only with `bands`) `bandLead` +1 / -1: the shown power is the true pool ahead of or behind by its
     -- latest regen tick (a predicted display, or one a server tick late; at full it shows full). `spendFirst` s: above
@@ -870,6 +872,9 @@ function M.new(W, k)
             end
             push(t + kt.died, "UNIT_DIED", ev.dst.guid)
             plateGone(t + kt.died, ev.dst)
+            if k.platesDie then -- (mobHealths worlds, lane x5) the plate reads plainly dead (live: ~0.25 s before REMOVED)
+                push(t + kt.died, "@dead", plate[ev.dst], true)
+            end
             if ev.dst == ev.ourTarget then
                 push(t + kt.died, "PLAYER_TARGET_DIED")
                 push(t + kt.died, "@dead", "target", true)
