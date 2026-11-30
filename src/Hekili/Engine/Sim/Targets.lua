@@ -324,8 +324,8 @@ end )
 
 local RC = Facade.LibRangeCheck -- the one range source (range plan R2): LibRangeCheck through the facade
 -- caster range (L644): within this many yards a plate counts in or out of combat, as melee always did. Except (L671) on
--- the token path (Map) while the player is plainly in combat: a plate here, not the target, whose UnitAffectingCombat is
--- a plain false is not counted (a secret answer still counts)
+-- the token path (Map) while the player is plainly in combat: a plate within it (or of unknown range on a radius of 10 yd
+-- or less), not the target, whose UnitAffectingCombat is a plain false is not counted (a secret answer still counts)
 local NEAR_YD = 10
 local LSR = LibStub( "SpellRange-1.0" )
 
@@ -336,8 +336,14 @@ local unheldCount = 1 -- the count before the hold: what target swaps read (inte
 local several, sawSeveral = false, false -- time to die's one or several enemies (B8 I2), and the last update's
 -- (X5 H-MT2) the forced count's enemies for the time-to-die join, written in place: [1..n] the counted plate tokens that
 -- are not the target, `target` whether the target was counted, `other` the counted enemies with no plate token.
--- `lastJoin`: the last pass's, kept while the token count holds its fall (one update: X5 fix round I2)
+-- `lastJoin`: a copy of the last pass's, put back while the token count holds its fall (one update: X5 fix round I2;
+-- copied, not swapped, so both arrays grow in the same pass)
 local join, lastJoin = { n = 0, target = false, other = 0 }, { n = 0, target = false, other = 0 }
+
+local function copyJoin( to, from )
+    to.n, to.target, to.other = from.n, from.target, from.other
+    for i = 1, from.n do to[ i ] = from[ i ] end
+end
 
 
 -- War Mode
@@ -431,7 +437,6 @@ do
         local showNPs = GetCVar( "nameplateShowEnemies" ) == "1" and GetCVar( "nameplateShowAll" ) == "1"
 
         wipe( counted )
-        join, lastJoin = lastJoin, join
         join.n, join.target, join.other = 0, false, 0
 
         local count, stationary = 0, 0
@@ -759,10 +764,11 @@ do
         if tokenMode and count < lastCount and not heldLow then
             heldLow = true
             count, stationary = lastCount, lastStationary
-            join, lastJoin = lastJoin, join -- the join holds with the count (a kill still leaves it: joined's facts)
+            copyJoin( join, lastJoin ) -- the join holds with the count (a kill still leaves it: joined's facts)
         else
             heldLow = false
         end
+        copyJoin( lastJoin, join )
 
         if count ~= lastCount or stationary ~= lastStationary then
             lastCount = count
@@ -1269,6 +1275,10 @@ do
         slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0 }
     end
     local tgtHold = { held = false, death = 0, at = 0 } -- the target's hold (below)
+    -- The last counted plate that found no slot in combat, and when: while it is still there (not gone, not plainly dead,
+    -- still slotless) within RELEASE s, more than PLATES plates are in play (a fifth trading places with a tracked one at
+    -- the range edge), so the join reads unknown until the release, not unknown and known in turn (X5 fix round I1)
+    local noSlotTok, noSlotAt = false, 0
 
     local function slotRelease( sl )
         if sl.h then sl.h:Release() end
@@ -1294,7 +1304,7 @@ do
             ttdTrack = nil
         end
         for i = 1, PLATES do slotRelease( slots[ i ] ) end
-        tgtHold.held = false
+        tgtHold.held, noSlotTok = false, false
     end
 
     -- Whether a life (its id) has given a non-seed answer: on the target (the ring) or on a plate's slot.
@@ -1375,6 +1385,7 @@ do
     -- Events.lua's PLAYER_REGEN_ENABLED handler.
     function ns.TtdCombatEnded()
         for i = 1, PLATES do slotRelease( slots[ i ] ) end -- the plates are tracked in combat only
+        noSlotTok = false
         if hintsDirty then sendHints() end
     end
 
@@ -1519,7 +1530,7 @@ do
             if ( npGUIDs[ tok ] or npTokens[ tok ] ) and plain( UnitIsDead( tok ) ) ~= true then
                 local sl = slotOf( tok, now, track )
                 local est, s
-                if sl and sl.h then est, s = plateTTD( sl ) end
+                if sl and sl.h then est, s = plateTTD( sl ) elseif track and not sl then noSlotTok, noSlotAt = tok, now end
                 if est then
                     if not best or ( lowest and est < best ) or ( not lowest and est > best ) then best = est end
                 elseif s ~= "gone" then
@@ -1528,6 +1539,14 @@ do
             end
         end
         if unknown and not lowest then return nil end
+        if noSlotTok and not lowest then
+            if now - noSlotAt > RELEASE or not ( npGUIDs[ noSlotTok ] or npTokens[ noSlotTok ] )
+                or plain( UnitIsDead( noSlotTok ) ) == true or slotOf( noSlotTok, now, false ) then
+                noSlotTok = false
+            else
+                return nil
+            end
+        end
         return best
     end
 
