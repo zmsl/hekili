@@ -38,12 +38,43 @@ local function isPackName(key, specNames)
     return specNames[key] or key:find(" (wowsims.com)", 1, true) ~= nil
 end
 
--- the ids of the abilities class `token`'s settings declare, and the class's spec names
+-- `name` inside `text` as a whole word (a CJK name needs no boundary), plain
+local function typesName(text, name)
+    local from = 1
+    while true do
+        local a, b = text:find(name, from, true)
+        if not a then
+            return false
+        end
+        local before, after = text:sub(a - 1, a - 1), text:sub(b + 1, b + 1)
+        local cjk = name:byte(1) >= 128 and name:byte(1) < 0xC0 or name:byte(1) >= 0xE0
+        if cjk or (not before:find("[%w\128-\255]") and not after:find("[%w\128-\255]")) then
+            return true
+        end
+        from = a + 1
+    end
+end
+
+-- a spell key's words ("multi_shot") and a text's, lower case with every run of other characters one space, so
+-- "Multi-Shot" and "Seal of the Crusader" read as the keys
+local function words(s)
+    return " " .. s:lower():gsub("[^%w]+", " "):gsub("^ ", ""):gsub(" $", "") .. " "
+end
+
+-- the ids of the abilities class `token`'s settings declare, the words of every ability and aura key the class
+-- registers (a pack's own spells and the shared ones: the English name is the key's), and the class's spec names
 local function declared(token)
     local c = CLASSES[token]
     local H = headless.new({ character = { class = token, classID = c[1], specID = c[2], level = 60 } })
     assert.are.same({}, H.loadErrors)
-    local A, ids, specNames = H.Hekili.Class.abilities, {}, {}
+    local A, ids, specNames, registered = H.Hekili.Class.abilities, {}, {}, {}
+    for _, set in ipairs({ H.Hekili.Class.abilities, H.Hekili.Class.auras or {} }) do
+        for key, a in pairs(set) do
+            if type(key) == "string" and #key >= 4 and type(a) == "table" and type(a.id) == "number" and a.id > 0 then
+                registered[key] = words(key)
+            end
+        end
+    end
     local function add(key)
         local a = A[key]
         if a and type(a.id) == "number" and a.id > 0 then
@@ -63,14 +94,14 @@ local function declared(token)
             end
         end
     end
-    return ids, specNames
+    return ids, specNames, registered
 end
 
 describe("our own text", function()
     for token in pairs(CLASSES) do
         local class = token:sub(1, 1) .. token:sub(2):lower()
         it("names a declared spell only through a placeholder (" .. class .. ")", function()
-            local ids, specNames = declared(token)
+            local ids, specNames, registered = declared(token)
             local found, missing, english = {}, {}, {}
             for _, loc in ipairs(LOCALES) do -- enUS first
                 local src = slurp("src/Hekili_" .. class .. "/Locales/" .. loc .. ".lua") or ""
@@ -84,7 +115,15 @@ describe("our own text", function()
                         local n = NAMES[id]
                         if not n then
                             missing[akey] = id
-                        elseif text and text:find(n[loc], 1, true) then
+                        elseif text and typesName(text, n[loc]) then
+                            typed = true
+                        end
+                    end
+                    -- every registered spell, by its English name (the key's): an English string, and a translation
+                    -- that keeps English names (itIT)
+                    local w = text and words(text)
+                    for akey, kw in pairs(registered) do
+                        if w and w:find(kw, 1, true) then
                             typed = true
                         end
                     end
