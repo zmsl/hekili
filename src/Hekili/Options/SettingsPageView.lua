@@ -180,11 +180,15 @@ local ACTIONS = {
     open = function(page)
         Hekili:SelectPack(page.store.get("package"))
     end,
-    -- checked: this specialization is recommended for; there is no "none": another one's Active unchecks this one
+    -- checked: this specialization is recommended for, the box greyed (owner 11-30); there is no "none": ticking
+    -- another one's empty box switches
     activate = function(page, on, w)
         if on then
             if not Hekili:SetSpecChoice(page.ctx.key) then -- refused (no spec profile): not active
                 w:SetValue(false)
+            else
+                w:SetDisabled(true)
+                w:SetTooltip(L["To switch, tick Active on another specialization's page."])
             end
         else
             w:SetValue(true)

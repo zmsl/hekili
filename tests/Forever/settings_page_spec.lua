@@ -421,9 +421,13 @@ describe("the settings page controllers", function()
                 { "switch", "activate", "Active", true },
                 { active.type, active.action, active.label, active.value }
             )
-            assert.is_truthy(active.tooltip:find("Feral", 1, true)) -- names the spec
+            -- the active spec's box: ticked and greyed, it says how to switch (owner 11-30)
+            assert.is_true(active.disabled)
+            assert.are.equal("To switch, tick Active on another specialization's page.", active.tooltip)
             local inactive = P.View(ctx({ active = false }), st).children[1].children[2].children[2]
             assert.are.same({ "switch", "activate", false }, { inactive.type, inactive.action, inactive.value })
+            assert.is_nil(inactive.disabled)
+            assert.is_truthy(inactive.tooltip:find("Feral", 1, true)) -- names the spec
             local plain = ctx()
             plain.entries = {}
             local none = P.View(plain, st).children[1].children[2].children[1]

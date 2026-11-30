@@ -1080,6 +1080,7 @@ L["Select a priority to change this setting."] = "选择一个优先级以更改
 L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
 L["Show each card's advanced settings in orange, below its other settings."] = "以橙色在每张卡片的其他设置下方显示高级设置。"
 L["This specialization has no advanced settings yet."] = "该专精尚无高级设置。"
+L["To switch, tick Active on another specialization's page."] = "要切换，请在另一个专精的页面勾选“使用中”。"
 L["Open this priority and its action lists."] = "打开此优先级及其动作列表。"
 L["Reset %s to defaults"] = "将%s重置为默认值"
 

@@ -251,7 +251,9 @@ function P.Compose(ctx, cards, store)
                 action = "activate",
                 label = L["Active"],
                 value = ctx.active and true or false,
-                tooltip = format(
+                -- (owner 11-30) the active spec's box is greyed: switching is ticking another spec's empty box
+                disabled = ctx.active or nil,
+                tooltip = ctx.active and L["To switch, tick Active on another specialization's page."] or format(
                     L["Recommend for %s from now on. The choice is kept for your current talent tree: " .. "a talent swap to another tree activates the specialization chosen for that one (also " .. "|cFFFFD100/hekili spec name|r)."],
                     ctx.name
                 ),

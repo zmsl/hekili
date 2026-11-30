@@ -1071,6 +1071,7 @@ L["Select a priority to change this setting."] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Show each card's advanced settings in orange, below its other settings."] = true
 L["This specialization has no advanced settings yet."] = true
+L["To switch, tick Active on another specialization's page."] = true
 L["Open this priority and its action lists."] = true
 L["Reset %s to defaults"] = true
 

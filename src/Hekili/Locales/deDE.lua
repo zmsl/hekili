@@ -1080,6 +1080,7 @@ L["Select a priority to change this setting."] = "Wähle eine Priorität, um die
 L["The priority Hekili uses for this specialization's recommendations."] = "Die Priorität, nach der Hekili für diese Spezialisierung empfiehlt."
 L["Show each card's advanced settings in orange, below its other settings."] = "Zeigt die erweiterten Einstellungen jeder Karte in Orange, unter ihren anderen Einstellungen."
 L["This specialization has no advanced settings yet."] = "Diese Spezialisierung hat noch keine erweiterten Einstellungen."
+L["To switch, tick Active on another specialization's page."] = "Zum Wechseln setze auf der Seite einer anderen Spezialisierung das Häkchen bei Aktiv."
 L["Open this priority and its action lists."] = "Öffne diese Priorität und ihre Aktionslisten."
 L["Reset %s to defaults"] = "%s auf Standardwerte zurücksetzen"
 

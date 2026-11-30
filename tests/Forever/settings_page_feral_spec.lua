@@ -298,30 +298,52 @@ describe("Feral's settings page (headless)", function()
         own().behind = nil
     end)
 
-    it("shows Active unchecked while another specialization is active; checking it activates Feral", function()
+    -- owner 2026-11-30 (b): the active spec's box is ticked and greyed (no unticking); another spec's is an empty box
+    -- whose tick activates that spec
+    it("shows Active empty while another specialization is active; ticking it activates Feral and greys it", function()
+        local GREYED = "To switch, tick Active on another specialization's page."
+        local function open()
+            local page = AceGUI:Create("HekiliSettingsPage")
+            page:SetCustomData(FERAL)
+            page:SetWidth(700)
+            return page, page.children[1].children[2].children[2]
+        end
+        local function tick(box)
+            box:SetValue(true) -- the click ticks the box, then reports it
+            box:Fire("OnValueChanged", true)
+        end
         assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
         H.Hekili:SpecializationChanged()
         assert.are_not.equal(FERAL, H.Hekili.State.spec.id)
-        local page = AceGUI:Create("HekiliSettingsPage")
-        page:SetCustomData(FERAL)
-        page:SetWidth(700)
-        local active = page.children[1].children[2].children[2]
+        local page, active = open()
         assert.are.equal("HekiliKitToggle", active.type)
         assert.are.equal("Active", active.rawLabel)
         assert.is_false(active:GetValue())
-        active:Fire("OnValueChanged", true)
+        assert.is_falsy(active.disabled)
+        assert.is_truthy(active.tipText:find("Feral", 1, true)) -- names the spec
+        tick(active)
         H.Hekili:SpecializationChanged()
         assert.are.equal(FERAL, H.Hekili.State.spec.id)
-        active:Fire("OnValueChanged", false) -- no "deactivate": another specialization's Active does that
         assert.is_true(active:GetValue())
-        assert.are.equal(FERAL, H.Hekili.State.spec.id)
+        assert.is_true(active.disabled) -- greyed at once: it cannot be unticked
+        assert.are.equal(GREYED, active.tipText)
+        AceGUI:Release(page)
+        -- a fresh page while Feral is active: ticked and greyed
+        page, active = open()
+        assert.is_true(active:GetValue())
+        assert.is_true(active.disabled)
+        assert.are.equal(GREYED, active.tipText)
+        AceGUI:Release(page)
         -- the switch refused (no spec profile: SetSpecChoice returns nil): the box does not claim Active
+        assert.is_truthy(H.Hekili:SetSpecChoice("guardian"))
+        H.Hekili:SpecializationChanged()
+        page, active = open()
         local choose = H.Hekili.SetSpecChoice
         H.Hekili.SetSpecChoice = function() end
-        active:SetValue(true) -- the click ticks the box, then reports it
-        active:Fire("OnValueChanged", true)
+        tick(active)
         H.Hekili.SetSpecChoice = choose
         assert.is_false(active:GetValue())
+        assert.is_falsy(active.disabled)
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)

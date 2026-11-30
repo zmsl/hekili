@@ -539,6 +539,7 @@ local function measure(text, font)
         f:Hide()
         measurer = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         measurer:SetWordWrap(true)
+        measurer:SetPoint("TOPLEFT") -- one anchor: its SetWidth holds (an unanchored string may not measure)
     end
     measurer:SetFontObject(font or "GameFontNormal")
     measurer:SetText(text or "")
@@ -550,7 +551,7 @@ function K.TextWidth(text, font)
     return measure(text, font):GetUnboundedStringWidth()
 end
 
---- The height `text` takes in `font` wrapped at width `w` (0 when empty). The measurer has no anchor, so SetWidth
+--- The height `text` takes in `font` wrapped at width `w` (0 when empty). The measurer has one anchor, so SetWidth
 --- holds: a font string anchored on two sides (the stock Button's) keeps its anchored width instead (review m1).
 function K.TextHeight(text, font, w)
     if (text or "") == "" then
