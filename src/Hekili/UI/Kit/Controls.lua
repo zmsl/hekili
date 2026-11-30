@@ -109,9 +109,8 @@ register("HekiliKitCard", function()
         layout = "grid",
         columns = 2,
         gap = { row = "m", column = "column" },
-        padding = "m",
-        border = { size = 1, color = "line" },
-        background = "box",
+        padding = "l", -- at least the backdrop's inset: content never sits on the bevel
+        backdrop = "panel",
     }, {
         OnAcquire = function(self)
             self:KitAcquire()

@@ -206,6 +206,23 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("draws a card's edge with the options panes' own backdrop, its content inside the bevel", function()
+        local c
+        page(MEDIUM, function(p)
+            c = card(p)
+        end)
+        local bd = K.Theme.backdrop[c.style.backdrop]
+        assert.are.equal("Interface\\Tooltips\\UI-Tooltip-Border", bd.backdrop.edgeFile) -- AceGUI InlineGroup's
+        local f = c.backdropFrame
+        assert.is_truthy(f)
+        assert.are.equal(bd, f.kitBackdrop)
+        local pad = K.Edges(c.style.padding)
+        for i = 1, 4 do
+            assert.is_true(pad[i] >= bd.inset)
+        end
+        assert.is_true(c.rects[1].x >= bd.inset and c.rects[1].y >= bd.inset)
+    end)
+
     it("hides a child in place: it takes no room, one layout, nothing rebuilt", function()
         local c, f
         local p = page(WIDE, function(p)
@@ -238,14 +255,11 @@ describe("the UI kit at narrow, medium and wide widths", function()
         local p = page(WIDE, function(p)
             grid = AceGUI:Create("HekiliCheckGrid")
             grid:SetSearch("Search auras")
-            grid:SetSegments(
-                {
-                    { key = "all", text = "All" },
-                    { key = "bar", text = "On a bar" },
-                    { key = "off", text = "Not on a bar" },
-                },
-                "all"
-            )
+            grid:SetSegments({
+                { key = "all", text = "All" },
+                { key = "bar", text = "On a bar" },
+                { key = "off", text = "Not on a bar" },
+            }, "all")
             grid:SetItems(items)
             p:AddChild(grid)
         end)

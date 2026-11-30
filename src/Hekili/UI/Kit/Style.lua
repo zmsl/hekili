@@ -23,6 +23,24 @@ K.Theme = {
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
     },
+    -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
+    -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never
+    -- less, so content never sits on the bevel).
+    backdrop = {
+        panel = {
+            backdrop = {
+                bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+                edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                tile = true,
+                tileSize = 16,
+                edgeSize = 16,
+                insets = { left = 3, right = 3, top = 5, bottom = 3 },
+            },
+            color = { 0.1, 0.1, 0.1, 0.5 },
+            border = { 0.4, 0.4, 0.4, 1 },
+            inset = 5,
+        },
+    },
 }
 
 --- A spacing value in UI units: a token name or a number (nil: 0).
@@ -134,6 +152,11 @@ local CHECK = {
     background = function(key, v)
         if v ~= false and not K.Theme.color[v] then
             return format("unknown colour token '%s' in %s", tostring(v), key)
+        end
+    end,
+    backdrop = function(key, v)
+        if v ~= false and not K.Theme.backdrop[v] then
+            return format("unknown backdrop token '%s' in %s", tostring(v), key)
         end
     end,
     maxWidth = function(key, v)
