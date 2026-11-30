@@ -698,6 +698,7 @@ spec:RegisterAuras({
         copy = { 16880 }, -- the talent's CDM item (cooldownID 199845)
         duration = 3,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_balance.go applyNaturesGrace: a spell crit
     },
     -- The next Wrath is instant (it spends the buff; the pin's flags reach Wrath, not Starfire).
     natures_swiftness = {

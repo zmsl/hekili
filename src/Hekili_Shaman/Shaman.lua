@@ -729,7 +729,8 @@ spec:RegisterAuras({
         max_stack = 1,
     },
     -- Elemental Focus's Clearcasting (16246): the next elemental damage spell costs nothing (1 charge, 15 s).
-    clearcasting = { id = 16246, duration = 15, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_elemental.go applyElementalFocus: a roll on a damage spell
+    clearcasting = { id = 16246, duration = 15, max_stack = 1, reapplies = true },
     -- The target's DoT, modelled from our cast (target auras are unreadable in combat).
     -- Call of Flame: wowsims spell data, absent from DB2 (wowdb effects 16038 has none): +3 s a rank (its effect 2,
     -- 3000/6000/9000). IN-GAME CHECK: Flame Shock duration with Call of Flame: 21 s?

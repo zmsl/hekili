@@ -608,6 +608,7 @@ spec:RegisterAuras({
         duration = 6,
         tick_time = 1,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerBloodCraze: a crit or big hit taken
     },
     bloodrage = {
         id = 29131,
@@ -650,6 +651,7 @@ spec:RegisterAuras({
         copy = { 23256, 412609 }, -- 412609: the CDM item's spell
         duration = 12,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_arms.go registerDeepWounds: any physical crit
     },
     defensive_stance = {
         id = 71,
@@ -673,6 +675,7 @@ spec:RegisterAuras({
         copy = { 14201, 14202, 14203, 14204 },
         duration = 12,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerEnrage: a roll on damage taken
     },
     -- A rogue's armor debuff; the Sunder Armor condition skips a target that has it.
     expose_armor = {
@@ -686,6 +689,7 @@ spec:RegisterAuras({
         copy = { 12967, 12968, 12969, 12970 },
         duration = 15,
         max_stack = 3,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerFlurry: any melee crit
     },
     -- Gore Drinker's heal buff (the talent's trigger): 3 charges, 8 s, from the five abilities the tooltip names.
     gore_drinker = {
@@ -709,6 +713,7 @@ spec:RegisterAuras({
         id = 23694,
         duration = 5,
         max_stack = 1,
+        reapplies = true, -- L451: wowsims ab0f00e4fc talents_arms.go registerImprovedHamstring: a roll on Hamstring
     },
     -- a priest's armor buff on us (rage from damage taken: ARMOR_BUFFS); the one Forever ID (DB2), 15 s
     inspiration = {

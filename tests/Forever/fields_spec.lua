@@ -362,13 +362,13 @@ describe("the pack field registry", function()
 
     -- L451 (A): the auras each pack declares `reapplies` (they come back on its own: a proc, a crit's, a kill's, a
     -- dodge's or a swing's), exactly, with the shared weapon procs every class carries. The evidence per aura is the
-    -- pack's own comment beside it (l451-report.md §1).
+    -- pack's own comment beside it (l451-report.md §1), or the wowsims pin's proc trigger it names (fix round, I1).
     it("L451: every shipped pack declares `reapplies` on exactly its own procs", function()
         local SHARED = { "thunderfury", "revelation_1248808", "revelation_1323377", "revelation_1323400" }
         SHARED[#SHARED + 1], SHARED[#SHARED + 2] = "revelation_1323410", "revelation_1323419"
         local OWN = {
-            DRUID = { "clearcasting" },
-            HUNTER = { "dazed", "defensive_state", "quick_shots", "rapid_killing", "resourcefulness" },
+            DRUID = { "clearcasting", "natures_grace" },
+            HUNTER = { "dazed", "defensive_state", "frenzy", "quick_shots", "rapid_killing", "resourcefulness" },
             MAGE = {
                 "chilled",
                 "clearcasting",
@@ -387,16 +387,35 @@ describe("the pack field registry", function()
                 "echo_of_light",
                 "echo_of_righteousness",
                 "echo_of_wisdom",
+                "holy_alacrity",
+                "infusion_of_light",
                 "reckoning",
                 "redoubt",
                 "vengeance",
                 "vindication",
             },
-            PRIEST = { "dark_inspiration", "holy_purpose", "shadow_weaving", "spirit_tap" },
+            PRIEST = { "dark_inspiration", "holy_purpose", "inspiration", "shadow_weaving", "spirit_tap" },
             ROGUE = { "remorseless" },
-            SHAMAN = { "elemental_devastation", "flurry", "improved_stormstrike", "maelstrom_weapon", "revelation" },
+            SHAMAN = {
+                "clearcasting",
+                "elemental_devastation",
+                "flurry",
+                "improved_stormstrike",
+                "maelstrom_weapon",
+                "revelation",
+            },
             WARLOCK = { "decimation", "revelation", "shadow_trance", "shadow_vulnerability", "soul_harvest" },
-            WARRIOR = { "bloodthrill", "overpower_ready", "revenge_usable", "victorious" },
+            WARRIOR = {
+                "blood_craze",
+                "bloodthrill",
+                "deep_wound",
+                "enrage",
+                "flurry",
+                "improved_hamstring",
+                "overpower_ready",
+                "revenge_usable",
+                "victorious",
+            },
         }
         for _, c in ipairs(CLASSES) do
             local env = engine.load(c)

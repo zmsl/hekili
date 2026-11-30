@@ -492,7 +492,8 @@ spec:RegisterAuras({
     deterrence = { id = 19263, duration = 10, max_stack = 1 },
     entrapment = { id = 19185, duration = 4, max_stack = 1 },
     improved_concussive_shot = { id = 1324511, duration = 3, max_stack = 1 },
-    frenzy = { id = 19621, duration = 8, max_stack = 1 }, -- the pet's haste
+    -- the pet's haste; L451: wowsims ab0f00e4fc talents_beast_mastery.go registerFrenzy: the pet's crit
+    frenzy = { id = 19621, duration = 8, max_stack = 1, reapplies = true },
     trueshot_aura = { id = 1299346, copy = rest(TRUESHOT_AURA), duration = 1800, max_stack = 1 },
     aspect_of_the_monkey = { id = 13163, duration = 3600, max_stack = 1 },
     aspect_of_the_pack = { id = 13159, duration = 3600, max_stack = 1 },

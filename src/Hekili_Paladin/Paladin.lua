@@ -467,7 +467,8 @@ spec:RegisterAuras({
         duration = 8,
         max_stack = 1,
     },
-    infusion_of_light = { id = 437063, duration = 15, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc talents_holy.go applyInfusionOfLight: a Holy Shock or Flash of Light crit
+    infusion_of_light = { id = 437063, duration = 15, max_stack = 1, reapplies = true },
     lights_vigil = { id = 1310909, copy = { 1311593, 1311597 }, duration = 30, max_stack = 1 },
     lights_vigil_target = { id = 1310910, copy = { 1311594, 1311599 }, duration = 30, max_stack = 1 },
     oath_of_light = { id = 1328548, duration = 300, max_stack = 1 },
@@ -497,7 +498,8 @@ spec:RegisterAuras({
     divine_shield = { id = 642, copy = { 1020, 498, 5573 }, duration = 12, max_stack = 1 },
     voice_of_truth = { id = 1310897, duration = 6, max_stack = 1 },
     -- Librams (item_librams.go; item-level, external: the walk reads them where plain).
-    holy_alacrity = { id = 449982, duration = 10, max_stack = 1 },
+    -- L451: wowsims ab0f00e4fc item_librams.go Holy Alacrity: every Holy Shock (no handler here writes it)
+    holy_alacrity = { id = 449982, duration = 10, max_stack = 1, reapplies = true },
     tenets_of_the_silver_hand = { id = 1302545, duration = 3600, max_stack = 1 },
 })
 
