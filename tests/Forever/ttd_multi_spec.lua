@@ -12,11 +12,12 @@ local ww = require("Forever.helpers.warrior_world")
 
 local UNKNOWN = 3600
 
--- (x5 fix round M1) The client's plain compare on the GUID path: our target's plate is the target
--- (UnitIsUnit(plate, "target")), so it is no join member and takes no slot, as in game. The fake answers it from
--- ctl.unitIs only, which these worlds left unset; set at each tick's end for the next tick's count (one tick late at a
--- swap: W2, W7; W6's reused token follows its new GUID).
-local function followTarget(o, plates)
+-- (x5 fix round M1; round 2 ruling: read time) The client's plain compare on the GUID path: our target's plate is the
+-- target (UnitIsUnit(plate, "target")), so it is no join member and takes no slot, as in game. The fake answers it from
+-- ctl.unitIs only; here an __index answers a nameplateN whose GUID plainly equals the target's at the moment it is read
+-- (a swap, W6's reused token), an explicitly set key wins, and a secret GUID answers nil. Installed at the first tick's
+-- end (o.on, the only hook), before the pull.
+local function followTarget(o)
     local on = o.on
     o.on = function(run, steps, t)
         if on then
@@ -24,9 +25,17 @@ local function followTarget(o, plates)
         end
         for _, st in ipairs(steps) do
             local ctl = st.H.ctl
-            for i = 1, plates do
-                local tok = "nameplate" .. i
-                ctl.unitIs[tok] = ctl.guid[tok] ~= nil and ctl.guid[tok] == ctl.guid.target and "target" or nil
+            if getmetatable(ctl.unitIs) == nil then
+                setmetatable(ctl.unitIs, {
+                    __index = function(_, k)
+                        if type(k) == "string" and k:match("^nameplate%d+$") then
+                            local id = ctl.guid[k]
+                            if type(id) == "string" and id == ctl.guid.target then
+                                return "target"
+                            end
+                        end
+                    end,
+                })
             end
         end
     end
@@ -35,7 +44,7 @@ end
 
 -- One fight of `o` on a fresh boot: the ttdm row's line, the run and the instance.
 local function fight(o, arm, seed)
-    followTarget(o, #o.mobHealths)
+    followTarget(o)
     local L, rows = loop.new(ww), {}
     local record, check = ab.record, ab.check
     ab.record = function(label, line)
@@ -250,7 +259,7 @@ describe("multi-life swap world (record-only) #warlock", function()
             drains = { { mob = 2, dps = 100 }, { mob = 3, dps = 100 } },
         }
         local s = sampler(o, 3)
-        followTarget(o, 3)
+        followTarget(o)
         local record, check = ab.record, ab.check
         ab.record = function() end
         ab.check = function(ok, label, line) -- as fight(): the bands row unjudged across a death (h-hw review Minor 1)
