@@ -1398,32 +1398,32 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("use_backstab", false, {
     type = "toggle",
-    name = L["Use Backstab"],
-    desc = L["Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand."],
+    name = L["Use {spell:53}"],
+    desc = L["Builds combo points with {spell:53}, keeps {spell:16511} on the target and spends 4 combo points on {spell:2098}, for a dagger in your main hand."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "backstab",
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("use_expose_armor", false, {
     type = "toggle",
-    name = L["Use Expose Armor"],
-    desc = L["Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you."],
+    name = L["Use {spell:8647}"],
+    desc = L["Keeps {spell:8647} on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "expose_armor",
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("start_in_stealth", false, {
     type = "toggle",
-    name = L["Start in Stealth"],
-    desc = L["Recommends Stealth before the pull."],
+    name = L["Start in {spell:1784}"],
+    desc = L["Recommends {spell:1784} before the pull."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "stealth",
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("use_ambush_opener", false, {
     type = "toggle",
-    name = L["Use Ambush Opener"],
-    desc = L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off."],
+    name = L["Use {spell:8676} Opener"],
+    desc = L["Opens the fight with {spell:8676} from {spell:1784}, and uses {spell:1856} to set up another {spell:8676}. Does nothing with Use {spell:1856} for Damage off."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "ambush",
@@ -1431,8 +1431,8 @@ spec:RegisterSetting("use_ambush_opener", false, {
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("use_vanish_for_damage", true, {
     type = "toggle",
-    name = L["Use Vanish for Damage"],
-    desc = L["Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither."],
+    name = L["Use {spell:1856} for Damage"],
+    desc = L["Recommends {spell:1856} during the fight for its damage, then {spell:703} from the {spell:1784} it gives. Off: neither."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "vanish",
@@ -1440,8 +1440,8 @@ spec:RegisterSetting("use_vanish_for_damage", true, {
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("prio_slice_and_dice", false, {
     type = "toggle",
-    name = L["Prioritise Slice and Dice"],
-    desc = L["Refreshes Slice and Dice before your damage finishers."],
+    name = L["Prioritise {spell:5171}"],
+    desc = L["Refreshes {spell:5171} before your damage finishers."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "slice_and_dice",

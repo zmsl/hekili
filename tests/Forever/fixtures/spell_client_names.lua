@@ -467,4 +467,28 @@ return {
         itIT = "Holy Shock",
         zhCN = "神圣震击",
     },
+    [703] = {
+        enUS = "Garrote",
+        deDE = "Erdrosseln",
+        esES = "Garrote",
+        frFR = "Garrot",
+        itIT = "Garrote",
+        zhCN = "绞喉",
+    },
+    [2098] = {
+        enUS = "Eviscerate",
+        deDE = "Ausweiden",
+        esES = "Eviscerar",
+        frFR = "Eviscération",
+        itIT = "Eviscerate",
+        zhCN = "刺骨",
+    },
+    [16511] = {
+        enUS = "Hemorrhage",
+        deDE = "Blutsturz",
+        esES = "Hemorragia",
+        frFR = "Hémorragie",
+        itIT = "Hemorrhage",
+        zhCN = "出血",
+    },
 }
