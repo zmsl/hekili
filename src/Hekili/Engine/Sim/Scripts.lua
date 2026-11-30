@@ -1325,6 +1325,7 @@ local newModifiers = {
     strict_if = 'raw',
 
     sync = 'string', -- should be an ability's name.
+    cycle_aura = 'string', -- a swap line's key aura, not its ability's own (lane FMT; State.SetupCycle)
     action_name = 'string',
     buff_name = 'string',
     list_name = 'string',

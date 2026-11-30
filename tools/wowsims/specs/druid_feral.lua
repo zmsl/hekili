@@ -101,8 +101,30 @@ return {
     -- 50%, each the def-int-beyond-wowsims review's default and a per-spec setting, shown in the Defensives display
     -- only while the player's health is read (rule 23). The Healthstone and healing potion lines come from the shared
     -- settings (rule 25).
+    -- Lane FMT (owner 2026-11-29; content beyond wowsims, whose Feral list never swaps): bleeds spread to other enemies,
+    -- only with Recommend Target Swaps on and 2+ enemies (`other_target=1`: never the current target), each just before
+    -- the filler Shred/Claw, at 0 combo points on the current target (a builder elsewhere would throw them away: the
+    -- research sim's rk row, -4 to -8%). Under an armed swap `target.time_to_die` is the fight's (fmt-research.md: the
+    -- sim's ">6 s left" and ">16 s left" guards). Option A: Rake another enemy lacking our Rake. Option B: build on an
+    -- enemy lacking our Rip while ours carries it (`cycle_aura=rip`), the filler builder the list would pick there at 0
+    -- points (its pooling variable is true at 0 points); its Rip then follows from the list's own Rip line.
     extra = {
         { first = true, line = "barkskin,if=health.known&health.pct<=settings.barkskin_cat_health" },
+        {
+            before = "shred",
+            last = true,
+            line = "rake,other_target=1,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>6&(toggle.movement&target.outside5|target.within5)",
+        },
+        {
+            before = "shred",
+            last = true,
+            line = "shred,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>16&talent.improved_shred.enabled&energy.lo>=action.shred.cost&(settings.behind|!target.is_targeting_player)&(talent.improved_shred.rank>=2|buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
+        },
+        {
+            before = "shred",
+            last = true,
+            line = "claw,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>16&energy.lo>=action.claw.cost&(!talent.improved_shred.enabled|!action.shred.known|!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
+        },
     },
     settings = {
         barkskin_cat_health = { default = 50, desc = "player health threshold, percent" },

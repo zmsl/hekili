@@ -1868,7 +1868,7 @@ describe("Forever Druid Movement (R8)", function()
     -- re-pin ab0f00e4fc (wowsims #1087): one flat list; the gate sits on each line after the move entry
     it("OFF hides Shred outside 5 yd and shows it inside; ON shows it outside too", function()
         local shred = lines("shred")
-        assert.are.equal(2, #shred)
+        assert.are.equal(3, #shred) -- wowsims's two and lane FMT's swap line (other_target=1)
         for _, l in ipairs(shred) do
             assert.matches("&%(toggle%.movement&target%.outside5|target%.within5%)$", l)
         end
@@ -2105,10 +2105,15 @@ describe("Forever Druid Claw vs Shred (L602)", function()
 
     -- two adjacent Claw lines (since e4ef929e54), one recipe condition (the OR of wowsims's two, the second guarded)
     it("guards every Shred line, and the Claw lines, by position, the talent and Clearcasting", function()
-        local shred, claw = lines("shred"), lines("claw")
+        local shred, claw = lines("shred"), {}
+        for _, l in ipairs(lines("claw")) do -- wowsims's Claw lines (lane FMT's swap line has its own terms)
+            if not l:find("other_target=", 1, true) then
+                claw[#claw + 1] = l
+            end
+        end
         local S = "(settings.behind|!target.is_targeting_player)&(talent.improved_shred.rank>=2|buff.clearcasting.up)"
         local C = "(!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up)"
-        assert.are.equal(2, #shred)
+        assert.are.equal(3, #shred) -- wowsims's two and lane FMT's swap line, which carries the guard too
         for _, l in ipairs(shred) do
             assert.is_truthy(l:find(S, 1, true), l)
         end
