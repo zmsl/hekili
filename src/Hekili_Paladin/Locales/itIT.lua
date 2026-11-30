@@ -15,9 +15,9 @@ if not L then
 end
 
 -- Hekili_Paladin/Paladin.lua
--- L["Holy"] = ""
--- L["Protection"] = ""
--- L["Retribution"] = ""
--- L["Retribution (wowsims.com)"] = ""
--- L["Protection (wowsims.com)"] = ""
--- L["Holy Shock (wowsims.com)"] = ""
+L["Holy"] = "Sacro"
+L["Protection"] = "Protezione"
+L["Retribution"] = "Castigo"
+L["Retribution (wowsims.com)"] = "Castigo (wowsims.com)"
+L["Protection (wowsims.com)"] = "Protezione (wowsims.com)"
+L["Holy Shock (wowsims.com)"] = "Shock sacro (wowsims.com)"

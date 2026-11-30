@@ -15,10 +15,10 @@ if not L then
 end
 
 -- Hekili_Priest/Priest.lua
--- L["Discipline"] = ""
--- L["Holy"] = ""
--- L["Shadow"] = ""
--- L["Prefer Starshards"] = ""
--- L["Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards."] = ""
--- L["Shadow (wowsims.com)"] = ""
--- L["Smite (wowsims.com)"] = ""
+L["Discipline"] = "Disciplina"
+L["Holy"] = "Sacro"
+L["Shadow"] = "Ombra"
+L["Prefer Starshards"] = "Preferisci Frammenti stellari"
+L["Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards."] = "Solo Ombra, e solo se conosci Frammenti stellari (il razziale degli elfi della notte). Se attivo, la priorità mostra Frammenti stellari prima di Flagello mentale quando a Esplosione mentale mancano 4 secondi o più. Disattivato: la priorità non mostra mai Frammenti stellari."
+L["Shadow (wowsims.com)"] = "Ombra (wowsims.com)"
+L["Smite (wowsims.com)"] = "Punizione (wowsims.com)"

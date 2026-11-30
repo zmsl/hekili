@@ -15,8 +15,8 @@ if not L then
 end
 
 -- Hekili_Shaman/Shaman.lua
--- L["Elemental"] = ""
--- L["Enhancement"] = ""
--- L["Restoration"] = ""
--- L["Elemental (wowsims.com)"] = ""
--- L["Enhancement (wowsims.com)"] = ""
+L["Elemental"] = "Elementale"
+L["Enhancement"] = "Potenziamento"
+L["Restoration"] = "Rigenerazione"
+L["Elemental (wowsims.com)"] = "Elementale (wowsims.com)"
+L["Enhancement (wowsims.com)"] = "Potenziamento (wowsims.com)"

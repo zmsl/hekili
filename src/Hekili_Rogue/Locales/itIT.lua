@@ -15,9 +15,9 @@ if not L then
 end
 
 -- Hekili_Rogue/Rogue.lua
--- L["Assassination"] = ""
+L["Assassination"] = "Assassinio"
 L["Combat"] = "Combattimento"
--- L["Subtlety"] = ""
--- L["Combat (wowsims.com)"] = ""
--- L["Assassination (wowsims.com)"] = ""
--- L["Subtlety (wowsims.com)"] = ""
+L["Subtlety"] = "Scaltrezza"
+L["Combat (wowsims.com)"] = "Combattimento (wowsims.com)"
+L["Assassination (wowsims.com)"] = "Assassinio (wowsims.com)"
+L["Subtlety (wowsims.com)"] = "Scaltrezza (wowsims.com)"
