@@ -64,6 +64,19 @@ function M.packs(class)
         out[#out + 1] =
             { name = name, spec = manifest.specs[name], id = assert(ids[name], name .. ": no id"), headers = h }
     end
+    -- an importing priority (the manifest's `imports`) reads its source's settings too: its lines are merged in
+    for _, p in ipairs(out) do
+        local from = (manifest.imports or {})[p.name]
+        for _, q in ipairs(from and out or {}) do
+            if q.name == from.from then
+                for k, v in pairs(q.headers) do
+                    if p.headers[k] == nil then
+                        p.headers[k] = v
+                    end
+                end
+            end
+        end
+    end
     return out, src
 end
 
@@ -108,7 +121,15 @@ function M.block(class)
         out[#out + 1] = "local SETTINGS_SECTIONS = {"
         for _, id in ipairs(ids) do
             local s = d.sections[id]
-            out[#out + 1] = ("    %s = { name = %s, desc = %s },"):format(id, L(s.name), L(s.desc))
+            local one = ("    %s = { name = %s, desc = %s },"):format(id, L(s.name), L(s.desc))
+            if #one <= 120 then -- stylua's column width: a table that fits stays on one line
+                out[#out + 1] = one
+            else
+                out[#out + 1] = "    " .. id .. " = {"
+                out[#out + 1] = "        name = " .. L(s.name) .. ","
+                out[#out + 1] = "        desc = " .. L(s.desc) .. ","
+                out[#out + 1] = "    },"
+            end
         end
         out[#out + 1] = "}"
     end
@@ -173,7 +194,16 @@ function M.block(class)
                 o[#o + 1] = "    unit = " .. L(s.unit) .. ","
             end
             if #g.extra > 0 then
-                o[#o + 1] = "    defaults = { " .. table.concat(g.extra, ", ") .. " },"
+                local one = "    defaults = { " .. table.concat(g.extra, ", ") .. " },"
+                if #one <= 120 then
+                    o[#o + 1] = one
+                else
+                    o[#o + 1] = "    defaults = {"
+                    for _, x in ipairs(g.extra) do
+                        o[#o + 1] = "        " .. x .. ","
+                    end
+                    o[#o + 1] = "    },"
+                end
             end
             out[#out + 1] = ("spec:RegisterSetting(%q, %s, {"):format(s.key, lit(g.default))
             for _, line in ipairs(o) do

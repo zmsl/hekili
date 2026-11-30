@@ -1153,7 +1153,7 @@ describe("Forever Druid", function()
             n = n + 1
         end
         local roar = w.settings.maintain_demoralizing_roar
-        assert.are.same({ 5, false, false }, { n, w.settings.behind.default, roar.default })
+        assert.are.same({ 23, false, false }, { n, w.settings.behind.default, roar.default }) -- 18 generated (SET-D)
         assert.is_nil(roar.option.sim) -- the harness turns it on itself (tests/Forever/helpers/harness_settings.lua)
         -- L1808: the recorder keeps the first default, Balance's own Barkskin 50 (Guardian's and Feral's bear line 60
         -- is registered after it, on those specs: tests/Forever/defensive_settings_spec.lua reads each spec's)

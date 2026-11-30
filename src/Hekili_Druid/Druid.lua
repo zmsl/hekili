@@ -2451,13 +2451,259 @@ spec:RegisterSetting(
     "guardian"
 )
 
+-- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/druid.lua
+-- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    bite_energy = { name = L["Ferocious Bite: energy"], desc = L["Energy pooled before a Ferocious Bite."] },
+    bite_when = { name = L["Ferocious Bite: when"], desc = L["The combo points and Rip time a Ferocious Bite needs."] },
+    builders = { name = L["Builders and pooling"], desc = L["When a paid builder is used or energy is pooled."] },
+    energy_cooldowns = { name = L["Energy cooldowns"], desc = L["The energy below which Shifting Power is used."] },
+    rage = { name = L["Rage"], desc = L["Rage kept before a rage spender."] },
+    rip = { name = L["Rip"], desc = L["When Rip is applied and refreshed."] },
+    short_fights = {
+        name = L["Short fights"],
+        desc = L["The Claw and Ferocious Bite window for fights that end soon."],
+    },
+}
+spec:RegisterSetting("rip_target_cp", 4, {
+    type = "range",
+    name = L["Rip combo points"],
+    desc = L["The combo points Rip is applied with."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("rip_preferred_cp", 5, {
+    type = "range",
+    name = L["Rip combo points with 0 or 2 points in Blood Frenzy"],
+    desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("rip_min_fight_left", 8, {
+    type = "range",
+    name = L["Rip minimum time to die"],
+    desc = L["No new Rip once the target has less than this left to live."],
+    min = 1,
+    max = 60,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_min_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite minimum combo points"],
+    desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
+    type = "range",
+    name = L["Ferocious Bite minimum combo points with Blood Frenzy"],
+    desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_min_rip_remains", 4, {
+    type = "range",
+    name = L["Ferocious Bite minimum Rip time left"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
+    type = "range",
+    name = L["Ferocious Bite minimum Rip time left with Blood Frenzy"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_fight_end_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite combo points at the end of the fight"],
+    desc = L["The combo points of the last Ferocious Bite before the target dies."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_energy", 75, {
+    type = "range",
+    name = L["Ferocious Bite energy"],
+    desc = L["The energy pooled before a Ferocious Bite."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_energy_reduced", 60, {
+    type = "range",
+    name = L["Ferocious Bite energy, reduced"],
+    desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral", "guardian")
+spec:RegisterSetting("bite_energy_clearcasting", 45, {
+    type = "range",
+    name = L["Ferocious Bite energy with Clearcasting"],
+    desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral", "guardian")
+spec:RegisterSetting("builder_energy", 60, {
+    type = "range",
+    name = L["Builder energy"],
+    desc = L["The energy at which a builder that costs energy is used once combo points are pooled."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["energy"],
+}, "feral", "guardian")
+spec:RegisterSetting("builder_pool_cp", 4, {
+    type = "range",
+    name = L["Pooling combo points"],
+    desc = L["Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
+    type = "range",
+    name = L["Pooling combo points with 2 points in Blood Frenzy"],
+    desc = L["The same with 2 points in Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["combo points"],
+}, "feral", "guardian")
+spec:RegisterSetting("short_fight_rip_remains", 2, {
+    type = "range",
+    name = L["Short fight: minimum Rip time left"],
+    desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.short_fights,
+    spell = "claw",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral", "guardian")
+spec:RegisterSetting("short_fight_length", 60, {
+    type = "range",
+    name = L["Short fight length"],
+    desc = L["A fight this long or shorter counts as a short fight."],
+    min = 1,
+    max = 300,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.short_fights,
+    advanced = true,
+    unit = L["seconds"],
+}, "feral", "guardian")
+spec:RegisterSetting("shifting_power_energy", 53, {
+    type = "range",
+    name = L["Shifting Power energy"],
+    desc = L["Shifting Power is used at or below this energy."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.energy_cooldowns,
+    spell = "shifting_power",
+    advanced = true,
+    unit = L["energy"],
+}, "feral", "guardian")
+spec:RegisterSetting("maul_min_rage", 20, {
+    type = "range",
+    name = L["Maul minimum rage"],
+    desc = L["Maul is used only with at least this much rage."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "maul",
+    advanced = true,
+    unit = L["rage"],
+}, "feral", "guardian")
+-- END generated settings
+
 -- The priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc (a wowsims.com
 -- pack's from its recipe, `make wowsims-packs`); edit those and run it, never these blocks
 -- (tests/Forever/druid_spec.lua checks they match). Your talents pick one (the selector); /hekili priority <name> keeps another. Restoration is deferred.
 spec:RegisterPack(
     "Feral (wowsims.com)",
-    20261126000,
-    [[Hekili:TZvBVnoUr4Fl(lUsyt9Bjox6I4a0Ifx7w0EOO(6xTmTeTnBKLmKOCGxy4F7DOeTmLej1lw7Un7Qc07IfjNxE4WHdhY5wmEXVVyUdIIx8Btgn5XXJN84OrJwmNECpEX89i7xrBG)WdTd(N)koa5EEPXB(Vfs2foW2FNjRthD9romcTkI4s)S3IvsPz4ES9I5F6F)F(8N(4AgPwmFlXXbN0FCOTCo8XZlPBXNxY)2W1(b4d4GZlDWRrrU0Zl)Z)R)X5LWNpV8Y4JidzClCOtqeXzym3Sr0HO9UHdroO9uYb8a4xd(VH(EM3bSia5f6ccTd83(mwscpVe54479hG)4v8XWbNx(jef9rjIIX)8Z)oqKTu6(WpoC4gcDB0kM0pmxxnbAcsmA1O1JgHFyT9t3dK9Z727hqb28xJqboeKxoiagqihfwHra)CjH0qGHypkoGjYVTL4YAnA96bSUyb8B3GO9dG5Na)1qJlMJSPeFVWz2ixxRKFyXi0DSz3zSrDhz9ScK48FNpWpmB4buabTYfNmKdw7rehl2SUdg6pHgAbcPf2dhS5O1EFF372hfGNn(Udi3i8mJEggg9si3ay(iHfV65)M3Py(M(TO9M9Pixq)gShuqe1p4OLdj0MS3L4HhG9yIHtFdJ0Er2HCTwhfCmTra6w5dIbXJc4yuqa0XxM9G5jJE1Eutnn1ZSu9kGSNRso4yLI9Ha8oeXl8Lz3Bwc7zieVzYoyU7a2XkClGbP9ON2XxYGRcOY7t4wYAkXBdGfVHdsBnwNio(Uw(RTGvw(2e6X4jmdkzh(dRjB2sT4kS5ZZECKzvbNjXGZpV6)dMX)pqdnswo4cRdTrHmPa4q)KfwdC9HUoLbvs7LHq3(LPNmmuyrFsM5m4g8vyIOeyeKrbMaAySyRIEZgFktVpzOBguRyjDj4Lg1oVz(D0YaWgzZbpZCfPBo49P2kxxbhFMIBLScf8A4Rep2EogBXix62Kvg95)yVn95zHykJ1HdU0Dl2wej9a0rTBwL0RqQVh(UOqmiMRT2y7a7gvnwkm(AWXeGI9LgZ0RKOI8DnchqWWgWb4y2yW92i8Dop5EDeBG7955zI(PaBM3C5EQs4DYxygZLimbOdqmJjYHmYLLAGtd)nBCXd2bgP7adfWQlydMoWpIgsCWtpX)9BqmveVPLY(lHqela9YhvrRZUedF)OqRvekxRRtioXmJTVHf1hwdIFE2yfrGmP9XkSBKhoecce2XsI1kxle7f3mQTfePOyDGXYDM1fP4psrk1fPipKR3Pbk2UUpYI)11jCQa(8SP33NpQCtPbyKZX2xWVTDpumDjehUAt3tIA9uP7e9u7RVX2g3T23okKVhtnuxz2WSvaxJredcHZPECHIeAL8xXtJUOJ4GRNrjN5k3A(KuE0(4aSwMJctQlkOyr6d9n06Tt7Ay9hLW8Kk)c9mkA28YmJN(WyHTav4EnvJt(CI6M5txwZjRJxDD9HXJmFjnwLK(y7hs)GGFu2Vnf3oTmzY2f9wwrk(l5LiHUPsGI7Ic5j(O(cE3bxYYWZN(AyaIEf3ylWuzgiIcH(XVcYCIZJAkS6NWf2BQGbu)lj7CqfYZ57u)qmRZCUJRo0wYIPIyB6AH6bTW626iwY9x0l3StF1toNup188K(sdLYubB1GbWiKrPtDPiV7GpDh8P0d(8(mf5z)ybxcDo4RIy15GVZb)pUo46CW35GVgo4jEa7oGAsYJ8DDGMgKsHKJ3Y5xSwq(cOUm0ChYdXsv04hgnQF8p2BtTGpWsD0gBhHlrsmDA3psU30(zSpEz24PTmWe)1zPnXWMY6Ds24ata7Tmgv86qYjpfgT4fAw(98LEFMjTwB1Va71FxoCRIw4QCkIAWsPVqGvhb4nS5EeRvDGqkgiDKTgGO96FlFcQ4T)kLdenx3B1ycj)T9wCQ1lajZI8soMCr2mW7YD8MB9yQlHSD7eJMSvP5BTHoQkAxK7sP58P(3j9Tkio4D(WcBYxyiDGpkqmXxPtfmgsH)VvHUhNzvdUuwOvrzT(cBrPLVr0L7dGJAcFTTw3EzcptAaVvIUdf5MZqvK8CBoyZ1rIV1GC62jdLAD6UwInDzFKXdybeOgX4C)pY7btwtS2FrgmZts7Td06XeLOqw6ybrRXIHbrR32AxhNchjx7(voO(fIELCmMRH3ISn(XEiX9vUhwI2n0fPNdkCBrYjB0lMFahecei3tro(9Zg)ILHUd)7Fl(DqZdSBXF5YBLnP9yYTyUDam1aNQDX8ICAbfyaJecsfJOcdkNvZvwig1HOmaK8Evsfp4br6x(Mn1oKJ8w2mr6b9A5neNrbULQUIulhcnvbcjn0IQaxTuWjYGUh1dDLpbwmKKRkSqB5GOFPnyBHGuYY5RnNJ5pPN53wem3CimAm5I9uMtz(tQm2Ug5ImLR9J4rM114rkKUcrSikJFRd)Pq8pa6X2lK5(KPeQ8dlS7Oe3nni6iPq4efC)IHvMz3AZHSAAEF7cuUIrjDtHj9DiojnasbxexqEgVJHRhucxkbOAqFkFN(0Om(AgtGoFmu2614YAsMeCLDf5wkzZh8ws0owjLWvC8oxemj62L82h)x8XuHu4dlqJaNFmTlUsFaJynP5(BAEU)wLOBLz6Ulv3kHNjjWZpXiqnZ2Dft3TM8D32j8UVMI(jxv)usz)8ZvD)8ZvH)u3dZwHcLPIfeufoZAfywXtEjLxv40ytBfzPWXXkxCuEeThR5PAA(XAUgP21QbQkvxu6PyLiLjvBuwbukFYLRPAhTQkb7jfc2LWBYiA9Yh5t7jhkpCAMNyEwGQwbOflfTwLkvv1k5yTLNbH2iJt6xePjlukp2QwWVwOF5oT7cp(hTGd7cpUEL50)xgDCB4dsxUPYoR0y)7cVAJBUiOQSoPkKWwApRBQ(OAPcKQYyr(eCDD(fKYgdbYwpykPwfUPIvOXvRqLaNlzXBCmmP6cFa3gngKAAjvDt1uLYIQQ9RQQQxwvnSUQAuHvv1kR67EPvvlR0KK7R6mvSkMQ5MPTvDx1afs1XVUnVt6nAk(qkVAfwVhy(7lhEm8w5PkbB(MFmIswL2IpOFDVO)Q(K(R3B6VfFu)n5v9R7z93DGUUd01DGUFmUVdZB(b(xP9aYg0RQC71TBq3UbD7g8E1xy3UbD7g0GDdMO6H(Lwixn(8yV7QjSkHEXVQkTVSR25Dvj86Xu90VkCvG71843fF9JqVYDNt3RN(6ih79ZN)zNbQdkIU1pyX8)g(vIl58sJFL)FZQJBEX)l]]
+    20261130000,
+    [[Hekili:T3vBVnoUr4Fl(lU2iP(LK4SxxehGwC4A3I2df1x)QLPLOTzJSKGevcYcd)B)gsrjtjrs9I1MBtwBGDxBrQzg(WHZmCihSlNU83wUWbrXl)1BMCZ9tNE7e4ZYf0xdWlxeGSFcTf(IhAp83)coe5EC1Gx8FjISpAKT)(HSo9QRpYHrO1Xex6x8wUwjnJcW2lx8Z)3)3x(5pVHrQLl2rCCWj9hhzRMdF(4k6o8XvINnEJFi(zC4Xvo4nOyx6Xv)1)Z)64k4XhxL((XKXmUfn2jmM4mMZnBeDmkWnAmYbfqjpJhb)A0)pY3B41alcrErUGq7aF3NXss0XvihhFV)e8LNWVgn64QFgrrFwHOm4F)LFdiYokni6ZJhVLq3fVMj9Jl01HanbjgTEYMjtW3TX(NUfi7x2h4hsb283JrHoeKxbiaEHibkSgJa(5sIOradXEuCitKFzhXL1A8MnJyDXc43(rXbJG5Nq)nqJlxGSPeFVO52ixxRKFyXi01Sz35S36AYM5LiXX)P4fVA(4NrHe0AxCYR8S1EIZgY2DuR1ek2Iez9cmo2XfMRdIdXZNE9Zi3y88bdg0lHmJG5Hes)KN)lEh48l7zXbd7trUW4AuamWqu)WxTCir2KaxIhEe2JXEN(dgK1lYEKR1M4WxZAeGS1(wb(epkGFXHHqhFCEeMsjEBJgXL19epl7aR1U((owBGE81xhEyqVoHQdhAw(YGIqsGafCWCCG9Gq8EeXlsfPHMTenNxYRq0zOVOzYEqF4zSJv0oaFZ6rpJVFfVCDMWe9jAhzdBqb44l4WSw5dEIJVRL)gly1QVnH(kxzyaLShFvIsMyOp8Htqt0oqHZkPzGbBP7g2y4vMgsimhuVGBntTCi)dOWLSS2fSJyJIy9hKQ(ypC42xh56xKkjnyj3Fg6RKidQGkhgmq9s1zhuTOeS7)0JZVPI5kymvLWd9o2M1t4JjBMbiIJfZtPdgSXsOrwGH9uIe477wWYzVl2oVy787vBaxSD2oCZGTZE)OB8SVoonF6bL0rylnBeyqTY4OqPHN0gnQmn8pq1vaWunL9qj8H5BHzH18m57tqOzqqbha5CxVgf(u0tep2EHgSdJCP7swq3x8JaBQKXG0UBXCdN0dahmUjQKEfr99WxhhHHHYgRT2oGh)6XsP3VbCmbmzpP1m9ejQjF3GWHemyQmeZzZaHrsPNl4PWyPCdcRIpmFIK5vqV6fxHb2eEN8e26GkeMq0ZOTc5qf5YtnWiK)2TU4r7bf59GYeOzgUfth5htJio4zhe)(fyV(eVzvY(0W04cqVIrU15SlzXHFCeFR5jJ6MegjNzm)GwuFyDk(H5t1ef3nDpwHDJ9WrwUmxSk0wfJc5EjuJ6AbrbkMgo)iJz)OZLK8geB68zMBZCHXitrH3Z(ckwW(Big58A3ppFEkP1ztfjZpyphWQVuCf6DaDqcQMnt5kHmoWIDJfdxAOGBODpeX9GE9gF74iH2FdqivHaY2F1jmcdcHZHEcHcuHt(gFM3f9ko8u0yfCQlcj4GsE094aG1cu4MMIcAIOn30yI0WvsmUTeJXozo6OHhQHCaQMWIcaFbr5qVbL1(EC(ad6FxnvA7ZAIcld4sECcQL7rPR2v1XtBG4QPtg(yMX4K(y7hrVsANqSFpuEh2vjt2UOxYls8NuuIK6MobI3fnYdFBws7pd8)QcPnTq)BGgo6jCRvXZgnar0mCU)BGmNyDQHcRzvbPD4vs1QVKZ3ktJ27udDm92c27Rp0wXYSYyB2QKMbTWk6MiwQTK0RWStF9toh0p18Wn9vMQJHAyRbmaEdvu6W3dzG9UwLH1zDu6uV9hUSKE)KANuVB(iMTZgm(VR(jU8Uz1kZKFA2BqEiHrOqWnzs4Ib(6iwxmWFXa)hxdCxmWFXaFdmWt8a29mQnj0Y31bAAugfs24RGF8rb5RWWLHM7rEiwwQME3Kj95)iWg2BQ)dSSwT12rk)5YP)72jQTM2pN(XJZNoRJbg(tNN1edBQQ3jzieubS3Xyu5mbxqEk92YNLt1hXr2r5K0AJh(LyV50yl0k6GSyxg1yhSfbwDeI3YM7rSwnbczyGY3SZaeJN8v1tqLp4lLCGy4KUQhtifpORYtTEHivAKPzFYfzZaV0J3QW6Xmtc572bgnzRsl2AlnuvwVOW5Xj4tZpoUZvqCW79Hf2KVYq6qFuOCIVYMkymKc)XQu35zPDGqkl1QSS2CHTS0kCeLEgfcut6PD1620j8CPb8Cj6EuSBbfvzYl05Eug2JDtUBkqtYh9AHX7HbArImpzYnL6Bz6iwqc6rrHe9Nf9GjojRaEuf0lsP75d(MXjTOqE6WsGplUgeTzU6o9EAmUCQ7N4G(lY9jYXyUbElZw(zFRWKwHZz3OtEz65GI2vMCQE7LlEghgbeOqfdWVM78cla6o8V)kVCfeb7T8VLEL2tANtULlSdHPgyNUlxuMtlPadyKqsQyev6LkO1CIfYrIildajVvNujcOqM(v7aQXHHuuZMjs3zEuEgXEuIBzdxzQvaHMPbHugUrDGRokGfvq39MHUQNalhMYPbSuBfGOp1fSTuGl558PMlW8FYmZpVOAo7WAmOYXTuwyW8x0PSDkAgvdUUpkivAxtNOr6kffJSm(whsuPyIa0J5lKz(Kni0zhwY7OcZnTiIjLq4nA4EQIvUz3gZH8J0I22LO8ze50zf60FaXozaKkz2iD2GXBoeENwiula1a6tfE)ZI84BzCcMS7qzRH5vKOkj4e7kZTmYwmGUKiGSsQ(sEmqPcMIXwA(95Ft8ogVJAWY1yWuiBCXl1eqLwBYQE7YdE(7VLYsnPnjkxfzBrUZB(T6VyXM8dwA2LUUH1QQjAB5M8Xlb9DlYzOGtQoR(5PI4CcZxVj1jR)QiZbdheqNDsakL)qPsoX0U4uBxTYJqvH1vdhZ4f7RTvj(I91o0kXf7RTf5myFTghB6hEdS9nutF1PO(QOQ(UuwFbdRy289jk0mmOyD9LLjufU1vLC2AuhC1SE)Ys6PHKQvnZkNjrL8QgzxSIKAwtzHuNcaSMPC8tnmlDTpnDNYYWPI9RofpywIrviLjftyEbujFkC2jnotl6emDj5mneYCIwVIrx2DYH28zMV2UYJunkkyUy0zvIyThxtRxkX7IJqX8QidhRI2mHAa87Q6xSwdcvzqnvgZ7kO1kis3TjPi66(sBS2JxDoC6Ofe1z7xnVQh)Mx2J1g(0DuH8qoAnQPk05HkkqOZQcHADjcvlWjnL4t5W096CmrcAni1Pfk5zvPKnUujFlRvY6xSKTSAjBv5sw36L874cMSrldsoEoDrrYQdY2VoORQMYwmG0fW55z(ZS6u5Rh9j9ZMv2iVVSOYWBTXrdRgka3naVRy9RH7JEZWBMTIgjyAmt1Kk1PdlvN2uRoMkwN3USOFxvjAU7kxhT1RZpyz6wtbROTID(4LX6MGanSMDQt2L)0S3KCj3zLTtT8bKlQ6B0LmJlEdU4n4I3G3R2cV4n4I3G24nq3TimR8mB9(XE3vPN1c943bsJ3dZU5wqkDxp1DrnlD4hbgkFf57Vm0Rcjz)wZ03e5yvatXljkmCqX0D(Hlx8pWprCjhxn4xe)NdbV5L)(d]]
 )
 spec:RegisterPack(
     "Balance (wowsims.com)",
@@ -2466,8 +2712,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Guardian (wowsims.com)",
-    20261126000,
-    [[Hekili:TZ16oUnUv4NL5pU2yM6BZLDs6ObOlcsBw0UOyN0)AzAjAB2rw0qIYgoWWp79qkkzDHuswsjzNeTlsISe55op8q(rWztM95zVyJy4z)(0XtFyYKPpmE84zVWoSfp7LTiRxrRGhCrBG)(FeG8Sji3tZ7VNU3NSXFOfDZaE7o4qr2CATiG4W(K7SfkjR)wS1Sx(WF8F)0hE)kj1M9YAITnoSlyFlT859NMZwJpnx(UrlPE4DyVtZTXlrboStZ)7)N)1P5WRpnpbjciJ4S1FKTxaXE0sShYzbg5ncT1XFeYgTLr2Hhc)A4)ZN6o4gGnEixFhq8THNPC2s8pnhzBtD)lWdVIp4p808pGyO3RqC6)V)0NbISMX26)(rJwryRdwW1GrzA6aGMGuJwmE54X47wA94Taz)vK3R(Vsarh5c8)JEy3Vq4sYFGxHDbPNrOWh3JimPY6q3dSdJCyRH()514dNM7VM)sQRd88(1ehWU9pXVsCiNMBXnlEyeqYd0aVOUEAoNNGyUaX(B8oHHFY5b0Exkd0OaFSWfS508fazxdYhWVpTzl1JbMLpYTSz8zGs4lDBwCD1H4Z8bsHDzypUsjLTfblxoeAHjOqBggSDieu5rxcFB2lilUg7ByHCCmd)HjNo3WJkH3YUHS0ilbo9BYUDTXiU3w8EEd7FLOPXVdA7GExvu3frmMwRrERW3a2at6YLMRSSnMiOhJ)E2qAaZNyJVVeITq6DfDv6ZE1LU3TN8hBTypz4JzmI7k)Hrn3m8R96ZORw5GhUHUdVbmI9YW9JYFVhc6iU3pOePb7e4I9bR5Q1mfQwydhMSvsHTLLJLYGCtVeX4fAIITqk76xjZviv9zuxvbcL7nt0FPewbgc90ClvyqQlpptIQXwSRhszSEueHdYIBPXsgdnyOhEdI46)KX4E9VszZoYj6qh6tz)Qf1NbM(w2zTeH9iyZLepCkzpX7LIVnwqNKF4S206YLnEdfsOq(c3R4rrE3SKAf4BmviLX(no)zWFmZ1EW(c)VuOZ91KIEnK9se(TEKnqYWfegozgIeV(RtcIOyLu2QwMhBGIiYeZNIBYW3NnMMiepNMFuVnXIsDSHhs9jP765jdVFqb9nI7)vzl4cB4aNNnu0PWHu1W)3itKwJsjKDhYJGw4GdNrFN5weX2KxjPngMKMW8nHkim5z3xDasKrDUzBGhgy(oKtag4B)(X8oMfHEJSSDaybCadbiJyOavQ3btBIVfzlKKepe7Yfd7EqOvuReAYYaVdXFKxIefedy8juKtGhmbe7zJ7aV3vxCV4w8czwSE5r2kvj5iF(lIcEmUDqjSNBHKFMSbkTAhmJP)AWge3IRkS)L05QyuLTXFnzjlCgP9yV4Vk0jIn1bITmHsUOwe2bHdRpJSbF9sE1hMsfEWtgpWZmxnJZuHX5Nx9)UbI)d0W(HdhCGIFTq(CPa4qVWbwIuB3XtcDLYw1prZ(L7p2VVMi6JQcNHfu9k4ikXmcYycMaA4GWCyQPNXKJPA9X(f5bluSuoem6Jf63g8DmYaSnQ8bpXtfvKp4TP2QwxHeFdINkHNO3i5kSkV844fyXNJqUq4KKRSQ(lNd5l6xfdkQk)QXJCf5NLnzliU21dFEAE6EhzENWCgHVbCwz5ThAhFffPls4CVt35lUQLSClA(Eo)Yv4rJPEyqjnW)CzWxs1hcAZtPBYOWWd8tgt0uCW0MBjkEb(sHUfwFFvSrxIrQ8SiDLO9JujkDLOjR15nAfAnlBrA79fMrnwEEY4(B7j7vgpiF3Up0C5Srz(14msuER(aZJjvY7volYJnx9eEA5c6NCHANQasE485cTWapTpELugiWA6fpjCsoOdyVZv6Nj2tgAEujpAUAddetVrpvwP1ma7UE9lmtvHJ)kU(7bh1nM(Q(5dkE2O)JxpjX0xAsngRXHVouDt9QObqQA450oxpz8GNJlSmSn8DI66e5aL7m1XYY1F2l4G2NwKeVjReLOz6eirt0ipI1hNiZmKovL98X2iEd9kUUbCXIiqdnY4dTGigMj4YKTIDNjM1ix4rVO9)Byf26V3ijv4XAPtLwDlzjJmYBkJdSVmljmi8sel1d(VkJZONEFXr9EINM2tznnd0W2cSbqpurPJDBsC3kq6wbsPRa5T5MeN(L5sj0LpVlFEPd96YN)Ju(SU85D5ZliFoXfi)oun2fh5z4iMaHRevMUti0KVaAh34Tb5I47zZK7gpUN4hBTyMWl47HtMdnvID452XQtE2lv4WZgtUVH2bti0n8aFAiaFjpcbPH1rtN5hQjK)609(CBpZeTNGZZ0IZ0SwDfK66MDQotriDN2nfDF2l7WE(afYCUMfhRv(XFgAn8p)U4yvlJVN9RrhH1zVeH2i0qpcddZTp7LYr3tbgLZyGeWzscPMZ2lIU5rM8SKM4Bj1eGT32gSLKfSY0C(8NZW870yytGvzsHPDX4mliNCb6EncuiGNPKfLKmnflF4C2XZCz4bnYquOBsPOgWHQIL)Io)qQDipL6Rlh73aqsvPbpwCySuwRd0O54wS1jj1Yey)UAyqVilA5LQuV6F)wvaS2kG7kbwR5zAO55NylWLHRAfRcUGYGB76GRr2gizYKXAYMK2du30ZTjIRkfFDLp1oZU0iGyBjKyvQ2t161ajQUARQa6bkWqPrGOuBuuYpxPyp24tgZTi3QR6kY26ApQlMTnc0wTO22(W2wDCBRjWT1c52QcD73DSB1gqoveqQB9hC8yRDezBbQBjYUULQ0O0lfhk8vf13)KKXIBA1UcmiQT21S)Td2GIWnOQahCzih0IqhuhSdkc8GUvp1T6PUvpvhme(Z3YNAomcLuGQU9bRlXFxI)Ue)Vrt71L4VlXFzj(FutI)yyHR7cQEZbWSIfeXcXEkgK1yir1J3sAO1oBpfVjdwjkb(mQdCKOt3Eg)ELsCdrPcA2ZIqwFrsG0sJBDiGVMH3kwqpIfkfbeXqsNglqbZkbU6kG2A)mEdvuj52NIIUiJQiUQQaSUcx6mx81wu2GinwJ7lXAihL1gO2vOLSaG80TvakVNIQKzTLUQJQIcgHSBbM4YD(5pwbfAl1FsdkbI2kkkKSh1GsLgIUtFW7krGA21JuJVFKQIh(CiS4uVKrb1cCKUZxr9pGfTHYuewr5UyKsj3FRVMLYPnk9nP2UwDtOiRqkhcysprIp3MP(kcnMOa10rgTbxlEZ3tYTkE5m1OBNPVdxptxMrsBrrCXrjgakpEszuUMYtDZigTxfINKftvHTTagbeazH4SsC9pXf9Uf13TO(Uf1)J(I67PJEgtoM5QGQK7cQFUUmO(562GkCf)537bLZ6v)18Ny3n(UT6)lS8EHHbfWwtHIHJUnO7)r5LrT4ZZ()]]
+    20261130000,
+    [[Hekili:T3vBtQnos4Fl8foOM5yaMHSzZnmvDBLk3LTUBRRwY9vmcBbOBm2USLHIuu8B)AjlBKTL8B4mzMeMT2eWwQ7wpD7wspThL5JM)L5ZSqu88)y8WXVB0O7hc)mFg9GhE(mpK5ZO1WhCqBH)8FeI8TiiNtl6T3DFazBWat3T9zT7GTlYIjRLHeB6NDMVuPyd8WMZN9X)8)(5p(H1cPnF2gILfoQl4atT65dNwq3GpTqCT7w56J3H9pTWcVcfAtpT4V)F(xNwax(0cjresUJP2G7S8djw3Tc7JSxIr(3H8SdUdzH8OKD4bW3g8)cCD6FlOgFKtGny(wWNDzQLeCAbYYY15VaF4z8HGbNw8ref9bfMtV)9N)ciKnuQxWhU7U1e6MWLSrWDzAAFqMGvJwoC1WH4hwz((7bX(Bi)NdEMaMoYb0)N8XoFLWSK)eVg7awpL4c3CpIqfdwB39G6WiB6gO)Fzd(WPfbByx01Xg(8(neBa3(N4Nj2KtlmzWIpgbI8GBOFCxpTGPtWmxIO)nwNWWxz6aAVJlfgrHbyUly7PflbXUbSpqFFERNRpfGLpXq2m(myqeiCBMSXQnjGgaIc7qX(SbLW2wgUA1aOfgWaA7GqVbqqLV7k4EZNHmzJ4GPMiBBJOVyWKZTSOs4Q0BjRMMvaN(Dr3Uz6DmVn)6Sg2RdVPjxdAB)UDkQ78igdZni)14BbmWWD1kJ1MwthXLhLDD6a3qAaXcpPeHTu4D5Dv4ZE2XDVtxXx8mPponatPeN1bdIBUr0D72J6UETnEWw3D4Tai2nJ2pk((EiOJ4mPFjwd2o0bhaO56nufdTOgoqUvcJTLTJvIGCdFPy8cHOeeszx)gbxrsnG66OkqOCVPu)fwyfui0tdpxoG0uDEwevtTyhFKYy94icBKjdPXcfdnyGpElI4e840HD71rzZoYe6aB3hZExt3aka9TSZAfc7tWgRi(4u2U01fMVfMlh5BCE0062LfERlKqH8vMxX3f5F7kxZWGPJ5wzIFJPFk8)g5ApGVW)jm6C3v20BGTxIX75t2cjdxsOy5mesx(BtcI4yLuyvlRJTWIiYeZNsBIW3NMk5JcTn2c(i2Toh2NdnoQhNmDDTTGpK6wcx4tJgmPFb9n2I(RIwWmNOhMEAQIof9ywdIjUiytlOuIy3H8jOL24Oz53bWS1k2eqCjyqcm2dR6ydF5d36f6Jb1UdzhIbhvIoteDKxiR66dJCBaaaBddlw11)GHfjWK4bjmXdWom1B1fcZIBfFeSk0)qYnzlxYfYTcpRcl4j0hMmIkfGWTvwaIPNXsBxxld(0vhaVANwrQm3zr2xcu4t8eOGiXb7cXXzkenCBdXTtB5Ly6m0xCBYwyjC7GzMd2a4Bsl6uy)lPZvXHjAtWgYkA0mF7X(j3Lp4jwU2q8QbS0oxtc9apyOhLSfFtuqMyO3xAIuyf1(qOd)2GcwZMfTUWRSmKqyoOEf3QxyzF(pqax0J12Wc6nrbS2dwvx2sbxFiD6AUuIUHHC7zOVsH0RePCSxp1pQo5OQhkHDv(8tthxIVcgtLz8qRdnzTe(POCMEiILbBh5wyyZoeAGbStSyH4bZ8KjZzNR5oVM781AoGR5oBgUvqUZo)SN8SRonnD0rLYrKlnzeuqyvHJcLjEIVzHbt9)ogUcaMkx2J5Wh2ClSmSf7jFBcc1dcYmbW5PRztMovMnWYPYjHmq28WcsBLfxzmuvUgYtqLkfqkGrQQPdswcPYQMSK30yUBoV9t392I0Lr5RIUc4qZQBF0og7xP3865ENUZ1E30z1w8AQy6l3gIVyPhf46ggCMYM6ScpUSztrzqDHhHWpoDKMfyn(YrIIjJwy0Tax0LJrXRJEqH0oCXkoDMNA6CsMEk1YfKfOywQUcjMjphRaqhUCN2ffGvL1QhH(yhlizQ0016ZRFuczMmrzuCIgyljIT0O4vyTIE5icFIibfyJQjGOAHuSDPCgsWGoTo2rydq8y0N4(vB0bS)510KzQrXeRhvQJlFydqzA6sR8GwZYat5KIuopeOW1Yx4cokEjf9pwb7ac8GiEaobt5yNE5JTEsIc)8rx3msApNAw6scWfD5iul1LIF0vvdpVQ7BgnS)tjZCg1ggfW3iT9bbLWhlB)tNDM2O9Pnj(vYArsntNbXBIg7HV3ePn1ateQcPl6X4wiGg9mUPr0jgpidnw)7Abtmkvt9STID0sB6jxGtxPPflLzP3izTyrHPZvxDKSKNzYdLjH81djHhpRJzPoTqNmoJU69fh17jECCxLB2VVg1waga9qLKo(AGdYhAehJtAjcfV)NoEcF3WktR14Fe57RgJ)hQo1DpmPsCZ9ltEbyIdgHcdVOucxZNFnFEPp6DnF(ps5ZUMp)A(8cYNtCaXVd1aMLeVwvjciApQI0DCJM8vy0XaVTiheJUOrpmCyx(x8mHTr6(iJ(OmVBJsKlD)q1jp7MkC4PPJMCH4aJ1HO3l7PCENZtoAAgT10z27Eikyt6EFUTNvI2x06ZYIP0SOUcrDZL9YxNsq6EPuv095Z2H9dajK5x)a(BFo73sbO1WF9h8F7heX3Z)T43085ZIl0c0qFcfdZTpFw5f2qr5zMtblGPejRMP2Aj38fL5SLkDp5rcO27Bd1sYwNM0A(8TZO8h0aSsLPr2yA3Y7KT(omdAIgdkQwpPSfLImTel)X5SppZSH3PXgIdDLTIgujivQ8x05hsXAFQHVUCSVa1hs1i49fhglS1MuvOCAlbDKLwMa7FT2aABvljvGZOHAmN0RJPP(3xQsmPCOPl3C7e6(TPYtFZl9KsKAS2GaWwBkaPCxHk409Ii1TXS6M)zx(E(zjhyiY96Y2t8AkE0QfP6IQsvTlt1lzDQQEHQAyLQAuPQQATQEfxSkTr8J5r86wWfRaunoKVTQIvj2UU1MDr5VQlxETyzUELKsKbTAxYjepNgzRb0(YXtAreLwvMsRhvPTixPnHS0Iyl9fLU0xk(s1sy6vgt1cpJJGNFIrGAsAAfznTaAtF9XBAjRaw3g)VM4)AI)Rj(FJM27AI)Rj(llX)71K4pPoynDdvV5QOMInerJiBpPQsj1aspbZPRLWz8KFLmKdRSspXDGv6T0TNYoVR4NCvQQf1ztiRVqUYbPluxufUmIoTUGEKyukcisQbx6IFWvwj1NRcLxQxgVHkPitPlk(awQIfssvf6QWHHtTpoLYgePbnMucAiEkRnktrHizbvUqhvakp)KQeSMGQx2rWuvgGXLYQaiUCNF(6OwiwQV0QLutQkAkKS1wTuRHORCR)Ajg0LDSnDXNBtvXdFoeMxM)mdqTf6sxbLBEfLBJbtr1Vk3b2uk7ojcHzrVah)t5gnk9nPORv3ekIviLRQCcpH0TBZuFfvUN4a10rgTHwlM8DzTDbhAux0Pg13HJnQ6bCAxOeZCuwxaLVJgzgCxQo1nlzm)f8pjwGvHf0hEEieYjXuc)WvPMuTuLTH1Gn4NUa3kpCvAcbaQeBBXjqEz7R)4v5NmYdKERmQ05estpGv(XJ0H2f5k4iwPCIkslfbpOPpHvQcpgQeZlcZgkTFFPdzLcjKwDI1s5iwr61xfmOEnb710extW26ixbjyRavW)WNHTRonnD0XQCowvYbz11tYkV(L4nFBIc1ddYEuwfrHDEY0LMLVniXwIU(VB0zxt(Q4adkKcP(Mpl(F2f69jX)QpWV98))p]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
