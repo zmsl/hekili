@@ -230,6 +230,7 @@ local NUM = {
     GetValue = 0,
     GetNumRegions = 0,
     GetNumChildren = 0,
+    NumLines = 1, -- GameTooltip:NumLines()
     GetStringWidth = 10,
     GetUnboundedStringWidth = 10,
     GetStringHeight = 10,

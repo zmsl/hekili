@@ -54,7 +54,7 @@ read_globals = {
     -- libraries and other addons
     "LibStub", "WeakAuras", "ElvUI", "ConsolePort", "Masque",
     -- FrameXML (Lua-defined UI utilities, not reads)
-    "UIParent", "GameTooltip", "GameTooltip_SetTitle", "GameTooltip_AddNormalLine",
+    "UIParent", "GameTooltip", "GameTooltipText", "GameTooltipTextSmall", "GameTooltip_SetTitle", "GameTooltip_AddNormalLine",
     "GetAppropriateTooltip", "UIDropDownMenu_SetDisplayMode", "UIDropDownMenu_AddSeparator",
     "UIDropDownMenu_AddButton", "ToggleDropDownMenu", "UIFrameFadeOut", "PixelUtil", "PlayerUtil", "ExportUtil",
     "ClassTalentImportExportMixin", "Item", "ItemLocation", "Mixin", "hooksecurefunc", "CreateAtlasMarkup",

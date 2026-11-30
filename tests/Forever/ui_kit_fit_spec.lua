@@ -223,6 +223,43 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.is_true(c.rects[1].x >= bd.inset and c.rects[1].y >= bd.inset)
     end)
 
+    it("draws an item token as a spell token: icon + name in the link colour, unbroken, no brackets", function()
+        H.ctl.items[777001] = { "Test Potion", "INVTYPE_NON_EQUIP", 0, 0 }
+        local CI = H.ns.Facade.C_Item
+        local instant = CI.GetItemInfoInstant
+        CI.GetItemInfoInstant = function(id) -- the fake client has no item icons
+            if id == 777001 then
+                return id, nil, nil, "INVTYPE_NON_EQUIP", 134830
+            end
+            return instant(id)
+        end
+        local s = K.gameLookup.item(777001)
+        CI.GetItemInfoInstant = instant
+        assert.is_nil(s:find("[", 1, true))
+        assert.is_truthy(s:find("|cff71d5ffTest Potion|r", 1, true))
+        assert.are.equal("|W|T", s:sub(1, 4)) -- as Hekili:GetSpellLinkWithTexture: never wrapped apart
+        assert.are.equal("|w", s:sub(-2))
+    end)
+
+    it("shows a field's Default line in the tooltip's small font, and gives the line its font back on hide", function()
+        local line, fonts = H.stub("FontString"), {}
+        rawset(line, "SetFontObject", function(_, f)
+            fonts[#fonts + 1] = f
+        end)
+        H.env.GameTooltipTextLeft1 = line -- NumLines() is 1 in the harness: the footer's line
+        H.env.GameTooltipText, H.env.GameTooltipTextSmall = "GameTooltipText", "GameTooltipTextSmall"
+        local f = AceGUI:Create("HekiliKitSlider")
+        f:SetLabel("Delay")
+        f:SetTooltip("What it does.", "Default (25)")
+        f:ShowTooltip()
+        assert.are.same({ "GameTooltipTextSmall" }, fonts)
+        local onHide = H.env.GameTooltip:GetScript("OnHide")
+        assert.is_function(onHide)
+        onHide(H.env.GameTooltip)
+        assert.are.same({ "GameTooltipTextSmall", "GameTooltipText" }, fonts)
+        AceGUI:Release(f)
+    end)
+
     it("hides a child in place: it takes no room, one layout, nothing rebuilt", function()
         local c, f
         local p = page(WIDE, function(p)

@@ -459,10 +459,22 @@ function Field:OnTokenData()
     self:RefreshLabel()
 end
 
+-- The tooltip line given the small font (the "Default (x)" footer, owner 11-30): the shared GameTooltip keeps a
+-- line's font, so it goes back to the tooltip's own when the tooltip hides or is shown again.
+local smallLine
+local function restoreLine()
+    if smallLine then
+        smallLine:SetFontObject(GameTooltipText)
+        smallLine = nil
+    end
+end
+local hooked
+
 function Field:ShowTooltip()
     if not (self.tipText or self.tipFooter) then
         return
     end
+    restoreLine()
     GameTooltip:SetOwner(self.frame, "ANCHOR_TOPRIGHT")
     GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
     if self.tipText then
@@ -471,6 +483,15 @@ function Field:ShowTooltip()
     if self.tipFooter then
         local c = K.Color("dim")
         GameTooltip:AddLine((Resolve(self.tipFooter)), c[1], c[2], c[3], true)
+        local fs = _G[(GameTooltip:GetName() or "GameTooltip") .. "TextLeft" .. GameTooltip:NumLines()]
+        if fs and GameTooltipTextSmall then
+            fs:SetFontObject(GameTooltipTextSmall)
+            smallLine = fs
+            if not hooked then
+                hooked = true
+                GameTooltip:HookScript("OnHide", restoreLine)
+            end
+        end
     end
     GameTooltip:Show()
 end
