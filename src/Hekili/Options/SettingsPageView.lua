@@ -117,7 +117,7 @@ function P.Context(id)
     end)
     local common = {}
     for _, s in ipairs(ns.sharedSettings or {}) do
-        common[s[1]] = true
+        common[s.key] = true
     end
     return {
         id = id,

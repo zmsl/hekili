@@ -2371,7 +2371,7 @@ local behind = {
     desc = L["Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free."],
     width = "full",
 }
-spec:RegisterSetting("behind", false, behind, "feral", "balance")
+spec:RegisterSetting("behind", false, behind, "feral") -- (lane SET-D) not Balance: no Balance line reads it
 -- (L1808) Barkskin outside Bear Form, 50% (the review's value; the owner: "barkskin is available in all forms", so no
 -- line is gated on a form): Balance's own line reads barkskin_health (any form), Feral's own list barkskin_cat_health
 -- (every form but Bear, where the imported Guardian line reads barkskin_health: one line a form, never two), each on
@@ -2385,69 +2385,538 @@ spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "c
 local roar = {
     type = "toggle",
     name = L["Maintain Demoralizing Roar"],
+    spell = "demoralizing_roar", -- the label's icon + name
     desc = L["Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "Lacerate). Off: the priority never shows it, and Berserk no longer waits for it."],
     width = "full",
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
+-- (L1808, owner "Setting per line") the health thresholds of Guardian's defensive lines (its wowsims values), on
+-- Guardian's page with its own settings (before the generated cards; Feral's page shows them under Bear Form, below)
+local GUARDIAN_HEALTH = {
+    { key = "barkskin_health", default = 60, ability = "barkskin", form = "bear_form" },
+    { key = "frenzied_regeneration_health", default = 25, ability = "frenzied_regeneration" },
+}
+for _, s in ipairs(GUARDIAN_HEALTH) do
+    spec:RegisterSetting(s.key, s.default, spec:HealthOption(s.ability, s.form), "guardian")
+end
+
+-- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/druid.lua
+-- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    bear_form = {
+        name = L["Bear Form (Guardian)"],
+        desc = L["These settings come from the Guardian priority. They apply only while you are in Bear Form."],
+    },
+    bite_energy = { name = L["Ferocious Bite Energy"], desc = L["Energy pooled before a Ferocious Bite."] },
+    bite_when = {
+        name = L["Ferocious Bite Timing"],
+        desc = L["The combo points and Rip time a Ferocious Bite needs."],
+    },
+    builders = {
+        name = L["Builders and pooling"],
+        desc = L["When a builder that costs energy is used or energy is pooled."],
+    },
+    cat_form = {
+        name = L["Cat Form (Feral)"],
+        desc = L["These settings come from the Feral priority. They apply only while you are in Cat Form."],
+    },
+    energy_cooldowns = { name = L["Energy cooldowns"], desc = L["The energy below which Shifting Power is used."] },
+    rage = { name = L["Rage"], desc = L["Rage kept before a rage spender."] },
+    rip = { name = L["Rip"], desc = L["When Rip is applied and refreshed."] },
+    short_fights = {
+        name = L["Short fights"],
+        desc = L["The Claw and Ferocious Bite window for fights that end soon."],
+    },
+}
+spec:RegisterSetting("rip_target_cp", 4, {
+    type = "range",
+    name = L["Rip Combo Points"],
+    desc = L["The combo points Rip is applied with."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("rip_preferred_cp", 5, {
+    type = "range",
+    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
+    desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("rip_min_fight_left", 8, {
+    type = "range",
+    name = L["Rip Minimum Time to Die"],
+    desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
+    min = 1,
+    max = 60,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rip,
+    spell = "rip",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral")
+spec:RegisterSetting("bite_min_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite Minimum Combo Points"],
+    desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
+    type = "range",
+    name = L["Ferocious Bite Combo Points (Frenzy)"],
+    desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("bite_min_rip_remains", 4, {
+    type = "range",
+    name = L["Ferocious Bite Minimum Rip Time"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral")
+spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
+    type = "range",
+    name = L["Ferocious Bite Rip Time (Frenzy)"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral")
+spec:RegisterSetting("bite_fight_end_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite Fight-End Combo Points"],
+    desc = L["The combo points of the last Ferocious Bite before the target dies."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_when,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("bite_energy", 75, {
+    type = "range",
+    name = L["Ferocious Bite Energy"],
+    desc = L["The energy pooled before a Ferocious Bite."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral")
+spec:RegisterSetting("bite_energy_reduced", 60, {
+    type = "range",
+    name = L["Ferocious Bite Reduced Energy"],
+    desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral")
+spec:RegisterSetting("bite_energy_clearcasting", 45, {
+    type = "range",
+    name = L["Ferocious Bite Clearcasting Energy"],
+    desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bite_energy,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "feral")
+spec:RegisterSetting("builder_energy", 60, {
+    type = "range",
+    name = L["Builder Energy"],
+    desc = L["The energy at which a builder that costs energy is used once combo points are pooled."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["energy"],
+}, "feral")
+spec:RegisterSetting("builder_pool_cp", 4, {
+    type = "range",
+    name = L["Pooling Combo Points"],
+    desc = L["Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
+    type = "range",
+    name = L["Pooling Combo Points (Blood Frenzy)"],
+    desc = L["The same with 2 points in Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.builders,
+    advanced = true,
+    unit = L["combo points"],
+}, "feral")
+spec:RegisterSetting("short_fight_rip_remains", 2, {
+    type = "range",
+    name = L["Minimum Rip Time"],
+    desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.short_fights,
+    spell = "rip",
+    advanced = true,
+    unit = L["seconds"],
+}, "feral")
+spec:RegisterSetting("short_fight_length", 60, {
+    type = "range",
+    name = L["Length Limit"],
+    desc = L["A fight this long or shorter counts as a short fight."],
+    min = 1,
+    max = 300,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.short_fights,
+    advanced = true,
+    unit = L["seconds"],
+}, "feral")
+spec:RegisterSetting("shifting_power_energy", 53, {
+    type = "range",
+    name = L["Shifting Power Energy"],
+    desc = L["Shifting Power is used at or below this energy."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.energy_cooldowns,
+    spell = "shifting_power",
+    advanced = true,
+    unit = L["energy"],
+}, "feral")
+spec:RegisterSetting("maul_min_rage", 20, {
+    type = "range",
+    name = L["Maul Minimum Rage"],
+    desc = L["Maul is used only with at least this much rage."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "maul",
+    advanced = true,
+    unit = L["rage"],
+}, "guardian")
+spec:RegisterSetting("rip_target_cp", 4, {
+    type = "range",
+    name = L["Rip Combo Points"],
+    desc = L["The combo points Rip is applied with."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("rip_preferred_cp", 5, {
+    type = "range",
+    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
+    desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "rip",
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("rip_min_fight_left", 8, {
+    type = "range",
+    name = L["Rip Minimum Time to Die"],
+    desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
+    min = 1,
+    max = 60,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "rip",
+    advanced = true,
+    unit = L["seconds"],
+}, "guardian")
+spec:RegisterSetting("bite_min_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite Minimum Combo Points"],
+    desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
+    type = "range",
+    name = L["Ferocious Bite Combo Points (Frenzy)"],
+    desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("bite_min_rip_remains", 4, {
+    type = "range",
+    name = L["Ferocious Bite Minimum Rip Time"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "guardian")
+spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
+    type = "range",
+    name = L["Ferocious Bite Rip Time (Frenzy)"],
+    desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["seconds"],
+}, "guardian")
+spec:RegisterSetting("bite_fight_end_cp", 5, {
+    type = "range",
+    name = L["Ferocious Bite Fight-End Combo Points"],
+    desc = L["The combo points of the last Ferocious Bite before the target dies."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("bite_energy", 75, {
+    type = "range",
+    name = L["Ferocious Bite Energy"],
+    desc = L["The energy pooled before a Ferocious Bite."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "guardian")
+spec:RegisterSetting("bite_energy_reduced", 60, {
+    type = "range",
+    name = L["Ferocious Bite Reduced Energy"],
+    desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "guardian")
+spec:RegisterSetting("bite_energy_clearcasting", 45, {
+    type = "range",
+    name = L["Ferocious Bite Clearcasting Energy"],
+    desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "ferocious_bite",
+    advanced = true,
+    unit = L["energy"],
+}, "guardian")
+spec:RegisterSetting("builder_energy", 60, {
+    type = "range",
+    name = L["Builder Energy"],
+    desc = L["The energy at which a builder that costs energy is used once combo points are pooled."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    advanced = true,
+    unit = L["energy"],
+}, "guardian")
+spec:RegisterSetting("builder_pool_cp", 4, {
+    type = "range",
+    name = L["Pooling Combo Points"],
+    desc = L["Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
+    type = "range",
+    name = L["Pooling Combo Points (Blood Frenzy)"],
+    desc = L["The same with 2 points in Blood Frenzy."],
+    min = 1,
+    max = 5,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    advanced = true,
+    unit = L["combo points"],
+}, "guardian")
+spec:RegisterSetting("short_fight_rip_remains", 2, {
+    type = "range",
+    name = L["Short Fight Rip Time"],
+    desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
+    min = 1,
+    max = 20,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "rip",
+    advanced = true,
+    unit = L["seconds"],
+}, "guardian")
+spec:RegisterSetting("short_fight_length", 60, {
+    type = "range",
+    name = L["Short Fight Length"],
+    desc = L["A fight this long or shorter counts as a short fight."],
+    min = 1,
+    max = 300,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    advanced = true,
+    unit = L["seconds"],
+}, "guardian")
+spec:RegisterSetting("shifting_power_energy", 53, {
+    type = "range",
+    name = L["Shifting Power Energy"],
+    desc = L["Shifting Power is used at or below this energy."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.cat_form,
+    spell = "shifting_power",
+    advanced = true,
+    unit = L["energy"],
+}, "guardian")
+spec:RegisterSetting("maul_min_rage", 20, {
+    type = "range",
+    name = L["Maul Minimum Rage"],
+    desc = L["Maul is used only with at least this much rage."],
+    min = 1,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.bear_form,
+    spell = "maul",
+    advanced = true,
+    unit = L["rage"],
+}, "feral")
+-- END generated settings
 
 -- The settings the imported lists read (APLs/packs.lua: Guardian's lists in Feral's pack for Bear Form, Feral's in
 -- Guardian's for Cat Form), on the importing spec's page too, below its own under a section. Each spec keeps its own
 -- value: `settings.x` reads the active spec's (sharing the other spec's would need a cross-spec read in the core).
-local sections = {} -- one section table a name: the options page opens a section once for consecutive settings in it
-local function imported(option, name, desc)
-    sections[name] = sections[name] or { name = name, desc = desc }
-    local o = { section = sections[name] }
+-- (SET-D review M3) the generated block's import cards, so these join the generated settings' card of the same import
+local function imported(option, section)
+    local o = { section = section }
     for k, v in pairs(option) do
         o[k] = v
     end
     return o
 end
-spec:RegisterSetting(
-    "maintain_demoralizing_roar",
-    false,
-    imported(
-        roar,
-        L["Bear Form (Guardian)"],
-        L["These settings come from the Guardian priority. They apply only while you are in Bear Form."]
-    ),
-    "feral"
-)
+spec:RegisterSetting("maintain_demoralizing_roar", false, imported(roar, SETTINGS_SECTIONS.bear_form), "feral")
 -- (L1808, owner "Setting per line") the health thresholds of Guardian's defensive lines (its wowsims values), on Feral's
 -- page too under Bear Form: Feral imports those lines
-for _, s in ipairs({
-    { "barkskin_health", 60, "barkskin", "bear_form" },
-    { "frenzied_regeneration_health", 25, "frenzied_regeneration" },
-}) do
-    spec:RegisterSetting(s[1], s[2], spec:HealthOption(s[3], s[4]), "guardian")
+for _, s in ipairs(GUARDIAN_HEALTH) do
     spec:RegisterSetting(
-        s[1],
-        s[2],
-        imported(
-            spec:HealthOption(s[3], s[4]),
-            L["Bear Form (Guardian)"],
-            L["These settings come from the Guardian priority. They apply only while you are in Bear Form."]
-        ),
+        s.key,
+        s.default,
+        imported(spec:HealthOption(s.ability, s.form), SETTINGS_SECTIONS.bear_form),
         "feral"
     )
 end
-spec:RegisterSetting(
-    "behind",
-    false,
-    imported(
-        behind,
-        L["Cat Form (Feral)"],
-        L["These settings come from the Feral priority. They apply only while you are in Cat Form."]
-    ),
-    "guardian"
-)
+spec:RegisterSetting("behind", false, imported(behind, SETTINGS_SECTIONS.cat_form), "guardian")
 spec:RegisterSetting(
     "barkskin_cat_health",
     50,
-    imported(
-        spec:HealthOption("barkskin", "cat_form"),
-        L["Cat Form (Feral)"],
-        L["These settings come from the Feral priority. They apply only while you are in Cat Form."]
-    ),
+    imported(spec:HealthOption("barkskin", "cat_form"), SETTINGS_SECTIONS.cat_form),
     "guardian"
 )
 
@@ -2456,8 +2925,8 @@ spec:RegisterSetting(
 -- (tests/Forever/druid_spec.lua checks they match). Your talents pick one (the selector); /hekili priority <name> keeps another. Restoration is deferred.
 spec:RegisterPack(
     "Feral (wowsims.com)",
-    20261126000,
-    [[Hekili:TZvBVnoUr4Fl(lUsyt9Bjox6I4a0Ifx7w0EOO(6xTmTeTnBKLmKOCGxy4F7DOeTmLej1lw7Un7Qc07IfjNxE4WHdhY5wmEXVVyUdIIx8Btgn5XXJN84OrJwmNECpEX89i7xrBG)WdTd(N)koa5EEPXB(Vfs2foW2FNjRthD9romcTkI4s)S3IvsPz4ES9I5F6F)F(8N(4AgPwmFlXXbN0FCOTCo8XZlPBXNxY)2W1(b4d4GZlDWRrrU0Zl)Z)R)X5LWNpV8Y4JidzClCOtqeXzym3Sr0HO9UHdroO9uYb8a4xd(VH(EM3bSia5f6ccTd83(mwscpVe54479hG)4v8XWbNx(jef9rjIIX)8Z)oqKTu6(WpoC4gcDB0kM0pmxxnbAcsmA1O1JgHFyT9t3dK9Z727hqb28xJqboeKxoiagqihfwHra)CjH0qGHypkoGjYVTL4YAnA96bSUyb8B3GO9dG5Na)1qJlMJSPeFVWz2ixxRKFyXi0DSz3zSrDhz9ScK48FNpWpmB4buabTYfNmKdw7rehl2SUdg6pHgAbcPf2dhS5O1EFF372hfGNn(Udi3i8mJEggg9si3ay(iHfV65)M3Py(M(TO9M9Pixq)gShuqe1p4OLdj0MS3L4HhG9yIHtFdJ0Er2HCTwhfCmTra6w5dIbXJc4yuqa0XxM9G5jJE1Eutnn1ZSu9kGSNRso4yLI9Ha8oeXl8Lz3Bwc7zieVzYoyU7a2XkClGbP9ON2XxYGRcOY7t4wYAkXBdGfVHdsBnwNio(Uw(RTGvw(2e6X4jmdkzh(dRjB2sT4kS5ZZECKzvbNjXGZpV6)dMX)pqdnswo4cRdTrHmPa4q)KfwdC9HUoLbvs7LHq3(LPNmmuyrFsM5m4g8vyIOeyeKrbMaAySyRIEZgFktVpzOBguRyjDj4Lg1oVz(D0YaWgzZbpZCfPBo49P2kxxbhFMIBLScf8A4Rep2EogBXix62Kvg95)yVn95zHykJ1HdU0Dl2wej9a0rTBwL0RqQVh(UOqmiMRT2y7a7gvnwkm(AWXeGI9LgZ0RKOI8DnchqWWgWb4y2yW92i8Dop5EDeBG7955zI(PaBM3C5EQs4DYxygZLimbOdqmJjYHmYLLAGtd)nBCXd2bgP7adfWQlydMoWpIgsCWtpX)9BqmveVPLY(lHqela9YhvrRZUedF)OqRvekxRRtioXmJTVHf1hwdIFE2yfrGmP9XkSBKhoecce2XsI1kxle7f3mQTfePOyDGXYDM1fP4psrk1fPipKR3Pbk2UUpYI)11jCQa(8SP33NpQCtPbyKZX2xWVTDpumDjehUAt3tIA9uP7e9u7RVX2g3T23okKVhtnuxz2WSvaxJredcHZPECHIeAL8xXtJUOJ4GRNrjN5k3A(KuE0(4aSwMJctQlkOyr6d9n06Tt7Ay9hLW8Kk)c9mkA28YmJN(WyHTav4EnvJt(CI6M5txwZjRJxDD9HXJmFjnwLK(y7hs)GGFu2Vnf3oTmzY2f9wwrk(l5LiHUPsGI7Ic5j(O(cE3bxYYWZN(AyaIEf3ylWuzgiIcH(XVcYCIZJAkS6NWf2BQGbu)lj7CqfYZ57u)qmRZCUJRo0wYIPIyB6AH6bTW626iwY9x0l3StF1toNup188K(sdLYubB1GbWiKrPtDPiV7GpDh8P0d(8(mf5z)ybxcDo4RIy15GVZb)pUo46CW35GVgo4jEa7oGAsYJ8DDGMgKsHKJ3Y5xSwq(cOUm0ChYdXsv04hgnQF8p2BtTGpWsD0gBhHlrsmDA3psU30(zSpEz24PTmWe)1zPnXWMY6Ds24ata7Tmgv86qYjpfgT4fAw(98LEFMjTwB1Va71FxoCRIw4QCkIAWsPVqGvhb4nS5EeRvDGqkgiDKTgGO96FlFcQ4T)kLdenx3B1ycj)T9wCQ1lajZI8soMCr2mW7YD8MB9yQlHSD7eJMSvP5BTHoQkAxK7sP58P(3j9Tkio4D(WcBYxyiDGpkqmXxPtfmgsH)VvHUhNzvdUuwOvrzT(cBrPLVr0L7dGJAcFTTw3EzcptAaVvIUdf5MZqvK8CBoyZ1rIV1GC62jdLAD6UwInDzFKXdybeOgX4C)pY7btwtS2FrgmZts7Td06XeLOqw6ybrRXIHbrR32AxhNchjx7(voO(fIELCmMRH3ISn(XEiX9vUhwI2n0fPNdkCBrYjB0lMFahecei3tro(9Zg)ILHUd)7Fl(DqZdSBXF5YBLnP9yYTyUDam1aNQDX8ICAbfyaJecsfJOcdkNvZvwig1HOmaK8Evsfp4br6x(Mn1oKJ8w2mr6b9A5neNrbULQUIulhcnvbcjn0IQaxTuWjYGUh1dDLpbwmKKRkSqB5GOFPnyBHGuYY5RnNJ5pPN53wem3CimAm5I9uMtz(tQm2Ug5ImLR9J4rM114rkKUcrSikJFRd)Pq8pa6X2lK5(KPeQ8dlS7Oe3nni6iPq4efC)IHvMz3AZHSAAEF7cuUIrjDtHj9DiojnasbxexqEgVJHRhucxkbOAqFkFN(0Om(AgtGoFmu2614YAsMeCLDf5wkzZh8ws0owjLWvC8oxemj62L82h)x8XuHu4dlqJaNFmTlUsFaJynP5(BAEU)wLOBLz6Ulv3kHNjjWZpXiqnZ2Dft3TM8D32j8UVMI(jxv)usz)8ZvD)8ZvH)u3dZwHcLPIfeufoZAfywXtEjLxv40ytBfzPWXXkxCuEeThR5PAA(XAUgP21QbQkvxu6PyLiLjvBuwbukFYLRPAhTQkb7jfc2LWBYiA9Yh5t7jhkpCAMNyEwGQwbOflfTwLkvv1k5yTLNbH2iJt6xePjlukp2QwWVwOF5oT7cp(hTGd7cpUEL50)xgDCB4dsxUPYoR0y)7cVAJBUiOQSoPkKWwApRBQ(OAPcKQYyr(eCDD(fKYgdbYwpykPwfUPIvOXvRqLaNlzXBCmmP6cFa3gngKAAjvDt1uLYIQQ9RQQQxwvnSUQAuHvv1kR67EPvvlR0KK7R6mvSkMQ5MPTvDx1afs1XVUnVt6nAk(qkVAfwVhy(7lhEm8w5PkbB(MFmIswL2IpOFDVO)Q(K(R3B6VfFu)n5v9R7z93DGUUd01DGUFmUVdZB(b(xP9aYg0RQC71TBq3UbD7g8E1xy3UbD7g0GDdMO6H(Lwixn(8yV7QjSkHEXVQkTVSR25Dvj86Xu90VkCvG71843fF9JqVYDNt3RN(6ih79ZN)zNbQdkIU1pyX8)g(vIl58sJFL)FZQJBEX)l]]
+    20261130001,
+    [[Hekili:T3vBVnoUr4Fl(lU2yt9ljXzVUioaTyX1UfThkQV(vltlrBZgzjbjQeKfg(3(nKIsMsIK6fRK7swVa3TwIuZm8HdNz4qoyxoD5VUCHdIIx(lxp567Mo9MjtMmD5c6lb4Llcq2pI2c)WdTh())moe5EC1GN9FoISpAKT)(HSo9IRpYHrO1Xex638wUwjnJcW2lx81)7)7BF9lByKA5IDehhCs)Xr2Q5WxoUIUdFCL4DJ34hIFchECLdEdk2LEC1F9)8VoUcE9XvPFFmzmJBrJDcJjoJ5CZgrhJcCJgJCqbuYt4rWtJ()r(EdVcyriYlYfeAh43(mwsIoUc54479NGF8i(LOrhx9vef9ffIYG)93(vGi7O0GOVmE8wcDx8AM0pUqxhc0eKy06jBMmbF7g7F6gGSFBFGFifyZFpgf6qqEfGa4dIeOWAmc4NljIgbme7rXHmr(5DexwRXB2mI1flGF7hfhmcMFc93anUCbYMs89IMBJCDTsEWIrORyZUZzF1vKnZlrIJ)tXh(P5JFcfsqRDXjFYtw7joBiB3rTwtOylsK1ZW4yhxyUkioepF6vpHCJXZhmyqVeYmcMhsi9JE(p7DGZVS3fhmSpf5cJRrbWadr9dFXYHeztcCjE4rypg7D6pyqwVi7rUwBIdFjRraYw7Bf4t8Oa(fhgcD8H5rykL4TnAexw3t8SSdSw7677yTb6X3Fz4Hb96eQoCOz5ldkcjbcuWbZXb2lcX7reVivKgA2s0CEjVcrNH(IMj7b9HNWowr7a8nRh9m(9v8X1zct0NODKnSbfGJpJdZALp4jo(Uw(BSGvR(2e6lCLHbuYE8NsuYed9H3FcAI2bkCwjndmylD3WgdVY0qcH5G6fCRzQLd5)bu4sww7c2rSrrS(dsvFShoC7lJC9lsLKgSK7pd9vsKbvqLddgOEP6SdQwuc29F8H5xxXCfmMQs4HEhBZ6j8ht2mdqehlMNshmyJLqJSad7PejW33TGLZExSDEX25FuTbCX2z7Wnd2o79JUXZ(6408PhushHT0SrGb1kJJcLgEsB0OY0WFhvxbat1u29LWhMVfMfwZZKVpbHMbbfCaKZD9Au4Jrps8y7fAWomYLUlzbDFXdb2ujJbPD3I5goPhaoyCtuj9kI67HVkocddLnwBTDap(1JLsFFd4ycyYEtRz6jsut(UbHdjyWuziMZMbcJKsVxWtHXs5gewfVF(ejZRGE1ZUcdSj8o5nS1bvimHONqBfYHkYLNAGri)TBDXJ2dkY7bLjqZmClMoYpMgrCWZoiE(zyV(eVzvY(0W04cqVIrU15SlzXHFCeFR5jJ6MegjNzm)GwuFyDk((5t1ef31DpwHDJ9WrwUmxSk0wfJc5EjuJ6AbrbkMgo)iJz)OZLK8geB68zMBZCHXitrH3Z(ckwW(Big58s3ppFEkP1ztfjZpyphWQVuCf6DaDqcQMnt5kHmoWIDJfdxAOGBODpeX9GE1gF74iH2FdqivHaY2F1jmcdcHZHEcHcuHt(fFM3f9co8u0yfCQlcj4GsE094aG1cu46MIcAIOn30yI0WvsmUTeJXozo6OHhQHCaQMWIcaFbr5qVbL1(Ey(ad6FFAQ02N1efwgWL86eul3RsxTRQJN2aXNMoz4dzgJt6JTFe9ts7eI98q5DyxLmz7IEoViXFtrjsQB6eiEx0ip8TzjT)mM)xtW69ZVBsQclL6yX5SkBdfMnlyC41yzb6rCRxxKbbaryyGIXZDVcYCIjTgkSM1FK2wyj9X(sESRm3BVtToYu2l4KO(qBfRnlJTzlTAg0cMbAIyP28tVcZo91p5Cq)uZ9x3xz(rgQHTgWa4lurPd)riTT32Q0YoRJYb7n)WLA17Mu7mbE9hXuK2GX)T1pBN3oRwPZ8ZZEdsEjmcfcUjtcxmWxhX6Ib(lg4)4AG7Ib(lg4BGbEIhWUNqTjly(UoqtJYOqYULf8JpkiFhgUm0CpYdXsT10BNmPp)HaByZP(3Zs11wBhPKUlNZWBMO2AA)C6hpmF6Sogy4VDEwtmSPQENKwrqfWEhJrLtFCb5P0xlFaqvFUizN)tsRnE4xI9MZ9TqROds9DzuJDAyey1riElBUhXA1eiKHbk)YodqmECzvpbv(0YuYbIHJhREmHu80Xkp16fIuPrMMYkxKnd8sptScRhZmjKVBhy0KTkTyRT0qvz9IchINGpn)m8oxbXbV3hwyt(odPd9rHYj(kBQGXqk8FwL6op1UdeszPwLL1MlSLLwHJO0d2qGAsVTRw3MoHNlnGNlr3JIDlOOktEHo3dYWESBYfAbAs(8AlmEpmqlsK5jtUPuFlthXcsqpkkKO)SOhmXjzfWdQGErEGpFW3moPffYthww)zX1GOnZv3PVtJXLtD)eh0F7VprogZnWBz2YpWCfM0kC48gDYltphu0UYKt1xVCXt4WiGafkZa(DJNxncq3H)(x414GiyVL)T07bFs7CYTCHDim1a70D5IYCAjfyaJessfJOsFubTMtSqosezzai5n6KkrafY0VAhqnomKIA2mr6wZJYZi2JsClB4ktTci0mniKYWnQdC1rbSOc6UZm0v9ey5WuonGLARae95UGTLcCjpNp1CbM)tMz(5fvZzhwJbvoULYcdM)IoLTtrZOAW19rbPs7A6ensxPOyKLX36qIkfteGEmFHmZNSbHo7WsEhvyUPfrmPecVwd3tvSYn72yoKFKw02UeLpJiNoRqN(Di2jdGujZgPZgmEZHWB1cHAbOgqFQW7FwKhVMXjyYUdLTgMxgJQKGtSRm3YiBXa6sIaYkPKn5XaLkykgBP53N)lX3y8ITblxJbtHSXfV(uavATjR6Tlp45V0xkRpL2KOCvKTf5oV5LcqXku5hS0SlDhfRvPw02Au5Jxc67wKZqvQuDw9ZtfX5eMVivQtw)vrMdgoiGo7Kauk)Hs1PIPDXP2UALhHQcRRgoMXl2xBRs8f7RDOvIl2xBlYzW(Ano20p8gy7BOqaRtLawrPaEPwadgwXS57tuOzyqXIbmltOkCRRk5S1O45QzrcML0tdjvRAMvotIk5vnYUyfj1SMYcPovnynt54NByw6AFA6oLLHtviyDQ4WSeJQqktQaX8cOs(u4StACMw0jy6sYzAiK5eTEfJUS7KdT5ZmFbHLhPAuuWCXOZkFXApUMwVuI3fhHI5vrgowfTzc1a43vf9yTgeQYGAQmM3vqRvqKUBtsr0191dzThV6C40rliQZ2VAEPs(QxRK1g(0DuH8qoAnQPk05HkkqOZQcHADjcvlWjnL4t5W0D6CmrcAni1Pvx5zvELnU(kFllWY6xHLTSelBvnww3IS8TRklt1QFLlZYgT4j5q90f7jR6jB)QNUQgmBXasxyQNNrtZkHLVu1N0QBwXM8(YomdV1g9nSgQaC3a8UIv9gUf7ndVzwyAKGPX4wtQVNd6NYAAb(0Mk8Xuj(82L79BRk90Dxr(OTkF(bl)4AkZfT15ZhV8C3eeOHv6tDYj9NN9MKb6oRyFQLpGCXIFTUuGCXBWfVbx8g8E1w4fVbx8g0gVb6U7Hzf1zR3p27U6dTwOh)MtA82B2n3DsPBiQUR3zPJmjWqrViFRNHEvi183yM(MihRUzkE1sHHdkMUZpC5I)b(rIl54Qb)S4Fhk4nV83c]]
 )
 spec:RegisterPack(
     "Balance (wowsims.com)",
@@ -2466,8 +2935,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Guardian (wowsims.com)",
-    20261126000,
-    [[Hekili:TZ16oUnUv4NL5pU2yM6BZLDs6ObOlcsBw0UOyN0)AzAjAB2rw0qIYgoWWp79qkkzDHuswsjzNeTlsISe55op8q(rWztM95zVyJy4z)(0XtFyYKPpmE84zVWoSfp7LTiRxrRGhCrBG)(FeG8Sji3tZ7VNU3NSXFOfDZaE7o4qr2CATiG4W(K7SfkjR)wS1Sx(WF8F)0hE)kj1M9YAITnoSlyFlT859NMZwJpnx(UrlPE4DyVtZTXlrboStZ)7)N)1P5WRpnpbjciJ4S1FKTxaXE0sShYzbg5ncT1XFeYgTLr2Hhc)A4)ZN6o4gGnEixFhq8THNPC2s8pnhzBtD)lWdVIp4p808pGyO3RqC6)V)0NbISMX26)(rJwryRdwW1GrzA6aGMGuJwmE54X47wA94Taz)vK3R(Vsarh5c8)JEy3Vq4sYFGxHDbPNrOWh3JimPY6q3dSdJCyRH()514dNM7VM)sQRd88(1ehWU9pXVsCiNMBXnlEyeqYd0aVOUEAoNNGyUaX(B8oHHFY5b0Exkd0OaFSWfS508fazxdYhWVpTzl1JbMLpYTSz8zGs4lDBwCD1H4Z8bsHDzypUsjLTfblxoeAHjOqBggSDieu5rxcFB2lilUg7ByHCCmd)HjNo3WJkH3YUHS0ilbo9BYUDTXiU3w8EEd7FLOPXVdA7GExvu3frmMwRrERW3a2at6YLMRSSnMiOhJ)E2qAaZNyJVVeITq6DfDv6ZE1LU3TN8hBTypz4JzmI7k)Hrn3m8R96ZORw5GhUHUdVbmI9YW9JYFVhc6iU3pOePb7e4I9bR5Q1mfQwydhMSvsHTLLJLYGCtVeX4fAIITqk76xjZviv9zuxvbcL7nt0FPewbgc90ClvyqQlpptIQXwSRhszSEueHdYIBPXsgdnyOhEdI46)KX4E9VszZoYj6qh6tz)Qf1NbM(w2zTeH9iyZLepCkzpX7LIVnwqNKF4S206YLnEdfsOq(c3R4rrE3SKAf4BmviLX(no)zWFmZ1EW(c)VuOZ91KIEnK9se(TEKnqYWfegozgIeV(RtcIOyLu2QwMhBGIiYeZNIBYW3NnMMiepNMFuVnXIsDSHhs9jP765jdVFqb9nI7)vzl4cB4aNNnu0PWHu1W)3itKwJsjKDhYJGw4GdNrFN5weX2KxjPngMKMW8nHkim5z3xDasKrDUzBGhgy(oKtag4B)(X8oMfHEJSSDaybCadbiJyOavQ3btBIVfzlKKepe7Yfd7EqOvuReAYYaVdXFKxIefedy8juKtGhmbe7zJ7aV3vxCV4w8czwSE5r2kvj5iF(lIcEmUDqjSNBHKFMSbkTAhmJP)AWge3IRkS)L05QyuLTXFnzjlCgP9yV4Vk0jIn1bITmHsUOwe2bHdRpJSbF9sE1hMsfEWtgpWZmxnJZuHX5Nx9)UbI)d0W(HdhCGIFTq(CPa4qVWbwIuB3XtcDLYw1prZ(L7p2VVMi6JQcNHfu9k4ikXmcYycMaA4GWCyQPNXKJPA9X(f5bluSuoem6Jf63g8DmYaSnQ8bpXtfvKp4TP2QwxHeFdINkHNO3i5kSkV844fyXNJqUq4KKRSQ(lNd5l6xfdkQk)QXJCf5NLnzliU21dFEAE6EhzENWCgHVbCwz5ThAhFffPls4CVt35lUQLSClA(Eo)Yv4rJPEyqjnW)CzWxs1hcAZtPBYOWWd8tgt0uCW0MBjkEb(sHUfwFFvSrxIrQ8SiDLO9JujkDLOjR15nAfAnlBrA79fMrnwEEY4(B7j7vgpiF3Up0C5Srz(14msuER(aZJjvY7volYJnx9eEA5c6NCHANQasE485cTWapTpELugiWA6fpjCsoOdyVZv6Nj2tgAEujpAUAddetVrpvwP1ma7UE9lmtvHJ)kU(7bh1nM(Q(5dkE2O)JxpjX0xAsngRXHVouDt9QObqQA450oxpz8GNJlSmSn8DI66e5aL7m1XYY1F2l4G2NwKeVjReLOz6eirt0ipI1hNiZmKovL98X2iEd9kUUbCXIiqdnY4dTGigMj4YKTIDNjM1ix4rVO9)Byf26V3ijv4XAPtLwDlzjJmYBkJdSVmljmi8sel1d(VkJZONEFXr9EINM2tznnd0W2cSbqpurPJDBsC3kq6wbsPRa5T5MeN(L5sj0LpVlFEPd96YN)Ju(SU85D5ZliFoXfi)oun2fh5z4iMaHRevMUti0KVaAh34Tb5I47zZK7gpUN4hBTyMWl47HtMdnvID452XQtE2lv4WZgtUVH2bti0n8aFAiaFjpcbPH1rtN5hQjK)609(CBpZeTNGZZ0IZ0SwDfK66MDQotriDN2nfDF2l7WE(afYCUMfhRv(XFgAn8p)U4yvlJVN9RrhH1zVeH2i0qpcddZTp7LYr3tbgLZyGeWzscPMZ2lIU5rM8SKM4Bj1eGT32gSLKfSY0C(8NZW870yytGvzsHPDX4mliNCb6EncuiGNPKfLKmnflF4C2XZCz4bnYquOBsPOgWHQIL)Io)qQDipL6Rlh73aqsvPbpwCySuwRd0O54wS1jj1Yey)UAyqVilA5LQuV6F)wvaS2kG7kbwR5zAO55NylWLHRAfRcUGYGB76GRr2gizYKXAYMK2du30ZTjIRkfFDLp1oZU0iGyBjKyvQ2t161ajQUARQa6bkWqPrGOuBuuYpxPyp24tgZTi3QR6kY26ApQlMTnc0wTO22(W2wDCBRjWT1c52QcD73DSB1gqoveqQB9hC8yRDezBbQBjYUULQ0O0lfhk8vf13)KKXIBA1UcmiQT21S)Td2GIWnOQahCzih0IqhuhSdkc8GUvp1T6PUvpvhme(Z3YNAomcLuGQU9bRlXFxI)Ue)Vrt71L4VlXFzj(FutI)yyHR7cQEZbWSIfeXcXEkgK1yir1J3sAO1oBpfVjdwjkb(mQdCKOt3Eg)ELsCdrPcA2ZIqwFrsG0sJBDiGVMH3kwqpIfkfbeXqsNglqbZkbU6kG2A)mEdvuj52NIIUiJQiUQQaSUcx6mx81wu2GinwJ7lXAihL1gO2vOLSaG80TvakVNIQKzTLUQJQIcgHSBbM4YD(5pwbfAl1FsdkbI2kkkKSh1GsLgIUtFW7krGA21JuJVFKQIh(CiS4uVKrb1cCKUZxr9pGfTHYuewr5UyKsj3FRVMLYPnk9nP2UwDtOiRqkhcysprIp3MP(kcnMOa10rgTbxlEZ3tYTkE5m1OBNPVdxptxMrsBrrCXrjgakpEszuUMYtDZigTxfINKftvHTTagbeazH4SsC9pXf9Uf13TO(Uf1)J(I67PJEgtoM5QGQK7cQFUUmO(562GkCf)537bLZ6v)18Ny3n(UT6)lS8EHHbfWwtHIHJUnO7)r5LrT4ZZ()]]
+    20261130001,
+    [[Hekili:T3vBtQnos4Fl8foOM54Tzy2S5gMQUTsL7Yw3T1vl5(kgHTa0ngBx2Yqrkk(TFTKLnYgj)goKjjKujbSK6U1JA1s6P9OmB4SppBQfIIN9hJgm6PHdFyWGbdNnLU3dpBQhY8v0k4doOnWF)pcr(weKZX5D25UlGSjONP7MUS6T32fzXK1IqIn9toZwOuSbEyZzt)WF(F)0hE)kH0MnDnXYch1eCGPw98(JZPRXhNlEw)LU(4Ty)JZTWlrH20JZ)7)N)1X5WJpoxseHK(m1g03YpKy1Fj2hzVaJ87J8Sd6JSqEuYwCp4B9(FbUoDVhuJpYjWgmFl4ZUm1scoohzz568xGp8kEFqVJZ)aIIEVcZPZ)(tFgeYAk1l4997VIqxhUG1d6NPQDbzcwnAXGLdgGFCP57Eae7VH8Fn4vcy6ihq)F0h78fcZs(t8kSdy9uIlu4oeHk6S2U7a1Hr201q7)8A8(JZdwZEORJn85DRj2aU9pXVsSjhNBYGfFmce5E3q)4MECotNGzUar)BSgHHVY0buFhxk0JcdW8HGnhNVae7AW(a99PnEU(uaw(idzZmMbDIaXWMjRVAtcObGOWouSpRtjSTfHlx2dQHb0H20l0Rh4u57UekB2uKjRhhmXezBBe9fdMCUN5vcpLEpz5KSc44VlA2Dt6ZgT5pNvXoT4vn5zqD72UvEnN7XyyUg5VcFpGbgUlxASY0AYqU8OSNt75gsdiw4XfiSfIrxEtfJzV64UZPT4lEM0NNeGPuIZQGEXv3iQ02DOURwzJ7TXDlEdaITZO9dIVVdC6ioJ7wG1GTdDWbaAUAnvrxlQI9KRLWyBy7yPWj3WxYhpxikbHu20VsWvKudOUoQCekE0uQ9clSekeAPHNlhqQRopjIYPwSJpsPVEShHnYKH0yHIHk0ZhVbrCcEEYG2DAPSAhycTNT7Zzl10nGcqFdpyTeH9jyJLeFCkBx65cZ3cZLJCbN6nnUDzH34cbuiFHnQ47I8VFPRzyWKrCRmzCJPFk8hJZQpGVWVfg9zLkB61W2lW498jBGGHliuSCecPh)1jarSVskSQH1Xgytez85tPnH77ltKgJcTn2aJrSIo52FgACqpoz66ABbFivrIHWxg2BC3CABSf9xf1GzortMEzIIgfnnRg(exeSPfukqSBr(e0cBC0Q8Bby2AjBbiUemibg7GDDSMV9H79c9XGA3ISdXWavIoteD0Oqw11f652aaa2gg2SQR)EdlsGjXdcyI7HDyQ3Qn4MfxlEpyzO)(KczBxYfITcZvHn8e6dlgrLCq42kZbX0ZyHTRRLbF5Q9WOARgrQSHZ8SVeOWN4jqbrGd2dI9ZuiAOydrXPT8cmDg6lkMSb2c3wyL5G1a(MuJw52(cACzgWe1jynzjnALVDy)Ks5DEILRn4VAaBTZ1Kq3ZDg6qjBW3f5Kj66DLwif2rTp46WlguWk2QOvfELLHecZb1B4w1Cl7Y)f4WfnT2g2qVjkGvFWQAZ2k4Q9PdxZLsubgY1NH(kfsNcKYHoDupvD8bvtkHtv(6ltgvWyf0NkY4HAhAYQj8R8Iz6HiwgStKBHHd7qObgWjXIfIhSYtMiNTUf78wSZ3QXaUf7SE4woXoB9ZEWZ2600KHhukhrS0KEqoUv52lug4jUWCDM6(n0DfamvdzpFg(WwBHfHn)rYVpbHQbbzwa40Y1SftNiZgyXu5KqgiBDybPTYIRigQkwdNtqLkfqYHrQYPdswcPYQMSK3uBUBoD8t3D2IWLrXRIEcmGMv3(OTm2VsF41tToDJR8PPZQT49uX03zhi(ILEKJRByWjkBQYo84YMTeLb1fMcHFEYqnBWA0LJe5tgTWOBaUOlgJI3hDVCPD4IvC6ipvCWjz5PuBxqwGIvPAlKyM4CSeaT)Yh0UihSYSx9i0h7ybbtLwUwFC9dsiZ4Xk9It0aBlrSTgfVdRL0lhr4lejOaByfbevBKIDkLtqcg0P1HwcBa8hJ(eFC1gTh7FApnzwAuSW6bL64Y72auMMU0s3P1SnWudsrkN7cK7E5ZDdh5VLIUhkHDaoEGhpaNGPCOvNZ9TErIc)Z9UUBO0zo1S1LeGl6XrOwQhfp1vvfpTR77goO7ljRCgvhgfW3jD8bbLWhk68tNgmTr7sBs8NK1IKQModIxfn2d)SjshQHTqyEW6ZtEAqS)jLAzi4xw1OtEt9BIzbOxX1DAqspgKbRlRW8FQbmXO4tvZ2Y37q6KsN5T1wAT0cPJ67KqDmx30b4lpswWeTZHYK5jvdjH50vXSuhlPvMbJ26hloOFK45rTvYqqxnQnhmaAHkjD4TaXLpwlIjh3qSq(WpDKl(0GsZf2OFejjSc9)hlpFFpoUue69lJVc03b9qHHNxiHBXZVfpVWPE3IN)Ju8SBXZVfppN45ehq8Br1GokX7IvIaIoyRiCh3OjFb6DmWBdYbX4yA4Jdg0M)fpt4CKUpZ4CkZlePeJupmqDWZ2PChEzYWXxioWOQi6L5EcNS6Zzunnn4AAm7fwefSoDRpv3tkr7BN9jzXuAwuxHOU7YEJTtjiDVjRkA(SPBX(bGeY8ZSa)vwN9J2auB4F(d(pYec)7z)w8RN(SPXzNbQOpHIH12NnT4SHOiNoZOGfWuIKvZuBLK75zY5KLkvMCpbu7dnHAjztUtAnFQ4mk)rnaRuUDKnMMnNqztkeZGgRXGIsqukBrPitlXINoND(mZgEsJne76kBf1i9rQu5VOBCifv)P6(6IXEfsQKQEW7Y3nwyR1jvsNPTe0rwAzCS)1kdOnvcOubodhOXCsVpM6o(ETYlLYUMUyZnJR7xN0v9vpFvkrQrADcaBTUaKYtfQGt3lIu3AZQ75ZD5N5NfCGHipOlApXRU4rJMzRlk1wvo3wxZKBv(SBvZ0BvR8Bv2eCD9YW1vkfxANNmIppr320yPTQ2tuAQCFvGTRBhDxuuVQYaydMCS3ibszqR2nQcZcsJSvaAVESRMh9QLLF1QrWAdYWADOynpowVQKSETyzvlnR34zvl8mkcE(jgbQivRLKR1CiB9ThBRfSVzD0fClW)Ta)3c8)DAyVBb(Vf4VOa)VttG)KSNv3du9DxE4uCGiAef9j5IkjZr6PLoDgioHN8NKHszL5hkUbSe2LU(u2vRf)sYsvgSozczhlKZ3q607fLxmJOlgmOfjgLchIKm3LoLjCLvqw9krsP6Kz0qLuKjcgfFxovY0pPkVEL4E3PY3CtzDI0GgJlaneZYAIKBKlsMt(o0rfGYRQPsbRjO6LDBpvMoyCcWYbIlEW)8SVMlwQpHSfKjRsAkKSzKTqRHOljT)Abg0LDdrDXxruLze(Klm)LdithuB6X0Lg66Nh6MOZKxwVo7UHkLDN4HWSORWnn1z9gLJnPORv3ckIDiDwU8eJesf3KH(YljrXoQP9mAcTMp57YA7cUFQUOlOQVb3qvvd40UrjM5OmVakFZoY05UuDQBvYy(l4FsSbRCFnaG5dHqmjMs43JlvKQLYCmSACa)0Pfx594sDiaqLyBkobox2(6Vjx(jJ8aP3LJsDLKu37YLF8iDOzrUCUnxkMOI0srWdA6lZLYWJHkXCvy2qP97lDFUKlH0QdSwihXkcV(MGb1BbyVfM4wa2gh5YjaBjOc(h(iST1PPjdpuMRmRcUZSUDPz51TGrZVprHQHbzV1SIOW(CY0LwLVjiXwIU(Vz0zxr(Q4adkKcH(Mnn()Hh68rX)btWlE2))p]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

@@ -11,7 +11,7 @@ LUAC := $(LUA_ENV)/bin/luac
 LUA := $(if $(wildcard $(LUA_ENV)/bin/lua),$(LUA_ENV)/bin/lua,lua5.1)
 
 .PHONY: accuracy gate gate-ab gate-body gate-ab-body bootstrap lint fmt fmt-check typecheck test test-serial test-fast test-loop test-party test-druid test-rogue test-paladin test-shaman test-hunter test-mage test-priest test-warlock bench bench-ta spell-data-check cdv-coverage syntax api-check \
-	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-siml wowsims-learn shared-auras wowsims-packs test-wowsims
+	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
 
 bootstrap:
 	scripts/bootstrap.sh
@@ -169,6 +169,11 @@ wowsims-learn:
 
 wowsims-packs:
 	for r in tools/wowsims/specs/*.lua; do [ -e "$$r" ] || continue; $(LUA) tools/wowsims/export.lua pack $$(basename $$r .lua) || exit 1; done
+
+# The wowsims settings' registrations (tools/wowsims/settings.lua) of each class with a declaration, from its packs'
+# headers: run after wowsims-packs.
+wowsims-settings:
+	for d in tools/wowsims/settings/*.lua; do [ -e "$$d" ] || continue; $(LUA) tools/wowsims/settings.lua write $$(basename $$d .lua) || exit 1; done
 
 # The wowsims replay and leveling gates (#wowsims; `make check` runs them too, in its #slow tier).
 test-wowsims:

@@ -10,8 +10,8 @@ local L = ns.L
 local P = ns.SettingsPage or {}
 ns.SettingsPage = P
 
-local format, find, sub, concat, gmatch = string.format, string.find, string.sub, table.concat, string.gmatch
-local type, ipairs, tostring, error = type, ipairs, tostring, error
+local format, find, sub, concat = string.format, string.find, string.sub, table.concat
+local type, ipairs, pairs, tostring, error = type, ipairs, pairs, tostring, error
 
 P.COLUMNS = 2 -- every card's most columns (the kit uses fewer when a field would not fit: owner 11-30)
 P.OPEN = "communities-icon-searchmagnifyingglass" -- the old page's spyglass (its openPackage image), an atlas
@@ -23,24 +23,6 @@ local function call(v)
         return v()
     end
     return v
-end
-
---- The class ability a setting's key names: the longest run of the key's words that is an ability key
---- (barkskin_cat_health: barkskin; maintain_demoralizing_roar: demoralizing_roar), or nil.
---- shortcut: inferred from the key; upgrade to a registration field when the settings generator (lane D) writes one.
-function P.AbilityOf(key, abilities)
-    local parts = {}
-    for w in gmatch(key, "[^_]+") do
-        parts[#parts + 1] = w
-    end
-    for len = #parts, 1, -1 do
-        for i = 1, #parts - len + 1 do
-            local a = abilities[concat(parts, "_", i, i + len - 1)]
-            if a then
-                return a
-            end
-        end
-    end
 end
 
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
@@ -58,6 +40,19 @@ function P.Mark(label, a, item)
         return label
     end
     return sub(label, 1, s - 1) .. mark .. sub(label, e + 1)
+end
+
+-- a choice's entries, each value its registration's `spells` names drawn as that ability's icon + name (a copy)
+local function marked(values, spells, ctx)
+    if not spells then
+        return values
+    end
+    local out = {}
+    for v, label in pairs(values) do
+        local a = spells[v] and ctx.abilities[spells[v]]
+        out[v] = a and P.Mark(a.name, a) or label
+    end
+    return out
 end
 
 --- collect: the spec's own Potion choice (ctx.potion), then each registration, as a field node.
@@ -84,10 +79,11 @@ function P.Collect(entries, ctx)
         out[#out + 1] = {
             key = e.name,
             type = kind,
-            -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form)
+            -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form);
+            -- the registration's `spell` and `item`
             label = P.Mark(
                 call(ns.shortNames and ns.shortNames[o.name] or o.name) or e.name,
-                P.AbilityOf(e.name, ctx.abilities),
+                e.spell and ctx.abilities[e.spell],
                 e.item
             ),
             tooltip = call(o.desc),
@@ -95,7 +91,8 @@ function P.Collect(entries, ctx)
             max = o.max,
             step = o.step,
             unit = e.unit,
-            list = kind == "choice" and call(o.values) or nil,
+            list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
+            order = kind == "choice" and o.sorting or nil,
             section = e.section,
             advanced = e.advanced or nil,
             common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)

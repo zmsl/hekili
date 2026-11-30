@@ -64,7 +64,7 @@ function Shared:RegisterTtdLines(def)
     end
 end
 
--- { key, value, option }: Shared:RegisterSetting's settings, registered on every spec of the class when its kit is
+-- { key, default, option }: Shared:RegisterSetting's settings, registered on every spec of the class when its kit is
 -- built (Spec/Kits.lua NewClass: the shared content loads before the class pack).
 ns.sharedSettings = {}
 -- [key] = true: a shared content setting, common to the spec's priorities (saved per spec, Engine/Settings.lua)
@@ -80,7 +80,7 @@ ns.shortNames = setmetatable({}, { __mode = "k" })
 --- here and registered on each of the class's specs, as the kit's own RegisterSetting with no spec list.
 function Shared:RegisterSetting(key, value, option)
     local s = ns.sharedSettings
-    s[#s + 1] = { key, value, option }
+    s[#s + 1] = { key = key, default = value, option = option }
     ns.commonSettings[key] = true
 end
 
@@ -103,6 +103,7 @@ function ns.HealthOption(ability, qualifier)
     end
     local option = {
         [ns.COMMON_OPTION] = true,
+        spell = ability, -- the label's icon + name (RegisterSetting's `spell`)
         type = "range",
         min = 1,
         max = 100,

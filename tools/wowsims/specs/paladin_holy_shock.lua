@@ -11,9 +11,10 @@
 --   sequence omitted, follows the priority, Consecration first. A deviation (below).
 -- Deviations: the item swaps (precombat itemSwap, the mcp_swap group: wowsims swaps a Manual Crowd Pummeler in) are
 -- omitted, so the request's gear stays on; the move_to_melee sequence of a group reference and autocast (none in the
--- log) are omitted (the pack's 11 `# Omitted:` lines); wowsims casts and logs Holy Shock as rank 3's damage row 25902
--- (the DB2's 20930 is a dummy the server turns into 25902 or the heal 25903), so the map names 25902 and the replay
--- renames it to the kit's 20930 (wowsims_paladin_spec.lua's `alias`, tests/Game/harness/replay.lua).
+-- log) are omitted (the pack's 7 `# Omitted:` lines; the None opener, move to melee 2, is carried, SET-D3); wowsims
+-- casts and logs Holy Shock as rank 3's damage row 25902 (the DB2's 20930 is a dummy the server turns into 25902 or
+-- the heal 25903), so the map names 25902 and the replay renames it to the kit's 20930 (wowsims_paladin_spec.lua's
+-- `alias`, tests/Game/harness/replay.lua).
 -- Loops (20 fights, seeds 1-20 / 21-40 / 41-60; the harness's seeded regen phase, 2026-11-13): agreement .994 / .994 /
 -- .999, flicker 0.06 / 0 / 0 (oracle 0 x3), heldReady 53 / 80 / 67 (first measurement: .998 / .999 / .997, 0 x3, 65 /
 -- 70 / 94).
@@ -21,6 +22,10 @@ return {
     class = "PALADIN",
     pack = "Holy Shock (wowsims.com)",
     spec = "retribution",
+    -- (SET-D3) rule 14b as Retribution's: wowsims's None opener (move to melee 2: Consecration once in its range) as an
+    -- APL sequence in the span before the first main-hand swing; the Crusader opener (move to melee) casts a group, omitted
+    sequences = true,
+    sequenceIf = { move_to_melee_2 = "window.before_first_swing.up" },
     name = "Holy Shock",
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/holy_shock.apl.siml",
@@ -39,6 +44,9 @@ return {
     -- 25902: Holy Shock rank 3's damage row (DB2: 20930 is a dummy the server turns into 25902 or the heal 25903), the
     -- ID wowsims casts and logs; the kit's holy_shock (its ranks 1311606, 20473, 20929, 20930)
     map = { [25902] = "holy_shock" },
+    -- (SET-D2) with no assigned judgement wowsims casts the selected seal once at -1.5 s; its list is the fight's
+    -- too, so rule 1's pre-pull guard is not on it: this guard keeps the pre-pull call from recasting over a seal
+    guard = { ["precombat #4"] = { expect = "groupReference", cond = "!seal_up" } },
     -- by role (docs/dev/wowsims-packs.md): Hammer of Wrath's execute window 1, the seal and Consecration kept up 2
     focus = { hammer_of_wrath = 1, seal_of_righteousness = 2, consecration = 2 },
     -- extra (L1808, owner "Setting per line"; content outside wowsims's model, which never casts it): Divine Shield (its

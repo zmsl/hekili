@@ -764,8 +764,11 @@ local HekiliSpecMixin = {
     --   defaults { [priority id] = value }: that priority's default instead of `value`; each value of `value`'s type
     --            (a choice's: one of its candidates); `value` itself is never a table
     --   unit     a non-empty string: the unit the value is in
+    --   item     an item id: the item the setting is for; the label draws it as that item's icon + name
     --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
     --            only while that setting has that value. Data only: never a talent or the level.
+    --   spell    an ability key: the label shows that ability's icon + name (a spell's, an item ability's list label)
+    --   spells   a choice's { [value] = ability key }: that value's entry shows the ability's icon + name
     RegisterSetting = function( self, key, value, option, ... )
         local trees = rawget( self, "trees" )
         if trees then -- the kit: every supported spec (or the specs named after `option`), each with its own option table
@@ -791,8 +794,8 @@ local HekiliSpecMixin = {
         if type( value ) == "table" or type( value ) == "function" then bad( "the default is a " .. type( value ) .. " (per-priority defaults go in `defaults`)" ) end
 
         -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
-        local section, advanced, defaults, unit, showIf = option.section, option.advanced, option.defaults, option.unit, option.showIf
-        option.section, option.advanced, option.defaults, option.unit, option.showIf = nil, nil, nil, nil, nil
+        local section, advanced, defaults, unit, showIf, spell, spells = option.section, option.advanced, option.defaults, option.unit, option.showIf, option.spell, option.spells
+        option.section, option.advanced, option.defaults, option.unit, option.showIf, option.spell, option.spells = nil, nil, nil, nil, nil, nil, nil
         local item = option.item -- (owner 11-30) the item the setting is for: the settings page draws it (icon + name)
         option.item = nil
         -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common to the spec's priorities, a talent's too
@@ -810,6 +813,14 @@ local HekiliSpecMixin = {
         if advanced ~= nil and type( advanced ) ~= "boolean" then bad( "advanced is not a boolean" ) end
         if unit ~= nil and ( type( unit ) ~= "string" or unit == "" ) then bad( "unit is not a non-empty string" ) end
         if item ~= nil and ( type( item ) ~= "number" or item < 1 or item % 1 ~= 0 ) then bad( "item is not an item id" ) end
+        if spell ~= nil and ( type( spell ) ~= "string" or spell == "" ) then bad( "spell is not an ability key" ) end
+        if spells ~= nil then
+            if not values or type( spells ) ~= "table" then bad( "spells is not a choice's table" ) end
+            for v, k in pairs( spells ) do
+                candidate( v )
+                if type( k ) ~= "string" or k == "" then bad( "spells[" .. tostring( v ) .. "] is not an ability key" ) end
+            end
+        end
         if defaults ~= nil then
             if type( defaults ) ~= "table" then bad( "defaults is not a table" ) end
             for p, v in pairs( defaults ) do
@@ -838,6 +849,8 @@ local HekiliSpecMixin = {
             item = item,
             showIf = showIf,
             section = section,
+            spell = spell,
+            spells = spells,
             info = option
         }
         table.insert( self.settings, entry )

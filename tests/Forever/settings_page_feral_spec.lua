@@ -67,26 +67,92 @@ describe("Feral's settings page (headless)", function()
         for i = 2, #tree.children - 1 do
             local c, keys = tree.children[i], {}
             for j, f in ipairs(c.children) do
-                keys[j] = f.key .. ":" .. f.type
+                keys[j] = (f.key or "-") .. ":" .. f.type -- "-": the divider before a card's advanced settings
             end
             t[#t + 1] = { c.id, keys }
         end
+        -- the advanced-only cards (SET-D) are in the tree, hidden while Advanced is off (KIT-FIX: shown in place)
         assert.are.same({
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
             { "feral/preferences", { "behind:toggle", "barkskin_cat_health:slider" } },
             {
-                "feral/section/maintain_demoralizing_roar",
+                "feral/section/rip_target_cp",
+                { "rip_target_cp:slider", "rip_preferred_cp:slider", "rip_min_fight_left:slider" },
+            },
+            {
+                "feral/section/bite_min_cp",
+                {
+                    "bite_min_cp:slider",
+                    "bite_min_cp_blood_frenzy:slider",
+                    "bite_min_rip_remains:slider",
+                    "bite_min_rip_remains_blood_frenzy:slider",
+                    "bite_fight_end_cp:slider",
+                },
+            },
+            {
+                "feral/section/bite_energy",
+                { "bite_energy:slider", "bite_energy_reduced:slider", "bite_energy_clearcasting:slider" },
+            },
+            {
+                "feral/section/builder_energy",
+                { "builder_energy:slider", "builder_pool_cp:slider", "builder_pool_cp_blood_frenzy:slider" },
+            },
+            {
+                "feral/section/short_fight_rip_remains",
+                { "short_fight_rip_remains:slider", "short_fight_length:slider" },
+            },
+            { "feral/section/shifting_power_energy", { "shifting_power_energy:slider" } },
+            {
+                "feral/section/maul_min_rage", -- the card's first registration (advanced: after the divider)
                 {
                     "maintain_demoralizing_roar:toggle",
                     "barkskin_health:slider",
                     "frenzied_regeneration_health:slider",
+                    "-:divider",
+                    "maul_min_rage:slider",
                 },
             },
         }, t)
+        for i = 4, 9 do
+            assert.is_true(tree.children[i].advancedOnly, tree.children[i].id)
+        end
         local bark = tree.children[3].children[2]
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
         assert.are.equal("Default |cffffd100(50)|r", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
+    end)
+
+    -- SET-D review M3: with advanced on, Feral's own generated cards come before the Bear Form card, and Maul minimum
+    -- rage (read only by the Bear Form lines Feral imports) sits in that card, not a card of its own
+    it("with advanced on: Feral's own cards, then Bear Form with Maul minimum rage in it", function()
+        local ctx = P.Context(FERAL)
+        ctx.advanced = true
+        local cards = P.Filter(P.Group(P.Scope(P.Collect(ctx.entries, ctx), ctx), ctx), ctx)
+        local t = {}
+        for i, c in ipairs(cards) do
+            local keys = {}
+            for j, f in ipairs(c.fields) do
+                keys[j] = f.key or "-" -- "-": the divider before a card's advanced settings (KIT-FIX)
+            end
+            t[i] = { c.title, table.concat(keys, " ") }
+        end
+        assert.are.same({
+            { "Consumables", "potion healthstone_health healing_potion_health" },
+            { "Feral Preferences", "behind barkskin_cat_health" },
+            { "Rip", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
+            {
+                "Ferocious Bite Timing",
+                "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
+            },
+            { "Ferocious Bite Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
+            { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
+            { "Short fights", "short_fight_rip_remains short_fight_length" },
+            { "Energy cooldowns", "shifting_power_energy" },
+            {
+                "Bear Form (Guardian)",
+                "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health - maul_min_rage",
+            },
+        }, t)
     end)
 
     it("reads and writes through the settings store; reset unsets; defaults are the selected priority's", function()
@@ -133,11 +199,12 @@ describe("Feral's settings page (headless)", function()
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         assert.is_true(page.frame.height > 0)
-        local kinds = {} -- the header row, three cards, the Disable row
+        local kinds = {} -- the header row, nine cards (six advanced-only, hidden: SET-D), the Disable row
         for i, c in ipairs(page.children) do
-            kinds[i] = c.type
+            kinds[i] = c.type .. (c.kitHidden and " hidden" or "")
         end
-        assert.are.same({ "HekiliKitRow", "HekiliKitCard", "HekiliKitCard", "HekiliKitCard", "HekiliKitRow" }, kinds)
+        local kc, kh = "HekiliKitCard", "HekiliKitCard hidden"
+        assert.are.same({ "HekiliKitRow", kc, kc, kh, kh, kh, kh, kh, kh, kc, "HekiliKitRow" }, kinds)
         local left, right = page.children[1].children[1], page.children[1].children[2]
         assert.are.same(
             { "HekiliKitChoice", "HekiliKitIcon", "HekiliKitToggle", "HekiliKitToggle" },
@@ -349,16 +416,24 @@ describe("Feral's settings page (headless)", function()
     end)
 
     it("the Advanced switch: disabled while Feral has none; shows and hides advanced fields in place", function()
+        local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
+        local was = {} -- SET-D gave Feral advanced settings: take them off for the "none" case, then put them back
+        for _, e in ipairs(spec.settings) do
+            was[e] = e.advanced
+            e.advanced = nil
+        end
         local page = AceGUI:Create("HekiliSettingsPage")
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         local adv = page.children[1].children[2].children[1]
         assert.are.equal("Advanced", adv.rawLabel)
-        assert.is_true(adv.disabled) -- no advanced setting on Feral yet (lane SET-D adds them)
+        assert.is_true(adv.disabled) -- no advanced setting
         assert.are.equal("This specialization has no advanced settings yet.", adv.tipText)
         AceGUI:Release(page)
+        for e, v in pairs(was) do
+            e.advanced = v
+        end
         -- two advanced settings: one on Feral's own card, one alone in a section (a card of advanced ones only)
-        local spec = H.Hekili.Engine.Registry.Specs()[FERAL]
         spec:RegisterSetting("kit_fix_fine", 3, {
             type = "range",
             min = 1,
@@ -490,7 +565,7 @@ describe("the settings page host (headless)", function()
         assert.is_true(f.args.activeMarker.hidden())
         assert.is_nil(core(H, "balance").args.settingsPage)
         assert.is_nil(core(H, "guardian").args.settingsPage)
-        assert.is_nil(core(H, "balance").plugins.settings.behind.hidden) -- another spec's entries: untouched
+        assert.is_nil(core(H, "balance").plugins.settings.barkskin_health.hidden) -- another spec's entries: untouched
         H.Hekili:EmbedSpecOptions() -- a second build wraps nothing twice
         f = core(H, "feral")
         assert.is_true(f.plugins.settings.behind.hidden())
@@ -530,7 +605,7 @@ describe("the settings page host (headless)", function()
         end
         local found = open()
         assert.are.equal(1, found.HekiliSettingsPage)
-        assert.are.equal(3, found.HekiliKitCard)
+        assert.are.equal(9, found.HekiliKitCard) -- three shown, six advanced-only (SET-D) hidden
         assert.is_nil(found.Slider) -- no stock field of the old page
         ACD:Close("Hekili")
         H.Hekili.settingsPageOff = true

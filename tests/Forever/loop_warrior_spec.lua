@@ -335,6 +335,52 @@ describe("the headless Arms loop", function()
     end)
 end)
 
+-- lane SET-D2 (translator rule 27): the Sunder Armor choice and Overpower Weaving, set as a player sets them
+describe("the Sunder Armor and Overpower Weaving settings", function()
+    -- one 60 s fight of `content` with `values` set on its priority: presses by key, and the ticks Sunder Armor sat
+    -- below 5 stacks after it first reached 5
+    local function fight(content, values)
+        local L = loop.new(content)
+        local hk = L.us.Hekili
+        local pack = hk.DB.profile.packs[content.PACK]
+        local sp = rawget(hk.DB.profile.specs, pack.spec)
+        for k, v in pairs(values) do
+            local entry = assert(L.us.ns.SettingEntry(pack.spec, k), "no setting " .. k)
+            assert(hk.Engine.SetSetting(sp, entry, L.us.ns.PackID(content.PACK), v))
+        end
+        hk:SettingsChanged()
+        local id, full, dropped = hk.Class.auras.sunder_armor.id, false, 0
+        local run = loop.run(L, 1, {
+            duration = 60,
+            on = function(r, _, t)
+                local a = r.us.target and r.us.target.auras[id]
+                local n = a and a.expires > t + 1e-6 and a.stacks or 0
+                full = full or n >= 5
+                dropped = dropped + ((full and n < 5) and 1 or 0)
+            end,
+        }, { { H = L.us } })
+        assert.are.same({}, L.us.errors)
+        return run.pressedBy, full and dropped
+    end
+
+    it("Arms: None never Sunders; Help stacks it to 5; Maintain also keeps it from running out", function()
+        local none = fight(ww, { sunder_armor = "none" })
+        local help, helpDrops = fight(ww, {})
+        local keep, keepDrops = fight(ww, { sunder_armor = "maintain" })
+        assert.is_nil(none.sunder_armor)
+        assert.is_true((help.sunder_armor or 0) >= 5 and (keep.sunder_armor or 0) >= 5)
+        assert.is_true(helpDrops > 0, "help: never ran out") -- stacked again from 1 once it ran out
+        assert.are.equal(0, keepDrops)
+    end)
+
+    it("Fury: Overpower Weaving off never weaves Overpower", function()
+        local content = require("Forever.helpers.fury_gate").content(60)
+        local on, off = fight(content, {}), fight(content, { overpower_weaving = false })
+        assert.is_true((on.overpower or 0) > 0, "on " .. tostring(on.overpower))
+        assert.is_nil(off.overpower)
+    end)
+end)
+
 -- The gates (headless loop design §5.2; the thresholds and their measured values: helpers/arms_gate.lua). `make check`
 -- runs 6 fights (#slow) as two files of 3, run in parallel: seeds 1-3 here, 4-6 in loop_warrior_late_spec.lua. Each
 -- fight seeds its own world (scenarios.world(o, seed)) and the boot carries nothing between fights, so a half on a fresh

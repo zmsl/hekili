@@ -33,6 +33,46 @@ describe("the Paladin loop worlds", function()
     end
 end)
 
+-- SET-D2: the Assigned judgement choice (the harness sets the request's Crusader; the game's default is None)
+describe("the Assigned judgement setting before the pull", function()
+    -- the precombat queue's first three keys of pack `name` with assigned_judgement `v`
+    local function first(name, v)
+        local C = pw[name]
+        local L = loop.new(C)
+        local hk = L.us.Hekili
+        local spec = hk.DB.profile.packs[C.PACK].spec
+        local entry = assert(L.us.ns.SettingEntry(spec, "assigned_judgement"))
+        assert(hk.Engine.SetSetting(rawget(hk.DB.profile.specs, spec), entry, L.us.ns.PackID(C.PACK), v))
+        hk:SettingsChanged()
+        local q
+        loop.run(L, 1, {
+            duration = 0,
+            react = -1, -- watch, press nothing
+            on = function(_, steps)
+                q = q or (steps[1].q.name[1] and { steps[1].q.name[1], steps[1].q.name[2], steps[1].q.name[3] })
+            end,
+        }, { { H = L.us } })
+        assert.are.same({}, L.us.errors)
+        local set = {}
+        for _, k in ipairs(q or {}) do
+            set[k] = true
+        end
+        return set
+    end
+
+    for _, name in ipairs({ "Retribution", "HolyShock" }) do
+        -- (the world's character knows no Seal of Light or Wisdom: their lines are the translator's, wowsims_apl_spec)
+        it(name .. ": Crusader casts Seal of the Crusader before the pull; None opens with the damage seal", function()
+            assert.is_true(first(name, "crusader").seal_of_the_crusader)
+            for _, v in ipairs({ "none", "light", "wisdom" }) do
+                assert.is_nil(first(name, v).seal_of_the_crusader, v)
+            end
+            local none = first(name, "none")
+            assert.is_true(none.seal_of_command or none.seal_of_righteousness)
+        end)
+    end
+end)
+
 describe("the Paladin world's Judgement", function()
     it("returns Sanctified Judgement's mana at 3/3, as the class file believes (210 x (2 - 0.9) x 0.6)", function()
         local C = pw.Retribution

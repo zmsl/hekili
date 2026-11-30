@@ -314,6 +314,38 @@ describe("a choice setting", function()
         )
     end)
 
+    -- lane SET-D2 (translator rule 27): a choice is also read as `!='<candidate>'`, negated, and as an or of `=` terms
+    it("answers the not-equal, negated and either-of forms", function()
+        local H, set = boot()
+        local lists = H.Hekili.DB.profile.packs[ww.PACK].lists
+        local list = next(lists)
+        local forms = {
+            "settings.pick!='none'",
+            "!(settings.pick!='none')&active_enemies>0",
+            "(settings.pick='alpha'|settings.pick='none')",
+            "!(settings.pick='beta')",
+        }
+        for i, f in ipairs(forms) do
+            table.insert(lists[list], i, { action = "battle_shout", criteria = f, enabled = true })
+        end
+        H.Hekili:LoadScripts()
+        local function fired()
+            assert.is_true(headless.cycle(H, H.ctl.now + 1))
+            H.Hekili.State.reset()
+            local out = {}
+            for i = 1, #forms do
+                out[i] = H.Hekili.Scripts:CheckScript(ww.PACK .. ":" .. list .. ":" .. i)
+            end
+            return out
+        end
+        assert.are.same({ true, false, false, false }, fired()) -- beta
+        set("alpha")
+        assert.are.same({ true, false, true, true }, fired())
+        set("none")
+        assert.are.same({ false, true, true, true }, fired())
+        assert.are.same({}, H.errors)
+    end)
+
     -- Fix 31 G1: the debug printer skips quoted literals, so a snapshot renders the term with its value and never reads
     -- the candidate as a state key ("Unknown key 'alpha'").
     it("renders the term with its value in a snapshot, never reading the quoted candidate", function()
@@ -533,6 +565,20 @@ describe("a setting's registry fields", function()
         refused("t2", false, { type = "toggle", name = "T", advanced = "yes" }, "advanced is not a boolean")
         refused("t3", 1, { type = "range", name = "T", unit = "" }, "unit is not a non-empty string")
         refused("t3b", 1, { type = "range", name = "T", item = "5509" }, "item is not an item id")
+        refused("t3s", 1, { type = "range", name = "T", spell = 53 }, "spell is not an ability key")
+        refused("t3c", 1, { type = "range", name = "T", spells = { a = "x" } }, "spells is not a choice's table")
+        refused(
+            "t3d",
+            "a",
+            { type = "select", name = "T", values = { a = "A" }, spells = { b = "x" } },
+            "b is not one of its values"
+        )
+        refused(
+            "t3e",
+            "a",
+            { type = "select", name = "T", values = { a = "A" }, spells = { a = 5 } },
+            "spells[a] is not an ability key"
+        )
         refused("t4", 1, { type = "range", name = "T", defaults = 5 }, "defaults is not a table")
         refused("t5", 1, { type = "range", name = "T", defaults = { [1] = 2 } }, "a defaults key is not a priority id")
         refused("t6", 1, { type = "range", name = "T", defaults = { P = true } }, "defaults[P] is not a number")

@@ -54,6 +54,8 @@ These fields of `option` are read by the core and removed before the table reach
 | `unit` | A non-empty string: the unit the value is in, such as `"seconds"` |
 | `item` | An item ID: the item the setting is for (the Healthstone's 5509). The settings page draws the ability's name in the label as that item's icon and name, the way a spell is drawn. |
 | `showIf` | `{ key = <setting>, value = <value> }`: the setting is shown only while another setting of the same spec, registered before it, has that value. It never names a talent or the level. |
+| `spell` | An ability key of the class or the shared content: the setting's label shows that ability's icon and in-game name (a spell's icon, an item's list label) where the label names it |
+| `spells` | A choice's `{ [value] = ability key }`: that value's drop-down entry shows the ability's icon and in-game name (each value must be one of `values`) |
 
 The test harness's own values (a raid boss's maintenance debuffs on) are not part of the registration: the harness sets them on its test profile (`tests/Forever/helpers/harness_settings.lua`, which the loop writes after each boot).
 
@@ -118,6 +120,10 @@ Nothing is saved until the player changes a setting; an unset setting reads its 
 Each spec keeps its own value, and `settings.<key>` always reads the active spec's. A setting that another spec's imported lists read must therefore also be registered on the importing spec; the Druid registers `behind` on Guardian, and `maintain_demoralizing_roar` on Feral, each under a section that names where it comes from.
 
 The wowsims translator turns some of wowsims's switches into settings whose keys start with `wowsims_`; the class file registers each one ([Pack translator rules](Pack-Translator-Rules)).
+
+### Generated settings
+
+A wowsims APL constant a class declares in `tools/wowsims/settings/<class>.lua` (its `var`, the wowsims variable's name) is read by the translated lines as `settings.<key>` ([Pack translator rules](Pack-Translator-Rules), rule 26). `make wowsims-settings` (`tools/wowsims/settings.lua`) writes the class file's registrations between the `-- BEGIN generated settings` and `-- END generated settings` lines, outside the priority blocks: each setting on the specs whose built-in priorities read it (an importing priority reads its source's too), its `default` the value at the spec's pinned wowsims version in the spec's default priority, `defaults` for each other priority whose value differs. The declaration holds the label (`importName`: its label in an import's card, whose title does not say the setting's own card), tooltip, card (`sections`), `spell`, `advanced`, `unit` and range; never the defaults. A choice (rule 27: `values`, `labels`, `spells` and its `shows`, `reads` or `casts` targets) is written as a `select`; its default is the pinned value unless the declaration gives `default`, and a spec that reads a setting only through an imported priority shows it in the declaration's `imports` card for that source (Feral's Bear Form card, Guardian's Cat Form card), after the spec's own cards. Edit the declaration, run `make wowsims-packs`, `make packs` and `make wowsims-settings`; `tests/Forever/settings_generated_spec.lua` checks the block is current, every setting is read, each default is in its range and the text is player text.
 
 ## Every class setting
 
