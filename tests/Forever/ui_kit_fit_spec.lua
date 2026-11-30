@@ -337,4 +337,37 @@ describe("the UI kit at narrow, medium and wide widths", function()
         end
         assert.are.same({}, H.errors)
     end)
+
+    -- stage 14 review M1: every spec page reuses the pooled priority drop-down; a list from an earlier life, or a
+    -- live bare choice whose entries change, must size as a fresh one does
+    it("sizes a pooled or re-listed bare drop-down from its own entries", function()
+        local LONG = { a = "A priority name long enough to widen the drop-down a lot", b = "B" }
+        local SHORT = { c = "Short" }
+        local function bare(list)
+            local c
+            local p = page(WIDE, function(p)
+                local row = AceGUI:Create("HekiliKitRow")
+                row:SetStyle({ justify = "start" })
+                c = AceGUI:Create("HekiliKitChoice")
+                c:SetBare(true)
+                c:SetList(list)
+                row:AddChild(c)
+                p:AddChild(row)
+            end)
+            return p, c
+        end
+        local p0, fresh = bare(SHORT)
+        local want = fresh.frame.width
+        AceGUI:Release(p0)
+        local p1 = bare(LONG)
+        AceGUI:Release(p1) -- page A's long list, back to the pool
+        local p2, c = bare(SHORT) -- page B's short list on the pooled widget
+        assert.are.equal(want, c.frame.width)
+        c:SetList(LONG) -- entries change on a live bare choice: laid out again
+        assert.is_true(c.frame.width > want)
+        c:SetList(SHORT)
+        assert.are.equal(want, c.frame.width)
+        AceGUI:Release(p2)
+        assert.are.same({}, H.errors)
+    end)
 end)

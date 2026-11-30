@@ -902,6 +902,7 @@ register("HekiliKitChoice", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
+            self.shownList, self.itemW = nil, nil -- a pooled widget's last list sizes nothing (review M1)
             self.items = {}
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
@@ -927,6 +928,7 @@ register("HekiliKitChoice", function()
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
+            self.shownList, self.itemW = nil, nil
         end,
         --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
         SetList = function(self, list, order, itemType)
@@ -938,8 +940,12 @@ register("HekiliKitChoice", function()
             for k, v in pairs(self.rawList or {}) do
                 shown[k] = (Resolve(v, self))
             end
+            local was = self.itemW -- measured by a layout: entries of another width lay it out again (review M1)
             self.shownList, self.itemW = shown, nil
             self.dd:SetList(shown, self.order, self.itemType)
+            if was and self:ItemWidth() ~= was then
+                K.RequestLayout(self)
+            end
             if self.multi then
                 for k, v in pairs(self.items) do -- the rebuilt pull-out has lost its checkmarks
                     self.dd:SetItemValue(k, v)
