@@ -41,7 +41,7 @@ Type `/hekili priority default`. Hekili Forever switches to the built-in default
 When Hekili Forever runs a specialization you do not play, choose it yourself. Each talent tree remembers its own choice:
 
 - type `/hekili spec` to list the specializations, then `/hekili spec` and a name, such as `/hekili spec guardian`; or
-- press **Activate *your specialization*** on that specialization's page under **Priorities**.
+- tick **Active** on that specialization's page under **Priorities**.
 
 ## Check that it works
 

@@ -41,6 +41,3 @@ L["Keep Thunder Clap's slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "Protection (wowsims.com)"
 L["Fury (wowsims.com)"] = "Fureur (wowsims.com)"
 L["Arms (wowsims.com)"] = "Armes (wowsims.com)"
-
--- No longer used (the English changed or went away): reuse or delete
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Recommande Témérité quand une autre utilisation tient encore dans le combat ou que le combat va finir, et y aligne vos temps de recharge raciaux et de bijoux. Armes ne l'utilise qu'avec la danse des postures."
