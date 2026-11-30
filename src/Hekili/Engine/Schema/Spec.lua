@@ -793,6 +793,8 @@ local HekiliSpecMixin = {
         -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
         local section, advanced, defaults, unit, showIf = option.section, option.advanced, option.defaults, option.unit, option.showIf
         option.section, option.advanced, option.defaults, option.unit, option.showIf = nil, nil, nil, nil, nil
+        local item = option.item -- (owner 11-30) the item the setting is for: the settings page draws it (icon + name)
+        option.item = nil
         -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common to the spec's priorities, a talent's too
         local healthCommon = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ]
         if ns.COMMON_OPTION then option[ ns.COMMON_OPTION ] = nil end
@@ -807,6 +809,7 @@ local HekiliSpecMixin = {
 
         if advanced ~= nil and type( advanced ) ~= "boolean" then bad( "advanced is not a boolean" ) end
         if unit ~= nil and ( type( unit ) ~= "string" or unit == "" ) then bad( "unit is not a non-empty string" ) end
+        if item ~= nil and ( type( item ) ~= "number" or item < 1 or item % 1 ~= 0 ) then bad( "item is not an item id" ) end
         if defaults ~= nil then
             if type( defaults ) ~= "table" then bad( "defaults is not a table" ) end
             for p, v in pairs( defaults ) do
@@ -832,6 +835,7 @@ local HekiliSpecMixin = {
             common = ( ns.commonSettings and ns.commonSettings[ key ] or healthCommon ) and true or nil,
             advanced = advanced,
             unit = unit,
+            item = item,
             showIf = showIf,
             section = section,
             info = option

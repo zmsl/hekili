@@ -44,14 +44,14 @@ function P.AbilityOf(key, abilities)
 end
 
 --- `label` with ability `a`'s name drawn as icon + name: a spell's `{spell:id}` token (the kit resolves it through
---- Hekili:GetSpellLinkWithTexture), an item's `{item:<listItem>}` token (drawn as a spell's: owner 11-30), else its
---- list label without the brackets; unchanged when the label does not name it.
-function P.Mark(label, a)
+--- Hekili:GetSpellLinkWithTexture); for an item, the setting's `item` as an `{item:id}` token (drawn as a spell's:
+--- owner 11-30), else its list label without the brackets; unchanged when the label does not name it.
+function P.Mark(label, a, item)
     if type(a) ~= "table" or type(a.name) ~= "string" or a.name == "" then
         return label
     end
     local mark = (type(a.id) == "number" and a.id > 0) and format("{spell:%d}", a.id)
-        or (type(a.listItem) == "number" and format("{item:%d}", a.listItem))
+        or (item and format("{item:%d}", item))
         or (type(a.listName) == "string" and (a.listName:gsub("%[(.-)%]", "%1")))
     local s, e = find(label, a.name, 1, true)
     if not mark or not s then
@@ -87,7 +87,8 @@ function P.Collect(entries, ctx)
             -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form)
             label = P.Mark(
                 call(ns.shortNames and ns.shortNames[o.name] or o.name) or e.name,
-                P.AbilityOf(e.name, ctx.abilities)
+                P.AbilityOf(e.name, ctx.abilities),
+                e.item
             ),
             tooltip = call(o.desc),
             min = o.min,

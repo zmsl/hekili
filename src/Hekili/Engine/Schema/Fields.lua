@@ -430,7 +430,6 @@ row("ability", "name", "string", "the spell's name", "the display name, in place
 row("ability", "suffix", "string", nil, "words added after the client's name")
 row("ability", "texture", "number|string|fn", "the spell's icon", "the icon, in place of the client's")
 row("ability", "listName", "string", nil, "the label in the options' ability list")
-row("ability", "listItem", "number", nil, "the item the settings page draws it as (`item` may be a function)")
 row("ability", "unlisted", "bool", false, "true: kept out of the options' ability list")
 row("ability", "indicator", "string", nil, "a small marker drawn on the recommendation's icon")
 row("ability", "item", "number|fn", nil, "the item this ability uses")
