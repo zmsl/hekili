@@ -682,10 +682,12 @@ describe("time to die with more than one enemy (lane B8)", function()
         end
         count(H, 3)
         assert.are.equal(3, count(H, 3))
+        -- (fix round) both plates slotted first: the one of 2-6 left out above (pairs order) takes a gone plate's slot
+        hk:GetGreatestTTD()
         for tok, p in pairs(lib.plates) do
             p.state, p.est = "live", tok == "nameplate2" and 20 or 25
         end
-        assert.are.equal(25, hk:GetGreatestTTD())
+        assert.are.equal(25, hk:GetGreatestTTD(), hk:GetTTDInfo())
         H.Hekili.Engine.settings.specs[ww.SPEC].damageOnScreen = false -- (default on: a plate is required)
         H.ns.updateTarget("Creature-nop", H.ctl.now, true) -- an enemy we hit that has no plate: no estimate
         assert.are.equal(4, count(H, 3))
@@ -714,6 +716,109 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.is_true(lib.plates.nameplate2.released, "the new target's slot freed")
         plate(lib, "nameplate1", "live", 30, 1)
         assert.are.equal(30, hk:GetGreatestTTD())
+    end)
+
+    -- X5 fix round I1: a slot not counted this pass is taken at once only when its plate is now plainly the target (the
+    -- swap above), gone or plainly dead; two plates flapping at the range edge wait for the 5 s release (no re-Track:
+    -- a fresh Track primes again, and allocates)
+    it("X5: two plates flapping in and out of range: no Track churn, no allocation per poll", function()
+        local H = boot()
+        fighting(H)
+        count(H, 6)
+        assert.are.equal(6, count(H, 6))
+        local hk, lib, ctl = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR], H.ctl
+        local function pass()
+            ctl.now = ctl.now + 0.2 -- past LibRangeCheck's cache
+            return H.ns.getNumberTargets(true)
+        end
+        ctl.distance.nameplate6 = 20 -- 2-5 counted: four plates, every slot taken
+        assert.are.equal(5, pass())
+        hk:GetGreatestTTD()
+        local tracks, released = lib.tracks, lib.released
+        for k = 1, 20 do
+            local out, inn = k % 2 == 1 and "nameplate5" or "nameplate6", k % 2 == 1 and "nameplate6" or "nameplate5"
+            ctl.distance[out], ctl.distance[inn] = 20, 3
+            assert.are.equal(5, pass())
+            collectgarbage("stop")
+            local before = collectgarbage("count")
+            hk:GetGreatestTTD()
+            hk:GetLowestTTD()
+            local after = collectgarbage("count")
+            collectgarbage("restart")
+            assert.are.equal(before, after, "pass " .. k)
+        end
+        assert.are.same({ tracks, released }, { lib.tracks, lib.released })
+    end)
+
+    -- X5 fix round I2: on a pass where the token count holds its fall (one update), the join keeps the last pass's
+    -- members, so fight_remains does not contradict the held active_enemies (L1903 5: no X, other, X with no new fact)
+    it("X5: dungeon plates, one flapping at the range edge or idle/engaged (L671): fight_remains steady", function()
+        local H = boot(true)
+        fighting(H)
+        count(H, 2)
+        assert.are.equal(2, count(H, 2))
+        local hk, st, lib, ctl = H.Hekili, H.Hekili.State, rawget(H.env, "LibStub").libs[MAJOR], H.ctl
+        hk:GetGreatestTTD()
+        plate(lib, "nameplate2", "live", 20, 2)
+        local function reads(flap)
+            local out = {}
+            for pass = 1, 8 do
+                flap(pass % 2 == 1)
+                H.ctl.now = H.ctl.now + 0.2
+                H.ns.getNumberTargets(true)
+                st.reset()
+                out[pass] = { st.active_enemies, st.fight_remains, st.fight_remains_known }
+            end
+            return out
+        end
+        local steady = {}
+        for pass = 1, 8 do
+            steady[pass] = { 2, 20, true }
+        end
+        assert.are.same(
+            steady,
+            reads(function(away)
+                ctl.distance.nameplate2 = away and 20 or 3
+            end),
+            "range edge"
+        )
+        assert.are.same(
+            steady,
+            reads(function(idle)
+                ctl.unitCombat.nameplate2 = not idle
+            end),
+            "L671 idle/engaged"
+        )
+        ctl.dead.nameplate2 = true -- a kill: the held join drops it at once, no 3600 between
+        H.ctl.now = H.ctl.now + 0.2
+        assert.are.equal(2, H.ns.getNumberTargets(true), "the fall held one update")
+        st.reset()
+        assert.are.same({ 5, true }, { st.fight_remains, st.fight_remains_known })
+    end)
+
+    -- X5 fix round I3: the 5 s release runs with one enemy too (a boss after its adds keeps no plate watch)
+    it("X5: a fall to one enemy in combat: the plates' slots are released after 5 s", function()
+        local H = boot()
+        fighting(H)
+        count(H, 3)
+        assert.are.equal(3, count(H, 3))
+        local hk, lib, ctl = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR], H.ctl
+        hk:GetGreatestTTD()
+        assert.is_truthy(lib.plates.nameplate2 and lib.plates.nameplate3)
+        local released, start = lib.released, ctl.now
+        ctl.distance.nameplate2, ctl.distance.nameplate3 = 20, 20
+        while ctl.now < start + 15 do
+            H.ns.getNumberTargets(true)
+            hk:GetGreatestTTD()
+            hk:GetLowestTTD()
+            if ctl.now < start + 4.8 then
+                assert.are.equal(released, lib.released, "kept within 5 s")
+            end
+            ctl.now = ctl.now + 0.25
+        end
+        assert.are.equal(1, H.ns.getNumberTargets(true))
+        assert.are.equal(released + 2, lib.released)
+        assert.is_true(lib.plates.nameplate2.released and lib.plates.nameplate3.released)
     end)
 
     it("X5: no plate is tracked out of combat; combat's end releases them", function()
