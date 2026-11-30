@@ -26,7 +26,7 @@ Shown for one specialization; every specialization has the same options, with it
 Notes on the table:
 
 - **Count Targets Near Your Pet** appears only for classes that have a pet ability it can use.
-- **Filter by Time-to-Die** is not listed: it is always hidden on Forever, because target swaps do not use the other enemies' estimated time to die to skip an enemy yet.
+- **Filter by Time-to-Die** is not listed: it is always hidden on Forever, at 6 seconds by default ([How targets are counted](How-Targets-Are-Counted)).
 - The **Nameplate Detection** options appear only while **Count Nameplates Near You** is checked, and **Enemy Range Radius** only once **Show Enemy Nameplates** and **Show All Nameplates** are both on. Those two settings follow the game's own nameplate settings and disappear once both are on, so they have no default here. The default of **Enemy Range Radius** is set per specialization: [Default radius by specialization](Setting-Up-Target-Counting#default-radius-by-specialization) lists it.
 - A specialization with no priorities on Forever shows a notice in place of these options.
 

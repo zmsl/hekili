@@ -127,7 +127,7 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 | Expression | Support | On Forever | Write this instead |
 |---|---|---|---|
 | `active_enemies`, `spell_targets.<key>` | Limited | Counts the target and the enemies with a nameplate, with **Count Nameplates Near You**; without enemy nameplates it is usually 1, in dungeons and raids always ([How targets are counted](How-Targets-Are-Counted)) | n/a |
-| `cycle_enemies` | Limited | Needs **Allow Target Swaps** and enemy nameplates; otherwise 1 | n/a |
+| `cycle_enemies` | Limited | Needs **Allow Target Swaps** and enemy nameplates; otherwise 1. With several enemies in combat, an enemy whose estimated time to die is 6 s or less by default (or that just died) is not counted; an enemy with no estimate yet is | n/a |
 | `raid_event.adds.up`, `.count`, `.in`, `.remains` | Limited | Worked out from `active_enemies`; `.remains` reads `fight_remains` | `active_enemies>1` |
 
 ## The player and the fight
