@@ -413,6 +413,7 @@ function M.new(W, k)
     -- (k.bands) each entity's health as the wounds and heals left it, and the target the hidden-value library reads
     -- from the prepull's snapshot (world.lua): e.health is the world's end, the observer reading a world already run
     local hp, bandTarget, start = {}, nil, {}
+    local targetDied = false -- our target's death pushed `@dead target`: cleared at the next live target (x5 H-MT3)
     local tick, late = {}, {} -- (k.bandLead) each power's latest regen tick; (k.spendFirst < 0) spends not shown yet
     for _, ev in ipairs(W.truth) do
         if ev.kind == "prepull" then
@@ -508,6 +509,10 @@ function M.new(W, k)
         end
         local tgt = tt[us] or nil
         push(t, "@guid", "target", tgt and tgt.guid)
+        if targetDied and tgt and (hp[tgt] or 0) > 0 then -- (x5 H-MT3) a live new target: UnitIsDead("target") false
+            targetDied = false
+            push(t, "@dead", "target", nil)
+        end
         if k.actionTargeting then
             push(t, "@guid", "softenemy", tgt and tgt.guid)
         end
@@ -878,6 +883,7 @@ function M.new(W, k)
             if ev.dst == ev.ourTarget then
                 push(t + kt.died, "PLAYER_TARGET_DIED")
                 push(t + kt.died, "@dead", "target", true)
+                targetDied = true
                 push(clear, "@guid", "target", nil)
                 push(clear, "@guid", "softinteract", ev.dst.guid)
                 cleared[ev.dst] = clear
