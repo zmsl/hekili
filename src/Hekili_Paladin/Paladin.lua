@@ -1386,7 +1386,7 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("delay_major_cds", 0, {
     type = "range",
-    name = L["Delay major cooldowns"],
+    name = L["Delay Major Cooldowns"],
     desc = L["Holds your major cooldowns until this many seconds into the fight."],
     min = 0,
     max = 60,
@@ -1397,7 +1397,7 @@ spec:RegisterSetting("delay_major_cds", 0, {
 }, "retribution")
 spec:RegisterSetting("assigned_judgement", "none", {
     type = "select",
-    name = L["Assigned judgement"],
+    name = L["Assigned Judgement"],
     desc = L["The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal."],
     values = {
         none = L["None"],
@@ -1412,7 +1412,7 @@ spec:RegisterSetting("assigned_judgement", "none", {
 }, "retribution")
 spec:RegisterSetting("assigned_aura", "retribution", {
     type = "select",
-    name = L["Aura"],
+    name = L["Assigned Aura"],
     desc = L["The aura you turn on before the pull."],
     values = {
         retribution = L["Retribution Aura"],

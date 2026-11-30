@@ -19662,7 +19662,7 @@ options.packs.affliction.core.death_coil_defensive_health	desc	The priority show
 options.packs.affliction.core.death_coil_defensive_health	name	Spell 6789: once health is under (%)
 options.packs.affliction.core.disableSpacer	name	\032
 options.packs.affliction.core.doom_tick	desc	Bane of Doom is cast only on a target with at least this long left to live.
-options.packs.affliction.core.doom_tick	name	Bane of Doom minimum time to die
+options.packs.affliction.core.doom_tick	name	Bane of Doom Minimum Time to Die
 options.packs.affliction.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.affliction.core.enabled	name	Disable Affliction
 options.packs.affliction.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
@@ -20450,6 +20450,8 @@ options.packs.arms.core	name	Specialization Settings
 options.packs.arms.core.activate	desc	Recommend for Arms from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.arms.core.activate	name	Activate Arms
 options.packs.arms.core.activeMarker	name	|cFFFFD100Active|r
+options.packs.arms.core.armsSection5	name	Rotation
+options.packs.arms.core.armsSectionText5	name	Which abilities the priority recommends.
 options.packs.arms.core.disableSpacer	name	\032
 options.packs.arms.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.arms.core.enabled	name	Disable Arms
@@ -24832,27 +24834,27 @@ options.packs.feral.core.barkskin_health	name	Spell 22812 (Spell 5487): once hea
 options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
 options.packs.feral.core.behind	name	Always Behind
 options.packs.feral.core.bite_energy	desc	The energy pooled before a Ferocious Bite.
-options.packs.feral.core.bite_energy	name	Ferocious Bite energy
+options.packs.feral.core.bite_energy	name	Ferocious Bite Energy
 options.packs.feral.core.bite_energy_clearcasting	desc	The energy pooled before a Ferocious Bite while Clearcasting is up.
-options.packs.feral.core.bite_energy_clearcasting	name	Ferocious Bite energy with Clearcasting
+options.packs.feral.core.bite_energy_clearcasting	name	Ferocious Bite Clearcasting Energy
 options.packs.feral.core.bite_energy_reduced	desc	The lower energy pooled before a Ferocious Bite at 5 combo points.
-options.packs.feral.core.bite_energy_reduced	name	Ferocious Bite energy, reduced
+options.packs.feral.core.bite_energy_reduced	name	Ferocious Bite Reduced Energy
 options.packs.feral.core.bite_fight_end_cp	desc	The combo points of the last Ferocious Bite before the target dies.
-options.packs.feral.core.bite_fight_end_cp	name	Ferocious Bite combo points at the end of the fight
+options.packs.feral.core.bite_fight_end_cp	name	Ferocious Bite Fight-End Combo Points
 options.packs.feral.core.bite_min_cp	desc	The combo points Ferocious Bite needs without Blood Frenzy.
-options.packs.feral.core.bite_min_cp	name	Ferocious Bite minimum combo points
+options.packs.feral.core.bite_min_cp	name	Ferocious Bite Minimum Combo Points
 options.packs.feral.core.bite_min_cp_blood_frenzy	desc	The combo points Ferocious Bite needs with Blood Frenzy.
-options.packs.feral.core.bite_min_cp_blood_frenzy	name	Ferocious Bite minimum combo points with Blood Frenzy
+options.packs.feral.core.bite_min_cp_blood_frenzy	name	Ferocious Bite Combo Points (Frenzy)
 options.packs.feral.core.bite_min_rip_remains	desc	The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.
-options.packs.feral.core.bite_min_rip_remains	name	Ferocious Bite minimum Rip time left
+options.packs.feral.core.bite_min_rip_remains	name	Ferocious Bite Minimum Rip Time
 options.packs.feral.core.bite_min_rip_remains_blood_frenzy	desc	The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.
-options.packs.feral.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite minimum Rip time left with Blood Frenzy
+options.packs.feral.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite Rip Time (Frenzy)
 options.packs.feral.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
-options.packs.feral.core.builder_energy	name	Builder energy
+options.packs.feral.core.builder_energy	name	Builder Energy
 options.packs.feral.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
-options.packs.feral.core.builder_pool_cp	name	Pooling combo points
+options.packs.feral.core.builder_pool_cp	name	Pooling Combo Points
 options.packs.feral.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling combo points with 2 points in Blood Frenzy
+options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
 options.packs.feral.core.disableSpacer	name	\032
 options.packs.feral.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.feral.core.enabled	name	Disable Feral
@@ -24879,7 +24881,7 @@ options.packs.feral.core.healthstone_health	name	Healthstone: once health is und
 options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.feral.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.feral.core.maul_min_rage	desc	Maul is used only with at least this much rage.
-options.packs.feral.core.maul_min_rage	name	Maul minimum rage
+options.packs.feral.core.maul_min_rage	name	Maul Minimum Rage
 options.packs.feral.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.feral.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.feral.core.package	name	Priority
@@ -24891,17 +24893,17 @@ options.packs.feral.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.feral.core.prefHeader	name	|W|T132115:0::::64:64:4:60:4:60|t Feral|w Preferences
 options.packs.feral.core.prefSpacer	name	\032
 options.packs.feral.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
-options.packs.feral.core.rip_min_fight_left	name	Rip minimum time to die
+options.packs.feral.core.rip_min_fight_left	name	Rip Minimum Time to Die
 options.packs.feral.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
-options.packs.feral.core.rip_preferred_cp	name	Rip combo points with 0 or 2 points in Blood Frenzy
+options.packs.feral.core.rip_preferred_cp	name	Rip Combo Points (Blood Frenzy 0 or 2)
 options.packs.feral.core.rip_target_cp	desc	The combo points Rip is applied with.
-options.packs.feral.core.rip_target_cp	name	Rip combo points
+options.packs.feral.core.rip_target_cp	name	Rip Combo Points
 options.packs.feral.core.shifting_power_energy	desc	Shifting Power is used at or below this energy.
-options.packs.feral.core.shifting_power_energy	name	Shifting Power energy
+options.packs.feral.core.shifting_power_energy	name	Shifting Power Energy
 options.packs.feral.core.short_fight_length	desc	A fight this long or shorter counts as a short fight.
-options.packs.feral.core.short_fight_length	name	Short fight length
+options.packs.feral.core.short_fight_length	name	Length Limit
 options.packs.feral.core.short_fight_rip_remains	desc	In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.
-options.packs.feral.core.short_fight_rip_remains	name	Short fight: minimum Rip time left
+options.packs.feral.core.short_fight_rip_remains	name	Minimum Rip Time
 options.packs.feral.performance	name	Performance
 options.packs.feral.performance.forecastHeader	name	Forecast
 options.packs.feral.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -26338,6 +26340,8 @@ options.packs.fury.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.fury.core.disableSpacer	name	\032
 options.packs.fury.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.fury.core.enabled	name	Disable Fury
+options.packs.fury.core.furySection5	name	Rotation
+options.packs.fury.core.furySectionText5	name	Which abilities the priority recommends.
 options.packs.fury.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.fury.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.fury.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
@@ -26776,27 +26780,27 @@ options.packs.guardian.core.barkskin_health	name	Spell 22812 (Spell 5487): once 
 options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
 options.packs.guardian.core.behind	name	Always Behind
 options.packs.guardian.core.bite_energy	desc	The energy pooled before a Ferocious Bite.
-options.packs.guardian.core.bite_energy	name	Ferocious Bite energy
+options.packs.guardian.core.bite_energy	name	Ferocious Bite Energy
 options.packs.guardian.core.bite_energy_clearcasting	desc	The energy pooled before a Ferocious Bite while Clearcasting is up.
-options.packs.guardian.core.bite_energy_clearcasting	name	Ferocious Bite energy with Clearcasting
+options.packs.guardian.core.bite_energy_clearcasting	name	Ferocious Bite Clearcasting Energy
 options.packs.guardian.core.bite_energy_reduced	desc	The lower energy pooled before a Ferocious Bite at 5 combo points.
-options.packs.guardian.core.bite_energy_reduced	name	Ferocious Bite energy, reduced
+options.packs.guardian.core.bite_energy_reduced	name	Ferocious Bite Reduced Energy
 options.packs.guardian.core.bite_fight_end_cp	desc	The combo points of the last Ferocious Bite before the target dies.
-options.packs.guardian.core.bite_fight_end_cp	name	Ferocious Bite combo points at the end of the fight
+options.packs.guardian.core.bite_fight_end_cp	name	Ferocious Bite Fight-End Combo Points
 options.packs.guardian.core.bite_min_cp	desc	The combo points Ferocious Bite needs without Blood Frenzy.
-options.packs.guardian.core.bite_min_cp	name	Ferocious Bite minimum combo points
+options.packs.guardian.core.bite_min_cp	name	Ferocious Bite Minimum Combo Points
 options.packs.guardian.core.bite_min_cp_blood_frenzy	desc	The combo points Ferocious Bite needs with Blood Frenzy.
-options.packs.guardian.core.bite_min_cp_blood_frenzy	name	Ferocious Bite minimum combo points with Blood Frenzy
+options.packs.guardian.core.bite_min_cp_blood_frenzy	name	Ferocious Bite Combo Points (Frenzy)
 options.packs.guardian.core.bite_min_rip_remains	desc	The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.
-options.packs.guardian.core.bite_min_rip_remains	name	Ferocious Bite minimum Rip time left
+options.packs.guardian.core.bite_min_rip_remains	name	Ferocious Bite Minimum Rip Time
 options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	desc	The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.
-options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite minimum Rip time left with Blood Frenzy
+options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite Rip Time (Frenzy)
 options.packs.guardian.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
-options.packs.guardian.core.builder_energy	name	Builder energy
+options.packs.guardian.core.builder_energy	name	Builder Energy
 options.packs.guardian.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
-options.packs.guardian.core.builder_pool_cp	name	Pooling combo points
+options.packs.guardian.core.builder_pool_cp	name	Pooling Combo Points
 options.packs.guardian.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling combo points with 2 points in Blood Frenzy
+options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
 options.packs.guardian.core.disableSpacer	name	\032
 options.packs.guardian.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.guardian.core.enabled	name	Disable Guardian
@@ -26813,7 +26817,7 @@ options.packs.guardian.core.healthstone_health	name	Healthstone: once health is 
 options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
 options.packs.guardian.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
 options.packs.guardian.core.maul_min_rage	desc	Maul is used only with at least this much rage.
-options.packs.guardian.core.maul_min_rage	name	Maul minimum rage
+options.packs.guardian.core.maul_min_rage	name	Maul Minimum Rage
 options.packs.guardian.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.guardian.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.guardian.core.package	name	Priority
@@ -26825,17 +26829,17 @@ options.packs.guardian.core.potion	values.default	|T967533:0|t |cFFFFD100Default
 options.packs.guardian.core.prefHeader	name	|W|T132276:0::::64:64:4:60:4:60|t Guardian|w Preferences
 options.packs.guardian.core.prefSpacer	name	\032
 options.packs.guardian.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
-options.packs.guardian.core.rip_min_fight_left	name	Rip minimum time to die
+options.packs.guardian.core.rip_min_fight_left	name	Rip Minimum Time to Die
 options.packs.guardian.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
-options.packs.guardian.core.rip_preferred_cp	name	Rip combo points with 0 or 2 points in Blood Frenzy
+options.packs.guardian.core.rip_preferred_cp	name	Rip Combo Points (Blood Frenzy 0 or 2)
 options.packs.guardian.core.rip_target_cp	desc	The combo points Rip is applied with.
-options.packs.guardian.core.rip_target_cp	name	Rip combo points
+options.packs.guardian.core.rip_target_cp	name	Rip Combo Points
 options.packs.guardian.core.shifting_power_energy	desc	Shifting Power is used at or below this energy.
-options.packs.guardian.core.shifting_power_energy	name	Shifting Power energy
+options.packs.guardian.core.shifting_power_energy	name	Shifting Power Energy
 options.packs.guardian.core.short_fight_length	desc	A fight this long or shorter counts as a short fight.
-options.packs.guardian.core.short_fight_length	name	Short fight length
+options.packs.guardian.core.short_fight_length	name	Length Limit
 options.packs.guardian.core.short_fight_rip_remains	desc	In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.
-options.packs.guardian.core.short_fight_rip_remains	name	Short fight: minimum Rip time left
+options.packs.guardian.core.short_fight_rip_remains	name	Minimum Rip Time
 options.packs.guardian.performance	name	Performance
 options.packs.guardian.performance.forecastHeader	name	Forecast
 options.packs.guardian.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -28577,7 +28581,7 @@ options.packs.retribution.core.activate	desc	Recommend for Retribution from now 
 options.packs.retribution.core.activate	name	Activate Retribution
 options.packs.retribution.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.retribution.core.assigned_aura	desc	The aura you turn on before the pull.
-options.packs.retribution.core.assigned_aura	name	Aura
+options.packs.retribution.core.assigned_aura	name	Assigned Aura
 options.packs.retribution.core.assigned_aura	values.concentration	Concentration Aura
 options.packs.retribution.core.assigned_aura	values.devotion	Devotion Aura
 options.packs.retribution.core.assigned_aura	values.fire_resistance	Fire Resistance Aura
@@ -28585,13 +28589,13 @@ options.packs.retribution.core.assigned_aura	values.frost_resistance	Frost Resis
 options.packs.retribution.core.assigned_aura	values.retribution	Retribution Aura
 options.packs.retribution.core.assigned_aura	values.shadow_resistance	Shadow Resistance Aura
 options.packs.retribution.core.assigned_judgement	desc	The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
-options.packs.retribution.core.assigned_judgement	name	Assigned judgement
+options.packs.retribution.core.assigned_judgement	name	Assigned Judgement
 options.packs.retribution.core.assigned_judgement	values.crusader	Seal of the Crusader
 options.packs.retribution.core.assigned_judgement	values.light	Seal of Light
 options.packs.retribution.core.assigned_judgement	values.none	None
 options.packs.retribution.core.assigned_judgement	values.wisdom	Seal of Wisdom
 options.packs.retribution.core.delay_major_cds	desc	Holds your major cooldowns until this many seconds into the fight.
-options.packs.retribution.core.delay_major_cds	name	Delay major cooldowns
+options.packs.retribution.core.delay_major_cds	name	Delay Major Cooldowns
 options.packs.retribution.core.disableSpacer	name	\032
 options.packs.retribution.core.divine_shield_health	desc	The priority shows Spell 642 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.retribution.core.divine_shield_health	name	Spell 642: once health is under (%)
@@ -30552,7 +30556,7 @@ options.packs.survival.core.potion	values.default	|T967533:0|t |cFFFFD100Default
 options.packs.survival.core.prefHeader	name	|W|T132215:0::::64:64:4:60:4:60|t Survival|w Preferences
 options.packs.survival.core.prefSpacer	name	\032
 options.packs.survival.core.rapid_fire_at_pull	desc	Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight.
-options.packs.survival.core.rapid_fire_at_pull	name	Rapid Fire at the pull
+options.packs.survival.core.rapid_fire_at_pull	name	Rapid Fire at the Pull
 options.packs.survival.core.survivalSection4	name	Rotation
 options.packs.survival.core.survivalSection9	name	Opener
 options.packs.survival.core.survivalSectionText4	name	Which shots the priority recommends.

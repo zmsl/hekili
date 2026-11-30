@@ -4,6 +4,9 @@
 -- the pin's (presets.ts:133-138: Sunder Help, Overpower on), today's play. Protection has neither group.
 -- The older switches (Recklessness, Stance Dance, Rend Weave) stay hand-registered in Warrior.lua (rule 3).
 return {
+    sections = {
+        rotation = { name = "Rotation", desc = "Which abilities the priority recommends." },
+    },
     settings = {
         {
             key = "sunder_armor",
@@ -11,6 +14,7 @@ return {
             labels = { none = "None", help = "Help", maintain = "Maintain" },
             shows = { ["Sunder Armor"] = { "help", "maintain" }, ["Sunder Armor: Refresh"] = { "maintain" } },
             spell = "sunder_armor",
+            section = "rotation",
             name = "Sunder Armor",
             desc = "None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out.",
         },
@@ -18,6 +22,7 @@ return {
             key = "overpower_weaving",
             shows = { ["Overpower Weaving"] = true },
             spell = "overpower",
+            section = "rotation",
             name = "Overpower Weaving",
             desc = "Swaps to Battle Stance for Overpower when it becomes usable, then back to Berserker Stance.",
         },

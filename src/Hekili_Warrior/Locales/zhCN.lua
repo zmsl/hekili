@@ -25,6 +25,8 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。"
 L["Rend Weave"] = "穿插撕裂"
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = "切换到战斗姿态，在斩杀阶段之外为单个目标保持撕裂，然后切回狂暴姿态。"
+L["Rotation"] = "循环"
+L["Which abilities the priority recommends."] = "优先级推荐哪些技能。"
 L["Sunder Armor"] = "破甲攻击"
 L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."] = "无：从不使用破甲攻击。协助：在单个目标上将破甲攻击叠到5层。维持：还会在其结束前刷新。"
 L["None"] = "无"

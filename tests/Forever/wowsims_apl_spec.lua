@@ -574,6 +574,7 @@ describe("the wowsims APL translator", function()
     end)
 
     it("guards each candidate of a choice by its own aura only (rules 1 and 27)", function()
+        -- luacheck: read globals applyBuff removeBuff
         local r = {
             choices = {
                 { key = "judge", values = { "red", "blue" }, casts = { Judge = { red = 1100, blue = 1200 } } },

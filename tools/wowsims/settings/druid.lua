@@ -41,7 +41,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Rip combo points",
+            name = "Rip Combo Points",
             desc = "The combo points Rip is applied with.",
         },
         {
@@ -54,7 +54,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Rip combo points with 0 or 2 points in Blood Frenzy",
+            name = "Rip Combo Points (Blood Frenzy 0 or 2)",
             desc = "The combo points Rip waits for when Blood Frenzy has 0 or 2 points.",
         },
         {
@@ -67,7 +67,7 @@ return {
             min = 1,
             max = 60,
             step = 1,
-            name = "Rip minimum time to die",
+            name = "Rip Minimum Time to Die",
             desc = "No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.",
         },
         {
@@ -80,7 +80,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite minimum combo points",
+            name = "Ferocious Bite Minimum Combo Points",
             desc = "The combo points Ferocious Bite needs without Blood Frenzy.",
         },
         {
@@ -93,7 +93,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite minimum combo points with Blood Frenzy",
+            name = "Ferocious Bite Combo Points (Frenzy)",
             desc = "The combo points Ferocious Bite needs with Blood Frenzy.",
         },
         {
@@ -106,7 +106,7 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Ferocious Bite minimum Rip time left",
+            name = "Ferocious Bite Minimum Rip Time",
             desc = "The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.",
         },
         {
@@ -119,7 +119,7 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Ferocious Bite minimum Rip time left with Blood Frenzy",
+            name = "Ferocious Bite Rip Time (Frenzy)",
             desc = "The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.",
         },
         {
@@ -132,7 +132,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Ferocious Bite combo points at the end of the fight",
+            name = "Ferocious Bite Fight-End Combo Points",
             desc = "The combo points of the last Ferocious Bite before the target dies.",
         },
         {
@@ -145,7 +145,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite energy",
+            name = "Ferocious Bite Energy",
             desc = "The energy pooled before a Ferocious Bite.",
         },
         {
@@ -158,7 +158,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite energy, reduced",
+            name = "Ferocious Bite Reduced Energy",
             desc = "The lower energy pooled before a Ferocious Bite at 5 combo points.",
         },
         {
@@ -171,7 +171,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Ferocious Bite energy with Clearcasting",
+            name = "Ferocious Bite Clearcasting Energy",
             desc = "The energy pooled before a Ferocious Bite while Clearcasting is up.",
         },
         {
@@ -183,7 +183,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Builder energy",
+            name = "Builder Energy",
             desc = "The energy at which a builder that costs energy is used once combo points are pooled.",
         },
         {
@@ -195,7 +195,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Pooling combo points",
+            name = "Pooling Combo Points",
             desc = "Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.",
         },
         {
@@ -207,7 +207,7 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Pooling combo points with 2 points in Blood Frenzy",
+            name = "Pooling Combo Points (Blood Frenzy)",
             desc = "The same with 2 points in Blood Frenzy.",
         },
         {
@@ -220,7 +220,7 @@ return {
             min = 1,
             max = 20,
             step = 1,
-            name = "Short fight: minimum Rip time left",
+            name = "Minimum Rip Time",
             desc = "In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.",
         },
         {
@@ -232,7 +232,7 @@ return {
             min = 1,
             max = 300,
             step = 1,
-            name = "Short fight length",
+            name = "Length Limit",
             desc = "A fight this long or shorter counts as a short fight.",
         },
         {
@@ -245,7 +245,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Shifting Power energy",
+            name = "Shifting Power Energy",
             desc = "Shifting Power is used at or below this energy.",
         },
         {
@@ -258,7 +258,7 @@ return {
             min = 1,
             max = 100,
             step = 1,
-            name = "Maul minimum rage",
+            name = "Maul Minimum Rage",
             desc = "Maul is used only with at least this much rage.",
         },
     },

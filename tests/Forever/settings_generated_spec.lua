@@ -106,6 +106,18 @@ describe("the wowsims settings generator", function()
             for _, st in ipairs(d.settings) do
                 text(st.key, st.name)
                 text(st.key, st.desc)
+                -- (owner 2026-11-30) a label is a short noun phrase (no sentence, no colon); the tooltip says what it does
+                if #(st.name or "") == 0 or #st.name > 40 or st.name:find(":", 1, true) or st.name:find("%.$") then
+                    hits[#hits + 1] = st.key .. ": label " .. tostring(st.name) .. " is not a short name"
+                end
+                if #(st.desc or "") < 10 then
+                    hits[#hits + 1] = st.key .. ": no tooltip"
+                end
+                -- (owner 2026-11-30) every card has a title: each setting sits in a declared, titled section
+                local sec = st.section and (d.sections or {})[st.section]
+                if not (sec and sec.name and sec.name ~= "") then
+                    hits[#hits + 1] = st.key .. ": no titled section"
+                end
                 text(st.key, st.unit)
                 if st.spell then
                     ability(st.key, st.spell)
@@ -115,6 +127,15 @@ describe("the wowsims settings generator", function()
                 end
                 for _, v in pairs(st.labels or {}) do
                     text(st.key, v)
+                end
+            end
+            -- each section title is translated in every locale the class ships
+            for _, loc in ipairs({ "deDE", "esES", "frFR", "itIT", "zhCN" }) do
+                local lf = slurp("src/Hekili_" .. C .. "/Locales/" .. loc .. ".lua")
+                for id, sec in pairs(d.sections or {}) do
+                    if not lf:find('\nL%["' .. sec.name:gsub("%p", "%%%0") .. '"%] = "') then
+                        hits[#hits + 1] = loc .. ": section " .. id .. " title not translated"
+                    end
                 end
             end
             table.sort(hits)

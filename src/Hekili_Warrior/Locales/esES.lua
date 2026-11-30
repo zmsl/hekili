@@ -26,6 +26,8 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Recomienda Temeridad cuando aún cabe otro uso en el combate o el combate está a punto de terminar, y alinea con ella tus reutilizaciones raciales y de abalorios."
 L["Rend Weave"] = "Intercalar Desgarrar"
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = "Cambia a Actitud de batalla para mantener Desgarrar en un solo objetivo fuera del rango de ejecución y vuelve a Actitud rabiosa."
+L["Rotation"] = "Rotación"
+L["Which abilities the priority recommends."] = "Qué habilidades recomienda la prioridad."
 L["Sunder Armor"] = "Hender armadura"
 L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."] = "Ninguno: nunca usa Hender armadura. Ayudar: acumula Hender armadura hasta 5 en un solo objetivo. Mantener: además lo renueva antes de que expire."
 L["None"] = "Ninguno"

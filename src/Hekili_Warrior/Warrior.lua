@@ -2307,6 +2307,9 @@ spec:RegisterSetting("wowsims_rend_weave", true, {
 
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warrior.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
+}
 spec:RegisterSetting("sunder_armor", "help", {
     type = "select",
     name = L["Sunder Armor"],
@@ -2314,6 +2317,7 @@ spec:RegisterSetting("sunder_armor", "help", {
     values = { none = L["None"], help = L["Help"], maintain = L["Maintain"] },
     sorting = { "none", "help", "maintain" },
     width = "full",
+    section = SETTINGS_SECTIONS.rotation,
     spell = "sunder_armor",
 }, "fury", "arms")
 spec:RegisterSetting("overpower_weaving", true, {
@@ -2321,6 +2325,7 @@ spec:RegisterSetting("overpower_weaving", true, {
     name = L["Overpower Weaving"],
     desc = L["Swaps to Battle Stance for Overpower when it becomes usable, then back to Berserker Stance."],
     width = "full",
+    section = SETTINGS_SECTIONS.rotation,
     spell = "overpower",
 }, "fury")
 -- END generated settings

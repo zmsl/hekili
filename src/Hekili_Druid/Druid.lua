@@ -2426,7 +2426,7 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
-    name = L["Rip combo points"],
+    name = L["Rip Combo Points"],
     desc = L["The combo points Rip is applied with."],
     min = 1,
     max = 5,
@@ -2439,7 +2439,7 @@ spec:RegisterSetting("rip_target_cp", 4, {
 }, "feral")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["Rip combo points with 0 or 2 points in Blood Frenzy"],
+    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
     desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
     min = 1,
     max = 5,
@@ -2452,7 +2452,7 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
 }, "feral")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
-    name = L["Rip minimum time to die"],
+    name = L["Rip Minimum Time to Die"],
     desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
     min = 1,
     max = 60,
@@ -2465,7 +2465,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
 }, "feral")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite minimum combo points"],
+    name = L["Ferocious Bite Minimum Combo Points"],
     desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2478,7 +2478,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
 }, "feral")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
-    name = L["Ferocious Bite minimum combo points with Blood Frenzy"],
+    name = L["Ferocious Bite Combo Points (Frenzy)"],
     desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2491,7 +2491,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
-    name = L["Ferocious Bite minimum Rip time left"],
+    name = L["Ferocious Bite Minimum Rip Time"],
     desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
     min = 1,
     max = 20,
@@ -2504,7 +2504,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
-    name = L["Ferocious Bite minimum Rip time left with Blood Frenzy"],
+    name = L["Ferocious Bite Rip Time (Frenzy)"],
     desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
     min = 1,
     max = 20,
@@ -2517,7 +2517,7 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
 }, "feral")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite combo points at the end of the fight"],
+    name = L["Ferocious Bite Fight-End Combo Points"],
     desc = L["The combo points of the last Ferocious Bite before the target dies."],
     min = 1,
     max = 5,
@@ -2530,7 +2530,7 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
 }, "feral")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
-    name = L["Ferocious Bite energy"],
+    name = L["Ferocious Bite Energy"],
     desc = L["The energy pooled before a Ferocious Bite."],
     min = 1,
     max = 100,
@@ -2543,7 +2543,7 @@ spec:RegisterSetting("bite_energy", 75, {
 }, "feral")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
-    name = L["Ferocious Bite energy, reduced"],
+    name = L["Ferocious Bite Reduced Energy"],
     desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
     min = 1,
     max = 100,
@@ -2556,7 +2556,7 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
 }, "feral")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
-    name = L["Ferocious Bite energy with Clearcasting"],
+    name = L["Ferocious Bite Clearcasting Energy"],
     desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
     min = 1,
     max = 100,
@@ -2569,7 +2569,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
 }, "feral")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
-    name = L["Builder energy"],
+    name = L["Builder Energy"],
     desc = L["The energy at which a builder that costs energy is used once combo points are pooled."],
     min = 1,
     max = 100,
@@ -2581,7 +2581,7 @@ spec:RegisterSetting("builder_energy", 60, {
 }, "feral")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
-    name = L["Pooling combo points"],
+    name = L["Pooling Combo Points"],
     desc = L["Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy."],
     min = 1,
     max = 5,
@@ -2593,7 +2593,7 @@ spec:RegisterSetting("builder_pool_cp", 4, {
 }, "feral")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling combo points with 2 points in Blood Frenzy"],
+    name = L["Pooling Combo Points (Blood Frenzy)"],
     desc = L["The same with 2 points in Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2605,7 +2605,7 @@ spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
 }, "feral")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
-    name = L["Short fight: minimum Rip time left"],
+    name = L["Minimum Rip Time"],
     desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
     min = 1,
     max = 20,
@@ -2618,7 +2618,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
 }, "feral")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
-    name = L["Short fight length"],
+    name = L["Length Limit"],
     desc = L["A fight this long or shorter counts as a short fight."],
     min = 1,
     max = 300,
@@ -2630,7 +2630,7 @@ spec:RegisterSetting("short_fight_length", 60, {
 }, "feral")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
-    name = L["Shifting Power energy"],
+    name = L["Shifting Power Energy"],
     desc = L["Shifting Power is used at or below this energy."],
     min = 1,
     max = 100,
@@ -2643,7 +2643,7 @@ spec:RegisterSetting("shifting_power_energy", 53, {
 }, "feral")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
-    name = L["Maul minimum rage"],
+    name = L["Maul Minimum Rage"],
     desc = L["Maul is used only with at least this much rage."],
     min = 1,
     max = 100,
@@ -2656,7 +2656,7 @@ spec:RegisterSetting("maul_min_rage", 20, {
 }, "guardian")
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
-    name = L["Rip combo points"],
+    name = L["Rip Combo Points"],
     desc = L["The combo points Rip is applied with."],
     min = 1,
     max = 5,
@@ -2669,7 +2669,7 @@ spec:RegisterSetting("rip_target_cp", 4, {
 }, "guardian")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["Rip combo points with 0 or 2 points in Blood Frenzy"],
+    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
     desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
     min = 1,
     max = 5,
@@ -2682,7 +2682,7 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
 }, "guardian")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
-    name = L["Rip minimum time to die"],
+    name = L["Rip Minimum Time to Die"],
     desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
     min = 1,
     max = 60,
@@ -2695,7 +2695,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
 }, "guardian")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite minimum combo points"],
+    name = L["Ferocious Bite Minimum Combo Points"],
     desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2708,7 +2708,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
 }, "guardian")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
-    name = L["Ferocious Bite minimum combo points with Blood Frenzy"],
+    name = L["Ferocious Bite Combo Points (Frenzy)"],
     desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2721,7 +2721,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
-    name = L["Ferocious Bite minimum Rip time left"],
+    name = L["Ferocious Bite Minimum Rip Time"],
     desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
     min = 1,
     max = 20,
@@ -2734,7 +2734,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
-    name = L["Ferocious Bite minimum Rip time left with Blood Frenzy"],
+    name = L["Ferocious Bite Rip Time (Frenzy)"],
     desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
     min = 1,
     max = 20,
@@ -2747,7 +2747,7 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
 }, "guardian")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite combo points at the end of the fight"],
+    name = L["Ferocious Bite Fight-End Combo Points"],
     desc = L["The combo points of the last Ferocious Bite before the target dies."],
     min = 1,
     max = 5,
@@ -2760,7 +2760,7 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
 }, "guardian")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
-    name = L["Ferocious Bite energy"],
+    name = L["Ferocious Bite Energy"],
     desc = L["The energy pooled before a Ferocious Bite."],
     min = 1,
     max = 100,
@@ -2773,7 +2773,7 @@ spec:RegisterSetting("bite_energy", 75, {
 }, "guardian")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
-    name = L["Ferocious Bite energy, reduced"],
+    name = L["Ferocious Bite Reduced Energy"],
     desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
     min = 1,
     max = 100,
@@ -2786,7 +2786,7 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
 }, "guardian")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
-    name = L["Ferocious Bite energy with Clearcasting"],
+    name = L["Ferocious Bite Clearcasting Energy"],
     desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
     min = 1,
     max = 100,
@@ -2799,7 +2799,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
 }, "guardian")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
-    name = L["Builder energy"],
+    name = L["Builder Energy"],
     desc = L["The energy at which a builder that costs energy is used once combo points are pooled."],
     min = 1,
     max = 100,
@@ -2811,7 +2811,7 @@ spec:RegisterSetting("builder_energy", 60, {
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
-    name = L["Pooling combo points"],
+    name = L["Pooling Combo Points"],
     desc = L["Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy."],
     min = 1,
     max = 5,
@@ -2823,7 +2823,7 @@ spec:RegisterSetting("builder_pool_cp", 4, {
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling combo points with 2 points in Blood Frenzy"],
+    name = L["Pooling Combo Points (Blood Frenzy)"],
     desc = L["The same with 2 points in Blood Frenzy."],
     min = 1,
     max = 5,
@@ -2835,7 +2835,7 @@ spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
 }, "guardian")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
-    name = L["Short fight: minimum Rip time left"],
+    name = L["Minimum Rip Time"],
     desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
     min = 1,
     max = 20,
@@ -2848,7 +2848,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
 }, "guardian")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
-    name = L["Short fight length"],
+    name = L["Length Limit"],
     desc = L["A fight this long or shorter counts as a short fight."],
     min = 1,
     max = 300,
@@ -2860,7 +2860,7 @@ spec:RegisterSetting("short_fight_length", 60, {
 }, "guardian")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
-    name = L["Shifting Power energy"],
+    name = L["Shifting Power Energy"],
     desc = L["Shifting Power is used at or below this energy."],
     min = 1,
     max = 100,
@@ -2873,7 +2873,7 @@ spec:RegisterSetting("shifting_power_energy", 53, {
 }, "guardian")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
-    name = L["Maul minimum rage"],
+    name = L["Maul Minimum Rage"],
     desc = L["Maul is used only with at least this much rage."],
     min = 1,
     max = 100,

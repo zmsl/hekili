@@ -25,6 +25,8 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Empfiehlt Tollkühnheit, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf."
 L["Rend Weave"] = "Verwunden einflechten"
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = "Wechselt in die Kampfhaltung, um Verwunden auf einem einzelnen Ziel außerhalb des Hinrichtungsbereichs zu halten, dann zurück in die Berserkerhaltung."
+L["Rotation"] = "Rotation"
+L["Which abilities the priority recommends."] = "Welche Fähigkeiten die Priorität empfiehlt."
 L["Sunder Armor"] = "Rüstung zerreißen"
 L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."] = "Keine: nutzt Rüstung zerreißen nie. Helfen: stapelt Rüstung zerreißen auf einem einzelnen Ziel auf 5. Aufrechterhalten: erneuert es außerdem, bevor es ausläuft."
 L["None"] = "Keine"

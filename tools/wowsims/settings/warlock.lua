@@ -17,7 +17,7 @@ return {
             min = 1,
             max = 120,
             step = 1,
-            name = "Bane of Doom minimum time to die",
+            name = "Bane of Doom Minimum Time to Die",
             desc = "Bane of Doom is cast only on a target with at least this long left to live.",
         },
     },

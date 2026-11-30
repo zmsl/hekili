@@ -26,7 +26,7 @@ end
 -- L["No Curse"] = ""
 L["Rotation"] = "Rotazione"
 L["When the priority recommends its spells."] = "Quando la priorità raccomanda i suoi incantesimi."
-L["Bane of Doom minimum time to die"] = "Bane of Doom: tempo minimo alla morte"
+L["Bane of Doom Minimum Time to Die"] = "Bane of Doom tempo minimo alla morte"
 L["Bane of Doom is cast only on a target with at least this long left to live."] = "Bane of Doom si lancia solo su un bersaglio che abbia ancora almeno questo da vivere."
 L["seconds"] = "secondi"
 -- L["Affliction (wowsims.com)"] = ""
@@ -34,3 +34,6 @@ L["seconds"] = "secondi"
 -- L["Destruction (wowsims.com)"] = ""
 -- L["SM Ruin (wowsims.com)"] = ""
 -- L["Shadow Brand (wowsims.com)"] = ""
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Bane of Doom minimum time to die"] = "Bane of Doom: tempo minimo alla morte"

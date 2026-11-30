@@ -22,7 +22,7 @@ return {
             min = 0,
             max = 60,
             step = 1,
-            name = "Delay major cooldowns",
+            name = "Delay Major Cooldowns",
             desc = "Holds your major cooldowns until this many seconds into the fight.",
         },
         {
@@ -39,7 +39,7 @@ return {
             reads = { ["Has assigned judgement"] = { "crusader", "light", "wisdom" } },
             casts = { ["Cast assigned judgement"] = { crusader = 20308, light = 20349, wisdom = 20357 } },
             section = "pull",
-            name = "Assigned judgement",
+            name = "Assigned Judgement",
             desc = "The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.",
         },
         {
@@ -79,7 +79,7 @@ return {
                 },
             },
             section = "pull",
-            name = "Aura",
+            name = "Assigned Aura",
             desc = "The aura you turn on before the pull.",
         },
         {

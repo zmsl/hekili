@@ -54,7 +54,7 @@ return {
             var = "Rapid Fire at the pull",
             section = "opener",
             spell = "rapid_fire",
-            name = "Rapid Fire at the pull",
+            name = "Rapid Fire at the Pull",
             desc = "Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight.",
         },
     },

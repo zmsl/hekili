@@ -1570,7 +1570,7 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("doom_tick", 60, {
     type = "range",
-    name = L["Bane of Doom minimum time to die"],
+    name = L["Bane of Doom Minimum Time to Die"],
     desc = L["Bane of Doom is cast only on a target with at least this long left to live."],
     min = 1,
     max = 120,

@@ -25,6 +25,8 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Recommande Témérité quand une autre utilisation tient encore dans le combat ou que le combat va finir, et y aligne vos temps de recharge raciaux et de bijoux."
 L["Rend Weave"] = "Intercaler Pourfendre"
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = "Passe en Posture de combat pour maintenir Pourfendre sur une seule cible hors de la phase d'exécution, puis revient en Posture berserker."
+L["Rotation"] = "Rotation"
+L["Which abilities the priority recommends."] = "Les techniques que la priorité recommande."
 L["Sunder Armor"] = "Fracasser armure"
 L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."] = "Aucun : n'utilise jamais Fracasser armure. Aider : cumule Fracasser armure jusqu'à 5 sur une seule cible. Maintenir : le renouvelle aussi avant qu'il n'expire."
 L["None"] = "Aucun"

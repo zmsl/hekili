@@ -1461,7 +1461,7 @@ spec:RegisterSetting("use_arcane_shot", true, {
 }, "survival", "beast_mastery", "marksmanship")
 spec:RegisterSetting("rapid_fire_at_pull", false, {
     type = "toggle",
-    name = L["Rapid Fire at the pull"],
+    name = L["Rapid Fire at the Pull"],
     desc = L["Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight."],
     width = "full",
     section = SETTINGS_SECTIONS.opener,

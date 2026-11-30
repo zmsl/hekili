@@ -16,6 +16,8 @@ L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Ren
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = true
 L["Rend Weave"] = true
 L["Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance."] = true
+L["Rotation"] = true
+L["Which abilities the priority recommends."] = true
 L["Sunder Armor"] = true
 L["None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out."] = true
 L["None"] = true
