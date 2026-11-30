@@ -116,7 +116,7 @@ return {
     ["target.ttd_known"] = {
         type = "boolean",
         meaning = "Whether the target's time to die is known",
-        forever = "True only while target.time_to_die reads a real estimate; on a line checked for a target swap it reads as fight_remains_known with several enemies, false with one",
+        forever = "True only while target.time_to_die reads a real estimate; on a line checked for a target swap it reads as fight_remains_known",
         example = "target.ttd_known&target.time_to_die>120",
     },
     ["target.time_to_pct_<N>"] = {

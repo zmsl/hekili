@@ -501,7 +501,8 @@ describe("time to die with more than one enemy (lane B8)", function()
     end)
 
     -- X2 review M4: on a line checked for a target swap, target.time_to_die is the fight's (raid_event.adds.remains), so
-    -- ttd_known answers as fight_remains_known, and false with one enemy (the adds' time is 0, not an estimate)
+    -- ttd_known answers as fight_remains_known; the one-enemy case pins the term's `active_enemies > 1` (in play a
+    -- swap is never set up with one enemy: cycle_enemies is 1)
     it("X2: target.ttd_known on a cycling line reads the fight's known term", function()
         local H = boot()
         local st = H.Hekili.State
@@ -519,7 +520,7 @@ describe("time to die with more than one enemy (lane B8)", function()
             return r
         end
         assert.are.same({ true, false }, { known(3, false), known(3, true) }) -- several: the fight's time unknown
-        assert.are.same({ true, false }, { known(1, false), known(1, true) }) -- one: no adds
+        assert.are.same({ true, false }, { known(1, false), known(1, true) }) -- one: the guard term
         assert.is_true(known(3, true, 40)) -- several, the fight's time known (as X5 would read it)
     end)
 
