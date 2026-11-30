@@ -73,7 +73,7 @@ ns.commonSettings = {}
 -- threshold is common to the spec's priorities too (Spec.lua RegisterSetting: except a talent's off its tree). A table
 -- key, private to the core (a pack cannot write it); a pack's copy of the option carries it.
 ns.COMMON_OPTION = {}
--- [option] = function() return its settings card label end: a shorter name than the option's own (ns.HealthOption)
+-- [an option's name function] = function() return its settings card label end: shorter than the name (ns.HealthOption)
 ns.shortNames = setmetatable({}, { __mode = "k" })
 
 --- (L1808) A spec setting every pack may read (a line the translator emits in every pack: the Healthstone's): kept
@@ -130,7 +130,9 @@ function ns.HealthOption(ability, qualifier)
                 .. L["Hekili reads your health in whole percents, and only while the game shows it in combat."]
         end,
     }
-    ns.shortNames[option] = short -- not a key of the option: AceConfigRegistry refuses unknown ones
+    -- keyed by its name function, which every copy of the option shares (the kit's per-spec copies, a pack's section
+    -- copy); not a key of the option: AceConfigRegistry refuses unknown ones
+    ns.shortNames[option.name] = short
     return option
 end
 

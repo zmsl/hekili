@@ -445,9 +445,9 @@ function Container:DrawBox(w, h)
         local f = self.backdropFrame
         if not f then
             f = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
-            f:SetFrameLevel(max(0, (self.frame:GetFrameLevel() or 1) - 1))
             self.backdropFrame = f
         end
+        f:SetFrameLevel(max(0, (self.frame:GetFrameLevel() or 1) - 1)) -- every pass: a pooled card is reparented
         if f.kitBackdrop ~= bd then
             f:SetBackdrop(bd.backdrop)
             f:SetBackdropColor(bd.color[1], bd.color[2], bd.color[3], bd.color[4])

@@ -289,6 +289,7 @@ register("HekiliKitButton", function()
             b:SetCallback("OnLeave", function()
                 self:Fire("OnLeave")
             end)
+            self.wrapWas = b.text:GetWordWrap() -- the pooled stock button's own, given back on release
             b.text:SetWordWrap(true) -- narrower than its text (the narrowest window): two lines, never "..."
             self:AddChild(b)
             self.button = b
@@ -296,7 +297,7 @@ register("HekiliKitButton", function()
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.button.text:SetWordWrap(false) -- pooled: AceConfigDialog's own buttons stay stock
+            self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
             self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
         end,
         SetText = function(self, text)

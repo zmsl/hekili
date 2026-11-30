@@ -168,8 +168,12 @@ local function showAdvanced(page)
     for _, w in ipairs(page.adv) do
         K.SetHidden(w, not page.ctx.advanced)
     end
-    page:ResumeLayout()
-    K.RequestLayout(page)
+    page:Refresh() -- each card's reset follows what shows; it lays out once
+end
+
+-- a field the card's reset takes: changed, and shown (an advanced one only with the switch on)
+local function resettable(page, f)
+    return f.changed ~= nil and (page.ctx.advanced or not f.advanced)
 end
 
 local ACTIONS = {
@@ -227,7 +231,7 @@ local BUILD = {
         reset:SetCallback("OnClick", function()
             local keys = {} -- the changed fields only: an untouched one keeps its unset value
             for _, f in ipairs(n.children) do
-                if f.changed then
+                if resettable(page, f) then
                     keys[#keys + 1] = f.key
                 end
             end
@@ -359,7 +363,7 @@ local function refresh(page)
     for _, c in ipairs(page.cards) do
         local changed = false
         for _, f in ipairs(c.node.children) do -- a divider is never changed
-            changed = changed or f.changed ~= nil
+            changed = changed or resettable(page, f)
         end
         c.node.changed = changed
         c.reset:SetDisabled(not changed)

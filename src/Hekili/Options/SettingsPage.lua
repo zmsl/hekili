@@ -85,7 +85,7 @@ function P.Collect(entries, ctx)
             type = kind,
             -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form)
             label = P.Mark(
-                call(ns.shortNames and ns.shortNames[o] or o.name) or e.name,
+                call(ns.shortNames and ns.shortNames[o.name] or o.name) or e.name,
                 P.AbilityOf(e.name, ctx.abilities)
             ),
             tooltip = call(o.desc),
@@ -202,7 +202,8 @@ function P.Bind(cards, store, ctx)
         for _, f in ipairs(c.fields) do
             if f.type ~= "divider" then
                 P.BindField(f, store, ctx)
-                c.changed = c.changed or f.changed ~= nil
+                -- a hidden advanced field (the switch off) is not the card's to reset
+                c.changed = c.changed or (f.changed ~= nil and (ctx.advanced or not f.advanced))
             end
         end
     end

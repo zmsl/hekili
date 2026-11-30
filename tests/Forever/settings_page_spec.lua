@@ -100,7 +100,7 @@ end
 
 local function entries()
     local e = rawEntries()
-    SHORT[e[3].info] = function() -- barkskin_cat_health: the card's label, its title says the form
+    SHORT[e[3].info.name] = function() -- barkskin_cat_health: the card's label, its title says the form
         return "Barkskin Threshold"
     end
     return e

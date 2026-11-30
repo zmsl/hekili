@@ -26,7 +26,10 @@ describe("every setting's label", function()
                     for _, e in ipairs(type(spec) == "table" and spec.settings or {}) do
                         n = n + 1
                         local o = e.info
-                        local short = H.ns.shortNames[o]
+                        local short = H.ns.shortNames[o.name]
+                        if e.common and not short then -- a health threshold (common: ns.HealthOption) lost its short name
+                            bad[#bad + 1] = ("%s %s %s: no short name"):format(token, tostring(id), e.name)
+                        end
                         for _, label in ipairs({ call(o.name), short and short() or nil }) do
                             if type(label) ~= "string" or #label > MAX or label:find(":", 1, true) then
                                 bad[#bad + 1] = ("%s %s %s: %q"):format(token, tostring(id), e.name, tostring(label))

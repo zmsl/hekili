@@ -145,6 +145,16 @@ describe("Feral's settings page (headless)", function()
         )
         assert.are.equal("communities-icon-searchmagnifyingglass", left.children[2].atlas) -- the old spyglass
         assert.is_nil(page.style.maxWidth) -- the cards fill the window (owner 11-30)
+        -- the card's short names on the real registrations (ns.shortNames found them): no form, no brackets
+        local cat, bear = field(page, "barkskin_cat_health"), field(page, "barkskin_health")
+        assert.are.equal(cat.rawLabel, bear.rawLabel)
+        assert.is_nil(cat.rawLabel:find("(", 1, true))
+        assert.is_truthy(cat.rawLabel:find("Threshold", 1, true))
+        for _, k in ipairs({ "healthstone_health", "healing_potion_health" }) do
+            local l = field(page, k).rawLabel
+            assert.is_nil(l:find("[", 1, true), l)
+            assert.is_truthy(l:find("Threshold", 1, true), l)
+        end
         local r = page.cards[1].reset
         assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { r.type, r.atlas }) -- the old pages' reload icon
         assert.are.equal("Reset Consumables to defaults", page.cards[1].tip)
@@ -371,6 +381,20 @@ describe("Feral's settings page (headless)", function()
         assert.is_true(fine.kitHidden and deepCard.kitHidden)
         assert.are.equal(h, page.frame.height)
         page.Relayout = relayout
+        -- a hidden advanced change is not the card's to reset: Reset neither lights for it nor writes it
+        local card
+        for _, c in ipairs(page.cards) do
+            if c.node.id == own.kitId or c.node.children[1] and c.node.children[1].key == "behind" then
+                card = c
+            end
+        end
+        adv:Fire("OnValueChanged", true)
+        fine:Fire("OnValueChanged", 5)
+        assert.is_false(card.reset.disabled)
+        adv:Fire("OnValueChanged", false)
+        assert.is_true(card.reset.disabled)
+        card.reset:Fire("OnClick")
+        assert.are.equal(5, page.store.get("kit_fix_fine"))
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)
