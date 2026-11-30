@@ -73,6 +73,8 @@ ns.commonSettings = {}
 -- threshold is common to the spec's priorities too (Spec.lua RegisterSetting: except a talent's off its tree). A table
 -- key, private to the core (a pack cannot write it); a pack's copy of the option carries it.
 ns.COMMON_OPTION = {}
+-- [option] = function() return its settings card label end: a shorter name than the option's own (ns.HealthOption)
+ns.shortNames = setmetatable({}, { __mode = "k" })
 
 --- (L1808) A spec setting every pack may read (a line the translator emits in every pack: the Healthstone's): kept
 --- here and registered on each of the class's specs, as the kit's own RegisterSetting with no spec list.
@@ -94,13 +96,12 @@ function ns.HealthOption(ability, qualifier)
         local a = Hekili.Class.abilities[key]
         return a and a.name or key
     end
-    local function label()
-        if qualifier then
-            return string.format("%s (%s)", named(ability), named(qualifier))
-        end
-        return named(ability)
+    -- (owner 11-30) a short noun phrase; the tooltip says what and when. `name` keeps the form where one list can show
+    -- two of them (the old AceConfig page, /hekili set); `shortName` is the settings card's, whose title says the form.
+    local function short()
+        return string.format(L["%s Threshold"], named(ability))
     end
-    return {
+    local option = {
         [ns.COMMON_OPTION] = true,
         type = "range",
         min = 1,
@@ -108,15 +109,29 @@ function ns.HealthOption(ability, qualifier)
         step = 1,
         width = "full",
         name = function()
-            return string.format(L["%s: once health is under (%%)"], label())
+            if qualifier then
+                return string.format(L["%s Threshold (%s)"], named(ability), named(qualifier))
+            end
+            return short()
         end,
         desc = function()
-            return string.format(
-                L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."],
-                label()
-            )
+            local what = qualifier
+                    and string.format(
+                        L["Recommend %s in the Defensives display when your health falls below this percent while in %s."],
+                        named(ability),
+                        named(qualifier)
+                    )
+                or string.format(
+                    L["Recommend %s in the Defensives display when your health falls below this percent."],
+                    named(ability)
+                )
+            return what
+                .. " "
+                .. L["Hekili reads your health in whole percents, and only while the game shows it in combat."]
         end,
     }
+    ns.shortNames[option] = short -- not a key of the option: AceConfigRegistry refuses unknown ones
+    return option
 end
 
 --- ns.HealthOption, for a shared line's setting.

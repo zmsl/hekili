@@ -84,7 +84,10 @@ function P.Collect(entries, ctx)
             key = e.name,
             type = kind,
             -- the card's own short name when the option has one (ns.HealthOption: the card's title says the form)
-            label = P.Mark(call(o.shortName or o.name) or e.name, P.AbilityOf(e.name, ctx.abilities)),
+            label = P.Mark(
+                call(ns.shortNames and ns.shortNames[o] or o.name) or e.name,
+                P.AbilityOf(e.name, ctx.abilities)
+            ),
             tooltip = call(o.desc),
             min = o.min,
             max = o.max,
@@ -237,7 +240,7 @@ function P.Compose(ctx, cards, store)
                 label = L["Advanced"],
                 value = ctx.advanced and true or false,
                 disabled = not hasAdvanced or nil,
-                tooltip = hasAdvanced and L["Show each card's advanced settings, under a line, in orange."]
+                tooltip = hasAdvanced and L["Show each card's advanced settings in orange, below its other settings."]
                     or L["This specialization has no advanced settings yet."],
             },
             {

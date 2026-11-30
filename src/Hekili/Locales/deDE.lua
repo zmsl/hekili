@@ -45,8 +45,11 @@ L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s: die Prior
 L["%s, picked from your talents."] = "%s, anhand deiner Talente gewählt."
 
 -- Hekili/Engine/Schema/Shared.lua
-L["%s: once health is under (%%)"] = "%s: sobald die Gesundheit darunter fällt (%%)"
-L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "Die Priorität zeigt %s in der Anzeige „Defensive“, sobald deine Gesundheit unter diesen Prozentsatz fällt (Hekili liest sie in 1-%%-Schritten), und nur, solange Hekili deine Gesundheit im Kampf lesen kann."
+L["%s Threshold"] = "%s-Schwelle"
+L["%s Threshold (%s)"] = "%s-Schwelle (%s)"
+L["Recommend %s in the Defensives display when your health falls below this percent while in %s."] = "Empfiehlt %s in der Defensive-Anzeige, wenn deine Gesundheit in %s unter diesen Prozentwert fällt."
+L["Recommend %s in the Defensives display when your health falls below this percent."] = "Empfiehlt %s in der Defensive-Anzeige, wenn deine Gesundheit unter diesen Prozentwert fällt."
+L["Hekili reads your health in whole percents, and only while the game shows it in combat."] = "Hekili liest deine Gesundheit in ganzen Prozent, und nur, solange das Spiel sie im Kampf zeigt."
 
 -- Hekili/Engine/Sim/Targets.lua
 L["Enemy nameplates are off, so in this instance Hekili Forever counts only your target. Turn on Show Enemy Nameplates and Show All Nameplates."] = "Gegnerische Namensplaketten sind aus, daher zählt Hekili Forever in dieser Instanz nur dein Ziel. Aktiviere „Gegnerische Namensplaketten anzeigen“ und „Alle Namensplaketten anzeigen“."
@@ -1075,7 +1078,10 @@ L["on"] = "an"
 L["off"] = "aus"
 L["Select a priority to change this setting."] = "Wähle eine Priorität, um diese Einstellung zu ändern."
 L["The priority Hekili uses for this specialization's recommendations."] = "Die Priorität, nach der Hekili für diese Spezialisierung empfiehlt."
+L["Show each card's advanced settings in orange, below its other settings."] = "Zeigt die erweiterten Einstellungen jeder Karte in Orange, unter ihren anderen Einstellungen."
+L["This specialization has no advanced settings yet."] = "Diese Spezialisierung hat noch keine erweiterten Einstellungen."
 L["Open this priority and its action lists."] = "Öffne diese Priorität und ihre Aktionslisten."
+L["Reset %s to defaults"] = "%s auf Standardwerte zurücksetzen"
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = "Im Kampf"
@@ -1103,4 +1109,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000WARNUNG|r: Diese Version von Hekili Forever ist für einen neueren Client von WoW Forever; installiere neu für %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["%s: once health is under (%%)"] = "%s: sobald die Gesundheit darunter fällt (%%)"
+L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "Die Priorität zeigt %s in der Anzeige „Defensive“, sobald deine Gesundheit unter diesen Prozentsatz fällt (Hekili liest sie in 1-%%-Schritten), und nur, solange Hekili deine Gesundheit im Kampf lesen kann."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Gib die Zeit in Sekunden an, als Zahl oder als Ausdruck, der eine Zahl ergibt.\nStandard ist |cFFFFD1000.5|r. Ein Beispielausdruck wäre |cFFFFD100energy.time_to_max|r."

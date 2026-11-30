@@ -45,8 +45,11 @@ L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s: la priori
 L["%s, picked from your talents."] = "%s, scelta in base ai tuoi talenti."
 
 -- Hekili/Engine/Schema/Shared.lua
-L["%s: once health is under (%%)"] = "%s: quando la salute scende sotto (%%)"
-L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "La priorità mostra %s nel riquadro Difese quando la tua salute scende sotto questa percentuale (Hekili la legge a passi dell'1%%), e solo finché Hekili può leggere la tua salute in combattimento."
+L["%s Threshold"] = "Soglia di %s"
+L["%s Threshold (%s)"] = "Soglia di %s (%s)"
+L["Recommend %s in the Defensives display when your health falls below this percent while in %s."] = "Consiglia %s nella visualizzazione Difese quando la tua salute scende sotto questa percentuale in %s."
+L["Recommend %s in the Defensives display when your health falls below this percent."] = "Consiglia %s nella visualizzazione Difese quando la tua salute scende sotto questa percentuale."
+L["Hekili reads your health in whole percents, and only while the game shows it in combat."] = "Hekili legge la tua salute in percentuali intere, e solo finché il gioco la mostra in combattimento."
 
 -- Hekili/Engine/Sim/Targets.lua
 L["Enemy nameplates are off, so in this instance Hekili Forever counts only your target. Turn on Show Enemy Nameplates and Show All Nameplates."] = "Le barre dei nemici sono disattivate, quindi in questa istanza Hekili Forever conta solo il tuo bersaglio. Attiva Mostra barre dei nemici e Mostra tutte le barre."
@@ -1075,7 +1078,10 @@ L["on"] = "attivo"
 L["off"] = "disattivo"
 L["Select a priority to change this setting."] = "Seleziona una priorità per cambiare questa impostazione."
 L["The priority Hekili uses for this specialization's recommendations."] = "La priorità che Hekili usa per le raccomandazioni di questa specializzazione."
+L["Show each card's advanced settings in orange, below its other settings."] = "Mostra le impostazioni avanzate di ogni scheda in arancione, sotto le altre impostazioni."
+L["This specialization has no advanced settings yet."] = "Questa specializzazione non ha ancora impostazioni avanzate."
 L["Open this priority and its action lists."] = "Apri questa priorità e le sue liste di azioni."
+L["Reset %s to defaults"] = "Ripristina %s ai valori predefiniti"
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = "In combattimento"
@@ -1103,6 +1109,8 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000ATTENZIONE|r: questa versione di Hekili Forever è per un client WoW Forever più recente; dovresti reinstallare per %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["%s: once health is under (%%)"] = "%s: quando la salute scende sotto (%%)"
+L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "La priorità mostra %s nel riquadro Difese quando la tua salute scende sotto questa percentuale (Hekili la legge a passi dell'1%%), e solo finché Hekili può leggere la tua salute in combattimento."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica il tempo, in secondi, come numero o come espressione che dà un numero.\nIl valore predefinito è |cFFFFD1000.5|r.  Un esempio di espressione è |cFFFFD100energy.time_to_max|r."
 L["|cFFFFD100When should I do it|r\nYou should generate the snapshot when the issue is actively happening. If you look at the recommendations and think \"this seems wrong\", that's when you should do it. Most of the time, issues can be recreated at training dummies.\n\nFor example, if the issue usually happens 20 seconds into your rotation, then an out-of-combat prepull snapshot isn't going to help the Dev or other community members diagnose and fix the issue.\n\n|cFFFFD100How do I do it|r\nYou can generate a snapshot one of 2 ways:\n• Pressing the snapshot keybind: |cffffd100%s|r\n• Pressing the pause keybind: |cffffd100%s|r\n\n|cFFFFD100Okay I made one, where is it?|r\nThe snapshot can be retrieved by picking it from dropdown list near the top of this window, then copying it from the textbox that appears. Be sure to press |cFFFFD100Ctrl + A|r before copying it so that you get the entire thing. It should be very, very long."] = "|cFFFFD100Quando farla|r\nDevi generare l'istantanea mentre il problema si sta verificando. Se guardi le raccomandazioni e pensi \"questo sembra sbagliato\", è quello il momento. Quasi sempre i problemi si possono riprodurre sui manichini d'addestramento.\n\nPer esempio, se il problema di solito si presenta 20 secondi dopo l'inizio della rotazione, un'istantanea fatta prima dell'attacco fuori dal combattimento non aiuterà lo sviluppatore o gli altri membri della comunità a capire e risolvere il problema.\n\n|cFFFFD100Come si fa|r\nPuoi generare un'istantanea in 2 modi:\n• Premendo la scorciatoia dell'istantanea: |cffffd100%s|r\n• Premendo la scorciatoia della pausa: |cffffd100%s|r\n\n|cFFFFD100Ok, l'ho fatta, dov'è?|r\nL'istantanea si recupera scegliendola dal menu a tendina in alto in questa finestra e copiandola dalla casella di testo che compare. Premi |cFFFFD100Ctrl + A|r prima di copiarla per prenderla tutta. Dovrebbe essere molto, molto lunga."
 L[" and "] = " e "

@@ -9,8 +9,10 @@ local L = setmetatable({}, {
     end,
 })
 
+local SHORT = setmetatable({}, { __mode = "k" }) -- ns.shortNames: the card's own short label of an option
+
 local function page()
-    local ns = { L = L }
+    local ns = { L = L, shortNames = SHORT }
     for _, f in ipairs({
         "src/Hekili/UI/Kit/Style.lua",
         "src/Hekili/UI/Kit/Solver.lua",
@@ -39,7 +41,7 @@ local function groups(cards)
     return t
 end
 
-local function entries()
+local function rawEntries()
     return {
         {
             name = "healthstone_health",
@@ -65,7 +67,6 @@ local function entries()
                 max = 100,
                 step = 1,
                 name = "Barkskin Threshold (Cat Form)", -- the old page's name: the form told apart
-                shortName = "Barkskin Threshold", -- the card's (its title says the form)
                 desc = "Bark tip",
             },
         },
@@ -95,6 +96,14 @@ local function entries()
             info = { type = "range", min = 1, max = 5, step = 1, name = "Fine tune", desc = "Advanced tip" },
         },
     }
+end
+
+local function entries()
+    local e = rawEntries()
+    SHORT[e[3].info] = function() -- barkskin_cat_health: the card's label, its title says the form
+        return "Barkskin Threshold"
+    end
+    return e
 end
 
 local ABILITIES = {

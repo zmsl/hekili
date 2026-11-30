@@ -45,8 +45,11 @@ L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s：根据�
 L["%s, picked from your talents."] = "%s，根据你的天赋选用。"
 
 -- Hekili/Engine/Schema/Shared.lua
-L["%s: once health is under (%%)"] = "%s：生命值低于此值时（%%）"
-L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "优先级会在防御显示框中显示%s：当你的生命值低于此百分比时（Hekili 以 1%% 为步长读取），且仅在 Hekili 能在战斗中读取你的生命值时。"
+L["%s Threshold"] = "%s阈值"
+L["%s Threshold (%s)"] = "%s阈值 (%s)"
+L["Recommend %s in the Defensives display when your health falls below this percent while in %s."] = "当你的生命值低于此百分比时，在防御显示中推荐%s（%s时）。"
+L["Recommend %s in the Defensives display when your health falls below this percent."] = "当你的生命值低于此百分比时，在防御显示中推荐%s。"
+L["Hekili reads your health in whole percents, and only while the game shows it in combat."] = "Hekili 以整数百分比读取你的生命值，且仅在游戏于战斗中显示它时读取。"
 
 -- Hekili/Engine/Sim/Targets.lua
 L["Enemy nameplates are off, so in this instance Hekili Forever counts only your target. Turn on Show Enemy Nameplates and Show All Nameplates."] = "敌方姓名板已关闭，因此在此副本中 Hekili Forever 只统计你的目标。请开启“显示敌方姓名板”和“显示所有姓名板”。"
@@ -1075,7 +1078,10 @@ L["on"] = "开"
 L["off"] = "关"
 L["Select a priority to change this setting."] = "选择一个优先级以更改此设置。"
 L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
+L["Show each card's advanced settings in orange, below its other settings."] = "以橙色在每张卡片的其他设置下方显示高级设置。"
+L["This specialization has no advanced settings yet."] = "该专精尚无高级设置。"
 L["Open this priority and its action lists."] = "打开此优先级及其动作列表。"
+L["Reset %s to defaults"] = "将%s重置为默认值"
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = "战斗中"
@@ -1103,6 +1109,8 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000警告|r：此版本的 Hekili Forever 适用于更新的 WoW Forever 客户端；你应重新安装适用于 %s 的版本。"
 
 -- No longer used (the English changed or went away): reuse or delete
+L["%s: once health is under (%%)"] = "%s：生命值低于此值时（%%）"
+L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "优先级会在防御显示框中显示%s：当你的生命值低于此百分比时（Hekili 以 1%% 为步长读取），且仅在 Hekili 能在战斗中读取你的生命值时。"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "指定时间（秒），可以是数字，也可以是计算结果为数字的表达式。\n默认为 |cFFFFD1000.5|r。表达式示例：|cFFFFD100energy.time_to_max|r。"
 L[" and "] = " 和 "
 L["The %s priority was retired; a spec that used it now runs its default priority."] = "%s优先级已停用；使用它的专精现在将运行其默认优先级。"

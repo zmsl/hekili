@@ -36,8 +36,11 @@ L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = true
 L["%s, picked from your talents."] = true
 
 -- Hekili/Engine/Schema/Shared.lua
-L["%s: once health is under (%%)"] = true
-L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = true
+L["%s Threshold"] = true
+L["%s Threshold (%s)"] = true
+L["Recommend %s in the Defensives display when your health falls below this percent while in %s."] = true
+L["Recommend %s in the Defensives display when your health falls below this percent."] = true
+L["Hekili reads your health in whole percents, and only while the game shows it in combat."] = true
 
 -- Hekili/Engine/Sim/Targets.lua
 L["Enemy nameplates are off, so in this instance Hekili Forever counts only your target. Turn on Show Enemy Nameplates and Show All Nameplates."] = true
@@ -1066,7 +1069,10 @@ L["on"] = true
 L["off"] = true
 L["Select a priority to change this setting."] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
+L["Show each card's advanced settings in orange, below its other settings."] = true
+L["This specialization has no advanced settings yet."] = true
 L["Open this priority and its action lists."] = true
+L["Reset %s to defaults"] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true
