@@ -20301,10 +20301,10 @@ options.packs.arms.core.potion	name	Potion
 options.packs.arms.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.arms.core.prefHeader	name	|W|T132292:0::::64:64:4:60:4:60|t Arms|w Preferences
 options.packs.arms.core.prefSpacer	name	\032
-options.packs.arms.core.wowsims_recklessness	desc	The wowsims.com priority's Recklessness ON/OFF switch (its default in wowsims's own APL).
-options.packs.arms.core.wowsims_recklessness	name	Recklessness (wowsims.com)
-options.packs.arms.core.wowsims_stance_dance	desc	The wowsims.com priority's Stance Dance ON/OFF switch (its default in wowsims's own APL).
-options.packs.arms.core.wowsims_stance_dance	name	Stance Dance (wowsims.com)
+options.packs.arms.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on.
+options.packs.arms.core.wowsims_recklessness	name	Use Recklessness
+options.packs.arms.core.wowsims_stance_dance	desc	Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets.
+options.packs.arms.core.wowsims_stance_dance	name	Stance Dance
 options.packs.arms.performance	name	Performance
 options.packs.arms.performance.forecastHeader	name	Forecast
 options.packs.arms.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -21257,10 +21257,13 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	va
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0016	|cFFFF000016.|r restart_sequence - |cFFFFD100|cffffd100window.hha.done|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0017	|cFFFF000017.|r sequence - |cFFFFD100|cffffd100time>0|r|r
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 19434
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0016	|cFFFF000016.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0017	|cFFFF000017.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
@@ -21489,6 +21492,8 @@ options.packs.beast_mastery.core	name	Specialization Settings
 options.packs.beast_mastery.core.activate	desc	Recommend for Beast Mastery from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.beast_mastery.core.activate	name	Activate Beast Mastery
 options.packs.beast_mastery.core.activeMarker	name	|cFFFFD100Active|r
+options.packs.beast_mastery.core.beast_masterySection4	name	Rotation
+options.packs.beast_mastery.core.beast_masterySectionText4	name	Which shots the priority recommends.
 options.packs.beast_mastery.core.deterrence_health	desc	The priority shows Spell 19263 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.beast_mastery.core.deterrence_health	name	Spell 19263: once health is under (%)
 options.packs.beast_mastery.core.disableSpacer	name	\032
@@ -21508,6 +21513,14 @@ options.packs.beast_mastery.core.potion	name	Potion
 options.packs.beast_mastery.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.beast_mastery.core.prefHeader	name	|W|T132164:0::::64:64:4:60:4:60|t Beast Mastery|w Preferences
 options.packs.beast_mastery.core.prefSpacer	name	\032
+options.packs.beast_mastery.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
+options.packs.beast_mastery.core.use_aimed_shot	name	Use Aimed Shot
+options.packs.beast_mastery.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
+options.packs.beast_mastery.core.use_arcane_shot	name	Use Arcane Shot
+options.packs.beast_mastery.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
+options.packs.beast_mastery.core.use_multi_shot	name	Use Multi-Shot
+options.packs.beast_mastery.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
+options.packs.beast_mastery.core.use_summon_hawk	name	Use Summon Hawk
 options.packs.beast_mastery.performance	name	Performance
 options.packs.beast_mastery.performance.forecastHeader	name	Forecast
 options.packs.beast_mastery.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -26165,10 +26178,10 @@ options.packs.fury.core.potion	name	Potion
 options.packs.fury.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.fury.core.prefHeader	name	|W|T132347:0::::64:64:4:60:4:60|t Fury|w Preferences
 options.packs.fury.core.prefSpacer	name	\032
-options.packs.fury.core.wowsims_recklessness	desc	The wowsims.com priority's Recklessness ON/OFF switch (its default in wowsims's own APL).
-options.packs.fury.core.wowsims_recklessness	name	Recklessness (wowsims.com)
-options.packs.fury.core.wowsims_rend_weave	desc	The wowsims.com priority's Rend Weave ON/OFF switch (its default in wowsims's own APL).
-options.packs.fury.core.wowsims_rend_weave	name	Rend Weave (wowsims.com)
+options.packs.fury.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it.
+options.packs.fury.core.wowsims_recklessness	name	Use Recklessness
+options.packs.fury.core.wowsims_rend_weave	desc	Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance.
+options.packs.fury.core.wowsims_rend_weave	name	Rend Weave
 options.packs.fury.performance	name	Performance
 options.packs.fury.performance.forecastHeader	name	Forecast
 options.packs.fury.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -26800,9 +26813,13 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	valu
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 3044
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 19434
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1310687
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0015	|cFFFF000015.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0016	|cFFFF000016.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
@@ -27040,6 +27057,8 @@ options.packs.marksmanship.core.healing_potion_health	desc	The priority shows He
 options.packs.marksmanship.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.marksmanship.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.marksmanship.core.healthstone_health	name	Healthstone: once health is under (%)
+options.packs.marksmanship.core.marksmanshipSection4	name	Rotation
+options.packs.marksmanship.core.marksmanshipSectionText4	name	Which shots the priority recommends.
 options.packs.marksmanship.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.marksmanship.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.marksmanship.core.package	name	Priority
@@ -27050,6 +27069,16 @@ options.packs.marksmanship.core.potion	name	Potion
 options.packs.marksmanship.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.marksmanship.core.prefHeader	name	|W|T132222:0::::64:64:4:60:4:60|t Marksmanship|w Preferences
 options.packs.marksmanship.core.prefSpacer	name	\032
+options.packs.marksmanship.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
+options.packs.marksmanship.core.use_aimed_shot	name	Use Aimed Shot
+options.packs.marksmanship.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
+options.packs.marksmanship.core.use_arcane_shot	name	Use Arcane Shot
+options.packs.marksmanship.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
+options.packs.marksmanship.core.use_multi_shot	name	Use Multi-Shot
+options.packs.marksmanship.core.use_sniper_shot	desc	Recommends Sniper Shot before the pull and in the rotation.
+options.packs.marksmanship.core.use_sniper_shot	name	Use Sniper Shot
+options.packs.marksmanship.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
+options.packs.marksmanship.core.use_summon_hawk	name	Use Summon Hawk
 options.packs.marksmanship.performance	name	Performance
 options.packs.marksmanship.performance.forecastHeader	name	Forecast
 options.packs.marksmanship.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -29332,7 +29361,7 @@ options.packs.survival.Survival (wowsims.com).lists.actionID	values.0002	|cFFFFD
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r Spell 19263 - |cFFFFD100|cffffd100health.known&health.pct<=settings.deterrence_health|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 3045 - |cFFFFD100|cffffd100target.outside5&time>=5|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 3045 - |cFFFFD100|cffffd100target.outside5&(settings.rapid_fire_at_pull||time>=5)|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5&target.outside5|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 20572 - |cFFFFD100|cffffd100time>=5&target.outside5|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 20554 - |cFFFFD100|cffffd100time>=5&target.outside5|r|r
@@ -29346,33 +29375,39 @@ options.packs.survival.Survival (wowsims.com).lists.actionID	values.0016	|cFFFFD
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 13795 - |cFFFFD100|cffffd100target.within5|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 2974 - |cFFFFD100|cffffd100(!action.strider_kick.known||(action.strider_kick.known&cooldown.strider_kick.remains>1.5))&target.within5|r|r
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up&target.outside8|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 3044 - |cFFFFD100|cffffd100target.outside8|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2643 - |cFFFFD100|cffffd100target.outside8|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 3045 - |cFFFFD100|cffffd100toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))&time>=5|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 20572 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 20554 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r [Item 13965] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r [Item 12662] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r [Item 13444] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 3044 - |cFFFFD100|cffffd100toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 2643 - |cFFFFD100|cffffd100toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 3045 - |cFFFFD100|cffffd100toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))&time>=5|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 20572 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0035	|cFFFFD10035.|r Spell 20554 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0036	|cFFFFD10036.|r [Item 13965] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0037	|cFFFFD10037.|r [Item 12662] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0038	|cFFFFD10038.|r [Item 13444] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0039	|cFFFFD10039.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0040	|cFFFFD10040.|r Spell 3044 - |cFFFFD100|cffffd100toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0041	|cFFFFD10041.|r Spell 2643 - |cFFFFD100|cffffd100toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0042	|cFFFFD10042.|r Spell 2973 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0043	|cFFFFD10043.|r Spell 1317257 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0044	|cFFFFD10044.|r Spell 1495 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0045	|cFFFFD10045.|r Spell 13795 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
-options.packs.survival.Survival (wowsims.com).lists.actionID	values.0046	|cFFFFD10046.|r Spell 2974 - |cFFFFD100|cffffd100(!action.strider_kick.known||(action.strider_kick.known&cooldown.strider_kick.remains>1.5))&toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0020	|cFFFF000020.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0021	|cFFFF000021.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 3044 - |cFFFFD100|cffffd100settings.use_arcane_shot&!settings.use_summon_hawk&target.outside8|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot&target.outside8|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 19434 - |cFFFFD100|cffffd100(settings.use_aimed_shot&action.aimed_shot.cast<=mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 3045 - |cFFFFD100|cffffd100toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))&(settings.rapid_fire_at_pull||time>=5)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 20572 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 20554 - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r [Item 13965] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r [Item 12662] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r [Item 13444] - |cFFFFD100|cffffd100time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 3044 - |cFFFFD100|cffffd100window.hha.next.arcane_shot&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0035	|cFFFFD10035.|r Spell 3044 - |cFFFFD100|cffffd100settings.use_arcane_shot&!settings.use_summon_hawk&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0036	|cFFFFD10036.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0037	|cFFFFD10037.|r Spell 3045 - |cFFFFD100|cffffd100toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))&(settings.rapid_fire_at_pull||time>=5)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0038	|cFFFFD10038.|r Spell 1259799 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0039	|cFFFFD10039.|r Spell 20572 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0040	|cFFFFD10040.|r Spell 20554 - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0041	|cFFFFD10041.|r [Item 13965] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0042	|cFFFFD10042.|r [Item 12662] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0043	|cFFFFD10043.|r [Item 13444] - |cFFFFD100|cffffd100time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0044	|cFFFFD10044.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0045	|cFFFFD10045.|r Spell 3044 - |cFFFFD100|cffffd100window.hha.next.arcane_shot&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0046	|cFFFFD10046.|r Spell 3044 - |cFFFFD100|cffffd100settings.use_arcane_shot&!settings.use_summon_hawk&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0047	|cFFFFD10047.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0048	|cFFFFD10048.|r Spell 2973 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0049	|cFFFFD10049.|r Spell 1317257 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0050	|cFFFFD10050.|r Spell 1495 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0051	|cFFFFD10051.|r Spell 13795 - |cFFFFD100|cffffd100toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
+options.packs.survival.Survival (wowsims.com).lists.actionID	values.0052	|cFFFFD10052.|r Spell 2974 - |cFFFFD100|cffffd100(!action.strider_kick.known||(action.strider_kick.known&cooldown.strider_kick.remains>1.5))&toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival (wowsims.com).lists.action_name	name	Action Name
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
@@ -29699,7 +29734,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0019	|
 options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 13795
 options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1495 - |cFFFFD100|cffffd100target.within5|r|r
 options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1317257 - |cFFFFD100|cffffd100target.within5|r|r
-options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1293241
+options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1293241 - |cFFFFD100|cffffd100settings.use_summon_hawk|r|r
 options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2974 - |cFFFFD100|cffffd100target.within5|r|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	name	Action Name
@@ -30021,9 +30056,13 @@ options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0011	
 options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
 options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 3044
-options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 19434
-options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1310687
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0015	|cFFFF000015.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0016	|cFFFF000016.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
+options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
@@ -30273,6 +30312,22 @@ options.packs.survival.core.potion	name	Potion
 options.packs.survival.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.survival.core.prefHeader	name	|W|T132215:0::::64:64:4:60:4:60|t Survival|w Preferences
 options.packs.survival.core.prefSpacer	name	\032
+options.packs.survival.core.rapid_fire_at_pull	desc	Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight.
+options.packs.survival.core.rapid_fire_at_pull	name	Rapid Fire at the pull
+options.packs.survival.core.survivalSection4	name	Rotation
+options.packs.survival.core.survivalSection9	name	Opener
+options.packs.survival.core.survivalSectionText4	name	Which shots the priority recommends.
+options.packs.survival.core.survivalSectionText9	name	How the priority starts the fight.
+options.packs.survival.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
+options.packs.survival.core.use_aimed_shot	name	Use Aimed Shot
+options.packs.survival.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
+options.packs.survival.core.use_arcane_shot	name	Use Arcane Shot
+options.packs.survival.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
+options.packs.survival.core.use_multi_shot	name	Use Multi-Shot
+options.packs.survival.core.use_sniper_shot	desc	Recommends Sniper Shot before the pull and in the rotation.
+options.packs.survival.core.use_sniper_shot	name	Use Sniper Shot
+options.packs.survival.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
+options.packs.survival.core.use_summon_hawk	name	Use Summon Hawk
 options.packs.survival.performance	name	Performance
 options.packs.survival.performance.forecastHeader	name	Forecast
 options.packs.survival.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -30471,10 +30526,10 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili help	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili help	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Recklessness (wowsims.com))\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance (wowsims.com))\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Recklessness)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Backstab)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Expose Armor)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Stealth)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Ambush Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Vanish for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Slice and Dice)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Multi-Shot)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Aimed Shot)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Summon Hawk)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Arcane Shot)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
@@ -30499,10 +30554,10 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili set	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili set	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Recklessness (wowsims.com))\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance (wowsims.com))\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Recklessness)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Backstab)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Expose Armor)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Stealth)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Ambush Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Vanish for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Slice and Dice)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Multi-Shot)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Aimed Shot)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Summon Hawk)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Arcane Shot)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
@@ -30539,9 +30594,13 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec prio_slice_and_dice	prio_slice_and_dice set to |cFF00FF00ON|r.
 ~message	/hekili set spec start_in_stealth	start_in_stealth set to |cFF00FF00ON|r.
 ~message	/hekili set spec stoneform_health	Invalid value for stoneform_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec use_aimed_shot	use_aimed_shot set to |cFFFF0000OFF|r.
 ~message	/hekili set spec use_ambush_opener	use_ambush_opener set to |cFF00FF00ON|r.
+~message	/hekili set spec use_arcane_shot	use_arcane_shot set to |cFFFF0000OFF|r.
 ~message	/hekili set spec use_backstab	use_backstab set to |cFF00FF00ON|r.
 ~message	/hekili set spec use_expose_armor	use_expose_armor set to |cFF00FF00ON|r.
+~message	/hekili set spec use_multi_shot	use_multi_shot set to |cFF00FF00ON|r.
+~message	/hekili set spec use_summon_hawk	use_summon_hawk set to |cFFFF0000OFF|r.
 ~message	/hekili set spec use_vanish_for_damage	use_vanish_for_damage set to |cFFFF0000OFF|r.
 ~message	/hekili set spec wowsims_recklessness	wowsims_recklessness set to |cFF00FF00ON|r.
 ~message	/hekili set spec wowsims_stance_dance	wowsims_stance_dance set to |cFF00FF00ON|r.
