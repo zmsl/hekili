@@ -1134,8 +1134,7 @@ describe("Retribution (wowsims.com)'s opener and the Movement toggle", function(
     local function seq(H, name, pack)
         return (H.ns.Facade.Window((pack or "Retribution (wowsims.com)") .. ":" .. name .. "#Primary"))
     end
-    local RANGES =
-        { judgement = { 0, 10 }, holy_strike = { 0, 5 }, hammer_of_wrath = { 0, 30 }, consecration = { 0, 8 } }
+    local RANGES = { judgement = { 0, 10 }, holy_strike = { 0, 5 }, hammer_of_wrath = { 0, 30 } }
 
     -- A world `yd` yards from its target at the pull (Seal of the Crusader up), its Assigned judgement `judge` (default
     -- crusader, the harness's; SET-D2); returns the instance and a function giving the shown abilities (the queue's
@@ -1226,19 +1225,20 @@ describe("Retribution (wowsims.com)'s opener and the Movement toggle", function(
         assert.are.same({ true, false }, { on.judgement ~= nil, off.judgement ~= nil })
     end)
 
-    -- SET-D3 M3: Holy Shock's None opener, wowsims's move to melee 2 (Consecration once in its range), a sequence too
-    it(
-        "Holy Shock at 20 yd with no assigned judgement opens move_to_melee_2, Consecration only with Movement ON",
-        function()
-            local HS = "Holy Shock (wowsims.com)"
-            local H, pick = world(20, "none", HS)
-            local on, off = both(H, pick)
-            assert.is_true(seq(H, "move_to_melee_2", HS))
-            assert.are.same({ true, false }, { on.consecration ~= nil, off.consecration ~= nil })
-            H = world(20, "crusader", HS) -- the Crusader opener casts a group: omitted, so no window
-            assert.is_false(seq(H, "move_to_melee_2", HS))
-        end
-    )
+    -- SET-D3 M3: Holy Shock's None opener, wowsims's move to melee 2 (Consecration once in its range), a sequence too.
+    -- Consecration is Self Only: the client has no range for it (IsSpellInRange nil reads in range), so its step shows
+    -- at 20 yd either way, where wowsims waits for its 8 yd radius (a known gap); the held lines wait for melee
+    it("Holy Shock at 20 yd with no assigned judgement opens move_to_melee_2: Consecration shown either way", function()
+        local HS = "Holy Shock (wowsims.com)"
+        local H, pick = world(20, "none", HS)
+        local on, off = both(H, pick)
+        assert.is_true(seq(H, "move_to_melee_2", HS))
+        -- Movement ON shows the held lines' Judgement first; OFF, the step alone leads
+        assert.are.same({ true, 1 }, { on.consecration ~= nil, off.consecration })
+        assert.is_nil(off.holy_strike)
+        H = world(20, "crusader", HS) -- the Crusader opener casts a group: omitted, so no window
+        assert.is_false(seq(H, "move_to_melee_2", HS))
+    end)
 
     -- L898 / design v6 10.3: a sequence the first swing cuts short is closed by its close line (default, before the
     -- move_to_melee call), and does not reopen: its own condition reads the same span
