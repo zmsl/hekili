@@ -692,6 +692,30 @@ describe("time to die with more than one enemy (lane B8)", function()
         assert.are.equal(3600, hk:GetGreatestTTD())
     end)
 
+    -- a target swap with every slot taken: the old target's plate takes the slot of the new target's (not counted as a
+    -- plate any more), so fight_remains does not read unknown for the release delay
+    it("X5: a swap with four plates tracked: the old target's plate takes the new target's slot", function()
+        local H = boot()
+        fighting(H)
+        count(H, 5)
+        assert.are.equal(5, count(H, 5))
+        local hk, lib, ctl = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR], H.ctl
+        hk:GetGreatestTTD()
+        for i = 2, 5 do
+            plate(lib, "nameplate" .. i, "live", 10 + i, i)
+        end
+        assert.are.equal(15, hk:GetGreatestTTD())
+        ctl.unitIs.nameplate1, ctl.unitIs.nameplate2 = nil, "target" -- swap to nameplate2's mob
+        ctl.guid.target = ctl.guid.nameplate2
+        H.Fire("PLAYER_TARGET_CHANGED")
+        count(H, 5)
+        assert.are.equal(5, count(H, 5))
+        hk:GetGreatestTTD()
+        assert.is_true(lib.plates.nameplate2.released, "the new target's slot freed")
+        plate(lib, "nameplate1", "live", 30, 1)
+        assert.are.equal(30, hk:GetGreatestTTD())
+    end)
+
     it("X5: no plate is tracked out of combat; combat's end releases them", function()
         local H = boot()
         count(H, 3)

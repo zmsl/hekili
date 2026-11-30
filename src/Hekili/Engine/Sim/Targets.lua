@@ -1433,7 +1433,7 @@ do
     -- The slot of plate token `tok` (or nil); `track` (in combat, the library found, not bandOff): its slot refreshed,
     -- a free one taken, its Track asked (allocates: once a plate).
     local function slotOf( tok, now, track )
-        local free
+        local free, stale
         for i = 1, PLATES do
             local sl = slots[ i ]
             if sl.tok == tok then
@@ -1447,9 +1447,13 @@ do
                 return sl
             elseif not sl.tok then
                 free = free or sl
+            elseif sl.seen < now then -- not counted this pass (an old target's plate after a swap): taken if none is free
+                stale = stale or sl
             end
         end
+        free = free or stale
         if track and free then
+            slotRelease( free )
             free.tok, free.seen, free.real, free.held = tok, now, false, false
             free.h = ttdLib:Track( TTD_OWNER, tok ) or false
             if not free.h then free.retryAt = now + TTD_RETRY end
@@ -1478,6 +1482,11 @@ do
         local unknown = join.other > 0 or join.n > PLATES
             or join.target and not best and plain( UnitIsDead( "target" ) ) ~= true
         local track = ttdLib and not Hekili.bandOff and InCombatLockdown()
+        for i = 1, track and join.n or 0 do -- this pass's members keep their slots (a stale one may be taken below)
+            for j = 1, PLATES do
+                if slots[ j ].tok == join[ i ] then slots[ j ].seen = now end
+            end
+        end
         for i = 1, PLATES do -- a slot whose token has not been counted for RELEASE s
             local sl = slots[ i ]
             if sl.tok and now - sl.seen > RELEASE then slotRelease( sl ) end
