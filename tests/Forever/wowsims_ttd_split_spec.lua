@@ -82,7 +82,8 @@ describe("the generated packs' long time-to-die claims left unguarded (X2, rule 
         local p = assert(io.popen("ls src/Hekili_*/APLs/*wowsims.com*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
             for line in io.lines(path) do
-                local action, crit = line:match("^actions[%w_.]*%+?=/([%w_]+).-,if=(.*)$")
+                -- every line: a list's first (`=`, no `/`) and a `value=` line too, scanning all after the action
+                local action, crit = line:match("^actions[%w_.]*%+?=/?([%w_]+),(.*)$")
                 for read in pairs(crit and KNOWN or {}) do
                     scan(path:match("([^/]+) %(wowsims"), action, crit, read)
                 end
