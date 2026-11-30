@@ -49,6 +49,40 @@ describe("wowsims drift", function()
         assert.is_true(got)
     end)
 
+    -- SET-D review I1: drift translates as the pack build does, the class's declared settings included (rules 26, 27),
+    -- so its "pin translation equals the shipped .simc body" holds on every priority the settings touched
+    it("translates every checked-in request to its shipped .simc body, declared settings read as settings", function()
+        local apl, ex, json = require("tools.wowsims.apl"), require("tools.wowsims.export"), require("dkjson")
+        local function slurp(path)
+            local f = io.open(path, "rb")
+            local s = f and f:read("*a")
+            if f then
+                f:close()
+            end
+            return s
+        end
+        local hits, n = {}, 0
+        for path in io.popen("ls tools/wowsims/specs/*.lua"):lines() do
+            local spec = path:match("([%w_]+)%.lua$")
+            local r = ex.recipe(spec)
+            local req = json.decode(assert(slurp(ex.OUT .. spec .. ".json")))
+            local set = require("Forever.helpers.engine").abilitySet(r.class)
+            local text =
+                drift.translate(apl, set, r, slurp(ex.OUT .. spec .. ".log"), req.raid.parties[1].players[1], req)
+            local Class = r.class:sub(1, 1) .. r.class:sub(2):lower()
+            local shipped = assert(slurp(("src/Hekili_%s/APLs/%s.simc"):format(Class, r.pack)))
+            n = n + 1
+            if shipped:sub(-(#text + 1)) ~= text .. "\n" then
+                hits[#hits + 1] = spec
+            end
+            if spec == "rogue_combat" then
+                assert.is_truthy(text:find("settings.use_backstab", 1, true))
+            end
+        end
+        assert.are.same({}, hits)
+        assert.is_true(n > 20)
+    end)
+
     it("parses a pin-side .siml with WOWSIMS_PIN_CLI, and a new-rev one with WOWSIMS_NEW_CLI", function()
         local ctx = { new = "n", cli = "newcli", pinCli = "pincli" }
         assert.are.equal("newcli", drift.pinCli(ctx, "n"))

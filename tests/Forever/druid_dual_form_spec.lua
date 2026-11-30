@@ -173,17 +173,12 @@ describe("the form-following Druid packs", function()
 
         it("puts Guardian's Roar on Feral's page below its own, after a divider and what it is for", function()
             assert.are.same(
-                { -- (L1808) the shared thresholds first; Feral's own Barkskin before the section; Guardian's in it
+                { -- (L1808) the shared thresholds first, then Feral's own; its generated cards (SET-D); then
+                    -- Bear Form: the settings it reads only through Guardian's lines (SET-D review M3)
                     "range healthstone_health",
                     "range healing_potion_health",
                     "toggle behind",
                     "range barkskin_cat_health",
-                    "header Bear Form (Guardian)",
-                    "description These settings come from the Guardian priority. They apply only while you are in Bear Form.",
-                    "toggle maintain_demoralizing_roar",
-                    "range barkskin_health",
-                    "range frenzied_regeneration_health",
-                    -- the generated settings (lane SET-D: Feral's 17 + Maul minimum rage, on both specs through the imports)
                     "header Rip",
                     "description When Rip is applied and refreshed.",
                     "range rip_target_cp",
@@ -202,7 +197,7 @@ describe("the form-following Druid packs", function()
                     "range bite_energy_reduced",
                     "range bite_energy_clearcasting",
                     "header Builders and pooling",
-                    "description When a paid builder is used or energy is pooled.",
+                    "description When a builder that costs energy is used or energy is pooled.",
                     "range builder_energy",
                     "range builder_pool_cp",
                     "range builder_pool_cp_blood_frenzy",
@@ -213,57 +208,48 @@ describe("the form-following Druid packs", function()
                     "header Energy cooldowns",
                     "description The energy below which Shifting Power is used.",
                     "range shifting_power_energy",
-                    "header Rage",
-                    "description Rage kept before a rage spender.",
+                    "header Bear Form (Guardian)",
+                    "description These settings come from the Guardian priority. They apply only while you are in Bear Form.",
                     "range maul_min_rage",
+                    "toggle maintain_demoralizing_roar",
+                    "range barkskin_health",
+                    "range frenzied_regeneration_health",
                 },
                 page("feral")
             )
         end)
 
         it("puts the Shred setting the cat lines read on Guardian's page below its own, likewise", function()
-            assert.are.same({
+            assert.are.same({ -- Guardian's own (its Rage card), then Cat Form: all it reads through Feral's lines
                 "range healthstone_health",
                 "range healing_potion_health",
                 "toggle maintain_demoralizing_roar",
                 "range barkskin_health",
                 "range frenzied_regeneration_health",
+                "header Rage",
+                "description Rage kept before a rage spender.",
+                "range maul_min_rage",
                 "header Cat Form (Feral)",
                 "description These settings come from the Feral priority. They apply only while you are in Cat Form.",
-                "toggle behind",
-                "range barkskin_cat_health",
-                "header Rip",
-                "description When Rip is applied and refreshed.",
                 "range rip_target_cp",
                 "range rip_preferred_cp",
                 "range rip_min_fight_left",
-                "header Ferocious Bite: when",
-                "description The combo points and Rip time a Ferocious Bite needs.",
                 "range bite_min_cp",
                 "range bite_min_cp_blood_frenzy",
                 "range bite_min_rip_remains",
                 "range bite_min_rip_remains_blood_frenzy",
                 "range bite_fight_end_cp",
-                "header Ferocious Bite: energy",
-                "description Energy pooled before a Ferocious Bite.",
                 "range bite_energy",
                 "range bite_energy_reduced",
                 "range bite_energy_clearcasting",
-                "header Builders and pooling",
-                "description When a paid builder is used or energy is pooled.",
                 "range builder_energy",
                 "range builder_pool_cp",
                 "range builder_pool_cp_blood_frenzy",
-                "header Short fights",
-                "description The Claw and Ferocious Bite window for fights that end soon.",
                 "range short_fight_rip_remains",
                 "range short_fight_length",
-                "header Energy cooldowns",
-                "description The energy below which Shifting Power is used.",
                 "range shifting_power_energy",
-                "header Rage",
-                "description Rage kept before a rage spender.",
-                "range maul_min_rage",
+                "toggle behind",
+                "range barkskin_cat_health",
             }, page("guardian"))
         end)
 

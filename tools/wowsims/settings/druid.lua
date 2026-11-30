@@ -10,11 +10,26 @@ return {
         rip = { name = "Rip", desc = "When Rip is applied and refreshed." },
         bite_when = { name = "Ferocious Bite: when", desc = "The combo points and Rip time a Ferocious Bite needs." },
         bite_energy = { name = "Ferocious Bite: energy", desc = "Energy pooled before a Ferocious Bite." },
-        builders = { name = "Builders and pooling", desc = "When a paid builder is used or energy is pooled." },
+        builders = {
+            name = "Builders and pooling",
+            desc = "When a builder that costs energy is used or energy is pooled.",
+        },
         short_fights = { name = "Short fights", desc = "The Claw and Ferocious Bite window for fights that end soon." },
         energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which Shifting Power is used." },
         rage = { name = "Rage", desc = "Rage kept before a rage spender." },
+        -- (SET-D review M3) the cards of the settings a spec reads only through the other's imported lists: the same
+        -- tables Druid.lua's hand-written imported settings use
+        cat_form = {
+            name = "Cat Form (Feral)",
+            desc = "These settings come from the Feral priority. They apply only while you are in Cat Form.",
+        },
+        bear_form = {
+            name = "Bear Form (Guardian)",
+            desc = "These settings come from the Guardian priority. They apply only while you are in Bear Form.",
+        },
     },
+    -- a setting a spec reads only through an import sits in the import's card: { [source spec] = section id }
+    imports = { feral = "cat_form", guardian = "bear_form" },
     settings = {
         {
             key = "rip_target_cp",
@@ -53,7 +68,7 @@ return {
             max = 60,
             step = 1,
             name = "Rip minimum time to die",
-            desc = "No new Rip once the target has less than this left to live.",
+            desc = "No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.",
         },
         {
             key = "bite_min_cp",
@@ -199,7 +214,7 @@ return {
             key = "short_fight_rip_remains",
             var = "Short-fight Claw Bite minimum Rip remaining",
             section = "short_fights",
-            spell = "claw",
+            spell = "rip", -- the label names Rip (its icon); Claw is the line's builder
             advanced = true,
             unit = "seconds",
             min = 1,

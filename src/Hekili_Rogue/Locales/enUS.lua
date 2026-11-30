@@ -18,9 +18,9 @@ L["Keeps Expose Armor on the target and holds your other finishers while it need
 L["Start in Stealth"] = true
 L["Recommends Stealth before the pull."] = true
 L["Use Ambush Opener"] = true
-L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = true
+L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off."] = true
 L["Use Vanish for Damage"] = true
-L["Recommends Vanish during the fight for its damage."] = true
+L["Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither."] = true
 L["Prioritise Slice and Dice"] = true
 L["Refreshes Slice and Dice before your damage finishers."] = true
 L["Combat (wowsims.com)"] = true

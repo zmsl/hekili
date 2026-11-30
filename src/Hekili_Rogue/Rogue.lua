@@ -1420,7 +1420,7 @@ spec:RegisterSetting("start_in_stealth", false, {
 spec:RegisterSetting("use_ambush_opener", false, {
     type = "toggle",
     name = L["Use Ambush Opener"],
-    desc = L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."],
+    desc = L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "ambush",
@@ -1429,7 +1429,7 @@ spec:RegisterSetting("use_ambush_opener", false, {
 spec:RegisterSetting("use_vanish_for_damage", true, {
     type = "toggle",
     name = L["Use Vanish for Damage"],
-    desc = L["Recommends Vanish during the fight for its damage."],
+    desc = L["Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "vanish",

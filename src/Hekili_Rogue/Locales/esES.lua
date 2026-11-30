@@ -28,11 +28,15 @@ L["Keeps Expose Armor on the target and holds your other finishers while it need
 L["Start in Stealth"] = "Empezar en Sigilo"
 L["Recommends Stealth before the pull."] = "Recomienda Sigilo antes del pull."
 L["Use Ambush Opener"] = "Abrir con Emboscada"
-L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = "Abre el combate con Emboscada desde Sigilo y usa Esfumarse para preparar otra Emboscada."
-L["Use Vanish for Damage"] = "Usar Esfumarse para daño"
-L["Recommends Vanish during the fight for its damage."] = "Recomienda Esfumarse durante el combate por su daño."
+L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off."] = "Abre el combate con Emboscada desde Sigilo y usa Esfumar para preparar otra Emboscada. No hace nada si Usar Esfumar para daño está desactivado."
+L["Use Vanish for Damage"] = "Usar Esfumar para daño"
+L["Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither."] = "Recomienda Esfumar durante el combate por su daño, y después Garrote desde el sigilo que concede. Desactivado: ninguno de los dos."
 L["Prioritise Slice and Dice"] = "Priorizar Hacer picadillo"
 L["Refreshes Slice and Dice before your damage finishers."] = "Renueva Hacer picadillo antes de tus remates de daño."
 L["Combat (wowsims.com)"] = "Combate (wowsims.com)"
 L["Assassination (wowsims.com)"] = "Asesinato (wowsims.com)"
 L["Subtlety (wowsims.com)"] = "Sutileza (wowsims.com)"
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = "Abre el combate con Emboscada desde Sigilo y usa Esfumar para preparar otra Emboscada."
+L["Recommends Vanish during the fight for its damage."] = "Recomienda Esfumar durante el combate por su daño."

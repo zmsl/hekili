@@ -19409,7 +19409,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0009	|cFFFF
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Curse of the Elements - |cFFFFD100|cffffd100settings.assigned_curse='elements'&(!((settings.assigned_curse='elements'&debuff.curse_of_the_elements.up)||(action.curse_of_recklessness.known&settings.assigned_curse='recklessness'&debuff.curse_of_recklessness.up)||(action.curse_of_weakness.known&settings.assigned_curse='weakness'&debuff.curse_of_weakness.up)))|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Curse of Recklessness - |cFFFFD100|cffffd100settings.assigned_curse='recklessness'&(!((action.curse_of_the_elements.known&settings.assigned_curse='elements'&debuff.curse_of_the_elements.up)||(settings.assigned_curse='recklessness'&debuff.curse_of_recklessness.up)||(action.curse_of_weakness.known&settings.assigned_curse='weakness'&debuff.curse_of_weakness.up)))|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Curse of Weakness - |cFFFFD100|cffffd100settings.assigned_curse='weakness'&(!((action.curse_of_the_elements.known&settings.assigned_curse='elements'&debuff.curse_of_the_elements.up)||(action.curse_of_recklessness.known&settings.assigned_curse='recklessness'&debuff.curse_of_recklessness.up)||(settings.assigned_curse='weakness'&debuff.curse_of_weakness.up)))|r|r
-options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 603 - |cFFFFD100|cffffd100target.time_to_die>=settings.doom_tick|r|r
+options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 603 - |cFFFFD100|cffffd100((settings.doom_tick<=60||target.ttd_known)&target.time_to_die>=settings.doom_tick)|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 686 - |cFFFFD100|cffffd100buff.shadow_trance.up|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 172 - |cFFFFD100|cffffd100debuff.corruption.remains<=action.corruption.cast|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 18265 - |cFFFFD100|cffffd100debuff.siphon_life.remains<=action.siphon_life.cast|r|r
@@ -20474,7 +20474,7 @@ options.packs.arms.core.sunder_armor	name	Sunder Armor
 options.packs.arms.core.sunder_armor	values.help	Help
 options.packs.arms.core.sunder_armor	values.maintain	Maintain
 options.packs.arms.core.sunder_armor	values.none	None
-options.packs.arms.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on.
+options.packs.arms.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on.
 options.packs.arms.core.wowsims_recklessness	name	Use Recklessness
 options.packs.arms.core.wowsims_stance_dance	desc	Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets.
 options.packs.arms.core.wowsims_stance_dance	name	Stance Dance
@@ -20865,13 +20865,13 @@ options.packs.assassination.core.prio_slice_and_dice	desc	Refreshes Slice and Di
 options.packs.assassination.core.prio_slice_and_dice	name	Prioritise Slice and Dice
 options.packs.assassination.core.start_in_stealth	desc	Recommends Stealth before the pull.
 options.packs.assassination.core.start_in_stealth	name	Start in Stealth
-options.packs.assassination.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush.
+options.packs.assassination.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
 options.packs.assassination.core.use_ambush_opener	name	Use Ambush Opener
 options.packs.assassination.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
 options.packs.assassination.core.use_backstab	name	Use Backstab
 options.packs.assassination.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.assassination.core.use_expose_armor	name	Use Expose Armor
-options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage.
+options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
 options.packs.assassination.core.use_vanish_for_damage	name	Use Vanish for Damage
 options.packs.assassination.performance	name	Performance
 options.packs.assassination.performance.forecastHeader	name	Forecast
@@ -22083,13 +22083,13 @@ options.packs.combat.core.prio_slice_and_dice	desc	Refreshes Slice and Dice befo
 options.packs.combat.core.prio_slice_and_dice	name	Prioritise Slice and Dice
 options.packs.combat.core.start_in_stealth	desc	Recommends Stealth before the pull.
 options.packs.combat.core.start_in_stealth	name	Start in Stealth
-options.packs.combat.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush.
+options.packs.combat.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
 options.packs.combat.core.use_ambush_opener	name	Use Ambush Opener
 options.packs.combat.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
 options.packs.combat.core.use_backstab	name	Use Backstab
 options.packs.combat.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.combat.core.use_expose_armor	name	Use Expose Armor
-options.packs.combat.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage.
+options.packs.combat.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
 options.packs.combat.core.use_vanish_for_damage	name	Use Vanish for Damage
 options.packs.combat.performance	name	Performance
 options.packs.combat.performance.forecastHeader	name	Forecast
@@ -24569,7 +24569,7 @@ options.packs.feral.Feral (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 1322605 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&energy.lo<=settings.shifting_power_energy&action.shifting_power.ready)&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1328618 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&combo_points.current>=settings.bite_fight_end_cp&(talent.predatory_discipline.enabled||energy.lo<=55)&target.time_to_die<settings.rip_min_fight_left)&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 5221 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&buff.clearcasting.up)&((settings.behind||!target.is_targeting_player)&(talent.improved_shred.rank>=2||buff.clearcasting.up))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
-options.packs.feral.Feral (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1079 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&(combo_points.current>=settings.rip_target_cp&(!(!talent.primal_fury.enabled||(talent.primal_fury.rank>=2&talent.shifting_power.enabled))||combo_points.current>=settings.rip_preferred_cp||!(target.time_to_die>=(settings.rip_min_fight_left+1)&((talent.improved_shred.enabled&(!action.shred.known||action.shred.ready)&(!action.shred.known||(energy.lo+10)>=(action.shred.cost+action.rip.cost)))||(!talent.improved_shred.enabled&(!action.claw.known||action.claw.ready)&(!action.claw.known||(energy.lo+10)>=(action.claw.cost+action.rip.cost))))))&!debuff.rip.up&target.time_to_die>=settings.rip_min_fight_left))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
+options.packs.feral.Feral (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1079 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&(combo_points.current>=settings.rip_target_cp&(!(!talent.primal_fury.enabled||(talent.primal_fury.rank>=2&talent.shifting_power.enabled))||combo_points.current>=settings.rip_preferred_cp||!(target.time_to_die>=(settings.rip_min_fight_left+1)&((talent.improved_shred.enabled&(!action.shred.known||action.shred.ready)&(!action.shred.known||(energy.lo+10)>=(action.shred.cost+action.rip.cost)))||(!talent.improved_shred.enabled&(!action.claw.known||action.claw.ready)&(!action.claw.known||(energy.lo+10)>=(action.claw.cost+action.rip.cost))))))&!debuff.rip.up&((settings.rip_min_fight_left<=60||target.ttd_known)&target.time_to_die>=settings.rip_min_fight_left)))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1822 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&(!debuff.rake.up&target.time_to_die>6))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 5221 - |cFFFFD100|cffffd100(((!action.cat_form.known||buff.cat_form.up)&talent.improved_shred.enabled&energy.lo>=action.shred.cost&variable.v_paid_builder_fits_the_energy_pool)&((settings.behind||!target.is_targeting_player)&(talent.improved_shred.rank>=2||buff.clearcasting.up))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
 options.packs.feral.Feral (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1082 - |cFFFFD100|cffffd100((((!action.cat_form.known||buff.cat_form.up)&!talent.improved_shred.enabled&energy.lo>=action.claw.cost&variable.v_paid_builder_fits_the_energy_pool))||((((!action.cat_form.known||buff.cat_form.up)&(!action.shred.known||(!settings.behind&target.is_targeting_player||talent.improved_shred.rank<2&!buff.clearcasting.up))&(!action.shred.known||energy.lo>=action.claw.cost)&(buff.clearcasting.up||!(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=4)||(!talent.primal_fury.enabled&combo_points.current>=5))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=3))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=60)&(!action.rip.known||debuff.rip.remains>=2))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=60)&(!action.rip.known||debuff.rip.remains>=4))))))&!((buff.clearcasting.up&energy.lo>=45)||(!buff.clearcasting.up&(energy.lo>=75||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=60)))))))&energy.lo>=action.claw.cost))&(toggle.movement&target.outside5||target.within5))&!buff.bear_form.up|r|r
@@ -24856,22 +24856,20 @@ options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling combo points 
 options.packs.feral.core.disableSpacer	name	\032
 options.packs.feral.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.feral.core.enabled	name	Disable Feral
-options.packs.feral.core.feralSection11	name	Ferocious Bite: when
-options.packs.feral.core.feralSection16	name	Ferocious Bite: energy
-options.packs.feral.core.feralSection19	name	Builders and pooling
-options.packs.feral.core.feralSection22	name	Short fights
-options.packs.feral.core.feralSection24	name	Energy cooldowns
-options.packs.feral.core.feralSection25	name	Rage
-options.packs.feral.core.feralSection5	name	Bear Form (Guardian)
-options.packs.feral.core.feralSection8	name	Rip
-options.packs.feral.core.feralSectionText11	name	The combo points and Rip time a Ferocious Bite needs.
-options.packs.feral.core.feralSectionText16	name	Energy pooled before a Ferocious Bite.
-options.packs.feral.core.feralSectionText19	name	When a paid builder is used or energy is pooled.
-options.packs.feral.core.feralSectionText22	name	The Claw and Ferocious Bite window for fights that end soon.
-options.packs.feral.core.feralSectionText24	name	The energy below which Shifting Power is used.
-options.packs.feral.core.feralSectionText25	name	Rage kept before a rage spender.
-options.packs.feral.core.feralSectionText5	name	These settings come from the Guardian priority. They apply only while you are in Bear Form.
-options.packs.feral.core.feralSectionText8	name	When Rip is applied and refreshed.
+options.packs.feral.core.feralSection13	name	Ferocious Bite: energy
+options.packs.feral.core.feralSection16	name	Builders and pooling
+options.packs.feral.core.feralSection19	name	Short fights
+options.packs.feral.core.feralSection21	name	Energy cooldowns
+options.packs.feral.core.feralSection22	name	Bear Form (Guardian)
+options.packs.feral.core.feralSection5	name	Rip
+options.packs.feral.core.feralSection8	name	Ferocious Bite: when
+options.packs.feral.core.feralSectionText13	name	Energy pooled before a Ferocious Bite.
+options.packs.feral.core.feralSectionText16	name	When a builder that costs energy is used or energy is pooled.
+options.packs.feral.core.feralSectionText19	name	The Claw and Ferocious Bite window for fights that end soon.
+options.packs.feral.core.feralSectionText21	name	The energy below which Shifting Power is used.
+options.packs.feral.core.feralSectionText22	name	These settings come from the Guardian priority. They apply only while you are in Bear Form.
+options.packs.feral.core.feralSectionText5	name	When Rip is applied and refreshed.
+options.packs.feral.core.feralSectionText8	name	The combo points and Rip time a Ferocious Bite needs.
 options.packs.feral.core.frenzied_regeneration_health	desc	The priority shows Spell 22842 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.feral.core.frenzied_regeneration_health	name	Spell 22842: once health is under (%)
 options.packs.feral.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
@@ -24892,7 +24890,7 @@ options.packs.feral.core.potion	name	Potion
 options.packs.feral.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.feral.core.prefHeader	name	|W|T132115:0::::64:64:4:60:4:60|t Feral|w Preferences
 options.packs.feral.core.prefSpacer	name	\032
-options.packs.feral.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live.
+options.packs.feral.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
 options.packs.feral.core.rip_min_fight_left	name	Rip minimum time to die
 options.packs.feral.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
 options.packs.feral.core.rip_preferred_cp	name	Rip combo points with 0 or 2 points in Blood Frenzy
@@ -26804,22 +26802,10 @@ options.packs.guardian.core.enabled	desc	No recommendations while this specializ
 options.packs.guardian.core.enabled	name	Disable Guardian
 options.packs.guardian.core.frenzied_regeneration_health	desc	The priority shows Spell 22842 in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.guardian.core.frenzied_regeneration_health	name	Spell 22842: once health is under (%)
-options.packs.guardian.core.guardianSection11	name	Ferocious Bite: when
-options.packs.guardian.core.guardianSection16	name	Ferocious Bite: energy
-options.packs.guardian.core.guardianSection19	name	Builders and pooling
-options.packs.guardian.core.guardianSection22	name	Short fights
-options.packs.guardian.core.guardianSection24	name	Energy cooldowns
-options.packs.guardian.core.guardianSection25	name	Rage
-options.packs.guardian.core.guardianSection6	name	Cat Form (Feral)
-options.packs.guardian.core.guardianSection8	name	Rip
-options.packs.guardian.core.guardianSectionText11	name	The combo points and Rip time a Ferocious Bite needs.
-options.packs.guardian.core.guardianSectionText16	name	Energy pooled before a Ferocious Bite.
-options.packs.guardian.core.guardianSectionText19	name	When a paid builder is used or energy is pooled.
-options.packs.guardian.core.guardianSectionText22	name	The Claw and Ferocious Bite window for fights that end soon.
-options.packs.guardian.core.guardianSectionText24	name	The energy below which Shifting Power is used.
-options.packs.guardian.core.guardianSectionText25	name	Rage kept before a rage spender.
-options.packs.guardian.core.guardianSectionText6	name	These settings come from the Feral priority. They apply only while you are in Cat Form.
-options.packs.guardian.core.guardianSectionText8	name	When Rip is applied and refreshed.
+options.packs.guardian.core.guardianSection6	name	Rage
+options.packs.guardian.core.guardianSection7	name	Cat Form (Feral)
+options.packs.guardian.core.guardianSectionText6	name	Rage kept before a rage spender.
+options.packs.guardian.core.guardianSectionText7	name	These settings come from the Feral priority. They apply only while you are in Cat Form.
 options.packs.guardian.core.healing_potion_health	desc	The priority shows Healing Potion in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
 options.packs.guardian.core.healing_potion_health	name	Healing Potion: once health is under (%)
 options.packs.guardian.core.healthstone_health	desc	The priority shows Healthstone in the Defensives display once your health is under this percentage (Hekili reads it in 1% steps), and only while Hekili can read your health in combat.
@@ -26838,7 +26824,7 @@ options.packs.guardian.core.potion	name	Potion
 options.packs.guardian.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.guardian.core.prefHeader	name	|W|T132276:0::::64:64:4:60:4:60|t Guardian|w Preferences
 options.packs.guardian.core.prefSpacer	name	\032
-options.packs.guardian.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live.
+options.packs.guardian.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
 options.packs.guardian.core.rip_min_fight_left	name	Rip minimum time to die
 options.packs.guardian.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
 options.packs.guardian.core.rip_preferred_cp	name	Rip combo points with 0 or 2 points in Blood Frenzy
@@ -29475,13 +29461,13 @@ options.packs.subtlety.core.start_in_stealth	desc	Recommends Stealth before the 
 options.packs.subtlety.core.start_in_stealth	name	Start in Stealth
 options.packs.subtlety.core.subtletySection4	name	Rotation
 options.packs.subtlety.core.subtletySectionText4	name	Which abilities the priority recommends.
-options.packs.subtlety.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush.
+options.packs.subtlety.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
 options.packs.subtlety.core.use_ambush_opener	name	Use Ambush Opener
 options.packs.subtlety.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
 options.packs.subtlety.core.use_backstab	name	Use Backstab
 options.packs.subtlety.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.subtlety.core.use_expose_armor	name	Use Expose Armor
-options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage.
+options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
 options.packs.subtlety.core.use_vanish_for_damage	name	Use Vanish for Damage
 options.packs.subtlety.performance	name	Performance
 options.packs.subtlety.performance.forecastHeader	name	Forecast

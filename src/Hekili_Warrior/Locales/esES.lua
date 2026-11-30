@@ -20,7 +20,7 @@ L["Arms"] = "Armas"
 L["Fury"] = "Furia"
 L["Protection"] = "Protección"
 L["Use Recklessness"] = "Usar Temeridad"
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Recomienda Temeridad cuando aún cabe otro uso en el combate o el combate está a punto de terminar, y alinea con ella tus reutilizaciones raciales y de abalorios. Armas solo la usa con Baile de actitudes activado."
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = "Recomienda Temeridad cuando aún cabe otro uso en el combate o el combate está a punto de terminar, y alinea con ella tus reutilizaciones raciales y de abalorios. Solo con el baile de actitudes activado."
 L["Stance Dance"] = "Baile de actitudes"
 L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."] = "Combate en Actitud rabiosa y cambia a Actitud de batalla para Abrumar y Desgarrar. Desactivado: se queda en Actitud de batalla y cambia a Actitud rabiosa solo para Torbellino con dos o más objetivos."
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Recomienda Temeridad cuando aún cabe otro uso en el combate o el combate está a punto de terminar, y alinea con ella tus reutilizaciones raciales y de abalorios."
@@ -40,3 +40,6 @@ L["Keep Thunder Clap's slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "Protección (wowsims.com)"
 L["Fury (wowsims.com)"] = "Furia (wowsims.com)"
 L["Arms (wowsims.com)"] = "Armas (wowsims.com)"
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Recomienda Temeridad cuando aún cabe otro uso en el combate o el combate está a punto de terminar, y alinea con ella tus reutilizaciones raciales y de abalorios. Armas solo la usa con Baile de actitudes activado."

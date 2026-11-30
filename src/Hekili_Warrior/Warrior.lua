@@ -2277,7 +2277,7 @@ end)
 spec:RegisterSetting("wowsims_recklessness", false, {
     type = "toggle",
     name = L["Use Recklessness"],
-    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."],
+    desc = L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."],
     width = "full",
     spell = "recklessness",
 }, "arms")
@@ -2287,7 +2287,6 @@ spec:RegisterSetting("wowsims_stance_dance", false, {
     name = L["Stance Dance"],
     desc = L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."],
     width = "full",
-    spell = "battle_stance",
 }, "arms")
 
 spec:RegisterSetting("wowsims_recklessness", false, {

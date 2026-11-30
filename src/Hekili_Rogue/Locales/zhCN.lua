@@ -27,11 +27,15 @@ L["Keeps Expose Armor on the target and holds your other finishers while it need
 L["Start in Stealth"] = "以潜行开始"
 L["Recommends Stealth before the pull."] = "开怪前推荐潜行。"
 L["Use Ambush Opener"] = "以伏击开场"
-L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = "从潜行中以伏击开场，并用消失再次准备伏击。"
+L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off."] = "从潜行中以伏击开场，并用消失准备下一次伏击。关闭“为伤害使用消失”时无效。"
 L["Use Vanish for Damage"] = "为伤害使用消失"
-L["Recommends Vanish during the fight for its damage."] = "战斗中为其伤害推荐消失。"
+L["Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither."] = "在战斗中为伤害推荐消失，然后利用其带来的潜行使用绞喉。关闭：两者都不用。"
 L["Prioritise Slice and Dice"] = "优先切割"
 L["Refreshes Slice and Dice before your damage finishers."] = "在伤害终结技之前刷新切割。"
 L["Combat (wowsims.com)"] = "战斗（wowsims）"
 L["Assassination (wowsims.com)"] = "刺杀（wowsims）"
 L["Subtlety (wowsims.com)"] = "敏锐（wowsims）"
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush."] = "从潜行中以伏击开场，并用消失再次准备伏击。"
+L["Recommends Vanish during the fight for its damage."] = "战斗中为其伤害推荐消失。"

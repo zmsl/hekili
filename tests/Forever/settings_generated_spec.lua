@@ -81,8 +81,19 @@ describe("the wowsims settings generator", function()
 
         it("writes player text only, and names real abilities (" .. class .. ")", function()
             local src = slurp("src/Hekili_" .. C .. "/" .. C .. ".lua")
-            local shared = io.popen("cat src/Hekili_Shared/Shared/*.lua"):read("*a")
+            -- (SET-D review M6) the abilities the engine merges (the class kit, the shared content, the racials): a
+            -- talent table's key is no ability
+            local abilities = require("Forever.helpers.engine").abilitySet(class:upper()).abilities
             local hits = {}
+            local function ability(where, key)
+                if not abilities[key] then
+                    hits[#hits + 1] = where .. ": spell " .. key .. " is no ability of the class"
+                end
+            end
+            -- every `spell` field of the class file, the hand-written registrations' too (Warrior's switches)
+            for key in src:gmatch('\n%s+spell = "([%w_]+)"') do
+                ability(C .. ".lua", key)
+            end
             local function text(where, s)
                 for _, w in ipairs(badWords(s or "")) do
                     hits[#hits + 1] = where .. ": says " .. w
@@ -97,10 +108,13 @@ describe("the wowsims settings generator", function()
                 text(st.key, st.desc)
                 text(st.key, st.unit)
                 if st.spell then
-                    local pat = "\n%s+" .. st.spell .. " = {"
-                    if not (src:find(pat) or shared:find(pat)) then
-                        hits[#hits + 1] = st.key .. ": spell " .. st.spell .. " is no ability of the class"
-                    end
+                    ability(st.key, st.spell)
+                end
+                for v, key in pairs(st.spells or {}) do
+                    ability(st.key .. "." .. v, key)
+                end
+                for _, v in pairs(st.labels or {}) do
+                    text(st.key, v)
                 end
             end
             table.sort(hits)

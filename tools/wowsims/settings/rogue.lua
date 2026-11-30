@@ -40,7 +40,7 @@ return {
             spell = "ambush",
             advanced = true,
             name = "Use Ambush Opener",
-            desc = "Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush.",
+            desc = "Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.",
         },
         {
             key = "use_vanish_for_damage",
@@ -49,7 +49,7 @@ return {
             spell = "vanish",
             advanced = true,
             name = "Use Vanish for Damage",
-            desc = "Recommends Vanish during the fight for its damage.",
+            desc = "Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.",
         },
         {
             key = "prio_slice_and_dice",

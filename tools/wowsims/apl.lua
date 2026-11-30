@@ -1197,6 +1197,19 @@ local function longClaim(c, v)
     return (op == "OpGt" or op == "OpGe") and num ~= nil and num > M.TTD_LONG
 end
 
+-- SET-D review M2: X2's long claim against a rule 26 setting (a time-to-die read `>`/`>=` it): the setting's text,
+-- else nil. Its pin value is no bound (the player may raise it past M.TTD_LONG), so the claim is guarded as
+-- `(settings.<key><=60|<known>)`: free at 60 or less, as X2 leaves a short claim.
+local function settingClaim(c, v)
+    local left, right = ttdRead(c, v.lhs), ttdRead(c, v.rhs)
+    if left == right then
+        return nil
+    end
+    local op, n = left and v.op or FLIP[v.op], left and v.rhs or v.lhs
+    local s = n and n.variableRef and c.settingVars[n.variableRef.name]
+    return (op == "OpGt" or op == "OpGe") and s and s:match("^settings%.[%w_]+$") or nil
+end
+
 local AT_3600 = {
     OpGt = function(n)
         return 3600 > n
@@ -1765,11 +1778,15 @@ local function bool(c, n)
             return nil, nil, true
         end
         l, r = marked(l, r), marked(r, l)
-        if c.ttdGuard and not c.ttdNeg and longClaim(c, v) then -- X2: the claim waits for its read's known term
+        local set = not c.ttdNeg and settingClaim(c, v) -- SET-D review M2: a setting can be raised past M.TTD_LONG
+        if set or (c.ttdGuard and not c.ttdNeg and longClaim(c, v)) then -- X2: the claim waits for its read's known term
             local t = ttdRead(c, v.lhs) and l or r
             local known = t == "target.time_to_die" and "target.ttd_known"
                 or t:match("^wowsims_rt_(%a)$") and (t:gsub("^wowsims_rt_", "wowsims_ttdk_"))
                 or error("X2: a long claim on " .. t, 0)
+            if set then
+                known = ("(%s<=%d|%s)"):format(set, M.TTD_LONG, known)
+            end
             return "(" .. known .. "&" .. l .. op .. r .. ")", nil, u
         end
         -- rule 22: our mana under a number, as the number's share of the kit's pool too

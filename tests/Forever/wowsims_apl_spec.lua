@@ -5111,7 +5111,11 @@ describe("L1902: target-bound remaining time", function()
             },
         }, tctx({ variables = { ["Doom Tick"] = "doom_tick" } }))
         assert.are.equal(
-            "actions=rend,if=target.time_to_die>=settings.doom_tick\nactions+=/mend,if=fight_remains>=settings.doom_tick",
+            -- SET-D review M2: a setting above M.TTD_LONG (60) is X2's long claim, so it waits for a known time
+            table.concat({
+                "actions=rend,if=((settings.doom_tick<=60|target.ttd_known)&target.time_to_die>=settings.doom_tick)",
+                "actions+=/mend,if=((settings.doom_tick<=60|fight_remains_known)&fight_remains>=settings.doom_tick)",
+            }, "\n"),
             text
         )
         assert.are.same({ "# Deviation: default #1: " .. DEV }, header)

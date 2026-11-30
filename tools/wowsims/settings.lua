@@ -74,14 +74,24 @@ function M.packs(class)
                 h[key] = v == "true" or (v ~= "false" and (tonumber(v) or v))
             end
         end
-        out[#out + 1] =
-            { name = name, spec = manifest.specs[name], id = assert(ids[name], name .. ": no id"), headers = h }
+        local own = {}
+        for k in pairs(h) do
+            own[k] = true
+        end
+        out[#out + 1] = {
+            name = name,
+            spec = manifest.specs[name],
+            id = assert(ids[name], name .. ": no id"),
+            headers = h,
+            own = own, -- the keys its own lines read (not through an import)
+        }
     end
     -- an importing priority (the manifest's `imports`) reads its source's settings too: its lines are merged in
     for _, p in ipairs(out) do
         local from = (manifest.imports or {})[p.name]
         for _, q in ipairs(from and out or {}) do
             if q.name == from.from then
+                p.importsFrom = q.spec
                 for k, v in pairs(q.headers) do
                     if p.headers[k] == nil then
                         p.headers[k] = v
@@ -160,12 +170,15 @@ function M.block(class)
         end
         out[#out + 1] = "}"
     end
+    local late = {}
     for _, s in ipairs(d.settings) do
         -- per spec: its priorities that read the key, the spec's default priority first
-        local specs, order = {}, {}
+        local specs, order, ownOf, fromOf = {}, {}, {}, {}
         for _, p in ipairs(packs) do
             local v = p.headers[s.key]
             if v ~= nil then
+                ownOf[p.spec] = ownOf[p.spec] or p.own[s.key]
+                fromOf[p.spec] = fromOf[p.spec] or p.importsFrom
                 if not specs[p.spec] then
                     specs[p.spec] = {}
                     order[#order + 1] = p.spec
@@ -189,15 +202,21 @@ function M.block(class)
                 end
             end
             table.sort(extra)
-            local text = lit(default) .. "\0" .. table.concat(extra, ", ")
+            -- a spec that reads it only through an import (APLs/packs.lua `imports`) shows it in the import's card
+            -- (the declaration's `imports`: { [source spec] = section id }), after its own settings' cards
+            local section = s.section
+            local via = not ownOf[spec] and fromOf[spec] and (d.imports or {})[fromOf[spec]]
+            section = via or section
+            local text = lit(default) .. "\0" .. table.concat(extra, ", ") .. "\0" .. tostring(section)
             if not byText[text] then
-                byText[text] = { default = default, extra = extra, specs = {} }
+                byText[text] =
+                    { default = default, extra = extra, specs = {}, section = section, imported = via and true }
                 groups[#groups + 1] = byText[text]
             end
             table.insert(byText[text].specs, ("%q"):format(spec))
         end
         for _, g in ipairs(groups) do
-            local o = {}
+            local o, target = {}, g.imported and late or out
             local kind = s.values and "select" or type(g.default) == "boolean" and "toggle" or "range"
             o[#o + 1] = ('    type = "%s",'):format(kind)
             o[#o + 1] = "    name = " .. L(s.name) .. ","
@@ -226,8 +245,8 @@ function M.block(class)
                 o[#o + 1] = ("    step = %s,"):format(lit(assert(s.step, s.key .. ": no step")))
             end
             o[#o + 1] = '    width = "full",'
-            if s.section then
-                o[#o + 1] = "    section = SETTINGS_SECTIONS." .. s.section .. ","
+            if g.section then
+                o[#o + 1] = "    section = SETTINGS_SECTIONS." .. g.section .. ","
             end
             if s.spell then
                 o[#o + 1] = ("    spell = %q,"):format(s.spell)
@@ -250,12 +269,15 @@ function M.block(class)
                     o[#o + 1] = "    },"
                 end
             end
-            out[#out + 1] = ("spec:RegisterSetting(%q, %s, {"):format(s.key, lit(g.default))
+            target[#target + 1] = ("spec:RegisterSetting(%q, %s, {"):format(s.key, lit(g.default))
             for _, line in ipairs(o) do
-                out[#out + 1] = line
+                target[#target + 1] = line
             end
-            out[#out + 1] = "}, " .. table.concat(g.specs, ", ") .. ")"
+            target[#target + 1] = "}, " .. table.concat(g.specs, ", ") .. ")"
         end
+    end
+    for _, line in ipairs(late) do -- the import-only registrations last: a spec's own cards come first
+        out[#out + 1] = line
     end
     out[#out + 1] = M.END
     return table.concat(out, "\n")

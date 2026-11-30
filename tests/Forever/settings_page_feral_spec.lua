@@ -75,7 +75,7 @@ describe("Feral's settings page (headless)", function()
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
             { "feral/preferences", { "behind:toggle", "barkskin_cat_health:slider" } },
             {
-                "feral/section/maintain_demoralizing_roar",
+                "feral/section/maul_min_rage", -- the card's first registration (advanced: shown with advanced on)
                 {
                     "maintain_demoralizing_roar:toggle",
                     "barkskin_health:slider",
@@ -87,6 +87,39 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
         assert.are.equal("Default |cffffd100(50)|r", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
+    end)
+
+    -- SET-D review M3: with advanced on, Feral's own generated cards come before the Bear Form card, and Maul minimum
+    -- rage (read only by the Bear Form lines Feral imports) sits in that card, not a card of its own
+    it("with advanced on: Feral's own cards, then Bear Form with Maul minimum rage in it", function()
+        local ctx = P.Context(FERAL)
+        ctx.advanced = true
+        local cards = P.Filter(P.Group(P.Scope(P.Collect(ctx.entries, ctx), ctx), ctx), ctx)
+        local t = {}
+        for i, c in ipairs(cards) do
+            local keys = {}
+            for j, f in ipairs(c.fields) do
+                keys[j] = f.key
+            end
+            t[i] = { c.title, table.concat(keys, " ") }
+        end
+        assert.are.same({
+            { "Consumables", "potion healthstone_health healing_potion_health" },
+            { "Feral Preferences", "behind barkskin_cat_health" },
+            { "Rip", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
+            {
+                "Ferocious Bite: when",
+                "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
+            },
+            { "Ferocious Bite: energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
+            { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
+            { "Short fights", "short_fight_rip_remains short_fight_length" },
+            { "Energy cooldowns", "shifting_power_energy" },
+            {
+                "Bear Form (Guardian)",
+                "maul_min_rage maintain_demoralizing_roar barkskin_health frenzied_regeneration_health",
+            },
+        }, t)
     end)
 
     it("reads and writes through the settings store; reset unsets; defaults are the selected priority's", function()

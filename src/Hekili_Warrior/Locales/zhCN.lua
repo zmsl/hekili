@@ -19,7 +19,7 @@ L["Arms"] = "武器"
 L["Fury"] = "狂怒"
 L["Protection"] = "防护"
 L["Use Recklessness"] = "使用鲁莽"
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。武器专精仅在开启姿态切换时使用。"
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。仅在开启姿态切换时。"
 L["Stance Dance"] = "姿态切换"
 L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."] = "以狂暴姿态战斗，并切换到战斗姿态使用压制和撕裂。关闭时：保持战斗姿态，仅在两个或更多目标时切换到狂暴姿态使用旋风斩。"
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。"
@@ -39,3 +39,6 @@ L["Keep Thunder Clap's slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "防护（wowsims）"
 L["Fury (wowsims.com)"] = "狂怒（wowsims）"
 L["Arms (wowsims.com)"] = "武器（wowsims）"
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "当战斗中还能再用一次或战斗即将结束时推荐鲁莽，并让你的种族技能和饰品冷却与之对齐。武器专精仅在开启姿态切换时使用。"

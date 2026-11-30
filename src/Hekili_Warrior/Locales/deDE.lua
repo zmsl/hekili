@@ -19,7 +19,7 @@ L["Arms"] = "Waffen"
 L["Fury"] = "Furor"
 L["Protection"] = "Schutz"
 L["Use Recklessness"] = "Tollkühnheit verwenden"
-L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Empfiehlt Tollkühnheit, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf. Waffen nutzt sie nur mit Haltungstanz."
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = "Empfiehlt Tollkühnheit, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf. Nur mit Haltungstanz."
 L["Stance Dance"] = "Haltungstanz"
 L["Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets."] = "Kämpft aus der Berserkerhaltung und wechselt für Überwältigen und Verwunden in die Kampfhaltung. Aus: bleibt in der Kampfhaltung und wechselt nur für Wirbelwind bei zwei oder mehr Zielen in die Berserkerhaltung."
 L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Empfiehlt Tollkühnheit, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf."
@@ -39,3 +39,6 @@ L["Keep Thunder Clap's slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "Schutz (wowsims.com)"
 L["Fury (wowsims.com)"] = "Furor (wowsims.com)"
 L["Arms (wowsims.com)"] = "Waffen (wowsims.com)"
+
+-- No longer used (the English changed or went away): reuse or delete
+L["Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Arms uses it only with Stance Dance on."] = "Empfiehlt Tollkühnheit, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf. Waffen nutzt sie nur mit Haltungstanz."
