@@ -108,22 +108,24 @@ return {
     -- sim's ">6 s left" and ">16 s left" guards). Option A: Rake another enemy lacking our Rake. Option B: build on an
     -- enemy lacking our Rip while ours carries it (`cycle_aura=rip`), the filler builder the list would pick there at 0
     -- points (its pooling variable is true at 0 points); its Rip then follows from the list's own Rip line.
+    -- `target.ttd_known` (owner 2026-11-30, L2090; under an armed swap the fight's: fight_remains_known): no swap while
+    -- the fight has no time-to-die estimate, none at all with the library off (it lost 5.7% there on mixed pulls).
     extra = {
         { first = true, line = "barkskin,if=health.known&health.pct<=settings.barkskin_cat_health" },
         {
             before = "shred",
             last = true,
-            line = "rake,other_target=1,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>6&(toggle.movement&target.outside5|target.within5)",
+            line = "rake,other_target=1,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.ttd_known&target.time_to_die>6&(toggle.movement&target.outside5|target.within5)",
         },
         {
             before = "shred",
             last = true,
-            line = "shred,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>16&talent.improved_shred.enabled&energy.lo>=action.shred.cost&(settings.behind|!target.is_targeting_player)&(talent.improved_shred.rank>=2|buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
+            line = "shred,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.ttd_known&target.time_to_die>16&talent.improved_shred.enabled&energy.lo>=action.shred.cost&(settings.behind|!target.is_targeting_player)&(talent.improved_shred.rank>=2|buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
         },
         {
             before = "shred",
             last = true,
-            line = "claw,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.time_to_die>16&energy.lo>=action.claw.cost&(!talent.improved_shred.enabled|!action.shred.known|!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
+            line = "claw,other_target=1,cycle_aura=rip,if=(!action.cat_form.known|buff.cat_form.up)&combo_points.current=0&target.ttd_known&target.time_to_die>16&energy.lo>=action.claw.cost&(!talent.improved_shred.enabled|!action.shred.known|!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up)&(toggle.movement&target.outside5|target.within5)",
         },
     },
     settings = {

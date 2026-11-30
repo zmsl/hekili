@@ -122,6 +122,7 @@ local function world(lives, arm, fights)
         returns = 0,
         cycleShown = 0,
         badShown = 0,
+        unknownShown = 0,
         rake = 0,
         rip = 0,
         each = {},
@@ -154,6 +155,10 @@ local function world(lives, arm, fights)
             out.cycleShown = out.cycleShown + 1
             if (steps[1].H.ctl.comboPoints.target or 0) > 0 or not swaps then
                 out.badShown = out.badShown + 1
+            end
+            -- (owner 2026-11-30, L2090) the swap lines read `target.ttd_known`: never while the fight has no estimate
+            if steps[1].H.Hekili:GetGreatestTTD() >= 3600 then
+                out.unknownShown = out.unknownShown + 1
             end
         end
     end
@@ -203,6 +208,7 @@ describe("Feral bleed spread on several enemies (lane FMT, record-only) #druid",
     for _, lib in ipairs({ "", "-ttd" }) do
         it("swaps only at 0 combo points; gains and flicker against single-target play (" .. lib .. ")", function()
             local FIGHTS = tonumber(os.getenv("FMT_FIGHTS")) or 2
+            local shown = 0
             for _, w in ipairs(WORLDS) do
                 local on, off = world(w[2], "fmt-on" .. lib, FIGHTS), world(w[2], "fmt-off" .. lib, FIGHTS)
                 -- the seed-paired gain: its mean and standard error over the fights
@@ -243,6 +249,17 @@ describe("Feral bleed spread on several enemies (lane FMT, record-only) #druid",
                 )
                 assert.are.equal(0, on.badShown, w[1] .. ": a swap icon with combo points held on our target")
                 assert.are.equal(0, off.cycleShown, w[1] .. ": a swap icon with the toggle off")
+                assert.are.equal(
+                    0,
+                    on.unknownShown,
+                    w[1] .. ": a swap icon while the fight has no time-to-die estimate"
+                )
+                shown = shown + on.cycleShown
+            end
+            if lib == "" then -- no library: no estimate ever, so no swap ever (the library-off fallback)
+                assert.are.equal(0, shown, "a swap icon with the library off")
+            else -- the library on: the swaps still show once the fight has an estimate
+                assert.is_true(shown > 0, "no swap icon with the library on")
             end
         end)
     end

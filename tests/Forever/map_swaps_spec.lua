@@ -162,7 +162,8 @@ describe("a dungeon pull through the token plate count (T1)", function()
     )
 
     -- (lane FMT) Feral's bleed swaps under Map: the Rake swap (other_target=1) and the Rip-keyed builder swap
-    -- (cycle_aura=rip) show only with the toggle on, 2+ plates and 0 combo points on our target.
+    -- (cycle_aura=rip) show only with the toggle on, 2+ plates, 0 combo points on our target and a time-to-die estimate
+    -- for the fight (`target.ttd_known`, owner 2026-11-30, L2090; this world has no library: it is stubbed here).
     it("Feral: the bleed swaps show only with the toggle on, 0 combo points held and another plate", function()
         local dlw = require("Forever.helpers.druid_loop_world")
         local H = mw.new("C", { character = dlw.Feral.character(), pack = dlw.Feral.PACK })
@@ -208,6 +209,12 @@ describe("a dungeon pull through the token plate count (T1)", function()
         assert.is_nil(find(recs, nil, "cycle"), "toggle off: no swap " .. names(recs))
         spec.cycle = true
         recs, t = queue(H, t)
+        assert.is_nil(find(recs, nil, "cycle"), "no time-to-die estimate: no swap " .. names(recs))
+        local greatest = H.Hekili.GetGreatestTTD
+        H.Hekili.GetGreatestTTD = function()
+            return 60 -- the fight's estimate: fight_remains_known
+        end
+        recs, t = queue(H, t)
         assert.is_truthy(find(recs, "rake", "cycle"), "B lacks our Rake: the Rake swap " .. names(recs))
         points(2)
         recs, t = queue(H, t)
@@ -228,6 +235,7 @@ describe("a dungeon pull through the token plate count (T1)", function()
         recs, t = queue(H, t)
         assert.is_nil(find(recs, nil, "cycle"), "one plate: no swap " .. names(recs))
         spec.cycle = false
+        H.Hekili.GetGreatestTTD = greatest
     end)
 
     it("a stable ID is never an identity: no GUID, no row destination, no count (unit-registry spec 2.8)", function()
