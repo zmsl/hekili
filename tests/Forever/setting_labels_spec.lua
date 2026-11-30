@@ -7,13 +7,7 @@ local enus = require("Forever.helpers.enus_text")
 local addons = require("helpers.addons")
 
 local MAX = 40
-local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
--- a label as the player reads it: each {spell:id} token as the client's English name of that spell
-local function shown(label)
-    return (label:gsub("{spell:(%d+)}", function(id)
-        return NAMES[tonumber(id)] and NAMES[tonumber(id)].enUS or ("Spell " .. id)
-    end))
-end
+local shown = require("Forever.helpers.spell_tokens").shown
 
 -- `label` has a colon of our own: an ability's name is the game's ("Power Word: Shield Threshold" passes)
 local function ownColon(label, abilities)

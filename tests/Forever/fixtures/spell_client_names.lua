@@ -435,4 +435,20 @@ return {
         itIT = "Ferocious Bite",
         zhCN = "凶猛撕咬",
     },
+    [8092] = {
+        enUS = "Mind Blast",
+        deDE = "Gedankenschlag",
+        esES = "Explosión mental",
+        frFR = "Attaque mentale",
+        itIT = "Mind Blast",
+        zhCN = "心灵震爆",
+    },
+    [15407] = {
+        enUS = "Mind Flay",
+        deDE = "Gedankenschinden",
+        esES = "Despelleje mental",
+        frFR = "Fouet mental",
+        itIT = "Mind Flay",
+        zhCN = "精神鞭笞",
+    },
 }

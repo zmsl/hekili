@@ -21,6 +21,8 @@ local function slurp(path)
     return s
 end
 
+local ST = require("Forever.helpers.spell_tokens")
+
 local M = {}
 
 --- The translation of English key `key` (its literal text as written) in locale file text `lf`, nil when untranslated.
@@ -126,7 +128,8 @@ describe("the wowsims settings generator", function()
                 text(st.key, st.name)
                 text(st.key, st.desc)
                 -- (owner 2026-11-30) a label is a short noun phrase (no sentence, no colon); the tooltip says what it does
-                if #(st.name or "") == 0 or #st.name > 40 or st.name:find(":", 1, true) or st.name:find("%.$") then
+                local name = ST.shown(st.name or "") -- a {spell:id} token as the client's name
+                if #name == 0 or #name > 40 or name:find(":", 1, true) or name:find("%.$") then
                     hits[#hits + 1] = st.key .. ": label " .. tostring(st.name) .. " is not a short name"
                 end
                 if #(st.desc or "") < 10 then
@@ -174,7 +177,8 @@ describe("the wowsims settings generator", function()
                 for body in src:gmatch("spec:RegisterSetting%((.-)\n}") do
                     local label, desc = M.key(body, "name"), M.key(body, "desc")
                     local tl = label and M.translation(lf, label)
-                    if tl and (M.chars(tl) > 40 or tl:find(":", 1, true) or tl:find("：", 1, true)) then
+                    local shown = tl and ST.shown(tl, loc)
+                    if shown and (M.chars(shown) > 40 or shown:find(":", 1, true) or shown:find("：", 1, true)) then
                         hits[#hits + 1] = loc .. ": label " .. label .. " -> " .. tl .. " is not a short name"
                     end
                     if desc and not M.translation(lf, desc) then
