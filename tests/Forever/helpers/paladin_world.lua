@@ -65,6 +65,11 @@ local RANGE = {
     seal_of_the_crusader = { 0, 0 },
     seal_of_fury = { 0, 0 },
     retribution_aura = { 0, 0 },
+    devotion_aura = { 0, 0 },
+    concentration_aura = { 0, 0 },
+    fire_resistance_aura = { 0, 0 },
+    frost_resistance_aura = { 0, 0 },
+    shadow_resistance_aura = { 0, 0 },
     righteous_fury = { 0, 0 },
     holy_shield = { 0, 0 },
     divine_favor = { 0, 0 },
@@ -172,6 +177,11 @@ M.MAP = {
     },
     righteous_fury = selfAura("righteous_fury"),
     retribution_aura = selfAura("retribution_aura"),
+    devotion_aura = selfAura("devotion_aura"),
+    concentration_aura = selfAura("concentration_aura"),
+    fire_resistance_aura = selfAura("fire_resistance_aura"),
+    frost_resistance_aura = selfAura("frost_resistance_aura"),
+    shadow_resistance_aura = selfAura("shadow_resistance_aura"),
     -- Templar's Bulwark: an 8 s absorb and Forbearance (60 s; wowsims templars_bulwark.go), refused under Forbearance
     templars_bulwark = {
         effect = function(W, e, _, X)

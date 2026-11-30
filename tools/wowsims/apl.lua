@@ -680,8 +680,10 @@ function M.context(set, r, log, player, encounter, tank)
         levelingFirst = r.levelingFirst or {},
         extra = r.extra or {},
         settings = r.settings or {},
-        variables = r.variables or {}, -- rule 26: { [wowsims constant's name] = setting key }
-        choices = r.choices or {}, -- rule 27: the class declaration's choice settings
+        -- rule 26: { [wowsims constant's name] = setting key }; rule 27: the declaration's choice settings. The class's
+        -- declaration unless the recipe names its own (a test's), on every path that builds a context (render, drift)
+        variables = r.variables or (r.class and require("tools.wowsims.settings").variables(r.class)) or {},
+        choices = r.choices or (r.class and require("tools.wowsims.settings").choices(r.class)) or {},
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
@@ -1669,6 +1671,8 @@ local function bool(c, n)
         end
         local s = #parts == 1 and parts[1] or ("(" .. table.concat(parts, k == "and" and "&" or "|") .. ")")
         return s, nil, (not identity) and nilAnd(us)
+    elseif k == "not" and v.val and v.val.variableRef and c.settingNot[v.val.variableRef.name] then
+        return c.settingNot[v.val.variableRef.name], nil, false -- rule 27: the choice's other values
     elseif k == "not" then
         local r = v.val
         while r and r.variableRef and c.vars[r.variableRef.name] do
@@ -3451,6 +3455,13 @@ local function choice(c, rotation, ch)
         end
         return "(" .. table.concat(yes, "|") .. ")"
     end
+    local function others(x) -- the values outside set `x` (a `not` of its term reads theirs)
+        local s, out = set(x), {}
+        for _, v in ipairs(values) do
+            out[#out + 1] = not s[v] and v or nil
+        end
+        return out
+    end
     local groups, refs = {}, {}
     for _, g in ipairs(rotation.groups or {}) do
         groups[g.name] = g
@@ -3499,11 +3510,11 @@ local function choice(c, rotation, ch)
             error(("rule 27: %s: %s is not a boolean constant"):format(key, name), 0)
         end
         agree(x, raw == "true")
-        c.settingVars[name] = term(x)
+        c.settingVars[name], c.settingNot[name] = term(x), term(others(x))
     end
     for name, x in pairs(ch.shows or {}) do
         local syn = "\0rule 27 " .. name
-        c.settingVars[syn], c.shownBy[name] = term(x), term(x)
+        c.settingVars[syn], c.shownBy[name], c.settingNot[syn] = term(x), term(x), term(others(x))
         for _, e in ipairs(refs[name]) do
             agree(x, not e.hide)
             e.hide = nil
@@ -3572,6 +3583,7 @@ function M.translate(rotation, c)
     c.keyUsed = {} -- CN12: "<field>:<key>" of each recipe guard, requires and windowVars key a line took
     c.settingVars = {} -- rules 26, 27: { [variable name] = the text it reads as }
     c.shownBy = {} -- rule 27: { [group name] = the term its references are shown under }
+    c.settingNot = {} -- rule 27: { [variable name] = the term its `not` reads as }
     for _, v in ipairs(rotation.valueVariables or {}) do
         c.vars[v.name] = v.value
     end
@@ -4178,8 +4190,6 @@ end
 function M.render(spec, ex)
     local json = require("dkjson")
     local r = ex.recipe(spec)
-    r.variables = r.variables or require("tools.wowsims.settings").variables(r.class) -- rule 26
-    r.choices = r.choices or require("tools.wowsims.settings").choices(r.class) -- rule 27
     local f = assert(io.open(ex.OUT .. spec .. ".json", "rb"))
     local req = json.decode(f:read("*a"))
     f:close()

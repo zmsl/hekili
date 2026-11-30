@@ -7,4 +7,6 @@
 return {
     WARRIOR = { arms = { maintain_thunder_clap = true }, protection = { maintain_demoralizing_shout = true } },
     DRUID = { guardian = { maintain_demoralizing_roar = true }, feral = { maintain_demoralizing_roar = true } },
+    -- SET-D2: wowsims's request assigns Seal of the Crusader (retribution/defaults.siml); the game defaults to none
+    PALADIN = { retribution = { assigned_judgement = "crusader" } },
 }

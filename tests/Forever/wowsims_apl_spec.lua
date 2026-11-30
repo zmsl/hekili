@@ -540,7 +540,7 @@ describe("the wowsims APL translator", function()
             assert.are.equal(
                 table.concat({
                     "actions=call_action_list,name=judge",
-                    "actions+=/strike,if=!(settings.judge!='none')",
+                    "actions+=/strike,if=settings.judge='none'", -- a `not` of a choice's read is its other values' term
                     "actions.judge=big_hit,if=settings.judge='red'",
                     "actions.judge+=/dot,if=settings.judge='blue'",
                 }, "\n"),
@@ -4662,7 +4662,11 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "overpower_weaving strict battle_stance_overpower",
                 },
                 hunter_beast_mastery_turret = { "default plain hha" },
-                paladin_retribution = { "move_to_melee plain move1", "move_to_melee plain move2" },
+                paladin_retribution = {
+                    "move_to_melee plain move1",
+                    "move_to_melee plain move2",
+                    "move_to_melee plain move3",
+                },
             }
             local strict = 0
             for spec, lines in pairs(want) do

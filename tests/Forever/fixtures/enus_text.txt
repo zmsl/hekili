@@ -2047,6 +2047,39 @@ options.abilities.combustion.toggle	values.interrupts	Interrupts
 options.abilities.combustion.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.combustion.toggle	values.none	None
 options.abilities.combustion.toggle	values.potions	Potions
+options.abilities.concentration_aura	name	Spell 19746
+options.abilities.concentration_aura.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 19746 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 19746 can be recommended in any type of fight.
+options.abilities.concentration_aura.boss	name	Boss Encounter Only
+options.abilities.concentration_aura.clash	desc	If set above zero, the addon will pretend |T136000:0|t Spell 19746 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.concentration_aura.clash	name	Clash
+options.abilities.concentration_aura.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using |T136000:0|t Spell 19746.
+options.abilities.concentration_aura.disabled	name	Disable |T136000:0|t Spell 19746
+options.abilities.concentration_aura.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.concentration_aura.dotCap	name	Maximum Applications
+options.abilities.concentration_aura.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.concentration_aura.hasIcon	name	Icon Replacement
+options.abilities.concentration_aura.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.concentration_aura.keybind	name	Override Keybind Text
+options.abilities.concentration_aura.lineBreak1	name	\032
+options.abilities.concentration_aura.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.concentration_aura.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.concentration_aura.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.concentration_aura.noIcon	name	Icon Replacement
+options.abilities.concentration_aura.targetMax	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19746 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.concentration_aura.targetMax	name	Maximum Targets
+options.abilities.concentration_aura.targetMin	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19746 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.concentration_aura.targetMin	name	Minimum Targets
+options.abilities.concentration_aura.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.concentration_aura.toggle	name	Require Toggle
+options.abilities.concentration_aura.toggle	values.cooldowns	Cooldowns
+options.abilities.concentration_aura.toggle	values.custom1	Custom 1
+options.abilities.concentration_aura.toggle	values.custom2	Custom 2
+options.abilities.concentration_aura.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.concentration_aura.toggle	values.defensives	Defensives
+options.abilities.concentration_aura.toggle	values.interrupts	Interrupts
+options.abilities.concentration_aura.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.concentration_aura.toggle	values.none	None
+options.abilities.concentration_aura.toggle	values.potions	Potions
 options.abilities.concussion_blow	name	Spell 12809
 options.abilities.concussion_blow.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 12809 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 12809 can be recommended in any type of fight.
 options.abilities.concussion_blow.boss	name	Boss Encounter Only
@@ -3117,6 +3150,39 @@ options.abilities.deterrence.toggle	values.interrupts	Interrupts
 options.abilities.deterrence.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.deterrence.toggle	values.none	None
 options.abilities.deterrence.toggle	values.potions	Potions
+options.abilities.devotion_aura	name	Spell 465
+options.abilities.devotion_aura.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 465 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 465 can be recommended in any type of fight.
+options.abilities.devotion_aura.boss	name	Boss Encounter Only
+options.abilities.devotion_aura.clash	desc	If set above zero, the addon will pretend |T136000:0|t Spell 465 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.devotion_aura.clash	name	Clash
+options.abilities.devotion_aura.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using |T136000:0|t Spell 465.
+options.abilities.devotion_aura.disabled	name	Disable |T136000:0|t Spell 465
+options.abilities.devotion_aura.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.devotion_aura.dotCap	name	Maximum Applications
+options.abilities.devotion_aura.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.devotion_aura.hasIcon	name	Icon Replacement
+options.abilities.devotion_aura.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.devotion_aura.keybind	name	Override Keybind Text
+options.abilities.devotion_aura.lineBreak1	name	\032
+options.abilities.devotion_aura.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.devotion_aura.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.devotion_aura.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.devotion_aura.noIcon	name	Icon Replacement
+options.abilities.devotion_aura.targetMax	desc	If set above zero, the addon will only allow |T136000:0|t Spell 465 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.devotion_aura.targetMax	name	Maximum Targets
+options.abilities.devotion_aura.targetMin	desc	If set above zero, the addon will only allow |T136000:0|t Spell 465 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.devotion_aura.targetMin	name	Minimum Targets
+options.abilities.devotion_aura.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.devotion_aura.toggle	name	Require Toggle
+options.abilities.devotion_aura.toggle	values.cooldowns	Cooldowns
+options.abilities.devotion_aura.toggle	values.custom1	Custom 1
+options.abilities.devotion_aura.toggle	values.custom2	Custom 2
+options.abilities.devotion_aura.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.devotion_aura.toggle	values.defensives	Defensives
+options.abilities.devotion_aura.toggle	values.interrupts	Interrupts
+options.abilities.devotion_aura.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.devotion_aura.toggle	values.none	None
+options.abilities.devotion_aura.toggle	values.potions	Potions
 options.abilities.devouring_plague	name	Spell 2944
 options.abilities.devouring_plague.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 2944 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 2944 can be recommended in any type of fight.
 options.abilities.devouring_plague.boss	name	Boss Encounter Only
@@ -4503,6 +4569,39 @@ options.abilities.fire_nova.toggle	values.interrupts	Interrupts
 options.abilities.fire_nova.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.fire_nova.toggle	values.none	None
 options.abilities.fire_nova.toggle	values.potions	Potions
+options.abilities.fire_resistance_aura	name	Spell 19891
+options.abilities.fire_resistance_aura.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 19891 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 19891 can be recommended in any type of fight.
+options.abilities.fire_resistance_aura.boss	name	Boss Encounter Only
+options.abilities.fire_resistance_aura.clash	desc	If set above zero, the addon will pretend |T136000:0|t Spell 19891 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.fire_resistance_aura.clash	name	Clash
+options.abilities.fire_resistance_aura.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using |T136000:0|t Spell 19891.
+options.abilities.fire_resistance_aura.disabled	name	Disable |T136000:0|t Spell 19891
+options.abilities.fire_resistance_aura.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.fire_resistance_aura.dotCap	name	Maximum Applications
+options.abilities.fire_resistance_aura.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.fire_resistance_aura.hasIcon	name	Icon Replacement
+options.abilities.fire_resistance_aura.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.fire_resistance_aura.keybind	name	Override Keybind Text
+options.abilities.fire_resistance_aura.lineBreak1	name	\032
+options.abilities.fire_resistance_aura.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.fire_resistance_aura.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.fire_resistance_aura.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.fire_resistance_aura.noIcon	name	Icon Replacement
+options.abilities.fire_resistance_aura.targetMax	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19891 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.fire_resistance_aura.targetMax	name	Maximum Targets
+options.abilities.fire_resistance_aura.targetMin	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19891 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.fire_resistance_aura.targetMin	name	Minimum Targets
+options.abilities.fire_resistance_aura.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.fire_resistance_aura.toggle	name	Require Toggle
+options.abilities.fire_resistance_aura.toggle	values.cooldowns	Cooldowns
+options.abilities.fire_resistance_aura.toggle	values.custom1	Custom 1
+options.abilities.fire_resistance_aura.toggle	values.custom2	Custom 2
+options.abilities.fire_resistance_aura.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.fire_resistance_aura.toggle	values.defensives	Defensives
+options.abilities.fire_resistance_aura.toggle	values.interrupts	Interrupts
+options.abilities.fire_resistance_aura.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.fire_resistance_aura.toggle	values.none	None
+options.abilities.fire_resistance_aura.toggle	values.potions	Potions
 options.abilities.fire_resistance_totem	name	Spell 8184
 options.abilities.fire_resistance_totem.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 8184 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 8184 can be recommended in any type of fight.
 options.abilities.fire_resistance_totem.boss	name	Boss Encounter Only
@@ -4998,6 +5097,39 @@ options.abilities.frost_nova.toggle	values.interrupts	Interrupts
 options.abilities.frost_nova.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.frost_nova.toggle	values.none	None
 options.abilities.frost_nova.toggle	values.potions	Potions
+options.abilities.frost_resistance_aura	name	Spell 19888
+options.abilities.frost_resistance_aura.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 19888 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 19888 can be recommended in any type of fight.
+options.abilities.frost_resistance_aura.boss	name	Boss Encounter Only
+options.abilities.frost_resistance_aura.clash	desc	If set above zero, the addon will pretend |T136000:0|t Spell 19888 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.frost_resistance_aura.clash	name	Clash
+options.abilities.frost_resistance_aura.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using |T136000:0|t Spell 19888.
+options.abilities.frost_resistance_aura.disabled	name	Disable |T136000:0|t Spell 19888
+options.abilities.frost_resistance_aura.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.frost_resistance_aura.dotCap	name	Maximum Applications
+options.abilities.frost_resistance_aura.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.frost_resistance_aura.hasIcon	name	Icon Replacement
+options.abilities.frost_resistance_aura.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.frost_resistance_aura.keybind	name	Override Keybind Text
+options.abilities.frost_resistance_aura.lineBreak1	name	\032
+options.abilities.frost_resistance_aura.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.frost_resistance_aura.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.frost_resistance_aura.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.frost_resistance_aura.noIcon	name	Icon Replacement
+options.abilities.frost_resistance_aura.targetMax	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19888 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.frost_resistance_aura.targetMax	name	Maximum Targets
+options.abilities.frost_resistance_aura.targetMin	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19888 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.frost_resistance_aura.targetMin	name	Minimum Targets
+options.abilities.frost_resistance_aura.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.frost_resistance_aura.toggle	name	Require Toggle
+options.abilities.frost_resistance_aura.toggle	values.cooldowns	Cooldowns
+options.abilities.frost_resistance_aura.toggle	values.custom1	Custom 1
+options.abilities.frost_resistance_aura.toggle	values.custom2	Custom 2
+options.abilities.frost_resistance_aura.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.frost_resistance_aura.toggle	values.defensives	Defensives
+options.abilities.frost_resistance_aura.toggle	values.interrupts	Interrupts
+options.abilities.frost_resistance_aura.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.frost_resistance_aura.toggle	values.none	None
+options.abilities.frost_resistance_aura.toggle	values.potions	Potions
 options.abilities.frost_resistance_totem	name	Spell 8181
 options.abilities.frost_resistance_totem.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 8181 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 8181 can be recommended in any type of fight.
 options.abilities.frost_resistance_totem.boss	name	Boss Encounter Only
@@ -10352,6 +10484,39 @@ options.abilities.shadow_protection.toggle	values.interrupts	Interrupts
 options.abilities.shadow_protection.toggle	values.minor_cooldowns	Minor CDs
 options.abilities.shadow_protection.toggle	values.none	None
 options.abilities.shadow_protection.toggle	values.potions	Potions
+options.abilities.shadow_resistance_aura	name	Spell 19876
+options.abilities.shadow_resistance_aura.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 19876 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 19876 can be recommended in any type of fight.
+options.abilities.shadow_resistance_aura.boss	name	Boss Encounter Only
+options.abilities.shadow_resistance_aura.clash	desc	If set above zero, the addon will pretend |T136000:0|t Spell 19876 has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.abilities.shadow_resistance_aura.clash	name	Clash
+options.abilities.shadow_resistance_aura.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using |T136000:0|t Spell 19876.
+options.abilities.shadow_resistance_aura.disabled	name	Disable |T136000:0|t Spell 19876
+options.abilities.shadow_resistance_aura.dotCap	desc	If set above zero, this ability will not be recommended when it has been applied to this number of targets (or more). If the aura is refreshable on your current target, this limit is ignored.\n\nSet to zero to ignore this limit.
+options.abilities.shadow_resistance_aura.dotCap	name	Maximum Applications
+options.abilities.shadow_resistance_aura.hasIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.shadow_resistance_aura.hasIcon	name	Icon Replacement
+options.abilities.shadow_resistance_aura.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if your keybinds are detected incorrectly or is found on multiple action bars.\n|cFFFFD100No keybind detected for this ability.|r
+options.abilities.shadow_resistance_aura.keybind	name	Override Keybind Text
+options.abilities.shadow_resistance_aura.lineBreak1	name	\032
+options.abilities.shadow_resistance_aura.noFeignedCooldown	desc	If checked |cFFFFD100and|r Cooldowns are Shown Separately |cFFFFD100and|r Cooldowns are enabled, the addon will |cFFFF0000NOT|r pretend your cooldown abilities are fully on cooldown.\n\nThis may help resolve scenarios where abilities become desynchronized due to behavior differences between the Cooldowns display and your other displays.\n\nSee |cFFFFD100Toggles|r > |cFFFFD100Cooldowns|r for the |cFFFFD100Cooldown: Show Separately|r feature.
+options.abilities.shadow_resistance_aura.noFeignedCooldown	name	|cFFFFD100(GLOBAL)|r When Cooldowns Shown Separately, Use Actual Cooldown
+options.abilities.shadow_resistance_aura.noIcon	desc	If specified, the addon will attempt to load this texture instead of the default icon.  This can be a texture ID or a path to a texture file.\n\nLeave blank and press Enter to reset to the default icon.
+options.abilities.shadow_resistance_aura.noIcon	name	Icon Replacement
+options.abilities.shadow_resistance_aura.targetMax	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19876 to be recommended if there are this many detected enemies (or fewer).  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.shadow_resistance_aura.targetMax	name	Maximum Targets
+options.abilities.shadow_resistance_aura.targetMin	desc	If set above zero, the addon will only allow |T136000:0|t Spell 19876 to be recommended, if there are at least this many detected enemies.  All other action list conditions must also be met.\nSet to zero to ignore.
+options.abilities.shadow_resistance_aura.targetMin	name	Minimum Targets
+options.abilities.shadow_resistance_aura.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.abilities.shadow_resistance_aura.toggle	name	Require Toggle
+options.abilities.shadow_resistance_aura.toggle	values.cooldowns	Cooldowns
+options.abilities.shadow_resistance_aura.toggle	values.custom1	Custom 1
+options.abilities.shadow_resistance_aura.toggle	values.custom2	Custom 2
+options.abilities.shadow_resistance_aura.toggle	values.default	Default |cffffd100(none)|r
+options.abilities.shadow_resistance_aura.toggle	values.defensives	Defensives
+options.abilities.shadow_resistance_aura.toggle	values.interrupts	Interrupts
+options.abilities.shadow_resistance_aura.toggle	values.minor_cooldowns	Minor CDs
+options.abilities.shadow_resistance_aura.toggle	values.none	None
+options.abilities.shadow_resistance_aura.toggle	values.potions	Potions
 options.abilities.shadow_ward	name	Spell 6229
 options.abilities.shadow_ward.boss	desc	If checked, the addon will not recommend |T136000:0|t Spell 6229 unless you are in a boss fight (or encounter).  If left unchecked, |T136000:0|t Spell 6229 can be recommended in any type of fight.
 options.abilities.shadow_ward.boss	name	Boss Encounter Only
@@ -27200,12 +27365,14 @@ options.packs.protection.Protection (wowsims.com).lists.action	values.charge	|T1
 options.packs.protection.Protection (wowsims.com).lists.action	values.cleanse	|T136000:0|t Spell 4987
 options.packs.protection.Protection (wowsims.com).lists.action	values.cleave	|T136000:0|t Spell 845
 options.packs.protection.Protection (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.protection.Protection (wowsims.com).lists.action	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.protection.Protection (wowsims.com).lists.action	values.concussion_blow	|T136000:0|t Spell 12809
 options.packs.protection.Protection (wowsims.com).lists.action	values.consecration	|T136000:0|t Spell 26573
 options.packs.protection.Protection (wowsims.com).lists.action	values.death_wish	|T136000:0|t Spell 12328
 options.packs.protection.Protection (wowsims.com).lists.action	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.protection.Protection (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
 options.packs.protection.Protection (wowsims.com).lists.action	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.protection.Protection (wowsims.com).lists.action	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.protection.Protection (wowsims.com).lists.action	values.disarm	|T136000:0|t Spell 676
 options.packs.protection.Protection (wowsims.com).lists.action	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.protection.Protection (wowsims.com).lists.action	values.divine_intervention	|T136000:0|t Spell 19752
@@ -27215,7 +27382,9 @@ options.packs.protection.Protection (wowsims.com).lists.action	values.everlook_p
 options.packs.protection.Protection (wowsims.com).lists.action	values.execute	|T136000:0|t Spell 5308
 options.packs.protection.Protection (wowsims.com).lists.action	values.exorcism	|T136000:0|t Spell 879
 options.packs.protection.Protection (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.protection.Protection (wowsims.com).lists.action	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.protection.Protection (wowsims.com).lists.action	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.protection.Protection (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.protection.Protection (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.protection.Protection (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.protection.Protection (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
@@ -27264,6 +27433,7 @@ options.packs.protection.Protection (wowsims.com).lists.action	values.seal_of_li
 options.packs.protection.Protection (wowsims.com).lists.action	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.protection.Protection (wowsims.com).lists.action	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.protection.Protection (wowsims.com).lists.action	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.protection.Protection (wowsims.com).lists.action	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.protection.Protection (wowsims.com).lists.action	values.shield_bash	|T136000:0|t Spell 72
 options.packs.protection.Protection (wowsims.com).lists.action	values.shield_block	|T136000:0|t Spell 2565
 options.packs.protection.Protection (wowsims.com).lists.action	values.shield_slam	|T136000:0|t Spell 23922
@@ -27351,12 +27521,14 @@ options.packs.protection.Protection (wowsims.com).lists.action_name	values.charg
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.cleanse	|T136000:0|t Spell 4987
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.cleave	|T136000:0|t Spell 845
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.concussion_blow	|T136000:0|t Spell 12809
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.consecration	|T136000:0|t Spell 26573
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.death_wish	|T136000:0|t Spell 12328
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.disarm	|T136000:0|t Spell 676
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.divine_intervention	|T136000:0|t Spell 19752
@@ -27366,7 +27538,9 @@ options.packs.protection.Protection (wowsims.com).lists.action_name	values.everl
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.execute	|T136000:0|t Spell 5308
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.exorcism	|T136000:0|t Spell 879
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
@@ -27415,6 +27589,7 @@ options.packs.protection.Protection (wowsims.com).lists.action_name	values.seal_
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.shield_bash	|T136000:0|t Spell 72
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.shield_block	|T136000:0|t Spell 2565
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.shield_slam	|T136000:0|t Spell 23922
@@ -27455,6 +27630,7 @@ options.packs.protection.Protection (wowsims.com).lists.buff_name	values.consecr
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.death_wish	|T136000:0|t Spell 12328
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.protection.Protection (wowsims.com).lists.buff_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.divine_shield	|T136000:0|t Spell 642
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_command	|T136000:0|t Spell 1311703
@@ -27463,7 +27639,9 @@ options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_light	|T136000:0|t Spell 1328198
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_righteousness	|T136000:0|t Spell 1311704
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_wisdom	|T136000:0|t Spell 1328206
+options.packs.protection.Protection (wowsims.com).lists.buff_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.forbearance	|T136000:0|t Spell 25771
+options.packs.protection.Protection (wowsims.com).lists.buff_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.gore_drinker	|T136000:0|t Spell 1323969
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.holy_alacrity	|T136000:0|t Spell 449982
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.improved_hamstring	|T136000:0|t Spell 23694
@@ -27493,6 +27671,7 @@ options.packs.protection.Protection (wowsims.com).lists.buff_name	values.seal_of
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.protection.Protection (wowsims.com).lists.buff_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.shield_block	|T136000:0|t Spell 2565
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.shield_wall	|T136000:0|t Spell 871
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.shieldsworn_block	|T136000:0|t Spell 1328551
@@ -27747,8 +27926,10 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.cancel_ac
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.cleanse	|T136000:0|t Spell 4987
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.consecration	|T136000:0|t Spell 26573
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.divine_intervention	|T136000:0|t Spell 19752
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.divine_protection	|T136000:0|t Spell 498
@@ -27756,7 +27937,9 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.divine_sh
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.exorcism	|T136000:0|t Spell 879
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
@@ -27790,6 +27973,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.seal_of_l
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.swift_judgement	|T136000:0|t Spell 1310994
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.templars_bulwark	|T136000:0|t Spell 1311015
@@ -27810,7 +27994,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0003	|c
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 20271
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 26573
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)||((!action.seal_of_righteousness.known||buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd))))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100(((!talent.seal_of_command.enabled||settings.seal!='command'||(settings.seal='command'&settings.seal='righteousness'))&((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)||((!action.seal_of_righteousness.known||buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd)))))||((talent.seal_of_command.enabled&settings.seal!='righteousness'&settings.seal='command')&((action.seal_of_command.known&!buff.seal_of_command.up)||((!action.seal_of_command.known||buff.seal_of_command.remains<=10)&(!action.seal_of_command.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_command.gcd))))))|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 679
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 20216 - |cFFFFD100|cffffd100(!action.holy_shock.known||cooldown.holy_shock.ready)|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 1311606
@@ -27827,8 +28011,10 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.canc
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.cleanse	|T136000:0|t Spell 4987
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.consecration	|T136000:0|t Spell 26573
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.divine_intervention	|T136000:0|t Spell 19752
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.divine_protection	|T136000:0|t Spell 498
@@ -27836,7 +28022,9 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.divi
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.exorcism	|T136000:0|t Spell 879
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
@@ -27870,6 +28058,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.seal
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.swift_judgement	|T136000:0|t Spell 1310994
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.templars_bulwark	|T136000:0|t Spell 1311015
@@ -27887,6 +28076,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	name	Buff Nam
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.consecrated_ground	|T136000:0|t Spell 1280353
+options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.divine_shield	|T136000:0|t Spell 642
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.echo_of_command	|T136000:0|t Spell 1311703
@@ -27895,7 +28085,9 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.echo_o
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.echo_of_light	|T136000:0|t Spell 1328198
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.echo_of_righteousness	|T136000:0|t Spell 1311704
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.echo_of_wisdom	|T136000:0|t Spell 1328206
+options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.forbearance	|T136000:0|t Spell 25771
+options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.holy_alacrity	|T136000:0|t Spell 449982
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.infusion_of_light	|T136000:0|t Spell 437063
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.judgement_of_fury	|T136000:0|t Spell 20232
@@ -27914,6 +28106,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.seal_o
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.shieldsworn_block	|T136000:0|t Spell 1328551
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.templars_bulwark	|T136000:0|t Spell 1311015
 options.packs.retribution.Holy Shock (wowsims.com).lists.buff_name	values.tenets_of_the_silver_hand	|T136000:0|t Spell 1302545
@@ -28064,8 +28257,10 @@ options.packs.retribution.Retribution (wowsims.com).lists.action	values.cancel_a
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.cleanse	|T136000:0|t Spell 4987
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.consecration	|T136000:0|t Spell 26573
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.divine_intervention	|T136000:0|t Spell 19752
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.divine_protection	|T136000:0|t Spell 498
@@ -28073,7 +28268,9 @@ options.packs.retribution.Retribution (wowsims.com).lists.action	values.divine_s
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.exorcism	|T136000:0|t Spell 879
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
@@ -28107,6 +28304,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action	values.seal_of_
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.swift_judgement	|T136000:0|t Spell 1310994
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.templars_bulwark	|T136000:0|t Spell 1311015
@@ -28127,18 +28325,19 @@ options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0003	|
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move1.up&!window.move1.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move2.up&!window.move2.done&!(window.before_first_swing.up)|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 20271 - |cFFFFD100|cffffd100(mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 679 - |cFFFFD100|cffffd100((mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(!action.judgement.known||!cooldown.judgement.ready)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack=3))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20375 - |cFFFFD100|cffffd100!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20154 - |cFFFFD100|cffffd100!action.seal_of_command.known&buff.seal_of_righteousness.remains<gcd.max*2|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move3.up&!window.move3.done&!(window.before_first_swing.up)|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 20271 - |cFFFFD100|cffffd100(mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 679 - |cFFFFD100|cffffd100((mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(!action.judgement.known||!cooldown.judgement.ready)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack=3))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
@@ -28150,8 +28349,10 @@ options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.can
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.cleanse	|T136000:0|t Spell 4987
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.consecration	|T136000:0|t Spell 26573
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.divine_intervention	|T136000:0|t Spell 19752
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.divine_protection	|T136000:0|t Spell 498
@@ -28159,7 +28360,9 @@ options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.div
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.exorcism	|T136000:0|t Spell 879
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
@@ -28193,6 +28396,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.sea
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.swift_judgement	|T136000:0|t Spell 1310994
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.templars_bulwark	|T136000:0|t Spell 1311015
@@ -28210,6 +28414,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.buff_name	name	Buff Na
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.concentration_aura	|T136000:0|t Spell 19746
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.consecrated_ground	|T136000:0|t Spell 1280353
+options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.devotion_aura	|T136000:0|t Spell 465
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.divine_favor	|T136000:0|t Spell 20216
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.divine_shield	|T136000:0|t Spell 642
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.echo_of_command	|T136000:0|t Spell 1311703
@@ -28218,7 +28423,9 @@ options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.echo_
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.echo_of_light	|T136000:0|t Spell 1328198
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.echo_of_righteousness	|T136000:0|t Spell 1311704
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.echo_of_wisdom	|T136000:0|t Spell 1328206
+options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.forbearance	|T136000:0|t Spell 25771
+options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.holy_alacrity	|T136000:0|t Spell 449982
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.infusion_of_light	|T136000:0|t Spell 437063
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.judgement_of_fury	|T136000:0|t Spell 20232
@@ -28237,6 +28444,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.seal_
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.shieldsworn_block	|T136000:0|t Spell 1328551
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.templars_bulwark	|T136000:0|t Spell 1311015
 options.packs.retribution.Retribution (wowsims.com).lists.buff_name	values.tenets_of_the_silver_hand	|T136000:0|t Spell 1302545
@@ -28271,6 +28479,8 @@ options.packs.retribution.Retribution (wowsims.com).lists.listName	values.defaul
 options.packs.retribution.Retribution (wowsims.com).lists.listName	values.exorcism	exorcism
 options.packs.retribution.Retribution (wowsims.com).lists.listName	values.move_to_melee	move_to_melee
 options.packs.retribution.Retribution (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
+options.packs.retribution.Retribution (wowsims.com).lists.listName	values.prep_seal_of_command	prep_seal_of_command
+options.packs.retribution.Retribution (wowsims.com).lists.listName	values.prep_seal_of_righteousness	prep_seal_of_righteousness
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	name	Action List
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.activate_assigned_aura	activate_assigned_aura
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.cast_assigned_judgement	cast_assigned_judgement
@@ -28278,6 +28488,8 @@ options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.conse
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.exorcism	exorcism
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.move_to_melee	move_to_melee
 options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
+options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.prep_seal_of_command	prep_seal_of_command
+options.packs.retribution.Retribution (wowsims.com).lists.list_name	values.prep_seal_of_righteousness	prep_seal_of_righteousness
 options.packs.retribution.Retribution (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.retribution.Retribution (wowsims.com).lists.max_energy	name	Max Energy
 options.packs.retribution.Retribution (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
@@ -28378,6 +28590,20 @@ options.packs.retribution.core	name	Specialization Settings
 options.packs.retribution.core.activate	desc	Recommend for Retribution from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.retribution.core.activate	name	Activate Retribution
 options.packs.retribution.core.activeMarker	name	|cFFFFD100Active|r
+options.packs.retribution.core.assigned_aura	desc	The aura you turn on before the pull.
+options.packs.retribution.core.assigned_aura	name	Aura
+options.packs.retribution.core.assigned_aura	values.concentration	Concentration Aura
+options.packs.retribution.core.assigned_aura	values.devotion	Devotion Aura
+options.packs.retribution.core.assigned_aura	values.fire_resistance	Fire Resistance Aura
+options.packs.retribution.core.assigned_aura	values.frost_resistance	Frost Resistance Aura
+options.packs.retribution.core.assigned_aura	values.retribution	Retribution Aura
+options.packs.retribution.core.assigned_aura	values.shadow_resistance	Shadow Resistance Aura
+options.packs.retribution.core.assigned_judgement	desc	The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
+options.packs.retribution.core.assigned_judgement	name	Assigned judgement
+options.packs.retribution.core.assigned_judgement	values.crusader	Seal of the Crusader
+options.packs.retribution.core.assigned_judgement	values.light	Seal of Light
+options.packs.retribution.core.assigned_judgement	values.none	None
+options.packs.retribution.core.assigned_judgement	values.wisdom	Seal of Wisdom
 options.packs.retribution.core.delay_major_cds	desc	Holds your major cooldowns until this many seconds into the fight.
 options.packs.retribution.core.delay_major_cds	name	Delay major cooldowns
 options.packs.retribution.core.disableSpacer	name	\032
@@ -28403,7 +28629,16 @@ options.packs.retribution.core.potion	values.default	|T967533:0|t |cFFFFD100Defa
 options.packs.retribution.core.prefHeader	name	|W|T135873:0::::64:64:4:60:4:60|t Retribution|w Preferences
 options.packs.retribution.core.prefSpacer	name	\032
 options.packs.retribution.core.retributionSection5	name	Rotation
+options.packs.retribution.core.retributionSection6	name	Before the pull
+options.packs.retribution.core.retributionSection8	name	Seals
 options.packs.retribution.core.retributionSectionText5	name	When the priority recommends its cooldowns.
+options.packs.retribution.core.retributionSectionText6	name	What the priority casts before the fight starts.
+options.packs.retribution.core.retributionSectionText8	name	Which seals the priority keeps up.
+options.packs.retribution.core.seal	desc	The seal you keep up during the fight. Both: twists Seal of Command and Seal of Righteousness.
+options.packs.retribution.core.seal	name	Seal
+options.packs.retribution.core.seal	values.both	Both
+options.packs.retribution.core.seal	values.command	Seal of Command
+options.packs.retribution.core.seal	values.righteousness	Seal of Righteousness
 options.packs.retribution.performance	name	Performance
 options.packs.retribution.performance.forecastHeader	name	Forecast
 options.packs.retribution.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.

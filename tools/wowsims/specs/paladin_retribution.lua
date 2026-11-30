@@ -59,7 +59,12 @@ return {
     -- span (L898: `window.before_first_swing.up`, the class's Lua window on PLAYER_SWING), and closes a sequence the
     -- swing cut short (the move_to_melee list is no longer walked in melee).
     sequences = true,
-    sequenceIf = { move1 = "window.before_first_swing.up", move2 = "window.before_first_swing.up" },
+    -- SET-D2: move3 (Judgement alone, wowsims's opener with no assigned judgement) runs in the same span
+    sequenceIf = {
+        move1 = "window.before_first_swing.up",
+        move2 = "window.before_first_swing.up",
+        move3 = "window.before_first_swing.up",
+    },
     name = "Retribution",
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/default.apl.siml",
@@ -104,14 +109,18 @@ return {
             before = "seal_of_command",
             -- the other abilities' reads guarded (rule 6, tools/check_pack_levels.lua): an unlearned Seal of
             -- Righteousness is not up, an unlearned Judgement never cooling
-            line = "seal_of_command,if=talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up"
+            -- (SET-D2) the Seal choice holds it as wowsims's Use Seal of Command holds its own seal lines
+            line = "seal_of_command,if=settings.seal!='righteousness'&talent.twist_of_light.enabled"
+                .. "&talent.seal_of_command.enabled&!buff.seal_of_command.up"
                 .. "&(!action.seal_of_righteousness.known|!buff.seal_of_righteousness.up)"
                 .. "&(!seal_up|(action.judgement.known&cooldown.judgement.remains>0))",
         },
     },
     leveling = {
-        "seal_of_command,focus=2,if=!talent.twist_of_light.enabled&!buff.seal_of_command.up",
-        "seal_of_righteousness,focus=2,if=!action.seal_of_command.known&buff.seal_of_righteousness.remains<gcd.max*2",
+        -- (SET-D2) the Seal choice: Righteousness keeps Seal of Righteousness up once Seal of Command is known too
+        "seal_of_command,focus=2,if=settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up",
+        "seal_of_righteousness,focus=2,if=(!action.seal_of_command.known|settings.seal='righteousness')"
+            .. "&buff.seal_of_righteousness.remains<gcd.max*2",
     },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },

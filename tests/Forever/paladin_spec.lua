@@ -37,6 +37,12 @@ local KIT = {
     holy_shield = { { 20925, 20927, 20928, 1239570 }, 240, 10, "spell" }, -- rank 4: the owner's in-game tooltip
     righteous_fury = { { 25780, 407627 }, 0.3, 0, "spell" },
     retribution_aura = { { 7294, 10298, 10299, 10300, 10301 }, 0, 0, "spell" },
+    -- SET-D2: the Assigned aura choice's other auras
+    devotion_aura = { { 465, 10290, 643, 10291, 1032, 10292, 10293 }, 0, 0, "spell" },
+    concentration_aura = { { 19746 }, 0, 0, "spell" },
+    fire_resistance_aura = { { 19891, 19899, 19900 }, 0, 0, "spell" },
+    frost_resistance_aura = { { 19888, 19897, 19898 }, 0, 0, "spell" },
+    shadow_resistance_aura = { { 19876, 19895, 19896 }, 0, 0, "spell" },
     -- the other three seals (audit B1; wowsims's data: Justice 13% of base mana, Light and Wisdom flat)
     seal_of_justice = { { 20164 }, 0.13, 0, "spell" },
     seal_of_light = { { 20165, 20347, 20348, 20349 }, 210, 0, "spell" },
@@ -124,7 +130,7 @@ describe("Forever Paladin", function()
             )
             assert.are.equal("function", type(a.known), key)
         end
-        assert.are.equal(37, n)
+        assert.are.equal(42, n) -- SET-D2: +5 auras (the Assigned aura choice)
         assert.are.equal("PALADIN", w.class)
         assert.is_nil(w.options)
     end)
@@ -1130,9 +1136,10 @@ describe("Retribution (wowsims.com)'s opener and the Movement toggle", function(
     end
     local RANGES = { judgement = { 0, 10 }, holy_strike = { 0, 5 }, hammer_of_wrath = { 0, 30 } }
 
-    -- A world `yd` yards from its target at the pull (Seal of the Crusader up); returns the instance and a function
-    -- giving the shown abilities (the queue's records) at the next cycle: each one's first position.
-    local function world(yd)
+    -- A world `yd` yards from its target at the pull (Seal of the Crusader up), its Assigned judgement `judge` (default
+    -- crusader, the harness's; SET-D2); returns the instance and a function giving the shown abilities (the queue's
+    -- records) at the next cycle: each one's first position.
+    local function world(yd, judge)
         local w = ld.load(nil, FILE, "PALADIN")
         local known, ranges = {}, {}
         for key, a in pairs(w.abilities) do
@@ -1156,6 +1163,11 @@ describe("Retribution (wowsims.com)'s opener and the Movement toggle", function(
             pack = "Retribution (wowsims.com)",
         })
         assert.are.same({}, H.loadErrors)
+        local hk, PACK = H.Hekili, "Retribution (wowsims.com)"
+        local spec = hk.DB.profile.packs[PACK].spec
+        local entry = assert(H.ns.SettingEntry(spec, "assigned_judgement"))
+        assert(hk.Engine.SetSetting(rawget(hk.DB.profile.specs, spec), entry, H.ns.PackID(PACK), judge or "crusader"))
+        hk:SettingsChanged()
         for _, id in ipairs(known) do
             H.ctl.usable[id] = { true, false } -- mana for every press: the belief's floor follows the client's answer
         end
@@ -1203,6 +1215,14 @@ describe("Retribution (wowsims.com)'s opener and the Movement toggle", function(
         assert.is_false(seq(H, "move2")) -- its talent condition: Seal of Command known
         assert.are.same({ true, true }, { on.judgement ~= nil, on.holy_strike ~= nil })
         assert.are.same({ false, false }, { off.judgement ~= nil, off.holy_strike ~= nil })
+    end)
+
+    -- SET-D2: Assigned judgement None (the game's default): wowsims's move3, Judgement alone on the way in
+    it("at 20 yd with no assigned judgement opens move3 alone, its Judgement only with Movement ON", function()
+        local H, pick = world(20, "none")
+        local on, off = both(H, pick)
+        assert.are.same({ false, false, true }, { seq(H, "move1"), seq(H, "move2"), seq(H, "move3") })
+        assert.are.same({ true, false }, { on.judgement ~= nil, off.judgement ~= nil })
     end)
 
     -- L898 / design v6 10.3: a sequence the first swing cuts short is closed by its close line (default, before the
