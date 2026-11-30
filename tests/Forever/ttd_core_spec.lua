@@ -10,22 +10,31 @@ local fake = require("Game.State.helpers.fake_api")
 
 local MAJOR = "LibTimeToDie-1.0"
 
--- A LibTimeToDie double: one handle, its answer set by the test; counts Track and Release, records hints.
+-- A LibTimeToDie double: one handle a token (the target's `lib.h`; a plate's `lib.plates[token]`, priming until the test
+-- sets it: X5's plate join), its answer and life id set by the test; counts Track and Release, records hints.
 local function double()
-    local lib = { tracks = 0, released = 0, hints = {} }
-    local h = { state = "priming" }
-    function h:Get()
-        return self.est, self.lo, self.hi, self.state, self.reason
+    local lib = { tracks = 0, released = 0, hints = {}, plates = {} }
+    local H = {}
+    H.__index = H
+    function H:Get()
+        return self.est, self.lo, self.hi, self.state, self.reason, self.id
     end
-    function h:Release()
+    function H:Release()
         lib.released = lib.released + 1
+        self.released = true
     end
+    local h = setmetatable({ state = "priming" }, H)
     function lib:Track(owner, token)
         lib.tracks, lib.owner, lib.token = lib.tracks + 1, owner, token
         if lib.refuse then
             return nil, "pool-limit"
         end
-        return h
+        if token == "target" then
+            return h
+        end
+        local p = setmetatable({ state = "priming" }, H)
+        lib.plates[token] = p
+        return p
     end
     function lib:HintBelow(owner, pct, factor)
         lib.hints[#lib.hints + 1] = { "below", owner, pct, factor }
@@ -444,7 +453,8 @@ describe("time to die with more than one enemy (lane B8)", function()
         local st, hk = H.Hekili.State, H.Hekili
         st.reset()
         assert.are.same({ 3, 3600, 5 }, { st.active_enemies, st.fight_remains, st.target.time_to_die })
-        assert.are.same({ 3600, 3600, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("target") })
+        -- (X5) the plates untracked (out of combat): the longest unknown (strict); the shortest skips them (L1903 1)
+        assert.are.same({ 3600, 5, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("target") })
     end)
 
     -- X2: the translator's guarded long claims in a list: shown only while the time is known and above the claim
@@ -537,9 +547,12 @@ describe("time to die with more than one enemy (lane B8)", function()
         local H = boot()
         count(H, 2)
         assert.are.equal(2, count(H, 2))
-        assert.are.same({ 3600, 3600 }, { H.Hekili:GetGreatestTTD(), H.Hekili:GetLowestTTD() })
+        assert.are.same({ 3600, 5 }, { H.Hekili:GetGreatestTTD(), H.Hekili:GetLowestTTD() }) -- (X5) as above
     end)
 
+    -- X5 (H-MT2): while `several` holds one update after a fall to one (steps 8 and 10), the join reads the enemies
+    -- counted now, the target alone: its estimate, not 3600 (a last add's death reads the join, then the target's,
+    -- with no unknown poll between). The plates here are untracked (out of combat), so several reads 3600 (strict).
     it("a change of one or several is followed after it held one update; the count itself is not held", function()
         local H = boot()
         local counts, greatest = {}, {}
@@ -548,7 +561,175 @@ describe("time to die with more than one enemy (lane B8)", function()
             assert.are.equal(5, H.Hekili:GetTTD("target"))
         end
         assert.are.same({ 1, 2, 1, 1, 2, 2, 3, 1, 2, 1, 1 }, counts)
-        assert.are.same({ 5, 5, 5, 5, 5, 3600, 3600, 3600, 3600, 3600, 5 }, greatest)
+        assert.are.same({ 5, 5, 5, 5, 5, 3600, 3600, 5, 3600, 5, 5 }, greatest)
+    end)
+
+    -- X5 (H-MT2, L1903 1 and 3): with several enemies in combat each counted plate (not the target's) is tracked on the
+    -- join's first read; fight_remains is the longest of the target and the plates, 3600 while any counted one has no
+    -- estimate (strict); the shortest skips the unknown ones; GetTTD answers a tracked plate's own time.
+    local function fighting(H)
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+    end
+    local function plate(lib, tok, state, est, id, why)
+        local p = assert(lib.plates[tok], tok .. " tracked")
+        p.state, p.est, p.id, p.reason = state, est, id, why or "fit"
+    end
+
+    it("X5: several in combat: the longest of the target and its plates, 3600 while one is unknown", function()
+        local H = boot()
+        fighting(H)
+        count(H, 3)
+        assert.are.equal(3, count(H, 3))
+        local hk, st, lib = H.Hekili, H.Hekili.State, rawget(H.env, "LibStub").libs[MAJOR]
+        assert.are.equal(3600, hk:GetGreatestTTD(), "both plates priming")
+        assert.are.equal(5, hk:GetLowestTTD(), "the unknown ones skipped")
+        assert.is_nil(lib.plates.nameplate1, "the target's plate: the target's own estimate")
+        plate(lib, "nameplate2", "live", 20, 2)
+        assert.are.equal(3600, hk:GetGreatestTTD(), "nameplate3 still priming")
+        plate(lib, "nameplate3", "live", 30, 3)
+        assert.are.same(
+            { 30, 5, 20, 30, 5 },
+            { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("nameplate2"), hk:GetTTD("nameplate3"), hk:GetTTD("target") }
+        )
+        st.reset()
+        assert.are.same({ 30, true, 5 }, { st.fight_remains, st.fight_remains_known, st.target.time_to_die })
+        lib.h.est = 40 -- the target's own estimate is always in the maximum
+        assert.are.equal(40, hk:GetGreatestTTD())
+        lib.h.state = "priming" -- the counted target unknown: strict
+        assert.are.same({ 3600, 20 }, { hk:GetGreatestTTD(), hk:GetLowestTTD() })
+        assert.are.equal(3600, hk:GetTTD("nameplate4"), "an untracked token")
+        assert.are.same({}, H.errors)
+    end)
+
+    it("X5: a counted plate a fact ends leaves the join at once: plainly dead, or its watch gone", function()
+        local H = boot()
+        fighting(H)
+        count(H, 3)
+        count(H, 3)
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        hk:GetGreatestTTD()
+        plate(lib, "nameplate2", "live", 20, 2)
+        plate(lib, "nameplate3", "live", 30, 3)
+        assert.are.equal(30, hk:GetGreatestTTD())
+        H.ctl.dead.nameplate3 = true -- no forced count since: the join reads the fact itself
+        assert.are.equal(20, hk:GetGreatestTTD())
+        H.ctl.dead.nameplate3 = nil
+        lib.plates.nameplate3.state, lib.plates.nameplate3.est = "gone", nil
+        assert.are.same({ 20, 5 }, { hk:GetGreatestTTD(), hk:GetLowestTTD() })
+    end)
+
+    it("X5: more counted plates than 4 slots, or a counted enemy with no plate: 3600", function()
+        local H = boot()
+        fighting(H)
+        count(H, 6)
+        assert.are.equal(6, count(H, 6))
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        hk:GetGreatestTTD()
+        local n = 0
+        for tok in pairs(lib.plates) do
+            plate(lib, tok, "live", 20, 10)
+            n = n + 1
+        end
+        assert.are.equal(4, n, "four slots tracked")
+        assert.are.equal(3600, hk:GetGreatestTTD(), "five counted plates: one has no slot")
+        for i = 4, 6 do
+            H.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate" .. i)
+            H.ctl.exists["nameplate" .. i] = false
+        end
+        count(H, 3)
+        assert.are.equal(3, count(H, 3))
+        for tok, p in pairs(lib.plates) do
+            p.state, p.est = "live", tok == "nameplate2" and 20 or 25
+        end
+        assert.are.equal(25, hk:GetGreatestTTD())
+        H.Hekili.Engine.settings.specs[ww.SPEC].damageOnScreen = false -- (default on: a plate is required)
+        H.ns.updateTarget("Creature-nop", H.ctl.now, true) -- an enemy we hit that has no plate: no estimate
+        assert.are.equal(4, count(H, 3))
+        assert.are.equal(3600, hk:GetGreatestTTD())
+    end)
+
+    it("X5: no plate is tracked out of combat; combat's end releases them", function()
+        local H = boot()
+        count(H, 3)
+        count(H, 3)
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        assert.are.equal(3600, hk:GetGreatestTTD())
+        assert.is_nil(next(lib.plates), "out of combat: none")
+        fighting(H)
+        hk:GetGreatestTTD()
+        assert.is_truthy(lib.plates.nameplate2 and lib.plates.nameplate3)
+        local released = lib.released
+        H.ctl.combat = false
+        H.Fire("PLAYER_REGEN_ENABLED")
+        assert.are.equal(released + 2, lib.released)
+        assert.is_true(lib.plates.nameplate2.released and lib.plates.nameplate3.released)
+    end)
+
+    it("X5: library off or Hekili.bandOff: several reads 3600, no plate tracked, the slots released", function()
+        local H = boot()
+        local stub = rawget(H.env, "LibStub")
+        local lib = stub.libs[MAJOR]
+        stub.libs[MAJOR] = nil -- no library
+        fighting(H)
+        count(H, 3)
+        count(H, 3)
+        local hk = H.Hekili
+        assert.are.same({ 3600, 3600, 3600 }, { hk:GetGreatestTTD(), hk:GetLowestTTD(), hk:GetTTD("nameplate2") })
+        assert.are.same({}, H.errors)
+        stub.libs[MAJOR] = lib
+        hk:GetGreatestTTD()
+        plate(lib, "nameplate2", "live", 20, 2)
+        plate(lib, "nameplate3", "live", 30, 3)
+        assert.are.equal(30, hk:GetGreatestTTD())
+        local released = lib.released
+        hk.bandOff = true
+        assert.are.same({ 3600, 3600 }, { hk:GetGreatestTTD(), hk:GetTTD("nameplate2") })
+        assert.are.equal(released + 3, lib.released, "the target's and both plates' tracks")
+        local tracks = lib.tracks
+        hk:GetGreatestTTD()
+        assert.are.equal(tracks, lib.tracks, "nothing tracked while off")
+    end)
+
+    -- the target's seed rule (owner L1742) on each plate: a seed reads unknown until its life gave a non-seed answer
+    it("X5: a plate's seed answer counts only after its life gave a real one", function()
+        local H = boot()
+        fighting(H)
+        count(H, 2)
+        count(H, 2)
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        hk:GetGreatestTTD()
+        plate(lib, "nameplate2", "live", 12, 7, "seed")
+        assert.are.same({ 3600, 3600 }, { hk:GetTTD("nameplate2"), hk:GetGreatestTTD() })
+        plate(lib, "nameplate2", "live", 12, 7, "fit")
+        assert.are.equal(12, hk:GetGreatestTTD())
+        plate(lib, "nameplate2", "live", 11, 7, "seed")
+        assert.are.equal(11, hk:GetGreatestTTD(), "the same life: its seed counts")
+        plate(lib, "nameplate2", "live", 11, 8, "seed")
+        assert.are.equal(3600, hk:GetGreatestTTD(), "a new life's seed")
+    end)
+
+    it("X5: the join's reads allocate nothing, three plates live", function()
+        local H = boot()
+        fighting(H)
+        count(H, 4)
+        count(H, 4)
+        local hk, lib = H.Hekili, rawget(H.env, "LibStub").libs[MAJOR]
+        hk:GetGreatestTTD()
+        for tok in pairs(lib.plates) do
+            plate(lib, tok, "live", 20, 9)
+        end
+        assert.are.equal(20, hk:GetGreatestTTD())
+        collectgarbage("stop")
+        local before = collectgarbage("count")
+        for _ = 1, 1000 do
+            hk:GetGreatestTTD()
+            hk:GetLowestTTD()
+            hk:GetTTD("nameplate3")
+        end
+        local after = collectgarbage("count")
+        collectgarbage("restart")
+        assert.are.equal(before, after)
     end)
 
     it("secret plates: a fall the count already held one update waits no second one", function()
@@ -556,7 +737,8 @@ describe("time to die with more than one enemy (lane B8)", function()
         count(H, 2)
         assert.are.equal(2, count(H, 2))
         assert.are.equal(3600, H.Hekili:GetGreatestTTD())
-        assert.are.same({ 2, 3600 }, { count(H, 1), H.Hekili:GetGreatestTTD() })
+        -- (X5) the count holds its fall one update; the join reads the enemies counted now (the target alone): its time
+        assert.are.same({ 2, 5 }, { count(H, 1), H.Hekili:GetGreatestTTD() })
         assert.are.same({ 1, 5 }, { count(H, 1), H.Hekili:GetGreatestTTD() })
     end)
 
