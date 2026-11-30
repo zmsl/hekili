@@ -86,7 +86,7 @@ end
 -- (lane x5) An o.on sampler: fight_remains (GetGreatestTTD) and each plate's GetTTD at each in-combat poll of the run's
 -- driver (steps[1]: ours in fight(), each run's driver in a tally).
 local function sampler(o, plates)
-    local s = { fr = {} }
+    local s = { fr = {}, runs = {} }
     for i = 1, plates do
         s[i] = {}
     end
@@ -95,6 +95,7 @@ local function sampler(o, plates)
         if on then
             on(run, steps, t)
         end
+        s.runs[run] = true
         if t >= loop.PULL and not steps[1].plain then
             local hk = steps[1].H.Hekili
             s.fr[#s.fr + 1] = { t, hk:GetGreatestTTD() }
@@ -188,7 +189,7 @@ describe("multi-life worlds (record-only) #slow", function()
                 local tok = "nameplate2"
                 f.__scripts.OnEvent(f, "NAME_PLATE_UNIT_REMOVED", tok)
                 ctl.lhv:Push("health", tok, nil, nil, nil, ctl.now)
-                ctl.guid[tok] = "Creature-reused"
+                ctl.guid[tok], ctl.dead[tok] = "Creature-reused", nil -- (x5) the dead mob's plate flag goes with it
                 ctl.lhv:Prime(tok, ctl.now)
                 ctl.lhv:Push("health", tok, nil, 800, 1000, ctl.now)
                 f.__scripts.OnEvent(f, "NAME_PLATE_UNIT_ADDED", tok)
@@ -236,10 +237,16 @@ describe("multi-life swap world (record-only) #warlock", function()
         ab.record, ab.check = record, check
         assert(ok, m)
         local r = loop.summary(m)
+        local presses, landed = 0, 0
+        for run in pairs(s.runs) do
+            presses, landed = presses + (run.cyclePresses or 0), landed + (run.cycleLanded or 0)
+        end
         print(
-            ("\nW7 Destruction x5-cycle-ttd: flicker %.2f/min agreement %.3f | %s"):format(
+            ("\nW7 Destruction x5-cycle-ttd: flicker %.2f/min agreement %.3f cycle presses %d landed %d | %s"):format(
                 r.flicker,
                 r.agreement,
+                presses,
+                landed,
                 wobbleLine(s, 3)
             )
         )
