@@ -108,7 +108,7 @@ register("HekiliKitCard", function()
     local w = K.NewContainer("HekiliKitCard", "container", {
         layout = "grid",
         columns = 2,
-        gap = "m",
+        gap = { row = "m", column = "column" },
         padding = "m",
         border = { size = 1, color = "line" },
         background = "box",
@@ -1222,7 +1222,7 @@ register("HekiliCheckGrid", function()
     local w = K.NewContainer(
         "HekiliCheckGrid",
         "container",
-        { layout = "grid", columns = 3, gap = { row = "xs", column = "l" } },
+        { layout = "grid", columns = 3, gap = { row = "xs", column = "column" } },
         {
             OnAcquire = function(self)
                 self:KitAcquire()

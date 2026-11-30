@@ -69,6 +69,8 @@ describe("the UI kit at narrow, medium and wide widths", function()
             c = card(p)
         end)
         assert.are.equal(2, c.columnsUsed)
+        -- the gap between the columns is the theme's column token (owner 11-30: about twice the old 8 + label room)
+        assert.are.equal(K.Theme.space.column, c.rects[2].x - (c.rects[1].x + c.rects[1].w))
         for _, f in ipairs(c.children) do
             if f.kit and f.label then
                 assertLabel(f)

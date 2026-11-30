@@ -11,7 +11,7 @@ local type, pairs, floor, format = type, pairs, math.floor, string.format
 
 -- Colours from the approved settings mock (settings-designs.html, the game's dark look).
 K.Theme = {
-    space = { xs = 2, s = 4, m = 8, l = 12, xl = 16 },
+    space = { xs = 2, s = 4, m = 8, l = 12, xl = 16, column = 32 }, -- column: between a grid's columns (owner 11-30)
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6

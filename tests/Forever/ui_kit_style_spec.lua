@@ -77,7 +77,7 @@ describe("the UI kit style validator", function()
     end)
 
     it("reads spacing and colour tokens from the one theme table", function()
-        assert.are.same({ xs = 2, s = 4, m = 8, l = 12, xl = 16 }, K.Theme.space)
+        assert.are.same({ xs = 2, s = 4, m = 8, l = 12, xl = 16, column = 32 }, K.Theme.space)
         assert.are.equal(8, K.Space("m"))
         assert.are.equal(5, K.Space(5))
         assert.are.equal(0, K.Space(nil))
