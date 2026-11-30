@@ -1540,8 +1540,8 @@ do
         end
         if unknown and not lowest then return nil end
         if noSlotTok and not lowest then
-            if now - noSlotAt > RELEASE or not ( npGUIDs[ noSlotTok ] or npTokens[ noSlotTok ] )
-                or plain( UnitIsDead( noSlotTok ) ) == true or slotOf( noSlotTok, now, false ) then
+            -- ended by RELEASE, a slot, or a fact: now plainly the target, gone or plainly dead (takeable)
+            if now - noSlotAt > RELEASE or takeable( noSlotTok ) or slotOf( noSlotTok, now, false ) then
                 noSlotTok = false
             else
                 return nil
