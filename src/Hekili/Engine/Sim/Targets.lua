@@ -542,6 +542,7 @@ do
                 -- secret and never excludes. Deliberately absent: UnitHealth (its row answers 0 for a secret UnitIsDead
                 -- and would drop every plate), UnitInPhase (identity, a constant under Map), the npcid exclusions (no
                 -- GUID), GetUnitSpeed (0 for any other unit: stationary), time to die, and `counted` (GUID-keyed).
+                local fighting = plain( UnitAffectingCombat( "player" ) ) == true -- L671's engaged filter applies
                 for unit in pairs( npTokens ) do
                     tokenMode = true
                     if plain( UnitExists( unit ) ) and plain( UnitCanAttack( "player", unit ) ) and plain( UnitIsDead( unit ) ) ~= true
@@ -559,6 +560,9 @@ do
                             -- (UnitAffectingCombat on plates plain under forced Map: owner 2026-11-12, 109/120 ticks)
                             if not excluded and checkPlates > NEAR_YD and ( maxR == nil or maxR > NEAR_YD ) then
                                 excluded = plain( UnitAffectingCombat( unit ) ) ~= true
+                            elseif not excluded and fighting then
+                                -- L671: within it, while we fight, an idle mob (a plain false) is not counted; a secret is
+                                excluded = plain( UnitAffectingCombat( unit ) ) == false
                             end
                         end
 
