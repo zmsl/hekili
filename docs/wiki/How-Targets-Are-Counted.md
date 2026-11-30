@@ -41,6 +41,8 @@ Target swaps need enemy nameplates: **Show Enemy Nameplates** and **Show All Nam
 
 Target swaps skip enemies about to die, as in the original Hekili: in combat with several enemies, an enemy (your target or one of up to four others with a nameplate) whose estimated time to die is at most the **Filter by Time-to-Die** time, or that has just died, is not counted when Hekili Forever decides whether another enemy still needs the debuff. An enemy with no estimate yet (10 to 25 seconds for a new enemy that is not your target) still counts. The **Filter by Time-to-Die** option, 6 seconds by default, is hidden.
 
+Feral (wowsims.com) spreads its bleeds this way. With target swaps on and two or more enemies, at 0 combo points on your target (a swap never throws combo points away), it suggests Rake on an enemy without your Rake, and once your target carries your Rip, a combo point builder (Shred, or Claw where Shred is not shown) on an enemy without your Rip. Hekili Forever cannot point at the enemy: pick one without the bleed, press the ability and stay on it; the priority then runs on that enemy, including its Rip at 4 or 5 combo points.
+
 ## Minimum targets for area-of-effect
 
 **Minimum Targets for Dedicated AOE Recommendations** sets the number of enemies that the **AOE** display, and the AOE display mode, assume at least. It applies however many enemies are counted.

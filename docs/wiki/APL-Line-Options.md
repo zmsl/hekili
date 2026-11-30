@@ -23,6 +23,7 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | `cycle_targets` | 1 | Checks the other enemies and shows a target swap when the line suits another target better ([Target swaps](#target-swaps)) | **Cycle Targets** |
 | `max_cycle_targets` | Number | The most targets `cycle_targets` checks | **Max Cycle Targets** |
 | `other_target` | 1 | The line is for another enemy only, never the current target | none |
+| `cycle_aura` | an aura | The swap is keyed on this aura instead of the ability's own: a line with `other_target=1` is shown only while the current target carries the aura and another counted enemy lacks it | the ability's own |
 | `buff_name` | Aura key | The aura `cancel_buff` removes | **Buff Name** |
 | `sec` | Seconds, or an expression | How long a `wait` line waits (0.5 when not given) | **Seconds** |
 | `for_next` | 1 | `pool_resource` delays the walk for the next line ([Pooling](#pooling)) | Pool for Next Entry (*ability*) |
@@ -95,7 +96,7 @@ The importer drops SimulationCraft lines for `snapshot_stats`, `flask`, `food` a
 
 - **The importer** reads every option above. It warns in the **Import Log** about an unsupported action, a `use_item` it cannot match to an item (the line is switched off), an unknown window name (the line is switched off) and a `focus` that is not a whole number (the option is dropped).
 - **The editor** shows only the fields that apply to the line's action.
-- **A priority source** (`tools/make_pack.lua`) accepts `name`, `buff_name`, `use_off_gcd`, `cycle_targets`, `max_cycle_targets`, `other_target`, `focus`, `label`, `label_if`, `icon`, `icon_if` and `if`, and stops the build on any other option.
+- **A priority source** (`tools/make_pack.lua`) accepts `name`, `buff_name`, `use_off_gcd`, `cycle_targets`, `max_cycle_targets`, `other_target`, `cycle_aura`, `focus`, `label`, `label_if`, `icon`, `icon_if` and `if`, and stops the build on any other option.
 
 ## See also
 
