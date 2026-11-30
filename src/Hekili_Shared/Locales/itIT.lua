@@ -16,4 +16,4 @@ end
 
 -- Hekili_Shared/Shared/Consumables.lua
 L["Healthstone"] = "Pietra della salute"
-L["Healing Potion"] = "Pozione curativa"
+L["Healing Potion"] = "Pozione di Cura"

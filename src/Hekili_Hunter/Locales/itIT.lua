@@ -15,11 +15,11 @@ if not L then
 end
 
 -- Hekili_Hunter/Hunter.lua
-L["Beast Mastery"] = "Affinità animale"
-L["Marksmanship"] = "Precisione di tiro"
+L["Beast Mastery"] = "Affinità Animale"
+L["Marksmanship"] = "Precisione di Tiro"
 L["Survival"] = "Sopravvivenza"
 L["Survival (wowsims.com)"] = "Sopravvivenza (wowsims.com)"
-L["Beast Mastery Turret (wowsims.com)"] = "Affinità animale in torretta (wowsims.com)"
-L["Marksmanship Turret (wowsims.com)"] = "Precisione di tiro in torretta (wowsims.com)"
+L["Beast Mastery Turret (wowsims.com)"] = "Affinità Animale in torretta (wowsims.com)"
+L["Marksmanship Turret (wowsims.com)"] = "Precisione di Tiro in torretta (wowsims.com)"
 L["Survival Turret (wowsims.com)"] = "Sopravvivenza in torretta (wowsims.com)"
 L["Survival Melee (wowsims.com)"] = "Sopravvivenza in mischia (wowsims.com)"
