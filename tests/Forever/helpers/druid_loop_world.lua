@@ -133,6 +133,9 @@ end
 local function catHit(key, after)
     return function(W, e, _, X)
         local r = W.hit(e, e.target, AMOUNT[key], SCHOOL[key] or 1)
+        if r.act == "WOUND" then -- (lane FMT) a landed builder takes the points to its mob first, its crit's point too
+            W.comboMove(e, POINTS)
+        end
         if after then
             after(W, e, r, X)
         end
@@ -299,7 +302,9 @@ M.MAP = {
 -- A finisher needs a combo point (the client answers it unusable without one).
 for _, key in ipairs({ "rip", "ferocious_bite" }) do
     M.MAP[key].requires = function(W, e)
-        return W.res(e, POINTS) > 0, "no combo points"
+        -- (lane FMT, W.comboTarget) only the points on our target count: 0 on any other mob, none on a dead one
+        local here = not W.comboTarget or (e.comboOn == e.target and e.target and not e.target.dead)
+        return here and W.res(e, POINTS) > 0, "no combo points"
     end
 end
 

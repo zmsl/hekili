@@ -737,8 +737,9 @@ do
     local cycle = {}
     local debug = function( ... ) if Hekili.ActiveDebug then Hekili:Debug( ... ) end end
 
-    -- force: another target whatever the current one holds (other_target=1, option D).
-    function state.SetupCycle( ability, quiet, force )
+    -- force: another target whatever the current one holds (other_target=1, option D). key: the aura the swap is keyed
+    -- on (a line's cycle_aura), else the ability's own.
+    function state.SetupCycle( ability, quiet, force, key )
         wipe( cycle )
 
         if not ability and not quiet then
@@ -746,7 +747,7 @@ do
             return
         end
 
-        local aura = ability.cycle or ability.aura or ability.key
+        local aura = key or ability.cycle or ability.aura or ability.key
 
         if not aura and not quiet then
             debug( " - no aura identified for target-cycling and no aura matching " .. ability.key .. " found in ability / spec module; target cycling disabled." )
@@ -761,12 +762,14 @@ do
         end
 
         if force then
+            -- the current target counts among those lacking it (read before the cycle: then it reads the candidate's)
+            local lacking = cDebuff.up and 0 or 1
             cycle.expires = math.huge
             cycle.minTTD  = max( state.settings.cycle_min, ability.min_ttd or 0, cDebuff.duration / 2 )
             cycle.maxTTD  = ability.max_ttd
             cycle.aura = aura
-            if state.active_dot[ aura ] >= state.cycle_enemies then
-                if not quiet then debug( " - no other target lacks %s: %d vs %d.", aura, state.active_dot[ aura ], state.cycle_enemies ) end
+            if state.active_dot[ aura ] + lacking >= state.cycle_enemies then
+                if not quiet then debug( " - no other target lacks %s: %d vs %d (ours lacks it: %d).", aura, state.active_dot[ aura ], state.cycle_enemies, lacking ) end
                 state.ClearCycle()
                 return
             end

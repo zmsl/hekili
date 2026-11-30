@@ -885,6 +885,7 @@ function M.run(L, seed, o, drivers)
     end
     local W = R and R.world(wo, seed, truth) or scenarios.world(wo, seed)
     local us = W.ents[1]
+    W.comboTarget = o.comboTarget or aw.comboTarget -- (lane FMT) combo points on one mob (world.lua W.comboMove)
     local run = {
         W = W,
         us = us,
@@ -1045,6 +1046,7 @@ function M.run(L, seed, o, drivers)
             ctl.unitHealthMax,
             ctl.totems,
             ctl.distance,
+            ctl.comboPoints,
         }
         for _, t in ipairs(fresh) do
             for key in pairs(t) do
@@ -1073,6 +1075,7 @@ function M.run(L, seed, o, drivers)
             k[key] = v
         end
         k.platesDie = wo.mobHealths and true or nil -- (lane x5) several lives: a dead mob's plate reads dead
+        k.comboTarget = W.comboTarget -- (lane FMT) GetComboPoints answers per mob (observer `@combo`)
         ab.observe(k) -- and its other knobs (the meter arm's taken lead, as the gates' streams)
         for key, v in pairs(content.OBSERVE or {}) do -- the content's client knobs (other powers' reads, forms)
             k[key] = v
@@ -1141,9 +1144,12 @@ function M.run(L, seed, o, drivers)
     local lastRefused, readySince = false, {}
     -- option D's driver (ab.lua world.followCycle): a pressed record with the cycle icon is pressed on the first live
     -- mob whose truth lacks its debuff, and the target goes back to mob 1 at the next tick
-    local follow, mob1 = aw.followCycle, us.target
+    local follow, mob1 = aw.followCycle or o.stayCycle, us.target
+    -- (lane FMT) o.stayCycle: the target stays on the swapped mob (the list then runs there); a swap onto a mob we had
+    -- targeted before is a return (run.cycleReturns)
+    local stay, visited = o.stayCycle, { [us.target or false] = true }
     local back, backIds = false, nil
-    run.cyclePresses, run.cycleLanded, run.cycleMobs = 0, 0, 0
+    run.cyclePresses, run.cycleLanded, run.cycleMobs, run.cycleReturns = 0, 0, 0, 0
     local landedOn = {} -- the mobs a swapped press landed on (run.cycleMobs counts them)
     -- a verdict arm's recast (ab.lua world.recast): an uptime aura's press whose hit was avoided is pressed again at
     -- the next free GCD, whatever the driver shows (the recast inside the verdict's drain, review M1)
@@ -1447,13 +1453,32 @@ function M.run(L, seed, o, drivers)
                     landedOn[us.target], run.cycleMobs = true, run.cycleMobs + 1
                 end
             end
-            us.target, back = mob1, false
-            W.emit({ kind = "target", relist = true })
+            if stay then
+                back = false
+            else
+                us.target, back = mob1, false
+                W.emit({ kind = "target", relist = true })
+            end
         end
+        -- (lane FMT) a player re-targets after the death (once the client has cleared the dead target: the observer's
+        -- clear lands a few ms after the kill): the first live mob
+        if stay and us.target and us.target.dead and t - us.target.diedAt > 0.1 then
+            for _, e in ipairs(W.ents) do
+                if e.kind == "mob" and not e.dead then
+                    us.target = e
+                    W.emit({ kind = "target", relist = true })
+                    break
+                end
+            end
+        end
+        visited[us.target or false] = true
         local rec1 = follow and steps[1].H.Hekili.Engine.Output.Primary.recs[1]
         if press and rec1 and rec1.indicator == "cycle" and rec1.actionName == key then
             local ab_ = truth.Hekili.Class.abilities[key]
-            local aura = truth.Hekili.Class.auras[ab_.cycle or ab_.aura or key]
+            -- the line's key aura (cycle_aura, lane FMT), else the ability's own
+            local sc = rec1.script and steps[1].H.Hekili.Scripts.DB[rec1.script]
+            local keyed = sc and sc.Modifiers and sc.Modifiers.cycle_aura and sc.Modifiers.cycle_aura()
+            local aura = truth.Hekili.Class.auras[keyed or ab_.cycle or ab_.aura or key]
             local ids = { aura and aura.id }
             for _, id in ipairs(aura and type(aura.copy) == "table" and aura.copy or {}) do
                 ids[#ids + 1] = id
@@ -1461,6 +1486,10 @@ function M.run(L, seed, o, drivers)
             for _, e in ipairs(W.ents) do
                 if not back and e.kind == "mob" and e ~= us.target and not e.dead and not M.auraUp(e, ids, t) then
                     us.target, back, backIds = e, true, ids
+                    if visited[e] then
+                        run.cycleReturns = run.cycleReturns + 1
+                    end
+                    visited[e] = true
                     W.emit({ kind = "target", relist = true })
                 end
             end

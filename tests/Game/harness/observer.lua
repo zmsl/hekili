@@ -487,6 +487,8 @@ function M.new(W, k)
             push(t, "@aura", "target", id, a.stacks, a.expires, a.duration)
         end
     end
+    -- (lane FMT, k.comboTarget) GetComboPoints("player", "target"): the pool on the mob holding it, 0 on any other
+    local comboMob, comboTgt, comboRead = nil, nil, nil
     local function targets(t, ev)
         local tt = ev.targets
         for _, e in ipairs(mobs) do
@@ -509,6 +511,8 @@ function M.new(W, k)
         end
         local tgt = tt[us] or nil
         push(t, "@guid", "target", tgt and tgt.guid)
+        comboTgt = tgt
+        comboRead(t)
         if targetDied and tgt and (hp[tgt] or 0) > 0 then -- (x5 H-MT3) a live new target: UnitIsDead("target") false
             targetDied = false
             push(t, "@dead", "target", nil)
@@ -564,10 +568,18 @@ function M.new(W, k)
     local modes, tokens = k.plainPower or {}, k.powerTokens or {}
     local cur, inCombat = {}, false -- our true power by type as the stream has told it; the client's combat flag
     local spentT = -math.huge -- our latest spend's time (a gain in its frame is answered with it)
+    comboRead = function(t)
+        if k.comboTarget then
+            push(t, "@combo", "target", comboTgt and comboTgt == comboMob and cur[4] or 0) -- 4: COMBO_POINTS
+        end
+    end
     local function plainPower(t, pt) -- a plain read of `pt` now, if its mode answers it
         local m = modes[pt]
         if m == "always" or (m == "ooc" and not inCombat) then
             push(t, "@power", pt, cur[pt])
+            if pt == 4 then
+                comboRead(t)
+            end
             push(t, "UNIT_POWER_FREQUENT", "player", tokens[pt] or k.powerToken)
         end
     end
@@ -863,8 +875,15 @@ function M.new(W, k)
         elseif kind == "stealthed" then -- IsStealthed (plain: no SecretWhen* flag) and its event
             push(t, "@stealthed", ev.on)
             push(t, "UPDATE_STEALTH")
+        elseif kind == "combo" and ev.src == us then -- (lane FMT) our combo points moved to that mob
+            comboMob = ev.on
+            comboRead(t)
         elseif kind == "kill" then -- 2026-10-22 kill-events capture: PARTY_KILL with the blow when ours; UNIT_DIED and
             -- PLAYER_TARGET_DIED `died` later; the clear by kind (killTiming); the corpse answers softinteract
+            if comboMob and ev.dst == comboMob then -- (lane FMT) the points die with their mob
+                comboMob = nil
+                comboRead(t)
+            end
             local kt, c = k.killTiming, ev.cause or {}
             local clear = t + kt.strikeClear -- an instant's (its row came in its frame)
             if c.kind == "swing" then

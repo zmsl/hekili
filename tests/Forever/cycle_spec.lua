@@ -226,10 +226,80 @@ describe("target swaps (cycle_targets, option D)", function()
             assert.are.same({ "battle_shout" }, { update() })
         end)
 
+        it("counts the current target among those lacking it: no swap when only it lacks it", function()
+            boot()
+            local line = { enabled = true, action = "sunder_armor", other_target = 1 }
+            H.Hekili.DB.profile.packs[ww.PACK].lists.default = { line, { enabled = true, action = "battle_shout" } }
+            H.Hekili:LoadScripts()
+            enemies, others = 2, 1 -- ours lacks Sunder, the one other enemy carries it
+            assert.are.same({ "battle_shout" }, { update() })
+            enemies = 3 -- a second other enemy lacks it
+            assert.are.same({ "sunder_armor", "cycle" }, { update() })
+            -- ours carries it (read as ours, not as the swap's candidate), the one other lacks it: the swap
+            H.ctl.auras.target.HARMFUL[1] = {
+                name = "Sunder Armor",
+                spellId = H.Hekili.Class.auras.sunder_armor.id,
+                expirationTime = H.ctl.now + 20,
+                duration = 30,
+                applications = 1,
+                sourceUnit = "player",
+            }
+            H.Fire("UNIT_AURA", "target")
+            enemies = 2
+            assert.are.same({ "sunder_armor", "cycle" }, { update() })
+        end)
+
         it("is parsed by the importer as the number 1", function()
             boot()
             local lines = H.Hekili:ParseActionList("actions=sunder_armor,other_target=1,if=active_dot.sunder_armor=0")
             assert.are.equal(1, lines[1].other_target)
+        end)
+    end)
+
+    -- (lane FMT, option B) cycle_aura=<aura>: the swap keyed on another aura than the line's own. On an other_target=1
+    -- line it is offered only while the CURRENT target holds that aura and a counted enemy lacks it (a cycled line's
+    -- condition reads the candidate's debuffs, so "up here" cannot be a condition). Sunder Armor keyed on Rend: `count`
+    -- is Rend's carriers, `others` Sunder's.
+    describe("cycle_aura", function()
+        local function bootKeyed(mods)
+            boot()
+            local line = { enabled = true, action = "sunder_armor", other_target = 1, cycle_aura = "rend" }
+            for k, v in pairs(mods or {}) do
+                line[k] = v or nil
+            end
+            H.Hekili.DB.profile.packs[ww.PACK].lists.default = { line, { enabled = true, action = "battle_shout" } }
+            H.Hekili:LoadScripts()
+        end
+
+        it("swaps while the current target holds the keyed aura and another enemy lacks it", function()
+            bootKeyed()
+            rendUp(10)
+            count, others = 1, 3 -- every enemy carries Sunder: the key, not the line's own aura, decides
+            assert.are.same({ "sunder_armor", "cycle" }, { update() })
+        end)
+
+        it("offers no swap while the current target lacks the keyed aura, even with another lacking it", function()
+            bootKeyed()
+            count, enemies = 1, 3 -- Rend on one other enemy, not on ours
+            assert.are.same({ "battle_shout" }, { update() })
+        end)
+
+        it("offers no swap once every enemy carries the keyed aura, with one enemy, or with the toggle off", function()
+            bootKeyed()
+            rendUp(10)
+            count = 3
+            assert.are.same({ "battle_shout" }, { update() })
+            count, enemies = 1, 1
+            assert.are.same({ "battle_shout" }, { update() })
+            enemies = 3
+            H.Hekili.Engine.settings.specs[ww.SPEC].cycle = false
+            assert.are.same({ "battle_shout" }, { update() })
+        end)
+
+        it("is parsed by the importer as the aura's key", function()
+            boot()
+            local lines = H.Hekili:ParseActionList("actions=sunder_armor,other_target=1,cycle_aura=rend")
+            assert.are.equal("rend", lines[1].cycle_aura)
         end)
     end)
 end)

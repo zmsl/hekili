@@ -45,6 +45,7 @@ The tables list the differences a priority author meets. The importer also rewri
 | `label=`, `label_if=` | Not available | Not available | Text on the recommended icon |
 | `icon=`, `icon_if=` | Not available | Not available | An icon override |
 | `other_target=1` | Not available | Not available | The line is for another enemy only |
+| `cycle_aura=<aura>` | Not available | Not available | Keys a target swap on another aura than the ability's own |
 | `open_window`, `close_window` | Not available | Not available | Rotation window lines ([APL windows](APL-Windows)) |
 | `actions=` | Starts the list again | Adds a line | Adds a line |
 

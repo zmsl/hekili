@@ -161,6 +161,83 @@ describe("a dungeon pull through the token plate count (T1)", function()
         end
     )
 
+    -- (lane FMT) Feral's bleed swaps under Map: the Rake swap (other_target=1) and the Rip-keyed builder swap
+    -- (cycle_aura=rip) show only with the toggle on, 2+ plates, 0 combo points on our target and a time-to-die estimate
+    -- for the fight (`target.ttd_known`, owner 2026-11-30, L2090; this world has no library: it is stubbed here).
+    it("Feral: the bleed swaps show only with the toggle on, 0 combo points held and another plate", function()
+        local dlw = require("Forever.helpers.druid_loop_world")
+        local H = mw.new("C", { character = dlw.Feral.character(), pack = dlw.Feral.PACK })
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        local spec, A, ctl = H.Hekili.Engine.settings.specs[dlw.Feral.SPEC], H.Hekili.Class.abilities, H.ctl
+        local VS = H.ns.VirtualState
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        VS.Power = function(pt, now)
+            return pt == 3 and full or power(pt, now)
+        end
+        ctl.distance.target = 3
+        local t, n = ctl.now, 0
+        local function points(k) -- combo points held on our target (the pool and the usable count)
+            ctl.power[4], ctl.comboPoints.target = k, k
+            H.Fire("UNIT_POWER_UPDATE", "player", "COMBO_POINTS")
+        end
+        local function cast(id, cp) -- our cast on the current target; `cp`: the combo points it leaves, the same frame
+            n = n + 1
+            t = t + 0.1
+            ctl.now = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-feral" .. n, id)
+            if cp then
+                points(cp)
+            end
+            t = t + 0.2
+            assert.is_true(headless.cycle(H, t))
+        end
+        local function tab(k)
+            mw.target(H, k)
+            ctl.distance.target = 3
+            t = t + 0.2
+            assert.is_true(headless.cycle(H, t))
+        end
+        mw.plate(H, 1)
+        mw.plate(H, 2)
+        tab(1)
+        points(0)
+        cast(A.faerie_fire.id)
+        cast(A.rake.id, 1)
+        cast(A.ferocious_bite.id, 0) -- the points spent: 0 held, Rake up on A
+        local recs
+        recs, t = queue(H, t)
+        assert.is_nil(find(recs, nil, "cycle"), "toggle off: no swap " .. names(recs))
+        spec.cycle = true
+        recs, t = queue(H, t)
+        assert.is_nil(find(recs, nil, "cycle"), "no time-to-die estimate: no swap " .. names(recs))
+        local greatest = H.Hekili.GetGreatestTTD
+        H.Hekili.GetGreatestTTD = function()
+            return 60 -- the fight's estimate: fight_remains_known
+        end
+        recs, t = queue(H, t)
+        assert.is_truthy(find(recs, "rake", "cycle"), "B lacks our Rake: the Rake swap " .. names(recs))
+        points(2)
+        recs, t = queue(H, t)
+        assert.is_nil(find(recs, nil, "cycle"), "combo points held: no swap " .. names(recs))
+        points(0)
+        tab(2) -- Rake on B too; Rip on A only: the Rip-keyed builder swap
+        cast(A.faerie_fire.id)
+        cast(A.rake.id, 1)
+        tab(1) -- the point stays on B: 0 usable on A
+        points(0)
+        cast(A.rake.id, 1) -- A's Rake again (it ran out meanwhile), then the Rip spends the point
+        cast(A.rip.id, 0)
+        recs, t = queue(H, t)
+        local keyed = find(recs, "shred", "cycle") or find(recs, "claw", "cycle")
+        assert.is_truthy(keyed, "B lacks our Rip: a builder swap " .. names(recs))
+        assert.is_nil(find(recs, "rake", "cycle"), "both carry Rake " .. names(recs))
+        mw.unplate(H, 2)
+        recs, t = queue(H, t)
+        assert.is_nil(find(recs, nil, "cycle"), "one plate: no swap " .. names(recs))
+        spec.cycle = false
+        H.Hekili.GetGreatestTTD = greatest
+    end)
+
     it("a stable ID is never an identity: no GUID, no row destination, no count (unit-registry spec 2.8)", function()
         local H = mw.new("C")
         local I, L = H.ns.VirtualStateInternal, H.ns.VirtualStateInternal.Log

@@ -491,6 +491,20 @@ function M.new(seed)
         W.emit({ kind = "cdreset", src = e, ids = ids })
     end
 
+    --- (lane FMT) Combo points on one mob (W.comboTarget; forever-combo-points-plain): a builder of `e`'s that LANDED
+    --- on a mob not holding its pool `pt` first clears the pool and moves it there (a "combo" event: the observer's
+    --- GetComboPoints answer). Off (the default) nothing is emitted.
+    function W.comboMove(e, pt)
+        if W.comboTarget and e.comboOn ~= e.target then
+            local n = W.res(e, pt)
+            if n > 0 then
+                W.emit({ kind = "gain", src = e, pt = pt, cost = n })
+            end
+            e.comboOn = e.target
+            W.emit({ kind = "combo", src = e, on = e.target })
+        end
+    end
+
     --- The generic effects of press `p` by `e` (W.press's gain, points, drain, aura, shift), after its `effect`.
     function W.effects(e, p)
         if p.gain then
@@ -503,6 +517,7 @@ function M.new(seed)
                     W.emit({ kind = "gain", src = e, pt = pt, cost = W.res(e, pt) })
                 end
             elseif e.lastHit and e.lastHit.act == "WOUND" then
+                W.comboMove(e, pt)
                 W.emit({ kind = "gain", src = e, pt = pt, rage = n })
             end
         end

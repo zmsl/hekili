@@ -6,7 +6,7 @@ local PACKS = {
     -- pack file = { target.time_to_die, fight_remains } occurrences in its emitted (non-comment) lines
     -- Balance: Innervate's 380 s claim and its X2 known term (`fight_remains_known` counts as a fight term), R20a retired
     ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 0, 3 },
-    ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 5, 9 },
+    ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 8, 9 }, -- lane FMT: its 3 swap lines read target.time_to_die
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up)
     ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 23 },
@@ -34,7 +34,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 51 / 146", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 54 / 146", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -59,7 +59,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 51, 146 }, { t, f })
+        assert.are.same({ 54, 146 }, { t, f })
     end)
 end)
 
