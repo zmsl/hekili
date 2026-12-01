@@ -46,7 +46,7 @@
 -- across a retarget is not); upgrade if a consumer's gate turns on that case. Sinks are kept, never called
 -- (the belief polls in Drain, decision 15). A point-precision spec is not read (Hekili never asks for one, decision
 -- 6). No aura kind (unproven here), no bar pool: GetStats counts
--- watches only. GetVersion answers minor 11 (LibTimeToDie minor 5 needs it; its Get is nil from a retarget or a gone
+-- watches only. GetVersion answers minor 12 (LibTimeToDie minor 5 needs it; its Get is nil from a retarget or a gone
 -- unit on, as this fake's always was: Get answers only while State is live); GetSelfTest reads the capability (pending nil, a "selftest" loss false,
 -- else true) and SelfTest calls back at once. `o.history`: every push kept per source, lib:TruthAt(kind, unit, power,
 -- t) the last at or before t (the bands arms' containment, loop.bandCheck). The bands-drop arm's capability loss is
@@ -570,7 +570,7 @@ function M.new(o)
 
     -- The major and the minor this fake follows (README, Diagnostics).
     function lib:GetVersion()
-        return "LibHiddenValues-1.0", 11
+        return "LibHiddenValues-1.0", 12
     end
 
     -- The self-test as the capability says it: nil pending, false a failed self-test, else true; never running. No bar

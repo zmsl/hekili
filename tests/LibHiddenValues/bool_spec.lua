@@ -610,4 +610,52 @@ describe("LibHiddenValues bool", function()
         end
         boot() -- for after_each
     end)
+    -- LHVProbe 0.11.0's second run counted 9 bool firings outside a cast (A 6, B 3; the first run 0), with two casts
+    -- ended by a target change: a firing with no cast must never be read as an answer (no value = gone).
+    it("never reads an answer without a cast: casts ended by target changes, firings late, every seed", function()
+        for seed = 1, 8 do
+            boot()
+            Fake.login()
+            Fake.set("secretlag", seed % 3)
+            Fake.set("jitter", 1)
+            Fake.set("seed", seed)
+            local h = kick()
+            local caster = { health = 0.6 }
+            W.unit.target = caster
+            Fake.tick(12) -- primed
+            local d = lib.desyncs
+            for n = 1, 6 do
+                Fake.cast("target", n % 2 == 0) -- shielded every other cast: both bars fire over the run
+                local answered = false
+                for _ = 1, 8 + n do
+                    Fake.tick(1)
+                    local lo = h:Get()
+                    if lo ~= nil then
+                        assert.is_not_nil(W.unit.target.cast, "an answer with no cast")
+                        assert.are.equal(n % 2 == 0 and 0 or 1, lo)
+                        answered = true
+                    end
+                end
+                assert.is_true(answered, "seed " .. seed .. " cast " .. n .. " never answered")
+                if n % 3 == 0 then
+                    W.unit.target = { health = 0.5 } -- the cast ends by a target change: no end event for it
+                    Fake.event("PLAYER_TARGET_CHANGED")
+                    caster.cast = nil
+                else
+                    Fake.cast("target", nil)
+                end
+                assert.are.same({}, get(h))
+                for _ = 1, 12 do
+                    Fake.tick(1)
+                    assert.are.same({}, get(h), "seed " .. seed .. " cast " .. n)
+                    assert.are.equal("gone", h:State())
+                end
+                W.unit.target = caster
+                Fake.event("PLAYER_TARGET_CHANGED")
+            end
+            assert.are.equal(d, lib.desyncs)
+            Fake.restore()
+        end
+        boot() -- for after_each
+    end)
 end)

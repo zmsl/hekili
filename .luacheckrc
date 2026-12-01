@@ -193,7 +193,7 @@ files["src/LibHiddenValues/"] = {
     read_globals = {
         "CreateFrame", "C_CurveUtil", "UnitHealthPercent", "UnitPowerPercent", "UnitExists", "UnitIsDead", "GetTime",
         "IsLoggedIn", "GetLocale", "UnitPowerMax", "C_Secrets", "C_CooldownViewer", "C_CVar", "hooksecurefunc",
-        "InCombatLockdown", "UnitCastingInfo", "UnitChannelInfo",
+        "InCombatLockdown", "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration",
     },
 }
 files["tests/LibHiddenValues/"] = {
