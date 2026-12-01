@@ -6,9 +6,10 @@
 --     (tests/Forever/fixtures/spell_client_names.lua);
 --   - any ability or aura the class registers (its pack's, the shared content's), by its English name, which is the
 --     key's words ("multi_shot" reads Multi-Shot): an English string, and a translation that keeps English names.
+--   - any talent a spec registers (RegisterTalents), by its key's words, and by every client name the fixture holds for
+--     its rank-1 spell ("primal_fury" is Blood Frenzy on Forever).
 -- A translation of an English string that types a name counts too, whatever name it uses. A spec's or a priority's own
--- name is a name, not text that names a spell: it is left out. Not covered: a talent or a racial no pack registers
--- as an ability or aura ("Shredding Attacks", "Blood Frenzy").
+-- name is a name, not text that names a spell: it is left out.
 local headless = require("Game.harness.headless")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
@@ -88,6 +89,16 @@ local function declared(token)
     for _, spec in pairs(H.Hekili.Engine.Registry.Specs()) do
         if type(spec) == "table" and type(spec.name) == "string" then
             specNames[spec.name] = true
+        end
+        for key, t in pairs(type(spec) == "table" and spec.talents or {}) do
+            if type(key) == "string" and #key >= 3 and type(t) == "table" then
+                registered[key] = words(key)
+                -- a talent the text names by a token has its client names in the fixture: those are checked too (its
+                -- English name is often not its key's: primal_fury is "Blood Frenzy")
+                if NAMES[t[2]] then
+                    ids[t[2]] = key
+                end
+            end
         end
         for _, e in ipairs(type(spec) == "table" and spec.settings or {}) do
             if e.spell then

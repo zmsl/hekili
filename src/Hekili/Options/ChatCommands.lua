@@ -396,7 +396,7 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
             local values = setting.info.values
             if type( values ) == "function" then values = values() end
             if specValue and values and values[ specValue ] ~= nil then
-                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) ) end
+                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, ( Hekili:ResolveTokens( tostring( values[ specValue ] ), "plain" ) ) ) ) end
             else
                 self:Print( format( L["Invalid value for %s. Use one of: %s."], setting.name, table.concat( setting.info.sorting or {}, ", " ) ) )
             end

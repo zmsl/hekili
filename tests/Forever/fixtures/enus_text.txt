@@ -24834,7 +24834,7 @@ options.packs.feral.core.barkskin_cat_health	desc	Recommend Spell 22812 in the D
 options.packs.feral.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
 options.packs.feral.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.feral.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
-options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
+options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Spell 16966, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
 options.packs.feral.core.behind	name	Always Behind
 options.packs.feral.core.bite_energy	desc	The energy pooled before a Spell 1328618.
 options.packs.feral.core.bite_energy	name	Spell 1328618 Energy
@@ -24844,20 +24844,20 @@ options.packs.feral.core.bite_energy_reduced	desc	The lower energy pooled before
 options.packs.feral.core.bite_energy_reduced	name	Spell 1328618 Reduced Energy
 options.packs.feral.core.bite_fight_end_cp	desc	The combo points of the last Spell 1328618 before the target dies.
 options.packs.feral.core.bite_fight_end_cp	name	Spell 1328618 Fight-End Combo Points
-options.packs.feral.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Blood Frenzy.
+options.packs.feral.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Spell 16958.
 options.packs.feral.core.bite_min_cp	name	Spell 1328618 Minimum Combo Points
-options.packs.feral.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Blood Frenzy.
+options.packs.feral.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Spell 16958.
 options.packs.feral.core.bite_min_cp_blood_frenzy	name	Spell 1328618 Combo Points (Frenzy)
-options.packs.feral.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Blood Frenzy.
+options.packs.feral.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Spell 16958.
 options.packs.feral.core.bite_min_rip_remains	name	Spell 1328618 Minimum Spell 1079 Time
-options.packs.feral.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Blood Frenzy.
+options.packs.feral.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Spell 16958.
 options.packs.feral.core.bite_min_rip_remains_blood_frenzy	name	Spell 1328618 Spell 1079 Time (Frenzy)
 options.packs.feral.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.feral.core.builder_energy	name	Builder Energy
 options.packs.feral.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
 options.packs.feral.core.builder_pool_cp	name	Pooling Combo Points
-options.packs.feral.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
+options.packs.feral.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Spell 16958.
+options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Spell 16958)
 options.packs.feral.core.disableSpacer	name	\032
 options.packs.feral.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.feral.core.enabled	name	Disable Feral
@@ -24897,8 +24897,8 @@ options.packs.feral.core.prefHeader	name	|W|T132115:0::::64:64:4:60:4:60|t Feral
 options.packs.feral.core.prefSpacer	name	\032
 options.packs.feral.core.rip_min_fight_left	desc	No new Spell 1079 once the target has less than this left to live; below it, the fight-end Spell 1328618 is used instead.
 options.packs.feral.core.rip_min_fight_left	name	Spell 1079 Minimum Time to Die
-options.packs.feral.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Blood Frenzy has 0 or 2 points.
-options.packs.feral.core.rip_preferred_cp	name	Spell 1079 Combo Points (Blood Frenzy 0 or 2)
+options.packs.feral.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Spell 16958 has 0 or 2 points.
+options.packs.feral.core.rip_preferred_cp	name	Spell 1079 Combo Points (Spell 16958 0 or 2)
 options.packs.feral.core.rip_target_cp	desc	The combo points Spell 1079 is applied with.
 options.packs.feral.core.rip_target_cp	name	Spell 1079 Combo Points
 options.packs.feral.core.shifting_power_energy	desc	Spell 1322605 is used at or below this energy.
@@ -26780,7 +26780,7 @@ options.packs.guardian.core.barkskin_cat_health	desc	Recommend Spell 22812 in th
 options.packs.guardian.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
 options.packs.guardian.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
-options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
+options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Spell 16966, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
 options.packs.guardian.core.behind	name	Always Behind
 options.packs.guardian.core.bite_energy	desc	The energy pooled before a Spell 1328618.
 options.packs.guardian.core.bite_energy	name	Spell 1328618 Energy
@@ -26790,20 +26790,20 @@ options.packs.guardian.core.bite_energy_reduced	desc	The lower energy pooled bef
 options.packs.guardian.core.bite_energy_reduced	name	Spell 1328618 Reduced Energy
 options.packs.guardian.core.bite_fight_end_cp	desc	The combo points of the last Spell 1328618 before the target dies.
 options.packs.guardian.core.bite_fight_end_cp	name	Spell 1328618 Fight-End Combo Points
-options.packs.guardian.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Blood Frenzy.
+options.packs.guardian.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Spell 16958.
 options.packs.guardian.core.bite_min_cp	name	Spell 1328618 Minimum Combo Points
-options.packs.guardian.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Blood Frenzy.
+options.packs.guardian.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Spell 16958.
 options.packs.guardian.core.bite_min_cp_blood_frenzy	name	Spell 1328618 Combo Points (Frenzy)
-options.packs.guardian.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Blood Frenzy.
+options.packs.guardian.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Spell 16958.
 options.packs.guardian.core.bite_min_rip_remains	name	Spell 1328618 Minimum Spell 1079 Time
-options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Blood Frenzy.
+options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Spell 16958.
 options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	name	Spell 1328618 Spell 1079 Time (Frenzy)
 options.packs.guardian.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.guardian.core.builder_energy	name	Builder Energy
 options.packs.guardian.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
 options.packs.guardian.core.builder_pool_cp	name	Pooling Combo Points
-options.packs.guardian.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
+options.packs.guardian.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Spell 16958.
+options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Spell 16958)
 options.packs.guardian.core.disableSpacer	name	\032
 options.packs.guardian.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.guardian.core.enabled	name	Disable Guardian
@@ -26833,8 +26833,8 @@ options.packs.guardian.core.prefHeader	name	|W|T132276:0::::64:64:4:60:4:60|t Gu
 options.packs.guardian.core.prefSpacer	name	\032
 options.packs.guardian.core.rip_min_fight_left	desc	No new Spell 1079 once the target has less than this left to live; below it, the fight-end Spell 1328618 is used instead.
 options.packs.guardian.core.rip_min_fight_left	name	Spell 1079 Minimum Time to Die
-options.packs.guardian.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Blood Frenzy has 0 or 2 points.
-options.packs.guardian.core.rip_preferred_cp	name	Spell 1079 Combo Points (Blood Frenzy 0 or 2)
+options.packs.guardian.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Spell 16958 has 0 or 2 points.
+options.packs.guardian.core.rip_preferred_cp	name	Spell 1079 Combo Points (Spell 16958 0 or 2)
 options.packs.guardian.core.rip_target_cp	desc	The combo points Spell 1079 is applied with.
 options.packs.guardian.core.rip_target_cp	name	Spell 1079 Combo Points
 options.packs.guardian.core.shifting_power_energy	desc	Spell 1322605 is used at or below this energy.
@@ -28631,7 +28631,7 @@ options.packs.retribution.core.retributionSection8	name	Seals
 options.packs.retribution.core.retributionSectionText5	name	When the priority recommends its cooldowns.
 options.packs.retribution.core.retributionSectionText6	name	What the priority casts before the fight starts.
 options.packs.retribution.core.retributionSectionText8	name	Which seals the priority keeps up.
-options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Spell 20375 (Spell 1311606 keeps Spell 20154). With Unsealed Wrath, Retribution twists both whichever you pick.
+options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Spell 1310735, otherwise Spell 20375 (Spell 1311606 keeps Spell 20154). With Spell 1310735, Retribution twists both whichever you pick.
 options.packs.retribution.core.seal	name	Seal
 options.packs.retribution.core.seal	values.both	Both
 options.packs.retribution.core.seal	values.command	Spell 20375

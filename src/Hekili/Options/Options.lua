@@ -97,7 +97,7 @@ local toggleLabels = {
 local function PlainTokens( info )
     local function tokened( v ) -- text with a token, or a function (read when drawn: its text may have one)
         if type( v ) == "function" then return true end
-        if type( v ) == "string" then return v:find( "{%a+:%d+}" ) ~= nil end
+        if type( v ) == "string" then return v:find( "{%a+:[^}]*}" ) ~= nil end
         if type( v ) == "table" then for _, text in pairs( v ) do if tokened( text ) then return true end end end
         return false
     end

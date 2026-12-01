@@ -118,7 +118,7 @@ describe("Feral's settings page (headless)", function()
         end
         local bark = tree.children[3].children[2]
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
-        assert.are.equal("Default: |cffffd10050|r", bark.footer)
+        assert.are.equal("|cffffd100Default:|r 50", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
     end)
 
@@ -250,7 +250,7 @@ describe("Feral's settings page (headless)", function()
         w:Fire("OnValueChanged", 30)
         assert.are.equal(1, layouts) -- one refresh, one layout (not one per field, not again from the hook)
         assert.are.equal(30, saved.barkskin_cat_health)
-        assert.are.equal("Default: |cffffd10050|r", w.changedText) -- the changed marker, the default shown
+        assert.are.equal("|cffffd100Default:|r 50", w.changedText) -- the changed marker, the default shown
         assert.is_false(reset.disabled)
         assert.are.equal(card, page.children[3]) -- updated in place: the same widgets
         assert.are.equal(w, field(page, "barkskin_cat_health"))
@@ -291,15 +291,21 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal("60", len:Display(len:GetValue()))
         assert.are.equal("53", pow:Display(pow:GetValue()))
         assert.are.equal("A fight this long or shorter counts as a short fight.\nEntered in seconds.", len.tipText)
-        assert.are.equal("Default: |cffffd10060 seconds|r", H.Plural(len.tipFooter)) -- as the client draws it
+        assert.are.equal("|cffffd100Default:|r 60 seconds", H.Plural(len.tipFooter)) -- as the client draws it
         -- (SET-G L) a count's amount takes the client's plural code: "1 combo point", "5 combo points"
         local _, points = H.ns.SettingsPage.Unit("combo_points", {})
         assert.are.equal("1 combo point", H.Plural(points:format(1)))
         assert.are.equal("5 combo points", H.Plural(points:format(5)))
         local _, secs = H.ns.SettingsPage.Unit("seconds", {})
         assert.are.equal("1 second", H.Plural(secs:format(1)))
+        -- (SET-G final review m3) the default line's amount stands outside any colour code, so the number the client's
+        -- plural rule reads is the real one: a default of 1 reads singular (the fake does not skip colour codes)
+        assert.are.equal(
+            "|cffffd100Default:|r 1 combo point",
+            H.Plural(string.format(H.ns.L["|cffffd100Default:|r %s"], points:format(1)))
+        )
         assert.are.equal("{spell:1322605} is used at or below this energy.\nEntered in Energie.", pow.tipText)
-        assert.are.equal("Default: |cffffd10053 Energie|r", pow.tipFooter)
+        assert.are.equal("|cffffd100Default:|r 53 Energie", pow.tipFooter)
         len:CommitText("45")
         assert.are.equal(45, len:GetValue())
         AceGUI:Release(page)
@@ -307,7 +313,7 @@ describe("Feral's settings page (headless)", function()
         page = AceGUI:Create("HekiliSettingsPage")
         page:SetCustomData(FERAL)
         page:SetWidth(700)
-        assert.are.equal("Default: |cffffd10053 energy|r", field(page, "shifting_power_energy").tipFooter)
+        assert.are.equal("|cffffd100Default:|r 53 energy", field(page, "shifting_power_energy").tipFooter)
         AceGUI:Release(page)
         assert.are.same({}, H.errors)
     end)

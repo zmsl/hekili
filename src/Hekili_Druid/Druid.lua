@@ -2370,7 +2370,7 @@ spec:RegisterAbilities({
 local behind = {
     type = "toggle",
     name = L["Always Behind"],
-    desc = L["Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, {spell:1082} is still preferred unless {spell:16870} makes {spell:5221} free."],
+    desc = L["Hekili assumes you are always behind the target. Below 2 ranks of {spell:16966}, {spell:1082} is still preferred unless {spell:16870} makes {spell:5221} free."],
     width = "full",
 }
 spec:RegisterSetting("behind", false, behind, "feral") -- (lane SET-D) not Balance: no Balance line reads it
@@ -2445,8 +2445,8 @@ spec:RegisterSetting("rip_target_cp", 4, {
 }, "feral")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["{spell:1079} Combo Points (Blood Frenzy 0 or 2)"],
-    desc = L["The combo points {spell:1079} waits for when Blood Frenzy has 0 or 2 points."],
+    name = L["{spell:1079} Combo Points ({spell:16958} 0 or 2)"],
+    desc = L["The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points."],
     min = 1,
     max = 5,
     step = 1,
@@ -2472,7 +2472,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
     name = L["{spell:1328618} Minimum Combo Points"],
-    desc = L["The combo points {spell:1328618} needs without Blood Frenzy."],
+    desc = L["The combo points {spell:1328618} needs without {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2485,7 +2485,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
     name = L["{spell:1328618} Combo Points (Frenzy)"],
-    desc = L["The combo points {spell:1328618} needs with Blood Frenzy."],
+    desc = L["The combo points {spell:1328618} needs with {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2498,7 +2498,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
     name = L["{spell:1328618} Minimum {spell:1079} Time"],
-    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without Blood Frenzy."],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2511,7 +2511,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
     name = L["{spell:1328618} {spell:1079} Time (Frenzy)"],
-    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with Blood Frenzy."],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2599,8 +2599,8 @@ spec:RegisterSetting("builder_pool_cp", 4, {
 }, "feral")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling Combo Points (Blood Frenzy)"],
-    desc = L["The same with 2 points in Blood Frenzy."],
+    name = L["Pooling Combo Points ({spell:16958})"],
+    desc = L["The same with 2 points in {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2675,8 +2675,8 @@ spec:RegisterSetting("rip_target_cp", 4, {
 }, "guardian")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["{spell:1079} Combo Points (Blood Frenzy 0 or 2)"],
-    desc = L["The combo points {spell:1079} waits for when Blood Frenzy has 0 or 2 points."],
+    name = L["{spell:1079} Combo Points ({spell:16958} 0 or 2)"],
+    desc = L["The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points."],
     min = 1,
     max = 5,
     step = 1,
@@ -2702,7 +2702,7 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
     name = L["{spell:1328618} Minimum Combo Points"],
-    desc = L["The combo points {spell:1328618} needs without Blood Frenzy."],
+    desc = L["The combo points {spell:1328618} needs without {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2715,7 +2715,7 @@ spec:RegisterSetting("bite_min_cp", 5, {
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
     name = L["{spell:1328618} Combo Points (Frenzy)"],
-    desc = L["The combo points {spell:1328618} needs with Blood Frenzy."],
+    desc = L["The combo points {spell:1328618} needs with {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2728,7 +2728,7 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
     name = L["{spell:1328618} Minimum {spell:1079} Time"],
-    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without Blood Frenzy."],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2741,7 +2741,7 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
     name = L["{spell:1328618} {spell:1079} Time (Frenzy)"],
-    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with Blood Frenzy."],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2829,8 +2829,8 @@ spec:RegisterSetting("builder_pool_cp", 4, {
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling Combo Points (Blood Frenzy)"],
-    desc = L["The same with 2 points in Blood Frenzy."],
+    name = L["Pooling Combo Points ({spell:16958})"],
+    desc = L["The same with 2 points in {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,

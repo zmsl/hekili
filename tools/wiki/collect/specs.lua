@@ -83,15 +83,21 @@ end
 function M.settings()
     local rows = {}
     for _, e in ipairs(each()) do
+        -- a label's {spell:id} tokens as the client's plain names (the booted instance's client)
+        local function plain(v)
+            if type(v) == "function" then
+                v = v()
+            end
+            return v and (e.H.Hekili:ResolveTokens(v, "plain"))
+        end
         for _, st in ipairs(e.spec.settings or {}) do
             local info = st.info
-            local name = type(info.name) == "function" and info.name() or info.name
-            local desc = type(info.desc) == "function" and info.desc() or info.desc
+            local name, desc = plain(info.name), plain(info.desc)
             local default = st.default
             if info.type == "toggle" then
                 default = default and "On" or "Off"
             elseif info.type == "select" and type(info.values) == "table" then
-                default = text.strip(info.values[default])
+                default = text.strip(plain(info.values[default]))
             else
                 default = text.num(default, 2)
             end

@@ -1441,7 +1441,7 @@ spec:RegisterSetting("assigned_aura", "retribution", {
 spec:RegisterSetting("seal", "both", {
     type = "select",
     name = L["Seal"],
-    desc = L["Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With Unsealed Wrath, Retribution twists both whichever you pick."],
+    desc = L["Which seal you keep up. Both: as your talents favour, twisted with {spell:1310735}, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With {spell:1310735}, Retribution twists both whichever you pick."],
     values = { command = "{spell:20375}", righteousness = "{spell:20154}", both = L["Both"] },
     sorting = { "command", "righteousness", "both" },
     spells = { command = "seal_of_command", righteousness = "seal_of_righteousness" },

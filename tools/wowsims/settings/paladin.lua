@@ -96,7 +96,7 @@ return {
             },
             section = "seals",
             name = "Seal",
-            desc = "Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With Unsealed Wrath, Retribution twists both whichever you pick.",
+            desc = "Which seal you keep up. Both: as your talents favour, twisted with {spell:1310735}, otherwise {spell:20375} ({spell:1311606} keeps {spell:20154}). With {spell:1310735}, Retribution twists both whichever you pick.",
         },
     },
 }

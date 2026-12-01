@@ -288,11 +288,13 @@ describe("the UI kit at narrow, medium and wide widths", function()
     end)
 
     -- (SET-G L) the client's plural code |4singular:plural; (owner, in game 11-30: "1 point / 3 points"): the fake picks
-    -- the form by the number before it, colour codes skipped, and measures the form it picks
+    -- the form by the number before it (a colour code is not skipped: a number straight after "|cffffd100" reads as
+    -- 1001), and measures the form it picks
     it("draws and measures the client's plural code by the number before it", function()
         local P = H.Plural
-        assert.are.equal("Default: |cffffd1001 combo point|r", P("Default: |cffffd1001 |4combo point:combo points;|r"))
-        assert.are.equal("Default: |cffffd1005 combo points|r", P("Default: |cffffd1005 |4combo point:combo points;|r"))
+        assert.are.equal("|cffffd100Default:|r 1 combo point", P("|cffffd100Default:|r 1 |4combo point:combo points;"))
+        assert.are.equal("|cffffd100Default:|r 5 combo points", P("|cffffd100Default:|r 5 |4combo point:combo points;"))
+        assert.are.equal("|cffffd1001 combo points", P("|cffffd1001 |4combo point:combo points;")) -- the digits run
         assert.are.equal(
             "0 seconds, 1 second, 1.5 seconds",
             P("0 |4second:seconds;, 1 |4second:seconds;, 1.5 |4second:seconds;")

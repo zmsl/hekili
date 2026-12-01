@@ -445,3 +445,17 @@ describe("the options collector", function()
         assert.are.equal("One.", text.sentence("One. Two."))
     end)
 end)
+
+describe("the class settings collector", function()
+    it("names every spell by the client's plain name: no token and no placeholder reaches a row", function()
+        local hits = {}
+        for _, row in ipairs(require("tools.wiki.collect.specs").settings()) do
+            for _, cell in ipairs(row) do
+                if tostring(cell):find("{%a+:") or tostring(cell):find("Spell %d") then
+                    hits[#hits + 1] = cell
+                end
+            end
+        end
+        assert.are.same({}, hits)
+    end)
+end)

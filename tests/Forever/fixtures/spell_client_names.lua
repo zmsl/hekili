@@ -571,4 +571,28 @@ return {
         itIT = "Lacerate",
         zhCN = "割伤",
     },
+    [16958] = {
+        enUS = "Blood Frenzy",
+        deDE = "Blutraserei",
+        esES = "Frenesí sangriento",
+        frFR = "Frénésie sanglante",
+        itIT = "Blood Frenzy",
+        zhCN = "血性狂乱",
+    },
+    [16966] = {
+        enUS = "Shredding Attacks",
+        deDE = "Schreddernde Angriffe",
+        esES = "Ataques trituradores",
+        frFR = "Attaques lacérantes",
+        itIT = "Shredding Attacks",
+        zhCN = "撕碎攻击",
+    },
+    [1310735] = {
+        enUS = "Unsealed Wrath",
+        deDE = "Entfesselter Zorn",
+        esES = "Cólera desellada",
+        frFR = "Courroux descellé",
+        itIT = "Unsealed Wrath",
+        zhCN = "解封之怒",
+    },
 }

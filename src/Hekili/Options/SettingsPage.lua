@@ -223,7 +223,7 @@ function P.BindField(f, store, ctx)
         f.footer, f.changed = nil, nil
         return f
     end
-    f.footer = format(L["Default: |cffffd100%s|r"], shown(f, f.default))
+    f.footer = format(L["|cffffd100Default:|r %s"], shown(f, f.default))
     f.changed = f.value ~= f.default and f.footer or nil
     if f.disabled then
         f.footer = f.footer .. "\n" .. L["Select a priority to change this setting."]

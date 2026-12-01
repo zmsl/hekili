@@ -60,8 +60,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "{spell:1079} Combo Points (Blood Frenzy 0 or 2)",
-            desc = "The combo points {spell:1079} waits for when Blood Frenzy has 0 or 2 points.",
+            name = "{spell:1079} Combo Points ({spell:16958} 0 or 2)",
+            desc = "The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points.",
         },
         {
             key = "rip_min_fight_left",
@@ -87,7 +87,7 @@ return {
             max = 5,
             step = 1,
             name = "{spell:1328618} Minimum Combo Points",
-            desc = "The combo points {spell:1328618} needs without Blood Frenzy.",
+            desc = "The combo points {spell:1328618} needs without {spell:16958}.",
         },
         {
             key = "bite_min_cp_blood_frenzy",
@@ -100,7 +100,7 @@ return {
             max = 5,
             step = 1,
             name = "{spell:1328618} Combo Points (Frenzy)",
-            desc = "The combo points {spell:1328618} needs with Blood Frenzy.",
+            desc = "The combo points {spell:1328618} needs with {spell:16958}.",
         },
         {
             key = "bite_min_rip_remains",
@@ -113,7 +113,7 @@ return {
             max = 20,
             step = 1,
             name = "{spell:1328618} Minimum {spell:1079} Time",
-            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, without Blood Frenzy.",
+            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, without {spell:16958}.",
         },
         {
             key = "bite_min_rip_remains_blood_frenzy",
@@ -126,7 +126,7 @@ return {
             max = 20,
             step = 1,
             name = "{spell:1328618} {spell:1079} Time (Frenzy)",
-            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, with Blood Frenzy.",
+            desc = "The time {spell:1079} must have left on the target before a {spell:1328618}, with {spell:16958}.",
         },
         {
             key = "bite_fight_end_cp",
@@ -213,8 +213,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "Pooling Combo Points (Blood Frenzy)",
-            desc = "The same with 2 points in Blood Frenzy.",
+            name = "Pooling Combo Points ({spell:16958})",
+            desc = "The same with 2 points in {spell:16958}.",
         },
         {
             key = "short_fight_rip_remains",
