@@ -3375,7 +3375,8 @@ do
                 return ( t.minR >= tonumber( minR ) and hi ~= nil and t.maxR <= tonumber( maxR ) )
 
             elseif k == "adds" then t[k] = state.active_enemies - 1
-            elseif k == "casting" then return state.debuff.casting.up and not state.debuff.casting.v2
+            -- an interruptible cast: v2 is the number 1 (not interruptible, unknown included: L1805) or 0 (L1807)
+            elseif k == "casting" then return state.debuff.casting.up and state.debuff.casting.v2 == 0
             elseif k == "class" then
                 if not t.exists then t[k] = "virtual"
                 elseif not t.is_player then t[k] = "npc"

@@ -22,7 +22,12 @@ end)
 I.On(Obs.TargetCast, function(o, t)
     local of = o.a
     if of == Of.Start or of == Of.ChannelStart then
-        active, channel, bar, start, interruptible = true, of == Of.ChannelStart, o.b, o.t, o.c
+        -- c: -1 - the swap serial at the event (Sources/Target.lua); staged before a swap logged since, it is the old
+        -- target's cast (L1717 c: the swap goes straight into the log, the cast waits for the frame's flush)
+        if o.c ~= -1 - I.curSwapN then
+            return
+        end
+        active, channel, bar, start, interruptible = true, of == Of.ChannelStart, o.b, o.t, -1
         local e = o.t + I.TARGET_CAST_DEFAULT
         rec.est, rec.lo, rec.hi = e, e, e
         I.Sample(rec, "default", e, t, Obs.TargetCast)

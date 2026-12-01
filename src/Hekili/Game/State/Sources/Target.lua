@@ -464,7 +464,8 @@ local function cast(of, fifth)
         if unit == "target" then
             local castBarID = fifth and a5 or a4
             local bar = type(castBarID) == "number" and castBarID or 0
-            Stage(Obs.TargetCast, t, of, bar, (of == Of.Start or of == Of.ChannelStart) and -1 or 0)
+            -- a start's c carries the swap serial: one folding after a swap logged since is the old target's (L1717 c)
+            Stage(Obs.TargetCast, t, of, bar, (of == Of.Start or of == Of.ChannelStart) and -1 - I.targetSwapN or 0)
         end
     end
 end

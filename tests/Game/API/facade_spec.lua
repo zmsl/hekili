@@ -99,6 +99,7 @@ describe("ns.Facade", function()
         VS.Start(api)
         ctl.Tick(1)
         I.ObsLog.Clear(I.log)
+        I.curSwapN = I.targetSwapN -- Start's swap was cleared unfolded: no swap waits (as the build's hook sets)
     end)
 
     after_each(function()

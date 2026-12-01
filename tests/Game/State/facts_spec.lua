@@ -16,6 +16,7 @@ describe("facts and polls", function()
         VS.Start(api)
         ctl.Tick(1)
         I.ObsLog.Clear(I.log)
+        I.curSwapN = I.targetSwapN -- Start's swap was cleared unfolded: no swap waits (as the build's hook sets)
     end)
 
     local function drain(t)
@@ -285,6 +286,23 @@ describe("facts and polls", function()
         drain(11)
         assert.is_nil(VS.TargetCastFacts())
         assert.is_nil(VS.TargetCast(11))
+    end)
+
+    -- L1717 (c): the swap goes straight into the log, a cast event waits for the frame's flush; a cast heard before a
+    -- target change in the same frame is the old target's, one heard after it the new target's.
+    it("keeps a target cast heard before a same-frame target change off the new target", function()
+        ctl.now = 10
+        ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+        ctl.guid.target = "Creature-2"
+        ctl.Fire("PLAYER_TARGET_CHANGED")
+        drain(10)
+        assert.is_nil(VS.TargetCastFacts())
+        ctl.now = 11
+        ctl.guid.target = "Creature-3"
+        ctl.Fire("PLAYER_TARGET_CHANGED")
+        ctl.Fire("UNIT_SPELLCAST_CHANNEL_START", "target", fake.SECRET, fake.SECRET, 78)
+        drain(11)
+        assert.are.same({ true, 78, 11, -1 }, { VS.TargetCastFacts() })
     end)
 
     it("reports a dead plate to the unit registry, and asks no plate's range", function()
