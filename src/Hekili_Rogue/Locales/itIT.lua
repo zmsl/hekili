@@ -27,7 +27,7 @@ L["Keeps {spell:8647} on the target and holds your other finishers while it need
 L["Start in {spell:1784}"] = "Inizia in {spell:1784}"
 L["Recommends {spell:1784} before the pull."] = "Raccomanda {spell:1784} prima del pull."
 L["Use {spell:8676} Opener"] = "Apri con {spell:8676}"
-L["Opens the fight with {spell:8676} from {spell:1784}, and uses {spell:1856} to set up another {spell:8676}. Does nothing with Use {spell:1856} for Damage off."] = "Apre il combattimento con {spell:8676} da {spell:1784} e usa {spell:1856} per preparare un altro {spell:8676}. Non fa nulla con Use {spell:1856} for Damage disattivato."
+L["Opens the fight with {spell:8676} from {spell:1784}, and uses {spell:1856} to set up another {spell:8676}. Does nothing with Use {spell:1856} for Damage off."] = "Apre il combattimento con {spell:8676} da {spell:1784} e usa {spell:1856} per preparare un altro {spell:8676}. Non fa nulla se Usa {spell:1856} per i danni è disattivato."
 L["Use {spell:1856} for Damage"] = "Usa {spell:1856} per i danni"
 L["Recommends {spell:1856} during the fight for its damage, then {spell:703} from the {spell:1784} it gives. Off: neither."] = "Raccomanda {spell:1856} durante il combattimento per i suoi danni, poi {spell:703} dalla {spell:1784} che concede. Disattivato: nessuno dei due."
 L["Prioritise {spell:5171}"] = "Dai priorità a {spell:5171}"
