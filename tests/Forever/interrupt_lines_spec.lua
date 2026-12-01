@@ -456,19 +456,22 @@ describe("the library's interruptible answer", function()
             lhv:SetCast("target", s + 3.5) -- pushed back 1.5 s
             H.Fire("UNIT_SPELLCAST_DELAYED", "target", fake.SECRET, fake.SECRET, 77)
             near(0.05, kick(1.7), "the old end s + 2 while the bars prime")
-            near(1.13, kick(1.9), "the first band [1.5, inf)")
+            near(1.25, kick(1.9), "the first band [1.5, inf): its floor now + 1.5")
             near(1.05, kick(2.2), "past the new 1.5 s crossing: the end t + hi")
             assert.are.equal(0, kick(3.3))
         end)
 
-        -- owner question (INT-2 report): above the top edge the floor t + 1.5 sits under the guess, so a long cast
-        -- reads ready from 1.75 s in until its 1.5 s crossing, then counts down to its end less 0.25 s
-        it("a 5 s cast: the guess until the 1.5 s crossing, then the end", function()
+        -- (INT-2 I1, owner accepted 2026-12-01) above the top edge the live band [1.5, inf) says at least 1.5 s left
+        -- at each poll, so the floor is the poll time + 1.5: the kick waits until the 1.5 s crossing, then counts down
+        it("a 5 s cast: never ready before its end less 0.25 s", function()
             local H, lhv = boot()
             local _, kick = timed(H, lhv, 5)
-            assert.are.equal(0, kick(1.8))
-            assert.are.equal(0, kick(3.4))
-            near(1.15, kick(3.6), "past the 1.5 s crossing")
+            near(1.55, kick(0.2), "the first band: the guess over the floor")
+            for i = 3, 17 do
+                near(1.25, kick(i / 5), "the band's floor now + 1.5 at " .. i / 5)
+            end
+            near(1.15, kick(3.6), "past the 1.5 s crossing: the end t + hi")
+            assert.are.equal(0, kick(4.8))
         end)
 
         it("the cast kind unavailable (minor 11): today's timing", function()

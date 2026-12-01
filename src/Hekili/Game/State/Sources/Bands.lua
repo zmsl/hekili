@@ -30,7 +30,8 @@
 -- (INT-2, L2110; the cast kind, minor 12): one watch with edges { the Interrupt Timing, 0.5, 1, 1.5 }
 -- (def.providers.interruptTiming; a new one is watched again out of combat), its sink keeping only the last `dir`; poll
 -- 1.6 logs the end's bounds as a TargetCast Left (Families/TargetCast.lua): after a crossing (dir -1) the end is t + hi;
--- on a first band or a rise at least t + lo, and at most t + hi once hi is at or under the timing (the kick is due);
+-- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
+-- the timing (the kick is due);
 -- unknown, priming, gone or no cast kind (minor 11, the library off) none, so the guess stands.
 
 local _, ns = ...
@@ -538,7 +539,11 @@ S.Poll(1.6, function(api, t)
         elseif castDir == -1 and hi < math.huge then
             logCast(t, bt + hi, bt + hi) -- a crossing: the end within the firing lag
         else
-            logCast(t, bt + lo, hi <= castEdge and bt + hi or math.huge)
+            -- while [lo, hi) is live at least lo is left now (less the firing lag), so the floor moves with the poll
+            -- (I1, owner accepted 2026-12-01): a long cast's kick is never due before the band says so; the trade, a
+            -- top band whose bars stop firing withholds the kick for that cast (to its end event or the cap)
+            local c = hi <= castEdge and bt + hi or math.huge
+            logCast(t, math.min(t + lo, c), c)
         end
     end
     -- the stack watches: a live band in whole stacks (hi exclusive at a cut above lo; the top `max` closed)
