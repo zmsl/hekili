@@ -30974,7 +30974,6 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	reverted 1	The |cFFFFD100Alpha|r priority was reverted.
 ~message	reverted 2	The |cFFFFD100Alpha|r and |cFFFFD100Beta|r priorities were reverted.
 ~message	reverted 3	The |cFFFFD100Alpha|r, |cFFFFD100Beta|r, and |cFFFFD100Gamma|r priorities were reverted.
-~message	snapshot	Snapshots saved:  Interrupts, Primary.
 ~message	snapshot	Snapshots saved:  Primary.
 ~message	styles	Display style 'enus_test' targets style API -1, this Hekili Forever has 1; not registered.
 ~message	styles	Display style 'queue' not registered: the name is a core display setting.
