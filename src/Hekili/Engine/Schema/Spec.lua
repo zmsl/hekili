@@ -763,11 +763,14 @@ local HekiliSpecMixin = {
     --   advanced true: an advanced setting (shown when the page shows advanced settings)
     --   defaults { [priority id] = value }: that priority's default instead of `value`; each value of `value`'s type
     --            (a choice's: one of its candidates); `value` itself is never a table
-    --   unit     a non-empty string: the unit the value is in
+    --   unit     the unit KIND the value is in ("seconds", "percent", "combo_points", or a power: "energy",
+    --            "rage", "mana", "focus", "runic_power"; Options/SettingsPage.lua P.UNITS), never a translated word:
+    --            the settings page names it in the player's language (a power by the client's own name)
     --   item     an item id: the item the setting is for; the label draws it as that item's icon + name
     --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
     --            only while that setting has that value. Data only: never a talent or the level.
-    --   spell    an ability key: the label shows that ability's icon + name (a spell's, an item ability's list label)
+    --   spell    an ability key: the label shows that ability's icon + name (a spell's, an item ability's list label);
+    --            a name inside a phrase is written as the kit's token ("Maintain {spell:6343}"), never typed
     --   spells   a choice's { [value] = ability key }: that value's entry shows the ability's icon + name
     RegisterSetting = function( self, key, value, option, ... )
         local trees = rawget( self, "trees" )
@@ -801,6 +804,8 @@ local HekiliSpecMixin = {
         -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common to the spec's priorities, a talent's too
         local healthCommon = ns.COMMON_OPTION and option[ ns.COMMON_OPTION ]
         if ns.COMMON_OPTION then option[ ns.COMMON_OPTION ] = nil end
+        -- the page honours `hidden` (SettingsPageView P.OwnHidden) and the priority scope, never a setting's own `disabled`
+        if option.disabled ~= nil then bad( "`disabled` is not honoured by the settings page (use `hidden`)" ) end
         if option.sim ~= nil then bad( "`sim` is gone: the harness sets its values on its own profile" ) end
 
         -- a choice (`select`): its default and each per-priority default must be candidates (keys of `values`)
@@ -811,7 +816,8 @@ local HekiliSpecMixin = {
         candidate( value )
 
         if advanced ~= nil and type( advanced ) ~= "boolean" then bad( "advanced is not a boolean" ) end
-        if unit ~= nil and ( type( unit ) ~= "string" or unit == "" ) then bad( "unit is not a non-empty string" ) end
+        local units = ns.SettingsPage and ns.SettingsPage.UNITS
+        if unit ~= nil and units and not units[ unit ] then bad( ( "unit %q is not a unit kind" ):format( tostring( unit ) ) ) end
         if item ~= nil and ( type( item ) ~= "number" or item < 1 or item % 1 ~= 0 ) then bad( "item is not an item id" ) end
         if spell ~= nil and ( type( spell ) ~= "string" or spell == "" ) then bad( "spell is not an ability key" ) end
         if spells ~= nil then

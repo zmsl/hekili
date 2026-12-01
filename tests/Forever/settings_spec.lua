@@ -447,6 +447,41 @@ describe("/hekili set spec", function()
         return H, H.Hekili.State.settings
     end
 
+    -- (SET-G final review m1) a choice's entry may name a spell by token; the chat line shows the client's plain name
+    it("prints a choice's entry as plain text, never its {spell:id} token", function()
+        local H = boot()
+        local spec = H.Hekili.Class.specs[H.Hekili.State.spec.id]
+        spec:RegisterSetting("probe_pick", "a", {
+            type = "select",
+            name = "Pick",
+            values = { a = "None", b = "{spell:6343}" },
+            sorting = { "a", "b" },
+        })
+        H.Hekili:SpecializationChanged()
+        H.said = {}
+        H.Hekili:CmdLine("set spec probe_pick b")
+        local out = table.concat(H.said, "\n")
+        assert.is_truthy(out:find("probe_pick", 1, true))
+        assert.is_nil(out:find("{spell:", 1, true), out)
+        assert.is_truthy(out:find(H.Hekili:ResolveTokens("{spell:6343}", "plain"), 1, true), out)
+    end)
+
+    -- (SET-G final review m2) the old page resolves a token of any kind, not only a numeric argument
+    it("shows a non-numeric token as its plain text on the old options page", function()
+        local H = boot()
+        H.Hekili:RegisterToken("tag", function(arg)
+            return "<" .. arg .. ">"
+        end)
+        local spec = H.Hekili.Class.specs[H.Hekili.State.spec.id]
+        spec:RegisterSetting("probe_tag", true, { type = "toggle", name = "Use {tag:abc}", desc = "Keeps {tag:xyz}" })
+        H.Hekili:SpecializationChanged()
+        H.Hekili:EmbedSpecOptions()
+        H.Hekili:EmbedPackOptions()
+        local key = H.Hekili.State.spec.key
+        local o = H.Hekili.Options.args.packs.plugins.specializations[key].args.core.plugins.settings.probe_tag
+        assert.are.same({ "Use <abc>", "Keeps <xyz>" }, { o.name, o.desc })
+    end)
+
     it("toggles the value in force: an unset setting whose default is on goes off", function()
         local H, s = boot()
         assert.is_true(s.probe)
@@ -563,7 +598,10 @@ describe("a setting's registry fields", function()
         end
         refused("t1", { a = 1 }, { type = "toggle", name = "T" }, "the default is a table")
         refused("t2", false, { type = "toggle", name = "T", advanced = "yes" }, "advanced is not a boolean")
-        refused("t3", 1, { type = "range", name = "T", unit = "" }, "unit is not a non-empty string")
+        refused("t3", 1, { type = "range", name = "T", unit = "" }, 'unit "" is not a unit kind')
+        -- (owner 11-30) a kind, never a translated word: the page says it in the player's language
+        refused("t3u", 1, { type = "range", name = "T", unit = "Sekunden" }, 'unit "Sekunden" is not a unit kind')
+        refused("t3d", false, { type = "toggle", name = "T", disabled = true }, "`disabled` is not honoured")
         refused("t3b", 1, { type = "range", name = "T", item = "5509" }, "item is not an item id")
         refused("t3s", 1, { type = "range", name = "T", spell = 53 }, "spell is not an ability key")
         refused("t3c", 1, { type = "range", name = "T", spells = { a = "x" } }, "spells is not a choice's table")

@@ -51,10 +51,10 @@ These fields of `option` are read by the core and removed before the table reach
 | `section` | `{ name, desc }`: the card the setting sits in; the options page opens a section, with a header and a line of text, before this setting |
 | `defaults` | `{ [priority id] = value }` (a built-in priority's id, its class file's `RegisterPackIDs`): that priority's default instead of `default`. Each value has the type of `default`; a choice's is one of its candidates. |
 | `advanced` | `true`: an advanced setting |
-| `unit` | A non-empty string: the unit the value is in, such as `"seconds"` |
+| `unit` | The kind of unit the value is in: `"seconds"`, `"percent"`, `"combo_points"`, or a resource whose name the game gives (`"energy"`, `"rage"`, `"mana"`, `"focus"`, `"runic_power"`). Never a translated word: the settings page names it in the player's language (a resource by the game's own name) on its own line of the tooltip ("Entered in seconds.") and in the default ("Default: 60 seconds", a count in the singular at 1: "1 combo point"); the value box shows the number only |
 | `item` | An item ID: the item the setting is for (the Healthstone's 5509). The settings page draws the ability's name in the label as that item's icon and name, the way a spell is drawn. |
 | `showIf` | `{ key = <setting>, value = <value> }`: the setting is shown only while another setting of the same spec, registered before it, has that value. It never names a talent or the level. |
-| `spell` | An ability key of the class or the shared content: the setting's label shows that ability's icon and in-game name (a spell's icon, an item's list label) where the label names it |
+| `spell` | An ability key of the class or the shared content: the setting's label shows that ability's icon and in-game name (a spell's icon, an item's list label) where the label names it. Text that names a spell, in the label, the description, a card title or a drop-down entry, writes the kit's token `{spell:<id>}` for it (`L["Maintain {spell:99}"]`), and an item `{item:<id>}`: the settings page draws the client's own icon and name, in every language, so no string and no translation types a spell name. A translation keeps each token of its English text (`python3 tools/locales.py --check` fails otherwise) |
 | `spells` | A choice's `{ [value] = ability key }`: that value's drop-down entry shows the ability's icon and in-game name (each value must be one of `values`) |
 
 The test harness's own values (a raid boss's maintenance debuffs on) are not part of the registration: the harness sets them on its test profile (`tests/Forever/helpers/harness_settings.lua`, which the loop writes after each boot).
@@ -64,12 +64,19 @@ From `src/Hekili_Druid/Druid.lua`: keeping Demoralizing Roar on the target is of
 ```lua
 local roar = {
     type = "toggle",
-    name = L["Maintain Demoralizing Roar"],
-    desc = L["Keep Demoralizing Roar on the target, as a raid tank does, ..."],
+    name = L["Maintain {spell:99}"], -- the token: the client's icon and name of Demoralizing Roar
+    spell = "demoralizing_roar", -- the setting's ability: its icon where the label names it
+    desc = L["Keep {spell:99} on the target, as a raid tank does, ..."],
     width = "full",
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 ```
+
+## String tokens
+
+One resolver serves every Hekili string that names something the client owns. A token is `{kind:argument}` in an already translated string: `{spell:99}` and `{item:5}` become the client's icon and name, in every language. The settings page draws the icon; chat and the old options page show the plain name. A token the resolver does not know, or whose argument its kind cannot read, stays as written.
+
+Core resolves with `Hekili:ResolveTokens(text)` (or `Hekili:ResolveTokens(text, "plain")` for names without icons), which returns the text and whether the client is still loading something. A new kind is one call, `Hekili:RegisterToken(kind, fn, plainFn)`: `fn(argument)` returns the markup, nil while the client has not loaded it, or false to leave the token as written; `plainFn` is the same without an icon (without it `fn` serves both). Registering a kind twice raises an error. The locale check (`python3 tools/locales.py --check`) requires a translation to keep every `{kind:argument}` token of its English text.
 
 ## Kinds of setting
 

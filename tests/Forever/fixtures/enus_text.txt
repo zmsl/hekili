@@ -19661,8 +19661,8 @@ options.packs.affliction.core.assigned_curse	values.weakness	Curse of Weakness
 options.packs.affliction.core.death_coil_defensive_health	desc	Recommend Spell 6789 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.affliction.core.death_coil_defensive_health	name	Spell 6789 Threshold
 options.packs.affliction.core.disableSpacer	name	\032
-options.packs.affliction.core.doom_tick	desc	Bane of Doom is cast only on a target with at least this long left to live.
-options.packs.affliction.core.doom_tick	name	Bane of Doom Minimum Time to Die
+options.packs.affliction.core.doom_tick	desc	Spell 603 is cast only on a target with at least this long left to live.
+options.packs.affliction.core.doom_tick	name	Spell 603 Minimum Time to Die
 options.packs.affliction.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.affliction.core.enabled	name	Disable Affliction
 options.packs.affliction.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
@@ -20459,8 +20459,8 @@ options.packs.arms.core.healing_potion_health	desc	Recommend Healing Potion in t
 options.packs.arms.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.arms.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.arms.core.healthstone_health	name	Healthstone Threshold
-options.packs.arms.core.maintain_thunder_clap	desc	Keep Thunder Clap's slow on the target, recasting it only when it is missing (that includes the levels before Mortal Strike). Off: the priority never shows Thunder Clap.
-options.packs.arms.core.maintain_thunder_clap	name	Maintain Thunder Clap
+options.packs.arms.core.maintain_thunder_clap	desc	Keep Spell 6343's slow on the target, recasting it only when it is missing (that includes the levels before Spell 12294). Off: the priority never shows Spell 6343.
+options.packs.arms.core.maintain_thunder_clap	name	Maintain Spell 6343
 options.packs.arms.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.arms.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.arms.core.package	name	Priority
@@ -20471,14 +20471,14 @@ options.packs.arms.core.potion	name	Potion
 options.packs.arms.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.arms.core.prefHeader	name	|W|T132292:0::::64:64:4:60:4:60|t Arms|w Preferences
 options.packs.arms.core.prefSpacer	name	\032
-options.packs.arms.core.sunder_armor	desc	None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out.
-options.packs.arms.core.sunder_armor	name	Sunder Armor
+options.packs.arms.core.sunder_armor	desc	None: never uses Spell 7386. Help: stacks Spell 7386 to 5 on a single target. Maintain: also refreshes it before it runs out.
+options.packs.arms.core.sunder_armor	name	Spell 7386
 options.packs.arms.core.sunder_armor	values.help	Help
 options.packs.arms.core.sunder_armor	values.maintain	Maintain
 options.packs.arms.core.sunder_armor	values.none	None
-options.packs.arms.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on.
-options.packs.arms.core.wowsims_recklessness	name	Use Recklessness
-options.packs.arms.core.wowsims_stance_dance	desc	Fights from Berserker Stance and swaps to Battle Stance for Overpower and Rend. Off: stays in Battle Stance and swaps to Berserker Stance only for Whirlwind on two or more targets.
+options.packs.arms.core.wowsims_recklessness	desc	Recommends Spell 1719 when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on.
+options.packs.arms.core.wowsims_recklessness	name	Use Spell 1719
+options.packs.arms.core.wowsims_stance_dance	desc	Fights from Spell 2458 and swaps to Spell 2457 for Spell 7384 and Spell 772. Off: stays in Spell 2457 and swaps to Spell 2458 only for Spell 1680 on two or more targets.
 options.packs.arms.core.wowsims_stance_dance	name	Stance Dance
 options.packs.arms.performance	name	Performance
 options.packs.arms.performance.forecastHeader	name	Forecast
@@ -20863,18 +20863,18 @@ options.packs.assassination.core.potion	name	Potion
 options.packs.assassination.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.assassination.core.prefHeader	name	|W|T132292:0::::64:64:4:60:4:60|t Assassination|w Preferences
 options.packs.assassination.core.prefSpacer	name	\032
-options.packs.assassination.core.prio_slice_and_dice	desc	Refreshes Slice and Dice before your damage finishers.
-options.packs.assassination.core.prio_slice_and_dice	name	Prioritise Slice and Dice
-options.packs.assassination.core.start_in_stealth	desc	Recommends Stealth before the pull.
-options.packs.assassination.core.start_in_stealth	name	Start in Stealth
-options.packs.assassination.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
-options.packs.assassination.core.use_ambush_opener	name	Use Ambush Opener
-options.packs.assassination.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
-options.packs.assassination.core.use_backstab	name	Use Backstab
-options.packs.assassination.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
-options.packs.assassination.core.use_expose_armor	name	Use Expose Armor
-options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
-options.packs.assassination.core.use_vanish_for_damage	name	Use Vanish for Damage
+options.packs.assassination.core.prio_slice_and_dice	desc	Refreshes Spell 5171 before your damage finishers.
+options.packs.assassination.core.prio_slice_and_dice	name	Prioritise Spell 5171
+options.packs.assassination.core.start_in_stealth	desc	Recommends Spell 1784 before the pull.
+options.packs.assassination.core.start_in_stealth	name	Start in Spell 1784
+options.packs.assassination.core.use_ambush_opener	desc	Opens the fight with Spell 8676 from Spell 1784, and uses Spell 1856 to set up another Spell 8676. Does nothing with Use Spell 1856 for Damage off.
+options.packs.assassination.core.use_ambush_opener	name	Use Spell 8676 Opener
+options.packs.assassination.core.use_backstab	desc	Builds combo points with Spell 53, keeps Spell 16511 on the target and spends 4 combo points on Spell 2098, for a dagger in your main hand.
+options.packs.assassination.core.use_backstab	name	Use Spell 53
+options.packs.assassination.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
+options.packs.assassination.core.use_expose_armor	name	Use Spell 8647
+options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 703 from the Spell 1784 it gives. Off: neither.
+options.packs.assassination.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.assassination.performance	name	Performance
 options.packs.assassination.performance.forecastHeader	name	Forecast
 options.packs.assassination.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -21688,14 +21688,14 @@ options.packs.beast_mastery.core.potion	name	Potion
 options.packs.beast_mastery.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.beast_mastery.core.prefHeader	name	|W|T132164:0::::64:64:4:60:4:60|t Beast Mastery|w Preferences
 options.packs.beast_mastery.core.prefSpacer	name	\032
-options.packs.beast_mastery.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
-options.packs.beast_mastery.core.use_aimed_shot	name	Use Aimed Shot
-options.packs.beast_mastery.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
-options.packs.beast_mastery.core.use_arcane_shot	name	Use Arcane Shot
-options.packs.beast_mastery.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
-options.packs.beast_mastery.core.use_multi_shot	name	Use Multi-Shot
-options.packs.beast_mastery.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
-options.packs.beast_mastery.core.use_summon_hawk	name	Use Summon Hawk
+options.packs.beast_mastery.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
+options.packs.beast_mastery.core.use_aimed_shot	name	Use Spell 19434
+options.packs.beast_mastery.core.use_arcane_shot	desc	Recommends Spell 3044 in the rotation.
+options.packs.beast_mastery.core.use_arcane_shot	name	Use Spell 3044
+options.packs.beast_mastery.core.use_multi_shot	desc	Recommends Spell 2643 in the rotation.
+options.packs.beast_mastery.core.use_multi_shot	name	Use Spell 2643
+options.packs.beast_mastery.core.use_summon_hawk	desc	Recommends Spell 1293241 in the rotation.
+options.packs.beast_mastery.core.use_summon_hawk	name	Use Spell 1293241
 options.packs.beast_mastery.performance	name	Performance
 options.packs.beast_mastery.performance.forecastHeader	name	Forecast
 options.packs.beast_mastery.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -22081,18 +22081,18 @@ options.packs.combat.core.potion	name	Potion
 options.packs.combat.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.combat.core.prefHeader	name	|W|T132090:0::::64:64:4:60:4:60|t Combat|w Preferences
 options.packs.combat.core.prefSpacer	name	\032
-options.packs.combat.core.prio_slice_and_dice	desc	Refreshes Slice and Dice before your damage finishers.
-options.packs.combat.core.prio_slice_and_dice	name	Prioritise Slice and Dice
-options.packs.combat.core.start_in_stealth	desc	Recommends Stealth before the pull.
-options.packs.combat.core.start_in_stealth	name	Start in Stealth
-options.packs.combat.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
-options.packs.combat.core.use_ambush_opener	name	Use Ambush Opener
-options.packs.combat.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
-options.packs.combat.core.use_backstab	name	Use Backstab
-options.packs.combat.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
-options.packs.combat.core.use_expose_armor	name	Use Expose Armor
-options.packs.combat.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
-options.packs.combat.core.use_vanish_for_damage	name	Use Vanish for Damage
+options.packs.combat.core.prio_slice_and_dice	desc	Refreshes Spell 5171 before your damage finishers.
+options.packs.combat.core.prio_slice_and_dice	name	Prioritise Spell 5171
+options.packs.combat.core.start_in_stealth	desc	Recommends Spell 1784 before the pull.
+options.packs.combat.core.start_in_stealth	name	Start in Spell 1784
+options.packs.combat.core.use_ambush_opener	desc	Opens the fight with Spell 8676 from Spell 1784, and uses Spell 1856 to set up another Spell 8676. Does nothing with Use Spell 1856 for Damage off.
+options.packs.combat.core.use_ambush_opener	name	Use Spell 8676 Opener
+options.packs.combat.core.use_backstab	desc	Builds combo points with Spell 53, keeps Spell 16511 on the target and spends 4 combo points on Spell 2098, for a dagger in your main hand.
+options.packs.combat.core.use_backstab	name	Use Spell 53
+options.packs.combat.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
+options.packs.combat.core.use_expose_armor	name	Use Spell 8647
+options.packs.combat.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 703 from the Spell 1784 it gives. Off: neither.
+options.packs.combat.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.combat.performance	name	Performance
 options.packs.combat.performance.forecastHeader	name	Forecast
 options.packs.combat.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -24834,57 +24834,57 @@ options.packs.feral.core.barkskin_cat_health	desc	Recommend Spell 22812 in the D
 options.packs.feral.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
 options.packs.feral.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.feral.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
-options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
+options.packs.feral.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Spell 16966, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
 options.packs.feral.core.behind	name	Always Behind
-options.packs.feral.core.bite_energy	desc	The energy pooled before a Ferocious Bite.
-options.packs.feral.core.bite_energy	name	Ferocious Bite Energy
-options.packs.feral.core.bite_energy_clearcasting	desc	The energy pooled before a Ferocious Bite while Clearcasting is up.
-options.packs.feral.core.bite_energy_clearcasting	name	Ferocious Bite Clearcasting Energy
-options.packs.feral.core.bite_energy_reduced	desc	The lower energy pooled before a Ferocious Bite at 5 combo points.
-options.packs.feral.core.bite_energy_reduced	name	Ferocious Bite Reduced Energy
-options.packs.feral.core.bite_fight_end_cp	desc	The combo points of the last Ferocious Bite before the target dies.
-options.packs.feral.core.bite_fight_end_cp	name	Ferocious Bite Fight-End Combo Points
-options.packs.feral.core.bite_min_cp	desc	The combo points Ferocious Bite needs without Blood Frenzy.
-options.packs.feral.core.bite_min_cp	name	Ferocious Bite Minimum Combo Points
-options.packs.feral.core.bite_min_cp_blood_frenzy	desc	The combo points Ferocious Bite needs with Blood Frenzy.
-options.packs.feral.core.bite_min_cp_blood_frenzy	name	Ferocious Bite Combo Points (Frenzy)
-options.packs.feral.core.bite_min_rip_remains	desc	The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.
-options.packs.feral.core.bite_min_rip_remains	name	Ferocious Bite Minimum Rip Time
-options.packs.feral.core.bite_min_rip_remains_blood_frenzy	desc	The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.
-options.packs.feral.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite Rip Time (Frenzy)
+options.packs.feral.core.bite_energy	desc	The energy pooled before a Spell 1328618.
+options.packs.feral.core.bite_energy	name	Spell 1328618 Energy
+options.packs.feral.core.bite_energy_clearcasting	desc	The energy pooled before a Spell 1328618 while Spell 16870 is up.
+options.packs.feral.core.bite_energy_clearcasting	name	Spell 1328618 Spell 16870 Energy
+options.packs.feral.core.bite_energy_reduced	desc	The lower energy pooled before a Spell 1328618 at 5 combo points.
+options.packs.feral.core.bite_energy_reduced	name	Spell 1328618 Reduced Energy
+options.packs.feral.core.bite_fight_end_cp	desc	The combo points of the last Spell 1328618 before the target dies.
+options.packs.feral.core.bite_fight_end_cp	name	Spell 1328618 Fight-End Combo Points
+options.packs.feral.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Spell 16958.
+options.packs.feral.core.bite_min_cp	name	Spell 1328618 Minimum Combo Points
+options.packs.feral.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Spell 16958.
+options.packs.feral.core.bite_min_cp_blood_frenzy	name	Spell 1328618 Combo Points (Frenzy)
+options.packs.feral.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Spell 16958.
+options.packs.feral.core.bite_min_rip_remains	name	Spell 1328618 Minimum Spell 1079 Time
+options.packs.feral.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Spell 16958.
+options.packs.feral.core.bite_min_rip_remains_blood_frenzy	name	Spell 1328618 Spell 1079 Time (Frenzy)
 options.packs.feral.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.feral.core.builder_energy	name	Builder Energy
 options.packs.feral.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
 options.packs.feral.core.builder_pool_cp	name	Pooling Combo Points
-options.packs.feral.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
+options.packs.feral.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Spell 16958.
+options.packs.feral.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Spell 16958)
 options.packs.feral.core.disableSpacer	name	\032
 options.packs.feral.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.feral.core.enabled	name	Disable Feral
-options.packs.feral.core.feralSection13	name	Ferocious Bite Energy
+options.packs.feral.core.feralSection13	name	Spell 1328618 Energy
 options.packs.feral.core.feralSection16	name	Builders and pooling
 options.packs.feral.core.feralSection19	name	Short fights
 options.packs.feral.core.feralSection21	name	Energy cooldowns
-options.packs.feral.core.feralSection22	name	Bear Form (Guardian)
-options.packs.feral.core.feralSection5	name	Rip
-options.packs.feral.core.feralSection8	name	Ferocious Bite Timing
-options.packs.feral.core.feralSectionText13	name	Energy pooled before a Ferocious Bite.
+options.packs.feral.core.feralSection22	name	Spell 5487 (Guardian)
+options.packs.feral.core.feralSection5	name	Spell 1079
+options.packs.feral.core.feralSection8	name	Spell 1328618 Timing
+options.packs.feral.core.feralSectionText13	name	Energy pooled before a Spell 1328618.
 options.packs.feral.core.feralSectionText16	name	When a builder that costs energy is used or energy is pooled.
-options.packs.feral.core.feralSectionText19	name	The Claw and Ferocious Bite window for fights that end soon.
-options.packs.feral.core.feralSectionText21	name	The energy below which Shifting Power is used.
-options.packs.feral.core.feralSectionText22	name	These settings come from the Guardian priority. They apply only while you are in Bear Form.
-options.packs.feral.core.feralSectionText5	name	When Rip is applied and refreshed.
-options.packs.feral.core.feralSectionText8	name	The combo points and Rip time a Ferocious Bite needs.
+options.packs.feral.core.feralSectionText19	name	The Spell 1082 and Spell 1328618 window for fights that end soon.
+options.packs.feral.core.feralSectionText21	name	The energy below which Spell 1322605 is used.
+options.packs.feral.core.feralSectionText22	name	These settings come from the Guardian priority. They apply only while you are in Spell 5487.
+options.packs.feral.core.feralSectionText5	name	When Spell 1079 is applied and refreshed.
+options.packs.feral.core.feralSectionText8	name	The combo points and Spell 1079 time a Spell 1328618 needs.
 options.packs.feral.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.feral.core.frenzied_regeneration_health	name	Spell 22842 Threshold
 options.packs.feral.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.feral.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.feral.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.feral.core.healthstone_health	name	Healthstone Threshold
-options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
-options.packs.feral.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
-options.packs.feral.core.maul_min_rage	desc	Maul is used only with at least this much rage.
-options.packs.feral.core.maul_min_rage	name	Maul Minimum Rage
+options.packs.feral.core.maintain_demoralizing_roar	desc	Keep Spell 99 on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Spell 1328617). Off: the priority never shows it, and Spell 417141 no longer waits for it.
+options.packs.feral.core.maintain_demoralizing_roar	name	Maintain Spell 99
+options.packs.feral.core.maul_min_rage	desc	Spell 6807 is used only with at least this much rage.
+options.packs.feral.core.maul_min_rage	name	Spell 6807 Minimum Rage
 options.packs.feral.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.feral.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.feral.core.package	name	Priority
@@ -24895,18 +24895,18 @@ options.packs.feral.core.potion	name	Potion
 options.packs.feral.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.feral.core.prefHeader	name	|W|T132115:0::::64:64:4:60:4:60|t Feral|w Preferences
 options.packs.feral.core.prefSpacer	name	\032
-options.packs.feral.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
-options.packs.feral.core.rip_min_fight_left	name	Rip Minimum Time to Die
-options.packs.feral.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
-options.packs.feral.core.rip_preferred_cp	name	Rip Combo Points (Blood Frenzy 0 or 2)
-options.packs.feral.core.rip_target_cp	desc	The combo points Rip is applied with.
-options.packs.feral.core.rip_target_cp	name	Rip Combo Points
-options.packs.feral.core.shifting_power_energy	desc	Shifting Power is used at or below this energy.
-options.packs.feral.core.shifting_power_energy	name	Shifting Power Energy
+options.packs.feral.core.rip_min_fight_left	desc	No new Spell 1079 once the target has less than this left to live; below it, the fight-end Spell 1328618 is used instead.
+options.packs.feral.core.rip_min_fight_left	name	Spell 1079 Minimum Time to Die
+options.packs.feral.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Spell 16958 has 0 or 2 points.
+options.packs.feral.core.rip_preferred_cp	name	Spell 1079 Combo Points (Spell 16958 0 or 2)
+options.packs.feral.core.rip_target_cp	desc	The combo points Spell 1079 is applied with.
+options.packs.feral.core.rip_target_cp	name	Spell 1079 Combo Points
+options.packs.feral.core.shifting_power_energy	desc	Spell 1322605 is used at or below this energy.
+options.packs.feral.core.shifting_power_energy	name	Spell 1322605 Energy
 options.packs.feral.core.short_fight_length	desc	A fight this long or shorter counts as a short fight.
 options.packs.feral.core.short_fight_length	name	Length Limit
-options.packs.feral.core.short_fight_rip_remains	desc	In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.
-options.packs.feral.core.short_fight_rip_remains	name	Minimum Rip Time
+options.packs.feral.core.short_fight_rip_remains	desc	In a short fight with Spell 1082, the time Spell 1079 must have left on the target before a Spell 1328618.
+options.packs.feral.core.short_fight_rip_remains	name	Minimum Spell 1079 Time
 options.packs.feral.performance	name	Performance
 options.packs.feral.performance.forecastHeader	name	Forecast
 options.packs.feral.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -26350,8 +26350,8 @@ options.packs.fury.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.fury.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.fury.core.healthstone_health	name	Healthstone Threshold
 options.packs.fury.core.openPackage	desc	Open and view this priority pack and its action lists.
-options.packs.fury.core.overpower_weaving	desc	Swaps to Battle Stance for Overpower when it becomes usable, then back to Berserker Stance.
-options.packs.fury.core.overpower_weaving	name	Overpower Weaving
+options.packs.fury.core.overpower_weaving	desc	Swaps to Spell 2457 for Spell 7384 when it becomes usable, then back to Spell 2458.
+options.packs.fury.core.overpower_weaving	name	Spell 7384 Weaving
 options.packs.fury.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.fury.core.package	name	Priority
 options.packs.fury.core.package	values.(none)	(none)
@@ -26361,15 +26361,15 @@ options.packs.fury.core.potion	name	Potion
 options.packs.fury.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.fury.core.prefHeader	name	|W|T132347:0::::64:64:4:60:4:60|t Fury|w Preferences
 options.packs.fury.core.prefSpacer	name	\032
-options.packs.fury.core.sunder_armor	desc	None: never uses Sunder Armor. Help: stacks Sunder Armor to 5 on a single target. Maintain: also refreshes it before it runs out.
-options.packs.fury.core.sunder_armor	name	Sunder Armor
+options.packs.fury.core.sunder_armor	desc	None: never uses Spell 7386. Help: stacks Spell 7386 to 5 on a single target. Maintain: also refreshes it before it runs out.
+options.packs.fury.core.sunder_armor	name	Spell 7386
 options.packs.fury.core.sunder_armor	values.help	Help
 options.packs.fury.core.sunder_armor	values.maintain	Maintain
 options.packs.fury.core.sunder_armor	values.none	None
-options.packs.fury.core.wowsims_recklessness	desc	Recommends Recklessness when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it.
-options.packs.fury.core.wowsims_recklessness	name	Use Recklessness
-options.packs.fury.core.wowsims_rend_weave	desc	Swaps to Battle Stance to keep Rend on a single target outside execute range, then back to Berserker Stance.
-options.packs.fury.core.wowsims_rend_weave	name	Rend Weave
+options.packs.fury.core.wowsims_recklessness	desc	Recommends Spell 1719 when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it.
+options.packs.fury.core.wowsims_recklessness	name	Use Spell 1719
+options.packs.fury.core.wowsims_rend_weave	desc	Swaps to Spell 2457 to keep Spell 772 on a single target outside Spell 5308 range, then back to Spell 2458.
+options.packs.fury.core.wowsims_rend_weave	name	Spell 772 Weave
 options.packs.fury.performance	name	Performance
 options.packs.fury.performance.forecastHeader	name	Forecast
 options.packs.fury.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -26780,47 +26780,47 @@ options.packs.guardian.core.barkskin_cat_health	desc	Recommend Spell 22812 in th
 options.packs.guardian.core.barkskin_cat_health	name	Spell 22812 Threshold (Spell 768)
 options.packs.guardian.core.barkskin_health	desc	Recommend Spell 22812 in the Defensives display when your health falls below this percent while in Spell 5487. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.barkskin_health	name	Spell 22812 Threshold (Spell 5487)
-options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free.
+options.packs.guardian.core.behind	desc	Hekili assumes you are always behind the target. Below 2 ranks of Spell 16966, Spell 1082 is still preferred unless Spell 16870 makes Spell 5221 free.
 options.packs.guardian.core.behind	name	Always Behind
-options.packs.guardian.core.bite_energy	desc	The energy pooled before a Ferocious Bite.
-options.packs.guardian.core.bite_energy	name	Ferocious Bite Energy
-options.packs.guardian.core.bite_energy_clearcasting	desc	The energy pooled before a Ferocious Bite while Clearcasting is up.
-options.packs.guardian.core.bite_energy_clearcasting	name	Ferocious Bite Clearcasting Energy
-options.packs.guardian.core.bite_energy_reduced	desc	The lower energy pooled before a Ferocious Bite at 5 combo points.
-options.packs.guardian.core.bite_energy_reduced	name	Ferocious Bite Reduced Energy
-options.packs.guardian.core.bite_fight_end_cp	desc	The combo points of the last Ferocious Bite before the target dies.
-options.packs.guardian.core.bite_fight_end_cp	name	Ferocious Bite Fight-End Combo Points
-options.packs.guardian.core.bite_min_cp	desc	The combo points Ferocious Bite needs without Blood Frenzy.
-options.packs.guardian.core.bite_min_cp	name	Ferocious Bite Minimum Combo Points
-options.packs.guardian.core.bite_min_cp_blood_frenzy	desc	The combo points Ferocious Bite needs with Blood Frenzy.
-options.packs.guardian.core.bite_min_cp_blood_frenzy	name	Ferocious Bite Combo Points (Frenzy)
-options.packs.guardian.core.bite_min_rip_remains	desc	The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy.
-options.packs.guardian.core.bite_min_rip_remains	name	Ferocious Bite Minimum Rip Time
-options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	desc	The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy.
-options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	name	Ferocious Bite Rip Time (Frenzy)
+options.packs.guardian.core.bite_energy	desc	The energy pooled before a Spell 1328618.
+options.packs.guardian.core.bite_energy	name	Spell 1328618 Energy
+options.packs.guardian.core.bite_energy_clearcasting	desc	The energy pooled before a Spell 1328618 while Spell 16870 is up.
+options.packs.guardian.core.bite_energy_clearcasting	name	Spell 1328618 Spell 16870 Energy
+options.packs.guardian.core.bite_energy_reduced	desc	The lower energy pooled before a Spell 1328618 at 5 combo points.
+options.packs.guardian.core.bite_energy_reduced	name	Spell 1328618 Reduced Energy
+options.packs.guardian.core.bite_fight_end_cp	desc	The combo points of the last Spell 1328618 before the target dies.
+options.packs.guardian.core.bite_fight_end_cp	name	Spell 1328618 Fight-End Combo Points
+options.packs.guardian.core.bite_min_cp	desc	The combo points Spell 1328618 needs without Spell 16958.
+options.packs.guardian.core.bite_min_cp	name	Spell 1328618 Minimum Combo Points
+options.packs.guardian.core.bite_min_cp_blood_frenzy	desc	The combo points Spell 1328618 needs with Spell 16958.
+options.packs.guardian.core.bite_min_cp_blood_frenzy	name	Spell 1328618 Combo Points (Frenzy)
+options.packs.guardian.core.bite_min_rip_remains	desc	The time Spell 1079 must have left on the target before a Spell 1328618, without Spell 16958.
+options.packs.guardian.core.bite_min_rip_remains	name	Spell 1328618 Minimum Spell 1079 Time
+options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	desc	The time Spell 1079 must have left on the target before a Spell 1328618, with Spell 16958.
+options.packs.guardian.core.bite_min_rip_remains_blood_frenzy	name	Spell 1328618 Spell 1079 Time (Frenzy)
 options.packs.guardian.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.guardian.core.builder_energy	name	Builder Energy
 options.packs.guardian.core.builder_pool_cp	desc	Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.
 options.packs.guardian.core.builder_pool_cp	name	Pooling Combo Points
-options.packs.guardian.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Blood Frenzy.
-options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Blood Frenzy)
+options.packs.guardian.core.builder_pool_cp_blood_frenzy	desc	The same with 2 points in Spell 16958.
+options.packs.guardian.core.builder_pool_cp_blood_frenzy	name	Pooling Combo Points (Spell 16958)
 options.packs.guardian.core.disableSpacer	name	\032
 options.packs.guardian.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.guardian.core.enabled	name	Disable Guardian
 options.packs.guardian.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.frenzied_regeneration_health	name	Spell 22842 Threshold
 options.packs.guardian.core.guardianSection6	name	Rage
-options.packs.guardian.core.guardianSection7	name	Cat Form (Feral)
+options.packs.guardian.core.guardianSection7	name	Spell 768 (Feral)
 options.packs.guardian.core.guardianSectionText6	name	Rage kept before a rage spender.
-options.packs.guardian.core.guardianSectionText7	name	These settings come from the Feral priority. They apply only while you are in Cat Form.
+options.packs.guardian.core.guardianSectionText7	name	These settings come from the Feral priority. They apply only while you are in Spell 768.
 options.packs.guardian.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.guardian.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.healthstone_health	name	Healthstone Threshold
-options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Lacerate). Off: the priority never shows it, and Berserk no longer waits for it.
-options.packs.guardian.core.maintain_demoralizing_roar	name	Maintain Demoralizing Roar
-options.packs.guardian.core.maul_min_rage	desc	Maul is used only with at least this much rage.
-options.packs.guardian.core.maul_min_rage	name	Maul Minimum Rage
+options.packs.guardian.core.maintain_demoralizing_roar	desc	Keep Spell 99 on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before Spell 1328617). Off: the priority never shows it, and Spell 417141 no longer waits for it.
+options.packs.guardian.core.maintain_demoralizing_roar	name	Maintain Spell 99
+options.packs.guardian.core.maul_min_rage	desc	Spell 6807 is used only with at least this much rage.
+options.packs.guardian.core.maul_min_rage	name	Spell 6807 Minimum Rage
 options.packs.guardian.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.guardian.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.guardian.core.package	name	Priority
@@ -26831,18 +26831,18 @@ options.packs.guardian.core.potion	name	Potion
 options.packs.guardian.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.guardian.core.prefHeader	name	|W|T132276:0::::64:64:4:60:4:60|t Guardian|w Preferences
 options.packs.guardian.core.prefSpacer	name	\032
-options.packs.guardian.core.rip_min_fight_left	desc	No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead.
-options.packs.guardian.core.rip_min_fight_left	name	Rip Minimum Time to Die
-options.packs.guardian.core.rip_preferred_cp	desc	The combo points Rip waits for when Blood Frenzy has 0 or 2 points.
-options.packs.guardian.core.rip_preferred_cp	name	Rip Combo Points (Blood Frenzy 0 or 2)
-options.packs.guardian.core.rip_target_cp	desc	The combo points Rip is applied with.
-options.packs.guardian.core.rip_target_cp	name	Rip Combo Points
-options.packs.guardian.core.shifting_power_energy	desc	Shifting Power is used at or below this energy.
-options.packs.guardian.core.shifting_power_energy	name	Shifting Power Energy
+options.packs.guardian.core.rip_min_fight_left	desc	No new Spell 1079 once the target has less than this left to live; below it, the fight-end Spell 1328618 is used instead.
+options.packs.guardian.core.rip_min_fight_left	name	Spell 1079 Minimum Time to Die
+options.packs.guardian.core.rip_preferred_cp	desc	The combo points Spell 1079 waits for when Spell 16958 has 0 or 2 points.
+options.packs.guardian.core.rip_preferred_cp	name	Spell 1079 Combo Points (Spell 16958 0 or 2)
+options.packs.guardian.core.rip_target_cp	desc	The combo points Spell 1079 is applied with.
+options.packs.guardian.core.rip_target_cp	name	Spell 1079 Combo Points
+options.packs.guardian.core.shifting_power_energy	desc	Spell 1322605 is used at or below this energy.
+options.packs.guardian.core.shifting_power_energy	name	Spell 1322605 Energy
 options.packs.guardian.core.short_fight_length	desc	A fight this long or shorter counts as a short fight.
 options.packs.guardian.core.short_fight_length	name	Short Fight Length
-options.packs.guardian.core.short_fight_rip_remains	desc	In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite.
-options.packs.guardian.core.short_fight_rip_remains	name	Short Fight Rip Time
+options.packs.guardian.core.short_fight_rip_remains	desc	In a short fight with Spell 1082, the time Spell 1079 must have left on the target before a Spell 1328618.
+options.packs.guardian.core.short_fight_rip_remains	name	Short Fight Spell 1079 Time
 options.packs.guardian.performance	name	Performance
 options.packs.guardian.performance.forecastHeader	name	Forecast
 options.packs.guardian.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -27245,16 +27245,16 @@ options.packs.marksmanship.core.potion	name	Potion
 options.packs.marksmanship.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.marksmanship.core.prefHeader	name	|W|T132222:0::::64:64:4:60:4:60|t Marksmanship|w Preferences
 options.packs.marksmanship.core.prefSpacer	name	\032
-options.packs.marksmanship.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
-options.packs.marksmanship.core.use_aimed_shot	name	Use Aimed Shot
-options.packs.marksmanship.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
-options.packs.marksmanship.core.use_arcane_shot	name	Use Arcane Shot
-options.packs.marksmanship.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
-options.packs.marksmanship.core.use_multi_shot	name	Use Multi-Shot
-options.packs.marksmanship.core.use_sniper_shot	desc	Recommends Sniper Shot before the pull and in the rotation.
-options.packs.marksmanship.core.use_sniper_shot	name	Use Sniper Shot
-options.packs.marksmanship.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
-options.packs.marksmanship.core.use_summon_hawk	name	Use Summon Hawk
+options.packs.marksmanship.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
+options.packs.marksmanship.core.use_aimed_shot	name	Use Spell 19434
+options.packs.marksmanship.core.use_arcane_shot	desc	Recommends Spell 3044 in the rotation.
+options.packs.marksmanship.core.use_arcane_shot	name	Use Spell 3044
+options.packs.marksmanship.core.use_multi_shot	desc	Recommends Spell 2643 in the rotation.
+options.packs.marksmanship.core.use_multi_shot	name	Use Spell 2643
+options.packs.marksmanship.core.use_sniper_shot	desc	Recommends Spell 1310687 before the pull and in the rotation.
+options.packs.marksmanship.core.use_sniper_shot	name	Use Spell 1310687
+options.packs.marksmanship.core.use_summon_hawk	desc	Recommends Spell 1293241 in the rotation.
+options.packs.marksmanship.core.use_summon_hawk	name	Use Spell 1293241
 options.packs.marksmanship.performance	name	Performance
 options.packs.marksmanship.performance.forecastHeader	name	Forecast
 options.packs.marksmanship.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -27830,8 +27830,8 @@ options.packs.protection.core.last_stand_health	desc	Recommend Spell 12975 in th
 options.packs.protection.core.last_stand_health	name	Spell 12975 Threshold
 options.packs.protection.core.lay_on_hands_health	desc	Recommend Spell 633 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.lay_on_hands_health	name	Spell 633 Threshold
-options.packs.protection.core.maintain_demoralizing_shout	desc	Keep Demoralizing Shout on the target, as a raid tank does. Off: the priority never shows it.
-options.packs.protection.core.maintain_demoralizing_shout	name	Maintain Demoralizing Shout
+options.packs.protection.core.maintain_demoralizing_shout	desc	Keep Spell 1160 on the target, as a raid tank does. Off: the priority never shows it.
+options.packs.protection.core.maintain_demoralizing_shout	name	Maintain Spell 1160
 options.packs.protection.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.protection.core.package	desc	The addon will use the selected package when making its priority recommendations.
 options.packs.protection.core.package	name	Priority
@@ -28589,18 +28589,18 @@ options.packs.retribution.core.activate	name	Activate Retribution
 options.packs.retribution.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.retribution.core.assigned_aura	desc	The aura you turn on before the pull.
 options.packs.retribution.core.assigned_aura	name	Assigned Aura
-options.packs.retribution.core.assigned_aura	values.concentration	Concentration Aura
-options.packs.retribution.core.assigned_aura	values.devotion	Devotion Aura
-options.packs.retribution.core.assigned_aura	values.fire_resistance	Fire Resistance Aura
-options.packs.retribution.core.assigned_aura	values.frost_resistance	Frost Resistance Aura
-options.packs.retribution.core.assigned_aura	values.retribution	Retribution Aura
-options.packs.retribution.core.assigned_aura	values.shadow_resistance	Shadow Resistance Aura
-options.packs.retribution.core.assigned_judgement	desc	The judgement your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
-options.packs.retribution.core.assigned_judgement	name	Assigned Judgement
-options.packs.retribution.core.assigned_judgement	values.crusader	Seal of the Crusader
-options.packs.retribution.core.assigned_judgement	values.light	Seal of Light
+options.packs.retribution.core.assigned_aura	values.concentration	Spell 19746
+options.packs.retribution.core.assigned_aura	values.devotion	Spell 465
+options.packs.retribution.core.assigned_aura	values.fire_resistance	Spell 19891
+options.packs.retribution.core.assigned_aura	values.frost_resistance	Spell 19888
+options.packs.retribution.core.assigned_aura	values.retribution	Spell 7294
+options.packs.retribution.core.assigned_aura	values.shadow_resistance	Spell 19876
+options.packs.retribution.core.assigned_judgement	desc	The Spell 20271 your raid assigned you: its seal is cast before the pull and judged on your way in, then you switch to your own seals. None: you open with your own seal.
+options.packs.retribution.core.assigned_judgement	name	Assigned Spell 20271
+options.packs.retribution.core.assigned_judgement	values.crusader	Spell 21082
+options.packs.retribution.core.assigned_judgement	values.light	Spell 20165
 options.packs.retribution.core.assigned_judgement	values.none	None
-options.packs.retribution.core.assigned_judgement	values.wisdom	Seal of Wisdom
+options.packs.retribution.core.assigned_judgement	values.wisdom	Spell 20166
 options.packs.retribution.core.delay_major_cds	desc	Holds your major cooldowns until this many seconds into the fight.
 options.packs.retribution.core.delay_major_cds	name	Delay Major Cooldowns
 options.packs.retribution.core.disableSpacer	name	\032
@@ -28631,11 +28631,11 @@ options.packs.retribution.core.retributionSection8	name	Seals
 options.packs.retribution.core.retributionSectionText5	name	When the priority recommends its cooldowns.
 options.packs.retribution.core.retributionSectionText6	name	What the priority casts before the fight starts.
 options.packs.retribution.core.retributionSectionText8	name	Which seals the priority keeps up.
-options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Unsealed Wrath, otherwise Seal of Command (Holy Shock keeps Seal of Righteousness). With Unsealed Wrath both are twisted whichever you pick.
+options.packs.retribution.core.seal	desc	Which seal you keep up. Both: as your talents favour, twisted with Spell 1310735, otherwise Spell 20375 (Spell 1311606 keeps Spell 20154). With Spell 1310735, Retribution twists both whichever you pick.
 options.packs.retribution.core.seal	name	Seal
 options.packs.retribution.core.seal	values.both	Both
-options.packs.retribution.core.seal	values.command	Seal of Command
-options.packs.retribution.core.seal	values.righteousness	Seal of Righteousness
+options.packs.retribution.core.seal	values.command	Spell 20375
+options.packs.retribution.core.seal	values.righteousness	Spell 20154
 options.packs.retribution.performance	name	Performance
 options.packs.retribution.performance.forecastHeader	name	Forecast
 options.packs.retribution.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -29030,8 +29030,8 @@ options.packs.shadow.core.power_word_shield_health	desc	Recommend Spell 17 in th
 options.packs.shadow.core.power_word_shield_health	name	Spell 17 Threshold
 options.packs.shadow.core.prefHeader	name	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w Preferences
 options.packs.shadow.core.prefSpacer	name	\032
-options.packs.shadow.core.prefer_starshards	desc	Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards.
-options.packs.shadow.core.prefer_starshards	name	Prefer Starshards
+options.packs.shadow.core.prefer_starshards	desc	Shadow only, and only when you know Spell 10797 (the Night Elf racial). When enabled, the priority shows Spell 10797 before Spell 15407 whenever Spell 8092 is 4 seconds or more from ready. Off: the priority never shows Spell 10797.
+options.packs.shadow.core.prefer_starshards	name	Prefer Spell 10797
 options.packs.shadow.performance	name	Performance
 options.packs.shadow.performance.forecastHeader	name	Forecast
 options.packs.shadow.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -29466,20 +29466,20 @@ options.packs.subtlety.core.potion	name	Potion
 options.packs.subtlety.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.subtlety.core.prefHeader	name	|W|T132320:0::::64:64:4:60:4:60|t Subtlety|w Preferences
 options.packs.subtlety.core.prefSpacer	name	\032
-options.packs.subtlety.core.prio_slice_and_dice	desc	Refreshes Slice and Dice before your damage finishers.
-options.packs.subtlety.core.prio_slice_and_dice	name	Prioritise Slice and Dice
-options.packs.subtlety.core.start_in_stealth	desc	Recommends Stealth before the pull.
-options.packs.subtlety.core.start_in_stealth	name	Start in Stealth
+options.packs.subtlety.core.prio_slice_and_dice	desc	Refreshes Spell 5171 before your damage finishers.
+options.packs.subtlety.core.prio_slice_and_dice	name	Prioritise Spell 5171
+options.packs.subtlety.core.start_in_stealth	desc	Recommends Spell 1784 before the pull.
+options.packs.subtlety.core.start_in_stealth	name	Start in Spell 1784
 options.packs.subtlety.core.subtletySection4	name	Rotation
 options.packs.subtlety.core.subtletySectionText4	name	Which abilities the priority recommends.
-options.packs.subtlety.core.use_ambush_opener	desc	Opens the fight with Ambush from Stealth, and uses Vanish to set up another Ambush. Does nothing with Use Vanish for Damage off.
-options.packs.subtlety.core.use_ambush_opener	name	Use Ambush Opener
-options.packs.subtlety.core.use_backstab	desc	Builds combo points with Backstab, keeps Hemorrhage on the target and spends 4 combo points on Eviscerate, for a dagger in your main hand.
-options.packs.subtlety.core.use_backstab	name	Use Backstab
-options.packs.subtlety.core.use_expose_armor	desc	Keeps Expose Armor on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
-options.packs.subtlety.core.use_expose_armor	name	Use Expose Armor
-options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Vanish during the fight for its damage, then Garrote from the stealth it gives. Off: neither.
-options.packs.subtlety.core.use_vanish_for_damage	name	Use Vanish for Damage
+options.packs.subtlety.core.use_ambush_opener	desc	Opens the fight with Spell 8676 from Spell 1784, and uses Spell 1856 to set up another Spell 8676. Does nothing with Use Spell 1856 for Damage off.
+options.packs.subtlety.core.use_ambush_opener	name	Use Spell 8676 Opener
+options.packs.subtlety.core.use_backstab	desc	Builds combo points with Spell 53, keeps Spell 16511 on the target and spends 4 combo points on Spell 2098, for a dagger in your main hand.
+options.packs.subtlety.core.use_backstab	name	Use Spell 53
+options.packs.subtlety.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
+options.packs.subtlety.core.use_expose_armor	name	Use Spell 8647
+options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 703 from the Spell 1784 it gives. Off: neither.
+options.packs.subtlety.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.subtlety.performance	name	Performance
 options.packs.subtlety.performance.forecastHeader	name	Forecast
 options.packs.subtlety.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -30562,22 +30562,22 @@ options.packs.survival.core.potion	name	Potion
 options.packs.survival.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
 options.packs.survival.core.prefHeader	name	|W|T132215:0::::64:64:4:60:4:60|t Survival|w Preferences
 options.packs.survival.core.prefSpacer	name	\032
-options.packs.survival.core.rapid_fire_at_pull	desc	Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight.
-options.packs.survival.core.rapid_fire_at_pull	name	Rapid Fire at the Pull
+options.packs.survival.core.rapid_fire_at_pull	desc	Opens the fight with Spell 3045; off, Spell 3045 waits 5 seconds into the fight.
+options.packs.survival.core.rapid_fire_at_pull	name	Spell 3045 at the Pull
 options.packs.survival.core.survivalSection4	name	Rotation
 options.packs.survival.core.survivalSection9	name	Opener
 options.packs.survival.core.survivalSectionText4	name	Which shots the priority recommends.
 options.packs.survival.core.survivalSectionText9	name	How the priority starts the fight.
-options.packs.survival.core.use_aimed_shot	desc	Recommends Aimed Shot in the rotation.
-options.packs.survival.core.use_aimed_shot	name	Use Aimed Shot
-options.packs.survival.core.use_arcane_shot	desc	Recommends Arcane Shot in the rotation.
-options.packs.survival.core.use_arcane_shot	name	Use Arcane Shot
-options.packs.survival.core.use_multi_shot	desc	Recommends Multi-Shot in the rotation.
-options.packs.survival.core.use_multi_shot	name	Use Multi-Shot
-options.packs.survival.core.use_sniper_shot	desc	Recommends Sniper Shot before the pull and in the rotation.
-options.packs.survival.core.use_sniper_shot	name	Use Sniper Shot
-options.packs.survival.core.use_summon_hawk	desc	Recommends Summon Hawk in the rotation.
-options.packs.survival.core.use_summon_hawk	name	Use Summon Hawk
+options.packs.survival.core.use_aimed_shot	desc	Recommends Spell 19434 in the rotation.
+options.packs.survival.core.use_aimed_shot	name	Use Spell 19434
+options.packs.survival.core.use_arcane_shot	desc	Recommends Spell 3044 in the rotation.
+options.packs.survival.core.use_arcane_shot	name	Use Spell 3044
+options.packs.survival.core.use_multi_shot	desc	Recommends Spell 2643 in the rotation.
+options.packs.survival.core.use_multi_shot	name	Use Spell 2643
+options.packs.survival.core.use_sniper_shot	desc	Recommends Spell 1310687 before the pull and in the rotation.
+options.packs.survival.core.use_sniper_shot	name	Use Spell 1310687
+options.packs.survival.core.use_summon_hawk	desc	Recommends Spell 1293241 in the rotation.
+options.packs.survival.core.use_summon_hawk	name	Use Spell 1293241
 options.packs.survival.performance	name	Performance
 options.packs.survival.performance.forecastHeader	name	Forecast
 options.packs.survival.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -30776,10 +30776,10 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili help	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili help	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Recklessness)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Backstab)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Expose Armor)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Stealth)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Ambush Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Vanish for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Slice and Dice)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Multi-Shot)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Aimed Shot)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Summon Hawk)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Arcane Shot)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
@@ -30804,10 +30804,10 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili set	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili set	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Recklessness)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Thunder Clap)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Backstab)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Expose Armor)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Stealth)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Ambush Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Vanish for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Slice and Dice)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Multi-Shot)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Aimed Shot)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Summon Hawk)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Arcane Shot)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
@@ -30819,7 +30819,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set cooldowns off	Major Cooldowns: OFF
 ~message	/hekili set cooldowns on	Major Cooldowns: ON
 ~message	/hekili set cycle	Target Swap toggle set to |cFF00FF00ON|r.
-~message	/hekili set cycle 5	Target Swap minimum time to die set to 5 seconds.
+~message	/hekili set cycle 5	Target Swap minimum time to die set to 5 |4second:seconds;.
 ~message	/hekili set cycle nope	Invalid input for 'cycle'. Use 'on', 'off', leave blank to toggle, or provide a whole number from 0 to 20 to set the minimum time to die.
 ~message	/hekili set cycle on	Target Swap toggle set to |cFF00FF00ON|r.
 ~message	/hekili set mode	Mode: Single-Target

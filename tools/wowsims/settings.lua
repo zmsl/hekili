@@ -133,7 +133,11 @@ local function table_(o, name, entries)
     o[#o + 1] = "    },"
 end
 
+-- a string that is only a kit token ({spell:id}) is the client's own name: no L[], no translation
 local function L(s)
+    if s:match("^{%a+:%d+}$") then
+        return ("%q"):format(s)
+    end
     return "L[" .. ("%q"):format(s) .. "]"
 end
 
@@ -256,7 +260,7 @@ function M.block(class)
                 o[#o + 1] = "    advanced = true,"
             end
             if s.unit then
-                o[#o + 1] = "    unit = " .. L(s.unit) .. ","
+                o[#o + 1] = ("    unit = %q,"):format(s.unit) -- a kind (Spec.lua RegisterSetting), never a translated word
             end
             if #g.extra > 0 then
                 local one = "    defaults = { " .. table.concat(g.extra, ", ") .. " },"

@@ -46,6 +46,7 @@ local spec = Hekili:NewClass("HUNTER", {
             ranged = true,
             nameplateRange = 35, -- Auto Shot reaches 35 yd
             package = "Beast Mastery Turret (wowsims.com)", -- the default (owner 2026-11-13, L859)
+            settingsPage = true,
         },
         {
             key = "marksmanship",
@@ -56,6 +57,7 @@ local spec = Hekili:NewClass("HUNTER", {
             ranged = true,
             nameplateRange = 35, -- Auto Shot reaches 35 yd
             package = "Marksmanship Turret (wowsims.com)", -- the default (owner 2026-11-13, L859)
+            settingsPage = true,
         },
         {
             key = "survival",
@@ -68,6 +70,7 @@ local spec = Hekili:NewClass("HUNTER", {
             package = "Survival Turret (wowsims.com)", -- the default (owner 2026-11-13, L859); the weave is picked by hand
             formerPackages = { ["Survival (wowsims.com)"] = true }, -- the weave was the default: a profile that never picked moves
             movement = true, -- the pack reads toggle.movement: the weave's move reaches the strikes (R5/R12)
+            settingsPage = true,
         },
     },
 })
@@ -1386,8 +1389,8 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("use_multi_shot", false, {
     type = "toggle",
-    name = L["Use Multi-Shot"],
-    desc = L["Recommends Multi-Shot in the rotation."],
+    name = L["Use {spell:2643}"],
+    desc = L["Recommends {spell:2643} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "multi_shot",
@@ -1395,16 +1398,16 @@ spec:RegisterSetting("use_multi_shot", false, {
 }, "survival")
 spec:RegisterSetting("use_multi_shot", false, {
     type = "toggle",
-    name = L["Use Multi-Shot"],
-    desc = L["Recommends Multi-Shot in the rotation."],
+    name = L["Use {spell:2643}"],
+    desc = L["Recommends {spell:2643} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "multi_shot",
 }, "beast_mastery", "marksmanship")
 spec:RegisterSetting("use_aimed_shot", true, {
     type = "toggle",
-    name = L["Use Aimed Shot"],
-    desc = L["Recommends Aimed Shot in the rotation."],
+    name = L["Use {spell:19434}"],
+    desc = L["Recommends {spell:19434} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "aimed_shot",
@@ -1412,24 +1415,24 @@ spec:RegisterSetting("use_aimed_shot", true, {
 }, "survival")
 spec:RegisterSetting("use_aimed_shot", true, {
     type = "toggle",
-    name = L["Use Aimed Shot"],
-    desc = L["Recommends Aimed Shot in the rotation."],
+    name = L["Use {spell:19434}"],
+    desc = L["Recommends {spell:19434} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "aimed_shot",
 }, "beast_mastery", "marksmanship")
 spec:RegisterSetting("use_sniper_shot", true, {
     type = "toggle",
-    name = L["Use Sniper Shot"],
-    desc = L["Recommends Sniper Shot before the pull and in the rotation."],
+    name = L["Use {spell:1310687}"],
+    desc = L["Recommends {spell:1310687} before the pull and in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "sniper_shot",
 }, "marksmanship", "survival")
 spec:RegisterSetting("use_summon_hawk", false, {
     type = "toggle",
-    name = L["Use Summon Hawk"],
-    desc = L["Recommends Summon Hawk in the rotation."],
+    name = L["Use {spell:1293241}"],
+    desc = L["Recommends {spell:1293241} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "summon_hawk",
@@ -1437,32 +1440,32 @@ spec:RegisterSetting("use_summon_hawk", false, {
 }, "survival")
 spec:RegisterSetting("use_summon_hawk", true, {
     type = "toggle",
-    name = L["Use Summon Hawk"],
-    desc = L["Recommends Summon Hawk in the rotation."],
+    name = L["Use {spell:1293241}"],
+    desc = L["Recommends {spell:1293241} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "summon_hawk",
 }, "beast_mastery")
 spec:RegisterSetting("use_summon_hawk", false, {
     type = "toggle",
-    name = L["Use Summon Hawk"],
-    desc = L["Recommends Summon Hawk in the rotation."],
+    name = L["Use {spell:1293241}"],
+    desc = L["Recommends {spell:1293241} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "summon_hawk",
 }, "marksmanship")
 spec:RegisterSetting("use_arcane_shot", true, {
     type = "toggle",
-    name = L["Use Arcane Shot"],
-    desc = L["Recommends Arcane Shot in the rotation."],
+    name = L["Use {spell:3044}"],
+    desc = L["Recommends {spell:3044} in the rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "arcane_shot",
 }, "survival", "beast_mastery", "marksmanship")
 spec:RegisterSetting("rapid_fire_at_pull", false, {
     type = "toggle",
-    name = L["Rapid Fire at the Pull"],
-    desc = L["Opens the fight with Rapid Fire; off, Rapid Fire waits 5 seconds into the fight."],
+    name = L["{spell:3045} at the Pull"],
+    desc = L["Opens the fight with {spell:3045}; off, {spell:3045} waits 5 seconds into the fight."],
     width = "full",
     section = SETTINGS_SECTIONS.opener,
     spell = "rapid_fire",

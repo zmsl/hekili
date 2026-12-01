@@ -40,6 +40,9 @@ function M.get(token)
         for id, name in pairs(enus.SPELL_NAMES) do
             names[id] = name
         end
+        for id, byLocale in pairs(dofile("tests/Forever/fixtures/spell_client_names.lua")) do -- every token's id
+            enus.SPELL_NAMES[id] = byLocale.enUS
+        end
         for id, name in pairs(dofile("docs/wiki/data/spells.lua")) do
             enus.SPELL_NAMES[id] = name
         end

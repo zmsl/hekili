@@ -57,6 +57,7 @@ local spec = Hekili:NewClass("SHAMAN", {
             role = "attack",
             ranged = true,
             package = "Elemental (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "enhancement",
@@ -65,6 +66,7 @@ local spec = Hekili:NewClass("SHAMAN", {
             icon = 136051,
             role = "attack",
             package = "Enhancement (wowsims.com)",
+            settingsPage = true,
         },
         { key = "restoration", name = L["Restoration"], tree = 3, icon = 136052, role = "healer", unsupported = true },
     },

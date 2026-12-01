@@ -748,7 +748,7 @@ register("HekiliKitSlider", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.lo, self.hi, self.step, self.unit, self.value, self.percent = 0, 100, 1, nil, 0, false
+            self.lo, self.hi, self.step, self.value, self.percent = 0, 100, 1, 0, false
             local s = self.slider
             s:SetMinMaxValues(0, 100)
             s:SetValueStep(1)
@@ -783,11 +783,6 @@ register("HekiliKitSlider", function()
             self.slider:SetObeyStepOnDrag(not any)
             self:SetValue(self.value)
         end,
-        --- A suffix after the number ("%", " s").
-        SetUnit = function(self, unit)
-            self.unit = unit
-            self:SetValue(self.value)
-        end,
         SetValue = function(self, v)
             v = K.SnapValue(v, self.lo, self.hi, self.step)
             self.value = v
@@ -800,7 +795,7 @@ register("HekiliKitSlider", function()
             if self.percent then -- the range is a fraction; the box shows a percentage
                 return format("%s%%", floor(v * 10000 + 0.5) / 100)
             end
-            return K.FormatValue(v, self.step, self.unit)
+            return K.FormatValue(v, self.step) -- the number only (owner 11-30); the tooltip says the unit
         end,
         --- AceConfig's isPercent: the value is a fraction shown (and typed) as a percentage.
         SetIsPercent = function(self, percent)
@@ -902,6 +897,7 @@ register("HekiliKitChoice", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
+            self.shownList, self.itemW = nil, nil -- a pooled widget's last list sizes nothing (review M1)
             self.items = {}
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
@@ -927,6 +923,7 @@ register("HekiliKitChoice", function()
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
+            self.shownList, self.itemW = nil, nil
         end,
         --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
         SetList = function(self, list, order, itemType)
@@ -938,8 +935,12 @@ register("HekiliKitChoice", function()
             for k, v in pairs(self.rawList or {}) do
                 shown[k] = (Resolve(v, self))
             end
+            local was = self.itemW -- measured by a layout: entries of another width lay it out again (review M1)
             self.shownList, self.itemW = shown, nil
             self.dd:SetList(shown, self.order, self.itemType)
+            if was and self:ItemWidth() ~= was then
+                K.RequestLayout(self)
+            end
             if self.multi then
                 for k, v in pairs(self.items) do -- the rebuilt pull-out has lost its checkmarks
                     self.dd:SetItemValue(k, v)
@@ -988,13 +989,18 @@ register("HekiliKitChoice", function()
             end
             return self.itemW
         end,
+        --- The drop-down's width beside its label: its longest entry whole (the text area is 36 narrower than the
+        --- drop-down), at least CHOICE_MIN; when that does not fit beside the label, the label goes above (SET-G).
+        Ctrl = function(self)
+            return max(CHOICE_MIN, self:ItemWidth() - DD_CHROME + 36)
+        end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
             if self:Bare() then
                 return ROW_H
             end
-            if self:FitsOneLine(avail, CHOICE_MIN) then
-                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, CHOICE_MIN)) + 12)
+            if self:FitsOneLine(avail, self:Ctrl()) then
+                return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, self:Ctrl())) + 12)
             end
             return textHeight(self.label, avail) + K.Space("s") + ROW_H
         end,
@@ -1002,25 +1008,25 @@ register("HekiliKitChoice", function()
             if self:Bare() then
                 return self:EdgeOffset() + max(CHOICE_MIN, self:ItemWidth())
             end
-            return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN
+            return self:EdgeOffset() + max(self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN, self:Ctrl())
         end,
         FitWidth = function(self)
             if self:Bare() then
                 return self:EdgeOffset() + CHOICE_MIN
             end
-            return self:EdgeOffset() + self:LabelMin() + GAP + CHOICE_MIN
+            return self:EdgeOffset() + max(self:LabelMin() + GAP + CHOICE_MIN, self:Ctrl())
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()
             local avail = width - off
             local x, y
-            self.oneLine = self:FitsOneLine(avail, CHOICE_MIN)
+            self.oneLine = self:FitsOneLine(avail, self:Ctrl())
             if self:Bare() then -- no label room (a header row names it): the drop-down takes the whole width
                 self.label:Hide()
                 x, y = off, 0
             elseif self.oneLine then
                 self.label:Show()
-                local lw = self:LabelWidth(avail, CHOICE_MIN)
+                local lw = self:LabelWidth(avail, self:Ctrl())
                 at(self.label, self.frame, off, 6)
                 self.label:SetWidth(max(1, lw))
                 x, y = off + lw + GAP, 0

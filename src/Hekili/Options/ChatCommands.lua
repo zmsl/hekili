@@ -132,7 +132,7 @@ function Hekili:HandleSetCommand( args )
         local cycleValue = tonumber( subToggleOrState )
         if cycleValue and cycleValue >= 0 and cycleValue <= 20 and floor( cycleValue ) == cycleValue then
             profile.specs[ Status.specID ].cycle_min = cycleValue
-            self:Print( format( L["Target Swap minimum time to die set to %d seconds."], cycleValue ) )
+            self:Print( format( L["Target Swap minimum time to die set to %d |4second:seconds;."], cycleValue ) )
         elseif subToggleOrState == nil then
             -- Toggle cycle if no state is provided
             profile.specs[ Status.specID ].cycle = not profile.specs[ Status.specID ].cycle
@@ -396,7 +396,7 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
             local values = setting.info.values
             if type( values ) == "function" then values = values() end
             if specValue and values and values[ specValue ] ~= nil then
-                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, tostring( values[ specValue ] ) ) ) end
+                if save( specValue ) then self:Print( format( L["%s set to |cFF00B4FF%s|r."], setting.name, ( Hekili:ResolveTokens( tostring( values[ specValue ] ), "plain" ) ) ) ) end
             else
                 self:Print( format( L["Invalid value for %s. Use one of: %s."], setting.name, table.concat( setting.info.sorting or {}, ", " ) ) )
             end
@@ -462,7 +462,7 @@ function Hekili:DisplayChatCommandList( list )
                         " - |cFFFFD100%s|r = %s|r (%s)\n",
                         setting.name,
                         specValueOf( setting ) and L["|cFF00FF00ON"] or L["|cFFFF0000OFF"],
-                        type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                        ( Hekili:ResolveTokens( type( setting.info.name ) == "function" and setting.info.name() or setting.info.name, "plain" ) )
                     )
                     hasToggle = true
                     exToggle = setting.name

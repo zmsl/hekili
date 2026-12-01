@@ -297,8 +297,8 @@ function K.SnapValue(v, lo, hi, step)
     return min(hi, max(lo, v))
 end
 
---- A slider value as text: the step's decimals, then the unit.
-function K.FormatValue(v, step, unit)
+--- A slider value as text: the step's decimals, the number only (owner 11-30: the unit is the tooltip's line).
+function K.FormatValue(v, step)
     local d = decimals(step)
-    return (d and format("%." .. d .. "f", v) or format("%g", v)) .. (unit or "")
+    return d and format("%." .. d .. "f", v) or format("%g", v)
 end

@@ -41,6 +41,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "attack",
             ranged = true,
             package = "Balance (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "feral",
@@ -50,7 +51,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "attack",
             package = "Feral (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the run into melee reaches the damage lines (R8)
-            settingsPage = true, -- its Specialization Settings tab is the settings page (the staged roll-out)
+            settingsPage = true,
         },
         {
             key = "guardian",
@@ -60,6 +61,7 @@ local spec = Hekili:NewClass("DRUID", {
             role = "tank",
             package = "Guardian (wowsims.com)",
             movement = true, -- the pack reads toggle.movement: the run into melee reaches the damage lines (R8)
+            settingsPage = true,
         },
         { key = "restoration", name = L["Restoration"], tree = 3, icon = 136041, role = "healer", unsupported = true },
     },
@@ -2368,7 +2370,7 @@ spec:RegisterAbilities({
 local behind = {
     type = "toggle",
     name = L["Always Behind"],
-    desc = L["Hekili assumes you are always behind the target. Below 2 ranks of Shredding Attacks, Claw is still preferred unless Clearcasting makes Shred free."],
+    desc = L["Hekili assumes you are always behind the target. Below 2 ranks of {spell:16966}, {spell:1082} is still preferred unless {spell:16870} makes {spell:5221} free."],
     width = "full",
 }
 spec:RegisterSetting("behind", false, behind, "feral") -- (lane SET-D) not Balance: no Balance line reads it
@@ -2384,9 +2386,9 @@ spec:RegisterSetting("barkskin_cat_health", 50, spec:HealthOption("barkskin", "c
 -- (open-world mobs die before it pays off); the harness turns it on for wowsims's raid boss (its own setup, tests/Forever/helpers/harness_settings.lua).
 local roar = {
     type = "toggle",
-    name = L["Maintain Demoralizing Roar"],
+    name = L["Maintain {spell:99}"],
     spell = "demoralizing_roar", -- the label's icon + name
-    desc = L["Keep Demoralizing Roar on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "Lacerate). Off: the priority never shows it, and Berserk no longer waits for it."],
+    desc = L["Keep {spell:99} on the target, as a raid tank does, and recast it only when it is missing (that includes the levels before " .. "{spell:1328617}). Off: the priority never shows it, and {spell:417141} no longer waits for it."],
     width = "full",
 }
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
@@ -2404,34 +2406,34 @@ end
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
 local SETTINGS_SECTIONS = {
     bear_form = {
-        name = L["Bear Form (Guardian)"],
-        desc = L["These settings come from the Guardian priority. They apply only while you are in Bear Form."],
+        name = L["{spell:5487} (Guardian)"],
+        desc = L["These settings come from the Guardian priority. They apply only while you are in {spell:5487}."],
     },
-    bite_energy = { name = L["Ferocious Bite Energy"], desc = L["Energy pooled before a Ferocious Bite."] },
+    bite_energy = { name = L["{spell:1328618} Energy"], desc = L["Energy pooled before a {spell:1328618}."] },
     bite_when = {
-        name = L["Ferocious Bite Timing"],
-        desc = L["The combo points and Rip time a Ferocious Bite needs."],
+        name = L["{spell:1328618} Timing"],
+        desc = L["The combo points and {spell:1079} time a {spell:1328618} needs."],
     },
     builders = {
         name = L["Builders and pooling"],
         desc = L["When a builder that costs energy is used or energy is pooled."],
     },
     cat_form = {
-        name = L["Cat Form (Feral)"],
-        desc = L["These settings come from the Feral priority. They apply only while you are in Cat Form."],
+        name = L["{spell:768} (Feral)"],
+        desc = L["These settings come from the Feral priority. They apply only while you are in {spell:768}."],
     },
-    energy_cooldowns = { name = L["Energy cooldowns"], desc = L["The energy below which Shifting Power is used."] },
+    energy_cooldowns = { name = L["Energy cooldowns"], desc = L["The energy below which {spell:1322605} is used."] },
     rage = { name = L["Rage"], desc = L["Rage kept before a rage spender."] },
-    rip = { name = L["Rip"], desc = L["When Rip is applied and refreshed."] },
+    rip = { name = "{spell:1079}", desc = L["When {spell:1079} is applied and refreshed."] },
     short_fights = {
         name = L["Short fights"],
-        desc = L["The Claw and Ferocious Bite window for fights that end soon."],
+        desc = L["The {spell:1082} and {spell:1328618} window for fights that end soon."],
     },
 }
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
-    name = L["Rip Combo Points"],
-    desc = L["The combo points Rip is applied with."],
+    name = L["{spell:1079} Combo Points"],
+    desc = L["The combo points {spell:1079} is applied with."],
     min = 1,
     max = 5,
     step = 1,
@@ -2439,12 +2441,12 @@ spec:RegisterSetting("rip_target_cp", 4, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
-    desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
+    name = L["{spell:1079} Combo Points ({spell:16958} 0 or 2)"],
+    desc = L["The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points."],
     min = 1,
     max = 5,
     step = 1,
@@ -2452,12 +2454,12 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
-    name = L["Rip Minimum Time to Die"],
-    desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
+    name = L["{spell:1079} Minimum Time to Die"],
+    desc = L["No new {spell:1079} once the target has less than this left to live; below it, the fight-end {spell:1328618} is used instead."],
     min = 1,
     max = 60,
     step = 1,
@@ -2465,12 +2467,12 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
     section = SETTINGS_SECTIONS.rip,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite Minimum Combo Points"],
-    desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
+    name = L["{spell:1328618} Minimum Combo Points"],
+    desc = L["The combo points {spell:1328618} needs without {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2478,12 +2480,12 @@ spec:RegisterSetting("bite_min_cp", 5, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
-    name = L["Ferocious Bite Combo Points (Frenzy)"],
-    desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
+    name = L["{spell:1328618} Combo Points (Frenzy)"],
+    desc = L["The combo points {spell:1328618} needs with {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2491,12 +2493,12 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
-    name = L["Ferocious Bite Minimum Rip Time"],
-    desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
+    name = L["{spell:1328618} Minimum {spell:1079} Time"],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2504,12 +2506,12 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
-    name = L["Ferocious Bite Rip Time (Frenzy)"],
-    desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
+    name = L["{spell:1328618} {spell:1079} Time (Frenzy)"],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2517,12 +2519,12 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite Fight-End Combo Points"],
-    desc = L["The combo points of the last Ferocious Bite before the target dies."],
+    name = L["{spell:1328618} Fight-End Combo Points"],
+    desc = L["The combo points of the last {spell:1328618} before the target dies."],
     min = 1,
     max = 5,
     step = 1,
@@ -2530,12 +2532,12 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
     section = SETTINGS_SECTIONS.bite_when,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
-    name = L["Ferocious Bite Energy"],
-    desc = L["The energy pooled before a Ferocious Bite."],
+    name = L["{spell:1328618} Energy"],
+    desc = L["The energy pooled before a {spell:1328618}."],
     min = 1,
     max = 100,
     step = 1,
@@ -2543,12 +2545,12 @@ spec:RegisterSetting("bite_energy", 75, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
-    name = L["Ferocious Bite Reduced Energy"],
-    desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
+    name = L["{spell:1328618} Reduced Energy"],
+    desc = L["The lower energy pooled before a {spell:1328618} at 5 combo points."],
     min = 1,
     max = 100,
     step = 1,
@@ -2556,12 +2558,12 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
-    name = L["Ferocious Bite Clearcasting Energy"],
-    desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
+    name = L["{spell:1328618} {spell:16870} Energy"],
+    desc = L["The energy pooled before a {spell:1328618} while {spell:16870} is up."],
     min = 1,
     max = 100,
     step = 1,
@@ -2569,7 +2571,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
     section = SETTINGS_SECTIONS.bite_energy,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
@@ -2581,7 +2583,7 @@ spec:RegisterSetting("builder_energy", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
@@ -2593,24 +2595,24 @@ spec:RegisterSetting("builder_pool_cp", 4, {
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling Combo Points (Blood Frenzy)"],
-    desc = L["The same with 2 points in Blood Frenzy."],
+    name = L["Pooling Combo Points ({spell:16958})"],
+    desc = L["The same with 2 points in {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
     width = "full",
     section = SETTINGS_SECTIONS.builders,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "feral")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
-    name = L["Minimum Rip Time"],
-    desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
+    name = L["Minimum {spell:1079} Time"],
+    desc = L["In a short fight with {spell:1082}, the time {spell:1079} must have left on the target before a {spell:1328618}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2618,7 +2620,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
     section = SETTINGS_SECTIONS.short_fights,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
@@ -2630,12 +2632,12 @@ spec:RegisterSetting("short_fight_length", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.short_fights,
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "feral")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
-    name = L["Shifting Power Energy"],
-    desc = L["Shifting Power is used at or below this energy."],
+    name = L["{spell:1322605} Energy"],
+    desc = L["{spell:1322605} is used at or below this energy."],
     min = 1,
     max = 100,
     step = 1,
@@ -2643,12 +2645,12 @@ spec:RegisterSetting("shifting_power_energy", 53, {
     section = SETTINGS_SECTIONS.energy_cooldowns,
     spell = "shifting_power",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "feral")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
-    name = L["Maul Minimum Rage"],
-    desc = L["Maul is used only with at least this much rage."],
+    name = L["{spell:6807} Minimum Rage"],
+    desc = L["{spell:6807} is used only with at least this much rage."],
     min = 1,
     max = 100,
     step = 1,
@@ -2656,12 +2658,12 @@ spec:RegisterSetting("maul_min_rage", 20, {
     section = SETTINGS_SECTIONS.rage,
     spell = "maul",
     advanced = true,
-    unit = L["rage"],
+    unit = "rage",
 }, "guardian")
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
-    name = L["Rip Combo Points"],
-    desc = L["The combo points Rip is applied with."],
+    name = L["{spell:1079} Combo Points"],
+    desc = L["The combo points {spell:1079} is applied with."],
     min = 1,
     max = 5,
     step = 1,
@@ -2669,12 +2671,12 @@ spec:RegisterSetting("rip_target_cp", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("rip_preferred_cp", 5, {
     type = "range",
-    name = L["Rip Combo Points (Blood Frenzy 0 or 2)"],
-    desc = L["The combo points Rip waits for when Blood Frenzy has 0 or 2 points."],
+    name = L["{spell:1079} Combo Points ({spell:16958} 0 or 2)"],
+    desc = L["The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points."],
     min = 1,
     max = 5,
     step = 1,
@@ -2682,12 +2684,12 @@ spec:RegisterSetting("rip_preferred_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("rip_min_fight_left", 8, {
     type = "range",
-    name = L["Rip Minimum Time to Die"],
-    desc = L["No new Rip once the target has less than this left to live; below it, the fight-end Ferocious Bite is used instead."],
+    name = L["{spell:1079} Minimum Time to Die"],
+    desc = L["No new {spell:1079} once the target has less than this left to live; below it, the fight-end {spell:1328618} is used instead."],
     min = 1,
     max = 60,
     step = 1,
@@ -2695,12 +2697,12 @@ spec:RegisterSetting("rip_min_fight_left", 8, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_min_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite Minimum Combo Points"],
-    desc = L["The combo points Ferocious Bite needs without Blood Frenzy."],
+    name = L["{spell:1328618} Minimum Combo Points"],
+    desc = L["The combo points {spell:1328618} needs without {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2708,12 +2710,12 @@ spec:RegisterSetting("bite_min_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     type = "range",
-    name = L["Ferocious Bite Combo Points (Frenzy)"],
-    desc = L["The combo points Ferocious Bite needs with Blood Frenzy."],
+    name = L["{spell:1328618} Combo Points (Frenzy)"],
+    desc = L["The combo points {spell:1328618} needs with {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
@@ -2721,12 +2723,12 @@ spec:RegisterSetting("bite_min_cp_blood_frenzy", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains", 4, {
     type = "range",
-    name = L["Ferocious Bite Minimum Rip Time"],
-    desc = L["The time Rip must have left on the target before a Ferocious Bite, without Blood Frenzy."],
+    name = L["{spell:1328618} Minimum {spell:1079} Time"],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, without {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2734,12 +2736,12 @@ spec:RegisterSetting("bite_min_rip_remains", 4, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     type = "range",
-    name = L["Ferocious Bite Rip Time (Frenzy)"],
-    desc = L["The time Rip must have left on the target before a Ferocious Bite, with Blood Frenzy."],
+    name = L["{spell:1328618} {spell:1079} Time (Frenzy)"],
+    desc = L["The time {spell:1079} must have left on the target before a {spell:1328618}, with {spell:16958}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2747,12 +2749,12 @@ spec:RegisterSetting("bite_min_rip_remains_blood_frenzy", 3, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("bite_fight_end_cp", 5, {
     type = "range",
-    name = L["Ferocious Bite Fight-End Combo Points"],
-    desc = L["The combo points of the last Ferocious Bite before the target dies."],
+    name = L["{spell:1328618} Fight-End Combo Points"],
+    desc = L["The combo points of the last {spell:1328618} before the target dies."],
     min = 1,
     max = 5,
     step = 1,
@@ -2760,12 +2762,12 @@ spec:RegisterSetting("bite_fight_end_cp", 5, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("bite_energy", 75, {
     type = "range",
-    name = L["Ferocious Bite Energy"],
-    desc = L["The energy pooled before a Ferocious Bite."],
+    name = L["{spell:1328618} Energy"],
+    desc = L["The energy pooled before a {spell:1328618}."],
     min = 1,
     max = 100,
     step = 1,
@@ -2773,12 +2775,12 @@ spec:RegisterSetting("bite_energy", 75, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("bite_energy_reduced", 60, {
     type = "range",
-    name = L["Ferocious Bite Reduced Energy"],
-    desc = L["The lower energy pooled before a Ferocious Bite at 5 combo points."],
+    name = L["{spell:1328618} Reduced Energy"],
+    desc = L["The lower energy pooled before a {spell:1328618} at 5 combo points."],
     min = 1,
     max = 100,
     step = 1,
@@ -2786,12 +2788,12 @@ spec:RegisterSetting("bite_energy_reduced", 60, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("bite_energy_clearcasting", 45, {
     type = "range",
-    name = L["Ferocious Bite Clearcasting Energy"],
-    desc = L["The energy pooled before a Ferocious Bite while Clearcasting is up."],
+    name = L["{spell:1328618} {spell:16870} Energy"],
+    desc = L["The energy pooled before a {spell:1328618} while {spell:16870} is up."],
     min = 1,
     max = 100,
     step = 1,
@@ -2799,7 +2801,7 @@ spec:RegisterSetting("bite_energy_clearcasting", 45, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "ferocious_bite",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("builder_energy", 60, {
     type = "range",
@@ -2811,7 +2813,7 @@ spec:RegisterSetting("builder_energy", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp", 4, {
     type = "range",
@@ -2823,24 +2825,24 @@ spec:RegisterSetting("builder_pool_cp", 4, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("builder_pool_cp_blood_frenzy", 3, {
     type = "range",
-    name = L["Pooling Combo Points (Blood Frenzy)"],
-    desc = L["The same with 2 points in Blood Frenzy."],
+    name = L["Pooling Combo Points ({spell:16958})"],
+    desc = L["The same with 2 points in {spell:16958}."],
     min = 1,
     max = 5,
     step = 1,
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["combo points"],
+    unit = "combo_points",
 }, "guardian")
 spec:RegisterSetting("short_fight_rip_remains", 2, {
     type = "range",
-    name = L["Short Fight Rip Time"],
-    desc = L["In a short fight with Claw, the time Rip must have left on the target before a Ferocious Bite."],
+    name = L["Short Fight {spell:1079} Time"],
+    desc = L["In a short fight with {spell:1082}, the time {spell:1079} must have left on the target before a {spell:1328618}."],
     min = 1,
     max = 20,
     step = 1,
@@ -2848,7 +2850,7 @@ spec:RegisterSetting("short_fight_rip_remains", 2, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "rip",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("short_fight_length", 60, {
     type = "range",
@@ -2860,12 +2862,12 @@ spec:RegisterSetting("short_fight_length", 60, {
     width = "full",
     section = SETTINGS_SECTIONS.cat_form,
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "guardian")
 spec:RegisterSetting("shifting_power_energy", 53, {
     type = "range",
-    name = L["Shifting Power Energy"],
-    desc = L["Shifting Power is used at or below this energy."],
+    name = L["{spell:1322605} Energy"],
+    desc = L["{spell:1322605} is used at or below this energy."],
     min = 1,
     max = 100,
     step = 1,
@@ -2873,12 +2875,12 @@ spec:RegisterSetting("shifting_power_energy", 53, {
     section = SETTINGS_SECTIONS.cat_form,
     spell = "shifting_power",
     advanced = true,
-    unit = L["energy"],
+    unit = "energy",
 }, "guardian")
 spec:RegisterSetting("maul_min_rage", 20, {
     type = "range",
-    name = L["Maul Minimum Rage"],
-    desc = L["Maul is used only with at least this much rage."],
+    name = L["{spell:6807} Minimum Rage"],
+    desc = L["{spell:6807} is used only with at least this much rage."],
     min = 1,
     max = 100,
     step = 1,
@@ -2886,7 +2888,7 @@ spec:RegisterSetting("maul_min_rage", 20, {
     section = SETTINGS_SECTIONS.bear_form,
     spell = "maul",
     advanced = true,
-    unit = L["rage"],
+    unit = "rage",
 }, "feral")
 -- END generated settings
 

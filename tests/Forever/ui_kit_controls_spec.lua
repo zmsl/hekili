@@ -82,7 +82,6 @@ describe("the UI kit controls, headless", function()
                 f:SetTooltip("tip", "Default: x")
                 if t == "HekiliKitSlider" then
                     f:SetSliderValues(0, 100, 1)
-                    f:SetUnit("%")
                     f:SetValue(40)
                 elseif t == "HekiliKitChoice" then
                     f:SetList({ a = "{spell:6603} A", b = "B" }, { "a", "b" })
@@ -204,12 +203,10 @@ describe("the UI kit controls, headless", function()
 
         local s = AceGUI:Create("HekiliKitSlider")
         s:SetSliderValues(5, 20, 5)
-        s:SetUnit(" s")
         s:SetValue(15)
         AceGUI:Release(s)
         s = AceGUI:Create("HekiliKitSlider")
         assert.are.same({ 0, 100, 1 }, { s.lo, s.hi, s.step })
-        assert.is_nil(s.unit)
         assert.are.equal(0, s:GetValue())
 
         local c = AceGUI:Create("HekiliKitCard")
@@ -244,6 +241,32 @@ describe("the UI kit controls, headless", function()
         assert.are.equal(1, K.passes - n0)
         assert.is_true(page.frame.height > h0)
         AceGUI:Release(page)
+    end)
+
+    -- (owner 11-30, in-game "60secon"): the box holds the number alone; a typed number, with or without a unit, commits
+    it("shows a slider's value as the bare number and parses a typed one", function()
+        local s = AceGUI:Create("HekiliKitSlider")
+        assert.is_nil(s.SetUnit) -- the unit is the tooltip's line (SettingsPage), not the box's
+        local boxText
+        local set = s.box.SetText
+        s.box.SetText = function(b, t)
+            boxText = t
+            return set(b, t)
+        end
+        s:SetSliderValues(0, 120, 1)
+        s:SetValue(60)
+        assert.are.equal("60", boxText)
+        s:SetSliderValues(0, 5, 0.1)
+        s:SetValue(1.5)
+        assert.are.equal("1.5", boxText)
+        for _, typed in ipairs({ "2.5", "2.5 seconds", "2,5" }) do
+            s:SetValue(0)
+            s:CommitText(typed)
+            assert.are.equal(2.5, s:GetValue(), typed)
+            assert.are.equal("2.5", boxText, typed)
+        end
+        s.box.SetText = set -- AceGUI copies its methods onto the widget: put the pooled box's own back
+        AceGUI:Release(s)
     end)
 
     it("commits a slider on release and Enter only, clamped and snapped, firing once per change", function()

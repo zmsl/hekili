@@ -1117,17 +1117,12 @@ describe("Forever Warlock priorities", function()
         assert.is_nil(s.specs)
     end)
 
-    it("shows the assigned curses by the client's names, the pack's string when the client has none", function()
-        ld.SPELL_NAMES[704] = "Fluch der Tollkühnheit" -- the client's name, in its language
-        local ok, s = pcall(function()
-            return ld.load(nil, FILE, "WARLOCK").settings.assigned_curse
-        end)
-        ld.SPELL_NAMES[704] = nil
-        assert(ok, s)
-        assert.are.same({ -- 440892 and 702 not cached: the pack's L string, English here
-            elements = "Curse of the Elements",
-            recklessness = "Fluch der Tollkühnheit",
-            weakness = "Curse of Weakness",
+    it("lists the assigned curses as spell tokens (the kit draws the client's icon and name)", function()
+        local s = ld.load(nil, FILE, "WARLOCK").settings.assigned_curse
+        assert.are.same({
+            elements = "{spell:440892}",
+            recklessness = "{spell:704}",
+            weakness = "{spell:702}",
             nocurse = "No Curse",
         }, s.option.values)
         assert.are.equal("elements", s.default) -- the saved choice is the key, whatever the names

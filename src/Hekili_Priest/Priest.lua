@@ -52,6 +52,7 @@ local spec = Hekili:NewClass("PRIEST", {
             role = "attack",
             ranged = true,
             package = "Smite (wowsims.com)",
+            settingsPage = true,
         },
         { key = "holy", name = L["Holy"], tree = 2, icon = 237542, role = "healer", unsupported = true },
         {
@@ -62,6 +63,7 @@ local spec = Hekili:NewClass("PRIEST", {
             role = "attack",
             ranged = true,
             package = "Shadow (wowsims.com)",
+            settingsPage = true,
         },
     },
 })
@@ -1094,8 +1096,9 @@ spec:RegisterTalents({
 -- `extra` line reads it. Off by default: the pack is wowsims's without that line.
 spec:RegisterSetting("prefer_starshards", false, {
     type = "toggle",
-    name = L["Prefer Starshards"],
-    desc = L["Shadow only, and only when you know Starshards (the Night Elf racial). When enabled, the priority shows Starshards before Mind Flay whenever Mind Blast is 4 seconds or more from ready. Off: the priority never shows Starshards."],
+    name = L["Prefer {spell:10797}"],
+    spell = "starshards",
+    desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial). When enabled, the priority shows {spell:10797} before {spell:15407} whenever {spell:8092} is 4 seconds or more from ready. Off: the priority never shows {spell:10797}."],
     width = "full",
 }, "shadow")
 

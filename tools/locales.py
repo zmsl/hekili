@@ -349,12 +349,17 @@ def render(app, locale, grouped, translations):
     return "\n".join(lines) + "\n"
 
 
-# Codes a translation keeps from its English: format specifiers, colours, textures, atlases, line breaks.
+# Codes a translation keeps from its English: format specifiers, colours, textures, atlases, line breaks, the kit's
+# {kind:argument} tokens, every registered kind ({spell:id}, {item:id}, ...: the client's own name and icon; a translation
+# never types the name instead).
 CODES = [
     ("format code", re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]")),
     ("colour", re.compile(r"\|c[0-9A-Fa-f]{8}|\|r")),
     ("texture", re.compile(r"\|T[^|]*\|t|\|A[^|]*\|a")),
     ("line break", re.compile(r"\n")),
+    ("string token", re.compile(r"\{[A-Za-z]+:[^}]*\}")),
+    # the client's plural code |4singular:plural; (GlobalStrings SECONDS): kept, in the language's own words
+    ("plural code", re.compile(r"\|4[^:;|]+:[^;|]+;")),
 ]
 
 
@@ -377,6 +382,9 @@ def code_problems(key, value):
                 want, got = sorted(want), sorted(got)
                 if sorted(pos) != list(range(1, len(pos) + 1)):
                     got = got + ["(positions %s are not 1..%d once each)" % (pos, len(pos))]
+        elif what == "plural code":
+            # the count only: each language writes its own forms; a |4 not followed by singular:plural; is malformed
+            want, got = len(want), len(got) if len(got) == value.count("|4") else "a malformed one"
         else:
             want, got = sorted(want), sorted(got)
         if want != got:
@@ -386,6 +394,46 @@ def code_problems(key, value):
         want, got = re.search(rx, key).group(), re.search(rx, value).group()
         if want != got:
             out.append("%s differs: %r has %d, translation has %d" % (what, key[:60], len(want), len(got)))
+    return out
+
+
+# German (owner 11-30, memory follow-client-language-patterns): a token gives the client's base-form name, so a token
+# after an article or a declined adjective reads "der Wilder Biss". The client puts an inserted name after a noun
+# ("Wenn Ihr den Gegenstand %s plündert", LOOT_NO_DROP), after a colon ("Ihr habt einen neuen Zauber erlernt: %s.",
+# ERR_LEARN_SPELL_S), as a clause's subject ("solange '%s' abklingt") or in a compound ("wenn von %s-Zauber getroffen").
+# Textual, not a parser: an article after a comma (and a preposition) is a relative pronoun ("Die Zeit, die {spell:N}
+# braucht": the name is the subject) and passes. shortcut: an adjective-led name ("Wilder Biss") after a verb or a
+# preposition ("vor {spell:N}") also needs a declined ending and is not seen; add a rule if review finds such lines.
+GERMAN_TOKEN = re.compile(r"\{[A-Za-z]+:[^}]*\}(?!-)")
+GERMAN_ARTICLE = re.compile(
+    r"(?:^|(?<=[\s(„\"']))((?:[Dd](?:er|ie|as|en|em|es)|[KkMmDdSs]?[Ee]in(?:e|en|em|er|es)?|"
+    r"[Ii]hr(?:e|en|em|er|es)?|[Uu]nser(?:e|en|em|er|es)?|[Ee]u(?:er|re|ren|rem|rer|res)|"
+    r"[Jj]ed(?:e|en|em|er|es)|[Dd]ies(?:e|en|em|er|es)|[Jj]en(?:e|en|em|er|es)|"
+    r"[Zz]um|[Zz]ur|[Ii]m|[Vv]om|[Bb]eim|[Aa]m|[Ii]ns|[Aa]ns)(?:\s+[a-zäöüß]+){0,2})\s+$"
+)
+# A declined adjective with no article: lowercase mid-sentence, or capitalised at the start ("Zugewiesenes {spell:N}").
+GERMAN_ADJECTIVE = re.compile(
+    r"(?:^|[.:;!?]\s+|\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um)\s+)([A-ZÄÖÜ]?[a-zäöüß]+(?:e|en|em|er|es))\s+$"
+)
+GERMAN_NOT_ADJECTIVE = {
+    "aber", "oder", "außer", "weiter", "wieder", "über", "unter", "hinter", "immer", "ohne", "gegen", "wegen", "neben",
+    "zwischen", "stattdessen", "außerdem", "trotzdem", "nachdem", "indem", "später", "solange", "lange", "gerade",
+    "denen", "deren", "dessen", "Zauber",
+}  # fmt: skip
+
+
+def german_problems(value):
+    """A token right after a German article or declined adjective (the name would need a declined ending)."""
+    out = []
+    for t in GERMAN_TOKEN.finditer(value):
+        before = value[: t.start()]
+        m = GERMAN_ARTICLE.search(before)
+        if m and not re.search(r",\s+(?:[a-zäöüß]+\s+)?$", before[: m.start(1)]):
+            out.append("%r before %s" % (m.group(1), t.group()))
+            continue
+        m = GERMAN_ADJECTIVE.search(before)
+        if m and m.group(1) not in GERMAN_NOT_ADJECTIVE:
+            out.append("%r before %s" % (m.group(1), t.group()))
     return out
 
 
@@ -401,7 +449,9 @@ LINT_SKIP = re.compile(
     r"^src/Hekili/Engine/Snapshot\.lua$|^src/Hekili/Game/State/Snapshot\.lua$"
 )
 VERBATIM = "-- l10n: verbatim"
-NOT_TEXT = re.compile(r"\|c[0-9A-Fa-f]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]")
+NOT_TEXT = re.compile(
+    r"\|c[0-9A-Fa-f]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]|\{[A-Za-z]+:[^}]*\}"
+)
 
 
 def lua_files():
@@ -655,6 +705,12 @@ def main(argv):
                 held.setdefault(locale, set()).update(translations)
             for key, value in translations.items():
                 problems += ["%s/Locales/%s.lua: %s" % (name, locale, p) for p in code_problems(key, value)]
+                if locale == "deDE":
+                    problems += [
+                        "%s/Locales/deDE.lua: %s in %r: the name would need a declined ending; put it after a noun "
+                        '("die Fähigkeit {spell:N}"), a colon or in a list' % (name, p, value[:60])
+                        for p in german_problems(value)
+                    ]
                 w = length_warning(key, value)
                 if w:
                     warnings.append("warning: %s/Locales/%s.lua: %s" % (name, locale, w))

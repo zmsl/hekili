@@ -56,7 +56,7 @@ L["Enemy nameplates are off, so in this instance Hekili Forever counts only your
 
 -- Hekili/Options/ChatCommands.lua
 L["Invalid command. Type '/hekili help' to see the available commands."] = "无效的命令。输入“/hekili help”查看可用命令。"
-L["Target Swap minimum time to die set to %d seconds."] = "切换目标的最短存活时间已设为 %d 秒。"
+L["Target Swap minimum time to die set to %d |4second:seconds;."] = "切换目标的最短存活时间已设为 %d |4秒:秒;。"
 L["|cFF00FF00ON|r"] = "|cFF00FF00开|r"
 L["|cFFFF0000OFF|r"] = "|cFFFF0000关|r"
 L["Target Swap toggle set to %s."] = "切换目标开关已设为%s。"
@@ -1073,9 +1073,17 @@ L["The picks on the lane."] = "轨道上的推荐。"
 L["The lane's time axis, the ruler and the focus zone."] = "轨道的时间轴、标尺和焦点区域。"
 
 -- Hekili/Options/SettingsPage.lua
+L["Entered in seconds."] = "单位：秒。"
+L["%s |4second:seconds;"] = "%s|4秒:秒;"
+L["Entered in percent."] = "单位：百分比。"
+L["%s%%"] = "%s%%"
+L["Entered in combo points."] = "单位：连击点。"
+L["%s |4combo point:combo points;"] = "%s|4连击点:连击点;"
+L["Entered in %s."] = "单位：%s。"
 L["Consumables"] = "消耗品"
 L["on"] = "开"
 L["off"] = "关"
+L["|cffffd100Default:|r %s"] = "|cffffd100默认：|r%s"
 L["Select a priority to change this setting."] = "选择一个优先级以更改此设置。"
 L["The priority Hekili uses for this specialization's recommendations."] = "Hekili 为此专精推荐时使用的优先级。"
 L["Show advanced settings"] = "显示高级设置"

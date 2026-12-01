@@ -56,7 +56,7 @@ L["Enemy nameplates are off, so in this instance Hekili Forever counts only your
 
 -- Hekili/Options/ChatCommands.lua
 L["Invalid command. Type '/hekili help' to see the available commands."] = "Commande invalide. Tape « /hekili help » pour voir les commandes disponibles."
-L["Target Swap minimum time to die set to %d seconds."] = "Temps avant la mort minimum pour le changement de cible réglé sur %d secondes."
+L["Target Swap minimum time to die set to %d |4second:seconds;."] = "Temps avant la mort minimum pour le changement de cible réglé sur %d |4seconde:secondes;."
 L["|cFF00FF00ON|r"] = "|cFF00FF00ACTIVÉ|r"
 L["|cFFFF0000OFF|r"] = "|cFFFF0000DÉSACTIVÉ|r"
 L["Target Swap toggle set to %s."] = "Changement de cible réglé sur %s."
@@ -1073,9 +1073,17 @@ L["The picks on the lane."] = "Les choix sur la piste."
 L["The lane's time axis, the ruler and the focus zone."] = "L’axe du temps de la piste, la règle et la zone de mise en avant."
 
 -- Hekili/Options/SettingsPage.lua
+L["Entered in seconds."] = "Saisie en secondes."
+L["%s |4second:seconds;"] = "%s |4seconde:secondes;"
+L["Entered in percent."] = "Saisie en pourcentage."
+L["%s%%"] = "%s %%"
+L["Entered in combo points."] = "Saisie en points de combo."
+L["%s |4combo point:combo points;"] = "%s |4point:points; de combo"
+L["Entered in %s."] = "Saisie en %s."
 L["Consumables"] = "Consommables"
 L["on"] = "activé"
 L["off"] = "désactivé"
+L["|cffffd100Default:|r %s"] = "|cffffd100Par défaut :|r %s"
 L["Select a priority to change this setting."] = "Sélectionne une priorité pour modifier ce réglage."
 L["The priority Hekili uses for this specialization's recommendations."] = "La priorité qu’Hekili utilise pour les recommandations de cette spécialisation."
 L["Show advanced settings"] = "Afficher les réglages avancés"

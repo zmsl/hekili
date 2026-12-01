@@ -102,11 +102,16 @@ local function slider(parent, key, label, o)
     local f = AceGUI:Create("HekiliKitSlider")
     f:SetLabel(text(label))
     f:SetSliderValues(o.min, o.max, o.step)
-    f:SetUnit(o.unit)
-    f:SetTooltip("A number the priority compares with.", "Default: " .. K.FormatValue(o.default, o.step, o.unit))
-    bind(f, key, o.default, function(v)
-        return K.FormatValue(v, o.step, o.unit)
-    end, o.start)
+    -- the settings page's form (owner 11-30): the number alone in the box, the unit on the tooltip's own line
+    local unit = o.unit and (" " .. o.unit) or ""
+    local function amount(v)
+        return K.FormatValue(v, o.step) .. unit
+    end
+    f:SetTooltip(
+        "A number the priority compares with." .. (o.unit and ("\nEntered in " .. o.unit .. ".") or ""),
+        "Default: " .. amount(o.default)
+    )
+    bind(f, key, o.default, amount, o.start)
     f:SetAdvanced(o.advanced)
     f:SetDisabled(o.disabled)
     if o.style then
@@ -241,8 +246,8 @@ local function content(page)
     end
 
     c = card(page, "Sliders", "The compact row: label, slider and value; the label goes above when the row is narrow.")
-    slider(c, "s_plain", "Percent", { min = 0, max = 100, step = 1, unit = "%", default = 40 })
-    slider(c, "s_changed", "Seconds", { min = 0, max = 5, step = 0.1, unit = " s", default = 1.5, start = 2.3 })
+    slider(c, "s_plain", "Percent", { min = 0, max = 100, step = 1, unit = "percent", default = 40 })
+    slider(c, "s_changed", "Seconds", { min = 0, max = 5, step = 0.1, unit = "seconds", default = 1.5, start = 2.3 })
     slider(c, "s_disabled", "Disabled slider", { min = 0, max = 10, step = 1, default = 3, disabled = true })
     if state.advanced then
         slider(c, "s_adv", "Advanced " .. spellTok(s2), { min = 1, max = 5, step = 1, default = 2, advanced = true })

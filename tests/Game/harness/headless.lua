@@ -416,7 +416,10 @@ function M.new(o)
     end
     local frame
     -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
-    local TEMPLATE_PARTS = { UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" } }
+    local TEMPLATE_PARTS = {
+        UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
+        HekiliPopupDropdownRangeTemplate = { "Slider" }, -- the launcher menu's slider row (UI.lua)
+    }
     function frame(kind, name, parent, template)
         local f = stub(kind)
         rawset(f, "__name", name)
@@ -426,7 +429,7 @@ function M.new(o)
         if name then
             env[name] = f
             for _, part in ipairs(TEMPLATE_PARTS[template] or {}) do
-                frame("Region", name .. part, f)
+                rawset(f, part, frame("Region", name .. part, f))
             end
         end
         H.frames[#H.frames + 1] = f
@@ -434,15 +437,37 @@ function M.new(o)
     end
     H.stub, H.CreateFrame = stub, frame
 
+    --- `t` as the client draws its plural code |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;"; owner,
+    --- in game 11-30: chat and GameTooltip lines): the form follows the last number before the code, texture codes
+    --- skipped, colour codes NOT (a number straight after a colour whose hex ends in digits, "|cffffd1001", reads as
+    --- 1001: the client's own strings put |4 after a colour only where the hex has no digits); exactly 1 is singular.
+    --- GetText keeps the code (the client returns the text as set); the measure
+    --- below and the specs read this. shortcut: one rule for every language (no French 0, no Russian three forms);
+    --- upgrade if a language with other plural rules ships.
+    function H.Plural(t)
+        return (
+            t:gsub("()|4([^:;|]*):([^;|]*);", function(at, one, many)
+                local before = t:sub(1, at - 1):gsub("|[TA].-|[ta]", "")
+                local n = before:match("(%d[%d.]*)[^%d]*$")
+                return n and tonumber(n) == 1 and one or many
+            end)
+        )
+    end
+
     --- Font strings that measure (the UI kit's width specs; off by default: every stub measures 10). Each object keeps
     --- its text and width; a visible character is `charW` units wide, an inline texture (|T..|t, |A..|a) one `lineH`
     --- square; colour, link and |W/|w codes take no room. Text wraps greedily at spaces into `lineH` lines at the
     --- width last set; a |W..|w group (Hekili:GetSpellLinkWithTexture's icon + name) never breaks, and a unit wider
-    --- than the width is truncated (IsTruncated, as the client's "...").
+    --- than the width is truncated (IsTruncated, as the client's "..."). A character is one UTF-8 character (an
+    --- accented letter is one); a CJK character (or a full-width sign) is two wide and the line may break after it, as
+    --- the client wraps Chinese (SET-G: every language's settings page).
     function H.FontMetrics(charW, lineH)
+        local CJK = "[\227-\233\239][\128-\191][\128-\191]"
         local function units(t)
+            t = H.Plural(t)
+            t = t:gsub(CJK, "%0\3") -- a break after each CJK character
             t = t:gsub("|W(.-)|w", function(inner)
-                return (inner:gsub(" ", "\2"))
+                return (inner:gsub(" ", "\2"):gsub("\3", ""))
             end)
             t = t:gsub("|T.-|t", "\1"):gsub("|A.-|a", "\1")
             t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")
@@ -450,24 +475,32 @@ function M.new(o)
         end
         local function width(u)
             local glyphs = select(2, u:gsub("\1", ""))
-            return (#u - glyphs) * charW + glyphs * lineH
+            local chars = select(2, u:gsub("[^\128-\191\3]", ""))
+            local wide = select(2, u:gsub("[\227-\233\239]", ""))
+            return (chars - glyphs + wide) * charW + glyphs * lineH
         end
         local function lines(self)
             local t, w = units(rawget(self, "__text") or ""), rawget(self, "__w")
             if t == "" then
                 return 0, false
             end
-            local n, cur, cut = 1, 0, false
+            local n, cur, cut, gap = 1, 0, false, 0
             local space = width(" ")
-            for word in t:gmatch("[^ ]+") do
-                local ww = width(word)
-                if w and ww > w then
-                    cut = true
+            for word, sep in t:gmatch("([^ \3]*)([ \3]?)") do
+                if word ~= "" then
+                    local ww = width(word)
+                    if w and ww > w then
+                        cut = true
+                    end
+                    if cur > 0 and w and cur + gap + ww > w then
+                        n, cur = n + 1, ww
+                    else
+                        cur = cur + (cur > 0 and gap or 0) + ww
+                    end
+                    gap = 0
                 end
-                if cur > 0 and w and cur + space + ww > w then
-                    n, cur = n + 1, ww
-                else
-                    cur = cur + (cur > 0 and space or 0) + ww
+                if sep == " " then
+                    gap = space
                 end
             end
             return n, cut

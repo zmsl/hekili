@@ -146,6 +146,23 @@ class Codes(unittest.TestCase):
         self.assertTrue(locales.code_problems("|cFFFFD100x|r", "x"))
         self.assertTrue(locales.code_problems("a\nb", "ab"))
 
+    def test_spell_and_item_tokens_must_survive(self):
+        self.assertEqual(locales.code_problems("Use {spell:53} and {item:5}", "{item:5} 和 {spell:53}"), [])
+        self.assertTrue(locales.code_problems("Use {spell:53}", "Meucheln verwenden"))
+        self.assertTrue(locales.code_problems("Use {spell:53}", "Use {spell:54}"))
+        self.assertTrue(locales.code_problems("Use {spell:53} {spell:53}", "Use {spell:53}"))
+        self.assertTrue(locales.code_problems("Use {item:53}", "Use {spell:53}"))
+        self.assertEqual(locales.code_problems("Use {zone:Orgrimmar}", "{zone:Orgrimmar} nutzen"), [])  # any kind
+        self.assertTrue(locales.code_problems("Use {zone:Orgrimmar}", "Use {zone:Ogrimmar}"))
+
+    def test_plural_codes_must_survive_in_each_language_s_own_words(self):
+        # the client's |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;", deDE "|4Sekunde:Sekunden;")
+        self.assertEqual(locales.code_problems("%s |4second:seconds;", "%s |4Sekunde:Sekunden;"), [])
+        self.assertEqual(locales.code_problems("%s |4second:seconds;", "%s|4秒:秒;"), [])
+        self.assertTrue(locales.code_problems("%s |4second:seconds;", "%s Sekunden"))
+        self.assertTrue(locales.code_problems("%s seconds", "%s |4Sekunde:Sekunden;"))
+        self.assertTrue(locales.code_problems("%s |4second:seconds;", "%s |4Sekunden;"))  # no singular: malformed
+
     def test_reordered_arguments_count_as_the_same_codes(self):
         self.assertEqual(locales.code_problems("%s at %d", "%2$d 处的 %1$s"), [])
 
@@ -160,6 +177,41 @@ class Codes(unittest.TestCase):
         self.assertTrue(locales.code_problems("x ", "好"))
         self.assertTrue(locales.code_problems("x", " 好"))
         self.assertTrue(locales.code_problems(" x", "好 "))
+
+
+class German(unittest.TestCase):
+    # A token gives the client's base-form name, so "der {spell:N}" reads "der Wilder Biss"; the client puts an inserted
+    # name after a noun ("den Gegenstand %s"), a colon ("einen neuen Zauber erlernt: %s") or in a compound ("%s-Zauber").
+    def test_a_token_after_an_article_or_a_declined_adjective_is_a_problem(self):
+        for text in (
+            "darunter wird der {spell:1} genutzt",
+            "zum {spell:1}",
+            "Die Combopunkte des letzten {spell:1}.",
+            "und nutzt {spell:2} für einen weiteren {spell:1}.",
+            "Zugewiesenes {spell:1}",
+            "mit neuem {spell:1}",
+            "danach {spell:2} aus der so gewonnenen {spell:1}.",
+            "Kein neues {spell:1}, sobald",
+            "Wechselt in die {spell:1}.",
+        ):
+            self.assertTrue(locales.german_problems(text), text)
+
+    def test_a_token_after_a_noun_a_verb_a_conjunction_or_a_relative_pronoun_is_fine(self):
+        for text in (
+            "Wenn du den Zauber {spell:1} wirkst",
+            "Hält die Fähigkeit {spell:1} auf dem Ziel",
+            "außer {spell:1} macht {spell:2} kostenlos",
+            "wird weiter {spell:1} bevorzugt",
+            "Hält {spell:1} auf dem Ziel",
+            "Die Zeit, die {spell:1} braucht.",
+            "Die Energie, unter der {spell:1} genutzt wird.",
+            "Die Combopunkte und die {spell:1}-Dauer",
+            "Zauber {spell:1}",
+            "stattdessen {spell:1}",
+            "{spell:1} halten",
+            "Gelernt: {spell:1}",
+        ):
+            self.assertEqual(locales.german_problems(text), [], text)
 
 
 class Sinks(unittest.TestCase):
@@ -190,6 +242,10 @@ class Sinks(unittest.TestCase):
     def test_no_letters_codes_only_and_verbatim(self):
         self.assertEqual(self.hits('t:AddLine( " " ) x = { name = "|cFFFFD100%s|r: %d" } y = { name = "|T136243:0|t" }'), [])
         self.assertEqual(self.hits('x = { name = "Hekili Forever" } -- l10n: verbatim'), [])
+        # a token alone is the client's own name and icon, no text of ours; a token with words is text
+        self.assertEqual(self.hits('x = { name = "{spell:99}", desc = "{item:5}" }'), [])
+        self.assertEqual(self.hits('x = { name = "{zone:Orgrimmar}" }'), [])
+        self.assertEqual(self.hits('x = { name = "Maintain {spell:99}" }'), ["field name"])
         self.assertEqual(self.hits('-- x = { name = "Commented" }\ns = [[ t:AddLine( "in a string" ) ]]'), [])
 
     def test_skipped_files(self):

@@ -543,6 +543,13 @@ do
     local specsParsed = false
     menu.args = {}
 
+    -- A setting's name, desc or choice entry as the client's plain text: it may carry the kit's {spell:id} tokens (the
+    -- settings page draws their icons), and may be a function (read when the menu draws).
+    local function plain( v )
+        if type( v ) == "function" then v = v() end
+        return v and ( Hekili:ResolveTokens( v, "plain" ) )
+    end
+
     UIDropDownMenu_SetDisplayMode( menu, "MENU" )
 
     function menu:initialize( level, list )
@@ -620,18 +627,18 @@ do
                         for n, setting in pairs( spec.settings ) do
                             if setting.info and ( not setting.info.arg or setting.info.arg() ) then
                                 if setting.info.type == "toggle" then
-                                    local name = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                                    local name = plain( setting.info.name )
                                     local submenu
                                     submenu = {
                                         text = name,
                                         tooltipTitle = name,
-                                        tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc,
+                                        tooltipText = plain( setting.info.desc ),
                                         tooltipOnButton = true,
                                         func = function ()
                                             menu.args[1] = setting.name
                                             setting.info.set( menu.args, not setting.info.get( menu.args ) )
 
-                                            local nm = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                                            local nm = plain( setting.info.name )
 
                                             if Hekili.DB.profile.notifications.enabled then
                                                 Hekili:Notify( nm .. ": " .. ( setting.info.get( menu.args ) and L["ON"] or L["OFF"] ) )
@@ -641,7 +648,7 @@ do
 
                                             submenu.text = nm
                                             submenu.tooltipTitle = nm
-                                            submenu.tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc
+                                            submenu.tooltipText = plain( setting.info.desc )
                                         end,
                                         checked = function ()
                                             menu.args[1] = setting.name
@@ -652,12 +659,12 @@ do
                                     insert( menuData, submenu )
 
                                 elseif setting.info.type == "select" then
-                                    local name = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                                    local name = plain( setting.info.name )
                                     local submenu
                                     submenu = {
                                         text = name,
                                         tooltipTitle = name,
-                                        tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc,
+                                        tooltipText = plain( setting.info.desc ),
                                         tooltipOnButton = true,
                                         hasArrow = true,
                                         menuList = {},
@@ -673,15 +680,15 @@ do
                                             for _, k in orderedPairs( setting.info.sorting ) do
                                                 local v = values[ k ]
                                                 insert( submenu.menuList, {
-                                                    text = v,
+                                                    text = plain( v ),
                                                     func = function ()
                                                         menu.args[1] = setting.name
                                                         setting.info.set( menu.args, k )
 
-                                                        local nm = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                                                        local nm = plain( setting.info.name )
                                                         submenu.text = nm
                                                         submenu.tooltipTitle = nm
-                                                        submenu.tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc
+                                                        submenu.tooltipText = plain( setting.info.desc )
 
                                                         for k, v in pairs( Hekili.DisplayPool ) do
                                                             v:OnEvent( "HEKILI_MENU" )
@@ -697,15 +704,15 @@ do
                                         else
                                             for k, v in orderedPairs( values ) do
                                                 insert( submenu.menuList, {
-                                                    text = v,
+                                                    text = plain( v ),
                                                     func = function ()
                                                         menu.args[1] = setting.name
                                                         setting.info.set( menu.args, k )
 
-                                                        local nm = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name
+                                                        local nm = plain( setting.info.name )
                                                         submenu.text = nm
                                                         submenu.tooltipTitle = nm
-                                                        submenu.tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc
+                                                        submenu.tooltipText = plain( setting.info.desc )
 
                                                         for k, v in pairs( Hekili.DisplayPool ) do
                                                             v:OnEvent( "HEKILI_MENU" )
@@ -726,9 +733,9 @@ do
                                 elseif setting.info.type == "range" and type( setting.info.max or setting.info.softMax ) == "number" then -- no numeric ceiling: no slider
 
                                     local submenu = {
-                                        text = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name,
-                                        tooltipTitle = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name,
-                                        tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc,
+                                        text = plain( setting.info.name ),
+                                        tooltipTitle = plain( setting.info.name ),
+                                        tooltipText = plain( setting.info.desc ),
                                         tooltipOnButton = true,
                                         notCheckable = true,
                                         hidden = function () return Status.specID ~= i end,
@@ -737,9 +744,9 @@ do
                                     }
 
                                     local slider = {
-                                        text = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name,
-                                        tooltipTitle = type( setting.info.name ) == "function" and setting.info.name() or setting.info.name,
-                                        tooltipText = type( setting.info.desc ) == "function" and setting.info.desc() or setting.info.desc,
+                                        text = plain( setting.info.name ),
+                                        tooltipTitle = plain( setting.info.name ),
+                                        tooltipText = plain( setting.info.desc ),
                                         tooltipOnButton = true,
                                         notCheckable = true,
                                         hidden = function () return Status.specID ~= i end,

@@ -13,7 +13,7 @@ Work through these checks in order.
 1. **Hekili Forever is turned on.** Open **/hekili > General** and check **Enabled**, or type `/hekili enable`. After a Lua error, the addon can turn itself off.
 2. **The class addon is installed and up to date.** At login, Hekili Forever shows a notice when it cannot load your class's addon: one that names the missing folder, or one that ends "update the older one" when the core and the class addon come from different releases. Install every folder again from one release ([Installing](Installing)).
 3. **The specialization has priorities.** Type `/hekili spec`. A specialization marked "no priorities on Forever", such as a healing one, recommends nothing. If the current one is not the one you play, choose it with `/hekili spec` and its name.
-4. **The specialization is not turned off.** On its page under **/hekili > Priorities**, the **Disable *your specialization*** box must be clear.
+4. **The specialization is not turned off.** On its page under **/hekili > Priorities**, the Disable box at the top must be clear.
 5. **The display is visible.** On the display's **Visibility** tab, **PvE Alpha** and **PvP Alpha** must be above 0. With **Advanced** checked, check each transparency setting there.
 6. **There is something to recommend.** Target an enemy. Out of combat, a priority may have nothing to show until it does.
 

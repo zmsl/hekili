@@ -1,11 +1,9 @@
--- tests/Forever/setting_client_names_spec.lua (SET-D3 M6; was a one-off checker in the SET-D2 lane): a setting label
--- that names an ability (its `spell`, a choice value's `spells` entry) carries the Forever client's own name of that
--- ability in every locale (tests/Forever/fixtures/spell_client_names.lua), so the label reads as the spell the player
--- sees in game. An untranslated label shows the English one, which must then carry the client's name.
+-- tests/Forever/setting_client_names_spec.lua (SET-D3 M6; SET-G 2B): a setting label that names an ability (its
+-- `spell`, a choice value's `spells` entry) names it through the kit's token {spell:<its id>}, the client draws its icon
+-- and name in the player's language: the English label and every translation carry the token, none types a name
+-- (tests/Forever/fixtures/spell_client_names.lua: the client's names, per locale).
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 local LOCALES = { "deDE", "esES", "frFR", "itIT", "zhCN" }
--- German declines the name inside a phrase ("Gezielten Schuss verwenden"): the declined forms that count as the name
-local DECLINED = { deDE = { ["Gezielter Schuss"] = "Gezielten Schuss", ["Arkaner Schuss"] = "Arkanen Schuss" } }
 
 local function slurp(path)
     local f = assert(io.open(path, "rb"))
@@ -29,7 +27,11 @@ local function pairsOf(src)
         end
         local values, spells = body:match("\n    values = (%b{})"), body:match("\n    spells = (%b{})")
         for v, key in (spells or ""):gmatch('([%w_]+) = "([%w_]+)"') do
-            local l = values and values:match("[{,%s]" .. v .. ' = L%["(.-)"%]')
+            local l = values
+                and (
+                    values:match("[{,%s]" .. v .. ' = L%["(.-)"%]')
+                    or values:match("[{,%s]" .. v .. ' = "({spell:%d+})"')
+                )
             out[#out + 1] = l and { l, key } or nil
         end
     end
@@ -37,7 +39,7 @@ local function pairsOf(src)
 end
 
 describe("setting labels that name an ability", function()
-    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Rogue", "Warlock", "Warrior" }) do
+    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Priest", "Rogue", "Warlock", "Warrior" }) do
         it("carry the client's name of it in every locale (" .. C .. ")", function()
             local abilities = require("Forever.helpers.engine").abilitySet(C:upper()).abilities
             local list = pairsOf(slurp("src/Hekili_" .. C .. "/" .. C .. ".lua"))
@@ -47,15 +49,14 @@ describe("setting labels that name an ability", function()
                 local label, key = p[1], p[2]
                 local id = assert(abilities[key], key .. ": no ability").id
                 local names = assert(NAMES[id], key .. ": no client names for " .. tostring(id))
-                if not label:find(names.enUS, 1, true) then
-                    hits[#hits + 1] = ("enUS: %q lacks %q"):format(label, names.enUS)
+                local token = "{spell:" .. id .. "}"
+                if not label:find(token, 1, true) then
+                    hits[#hits + 1] = ("enUS: %q lacks %s"):format(label, token)
                 end
                 for _, loc in ipairs(LOCALES) do
                     local got = translation(slurp("src/Hekili_" .. C .. "/Locales/" .. loc .. ".lua"), label) or label
-                    local want = names[loc]
-                    local declined = (DECLINED[loc] or {})[want]
-                    if not (got:find(want, 1, true) or (declined and got:find(declined, 1, true))) then
-                        hits[#hits + 1] = ("%s: %q -> %q lacks %q"):format(loc, label, got, want)
+                    if not got:find(token, 1, true) or got:find(names[loc], 1, true) then
+                        hits[#hits + 1] = ("%s: %q -> %q types the name or lacks %s"):format(loc, label, got, token)
                     end
                 end
             end

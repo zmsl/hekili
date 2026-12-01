@@ -62,6 +62,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             role = "attack",
             ranged = true,
             package = "Affliction (wowsims.com)",
+            settingsPage = true,
         },
         {
             key = "demonology",
@@ -72,6 +73,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             ranged = true,
             package = "Demonology (wowsims.com)",
             movement = true, -- the Demonology and Shadow Brand packs read toggle.movement: the move reaches Hellfire (R8)
+            settingsPage = true,
         },
         {
             key = "destruction",
@@ -82,6 +84,7 @@ local spec = Hekili:NewClass("WARLOCK", {
             ranged = true,
             package = "Destruction (wowsims.com)",
             movement = true, -- the Destruction pack's Hellfire line reads toggle.movement (re-pin e5a9cd2a2d, R8)
+            settingsPage = true,
         },
     },
 })
@@ -1537,23 +1540,16 @@ spec:RegisterSelector(
     end
 )
 
--- A curse's name as the client shows it (localization spec §5): the client's, already in the player's language and as
--- its tooltip words it, read once here (a plain string); `english` when the client has no name for it (not cached).
-local function curseName(id, english)
-    local info = Facade.C_Spell.GetSpellInfo(id)
-    return info and info.name or english
-end
-
 -- The assigned curse (tools/wowsims/apl.lua rule 16; the recipes' `select`): wowsims's Curses class option, a choice
 -- the packs' curse lines read as `settings.assigned_curse='<key>'`; every build's (and so the harness's) is Elements.
 spec:RegisterSetting("assigned_curse", "elements", {
     type = "select",
     name = L["Assigned Curse"],
     desc = L["The curse the wowsims.com priority keeps on the target (wowsims's Curses option). No Curse: none."],
-    values = {
-        elements = curseName(440892, L["Curse of the Elements"]),
-        recklessness = curseName(704, L["Curse of Recklessness"]),
-        weakness = curseName(702, L["Curse of Weakness"]),
+    values = { -- a curse's entry is its token: the kit draws the client's own icon and name
+        elements = "{spell:440892}",
+        recklessness = "{spell:704}",
+        weakness = "{spell:702}",
         nocurse = L["No Curse"],
     },
     width = "full",
@@ -1570,8 +1566,8 @@ local SETTINGS_SECTIONS = {
 }
 spec:RegisterSetting("doom_tick", 60, {
     type = "range",
-    name = L["Bane of Doom Minimum Time to Die"],
-    desc = L["Bane of Doom is cast only on a target with at least this long left to live."],
+    name = L["{spell:603} Minimum Time to Die"],
+    desc = L["{spell:603} is cast only on a target with at least this long left to live."],
     min = 1,
     max = 120,
     step = 1,
@@ -1579,7 +1575,7 @@ spec:RegisterSetting("doom_tick", 60, {
     section = SETTINGS_SECTIONS.rotation,
     spell = "bane_of_doom",
     advanced = true,
-    unit = L["seconds"],
+    unit = "seconds",
 }, "affliction")
 -- END generated settings
 
