@@ -73,8 +73,11 @@ I.boolLogged = -1
 -- The target cast's seconds left: its handle (false: none), refused (until the next build or combat's end), paused,
 -- the Interrupt Timing its edges hold, the last dir its sink told, and the end's bounds last logged (lo > hi: unknown).
 local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0, 0
--- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game
+-- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game. Past the five fixed
+-- ones: the player's standard GCD + the timing when the class has a kick on the GCD (L2115; def.providers.interruptGcds),
+-- castGcds the GCDs watched and castDue the largest threshold (a first band with hi at or under it is due)
 local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
+local castGcds, castDue = {}, 0
 local castLo, castHi = 1, 0
 local function castSink(_, _, _, dir)
     castDir = dir
@@ -83,6 +86,25 @@ end
 local function timing()
     local v = I.def.providers and I.def.providers.interruptTiming
     return type(v) == "number" and v > 0.01 and v < math.huge and v or 0.25
+end
+local NO_GCDS = {}
+-- The GCDs the core passes for the kicks' thresholds (seconds: the standard GCD, or none: an empty list).
+local function gcds()
+    local v = I.def.providers and I.def.providers.interruptGcds
+    return type(v) == "table" and v or NO_GCDS
+end
+-- Whether the watch's edges are this timing's and these GCDs' (a new one is watched again out of combat). No allocation.
+local function castEdgesHeld()
+    local g = gcds()
+    if castEdge ~= timing() or #g ~= #castGcds then
+        return false
+    end
+    for i = 1, #g do
+        if g[i] ~= castGcds[i] then
+            return false
+        end
+    end
+    return true
 end
 local want = {} -- the list being resolved (never a def.bandPoints table: those are the stored sources)
 -- By channel: the library's stamp of the last live band, its low and high end (the family's units), whether the last
@@ -240,6 +262,12 @@ local function ensure(api)
         if state ~= "unavailable" then
             castEdge = timing()
             CAST.edges[1] = castEdge -- the library copies and sorts them
+            local g, e = gcds(), CAST.edges
+            castDue = castEdge
+            for i = 1, math.max(#g, #castGcds) do
+                castGcds[i], e[5 + i] = g[i], g[i] and castEdge + g[i]
+                castDue = math.max(castDue, e[5 + i] or 0)
+            end
             local h = LHV:Watch(OWNER, CAST, castSink)
             if h and select(2, h:State()) ~= "unproven" then
                 castH, castPaused, castDir = h, false, 0
@@ -446,7 +474,7 @@ S.Poll(1.6, function(api, t)
     end
     if not I.inCombat then
         toPercent()
-        if castH and castEdge ~= timing() then -- a new Interrupt Timing: its edge is watched again (edges fixed at Watch)
+        if castH and not castEdgesHeld() then -- a new timing or GCD: its edges are watched again (fixed at Watch)
             castH:Release()
             castH = false
             logCast(t, 1, 0)
@@ -544,7 +572,7 @@ S.Poll(1.6, function(api, t)
             -- while [lo, hi) is live at least lo is left now (less the firing lag), so the floor moves with the poll
             -- (I1, owner accepted 2026-12-01): a long cast's kick is never due before the band says so; the trade, a
             -- top band whose bars stop firing withholds the kick for that cast (to its end event or the cap)
-            local c = hi <= castEdge and bt + hi or math.huge
+            local c = hi <= castDue and bt + hi or math.huge
             logCast(t, math.min(t + lo, c), c)
         end
     end

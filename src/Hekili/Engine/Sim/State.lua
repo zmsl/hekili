@@ -1123,12 +1123,17 @@ end
 state.interrupt = interrupt
 
 
--- Use this for readyTime in an interrupt action; will interrupt casts at end of cast and channels ASAP.
+-- Use this for readyTime in an interrupt action; will interrupt casts at end of cast and channels ASAP. A cast is due
+-- once its time left is under the Interrupt Timing, plus the player's standard GCD (state.gcdStandard) when this_action
+-- (the interrupt) triggers a GCD (state.gcdOf > 0): a rotation press then cannot lock the kick out of the cast's last
+-- GCD (L2115, owner 2026-12-01: the standard GCD, not the kick's own). No ability or a wait: the timing alone.
 local function timeToInterrupt()
     local casting = state.debuff.casting
     if casting.down or casting.v2 == 1 then return 3600 end
     if casting.v3 == 1 then return 0 end
-    return max( 0, casting.remains - ( Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold or 0.25 ) )
+    local act = state.this_action
+    local lead = act ~= "wait" and class.abilities[ act ] and state.gcdOf( act ) > 0 and state.gcdStandard() or 0
+    return max( 0, casting.remains - lead - ( Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold or 0.25 ) )
 end
 state.timeToInterrupt = timeToInterrupt
 
@@ -3838,18 +3843,30 @@ local function gcdFor( ability, kind )
     return max( 1.5 * state.haste * ns.costMods.GcdMult( ability ), GCD_FLOOR )
 end
 
+-- The GCD ability `key` triggers (gcd.execute's: its gcdTime first; a wait or no ability the class's kind; 0 off).
+local function gcdOf( key )
+    local ability = key and class.abilities[ key ]
+
+    -- We can specify this for any ability, if we want.
+    if ability and ability.gcdTime then return ability.gcdTime end
+
+    -- Forever E10: an ability's own kind in every power type; a 1 s ability declares gcd = "totem" (checkpoint G1)
+    local gcd = key ~= "wait" and ability and ability.gcd or classKind()
+    if gcd == "off" then return 0 end
+    return gcdFor( ability, gcd )
+end
+state.gcdOf = gcdOf
+
+-- The player's standard GCD: the one a rotation ability triggers for the spec and form (the class's kind, hasted as
+-- gcdFor applies it, the GCD modifiers without a spell scope).
+function state.gcdStandard()
+    return gcdFor( nil, classKind() )
+end
+
 local mt_gcd = {
     __index = function( t, k )
         if k == "execute" then
-            local ability = state.this_action and class.abilities[ state.this_action ]
-
-            -- We can specify this for any ability, if we want.
-            if ability and ability.gcdTime then return ability.gcdTime end
-
-            -- Forever E10: an ability's own kind in every power type; a 1 s ability declares gcd = "totem" (checkpoint G1)
-            local gcd = state.this_action ~= "wait" and ability and ability.gcd or classKind()
-            if gcd == "off" then return 0 end
-            return gcdFor( ability, gcd )
+            return gcdOf( state.this_action )
 
         elseif k == "remains" then
             return state.cooldown.global_cooldown.remains
@@ -7833,7 +7850,10 @@ function state:TimeToReady( action, pool )
     if spend and resource then spend = ns.SpendPoints( spend, self[ resource ], ability ) end
 
     if not pool then
+        local pa = self.this_action
+        self.this_action = action -- an explicit action's readyTime reads its own GCD declaration (timeToInterrupt, L2115)
         z = ability.readyTime
+        self.this_action = pa
         if z and z > wait then
             wait = z
         end

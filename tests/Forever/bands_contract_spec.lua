@@ -357,6 +357,45 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             assert.are.same({}, Fake.errors)
         end)
 
+        -- (L2115) an interrupt on a 1.5 s GCD adds the edge 1.75 (its GCD + the timing): a 2.5 s cast's first band
+        -- [1.75, 3) crosses it at 0.75 s, giving the end there (no edge: the floor now + 1.5 short of it until 1 s)
+        it("an interrupt's GCD + the timing is an edge: a 2.5 s cast's end from the 1.75 s crossing on", function()
+            boot()
+            def.providers.interruptGcds = { 1.5 }
+            live()
+            Fake.cast("target", false, nil, 2.5)
+            local s = sync()
+            ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            frames(30)
+            assert.are.near(s + 2.25, ends(), 0.05) -- 0.5 s in, [1.75, 3): its floor now + 1.75 past the guess
+            frames(21) -- 0.85 s in: past the 1.75 s crossing
+            assert.are.near(s + 2.5, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
+        end)
+
+        -- (L2115) the prime under a kick's larger threshold: a 5 s cast's time left each frame from its start. Until the
+        -- library's first read (10 frames here) the guess (start + 2 s) holds, then the band [3, inf). The default
+        -- timing (Pummel due under 1.75 s left) keeps 0.1 s of margin: never due. At 0.5 (due under 2 s) the guess is
+        -- due from the start and the first read takes it back (the limit, reported: a new fact, the library's read).
+        for _, c in ipairs({ { 0.25, false }, { 0.5, true } }) do
+            local tm, early = c[1], c[2]
+            it("Pummel's threshold through the prime of a 5 s cast, timing " .. tm, function()
+                boot()
+                def.providers.interruptGcds, def.providers.interruptTiming = { 1.5 }, tm
+                live()
+                Fake.cast("target", false, nil, 5)
+                local s = sync()
+                ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+                for i = 1, 30 do
+                    frames(1)
+                    local left, guess = ends() - ctl.now, i < 10
+                    assert.are.near(guess and s + 2 or ctl.now + 3, ends(), 0.02, "frame " .. i)
+                    assert.are.equal(guess and early, left <= 1.5 + tm, "frame " .. i .. ": " .. left)
+                end
+                assert.are.same({}, Fake.errors)
+            end)
+        end
+
         it("a 1.5 s cast: the end about s + 1.5 from the 1 s crossing on", function()
             local s = start(1.5)
             frames(20)
