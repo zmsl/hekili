@@ -214,6 +214,47 @@ class German(unittest.TestCase):
             self.assertEqual(locales.german_problems(text), [], text)
 
 
+class GermanAdjectiveNames(unittest.TestCase):
+    # (SET-S F1) the client's name decides: "mit {spell:N}" reads "mit Entfesselter Zorn" when the name starts with a
+    # declined adjective, so it needs a noun first ("mit dem Talent {spell:N}"); a name led by a noun reads fine.
+    NAMES = {1: "Entfesselter Zorn", 2: "Schreddernde Angriffe", 3: "Zeichen der Wildnis", 4: "Meucheln"}
+
+    def test_an_adjective_led_name_straight_after_a_preposition_is_a_problem(self):
+        for text in (
+            "mit {spell:1} gewechselt",
+            "Mit {spell:1} wechselt Vergeltung beide",
+            "Unter 2 Rängen von {spell:2} wird weiter",
+            "nach {spell:1}",
+        ):
+            self.assertTrue(locales.german_problems(text, self.NAMES), text)
+
+    def test_a_noun_led_name_or_a_noun_before_it_is_fine(self):
+        for text in (
+            "mit dem Talent {spell:1} gewechselt",
+            "Unter 2 Rängen des Talents {spell:2} wird weiter",
+            "von {spell:3}",
+            "mit {spell:4}",
+            "mit {spell:99}",
+        ):
+            self.assertEqual(locales.german_problems(text, self.NAMES), [], text)
+
+    def test_the_repository_names_come_from_the_fixture(self):
+        names = locales.german_names()
+        self.assertEqual(names[1310735], "Entfesselter Zorn")
+        self.assertEqual(names[16966], "Schreddernde Angriffe")
+
+
+class FrenchElision(unittest.TestCase):
+    # (SET-S F2) a token's name may start with a vowel or a consonant: an elided article before it is wrong either way
+    def test_an_elided_word_straight_before_a_token_is_a_problem(self):
+        for text in ("Sous 2 rangs d’{spell:1}, x", "Sous 2 rangs d'{spell:1}", "l'{spell:1}", "qu'{spell:1} soit"):
+            self.assertTrue(locales.french_problems(text), text)
+
+    def test_a_full_word_before_a_token_is_fine(self):
+        for text in ("Sous 2 rangs du talent {spell:1}", "de {spell:1}", "d'un {spell:1}", "{spell:1} d'abord"):
+            self.assertEqual(locales.french_problems(text), [], text)
+
+
 class Sinks(unittest.TestCase):
     def hits(self, src):
         return [why.split(": ")[0] for _, why in locales.violations(src, "t.lua")]

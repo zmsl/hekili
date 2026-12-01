@@ -422,8 +422,38 @@ GERMAN_NOT_ADJECTIVE = {
 }  # fmt: skip
 
 
-def german_problems(value):
-    """A token right after a German article or declined adjective (the name would need a declined ending)."""
+# The client's German spell names (the Forever client's, tests/Forever/fixtures/spell_client_names.lua): an
+# adjective-led name ("Entfesselter Zorn") straight after a preposition needs a noun first ("mit dem Talent {spell:N}").
+GERMAN_PREPOSITION = re.compile(r"\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um)\s+$", re.IGNORECASE)
+GERMAN_NAME_FIXTURE = os.path.join(ROOT, "tests", "Forever", "fixtures", "spell_client_names.lua")
+GERMAN_NOT_LEAD = {"der", "die", "das", "des", "dem", "den", "von", "vom", "zu", "zur", "im", "am", "und", "des"}
+_german_names = None
+
+
+def german_names():
+    """{spell id: the client's deDE name} from the fixture (empty without it)."""
+    global _german_names
+    if _german_names is None:
+        _german_names = {}
+        if os.path.exists(GERMAN_NAME_FIXTURE):
+            with open(GERMAN_NAME_FIXTURE, encoding="utf-8") as f:
+                for m in re.finditer(r"\[(\d+)\] = \{[^}]*?deDE = \"([^\"]*)\"", f.read()):
+                    _german_names[int(m.group(1))] = m.group(2)
+    return _german_names
+
+
+def adjective_led(name):
+    """A name of two or more words whose first word ends like a declined adjective and whose second is no article or
+    preposition ("Entfesselter Zorn", not "Zeichen der Wildnis"). shortcut: a noun that ends in e/er/en and is followed
+    by another noun is read as an adjective; the fixture's names show none."""
+    words = name.split()
+    return len(words) > 1 and re.search(r"(?:e|en|em|er|es)$", words[0]) is not None and words[1].lower() not in GERMAN_NOT_LEAD
+
+
+def german_problems(value, names=None):
+    """A token right after a German article or declined adjective (the name would need a declined ending), or right
+    after a preposition when the client's name (`names`, by spell id) starts with a declined adjective."""
+    names = german_names() if names is None else names
     out = []
     for t in GERMAN_TOKEN.finditer(value):
         before = value[: t.start()]
@@ -434,7 +464,27 @@ def german_problems(value):
         m = GERMAN_ADJECTIVE.search(before)
         if m and m.group(1) not in GERMAN_NOT_ADJECTIVE:
             out.append("%r before %s" % (m.group(1), t.group()))
+            continue
+        spell = re.match(r"\{spell:(\d+)\}", t.group())
+        name = names.get(int(spell.group(1))) if spell else None
+        m = GERMAN_PREPOSITION.search(before)
+        if m and name and adjective_led(name):
+            out.append("%r before %s (%s)" % (m.group().strip(), t.group(), name))
     return out
+
+
+# French (SET-S F2): a token's name starts with a vowel or a consonant, so an elided word straight before it ("d'{spell:N}")
+# is wrong for some names; use the full word ("du talent {spell:N}").
+FRENCH_ELISION = re.compile(r"\b(?:[dljnsmtc]|qu|jusqu|lorsqu|puisqu)['\u2019]$", re.IGNORECASE)
+
+
+def french_problems(value):
+    """An elided word (d', l', qu'...) straight before a token."""
+    return [
+        "%r before %s" % (value[max(0, t.start() - 8) : t.start()].split()[-1], t.group())
+        for t in re.finditer(r"\{[A-Za-z]+:[^}]*\}", value)
+        if FRENCH_ELISION.search(value[: t.start()])
+    ]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -710,6 +760,12 @@ def main(argv):
                         "%s/Locales/deDE.lua: %s in %r: the name would need a declined ending; put it after a noun "
                         '("die Fähigkeit {spell:N}"), a colon or in a list' % (name, p, value[:60])
                         for p in german_problems(value)
+                    ]
+                if locale == "frFR":
+                    problems += [
+                        "%s/Locales/frFR.lua: %s in %r: the name may start with a vowel or a consonant; use the full word "
+                        '("du talent {spell:N}")' % (name, p, value[:60])
+                        for p in french_problems(value)
                     ]
                 w = length_warning(key, value)
                 if w:
