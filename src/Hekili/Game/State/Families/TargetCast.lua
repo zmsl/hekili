@@ -3,7 +3,8 @@
 -- are secret). A start sets the start; its end event (a stop, an interrupt, a FAILED of its bar) or a new castBarID
 -- ends it, else I.TARGET_CAST_CAP after its start; the interruptible events set the flag. Conf as an aura. Its end:
 -- the guess (start + I.TARGET_CAST_DEFAULT, then just ahead of now) held inside the bounds the hidden-value library's
--- time left gives (a Left observation, Sources/Bands.lua; L2110), the guess alone while they are unknown.
+-- time left gives (a Left observation, Sources/Bands.lua; L2110), the guess alone while they are unknown (a mid-cast
+-- re-prime keeps the known end as a floor).
 -- Ported from Taco Dog Forever, src/TacoDogForever/Model/Belief/Target.lua (Applier TargetCast :103).
 
 local _, ns = ...
@@ -78,7 +79,8 @@ function VS.TargetCastFacts()
 end
 
 --- (spec §3.2) Belief end of the target's cast (est: the guess, else just ahead of now, held inside the time left's
---- bounds while they are known, and just ahead of now once past; lo now, hi the cap); nil when it is not casting.
+--- bounds while they are known (a re-prime keeps the floor), and just ahead of now once past; lo now, hi the cap); nil
+--- when it is not casting.
 function VS.TargetCast(now)
     if not up(now) then
         return nil

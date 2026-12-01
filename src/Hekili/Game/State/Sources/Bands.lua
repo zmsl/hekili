@@ -32,7 +32,8 @@
 -- 1.6 logs the end's bounds as a TargetCast Left (Families/TargetCast.lua): after a crossing (dir -1) the end is t + hi;
 -- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
 -- the timing (the kick is due);
--- unknown, priming, gone or no cast kind (minor 11, the library off) none, so the guess stands.
+-- unknown, priming, gone or no cast kind (minor 11, the library off) unknown: the guess stands, except that a
+-- mid-cast re-prime keeps the known end as a floor (TargetCast.lua).
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal

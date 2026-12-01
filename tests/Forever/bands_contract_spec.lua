@@ -395,6 +395,23 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             assert.are.same({}, Fake.errors)
         end)
 
+        -- (INT-2 I1) the moving floor logs a Left at each poll in the top band: still no allocation as the clock moves
+        it("allocates nothing over 1000 drains in the top band, the clock moving", function()
+            start(8, false)
+            frames(30)
+            local t = sync()
+            local e0 = ends()
+            local bytes = alloc.bytes(function()
+                t = t + 0.001
+                ctl.now = t
+                VS.Drain(t)
+                assert(ends())
+            end, 1000)
+            assert.are.equal(0, bytes)
+            assert.are.near(t + 3, ends(), 0.25) -- the floor moved with the polls (now + 3, polls 0.2 s apart)
+            assert.is_true(ends() > e0 + 0.75)
+        end)
+
         it("allocates nothing over 1000 drains with the cast band live", function()
             start(3, false)
             frames(100)
