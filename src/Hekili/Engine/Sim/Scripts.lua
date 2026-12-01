@@ -2546,6 +2546,7 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
     end
     script.Bands = nb > 0 and bands or nil
     script.NeedsHealth = ns.HealthGuarded( data.criteria ) -- no pass while the health is unread (Core.lua's skip)
+    script.NeedsCast = ns.CastGuarded( data.criteria ) -- no pass without an interruptible target cast (the same skip)
 
     script.action = data.action
     local lua = script.Lua

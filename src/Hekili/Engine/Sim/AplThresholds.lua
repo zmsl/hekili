@@ -195,17 +195,30 @@ end
 
 local TERM = "health.known&"
 
-local function guarded(s)
-    if s:sub(1, #TERM) == TERM then
-        local rest = s:sub(#TERM + 1)
+-- Whether `term` (a term and its `&`) guards all of `s`: first, the rest one group or free of a top-level `|`.
+local function guarded(s, term)
+    term = term or TERM
+    if s:sub(1, #term) == term then
+        local rest = s:sub(#term + 1)
         return rest ~= "" and (closing(rest, 1) == #rest and rest:sub(1, 1) == "(" or not topOr(rest))
     end
     if s:sub(1, 1) == "(" then
         local j = closing(s, 1)
         local tail = j and s:sub(j + 1) or ""
-        return j ~= nil and guarded(s:sub(2, j - 1)) and (tail == "" or tail:sub(1, 1) == "&" and not topOr(tail))
+        return j ~= nil and guarded(s:sub(2, j - 1), term) and (tail == "" or tail:sub(1, 1) == "&" and not topOr(tail))
     end
     return false
+end
+
+--- (INT-1, CPU) Whether condition `s` needs an interruptible target cast: `target.casting` is all of it, or guards all
+--- of it as above (translator rule 28's kick lines), so its line cannot pass without one (Scripts.lua's NeedsCast,
+--- read by Core.lua's display skip). Load only.
+function ns.CastGuarded(s)
+    if type(s) ~= "string" then
+        return false
+    end
+    s = s:gsub("%s", "")
+    return s == "target.casting" or guarded(s, "target.casting&")
 end
 
 --- (def-2 review, CPU) Whether condition `s` needs the player's health read: `health.known` guards all of it (the

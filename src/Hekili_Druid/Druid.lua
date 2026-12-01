@@ -1325,9 +1325,7 @@ spec:RegisterAbilities({
         cooldown = 15,
         gcd = "off",
 
-        spend = function() -- feral_charge's (no rage rung in Cat Form, above)
-            return buff.bear_form.up and 5 or 0
-        end,
+        spend = 5, -- Bear Form's (its only form); a variant is never tracked, so no usable answer of it is a rage rung
         spendType = "rage",
 
         startsCombat = true,

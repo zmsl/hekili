@@ -1951,10 +1951,21 @@ local displayFilter = { Interrupts = "interrupts", Defensives = "defensives", Co
 -- Read every update, no cache: an options edit or a new priority counts at once. No allocation.
 -- (def-2 review, CPU) A line `health.known` guards whole (Scripts.lua's NeedsHealth, the guard detector's sense) does
 -- not count while the health is unread (its own term, state.health.known): no reading, no Defensives walk.
+-- (INT-1, CPU) Likewise a line `target.casting` guards whole (NeedsCast) while the target casts nothing the client said
+-- can be interrupted (the facade's answer, the one debuff.casting reads): no such cast, no Interrupts walk.
+local UnitCastingInfo, UnitChannelInfo = Facade.UnitCastingInfo, Facade.UnitChannelInfo
+local function kickable()
+    local name, _, _, _, _, _, _, notInterruptible = UnitCastingInfo( "target" )
+    if name then return not notInterruptible end
+    name, _, _, _, _, _, notInterruptible = UnitChannelInfo( "target" )
+    return name ~= nil and not notInterruptible
+end
+
 local function canPass( list, i )
     local ids = scripts.IDs[ list ]
     local script = ids and scripts.DB[ ids[ i ] ]
-    return not ( script and script.NeedsHealth ) or state.health.known
+    if not script then return true end
+    return ( not script.NeedsHealth or state.health.known ) and ( not script.NeedsCast or kickable() )
 end
 
 local function packHasLine( dispName, pack, spec, settings )
