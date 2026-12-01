@@ -50,7 +50,13 @@ I.On(Obs.TargetCast, function(o, t)
     elseif of == Of.Kickable then
         interruptible = o.c
     elseif of == Of.Left then
-        endLo, endHi = o.b, o.c
+        -- a re-prime (a pushback, a desync) keeps the floor: a cast's pushback only moves its end later (I2; a
+        -- channel's shortens it), and Start / the swap clear the bounds first
+        if o.b > o.c and endLo <= endHi and not channel then
+            endHi = math.huge
+        else
+            endLo, endHi = o.b, o.c
+        end
     end
 end)
 

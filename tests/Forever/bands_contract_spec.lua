@@ -322,7 +322,8 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
     end)
 
     -- (INT-2, L2110) the vendored library's cast kind (minor 12) gives the facade's target cast end: start + 2 s (the
-    -- guess) until a crossing, then t + hi (the crossed edge); a pushback primes again (the guess), then the later end
+    -- guess) until a crossing, then t + hi (the crossed edge); a pushback primes again (the old end a floor), then the
+    -- later end
     describe("the real library's cast kind", function()
         -- the facade's target cast end in seconds (nil: no cast)
         local function ends()
@@ -359,15 +360,19 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             assert.are.near(s + 1.5, ends(), 0.05)
         end)
 
-        it("a pushback: the guess while the bars prime, then the later end", function()
-            local s = start(2)
-            frames(70) -- 1.17 s in: past the 1 s crossing
-            assert.are.near(s + 2, ends(), 0.05)
-            Fake.delay("target", 1.5)
-            frames(2)
-            assert.are.near(s + 2, ends(), 1e-6) -- priming: the guess
-            frames(60) -- 2.2 s in, 1.3 s left: past the new 1.5 s crossing
-            assert.are.near(s + 3.5, ends(), 0.05)
+        -- (INT-2 I2) a pushback moves the end later: while the bars prime the known end stays a floor, never the guess
+        it("a pushback: the known end holds as a floor while the bars prime, then the later end", function()
+            local s = start(3)
+            frames(126) -- 2.1 s in: past the 1 s crossing
+            assert.are.near(s + 3, ends(), 0.05)
+            Fake.delay("target", 1)
+            for i = 1, 12 do
+                frames(1)
+                assert.is_true(ends() >= s + 3 - 0.05, "frame " .. i .. ": " .. ends() - s)
+            end
+            frames(30) -- 2.7 s in, 1.3 s left: past the new 1.5 s crossing
+            assert.are.near(s + 4, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
         end)
 
         it("allocates nothing over 1000 drains with the cast band live", function()

@@ -388,7 +388,8 @@ describe("the library's interruptible answer", function()
 
     -- (INT-2, L2110, owner option c) the kick's timing from the library's cast kind (minor 12): the end the facade
     -- reports is t + hi after a crossing, max(the guess, t + lo) on a first band or a rise, and at most t + hi once hi is
-    -- at or under the Interrupt Timing; unknown, priming, gone or no cast kind keep the guess (start + 2 s).
+    -- at or under the Interrupt Timing; unknown, gone or no cast kind keep the guess (start + 2 s); a re-prime mid-cast
+    -- keeps the known end as a floor (I2).
     describe("the kick's timing from the cast's time left", function()
         -- An interruptible cast of `len` s starting now (its true end in the fake library); returns the start s and
         -- kick(dt): the kick's time at s + dt (false: none).
@@ -430,16 +431,32 @@ describe("the library's interruptible answer", function()
             assert.are.equal(0, kick(1.3))
         end)
 
-        it("a pushback: unknown while the bars prime, then the later end", function()
+        -- (INT-2 I2) a pushback only moves a cast's end later: while the bars prime the known end stays a floor
+        it("a pushback: the known end stays a floor while the bars prime, then the later end", function()
+            local H, lhv = boot()
+            local s, kick = timed(H, lhv, 3)
+            near(1.55, kick(0.2), "the first band")
+            near(1.0, kick(1.75), "past the 1.5 s crossing: the end t + hi")
+            near(0.65, kick(2.1), "past the 1 s crossing")
+            lhv:SetCast("target", s + 4) -- pushed back 1 s
+            H.Fire("UNIT_SPELLCAST_DELAYED", "target", fake.SECRET, fake.SECRET, 77)
+            for _, dt in ipairs({ 2.15, 2.2, 2.25 }) do
+                near(2.75 - dt, kick(dt), "the old end s + 3 as a floor while the bars prime, at " .. dt)
+            end
+            near(1.15, kick(2.6), "past the new 1.5 s crossing: the end t + hi")
+            assert.are.equal(0, kick(3.8))
+        end)
+
+        -- (INT-2 I2 residual) a pushback whose old due time falls inside the prime: the old end holds as the floor, so
+        -- the kick reads due once at that time before the new band corrects it (bounded by one prime, ~0.18 s)
+        it("a pushback at the old due time: one read on the old end, then the later end", function()
             local H, lhv = boot()
             local s, kick = timed(H, lhv, 2)
             near(0.15, kick(1.6), "past the 0.5 s crossing")
             lhv:SetCast("target", s + 3.5) -- pushed back 1.5 s
             H.Fire("UNIT_SPELLCAST_DELAYED", "target", fake.SECRET, fake.SECRET, 77)
-            -- owner question (INT-2 report): the prime reads unknown, so the guess (start + 2) stands and the kick reads
-            -- ready for that prime, then counts down again on the new band
-            near(0.05, kick(1.7), "the guess while the bars prime")
-            near(1.13, kick(1.9), "the first band [1.5, inf): its floor t + 1.5")
+            near(0.05, kick(1.7), "the old end s + 2 while the bars prime")
+            near(1.13, kick(1.9), "the first band [1.5, inf)")
             near(1.05, kick(2.2), "past the new 1.5 s crossing: the end t + hi")
             assert.are.equal(0, kick(3.3))
         end)
