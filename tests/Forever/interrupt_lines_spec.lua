@@ -221,6 +221,19 @@ describe("the library's interruptible answer", function()
         )
     end)
 
+    -- the next cast's own yes is logged again even when no drain saw the answer unknown between the two (the cast's
+    -- start makes the belief's answer unknown; the library's unchanged yes must reach the new cast)
+    it("logs a chained cast's yes again when the answer never read unknown between the casts", function()
+        local H, _, cast = boot()
+        assert.are.equal("kick", cast(1)[1])
+        H.Fire("UNIT_SPELLCAST_STOP", "target", fake.SECRET, fake.SECRET, 77)
+        H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 78)
+        assert(headless.cycle(H, H.ctl.now + 0.05))
+        assert(headless.cycle(H, H.ctl.now + 0.05))
+        local rec = H.Hekili.Engine.Output.Interrupts.recs[1]
+        assert.are.equal("kick", rec and rec.actionName)
+    end)
+
     it("shows nothing with the bool kind unavailable (library off)", function()
         local _, _, cast = boot(false)
         assert.is_false(has(cast(1), "kick"))

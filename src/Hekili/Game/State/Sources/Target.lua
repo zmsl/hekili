@@ -465,7 +465,7 @@ local function cast(of, fifth)
             local castBarID = fifth and a5 or a4
             local bar = type(castBarID) == "number" and castBarID or 0
             if of == Of.Start or of == Of.ChannelStart then
-                I.kickLogged = -2 -- a new cast: its interruptibility answer is logged again (Sources/Bands.lua)
+                I.boolLogged = -2 -- a new cast: its interruptibility answer is logged again (Sources/Bands.lua)
             end
             -- a start's c carries the swap serial: one folding after a swap logged since is the old target's (L1717 c)
             Stage(Obs.TargetCast, t, of, bar, (of == Of.Start or of == Of.ChannelStart) and -1 - I.targetSwapN or 0)

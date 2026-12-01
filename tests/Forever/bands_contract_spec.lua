@@ -266,6 +266,27 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         assert.are.same({ 0, 0.01, 0, 0.01 }, { I.bandLo[-1], I.bandHi[-1], I.bandLo[0], I.bandHi[0] })
     end)
 
+    -- INT-1 phase 2 (library-off fallback, an old library): the vendored copy before the bool kind (minor 11) answers
+    -- it unavailable, so no interruptibility watch is made and a target cast stays unknown (no kick), with no error
+    it("the vendored library without the bool kind: a target cast's interruptibility stays unknown", function()
+        boot()
+        live()
+        local ok, state, why = LHV:IsAvailable("bool", "target")
+        assert.are.same({ false, "unavailable", "unproven" }, { ok, state, why }) -- the contract names the kind, unbuilt
+        local kick = {}
+        I.On(VS.Obs.TargetCast, function(o)
+            if o.a == I.TargetCastOf.Kickable then
+                kick[#kick + 1] = o.c
+            end
+        end)
+        sync()
+        ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+        frames(5)
+        assert.are.same({}, kick)
+        assert.are.equal(-1, select(4, VS.TargetCastFacts()))
+        assert.are.same({}, Fake.errors)
+    end)
+
     it("a target change: one unknown, nothing while it primes, then the new band stamped at the prime's end", function()
         boot()
         live()
