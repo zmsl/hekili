@@ -295,6 +295,92 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         assert.are.same({}, Fake.errors)
     end)
 
+    -- (L2113 m1) a swap onto a target already casting something shielded: the old target's yes never reaches the new
+    -- cast (the library primes at the target change and reads the new cast's answer)
+    it("the real library's bool kind: a swap onto a mid-cast shielded target never reads interruptible", function()
+        boot()
+        live()
+        Fake.cast("target", false, nil, 5)
+        sync()
+        ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+        frames(12)
+        assert.are.equal(1, select(4, VS.TargetCastFacts()))
+        W.unit.target = { health = 0.5, cast = { notInterruptible = true, start = libTime() - 1, dur = 3 } }
+        Fake.event("PLAYER_TARGET_CHANGED")
+        ctl.targetCast, ctl.guid.target = { bar = 55 }, "Creature-2"
+        sync()
+        ctl.Fire("PLAYER_TARGET_CHANGED")
+        local read = {}
+        for i = 1, 15 do
+            frames(1)
+            read[i] = select(4, VS.TargetCastFacts()) or "none"
+            assert.are_not.equal(1, read[i], table.concat(read, " "))
+        end
+        local ch, bar, _, int = VS.TargetCastFacts()
+        assert.are.same({ false, 55, 0 }, { ch, bar, int })
+        assert.are.same({}, Fake.errors)
+    end)
+
+    -- (INT-2, L2110) the vendored library's cast kind (minor 12) gives the facade's target cast end: start + 2 s (the
+    -- guess) until a crossing, then t + hi (the crossed edge); a pushback primes again (the guess), then the later end
+    describe("the real library's cast kind", function()
+        -- the facade's target cast end in seconds (nil: no cast)
+        local function ends()
+            local e = select(5, Facade.UnitCastingInfo("target"))
+            return e and e / 1000
+        end
+        -- a cast of `len` s on the target, interruptible, with both clients' START; returns its start (record: boot's)
+        local function start(len, record)
+            boot(record)
+            live()
+            assert.is_true((LHV:IsAvailable("cast", "target")))
+            Fake.cast("target", false, nil, len)
+            local s = sync()
+            ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            return s
+        end
+
+        it("a 3 s cast: the guess, then the end about t + 1.5 from the 1.5 s crossing on", function()
+            local s = start(3)
+            frames(30)
+            assert.are.near(s + 2, ends(), 1e-6) -- [1.5, inf): its floor t + 1.5 is under the guess
+            frames(66) -- 1.6 s in: past the 1.5 s crossing
+            assert.are.near(s + 3, ends(), 0.05)
+            frames(60) -- 2.6 s in
+            assert.are.near(s + 3, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
+        end)
+
+        it("a 1.5 s cast: the end about s + 1.5 from the 1 s crossing on", function()
+            local s = start(1.5)
+            frames(20)
+            assert.are.near(s + 2, ends(), 1e-6)
+            frames(20) -- 0.67 s in: past the 1 s crossing
+            assert.are.near(s + 1.5, ends(), 0.05)
+        end)
+
+        it("a pushback: the guess while the bars prime, then the later end", function()
+            local s = start(2)
+            frames(70) -- 1.17 s in: past the 1 s crossing
+            assert.are.near(s + 2, ends(), 0.05)
+            Fake.delay("target", 1.5)
+            frames(2)
+            assert.are.near(s + 2, ends(), 1e-6) -- priming: the guess
+            frames(60) -- 2.2 s in, 1.3 s left: past the new 1.5 s crossing
+            assert.are.near(s + 3.5, ends(), 0.05)
+        end)
+
+        it("allocates nothing over 1000 drains with the cast band live", function()
+            start(3, false)
+            frames(100)
+            local bytes = alloc.bytes(function()
+                VS.Drain(sync())
+                assert(ends())
+            end, 1000)
+            assert.are.equal(0, bytes)
+        end)
+    end)
+
     it("a target change: one unknown, nothing while it primes, then the new band stamped at the prime's end", function()
         boot()
         live()

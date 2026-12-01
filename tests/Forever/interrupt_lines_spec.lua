@@ -205,6 +205,22 @@ describe("the kick on a running cast", function()
         assert.is_false(kick(s + 0.6))
     end)
 
+    -- (L2112) a cast staged with no plain bar (bar 0) ends on its STOP whatever bar the STOP names
+    it("leaves a cast staged with bar 0 on a STOP naming a bar", function()
+        local _, _, _, H = run(rogue, false)
+        local s = H.ctl.now
+        H.Fire("UNIT_SPELLCAST_START", "target", S, S, nil)
+        H.Fire(YES, "target")
+        assert(headless.cycle(H, s + 0.05))
+        local r = H.Hekili.Engine.Output.Interrupts.recs[1]
+        assert.are.equal("kick", r and r.actionName)
+        H.Fire("UNIT_SPELLCAST_STOP", "target", S, S, 77)
+        assert(headless.cycle(H, s + 0.1))
+        assert.is_nil(H.ns.VirtualState.TargetCastFacts())
+        r = H.Hekili.Engine.Output.Interrupts.recs[1]
+        assert.is_false(r ~= nil and r.actionName == "kick")
+    end)
+
     it("leaves on a FAILED of its own bar only", function()
         local H, s, kick = begin()
         H.Fire("UNIT_SPELLCAST_FAILED", "target", S, S, 99) -- another bar's failure: the cast goes on
@@ -258,9 +274,10 @@ describe("the library's interruptible answer", function()
     local fake_lhv = require("Game.harness.fake_lhv")
     local rogue = CLASSES[1][2]
 
-    -- The Rogue booted with the fake library (`avail` false: the bool kind unavailable), a watch made out of combat;
-    -- returns H, the library and a function running `answer` (1, 0, nil) through a new cast, giving the Interrupts names.
-    local function boot(avail)
+    -- The Rogue booted with the fake library (`avail` false: the bool kind unavailable; `castAvail` false: the cast
+    -- kind, as on minor 11), a watch made out of combat; returns H, the library and a function running `answer` (1, 0,
+    -- nil) through a new cast, giving the Interrupts names.
+    local function boot(avail, castAvail)
         local H = headless.new({ character = rogue.character(), pack = rogue.PACK })
         assert.are.same({}, H.loadErrors)
         local lhv = fake_lhv.new({
@@ -270,6 +287,9 @@ describe("the library's interruptible answer", function()
         })
         if avail == false then
             lhv:SetAvailable("unavailable", "api", "bool")
+        end
+        if castAvail == false then
+            lhv:SetAvailable("unavailable", "unproven", "cast")
         end
         local major, minor = lhv:GetVersion()
         local stub = rawget(H.env, "LibStub")
@@ -364,5 +384,110 @@ describe("the library's interruptible answer", function()
     it("shows nothing with the bool kind unavailable (library off)", function()
         local _, _, cast = boot(false)
         assert.is_false(has(cast(1), "kick"))
+    end)
+
+    -- (INT-2, L2110, owner option c) the kick's timing from the library's cast kind (minor 12): the end the facade
+    -- reports is t + hi after a crossing, max(the guess, t + lo) on a first band or a rise, and at most t + hi once hi is
+    -- at or under the Interrupt Timing; unknown, priming, gone or no cast kind keep the guess (start + 2 s).
+    describe("the kick's timing from the cast's time left", function()
+        -- An interruptible cast of `len` s starting now (its true end in the fake library); returns the start s and
+        -- kick(dt): the kick's time at s + dt (false: none).
+        local function timed(H, lhv, len)
+            lhv:SetBool("target", nil)
+            lhv:SetCast("target", nil)
+            assert(headless.cycle(H, H.ctl.now + 0.05))
+            local s = H.ctl.now
+            H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            lhv:SetBool("target", 1)
+            lhv:SetCast("target", s + len)
+            local function kick(dt)
+                assert(headless.cycle(H, s + dt))
+                assert.are.same({}, H.errors)
+                local r = H.Hekili.Engine.Output.Interrupts.recs[1]
+                return r and r.actionName == "kick" and r.time or false
+            end
+            return s, kick
+        end
+        local function near(want, got, what)
+            assert.is_true(type(got) == "number" and math.abs(got - want) < 0.02, what .. ": " .. tostring(got))
+        end
+
+        it("a 3 s cast: ready about 0.25 s before its end, not 1.75 s in", function()
+            local H, lhv = boot()
+            local _, kick = timed(H, lhv, 3)
+            near(1.55, kick(0.2), "the first band [1.5, inf): the guess") -- floor t + 1.5 under start + 2
+            near(1.0, kick(1.75), "past the 1.5 s crossing: the end t + hi")
+            near(0.15, kick(2.6), "past the 0.5 s crossing") -- (L2113 m5) past the guess, the cast still up to its end
+            assert.are.equal(0, kick(2.8))
+        end)
+
+        it("a 1.5 s cast: ready about 1.25 s in", function()
+            local H, lhv = boot()
+            local _, kick = timed(H, lhv, 1.5)
+            near(1.55, kick(0.2), "the first band [1, 1.5): max(guess, t + lo)")
+            near(0.65, kick(0.6), "past the 1 s crossing")
+            near(0.05, kick(1.2), "past the 0.5 s crossing")
+            assert.are.equal(0, kick(1.3))
+        end)
+
+        it("a pushback: unknown while the bars prime, then the later end", function()
+            local H, lhv = boot()
+            local s, kick = timed(H, lhv, 2)
+            near(0.15, kick(1.6), "past the 0.5 s crossing")
+            lhv:SetCast("target", s + 3.5) -- pushed back 1.5 s
+            H.Fire("UNIT_SPELLCAST_DELAYED", "target", fake.SECRET, fake.SECRET, 77)
+            -- owner question (INT-2 report): the prime reads unknown, so the guess (start + 2) stands and the kick reads
+            -- ready for that prime, then counts down again on the new band
+            near(0.05, kick(1.7), "the guess while the bars prime")
+            near(1.13, kick(1.9), "the first band [1.5, inf): its floor t + 1.5")
+            near(1.05, kick(2.2), "past the new 1.5 s crossing: the end t + hi")
+            assert.are.equal(0, kick(3.3))
+        end)
+
+        -- owner question (INT-2 report): above the top edge the floor t + 1.5 sits under the guess, so a long cast
+        -- reads ready from 1.75 s in until its 1.5 s crossing, then counts down to its end less 0.25 s
+        it("a 5 s cast: the guess until the 1.5 s crossing, then the end", function()
+            local H, lhv = boot()
+            local _, kick = timed(H, lhv, 5)
+            assert.are.equal(0, kick(1.8))
+            assert.are.equal(0, kick(3.4))
+            near(1.15, kick(3.6), "past the 1.5 s crossing")
+        end)
+
+        it("the cast kind unavailable (minor 11): today's timing", function()
+            local H, lhv = boot(nil, false)
+            local _, kick = timed(H, lhv, 3)
+            near(0.75, kick(1), "the guess: start + 2 s")
+            assert.are.equal(0, kick(1.8))
+            assert.are.equal(0, kick(2.9))
+        end)
+
+        it("a new Interrupt Timing watches again with its edge, out of combat", function()
+            local H, lhv = boot()
+            local function watched()
+                for _, h in ipairs(lhv.handles) do
+                    if h.cast and not h.released then
+                        return h
+                    end
+                end
+            end
+            local old = watched()
+            assert.are.same({ 0.25, 0.5, 1, 1.5 }, old.edges)
+            H.Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold = 1
+            H.Hekili:ProvidersChanged()
+            assert(headless.cycle(H, H.ctl.now + 0.2))
+            assert.are.equal(old, watched(), "in combat the watch stands")
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+            assert(headless.cycle(H, H.ctl.now + 0.2))
+            local new = watched()
+            assert.is_true(old.released)
+            assert.are.same({ 0.5, 1, 1, 1.5 }, new.edges)
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            -- a 0.9 s cast: its first band [0.5, 1) has hi at the timing, so the kick is due at once
+            local _, kick = timed(H, lhv, 0.9)
+            assert.are.equal(0, kick(0.2))
+        end)
     end)
 end)

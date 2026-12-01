@@ -1152,9 +1152,11 @@ kept("C_Spell.GetSpellLossOfControlCooldown", "virtual", nothing, "absent on For
 ----------------------------------------------------------------------------------------------------------------------
 -- Casts: the player's own are plain [W PR9], the target's secret [W PR8]. A target cast is interruptible only once
 -- the client said so: unknown reads not interruptible, so no interrupt is recommended without the fact (L1805).
--- A target cast lives until its end event (or TargetCast.lua's cap); its end time below is rec.est.
--- shortcut: rec.est is a guess (start + 2 s, then just ahead of now), so a kick readies 1.75 s in, late on a 1.5 s
--- cast; when the library answers the cast's remaining time (L2110), that answer is the end read here.
+-- A target cast lives until its end event (or TargetCast.lua's cap); its end time below is rec.est: the hidden-value
+-- library's time left where it answers (L2110: after a crossing t + hi, so a kick readies about the Interrupt Timing
+-- before the end), else the guess (start + 2 s, then just ahead of now).
+-- shortcut: with the library off, unknown or priming the guess stands (a kick 1.75 s in, late on a 1.5 s cast);
+-- upgrade if a later client exposes the end plainly.
 
 local CAST_ICON = 136243
 

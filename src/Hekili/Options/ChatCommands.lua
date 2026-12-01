@@ -323,6 +323,7 @@ function Hekili:HandleFixCommand( args )
         end
 
         interrupts.castRemainingThreshold = defaults.profile.castRemainingThreshold
+        self:ProvidersChanged() -- the cast band's edge follows (L2110)
 
         self:Print( L["Interrupt display has been restored, set to separate mode, and interrupt tuning values reset."] )
         self:BuildUI()

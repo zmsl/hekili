@@ -119,7 +119,7 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 | `target.is_boss` | Read | Read from the game, in the open world and in dungeon and raid boss fights | n/a |
 | `target.creature_type`, `target.is_undead`, `target.is_demon` | Limited | Read in the open world; `unknown` and false in dungeons and raids | n/a |
 | `target.is_targeting_player` | Limited | Read in the open world; false while the game hides it, as in dungeon fights | n/a |
-| `target.casting` | Estimated | Whether the target is casting is read; how long the cast lasts is not | n/a |
+| `target.casting` | Read | True while the target casts something the game said can be interrupted; false while that is not known, and for a cast that cannot be interrupted. How much of the cast is left is read in bands (LibHiddenValues) for interrupt timing | n/a |
 | `target.moving` | Limited | Read out of combat; false in combat, because the game hides the target's speed | n/a |
 
 ## Enemies
