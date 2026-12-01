@@ -140,10 +140,10 @@ end
 -- (INT-1 review M3) A cast the new target already runs: no START comes for it, so the swap stages one, read as the
 -- hidden-value library reads presence (a name, secret or not), with its plain castBarID; after announce (its serial).
 local function running(api, t)
-    local name, _, _, _, _, _, _, _, _, castBarID = api.UnitCastingInfo("target") -- secret name: presence only
+    local name, _, _, _, _, _, _, _, _, castBarID = api.UnitCastingInfo("target") -- secret: the name only tested for presence
     local of = Of.Start
     if not api.issecretvalue(name) and name == nil then
-        name, _, _, _, _, _, _, _, _, _, castBarID = api.UnitChannelInfo("target") -- secret name: presence only
+        name, _, _, _, _, _, _, _, _, _, castBarID = api.UnitChannelInfo("target") -- secret: the name only tested for presence
         of = Of.ChannelStart
         if not api.issecretvalue(name) and name == nil then
             return
