@@ -344,7 +344,7 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         it("a 3 s cast: the guess, then the end about t + 1.5 from the 1.5 s crossing on", function()
             local s = start(3)
             frames(30)
-            assert.are.near(s + 2, ends(), 0.05) -- [1.5, inf): its floor now + 1.5 meets the guess
+            assert.are.near(s + 2, ends(), 0.05) -- [1.5, 3): its floor now + 1.5 meets the guess
             frames(66) -- 1.6 s in: past the 1.5 s crossing
             assert.are.near(s + 3, ends(), 0.05)
             -- (INT-2 m3) the snapshot names the cast watch: state, edge, the last dir and the logged end's bounds from now
@@ -380,12 +380,16 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             assert.are.same({}, Fake.errors)
         end)
 
-        -- (INT-2 I1) above the top edge the floor is the poll time + 1.5: the end never comes nearer than the band
+        -- (INT-2 I1) above the top edge the floor is the poll time + 3: the end never comes nearer than the band; the
+        -- 3 s crossing gives the end
         it("a 5 s cast: the end never within 0.25 s of now before its last 0.25 s", function()
             local s = start(5)
             for i = 1, 280 do -- to 4.67 s in
                 frames(1)
                 assert.is_true(ends() - libTime() > 0.25, "frame " .. i .. ": " .. ends() - libTime())
+                if i == 130 then -- 2.17 s in: past the 3 s crossing, the end t + hi
+                    assert.are.near(s + 5, ends(), 0.05)
+                end
             end
             assert.are.near(s + 5, ends(), 0.05)
             assert.are.same({}, Fake.errors)

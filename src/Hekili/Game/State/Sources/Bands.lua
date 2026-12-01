@@ -27,7 +27,7 @@
 -- Cooldown Manager names, made out of combat and listed again when def.bandGen brings another edge set; poll 1.6 logs
 -- a live band as Obs.Band on channel I.STACK_BAND - j in whole stacks (Families/Auras.lua applies it). In their own
 -- arrays: the health and power loops, and the harness's I.bandLive walk, never see them. The target cast's seconds left
--- (INT-2, L2110; the cast kind, minor 12): one watch with edges { the Interrupt Timing, 0.5, 1, 1.5 }
+-- (INT-2, L2110; the cast kind, minor 12): one watch with edges { the Interrupt Timing, 0.5, 1, 1.5, 3 }
 -- (def.providers.interruptTiming; a new one is watched again out of combat), its sink keeping only the last `dir`; poll
 -- 1.6 logs the end's bounds as a TargetCast Left (Families/TargetCast.lua): after a crossing (dir -1) the end is t + hi;
 -- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
@@ -72,7 +72,8 @@ I.boolLogged = -1
 -- The target cast's seconds left: its handle (false: none), refused (until the next build or combat's end), paused,
 -- the Interrupt Timing its edges hold, the last dir its sink told, and the end's bounds last logged (lo > hi: unknown).
 local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0, 0
-local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5 } }
+-- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game
+local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
 local castLo, castHi = 1, 0
 local function castSink(_, _, _, dir)
     castDir = dir

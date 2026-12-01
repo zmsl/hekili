@@ -416,7 +416,7 @@ describe("the library's interruptible answer", function()
         it("a 3 s cast: ready about 0.25 s before its end, not 1.75 s in", function()
             local H, lhv = boot()
             local _, kick = timed(H, lhv, 3)
-            near(1.55, kick(0.2), "the first band [1.5, inf): the guess") -- floor t + 1.5 under start + 2
+            near(1.55, kick(0.2), "the first band [1.5, 3): the guess") -- floor now + 1.5 under start + 2
             near(1.0, kick(1.75), "past the 1.5 s crossing: the end t + hi")
             near(0.15, kick(2.6), "past the 0.5 s crossing") -- (L2113 m5) past the guess, the cast still up to its end
             assert.are.equal(0, kick(2.8))
@@ -456,21 +456,22 @@ describe("the library's interruptible answer", function()
             lhv:SetCast("target", s + 3.5) -- pushed back 1.5 s
             H.Fire("UNIT_SPELLCAST_DELAYED", "target", fake.SECRET, fake.SECRET, 77)
             near(0.05, kick(1.7), "the old end s + 2 while the bars prime")
-            near(1.25, kick(1.9), "the first band [1.5, inf): its floor now + 1.5")
+            near(1.25, kick(1.9), "the first band [1.5, 3): its floor now + 1.5")
             near(1.05, kick(2.2), "past the new 1.5 s crossing: the end t + hi")
             assert.are.equal(0, kick(3.3))
         end)
 
-        -- (INT-2 I1, owner accepted 2026-12-01) above the top edge the live band [1.5, inf) says at least 1.5 s left
-        -- at each poll, so the floor is the poll time + 1.5: the kick waits until the 1.5 s crossing, then counts down
-        it("a 5 s cast: never ready before its end less 0.25 s", function()
+        -- (INT-2 I1, owner accepted 2026-12-01; the 3 s edge, owner 2026-12-01) above the top edge the live band [3, inf)
+        -- says at least 3 s left at each poll, so the floor is the poll time + 3: the kick waits for the 3 s crossing,
+        -- then counts down to the end less 0.25 s
+        it("a 5 s cast: the 3 s crossing, never ready before its end less 0.25 s", function()
             local H, lhv = boot()
             local _, kick = timed(H, lhv, 5)
-            near(1.55, kick(0.2), "the first band: the guess over the floor")
-            for i = 3, 17 do
-                near(1.25, kick(i / 5), "the band's floor now + 1.5 at " .. i / 5)
+            for i = 1, 9 do
+                near(2.75, kick(i / 5), "the band's floor now + 3 at " .. i / 5)
             end
-            near(1.15, kick(3.6), "past the 1.5 s crossing: the end t + hi")
+            near(2.55, kick(2.2), "past the 3 s crossing: the end t + hi")
+            near(1.15, kick(3.6), "past the 1.5 s crossing")
             assert.are.equal(0, kick(4.8))
         end)
 
@@ -492,7 +493,7 @@ describe("the library's interruptible answer", function()
                 end
             end
             local old = watched()
-            assert.are.same({ 0.25, 0.5, 1, 1.5 }, old.edges)
+            assert.are.same({ 0.25, 0.5, 1, 1.5, 3 }, old.edges)
             H.Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold = 1
             H.Hekili:ProvidersChanged()
             assert(headless.cycle(H, H.ctl.now + 0.2))
@@ -502,7 +503,7 @@ describe("the library's interruptible answer", function()
             assert(headless.cycle(H, H.ctl.now + 0.2))
             local new = watched()
             assert.is_true(old.released)
-            assert.are.same({ 0.5, 1, 1, 1.5 }, new.edges)
+            assert.are.same({ 0.5, 1, 1, 1.5, 3 }, new.edges)
             H.ctl.combat = true
             H.Fire("PLAYER_REGEN_DISABLED")
             -- a 0.9 s cast: its first band [0.5, 1) has hi at the timing, so the kick is due at once
