@@ -713,6 +713,20 @@ I.OnSnapshot(function(out, now)
             tostring(sLive[i] and I.bandHi[ch] or "?")
         )
     end
+    local state, reason = "none", castRefused and "refused" or nil
+    if castH then
+        state, reason = castH:State()
+    end
+    -- the target cast's watch: the last dir and the end's bounds last logged, in seconds from now (? unknown)
+    out[#out + 1] = string.format(
+        "band target cast state=%s reason=%s edge=%s dir=%s end=%s-%s",
+        tostring(state),
+        tostring(reason),
+        tostring(castEdge),
+        tostring(castDir),
+        castLo <= castHi and string.format("%.2f", castLo - now) or "?",
+        castLo > castHi and "?" or castHi == math.huge and "inf" or string.format("%.2f", castHi - now)
+    )
     local bars, usFrame, usPeak, _, _, desyncs, _, splits = LHV:GetStats()
     out[#out + 1] = string.format(
         "bands stats bars=%s us/frame=%s peak=%s desyncs=%s splits=%s",

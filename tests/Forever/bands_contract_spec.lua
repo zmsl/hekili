@@ -347,6 +347,11 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             assert.are.near(s + 2, ends(), 1e-6) -- [1.5, inf): its floor t + 1.5 is under the guess
             frames(66) -- 1.6 s in: past the 1.5 s crossing
             assert.are.near(s + 3, ends(), 0.05)
+            -- (INT-2 m3) the snapshot names the cast watch: state, edge, the last dir and the logged end's bounds from now
+            local lo, hi = VS.Snapshot()
+                :match("band target cast state=live reason=nil edge=0.25 dir=%-1 end=([%d.]+)%-([%d.]+)")
+            assert.are.near(1.4, tonumber(lo), 0.05)
+            assert.are.near(1.4, tonumber(hi), 0.05)
             frames(60) -- 2.6 s in
             assert.are.near(s + 3, ends(), 0.05)
             assert.are.same({}, Fake.errors)
