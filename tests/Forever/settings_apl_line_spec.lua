@@ -1,8 +1,7 @@
 -- tests/Forever/settings_apl_line_spec.lua (lane SET-S, owner 11-30): a spec setting's tooltip ends with a dim line
--- "In APL: settings.<key>" (the code a priority reads it by); the header controls and anything a priority cannot reach
--- have none. Decided by the real resolver: for every field of every supported spec's page, the line shows exactly
--- where `settings.<key>` evaluated through the simulation's state (Engine.FillSettings into Engine.effective, which
--- state.settings reads) gives that field's stored value.
+-- "In APL: settings.<key>" (the code a priority reads it by); the header's Priority and Disable have none. Decided by the real resolver, including the spec's profile table (state.settings.spec): every field
+-- of every supported spec's page has the line and `settings.<key>` reads its stored value, except the header's Priority
+-- and Disable controls (HEADER).
 local headless = require("Game.harness.headless")
 local addons = require("helpers.addons")
 
@@ -49,25 +48,31 @@ local function fields(tree)
     return out
 end
 
--- `settings.<key>` as an APL reads it, for spec `id` under its selected priority
+-- `settings.<key>` as an APL reads it, for spec `id` under its selected priority: both sources of state.settings, as in
+-- game (Sim/State.lua): Engine.effective, then the spec's own profile table (Activation.lua sets it as `spec`)
 local function read(H, id, key)
     local E, R, S = H.Hekili.Engine, H.Hekili.Engine.Registry, H.Hekili.State
     local sp = H.Hekili.DB.profile.specs[id]
     E.FillSettings(E.effective, sp, R.Specs()[id].settings, H.ns.PackID(sp.package))
-    rawset(S.settings, "spec", { abilities = {}, items = {} }) -- the sim's active-spec marker (Activation.lua): the store's values answer
+    rawset(S.settings, "spec", sp)
     local v = S.settings[key]
     rawset(S.settings, "spec", nil)
     return v
 end
 
+-- the header's own controls, the only keyed fields without the line (owner 2026-12-01): the Priority names which
+-- priority runs and Disable switches the spec off; they are not settings a priority line is written against, though
+-- `settings.package` does resolve in game. The Potion is a setting (settings.potion) and has the line.
+local HEADER = { package = true, disabled = true }
+
 describe("the APL line of a setting's tooltip", function()
     for _, name in ipairs(addons.CONTENT) do
         local token = name:match("^Hekili_(%a+)$"):upper()
         if CLASSES[token] then
-            it("shows exactly where settings.<key> reads the field's value (" .. token .. ")", function()
+            it("shows on every field a priority reads, but the header's controls (" .. token .. ")", function()
                 local H = boot(token)
                 local P, L = H.ns.SettingsPage, H.ns.L
-                local shown, hidden = 0, 0
+                local shown, header = 0, 0
                 for _, t in ipairs(H.Hekili.Engine.Registry.Kit().trees) do
                     if not t.unsupported then
                         local store = P.Store(t.id)
@@ -75,24 +80,34 @@ describe("the APL line of a setting's tooltip", function()
                             local where = t.key .. " " .. f.key
                             local line = L["In APL: %s"]:format("settings." .. f.key)
                             local has = f.footer ~= nil and f.footer:sub(-#line) == line
+                            assert.are.equal(not HEADER[f.key], has, where)
                             if has then
                                 shown = shown + 1
-                                assert.are.equal(f.value, read(H, t.id, f.key), where) -- reachable, the stored value
+                                if f.key == "potion" then
+                                    -- the page shows "default" while none is chosen; the profile then holds nil, which
+                                    -- a priority reads as nil and the item falls back to the spec's own (Consumables.lua)
+                                    assert.is_nil(read(H, t.id, f.key), where)
+                                    local pick = "potion_key" -- any key: the page writes the profile, the resolver reads it
+                                    store.set("potion", pick)
+                                    assert.are.equal(pick, read(H, t.id, f.key), where)
+                                    store.set("potion", f.value)
+                                else
+                                    assert.are.equal(f.value, read(H, t.id, f.key), where) -- reachable, the stored value
+                                end
                                 if f.type == "toggle" then -- a changed value reaches the APL too
                                     store.set(f.key, not f.value)
                                     assert.are.equal(not f.value, read(H, t.id, f.key), where)
                                     store.set(f.key, f.value)
                                 end
                             else
-                                hidden = hidden + 1
-                                assert.is_nil(read(H, t.id, f.key), where) -- not reachable: no line
+                                header = header + 1
                                 assert.is_falsy((f.footer or ""):find("In APL", 1, true), where)
                             end
                         end
                     end
                 end
                 assert.is_true(shown > 0)
-                assert.is_true(hidden > 0) -- Priority, Disable, the potion
+                assert.is_true(header > 0)
                 assert.are.same({}, H.errors)
             end)
         end
@@ -111,9 +126,10 @@ describe("the APL line of a setting's tooltip", function()
             "|cffffd100Default:|r " .. bark.default .. "\nIn APL: settings.barkskin_cat_health",
             bark.footer
         )
-        for _, k in ipairs({ "package", "disabled", "potion" }) do
+        for k in pairs(HEADER) do
             assert.is_falsy((byKey[k].footer or ""):find("In APL", 1, true), k)
         end
+        assert.are.equal("\nIn APL: settings.potion", byKey.potion.footer:sub(-24))
     end)
 
     -- the fit: a long key wraps in the tooltip (AddLine's wrap flag), never cut: the whole text is the one dim line

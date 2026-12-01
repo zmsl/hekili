@@ -402,8 +402,8 @@ def code_problems(key, value):
 # ("Wenn Ihr den Gegenstand %s plündert", LOOT_NO_DROP), after a colon ("Ihr habt einen neuen Zauber erlernt: %s.",
 # ERR_LEARN_SPELL_S), as a clause's subject ("solange '%s' abklingt") or in a compound ("wenn von %s-Zauber getroffen").
 # Textual, not a parser: an article after a comma (and a preposition) is a relative pronoun ("Die Zeit, die {spell:N}
-# braucht": the name is the subject) and passes. shortcut: an adjective-led name ("Wilder Biss") after a verb or a
-# preposition ("vor {spell:N}") also needs a declined ending and is not seen; add a rule if review finds such lines.
+# braucht": the name is the subject) and passes. shortcut: an adjective-led name ("Wilder Biss") after a verb also
+# needs a declined ending and is not seen (after a preposition: GERMAN_PREPOSITION, below); add a rule if review finds such lines.
 GERMAN_TOKEN = re.compile(r"\{[A-Za-z]+:[^}]*\}(?!-)")
 GERMAN_ARTICLE = re.compile(
     r"(?:^|(?<=[\s(„\"']))((?:[Dd](?:er|ie|as|en|em|es)|[KkMmDdSs]?[Ee]in(?:e|en|em|er|es)?|"
@@ -424,9 +424,9 @@ GERMAN_NOT_ADJECTIVE = {
 
 # The client's German spell names (the Forever client's, tests/Forever/fixtures/spell_client_names.lua): an
 # adjective-led name ("Entfesselter Zorn") straight after a preposition needs a noun first ("mit dem Talent {spell:N}").
-GERMAN_PREPOSITION = re.compile(r"\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um)\s+$", re.IGNORECASE)
+GERMAN_PREPOSITION = re.compile(r"\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um|in|an|auf|unter|über|während)\s+$", re.IGNORECASE)
 GERMAN_NAME_FIXTURE = os.path.join(ROOT, "tests", "Forever", "fixtures", "spell_client_names.lua")
-GERMAN_NOT_LEAD = {"der", "die", "das", "des", "dem", "den", "von", "vom", "zu", "zur", "im", "am", "und", "des"}
+GERMAN_NOT_LEAD = {"der", "die", "das", "des", "dem", "den", "von", "vom", "zu", "zur", "im", "am", "und"}
 _german_names = None
 
 

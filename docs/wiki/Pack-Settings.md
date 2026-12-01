@@ -74,7 +74,7 @@ spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 
 ## String tokens
 
-One resolver serves every Hekili string that names something the client owns. A token is `{kind:argument}` in an already translated string: `{spell:99}` and `{item:5}` become the client's icon and name, in every language. The settings page draws the icon; chat and the old options page show the plain name. A token the resolver does not know, or whose argument its kind cannot read, stays as written.
+One resolver serves every Hekili string that names something the client owns. A token is `{kind:argument}` in an already translated string: `{spell:99}` and `{item:5}` become the client's icon and name, in every language. The settings page draws the icon; chat shows the plain name. A token the resolver does not know, or whose argument its kind cannot read, stays as written.
 
 Core resolves with `Hekili:ResolveTokens(text)` (or `Hekili:ResolveTokens(text, "plain")` for names without icons), which returns the text and whether the client is still loading something. A new kind is one call, `Hekili:RegisterToken(kind, fn, plainFn)`: `fn(argument)` returns the markup, nil while the client has not loaded it, or false to leave the token as written; `plainFn` is the same without an icon (without it `fn` serves both). Registering a kind twice raises an error. The locale check (`python3 tools/locales.py --check`) requires a translation to keep every `{kind:argument}` token of its English text.
 
@@ -103,7 +103,7 @@ spec:RegisterSetting("assigned_curse", "elements", {
 
 ## Reading a setting
 
-Every setting's tooltip on the specialization's page ends with a dim line `In APL: settings.<key>`, the text a priority line reads it by; the page's Priority and Disable controls and the Potion have none, because a priority cannot read them.
+Every setting's tooltip on the specialization's page ends with a dim line `In APL: settings.<key>`, the text a priority line reads it by; the Potion has it too (`settings.potion`, nil until a potion is chosen). The page's Priority and Disable controls have none: they are the specialization's own options, not settings a priority line is written against.
 
 A priority line reads `settings.<key>`. A toggle reads as true or false, a number as the number, and a choice as its candidate key, compared with a quoted string. From the Warlock's generated priorities, shortened:
 

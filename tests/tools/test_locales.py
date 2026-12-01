@@ -225,6 +225,12 @@ class GermanAdjectiveNames(unittest.TestCase):
             "Mit {spell:1} wechselt Vergeltung beide",
             "Unter 2 Rängen von {spell:2} wird weiter",
             "nach {spell:1}",
+            "in {spell:1}",
+            "Auf {spell:2}",
+            "an {spell:1}",
+            "unter {spell:2}",
+            "über {spell:1}",
+            "während {spell:2}",
         ):
             self.assertTrue(locales.german_problems(text, self.NAMES), text)
 
