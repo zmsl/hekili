@@ -315,6 +315,8 @@ local function forget(s)
     end
 end
 
+lib.forget = forget
+
 -- Every bar of the source primes; its handles go unknown at once (forget) until they are live again.
 function lib.reprime(s)
     forget(s)
@@ -701,7 +703,7 @@ function lib.sync(s)
         end
         for e, n in pairs(s.ref) do
             if n > 0 and not s.bar[e] and needEdge(mode, e, M, g, cw) then
-                s.bar[e] = lib.allocBar(s, lib.curveFor(e))
+                s.bar[e] = lib.allocBar(s, (lib.kinds[s.kind].curve or lib.curveFor)(e)) -- a kind's own scale
             end
         end
         if M then
@@ -982,7 +984,7 @@ local function band(h)
         A = s.qv * g
         B = math.min(A + g - 1, M)
     end
-    local top = pts and M or 100
+    local top = pts and M or h.top or 100 -- h.top: a kind not in percent (cast seconds: math.huge)
     local lo, hi = 0, top
     if h.prec and (n or A) then
         if A then

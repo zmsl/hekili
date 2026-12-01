@@ -7,5 +7,6 @@
     <Script file="Cdm.lua"/>
     <Script file="Kinds\Aura.lua"/>
     <Script file="Kinds\Bool.lua"/>
+    <Script file="Kinds\Cast.lua"/>
     <Script file="SelfTest.lua"/>
 </Ui>

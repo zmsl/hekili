@@ -4,9 +4,9 @@
       "name": "LibHiddenValues",
       "repository": "https://github.com/zmsl/LibHiddenValues",
       "path": "src/LibHiddenValues",
-      "tag": "v0.11.0",
-      "sha": "838b2fba676274ad404b24a7b2c4ce3664ed93ca",
-      "digest": "sha256:a6a1297e184f7de1c29bdde652bb5e723625410d328b2ae8a42aa4fd2a3ba2da"
+      "tag": "v0.12.0",
+      "sha": "230bfa9a8a477b569239b48ce166f6e6795ebc4c",
+      "digest": "sha256:9f4ade127f6f0a1c084e886d8065a46d0ec400c4ad15c21dd7e311dc521916b9"
     },
     {
       "name": "LibTimeToDie",

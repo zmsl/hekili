@@ -53,6 +53,7 @@ end)
 | `power` | `unit`, `power` (`Enum.PowerType`, required), `edges`, `step`, `points`, `precision` | `player`: mana, energy, rage (rage: proven by a separate probe, the library's own run owed) |
 | `aura` | `unit`, `spell` or `cooldown`, `what`, `edges`, `max` | `player`, `target`: read from the Cooldown Manager; run in game on minor 7 (2026-11-21: the kind ready, target swaps and a cleared target right). The hooks on first use (minor 8) are not yet run there |
 | `bool` | `unit`, and `read` (a function) or `what = "interruptible"` | `target`: the converter read the target's secret `notInterruptible` on 8 of 8 casts (LHVProbe 0.10.0, under the lockdown). `player` and `nameplate1` to `nameplate40` are `unavailable, unproven` until their own run (below) |
+| `cast` | `unit`, `edges` (seconds) | `target`: the cast's duration object read through bars fired each remaining-time edge once, 0 misses (LHVProbe 0.11.0 route D, under the lockdown, a channel too). `player` and plates are `unavailable, unproven` (below) |
 
 A spec needs at least one of `edges`, `step`, `points` or `precision`.
 
@@ -338,6 +339,36 @@ local aggro = LHV:Watch("MyAddon", { kind = "bool", unit = "target", read = isMe
 | Unavailable | `api` when the converter is missing, raises on a plain boolean, or gives no two levels (checked again on the next `Watch` or `IsAvailable`; a pass is told to the callbacks on the next frame); `error` when it raises later on the ready-made read. Either way the other kinds carry on |
 | Not run in game | a shielded cast (the "not interruptible" bar firing), a channel, `INTERRUPTIBLE` / `NOT_INTERRUPTIBLE` (never seen), the read at a cast's end event, `player` and plate tokens |
 
+## Cast time left
+
+The seconds left of the target's cast or channel, as a band between your edges (`hi` is `math.huge` above the top
+edge); `nil` while unknown, and while the target casts nothing (`h:State()` `"gone"`). The band is the bars' firing
+state. On falls `hi` is never passed: after each crossing the time left is under `hi`. `lo` trails each crossing by
+the firing lag (a median 0.03 s in game, up to 0.22 s seen): until the firing, the time left is already under `lo`,
+and no margin is guaranteed. The first band after a start or pushback rests on every bar's rise firing at the prime
+(unmeasured in game): a lost or late one reads too low until the overdue check primes again, except in the bottom band
+(Lost firings, below).
+
+```lua
+-- A kick: due once the target's cast has under 0.25 s left (hi <= 0.25). nil: unknown or no cast.
+local cast = LHV:Watch("MyAddon", { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5 } },
+    function(h, lo, hi, dir, t)
+        MyAddon:SetCastLeft(lo, hi, dir, t)
+    end)
+```
+
+| Part | Reads |
+|---|---|
+| `edges` | seconds, each above 0.01 and finite (else `edges-out-of-range`; none `edges-required`); sorted, and edges under 0.05 s apart merged into the lower. One bar per edge, shared per unit: watches on one unit share one source (its bars are the union of their edges). `h:Domain()` is `nil, 0, math.huge` |
+| How | `UnitCastingDuration(unit)`, else `UnitChannelDuration(unit)`: the client's duration object (plain, holding secret values; measured) `:EvaluateRemainingDuration(curve)`, a Step curve per edge in seconds, into the edge's bar every frame the unit casts. Nothing is pushed while it casts nothing |
+| New cast, pushback | a cast's `START`, `CHANNEL_START` or `EMPOWER_START`, a pushback's `DELAYED`, `CHANNEL_UPDATE` or `EMPOWER_UPDATE`, and a frame whose read finds a cast after none, prime the bars again: unknown at once (`"priming"`), then a band once a bar fired after the live push. A cast under every edge at its start fires none and reads unknown for that cast; so does a client whose bars never fire after a prime. An event with a secret unit is ignored |
+| Cast end | at `STOP`, `CHANNEL_STOP`, `EMPOWER_STOP`, `INTERRUPTED` or `FAILED` the unit is read at once: no cast, the answer drops at the event (`"gone"`); else (a `FAILED` press while the cast goes on) it stands. A frame whose read finds no cast drops it too |
+| `unit` | `target`, the probed token; it primes again on `PLAYER_TARGET_CHANGED` (unknown at once). Every other token is `unavailable, unproven` until its own run |
+| Timing | a crossing is told as an edges watch: in the frame of its firing (one edge) or one frame later, `dir` `-1`, `t` the firing's frame. In game the firing came a median 0.025-0.031 s after the true moment (worst 0.22 s): at a `dir` `-1` call the time left is at most `hi` (the crossed edge), so the end is at most `t + hi` (about 0.03 s earlier, typically). The first band after a start or pushback (`dir` 0): the end is at most `t + hi` only if no rise firing was lost at the prime, and `t + lo` is no floor (`lo` trails). A `dir` `1` call (a rise with no pushback event) means the end moved later. `h:Latency()`: `HOLD + SETTLE + 3` frames from a start or pushback (measured 10 in the fake, firings up to two frames late) |
+| Lost firings | a band with `lo` above 0 and a finite `hi` whose `lo` crossing has not fired `SETTLE + 1` frames after it was due (`t + hi - lo`: the time left falls 1 s per s; frames, not seconds, so a long frame is not a loss) primes again (`desyncs`): a lost crossing, bars that stopped firing, or a too-low band after a lost rise read unknown within `SETTLE + 2` frames of the due time. Two bands have no due time. The top band (`hi` `math.huge`) needs the cast's length: bars that stop firing above the top edge keep it, on the "not ending" side. The bottom band (`0` to the lowest edge) ends with the cast's end event, not a firing: a prime whose rise firings all come later than its `SETTLE` window reads it for the rest of the cast, too low ("about to end"; in the fake, firings 5 frames late read it 1.77 s early). Bars that contradict each other prime again too; every new cast primes, so a loss never outlives its cast, and nothing is read with no cast |
+| Unavailable | `api` without `UnitCastingDuration` (or `C_CurveUtil`); `error` when the read raises (in the feed or at an end event) or the client gives a secret object: this kind only, the others carry on |
+| Not run in game | the bars' rise after a prime (the probe's bars rested above every edge), pushbacks, the library's unfiltered event registration, empowered casts, a secret duration object (never seen: the kind would turn off), the `player` and plate tokens |
+
 ## The self-test
 
 At login, and on `LHV:SelfTest()`, invisible bars are pushed known values for about 45 frames, and one more bar is
@@ -376,7 +407,9 @@ also models the Cooldown Manager (`W.cdm`, `W.aura`, `Fake.setAura`, `Fake.cdmLa
 auras arriving late after a swap: `W.cdm.lateSwap`): see the comment above its viewers. Plates:
 `Fake.plate(token, unitTable)` puts a unit on a nameplate token and fires `NAME_PLATE_UNIT_ADDED`, `Fake.plate(token,
 nil)` fires `NAME_PLATE_UNIT_REMOVED`; `UnitIsUnit` is true for two tokens of one unit table (`W.secretIsUnit` makes it
-a secret).
+a secret). Casts: `Fake.cast(token, notInterruptible, channel, seconds)` starts one (2.5 s by default) with its START event,
+`Fake.cast(token, nil)` ends it, `Fake.delay(token, seconds)` pushes it back; `UnitCastingDuration` /
+`UnitChannelDuration` give its duration object (`W.secretDuration` makes it a secret).
 
 ## Diagnostics
 
@@ -385,7 +418,7 @@ no slash command and shows no frame of its own. The calls below answer everythin
 
 | Call | Returns |
 |---|---|
-| `LHV:GetVersion()` | `major, minor` (`"LibHiddenValues-1.0", 11`) |
+| `LHV:GetVersion()` | `major, minor` (`"LibHiddenValues-1.0", 12`) |
 | `LHV:GetKinds()` | a fresh array, one `{ kind =, state =, reason = }` per kind of the major, in contract order (`health`, `power`, `cooldown` ... `aura` ... `meter`: the major's twelve); `state` and `reason` as `IsAvailable` |
 | `LHV:IsAvailable(kind, unit)` | `ok, state, reason` (`state` `"ready"`, `"pending"` or `"unavailable"`; `reason` nil unless unavailable). `unit` may be a whole spec: the aura kind then answers for its placement |
 | `LHV:OnCapability(owner, fn)` | nothing; `fn(kind, state, reason)` on each change, and `fn("aura", state, reason, h)` for each of the owner's aura handles whose answer changed |
