@@ -459,7 +459,7 @@ describe("the settings page controllers", function()
         assert.are.equal("|cffffd100Default:|r 50", bark.changed) -- the Default line alone
         assert.are.equal("|cffffd100Default:|r off\nIn APL: settings.behind", behind.footer)
         assert.is_nil(behind.changed) -- a stored value equal to the default is not a change
-        assert.are.equal("|cffffd100Default:|r Default", potion.footer)
+        assert.are.equal("|cffffd100Default:|r Default\nIn APL: settings.potion", potion.footer)
         assert.is_true(cards[2].changed)
         assert.is_false(cards[1].changed)
         st.set("barkskin_cat_health", 50)

@@ -105,6 +105,7 @@ function P.Collect(entries, ctx)
             order = ctx.potion.order,
             common = true,
             consumable = true,
+            apl = true, -- `settings.potion` resolves (the spec's profile); the header's Priority and Disable are not set here
         }
     end
     for _, e in ipairs(entries) do
@@ -131,7 +132,7 @@ function P.Collect(entries, ctx)
             list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
             order = kind == "choice" and o.sorting or nil,
             section = e.section,
-            apl = true, -- a registration: Engine.FillSettings gives it to `settings.<key>` (the potion and header controls are not)
+            apl = true, -- a registration: Engine.FillSettings gives it to `settings.<key>`
             advanced = e.advanced or nil,
             common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)
             -- shortcut: the shared content's settings are the consumables (Healthstone, Healing Potion); a shared
