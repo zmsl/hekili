@@ -169,6 +169,7 @@ function M.new()
         exists = { player = true, target = true },
         casting = nil, -- { startMS, endMS } for UnitCastingInfo("player")
         channel = nil,
+        targetCast = nil, -- { bar = castBarID, channel = bool }: the target's cast or channel (name secret, bar plain)
         speed = { 2.6, nil },
         meleeHaste = 0,
         spellHaste = 0,
@@ -423,15 +424,29 @@ function M.new()
         end
         return true, t.name, t.start, t.duration, t.icon, 1, t.spell
     end
-    function api.UnitCastingInfo()
+    function api.UnitCastingInfo(unit)
         local c = ctl.casting
+        if unit == "target" then
+            c = ctl.targetCast
+            if not c or c.channel then
+                return nil
+            end
+            return SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, c.bar
+        end
         if not c then
             return nil
         end
         return "Cast", "", 0, c[1], c[2]
     end
-    function api.UnitChannelInfo()
+    function api.UnitChannelInfo(unit)
         local c = ctl.channel
+        if unit == "target" then
+            c = ctl.targetCast
+            if not c or not c.channel then
+                return nil
+            end
+            return SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, SECRET, c.bar
+        end
         if not c then
             return nil
         end

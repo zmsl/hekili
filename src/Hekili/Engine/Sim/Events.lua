@@ -1135,7 +1135,7 @@ end )
 
 
 -- The target's other cast facts: no player handler reads these (Game/Events/Rows.lua has the player's interrupt).
-for _, e in ipairs( { "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" } ) do
+for _, e in ipairs( { "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" } ) do
     RegisterUnitEvent( e, "target", nil, targetCast )
 end
 

@@ -120,6 +120,30 @@ describe("the Driver's update rate", function()
             assert.are.equal(0, rate(1))
         end)
 
+        -- (INT-1 review I2) the library's interruptibility answer comes a few frames after the cast's START, whose
+        -- forced update ran before it: while the facade shows a target cast the rest is the 0.2 s combat wait
+        it("a target cast keeps the 0.2 s wait in combat until it ends", function()
+            local VI = H.ns.VirtualStateInternal
+            local function fold()
+                VI.Sources.Flush() -- Update is a counter here: nothing drains, so the cast is folded by hand
+                VI.Fold(H.ctl.now, false)
+            end
+            H.ctl.friendly.target = nil
+            H.ctl.combat = true
+            local slow = rest()
+            assert.is_true(slow > 1.8 and slow <= 2, "in combat: " .. slow)
+            H.Fire("UNIT_SPELLCAST_START", "target", SECRET, SECRET, 77)
+            fold()
+            rate(0.5)
+            local fast = rate(5)
+            assert.is_true(fast > 4.5 and fast <= 5, "with a target cast: " .. fast)
+            H.Fire("UNIT_SPELLCAST_STOP", "target", SECRET, SECRET, 77)
+            fold()
+            rate(1)
+            local after = rate(10)
+            assert.is_true(after > 1.8 and after <= 2, "after its end: " .. after)
+        end)
+
         it("entering combat wakes it within the 0.2 s wait", function()
             rest()
             f.refreshTimer = 0

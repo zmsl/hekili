@@ -73,6 +73,7 @@ describe("the target's cast events", function()
         "UNIT_SPELLCAST_STOP",
         "UNIT_SPELLCAST_CHANNEL_STOP",
         "UNIT_SPELLCAST_INTERRUPTED",
+        "UNIT_SPELLCAST_FAILED",
         "UNIT_SPELLCAST_SUCCEEDED",
         "UNIT_SPELLCAST_INTERRUPTIBLE",
         "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",

@@ -69,7 +69,11 @@ end
 
 -- The unforced wait after an update (perf 2.4). With nothing to fight it stretches to 1.5 s; a force (a target change,
 -- a cast, combat) still gets the 0.2 s wait, and the update it brings reads this again. A secret answer counts as hostile.
+-- (INT-1 review I2) A target cast keeps the 0.2 s wait: its interruptibility answer comes frames after its START.
 local function restRate()
+    if Facade.UnitCastingInfo("target") or Facade.UnitChannelInfo("target") then
+        return ns.UPDATE_INTERVAL
+    end
     if not InCombatLockdown() then
         local hostile = UnitCanAttack("player", "target")
         if not issecretvalue(hostile) and not hostile then
