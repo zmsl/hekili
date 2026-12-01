@@ -74,10 +74,10 @@ I.boolLogged = -1
 -- the Interrupt Timing its edges hold, the last dir its sink told, and the end's bounds last logged (lo > hi: unknown).
 local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0, 0
 -- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game. Past the five fixed
--- ones: the player's standard GCD + the timing when the class has a kick on the GCD (L2115; def.providers.interruptGcds),
--- castGcds the GCDs watched and castDue the largest threshold (a first band with hi at or under it is due)
+-- ones: the player's standard GCD + the timing when the class has a kick on the GCD (L2115; def.providers.interruptGcd),
+-- castGcd the GCD watched (0: none) and castDue the larger threshold (a first band with hi at or under it is due)
 local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
-local castGcds, castDue = {}, 0
+local castGcd, castDue = 0, 0
 local castLo, castHi = 1, 0
 local function castSink(_, _, _, dir)
     castDir = dir
@@ -87,24 +87,14 @@ local function timing()
     local v = I.def.providers and I.def.providers.interruptTiming
     return type(v) == "number" and v > 0.01 and v < math.huge and v or 0.25
 end
-local NO_GCDS = {}
--- The GCDs the core passes for the kicks' thresholds (seconds: the standard GCD, or none: an empty list).
-local function gcds()
-    local v = I.def.providers and I.def.providers.interruptGcds
-    return type(v) == "table" and v or NO_GCDS
+-- The GCD the core passes for the kicks' thresholds (seconds: the standard GCD; 0: no kick on the GCD).
+local function gcdLead()
+    local v = I.def.providers and I.def.providers.interruptGcd
+    return type(v) == "number" and v > 0 and v < math.huge and v or 0
 end
--- Whether the watch's edges are this timing's and these GCDs' (a new one is watched again out of combat). No allocation.
+-- Whether the watch's edges are this timing's and this GCD's (a new one is watched again out of combat).
 local function castEdgesHeld()
-    local g = gcds()
-    if castEdge ~= timing() or #g ~= #castGcds then
-        return false
-    end
-    for i = 1, #g do
-        if g[i] ~= castGcds[i] then
-            return false
-        end
-    end
-    return true
+    return castEdge == timing() and castGcd == gcdLead()
 end
 local want = {} -- the list being resolved (never a def.bandPoints table: those are the stored sources)
 -- By channel: the library's stamp of the last live band, its low and high end (the family's units), whether the last
@@ -262,12 +252,9 @@ local function ensure(api)
         if state ~= "unavailable" then
             castEdge = timing()
             CAST.edges[1] = castEdge -- the library copies and sorts them
-            local g, e = gcds(), CAST.edges
-            castDue = castEdge
-            for i = 1, math.max(#g, #castGcds) do
-                castGcds[i], e[5 + i] = g[i], g[i] and castEdge + g[i]
-                castDue = math.max(castDue, e[5 + i] or 0)
-            end
+            castGcd = gcdLead()
+            CAST.edges[6] = castGcd > 0 and castEdge + castGcd or nil
+            castDue = castEdge + castGcd
             local h = LHV:Watch(OWNER, CAST, castSink)
             if h and select(2, h:State()) ~= "unproven" then
                 castH, castPaused, castDir = h, false, 0

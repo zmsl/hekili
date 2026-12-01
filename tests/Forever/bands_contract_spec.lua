@@ -361,7 +361,7 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         -- [1.75, 3) crosses it at 0.75 s, giving the end there (no edge: the floor now + 1.5 short of it until 1 s)
         it("an interrupt's GCD + the timing is an edge: a 2.5 s cast's end from the 1.75 s crossing on", function()
             boot()
-            def.providers.interruptGcds = { 1.5 }
+            def.providers.interruptGcd = 1.5
             live()
             Fake.cast("target", false, nil, 2.5)
             local s = sync()
@@ -381,7 +381,7 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             local tm, early = c[1], c[2]
             it("Pummel's threshold through the prime of a 5 s cast, timing " .. tm, function()
                 boot()
-                def.providers.interruptGcds, def.providers.interruptTiming = { 1.5 }, tm
+                def.providers.interruptGcd, def.providers.interruptTiming = 1.5, tm
                 live()
                 Fake.cast("target", false, nil, 5)
                 local s = sync()
