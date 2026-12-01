@@ -428,3 +428,54 @@ describe("a separate display with no line in the active priority", function()
         assert.is_true((cycles(5).Interrupts or 0) > 0)
     end)
 end)
+
+-- (L2113 F1, CPU) the Feral and Guardian kick lines come wrapped by their import (tools/make_pack.lua:
+-- `(target.casting)&!buff.<form>.up`): still cast-guarded, so neither pack walks Interrupts with no target cast
+describe("the Druid packs' imported kick lines", function()
+    local dlw = require("Forever.helpers.druid_loop_world")
+    for _, name in ipairs({ "Feral", "Guardian" }) do
+        it(name .. ": Interrupts is not walked with no target cast", function()
+            local C = dlw[name]
+            local H = headless.new({ character = C.character(), pack = C.PACK })
+            assert.are.same({}, H.loadErrors)
+            local walked = 0
+            local S = H.Hekili.State
+            local reset = S.reset
+            S.reset = function(dispName, ...)
+                if dispName == "Interrupts" then
+                    walked = walked + 1
+                end
+                return reset(dispName, ...)
+            end
+            H.ctl.inRange.target = true
+            H.Fire("PLAYER_TARGET_CHANGED")
+            for _ = 1, 5 do
+                assert(headless.cycle(H, H.ctl.now + 0.2))
+            end
+            assert.are.equal(0, walked)
+        end)
+    end
+
+    -- the detector (Engine/Sim/AplThresholds.lua) on its own: a group holding the bare term guards its line when the
+    -- rest is `&...` with no top-level `|`; the health guard shares it
+    it("reads the bare term inside a group as the guard", function()
+        local core = {}
+        assert(loadfile("src/Hekili/Engine/Sim/AplThresholds.lua"))("Hekili", core)
+        for s, want in pairs({
+            ["target.casting"] = true,
+            ["(target.casting)"] = true,
+            ["(target.casting)&!buff.bear_form.up"] = true,
+            ["((target.casting))&!buff.cat_form.up"] = true,
+            ["(target.casting&x)&!buff.bear_form.up"] = true,
+            ["(target.casting)|x"] = false,
+            ["(target.casting|x)&y"] = false,
+            ["(target.casting)&x|y"] = false,
+            ["x&(target.casting)"] = false,
+        }) do
+            assert.are.equal(want, core.CastGuarded(s), s)
+        end
+        assert.is_true(core.HealthGuarded("(health.known)&health.pct<50"))
+        assert.is_false(core.HealthGuarded("(health.known)|health.pct<50"))
+        assert.is_true(core.HealthGuarded("health.known&health.pct<50"))
+    end)
+end)

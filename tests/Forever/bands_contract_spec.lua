@@ -295,6 +295,134 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         assert.are.same({}, Fake.errors)
     end)
 
+    -- (L2113 m1) a swap onto a target already casting something shielded: the old target's yes never reaches the new
+    -- cast (the library primes at the target change and reads the new cast's answer)
+    it("the real library's bool kind: a swap onto a mid-cast shielded target never reads interruptible", function()
+        boot()
+        live()
+        Fake.cast("target", false, nil, 5)
+        sync()
+        ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+        frames(12)
+        assert.are.equal(1, select(4, VS.TargetCastFacts()))
+        W.unit.target = { health = 0.5, cast = { notInterruptible = true, start = libTime() - 1, dur = 3 } }
+        Fake.event("PLAYER_TARGET_CHANGED")
+        ctl.targetCast, ctl.guid.target = { bar = 55 }, "Creature-2"
+        sync()
+        ctl.Fire("PLAYER_TARGET_CHANGED")
+        local read = {}
+        for i = 1, 15 do
+            frames(1)
+            read[i] = select(4, VS.TargetCastFacts()) or "none"
+            assert.are_not.equal(1, read[i], table.concat(read, " "))
+        end
+        local ch, bar, _, int = VS.TargetCastFacts()
+        assert.are.same({ false, 55, 0 }, { ch, bar, int })
+        assert.are.same({}, Fake.errors)
+    end)
+
+    -- (INT-2, L2110) the vendored library's cast kind (minor 12) gives the facade's target cast end: start + 2 s (the
+    -- guess) until a crossing, then t + hi (the crossed edge); a pushback primes again (the old end a floor), then the
+    -- later end
+    describe("the real library's cast kind", function()
+        -- the facade's target cast end in seconds (nil: no cast)
+        local function ends()
+            local e = select(5, Facade.UnitCastingInfo("target"))
+            return e and e / 1000
+        end
+        -- a cast of `len` s on the target, interruptible, with both clients' START; returns its start (record: boot's)
+        local function start(len, record)
+            boot(record)
+            live()
+            assert.is_true((LHV:IsAvailable("cast", "target")))
+            Fake.cast("target", false, nil, len)
+            local s = sync()
+            ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            return s
+        end
+
+        it("a 3 s cast: the guess, then the end about t + 1.5 from the 1.5 s crossing on", function()
+            local s = start(3)
+            frames(30)
+            assert.are.near(s + 2, ends(), 0.05) -- [1.5, 3): its floor now + 1.5 meets the guess
+            frames(66) -- 1.6 s in: past the 1.5 s crossing
+            assert.are.near(s + 3, ends(), 0.05)
+            -- (INT-2 m3) the snapshot names the cast watch: state, edge, the last dir and the logged end's bounds from now
+            local lo, hi = VS.Snapshot()
+                :match("band target cast state=live reason=nil edge=0.25 dir=%-1 end=([%d.]+)%-([%d.]+)")
+            assert.are.near(1.4, tonumber(lo), 0.05)
+            assert.are.near(1.4, tonumber(hi), 0.05)
+            frames(60) -- 2.6 s in
+            assert.are.near(s + 3, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
+        end)
+
+        it("a 1.5 s cast: the end about s + 1.5 from the 1 s crossing on", function()
+            local s = start(1.5)
+            frames(20)
+            assert.are.near(s + 2, ends(), 1e-6)
+            frames(20) -- 0.67 s in: past the 1 s crossing
+            assert.are.near(s + 1.5, ends(), 0.05)
+        end)
+
+        -- (INT-2 I2) a pushback moves the end later: while the bars prime the known end stays a floor, never the guess
+        it("a pushback: the known end holds as a floor while the bars prime, then the later end", function()
+            local s = start(3)
+            frames(126) -- 2.1 s in: past the 1 s crossing
+            assert.are.near(s + 3, ends(), 0.05)
+            Fake.delay("target", 1)
+            for i = 1, 12 do
+                frames(1)
+                assert.is_true(ends() >= s + 3 - 0.05, "frame " .. i .. ": " .. ends() - s)
+            end
+            frames(30) -- 2.7 s in, 1.3 s left: past the new 1.5 s crossing
+            assert.are.near(s + 4, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
+        end)
+
+        -- (INT-2 I1) above the top edge the floor is the poll time + 3: the end never comes nearer than the band; the
+        -- 3 s crossing gives the end
+        it("a 5 s cast: the end never within 0.25 s of now before its last 0.25 s", function()
+            local s = start(5)
+            for i = 1, 280 do -- to 4.67 s in
+                frames(1)
+                assert.is_true(ends() - libTime() > 0.25, "frame " .. i .. ": " .. ends() - libTime())
+                if i == 130 then -- 2.17 s in: past the 3 s crossing, the end t + hi
+                    assert.are.near(s + 5, ends(), 0.05)
+                end
+            end
+            assert.are.near(s + 5, ends(), 0.05)
+            assert.are.same({}, Fake.errors)
+        end)
+
+        -- (INT-2 I1) the moving floor logs a Left at each poll in the top band: still no allocation as the clock moves
+        it("allocates nothing over 1000 drains in the top band, the clock moving", function()
+            start(8, false)
+            frames(30)
+            local t = sync()
+            local e0 = ends()
+            local bytes = alloc.bytes(function()
+                t = t + 0.001
+                ctl.now = t
+                VS.Drain(t)
+                assert(ends())
+            end, 1000)
+            assert.are.equal(0, bytes)
+            assert.are.near(t + 3, ends(), 0.25) -- the floor moved with the polls (now + 3, polls 0.2 s apart)
+            assert.is_true(ends() > e0 + 0.75)
+        end)
+
+        it("allocates nothing over 1000 drains with the cast band live", function()
+            start(3, false)
+            frames(100)
+            local bytes = alloc.bytes(function()
+                VS.Drain(sync())
+                assert(ends())
+            end, 1000)
+            assert.are.equal(0, bytes)
+        end)
+    end)
+
     it("a target change: one unknown, nothing while it primes, then the new band stamped at the prime's end", function()
         boot()
         live()

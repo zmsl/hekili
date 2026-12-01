@@ -7113,6 +7113,7 @@ do
 
         else
             toggle[ option ] = val
+            if option == 'castRemainingThreshold' then self:ProvidersChanged() end -- the cast band's edge (L2110)
 
         end
 

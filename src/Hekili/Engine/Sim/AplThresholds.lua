@@ -195,7 +195,9 @@ end
 
 local TERM = "health.known&"
 
--- Whether `term` (a term and its `&`) guards all of `s`: first, the rest one group or free of a top-level `|`.
+-- Whether `term` (a term and its `&`) guards all of `s`: first, the rest one group or free of a top-level `|`; or a
+-- group holding the term alone or guarded so, the rest `&...` free of a top-level `|` (the Feral/Guardian import's
+-- `(target.casting)&!buff.<form>.up`, tools/make_pack.lua).
 local function guarded(s, term)
     term = term or TERM
     if s:sub(1, #term) == term then
@@ -205,7 +207,10 @@ local function guarded(s, term)
     if s:sub(1, 1) == "(" then
         local j = closing(s, 1)
         local tail = j and s:sub(j + 1) or ""
-        return j ~= nil and guarded(s:sub(2, j - 1), term) and (tail == "" or tail:sub(1, 1) == "&" and not topOr(tail))
+        local inner = j and s:sub(2, j - 1)
+        return j ~= nil
+            and (inner == term:sub(1, -2) or guarded(inner, term))
+            and (tail == "" or tail:sub(1, 1) == "&" and not topOr(tail))
     end
     return false
 end

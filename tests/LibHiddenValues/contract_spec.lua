@@ -175,7 +175,6 @@ describe("LibHiddenValues contract", function()
         for _, k in ipairs({
             "cooldown",
             "charges",
-            "cast",
             "totem",
             "loc",
             "threat",
@@ -186,6 +185,7 @@ describe("LibHiddenValues contract", function()
         end
         assert.are.same({ true, "ready" }, av("aura"))
         assert.are.same({ true, "ready" }, av("bool", "target"))
+        assert.are.same({ true, "ready" }, av("cast", "target"))
         assert.are.same({ false, "unavailable", "unproven" }, av("aura", "focus"))
         assert.are.same({ false, "unavailable", "unknown-kind" }, av("bogus"))
     end)

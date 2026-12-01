@@ -55,7 +55,7 @@ VS.Obs = {
     ItemCooldown = 32, -- a: ability index (an `item` one); b: its item's ready time from a plain item cooldown read (0
     -- ready), staged on a change (Sources/Spellbook.lua); Families/Casts.lua sets the believed ready time to it
     Range = 33, -- reserved
-    TargetCast = 34, -- a: TargetCastOf; b: castBarID; c: interruptible 1 / 0 / -1 unknown
+    TargetCast = 34, -- a: TargetCastOf; b: castBarID; c: interruptible 1 / 0 / -1 unknown (Left: b, c the end's bounds)
     TargetDamage = 35, -- b: a WOUND amount the target took (UNIT_COMBAT, plain); VirtualState's own, past TDF's range
     PlayerHit = 36, -- a: I.HitKind; b: the amount (0: none, -1: a wound's secret amount); c: the attacker's level
     TargetRange = 37, -- a: the target's least distance in yards; b: its greatest (math.huge: no bound), the range poll's
@@ -119,8 +119,10 @@ function I.Fact()
     I.facts = I.facts + 1
 end
 
---- What a `TargetCast` observation reports (its `a`): TDF's Enum.TargetCastOf integers.
-I.TargetCastOf = { Start = 1, ChannelStart = 2, End = 3, Interrupted = 4, Kickable = 5 }
+--- What a `TargetCast` observation reports (its `a`): TDF's Enum.TargetCastOf integers. Left (VirtualState's own,
+--- L2110): the bounds of the cast's end from its time left (Sources/Bands.lua), b the floor and c the ceiling (GetTime;
+--- c math.huge: no ceiling; b > c unknown).
+I.TargetCastOf = { Start = 1, ChannelStart = 2, End = 3, Interrupted = 4, Kickable = 5, Left = 6 }
 
 -- Constants (spec §6), TDF's values (src/TacoDogForever/Model/Belief.lua:39-72; Belief/Resources.lua:26;
 -- Belief/Swing.lua:46).

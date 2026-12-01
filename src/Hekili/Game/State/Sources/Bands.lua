@@ -26,7 +26,14 @@
 -- library's aura kind (`what = "stacks"`, edge 1 added: the absent band is then [0, 1)) on the first of its IDs the
 -- Cooldown Manager names, made out of combat and listed again when def.bandGen brings another edge set; poll 1.6 logs
 -- a live band as Obs.Band on channel I.STACK_BAND - j in whole stacks (Families/Auras.lua applies it). In their own
--- arrays: the health and power loops, and the harness's I.bandLive walk, never see them.
+-- arrays: the health and power loops, and the harness's I.bandLive walk, never see them. The target cast's seconds left
+-- (INT-2, L2110; the cast kind, minor 12): one watch with edges { the Interrupt Timing, 0.5, 1, 1.5, 3 }
+-- (def.providers.interruptTiming; a new one is watched again out of combat), its sink keeping only the last `dir`; poll
+-- 1.6 logs the end's bounds as a TargetCast Left (Families/TargetCast.lua): after a crossing (dir -1) the end is t + hi;
+-- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
+-- the timing (the kick is due);
+-- unknown, priming, gone or no cast kind (minor 11, the library off) unknown: the guess stands, except that a
+-- mid-cast re-prime keeps the known end as a floor (TargetCast.lua).
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
@@ -63,6 +70,20 @@ local percent = {} -- by watch k: the power's percent handle (max-unknown)
 local boolH, boolRefused, boolPaused = false, false, false
 local BOOL = { kind = "bool", unit = "target", what = "interruptible" }
 I.boolLogged = -1
+-- The target cast's seconds left: its handle (false: none), refused (until the next build or combat's end), paused,
+-- the Interrupt Timing its edges hold, the last dir its sink told, and the end's bounds last logged (lo > hi: unknown).
+local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0, 0
+-- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game
+local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
+local castLo, castHi = 1, 0
+local function castSink(_, _, _, dir)
+    castDir = dir
+end
+-- The Interrupt Timing the core passes (seconds), 0.25 by default.
+local function timing()
+    local v = I.def.providers and I.def.providers.interruptTiming
+    return type(v) == "number" and v > 0.01 and v < math.huge and v or 0.25
+end
 local want = {} -- the list being resolved (never a def.bandPoints table: those are the stored sources)
 -- By channel: the library's stamp of the last live band, its low and high end (the family's units), whether the last
 -- poll logged a band, and how many settles found the belief's value outside it.
@@ -214,6 +235,22 @@ local function ensure(api)
             end
         end
     end
+    if not castH and not castRefused then
+        local _, state = LHV:IsAvailable(CAST.kind, CAST.unit)
+        if state ~= "unavailable" then
+            castEdge = timing()
+            CAST.edges[1] = castEdge -- the library copies and sorts them
+            local h = LHV:Watch(OWNER, CAST, castSink)
+            if h and select(2, h:State()) ~= "unproven" then
+                castH, castPaused, castDir = h, false, 0
+            else
+                castRefused = true
+                if h then
+                    h:Release()
+                end
+            end
+        end
+    end
 end
 
 -- Logs the target cast's interruptibility `c` (1, 0, -1) as Kickable when it differs from the last logged. No allocation.
@@ -221,6 +258,14 @@ local function logBool(t, c)
     if c ~= I.boolLogged then
         I.boolLogged = c
         Direct(Obs.TargetCast, t, I.TargetCastOf.Kickable, 0, c)
+    end
+end
+
+-- Logs the target cast end's bounds `lo`, `hi` (lo > hi: unknown) as Left when they differ from the last logged.
+local function logCast(t, lo, hi)
+    if lo ~= castLo or hi ~= castHi then
+        castLo, castHi = lo, hi
+        Direct(Obs.TargetCast, t, I.TargetCastOf.Left, lo, hi)
     end
 end
 
@@ -315,6 +360,8 @@ local function off(t)
     if I.boolLogged ~= -1 then
         logBool(t, -1)
     end
+    castH, castRefused, castPaused = false, false, false
+    logCast(t, 1, 0)
     for k = 1, n do
         local ch = chan[k]
         handle[k], refused[k], paused[k], I.bandOK[ch] = false, false, false, false
@@ -352,6 +399,7 @@ I.OnBuild(function(def, now)
     end
     I.auraKnown = false
     boolH, boolRefused, boolPaused, I.boolLogged = false, false, false, -1 -- the build cleared the log
+    castH, castRefused, castPaused, castLo, castHi = false, false, false, 1, 0
     n, sn, sGen = 0, 0, false -- the stack watches listed again from this def (the log and their bands are cleared)
     local function add(ch, s, pt)
         n = n + 1
@@ -398,6 +446,11 @@ S.Poll(1.6, function(api, t)
     end
     if not I.inCombat then
         toPercent()
+        if castH and castEdge ~= timing() then -- a new Interrupt Timing: its edge is watched again (edges fixed at Watch)
+            castH:Release()
+            castH = false
+            logCast(t, 1, 0)
+        end
         ensure(api)
         if LHV then
             retry(t)
@@ -473,6 +526,28 @@ S.Poll(1.6, function(api, t)
         end
         logBool(t, c)
     end
+    -- the target cast's end from its seconds left while live, else unknown
+    if castH then
+        if castPaused then
+            castH:SetPaused(false) -- a resumed watch primes again
+            castPaused = false
+        end
+        local lo, hi, bt
+        if castH:State() == "live" then
+            lo, hi, bt = castH:Get()
+        end
+        if not lo then
+            logCast(t, 1, 0)
+        elseif castDir == -1 and hi < math.huge then
+            logCast(t, bt + hi, bt + hi) -- a crossing: the end within the firing lag
+        else
+            -- while [lo, hi) is live at least lo is left now (less the firing lag), so the floor moves with the poll
+            -- (I1, owner accepted 2026-12-01): a long cast's kick is never due before the band says so; the trade, a
+            -- top band whose bars stop firing withholds the kick for that cast (to its end event or the cap)
+            local c = hi <= castEdge and bt + hi or math.huge
+            logCast(t, math.min(t + lo, c), c)
+        end
+    end
     -- the stack watches: a live band in whole stacks (hi exclusive at a cut above lo; the top `max` closed)
     for i = 1, sn do
         local h, lo, hi, bt = sHandle[i], nil, nil, nil
@@ -529,6 +604,10 @@ function I.BandsIdle(now)
         boolH:SetPaused(true)
         boolPaused = true
     end
+    if castH and not castPaused then
+        castH:SetPaused(true)
+        castPaused = true
+    end
 end
 
 S.On("UNIT_DISPLAYPOWER", "player", function(api, t, unit)
@@ -549,7 +628,7 @@ S.On("PLAYER_REGEN_ENABLED", nil, function(api, t)
     for i = 1, sn do
         sRefused[i] = false
     end
-    boolRefused = false
+    boolRefused, castRefused = false, false
 end)
 
 S.On("PLAYER_ENTERING_WORLD", nil, function(api, t)
@@ -641,6 +720,20 @@ I.OnSnapshot(function(out, now)
             tostring(sLive[i] and I.bandHi[ch] or "?")
         )
     end
+    local state, reason = "none", castRefused and "refused" or nil
+    if castH then
+        state, reason = castH:State()
+    end
+    -- the target cast's watch: the last dir and the end's bounds last logged, in seconds from now (? unknown)
+    out[#out + 1] = string.format(
+        "band target cast state=%s reason=%s edge=%s dir=%s end=%s-%s",
+        tostring(state),
+        tostring(reason),
+        tostring(castEdge),
+        tostring(castDir),
+        castLo <= castHi and string.format("%.2f", castLo - now) or "?",
+        castLo > castHi and "?" or castHi == math.huge and "inf" or string.format("%.2f", castHi - now)
+    )
     local bars, usFrame, usPeak, _, _, desyncs, _, splits = LHV:GetStats()
     out[#out + 1] = string.format(
         "bands stats bars=%s us/frame=%s peak=%s desyncs=%s splits=%s",

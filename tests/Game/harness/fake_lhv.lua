@@ -46,7 +46,7 @@
 -- across a retarget is not); upgrade if a consumer's gate turns on that case. Sinks are kept, never called
 -- (the belief polls in Drain, decision 15). A point-precision spec is not read (Hekili never asks for one, decision
 -- 6). No aura kind (unproven here), no bar pool: GetStats counts
--- watches only. GetVersion answers minor 11 (LibTimeToDie minor 5 needs it; its Get is nil from a retarget or a gone
+-- watches only. GetVersion answers minor 12 (LibTimeToDie minor 5 needs it; its Get is nil from a retarget or a gone
 -- unit on, as this fake's always was: Get answers only while State is live); GetSelfTest reads the capability (pending nil, a "selftest" loss false,
 -- else true) and SelfTest calls back at once. `o.history`: every push kept per source, lib:TruthAt(kind, unit, power,
 -- t) the last at or before t (the bands arms' containment, loop.bandCheck). The bands-drop arm's capability loss is
@@ -82,8 +82,13 @@ M.ERR = {
     EDGE_LIMIT = "edge-limit",
 }
 -- The kinds of the major (README, GetKinds) and the units and powers proven for the two this fake models.
-local KNOWN = { health = true, power = true, aura = true, cooldown = true, meter = true, bool = true }
-local UNITS = { health = { player = true, target = true }, power = { player = true }, bool = { target = true } }
+local KNOWN = { health = true, power = true, aura = true, cooldown = true, meter = true, bool = true, cast = true }
+local UNITS = {
+    health = { player = true, target = true },
+    power = { player = true },
+    bool = { target = true },
+    cast = { target = true },
+}
 for i = 1, 40 do -- minor 10: nameplate health (the ttd arm's plates, observer.lua `plateBands`)
     UNITS.health["nameplate" .. i] = true
 end
@@ -149,6 +154,12 @@ function M.new(o)
     --- The bool kind's answer for `unit` (1 true, 0 false, nil no value).
     function lib:SetBool(unit, v)
         lib.bools[unit] = v
+    end
+    lib.casts = {} -- (minor 12) by unit: the cast's true end (GetTime) and when its prime ends (nil: no cast)
+    --- The cast kind's truth for `unit`: its cast ends at `endT` (nil: none). A call while one runs is a pushback or a new
+    --- cast: the watch primes again (R.prime frames), as the real library does at START or DELAYED.
+    function lib:SetCast(unit, endT)
+        lib.casts[unit] = endT and { e = endT, from = now() + (R.prime + 1) * R.frame } or nil
     end
     local cap, capWhy = "ready", nil
     local kcap, kwhy = {}, {} -- [kind] = one kind's own loss (SetAvailable's `kind`), under the global one
@@ -382,6 +393,23 @@ function M.new(o)
             lib.handles[#lib.handles + 1] = h
             return h
         end
+        -- (minor 12, INT-2) the target cast's seconds left: lib:SetCast's truth as a band between the watch's edges, unknown
+        -- while it primes (R.prime frames); the sink told each change read (lo nil: unknown) with the real library's dir.
+        -- shortcut: no firing lag, no lost firing, no rise (a pushback is a SetCast), no low band at a prime: upgrade if
+        -- a consumer's test turns on one.
+        if kind == "cast" then
+            local e = {}
+            for i, v in ipairs(spec.edges or {}) do
+                e[i] = v
+            end
+            sort(e)
+            h.cast, h.edges = spec.unit, e
+            if spec.unit ~= "target" then
+                h.unproven = "unproven"
+            end
+            lib.handles[#lib.handles + 1] = h
+            return h
+        end
         if kind == "aura" and o.auras and spec.unit == "player" and spec.what == "stacks" then
             local cut = {}
             for i, e in ipairs(spec.edges or {}) do
@@ -570,7 +598,7 @@ function M.new(o)
 
     -- The major and the minor this fake follows (README, Diagnostics).
     function lib:GetVersion()
-        return "LibHiddenValues-1.0", 11
+        return "LibHiddenValues-1.0", 12
     end
 
     -- The self-test as the capability says it: nil pending, false a failed self-test, else true; never running. No bar
@@ -630,9 +658,60 @@ function M.new(o)
         return 0, h.from + lag
     end
 
+    -- The band of `left` s between `edges` (lo, hi; hi math.huge above the top edge). No allocation.
+    local function castCut(edges, left)
+        local lo = 0
+        for i = 1, #edges do
+            if left < edges[i] then
+                return lo, edges[i]
+            end
+            lo = edges[i]
+        end
+        return lo, math.huge
+    end
+
+    -- A cast handle's band now (lo, hi, t; nil while it primes or no cast), the sink told when it changed: dir -1 and t
+    -- the crossing below the prime's band (the falls fire whether or not anyone read between), else dir 0 at the
+    -- prime's end. No allocation.
+    local function castBand(h)
+        local c, t = lib.casts[h.cast], now()
+        local lo, hi, at, dir = nil, nil, nil, 0
+        if c and not h.paused and t + EPS >= c.from then
+            lo, hi = castCut(h.edges, c.e - t)
+            local _, hi0 = castCut(h.edges, c.e - c.from)
+            if hi < hi0 then
+                dir, at = -1, c.e - hi
+            else
+                at = c.from
+            end
+        end
+        if lo == h.lo and hi == h.hi and (not c or h.from == c.from) then
+            return h.lo, h.hi, h.t
+        end
+        h.lo, h.hi, h.t, h.from = lo, hi, at, c and c.from
+        if h.sink then
+            h.sink(h, lo, hi, dir, at or t, lo and M.BAND or M.UNKNOWN)
+        end
+        return lo, hi, at
+    end
+
     function H:State()
         if self.released then
             return "released"
+        end
+        if self.cast then
+            local state, why = capOf("cast")
+            if self.unproven or state ~= "ready" then
+                return self.unproven and "unavailable" or state, self.unproven or why
+            end
+            if self.paused then
+                return "paused"
+            end
+            if not lib.casts[self.cast] then
+                castBand(self)
+                return "gone"
+            end
+            return castBand(self) and "live" or "priming"
         end
         if self.bool then
             local state, why = capOf("bool")
@@ -676,6 +755,13 @@ function M.new(o)
     -- lo, hi, t, q; nil, nil, nil, UNKNOWN unless live, or the band at the pause while paused (as the real library's
     -- handle keeps its last band: only State says paused). Allocates nothing.
     function H:Get()
+        if self.cast then
+            if self:State() ~= "live" then
+                return nil, nil, nil, M.UNKNOWN
+            end
+            local lo, hi, t = castBand(self)
+            return lo, hi, t, M.BAND
+        end
         if self.bool then
             local v = self:State() == "live" and lib.bools[self.bool] or nil
             return v, v, v and now() or nil, v and M.EXACT or M.UNKNOWN
@@ -789,6 +875,14 @@ function M.new(o)
     end
 
     function H:SetPaused(paused)
+        if self.cast then
+            local c = lib.casts[self.cast]
+            if self.paused and not paused and c then -- a resumed watch primes again
+                c.from = now() + (R.prime + 1) * R.frame
+            end
+            self.paused = paused and true or nil
+            return
+        end
         if self.paused and not paused then
             prime(self, now()) -- a resumed watch primes again
             self.plo, self.phi, self.pt = nil, nil, nil
