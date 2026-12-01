@@ -268,11 +268,44 @@ describe("a separate display with no line in the active priority", function()
         return walked
     end
 
-    it("is skipped: Interrupts (no kick in the Combat priority), while Primary is walked", function()
+    -- the active priority without a kick (INT-1: the shipped Combat priority has one, translator rule 28)
+    local function noKick()
+        local spec = H.Hekili.State.spec.id
+        H.Hekili.DB.profile.packs["No Kicks"] = {
+            spec = spec,
+            builtIn = false,
+            lists = { default = { { enabled = true, action = "sinister_strike" } } },
+        }
+        H.Hekili.DB.profile.specs[spec].package = "No Kicks"
+        H.Hekili.Scripts:LoadScripts()
+    end
+
+    it("is skipped: Interrupts (no kick in the priority), while Primary is walked", function()
+        noKick()
         local w = cycles(5)
         assert.is_nil(w.Interrupts)
         assert.is_true((w.Primary or 0) > 0)
     end)
+
+    -- INT-1 (CPU): the shipped kick lines read `target.casting` whole (translator rule 28), so none can pass with no
+    -- interruptible cast on the target: Interrupts is walked only while there is one
+    it(
+        "is walked for the shipped Combat priority's kick only while the target casts something interruptible",
+        function()
+            local fake = require("Game.State.helpers.fake_api")
+            H.ctl.inRange.target = true
+            H.Fire("PLAYER_TARGET_CHANGED")
+            assert.is_nil(cycles(5).Interrupts)
+            H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            assert.is_nil(cycles(3).Interrupts) -- unknown: not interruptible
+            H.Fire("UNIT_SPELLCAST_INTERRUPTIBLE", "target")
+            cycles(1) -- the fold of the answer
+            assert.is_true((cycles(3).Interrupts or 0) > 0)
+            H.Fire("UNIT_SPELLCAST_STOP", "target", fake.SECRET, fake.SECRET, 77)
+            cycles(1)
+            assert.is_nil(cycles(3).Interrupts)
+        end
+    )
 
     -- def-2 review CPU item: every Defensives line of the Combat priority reads `health.known&...` (the guard
     -- detector's sense), so none can pass while the health is unread: the display is not walked until a reading
@@ -373,6 +406,8 @@ describe("a separate display with no line in the active priority", function()
     end)
 
     it("is walked once a player moves an ability of the priority onto its toggle", function()
+        noKick()
+        assert.is_nil(cycles(5).Interrupts)
         local spec = H.Hekili.DB.profile.specs[H.Hekili.State.spec.id]
         spec.abilities.sinister_strike.toggle = "interrupts"
         H.Hekili:ResetSpellCaches()

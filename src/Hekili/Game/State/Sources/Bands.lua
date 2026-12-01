@@ -56,6 +56,13 @@ local chan, spec, handle, ptype, refused, paused = {}, {}, {}, {}, {}, {}
 -- holds, and the code that refused the latest one (false: none).
 local pointGen, pointMax, points, pointCode = {}, {}, {}, {}
 local percent = {} -- by watch k: the power's percent handle (max-unknown)
+-- The target's interruptibility (INT-1 phase 2; the library's bool kind, minor 11): its handle (false: none), whether it
+-- is refused until the next build or combat's end, paused, and the answer last logged as a TargetCast Kickable (1 yes,
+-- 0 no, -1 unknown; I.boolLogged, which Sources/Target.lua clears at a cast's start: the new cast's answer is logged
+-- again and never carried over). Unknown, refused or no library: nothing but -1 is logged, so no kick (L1805).
+local boolH, boolRefused, boolPaused = false, false, false
+local BOOL = { kind = "bool", unit = "target", what = "interruptible" }
+I.boolLogged = -1
 local want = {} -- the list being resolved (never a def.bandPoints table: those are the stored sources)
 -- By channel: the library's stamp of the last live band, its low and high end (the family's units), whether the last
 -- poll logged a band, and how many settles found the belief's value outside it.
@@ -193,6 +200,28 @@ local function ensure(api)
             end
         end
     end
+    if not boolH and not boolRefused then
+        local _, state = LHV:IsAvailable(BOOL.kind, BOOL.unit)
+        if state ~= "unavailable" then
+            local h = LHV:Watch(OWNER, BOOL)
+            if h and select(2, h:State()) ~= "unproven" then
+                boolH, boolPaused = h, false
+            else
+                boolRefused = true
+                if h then
+                    h:Release()
+                end
+            end
+        end
+    end
+end
+
+-- Logs the target cast's interruptibility `c` (1, 0, -1) as Kickable when it differs from the last logged. No allocation.
+local function logBool(t, c)
+    if c ~= I.boolLogged then
+        I.boolLogged = c
+        Direct(Obs.TargetCast, t, I.TargetCastOf.Kickable, 0, c)
+    end
 end
 
 -- Stack watch i's band is no longer live: one unknown.
@@ -282,6 +311,10 @@ local function off(t)
         stackLost(i, t)
     end
     I.auraKnown = false
+    boolH, boolRefused, boolPaused = false, false, false
+    if I.boolLogged ~= -1 then
+        logBool(t, -1)
+    end
     for k = 1, n do
         local ch = chan[k]
         handle[k], refused[k], paused[k], I.bandOK[ch] = false, false, false, false
@@ -318,6 +351,7 @@ I.OnBuild(function(def, now)
         I.bandLive[ch], I.bandOK[ch] = false, false
     end
     I.auraKnown = false
+    boolH, boolRefused, boolPaused, I.boolLogged = false, false, false, -1 -- the build cleared the log
     n, sn, sGen = 0, 0, false -- the stack watches listed again from this def (the log and their bands are cleared)
     local function add(ch, s, pt)
         n = n + 1
@@ -426,6 +460,19 @@ S.Poll(1.6, function(api, t)
             I.bandOK[chan[k]] = false
         end
     end
+    -- the target cast's interruptibility: the library's answer while live, else unknown
+    if boolH then
+        if boolPaused then
+            boolH:SetPaused(false) -- a resumed watch primes again
+            boolPaused = false
+        end
+        local c = -1
+        if boolH:State() == "live" then
+            local lo = boolH:Get()
+            c = (lo == 1 or lo == 0) and lo or -1
+        end
+        logBool(t, c)
+    end
     -- the stack watches: a live band in whole stacks (hi exclusive at a cut above lo; the top `max` closed)
     for i = 1, sn do
         local h, lo, hi, bt = sHandle[i], nil, nil, nil
@@ -478,6 +525,10 @@ function I.BandsIdle(now)
             paused[k] = true
         end
     end
+    if boolH and not boolPaused then
+        boolH:SetPaused(true)
+        boolPaused = true
+    end
 end
 
 S.On("UNIT_DISPLAYPOWER", "player", function(api, t, unit)
@@ -498,6 +549,7 @@ S.On("PLAYER_REGEN_ENABLED", nil, function(api, t)
     for i = 1, sn do
         sRefused[i] = false
     end
+    boolRefused = false
 end)
 
 S.On("PLAYER_ENTERING_WORLD", nil, function(api, t)

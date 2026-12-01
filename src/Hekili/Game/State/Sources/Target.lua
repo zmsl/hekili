@@ -137,6 +137,23 @@ local function plateOfTarget(api)
     return 0
 end
 
+-- (INT-1 review M3) A cast the new target already runs: no START comes for it, so the swap stages one, read as the
+-- hidden-value library reads presence (a name, secret or not), with its plain castBarID; after announce (its serial).
+local function running(api, t)
+    local name, _, _, _, _, _, _, _, _, castBarID = api.UnitCastingInfo("target") -- secret: the name only tested for presence
+    local of = Of.Start
+    if not api.issecretvalue(name) and name == nil then
+        name, _, _, _, _, _, _, _, _, _, castBarID = api.UnitChannelInfo("target") -- secret: the name only tested for presence
+        of = Of.ChannelStart
+        if not api.issecretvalue(name) and name == nil then
+            return
+        end
+    end
+    local bar = Plain(api, castBarID)
+    I.boolLogged = -2 -- a new cast: its interruptibility answer is logged again (Sources/Bands.lua)
+    Stage(Obs.TargetCast, t, of, type(bar) == "number" and bar or 0, -1 - I.targetSwapN)
+end
+
 -- The target by slot s starts over: no death, no range bracket held, its TargetSwap logged (b: fresh). At a swap and
 -- at a revive (poll 4). Allocates nothing.
 local function announce(api, t, s, fresh)
@@ -201,6 +218,7 @@ local function swap(api, t, rebuilt)
     end
     -- (review F11) an ID's slot is never "fresh": an ID newly made says nothing of the mob's health
     announce(api, t, s, fresh and not tokenMode)
+    running(api, t)
     if not kept then
         if old > 0 and guid[old] == false then -- the orphan: its record was saved by this swap's fold, then forgotten
             gone(t, old)
@@ -464,7 +482,11 @@ local function cast(of, fifth)
         if unit == "target" then
             local castBarID = fifth and a5 or a4
             local bar = type(castBarID) == "number" and castBarID or 0
-            Stage(Obs.TargetCast, t, of, bar, (of == Of.Start or of == Of.ChannelStart) and -1 or 0)
+            if of == Of.Start or of == Of.ChannelStart then
+                I.boolLogged = -2 -- a new cast: its interruptibility answer is logged again (Sources/Bands.lua)
+            end
+            -- a start's c carries the swap serial: one folding after a swap logged since is the old target's (L1717 c)
+            Stage(Obs.TargetCast, t, of, bar, (of == Of.Start or of == Of.ChannelStart) and -1 - I.targetSwapN or 0)
         end
     end
 end
@@ -473,6 +495,14 @@ S.On("UNIT_SPELLCAST_CHANNEL_START", "target", cast(Of.ChannelStart))
 S.On("UNIT_SPELLCAST_STOP", "target", cast(Of.End))
 S.On("UNIT_SPELLCAST_CHANNEL_STOP", "target", cast(Of.End, true))
 S.On("UNIT_SPELLCAST_INTERRUPTED", "target", cast(Of.Interrupted, true))
+-- (INT-1 review I1) a FAILED ends the cast only when it names the cast's bar (a plain castBarID; the family matches
+-- it): one with no bar says nothing of a cast going on (the hidden-value library keeps its answer on one too)
+S.On("UNIT_SPELLCAST_FAILED", "target", function(api, t, unit, castGUID, spellID, castBarID)
+    local b = unit == "target" and Plain(api, castBarID)
+    if type(b) == "number" and b ~= 0 then
+        Stage(Obs.TargetCast, t, Of.End, b, 0)
+    end
+end)
 
 S.On("UNIT_SPELLCAST_INTERRUPTIBLE", "target", function(api, t, unit)
     if unit == "target" then

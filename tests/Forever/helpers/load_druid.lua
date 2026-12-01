@@ -283,6 +283,7 @@ function M.env(w)
     function e.setCooldown(key, t)
         table.insert(e.cooldowns, { key, t })
     end
+    function e.interrupt() end -- the target's cast ends (State.lua interrupt): a kick's handler
     function e.spend(n, resource)
         table.insert(e.spent, { n, resource })
     end

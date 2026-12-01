@@ -250,6 +250,7 @@ local KNOWN_MISSING = {
             { "penance", "holy" },
             { "shadow_word_death", "shadow" },
             { "shadow_word_pain", "shadow" },
+            { "silence", "shadow" },
             { "smite", "holy" },
             { "starshards", "arcane" },
             { "vampiric_embrace", "shadow" }

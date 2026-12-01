@@ -52,6 +52,7 @@ end)
 | `health` on plates | the same, `step = 5` for the 5% cell (6 bars) | `nameplate1` to `nameplate40`: an in-game probe (at most 3 plates at once) matched a plate's bands to the target's 1% watch on every frame, and ran the 5% set with no split or desync (no boss tokens). Not yet run: bars made in combat (32 are made at login; a refused bar reads `suspended` until that token's next ADDED) and a real dungeon |
 | `power` | `unit`, `power` (`Enum.PowerType`, required), `edges`, `step`, `points`, `precision` | `player`: mana, energy, rage (rage: proven by a separate probe, the library's own run owed) |
 | `aura` | `unit`, `spell` or `cooldown`, `what`, `edges`, `max` | `player`, `target`: read from the Cooldown Manager; run in game on minor 7 (2026-11-21: the kind ready, target swaps and a cleared target right). The hooks on first use (minor 8) are not yet run there |
+| `bool` | `unit`, and `read` (a function) or `what = "interruptible"` | `target`: the converter read the target's secret `notInterruptible` on 8 of 8 casts (LHVProbe 0.10.0, under the lockdown). `player` and `nameplate1` to `nameplate40` are `unavailable, unproven` until their own run (below) |
 
 A spec needs at least one of `edges`, `step`, `points` or `precision`.
 
@@ -154,8 +155,9 @@ has no text for yet (enUS only for now). `GetMessage` also knows every state and
 | `SPELL_INVALID` | `spell-invalid` | aura: spell not a whole number above 0 |
 | `SPELL_OR_COOLDOWN` | `spell-or-cooldown` | aura: both `spell` and `cooldown`, or neither |
 | `COOLDOWN_INVALID` | `cooldown-invalid` | aura: cooldown not a whole number above 0 |
-| `WHAT_INVALID` | `what-invalid` | aura: what not `"up"`, `"stacks"` or `"left"` |
+| `WHAT_INVALID` | `what-invalid` | aura: what not `"up"`, `"stacks"` or `"left"`; bool: what not `"interruptible"` |
 | `MAX_INVALID` | `max-invalid` | aura: max not a whole number of 1 or more |
+| `READ_INVALID` | `read-invalid` | bool: not exactly one of `read` (a function) or `what = "interruptible"` |
 
 ## Auras (from the Cooldown Manager)
 
@@ -304,6 +306,38 @@ meanwhile). `OnCapability` is not called from inside `Watch` or `IsAvailable`: r
 `IsAvailable` gives may be a frame old; the callbacks follow on the next frame). A paused aura handle only reports
 unknown; its bars keep following the client.
 
+## Booleans
+
+A secret boolean for a unit token, read back as a plain answer: `lo == hi`, `1` true, `0` false, `nil` unknown or no
+value. `q` is `EXACT` when known.
+
+```lua
+-- Ready-made: can the target's cast or channel be interrupted? nil: unknown, or no cast (h:State() "gone").
+local kick = LHV:Watch("MyAddon", { kind = "bool", unit = "target", what = "interruptible" }, function(h, lo)
+    MyAddon:SetKickable(lo == 1) -- unknown is not a yes
+end)
+
+-- Your own read: called with the unit every frame the watch is fed. It returns true, false or a secret boolean;
+-- anything else (nil) is no value. Pass the same function each time: watches share a source per function and unit,
+-- and sources are kept for the session. An error in it is reported once; the watch reads unknown while it raises.
+local function isMe(unit)
+    return UnitIsUnit(unit .. "target", "player")
+end
+local aggro = LHV:Watch("MyAddon", { kind = "bool", unit = "target", read = isMe })
+```
+
+| Part | Reads |
+|---|---|
+| `what = "interruptible"` | the unit's `UnitCastingInfo` `notInterruptible` (return 8), else its `UnitChannelInfo` one (return 7), answered as "can be interrupted": 1 when it is false. No cast is no value: `h:State()` reads `"gone"` with `lo` nil, from the cast's end event (below) or the first frame the read gives nothing |
+| `read` | exactly one of `read` or `what` (else `read-invalid`; an unknown `what` is `what-invalid`). A read giving a secret that is not a boolean (the converter refuses it) reads unknown, reported once, as a read that raises; the kind stays on |
+| `unit` | `target`, the probed token; it primes again on `PLAYER_TARGET_CHANGED` (unknown at once). `player` and `nameplate1` to `nameplate40` are `unavailable, unproven` until their own in-game run (test plan B7, B8), as every other token |
+| How | two bars per source through `C_CurveUtil.EvaluateColorValueFromBoolean`: one fills when true, one when false. Neither fired (not converted yet) or both (a flip half landed) reads unknown, never a guess; a bad state held 5 frames primes again (`desyncs`) |
+| New values | a read giving a value after none, and for `interruptible` a cast's `START` or `INTERRUPTIBLE` / `NOT_INTERRUPTIBLE` events, read unknown from the event on, until a firing lands or 5 frames pass without one: the last cast's late firings are never read as the new cast's answer (an event with a secret unit is ignored: the probe saw the target's cast events with a plain unit under a target-filtered registration; the library's unfiltered registration and plates are unmeasured, test plan B1). A value turning straight into another with no such sign reads the old one until its firings land |
+| Cast end | at `STOP`, `CHANNEL_STOP`, `EMPOWER_STOP`, `INTERRUPTED` or `FAILED` the read is made at once: when it already gives nothing the answer drops at the event (`h:Get()` nil, `"gone"`); else (a `FAILED` press while the cast goes on) it stands, and drops on the first frame the read gives nothing. Whether the client's read is already nil inside `STOP` is unmeasured (test plan B1) |
+| Latency | `h:Latency()`: 7 frames worst (`SETTLE + 3`, counted from the event); measured 2 (3 with a secret firing a frame late, 7 for back-to-back casts with the same answer) in the fake. In game the bar fired 12-28 ms after the cast start |
+| Unavailable | `api` when the converter is missing, raises on a plain boolean, or gives no two levels (checked again on the next `Watch` or `IsAvailable`; a pass is told to the callbacks on the next frame); `error` when it raises later on the ready-made read. Either way the other kinds carry on |
+| Not run in game | a shielded cast (the "not interruptible" bar firing), a channel, `INTERRUPTIBLE` / `NOT_INTERRUPTIBLE` (never seen), the read at a cast's end event, `player` and plate tokens |
+
 ## The self-test
 
 At login, and on `LHV:SelfTest()`, invisible bars are pushed known values for about 45 frames, and one more bar is
@@ -351,7 +385,7 @@ no slash command and shows no frame of its own. The calls below answer everythin
 
 | Call | Returns |
 |---|---|
-| `LHV:GetVersion()` | `major, minor` (`"LibHiddenValues-1.0", 8`) |
+| `LHV:GetVersion()` | `major, minor` (`"LibHiddenValues-1.0", 11`) |
 | `LHV:GetKinds()` | a fresh array, one `{ kind =, state =, reason = }` per kind of the major, in contract order (`health`, `power`, `cooldown` ... `aura` ... `meter`: the major's twelve); `state` and `reason` as `IsAvailable` |
 | `LHV:IsAvailable(kind, unit)` | `ok, state, reason` (`state` `"ready"`, `"pending"` or `"unavailable"`; `reason` nil unless unavailable). `unit` may be a whole spec: the aura kind then answers for its placement |
 | `LHV:OnCapability(owner, fn)` | nothing; `fn(kind, state, reason)` on each change, and `fn("aura", state, reason, h)` for each of the owner's aura handles whose answer changed |
@@ -359,7 +393,7 @@ no slash command and shows no frame of its own. The calls below answer everythin
 | `LHV:GetAuraEntries(spell)` | a fresh array, one `{ cooldownID =, spellID =, overrideSpellID =, overrideTooltipSpellID =, linkedSpellIDs = { ... }, hasAura =, selfAura =, category =, placement = }` per Cooldown Manager entry naming the spell (as its spell, override, tooltip override or a linked spell), in catalogue order: the client's plain facts from the last catalogue read (`hasAura` and `selfAura` the client's booleans as given, nil when not plain; the library does not filter on them; `category` the default one; `placement` as in `GetAuraSources`, nil when no item shows it); then `read` (the catalogue was read and holds every item on screen). Choose one and watch it with `cooldown =` |
 | `LHV:GetStats()` | `bars, usFrame, usPeak, pushesPerSec, firesPerSec, desyncs, level, splits`: bars in use, average and peak µs per frame, pushes and firings per second, desyncs (a source whose bars contradicted each other, a lost firing: it primes again; a position or precision decode counts one only when still invalid on a frame with no new firing after an invalid one, or 4 in a row), governor level (0 for now), splits (a position decode held one frame). The frame times cover the library's whole frame, the self-test's frames included while it runs; with nothing fed the driver stops and every rate and time reads 0 |
 | `LHV:GetPool()` | `made, cap, pointBars, pointCap, pointCapPerSource`: bars made (32 at login; frames are never destroyed), the cap (256), point bars in use, and the point caps (64, 8) |
-| `LHV:GetSources()` | a fresh array, one `{ kind =, unit =, power =, predicted =, handles =, bars =, mode =, max =, active = }` per source with a watch, in creation order (`kind`, `unit`, `power`, `predicted` are the source's key: watches differing in any of them do not share bars; `power` nil for health; `mode` `"edges"`, `"gray"` (position) or `"ring"` (point precision); `max` the plain max a power source cuts points with; `active`: fed every frame) |
+| `LHV:GetSources()` | a fresh array, one `{ kind =, unit =, power =, predicted =, handles =, bars =, mode =, max =, active = }` per source with a watch, in creation order (`kind`, `unit`, `power`, `predicted` are the source's key: watches differing in any of them do not share bars; `power` nil for health; `mode` `"edges"`, `"gray"` (position), `"ring"` (point precision) or `"bool"`; `max` the plain max a power source cuts points with; `active`: fed every frame) |
 | `LHV:SelfTest(fn)` | nothing; runs the self-test (or joins the run going) and calls `fn(pass, lines)` when it ends: `pass` a boolean, `lines` an array of strings under 255 characters, the last one `selftest PASS ...` or `selftest FAIL ...`. Called at once (inside `SelfTest`) when it cannot run: the client lacks the API, switched off, or no free bar (an earlier verdict then stands; with none it is a FAIL). A run whose prime was not fed a secret is a FAIL. Before login it waits for the login run. The capability has already changed when `fn` runs: `IsAvailable` and the handles' `State()` show the new verdict. `lines` is shared: read it, do not change it |
 | `LHV:GetSelfTest()` | `verdict, lines, running`: the last completed run's verdict (`true`/`false`) and its lines (the array `fn` got), both nil before the first run and again after `SetEnabled(true)` until the new run ends; and whether a run is going |
 | `LHV:SetEnabled(on)` | nothing. `false`: every kind `unavailable, off` for this session. `true` after `false`: pending until a fresh self-test passes (it starts one). Already on, it changes nothing: after a failed self-test, `LHV:SelfTest(fn)` runs it again and the kinds come back when it passes |

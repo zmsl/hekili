@@ -14,6 +14,7 @@ actions.precombat+=/searing_totem,if=!totem.fire.up&active_enemies=1
 actions.precombat+=/magma_totem,if=!totem.fire.up&active_enemies>1
 actions=healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/earth_shock_interrupt,if=target.casting
 actions+=/major_mana_potion,use_off_gcd=1,if=mana.pct_lo<80
 actions+=/demonic_rune,use_off_gcd=1,if=mana.pct_lo<70
 actions+=/mana_tide_totem,if=mana.pct_lo<50

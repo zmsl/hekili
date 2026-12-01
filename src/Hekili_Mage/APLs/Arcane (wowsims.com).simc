@@ -14,6 +14,7 @@ actions.precombat+=/arcane_wrath
 actions=ice_block,if=health.known&health.pct<=settings.ice_block_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/counterspell,use_off_gcd=1,if=target.casting
 actions+=/call_action_list,name=evocation,if=mana.pct_lo<=10
 actions+=/eureka,use_off_gcd=1,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))
 actions+=/blood_fury,use_off_gcd=1,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))

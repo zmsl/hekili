@@ -56,6 +56,8 @@ actions+=/stoneform,if=health.known&((!(action.last_stand.known|action.shield_wa
 actions+=/shatter_curse,if=health.known&((!(action.last_stand.known|action.shield_wall.known)|!((action.last_stand.known&buff.last_stand.up)|(action.shield_wall.known&buff.shield_wall.up)))&health.pct<=settings.shatter_curse_health)
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/pummel,if=target.casting
+actions+=/shield_bash,if=target.casting
 actions+=/reckless_swings
 actions+=/death_wish
 actions+=/call_action_list,name=cd_racials

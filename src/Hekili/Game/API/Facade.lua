@@ -1152,6 +1152,9 @@ kept("C_Spell.GetSpellLossOfControlCooldown", "virtual", nothing, "absent on For
 ----------------------------------------------------------------------------------------------------------------------
 -- Casts: the player's own are plain [W PR9], the target's secret [W PR8]. A target cast is interruptible only once
 -- the client said so: unknown reads not interruptible, so no interrupt is recommended without the fact (L1805).
+-- A target cast lives until its end event (or TargetCast.lua's cap); its end time below is rec.est.
+-- shortcut: rec.est is a guess (start + 2 s, then just ahead of now), so a kick readies 1.75 s in, late on a 1.5 s
+-- cast; when the library answers the cast's remaining time (L2110), that answer is the end read here.
 
 local CAST_ICON = 136243
 

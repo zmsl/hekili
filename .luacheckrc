@@ -126,7 +126,7 @@ files["src/Hekili_Warrior/Warrior.lua"] = { globals = warriorEnv }
 -- The Druid's further `state` names.
 local druidEnv = {
     "rage", "energy", "mana", "combo_points", "cooldown", "combat", "group", "swap_form", "addStack", "removeStack",
-    "level",
+    "level", "interrupt",
 }
 for _, k in ipairs(stateEnv) do
     druidEnv[#druidEnv + 1] = k
@@ -170,7 +170,7 @@ for _, k in ipairs(stateEnv) do
 end
 files["src/Hekili_Mage/Mage.lua"] = { globals = mageEnv }
 -- The Priest's further `state` names.
-local priestEnv = { "locked_out_arcane", "locked_out_holy", "locked_out_shadow" }
+local priestEnv = { "locked_out_arcane", "locked_out_holy", "locked_out_shadow", "interrupt" }
 for _, k in ipairs(stateEnv) do
     priestEnv[#priestEnv + 1] = k
 end
@@ -193,7 +193,7 @@ files["src/LibHiddenValues/"] = {
     read_globals = {
         "CreateFrame", "C_CurveUtil", "UnitHealthPercent", "UnitPowerPercent", "UnitExists", "UnitIsDead", "GetTime",
         "IsLoggedIn", "GetLocale", "UnitPowerMax", "C_Secrets", "C_CooldownViewer", "C_CVar", "hooksecurefunc",
-        "InCombatLockdown",
+        "InCombatLockdown", "UnitCastingInfo", "UnitChannelInfo",
     },
 }
 files["tests/LibHiddenValues/"] = {

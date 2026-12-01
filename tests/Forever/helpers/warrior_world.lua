@@ -327,6 +327,7 @@ M.MAP = {
     concussion_blow = strike(nil, "concussion_blow"),
     -- threat and interrupts are not modelled: these only press
     shield_bash = {},
+    pummel = {},
     taunt = {},
     challenging_shout = {},
     revenge = { -- a dodge, parry or block of a swing at us within 5 s (the class file's window)

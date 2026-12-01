@@ -394,6 +394,11 @@
 --    sequence's line as it skipped its steps. A member rule 19 copies to another position (a move arm) stays there
 --    as a reader line, `<member>,if=window.<w>.next.<member>&...`: the members are carried as such lines through
 --    rule 19 and joined into their sequence's line at output.
+-- 28. The kicks (INT-1, owner 2026-12-01; L1808 "Real kicks only"): each kick of the ability set (its `kicks`: an
+--    ability whose own `toggle` is "interrupts", tests/Forever/helpers/engine.lua abilitySet) is the line
+--    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
+--    default list after rule 25's lines, by key; a pack whose default list casts it already keeps its own line. The
+--    toggle routes it to the Interrupts display (separate by default), never Primary's rotation.
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -3968,6 +3973,19 @@ function M.translate(rotation, c)
                 c.healthSettings = c.healthSettings or {}
                 c.healthSettings[key] = s.default
             end
+        end
+    end
+    -- rule 28: the kicks, after the health lines
+    for _, key in ipairs(c.set.kicks or {}) do
+        local own
+        for _, body in ipairs(byName.default) do
+            own = own or body:match("^[%w_]+") == key
+        end
+        if not own then
+            at = at + 1
+            local a = c.set.abilities[key]
+            table.insert(byName.default, at, key .. (a.gcd == "off" and ",use_off_gcd=1" or "") .. ",if=target.casting")
+            table.insert(origin.default, at, false)
         end
     end
     local done = {}

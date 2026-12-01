@@ -507,6 +507,14 @@ function M.abilitySet(classToken, race)
             end
         end
     end
+    -- the kit's kicks (an ability on the Interrupts toggle), sorted: translator rule 28's lines
+    set.kicks = {}
+    for k, a in pairs(set.abilities) do
+        if type(k) == "string" and type(a) == "table" and a.key == k and rawget(a, "toggle") == "interrupts" then
+            set.kicks[#set.kicks + 1] = k
+        end
+    end
+    table.sort(set.kicks)
     return set
 end
 

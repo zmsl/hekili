@@ -281,6 +281,34 @@ describe("the wowsims APL translator", function()
         )
     end)
 
+    -- INT-1 (owner 2026-12-01: interrupts in 1.0.0, real kicks only): each kick of the set is a line in every pack's
+    -- default list after rule 25's lines, by key, the off-GCD one flagged; a pack that casts it already keeps its own
+    it("puts a line for each kick of the ability set after the shared health lines (rule 28)", function()
+        local c = ctx({})
+        c.set.sharedSettings = { { key = "stone_health", default = 30 } }
+        c.set.kicks = { "roar", "strike" }
+        local text = apl.translate({ priorityList = { cast(200) } }, c)
+        assert.are.equal(
+            table.concat({
+                "actions=stone,use_off_gcd=1,if=health.known&health.pct<=settings.stone_health",
+                "actions+=/roar,use_off_gcd=1,if=target.casting",
+                "actions+=/strike,if=target.casting",
+                "actions+=/big_hit",
+            }, "\n"),
+            text
+        )
+        c = ctx({})
+        c.set.kicks = { "roar", "strike" }
+        text = apl.translate({ priorityList = { cast(200), cast(100) } }, c)
+        assert.are.equal(
+            table.concat(
+                { "actions=roar,use_off_gcd=1,if=target.casting", "actions+=/big_hit", "actions+=/strike" },
+                "\n"
+            ),
+            text
+        )
+    end)
+
     it("puts a recipe extra line marked `last` before the last line of its anchor action", function()
         local text = apl.translate(
             { priorityList = { cast(100), cast(200), cast(100) } },
@@ -1881,7 +1909,7 @@ describe("the wowsims APL translator", function()
 
     it("takes the character's ability set: a shared racial is mapped and off the GCD", function()
         local set = require("Forever.helpers.engine").abilitySet("WARRIOR")
-        set.sharedSettings = nil -- rule 25's shared lines: their own test
+        set.sharedSettings, set.kicks = nil, nil -- rules 25 and 28's shared lines: their own tests
         local c = apl.context(set, {})
         for id, key in pairs({
             [20572] = "blood_fury",
@@ -3693,7 +3721,7 @@ describe("the wowsims APL translator's auto-attack clocks", function()
             levelingFirst = { "call_pet,if=!pet_out&!pet.dead&!talent.lone_wolf.enabled", "revive_pet,if=pet.dead" },
         }
         local set = require("Forever.helpers.engine").abilitySet(r.class)
-        set.sharedSettings = nil -- rule 25's shared lines: their own test
+        set.sharedSettings, set.kicks = nil, nil -- rules 25 and 28's shared lines: their own tests
         local rotation = { valueVariables = player.rotation.valueVariables, priorityList = {} }
         for _, name in ipairs({ "Windup close", "Just shot", "Weave fits" }) do
             rotation.priorityList[#rotation.priorityList + 1] = {
@@ -3793,7 +3821,7 @@ describe("the wowsims APL translator on the Warlocks' assigned-curse check", fun
         }
         local r = dofile("tools/wowsims/specs/warlock_demonology.lua")
         local set = require("Forever.helpers.engine").abilitySet(r.class)
-        set.sharedSettings = nil -- rule 25's shared lines: their own test
+        set.sharedSettings, set.kicks = nil, nil -- rules 25 and 28's shared lines: their own tests
         local player = { warlock = { options = { classOptions = {} } } } -- the zero value, Elements
         r.extra, r.guard = nil, nil -- the filler lines anchor on the shipped list's last Life Tap, not in this one
         r.select.castWarlockAssignedCurse.is = nil -- the shipped recipes name it now (CN3, the 0.7 re-pin): drop it for the "before"

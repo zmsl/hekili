@@ -266,6 +266,35 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         assert.are.same({ 0, 0.01, 0, 0.01 }, { I.bandLo[-1], I.bandHi[-1], I.bandLo[0], I.bandHi[0] })
     end)
 
+    -- INT-1 phase 2: the vendored library's bool kind (minor 11) feeds the target cast's interruptibility: a cast the
+    -- client says can be interrupted reads 1 once its bar fires, a shielded one 0, unknown (-1) before either; the end
+    -- event ends the cast (Hekili's own cast-present check)
+    it("the real library's bool kind: a target cast reads interruptible 1, a shielded one 0, unknown before", function()
+        boot()
+        live()
+        assert.is_true((LHV:IsAvailable("bool", "target")))
+        local function start(notInt, bar)
+            Fake.cast("target", notInt)
+            sync()
+            ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, bar)
+            local first = select(4, VS.TargetCastFacts())
+            frames(12)
+            return first, select(4, VS.TargetCastFacts())
+        end
+        local function stop(bar)
+            Fake.cast("target", nil)
+            sync()
+            ctl.Fire("UNIT_SPELLCAST_STOP", "target", fake.SECRET, fake.SECRET, bar)
+            frames(2)
+            assert.is_nil(VS.TargetCastFacts())
+        end
+        assert.are.same({ nil, 1 }, { start(false, 77) }) -- not folded at the event, then the library's yes
+        stop(77)
+        assert.are.same({ nil, 0 }, { start(true, 78) })
+        stop(78)
+        assert.are.same({}, Fake.errors)
+    end)
+
     it("a target change: one unknown, nothing while it primes, then the new band stamped at the prime's end", function()
         boot()
         live()

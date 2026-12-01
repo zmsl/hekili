@@ -13,6 +13,7 @@ actions=moonkin_form,if=!buff.moonkin_form.up
 actions+=/barkskin,if=health.known&health.pct<=settings.barkskin_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
 actions+=/elunes_light,use_off_gcd=1
 actions+=/weakness_analyzer,use_off_gcd=1
 actions+=/innervate,if=(((fight_remains_known&fight_remains>380)&mana.pct_lo<70)|(mana.pct_lo<40&fight_remains>30))

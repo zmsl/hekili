@@ -169,6 +169,7 @@ A talent key the class pack does not know reads as not taken and adds a warning 
 | `target.is_undead`, `target.is_demon` | boolean | The creature type is undead, or demon | Read | `target.is_undead` |
 | `target.moving` | boolean | The target is moving | Read out of combat; false in combat | `!target.moving` |
 | `target.health.pct` | percent | The target's health | In whole-percent steps (see below) | `target.health.pct<20` |
+| `target.casting` | boolean | The target is casting or channeling a spell the game said can be interrupted | Read; false while the game has not said, and false for a cast that cannot be interrupted | `target.casting` |
 
 From Feral (wowsims.com), shortened:
 
