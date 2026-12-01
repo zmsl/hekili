@@ -178,7 +178,6 @@ describe("LibHiddenValues contract", function()
             "cast",
             "totem",
             "loc",
-            "bool",
             "threat",
             "absorb",
             "meter",
@@ -186,6 +185,7 @@ describe("LibHiddenValues contract", function()
             assert.are.same({ false, "unavailable", "unproven" }, av(k), k)
         end
         assert.are.same({ true, "ready" }, av("aura"))
+        assert.are.same({ true, "ready" }, av("bool", "target"))
         assert.are.same({ false, "unavailable", "unproven" }, av("aura", "focus"))
         assert.are.same({ false, "unavailable", "unknown-kind" }, av("bogus"))
     end)
