@@ -287,6 +287,19 @@ describe("the UI kit at narrow, medium and wide widths", function()
         AceGUI:Release(f)
     end)
 
+    -- (SET-G L) the client's plural code |4singular:plural; (owner, in game 11-30: "1 point / 3 points"): the fake picks
+    -- the form by the number before it, colour codes skipped, and measures the form it picks
+    it("draws and measures the client's plural code by the number before it", function()
+        local P = H.Plural
+        assert.are.equal("Default: |cffffd1001 combo point|r", P("Default: |cffffd1001 |4combo point:combo points;|r"))
+        assert.are.equal("Default: |cffffd1005 combo points|r", P("Default: |cffffd1005 |4combo point:combo points;|r"))
+        assert.are.equal("0 seconds, 1 second, 1.5 seconds", P("0 |4second:seconds;, 1 |4second:seconds;, 1.5 |4second:seconds;"))
+        assert.are.equal("3 Combopunkte", P("3 Combo|4punkt:punkte;"))
+        local font = H.env.GameFontHighlight
+        assert.are.equal(K.TextWidth("1 combo point", font), K.TextWidth("1 |4combo point:combo points;", font))
+        assert.are.equal(K.TextWidth("2 combo points", font), K.TextWidth("2 |4combo point:combo points;", font))
+    end)
+
     it("hides a child in place: it takes no room, one layout, nothing rebuilt", function()
         local c, f
         local p = page(WIDE, function(p)

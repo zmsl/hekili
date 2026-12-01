@@ -56,7 +56,7 @@ L["Enemy nameplates are off, so in this instance Hekili Forever counts only your
 
 -- Hekili/Options/ChatCommands.lua
 L["Invalid command. Type '/hekili help' to see the available commands."] = "Ungültiger Befehl. Gib '/hekili help' ein, um die verfügbaren Befehle zu sehen."
-L["Target Swap minimum time to die set to %d seconds."] = "Mindestzeit bis zum Tod für den Zielwechsel auf %d Sekunden gesetzt."
+L["Target Swap minimum time to die set to %d |4second:seconds;."] = "Mindestzeit bis zum Tod für den Zielwechsel auf %d |4Sekunde:Sekunden; gesetzt."
 L["|cFF00FF00ON|r"] = "|cFF00FF00AN|r"
 L["|cFFFF0000OFF|r"] = "|cFFFF0000AUS|r"
 L["Target Swap toggle set to %s."] = "Zielwechsel auf %s gesetzt."
@@ -1074,11 +1074,11 @@ L["The lane's time axis, the ruler and the focus zone."] = "Die Zeitachse der Sp
 
 -- Hekili/Options/SettingsPage.lua
 L["Entered in seconds."] = "Angabe in Sekunden."
-L["%s seconds"] = "%s Sekunden"
+L["%s |4second:seconds;"] = "%s |4Sekunde:Sekunden;"
 L["Entered in percent."] = "Angabe in Prozent."
 L["%s%%"] = "%s %%"
 L["Entered in combo points."] = "Angabe in Combopunkten."
-L["%s combo points"] = "%s Combopunkte"
+L["%s |4combo point:combo points;"] = "%s Combo|4punkt:punkte;"
 L["Entered in %s."] = "Angabe in %s."
 L["Consumables"] = "Verbrauchsgüter"
 L["on"] = "an"

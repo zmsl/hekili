@@ -30819,7 +30819,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set cooldowns off	Major Cooldowns: OFF
 ~message	/hekili set cooldowns on	Major Cooldowns: ON
 ~message	/hekili set cycle	Target Swap toggle set to |cFF00FF00ON|r.
-~message	/hekili set cycle 5	Target Swap minimum time to die set to 5 seconds.
+~message	/hekili set cycle 5	Target Swap minimum time to die set to 5 |4second:seconds;.
 ~message	/hekili set cycle nope	Invalid input for 'cycle'. Use 'on', 'off', leave blank to toggle, or provide a whole number from 0 to 20 to set the minimum time to die.
 ~message	/hekili set cycle on	Target Swap toggle set to |cFF00FF00ON|r.
 ~message	/hekili set mode	Mode: Single-Target

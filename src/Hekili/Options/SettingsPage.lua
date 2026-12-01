@@ -27,11 +27,12 @@ end
 
 -- (owner 11-30) a setting's unit KIND (RegisterSetting's `unit`, checked there): the box shows the number only; the
 -- tooltip says the unit on its own line, the default line the amount. [kind] = { line, amount format } from the
--- locale, or true: a power, named by the client (ctx.powerName: its GlobalStrings ENERGY, RAGE...).
+-- locale, or true: a power, named by the client (ctx.powerName: its GlobalStrings ENERGY, RAGE...). A count's amount
+-- uses the client's plural code |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;"): "1 combo point".
 P.UNITS = {
-    seconds = { L["Entered in seconds."], L["%s seconds"] },
+    seconds = { L["Entered in seconds."], L["%s |4second:seconds;"] },
     percent = { L["Entered in percent."], L["%s%%"] },
-    combo_points = { L["Entered in combo points."], L["%s combo points"] },
+    combo_points = { L["Entered in combo points."], L["%s |4combo point:combo points;"] },
     mana = true,
     rage = true,
     energy = true,
@@ -39,8 +40,8 @@ P.UNITS = {
     runic_power = true,
 }
 
---- kind's tooltip line and its amount format ("%s seconds"; nil, nil with no kind). A power the client does not
---- name reads as its key.
+--- kind's tooltip line and its amount format ("%s |4second:seconds;"; nil, nil with no kind). A power the client does
+--- not name reads as its key.
 function P.Unit(kind, ctx)
     local u = kind and P.UNITS[kind]
     if u == true then
@@ -125,7 +126,7 @@ function P.Collect(entries, ctx)
             min = o.min,
             max = o.max,
             step = o.step,
-            amount = select(2, P.Unit(e.unit, ctx)), -- the default line's "%s seconds"
+            amount = select(2, P.Unit(e.unit, ctx)), -- the default line's "%s |4second:seconds;"
             list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
             order = kind == "choice" and o.sorting or nil,
             section = e.section,

@@ -132,7 +132,7 @@ function Hekili:HandleSetCommand( args )
         local cycleValue = tonumber( subToggleOrState )
         if cycleValue and cycleValue >= 0 and cycleValue <= 20 and floor( cycleValue ) == cycleValue then
             profile.specs[ Status.specID ].cycle_min = cycleValue
-            self:Print( format( L["Target Swap minimum time to die set to %d seconds."], cycleValue ) )
+            self:Print( format( L["Target Swap minimum time to die set to %d |4second:seconds;."], cycleValue ) )
         elseif subToggleOrState == nil then
             -- Toggle cycle if no state is provided
             profile.specs[ Status.specID ].cycle = not profile.specs[ Status.specID ].cycle

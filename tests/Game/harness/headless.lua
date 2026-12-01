@@ -434,6 +434,21 @@ function M.new(o)
     end
     H.stub, H.CreateFrame = stub, frame
 
+    --- `t` as the client draws its plural code |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;"; owner,
+    --- in game 11-30: chat and GameTooltip lines): the form follows the last number before the code, colour and texture
+    --- codes skipped; exactly 1 is singular. GetText keeps the code (the client returns the text as set); the measure
+    --- below and the specs read this. shortcut: one rule for every language (no French 0, no Russian three forms);
+    --- upgrade if a language with other plural rules ships.
+    function H.Plural(t)
+        return (
+            t:gsub("()|4([^:;|]*):([^;|]*);", function(at, one, many)
+                local before = t:sub(1, at - 1):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|[TA].-|[ta]", "")
+                local n = before:match("(%d[%d.]*)[^%d]*$")
+                return n and tonumber(n) == 1 and one or many
+            end)
+        )
+    end
+
     --- Font strings that measure (the UI kit's width specs; off by default: every stub measures 10). Each object keeps
     --- its text and width; a visible character is `charW` units wide, an inline texture (|T..|t, |A..|a) one `lineH`
     --- square; colour, link and |W/|w codes take no room. Text wraps greedily at spaces into `lineH` lines at the
@@ -444,6 +459,7 @@ function M.new(o)
     function H.FontMetrics(charW, lineH)
         local CJK = "[\227-\233\239][\128-\191][\128-\191]"
         local function units(t)
+            t = H.Plural(t)
             t = t:gsub(CJK, "%0\3") -- a break after each CJK character
             t = t:gsub("|W(.-)|w", function(inner)
                 return (inner:gsub(" ", "\2"):gsub("\3", ""))

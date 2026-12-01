@@ -56,7 +56,7 @@ L["Enemy nameplates are off, so in this instance Hekili Forever counts only your
 
 -- Hekili/Options/ChatCommands.lua
 L["Invalid command. Type '/hekili help' to see the available commands."] = "无效的命令。输入“/hekili help”查看可用命令。"
-L["Target Swap minimum time to die set to %d seconds."] = "切换目标的最短存活时间已设为 %d 秒。"
+L["Target Swap minimum time to die set to %d |4second:seconds;."] = "切换目标的最短存活时间已设为 %d |4秒:秒;。"
 L["|cFF00FF00ON|r"] = "|cFF00FF00开|r"
 L["|cFFFF0000OFF|r"] = "|cFFFF0000关|r"
 L["Target Swap toggle set to %s."] = "切换目标开关已设为%s。"
@@ -1074,11 +1074,11 @@ L["The lane's time axis, the ruler and the focus zone."] = "轨道的时间轴�
 
 -- Hekili/Options/SettingsPage.lua
 L["Entered in seconds."] = "单位：秒。"
-L["%s seconds"] = "%s秒"
+L["%s |4second:seconds;"] = "%s|4秒:秒;"
 L["Entered in percent."] = "单位：百分比。"
 L["%s%%"] = "%s%%"
 L["Entered in combo points."] = "单位：连击点。"
-L["%s combo points"] = "%s连击点"
+L["%s |4combo point:combo points;"] = "%s|4连击点:连击点;"
 L["Entered in %s."] = "单位：%s。"
 L["Consumables"] = "消耗品"
 L["on"] = "开"

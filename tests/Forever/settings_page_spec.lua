@@ -391,13 +391,13 @@ describe("the settings page controllers", function()
                 f[x.key] = P.BindField(x, st, c)
             end
             assert.are.equal("Delay tip\nEntered in seconds.", f.delay.tooltip)
-            assert.are.equal("Default: |cffffd10060 seconds|r", f.delay.footer)
+            assert.are.equal("Default: |cffffd10060 |4second:seconds;|r", f.delay.footer)
             assert.are.equal("Pool tip\nEntered in Energie.", f.pool.tooltip)
             assert.are.equal("Default: |cffffd10050 Energie|r", f.pool.footer)
             assert.are.equal("Entered in rage.", f.rage_min.tooltip) -- no description: the unit line alone
             assert.are.equal("Default: |cffffd10020 rage|r", f.rage_min.footer)
             assert.are.equal("Points tip\nEntered in combo points.", f.points.tooltip)
-            assert.are.equal("Default: |cffffd1005 combo points|r", f.points.footer)
+            assert.are.equal("Default: |cffffd1005 |4combo point:combo points;|r", f.points.footer)
             assert.are.equal("Share tip\nEntered in percent.", f.share.tooltip)
             assert.are.equal("Default: |cffffd10040%|r", f.share.footer)
             assert.are.equal("Plain tip", f.plain.tooltip) -- no unit: no line

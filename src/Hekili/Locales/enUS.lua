@@ -47,7 +47,7 @@ L["Enemy nameplates are off, so in this instance Hekili Forever counts only your
 
 -- Hekili/Options/ChatCommands.lua
 L["Invalid command. Type '/hekili help' to see the available commands."] = true
-L["Target Swap minimum time to die set to %d seconds."] = true
+L["Target Swap minimum time to die set to %d |4second:seconds;."] = true
 L["|cFF00FF00ON|r"] = true
 L["|cFFFF0000OFF|r"] = true
 L["Target Swap toggle set to %s."] = true
@@ -1065,11 +1065,11 @@ L["The lane's time axis, the ruler and the focus zone."] = true
 
 -- Hekili/Options/SettingsPage.lua
 L["Entered in seconds."] = true
-L["%s seconds"] = true
+L["%s |4second:seconds;"] = true
 L["Entered in percent."] = true
 L["%s%%"] = true
 L["Entered in combo points."] = true
-L["%s combo points"] = true
+L["%s |4combo point:combo points;"] = true
 L["Entered in %s."] = true
 L["Consumables"] = true
 L["on"] = true
