@@ -40,6 +40,7 @@ local KIT = {
     enrage = { { 5229 }, 0, nil, 60, "off" },
     frenzied_regeneration = { { 22842 }, 0, nil, 180, "spell" },
     feral_charge = { { 1238122, 16979 }, 5, "rage", 15, "off" },
+    feral_charge_interrupt = { { 1238122, 16979 }, 5, "rage", 15, "off" },
     faerie_fire = { { 770, 778, 9749, 9907 }, { 55, 75, 95, 115 }, "mana", 0, "spell" },
     wrath = {
         { 5176, 5177, 5178, 5179, 5180, 6780, 8905, 9912 },
@@ -255,11 +256,12 @@ describe("Forever Druid", function()
                         assert.are.equal(cost, priced(w, ld.run(a.spend, e), a.spendType), key .. " rank " .. r)
                     end
                 else
-                    e.buff.bear_form = key == "feral_charge" and { up = true } or nil -- its cost is Bear Form's only
+                    e.buff.bear_form = (key == "feral_charge" or key == "feral_charge_interrupt") and { up = true }
+                        or nil -- its cost is Bear Form's only
                     assert.are.equal(want[2], priced(w, ld.run(a.spend, e), a.spendType) or 0, key)
                 end
             end
-            assert.are.equal(56, n)
+            assert.are.equal(57, n)
             local stale = { tigers_fury = true }
             for _, id in ipairs({
                 5217,

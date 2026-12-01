@@ -368,6 +368,7 @@ describe("now handlers", function()
         shred = "as claw",
         premeditation = "as claw",
         healthstone = "health is no tracked resource",
+        feral_charge_interrupt = "a variant (L1808): the belief runs its original's `now` (Tracked.lua)",
     }
     it("declares a `now` beside every handler with an aura or resource effect", function()
         local VERB = {

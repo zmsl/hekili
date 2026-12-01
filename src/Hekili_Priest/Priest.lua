@@ -935,6 +935,18 @@ local function utility(ids, costs, o)
     return a
 end
 
+-- Silence as Shadow's kick (D7: in with the real kicks; DB2 15487 silences 5 s, no interrupt effect of its own): on
+-- the Interrupts toggle, only while the target casts (`debuff`) at the engine's interrupt timing (`readyTime`).
+local function silence()
+    local a = utility({ 15487 }, { 225 }, { cooldown = 45, agile = true, combat = true, toggle = "interrupts" })
+    a.debuff, a.readyTime, a.usable = "casting", state.timeToInterrupt, unlocked("shadow")
+    a.handler = function()
+        applyDebuff("target", "silence")
+        interrupt()
+    end
+    return a
+end
+
 -- A cast of `base` seconds, hasted, less `per` of a talent's rank (no talent: key nil).
 local function castTime(base, key, per)
     return function()
@@ -1005,7 +1017,7 @@ spec:RegisterAbilities({
     fear_ward = utility({ 6346 }, { 100 }, { cooldown = 180, agile = true }),
     feedback = utility(FEEDBACK, { 55, 100, 140, 190, 230 }, { cooldown = 180, agile = true, buff = "feedback" }),
     chastise = utility(CHASTISE, { 50, 100, 135, 180, 225 }, { cooldown = 120, agile = true, combat = true }),
-    silence = utility({ 15487 }, { 225 }, { cooldown = 45, agile = true, combat = true }),
+    silence = silence(),
     touch_of_weakness = utility(
         TOUCH_OF_WEAKNESS,
         { 25, 45, 75, 105, 145, 195 },
@@ -1118,13 +1130,13 @@ spec:RegisterSetting("desperate_prayer_health", 40, prayer)
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/priest_*.lua).
 spec:RegisterPack(
     "Shadow (wowsims.com)",
-    20261123001,
-    [[Hekili:9IvuZnQnq4Fl5fx7EPa2o9QBMqNPDA70056n3uYZGLbHrNbeJKiEYm3WV9UsqaHaITtUR5Hm2A1(TR(0QD)g7V0)bFViKa7)XvoRE)YLRw74S03t8ub23RafEaTh(qokd(VxckIESA78J0JCsg3kKMTqURNsPOijs7kjPI7Z93nkO8cCOV3N(37)dVhULRaZ3lHefHR9aZdNii3wTvKGR22SMDmLHFeZQ2gHJrLPIQT)6N(q1wy5QTTausSLrKBxWiyUWoQGBltWiUTa(ojFVL6RwFMtZxCnecgkNNc5De8zQmKeE1wuuen)7GpCa)e3QA7VJeOBhjvM)p3)aasIquWV12EprKuUtM92gBDbGjKXODoXoo4BId3S2cyrgnMKcSmkuqO5CRcggCEhs4wtv7lrSORjXUxTRmo2sBrRYIz1E1B1d50J5v)9a8ENRDgjpkyxkIlAT7wqpIzbhPSOaEcbNQIvcgLksQHAwZxkcf35YXcjdcWA6wq92AbgchCZwGzaXguWqpHzNhYMEncW1RWf0C81LCCanooyFyK7YZlcAUpb4W2ckOYvET43HWiHO(6cQlYmVyLRb3R9yre7qahfYiXKqS0H5zOCKvk9o3voooZuFdYGa5k3SAHUZ40YCmpiLSprm8OmVP8rFxnhS5WMSy4mejNFNRZS5x1RuR(MVaSwV)VeH1ofAwBG4xCx6SOdKi8J0sMIJsr7lXnGmF(lAFwtqgyvpiF5eyesPPqkoI9wu2Sq(xpASKHpGEbcuz)Bf1T5)bMBZ3gIBhMXXSdWM7tE67rAGiWz8P3seoJMtcdyLMV413vg6ZuwG85WOpEh(cSJSVoMgwYDxPEpo1fIX7sdAymigqv9HyK(Xg5weg1V1bjphAjQcLr5yD47FkfigGglIltQUE3mCmasN1UYRUmQPWQ9wxZs799nlgCAItrpPEz8C1Kwc3uibH)rRL6gGAVRMA7lMkg5cmJvwicGOfNsPS5R)H1FFyccqinOjhT1pxs)ScHtW7CSCwUWDDpUkdQbv3DdCPzIQVhmfNdMm03Ks4cUsqvTQe4JFujWcNJ2LIJ8)TNNUdJ7nhB67bn2HtcbbAIo5KLPM66lGCAIqAop9YI4etJLbCTra1khLeqBcOnU9YI9W50YWEZfe2UPWxEKhmbxg8FCcsUB6TEGgzYUeK3p1nvVj96aDIj(sq)PZKw0N13leppk7TRf40t0ohXaV9zAs1aF1MQj54nNlhRKdmk7(wekCAE9muk82P1nFLz1F(mz1oTesVw6CMU1kVq5LzJ5P8sxXHYrZ2Rt54arikVn7vQ1JyA1gMTx6m67PMqkB6lr3SL4q0hriI(zTVrd0NQNxNIa12MQR2a5mQDFUTR00d0Mwlviy(ySnETYA0jIxL4NtP(rLhMLV9OhP(HE9bUmzrVOUi1qFZxb6YIac71PlASdHmytPQrPDQxz3a4v5SVSsXR9xK4LekP9lAm1e1t(JG8sQI6v8QsluPiHcQJ(l8bskPA78)S53Trz2))(]]
+    20261201000,
+    [[Hekili:9IvuVrQnq4Fl5L0D7LcSBsVMgfQuRARAQUE6ujpdRxSzX3cyKTjRI0j(T3Xgcymq2nj318q0U2Z8nJ)84z(0gUk8(Wamssc)4AV1VF1AVvEEEHbYhljHbLO49ODWhkq5W)dsry2H6nloWoiO5cNyw(sLvpMXqyfsBROzY7kc3ojOIssCyWN(37(JG7VrOblmiLIXKgpiI4zcYn1BKPK6nTR5MW4Khi86nyscQktwV5x)0hQ3alxVPdGkQRkIc3soLiKU4sHRkbXcxj8DAXoh9xD(SGvS8cieCuHidYBm8zMkKur9gegZk(o4d7jpkCQ387ij6MjsLf)ZD3dGKkLLIBCD3rLPvBvzVRLPlbmHmgT1lXZJCvs81x6aSiNLqZawgflPScHtjNaoVfj9BOQDvio(cAI)zBRssCmw0PQ88gVgS6(c2HI6)EeEVZ3nNwGJ2MHeYU99lzhi8OdmoosKsjz6yLsqzY0gOoV9lLXYB9fePIbbyTDlQXSoGHWb3SLeoqSrLC0Je(PHSTxtaCZkcjRGCrLGeXssI2fJ9xDArWW9zahmlQKPw51IFpctecbCJxetuOjr8DePtmsxzoWi9Dku8KBF7RwdU8hq1i((ibkMttOnaVihvGCYy36VgEfEU(BqAgPw5Q1lnDMKvvqerz0DPYXN3fT1yMw1E6xag5Wj5iAH4wFVZxC2G6XMYJsy3g7)cMyCkm2TfIFXFL3YEqWKhyvCnrMH2vrAbzXIND)ZBdYODndYxocgXmwgKItSFhkxVu93aASIt2JEgcuV)3kQ76)hyUR)2qCBjCbHVhmEi5zAJAdQKKlM3emjNvqJJ4v2TfmTkh9zgps9CyYx4JFb2t2xKWIRe(R1VhN7cX6DPfnmfeJOQHqmrtBRCdtqd7VqlkG(M6qzvo2e(HNsOfeGghlujvFdEojbaPF3(YR(mQTWQ7w3yNU77Rwo60KKHEu)Y4PQjJeUTqcc)doRm3aQ9oBoZxoxmkKeoVQugbrljJX4lU8hU87JtraczrT5OR55s5NUD878C8wT0)YbCvoudQV7g5s7y3WayuVa2YseugvifAvxnsxGp(rTkmsbABgbh(Bpjba0eypBnmaASdNekceoD0XpZnAouc50mH0EO7llIZmYwfWlTcOr5OIa6saJzYVSypEyUkSx9ccB)O6xEKhnMxf8FCgsUDSVzugo(x587NZ5Ur)M(pHSafi)0CxZdKjyc0rKlOa96tKtnfkmiepnh8TlK44JdpfLeV9bIkPeF1gjQ44F(u5yTwIjz33IkJJZRNGmJ3oTE9xzwDL3jsR9kr0Uz3GEo36eNO9YUh7CEzQxr74P2RCKegT32T8mAsmVwf7(l9BggONVQgzOq3UN2y0NqgJ5zD4MwOpxtVE9eAZMRT2iXqARp1(vgQj6sRvAeSFn2fVorrMeXRs60X0oPhABx(oGEuQpg0i4LjQ6zvvPJU9RatrvaH96uvn1HqfS5eOOvEnOSBe86CouvPe09JE8CYSm(rtMBK6r)DwEonvdkE1PfQsMYaTv)fzpnJwVzXF2(tdP3o8)(d]]
 )
 spec:RegisterPack(
     "Smite (wowsims.com)",
-    20261123001,
-    [[Hekili:LAvxpUPoq0Fl9LTB0ncij7TFeTSs9Q2R6UQD1QY(mGdEi4gITLTzJYl8BVJH8bqGUjTksroJpZ5mm2Njeoj85WakXaHpo1B67Mmz6mpVjHbMTsimqsswrwIl4K143bRzgOm(6nInA2ATtIy9ilOT5cc1s0IcwU5EE4IE5ulHKWGN(X9Fj455uMoHjZzCK3mgLc1zb6K(1zEzSjddUlMBQqbVaQYykKskYnLXF6PVvgJHlJ3NFbZ1QP2vQyG24sLAxBjs1UAlKidgLXx6uf05NAbF0yuhfHRZX6NIRfwDz6YycLk4VfxSc2QDkJ)mXqM3t9C93V)zKKmJrQN76UKzYkwyFeC7aDeYjw2KfEPEEWnPjFyMd2nvIuwo2uijgMGRDKkatEbX4lfBaveJNwOXDgxOHirAA0YeQ)KYh2HFhQncfnsNXGC6ywQFgqYnzoR4In8R29dzI5wFnySDauMUPfvd7aX)JVlE6ibf2yIKkYwqDEm3nREiUoI2i4q7hRZtHgPpa5iSiPWCsB785)id9iHotimNY8AcNyPkkxCR)eVwfLiFBuktbJtfjfA)Pw8x)gkSOin15WUofYRAXYuVr)90CxV0WfVqQs)yUYcLuORs3c(fic4WA0lDN)SrTBaeQyt91hjHXBwo7RMUyqwBsHe4eEcyZOoOZUiokGq32snR59Kg8uVtWu(qya60S2LoZIYzAJUA2x94dC5JvZcrnxKd0W)BVdeTKDTgHbjkKDfJGZUE1Bpd5ScnynnGKD9mxMId44ScoRJGnUZABahkGgwQlt7t9IwzV5cK9Ot7Yv(exQv8)9mfVYf3uZo(xlxVRdxhb)QUUkZBJh19WcdQml2ldOaV)pxG7olb(Wax5omdOLMN5SalXFCWk)3mbOz3V9MTRAS7pG5SEirt56B8rfhdzWRMvm4b)0Qd(jdzvRt2GFco8x19nnzOBDT)x9kIqQifMmbA7)kSILZW3Q4)39sdvBh(Rd]]
+    20261201000,
+    [[Hekili:LAvyVPnmq0Fl7lDfnusG211HAQ0M2MwR2MMw6NtIj(cXJGTLTtr8L8BFNdbijKScBcjK58DV3XZ(DYHtcFkmGsmq4pM6n9Mjt9M455fgy2iHWajjzjzbUGtwHFhSIzGY4lxlwRzR0ojIvJSjTjxqOwGMxWYnpWdN3lMAjKeg8ZF9WNdEAgLPtyYCghXnJrPW2QaDs)8mRm2KHbRJ5MkuWZGQmMcPKICtz8h(53kJXWLX7QVG5A5u7kvmqBCPsTRTfPAxTnLidgLXx4uf053AbF0yKhfHRZX(NIRfwEz6YycLk4VgxSe2ODkJ)eXqM1t)C53F4jeKmJrQN56UGzYkMB)l42j1riMyBtM7L65bxNMC7voOAQePSCuuijgMGRDKkalEoX4lfRbveJNwOXDgxOHirAA0IeQ)KYhRZVoR1cfnsNXGC6ywQFgqYnzol5I18lQ)HmXCNVgmwfaPPBzrBtBpWVX3fpDKGcfMiPISbuNgYDRQhG3grBeCO9FRtJHgLpa4yArsH5iz70X)ac9qHgpX4jGfndrTamojKQBwTsktimht)kcNy5lkxCN)eVwDUiFtuktbJtfjfA)P28V8vuyErAQZ(DDkKx0cLPEJ()H5(EHHlEMuv(HALfkPqxvUn5NHiGdRqd39(xnQTaqOI1BVJjjmEZ2zx30nhe1MqiboPwO3g0PoIJci0nTyZ6WpsGN6DuoLpggG2rRNQZaRCM2ORgqUDgdU8hvdmroNNd0WpUZMI(2U(NWGefIUIrWbCV4vSHSFHgSNgGYUgRZJXbSLwcVQdHnUZAfG9nqdF35X9XgwlTxFg0EWoE(mFKv2s(BhqKRT2nzPTf3w8nNyNxncOjuDm)wSExhSoK8lAzRC(n0PDPfgu50S3KqcU9FNG7pjcE)as5(biT48ehKybgfOHA9)Y8JMYF7nB32tg0AVDett66B4tfgd5vRM0m4j)0Qt(jD9DTl2GFc2)AG(Mfn01U2pCOcieksHjtGdn(kSKLZWhU8L63LuTD4F(d]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

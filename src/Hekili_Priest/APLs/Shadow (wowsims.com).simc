@@ -17,6 +17,7 @@ actions=power_word_shield,if=health.known&health.pct<=settings.power_word_shield
 actions+=/desperate_prayer,if=health.known&health.pct<=settings.desperate_prayer_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/silence,if=target.casting
 actions+=/shadowform,if=!buff.shadowform.up
 actions+=/dark_sacrifice,if=(mana.lo<=2000&mana.pct_lo<=42)
 actions+=/elunes_light,use_off_gcd=1,if=(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known|debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known|((action.devouring_plague.known&debuff.devouring_plague.remains>=10)|(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))

@@ -24,6 +24,7 @@ actions.precombat+=/stealth,use_off_gcd=1,if=!buff.stealth.up&settings.start_in_
 actions=evasion,use_off_gcd=1,if=health.known&health.pct<=settings.evasion_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/kick,if=target.casting
 actions+=/call_action_list,name=maintain_expose,if=settings.use_expose_armor
 actions+=/ambush,if=(settings.use_vanish_for_damage&settings.use_ambush_opener&combo_points.current<5)
 actions+=/garrote,focus=1,if=(!settings.use_ambush_opener&settings.use_vanish_for_damage&combo_points.current<5&!debuff.garrote.up)

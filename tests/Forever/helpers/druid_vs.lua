@@ -37,6 +37,7 @@ function M.boot(ns, api, edit)
             key = key,
             id = a.id,
             copy = a.copy,
+            variantOf = a.variantOf, -- (L1808) a variant's casts are its original's: never tracked (Tracked.lua)
             -- Feral Charge's cost reads the form (Bear Form's only): the belief runs it (Engine/Schema/Tracked.lua)
             spend = key == "feral_charge" and a.spend or (a.spend ~= nil and ld.run(a.spend, e) or nil),
             spendType = a.spendType,

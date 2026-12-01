@@ -40,6 +40,8 @@ actions.precombat+=/reckless_swings
 actions.precombat+=/call_action_list,name=pre_pull_move
 actions=healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/pummel,if=target.casting
+actions+=/shield_bash,if=target.casting
 actions+=/call_action_list,name=cd_trinkets
 actions+=/call_action_list,name=sunder_armor,if=(settings.sunder_armor!='none'&active_enemies=1)
 actions+=/call_action_list,name=sunder_armor_refresh,if=(settings.sunder_armor='maintain'&active_enemies=1)

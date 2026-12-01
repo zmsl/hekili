@@ -373,6 +373,11 @@
 --    found in part an error) is the harness's; the entry's `default` the game's, the header saying both when they
 --    differ (`default <v> in game, <pin> in the harness.`, the harness setup sets the pin's). Rule 1's exclusive guard
 --    never joins two candidate lines of one choice (only one is live: each needs its own aura's guard alone).
+-- 28. The kicks (INT-1, owner 2026-12-01; L1808 "Real kicks only"): each kick of the ability set (its `kicks`: an
+--    ability the kit puts on the Interrupts toggle, with `debuff = "casting"` and `readyTime = timeToInterrupt`) is
+--    the line `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not)
+--    in the default list after rule 25's lines, by key; a pack whose default list casts it already keeps its own
+--    line. The toggle routes it to the Interrupts display (separate by default), never Primary's rotation.
 -- 14b. A `sequence` (wowsims: its members in order, each once, once per reset; design §3a) is a stepped window `<w>`
 --    (the snake of its name) whose steps are its cast members: one line a cast, `<key>,if=window.<w>.next.<key>`, its
 --    own condition after, consecutive equal lines once. A distance-only waitUntil member is the next cast's range gate,
@@ -3968,6 +3973,19 @@ function M.translate(rotation, c)
                 c.healthSettings = c.healthSettings or {}
                 c.healthSettings[key] = s.default
             end
+        end
+    end
+    -- rule 28: the kicks, after the health lines
+    for _, key in ipairs(c.set.kicks or {}) do
+        local own
+        for _, body in ipairs(byName.default) do
+            own = own or body:match("^[%w_]+") == key
+        end
+        if not own then
+            at = at + 1
+            local a = c.set.abilities[key]
+            table.insert(byName.default, at, key .. (a.gcd == "off" and ",use_off_gcd=1" or "") .. ",if=target.casting")
+            table.insert(origin.default, at, false)
         end
     end
     local done = {}

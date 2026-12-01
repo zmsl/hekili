@@ -268,10 +268,27 @@ describe("a separate display with no line in the active priority", function()
         return walked
     end
 
-    it("is skipped: Interrupts (no kick in the Combat priority), while Primary is walked", function()
+    -- the active priority without a kick (INT-1: the shipped Combat priority has one, translator rule 28)
+    local function noKick()
+        local spec = H.Hekili.State.spec.id
+        H.Hekili.DB.profile.packs["No Kicks"] = {
+            spec = spec,
+            builtIn = false,
+            lists = { default = { { enabled = true, action = "sinister_strike" } } },
+        }
+        H.Hekili.DB.profile.specs[spec].package = "No Kicks"
+        H.Hekili.Scripts:LoadScripts()
+    end
+
+    it("is skipped: Interrupts (no kick in the priority), while Primary is walked", function()
+        noKick()
         local w = cycles(5)
         assert.is_nil(w.Interrupts)
         assert.is_true((w.Primary or 0) > 0)
+    end)
+
+    it("is walked for the shipped Combat priority, whose kick line is its Interrupts line (INT-1)", function()
+        assert.is_true((cycles(5).Interrupts or 0) > 0)
     end)
 
     -- def-2 review CPU item: every Defensives line of the Combat priority reads `health.known&...` (the guard
@@ -373,6 +390,8 @@ describe("a separate display with no line in the active priority", function()
     end)
 
     it("is walked once a player moves an ability of the priority onto its toggle", function()
+        noKick()
+        assert.is_nil(cycles(5).Interrupts)
         local spec = H.Hekili.DB.profile.specs[H.Hekili.State.spec.id]
         spec.abilities.sinister_strike.toggle = "interrupts"
         H.Hekili:ResetSpellCaches()
