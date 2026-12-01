@@ -356,6 +356,39 @@ describe("the settings page controllers", function()
         assert.are.equal("Feral Preferences", tree.children[5].title)
     end)
 
+    -- (SET-S F5) a power's amount is a translated format string with the client's power name in it, so a language
+    -- that sets a unit against its number without a space (zhCN) gets none
+    it("builds a power's amount from the locale's own format: no extra space where the language has none", function()
+        local ns = { shortNames = SHORT }
+        ns.L = setmetatable({ ["%s %s"] = "%s%s" }, { __index = L })
+        for _, f in ipairs({
+            "src/Hekili/UI/Kit/Style.lua",
+            "src/Hekili/UI/Kit/Solver.lua",
+            "src/Hekili/Options/SettingsPage.lua",
+        }) do
+            assert(loadfile(f))("Hekili", ns)
+        end
+        local ctx = {
+            powerName = function()
+                return "能量"
+            end,
+        }
+        local _, amount = ns.SettingsPage.Unit("energy", ctx)
+        assert.are.equal("53能量", string.format(amount, "53"))
+        local _, plain = P.Unit("energy", {
+            powerName = function()
+                return "Energy"
+            end,
+        })
+        assert.are.equal("53 Energy", string.format(plain, "53"))
+        local _, pct = P.Unit("energy", {
+            powerName = function()
+                return "100%"
+            end,
+        }) -- a % in a name stays literal
+        assert.are.equal("5 100%", string.format(pct, "5"))
+    end)
+
     -- (owner 11-30, in-game "60secon", "Default (60seconds)"): a registration declares a unit KIND; the box shows the
     -- number only, the tooltip states the unit on its own line after the description, the default line is spaced;
     -- a power's name is the client's (ctx.powerName: GlobalStrings), the rest the locale's
@@ -391,17 +424,20 @@ describe("the settings page controllers", function()
                 f[x.key] = P.BindField(x, st, c)
             end
             assert.are.equal("Delay tip\nEntered in seconds.", f.delay.tooltip)
-            assert.are.equal("|cffffd100Default:|r 60 |4second:seconds;", f.delay.footer)
+            assert.are.equal("|cffffd100Default:|r 60 |4second:seconds;\nIn APL: settings.delay", f.delay.footer)
             assert.are.equal("Pool tip\nEntered in Energie.", f.pool.tooltip)
-            assert.are.equal("|cffffd100Default:|r 50 Energie", f.pool.footer)
+            assert.are.equal("|cffffd100Default:|r 50 Energie\nIn APL: settings.pool", f.pool.footer)
             assert.are.equal("Entered in rage.", f.rage_min.tooltip) -- no description: the unit line alone
-            assert.are.equal("|cffffd100Default:|r 20 rage", f.rage_min.footer)
+            assert.are.equal("|cffffd100Default:|r 20 rage\nIn APL: settings.rage_min", f.rage_min.footer)
             assert.are.equal("Points tip\nEntered in combo points.", f.points.tooltip)
-            assert.are.equal("|cffffd100Default:|r 5 |4combo point:combo points;", f.points.footer)
+            assert.are.equal(
+                "|cffffd100Default:|r 5 |4combo point:combo points;\nIn APL: settings.points",
+                f.points.footer
+            )
             assert.are.equal("Share tip\nEntered in percent.", f.share.tooltip)
-            assert.are.equal("|cffffd100Default:|r 40%", f.share.footer)
+            assert.are.equal("|cffffd100Default:|r 40%\nIn APL: settings.share", f.share.footer)
             assert.are.equal("Plain tip", f.plain.tooltip) -- no unit: no line
-            assert.are.equal("|cffffd100Default:|r 3", f.plain.footer)
+            assert.are.equal("|cffffd100Default:|r 3\nIn APL: settings.plain", f.plain.footer)
             -- every kind the registry takes says its line and its amount
             for kind in pairs(P.UNITS) do
                 local line, amount = P.Unit(kind, c)
@@ -419,9 +455,9 @@ describe("the settings page controllers", function()
         assert.are.equal(35, bark.value)
         assert.are.equal(50, bark.default)
         assert.are.equal("|cffffd100Default:|r %s", L["|cffffd100Default:|r %s"])
-        assert.are.equal("|cffffd100Default:|r 50", bark.footer)
-        assert.are.equal(bark.footer, bark.changed)
-        assert.are.equal("|cffffd100Default:|r off", behind.footer)
+        assert.are.equal("|cffffd100Default:|r 50\nIn APL: settings.barkskin_cat_health", bark.footer)
+        assert.are.equal("|cffffd100Default:|r 50", bark.changed) -- the Default line alone
+        assert.are.equal("|cffffd100Default:|r off\nIn APL: settings.behind", behind.footer)
         assert.is_nil(behind.changed) -- a stored value equal to the default is not a change
         assert.are.equal("|cffffd100Default:|r Default", potion.footer)
         assert.is_true(cards[2].changed)
@@ -459,7 +495,7 @@ describe("the settings page controllers", function()
             local note = L["Select a priority to change this setting."]
             for _, k in ipairs({ "behind", "maintain_demoralizing_roar" }) do
                 assert.is_true(byKey[k].disabled, k)
-                assert.are.equal("|cffffd100Default:|r off\n" .. note, byKey[k].footer)
+                assert.are.equal("|cffffd100Default:|r off\n" .. note .. "\nIn APL: settings." .. k, byKey[k].footer)
             end
             for _, k in ipairs({ "potion", "healthstone_health", "package", "disabled" }) do
                 assert.is_nil(byKey[k].disabled, k)
@@ -480,14 +516,17 @@ describe("the settings page controllers", function()
             assert.are.equal("barkskin_cat_health", bark.key)
             assert.is_nil(bark.disabled)
             assert.is_nil(byKey.frenzied_regeneration_health.disabled)
-            assert.are.equal("|cffffd100Default:|r 25", byKey.frenzied_regeneration_health.footer)
+            assert.are.equal(
+                "|cffffd100Default:|r 25\nIn APL: settings.frenzied_regeneration_health",
+                byKey.frenzied_regeneration_health.footer
+            )
             assert.is_true(byKey.behind.disabled)
             assert.are.equal("|cffffd100Default:|r 50", bark.changed)
             none.packExists = true
             local behind = byKey.behind
             P.BindField(behind, st, none)
             assert.is_nil(behind.disabled)
-            assert.are.equal("|cffffd100Default:|r off", behind.footer)
+            assert.are.equal("|cffffd100Default:|r off\nIn APL: settings.behind", behind.footer)
         end
     )
 

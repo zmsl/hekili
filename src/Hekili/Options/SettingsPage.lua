@@ -46,7 +46,8 @@ function P.Unit(kind, ctx)
     local u = kind and P.UNITS[kind]
     if u == true then
         local name = ctx.powerName and ctx.powerName(kind) or (kind:gsub("_", " "))
-        return format(L["Entered in %s."], name), "%s " .. name:gsub("%%", "%%%%")
+        -- the amount's own format: the locale places the number and the power name ("%s %s"; zhCN joins them with no space)
+        return format(L["Entered in %s."], name), format(L["%s %s"], "%s", (name:gsub("%%", "%%%%")))
     elseif u then
         return u[1], u[2]
     end
@@ -130,6 +131,7 @@ function P.Collect(entries, ctx)
             list = kind == "choice" and marked(call(o.values), e.spells, ctx) or nil,
             order = kind == "choice" and o.sorting or nil,
             section = e.section,
+            apl = true, -- a registration: Engine.FillSettings gives it to `settings.<key>` (the potion and header controls are not)
             advanced = e.advanced or nil,
             common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)
             -- shortcut: the shared content's settings are the consumables (Healthstone, Healing Potion); a shared
@@ -219,14 +221,20 @@ function P.BindField(f, store, ctx)
     f.value = store.get(f.key)
     f.default = store.default(f.key)
     f.disabled = (f.scope ~= nil and f.scope ~= "spec" and not ctx.packExists) or nil
+    -- the code a priority reads the setting by, last in the tooltip (owner 11-30); the key is code, never translated
+    local apl = f.apl and format(L["In APL: %s"], "settings." .. f.key) or nil
     if f.default == nil then
-        f.footer, f.changed = nil, nil
+        f.footer, f.changed = apl, nil
         return f
     end
-    f.footer = format(L["|cffffd100Default:|r %s"], shown(f, f.default))
-    f.changed = f.value ~= f.default and f.footer or nil
+    local default = format(L["|cffffd100Default:|r %s"], shown(f, f.default))
+    f.changed = f.value ~= f.default and default or nil
+    f.footer = default
     if f.disabled then
         f.footer = f.footer .. "\n" .. L["Select a priority to change this setting."]
+    end
+    if apl then
+        f.footer = f.footer .. "\n" .. apl
     end
     return f
 end

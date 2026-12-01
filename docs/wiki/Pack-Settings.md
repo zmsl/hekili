@@ -91,10 +91,10 @@ spec:RegisterSetting("assigned_curse", "elements", {
     type = "select",
     name = L["Assigned Curse"],
     desc = L["The curse the wowsims.com priority keeps on the target ..."],
-    values = {
-        elements = curseName(440892, L["Curse of the Elements"]),
-        recklessness = curseName(704, L["Curse of Recklessness"]),
-        weakness = curseName(702, L["Curse of Weakness"]),
+    values = { -- a curse's entry is its token: the page draws the client's own icon and name
+        elements = "{spell:440892}",
+        recklessness = "{spell:704}",
+        weakness = "{spell:702}",
         nocurse = L["No Curse"],
     },
     width = "full",
@@ -102,6 +102,8 @@ spec:RegisterSetting("assigned_curse", "elements", {
 ```
 
 ## Reading a setting
+
+Every setting's tooltip on the specialization's page ends with a dim line `In APL: settings.<key>`, the text a priority line reads it by; the page's Priority and Disable controls and the Potion have none, because a priority cannot read them.
 
 A priority line reads `settings.<key>`. A toggle reads as true or false, a number as the number, and a choice as its candidate key, compared with a quoted string. From the Warlock's generated priorities, shortened:
 
