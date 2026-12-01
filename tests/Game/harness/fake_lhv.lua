@@ -65,7 +65,7 @@ M.DEFAULTS = {
     pointTotal = 64,
 }
 
-M.UNKNOWN, M.BAND = 0, 2
+M.UNKNOWN, M.BAND, M.EXACT = 0, 2, 3
 M.ERR = {
     OWNER_INVALID = "owner-invalid",
     SPEC_INVALID = "spec-invalid",
@@ -82,8 +82,8 @@ M.ERR = {
     EDGE_LIMIT = "edge-limit",
 }
 -- The kinds of the major (README, GetKinds) and the units and powers proven for the two this fake models.
-local KNOWN = { health = true, power = true, aura = true, cooldown = true, meter = true }
-local UNITS = { health = { player = true, target = true }, power = { player = true } }
+local KNOWN = { health = true, power = true, aura = true, cooldown = true, meter = true, bool = true }
+local UNITS = { health = { player = true, target = true }, power = { player = true }, bool = { target = true } }
 for i = 1, 40 do -- minor 10: nameplate health (the ttd arm's plates, observer.lua `plateBands`)
     UNITS.health["nameplate" .. i] = true
 end
@@ -145,6 +145,11 @@ function M.new(o)
     end
     local now = assert(o.now, "fake_lhv.new: o.now (the harness clock)")
     local lib = { UNKNOWN = M.UNKNOWN, BAND = M.BAND, ERR = M.ERR, rules = R, handles = {}, sources = {} }
+    lib.bools = {} -- (minor 11) by unit: the bool kind's answer, 1 / 0 (nil: no cast, the handle gone)
+    --- The bool kind's answer for `unit` (1 true, 0 false, nil no value).
+    function lib:SetBool(unit, v)
+        lib.bools[unit] = v
+    end
     local cap, capWhy = "ready", nil
     local kcap, kwhy = {}, {} -- [kind] = one kind's own loss (SetAvailable's `kind`), under the global one
     local function capOf(kind)
@@ -368,6 +373,15 @@ function M.new(o)
             return nil, E.KIND_INVALID
         end
         local h = setmetatable({ owner = owner, kind = kind, sink = sink }, H)
+        -- (minor 11, INT-1) the target's interruptibility: lib:SetBool's answer, live at once (no prime modelled)
+        if kind == "bool" then
+            if spec.unit ~= "target" or spec.what ~= "interruptible" then
+                h.unproven = "unproven"
+            end
+            h.bool = spec.unit
+            lib.handles[#lib.handles + 1] = h
+            return h
+        end
         if kind == "aura" and o.auras and spec.unit == "player" and spec.what == "stacks" then
             local cut = {}
             for i, e in ipairs(spec.edges or {}) do
@@ -620,6 +634,13 @@ function M.new(o)
         if self.released then
             return "released"
         end
+        if self.bool then
+            local state, why = capOf("bool")
+            if self.unproven or state ~= "ready" then
+                return self.unproven and "unavailable" or state, self.unproven or why
+            end
+            return lib.bools[self.bool] == nil and "gone" or "live"
+        end
         if self.aura then
             local state, why = capOf("aura")
             if state ~= "ready" then
@@ -655,6 +676,10 @@ function M.new(o)
     -- lo, hi, t, q; nil, nil, nil, UNKNOWN unless live, or the band at the pause while paused (as the real library's
     -- handle keeps its last band: only State says paused). Allocates nothing.
     function H:Get()
+        if self.bool then
+            local v = self:State() == "live" and lib.bools[self.bool] or nil
+            return v, v, v and now() or nil, v and M.EXACT or M.UNKNOWN
+        end
         if self.aura then
             if self:State() ~= "live" then
                 return nil, nil, nil, M.UNKNOWN

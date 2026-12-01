@@ -145,3 +145,84 @@ describe("the kick's timing on a secret cast end", function()
         assert.is_true(math.abs(recs[1].time - 1.70) < 0.01, tostring(recs[1].time))
     end)
 end)
+
+-- INT-1 phase 2: the target's interruptibility from LibHiddenValues's bool kind (minor 11, what = "interruptible"),
+-- staged as the cast's Kickable fact (Sources/Bands.lua): the kick shows on its "yes" only, never on "no", unknown, a
+-- library that is missing or reports the kind unavailable (today's behaviour: no kick), and never carries one cast's
+-- answer to the next.
+describe("the library's interruptible answer", function()
+    local fake_lhv = require("Game.harness.fake_lhv")
+    local rogue = CLASSES[1][2]
+
+    -- The Rogue booted with the fake library (`avail` false: the bool kind unavailable), a watch made out of combat;
+    -- returns H, the library and a function running `answer` (1, 0, nil) through a new cast, giving the Interrupts names.
+    local function boot(avail)
+        local H = headless.new({ character = rogue.character(), pack = rogue.PACK })
+        assert.are.same({}, H.loadErrors)
+        local lhv = fake_lhv.new({
+            now = function()
+                return H.ctl.now
+            end,
+        })
+        if avail == false then
+            lhv:SetAvailable("unavailable", "api", "bool")
+        end
+        local major, minor = lhv:GetVersion()
+        local stub = rawget(H.env, "LibStub")
+        stub.libs[major], stub.minors[major] = lhv, minor
+        H.Hekili.bandOff = false
+        H.Hekili:ProvidersChanged()
+        local hk = H.Hekili
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        assert(headless.cycle(H, H.ctl.now + 0.2)) -- out of combat: the watches are made
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        assert.is_true(hk.Engine.Subscribe("Interrupts", function() end))
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local function cast(answer)
+            lhv:SetBool("target", nil) -- no cast between casts
+            assert(headless.cycle(H, H.ctl.now + 0.05))
+            H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            lhv:SetBool("target", answer)
+            assert(headless.cycle(H, H.ctl.now + 0.05)) -- the drain reads the answer
+            assert(headless.cycle(H, H.ctl.now + 0.05)) -- the update after it walks Interrupts
+            assert.are.same({}, H.errors)
+            local out = {}
+            for i, r in ipairs(hk.Engine.Output.Interrupts.recs) do
+                out[i] = r.actionName
+            end
+            return out
+        end
+        return H, lhv, cast
+    end
+
+    it("shows the kick on the library's yes, not on its no or unknown", function()
+        local _, _, cast = boot()
+        assert.are.equal("kick", cast(1)[1], "yes")
+        assert.is_false(has(cast(0), "kick"), "no")
+        assert.is_false(has(cast(nil), "kick"), "unknown")
+        assert.are.equal("kick", cast(1)[1], "yes again")
+    end)
+
+    it("never carries one cast's yes to the next while the answer is unknown", function()
+        local H, lhv, cast = boot()
+        assert.are.equal("kick", cast(1)[1])
+        H.Fire("UNIT_SPELLCAST_STOP", "target", fake.SECRET, fake.SECRET, 77)
+        H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 78) -- chained: the library re-reads unknown
+        lhv:SetBool("target", nil)
+        assert(headless.cycle(H, H.ctl.now + 0.05))
+        assert(headless.cycle(H, H.ctl.now + 0.05))
+        assert.is_false(
+            has(
+                { H.Hekili.Engine.Output.Interrupts.recs[1] and H.Hekili.Engine.Output.Interrupts.recs[1].actionName },
+                "kick"
+            )
+        )
+    end)
+
+    it("shows nothing with the bool kind unavailable (library off)", function()
+        local _, _, cast = boot(false)
+        assert.is_false(has(cast(1), "kick"))
+    end)
+end)
