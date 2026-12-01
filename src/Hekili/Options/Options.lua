@@ -103,7 +103,7 @@ local function PlainTokens( info )
     end
     local function plain( v )
         if type( v ) == "function" then return function( ... ) return plain( v( ... ) ) end end
-        if type( v ) == "string" then return ns.UIKit.Plain( v ) end
+        if type( v ) == "string" then return ( Hekili:ResolveTokens( v, "plain" ) ) end
         if type( v ) == "table" then
             local t = {}
             for key, text in pairs( v ) do t[ key ] = plain( text ) end
@@ -4755,12 +4755,12 @@ found = true end
                         if section and section ~= ( specCfg[ i - 1 ] or {} ).section then
                             options.args.core.plugins.settings[ sName .. "Section" .. i ] = {
                                 type = "header",
-                                name = function() return ns.UIKit.Plain( section.name ) end,
+                                name = function() return ( Hekili:ResolveTokens( section.name, "plain" ) ) end,
                                 order = option.info.order - 0.04
                             }
                             options.args.core.plugins.settings[ sName .. "SectionText" .. i ] = {
                                 type = "description",
-                                name = function() return ns.UIKit.Plain( section.desc ) end,
+                                name = function() return ( Hekili:ResolveTokens( section.desc, "plain" ) ) end,
                                 fontSize = "medium",
                                 width = "full",
                                 order = option.info.order - 0.03

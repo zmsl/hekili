@@ -196,8 +196,8 @@ describe("every specialization's settings page", function()
         end
         assert.are.equal(token, label) -- the page's icon + name, drawn by the kit from the token
         -- chat and the old page show the client's plain name (the headless client names a spell "Spell <id>")
-        assert.are.equal("Maintain Spell " .. A.thunder_clap.id, H.ns.UIKit.Plain(token))
-        assert.are.equal("{spell:0} and 42", H.ns.UIKit.Plain("{spell:0} and 42"))
+        assert.are.equal("Maintain Spell " .. A.thunder_clap.id, H.Hekili:ResolveTokens(token, "plain"))
+        assert.are.equal("{spell:0} and 42", H.Hekili:ResolveTokens("{spell:0} and 42", "plain"))
     end)
 
     it("hides a setting the old page hides: Desperate Prayer's threshold for a priest who is not a Dwarf", function()

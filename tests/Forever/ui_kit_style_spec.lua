@@ -3,6 +3,8 @@
 -- token resolver turns {spell:id} / {item:id} into icon + name and reports what the client has not loaded yet.
 local function kit()
     local ns = {}
+    _G.Hekili = _G.Hekili or {} -- the core resolver (Engine/Tokens.lua) that the kit's text adapter calls
+    assert(loadfile("src/Hekili/Engine/Tokens.lua"))("Hekili", ns)
     for _, f in ipairs({ "Style", "Solver", "Tokens" }) do
         assert(loadfile("src/Hekili/UI/Kit/" .. f .. ".lua"))("Hekili", ns)
     end

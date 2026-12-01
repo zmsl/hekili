@@ -462,7 +462,7 @@ function Hekili:DisplayChatCommandList( list )
                         " - |cFFFFD100%s|r = %s|r (%s)\n",
                         setting.name,
                         specValueOf( setting ) and L["|cFF00FF00ON"] or L["|cFFFF0000OFF"],
-                        ns.UIKit.Plain( type( setting.info.name ) == "function" and setting.info.name() or setting.info.name )
+                        ( Hekili:ResolveTokens( type( setting.info.name ) == "function" and setting.info.name() or setting.info.name, "plain" ) )
                     )
                     hasToggle = true
                     exToggle = setting.name

@@ -152,6 +152,8 @@ class Codes(unittest.TestCase):
         self.assertTrue(locales.code_problems("Use {spell:53}", "Use {spell:54}"))
         self.assertTrue(locales.code_problems("Use {spell:53} {spell:53}", "Use {spell:53}"))
         self.assertTrue(locales.code_problems("Use {item:53}", "Use {spell:53}"))
+        self.assertEqual(locales.code_problems("Use {zone:Orgrimmar}", "{zone:Orgrimmar} nutzen"), [])  # any kind
+        self.assertTrue(locales.code_problems("Use {zone:Orgrimmar}", "Use {zone:Ogrimmar}"))
 
     def test_reordered_arguments_count_as_the_same_codes(self):
         self.assertEqual(locales.code_problems("%s at %d", "%2$d 处的 %1$s"), [])
@@ -199,6 +201,7 @@ class Sinks(unittest.TestCase):
         self.assertEqual(self.hits('x = { name = "Hekili Forever" } -- l10n: verbatim'), [])
         # a token alone is the client's own name and icon, no text of ours; a token with words is text
         self.assertEqual(self.hits('x = { name = "{spell:99}", desc = "{item:5}" }'), [])
+        self.assertEqual(self.hits('x = { name = "{zone:Orgrimmar}" }'), [])
         self.assertEqual(self.hits('x = { name = "Maintain {spell:99}" }'), ["field name"])
         self.assertEqual(self.hits('-- x = { name = "Commented" }\ns = [[ t:AddLine( "in a string" ) ]]'), [])
 

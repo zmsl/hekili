@@ -8,30 +8,24 @@ local addon, ns = ...
 local K = ns.UIKit or {}
 ns.UIKit = K
 
-local tonumber, tostring, gsub, next, pairs, ipairs, select =
-    tonumber, tostring, string.gsub, next, pairs, ipairs, select
+local tonumber, tostring, next, pairs, ipairs, select =
+    tonumber, tostring, next, pairs, ipairs, select
 
 --- `text` with its tokens resolved by `lookup.spell(id)` / `lookup.item(id)` (markup, or nil when the client has not
 --- loaded that id: the id is shown and `missing` is true). Malformed tokens, other kinds and id 0 stay as written.
+--- A thin numeric adapter over the core resolver (Engine/Tokens.lua), kept for the kit's specs.
 function K.ResolveText(text, lookup)
-    if not text then
-        return "", false
+    local set = {}
+    for kind, fn in pairs(lookup) do
+        set[kind] = function(arg)
+            local id = tonumber(arg)
+            if not id or id == 0 then
+                return false
+            end
+            return fn(id)
+        end
     end
-    local missing = false
-    local out = gsub(text, "{(%a+):(%d+)}", function(kind, id)
-        local fn = lookup[kind]
-        id = tonumber(id)
-        if not fn or id == 0 then
-            return nil
-        end
-        local s = fn(id)
-        if s then
-            return s
-        end
-        missing = true
-        return tostring(id)
-    end)
-    return out, missing
+    return _G[addon]:ResolveTokensWith(set, text)
 end
 
 -- The game lookups ------------------------------------------------------------------------------------------------
@@ -84,6 +78,17 @@ local function request(kind, id)
     end -- an item's GetItemInfo call already asked the server (GET_ITEM_INFO_RECEIVED answers)
 end
 
+-- A numeric kind: the argument is read here, a non-number or 0 stays as written.
+local function numeric(fn)
+    return function(arg)
+        local id = tonumber(arg)
+        if not id or id == 0 then
+            return false
+        end
+        return fn(id)
+    end
+end
+
 local game = {
     spell = function(id)
         if failed.spell[id] then
@@ -111,17 +116,8 @@ local game = {
 }
 K.gameLookup = game
 
---- `text` resolved with the game's data; when some is missing and `control` is given, control:OnTokenData() runs
---- once the client has it.
-function K.Resolve(text, control)
-    local s, missing = K.ResolveText(text, game)
-    if control and missing then
-        waiting[control] = true -- cleared when the data arrives (a control may resolve several texts)
-    end
-    return s, missing
-end
-
--- plain: the client's name alone, for text that cannot draw an icon (chat, the old options page)
+-- plain: the client's name alone, for text that cannot draw an icon (chat, the old options page); an id the client has
+-- not loaded stays the number, nothing waits.
 local plain = {
     spell = function(id)
         local info = ns.Facade.C_Spell.GetSpellInfo(id)
@@ -132,10 +128,22 @@ local plain = {
     end,
 }
 
---- `text` with its tokens as the client's plain names (no icon, no waiting: an id the client has not loaded stays the
---- number). For chat and the old options page; the kit's own controls use K.Resolve.
-function K.Plain(text)
-    return (K.ResolveText(text, plain))
+-- `spell` and `item` are the first two kinds of the core token resolver (Engine/Tokens.lua).
+local core = _G[addon]
+if core and core.RegisterToken then
+    for kind, fn in pairs(game) do
+        core:RegisterToken(kind, numeric(fn), numeric(plain[kind]))
+    end
+end
+
+--- `text` resolved with the game's data; when some is missing and `control` is given, control:OnTokenData() runs
+--- once the client has it.
+function K.Resolve(text, control)
+    local s, missing = _G[addon]:ResolveTokens(text)
+    if control and missing then
+        waiting[control] = true -- cleared when the data arrives (a control may resolve several texts)
+    end
+    return s, missing
 end
 
 --- Stops waiting for data on `control`'s behalf (its release).

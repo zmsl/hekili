@@ -72,6 +72,12 @@ local roar = {
 spec:RegisterSetting("maintain_demoralizing_roar", false, roar, "guardian")
 ```
 
+## String tokens
+
+One resolver serves every Hekili string that names something the client owns. A token is `{kind:argument}` in an already translated string: `{spell:99}` and `{item:5}` become the client's icon and name, in every language. The settings page draws the icon; chat and the old options page show the plain name. A token the resolver does not know, or whose argument its kind cannot read, stays as written.
+
+Core resolves with `Hekili:ResolveTokens(text)` (or `Hekili:ResolveTokens(text, "plain")` for names without icons), which returns the text and whether the client is still loading something. A new kind is one call, `Hekili:RegisterToken(kind, fn, plainFn)`: `fn(argument)` returns the markup, nil while the client has not loaded it, or false to leave the token as written; `plainFn` is the same without an icon (without it `fn` serves both). Registering a kind twice raises an error. The locale check (`python3 tools/locales.py --check`) requires a translation to keep every `{kind:argument}` token of its English text.
+
 ## Kinds of setting
 
 - Toggle, `type = "toggle"`: true or false. `/hekili set spec <key>` flips the value in force; `on` or `off` sets it.
