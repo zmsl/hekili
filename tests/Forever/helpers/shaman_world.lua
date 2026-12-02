@@ -332,18 +332,18 @@ local PACKS = {
             "rage_of_the_farseer", -- the build's talent (wowsims's)
         },
         spec = 100072,
-        weapon = { 180, 260, 3.6 },
+        weapon = { 159, 239, 4.0 }, -- The Blackrock Slicer (13285), a 4.0 s two-hander (was 3.6 at ab0f00e4fc)
         parry = true, -- the build's Spirit Weapons (wowsims's applySpiritWeapons: CanParry)
         -- Improved Stormstrike 2/2 (rank 2: always; wowsims talents_enhancement.go:188-210); Maelstrom Weapon 5/5 (the
         -- build's 408498=5@2: the world stacks it on every landed swing, and the pack's Lightning Bolt line reads the talent
         -- since central-talents registered it)
         talents = { [1223031] = 2, [408498] = 5 },
-        -- wowsims's log (shaman_enhancement.log, re-pin e4ef929e54: the gear lost the Five Thunders pieces; 6565 / 17.8 /
-        -- 49.05 at e2842f0a78, 5000 / 9.8 / 38.42 as an Orc): 6250 mana, 17.0 a second while casting, 42.75 outside;
-        -- Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the spirit part while casting (29.88: the log's
-        -- 2.988 a tick); the 17.0 is 12.0 without Mana Spring Totem's buff (10494: 5 a second, up while the totem stands)
-        mana = 6250,
-        fsr = { 25.75, 12.0, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
+        -- wowsims's log (shaman_enhancement.log, re-pin a4bb3482df: Dwarf, new default gear; 6250 / 25.75 / 12.0 at
+        -- ab0f00e4fc, 6565 / 17.8 / 49.05 at e2842f0a78): 4690 mana, 19.0 a second while casting, 39.38 outside;
+        -- Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the spirit part while casting (29.19: the log's
+        -- 2.919 a tick); the 19.0 is 14.0 without Mana Spring Totem's buff (10494: 5 a second, up while the totem stands)
+        mana = 4690,
+        fsr = { 20.38, 14.0, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
     -- wowsims/forever's Elemental build (builds/default.build.json, talents 5500331023001351-05500001-053): the casts,
@@ -383,13 +383,13 @@ local PACKS = {
             [16179] = 5, -- Tidal Focus
             [1223033] = 3, -- Mindfulness (wowsims's tree; not in the DB2's Talent table)
         },
-        weapon = { 40, 70, 3.0 },
-        -- wowsims's log (shaman_elemental.log, re-pin ab0f00e4fc; 5950 / 31.31 / 45.62 at e4ef929e54): 6295 mana, 31.85
-        -- a second while casting (OtherID 2 Tag 1, 3.185 a tick: Mana Spring Totem and Mindfulness's share included;
-        -- 26.85 without the totem's 5, 2.685 a tick before it stands) and 45.10 outside the five-second rule (Tag 2,
-        -- 4.510 a tick), so the spirit part 45.10 - 31.85 = 13.25
-        mana = 6295,
-        fsr = { 13.25, 26.85, share = 0.5, auras = { [10494] = { mp5 = 5, energize = true } } }, -- Mindfulness 3/3: 50% (wowsims's curve)
+        weapon = { 100, 151, 2.9 }, -- Headmaster's Charge (13937), 2.9 s (the staff 3.0 at ab0f00e4fc)
+        -- wowsims's log (shaman_elemental.log, re-pin a4bb3482df; 6295 / 31.85 / 45.10 at ab0f00e4fc): 6145 mana, 33.23 a
+        -- second while casting (OtherID 2 Tag 1, 3.323 a tick: Mana Spring Totem and Mindfulness's share included;
+        -- 28.23 without the totem's 5, 2.823 a tick before it stands) and 47.85 outside the five-second rule (Tag 2,
+        -- 4.785 a tick), so the spirit part 47.85 - 33.23 = 14.62
+        mana = 6145,
+        fsr = { 14.62, 28.23, share = 0.5, auras = { [10494] = { mp5 = 5, energize = true } } }, -- Mindfulness 3/3: 50% (wowsims's curve)
         distance = 20, -- the build's distanceFromTarget: the shocks reach 20 yd
         uptime = { "flame_shock" },
     },

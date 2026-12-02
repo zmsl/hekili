@@ -96,7 +96,9 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- (lane 15: the build's own list, 6565 mana, Fire Nova at 375; 5.0 at 520); under the 6 s bar (R22) as L10/L40.
     -- 5.2 -> 5.8 re-pin e5a9cd2a2d -> e4ef929e54 (lane repin-shaman-09): Stormstrike 8 s and the Five Thunders gear's 6250 mana (and
     -- regen 25.75 / 12.0): the pool runs dry sooner and the waits for mana run longer; still under the 6 s bar
-    local LIVE60 = 5.8
+    -- 5.8 -> 6.0 re-pin ab0f00e4fc -> a4bb3482df (lane rp-sha): the new default gear's 4690 mana (was 6250) and regen
+    -- 20.38 / 14.0 from the log; the pool runs dry sooner, L40 2.8 -> 4.4; at the bar, not over it
+    local LIVE60 = 6.0
     for _, level in ipairs({ 10, 40, 60 }) do
         it(PACK .. " stays live at level " .. level, function()
             ws.live(
