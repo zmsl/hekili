@@ -3972,6 +3972,19 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
         assert.are.same({ "default #1: never" }, omitted3)
     end)
 
+    -- RP-0 (owner 2026-11-28, L2035): Feral/Guardian's bleed-immune branches at the 1.0.0 pin keep upstream's logic
+    it("targetIsBleedImmune is the spec setting bleed_immune, noted; another target's is unsupported", function()
+        local text, omitted, _, header = one(AND(NOT({ targetIsBleedImmune = {} }), inRange))
+        assert.are.equal("actions=strike,if=(!settings.bleed_immune&action.strike.in_range)", text)
+        assert.are.same({}, omitted)
+        assert.are.same({
+            "# Deviation: default #1: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set"
+                .. " spec bleed_immune); the client gives no immunity.",
+        }, header)
+        local _, omitted2 = one({ targetIsBleedImmune = { targetUnit = { type = "Player" } } })
+        assert.are.same({ "default #1: targetIsBleedImmune of Player" }, omitted2)
+    end)
+
     -- CN14 (lane-warlock-report.md): Affliction's Siphon Life `not spellIsChanneling(Wrack)`
     it("spellIsChanneling is the ability's channeling for a channeled spell, false otherwise, guarded", function()
         assert.are.equal(
