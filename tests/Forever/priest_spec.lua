@@ -92,19 +92,22 @@ describe("Forever Priest", function()
         assert.is_nil(w.auras.divine_spirit)
     end)
 
-    it("declares Shadow on tree 3 with its wowsims.com pack, Discipline and Holy unsupported (the Smite pack is dropped)", function()
-        assert.are.equal("PRIEST", w.class)
-        local out = {}
-        for _, s in ipairs(w.def.specs) do
-            out[#out + 1] = { s.key, s.tree, s.role, s.ranged or false, s.unsupported or false, s.package or false }
+    it(
+        "declares Shadow on tree 3 with its wowsims.com pack, Discipline and Holy unsupported (the Smite pack is dropped)",
+        function()
+            assert.are.equal("PRIEST", w.class)
+            local out = {}
+            for _, s in ipairs(w.def.specs) do
+                out[#out + 1] = { s.key, s.tree, s.role, s.ranged or false, s.unsupported or false, s.package or false }
+            end
+            assert.are.same({
+                { "discipline", 1, "healer", false, true, false },
+                { "holy", 2, "healer", false, true, false },
+                { "shadow", 3, "attack", true, false, "Shadow (wowsims.com)" },
+            }, out)
+            assert.is_nil(w.options)
         end
-        assert.are.same({
-            { "discipline", 1, "healer", false, true, false },
-            { "holy", 2, "healer", false, true, false },
-            { "shadow", 3, "attack", true, false, "Shadow (wowsims.com)" },
-        }, out)
-        assert.is_nil(w.options)
-    end)
+    )
 
     it("registers the kit with the DB2's ranks, top-rank costs, cooldowns and GCDs", function()
         local n = 0
@@ -712,7 +715,14 @@ describe("Forever Priest through the engine", function()
             profiles = {
                 Default = {
                     packs = {
-                        ["Smite (wowsims.com)"] = { builtIn = true, spec = 100051, version = 1, date = 1, lists = {}, profile = "" },
+                        ["Smite (wowsims.com)"] = {
+                            builtIn = true,
+                            spec = 100051,
+                            version = 1,
+                            date = 1,
+                            lists = {},
+                            profile = "",
+                        },
                     },
                     specs = { [100051] = { package = "Smite (wowsims.com)" } },
                 },
