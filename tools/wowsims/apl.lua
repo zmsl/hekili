@@ -417,7 +417,9 @@
 --    `spellIsChanneling` is `action.<key>.channeling` for a kit ability declared `channeled`, else false (CN14);
 --    `frontOfTarget` and `targetIsMobType` are the request's constants, `inFrontOfTarget` (absent: false) and the
 --    encounter target's `mobType` (absent: unknown, every type false), each a `# Deviation:` line where its entry
---    emits: the client gives no facing and the creature type is not read (CN16). Re-pin readiness 2.1:
+--    emits: the client gives no facing and the creature type is not read (CN16); `targetIsBleedImmune` (current
+--    target only) is `settings.bleed_immune`, the spec setting the pack registers (default off), a `# Deviation:` line
+--    (owner 2026-11-28, L2035: a setting the client cannot observe is a setting, not a fold). Re-pin readiness 2.1:
 --    `activeItemSwapSet` is a constant (Hekili never swaps items: `Main` true, `Swap1` false, absent unsupported) and
 --    `spellIsHitCapped` the recipe's `hitCapped` (the build's gear hit against the cap; absent: unsupported), each a
 --    `# Deviation:` line. `spellExpectedDpet` stays unsupported (no damage model: CN5, docs/dev/wowsims-packs.md), as
@@ -1280,6 +1282,8 @@ local function canRead(c, n, want, neg)
 end
 local FACING = "frontOfTarget is the request's in-front setting (%s the target); the client gives no facing."
 local MOB_TYPE = "targetIsMobType is the request's target type (%s); the client's creature type is not read."
+local BLEED_IMMUNE = "targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune);"
+    .. " the client gives no immunity."
 local SWAP_SET = "activeItemSwapSet %s is a constant: Hekili never swaps items, so the main set is always the one on."
 local HIT_CAPPED = "spellIsHitCapped is the recipe's build constant (%s); the client's hit chance is not read."
 local PREPULL_CAST = "the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast."
@@ -2006,6 +2010,10 @@ local function bool(c, n)
             c.folds[#c.folds + 1] = d
         end
         return nil, c.mobType ~= nil and v.mobType == c.mobType, false
+    elseif k == "targetIsBleedImmune" then -- owner 2026-11-28 (L2035): a setting the client cannot observe is a
+        currentTarget(k, v) -- default-off spec setting the pack registers, kept as upstream reads it (not a fold)
+        deviate(c, BLEED_IMMUNE)
+        return "settings.bleed_immune", nil, false
     elseif k == "spellIsKnown" then -- wowsims: a constant, false for a spell it lacks; ours for an ID nothing resolves
         local x = spellLookup(c, v.spellId)
         if not x then
