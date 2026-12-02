@@ -145,7 +145,12 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- `rage - cost >= 15`, not for the on-GCD score. Timing fixture re-recorded (lane B4 round 4): the replay shows
             -- Maul's queue presses (a `procs` "9881:0" option, older than the replay's queue, dropped all 65, so
             -- IsCurrentSpell never answered); 183 -> 248 decisions, Maul rows only, real 0 both; on-GCD 0.983 unchanged
-            0.98
+            -- 0.98 -> 0.96 (0.965, 109/113) re-pin ab0f00e4fc -> a4bb3482df (rp-dru; Hybrid talents, owner L2035 Q3):
+            -- 34.00 and 159.17 lacerate -> demoralizing_roar (Roar's debuff fades at the Lacerate's own instant; wowsims
+            -- queued the Lacerate 0.25-0.33 s earlier, with Roar still up: same-instant order); 65.92 lacerate ->
+            -- demoralizing_roar and 85.92 lacerate -> primal_bite (the belief's rage 0..10 against the truth 17.8 / 15.8:
+            -- the log's rage from hits taken, OtherID 9, which the belief cannot see: CN7, L1319)
+            0.96
         )
     end)
     -- wowsims's sim starts in Dire Bear Form, so its list never shifts; the recipe's `bear_form` line does (a
@@ -253,7 +258,12 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
                 for k, v in pairs(GUARDIAN_TABLES) do
                     C.WORLD[k] = v
                 end
-                ws.live("Guardian (wowsims.com)", C, 6.0, 30, "median")
+                -- 6.0 -> 6.9 (median 6.9, worst 10.8) re-pin ab0f00e4fc -> a4bb3482df (rp-dru; owner 2026-12-02 (A): accept,
+                -- no Enrage deviation): upstream dropped Maul's 20-rage floor (maul_min_rage) and the in-combat Enrage, and
+                -- the loop world gives no rage from hits taken (CN7): the world's truth rage sits under the 15 cost for 7+ s
+                -- (belief within 1 rage of it), Maul now spends each swing's rage off the GCD. Scratch arms: Maul's
+                -- `rage.lo>=20` back 4.3 s; the old Enrage line back 7.0; Bear talents 7.9 (trace: rp-dru-trace-report.md)
+                ws.live("Guardian (wowsims.com)", C, 6.9, 30, "median")
             else
                 -- R45 (R41): the L10 bear's Roar line fires only with the debuff down, so with Roar up (30 s) the bar
                 -- idles: nothing useful to cast (Roar up, Maul off the GCD, Faerie Fire not known at L10, learned at 18): 0.2 -> 10.2 s
@@ -267,7 +277,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
                 -- L40 9.4 -> 9.6 (9.6 s measured, seed 1; the harness models a full client frame per event time (L1793)): the same streak, its press one poll later: the
                 -- belief stamped Demoralizing Roar's 63.40 press at 63.52 before (one frame a poll), 63.40 now, so its
                 -- debuff falls at 93.40 and the list's Roar (wait 0.20 at 93.2) outranks Primal Bite until it is pressed
-                ws.live("Guardian (wowsims.com)", C, level == 10 and 10.2 or 9.6)
+                -- L40 9.6 -> 8.4 (8.4 s measured) re-pin ab0f00e4fc -> a4bb3482df (rp-dru): the same R41 / CN7 class, R6
+                ws.live("Guardian (wowsims.com)", C, level == 10 and 10.2 or 8.4)
             end
         end)
     end
