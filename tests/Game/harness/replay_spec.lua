@@ -1158,6 +1158,34 @@ describe("the replay's position", function()
     end)
 end)
 
+describe("the replay's pools (replay.pools)", function()
+    local function pools(lines)
+        local out = { "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63" }
+        for _, l in ipairs(lines) do
+            out[#out + 1] = l
+        end
+        return replay.pools(replay.parse(table.concat(out, "\n")).ev)
+    end
+    local GAIN = "[-3.60] [Tester (#1)] Gained 379.500 mana from {OtherID: 21} (5690.200 --> 6069.700) of 6070 total."
+    local CAPPED = "[-3.50] [Tester (#1)] Gained 1.200 mana from {OtherID: 2, Tag: 1} (6069.700 --> 6069.700) of 6070 total."
+
+    it("takes a capped regen line's value as the pool: the log prints its total rounded (rp-wlk r2)", function()
+        local start0, maxOf = pools({ GAIN, CAPPED })
+        assert.are.equal(5690.2, start0[0])
+        assert.is_true(math.abs(maxOf[0] - 6069.7) < 1e-9)
+    end)
+
+    it("keeps the printed total with no capped line, or a capped one at a moved maximum", function()
+        local _, maxOf = pools({ GAIN })
+        assert.are.equal(6070, maxOf[0])
+        _, maxOf = pools({
+            GAIN,
+            "[9.00] [Tester (#1)] Gained 1.200 mana from {OtherID: 2, Tag: 1} (6300.000 --> 6300.000) of 6300 total.",
+        })
+        assert.are.equal(6070, maxOf[0])
+    end)
+end)
+
 describe("the replay's mana regen (wowsims's regen lines)", function()
     local observer = require("Game.harness.observer")
     local fake = require("Game.State.helpers.fake_api")

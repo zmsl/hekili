@@ -287,6 +287,8 @@ end
 --- The log's pools (M.parse's `ev`): { [powerType] = its first line's before-value }, { [powerType] = its maximum
 --- ("of N total") }: the one source of every pool maximum in a replay (the world's, the client's UnitPowerMax and the
 --- character's: tests/Forever/helpers/wowsims.lua `logged`).
+--- The total prints rounded (wowsims keeps a fractional pool: "6069.700 --> 6069.700 of 6070"), so a gain line capped
+--- within that rounding of it names the exact pool (rp-wlk r2: else a full belief sits the rounding over the truth).
 --- shortcut: the first line's total; take each line's own if a log's maximum moves mid-fight
 function M.pools(ev)
     local start0, maxOf = {}, {}
@@ -294,6 +296,8 @@ function M.pools(ev)
         local pt = e.kind == "power" and M.POWER[e.name]
         if pt and start0[pt] == nil then
             start0[pt], maxOf[pt] = e.from, e.total
+        elseif pt and e.amount > 0 and e.from == e.to and e.total == maxOf[pt] and math.abs(e.to - e.total) <= 0.5 then
+            maxOf[pt] = e.to
         end
     end
     return start0, maxOf
