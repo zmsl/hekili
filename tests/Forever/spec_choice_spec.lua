@@ -236,7 +236,8 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         assert.is_nil(prefs("fury").wowsims_stance_dance)
         assert.is_not_nil(prefs("fury").wowsims_recklessness) -- shared by Arms and Fury
         assert.is_not_nil(prefs("arms").wowsims_recklessness)
-        assert.is_nil(prefs("protection").wowsims_recklessness) -- Protection's priority reads no setting
+        assert.is_not_nil(prefs("protection").wowsims_recklessness) -- its execute group (a4bb3482df)
+        assert.is_not_nil(prefs("protection").wowsims_execute_swap)
         nodes.fury.args.core.args.activate.func()
         settle(H)
         assert.are.equal(FURY, H.Hekili.State.spec.id)

@@ -20218,32 +20218,31 @@ options.packs.arms.Arms (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r 
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsunder_armor_refresh|r, if |cffffd100(settings.sunder_armor='maintain'&active_enemies=1)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcd_racials|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 12328 - |cFFFFD100|cffffd100(fight_remains<=buff.death_wish.duration||fight_remains>(cooldown.death_wish.duration+(buff.death_wish.duration/2)))|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 1719 - |cFFFFD100|cffffd100((settings.wowsims_recklessness&settings.wowsims_stance_dance)&(fight_remains<=buff.recklessness.duration||fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 12292 - |cFFFFD100|cffffd100active_enemies>1|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 402927
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 12294 - |cFFFFD100|cffffd100settings.wowsims_stance_dance|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0014	|cFFFF000014.|r strict_sequence - |cFFFFD100|cffffd100((settings.wowsims_stance_dance&!execute_phase&(!action.berserker_stance.known||buff.berserker_stance.up)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0))&buff.overpower_ready.up&buff.overpower_ready.remains>gcd.remains&rage.lo>=5&(!action.overpower.known||cooldown.overpower.remains<=0))|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 7384 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 2458 - |cFFFFD100|cffffd100(((!settings.wowsims_stance_dance&active_enemies>=2)&(!action.whirlwind.known||cooldown.whirlwind.ready))&rage.lo>=25&gcd.remains<=0&!buff.berserker_stance.up)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1680 - |cFFFFD100|cffffd100(!settings.wowsims_stance_dance&active_enemies>=2)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 12294 - |cFFFFD100|cffffd100!settings.wowsims_stance_dance|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0010	|cFFFF000010.|r strict_sequence - |cFFFFD100|cffffd100((settings.wowsims_recklessness&settings.wowsims_stance_dance)&(!action.berserker_stance.known||!buff.berserker_stance.up)&(!action.berserker_stance.known||cooldown.berserker_stance.remains<=0)&(!action.recklessness.known||cooldown.recklessness.remains<=0)&(!action.recklessness.known||((action.recklessness.known&fight_remains<=buff.recklessness.duration)||(action.recklessness.known&fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))))|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 1719 - |cFFFFD100|cffffd100((settings.wowsims_recklessness&settings.wowsims_stance_dance)&(fight_remains<=buff.recklessness.duration||fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 12292 - |cFFFFD100|cffffd100active_enemies>1|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0013	|cFFFF000013.|r strict_sequence - |cFFFFD100|cffffd100((settings.wowsims_stance_dance&!execute_phase&(!action.berserker_stance.known||buff.berserker_stance.up)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0))&buff.overpower_ready.up&buff.overpower_ready.remains>gcd.remains&rage.lo>=5&(!action.overpower.known||cooldown.overpower.remains<=0))|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 7384 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 2458 - |cFFFFD100|cffffd100((active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready))&rage.lo>=25&rage.lo<=40&gcd.remains<=0&!buff.berserker_stance.up)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1680 - |cFFFFD100|cffffd100active_enemies>=2|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 402927
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 12294
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1240193 - |cFFFFD100|cffffd100(!action.mortal_strike.known||action.slam.cast<action.mortal_strike.gcd)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0020	|cFFFF000020.|r strict_sequence - |cFFFFD100|cffffd100((settings.wowsims_stance_dance&!execute_phase&(!action.berserker_stance.known||buff.berserker_stance.up)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0))&(!action.rend.known||debuff.rend.remains<=action.rend.gcd)&rage.lo>=10)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 772 - |cFFFFD100|cffffd100(!execute_phase&(!action.battle_stance.known||buff.battle_stance.up)&debuff.rend.remains<=action.rend.gcd)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1240193 - |cFFFFD100|cffffd100(!execute_phase&(!action.mortal_strike.known||action.slam.cast>=action.mortal_strike.gcd)&mainhand_remains>=mainhand_speed-(0+0.3))|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1310222 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2457 - |cFFFFD100|cffffd100(!settings.wowsims_stance_dance&!buff.battle_stance.up&!((!settings.wowsims_stance_dance&active_enemies>=2)&(!action.whirlwind.known||cooldown.whirlwind.ready)))|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 2458 - |cFFFFD100|cffffd100(settings.wowsims_stance_dance&(!action.battle_stance.known||buff.battle_stance.up)&!buff.overpower_ready.up&(execute_phase||(action.rend.known&debuff.rend.remains>action.rend.gcd)))|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 1680 - |cFFFFD100|cffffd100settings.wowsims_stance_dance|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(!execute_phase&rage.lo>=90&!talent.improved_slam.enabled)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 2458 - |cFFFFD100|cffffd100(((!settings.wowsims_stance_dance&active_enemies>=2)&(!action.whirlwind.known||cooldown.whirlwind.ready))&!buff.berserker_stance.up&gcd.remains<=0)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 6673 - |cFFFFD100|cffffd100(((!action.mortal_strike.known||cooldown.mortal_strike.remains>=action.mortal_strike.gcd)&((!settings.wowsims_stance_dance&active_enemies<2)||(action.whirlwind.known&cooldown.whirlwind.remains>=action.whirlwind.gcd)))&buff.battle_shout.remains<=10)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 78 - |cFFFFD100|cffffd100!action.mortal_strike.known&rage.lo>=30|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 6343 - |cFFFFD100|cffffd100settings.maintain_thunder_clap&!action.mortal_strike.known&!debuff.thunder_clap.up|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0035	|cFFFFD10035.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.mortal_strike.known&debuff.sunder_armor.stack<5|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2457 - |cFFFFD100|cffffd100(!buff.battle_stance.up&!(active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready)))|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 78 - |cFFFFD100|cffffd100(!execute_phase&rage.lo>=90&!talent.improved_slam.enabled)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 2458 - |cFFFFD100|cffffd100((active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready))&active_enemies>=2&!buff.berserker_stance.up&gcd.remains<=0)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 1329555 - |cFFFFD100|cffffd100(mainhand_remains<=1&rage.lo<50)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 6673 - |cFFFFD100|cffffd100(((!action.mortal_strike.known||cooldown.mortal_strike.remains>=action.mortal_strike.gcd)&(active_enemies<2||(action.whirlwind.known&cooldown.whirlwind.remains>=action.whirlwind.gcd)))&buff.battle_shout.remains<=10)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 78 - |cFFFFD100|cffffd100!action.mortal_strike.known&rage.lo>=30|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 6343 - |cFFFFD100|cffffd100settings.maintain_thunder_clap&!action.mortal_strike.known&!debuff.thunder_clap.up|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.mortal_strike.known&debuff.sunder_armor.stack<5|r|r
 options.packs.arms.Arms (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.arms.Arms (wowsims.com).lists.action_name	name	Action Name
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
@@ -20514,7 +20513,7 @@ options.packs.arms.core.sunder_armor	values.maintain	Maintain
 options.packs.arms.core.sunder_armor	values.none	None
 options.packs.arms.core.wowsims_recklessness	desc	Recommends Spell 1719 when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on.
 options.packs.arms.core.wowsims_recklessness	name	Use Spell 1719
-options.packs.arms.core.wowsims_stance_dance	desc	Fights from Spell 2458 and swaps to Spell 2457 for Spell 7384 and Spell 772. Off: stays in Spell 2457 and swaps to Spell 2458 only for Spell 1680 on two or more targets.
+options.packs.arms.core.wowsims_stance_dance	desc	Fights from Spell 2457. On: leaves Spell 2458 at once for Spell 7384 or Spell 772, and lets Spell 1719 swap to Spell 2458. Off: goes back to Spell 2457 only when nothing else is ready.
 options.packs.arms.core.wowsims_stance_dance	name	Stance Dance
 options.packs.arms.performance	name	Performance
 options.packs.arms.performance.forecastHeader	name	Forecast
@@ -26141,10 +26140,10 @@ options.packs.fury.Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 402927
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 23881
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=40)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>60))|r|r
-options.packs.fury.Fury (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2457 - |cFFFFD100|cffffd100(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0))&(!action.overpower.known||(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))|r|r
-options.packs.fury.Fury (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 772 - |cFFFFD100|cffffd100((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0))))&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10))|r|r
+options.packs.fury.Fury (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2457 - |cFFFFD100|cffffd100(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=40)&(!action.overpower.known||(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))|r|r
+options.packs.fury.Fury (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 772 - |cFFFFD100|cffffd100((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=40)))&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&rage.lo<=40)|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 772 - |cFFFFD100|cffffd100(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)|r|r
-options.packs.fury.Fury (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2458 - |cFFFFD100|cffffd100((!action.battle_stance.known||buff.battle_stance.up)&!((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&(!action.overpower.known||cooldown.overpower.ready))||(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)))|r|r
+options.packs.fury.Fury (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2458 - |cFFFFD100|cffffd100((!action.battle_stance.known||buff.battle_stance.up)&!((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known||cooldown.overpower.ready))||(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)))|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 1329555
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 2687 - |cFFFFD100|cffffd100((fight_remains>cooldown.bloodrage.duration&rage.lo<90)||fight_remains<2||(execute_phase&(!action.execute.known||(rage.lo+10)>=action.execute.cost)&(!action.execute.known||!action.execute.ready)&min(mainhand_remains,offhand_remains)>0.5&(!action.berserker_stance.known||buff.berserker_stance.up)))|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 18499 - |cFFFFD100|cffffd100((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&talent.improved_berserker_rage.enabled)|r|r
@@ -26387,6 +26386,352 @@ options.packs.fury.Fury (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.fury.Fury (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.fury.Fury (wowsims.com).profile.signature.source	name	Source
 options.packs.fury.Fury (wowsims.com).profile.warnings	name	Import Log
+options.packs.fury.Fury 2H (wowsims.com)	name	|cFF00B4FFFury 2H (wowsims.com)|r
+options.packs.fury.Fury 2H (wowsims.com).export	name	Export
+options.packs.fury.Fury 2H (wowsims.com).export.exportString	desc	Press CTRL+A to select, then CTRL+C to copy.
+options.packs.fury.Fury 2H (wowsims.com).export.exportString	name	Priority Export String
+options.packs.fury.Fury 2H (wowsims.com).export.stressResults	name	Stress Test Results
+options.packs.fury.Fury 2H (wowsims.com).lists	desc	Action Lists are used to determine which abilities should be used at what time.
+options.packs.fury.Fury 2H (wowsims.com).lists	name	Action Lists
+options.packs.fury.Fury 2H (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
+options.packs.fury.Fury 2H (wowsims.com).lists.action	name	Action
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.battle_shout	|T136000:0|t Spell 6673
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.battle_stance	|T136000:0|t Spell 2457
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.berserker_rage	|T136000:0|t Spell 18499
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.berserker_stance	|T136000:0|t Spell 2458
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.bloodrage	|T136000:0|t Spell 2687
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.bloodthirst	|T136000:0|t Spell 23881
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.challenging_shout	|T136000:0|t Spell 1161
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.charge	|T136000:0|t Spell 100
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.cleave	|T136000:0|t Spell 845
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.concussion_blow	|T136000:0|t Spell 12809
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.death_wish	|T136000:0|t Spell 12328
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.defensive_stance	|T136000:0|t Spell 71
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.disarm	|T136000:0|t Spell 676
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.execute	|T136000:0|t Spell 5308
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.heroic_strike	|T136000:0|t Spell 78
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.intercept	|T136000:0|t Spell 20252
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.intimidating_shout	|T136000:0|t Spell 5246
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.last_stand	|T136000:0|t Spell 12975
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mocking_blow	|T136000:0|t Spell 694
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mortal_strike	|T136000:0|t Spell 12294
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.overpower	|T136000:0|t Spell 7384
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.piercing_howl	|T136000:0|t Spell 12323
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.pummel	|T136000:0|t Spell 6552
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.reckless_swings	|T136000:0|t Spell 1329555
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.recklessness	|T136000:0|t Spell 1719
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.rend	|T136000:0|t Spell 772
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.retaliation	|T136000:0|t Spell 20230
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.revenge	|T136000:0|t Spell 6572
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.shield_bash	|T136000:0|t Spell 72
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.shield_block	|T136000:0|t Spell 2565
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.shield_slam	|T136000:0|t Spell 23922
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.shield_wall	|T136000:0|t Spell 871
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.slam	|T136000:0|t Spell 1240193
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.spearing_strike	|T136000:0|t Spell 1310222
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.sunder_armor	|T136000:0|t Spell 7386
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.sweeping_strikes	|T136000:0|t Spell 12292
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.taunt	|T136000:0|t Spell 355
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.thunder_clap	|T136000:0|t Spell 6343
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.victory_rush	|T136000:0|t Spell 402927
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.whirlwind	|T136000:0|t Spell 1680
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	desc	Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off.
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	name	Entry
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r Spell 6552 - |cFFFFD100|cffffd100target.casting|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r Spell 72 - |cFFFFD100|cffffd100target.casting|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcd_trinkets|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsunder_armor|r, if |cffffd100(settings.sunder_armor!='none'&active_enemies=1)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsunder_armor_refresh|r, if |cffffd100(settings.sunder_armor='maintain'&active_enemies=1)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcd_racials|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 12328 - |cFFFFD100|cffffd100(fight_remains<=buff.death_wish.duration||fight_remains>(cooldown.death_wish.duration+(buff.death_wish.duration/2)))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 1719 - |cFFFFD100|cffffd100(settings.wowsims_recklessness&(fight_remains<=buff.recklessness.duration||fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 12292 - |cFFFFD100|cffffd100active_enemies>1|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 1680 - |cFFFFD100|cffffd100active_enemies>1|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffoverpower_weaving|r, if |cffffd100settings.overpower_weaving|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1310222 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1680
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=30)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 402927
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 23881
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=70)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>70))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 2457 - |cFFFFD100|cffffd100((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=30)&(!action.overpower.known||(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 772 - |cFFFFD100|cffffd100((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=30)))&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&rage.lo<=30)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 772 - |cFFFFD100|cffffd100(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2458 - |cFFFFD100|cffffd100((!action.battle_stance.known||buff.battle_stance.up)&!((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known||cooldown.overpower.ready))||(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 1329555
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 2687 - |cFFFFD100|cffffd100((fight_remains>cooldown.bloodrage.duration&rage.lo<90)||fight_remains<2||(execute_phase&(!action.execute.known||(rage.lo+10)>=action.execute.cost)&(!action.execute.known||!action.execute.ready)&min(mainhand_remains,offhand_remains)>0.5&(!action.berserker_stance.known||buff.berserker_stance.up)))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 18499 - |cFFFFD100|cffffd100((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&talent.improved_berserker_rage.enabled)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 6673 - |cFFFFD100|cffffd100((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&buff.battle_shout.remains<=10)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.bloodthirst.known&debuff.sunder_armor.stack<5|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	name	Action Name
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.battle_stance	|T136000:0|t Spell 2457
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.berserker_rage	|T136000:0|t Spell 18499
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.berserker_stance	|T136000:0|t Spell 2458
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.bloodrage	|T136000:0|t Spell 2687
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.bloodthirst	|T136000:0|t Spell 23881
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.challenging_shout	|T136000:0|t Spell 1161
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.charge	|T136000:0|t Spell 100
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.cleave	|T136000:0|t Spell 845
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.concussion_blow	|T136000:0|t Spell 12809
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.death_wish	|T136000:0|t Spell 12328
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.defensive_stance	|T136000:0|t Spell 71
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.disarm	|T136000:0|t Spell 676
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.execute	|T136000:0|t Spell 5308
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.heroic_strike	|T136000:0|t Spell 78
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.intercept	|T136000:0|t Spell 20252
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.intimidating_shout	|T136000:0|t Spell 5246
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.last_stand	|T136000:0|t Spell 12975
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mocking_blow	|T136000:0|t Spell 694
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mortal_strike	|T136000:0|t Spell 12294
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.overpower	|T136000:0|t Spell 7384
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.piercing_howl	|T136000:0|t Spell 12323
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.pummel	|T136000:0|t Spell 6552
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.reckless_swings	|T136000:0|t Spell 1329555
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.recklessness	|T136000:0|t Spell 1719
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.rend	|T136000:0|t Spell 772
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.retaliation	|T136000:0|t Spell 20230
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.revenge	|T136000:0|t Spell 6572
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.shield_bash	|T136000:0|t Spell 72
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.shield_block	|T136000:0|t Spell 2565
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.shield_slam	|T136000:0|t Spell 23922
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.shield_wall	|T136000:0|t Spell 871
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.slam	|T136000:0|t Spell 1240193
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.spearing_strike	|T136000:0|t Spell 1310222
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.sunder_armor	|T136000:0|t Spell 7386
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.sweeping_strikes	|T136000:0|t Spell 12292
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.taunt	|T136000:0|t Spell 355
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.thunder_clap	|T136000:0|t Spell 6343
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.victory_rush	|T136000:0|t Spell 402927
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.whirlwind	|T136000:0|t Spell 1680
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	desc	Specify the buff to remove.
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	name	Buff Name
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.battle_shout	|T136000:0|t Spell 6673
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.battle_stance	|T136000:0|t Spell 2457
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.berserker_rage	|T136000:0|t Spell 18499
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.berserker_stance	|T136000:0|t Spell 2458
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.bloodrage	|T136000:0|t Spell 29131
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.bloodthrill	|T136000:0|t Spell 1289681
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.challenging_shout	|T136000:0|t Spell 1161
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.charge_stun	|T136000:0|t Spell 7922
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.death_wish	|T136000:0|t Spell 12328
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.defensive_stance	|T136000:0|t Spell 71
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.gore_drinker	|T136000:0|t Spell 1323969
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.improved_hamstring	|T136000:0|t Spell 23694
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.inspiration	|T136000:0|t Spell 14893
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.last_stand	|T136000:0|t Spell 12976
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.overpower_ready	|T136000:0|t Spell 1282733
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.piercing_howl	|T136000:0|t Spell 12323
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.reckless_swings	|T136000:0|t Spell 1329555
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.recklessness	|T136000:0|t Spell 1719
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.rend	|T136000:0|t Spell 772
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.retaliation	|T136000:0|t Spell 20230
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.revenge_usable	|T136000:0|t Spell 5302
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.shield_block	|T136000:0|t Spell 2565
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.shield_wall	|T136000:0|t Spell 871
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.sunder_armor	|T136000:0|t Spell 7386
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.sweeping_strikes	|T136000:0|t Spell 12292
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.taunt	|T136000:0|t Spell 355
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.thunder_clap	|T136000:0|t Spell 6343
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.victorious	|T136000:0|t Spell 402975
+options.packs.fury.Fury 2H (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
+options.packs.fury.Fury 2H (wowsims.com).lists.caption	name	Caption
+options.packs.fury.Fury 2H (wowsims.com).lists.condHeader	name	Condition
+options.packs.fury.Fury 2H (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
+options.packs.fury.Fury 2H (wowsims.com).lists.criteria	name	Conditions
+options.packs.fury.Fury 2H (wowsims.com).lists.delListBtn	desc	Delete this Action List
+options.packs.fury.Fury 2H (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
+options.packs.fury.Fury 2H (wowsims.com).lists.description	name	Description
+options.packs.fury.Fury 2H (wowsims.com).lists.displayHeader	name	Display
+options.packs.fury.Fury 2H (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
+options.packs.fury.Fury 2H (wowsims.com).lists.enabled	name	Enabled
+options.packs.fury.Fury 2H (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
+options.packs.fury.Fury 2H (wowsims.com).lists.icon	name	Icon
+options.packs.fury.Fury 2H (wowsims.com).lists.icon_if	desc	If entered, the Icon shows only while this is true.
+options.packs.fury.Fury 2H (wowsims.com).lists.icon_if	name	Icon Condition
+options.packs.fury.Fury 2H (wowsims.com).lists.label	desc	Text shown on the recommendation while the Label Condition (if any) holds, e.g. a downranking note.
+options.packs.fury.Fury 2H (wowsims.com).lists.label	name	Label
+options.packs.fury.Fury 2H (wowsims.com).lists.label_if	desc	If entered, the Label shows only while this is true.
+options.packs.fury.Fury 2H (wowsims.com).lists.label_if	name	Label Condition
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	desc	Select the action list to view or modify.
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	name	Action List
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.cd_racials	cd_racials
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.cd_trinkets	cd_trinkets
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.overpower_weaving	overpower_weaving
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.pre_pull_move	pre_pull_move
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.sunder_armor	sunder_armor
+options.packs.fury.Fury 2H (wowsims.com).lists.listName	values.sunder_armor_refresh	sunder_armor_refresh
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	name	Action List
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.cd_racials	cd_racials
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.cd_trinkets	cd_trinkets
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.overpower_weaving	overpower_weaving
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.pre_pull_move	pre_pull_move
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.sunder_armor	sunder_armor
+options.packs.fury.Fury 2H (wowsims.com).lists.list_name	values.sunder_armor_refresh	sunder_armor_refresh
+options.packs.fury.Fury 2H (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
+options.packs.fury.Fury 2H (wowsims.com).lists.max_energy	name	Max Energy
+options.packs.fury.Fury 2H (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAPL.strict	name	Test Conditions Immediately
+options.packs.fury.Fury 2H (wowsims.com).lists.modAPL.strict_if	desc	If entered, these Immediate Criteria must be met before the Conditions above will be tested.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAPL.strict_if	name	Additional Immediate Criteria
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.focus	desc	Timeline style: 0 is off; a tier (1 highest) makes this entry a focus candidate. When it is predicted within the focus horizon it takes the Now circle; the lowest tier wins, then the soonest.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.focus	name	Focus Tier
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.only_cwc	desc	If checked, this entry can only be used if you are channeling another spell.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.only_cwc	name	During Channel
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.use_off_gcd	desc	If checked, this entry can be checked even if the global cooldown (GCD) is active.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.use_off_gcd	name	Use Off GCD
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.use_while_casting	desc	If checked, this entry can be checked even if you are already casting or channeling.
+options.packs.fury.Fury 2H (wowsims.com).lists.modAsyncUsage.use_while_casting	name	Use While Casting
+options.packs.fury.Fury 2H (wowsims.com).lists.modCooldown.line_cd	desc	If set, this entry cannot be recommended unless this time has passed since the last time the ability was used.
+options.packs.fury.Fury 2H (wowsims.com).lists.modCooldown.line_cd	name	Entry Cooldown
+options.packs.fury.Fury 2H (wowsims.com).lists.modCycle.cycle_targets	desc	If checked, the addon will check each available target and show whether to switch targets.
+options.packs.fury.Fury 2H (wowsims.com).lists.modCycle.cycle_targets	name	Cycle Targets
+options.packs.fury.Fury 2H (wowsims.com).lists.modCycle.max_cycle_targets	desc	If cycle targets is checked, the addon will check up to the specified number of targets.
+options.packs.fury.Fury 2H (wowsims.com).lists.modCycle.max_cycle_targets	name	Max Cycle Targets
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.enable_moving	desc	If checked, this entry can only be recommended when your character movement matches the setting.
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.enable_moving	name	Check Movement
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.moving	desc	If set, this entry can only be recommended when your movement matches the setting.
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.moving	name	Movement
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.moving	values.0	Stationary
+options.packs.fury.Fury 2H (wowsims.com).lists.modMoving.moving	values.1	Moving
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.extra_amount	desc	Specify the amount of extra resources to pool in addition to what is needed for the next entry.
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.extra_amount	name	Extra Pooling
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	desc	If checked, the addon will pool resources until the next entry has enough resources to use.
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Healing Potion)
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
+options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fury.Fury 2H (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
+options.packs.fury.Fury 2H (wowsims.com).lists.newListBtn	desc	Create a New Action List
+options.packs.fury.Fury 2H (wowsims.com).lists.newListGroup.cancel	name	Cancel
+options.packs.fury.Fury 2H (wowsims.com).lists.newListGroup.createList	name	Add List
+options.packs.fury.Fury 2H (wowsims.com).lists.newListGroup.newListName	name	List Name
+options.packs.fury.Fury 2H (wowsims.com).lists.op	name	Operation
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.add	Add Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.ceil	Ceiling of Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.default	Set Default Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.div	Divide Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.floor	Floor of Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.max	Maximum of Values
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.min	Minimum of Values
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.mod	Modulo of Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.mul	Multiply Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.pow	Raise Value to X Power
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.reset	Reset to Default
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.set	Set Value
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.setif	Set Value If...
+options.packs.fury.Fury 2H (wowsims.com).lists.op	values.sub	Subtract Value
+options.packs.fury.Fury 2H (wowsims.com).lists.potion	name	Potion
+options.packs.fury.Fury 2H (wowsims.com).lists.potion	values.default	|T967533:0|t |cFFFFD100Default|r
+options.packs.fury.Fury 2H (wowsims.com).lists.sec	name	Seconds
+options.packs.fury.Fury 2H (wowsims.com).lists.showModifiers	desc	If checked, additional modifiers that are not currently used by this entry.
+options.packs.fury.Fury 2H (wowsims.com).lists.showModifiers	name	Show Unused Modifiers (if applicable)
+options.packs.fury.Fury 2H (wowsims.com).lists.value	desc	Provide the value to store (or calculate) when this variable is invoked.\n\nIf Conditions are provided, this value is set when Conditions are met.
+options.packs.fury.Fury 2H (wowsims.com).lists.value	name	Value
+options.packs.fury.Fury 2H (wowsims.com).lists.value_else	desc	Provide the value to store (or calculate) if Conditions are not met.
+options.packs.fury.Fury 2H (wowsims.com).lists.value_else	name	Value when Conditions are Not Met
+options.packs.fury.Fury 2H (wowsims.com).lists.var_name	desc	Specify a name for this variable.  Variables must be lowercase with no spaces or symbols aside from the underscore.
+options.packs.fury.Fury 2H (wowsims.com).lists.var_name	name	Variable Name
+options.packs.fury.Fury 2H (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
+options.packs.fury.Fury 2H (wowsims.com).lists.window_name	name	Window Name
+options.packs.fury.Fury 2H (wowsims.com).lists.window_name	values.overpower	overpower
+options.packs.fury.Fury 2H (wowsims.com).lists.window_name	values.revenge	revenge
+options.packs.fury.Fury 2H (wowsims.com).lists.window_name	values.victory_rush	victory_rush
+options.packs.fury.Fury 2H (wowsims.com).pack	name	|cFF00B4FFSummary|r
+options.packs.fury.Fury 2H (wowsims.com).pack.copyPack	desc	Copy Priority
+options.packs.fury.Fury 2H (wowsims.com).pack.deletePack	desc	Delete Priority
+options.packs.fury.Fury 2H (wowsims.com).pack.desc	name	Description
+options.packs.fury.Fury 2H (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.fury.Fury 2H (wowsims.com).pack.packName	name	Priority Name
+options.packs.fury.Fury 2H (wowsims.com).pack.reloadPack	desc	Reload Priority
+options.packs.fury.Fury 2H (wowsims.com).pack.spec	name	Specialization
+options.packs.fury.Fury 2H (wowsims.com).pack.spec	values.100011	|W|T132292:0::::64:64:4:60:4:60|t Arms|w
+options.packs.fury.Fury 2H (wowsims.com).pack.spec	values.100012	|W|T132347:0::::64:64:4:60:4:60|t Fury|w
+options.packs.fury.Fury 2H (wowsims.com).pack.spec	values.100013	|W|T134952:0::::64:64:4:60:4:60|t Protection|w
+options.packs.fury.Fury 2H (wowsims.com).pack.toggleActive	desc	If checked, the addon's recommendations for this specialization are based on this priority package.
+options.packs.fury.Fury 2H (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
+options.packs.fury.Fury 2H (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
+options.packs.fury.Fury 2H (wowsims.com).profile	name	Source
+options.packs.fury.Fury 2H (wowsims.com).profile.importWarning	name	You must be in the |T132347:0|t |cFFFFD100Fury|r specialization to import this priority.
+options.packs.fury.Fury 2H (wowsims.com).profile.importWarningSpace	name	\032
+options.packs.fury.Fury 2H (wowsims.com).profile.profile	desc	If this pack's action lists were imported from a SimulationCraft profile, the profile is included here.
+options.packs.fury.Fury 2H (wowsims.com).profile.profile	name	Priority (SimulationCraft Action Priority List)
+options.packs.fury.Fury 2H (wowsims.com).profile.profileConsiderations	name	\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n
+options.packs.fury.Fury 2H (wowsims.com).profile.profilewarning	name	|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n
+options.packs.fury.Fury 2H (wowsims.com).profile.reimport	desc	Clear existing action list(s) and load the priority above.
+options.packs.fury.Fury 2H (wowsims.com).profile.reimport	name	|A:UI-LFG-DeclineMark:16:16|a Import
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.author	desc	The author field is automatically filled out when creating a new Priority.  You can update it here.
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.author	name	Author
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.date	desc	This date is automatically updated when any changes are made to the action lists for this Priority.
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.date	name	Last Updated
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
+options.packs.fury.Fury 2H (wowsims.com).profile.signature.source	name	Source
+options.packs.fury.Fury 2H (wowsims.com).profile.warnings	name	Import Log
 options.packs.fury.core	desc	Core features and specialization options for |W|T132347:0::::64:64:4:60:4:60|t Fury|w.
 options.packs.fury.core	name	Specialization Settings
 options.packs.fury.core.activate	desc	Recommend for Fury from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
@@ -26408,6 +26753,7 @@ options.packs.fury.core.package	desc	The addon will use the selected package whe
 options.packs.fury.core.package	name	Priority
 options.packs.fury.core.package	values.(none)	(none)
 options.packs.fury.core.package	values.Fury (wowsims.com)	|W|T132347:0::::64:64:4:60:4:60|t |cFF00B4FFFury (wowsims.com)|r|w
+options.packs.fury.core.package	values.Fury 2H (wowsims.com)	|W|T132347:0::::64:64:4:60:4:60|t |cFF00B4FFFury 2H (wowsims.com)|r|w
 options.packs.fury.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
 options.packs.fury.core.potion	name	Potion
 options.packs.fury.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
@@ -27537,20 +27883,23 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0013	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 12292 - |cFFFFD100|cffffd100active_enemies>1|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 879
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 6343 - |cFFFFD100|cffffd100active_enemies>2|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 6572
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 23922
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 402927
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 23881
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 12294
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 6343 - |cFFFFD100|cffffd100active_enemies>1|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 1160 - |cFFFFD100|cffffd100settings.maintain_demoralizing_shout&debuff.demoralizing_shout.remains<=6|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexecute|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 6572
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 23922
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 402927
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 23881
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 12294
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 6343 - |cFFFFD100|cffffd100active_enemies>1|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 6343 - |cFFFFD100|cffffd100(!debuff.thunderfury.up&debuff.thunder_clap.remains<=6)|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 6673 - |cFFFFD100|cffffd100buff.battle_shout.remains<=10|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 772 - |cFFFFD100|cffffd100(!debuff.rend.up&(!(offhand_speed=0)||(offhand_speed=0&(!action.shield_slam.known||cooldown.shield_slam.remains>=1.5))))|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 7386 - |cFFFFD100|cffffd100(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 78 - |cFFFFD100|cffffd100(active_enemies=1&rage.lo>=20)|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 7386 - |cFFFFD100|cffffd100debuff.sunder_armor.stack<5|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 1160 - |cFFFFD100|cffffd100settings.maintain_demoralizing_shout&debuff.demoralizing_shout.remains<=6|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 6673 - |cFFFFD100|cffffd100buff.battle_shout.remains<=10|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 772 - |cFFFFD100|cffffd100(!debuff.rend.up&(!(offhand_speed=0)||(offhand_speed=0&(!action.shield_slam.known||cooldown.shield_slam.remains>=1.5))))|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 7386 - |cFFFFD100|cffffd100(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(active_enemies=1&rage.lo>=20)|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 7386 - |cFFFFD100|cffffd100(!(offhand_speed=0)||(action.shield_slam.known&cooldown.shield_slam.remains>=1.5))|r|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.protection.Protection (wowsims.com).lists.action_name	name	Action Name
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
@@ -27759,10 +28108,12 @@ options.packs.protection.Protection (wowsims.com).lists.listName	name	Action Lis
 options.packs.protection.Protection (wowsims.com).lists.listName	values.cd_offensive_trinkets	cd_offensive_trinkets
 options.packs.protection.Protection (wowsims.com).lists.listName	values.cd_racials	cd_racials
 options.packs.protection.Protection (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
+options.packs.protection.Protection (wowsims.com).lists.listName	values.execute	execute
 options.packs.protection.Protection (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
 options.packs.protection.Protection (wowsims.com).lists.list_name	name	Action List
 options.packs.protection.Protection (wowsims.com).lists.list_name	values.cd_offensive_trinkets	cd_offensive_trinkets
 options.packs.protection.Protection (wowsims.com).lists.list_name	values.cd_racials	cd_racials
+options.packs.protection.Protection (wowsims.com).lists.list_name	values.execute	execute
 options.packs.protection.Protection (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
 options.packs.protection.Protection (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.protection.Protection (wowsims.com).lists.max_energy	name	Max Energy
@@ -27901,12 +28252,18 @@ options.packs.protection.core.potion	values.default	|T967533:0|t |cFFFFD100Defau
 options.packs.protection.core.prefHeader	name	|W|T134952:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefHeader	name	|W|T135893:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefSpacer	name	\032
+options.packs.protection.core.protectionSection3	name	Rotation
+options.packs.protection.core.protectionSectionText3	name	Which abilities the priority recommends.
 options.packs.protection.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.shatter_curse_health	name	Spell 1299026 Threshold
 options.packs.protection.core.shield_wall_health	desc	Recommend Spell 871 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.shield_wall_health	name	Spell 871 Threshold
 options.packs.protection.core.stoneform_health	desc	Recommend Spell 20594 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.stoneform_health	name	Spell 20594 Threshold
+options.packs.protection.core.wowsims_execute_swap	desc	Below 20% target health, swaps to Spell 2458 for Spell 5308. Off: stays in Spell 71.
+options.packs.protection.core.wowsims_execute_swap	name	Spell 5308 Swap
+options.packs.protection.core.wowsims_recklessness	desc	Recommends Spell 1719 below 20% target health, in Spell 2458 (turn on Spell 5308 Swap).
+options.packs.protection.core.wowsims_recklessness	name	Use Spell 1719
 options.packs.protection.performance	name	Performance
 options.packs.protection.performance.forecastHeader	name	Forecast
 options.packs.protection.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
@@ -29157,6 +29514,7 @@ options.packs.sharePacks.export.actionPack	values.Fire (wowsims.com)	Fire (wowsi
 options.packs.sharePacks.export.actionPack	values.Frost (wowsims.com)	Frost (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Frostfire (wowsims.com)	Frostfire (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Fury (wowsims.com)	Fury (wowsims.com)
+options.packs.sharePacks.export.actionPack	values.Fury 2H (wowsims.com)	Fury 2H (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Guardian (wowsims.com)	Guardian (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Holy Shock (wowsims.com)	Holy Shock (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Marksmanship Turret (wowsims.com)	Marksmanship Turret (wowsims.com)
@@ -30835,7 +31193,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili help	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili help	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
@@ -30863,7 +31221,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili set	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili set	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec ice_block_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFFFF0000OFF|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
@@ -30913,7 +31271,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec use_summon_hawk	use_summon_hawk set to |cFFFF0000OFF|r.
 ~message	/hekili set spec use_vanish_for_damage	use_vanish_for_damage set to |cFFFF0000OFF|r.
 ~message	/hekili set spec wowsims_recklessness	wowsims_recklessness set to |cFF00FF00ON|r.
-~message	/hekili set spec wowsims_stance_dance	wowsims_stance_dance set to |cFF00FF00ON|r.
+~message	/hekili set spec wowsims_stance_dance	wowsims_stance_dance set to |cFFFF0000OFF|r.
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100affliction|r |cFF00FF00(current)|r\n - |cFFFFD100demonology|r\n - |cFFFFD100destruction|r
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100arcane|r |cFF00FF00(current)|r\n - |cFFFFD100fire|r\n - |cFFFFD100frost|r
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100arms|r |cFF00FF00(current)|r\n - |cFFFFD100fury|r\n - |cFFFFD100protection|r

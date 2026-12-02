@@ -2344,6 +2344,25 @@ spec:RegisterSetting("wowsims_recklessness", false, {
     spell = "recklessness",
 }, "fury")
 
+-- Protection's execute group (re-pin a4bb3482df): both switches off, as wowsims's own list hides them
+spec:RegisterSetting("wowsims_execute_swap", false, {
+    type = "toggle",
+    name = L["{spell:5308} Swap"],
+    desc = L["Below 20% target health, swaps to {spell:2458} for {spell:5308}. Off: stays in {spell:71}."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "execute",
+}, "protection")
+
+spec:RegisterSetting("wowsims_recklessness", false, {
+    type = "toggle",
+    name = L["Use {spell:1719}"],
+    desc = L["Recommends {spell:1719} below 20% target health, in {spell:2458} (turn on {spell:5308} Swap)."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "recklessness",
+}, "protection")
+
 spec:RegisterSetting("wowsims_rend_weave", true, {
     type = "toggle",
     name = L["{spell:772} Weave"],
