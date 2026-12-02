@@ -12,8 +12,8 @@ describe("the Druid world's Primal Fury roll", function()
 
     -- the content booted (its class data read by a press) with stubbed rolls: `procs` answers each draw, `asked` keeps
     -- its chance
-    local function boot(C, key)
-        local H = headless.new({ character = C.character(), pack = C.PACK })
+    local function boot(C, key, ch)
+        local H = headless.new({ character = ch or C.character(), pack = C.PACK })
         local p = C.resolve(key, H)
         local rng = {
             chance = function(c)
@@ -48,10 +48,17 @@ describe("the Druid world's Primal Fury roll", function()
         w.pfRng = nil
     end)
 
+    -- Blood Frenzy 1/2 (the e4ef929e54 Bear build's; the a4bb3482df Hybrid build has none): set on Guardian's character
+    local function bf1(C)
+        local ch = C.character()
+        assert.is_nil(ch.talents[16958])
+        ch.talents[16958] = 1
+        return ch
+    end
+
     it("rolls 5 rage at 50% on a bear crit at 1/2 (Guardian): a strike, Maul's swing and a white crit", function()
         local C = w.Guardian
-        assert.are.equal(1, C.character().talents[16958])
-        local p, us = boot(C, "primal_bite")
+        local p, us = boot(C, "primal_bite", bf1(C))
         local white = C.gain(RAGE, 1, 0, "") -- a white hit: no roll
         assert.are.same({}, asked)
         procs = { true, false }
@@ -85,7 +92,7 @@ describe("the Druid world's Primal Fury roll", function()
     -- its draws leave every other stream of the world where it was
     it("rolls from a stream of its own at about its chance", function()
         local C = w.Guardian
-        boot(C, "primal_bite")
+        boot(C, "primal_bite", bf1(C))
         local A, B = world.new(7), world.new(7)
         C.WORLD.script(A, { auras = {}, form = BEAR })
         local base, n, procsN = C.gain(RAGE, 1, 0, "") * 2, 20000, 0
