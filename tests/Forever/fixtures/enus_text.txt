@@ -24923,7 +24923,6 @@ options.packs.feral.core.feralSection17	name	Builders and pooling
 options.packs.feral.core.feralSection19	name	Short fights
 options.packs.feral.core.feralSection21	name	Energy cooldowns
 options.packs.feral.core.feralSection22	name	Spell 5487 (Guardian)
-options.packs.feral.core.feralSection5	name	Target
 options.packs.feral.core.feralSection6	name	Spell 1079
 options.packs.feral.core.feralSection9	name	Spell 1328618 Timing
 options.packs.feral.core.feralSectionText14	name	Energy pooled before a Spell 1328618.
@@ -24931,7 +24930,6 @@ options.packs.feral.core.feralSectionText17	name	When a builder that costs energ
 options.packs.feral.core.feralSectionText19	name	The Spell 1082 and Spell 1328618 window for fights that end soon.
 options.packs.feral.core.feralSectionText21	name	The energy below which Spell 1322605 is used.
 options.packs.feral.core.feralSectionText22	name	These settings come from the Guardian priority. They apply only while you are in Spell 5487.
-options.packs.feral.core.feralSectionText5	name	What the game does not tell Hekili about your target.
 options.packs.feral.core.feralSectionText6	name	When Spell 1079 is applied and refreshed.
 options.packs.feral.core.feralSectionText9	name	The combo points and Spell 1079 time a Spell 1328618 needs.
 options.packs.feral.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
@@ -26873,9 +26871,7 @@ options.packs.guardian.core.enabled	desc	No recommendations while this specializ
 options.packs.guardian.core.enabled	name	Disable Guardian
 options.packs.guardian.core.frenzied_regeneration_health	desc	Recommend Spell 22842 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.frenzied_regeneration_health	name	Spell 22842 Threshold
-options.packs.guardian.core.guardianSection6	name	Target
 options.packs.guardian.core.guardianSection7	name	Spell 768 (Feral)
-options.packs.guardian.core.guardianSectionText6	name	What the game does not tell Hekili about your target.
 options.packs.guardian.core.guardianSectionText7	name	These settings come from the Feral priority. They apply only while you are in Spell 768.
 options.packs.guardian.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.guardian.core.healing_potion_health	name	Healing Potion Threshold

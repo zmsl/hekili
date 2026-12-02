@@ -180,10 +180,8 @@ describe("the form-following Druid packs", function()
                     "range healthstone_health",
                     "range healing_potion_health",
                     "toggle behind",
+                    "toggle bleed_immune", -- owner 2026-12-02: beside Always Behind
                     "range barkskin_cat_health",
-                    "header Target",
-                    "description What the game does not tell Hekili about your target.",
-                    "toggle bleed_immune",
                     "header Spell 1079",
                     "description When Spell 1079 is applied and refreshed.",
                     "range rip_target_cp",
@@ -223,15 +221,13 @@ describe("the form-following Druid packs", function()
         end)
 
         it("puts the Shred setting the cat lines read on Guardian's page below its own, likewise", function()
-            assert.are.same({ -- Guardian's own (its Target card), then Cat Form: all it reads through Feral's lines
+            assert.are.same({ -- Guardian's own, then Cat Form: all it reads through Feral's lines
                 "range healthstone_health",
                 "range healing_potion_health",
+                "toggle bleed_immune", -- its own Swipe line reads it too: with its own, not in the Cat Form card
                 "toggle maintain_demoralizing_roar",
                 "range barkskin_health",
                 "range frenzied_regeneration_health",
-                "header Target",
-                "description What the game does not tell Hekili about your target.",
-                "toggle bleed_immune",
                 "header Spell 768 (Feral)",
                 "description These settings come from the Feral priority. They apply only while you are in Spell 768.",
                 "range rip_target_cp",

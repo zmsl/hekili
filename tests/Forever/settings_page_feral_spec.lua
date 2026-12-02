@@ -74,8 +74,8 @@ describe("Feral's settings page (headless)", function()
         -- the advanced-only cards (SET-D) are in the tree, hidden while Advanced is off (KIT-FIX: shown in place)
         assert.are.same({
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
-            { "feral/preferences", { "behind:toggle", "barkskin_cat_health:slider" } },
-            { "feral/section/bleed_immune", { "bleed_immune:toggle" } },
+            -- owner 2026-12-02: the bleed-immune toggle beside Always Behind (no card of its own)
+            { "feral/preferences", { "behind:toggle", "bleed_immune:toggle", "barkskin_cat_health:slider" } },
             {
                 "feral/section/rip_target_cp",
                 { "rip_target_cp:slider", "rip_preferred_cp:slider", "rip_min_fight_left:slider" },
@@ -113,10 +113,10 @@ describe("Feral's settings page (headless)", function()
                 },
             },
         }, t)
-        for i = 5, 10 do
+        for i = 4, 9 do
             assert.is_true(tree.children[i].advancedOnly, tree.children[i].id)
         end
-        local bark = tree.children[3].children[2]
+        local bark = tree.children[3].children[3] -- after Always Behind and the bleed-immune toggle
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
         assert.are.equal("|cffffd100Default:|r 50\nIn APL: settings.barkskin_cat_health", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
@@ -138,8 +138,7 @@ describe("Feral's settings page (headless)", function()
         end
         assert.are.same({
             { "Consumables", "potion healthstone_health healing_potion_health" },
-            { "Feral Preferences", "behind barkskin_cat_health" },
-            { "Target", "bleed_immune" },
+            { "Feral Preferences", "behind bleed_immune barkskin_cat_health" },
             { "{spell:1079}", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
             {
                 "{spell:1328618} Timing",
@@ -200,12 +199,12 @@ describe("Feral's settings page (headless)", function()
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         assert.is_true(page.frame.height > 0)
-        local kinds = {} -- the header band, ten cards (six advanced-only, hidden: SET-D); no footer row
+        local kinds = {} -- the header band, nine cards (six advanced-only, hidden: SET-D); no footer row
         for i, c in ipairs(page.children) do
             kinds[i] = c.type .. (c.kitHidden and " hidden" or "")
         end
         local kc, kh = "HekiliKitCard", "HekiliKitCard hidden"
-        assert.are.same({ "HekiliSpecHeader", kc, kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
+        assert.are.same({ "HekiliSpecHeader", kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
         local head = page.children[1]
         assert.are.same({ "Active", "Disable" }, { head.left[1].rawLabel, head.left[2].rawLabel })
         assert.are.same(
@@ -715,7 +714,7 @@ describe("the settings page host (headless)", function()
         end
         local found = open()
         assert.are.equal(1, found.HekiliSettingsPage)
-        assert.are.equal(10, found.HekiliKitCard) -- four shown, six advanced-only (SET-D) hidden
+        assert.are.equal(9, found.HekiliKitCard) -- three shown, six advanced-only (SET-D) hidden
         assert.is_nil(found.Slider) -- no stock field of the old page
         ACD:Close("Hekili")
         H.Hekili.settingsPageOff = true

@@ -2425,6 +2425,15 @@ local behind = {
     width = "full",
 }
 spec:RegisterSetting("behind", false, behind, "feral") -- (lane SET-D) not Balance: no Balance line reads it
+-- upstream's targetIsBleedImmune (owner L2035; the client gives no immunity), off by default, beside Always Behind
+-- (owner 2026-12-02): the player turns it on for such a target (or with /hek set spec bleed_immune on). Guardian's own
+-- Swipe line reads it too, so its page shows it with its own settings, not in the Cat Form card.
+spec:RegisterSetting("bleed_immune", false, {
+    type = "toggle",
+    name = L["Bleed-Immune Target"],
+    desc = L["Hekili treats your target as immune to bleeds: no {spell:1079}, {spell:1822} or {spell:1328617}, and {spell:1328618} or {spell:779} instead. The game does not tell Hekili; turn it on for such a target, or in a macro: /hek set spec bleed_immune on."],
+    width = "full",
+}, "feral", "guardian")
 -- (L1808) Barkskin outside Bear Form, 50% (the review's value; the owner: "barkskin is available in all forms", so no
 -- line is gated on a form): Balance's own line reads barkskin_health (any form), Feral's own list barkskin_cat_health
 -- (every form but Bear, where the imported Guardian line reads barkskin_health: one line a form, never two), each on
@@ -2480,15 +2489,7 @@ local SETTINGS_SECTIONS = {
         name = L["Short fights"],
         desc = L["The {spell:1082} and {spell:1328618} window for fights that end soon."],
     },
-    target = { name = L["Target"], desc = L["What the game does not tell Hekili about your target."] },
 }
-spec:RegisterSetting("bleed_immune", false, {
-    type = "toggle",
-    name = L["Bleed-Immune Target"],
-    desc = L["Hekili treats your target as immune to bleeds: no {spell:1079}, {spell:1822} or {spell:1328617}, and {spell:1328618} or {spell:779} instead. The game does not tell Hekili; turn it on for such a target, or in a macro: /hek set spec bleed_immune on."],
-    width = "full",
-    section = SETTINGS_SECTIONS.target,
-}, "feral", "guardian")
 spec:RegisterSetting("rip_target_cp", 4, {
     type = "range",
     name = L["{spell:1079} Combo Points"],

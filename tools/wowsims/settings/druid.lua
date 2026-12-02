@@ -23,7 +23,6 @@ return {
         },
         energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which {spell:1322605} is used." },
         rage = { name = "Rage", desc = "Rage kept before a rage spender." },
-        target = { name = "Target", desc = "What the game does not tell Hekili about your target." },
         -- (SET-D review M3) the cards of the settings a spec reads only through the other's imported lists: the same
         -- tables Druid.lua's hand-written imported settings use
         cat_form = {
@@ -38,14 +37,6 @@ return {
     -- a setting a spec reads only through an import sits in the import's card: { [source spec] = section id }
     imports = { feral = "cat_form", guardian = "bear_form" },
     settings = {
-        -- owner 2026-11-28 (L2035): upstream's targetIsBleedImmune (the client gives no immunity) as a spec setting, off
-        -- by default; not advanced: the player turns it on for such a target (or with /hek set spec bleed_immune on)
-        {
-            key = "bleed_immune",
-            section = "target",
-            name = "Bleed-Immune Target",
-            desc = "Hekili treats your target as immune to bleeds: no {spell:1079}, {spell:1822} or {spell:1328617}, and {spell:1328618} or {spell:779} instead. The game does not tell Hekili; turn it on for such a target, or in a macro: /hek set spec bleed_immune on.",
-        },
         {
             key = "rip_target_cp",
             var = "Rip target CP",
