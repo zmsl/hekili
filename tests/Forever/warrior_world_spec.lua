@@ -5,7 +5,7 @@ local headless = require("Game.harness.headless")
 local gate = require("Forever.helpers.fury_gate")
 
 describe(
-    "the Warrior world's rage from a press (the Fury build: Improved Bloodrage 1, Improved Berserker Rage 2)",
+    "the Warrior world's rage from a press (the Fury build: Improved Berserker Rage 2, no Improved Bloodrage)",
     function()
         local C, H, W, e, gains, at
 
@@ -25,10 +25,19 @@ describe(
             function W.applyAura() end
         end)
 
-        it("pays Bloodrage's 10 x 1.25 at once and 1 x 1.25 at each of its ten ticks", function()
+        it("pays Bloodrage's 10 at once and 1 at each of its ten ticks", function()
+            C.resolve("bloodrage", H).effect(W, e)
+            assert.are.same({ 10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, gains)
+            assert.are.same({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, at)
+        end)
+
+        -- the Fury build before a4bb3482df (RP-WAR) took Improved Bloodrage 1
+        it("pays Bloodrage's 10 x 1.25 at once and 1 x 1.25 a tick with Improved Bloodrage 1", function()
+            local c = C.character()
+            c.talents[12301] = 1
+            H = headless.new({ character = c, pack = C.PACK })
             C.resolve("bloodrage", H).effect(W, e)
             assert.are.same({ 12.5, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25 }, gains)
-            assert.are.same({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, at)
         end)
 
         it("pays Berserker Rage's 5 a rank of Improved Berserker Rage", function()
@@ -133,7 +142,7 @@ describe(
             end
         end)
 
-        -- the shared rule's table is the pin's: every spec that opts into it sits at that pin (tools/wowsims/export.lua)
+        -- the shared rule's table is the pins': every spec that opts into it sits at one of them (tools/wowsims/export.lua)
         it("opts into a damage-taken rage rule written at its own pin", function()
             local rage = require("Game.harness.rage_taken")
             local M = loadfile("tools/wowsims/export.lua")()
@@ -142,9 +151,10 @@ describe(
                 "druid_guardian",
                 "warrior_arms",
                 "warrior_fury",
+                "warrior_fury_2h",
                 "warrior_protection",
             }) do
-                assert.are.equal(rage.PIN, M.pin(spec), spec)
+                assert.is_true(rage.PINS[M.pin(spec)], spec)
             end
         end)
 

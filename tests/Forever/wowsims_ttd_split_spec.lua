@@ -18,8 +18,11 @@ local PACKS = {
     ["Hekili_Warlock/APLs/SM Ruin (wowsims.com).simc"] = { 1, 1 },
     ["Hekili_Warlock/APLs/Shadow Brand (wowsims.com).simc"] = { 9, 2 },
     -- the Warriors' F: 5 each from gear-1's Blackhand's Breadth lines (cd_trinkets; an item line is fight-length, L1902 point 3)
-    ["Hekili_Warrior/APLs/Arms (wowsims.com).simc"] = { 0, 20 },
+    -- Arms 20 -> 22 at a4bb3482df (RP-WAR): the new berserker_stance_recklessness strict sequence repeats Recklessness's
+    -- own cooldown-alignment claim (a cooldown of ours: fight-length, L1902); Fury 2H as Fury (the same lines)
+    ["Hekili_Warrior/APLs/Arms (wowsims.com).simc"] = { 0, 22 },
     ["Hekili_Warrior/APLs/Fury (wowsims.com).simc"] = { 0, 22 },
+    ["Hekili_Warrior/APLs/Fury 2H (wowsims.com).simc"] = { 0, 22 },
 }
 
 local function count(s, term)
@@ -34,7 +37,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 54 / 146", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 54 / 170", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -59,7 +62,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 54, 146 }, { t, f })
+        assert.are.same({ 54, 170 }, { t, f })
     end)
 end)
 
@@ -96,6 +99,9 @@ describe("the generated packs' long time-to-die claims left unguarded (X2, rule 
             "Arms blackhands_breadth fight_remains>310",
             "Arms blackhands_breadth fight_remains>320",
             "Arms elunes_light fight_remains>195",
+            "Fury 2H blackhands_breadth fight_remains>310",
+            "Fury 2H blackhands_breadth fight_remains>320",
+            "Fury 2H elunes_light fight_remains>195",
             "Fury blackhands_breadth fight_remains>310",
             "Fury blackhands_breadth fight_remains>320",
             "Fury elunes_light fight_remains>195",

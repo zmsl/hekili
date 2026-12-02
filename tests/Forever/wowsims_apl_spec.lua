@@ -4731,7 +4731,11 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 mage_fire = { "evocation strict read_ley_line_evocation" },
                 mage_frostfire = { "evocation strict read_ley_line_evocation" },
                 priest_shadow = { "default strict inner_focus_mind_flay" },
-                warrior_arms = { "default strict battle_stance_overpower", "default strict battle_stance_rend" },
+                warrior_arms = { -- a4bb3482df (RP-WAR): Recklessness's Berserker Stance swap joins the two
+                    "default strict berserker_stance_recklessness",
+                    "default strict battle_stance_overpower",
+                    "default strict battle_stance_rend",
+                },
                 warrior_fury = {
                     "default strict battle_stance_rend",
                     "overpower_weaving strict battle_stance_overpower",
@@ -4793,12 +4797,12 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(18, strict)
+            assert.are.equal(19, strict) -- §10.1's 18 and Arms's berserker_stance_recklessness (a4bb3482df)
         end
     )
 
     -- The engine reads the lines as written: Arms with `sequences` set parses without a warning, compiles with no window
-    -- error, and declares its two strict sequences with the two options on and allow_skip off.
+    -- error, and declares its three strict sequences with the two options on and allow_skip off.
     it("the engine parses and compiles the Arms recipe's strict_sequence lines", function()
         local ex = assert(loadfile("tools/wowsims/export.lua"))()
         local headless = require("Game.harness.headless")
@@ -4837,6 +4841,7 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 { decl.name, decl.strict, decl.start_on_first, decl.hold_off_gcd, decl.allow_skip, #decl.steps }
         end
         assert.are.same({
+            { "berserker_stance_recklessness", true, true, true, false, 2 },
             { "battle_stance_overpower", true, true, true, false, 2 },
             { "battle_stance_rend", true, true, true, false, 2 },
         }, got)
@@ -4878,8 +4883,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
     end
 
     -- I1: the Arms lines go through make_pack as a pack (load, encode, decode) unchanged, and the decoded lists, as a
-    -- built-in pack loads them (Packs.lua), declare the same two strict sequences
-    it("builds the Arms recipe's strict_sequence lines into a pack that declares both sequences", function()
+    -- built-in pack loads them (Packs.lua), declare the same three strict sequences
+    it("builds the Arms recipe's strict_sequence lines into a pack that declares its three sequences", function()
         local mp = assert(loadfile("tools/make_pack.lua"))("lib")
         local headless = require("Game.harness.headless")
         local ww = require("Forever.helpers.warrior_world")
@@ -4918,6 +4923,7 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 { decl.name, decl.strict, decl.start_on_first, decl.hold_off_gcd, decl.allow_skip, #decl.steps }
         end
         assert.are.same({
+            { "berserker_stance_recklessness", true, true, true, false, 2 },
             { "battle_stance_overpower", true, true, true, false, 2 },
             { "battle_stance_rend", true, true, true, false, 2 },
         }, got)

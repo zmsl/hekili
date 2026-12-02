@@ -261,11 +261,12 @@ local function counts(lines)
     return out
 end
 
--- Compares `rec` with baseline `name` (ROWFEED=record writes it) and prints the summary.
-local function check(name, rec)
+-- Compares `rec` with baseline `name` (ROWFEED=record writes it) and prints the summary; `extra`: the replay's own
+-- {duplicates, settledTwice} from its log's extra attacks (none unless given).
+local function check(name, rec, extra)
     print("\n" .. summary(name, rec))
     -- one row and one settle per swing (8a-6 review M5); a re-open's real avoid is its own fact (R23, reopenAvoids)
-    assert.are.same({ 0, 0 }, { rec.dup, rec.twice }, name .. ": duplicates, settledTwice")
+    assert.are.same(extra or { 0, 0 }, { rec.dup, rec.twice }, name .. ": duplicates, settledTwice")
     os.execute("mkdir -p " .. OUT)
     write(OUT .. name .. ".txt", rec.lines)
     local path = BASE .. name .. ".txt"
@@ -358,7 +359,7 @@ describe("the row feed #slow", function()
     local ws = require("Forever.helpers.wowsims")
     local loop = require("Game.harness.loop")
     local replay = require("Game.harness.replay")
-    local function wowsims(spec, base, pack, token, extra, knobs)
+    local function wowsims(spec, base, pack, token, extra, knobs, extraAttacks)
         local o = { pack = pack, level = 60, talents = ws.header(spec).talents, learn = ws.learn(token) }
         o.race = ws.race(spec)
         for k, v in pairs(extra or {}) do
@@ -371,14 +372,14 @@ describe("the row feed #slow", function()
         local done = attach(rec, L.us.ns)
         loop.replay(L, R)
         done()
-        check(spec, rec)
+        check(spec, rec, extraAttacks)
     end
     local ww = require("Forever.helpers.warrior_world")
     it("warrior_arms (melee)", function()
         local char = setmetatable({
             character = function()
                 local c = ww.character()
-                c.speed = { 3.8 }
+                c.speed = { 3.53 }
                 return c
             end,
         }, { __index = ww })
@@ -389,7 +390,10 @@ describe("the row feed #slow", function()
                     return e.auras[1282733] ~= nil and e.form == 1, "no window"
                 end,
             },
-        }, { hidden = { [1282733] = true }, procs = {} })
+            -- a4bb3482df (RP-WAR): Weaponmaster's sword extra swing ({OtherID: 3, Tag: 1290261}) lands in the instant of
+            -- a white swing at 63.58, 67.10 and 134.16: a second real main-hand row on that swing's anchor, each
+            -- counted once as a duplicate and once as settled twice (unmodelled, Warrior.lua's weaponmaster_sword)
+        }, { hidden = { [1282733] = true }, procs = {} }, { 3, 3 })
     end)
     it("mage_fire (caster)", function()
         local mw = require("Forever.helpers.mage_world")
@@ -404,12 +408,39 @@ describe("the row feed #slow", function()
     end)
     it("warrior_protection (Protection)", function()
         wowsims("warrior_protection", ww.Protection, "Protection (wowsims.com)", "WARRIOR", {
-            kit = { "berserker_rage", "revenge", "shield_block", "shield_slam", "shield_wall", "shield_bash", "taunt" },
+            kit = {
+                "berserker_rage",
+                "retaliation",
+                "revenge",
+                "shield_block",
+                "shield_slam",
+                "shield_wall",
+                "shield_bash",
+                "taunt",
+            },
             requires = {
                 revenge = function(_, e)
                     return (e.auras[5302] ~= nil or e.auras[25288] ~= nil) and e.form == 2, "no window"
                 end,
             },
-        }, { hidden = { [5302] = true, [25288] = true, [25286] = true }, procs = {}, speed = 2.35 })
+        }, {
+            hidden = { -- the Heroic Strike queue's every rank, as the gate's hideQueue
+                [5302] = true,
+                [25288] = true,
+                [78] = true,
+                [284] = true,
+                [285] = true,
+                [1608] = true,
+                [11564] = true,
+                [11565] = true,
+                [11566] = true,
+                [11567] = true,
+                [25286] = true,
+            },
+            procs = {},
+            speed = 2.40,
+            -- a4bb3482df (RP-WAR): two extra attacks of the Pre-BiS gear ({OtherID: 3, Tag: 15494}) in one instant at
+            -- 51.03, the second on the first's anchor: one duplicate, one settled twice (as Arms's Weaponmaster swings)
+        }, { 1, 1 })
     end)
 end)
