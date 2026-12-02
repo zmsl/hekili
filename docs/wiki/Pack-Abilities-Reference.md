@@ -20,6 +20,8 @@ A field declared as a function runs in the simulation with the simulated `state`
 
 The belief reads the declared fields it needs to model a cast (cost, cooldown, charges, GCD, cast time, swing fields) and evaluates `spend`, `cooldown` and `gcdTime` functions in its own context, falling back to a value computed under `state` if one raises. It runs `now`, `onCrit`, `onLand`, `onAvoid` and `now_finish` in its own context. Write those functions with names both contexts have ([Pack environment names](Pack-Environment-Names)).
 
+While the belief prices a cast the client reported, `cast_id` is that cast's own spell ID; everywhere else it is 0. A `spend` that differs by rank reads it, so a lower rank cast on purpose pays its own cost: the Druid's Starfire charges rank 6's mana when rank 6 was cast, and the top known rank's otherwise. The simulation has no `cast_id` of its own; a class that reads it registers a state expression that answers 0 there, as the Druid's does.
+
 `known` is cached for a whole prediction, so it must depend only on the spellbook, talents and gear, never on buffs or time.
 
 ## Identity

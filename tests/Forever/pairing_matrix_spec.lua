@@ -255,7 +255,7 @@ local MATRIX = {
         "-",
         0,
         "+0.150 slot 1 shows ferocious_bite while rip is down",
-        "12.117 8.633",
+        "12.117 7.633", -- a4bb3482df: Bite to Rip remains 4 with Blood Frenzy (was 3; RP-DRU dc388431f)
     },
     {
         "5 Rip DODGE no row, not tracked",
@@ -264,7 +264,7 @@ local MATRIX = {
         "-",
         0,
         "+0.150 slot 1 shows ferocious_bite while rip is down",
-        "12.117 8.633",
+        "12.117 7.633", -- a4bb3482df: Bite to Rip remains 4 with Blood Frenzy (was 3; RP-DRU dc388431f)
     },
     {
         "1 Rake MISS own row +4 ms",

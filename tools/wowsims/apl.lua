@@ -329,7 +329,8 @@
 --    tests/Game/harness/replay.lua M.pools), rounded up, so at the kit's pool the share never binds and a smaller
 --    pool (a lower level, whose N may exceed its whole pool) reads the share. No log: unsupported (rule 2). A `not` of
 --    our mana under a number is rewritten too (`!(mana.lo<N&mana.pct_lo<P)`), while a direct `>` or `>=` a number
---    stays absolute; no APL at the pins has either form.
+--    stays absolute; no APL at the pins has either form. A rule 26 setting in N's place reads its share from the
+--    setting (`mana.pct_lo<settings.x*100/<pool>`), so a raised setting never binds at the kit's pool.
 -- 23. A hidden value of ours read through the hidden-value library (owner L1805, replacing L1462's omission): the
 --    player's health (`currentHealthPercent` `health.pct`, a percent read under rule 8; `currentHealth`
 --    `health.current`) is read, and the whole line's condition gets that kind's enablement term first (M.KNOWN:
@@ -1801,13 +1802,19 @@ local function bool(c, n)
         -- rule 22: our mana under a number, as the number's share of the kit's pool too
         -- shortcut: a whole-number share with `<=` can miss lo == N at the kit's pool by float error (the engine's
         -- 100*(lo/max)); none at the pins, add a margin if one appears.
-        local flip = r == "mana.lo" and tonumber(l) ~= nil
+        -- a rule 26 setting stands for the number; its share is read from the setting (`settings.x*100/<pool>`), so a
+        -- raised setting never binds at the kit's pool either
+        local function amount(s)
+            return s and (tonumber(s) or s:match("^settings%.[%w_]+$")) ~= nil
+        end
+        local flip = r == "mana.lo" and amount(l)
         local under = flip and FLIP[v.op] or v.op
-        if (flip or l == "mana.lo" and tonumber(r)) and (under == "OpLt" or under == "OpLe") then
+        if (flip or l == "mana.lo" and amount(r)) and (under == "OpLt" or under == "OpLe") then
             local n = flip and l or r
             local max = c.manaMax or unsupported("currentMana against a number (no log: the kit's pool unknown)")
             local o = M.OPS[under]
-            return ("(mana.lo%s%s&mana.pct_lo%s%d)"):format(o, n, o, math.ceil(100 * tonumber(n) / max)), nil, u
+            local share = tonumber(n) and tostring(math.ceil(100 * tonumber(n) / max)) or ("%s*100/%d"):format(n, max)
+            return ("(mana.lo%s%s&mana.pct_lo%s%s)"):format(o, n, o, share), nil, u
         end
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number

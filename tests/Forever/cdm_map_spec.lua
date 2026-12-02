@@ -72,7 +72,14 @@ local GAPS = {
 -- [live spellID] (live-only, spell ID differs, max ranks differ) or ["pack key"] (pack-only) = { name, why / lane }
 -- stylua: ignore
 local TALENT_GAPS = {
-    DRUID = {},
+    DRUID = {
+        -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the pack's talent table follows wowsims's tree (hotfix push 114344, wowsims
+        -- b57a61d659, confirmed in the client's hotfix cache), and this fixture is the 2026-11-12 export, before that push;
+        -- the three lines go when the Druid export is re-taken (rp-dru-qs-decision.md Q1)
+        [16850] = { "Improved Starfire", "max ranks differ (live 5, pack improved_starfire 2); the fixture predates hotfix push 114344, the pack follows it (wowsims a4bb3482df)" },
+        [16896] = { "Moonfury", "live-only (node 104936, max 5); the fixture predates hotfix push 114344, which made it Dreamstate (wowsims a4bb3482df)" },
+        ["dreamstate"] = { "dreamstate", "pack-only (spell 408258, max 5); in the pack from hotfix push 114344, not in the 2026-11-12 export" },
+    },
     HUNTER = {
         [19464] = { "Improved Serpent Sting", "live-only (node 105003, max 5); lane cov-hunter (node off the visible tree: posY 39300)" },
     },

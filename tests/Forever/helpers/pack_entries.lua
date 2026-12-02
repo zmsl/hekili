@@ -16,6 +16,7 @@ return {
         everlook_pathcarver = true,
         eye_of_the_beast = true,
         blackhands_breadth = true,
+        demonic_rune = true, -- Hekili_Shared/Shared/Consumables.lua (Balance's autocast cooldowns at a4bb3482df)
     },
     LINE = { sequence = true, strict_sequence = true, restart_sequence = true, open_window = true, close_window = true },
     flat = function(entries)

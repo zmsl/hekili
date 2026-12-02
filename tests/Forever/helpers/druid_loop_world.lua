@@ -331,13 +331,13 @@ local PACKS = {
             "thorns",
         },
         power = { type = ENERGY, token = TOKENS[ENERGY], max = 100 },
-        -- mana: wowsims/forever's Feral log's pool (pre-raid gear, e4ef929e54) and regen (2.2 a 0.1 s tick outside the
-        -- five-second rule, none inside it: { spirit, mp5 } = { 22, 0 } a second); stats: UnitStat's Spirit (S = 6.25 + 126/8
-        -- = 22), the belief's read for the Serenity Field entry
-        res = { [POINTS] = { cur = 0, max = 5 }, [MANA] = { cur = 2584, max = 2584 } },
+        -- mana: wowsims/forever's a4bb3482df Feral log's pool (3349) and regen (2.36 a 0.1 s tick outside the
+        -- five-second rule, 0.16 inside it, 11.8 under Innervate = 5 (M + S): S = 22, M = 1.6 a second); stats:
+        -- UnitStat's Spirit (S = 6.25 + 126/8 = 22), the belief's read for the Serenity Field entry
+        res = { [POINTS] = { cur = 0, max = 5 }, [MANA] = { cur = 3349, max = 3349 } },
         form = "cat_form",
         weapon = { 55, 75, 1.0 },
-        world = { regen = { [ENERGY] = dw.ENERGY_REGEN }, fsr = manaFsr(22), power = 100, stats = { [5] = 126 } },
+        world = { regen = { [ENERGY] = dw.ENERGY_REGEN }, fsr = manaFsr(22, 1.6), power = 100, stats = { [5] = 126 } },
         -- Furor 3/5 (wowsims's Feral build, the log header's 17056=3); wowsims's Feral scenario, which the pack's Shred
         -- and Claw lines read (L602): Shredding Attacks 3/3 (the log header's 16966=3), and a DPS behind its target, so
         -- the client says our target targets someone else. The log's build also has Blood Frenzy 2/2 (16958: catHit's
@@ -366,10 +366,12 @@ local PACKS = {
             "mark_of_the_wild",
             "thorns",
         },
-        -- wowsims's e4ef929e54 Bear build (its log header), the talents the class file or the pack reads: Blood Frenzy 1/2
-        -- (16958, "Primal Fury": its rage on our crits; was 2/2 at e5a9cd2a2d), Ferocity 5/5 (16934: the log's Maul 10),
-        -- Feral Instinct 3/3 (16947: the Maul lines' terms), Thick Hide 3/3 (16929: the Guardian selector); no Furor
-        talents = { [16958] = 1, [16934] = 5, [16947] = 3, [16929] = 3 },
+        -- wowsims's a4bb3482df Hybrid build (upstream HybridTalents, owner Q3 L2035; its log header), the talents the
+        -- class file or the pack reads: Ferocity 5/5 (16934: the log's Maul 10), Feral Instinct 3/3 (16947), Thick Hide
+        -- 3/3 (16929: the Guardian selector), Predatory Discipline 1/1 (1328613) and Shifting Power 1/1 (1322605: the
+        -- Cat Form lines'); no Furor, and no Blood Frenzy (16958, "Primal Fury"; 1/2 in the e4ef929e54 Bear build): no
+        -- rage on our crits
+        talents = { [16934] = 5, [16947] = 3, [16929] = 3, [1328613] = 1, [1322605] = 1 },
         power = { type = RAGE, token = TOKENS[RAGE], max = 100 },
         res = {},
         form = "bear_form",
@@ -397,29 +399,30 @@ local PACKS = {
             "thorns",
         },
         -- Eclipse (the placeholder node): Wrath's charges; Reflection 3/3 (the log header's 17106=3): half the spirit
-        -- regen while casting. The header's Balance ranks the pack reads nowhere (Genesis, Improved Moonfire, Nature's
-        -- Majesty, Nature's Reach, Vengeance, Moonfury: 18 points) keep Balance the dominant tree, as the export's 47 do
-        -- (Reflection's 3 alone made it Restoration: a spec re-pick left the Balance pack); the read ones stay out
+        -- regen while casting. The a4bb3482df header's Balance ranks the pack reads nowhere (Genesis 5, Improved
+        -- Moonfire, Nature's Majesty, Nature's Reach, Vengeance, Dreamstate 2 (408258, which replaced Moonfury in the
+        -- tree): 18 points) keep Balance the dominant tree, as the export's do (Reflection's 3 alone made it
+        -- Restoration: a spec re-pick left the Balance pack); the read ones stay out
         talents = {
             [408248] = 1,
             [17106] = 3,
-            [1223081] = 2,
+            [1223081] = 5,
             [16821] = 2,
             [1223082] = 2,
             [16819] = 2,
             [16909] = 5,
-            [16896] = 5,
+            [408258] = 2,
         },
-        power = { type = MANA, token = TOKENS[MANA], max = 4000 },
+        power = { type = MANA, token = TOKENS[MANA], max = 6409 },
         res = {},
         form = "moonkin_form",
         weapon = { 40, 60, 2.0 },
-        -- the five-second rule's parts a second, wowsims/forever's Balance log (prebis gear, Reflection 3/3, every tick
-        -- inside the rule): 1.261 a 0.1 s tick casting = M + 0.5 S, 11.893 under Innervate = M + 5 S at e5a9cd2a2d, so
-        -- S = 23.625 (Spirit 139: 6.25 + 139 / 8) and M = 0.7975 (Serenity Field's +9 to S checks both: 1.711 and
-        -- 16.393); e4ef929e54 scales M too under Innervate: 5 (M + S) = 12.211 a tick (mana.go:176-183);
-        -- { outside-only part (1 - c) S, casting part M + c S, share c }
-        world = { power = 4000, fsr = manaFsr(0.5 * 23.625, 0.7975 + 0.5 * 23.625, 0.5), stats = { [5] = 139 } },
+        -- the five-second rule's parts a second, wowsims/forever's a4bb3482df Balance log (its pool 6409; Reflection
+        -- 3/3): 2.873 a 0.1 s tick casting = M + 0.5 S, 4.385 outside the rule (106.91-108.01: no spend from 101.73 to
+        -- 108.11) = M + S, so S = 30.25 (Spirit 192: 6.25 + 192 / 8) and M = 13.605. Its Innervate ticks 18.725 =
+        -- 5 (M + S) - 4 x 8 (mana.go:185's periodic-energize share, 40 mp5): this world's Innervate pays 5 (M + S), 3.2 a
+        -- tick over the log's (both sides share the world); { outside-only part (1 - c) S, casting part M + c S, share c }
+        world = { power = 6409, fsr = manaFsr(0.5 * 30.25, 13.605 + 0.5 * 30.25, 0.5), stats = { [5] = 192 } },
         uptime = { "moonfire", "insect_swarm" },
     },
 }

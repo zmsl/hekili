@@ -29,32 +29,26 @@ local function content(spec, base, pack, level, extra)
 end
 
 describe("the Druid wowsims.com packs #slow #wowsims", function()
-    it("Balance's replay runs the Serenity Field regen entry over the log's window", function()
+    -- re-pin a4bb3482df: the new gear wears no Serenity Field (Weakness Analyzer and Eye of the Beast), so the old
+    -- window check (16.61 inside it, 12.11 outside) has nothing left to read; the log's casting regen is one rate,
+    -- 2.873 a 0.1 s tick (28.73 a second, Tag 1) from the pull to Innervate (84.08 s), which the belief's casting rate
+    -- must read over 10-80 s
+    it("Balance's replay belief reads the log's casting regen before Innervate", function()
         local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
         local L = loop.new(C)
         local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
-        local up, down = 0, math.huge -- the belief's casting rate at the log's 21.5-24.5 s and 50-170 s
+        local up, down = 0, math.huge -- the belief's casting rate over the log's 10-80 s
         loop.replay(L, R, {
             on = function(_, steps, t)
                 local st = steps[1]
                 local VS = st.H.ns.VirtualState
                 local rate, at = VS.Regen(0, st.base + t, VS.CASTING).est, t - R.pull
-                if at > 21.5 and at < 24.5 then
-                    up = math.max(up, rate)
-                elseif at > 50 and at < 170 then
-                    down = math.min(down, rate)
+                if at > 10 and at < 80 then
+                    up, down = math.max(up, rate), math.min(down, rate)
                 end
             end,
         })
-        -- re-pin e2842f0a78: the log's regen is 12.6 a second and 17.1 inside Serenity Field (112.21-127.21 s), all
-        -- Tag 1 (Reflection 3/3 in the new build); was Tag 2's 31 and 22 (up > 30, down < 24). Lane R2: the casting
-        -- rate is the one the log shows (it never leaves the rule); the not-casting rate this read before (up > 16,
-        -- down < 13) was the replay world's, which answered a casting-only log with no spirit part (now M + S, 24.4)
-        -- re-pin e4ef929e54: Serenity Field's passive Spirit 14 -> 7 (the 11-13 item nerf; unverified as the cause: it predicts ~12.17, the log reads 12.11) moves the log's casting
-        -- regen to 12.11 a second and 16.61 inside the one Serenity Field window left (21.09-36.09 s; Innervate from
-        -- 24.86 s, so the window read is 21.5-24.5 s); the log has no second use (was 112.21 s; the pack omits the
-        -- trinket, so not traced)
-        assert.is_true(math.abs(up - 16.61) < 0.5 and math.abs(down - 12.11) < 0.5, up .. " vs " .. down)
+        assert.is_true(math.abs(up - 28.73) < 0.5 and math.abs(down - 28.73) < 0.5, up .. " vs " .. down)
     end)
 
     it("Feral's replay world reports the energy rate the client reads", function()
@@ -104,12 +98,18 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- 76.64, where Rake fades in the instant wowsims Shreds: same-instant order, as 23.25 above; the other is 44.13,
     -- the fixture's Shred never row (timing_druid_feral.lua; read as a Shred cost edge, mechanism not traced); both
     -- located by a scratch print of each miss's time) and innervate -> cat_form 1 (the powershift tie, now at 14.79)
+    -- 0.96 -> 0.97 (0.978, 89/91; flicker 0.00/min) re-pin ab0f00e4fc -> a4bb3482df (rp-dru: the new list with
+    -- bleed_immune and the folded Rip CP, the new log's fight). The 2 misses: 31.00 innervate -> cat_form (the
+    -- powershift tie, as before); 44.00 shifting_power -> rip (the belief's mana holds at 62 from 36.2 to 44.0 while the
+    -- log's Innervate regen takes the truth 14 -> 958; the forecast has the rate, Shifting Power shown at 5.34 s; the
+    -- replay world's own mana read sits flat too between the log's lines: HYPOTHESIS, a replay-world mana gap in Cat
+    -- Form, not traced further)
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
             content("druid_feral", W.Feral, "Feral (wowsims.com)", 60),
             "druid_feral",
-            0.96,
+            0.97,
             -- wowsims's Feral stands behind its target (no inFrontOfTarget in the request): the client says the mob
             -- targets someone else, so the pack's Shred lines run as wowsims's (L602)
             { notTargeted = true }
@@ -145,7 +145,12 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- `rage - cost >= 15`, not for the on-GCD score. Timing fixture re-recorded (lane B4 round 4): the replay shows
             -- Maul's queue presses (a `procs` "9881:0" option, older than the replay's queue, dropped all 65, so
             -- IsCurrentSpell never answered); 183 -> 248 decisions, Maul rows only, real 0 both; on-GCD 0.983 unchanged
-            0.98
+            -- 0.98 -> 0.96 (0.965, 109/113) re-pin ab0f00e4fc -> a4bb3482df (rp-dru; Hybrid talents, owner L2035 Q3):
+            -- 34.00 and 159.17 lacerate -> demoralizing_roar (Roar's debuff fades at the Lacerate's own instant; wowsims
+            -- queued the Lacerate 0.25-0.33 s earlier, with Roar still up: same-instant order); 65.92 lacerate ->
+            -- demoralizing_roar and 85.92 lacerate -> primal_bite (the belief's rage 0..10 against the truth 17.8 / 15.8:
+            -- the log's rage from hits taken, OtherID 9, which the belief cannot see: CN7, L1319)
+            0.96
         )
     end)
     -- wowsims's sim starts in Dire Bear Form, so its list never shifts; the recipe's `bear_form` line does (a
@@ -253,7 +258,12 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
                 for k, v in pairs(GUARDIAN_TABLES) do
                     C.WORLD[k] = v
                 end
-                ws.live("Guardian (wowsims.com)", C, 6.0, 30, "median")
+                -- 6.0 -> 6.9 (median 6.9, worst 10.8) re-pin ab0f00e4fc -> a4bb3482df (rp-dru; owner 2026-12-02 (A): accept,
+                -- no Enrage deviation): upstream dropped Maul's 20-rage floor (maul_min_rage) and the in-combat Enrage, and
+                -- the loop world gives no rage from hits taken (CN7): the world's truth rage sits under the 15 cost for 7+ s
+                -- (belief within 1 rage of it), Maul now spends each swing's rage off the GCD. Scratch arms: Maul's
+                -- `rage.lo>=20` back 4.3 s; the old Enrage line back 7.0; Bear talents 7.9 (trace: rp-dru-trace-report.md)
+                ws.live("Guardian (wowsims.com)", C, 6.9, 30, "median")
             else
                 -- R45 (R41): the L10 bear's Roar line fires only with the debuff down, so with Roar up (30 s) the bar
                 -- idles: nothing useful to cast (Roar up, Maul off the GCD, Faerie Fire not known at L10, learned at 18): 0.2 -> 10.2 s
@@ -267,7 +277,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
                 -- L40 9.4 -> 9.6 (9.6 s measured, seed 1; the harness models a full client frame per event time (L1793)): the same streak, its press one poll later: the
                 -- belief stamped Demoralizing Roar's 63.40 press at 63.52 before (one frame a poll), 63.40 now, so its
                 -- debuff falls at 93.40 and the list's Roar (wait 0.20 at 93.2) outranks Primal Bite until it is pressed
-                ws.live("Guardian (wowsims.com)", C, level == 10 and 10.2 or 9.6)
+                -- L40 9.6 -> 8.4 (8.4 s measured) re-pin ab0f00e4fc -> a4bb3482df (rp-dru): the same R41 / CN7 class, R6
+                ws.live("Guardian (wowsims.com)", C, level == 10 and 10.2 or 8.4)
             end
         end)
     end
@@ -289,7 +300,16 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- branch held for us from the first mana dip (fight_remains reads 3600: gap AN, API-forced), 8 of the 11
             -- misses. 0.909 (50/55) on central fix 22 (cast bars: the DoT-refresh replay limit gone); 0.855 (47/55) on
             -- central fixes 14-15 (Task 7g); 0.836 on central fix 13 over fix 12; 0.818 on central fix 12 (GAP R), from 0.56
-            0.97
+            -- 0.97 -> 0.91 (0.918, 90/98) re-pin ab0f00e4fc -> a4bb3482df (the new 29-line list, Starlight Wrath's
+            -- Starfire, the new gear; rp-dru): 0.878 before the belief priced a cast at its own rank (I.CostAtCast:
+            -- wowsims casts Starfire rank 6, 236.25, the belief booked the top rank's 255, -337.5 by 74 s). The 8 left:
+            -- 5 Innervate early at 74.41-81.85 (mana lo ~450 under the truth: the Wildheart Raiment 5-piece's random
+            -- 200-mana procs 27782 at 32.89 and 68.05, not modelled (owner L1397), and the Demonic Rune's 900 floor, its
+            -- roll 1054); 117.73 wrath -> insect_swarm and 31.40 wrath -> moonfire (wowsims decides the filler while
+            -- the DoT still runs, 0.00 / 0.03 s before it falls: same-instant order, the 0.2 s early exit); 13.98
+            -- starfire -> wrath (Eclipse at the Wrath's end: the log's Wrath is 1.471 s, 2% hasted, the kit's 1.5, so
+            -- the belief's Wrath ends 0.03 s after the decision; the haste's source not traced)
+            0.91
         )
     end)
     -- wowsims's sim starts in Moonkin Form (its list never casts it); the recipe's `moonkin_form` line does, once

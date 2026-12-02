@@ -31,6 +31,7 @@ The Forever client is a modern game client that hides many combat values from ad
 | Buff and debuff times | Estimated | From the cast and the aura's duration. The game's Cooldown Manager can show some of them ([Cooldown Manager](Cooldown-Manager)). A debuff whose cast finishes after a target change counts on the enemy it was cast at. A missed or dodged instant is noticed from the game's report of the miss, or within about half a second from the Cooldown Manager. |
 | Hits landed on a target | Not available | |
 | Target health | Read | In whole-percent steps, and no lower than 2% while the target lives; unknown for a moment after a target change. When an ability that is usable only at low target health disagrees with the step, the ability's answer wins. If the game offers no reading, full (100) until such an ability becomes usable, then that ability's threshold. |
+| Whether the target is immune to bleeds | Not available | Set by the player: Feral's and Guardian's Bleed-Immune Target setting. |
 | Time until the target dies | Estimated | From how fast its health falls; unknown until there is enough to estimate from. |
 
 ## How a resource is estimated

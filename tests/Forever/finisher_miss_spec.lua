@@ -134,9 +134,9 @@ for _, b in ipairs({ "rip", "rake" }) do
                     local W, T, _, sum = run(c)
                     local msg = fw.timeline(W, T, c.span)
                     if b == "rip" then
-                        -- Bite while the believed Rip has 3 s or more left (line 27: debuff.rip.remains>=3), Rip at its believed
-                        -- expiry (12 s)
-                        assert(sum.wrongLast and sum.wrongLast > 8.5 and sum.wrongLast < 9.1, msg)
+                        -- Bite while the believed Rip has 4 s or more left (bite_min_rip_remains_blood_frenzy: 4 at
+                        -- a4bb3482df, was 3; RP-DRU dc388431f), Rip at its believed expiry (12 s)
+                        assert(sum.wrongLast and sum.wrongLast > 7.5 and sum.wrongLast < 8.1, msg)
                         assert(sum.back and sum.back >= 12 and sum.back < 12.6, msg)
                     else
                         -- the first read past PT_AVOID decides (+0.367), the steady icons hold Shred one publish

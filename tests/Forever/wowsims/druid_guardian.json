@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -31,51 +30,280 @@
             },
             "equipment":{
               "items":[{
-                  "id":252485
+                  "id":226801,
+                  "enchant":1507
                 },{
-                  "id":19491
+                  "id":275736,
+                  "enchant":856
                 },{
-                  "id":271955
+                  "id":226798,
+                  "enchant":2488
                 },{
-                  "id":18511
+                  "id":272415,
+                  "enchant":1889
                 },{
-                  "id":252483
+                  "id":226804,
+                  "enchant":8490
                 },{
-                  "id":272754
+                  "id":226796,
+                  "enchant":1886
                 },{
-                  "id":19049
+                  "id":13258,
+                  "randomSuffix":13015,
+                  "enchant":8490
                 },{
-                  "id":272396
+                  "id":287040
                 },{
-                  "id":22749
+                  "id":226799,
+                  "enchant":8490
                 },{
-                  "id":20715
+                  "id":226803,
+                  "enchant":911
                 },{
-                  "id":21202
+                  "id":15855
                 },{
-                  "id":18879
+                  "id":260216
                 },{
-                  "id":17904
+                  "id":10418
                 },{
-                  "id":19120
+                  "id":14557
                 },{
-                  "id":272848
+                  "id":18531,
+                  "enchant":8721
                 },{
                 },{
+                  "id":23198
                 }]
             },
             "race":"RaceTauren",
             "name":"Guardian",
-            "talentsString":"050022-5023030212310112501-055",
+            "talentsString":"050012-50230302123110125011-055",
             "profession2":"Enchanting",
             "rotation":{
               "simple":{
                 "cooldowns":{
                   "hpPercentForDefensives":0.4
-                }
+                },
+                "specRotationJson":"{}"
               },
               "type":"TypeAPL",
               "groups":[{
+                  "name":"Reactive defensive trinkets",
+                  "actions":[{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "spellIsKnown":{
+                                  "spellId":{
+                                    "itemId":18370
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"40%"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "currentHealthPercent":{
+                                    }
+                                  }
+                                }
+                              },{
+                                "or":{
+                                  "vals":[{
+                                      "not":{
+                                        "val":{
+                                          "auraIsActive":{
+                                            "auraId":{
+                                              "spellId":22812
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpLe",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"30%"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "currentHealthPercent":{
+                                          }
+                                        }
+                                      }
+                                    }]
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":18370
+                          }
+                        }
+                      },
+                      "notes":"Use Vigilance Charm at 40% health or lower; avoid Barkskin overlap above 30%"
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "spellIsKnown":{
+                                  "spellId":{
+                                    "itemId":20072
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"50%"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "currentHealthPercent":{
+                                    }
+                                  }
+                                }
+                              },{
+                                "or":{
+                                  "vals":[{
+                                      "not":{
+                                        "val":{
+                                          "auraIsActive":{
+                                            "auraId":{
+                                              "spellId":22812
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpLe",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"30%"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "currentHealthPercent":{
+                                          }
+                                        }
+                                      }
+                                    }]
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":20072
+                          }
+                        }
+                      },
+                      "notes":"Use Defiler's Talisman at 50% health or lower; avoid Barkskin overlap above 30%"
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "spellIsKnown":{
+                                  "spellId":{
+                                    "itemId":20071
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"50%"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "currentHealthPercent":{
+                                    }
+                                  }
+                                }
+                              },{
+                                "or":{
+                                  "vals":[{
+                                      "not":{
+                                        "val":{
+                                          "auraIsActive":{
+                                            "auraId":{
+                                              "spellId":22812
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpLe",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"30%"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "currentHealthPercent":{
+                                          }
+                                        }
+                                      }
+                                    }]
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":20071
+                          }
+                        }
+                      },
+                      "notes":"Use Arathor's Talisman at 50% health or lower; avoid Barkskin overlap above 30%"
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "spellIsKnown":{
+                                  "spellId":{
+                                    "itemId":272437
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"20%"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "currentHealthPercent":{
+                                    }
+                                  }
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":272437
+                          }
+                        }
+                      },
+                      "notes":"Use Adaptive Combat Assistant at 20% health or lower"
+                    }]
+                },{
                   "name":"Optional on-use items",
                   "actions":[{
                       "notes":"Enable Earthstrike when equipped",
@@ -192,40 +420,6 @@
                         "castSpell":{
                           "spellId":{
                             "itemId":280071
-                          }
-                        }
-                      },
-                      "hide":true
-                    },{
-                      "notes":"Enable Adaptive Combat Assistant at 40% health or lower",
-                      "action":{
-                        "condition":{
-                          "and":{
-                            "vals":[{
-                                "spellIsKnown":{
-                                  "spellId":{
-                                    "itemId":272437
-                                  }
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpLe",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"40%"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "currentHealthPercent":{
-                                    }
-                                  }
-                                }
-                              }]
-                          }
-                        },
-                        "castSpell":{
-                          "spellId":{
-                            "itemId":272437
                           }
                         }
                       },
@@ -389,17 +583,27 @@
                 },{
                   "action":{
                     "condition":{
-                      "cmp":{
-                        "op":"OpLe",
-                        "rhs":{
-                          "const":{
-                            "val":"5"
-                          }
-                        },
-                        "lhs":{
-                          "unitDistance":{
-                          }
-                        }
+                      "and":{
+                        "vals":[{
+                            "spellIsKnown":{
+                              "spellId":{
+                                "itemId":9449
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"5"
+                                }
+                              },
+                              "lhs":{
+                                "unitDistance":{
+                                }
+                              }
+                            }
+                          }]
                       }
                     },
                     "castSpell":{
@@ -432,6 +636,13 @@
                     }
                   },
                   "notes":"Use Barkskin when health falls to the chosen threshold"
+                },{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Reactive defensive trinkets"
+                    }
+                  },
+                  "notes":"Use equipped defensive trinkets when health falls"
                 },{
                   "action":{
                     "condition":{
@@ -528,6 +739,12 @@
                     "condition":{
                       "and":{
                         "vals":[{
+                            "spellIsKnown":{
+                              "spellId":{
+                                "itemId":9421
+                              }
+                            }
+                          },{
                             "selectedConjured":{
                               "conjuredId":{
                                 "itemId":9421
@@ -570,10 +787,10 @@
                   "action":{
                     "condition":{
                       "cmp":{
-                        "op":"OpLt",
+                        "op":"OpLe",
                         "rhs":{
                           "const":{
-                            "val":"25%"
+                            "val":"28%"
                           }
                         },
                         "lhs":{
@@ -588,45 +805,7 @@
                       }
                     }
                   },
-                  "notes":"Use Frenzied Regeneration at the low-health threshold"
-                },{
-                  "action":{
-                    "condition":{
-                      "and":{
-                        "vals":[{
-                            "spellIsKnown":{
-                              "spellId":{
-                                "spellId":1235827
-                              }
-                            }
-                          },{
-                            "gcdIsReady":{
-                            }
-                          },{
-                            "cmp":{
-                              "op":"OpLt",
-                              "rhs":{
-                                "spellCurrentCost":{
-                                  "spellId":{
-                                    "spellId":1235827
-                                  }
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
-                            }
-                          }]
-                      }
-                    },
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":5229
-                      }
-                    }
-                  },
-                  "notes":"Use Enrage when rage is below Lacerate’s cost"
+                  "notes":"Use Frenzied Regeneration at 28% health or lower"
                 },{
                   "action":{
                     "condition":{
@@ -646,7 +825,8 @@
                         "vals":[{
                             "spellIsKnown":{
                               "spellId":{
-                                "spellId":9907
+                                "spellId":9907,
+                                "rank":4
                               }
                             }
                           },{
@@ -668,7 +848,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":9907
+                        "spellId":9907,
+                        "rank":4
                       }
                     }
                   },
@@ -686,7 +867,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":9898
+                        "spellId":9898,
+                        "rank":5
                       }
                     }
                   },
@@ -696,48 +878,99 @@
                     "condition":{
                       "spellIsKnown":{
                         "spellId":{
-                          "spellId":1238070
+                          "spellId":1238070,
+                          "rank":3
                         }
                       }
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":1238070
+                        "spellId":1238070,
+                        "rank":3
                       }
                     }
                   },
                   "notes":"Use Primal Bite before spending rage on filler"
                 },{
                   "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":1235827
-                      }
-                    }
-                  },
-                  "notes":"Build or refresh Lacerate when no higher-priority attack needs the global"
-                },{
-                  "action":{
                     "condition":{
                       "and":{
                         "vals":[{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "variableRef":{
-                                  "name":"Maul minimum rage"
+                            "spellIsKnown":{
+                              "spellId":{
+                                "spellId":1235827,
+                                "rank":3
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "targetIsBleedImmune":{
                                 }
-                              },
-                              "lhs":{
-                                "currentRage":{
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":1235827,
+                        "rank":3
+                      }
+                    }
+                  },
+                  "notes":"Build or refresh Lacerate when no higher-priority attack needs the global and bleeds can land"
+                },{
+                  "action":{
+                    "condition":{
+                      "or":{
+                        "vals":[{
+                            "not":{
+                              "val":{
+                                "spellIsKnown":{
+                                  "spellId":{
+                                    "spellId":1235827,
+                                    "rank":3
+                                  }
                                 }
                               }
                             }
                           },{
-                            "variableRef":{
-                              "name":"Maul leaves rage for a nearby Primal Bite"
+                            "and":{
+                              "vals":[{
+                                  "targetIsBleedImmune":{
+                                  }
+                                },{
+                                  "cmp":{
+                                    "op":"OpGe",
+                                    "rhs":{
+                                      "variableRef":{
+                                        "name":"Bleed-immune Swipe minimum rage"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "currentRage":{
+                                      }
+                                    }
+                                  }
+                                }]
                             }
                           }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":9908,
+                        "rank":5
+                      }
+                    }
+                  },
+                  "notes":"Use Swipe when Lacerate is unavailable, or against bleed-immune targets with enough rage"
+                },{
+                  "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Maul leaves rage for a nearby Primal Bite"
                       }
                     },
                     "castSpell":{
@@ -746,7 +979,7 @@
                       }
                     }
                   },
-                  "notes":"Queue Maul with enough rage left for a nearby Primal Bite"
+                  "notes":"Queue Maul when affordable, leaving rage for a nearby Primal Bite"
                 }],
               "prepullActions":[{
                   "action":{
@@ -815,10 +1048,10 @@
                     }
                   }
                 },{
-                  "name":"Maul minimum rage",
+                  "name":"Bleed-immune Swipe minimum rage",
                   "value":{
                     "const":{
-                      "val":"20"
+                      "val":"30"
                     }
                   }
                 },{
@@ -833,6 +1066,9 @@
                                   "const":{
                                     "val":"0s"
                                   }
+                                },
+                                "sourceUnit":{
+                                  "type":"CurrentTarget"
                                 },
                                 "auraId":{
                                   "spellId":9898
@@ -924,7 +1160,8 @@
                             "val":{
                               "spellIsKnown":{
                                 "spellId":{
-                                  "spellId":1238070
+                                  "spellId":1238070,
+                                  "rank":3
                                 }
                               }
                             }
@@ -940,7 +1177,8 @@
                             "lhs":{
                               "spellTimeToReady":{
                                 "spellId":{
-                                  "spellId":1238070
+                                  "spellId":1238070,
+                                  "rank":3
                                 }
                               }
                             }
@@ -951,7 +1189,8 @@
                             "rhs":{
                               "spellCurrentCost":{
                                 "spellId":{
-                                  "spellId":1238070
+                                  "spellId":1238070,
+                                  "rank":3
                                 }
                               }
                             },
@@ -961,6 +1200,7 @@
                                 "rhs":{
                                   "spellCurrentCost":{
                                     "spellId":{
+                                      "rank":7,
                                       "spellId":9881,
                                       "tag":1
                                     }

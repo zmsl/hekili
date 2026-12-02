@@ -102,7 +102,9 @@ local PACKS = {
         "flame_shock=2",
         "lightning_bolt=1",
     },
-    ["Druid/APLs/Balance"] = { "moonfire=2", "insect_swarm=2", "starfire=1" },
+    -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the DoT refresh list (Moonfire on a dying target, then Moonfire and Insect
+    -- Swarm cycled: upkeep 2), Starfire under Revelation and on Eclipse (windowed: 1)
+    ["Druid/APLs/Balance"] = { "moonfire=2", "moonfire=2", "insect_swarm=2", "starfire=1", "starfire=1" },
     -- re-pin e2842f0a78 (R66): the adaptive list's order; Claw's one line is wowsims's "Claw can replace Shred" fallback
     -- re-pin ab0f00e4fc (wowsims #1087): one flat list; its two Claw lines share the fallback's condition (the recipe's
     -- `(A)|(B)`), both 1
@@ -110,7 +112,9 @@ local PACKS = {
     -- re-pin e5a9cd2a2d: the adaptive list puts the upkeep Lacerate and Roar first, the rage dump (Maul) last
     -- re-pin ab0f00e4fc (wowsims #1087): one flat list: the upkeep (2), the Maul rage dump (2: as Heroic Strike, always
     -- tier 2; Fable for the owner 2026-11-17, L1302), then the leveling Maul (2)
-    ["Druid/APLs/Guardian"] = { "demoralizing_roar=2", "lacerate=2", "maul=2", "maul=2" },
+    -- re-pin a4bb3482df (RP-DRU dc388431f): the leveling Maul line dropped (upstream's Maul line reads
+    -- `!action.primal_bite.known` itself)
+    ["Druid/APLs/Guardian"] = { "demoralizing_roar=2", "lacerate=2", "maul=2" },
     ["Mage/APLs/Arcane"] = { "arcane_missiles=1" },
     -- Frost (new pack): Cone of Cold on five Winter's Chill stacks and Ice Lance on a Fingers of Frost charge 1, Ice
     -- Barrier kept for Frigid Power 2 (the AoE list's too); Cold Snap a cooldown (none)

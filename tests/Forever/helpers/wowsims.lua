@@ -392,7 +392,9 @@ M.READY = {
     -- 0.260 -> 0.350
     -- integ/0.8.5-w2 merge (lane-r2-mage + lane-r2-dh + flicker-085), measured on the merged tree: real 1 (late 1),
     -- median 0.230, so integ's accepted { 0.27, 22 } holds and stays
-    druid_balance = { 0.27, 22 },
+    -- { 0.27, 22 } -> { 0.00, 0 } (R6) re-pin ab0f00e4fc -> a4bb3482df (rp-dru, with the cast-rank price): 95 on-GCD,
+    -- real 0; the 8 never rows are the replay's 8 misses (wowsims_druid_spec)
+    druid_balance = { 0.00, 0 },
     -- 0.26 -> 0.43: 0.26 rested on the Innervate miscalibration that ran the mana belief ~31 high before the 107.74 s
     -- Shifting Power; with regen correct the floor (lo) reaches the cost ~0.4 s after the truth (gap BQ); owner ruling
     -- 2026-10-26
@@ -430,7 +432,15 @@ M.READY = {
     -- (early 1, late 3), median 0.134: rake 2.00 early 1.00 (wowsims's slack after the 1 s GCD, as before), shred 13.79
     -- late 0.07 and 163.63 late 0.134 (cost edges a poll late), shifting_power 75.64 late 0.53 (mana 686.6 against
     -- the 684 cost: the belief's mana near cost, shared, the old 150.13 row's class)
-    druid_feral = { 0.14, 4 },
+    -- { 0.14, 4 } -> { 0.38, 6 } (R6) re-pin ab0f00e4fc -> a4bb3482df (rp-dru, the new log): real 6 (early 2, late 4),
+    -- median 0.380: rake 2.00 early 1.00 and 55.38 early 0.38 (wowsims's slack: after the 1 s GCD, and its cast on its
+    -- next white swing with Rake down from 55.00); shred 17.79 late 0.07 and ferocious_bite 69.14 late 0.055 (cost
+    -- edges a poll late, the belief's energy 0.4 / 1.6 under the truth); shifting_power 36.00 late 1.00 (the belief's
+    -- mana near cost, shared: the usable pin at 36.00 sets est to the 684 cost and lo 118 under it, one second of
+    -- Innervate's regen, so lo pays it a second later; the old 75.64 row's class); rip 78.14 late 0.77 (energy 8
+    -- under the truth: two 4-energy ticks of 27784, the Wildheart / Feralheart set proc 450608's energy over 5 s off a
+    -- white swing, a random proc not modelled, owner L1397)
+    druid_feral = { 0.38, 6 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone
@@ -442,7 +452,11 @@ M.READY = {
     -- taken (~83% of the log's), so Lacerate / Primal Bite show late or never (49 never rows; repin-druid-09-5)
     -- { 2.50, 50 } -> { 0.00, 0 } (replay-form-ranks): the replay now enters Bear Form from wowsims's rank-2 log aura (9634), so
     -- the usability ladder pins rage and the 50 late rows are in grain; the 2 misses are never rows (0.2 s early exit)
-    druid_guardian = { 0.00, 0 }, -- was 0.540, 41 (was 40): the world's parry haste (decision 63) and the tie hand-back
+    -- { 0.00, 0 } -> { 2.50, 1 } (R6) re-pin ab0f00e4fc -> a4bb3482df (rp-dru, Hybrid talents): lacerate 53.42 late
+    -- 2.50, cost class, the belief's rage 22.8 under the truth: the log's rage was 0.27 before a same-instant white
+    -- swing's 22.5 (53.42, its Lacerate the same stamp), which the belief has not credited at the cast; the next swing
+    -- (2.5 s) pays it (why that swing's rage never reaches the belief before the press: not traced)
+    druid_guardian = { 2.50, 1 }, -- was 0.540, 41 (was 40): the world's parry haste (decision 63) and the tie hand-back
     -- re-pin 8b-2 (controller ruling, round 3): move-reached weave strikes show at the decision to walk (the Auto Shot that
     -- opens the weave window); wowsims logs the cast at arrival; the offset is the walk time, which Hekili does not model
     -- (owner rule: no movement in Hekili or the belief) and which is the lead a player needs to start walking. Every new

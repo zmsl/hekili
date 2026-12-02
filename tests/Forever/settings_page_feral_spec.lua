@@ -85,11 +85,13 @@ describe("Feral's settings page (headless)", function()
         -- the advanced-only cards (SET-D) are in the tree, hidden while Advanced is off (KIT-FIX: shown in place)
         assert.are.same({
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
-            { "feral/preferences", { "behind:toggle", "barkskin_cat_health:slider" } },
+            -- owner 2026-12-02: the bleed-immune toggle beside Always Behind (no card of its own)
+            { "feral/preferences", { "behind:toggle", "bleed_immune:toggle", "barkskin_cat_health:slider" } },
             {
                 "feral/section/rip_target_cp",
                 { "rip_target_cp:slider", "rip_preferred_cp:slider", "rip_min_fight_left:slider" },
             },
+            { "feral/section/rake_min_fight_left", { "rake_min_fight_left:slider" } },
             {
                 "feral/section/bite_min_cp",
                 {
@@ -98,36 +100,56 @@ describe("Feral's settings page (headless)", function()
                     "bite_min_rip_remains:slider",
                     "bite_min_rip_remains_blood_frenzy:slider",
                     "bite_fight_end_cp:slider",
+                    "bleed_immune_bite_cp:slider",
                 },
             },
             {
                 "feral/section/bite_energy",
-                { "bite_energy:slider", "bite_energy_reduced:slider", "bite_energy_clearcasting:slider" },
+                {
+                    "bite_energy:slider",
+                    "bite_energy_blood_frenzy_1:slider",
+                    "bite_energy_blood_frenzy_2:slider",
+                    "bite_energy_reduced:slider",
+                    "bite_energy_clearcasting:slider",
+                    "bleed_immune_bite_energy:slider",
+                },
             },
             {
                 "feral/section/builder_energy",
-                { "builder_energy:slider", "builder_pool_cp:slider", "builder_pool_cp_blood_frenzy:slider" },
+                {
+                    "builder_energy:slider",
+                    "builder_energy_ferocity:slider",
+                    "builder_energy_howling:slider",
+                    "builder_pool_cp:slider",
+                },
             },
             {
                 "feral/section/short_fight_rip_remains",
                 { "short_fight_rip_remains:slider", "short_fight_length:slider" },
             },
-            { "feral/section/shifting_power_energy", { "shifting_power_energy:slider" } },
             {
-                "feral/section/maul_min_rage", -- the card's first registration (advanced: after the divider)
+                "feral/section/shifting_power_energy",
+                {
+                    "shifting_power_energy:slider",
+                    "howling_shifting_power_energy:slider",
+                },
+            },
+            { "feral/section/low_mana", { "low_mana:slider", "mana_cooldown_min_fight_left:slider" } },
+            {
+                "feral/section/bleed_immune_swipe_rage", -- the card's first registration (advanced: after the divider)
                 {
                     "maintain_demoralizing_roar:toggle",
                     "barkskin_health:slider",
                     "frenzied_regeneration_health:slider",
                     "-:divider",
-                    "maul_min_rage:slider",
+                    "bleed_immune_swipe_rage:slider",
                 },
             },
         }, t)
-        for i = 4, 9 do
+        for i = 4, 11 do
             assert.is_true(tree.children[i].advancedOnly, tree.children[i].id)
         end
-        local bark = tree.children[3].children[2]
+        local bark = tree.children[3].children[3] -- after Always Behind and the bleed-immune toggle
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
         assert.are.equal("|cffffd100Default:|r 50\nIn APL: settings.barkskin_cat_health", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
@@ -135,7 +157,7 @@ describe("Feral's settings page (headless)", function()
 
     -- SET-D review M3: with advanced on, Feral's own generated cards come before the Bear Form card, and Maul minimum
     -- rage (read only by the Bear Form lines Feral imports) sits in that card, not a card of its own
-    it("with advanced on: Feral's own cards, then Bear Form with Maul minimum rage in it", function()
+    it("with advanced on: Feral's own cards, then Bear Form", function()
         local ctx = P.Context(FERAL)
         ctx.advanced = true
         local cards = P.Filter(P.Group(P.Scope(P.Collect(ctx.entries, ctx), ctx), ctx), ctx)
@@ -149,19 +171,29 @@ describe("Feral's settings page (headless)", function()
         end
         assert.are.same({
             { "Consumables", "potion healthstone_health healing_potion_health" },
-            { "Feral Preferences", "behind barkskin_cat_health" },
+            { "Feral Preferences", "behind bleed_immune barkskin_cat_health" },
             { "{spell:1079}", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
+            { "{spell:1822}", "rake_min_fight_left" },
             {
                 "{spell:1328618} Timing",
-                "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
+                "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp"
+                    .. " bleed_immune_bite_cp",
             },
-            { "{spell:1328618} Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
-            { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
+            {
+                "{spell:1328618} Energy",
+                "bite_energy bite_energy_blood_frenzy_1 bite_energy_blood_frenzy_2 bite_energy_reduced"
+                    .. " bite_energy_clearcasting bleed_immune_bite_energy",
+            },
+            { "Builders and pooling", "builder_energy builder_energy_ferocity builder_energy_howling builder_pool_cp" },
             { "Short fights", "short_fight_rip_remains short_fight_length" },
-            { "Energy cooldowns", "shifting_power_energy" },
+            {
+                "Energy cooldowns",
+                "shifting_power_energy howling_shifting_power_energy",
+            },
+            { "{spell:29166}", "low_mana mana_cooldown_min_fight_left" },
             {
                 "{spell:5487} (Guardian)",
-                "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health - maul_min_rage",
+                "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health - bleed_immune_swipe_rage",
             },
         }, t)
     end)
@@ -210,12 +242,12 @@ describe("Feral's settings page (headless)", function()
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         assert.is_true(page.frame.height > 0)
-        local kinds = {} -- the header band, nine cards (six advanced-only, hidden: SET-D); no footer row
+        local kinds = {} -- the header band, eleven cards (eight advanced-only, hidden: SET-D); no footer row
         for i, c in ipairs(page.children) do
             kinds[i] = c.type .. (c.kitHidden and " hidden" or "")
         end
         local kc, kh = "HekiliKitCard", "HekiliKitCard hidden"
-        assert.are.same({ "HekiliSpecHeader", kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
+        assert.are.same({ "HekiliSpecHeader", kc, kc, kh, kh, kh, kh, kh, kh, kh, kh, kc }, kinds)
         local head = page.children[1]
         assert.are.same({ "Active", "Disable" }, { head.left[1].rawLabel, head.left[2].rawLabel })
         assert.are.same(
@@ -725,7 +757,7 @@ describe("the settings page host (headless)", function()
         end
         local found = open()
         assert.are.equal(1, found.HekiliSettingsPage)
-        assert.are.equal(9, found.HekiliKitCard) -- three shown, six advanced-only (SET-D) hidden
+        assert.are.equal(11, found.HekiliKitCard) -- three shown, eight advanced-only (SET-D) hidden
         assert.is_nil(found.Slider) -- no stock field of the old page
         ACD:Close("Hekili")
         H.Hekili.settingsPageOff = true

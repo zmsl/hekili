@@ -4,9 +4,18 @@
 -- fight_remains. A re-pin that changes a count is adjudicated (fable-ttd-unclear-decision.md), not absorbed.
 local PACKS = {
     -- pack file = { target.time_to_die, fight_remains } occurrences in its emitted (non-comment) lines
-    -- Balance: Innervate's 380 s claim and its X2 known term (`fight_remains_known` counts as a fight term), R20a retired
-    ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 0, 3 },
-    ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 8, 9 }, -- lane FMT: its 3 swap lines read target.time_to_die
+    -- Balance: Innervate's 380 s claim and its X2 known term (`fight_remains_known` counts as a fight term), R20a retired;
+    -- re-pin a4bb3482df (RP-DRU f6c8e9f23; the translator's classes, adjudication pending with the controller): the
+    -- three DoT refresh lines (Moonfire at <=2.5 s, Moonfire and Insect Swarm at >8 s) apply a target aura: T;
+    -- Hurricane's `active_enemies>=3&fight_remains<14` (no target aura): F, and it never fires while the fight's length is
+    -- unknown (fight_remains reads 3600 with several enemies and no time-to-die estimate)
+    ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 3, 4 },
+    -- lane FMT: its 3 swap lines read target.time_to_die; re-pin a4bb3482df (RP-DRU dc388431f, b1f74bce3; the
+    -- translator's classes, adjudication pending): Rake's line reads the target's
+    -- (`target.time_to_die>settings.rake_min_fight_left`, as wowsims's timeUntilTargetDies; T stays 8), the short-fight term `(time+fight_remains)` is inlined 12 times (was 8: the new
+    -- Howling and Ferocity builder terms carry it) and Innervate's mana cooldown line reads `fight_remains_known&
+    -- fight_remains>=settings.mana_cooldown_min_fight_left` (was `fight_remains>=15`): F, fight-length
+    ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 8, 14 },
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up)
     ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 23 },
@@ -37,7 +46,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 54 / 170", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 176", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -62,7 +71,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 54, 170 }, { t, f })
+        assert.are.same({ 57, 176 }, { t, f })
     end)
 end)
 

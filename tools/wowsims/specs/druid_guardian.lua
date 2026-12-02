@@ -2,7 +2,7 @@
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) ui/specs/druid/feralbear/presets.ts: BearTalents
 -- (:16, '050022-2322030212310212501-055', the same string as at e2842f0a78), DefaultOptions (:44-47), OtherDefaults
 -- (:78-93: Tauren, Engineering/Enchanting, 25 yd, 250 ms reaction, the healing model below); the APL is
--- apls/adaptive.apl.json (:10, :12 ROTATION_ADAPTIVE "Adaptive Bear"), the gear gear_sets/default.gear.json (:11). The
+-- apls/adaptive.apl.siml (:10, :12 ROTATION_ADAPTIVE "Adaptive Bear"), the gear gear_sets/bear.gear.siml (:11). The
 -- re-pin from e2842f0a78 changed only the APL: b19089ff45 dropped its autocastOtherCooldowns entry (6 lines), so the
 -- pack's lines are the old pin's (the translator already omitted that entry).
 -- Re-pin e5a9cd2a2d -> e4ef929e54: BearTalents '050022-5023030212310112501-055' (presets.ts:14); the gear file
@@ -36,18 +36,24 @@
 -- neither fires there.
 -- Sim-setup difference (ruling L16): wowsims's sim starts in Dire Bear Form (its pre-pull) and its list never shifts, so out of form
 -- the list showed nothing; the `bear_form` line (the Feral APL's own cat_form pattern) never fires in the replay.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU, owner Q3 L2035): the talents follow upstream's HybridTalents
+-- 050012-50230302123110125011-055 (gear stays BearGear); upstream's Maul line has no rage floor (maul_min_rage gone)
+-- and the in-combat Enrage line is gone (the pre-pull one stays); Frenzied Regeneration at <= 28%; Swipe at the
+-- bleed-immune Swipe rage on a bleed-immune target (`bleed_immune`). Replay 0.965 (109/113), floor 0.96 (two
+-- same-instant Roar fades, two hits-taken rage reads: CN7); live L60 re-floored 6.0 -> 6.9 (owner (A): Maul spends
+-- each swing's rage off the GCD in a world with no hits-taken rage; with a 20 rage floor back, 4.3).
 return {
     class = "DRUID",
     pack = "Guardian (wowsims.com)",
     spec = "guardian",
     name = "Guardian",
     talentTree = "druid",
-    apl = "ui/specs/druid/feralbear/apls/adaptive.apl.json",
+    apl = "ui/specs/druid/feralbear/apls/adaptive.apl.siml",
     player = {
         race = "RaceTauren",
         class = "ClassDruid",
-        gear = "ui/specs/druid/feralbear/gear_sets/default.gear.json",
-        talentsString = "050022-5023030212310112501-055",
+        gear = "ui/specs/druid/feralbear/gear_sets/bear.gear.siml",
+        talentsString = "050012-50230302123110125011-055",
         specKey = "feralBearDruid",
         options = { startingRage = 0, assumeBleedActive = true },
         profession1 = "Engineering",
@@ -84,9 +90,15 @@ return {
     -- Faerie Fire lines R45 guarded were dead behind them and are gone (L47).
     -- Rule 15: the raid debuff, a setting off in game and on in the harness (the user's ruling, 2026-10-21)
     maintenance = { demoralizing_roar = "maintain_demoralizing_roar" },
-    leveling = { "maul,use_off_gcd=1,focus=2,if=!action.primal_bite.known" },
+    -- (re-pin a4bb3482df) the leveling Maul line (`!action.primal_bite.known`) is gone: upstream's Maul line lost its
+    -- rage floor and reads `!action.primal_bite.known|...` itself, so it already Mauls whenever affordable (ruling L18)
+    leveling = {},
     -- wowsims's sim starts in Dire Bear Form (its pre-pull shift only with Furor under 10 rage): the form first, as
     -- Balance's Moonkin Form (ruling L16); the re-pin's Faerie Fire line has no form gate, so a trailing line came after
     -- it. Silent in the replay (the log is in Bear Form from the pre-pull on).
     levelingFirst = { "bear_form,if=!buff.bear_form.up" },
+    -- owner 2026-11-28 (L2035): upstream's targetIsBleedImmune, which the client never tells, is this setting
+    settings = {
+        bleed_immune = { default = false, desc = "the target takes no bleeds, set by the player" },
+    },
 }

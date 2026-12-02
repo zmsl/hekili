@@ -75,11 +75,16 @@ local BEAR = with(DW.Guardian, function(c)
     c.known[#c.known + 1] = 1238122 -- Feral Charge (the world's kit has none)
     c.known[#c.known + 1] = 16979
 end)
--- Feral Charge's range (DB2 1238122 / 16979: MinRange 8, MaxRange 25) with the target at `d` yards.
+-- Feral Charge's range (DB2 1238122 / 16979: MinRange 8, MaxRange 25) with the target at `d` yards; rage read plain at
+-- 60 for its 5 (the Warrior's reason: the world's is secret, the belief's floor 0). At a4bb3482df upstream dropped the
+-- in-combat Enrage line (RP-DRU dc388431f), whose forecast rage paid the kick at 0 rage: the tip with that line put back
+-- (packs rebuilt) shows it again. A kick that cannot be paid (0 rage) not showing is right, not a regression
+-- (RP-DRU part 5)
 local function charge(d)
     return function(H)
         H.ctl.ranges[1238122], H.ctl.ranges[16979] = { 8, 25 }, { 8, 25 }
         H.ctl.distance.target = d
+        H.ctl.power[1] = 60
     end
 end
 

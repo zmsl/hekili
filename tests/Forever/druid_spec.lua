@@ -360,6 +360,15 @@ describe("Forever Druid", function()
                 e.talent.moonglow.rank = r
                 assert.is_near(want, ld.run(w.abilities.moonfire.spend, e), 1e-9)
             end
+            -- a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast): wowsims's
+            -- Balance casts Starfire rank 6 (9876) on purpose, 315 x 0.75 = 236.25 in its log; the top rank's 255 else
+            e.talent.moonglow.rank = 3
+            local paid = {}
+            for i, id in ipairs({ 9876, 25298, 0 }) do
+                e.cast_id = id
+                paid[i] = ld.run(w.abilities.starfire.spend, e)
+            end
+            assert.are.same({ 236.25, 255, 255 }, paid)
         end
     )
 
@@ -673,7 +682,9 @@ describe("Forever Druid", function()
             assert.is_true(has(w.auras.natures_grace, 16880))
         end)
 
-        it("Starfire's cast follows Improved Starfire, the Eclipse charge and Nature's Grace", function()
+        -- (re-pin a4bb3482df, hotfix 114344) Starlight Wrath (16814, the kit's improved_wrath) takes 0.1 s a rank off
+        -- Starfire too (its cast-time row's class mask names Wrath and Starfire); Improved Starfire only stuns now
+        it("Starfire's cast follows Starlight Wrath, the Eclipse charge and Nature's Grace", function()
             local e = ld.env(w)
             local function ranks(t)
                 return setmetatable(t, getmetatable(rank(0)))
@@ -685,8 +696,9 @@ describe("Forever Druid", function()
             end
             local up = { up = true, stack = 2 }
             assert.is_near(3.5, cast(rank(0), {}), 1e-9)
-            assert.is_near(3.0, cast(ranks({ improved_starfire = { rank = 5 } }), {}), 1e-9)
-            local both = ranks({ improved_starfire = { rank = 5 }, eclipse = { rank = 3 } })
+            assert.is_near(3.0, cast(ranks({ improved_wrath = { rank = 5 } }), {}), 1e-9)
+            assert.is_near(3.5, cast(ranks({ improved_starfire = { rank = 2 } }), {}), 1e-9)
+            local both = ranks({ improved_wrath = { rank = 5 }, eclipse = { rank = 3 } })
             assert.is_near(2.5, cast(both, { eclipse = up }), 1e-9)
             assert.is_near(3.33, cast(ranks({ eclipse = { rank = 1 } }), { eclipse = up }), 1e-9)
             assert.is_near(3.17, cast(ranks({ eclipse = { rank = 2 } }), { eclipse = up }), 1e-9)
@@ -1105,8 +1117,13 @@ describe("Forever Druid", function()
         -- Hekili's `all`: Hekili_Shared/Shared/Items.lua's use_items; Hekili_Shared/Races' Night Elf racial and the
         -- Skyborne racial's aura (energized); the core's cancel_buff (tests/Forever/apl_entry_spec.lua), its buff_name a
         -- registered aura
-        local sharedActions = { use_items = true, elunes_light = true, cancel_buff = true, variable = true }
-        local sharedAuras = { energized = true }
+        -- (re-pin a4bb3482df) and the High Order Skyborne's Read Leyline (Hekili_Shared/Races/HighOrderSkyborne.lua),
+        -- Balance's pre-pull
+        local sharedActions =
+            { use_items = true, elunes_light = true, read_ley_line = true, cancel_buff = true, variable = true }
+        -- (re-pin a4bb3482df) Balance reads the druid group's Revelation (Hekili_Shared/Shared/Auras.lua: the weapon
+        -- enchant 8217's proc buff)
+        local sharedAuras = { energized = true, revelation_1323400 = true }
         local shared = { buff = sharedAuras, debuff = sharedAuras, action = sharedActions, cooldown = sharedActions }
         local kinds = {
             buff = w.auras,
@@ -1155,11 +1172,11 @@ describe("Forever Druid", function()
             n = n + 1
         end
         local roar = w.settings.maintain_demoralizing_roar
-        assert.are.same({ 23, false, false }, { n, w.settings.behind.default, roar.default }) -- 18 generated (SET-D)
+        assert.are.same({ 33, false, false }, { n, w.settings.behind.default, roar.default }) -- 27 generated (SET-D; re-pin a4bb3482df: two gone upstream, 12 new, the Howling cutoff left out (D3); bleed_immune by hand)
         assert.is_nil(roar.option.sim) -- the harness turns it on itself (tests/Forever/helpers/harness_settings.lua)
         -- L1808: the recorder keeps the first default, Balance's own Barkskin 50 (Guardian's and Feral's bear line 60
         -- is registered after it, on those specs: tests/Forever/defensive_settings_spec.lua reads each spec's)
-        assert.are.same({ 50, 25, 50 }, {
+        assert.are.same({ 50, 28, 50 }, {
             w.settings.barkskin_health.default,
             w.settings.frenzied_regeneration_health.default,
             w.settings.barkskin_cat_health.default,
@@ -1882,13 +1899,13 @@ describe("Forever Druid Movement (R8)", function()
     end)
 
     -- Guardian's Maul (off the GCD, rage full). re-pin ab0f00e4fc (wowsims #1087): one flat list; its Maul line carries
-    -- the gate (no Feral Charge clause); the leveling Maul (before Primal Bite) follows it, silent at 60.
+    -- the gate (no Feral Charge clause). Re-pin a4bb3482df: the leveling Maul (before Primal Bite) is gone, the line
+    -- itself reads `!action.primal_bite.known|...` (no rage floor upstream).
     it("OFF hides Guardian's Maul outside 5 yd and shows it inside", function()
         local g = "Guardian (wowsims.com)"
         local maul = lines("maul", g)
-        assert.are.equal(2, #maul)
+        assert.are.equal(1, #maul)
         assert.matches("&%(toggle%.movement&target%.outside5|target%.within5%)$", maul[1])
-        assert.are.equal("actions+=/maul,use_off_gcd=1,focus=2,if=!action.primal_bite.known", maul[2])
         local function at(yd)
             return world(yd, dlw.Guardian, g, "maul", 1)
         end

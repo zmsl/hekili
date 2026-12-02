@@ -53,27 +53,28 @@
 -- Gear-aware (task #3; floor 0.97): the replay wears the request's gear (ws.gear), the Swarming Idol's 16 s Insect
 -- Swarm; decisions on-GCD 0.975 (79) top [wrath -> starfire 2] (the 3 wrath -> insect_swarm gone); LIVE L10 0.2,
 -- L40 0.2, L60 0.2 s; ready-time median 0.260 (22 real, never 5 -> 2), M.READY kept.
-local object = { __jsontype = "object" } -- dkjson: an empty table as {} (UnitReference.create(), the default unit)
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU, owner Q2 L2035): a new list of 29 lines (Hurricane at 3+ enemies, Starfire
+-- under Revelation and Wrath otherwise, Read Ley Line then two Wraths, the DoT refresh), the siml build (its `player`
+-- table dropped), `hitCapped = false` (the log's Wrath miss at 52.10 s), Headmaster's Charge (13937) pre-pull through
+-- use_items; the Major Spellblasting Potion (250937) omitted (a potion, ledger L2120). Dreamstate replaced Moonfury
+-- in the tree; Starfire's cast follows Starlight Wrath (16814). The belief prices a heard Starfire at its own rank
+-- (`cast_id`: wowsims casts rank 6, 236.25 mana). Replay 0.918 (90/98), floor 0.91: 5 early Innervates (the
+-- Wildheart 5-piece's random mana procs 27782, the Demonic Rune's floor), two same-instant DoT fades, one hasted
+-- Wrath end; timing real 0.
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",
     spec = "balance",
     name = "Balance",
     talentTree = "druid",
-    apl = "ui/specs/druid/balance/apls/default.apl.json",
-    player = {
-        race = "RaceNightElf",
-        class = "ClassDruid",
-        gear = "ui/specs/druid/balance/gear_sets/prebis.gear.json",
-        talentsString = "5232220115501351--5053",
-        specKey = "balanceDruid",
-        options = { classOptions = { innervateTarget = setmetatable({}, object) } },
-        profession1 = "Enchanting",
-        profession2 = "Tailoring",
-        distanceFromTarget = 20,
-    },
+    siml = "ui/specs/druid/balance/defaults.siml",
     executePhase = "execute_phase",
-    map = {},
+    -- owner 2026-12-02 (L2035 Q2): the pre-pull Headmaster's Charge (13937, the build's staff: a worn on-use item) is
+    -- `use_items`. 250937 (Major Spellblasting Potion) is cast as `other.offensive_potion`, no item entry: nothing to map.
+    map = { ["item:13937"] = "use_items" },
+    -- spellIsHitCapped (Wrath): the build is not spell-hit capped against the level 63 target; the a4bb log's Wrath
+    -- misses (52.10 s) show it
+    hitCapped = false,
     focus = { moonfire = 2, insect_swarm = 2, starfire = 1 }, -- by role (docs/dev/wowsims-packs.md); Starfire on Eclipse 1
     -- wowsims's sim starts in Moonkin Form (its list never casts it): the form first, once known (a talent, 40)
     levelingFirst = { "moonkin_form,if=!buff.moonkin_form.up" },
