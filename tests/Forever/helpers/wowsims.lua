@@ -619,17 +619,9 @@ M.READY = {
     paladin_retribution_sof = { 0.16, 1 }, -- 0.154, 1
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
-    -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new APL's order, the
-    -- cooldowns group before the Berserking / rune / potion lines: the Mind Flay rows are now in grain or early): the
-    -- one real row is mind_flay (aura class, late 0.20)
+    -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the
+    -- new log and APL leave 84 rows timed with 1 real, mind_flay aura class late 0.20, the Mind Flay rows now in grain)
     priest_shadow = { 0.20, 1 }, -- 0.200, 1
-    -- 0.50, 27 -> 0.70, 10, owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by
-    -- decision none worse and none new; the median of the rest rose
-    -- 0.70, 10 -> 0.70, 11 (gap CE; one fight, the log's seed; owner standing approval 2026-10-30): the fractional read
-    -- moves `shoot,if=mana.pct<=10`: at log 150.4 lo is 615.703, whole-number 615 stayed on the shoot side, the fraction
-    -- crosses, so Penance shows one poll sooner (150.4 vs 150.6) with truth 621.4 above the crossing; wowsims acts at
-    -- 150.7, offset -0.10 -> -0.30, past the reaction window: early against its decision grid, no promotion
-    priest_smite = { 0.70, 11 },
     -- 30 -> 25 (fix 40): a short answer before our own energy gain shows is no rung; 0.20, 25 -> 0.15, 14 (gap CE, the
     -- fractional read) -> 0.16, 15 (gap CE; one fight, the log's seed; owner standing approval 2026-10-30): a poll whose
     -- short answer stands on the crossing now waits a whole energy, 0.10 s, the old read's wait: never ready before the

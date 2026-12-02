@@ -12,4 +12,3 @@ L["Shadow"] = true
 L["Prefer {spell:10797}"] = true
 L["Shadow only, and only when you know {spell:10797} (the Night Elf racial). When enabled, the priority shows {spell:10797} before {spell:15407} whenever {spell:8092} is 4 seconds or more from ready. Off: the priority never shows {spell:10797}."] = true
 L["Shadow (wowsims.com)"] = true
-L["Smite (wowsims.com)"] = true

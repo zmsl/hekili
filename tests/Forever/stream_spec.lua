@@ -8,7 +8,7 @@ local loop = require("Game.harness.loop")
 local WORLDS = {
     { "Forever.helpers.warrior_world", "Fury", "rage" }, -- swing-paid
     { "Forever.helpers.rogue_world", "Combat", "energy" },
-    { "Forever.helpers.priest_world", "Smite", "mana" },
+    { "Forever.helpers.mage_world", "Arcane", "mana" }, -- (the Smite priest world this was, is gone: its mana floors read under the estimate, Shadow's never do)
 }
 
 describe("the sim's resource streams (est, lo, hi) #loop", function()

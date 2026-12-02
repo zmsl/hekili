@@ -15,9 +15,13 @@ local CASES = {
 }
 
 describe("a talent's spell an aura lists as its copy", function()
-    local function boot(world, content)
+    local function boot(world, content, outOfForm)
         local C = require("Forever.helpers." .. world)[content]
-        local H = headless.new({ character = C.character() })
+        local character = C.character()
+        if outOfForm then
+            character.form = nil
+        end
+        local H = headless.new({ character = character })
         assert.are.same({}, H.loadErrors)
         assert(headless.cycle(H, H.ctl.now + 0.2))
         return H
@@ -51,9 +55,9 @@ describe("a talent's spell an aura lists as its copy", function()
         end)
     end
 
-    -- on the Smite character, out of form at login (the Shadow one logs in shifted: its form read keeps the aura up)
+    -- on the Shadow character taken out of form at login (as it logs in shifted, its form read keeps the aura up)
     it("Shadowform, whose own ID is the talent: its permanent listing still reads up", function()
-        local H = boot("priest_world", "Smite")
+        local H = boot("priest_world", "Shadow", true)
         local class = H.Hekili.Class
         assert.are.equal(class.auras.shadowform.id, class.talents.shadowform[2])
         local VS, t = H.ns.VirtualState, H.ctl.now + 1

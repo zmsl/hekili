@@ -28,9 +28,10 @@ local REPLAY = {}
 -- Re-pin e5a9cd2a2d -> e4ef929e54 (Priest lane): both floors hold, Shadow 1.00 (1.000, 86 of 86), Smite 0.93 (0.932, 41 of
 -- 44), LIVE60 1.8 / 0.2 unchanged. The new logs differ (Shadow 640 lines, Smite 96) with no kit record, APL or request change;
 -- the upstream cause of the shifted log lines is not traced (no floor moved on it). Timing fixtures re-recorded.
+-- Re-pin ab0f00e4fc -> a4bb3482df (lane rp-small): the Smite pack is dropped (upstream deleted its build, owner 2026-11-28);
+-- its replay floor 0.93, ready floor { 0.70, 11 } and LIVE60 0.2 went with it. Shadow 1.00 kept (1.000, 86 of 86), LIVE60 1.8.
 local PACKS = {
     { "priest_shadow", "Shadow", "Shadow (wowsims.com)", 1.00, 1.8 },
-    { "priest_smite", "Smite", "Smite (wowsims.com)", 0.93, 0.2 },
 }
 
 describe("the Priest wowsims.com packs #slow #wowsims", function()

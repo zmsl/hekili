@@ -1,6 +1,6 @@
 -- tests/Forever/helpers/priest_world.lua (class-completion plan, "The per-pack gate"): the Priest content of the
--- class-neutral headless loop, in mage_world.lua's shape, one content per wowsims.com pack (M.Shadow on Shadow, M.Smite
--- on Discipline): the character the instance logs in as (wowsims/forever's two preset builds' talents), each ability's
+-- class-neutral headless loop, in mage_world.lua's shape, the content of the Shadow wowsims.com pack (M.Shadow; the Smite
+-- world went with the dropped pack): the character the instance logs in as (wowsims/forever's Shadow build's talents), each ability's
 -- press in the world's generic verbs, the client's usability answers. IDs, costs, cooldowns and aura durations come from
 -- the class file (load_druid's recording load of Priest.lua for the character, the booted oracle's Hekili.Class for the
 -- rest). The world's own, restated from the DB2 and wowsims/forever (so the class file's belief is measured against
@@ -203,50 +203,6 @@ local PACKS = {
         forms = { 15473 },
         form = SHADOWFORM,
         uptime = { "shadow_word_pain", "devouring_plague" },
-    },
-    Smite = {
-        pack = "Smite (wowsims.com)",
-        spec = 100051,
-        max = 6151,
-        fsr = { 20.12, 35.73, share = 0.5 }, -- Meditation 3/3 (its talents below): the parts hold its 50%
-        stats = { [5] = 272 },
-        kit = {
-            "smite",
-            "holy_fire",
-            "shadow_word_pain",
-            "devouring_plague",
-            "shadow_word_death",
-            "mind_blast",
-            "penance",
-            "holy_nova",
-            "power_infusion",
-            "shoot",
-            "inner_focus",
-            "inner_fire",
-            "dark_sacrifice",
-        },
-        talents = { -- 525235031030001001-30515100002-3 (Undead)
-            [1309969] = 5, -- Power in Light
-            [14524] = 2, -- Wand Specialization
-            [1225132] = 5, -- Twin Disciplines
-            [14523] = 2, -- Silent Resolve
-            [1309957] = 3, -- Holy Precision
-            [18551] = 5, -- Mental Strength
-            [14520] = 3, -- Mental Agility
-            [14751] = 1, -- Inner Focus
-            [14521] = 3, -- Meditation
-            [402174] = 1, -- Penance
-            [10060] = 1, -- Power Infusion
-            [14913] = 2, -- Twilight Focus (wowsims 3; the DB2's 2)
-            [14889] = 5, -- Holy Specialization
-            [27900] = 1, -- Spell Warding
-            [18530] = 5, -- Divine Fury
-            [15237] = 1, -- Holy Nova
-            [14909] = 2, -- Searing Light
-            [15260] = 3, -- Shadow Focus
-        },
-        ranged = { 52, 82, 1.2 }, -- the Brilliant Wand (ItemSparse 249385: 1.2 s; the log's base damage 52-82)
-        uptime = { "shadow_word_pain", "holy_fire" },
     },
 }
 
@@ -625,6 +581,5 @@ local function content(name)
 end
 
 M.Shadow = content("Shadow")
-M.Smite = content("Smite")
 
 return M

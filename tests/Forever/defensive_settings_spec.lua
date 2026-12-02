@@ -122,7 +122,7 @@ local WORLDS = {
         require("Forever.helpers.paladin_world"),
         { "Retribution", "Protection", "HolyShock", "RetributionSoF" },
     },
-    { "priest", require("Forever.helpers.priest_world"), { "Shadow", "Smite" } },
+    { "priest", require("Forever.helpers.priest_world"), { "Shadow" } },
     {
         "hunter",
         require("Forever.helpers.hunter_world"),

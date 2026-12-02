@@ -10,7 +10,7 @@ local WORLDS = {
     { "Forever.helpers.mage_world", "Arcane" },
     { "Forever.helpers.hunter_world", "Survival" },
     { "Forever.helpers.paladin_world", "Retribution" },
-    { "Forever.helpers.priest_world", "Smite" },
+    { "Forever.helpers.priest_world", "Shadow" },
     { "Forever.helpers.shaman_world", "Enhancement" },
     { "Forever.helpers.warlock_world", "Affliction" },
     { "Forever.helpers.druid_loop_world", "Feral" },
@@ -239,7 +239,7 @@ local KNOWN_MISSING = {
     -- seal_up: a RegisterStateExpr of the core's. Judgement is `ladder = false` (the belief never runs it); Swift
     -- Judgement's runs and answers nil, so the belief never reads its short answer as mana (D4)
     ["paladin_world Retribution"] = with({ "judgement.usable reads seal_up", "swift_judgement.usable reads seal_up" }),
-    ["priest_world Smite"] = with(
+    ["priest_world Shadow"] = with(
         locked(
             { "dark_sacrifice", "shadow" },
             { "devouring_plague", "shadow" },

@@ -66,8 +66,6 @@ M.SPEC_PIN = {
 
     priest_shadow = NEW,
 
-    priest_smite = OLD,
-
     rogue_assassination = OLD,
 
     rogue_combat = OLD,

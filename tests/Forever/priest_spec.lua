@@ -92,14 +92,14 @@ describe("Forever Priest", function()
         assert.is_nil(w.auras.divine_spirit)
     end)
 
-    it("declares Discipline and Shadow on trees 1 and 3 with their wowsims.com packs, Holy unsupported", function()
+    it("declares Shadow on tree 3 with its wowsims.com pack, Discipline and Holy unsupported (the Smite pack is dropped)", function()
         assert.are.equal("PRIEST", w.class)
         local out = {}
         for _, s in ipairs(w.def.specs) do
             out[#out + 1] = { s.key, s.tree, s.role, s.ranged or false, s.unsupported or false, s.package or false }
         end
         assert.are.same({
-            { "discipline", 1, "attack", true, false, "Smite (wowsims.com)" },
+            { "discipline", 1, "healer", false, true, false },
             { "holy", 2, "healer", false, true, false },
             { "shadow", 3, "attack", true, false, "Shadow (wowsims.com)" },
         }, out)
@@ -705,6 +705,29 @@ describe("Forever Priest through the engine", function()
             assert.are.same({}, H.errors)
         end
     )
+
+    -- (RP-SMALL) the dropped Smite pack: a profile that saved it, chosen by Discipline, loses it cleanly (RetirePacks).
+    it("drops a saved Smite (wowsims.com) pack and leaves Discipline with no priority and Shadow's intact", function()
+        local saved = {
+            profiles = {
+                Default = {
+                    packs = {
+                        ["Smite (wowsims.com)"] = { builtIn = true, spec = 100051, version = 1, date = 1, lists = {}, profile = "" },
+                    },
+                    specs = { [100051] = { package = "Smite (wowsims.com)" } },
+                },
+            },
+        }
+        local H = headless.new({ character = character(), saved = saved })
+        assert.are.same({}, H.loadErrors)
+        local p = H.Hekili.DB.profile
+        assert.is_nil(rawget(p.packs, "Smite (wowsims.com)"))
+        assert.is_not_nil(rawget(p.packs, "Shadow (wowsims.com)"))
+        assert.is_nil(p.specs[100051].package) -- Discipline has no priority now: it idles like Holy
+        assert.is_true(H.Hekili.Class.specs[100051].unsupported)
+        H.RunTimers(H.ctl.now + 6)
+        assert.are.same({}, H.errors)
+    end)
 end)
 
 -- A percent-of-base cost is rounded whole before Mental Agility cuts it, the cut left unrounded (wowsims mana.go

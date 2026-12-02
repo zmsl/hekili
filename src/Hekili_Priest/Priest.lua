@@ -6,9 +6,9 @@
 -- and its -50% on the Shadow spells' costs, Inner Focus and Holy Purpose as charged cost modifiers, Mental Agility's and
 -- Devouring Contagion's cheaper spells, Divine Fury's faster Smite and Holy Fire, Improved Mind Blast's cooldown,
 -- Improved Shadow Word: Pain's duration, the DoTs on the target from our casts, Dark Sacrifice's mana, and the school
--- lockouts (Hekili_Shared's locked_out_<school>). The priorities are the wowsims.com packs ("Shadow (wowsims.com)" on
--- Shadow, "Smite (wowsims.com)" on Discipline: wowsims/forever's ui/specs/priest/dps/builds/testing.build.json and
--- smite_testing.build.json, translated; the generated blocks at the end).
+-- lockouts (Hekili_Shared's locked_out_<school>). The priority is the wowsims.com pack "Shadow (wowsims.com)" on Shadow
+-- (wowsims/forever's ui/specs/priest/dps/defaults.siml, translated; the generated block at the end). Discipline has no
+-- priority (upstream deleted its Smite build, owner 2026-11-28): unsupported, like Holy.
 -- Research: docs/research/2026-10-15-forever-priest/research.md.
 -- From wowsims/forever's spell data, absent from the Forever DB2 at 70338 (ruling P6; in-game checks): the talents'
 -- per-rank values where the DB2 holds only the top rank's row (Mental Agility, Devouring Contagion, Divine Fury,
@@ -41,19 +41,10 @@ local floor = math.floor
 
 -- The class kit and one spec a talent tree (ids the core's: Discipline 100051, Holy 100052, unsupported: a healing
 -- tree; Shadow 100053; the client's one pseudo-spec only keys the legacy profile the core migrates). Icons: the DB2
--- talent tabs'. Each package is the spec's wowsims.com pack (Smite's on Discipline: its build's dominant tree).
+-- talent tabs'. Shadow's package is its wowsims.com pack; Discipline and Holy are unsupported (no priorities).
 local spec = Hekili:NewClass("PRIEST", {
     specs = {
-        {
-            key = "discipline",
-            name = L["Discipline"],
-            tree = 1,
-            icon = 135987,
-            role = "attack",
-            ranged = true,
-            package = "Smite (wowsims.com)",
-            settingsPage = true,
-        },
+        { key = "discipline", name = L["Discipline"], tree = 1, icon = 135987, role = "healer", unsupported = true },
         { key = "holy", name = L["Holy"], tree = 2, icon = 237542, role = "healer", unsupported = true },
         {
             key = "shadow",
@@ -1133,18 +1124,16 @@ spec:RegisterPack(
     20261202001,
     [[Hekili:9IvBVTQnu4Fl9lDj72rsA66YTQmPnTnToT7vxn6NHyatWlgmY20OiDf)23XgkyERH027ALQa7Z5554Jp(4NI7k3hDDcrsS7NVE513Uc(ZYLRCDKhZWUozOG9ODWdPOe4VoXOq2HITZoWoiijcRawYCLvhPmuOcj)Ccv(qQR)GGkYWbUoF5FE43DE8oHgmxNysyiU0dSiyesURyRmgxSTASfrmo(jmVyBiocLtLfB)LV83fBHHl2wdqozHIrXImoblKlcZelQSxybWqNFfalhLkOqSgcpZu0qefBrHHS0VdEyp(OWQy7VHKO7gG(zF6HhbqILYmXDlwSJiJZ9vr8IoMohWeIs0n((RVzZ1HrrF0cYCCweHczwuGKWsfwzCm4SpsANlWEejorCL6jwuK3UGq7vf)vpt)G9IYC5UCep8ksK9f(5rrwgdALNDzPFTgDFk7q6WiMqsd98PiHSEE7m2bm37aJh6jIjyQMRymIkJlH6YQxYcK3BlWsjjDhaBx38knRgyGoyRpdZHDbVmo6iMpnK761aaxoIqYsXTtKtJbd3hbCWmVmMAKxl(nimafcO8inaRqtI47WsRaypbCPLr69uOslP7UVAmyZVvQgX37jqbCsePe4zjOuKfLDVnCmD5L63GW0tnY6BNB6mMMNIfEuYUyz)17SQAmtRQw9ZaJS44eejvCV9YlNDrR6XYYJmy2s7)Ai2yvymBfe)S9QLZBaje)elNRtKu0UCCfiZM9IZFzfj9M1KKVEcmcymkeIdmFnkBMR(PvAmNJ3JEHeOE(VvPUn)pK528TjXfGOuVYxHYlH8k1ft2pdLW0uFmxG57bChPdQUTtclLe4XZ72EW0Qe0)Y4EQJfdEsV)jXMK(vrSGCH916ZLJTX058zN0Xqq0lL1gIbAE3j2cXO29ziPPq)tnvDkllPV9QeAfbOXdfQGQPrphhbG0mBtzwtevvGvV7Bmt9((nZ7TAIOOJ6tipxvzeWvfua9pzTYCcOg8IXmF(yCKkXCEEM0dylIYy8zR)H1FFqmcqG6vfJlmxxk)0TL)WsRLRMBVUvUkbUfxV31ZLox)wxfF67(Rnv1l5OYepqEKNpgcIU(46aYpeGBDeJPo(iuA2QbdE5ZA9G4uKpfh6(RUogGPMSsOs546q0vc4orN6gQUQFDQKKne7p7ypjequZb65eeiG8K3YoMcKHI9NPSR2IZJXruMOiC9etwgspopU7Rzrr7nNbTnksoFM7PMrr(possUsDJjlTv5OC(2XCUwHJP)dO(rbYpn22Cl1qMaDcvrkq3mXCQPEOwuu1s4DqV0PV1FkcME737Rum9UDZVkh)XPMJ1sMgm7(wetD686eut92tRBENZQRwoY5HUcSkVNWR8))V5Mcfet9QIgHyA3M6LfMAZ0oo1gN9KRP9UB)pJogJRlRBZMMjDD0Aju3FOqVBdU(OpGKnZ1A7j7G(yDaB0oPnBSEC9e(PTEQnVmuovhwR0i09OznF1canteVkzINsNO(g8XQLRvA1QRW5jG8fvqQzV7XatbKqc71PGCOfHISXuROvz2QSRh86yUuXv9h65DtXx7sn9xxASlLp5hKAirsdwXRxlOCzmduN9N49ekPy7S)O6dUPN29)(]]
 )
-spec:RegisterPack(
-    "Smite (wowsims.com)",
-    20261201000,
-    [[Hekili:LAvyVPnmq0Fl7lDfnusG211HAQ0M2MwR2MMw6NtIj(cXJGTLTtr8L8BFNdbijKScBcjK58DV3XZ(DYHtcFkmGsmq4pM6n9Mjt9M455fgy2iHWajjzjzbUGtwHFhSIzGY4lxlwRzR0ojIvJSjTjxqOwGMxWYnpWdN3lMAjKeg8ZF9WNdEAgLPtyYCghXnJrPW2QaDs)8mRm2KHbRJ5MkuWZGQmMcPKICtz8h(53kJXWLX7QVG5A5u7kvmqBCPsTRTfPAxTnLidgLXx4uf053AbF0yKhfHRZX(NIRfwEz6YycLk4VgxSe2ODkJ)eXqM1t)C53F4jeKmJrQN56UGzYkMB)l42j1riMyBtM7L65bxNMC7voOAQePSCuuijgMGRDKkalEoX4lfRbveJNwOXDgxOHirAA0IeQ)KYhRZVoR1cfnsNXGC6ywQFgqYnzol5I18lQ)HmXCNVgmwfaPPBzrBtBpWVX3fpDKGcfMiPISbuNgYDRQhG3grBeCO9FRtJHgLpa4yArsH5iz70X)ac9qHgpX4jGfndrTamojKQBwTsktimht)kcNy5lkxCN)eVwDUiFtuktbJtfjfA)P28V8vuyErAQZ(DDkKx0cLPEJ()H5(EHHlEMuv(HALfkPqxvUn5NHiGdRqd39(xnQTaqOI1BVJjjmEZ2zx30nhe1MqiboPwO3g0PoIJci0nTyZ6WpsGN6DuoLpggG2rRNQZaRCM2ORgqUDgdU8hvdmroNNd0WpUZMI(2U(NWGefIUIrWbCV4vSHSFHgSNgGYUgRZJXbSLwcVQdHnUZAfG9nqdF35X9XgwlTxFg0EWoE(mFKv2s(BhqKRT2nzPTf3w8nNyNxncOjuDm)wSExhSoK8lAzRC(n0PDPfgu50S3KqcU9FNG7pjcE)as5(biT48ehKybgfOHA9)Y8JMYF7nB32tg0AVDett66B4tfgd5vRM0m4j)0Qt(jD9DTl2GFc2)AG(Mfn01U2pCOcieksHjtGdn(kSKLZWhU8L63LuTD4F(d]]
-)
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
 -- them. Hand-written, never changed.
 spec:RegisterPackIDs({
     ["Shadow (wowsims.com)"] = "priest-shadow-wowsims",
-    ["Smite (wowsims.com)"] = "priest-smite-wowsims",
 })
+
+-- The Smite pack, dropped with Discipline's priority (upstream deleted its build): a saved choice of it falls back to
+-- the spec's default (none: Discipline is unsupported).
+spec:RetirePacks({ "Smite (wowsims.com)" })
 
 -- Spirit Tap (15270, 5 ranks: 20-100% chance; wowsims talents_shadow.go applySpiritTap): its buff after a kill that
 -- yields XP. The belief opens it at our kill (the "kill" reaction: the client's grey line, UnitIsTrivial)

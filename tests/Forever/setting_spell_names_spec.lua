@@ -36,7 +36,7 @@ local function slurp(path)
     return s
 end
 
--- A spec's or a priority's own name is a name, not text that names a spell ("Assassination", "Smite (wowsims.com)"; the
+-- A spec's or a priority's own name is a name, not text that names a spell ("Assassination", "Shadow (wowsims.com)"; the
 -- two deDE ones that read as Backstab's German "Meucheln"): the check leaves them out.
 local function isPackName(key, specNames)
     return specNames[key] or key:find(" (wowsims.com)", 1, true) ~= nil
