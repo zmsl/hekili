@@ -144,7 +144,8 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- deadlocks from a melee start, see the recipe): nothing useful to cast, the strikes cooling, a seal up
     -- 5.0 -> 5.2 pin move 2 on CN8 (steady icons on), measured 5.2 at L60 (the same cause; the 6 s bar governs)
     -- 5.2 -> 6.4 re-pin a4bb3482df (RP-PAL; L40 6.4 too, its own limit): nothing useful to cast, traced tick by tick
-    -- (L60 t 67.8-74.0, L40 t 26.6-32.8): every icon shown with a wait equal to the world's cooldown, none ready and
+    -- (L60 t 67.8-74.0, L40 t 26.6-32.8, on the world before its a4bb build; that world measures 6.4 too): every icon
+    -- shown with a wait equal to the world's cooldown, none ready and
     -- unpressed. Holy Strike (10 s) and Consecration (8 s) ready together go back to back (wowsims's order, Holy Strike
     -- first), so Consecration's cooldown leaves 6.5 s after the GCD; Judgement is off the GCD and the twist's next seal
     -- waits on Echo of Command 3 (two swings in that time). wowsims's own log never idles that long (longest 5.6 s
@@ -194,7 +195,8 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
     -- Live limits (first measurement): nothing useful to cast at every level, traced tick by tick, each icon shown with a
-    -- wait equal to the world's cooldown, none ready and unpressed. L10 8.4 (t 53.8-62.0): Holy Strike cooling (10 s),
+    -- wait equal to the world's cooldown, none ready and unpressed (traced on the world before its a4bb build, which
+    -- measures the same). L10 8.4 (t 53.8-62.0): Holy Strike cooling (10 s),
     -- Judgement off the GCD, Seal of Righteousness up and Seal of Fury waiting on Echo of Righteousness 3 while three
     -- swings in a row were avoided (54.4 dodge, 57.6 and 61.1 miss); no Consecration at 10. L40 and L60 6.4 (t 26.6-32.8):
     -- Retribution's shape (Holy Strike and Consecration back to back, Consecration's 8 s). wowsims's own log's longest

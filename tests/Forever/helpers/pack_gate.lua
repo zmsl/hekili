@@ -1061,15 +1061,16 @@ M.FLICKER = {
     -- 0 -> 25. The flip alone (the new pack, the world at ecadc2927): heldReady 178, loOver 0. The world's a4bb build
     -- (no Reverence, its regen 32.52 / 14.40 a second, was 11.9 / 5.1: the true rate near three times the old one) moves
     -- 178 -> 200 and brings the lo over the truth: in the five-second rule the lo's regen runs about 0.8% over the true
-    -- casting rate (2.905 vs 2.880 a poll), 0.07-0.16 over the truth for a few polls (L1975 family: the fsr spirit
-    -- sample prices the mp5 part at regE). The kit seeds do not matter: the old seeds measure the same 200 / 25
+    -- casting rate (2.905 vs 2.880 a poll), 0.07-0.16 over the truth for a few polls. Untraced to its source (suspected:
+    -- the floor-rate lanes' L1975 spirit branch, Resources.lua ema(); not confirmed against the ledger row). The kit
+    -- seeds do not matter: the old seeds measure the same 200 / 25
     ["Retribution"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
         heldReady = 200,
         loOver = 25,
-        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "L1975" },
+        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "untraced" },
     }, -- 0.04 / 0.04 / 0.04, 0 (oracle 0.04 / 0.00 / 0.11)
     -- 0.5 -> 0.8 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.54 / 0.71 / 0.49, was 0.45 / 0.03 / 0.68; oracle 0.59 / 1.81 / 1.73):
     -- wowsims's logged regen (Prot 0 casting) runs the world at an empty mana pool; the oracle's flicker rose to 0.59-1.81;
@@ -1147,27 +1148,30 @@ M.FLICKER = {
     -- first still up), so the boot's later fights start at other mana and re-time
     -- re-pin a4bb3482df (RP-PAL; seeds 1-20 local LuaJIT default): heldReady 88 -> 47 kept at 88 (a fall), loOver 0 -> 4.
     -- The flip alone: heldReady 86, loOver 0; the world's a4bb build (Seal of Command, a 3.6 s two-hander, 4097 mana,
-    -- regen 32.52 / 19.84, was 17.59 / 7.54) moves both: 4 polls of lo 0.1-0.3 over the truth outside the rule (L1975
-    -- family, as Retribution's); the old kit seeds measure the same
+    -- regen 32.52 / 19.84, was 17.59 / 7.54) moves both: 4 polls of lo 0.1-0.3 over the truth outside the rule
+    -- (untraced, as Retribution's); the old kit seeds measure the same. The oracle's flicker 0.00 -> 4.17/min (ours 0,
+    -- steady icons): its top pairs exorcism / seal_of_command both ways (81 / 69), wowsims's seal-refresh variable (Seal
+    -- of Command at 10 s left while Consecration, Holy Shock and Holy Strike cool a GCD or more) against Exorcism's
+    -- line; read from the line's top pairs only
     ["Holy Shock"] = {
         loOver = 4,
         flicker = 0,
         retracted = 0,
         readyShort = 0,
         heldReady = 88,
-        cause = { heldReady = "untraced", loOver = "L1975" },
+        cause = { heldReady = "untraced", loOver = "untraced" },
     },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
     -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's L1975 shape (lo
-    -- 0.06-0.19 over the truth in the five-second rule)
+    -- 0.06-0.19 over the truth in the five-second rule; untraced)
     ["Retribution Seal of Fury"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
         heldReady = 247,
         loOver = 8,
-        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "L1975" },
+        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "untraced" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)
@@ -1716,8 +1720,8 @@ M.ARM_FLOORS = {
         ["Marksmanship Turret"] = { heldReady = 219, cause = { heldReady = "untraced" } },
         ["Elemental"] = { heldReady = 336, cause = { heldReady = "untraced" } },
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
-        -- heldReady 51, agreement .967), the same L1975 regen-low shape at the world's a4bb regen
-        ["Holy Shock"] = { loOver = 5, cause = { loOver = "L1975" } },
+        -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen
+        ["Holy Shock"] = { loOver = 5, cause = { loOver = "untraced" } },
         -- then batch 5 (controller ruling, stage 3; seeds 1-20 on 9a8a95e23): flicker 0.30 -> 0.31, heldReady 400 -> 391.
         -- The Rows.lua gate (df3072694, L1810) keeps a cast's own-stamp MISS on the cast, and the frames-merge step
         -- (integ5 tracer C, seed 16 t166.0, the L1783 stale class: 17 -> 18 flips, 0.304/min) now shows in this arm too:
