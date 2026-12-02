@@ -22,8 +22,9 @@ local function Registry()
     return Hekili.Engine.Registry
 end
 
--- (lane SET-E, E4) [spec id] = the priority tab picked on its page this session: kept through the window's rebuilds
--- (review L8: page state outside the controls), dropped when the running priority changes; never saved
+-- (lane SET-E, E4) [spec id] = { tab, running } the priority tab picked on its page this session and the running
+-- priority it was picked under: kept through the window's rebuilds (review L8: page state outside the controls), used
+-- only while the running priority is still that one (a change made with the page closed too); never saved
 P.picked = {}
 
 local function treeOf(id)
@@ -153,7 +154,7 @@ function P.Context(id)
     end
     return {
         tabs = tabs,
-        pick = P.picked[id], -- the tab picked this session (P.Tabs falls back when it is gone)
+        pick = P.picked[id] and P.picked[id].running == sp.package and P.picked[id].tab or nil, -- (P.Tabs: gone, falls back)
         id = id,
         key = tree.key,
         name = tree.name,
@@ -206,6 +207,9 @@ local function showAdvanced(page)
     page:PauseLayout()
     for _, w in ipairs(page.adv) do
         K.SetHidden(w, not page.ctx.advanced)
+    end
+    for _, w in ipairs(page.noAdv) do
+        K.SetHidden(w, page.ctx.advanced)
     end
     page:Refresh() -- each card's reset follows what shows; it lays out once
 end
@@ -340,9 +344,12 @@ local BUILD = {
         end)
         return w
     end,
-    text = function(_, n)
+    text = function(page, n)
         local w = AceGUI:Create("HekiliKitText")
         w:SetText(n.text)
+        if n.hideAdvanced then -- shown only while its card of advanced settings is not
+            page.noAdv[#page.noAdv + 1] = w
+        end
         return w
     end,
     -- (lane SET-E) the priority tabs: a pick is a structure change, the window builds the page again on that tab
@@ -352,7 +359,7 @@ local BUILD = {
         w:SetCallback("OnTabSelected", function(_, _, i)
             local t = n.tabs[i]
             if t and not t.selected then
-                P.picked[page.ctx.id] = t.name
+                P.picked[page.ctx.id] = { tab = t.name, running = page.ctx.priority }
                 ACR:NotifyChange("Hekili")
             end
         end)
@@ -412,7 +419,7 @@ function P.Render(page, id)
     page.store = P.Store(id, function() -- the shown tab's priority (P.Tabs sets ctx.tab; nil without a strip)
         return page.ctx and page.ctx.tab
     end)
-    page.adv = {}
+    page.adv, page.noAdv = {}, {}
     local tree = P.View(page.ctx, page.store)
     page:PauseLayout() -- one layout for the whole tree (review 3.1 consequence 4)
     page:ReleaseChildren()
@@ -422,6 +429,9 @@ function P.Render(page, id)
     end
     for _, w in ipairs(page.adv) do -- after AddChild, which shows every frame
         K.SetHidden(w, not page.ctx.advanced)
+    end
+    for _, w in ipairs(page.noAdv) do
+        K.SetHidden(w, page.ctx.advanced)
     end
     page:ResumeLayout()
     page.tree = tree

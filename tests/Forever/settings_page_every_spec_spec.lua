@@ -105,7 +105,9 @@ local function pageKeys(P, id)
     walk(tree)
     -- (lane SET-E) a spec with priority tabs: the page's keys are every tab's; the values and defaults checked are the
     -- running priority's tab (the one the page opens on), as the old page's are; a key only another tab shows is
-    -- unset on a fresh profile and has no per-priority default today, so the same checks hold for it
+    -- unset on a fresh profile and has no per-priority default today, so the same checks hold for it. ASSUMPTION: no
+    -- key shown only by another tab has a per-priority default or saved value; if one gets it, check each tab's fields
+    -- against that tab's priority instead (the store here is bound to the tab, the checks below read the running one)
     for _, t in ipairs(tree.tabs and tree.tabs.tabs or {}) do
         local ctx = P.Context(id)
         ctx.pick = t.name

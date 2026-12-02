@@ -138,10 +138,30 @@ describe("every settings page fits", function()
                     local H = boot(token, locale)
                     local P, AceGUI = H.ns.SettingsPage, H.env.LibStub("AceGUI-3.0")
                     local abilities, bad = H.Hekili.Class.abilities, {}
+                    local runs = {} -- (lane SET-E) each tree on the tab it opens on, then on each other tab (review M-1)
                     for _, tree in ipairs(supported(H)) do
-                        local where = locale .. " " .. tree.key
+                        runs[#runs + 1] = { tree = tree }
+                        local strip = P.View(P.Context(tree.id), P.Store(tree.id)).tabs
+                        for _, t in ipairs(strip and strip.tabs or {}) do
+                            if not t.selected then
+                                runs[#runs + 1] = { tree = tree, tab = t.name }
+                            end
+                        end
+                    end
+                    for _, run in ipairs(runs) do
+                        local tree = run.tree
+                        local where = locale .. " " .. tree.key .. (run.tab and (" tab " .. run.tab) or "")
+                        P.picked[tree.id] = run.tab
+                                and { tab = run.tab, running = H.Hekili.DB.profile.specs[tree.id].package }
+                            or nil
                         -- the controllers' tree: labels, tooltips, titles
-                        local view = P.View(P.Context(tree.id), P.Store(tree.id))
+                        local ctx = P.Context(tree.id)
+                        local view = P.View(
+                            ctx,
+                            P.Store(tree.id, function()
+                                return ctx.tab
+                            end)
+                        )
                         for i = 2, #view.children do
                             local card = view.children[i]
                             if card.type ~= "card" then -- (lane SET-E) the priority tabs, a tab's one line

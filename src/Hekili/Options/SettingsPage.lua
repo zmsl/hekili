@@ -200,7 +200,7 @@ function P.Tabs(fields, ctx)
     local out, advanced = {}, false
     for _, f in ipairs(fields) do
         local read = readByAny(tabs, f.key)
-        advanced = advanced or (f.advanced and (f.common or read)) or false -- (E9) any tab's
+        advanced = advanced or f.advanced or false -- (E9) any tab's: every field is on some tab
         if f.common or shown.reads[f.key] or not read then
             out[#out + 1] = f
         end
@@ -446,9 +446,17 @@ function P.Compose(ctx, cards, store, strip, tabCards)
         for _, c in ipairs(tabCards) do
             card(c)
         end
-        if #tabCards == 0 then -- (E10)
-            tree.children[#tree.children + 1] =
-                { id = key .. "/tab/none", type = "text", text = L["This priority has no settings of its own."] }
+        local shown = false -- a card the switch off leaves on screen
+        for _, c in ipairs(tabCards) do
+            shown = shown or not c.advancedOnly
+        end
+        if not shown then -- (E10) none, or only advanced ones (review M-3): the line goes with the switch on
+            tree.children[#tree.children + 1] = {
+                id = key .. "/tab/none",
+                type = "text",
+                text = L["This priority has no settings of its own."],
+                hideAdvanced = #tabCards > 0 or nil,
+            }
         end
     end
     return tree

@@ -101,6 +101,13 @@ describe("Survival's priority tabs", function()
             local running = P.Store(id)
             assert.is_true(melee.default("use_summon_hawk")) -- Melee's own default (its registration's `defaults`)
             assert.is_false(running.default("use_summon_hawk"))
+            local turret = P.Store(id, function()
+                return TURRET
+            end)
+            turret.set("use_summon_hawk", true) -- differs from the running one's false: a leak would show (review M-5)
+            assert.is_true(turret.get("use_summon_hawk"))
+            assert.is_false(running.get("use_summon_hawk"))
+            assert.is_false(E.effective.use_summon_hawk)
             melee.set("use_summon_hawk", false)
             assert.is_false(sp.packSettings[H.ns.PackID(MELEE)].use_summon_hawk) -- saved under Melee's id
             assert.is_false(melee.get("use_summon_hawk"))
@@ -161,6 +168,44 @@ describe("Survival's priority tabs", function()
             assert.are.same({}, H.errors)
         end
     )
+
+    it("opens on the running priority after a change made while the page was closed (review I-1)", function()
+        local AceGUI = H.env.LibStub("AceGUI-3.0")
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(id)
+        page:SetWidth(700)
+        for _, c in ipairs(page.children) do
+            if c.type == "HekiliKitTabs" then
+                c:Fire("OnTabSelected", 2) -- Melee
+            end
+        end
+        AceGUI:Release(page)
+        P.Store(id).set("package", TURRET) -- the minimap menu, /hekili set: no page open
+        page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(id)
+        page:SetWidth(700)
+        assert.are.equal(TURRET, page.ctx.tab)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("drops a pick when the running priority changes under an open page (refresh, review I-1)", function()
+        local AceGUI = H.env.LibStub("AceGUI-3.0")
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(id)
+        page:SetWidth(700)
+        for _, c in ipairs(page.children) do
+            if c.type == "HekiliKitTabs" then
+                c:Fire("OnTabSelected", 2)
+            end
+        end
+        assert.are.equal(MELEE, P.picked[id].tab)
+        H.Hekili.DB.profile.specs[id].package = TURRET -- elsewhere
+        H.Hekili:SettingsChanged()
+        assert.is_nil(P.picked[id])
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
 
     it("draws no strip on a spec with one priority (Beast Mastery)", function()
         local bm = treeOf(H, "beast_mastery").id

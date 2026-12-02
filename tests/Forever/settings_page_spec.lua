@@ -794,6 +794,39 @@ describe("the settings page's priority tabs", function()
         assert.are.same({ "text", "This priority has no settings of its own.", {} }, t2[#t2])
     end)
 
+    it("enables Advanced for an advanced per-priority setting no priority reads (review M-2)", function()
+        local c = tctx()
+        local e = tabEntries()
+        c.entries = {
+            e[3],
+            {
+                name = "lua_adv",
+                default = true,
+                advanced = true,
+                info = { type = "toggle", name = "Lua adv", desc = "d" },
+            },
+        }
+        local adv = P.View(c, tstore()).children[1].rows[2].children[1]
+        assert.is_nil(adv.disabled)
+    end)
+
+    it(
+        "shows the no-settings line, hidden by the switch, on a tab whose own settings are all advanced (review M-3)",
+        function()
+            local e = tabEntries()
+            local c = tctx({ pick = "B" })
+            c.entries = { e[6] } -- doom_tick: advanced, only B reads it
+            local t = body(P.View(c, tstore()))
+            assert.are.same({ "card", "Rotation", { "doom_tick" } }, t[#t - 1])
+            assert.are.same({ "text", "This priority has no settings of its own.", {} }, t[#t])
+            local tree = P.View(tctx({ pick = "B", entries = { e[6] } }), tstore())
+            assert.is_true(tree.children[#tree.children].hideAdvanced)
+            local a = tctx({ pick = "A", entries = { e[6] } }) -- A reads none: the plain line stays shown
+            local tree2 = P.View(a, tstore())
+            assert.is_nil(tree2.children[#tree2.children].hideAdvanced)
+        end
+    )
+
     it("draws no strip with one priority, or when no priority reads a setting of its own (E3)", function()
         local one = tctx({ tabs = { { name = "A", label = "Prio A", reads = READS.A } } })
         assert.is_nil(stripOf(P.View(one, tstore())))
