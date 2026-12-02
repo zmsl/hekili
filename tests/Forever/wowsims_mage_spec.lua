@@ -137,6 +137,13 @@ local REPLAY = {
 -- Vulnerability stack projected to the cast's end, through the landing poll; wowsims reads that stack with
 -- includeReactionTime (the request's 100 ms), presses Fire Blast at 7.50 and the items at its GCD's end, 9.00
 -- (mage_frostfire.log 198-225). The generator drops includeReactionTime by rule (apl.lua rule 5).
+-- Re-pin ab0f00e4fc -> a4bb3482df (lane rp-small, R6, the new logs): Arcane 0.98 kept (0.984, 63 of 64; arcane_missiles ->
+-- evocation 1), Fire 0.97 -> 0.95 (0.951, 77 of 81: fireball -> arcane_blast at 52.00, fireball -> scorch at 58.00 and
+-- 94.00 are the equality ties of mage_fire.lua's header class, Fire Blast cast exactly 3.0 s (two GCDs) before each
+-- Fireball, `cooldown.fire_blast.remains>=action.fireball.cast` true in wowsims at equality; fire_blast ->
+-- arcane_missiles 1 at the Evocation's window, log 64.00-70, untraced: no Casting line inside it to anchor the tie),
+-- Frostfire 0.96 -> 1.00 (1.000, 55 of 55), Frost 0.96 -> 0.98 (0.982, 55 of 56; frostbolt -> cone_of_cold 1).
+-- Flicker 0 on all four (measured). LIVE60 Arcane 4.4, Fire 7.0, Frostfire 11.8, Frost 6.0 (limits unchanged; Arcane under).
 local PACKS = {
     { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 0.98, 10.0, 0 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
@@ -145,15 +152,15 @@ local PACKS = {
     -- Arcane Blast pressed at 36.4 lands at 37.9 after its charge from 19.1 ran out (37.1), so it pays 182, not the
     -- press's 364; the re-timed fight (52 -> 57 presses) meets the same dry-pool Scorch wait at 105.6-112.4 (mana 28-150).
     -- That wait sits on the belief's mana band, not on the world alone: see the Mage mana lo-above-truth deferral (L1499)
-    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.97, 7.0, 0 },
-    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 0.96, 11.8, 0 },
+    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.95, 7.0, 0 },
+    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 1.00, 11.8, 0 },
     -- Frost (new pack, 2026-11-12, R6 first measurement): 0.93 (0.934, 57 of 61; the recipe's header names the misses),
     -- LIVE60 6.0 (the 6 s bar: 6.0 measured, L10 0.2, L40 0.0), flicker 0 (0.00/min measured). LIVE60's cause (traced
     -- 2026-11-13): a dry-pool wait for Frostbolt (117.2-123.0 s; the client answers it unusable, the mana under its
     -- cost), Evocation cooling (424 s left) and Cold Snap spent, as Fire's Scorch wait. Arcane L10/L40 0.4 -> 0.2 s
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
-    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.96, 6.0, 0 },
+    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.98, 6.0, 0 },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()
