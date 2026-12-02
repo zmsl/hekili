@@ -267,12 +267,12 @@ M.FLICKER = {
     -- Bloodrage 1 out, Enrage 4 in; 8bf7f4609's log header). Traced: the ab0f00e4fc talents on the new pack read the old
     -- row exactly (0.14 / 0 / 10 / 240 / 539), so the pack moves none of it. loOver 539 -> 572, retracted 0 -> 0.04 (one:
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
-    -- flicker reads 0.15 (kept)
+    -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     ["Fury L60"] = {
         loOver = 572,
-        flicker = 0.15, -- INTEG stage 8, merged reading 0.14 + 0.01 (WT-1 read 0.18 on its tree; R14 and R10 merged; the flips not traced)
+        flicker = 0.16, -- reading 0.15 + 0.01; INTEG stage 8 was merged reading 0.14 + 0.01 (WT-1 read 0.18 on its tree; R14 and R10 merged; the flips not traced)
         flickerK = 0.6,
-        retracted = 0.04,
+        retracted = 0.05,
         readyShort = 5,
         heldReady = 180,
         cause = {
