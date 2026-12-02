@@ -1127,15 +1127,24 @@ state.interrupt = interrupt
 -- once its time left is under the Interrupt Timing, plus the player's standard GCD (state.gcdStandard) when this_action
 -- (the interrupt) triggers a GCD (state.gcdOf > 0): a rotation press then cannot lock the kick out of the cast's last
 -- GCD (L2115, owner 2026-12-01: the standard GCD, not the kick's own). No ability or a wait: the timing alone.
-local function timeToInterrupt()
-    local casting = state.debuff.casting
-    if casting.down or casting.v2 == 1 then return 3600 end
-    if casting.v3 == 1 then return 0 end
-    local act = state.this_action
-    local lead = act ~= "wait" and class.abilities[ act ] and state.gcdOf( act ) > 0 and state.gcdStandard() or 0
-    return max( 0, casting.remains - lead - ( Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold or 0.25 ) )
+-- (INT-3 review I1, owner 2026-12-01) While the facade's priming flag is up (its target cast's 11th return: the end is
+-- the guess while the hidden-value library's watch primes) a due time on it is held to PRIME_HOLD s after the cast's
+-- start, so an update inside the prime never reads ready, then flips back at the first read; past it, or with no
+-- flag (the library off or unavailable), the guess as before.
+do
+    local PRIME_HOLD = 0.5
+    function state.timeToInterrupt()
+        local casting = state.debuff.casting
+        if casting.down or casting.v2 == 1 then return 3600 end
+        if casting.v3 == 1 then return 0 end
+        local act = state.this_action
+        local lead = act ~= "wait" and class.abilities[ act ] and state.gcdOf( act ) > 0 and state.gcdStandard() or 0
+        local due = max( 0, casting.remains - lead - ( Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold or 0.25 ) )
+        local hold = casting.applied + PRIME_HOLD - state.query_time
+        if due < hold and select( 11, Facade.UnitCastingInfo( "target" ) ) == true then return hold end
+        return due
+    end
 end
-state.timeToInterrupt = timeToInterrupt
 
 
 -- Pet stuff.

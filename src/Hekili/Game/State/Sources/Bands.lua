@@ -33,7 +33,8 @@
 -- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
 -- the timing (the kick is due);
 -- unknown, priming, gone or no cast kind (minor 11, the library off) unknown: the guess stands, except that a
--- mid-cast re-prime keeps the known end as a floor (TargetCast.lua).
+-- mid-cast re-prime keeps the known end as a floor (TargetCast.lua); a priming watch also sets I.castPriming, which
+-- the engine reads to hold a due time resting on the guess alone (INT-3 review I1).
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
@@ -79,6 +80,9 @@ local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0
 local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
 local castGcd, castDue = 0, 0
 local castLo, castHi = 1, 0
+-- (INT-3 review I1, owner 2026-12-01) whether the last poll found the cast watch priming (Families/TargetCast.lua's
+-- priming flag: its first band for the cast not given yet)
+I.castPriming = false
 local function castSink(_, _, _, dir)
     castDir = dir
 end
@@ -448,6 +452,7 @@ end)
 -- combat, the pauses, then each watch's band. Allocates nothing once its watches exist.
 S.Poll(1.6, function(api, t)
     lastDrain = t
+    I.castPriming = false -- set below while the cast watch primes; never latched by a release or the switch
     local pv = I.def.providers
     local want = pv ~= nil and pv.bands == true
     if want ~= on and not I.inCombat then
@@ -548,7 +553,9 @@ S.Poll(1.6, function(api, t)
             castPaused = false
         end
         local lo, hi, bt
-        if castH:State() == "live" then
+        local st = castH:State()
+        I.castPriming = st == "priming"
+        if st == "live" then
             lo, hi, bt = castH:Get()
         end
         if not lo then

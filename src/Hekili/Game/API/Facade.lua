@@ -1155,8 +1155,9 @@ kept("C_Spell.GetSpellLossOfControlCooldown", "virtual", nothing, "absent on For
 -- A target cast lives until its end event (or TargetCast.lua's cap); its end time below is rec.est: the hidden-value
 -- library's time left where it answers (L2110: after a crossing t + hi, so a kick readies about the Interrupt Timing
 -- before the end), else the guess (start + 2 s, then just ahead of now).
--- shortcut: with the library off, unknown or priming the guess stands (a kick 1.75 s in, late on a 1.5 s cast);
--- upgrade if a later client exposes the end plainly.
+-- shortcut: with the library off, unknown or priming the guess stands (a kick 1.75 s in, late on a 1.5 s cast;
+-- while it primes the engine holds a due time on the guess up to 0.5 s from the start, INT-3 review I1); upgrade if
+-- a later client exposes the end plainly.
 
 local CAST_ICON = 136243
 
@@ -1170,13 +1171,24 @@ kept("UnitCastingInfo", "hybrid", function(unit, ...)
         return nil
     end
     modelled = true
-    local channel, castBarID, start, interruptible = VS.TargetCastFacts()
+    local channel, castBarID, start, interruptible, priming = VS.TargetCastFacts()
     local rec = channel == false and VS.TargetCast(now())
     if not rec then
         return nil
     end
-    return "Casting", "", CAST_ICON, start * 1000, rec.est * 1000, false, castBarID, interruptible ~= 1, 0
-end, "player plain [W PR9]; target secret [W PR8]; TargetCast()")
+    -- trailing, after the client's castBarID: whether the end is the guess while the library's watch primes
+    return "Casting",
+        "",
+        CAST_ICON,
+        start * 1000,
+        rec.est * 1000,
+        false,
+        castBarID,
+        interruptible ~= 1,
+        0,
+        castBarID,
+        priming
+end, "player plain [W PR9]; target secret [W PR8]; TargetCast(), the priming flag 11th")
 
 kept("UnitChannelInfo", "hybrid", function(unit, ...)
     if unit == "player" then

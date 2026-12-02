@@ -279,7 +279,7 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, bar)
             local first = select(4, VS.TargetCastFacts())
             frames(12)
-            return first, select(4, VS.TargetCastFacts())
+            return first, (select(4, VS.TargetCastFacts()))
         end
         local function stop(bar)
             Fake.cast("target", nil)
@@ -375,8 +375,9 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
 
         -- (L2115) the prime under a kick's larger threshold: a 5 s cast's time left each frame from its start. Until the
         -- library's first read (10 frames here) the guess (start + 2 s) holds, then the band [3, inf). The default
-        -- timing (Pummel due under 1.75 s left) keeps 0.1 s of margin: never due. At 0.5 (due under 2 s) the guess is
-        -- due from the start and the first read takes it back (the limit, reported: a new fact, the library's read).
+        -- timing (Pummel due under 1.75 s left) keeps 0.1 s of margin at 60 fps. At 0.5 (due under 2 s) the guess is
+        -- due from the start and the first read takes it back: the belief's end only; the engine holds that due time
+        -- while the priming flag is up (INT-3 review I1, the 30 fps case below and interrupt_lines_spec).
         for _, c in ipairs({ { 0.25, false }, { 0.5, true } }) do
             local tm, early = c[1], c[2]
             it("Pummel's threshold through the prime of a 5 s cast, timing " .. tm, function()
@@ -395,6 +396,46 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
                 assert.are.same({}, Fake.errors)
             end)
         end
+
+        -- (INT-3 review I1, owner 2026-12-01 option b) at 30 fps the prime (10 frames) takes 0.33 s, so the guess puts
+        -- Pummel (due under 1.75 s left) due from 0.25 s in, inside the prime. The facade's trailing priming flag (its
+        -- 11th return, after the client's castBarID) is up on every frame whose end is still the guess and down from
+        -- the first read: the engine holds a due time that rests on the guess while it is up (Engine/Sim/State.lua).
+        it("at 30 fps the priming flag is up on every frame the end is the guess, down from the first read", function()
+            Fake.restore()
+            local f = assert(io.open(FAKE, "rb"))
+            local src, n = f:read("*a"):gsub("1 / 60", "1 / 30") -- the FakeClient's frame (its clock and OnUpdate)
+            f:close()
+            assert.are.equal(2, n)
+            Fake = assert(loadstring(src, "@" .. FAKE))()
+            W = Fake.world
+            W.unit.target = { health = 0.637 }
+            libTime = rawget(_G, "GetTime")
+            api, ctl = fake.new()
+            ctl.LibStub = LibStub
+            LHV = LibStub(MAJOR)
+            boot()
+            def.providers.interruptGcd = 1.5
+            live()
+            Fake.cast("target", false, nil, 5)
+            local s = sync()
+            ctl.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 77)
+            local read, dueOnGuess, last = false, 0, s
+            for i = 1, 20 do
+                frames(1)
+                assert.are.near(1 / 30, ctl.now - last, 1e-6) -- the patched frame
+                last = ctl.now
+                local guess = math.abs(ends() - (s + 2)) < 1e-6
+                read = read or not guess
+                if guess and ends() - ctl.now <= 1.75 then
+                    dueOnGuess = dueOnGuess + 1
+                end
+                assert.are.equal(not read, select(11, Facade.UnitCastingInfo("target")) == true, "frame " .. i)
+            end
+            assert.is_true(read)
+            assert.is_true(dueOnGuess > 0) -- the case the flag is for
+            assert.are.same({}, Fake.errors)
+        end)
 
         it("a 1.5 s cast: the end about s + 1.5 from the 1 s crossing on", function()
             local s = start(1.5)

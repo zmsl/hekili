@@ -403,6 +403,8 @@ describe("ns.Facade", function()
             { "Casting", 10000, (10 + I.TARGET_CAST_DEFAULT) * 1000, 77, true },
             { name, s, e, bar, notKick }
         )
+        -- the client's castBarID slot (10th), then the trailing priming flag: false with no library watch
+        assert.are.same({ 77, false }, { select(10, Facade.UnitCastingInfo("target")) })
         assert.is_nil(Facade.UnitChannelInfo("target"))
     end)
 
