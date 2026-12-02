@@ -52,9 +52,7 @@ return {
     player = {
         race = "RaceOrc",
         class = "ClassWarrior",
-        -- RP-0: prebis.gear.json is gone at a4bb3482df; spec.ts:87 defaults to PreBiSBalancedGear (the request keeps
-        -- the old gear until the Warrior lane re-exports at NEW)
-        gear = "ui/specs/warrior/protection/gear_sets/prebis_balanced.gear.json",
+        gear = "ui/specs/warrior/protection/gear_sets/prebis.gear.json",
         talentsString = "05-05050005-150531120300001351",
         specKey = "protectionWarrior",
         options = {

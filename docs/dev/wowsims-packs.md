@@ -65,10 +65,10 @@ replays).
   Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick,
   its landed aura reads and its mana-after-cast off (a constant, not a switch). It changes only logs with a hardcast
   (the casters, Arms' Slam). Upstream still picks at the cast end at ab0f00e4fc and a4bb3482df (sim/core/gcd.go pickAtCastEnd), so both
-  sets keep it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); upstream's later cast-end
-  paths, the Strict Sequence led by a major cooldown (186108d3fb, 430d8dd104), the spell queued after a hardcast
-  (spell_queueing.go `afterHardcast`, `queuedSpellWentOff`) and the Warlock's `RemainingWithHardcast` (readDot),
-  all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
+  sets keep it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
+  (the spell queued after a hardcast, spell_queueing.go `afterHardcast` and `queuedSpellWentOff`, exist at both pins;
+  new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
+  `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
   the pick and stays unpatched.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.

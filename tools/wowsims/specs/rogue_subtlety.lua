@@ -45,9 +45,7 @@ return {
         race = "RaceHuman",
         class = "ClassRogue",
         gear = "ui/specs/rogue/dps/gear_sets/hemo.gear.json", -- renamed upstream at ab0f00e4fc (wowsims #1067)
-        -- RP-0: upstream TALENTS_SUB_HEMO at a4bb3482df (rogue/dps/presets.ts); the request keeps the old string
-        -- (305230031321001151) until the Rogue lane re-exports at NEW
-        talentsString = "00530301-320003-005233031321001151",
+        talentsString = "00530301-320003-305230031321001151",
         specKey = "rogue",
         options = { classOptions = setmetatable({}, { __jsontype = "object" }) }, -- an empty message (dkjson: {} is [])
         profession1 = "Engineering",

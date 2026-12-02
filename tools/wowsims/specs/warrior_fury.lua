@@ -57,9 +57,7 @@ return {
         race = "RaceOrc",
         class = "ClassWarrior",
         gear = "ui/specs/warrior/dps/gear_sets/p1_fury.gear.json",
-        -- RP-0: upstream FuryTalents at a4bb3482df (warrior/dps/presets.ts:73); the request keeps the old string
-        -- (30303213002-350530005122100231-1) until the Warrior lane re-exports at NEW
-        talentsString = "30303213002-050530045122100231",
+        talentsString = "30303213002-350530005122100231-1",
         specKey = "dpsWarrior",
         options = {
             classOptions = {
