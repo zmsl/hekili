@@ -1167,7 +1167,8 @@ describe("the replay's pools (replay.pools)", function()
         return replay.pools(replay.parse(table.concat(out, "\n")).ev)
     end
     local GAIN = "[-3.60] [Tester (#1)] Gained 379.500 mana from {OtherID: 21} (5690.200 --> 6069.700) of 6070 total."
-    local CAPPED = "[-3.50] [Tester (#1)] Gained 1.200 mana from {OtherID: 2, Tag: 1} (6069.700 --> 6069.700) of 6070 total."
+    local CAPPED =
+        "[-3.50] [Tester (#1)] Gained 1.200 mana from {OtherID: 2, Tag: 1} (6069.700 --> 6069.700) of 6070 total."
 
     it("takes a capped regen line's value as the pool: the log prints its total rounded (rp-wlk r2)", function()
         local start0, maxOf = pools({ GAIN, CAPPED })

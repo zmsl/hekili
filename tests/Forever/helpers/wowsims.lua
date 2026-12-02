@@ -726,7 +726,7 @@ M.READY = {
     -- early (the GCD end + 0.1 s after the 153.43 Wrack, whose interrupt_if opens at 155.43, two ticks in; Corruption
     -- faded at 154.54): ours shows Corruption at the GCD's end, wowsims casts it when the Wrack channel's interrupt_if
     -- lets it go. Untraced; not "a DoT fell before the Wrack's GCD end", since Bane at 53.18 and Corruption at 118.13
-    -- fell early in their Wracks and are in grain (ledgered with the DoT near-expiry rows, rp-wlk r2)
+    -- fell early in their Wracks and are in grain (a ledger row proposed with the DoT near-expiry rows, rp-wlk r2)
     warlock_affliction = { 0.43, 1 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and
