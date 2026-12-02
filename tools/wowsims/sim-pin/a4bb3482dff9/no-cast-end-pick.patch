@@ -1,8 +1,8 @@
 diff --git a/sim/core/apl_values_aura.go b/sim/core/apl_values_aura.go
-index 1cb0cbd866aee12690cf06749daf7654e62fca3d..f0c6c0fc1de8f69a1cc2e401883addb1236c33ce 100644
+index bfbac722a34e159eb3afac743f53191a877f4cd8..df09e2295d938c15e6f48c4a8e15856e17b50f87 100644
 --- a/sim/core/apl_values_aura.go
 +++ b/sim/core/apl_values_aura.go
-@@ -40,7 +40,7 @@ func (unit *Unit) readLanding(sim *Simulation, aura *Aura, duration func() time.
+@@ -51,7 +51,7 @@ func (unit *Unit) readLanding(sim *Simulation, aura *Aura, duration func() time.
  		return auraReading{landing: true, from: sim.CurrentTime}
  	}
  	hc := &unit.Hardcast
@@ -12,7 +12,7 @@ index 1cb0cbd866aee12690cf06749daf7654e62fca3d..f0c6c0fc1de8f69a1cc2e401883addb1
  		return auraReading{active: aura.IsActive(), remaining: aura.RemainingDuration(sim), stacks: aura.GetStacks()}
  	}
 diff --git a/sim/core/gcd.go b/sim/core/gcd.go
-index b2e59237f89704bfecbb9d5c5966fd74d6b81992..f377e5515140ce5f67cd7fc53b29f46146b416c6 100644
+index eecf72b70c43a788bca2d315d349ccb1ffb9c71b..04a2cf794b880ecd201ddd36777cb8da1d986eaf 100644
 --- a/sim/core/gcd.go
 +++ b/sim/core/gcd.go
 @@ -5,6 +5,10 @@ import (
@@ -45,10 +45,10 @@ index b2e59237f89704bfecbb9d5c5966fd74d6b81992..f377e5515140ce5f67cd7fc53b29f461
  
  func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duration) {
 diff --git a/sim/core/mana.go b/sim/core/mana.go
-index dcefd2f9451517b67dde91431ac1e1e1b0d0b3e1..b13c6f39eb29694cd032ddb2d085f232a2410d3e 100644
+index df1eab7c50b913452c485f9f4f1c2e4dfdd706a2..dd546293bfb6ebfc9a9cd39c0777ec1845abb7ab 100644
 --- a/sim/core/mana.go
 +++ b/sim/core/mana.go
-@@ -376,7 +376,7 @@ func newManaCost(spell *Spell, options ManaCostOptions) *SpellCost {
+@@ -511,7 +511,7 @@ func newManaCost(spell *Spell, options ManaCostOptions) *SpellCost {
  // A running hardcast pays its cost when it completes; the mana left after that is what counts.
  func (unit *Unit) manaAfterHardcast(sim *Simulation) float64 {
  	mana := unit.CurrentMana()

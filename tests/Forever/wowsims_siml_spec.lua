@@ -18,7 +18,7 @@ local function spit(path, s)
 end
 
 -- the checkout at the OLD pin and its oracle CLI (docs/dev/wowsims-packs.md "Moving the pin"); absent off this machine
-local PIN_ROOT = (os.getenv("HOME") or "") .. "/src/wowsims-pin-e4ef929e54"
+local PIN_ROOT = (os.getenv("HOME") or "") .. "/src/wowsims-pin-ab0f00e4fc"
 local PIN_CLI = PIN_ROOT .. "/wowsimcli-sim-pin"
 local function present(path)
     local f = io.open(path, "rb")
