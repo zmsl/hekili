@@ -1753,3 +1753,128 @@ register("HekiliSpecHeader", function()
     tint(w.titleFs, "gold")
     return w
 end)
+
+-- Tabs: a strip of tabs from data (SetTabs: { label, selected, marked, tooltip } each), left to right, wrapping onto
+-- more rows where they do not fit (every label whole, never "..."); the selected tab in the cards' colour, the others
+-- in the band's; a marked one (the caller says what it means) has a gold dot before its label; one line along the
+-- strip's bottom. A click fires OnTabSelected(index): the caller keeps the state and rebuilds (review L8).
+
+local TAB_X, TAB_Y = 10, 4
+local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t "
+
+register("HekiliKitTab", function()
+    local w = K.NewWidget("HekiliKitTab", {}, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+            self.selected, self.tip, self.fill = false, nil, nil
+            self.label:SetText("")
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+            self.tip = nil
+        end,
+        SetTab = function(self, t)
+            self.selected, self.tip = t.selected and true or false, t.tooltip
+            self.label:SetFontObject(self.selected and "GameFontNormal" or "GameFontHighlight")
+            self.label:SetText((t.marked and MARK or "") .. (t.label or ""))
+            tint(self.label, self.selected and "gold" or "dim")
+            self.fill = self.selected and "box" or "band"
+            local c = K.Color(self.fill)
+            self.bg:SetColorTexture(c[1], c[2], c[3], 1)
+            K.RequestLayout(self)
+        end,
+        Measure = function(self, width)
+            return SnapUp(textHeight(self.label, width - 2 * TAB_X) + 2 * TAB_Y, K.px)
+        end,
+        MinWidth = function(self) -- the label whole on one line
+            return self.label:GetUnboundedStringWidth() + 2 * TAB_X + 1
+        end,
+        Arrange = function(self, width)
+            at(self.label, self.frame, TAB_X, TAB_Y)
+            self.label:SetWidth(max(1, width - 2 * TAB_X))
+        end,
+    }, "Button")
+    local f = w.frame
+    w.bg = f:CreateTexture(nil, "BACKGROUND")
+    w.bg:SetAllPoints(f)
+    local hl = f:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(f)
+    hl:SetColorTexture(1, 1, 1, 0.08)
+    w.label = fontString(f, "GameFontHighlight")
+    f:SetScript("OnClick", function()
+        w:Fire("OnClick")
+    end)
+    f:SetScript("OnEnter", function()
+        w:Fire("OnEnter")
+    end)
+    f:SetScript("OnLeave", function()
+        w:Fire("OnLeave")
+    end)
+    return w
+end)
+
+register("HekiliKitTabs", function()
+    local w = K.NewContainer(
+        "HekiliKitTabs",
+        "container",
+        { layout = "stack", direction = "row", justify = "start", gap = "xs", wrap = true },
+        {
+            OnAcquire = function(self)
+                self:KitAcquire()
+                self.tabs = {}
+                self.bottom:Hide()
+            end,
+            OnRelease = function(self)
+                self:KitRelease()
+                self.tabs = {}
+            end,
+            --- The tabs, as data: { { label = text, selected = bool, marked = bool, tooltip = text }, ... }. Giving
+            --- them again replaces the old ones.
+            SetTabs = function(self, list)
+                self:ReleaseChildren()
+                self.tabs = {}
+                for i, t in ipairs(list) do
+                    local tab = AceGUI:Create("HekiliKitTab")
+                    tab:SetTab(t)
+                    tab:SetCallback("OnClick", function()
+                        self:Fire("OnTabSelected", i)
+                    end)
+                    tab:SetCallback("OnEnter", function()
+                        if tab.tip then
+                            GameTooltip:SetOwner(tab.frame, "ANCHOR_TOPRIGHT")
+                            GameTooltip:SetText(tab.tip, 1, 1, 1, 1, true)
+                            GameTooltip:Show()
+                        end
+                    end)
+                    tab:SetCallback("OnLeave", function()
+                        if GameTooltip:GetOwner() == tab.frame then
+                            GameTooltip:Hide()
+                        end
+                    end)
+                    self:AddChild(tab)
+                    self.tabs[i] = tab
+                end
+                K.RequestLayout(self)
+            end,
+            Measure = function(self, width) -- the tabs' rows, then the bottom line
+                return K.Container.Measure(self, width) + (K.px or 1)
+            end,
+            MinWidth = function(self) -- the widest tab: the others wrap
+                local m = 0
+                for _, t in ipairs(self.tabs) do
+                    m = max(m, t:MinWidth())
+                end
+                return m
+            end,
+            Arrange = function(self, width, height)
+                self:ArrangeKids(width, height, 0)
+                local px = K.px or 1
+                line(self.bottom, self.frame, self.bottomEdge, 0, height - px, width, px, "line")
+            end,
+        }
+    )
+    w.bottom = w.frame:CreateTexture(nil, "ARTWORK")
+    w.bottomEdge = {}
+    w.tabs = {}
+    return w
+end)

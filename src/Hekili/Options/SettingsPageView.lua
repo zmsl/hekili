@@ -22,6 +22,10 @@ local function Registry()
     return Hekili.Engine.Registry
 end
 
+-- (lane SET-E, E4) [spec id] = the priority tab picked on its page this session: kept through the window's rebuilds
+-- (review L8: page state outside the controls), dropped when the running priority changes; never saved
+P.picked = {}
+
 local function treeOf(id)
     for _, t in ipairs(Registry().Kit().trees) do
         if t.id == id then
@@ -34,7 +38,9 @@ end
 --- set(key, value), default(key) (nil: not a setting), reset(keys). Keys: the spec's registered settings, and the spec
 --- options "potion", "package" (the priority) and "disabled" (the inverse of the stored `enabled`), which go through the
 --- options' own getter and setter (Hekili:SetSpecOption: the priority's activation and the potion's side effects).
-function P.Store(id)
+--- `tabOf` (lane SET-E, optional): a function giving the priority name a per-priority setting is read, saved and
+--- defaulted under (the shown tab's); nil, or the running priority, keeps the options' own path.
+function P.Store(id, tabOf)
     local spec = Registry().Specs()[id]
     local specKey = treeOf(id).key
     local byKey = {}
@@ -47,10 +53,21 @@ function P.Store(id)
     local function info(option) -- the info path Hekili:SetSpecOption reads: { "packs", <spec>, ..., <option> }
         return { "packs", specKey, "core", option }
     end
+    -- the other priority a per-priority setting `e` is bound to (a tab not the running one's), else nil
+    local function other(e)
+        local tab = tabOf and tabOf()
+        if e.common or not tab or tab == saved().package then
+            return nil
+        end
+        return tab
+    end
     local store = {}
     function store.get(key)
         local e = byKey[key]
-        if e then
+        local tab = e and other(e)
+        if tab then
+            return Hekili.Engine.SettingValue(saved(), e, ns.PackID(tab))
+        elseif e then
             return e.info.get({ key }) -- the option getter: the store's value under the selected priority
         elseif key == "potion" then
             local p = saved().potion or spec.options.potion or "default"
@@ -62,7 +79,10 @@ function P.Store(id)
     end
     function store.set(key, value)
         local e = byKey[key]
-        if e then
+        local tab = e and other(e)
+        if tab then
+            return ns.SetSpecSetting(id, key, value, tab)
+        elseif e then
             return e.info.set({ key }, value) -- calls Hekili:SettingsChanged (the belief's copy)
         elseif key == "disabled" then
             return Hekili:SetSpecOption(info("enabled"), not value)
@@ -71,8 +91,8 @@ function P.Store(id)
     end
     function store.default(key)
         local e = byKey[key]
-        if e then
-            return Hekili.Engine.SettingDefault(e, ns.PackID(saved().package)) -- `defaults` is keyed by priority id
+        if e then -- `defaults` is keyed by priority id
+            return Hekili.Engine.SettingDefault(e, ns.PackID(other(e) or saved().package))
         elseif key == "potion" then
             return spec.options.potion or "default"
         end
@@ -125,7 +145,15 @@ function P.Context(id)
     for _, s in ipairs(ns.sharedSettings or {}) do
         common[s.key] = true
     end
+    local tabs = {} -- (lane SET-E) every priority of the spec, the drop-down's order: its plain label, what its text reads
+    for _, name in ipairs(order) do
+        if name ~= "(none)" then
+            tabs[#tabs + 1] = { name = name, label = R.PackLabel(name), reads = P.Reads(prof.packs[name]) }
+        end
+    end
     return {
+        tabs = tabs,
+        pick = P.picked[id], -- the tab picked this session (P.Tabs falls back when it is gone)
         id = id,
         key = tree.key,
         name = tree.name,
@@ -317,6 +345,19 @@ local BUILD = {
         w:SetText(n.text)
         return w
     end,
+    -- (lane SET-E) the priority tabs: a pick is a structure change, the window builds the page again on that tab
+    tabs = function(page, n)
+        local w = AceGUI:Create("HekiliKitTabs")
+        w:SetTabs(n.tabs)
+        w:SetCallback("OnTabSelected", function(_, _, i)
+            local t = n.tabs[i]
+            if t and not t.selected then
+                P.picked[page.ctx.id] = t.name
+                ACR:NotifyChange("Hekili")
+            end
+        end)
+        return w
+    end,
     button = function(page, n)
         local w = AceGUI:Create("HekiliKitButton")
         w:SetText(n.text)
@@ -351,6 +392,7 @@ function build(page, n)
     show(w, n)
     w:SetCallback("OnValueChanged", function(_, _, v)
         if n.key == "package" then -- a structure change: the tree's ready check and the page's context follow
+            P.picked[page.ctx.id] = nil -- (E4) the page opens on the new running priority's tab
             page.store.set(n.key, v)
             ACR:NotifyChange("Hekili")
             return
@@ -366,7 +408,10 @@ local live = setmetatable({}, { __mode = "k" }) -- the pages on screen: refreshe
 --- Builds the page of spec `id` on `page` (a HekiliSettingsPage): the controllers' tree, rendered once; the host's
 --- SetWidth lays it out.
 function P.Render(page, id)
-    page.ctx, page.store, page.fields, page.cards, page.open = P.Context(id), P.Store(id), {}, {}, nil
+    page.ctx, page.fields, page.cards, page.open = P.Context(id), {}, {}, nil
+    page.store = P.Store(id, function() -- the shown tab's priority (P.Tabs sets ctx.tab; nil without a strip)
+        return page.ctx and page.ctx.tab
+    end)
     page.adv = {}
     local tree = P.View(page.ctx, page.store)
     page:PauseLayout() -- one layout for the whole tree (review 3.1 consequence 4)
@@ -389,7 +434,13 @@ local function refresh(page)
         return
     end
     -- the priority may have changed elsewhere (the minimap menu, a delete): the per-priority fields follow (P.BindField)
-    page.ctx.packExists = rawget(Hekili.DB.profile.packs, page.store.get("package")) ~= nil
+    local running = page.store.get("package")
+    if page.tree and page.tree.tabs and running ~= page.ctx.priority then
+        P.picked[page.ctx.id] = nil -- (E4) the strip's marker and the shown tab follow: a structure change
+        ACR:NotifyChange("Hekili")
+        return
+    end
+    page.ctx.packExists = rawget(Hekili.DB.profile.packs, running) ~= nil
     page:PauseLayout() -- one layout for the whole page, not one per field
     for _, f in ipairs(page.fields) do
         show(f.widget, P.BindField(f.node, page.store, page.ctx))

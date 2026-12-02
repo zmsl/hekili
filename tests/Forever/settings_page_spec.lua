@@ -607,3 +607,216 @@ describe("the settings page controllers", function()
         end
     )
 end)
+
+-- lane SET-E (set-e-design.md, owner 2026-12-02): priority tabs on a spec with several priorities
+describe("the settings page's priority tabs", function()
+    local SEC = { name = "Rotation", desc = "Which shots." }
+    local BEAR = { name = "Bear Form", desc = "Bear." }
+    local function range(name)
+        return { type = "range", min = 1, max = 100, step = 1, name = name, desc = "d" }
+    end
+    local function tabEntries()
+        return {
+            { name = "healthstone_health", default = 30, info = range("HS") },
+            { name = "deterrence_health", default = 35, common = true, info = range("Det") },
+            {
+                name = "assigned_curse",
+                default = "elements",
+                info = { type = "select", name = "Curse", desc = "d", values = { elements = "E", none = "N" } },
+            },
+            {
+                name = "use_multi_shot",
+                default = false,
+                section = SEC,
+                info = { type = "toggle", name = "Multi", desc = "d" },
+            },
+            {
+                name = "use_sniper_shot",
+                default = true,
+                section = SEC,
+                info = { type = "toggle", name = "Sniper", desc = "d" },
+            },
+            { name = "doom_tick", default = 60, advanced = true, section = SEC, info = range("Doom") },
+            { name = "roar", default = false, section = BEAR, info = { type = "toggle", name = "Roar", desc = "d" } },
+            { name = "frenzy_health", default = 25, common = true, section = BEAR, info = range("Frenzy") },
+            { name = "lua_only", default = true, info = { type = "toggle", name = "Lua only", desc = "d" } },
+        }
+    end
+    local READS = {
+        A = {
+            healthstone_health = true,
+            deterrence_health = true,
+            assigned_curse = true,
+            use_multi_shot = true,
+            roar = true,
+            frenzy_health = true,
+        },
+        B = { assigned_curse = true, use_sniper_shot = true, doom_tick = true, roar = true },
+        C = { healthstone_health = true },
+    }
+    local function tctx(o)
+        o = o or {}
+        local c = ctx()
+        c.key, c.name = "survival", "Survival"
+        c.entries = o.entries or tabEntries()
+        c.priority = o.priority or "A"
+        c.pick = o.pick
+        c.priorities = { A = "A", B = "B", C = "C", ["(none)"] = "(none)" }
+        c.priorityOrder = { "A", "B", "C", "(none)" }
+        c.tabs = o.tabs
+            or {
+                { name = "A", label = "Prio A", reads = READS.A },
+                { name = "B", label = "Prio B", reads = READS.B },
+                { name = "C", label = "Prio C", reads = READS.C },
+            }
+        c.advanced = o.advanced
+        return c
+    end
+    local function tstore()
+        return store({ package = "A" }, {
+            potion = "default",
+            healthstone_health = 30,
+            deterrence_health = 35,
+            assigned_curse = "elements",
+            use_multi_shot = false,
+            use_sniper_shot = true,
+            doom_tick = 60,
+            roar = false,
+            frenzy_health = 25,
+            lua_only = true,
+        })
+    end
+    -- the page's children after the header: { type, title or text or id, field keys }
+    local function body(tree)
+        local out = {}
+        for i = 2, #tree.children do
+            local n = tree.children[i]
+            local keys = {}
+            for _, f in ipairs(n.children or {}) do
+                if f.key then
+                    keys[#keys + 1] = f.key
+                end
+            end
+            out[#out + 1] = { n.type, n.title or n.text or n.id, keys }
+        end
+        return out
+    end
+    local function stripOf(tree)
+        for _, n in ipairs(tree.children) do
+            if n.type == "tabs" then
+                return n
+            end
+        end
+    end
+
+    it("reads the settings a priority's text names: settings.<key> in any field of any list entry", function()
+        local pack = {
+            lists = {
+                default = {
+                    { action = "a", criteria = "settings.use_x&settings.bite_y>2" },
+                    { action = "b", value = "settings.z" },
+                },
+                other = { { action = "c", criteria = "buff.x.up", enabled = true } },
+            },
+        }
+        assert.are.same({ use_x = true, bite_y = true, z = true }, P.Reads(pack))
+        assert.are.same({}, P.Reads(nil))
+        assert.are.same({}, P.Reads({}))
+    end)
+
+    it("puts the shared cards above the strip and the shown priority's own cards under it (E1, E2, E13a)", function()
+        local tree = P.View(tctx(), tstore())
+        assert.are.same({
+            { "card", "Consumables", { "potion", "healthstone_health" } },
+            { "card", "Survival Preferences", { "deterrence_health" } },
+            { "card", "Bear Form", { "frenzy_health" } }, -- the shared half of a mixed card, same title
+            { "tabs", "survival/tabs", {} },
+            { "card", "Priority Preferences", { "assigned_curse", "lua_only" } }, -- lua_only: no priority text reads it
+            { "card", "Rotation", { "use_multi_shot" } }, -- A reads Multi-Shot, not Sniper Shot or Doom
+            { "card", "Bear Form", { "roar" } },
+        }, body(tree))
+        local ids = {}
+        for i = 2, #tree.children do
+            local id = tree.children[i].id
+            assert.is_nil(ids[id], id) -- every node id is unique
+            ids[id] = true
+        end
+    end)
+
+    it("opens on the running priority's tab, marks it, and labels the tabs as the priorities (E4, E5, E7)", function()
+        local strip = stripOf(P.View(tctx(), tstore()))
+        local t = strip.tabs
+        assert.are.same({ "Prio A", "Prio B", "Prio C" }, { t[1].label, t[2].label, t[3].label })
+        assert.are.same({ "A", "B", "C" }, { t[1].name, t[2].name, t[3].name })
+        assert.is_true(t[1].selected)
+        assert.is_true(t[1].marked)
+        assert.is_nil(t[2].selected)
+        assert.is_nil(t[2].marked)
+        assert.are.equal("Hekili uses this priority now.", strip.marker)
+        for _, x in ipairs(t) do
+            assert.is_truthy(x.tooltip:find("Show and change this priority's settings.", 1, true))
+        end
+    end)
+
+    it("shows a picked tab's own settings and defaults; shared ones stay above (E4, E9)", function()
+        local c = tctx({ pick = "B" })
+        local tree = P.View(c, tstore())
+        assert.are.equal("B", c.tab) -- the store reads and writes the shown priority's values
+        assert.are.same({
+            { "card", "Consumables", { "potion", "healthstone_health" } },
+            { "card", "Survival Preferences", { "deterrence_health" } },
+            { "card", "Bear Form", { "frenzy_health" } },
+            { "tabs", "survival/tabs", {} },
+            { "card", "Priority Preferences", { "assigned_curse", "lua_only" } },
+            { "card", "Rotation", { "use_sniper_shot", "doom_tick" } },
+            { "card", "Bear Form", { "roar" } },
+        }, body(tree))
+        assert.is_true(stripOf(tree).tabs[2].selected)
+        assert.is_true(stripOf(tree).tabs[1].marked) -- the marker stays on the running one
+        -- (E9) Advanced is enabled while any tab has an advanced setting: B's Doom, on A's tab too
+        local adv = P.View(tctx(), tstore()).children[1].rows[2].children[1]
+        assert.is_nil(adv.disabled)
+        -- a pick that is no tab (a deleted priority) falls back to the running one
+        local gone = tctx({ pick = "Z" })
+        P.View(gone, tstore())
+        assert.are.equal("A", gone.tab)
+    end)
+
+    it("shows one line on a tab whose priority reads no setting of its own (E10)", function()
+        local last = body(P.View(tctx({ pick = "C" }), tstore()))
+        assert.are.same({ "tabs", "survival/tabs", {} }, last[4])
+        assert.are.same({ "card", "Priority Preferences", { "lua_only" } }, last[5]) -- C reads no curse; lua_only: every tab
+        assert.are.equal(5, #last)
+        local only = tctx({ pick = "C" })
+        local e = tabEntries()
+        only.entries = { e[1], e[4] }
+        local t2 = body(P.View(only, tstore()))
+        assert.are.same({ "text", "This priority has no settings of its own.", {} }, t2[#t2])
+    end)
+
+    it("draws no strip with one priority, or when no priority reads a setting of its own (E3)", function()
+        local one = tctx({ tabs = { { name = "A", label = "Prio A", reads = READS.A } } })
+        assert.is_nil(stripOf(P.View(one, tstore())))
+        assert.is_nil(one.tab)
+        local shared = tctx() -- Fire: two priorities, both read only shared settings
+        local e = tabEntries()
+        shared.entries = { e[1], e[2] }
+        assert.is_nil(stripOf(P.View(shared, tstore())))
+        assert.is_nil(shared.tab)
+    end)
+
+    it("with no priority running, marks no tab, opens the first, and keeps its fields editable", function()
+        local c = tctx({ priority = "(none)" })
+        c.packExists = false
+        local tree = P.View(c, tstore())
+        assert.are.equal("A", c.tab)
+        for _, x in ipairs(stripOf(tree).tabs) do
+            assert.is_nil(x.marked)
+        end
+        for _, n in ipairs(tree.children) do
+            for _, f in ipairs(n.children or {}) do
+                assert.is_nil(f.disabled, f.key) -- each tab names its priority: nothing waits for one
+            end
+        end
+    end)
+end)
