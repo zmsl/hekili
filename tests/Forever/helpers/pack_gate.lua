@@ -1261,7 +1261,19 @@ M.FLICKER = {
     -- 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 153 / 166 / 169): flicker 0.01 -> 0
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 169
     -- -> 153
-    ["Enhancement"] = { flicker = 0, retracted = 0, heldReady = 153, readyShort = 0, cause = { heldReady = "L1814" } },
+    -- re-pin a4bb3482df (RP-SHA, seeds 1-20 local LuaJIT default, the reading; A/B per commit on one tree: base 2a2dc74b5 and
+    -- the pack flip cd7abaff9 both heldReady 153, agreement .987): heldReady 153 -> 134, agreement .987 -> .893 (bar .85)
+    -- with the world's a4bb build (8cef245ee: a Dwarf, mana 4690 from 6250, regen 20.38 / 14.0, Blackrock Slicer 4.0 s). The
+    -- smaller pool keeps the fights at the Flame Shock / Stormstrike mana crossing (seed 1 t 48-51: hi 5.7 over lo, the
+    -- truth inside the band, Flame Shock's cost in it): flame_shock -> stormstrike 137 -> 1909 ticks, the belief's honest
+    -- range at a near-cost wait (the band's width as on base, 3.8 mean); not a lo-above-truth row (loOver 0)
+    ["Enhancement"] = {
+        flicker = 0,
+        retracted = 0,
+        heldReady = 134,
+        readyShort = 0,
+        cause = { heldReady = "rp-sha@8cef245ee" },
+    },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
     -- flicker 0.1 -> 0.03 (S, steady icons on by default; the measured worst + 0.01: the line rounds to two decimals); heldReady 100 -> 109 (cost crossings, lo < cost <= truth, on fights D2 re-times; C1 shows a crossing one update later)
@@ -1487,7 +1499,17 @@ M.FLICKER = {
     -- threshold, as before)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 308
     -- -> 288
-    ["Elemental"] = { flicker = 0, retracted = 0, heldReady = 288, readyShort = 0, cause = { heldReady = "L1814" } }, -- 0.00 / 0.00 / 0.00, 0
+    -- re-pin a4bb3482df (RP-SHA, seeds 1-20 local LuaJIT default, the reading; A/B per commit on one tree: base 2a2dc74b5 288,
+    -- the Elemental flip 5bc79fb51 299, the world's a4bb build 8cef245ee 303; flicker 0, retracted 0, readyShort 0,
+    -- loOver 0, agreement .995 -> .996): heldReady 288 -> 303, the same cost-crossing class as above (lo under the truth
+    -- at the threshold); the commits' share by A/B, the per-tick cause not traced
+    ["Elemental"] = {
+        flicker = 0,
+        retracted = 0,
+        heldReady = 303,
+        readyShort = 0,
+        cause = { heldReady = "rp-sha@5bc79fb51 + rp-sha@8cef245ee" },
+    },
     -- 0.4 -> 0 (Task 10, a paid channel holds the five-second rule's casting rate to its end; seeds 1-20 / 21-40 / 41-60:
     -- 0 / 0 / 0, was 0 / 0.32 / 0.02): Wrack's 6 s paid channel no longer resumes the spirit part 5 s in, so the mana
     -- estimate stops running ahead of truth at its end, where Life Tap and Wrack were a near-tie (agreement .993 -> .996
@@ -1628,6 +1650,9 @@ M.ARM_FLOORS = {
         -- flips not traced
         ["Warrior Protection"] = { heldReady = 319, cause = { heldReady = "rp-war@8bf7f4609" } },
         ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "untraced" } },
+        -- re-pin a4bb3482df (RP-SHA, seeds 1-20 local bands run, the reading; shipped the same): Enhancement heldReady 145
+        -- against the default 134, the excess untraced
+        ["Enhancement"] = { heldReady = 145, cause = { heldReady = "untraced" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1750,7 +1775,11 @@ M.ARM_FLOORS = {
         -- m1), the rest above the default 0.11 untraced (L1823)
         ["Combat"] = { heldReady = 168, cause = { heldReady = "untraced" } },
         ["Marksmanship Turret"] = { heldReady = 219, cause = { heldReady = "untraced" } },
-        ["Elemental"] = { heldReady = 336, cause = { heldReady = "untraced" } },
+        -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
+        -- Enhancement (RP-SHA, seeds 1-20 local shipped run): heldReady 145 against the default 134, flicker 0, agreement
+        -- .893 as the default: the same mana-crossing waits on the a4bb world (see the default row), the viewer's facts
+        -- re-time the fights; the per-fight difference not traced
+        ["Enhancement"] = { heldReady = 145, cause = { heldReady = "untraced" } },
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
         -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen
         ["Holy Shock"] = { loOver = 5, cause = { loOver = "untraced" } },
@@ -1845,12 +1874,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Marksmanship Turret",
         "heldReady",
         why = "bands reads 219, MISS since batch 3 (L1799); bands' flicker MISS too, a field no table names",
-    },
-    {
-        "shipped",
-        "Elemental",
-        "heldReady",
-        why = "bands reads 336, MISS since batch 3 (L1799): the gated shipped arm took its reading, the record-only arm none",
     },
     {
         "shipped",
