@@ -1,9 +1,9 @@
 -- tools/wowsims/specs/shaman_enhancement.lua (wowsims packs plan, Task 10): Enhancement (wowsims.com)'s
 -- wowsims/forever request and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) ui/specs/shaman/enhancement/presets.ts:14-23 (DefaultGear: the Testing build's
--- gear; StandardTalents 053503102-053030031005112251, the build's own talentsString) and builds/testing.build.json at
+-- gear; StandardTalents 053503102-053030031005112251, the build's own talentsString) and builds/default.build.json at
 -- d33930d040, where the rotation was apls/default.apl.json (the presets' default), replacing the build's. The re-pin
--- (e2842f0a78) deletes apls/: the rotation is the build's own (builds/testing.build.json's player.rotation).
+-- (e2842f0a78) deletes apls/: the rotation is the build's own (builds/default.build.json's player.rotation).
 -- At d33930d040, disagreements worked (P7, decisions on-GCD 0.807 of 88; first clean run 0.557):
 -- 1. "* -> flame_shock" (was 19 of 35): content gap, fixed in the kit. Call of Flame: wowsims spell data, absent from
 --    DB2 (wowdb effects 16038 has none): +3 s a rank on Flame Shock (21 s at 3/3, the log's). IN-GAME CHECK: Flame
@@ -51,7 +51,7 @@ return {
     spec = "enhancement",
     name = "Enhancement",
     talentTree = "shaman",
-    build = "ui/specs/shaman/enhancement/builds/testing.build.json",
+    build = "ui/specs/shaman/enhancement/builds/default.build.json",
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Elemental maps it; the Eye of the Beast 13968 and Blackhand's Breadth 13965 too (lane gear-1: the on-use trinkets
     -- the head's gear may wear, so a re-pin keeps the line)

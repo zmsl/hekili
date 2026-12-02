@@ -76,7 +76,7 @@ M.SPEC_PIN = {
 
     shaman_elemental = NEW,
 
-    shaman_enhancement = OLD,
+    shaman_enhancement = NEW,
 
     warlock_affliction = OLD,
 

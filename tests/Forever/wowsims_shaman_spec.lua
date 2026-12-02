@@ -83,9 +83,12 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- from harness 4.20 at base and head alike (decision 5.00); at base the trinket, waiting out the GCD, took slot 1 at
     -- 4.80 (0.2 s left, the early exit) and pushed it to 0.201, which broke timing.lua's b streak, so b read 0; now no
     -- swap, b -0.8 (an existing early reading the swap hid). Decisions, agreement and flicker unchanged.
+    -- 0.96 -> 1.00 re-pin ab0f00e4fc -> a4bb3482df (lane rp-sha): 1.000 (81), was 0.975 (80) at the ab0f log; the new build
+    -- (builds/default.build.json) and list (Earth Shock before the Maelstrom Weapon 5 Lightning Bolt, mana potion at 60%)
+    -- leave no miss; the timing fixture is re-recorded; live idle L10 0.0 / L40 2.8 / L60 5.8 unchanged
     it(PACK .. " follows wowsims's casts", function()
         local C = content("shaman_enhancement", sw.Enhancement, PACK, 60)
-        ws.gate(PACK, C, "shaman_enhancement", 0.96, ENH_REPLAY)
+        ws.gate(PACK, C, "shaman_enhancement", 1.0, ENH_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims's spending runs the mana out (its own log
     -- sits near 170 of 5530 mana from 90 s), so the priority waits for mana with only cheaper ranks usable
