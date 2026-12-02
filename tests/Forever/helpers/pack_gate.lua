@@ -1871,7 +1871,13 @@ end
 -- Per VM, the same headroom over the slowest loop spec (seeds 1-20, 32 solo lines): PUC 5.1.5 reads 0.27-0.59, bar 1.0
 -- (1.7x); LuaJIT (compiler on, loop.calibrate interpreted) reads 0.11-0.36, bar 0.6 (1.65x).
 local LUAJIT = rawget(_G, "jit") ~= nil
-M.CPU_RATIO = LUAJIT and 0.6 or 1.0
+-- HEKILI_CPU_SCALE (a positive finite number, else 1) scales the bar for a runner whose interpreted calibration runs faster than
+-- the PC's (the Mac, ~1.4: fury-cpu-trace, L2098); the local bar is unscaled.
+function M.cpuScale(raw)
+    local n = tonumber(raw)
+    return (n and n > 0 and n < math.huge) and n or 1
+end
+M.CPU_RATIO = (LUAJIT and 0.6 or 1.0) * M.cpuScale(os.getenv("HEKILI_CPU_SCALE"))
 -- A one-fight line's bar (wowsims.gate's replay): headroom over a replay's ratio (PUC 0.23-0.60 quiet, about 20
 -- calibration windows a replay); 1.2 times the loop bar.
 M.CPU_RATIO_ONE_FIGHT = M.CPU_RATIO * 1.2

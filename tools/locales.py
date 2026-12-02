@@ -412,8 +412,11 @@ GERMAN_ARTICLE = re.compile(
     r"[Zz]um|[Zz]ur|[Ii]m|[Vv]om|[Bb]eim|[Aa]m|[Ii]ns|[Aa]ns)(?:\s+[a-zäöüß]+){0,2})\s+$"
 )
 # A declined adjective with no article: lowercase mid-sentence, or capitalised at the start ("Zugewiesenes {spell:N}").
+# Its own list, not GERMAN_PREPOSITION's: "unter"/"in"/"an"/"auf" would catch "Die Energie, unter der {spell:N}"
+# (a relative pronoun).
+GERMAN_ADJECTIVE_PREPOSITIONS = "mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um|statt|wegen|seit|bis"
 GERMAN_ADJECTIVE = re.compile(
-    r"(?:^|[.:;!?]\s+|\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um)\s+)([A-ZÄÖÜ]?[a-zäöüß]+(?:e|en|em|er|es))\s+$"
+    r"(?:^|[.:;!?]\s+|\b(?:" + GERMAN_ADJECTIVE_PREPOSITIONS + r")\s+)([A-ZÄÖÜ]?[a-zäöüß]+(?:e|en|em|er|es))\s+$"
 )
 GERMAN_NOT_ADJECTIVE = {
     "aber", "oder", "außer", "weiter", "wieder", "über", "unter", "hinter", "immer", "ohne", "gegen", "wegen", "neben",
@@ -424,7 +427,9 @@ GERMAN_NOT_ADJECTIVE = {
 
 # The client's German spell names (the Forever client's, tests/Forever/fixtures/spell_client_names.lua): an
 # adjective-led name ("Entfesselter Zorn") straight after a preposition needs a noun first ("mit dem Talent {spell:N}").
-GERMAN_PREPOSITION = re.compile(r"\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um|in|an|auf|unter|über|während)\s+$", re.IGNORECASE)
+GERMAN_PREPOSITION = re.compile(
+    r"\b(?:mit|ohne|für|aus|von|vor|nach|bei|zu|gegen|durch|um|in|an|auf|unter|über|während)\s+$", re.IGNORECASE
+)
 GERMAN_NAME_FIXTURE = os.path.join(ROOT, "tests", "Forever", "fixtures", "spell_client_names.lua")
 GERMAN_NOT_LEAD = {"der", "die", "das", "des", "dem", "den", "von", "vom", "zu", "zur", "im", "am", "und"}
 _german_names = None

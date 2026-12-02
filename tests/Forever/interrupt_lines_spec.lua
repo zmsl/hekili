@@ -744,6 +744,24 @@ describe("the library's interruptible answer", function()
                 assert.are.equal(0, kick(0.2), "the first band [1, 1.5)")
             end)
 
+            -- (INT-3 s20 m4) the flag is read live: an update begun in the prime whose frames carry past the first read
+            -- publishes the guess's due time (the reset's end is the guess, the flag already down), not the hold
+            it("pummel: a reset in the prime read after the first read gives the guess's due time", function()
+                local H, lhv = boot(nil, nil, WARRIOR)
+                local s, kick = timed(H, lhv, 5, "pummel")
+                near(0.45, kick(0.05), "held inside the prime")
+                for i = 1, 20 do -- the frames of a long update: the first read lands, no new reset
+                    headless.frame(H, s + 0.05 + i / 60)
+                end
+                local st = H.Hekili.State
+                st.this_action = "pummel"
+                assert.are.equal(
+                    0,
+                    st.timeToInterrupt(),
+                    "the guess's due (start + 2 s less the GCD and the timing: now), not the hold"
+                )
+            end)
+
             -- the cap: a watch whose bars never fire after START holds 0.5 s from the start, then the guess applies
             it("pummel on a cast whose prime never ends: held to 0.5 s from the start, then the guess", function()
                 local H, lhv = boot(nil, nil, WARRIOR)

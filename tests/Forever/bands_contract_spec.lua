@@ -454,6 +454,8 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
             for i = 1, 12 do
                 frames(1)
                 assert.is_true(ends() >= s + 3 - 0.05, "frame " .. i .. ": " .. ends() - s)
+                -- (INT-3 s20 m4) a re-prime after a band keeps its floor: the priming flag (11th) stays false
+                assert.is_false(select(11, Facade.UnitCastingInfo("target")), "frame " .. i)
             end
             frames(30) -- 2.7 s in, 1.3 s left: past the new 1.5 s crossing
             assert.are.near(s + 4, ends(), 0.05)

@@ -230,6 +230,15 @@ describe("the headless loop's CPU metric", function()
         assert.is_truthy(loop.refusedLine(r):find("cost 0.0 (oracle 5.5, unmatched 0.0)", 1, true))
     end)
 
+    it("scales the CPU bar by HEKILI_CPU_SCALE (a positive number), else 1", function()
+        local gate = require("Forever.helpers.pack_gate")
+        assert.are.equal(1, gate.cpuScale(nil))
+        assert.are.equal(1.4, gate.cpuScale("1.4"))
+        for _, bad in ipairs({ "", "abc", "0", "-2", "nan", "inf" }) do
+            assert.are.equal(1, gate.cpuScale(bad), bad)
+        end
+    end)
+
     it("gates the ratio in pack_gate's health check, the ms figure reported only", function()
         local gate = require("Forever.helpers.pack_gate")
         local h = { errors = 0, raises = 0, selfCheck = 0, misses = {}, secrets = {} }
