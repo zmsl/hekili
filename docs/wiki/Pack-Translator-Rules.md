@@ -104,7 +104,7 @@ The translator writes comment lines at the top of each generated `.simc` file. T
 `<list> #<n>` is the APL's own list name and entry number, so a line can be traced back to the wowsims rotation. From `src/Hekili_Warrior/APLs/Arms (wowsims.com).simc`:
 
 ```text
-# Setting wowsims_stance_dance (wowsims ON/OFF group), default false.
+# Setting wowsims_stance_dance (wowsims ON/OFF group), default true.
 # Omitted: default #1: hidden
 # Omitted: engineering #1: item 10646
 ```

@@ -20,8 +20,11 @@ L["Swaps to {spell:2457} for {spell:7384} when it becomes usable, then back to {
 L["Use {spell:1719}"] = true
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = true
 L["Stance Dance"] = true
-L["Fights from {spell:2458} and swaps to {spell:2457} for {spell:7384} and {spell:772}. Off: stays in {spell:2457} and swaps to {spell:2458} only for {spell:1680} on two or more targets."] = true
+L["Fights from {spell:2457}. On: leaves {spell:2458} at once for {spell:7384} or {spell:772}, and lets {spell:1719} swap to {spell:2458}. Off: goes back to {spell:2457} only when nothing else is ready."] = true
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = true
+L["{spell:5308} Swap"] = true
+L["Below 20% target health, swaps to {spell:2458} for {spell:5308}. Off: stays in {spell:71}."] = true
+L["Recommends {spell:1719} below 20% target health, in {spell:2458} (turn on {spell:5308} Swap)."] = true
 L["{spell:772} Weave"] = true
 L["Swaps to {spell:2457} to keep {spell:772} on a single target outside {spell:5308} range, then back to {spell:2458}."] = true
 L["Maintain {spell:1160}"] = true
@@ -31,3 +34,4 @@ L["Keep {spell:6343}'s slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = true
 L["Fury (wowsims.com)"] = true
 L["Arms (wowsims.com)"] = true
+L["Fury 2H (wowsims.com)"] = true

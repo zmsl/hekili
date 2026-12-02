@@ -31,12 +31,13 @@ local ARMS = {
     },
 }
 local ARMS_REPLAY = { hidden = { [1282733] = true }, procs = {} }
--- The replay's character wields the wowsims build's main hand (p1_arms: Arcanite Reaper, 12784, ItemDelay 3800 in the
--- Forever DB2), so the client's swing speed is the log's swings' 3.8 s, not the loop world's 3.6 s weapon.
+-- The replay's character wields the wowsims build's main hand, so the client's swing speed is the log's swings', not
+-- the loop world's 3.6 s weapon: 3.53 s at a4bb3482df (prebis_arms: Destiny, 647, 3.6 s in wowsims's db, the log's 46
+-- main-hand periods 3.53); 3.8 s before (p1_arms: Arcanite Reaper, 12784, ItemDelay 3800 in the Forever DB2).
 local ARMS_CHAR = setmetatable({
     character = function()
         local c = ww.character()
-        c.speed = { 3.8 }
+        c.speed = { 3.53 }
         return c
     end,
 }, { __index = ww })
@@ -60,6 +61,17 @@ local function hideQueue(hidden)
     return hidden
 end
 local FURY_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = { ["1680:15"] = true }, speed = 2.1 }
+-- Fury 2H (RP-WAR, a4bb3482df): Fury's knobs on a two-hander: no off-hand hit, the log's own first main-hand period
+-- (3.53 s, Destiny)
+local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
+-- new pack (RP-WAR, R6 first measurement): 0.935 (87 of 93); top misses whirlwind -> reckless_swings 2, whirlwind ->
+-- sunder_armor 2, bloodthirst -> overpower 1
+local FURY2H_FLOOR = 0.93
+-- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
+-- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
+-- L40 8.8 (107.4-116.2 s: rage 9.7-10.1 under Sunder Armor's cost, rage-starved); L60 8.4 (81.2-89.6 s: rage 5-23 under
+-- Whirlwind's 25 and Bloodthirst's 30, pooling as wowsims does; its own log's longest on-GCD gap is 5.96 s)
+local FURY2H_LIVE = { [10] = 10.4, [40] = 8.8, [60] = 8.4 }
 
 -- Protection: wowsims's Revenge window is an aura it logged under Revenge's own ID (25288) before e2842f0a78, and logs
 -- as the DB2's Defensive State 5302 since (5 s, from a block, dodge or parry of the target's swing). The replay does not replay the target's swings, so the
@@ -103,6 +115,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- Re-pin e4ef929e54 -> ab0f00e4fc (R6): 0.91 kept (61 of 67; measured 0.910), the same six misses: the new log
             -- (Unbridled Wrath 5/5 on the two-hander, 1 rage a proc) re-times no decision; the kit's Unbridled Wrath
             -- (59.5%, 1 rage a proc with any weapon, owner L1397 (3) / L1419) moves none either
+            -- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR, R6): 0.91 kept (76 of 83; measured 0.916): the new log (Pre-BiS
+            -- Arms gear, Destiny 3.53 s; Weaponmaster's extra swings; Stance Dance on, the list's default) and pack;
+            -- top misses mortal_strike -> rend 2, the ruled berserker_rage -> battle_shout (-4.50), execute -> slam 1
             0.91,
             ARMS_REPLAY
         )
@@ -200,7 +215,11 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- 0.881 -> 0.891 (90 of 101; L2037, form-reread): the replay's client answers form 0 for one poll inside our own
             -- stance cast's window (1093.12, 1152.23); the same-frame rule waits and reads the stance on the next poll instead
             -- of logging the 0. One decision moves, 53.15 whirlwind (cost on): never -> late 1.89 s
-            0.891,
+            -- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR, R6): 0.891 -> 0.92 (94 of 102; measured 0.922): the new log
+            -- (upstream's Fury talents and Pre-BiS Fury gear, the trainer ranks) and pack (no rage <= 73 cap on the
+            -- Overpower weave; rage <= 40 on the Battle Stance swaps); top misses bloodthirst -> sunder_armor 1,
+            -- bloodthirst -> whirlwind 1, execute -> reckless_swings 1
+            0.92,
             FURY_REPLAY
         )
     end)
@@ -213,13 +232,34 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
     -- refresh 10 -> 0.8 s out, five Sunders up, Battle Shout up, the rage to the off-GCD Heroic Strike); L60 8.6 (24.0-32.4 s:
     -- Bloodthirst 3.9 s and Whirlwind 8.4 s cooling, Death Wish not in the queue, five Sunders up, rage 3-28 pooling
     -- for Bloodthirst: wowsims's pooling). L40 8.4 unchanged.
-    local FURY_LIVE = { [10] = 10.4, [40] = 8.4, [60] = 8.6 } -- 10.4 / 8.4 / 8.6
+    -- L10 10.4 -> 10.6 (re-pin a4bb3482df, RP-WAR, R41): the header's new Fury talents re-time the fight; traced seed 1,
+    -- 71.2-81.8 s: Rend up and waiting to drop (second in the queue), rage 23-52 to the off-GCD Heroic Strike: nothing
+    -- useful to cast, the class above
+    local FURY_LIVE = { [10] = 10.6, [40] = 8.4, [60] = 8.6 } -- 10.6 / 8.4 / 8.6
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Fury (wowsims.com) stays live at level " .. level, function()
             ws.live(
                 "Fury (wowsims.com)",
                 content("warrior_fury", ww.Fury, "Fury (wowsims.com)", level, FURY_LIVE_KIT),
                 FURY_LIVE[level]
+            )
+        end)
+    end
+    it("Fury 2H (wowsims.com) follows wowsims's casts", function()
+        ws.gate(
+            "Fury 2H (wowsims.com)",
+            content("warrior_fury_2h", ww.Fury2H, "Fury 2H (wowsims.com)", 60, FURY),
+            "warrior_fury_2h",
+            FURY2H_FLOOR,
+            FURY2H_REPLAY
+        )
+    end)
+    for _, level in ipairs({ 10, 40, 60 }) do
+        it("Fury 2H (wowsims.com) stays live at level " .. level, function()
+            ws.live(
+                "Fury 2H (wowsims.com)",
+                content("warrior_fury_2h", ww.Fury2H, "Fury 2H (wowsims.com)", level, FURY_LIVE_KIT),
+                FURY2H_LIVE[level]
             )
         end)
     end
@@ -230,6 +270,7 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
     for _, case in ipairs({
         { "warrior_arms", ww, "Arms (wowsims.com)", ARMS_LIVE_KIT },
         { "warrior_fury", ww.Fury, "Fury (wowsims.com)", FURY_LIVE_KIT },
+        { "warrior_fury_2h", ww.Fury2H, "Fury 2H (wowsims.com)", FURY_LIVE_KIT },
     }) do
         it(case[3] .. " stops Sunder Armor at 5 stacks at level 30", function()
             local L = loop.new(content(case[1], case[2], case[3], 30, case[4]))
@@ -309,15 +350,16 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
         end
         assert.are.same(want, got)
     end)
-    -- and the feed: the Fury log with wowsims's build ranks (25286 -> 11567, 25289 -> 11551 in every line) gives the
-    -- same decisions, keyed the same; the replay knobs list every rank (hideQueue: the Heroic Strike queue aura)
-    it("replays the Fury log the same with the build's lower ranks (R30)", function()
+    -- and the feed: the Fury log with the book's top ranks (11567 -> 25286, 11551 -> 25289 in every line: the log casts
+    -- the trainer ranks since a4bb3482df, 163727b08) gives the same decisions, keyed the same; the replay knobs list
+    -- every rank (hideQueue: the Heroic Strike queue aura)
+    it("replays the Fury log the same with the other ranks (R30)", function()
         local C = content("warrior_fury", ww.Fury, "Fury (wowsims.com)", 60, FURY)
         local L = loop.new(C)
         local o = ws.replayOptions(C, "warrior_fury", FURY_REPLAY)
         local text = ws.log("warrior_fury")
-        local low = text:gsub("SpellID: 25286([,}])", "SpellID: 11567%1")
-            :gsub("SpellID: 25289([,}])", "SpellID: 11551%1")
+        local low = text:gsub("SpellID: 11567([,}])", "SpellID: 25286%1")
+            :gsub("SpellID: 11551([,}])", "SpellID: 25289%1")
         assert.are_not.equal(text, low)
         local a, b = replay.new(text, L.oracle, o), replay.new(low, L.oracle, o)
         local function keys(R)
@@ -358,7 +400,11 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- sunder_armor -> shield_slam 66.34, shield_slam -> revenge 133.62), shield_slam -> demoralizing_shout 78.34,
             -- shatter_curse -> revenge 95.14 (health not replayed), rend -> battle_shout 167.62 and sunder_armor ->
             -- battle_shout 174.42 (the fight-end fades)
-            0.91,
+            -- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR, R6): 0.91 -> 0.97 (103 of 106; measured 0.972): the new log
+            -- (Pre-BiS Balanced gear, the trainer ranks: Revenge 11601's window read through `auras`) and pack (the
+            -- execute group, Sunder Armor after Thunder Clap and as the filler); misses rend -> shield_slam,
+            -- sunder_armor -> battle_shout, sunder_armor -> shield_slam (one each)
+            0.97,
             PROT_REPLAY
         )
     end)

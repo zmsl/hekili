@@ -13,14 +13,15 @@ local ww = require("Forever.helpers.warrior_world")
 
 local M = {}
 
---- The Fury (wowsims.com) content at `level`.
-function M.content(level)
-    return ws.content(ww.Fury, {
-        pack = "Fury (wowsims.com)",
+--- The Fury (wowsims.com) content at `level`; `two`: Fury 2H (wowsims.com)'s (RP-WAR), the two-hander world.
+function M.content(level, two)
+    local spec = two and "warrior_fury_2h" or "warrior_fury"
+    return ws.content(two and ww.Fury2H or ww.Fury, {
+        pack = two and "Fury 2H (wowsims.com)" or "Fury (wowsims.com)",
         level = level,
-        talents = ws.header("warrior_fury").talents,
+        talents = ws.header(spec).talents,
         learn = ws.learn("WARRIOR"),
-        race = ws.race("warrior_fury"),
+        race = ws.race(spec),
         kit = { "berserker_rage", "reckless_swings" },
     })
 end

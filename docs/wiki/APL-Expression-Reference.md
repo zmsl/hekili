@@ -204,7 +204,7 @@ actions+=/cat_form,if=!buff.cat_form.up&(toggle.movement&target.outside5|target.
 `settings.<key>` reads a setting of the specialization ([Specialization options](Specializations-Reference)). A switch reads true or false, a slider a number, and a choice the key of the chosen value, compared in quotes. The built-in priorities read the settings their wowsims.com rotation switches on and off, named `settings.wowsims_<name>`. From Arms (wowsims.com):
 
 ```simc
-actions+=/whirlwind,if=settings.wowsims_stance_dance
+actions+=/recklessness,if=((settings.wowsims_recklessness&settings.wowsims_stance_dance)&(fight_remains<=buff.recklessness.duration|fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))
 ```
 
 A setting key that the specialization does not have reads as missing, which counts as false.

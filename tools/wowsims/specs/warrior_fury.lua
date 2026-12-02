@@ -46,6 +46,11 @@
 -- the Heroic Strike queue (25286 Tag 1) is an aura the client never shows; the main hand's 2.1 s period (the log's
 -- first two main-hand swings are 4.2 s apart: Heroic Strike replaced one).
 -- Automatic cooldowns (rule 13): cd_trinkets's castAllStatBuffCooldowns cast nothing in the log: no lines.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR; recipe patch warrior_fury.patch): talents 30303213002-050530045122100231
+-- (presets.ts:73 FuryTalents), gear prebis_fury (PreBiSFuryGear, spec.ts:59); the log casts the trainer ranks (Heroic
+-- Strike 11567, Battle Shout 11551). Pack: Overpower Weaving's `rage<=73` cap gone, `rage<=40` on the Battle Stance
+-- swaps; items 260814 (SAF-T dynamite) and 10725 (Gnomish Battle Chicken) omitted (never cast: no consumables in the
+-- request). Targeting the mob type folds to never (no mobType in M.ENCOUNTER, 2f6f01c29).
 return {
     class = "WARRIOR",
     pack = "Fury (wowsims.com)",
@@ -56,8 +61,8 @@ return {
     player = {
         race = "RaceOrc",
         class = "ClassWarrior",
-        gear = "ui/specs/warrior/dps/gear_sets/p1_fury.gear.json",
-        talentsString = "30303213002-350530005122100231-1",
+        gear = "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json", -- upstream PreBiSFuryGear (warrior/dps/spec.ts:59)
+        talentsString = "30303213002-050530045122100231",
         specKey = "dpsWarrior",
         options = {
             classOptions = {

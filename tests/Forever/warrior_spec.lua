@@ -1157,15 +1157,17 @@ describe("Forever Warrior", function()
         assert.is_true(lw.run(w.abilities.execute.usable, e))
     end)
 
-    it("registers the three priorities exactly as tools/make_pack.lua prints them", function()
+    it("registers the four priorities exactly as tools/make_pack.lua prints them", function()
         local printed = {}
         local pipe = assert(io.popen(LUA .. " tools/make_pack.lua"))
         for line in pipe:lines() do
             printed[#printed + 1] = { line:match("^(%d+) (.+)$") }
         end
         pipe:close()
-        assert.are.equal(3, #w.packs)
-        for i, name in ipairs({ "Protection (wowsims.com)", "Fury (wowsims.com)", "Arms (wowsims.com)" }) do
+        assert.are.equal(4, #w.packs)
+        local names =
+            { "Protection (wowsims.com)", "Fury (wowsims.com)", "Arms (wowsims.com)", "Fury 2H (wowsims.com)" }
+        for i, name in ipairs(names) do
             assert.are.same({ name, tonumber(printed[i][1]), printed[i][2] }, w.packs[i])
         end
         assert.is_nil(w.options) -- each spec's package is NewClass's
@@ -1219,6 +1221,12 @@ describe("Forever Warrior", function()
             ["Fury (wowsims.com) rend"] = { 2, 2 },
             ["Fury (wowsims.com) battle_stance"] = { 1, 1 },
             ["Fury (wowsims.com) victory_rush"] = { 1 },
+            ["Fury 2H (wowsims.com) overpower"] = { 1, 1 }, -- RP-WAR: Fury's recipe tiers on the two-hander list
+            ["Fury 2H (wowsims.com) heroic_strike"] = { 2 },
+            ["Fury 2H (wowsims.com) cleave"] = { 2 },
+            ["Fury 2H (wowsims.com) rend"] = { 2, 2 },
+            ["Fury 2H (wowsims.com) battle_stance"] = { 1, 1 },
+            ["Fury 2H (wowsims.com) victory_rush"] = { 1 },
             ["Protection (wowsims.com) revenge"] = { 1 },
             ["Protection (wowsims.com) heroic_strike"] = { 2 },
             ["Protection (wowsims.com) cleave"] = { 2 },
@@ -1243,7 +1251,7 @@ describe("Forever Warrior", function()
                 end
             end
         end
-        assert.are.equal(3, n) -- Arms's precombat; Fury's precombat and combat
+        assert.are.equal(5, n) -- Arms's precombat; Fury's and Fury 2H's precombat and combat
     end)
 
     -- the user's ruling (2026-10-21): no Battle Stance for an Overpower the swap's rage or the window cannot pay for
@@ -1264,7 +1272,7 @@ describe("Forever Warrior", function()
         local def = dofile("src/Hekili_Warrior/APLs/packs.lua")
         assert.are.same({
             "WARRIOR",
-            { "Protection (wowsims.com)", "Fury (wowsims.com)", "Arms (wowsims.com)" },
+            { "Protection (wowsims.com)", "Fury (wowsims.com)", "Arms (wowsims.com)", "Fury 2H (wowsims.com)" },
         }, { def.class, def.packs })
         local byName = assert(loadfile("tools/make_pack.lua"))("lists", "warrior")
         local byDefault = assert(loadfile("tools/make_pack.lua"))("lists")

@@ -69,7 +69,7 @@ describe("wowsims replay ranks", function()
             "warlock_shadow_brand",
             "warlock_destruction",
         },
-        WARRIOR = { "warrior_arms", "warrior_fury", "warrior_protection" },
+        WARRIOR = { "warrior_arms", "warrior_fury", "warrior_fury_2h", "warrior_protection" },
     }) do
         for _, spec in ipairs(specs) do
             it(spec .. ": every rank its log casts is the world's top known rank", function()
@@ -90,7 +90,9 @@ describe("wowsims replay ranks", function()
 end)
 
 describe("wowsims replay ranks on the pinned logs", function()
-    -- every checked-in log is on the OLD pin (ab0f), which casts the book's top ranks: trimming moves no world
+    -- a checked-in log still on the OLD pin (ab0f) casts the book's top ranks: trimming moves no world. A log at NEW
+    -- (a4bb, trainer ranks) trims by design; the cases above check it keeps every rank the log casts.
+    local ex = assert(loadfile("tools/wowsims/export.lua"))()
     for token, specs in pairs({
         WARLOCK = {
             "warlock_affliction",
@@ -99,10 +101,14 @@ describe("wowsims replay ranks on the pinned logs", function()
             "warlock_shadow_brand",
             "warlock_destruction",
         },
-        WARRIOR = { "warrior_arms", "warrior_fury", "warrior_protection" },
+        WARRIOR = { "warrior_arms", "warrior_fury", "warrior_fury_2h", "warrior_protection" },
     }) do
         for _, spec in ipairs(specs) do
-            it(spec .. ": the log's ranks drop nothing the unlogged world knew", function()
+            it(spec .. ": the log's ranks drop nothing the unlogged world knew (OLD pin)", function()
+                if ex.pin(spec) ~= ex.OLD_PIN then
+                    -- a NEW-pin log's ranks are not claimed to drop nothing: the check is only for OLD-pin logs
+                    return pending("pinned at NEW: the OLD-pin rank check does not apply")
+                end
                 local base, learn = ws.learn(token), ws.learn(token, spec)
                 for id, level in pairs(base) do
                     assert.equal(level, learn[id], id)

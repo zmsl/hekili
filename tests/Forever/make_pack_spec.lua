@@ -23,6 +23,7 @@ describe("tools/make_pack.lua #puc", function()
         assert.are.same({
             ["Protection (wowsims.com)"] = "WARRIOR:protection",
             ["Fury (wowsims.com)"] = "WARRIOR:fury",
+            ["Fury 2H (wowsims.com)"] = "WARRIOR:fury", -- a second Fury pack (RP-WAR, a4bb3482df)
             ["Arms (wowsims.com)"] = "WARRIOR:arms",
         }, by)
     end)
@@ -65,6 +66,7 @@ describe("tools/make_pack.lua #puc", function()
                 { "Protection (wowsims.com)", "unchanged" },
                 { "Fury (wowsims.com)", "added" },
                 { "Arms (wowsims.com)", "unchanged" },
+                { "Fury 2H (wowsims.com)", "unchanged" },
             }, report)
         end)
 
@@ -315,6 +317,7 @@ describe("tools/make_pack.lua #puc", function()
                 ["packs.lua"] = true,
                 ["Protection (wowsims.com).simc"] = true,
                 ["Arms (wowsims.com).simc"] = true,
+                ["Fury 2H (wowsims.com).simc"] = true,
             })
             local f = assert(io.open(root .. "Fury (wowsims.com).simc", "wb"))
             f:write(fury)
@@ -334,7 +337,7 @@ describe("tools/make_pack.lua #puc", function()
             local out, report = edit(src, "rage.lo>=40", "rage.lo>40", TODAY) -- one character
             assert.are.same({ "Fury (wowsims.com)", "updated" }, report[2])
             assert.are.equal(TODAY * 1000, version(out, "Fury (wowsims.com)"))
-            for _, name in ipairs({ "Protection (wowsims.com)", "Arms (wowsims.com)" }) do
+            for _, name in ipairs({ "Protection (wowsims.com)", "Arms (wowsims.com)", "Fury 2H (wowsims.com)" }) do
                 assert.are.equal(version(src, name), version(out, name), name)
             end
             local druid = slurp("src/Hekili_Druid/Druid.lua")

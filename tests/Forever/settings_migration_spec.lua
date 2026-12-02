@@ -74,7 +74,7 @@ describe("the settings store's migration matrix", function()
                     settings = { healthstone_health = 45 },
                     packSettings = {
                         [ww.PACK] = { wowsims_recklessness = true },
-                        Mine = { wowsims_stance_dance = true },
+                        Mine = { wowsims_stance_dance = false },
                     },
                 },
             },
@@ -83,10 +83,11 @@ describe("the settings store's migration matrix", function()
         assert.are.equal(2, sp.settingsStore)
         assert.are.same({ "custom-mine", ARMS_ID }, keys(sp)) -- no name key left to read
         assert.are.same({ wowsims_recklessness = true }, sp.packSettings[ARMS_ID])
-        assert.are.same({ wowsims_stance_dance = true }, sp.packSettings["custom-mine"])
+        assert.are.same({ wowsims_stance_dance = false }, sp.packSettings["custom-mine"])
         assert.is_true(value(H, ARMS, "wowsims_recklessness"))
-        assert.is_false(value(H, ARMS, "wowsims_stance_dance")) -- Arms's own: the default, not Mine's
-        assert.is_true(value(H, ARMS, "wowsims_stance_dance", "Mine"))
+        -- Arms's own: the default (true since a4bb3482df, RP-WAR), not Mine's
+        assert.is_true(value(H, ARMS, "wowsims_stance_dance"))
+        assert.is_false(value(H, ARMS, "wowsims_stance_dance", "Mine"))
         assert.are.equal(45, H.Hekili.State.settings.healthstone_health)
     end)
 

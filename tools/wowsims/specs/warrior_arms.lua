@@ -47,6 +47,11 @@
 -- stat-buff cooldown in this gear): no lines; GAP 14 (autocastOtherCooldowns) costs Arms nothing (none in its APL).
 -- Not a deviation: Blood Fury's cooldown is the DB2's 120 s; wowsims holds it to 180 s (queued at 3m), so from 120 s
 -- our off-GCD icon shows it while wowsims waits (off the GCD: not scored).
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR): gear prebis_arms (upstream PreBiSArmsGear; p1_arms is no preset there),
+-- talents unchanged (ArmsTalents). The list's Stance Dance ON/OFF group is shown (default on; Warrior.lua's
+-- registration follows) and its non-dance branches fold into shared lines; Berserker Stance -> Recklessness is a
+-- strict sequence; Reckless Swings before the pull and at `mainhand_remains<=1&rage<50`. The log fights from Battle
+-- Stance (one swap, -4.00) and shows Weaponmaster's (1290261) extra swings. Floors: tests/Forever/wowsims_warrior_spec.lua.
 return {
     class = "WARRIOR",
     pack = "Arms (wowsims.com)",
@@ -58,7 +63,7 @@ return {
     player = {
         race = "RaceOrc",
         class = "ClassWarrior",
-        gear = "ui/specs/warrior/dps/gear_sets/p1_arms.gear.json",
+        gear = "ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json", -- upstream PreBiSArmsGear (warrior/dps/presets.ts:106, PreBiSArmsBuild)
         talentsString = "30303213132215201-55050000002-2",
         specKey = "dpsWarrior",
         options = {

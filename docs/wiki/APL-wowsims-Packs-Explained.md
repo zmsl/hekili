@@ -44,7 +44,7 @@ The [Accuracy](Accuracy) page measures, for each specialization, how often the b
 Some groups of a wowsims.com rotation can be switched on and off in the simulator. They become settings of the specialization, read in the priority as `settings.wowsims_<name>` and shown in the specialization's options ([Specialization options](Specializations-Reference)). From Arms (wowsims.com):
 
 ```simc
-actions+=/whirlwind,if=settings.wowsims_stance_dance
+actions+=/recklessness,if=((settings.wowsims_recklessness&settings.wowsims_stance_dance)&(fight_remains<=buff.recklessness.duration|fight_remains>(cooldown.recklessness.duration+(buff.recklessness.duration/2))))
 ```
 
 ## Why a built-in looks verbose

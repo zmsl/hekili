@@ -263,21 +263,38 @@ M.FLICKER = {
     -- one press of it on 628bed3d7; the count rise 1 -> 10 is not located (10 is the highest since the 15 -> 6
     -- tightening: 2, 6, 8, 4, 4, 1)
 
+    -- re-pin a4bb3482df (RP-WAR; seeds 1-20, LuaJIT and PUC the same): the new Fury talents (Booming Voice 3 and Improved
+    -- Bloodrage 1 out, Enrage 4 in; 8bf7f4609's log header). Traced: the ab0f00e4fc talents on the new pack read the old
+    -- row exactly (0.14 / 0 / 10 / 240 / 539), so the pack moves none of it. loOver 539 -> 572, retracted 0 -> 0.04 (one:
+    -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
+    -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     ["Fury L60"] = {
-        loOver = 539,
-        flicker = 0.15, -- INTEG stage 8, merged reading 0.14 + 0.01 (WT-1 read 0.18 on its tree; R14 and R10 merged; the flips not traced)
+        loOver = 572,
+        flicker = 0.16, -- reading 0.15 + 0.01; INTEG stage 8 was merged reading 0.14 + 0.01 (WT-1 read 0.18 on its tree; R14 and R10 merged; the flips not traced)
         flickerK = 0.6,
-        retracted = 0,
-        readyShort = 10,
-        heldReady = 240,
+        retracted = 0.05,
+        readyShort = 5,
+        heldReady = 180,
         cause = {
-            loOver = "L2019",
+            loOver = "L2019 + rp-war@8bf7f4609",
             flicker = "L1791 + L1992",
             flickerK = "forever-repin@9b802404f",
-            readyShort = "L2072 + L2073",
-            heldReady = "L2019",
+            retracted = "rp-war@8bf7f4609",
+            readyShort = "L2072 + L2073 + rp-war@8bf7f4609",
+            heldReady = "L2019 + rp-war@8bf7f4609",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
+    -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
+    -- 0.08 (oracle 0.27), retracted 0, readyShort 0, heldReady 228, loOver 3058, dps A/B 0.975): flicker the reading +
+    -- 0.01. loOver: the Arms row's class on the same two-hander world (3.6 s swing, Arms's loOver 2413, untraced)
+    ["Fury 2H L60"] = {
+        loOver = 3058,
+        flicker = 0.09,
+        retracted = 0,
+        readyShort = 0,
+        heldReady = 228,
+        cause = { loOver = "untraced", flicker = "untraced", heldReady = "untraced" },
+    },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
     -- log-only aura) while presses ran on the dodge row; it now follows the world's window, which reorders the fights.
     -- Same world without Warrior.lua's client read: 0.90 / 1.08 / 0.83. Flips are mostly not Overpower; the mechanism is untraced.
@@ -427,19 +444,24 @@ M.FLICKER = {
     -- WT-1 (L2019 (3); Warrior loop worlds pay wowsims damage-taken rage, Game.harness.rage_taken; seeds 1-20, the readings on
     -- 628bed3d7 -> the lane tip; first divergence seed 1: the first hit on us, world truth +rage the pack had booked): loOver 245 -> 79, readyShort 7 -> 5, heldReady 1107 -> 1091, flicker 0.21 -> 0.18, retracted 0.03 -> 0.00 (all better)
 
+    -- re-pin a4bb3482df (RP-WAR; seeds 1-20, LuaJIT and PUC the same): the new Fury talents' level-24 cut (15 points:
+    -- Booming Voice 3, Cruelty 5, Unbridled Wrath 5, Furious Precision 2 -> Cruelty 5, Unbridled Wrath 5, Furious
+    -- Precision 3, Enrage 2). Traced as Fury L60's: the ab0f00e4fc talents on the new pack read the old row exactly
+    -- (0.18 / 0 / 5 / 1091 / 79). heldReady 1091 -> 1109; the rest tighter: loOver 79 -> 27, flicker 0.18 -> 0.12 + 0.01,
+    -- readyShort 5 -> 3
     ["Fury L24"] = {
-        loOver = 79,
-        flicker = 0.19,
+        loOver = 27,
+        flicker = 0.13,
         flickerK = 0.6,
         retracted = 0,
-        readyShort = 5,
-        heldReady = 1091,
+        readyShort = 3,
+        heldReady = 1109,
         cause = {
-            loOver = "L2019",
-            flicker = "L2019",
+            loOver = "L2019 + rp-war@8bf7f4609",
+            flicker = "L2019 + rp-war@8bf7f4609",
             flickerK = "forever-repin@dd94c1854",
-            readyShort = "L2019",
-            heldReady = "L2019",
+            readyShort = "L2019 + rp-war@8bf7f4609",
+            heldReady = "L2019 + rp-war@8bf7f4609",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -530,14 +552,17 @@ M.FLICKER = {
     -- 2.04x the paid rage). loOver 1905 -> 1289 (the residual is not taken rage, the hit agrees: untraced), heldReady
     -- 389 -> 318, flicker 0.08 -> 0.03 (2 flips: seed 2 t 169.4 sunder_armor > shield_slam > sunder_armor, the change
     -- with no fact; seed 8 t 123.2 sunder_armor > demoralizing_shout > sunder_armor, no fact either way)
+    -- re-pin a4bb3482df (RP-WAR; seeds 1-20, LuaJIT and PUC the same): the new pack (8bf7f4609: aura 11601, the execute
+    -- group; b4318407a's two switches, off), the talents unchanged: loOver 1289 -> 1117, heldReady 318 -> 295, flicker
+    -- 0.03 -> 0.02 + 0.01 (all tighter)
     ["Warrior Protection"] = {
-        loOver = 1289,
+        loOver = 1117,
         -- lane R14 (e39b2db1a, seeds 1-20): 0.11 -> 0.04 (0.03): a return with no fact of its own waits one publish
-        flicker = 0.04,
+        flicker = 0.03,
         retracted = 0,
         readyShort = 0,
-        heldReady = 318,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019" },
+        heldReady = 295,
+        cause = { loOver = "untraced", flicker = "L2019 + rp-war@8bf7f4609", heldReady = "L2019 + rp-war@8bf7f4609" },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
@@ -1598,6 +1623,11 @@ M.ARM_FLOORS = {
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
         ["Fury L24"] = { flicker = 0.21, cause = { flicker = "L1783 + L1791" } },
+        -- re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, shipped the same): the new Protection pack holds 319 against
+        -- the default 295 (its flicker 0.17 stays judged on M.FLICKER, as above); Fury 2H (new pack) 0.35 + 0.01, the
+        -- flips not traced
+        ["Warrior Protection"] = { heldReady = 319, cause = { heldReady = "rp-war@8bf7f4609" } },
+        ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "untraced" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1737,10 +1767,15 @@ M.ARM_FLOORS = {
         -- then WT-1 (L2019 (3), the Protection world's armor included; seeds 1-20, shipped and bands the same per fight):
         -- flicker 0.20 -> 0.13 (8 flips, each a stale band read or a fact-less change), heldReady 422 -> 304 (under the
         -- default floor 318: no row)
+        -- then re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, bands the same): the new pack (8bf7f4609, the talents
+        -- unchanged): flicker 0.13 -> 0.17 + 0.01, heldReady 304 -> 319 (default floor 295); the flips not traced by name
         ["Warrior Protection"] = {
-            flicker = 0.14,
-            cause = { flicker = "L2019" },
+            flicker = 0.18,
+            heldReady = 319,
+            cause = { flicker = "L2019 + rp-war@8bf7f4609", heldReady = "rp-war@8bf7f4609" },
         },
+        -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
+        ["Fury 2H L60"] = { flicker = 0.32, cause = { flicker = "untraced" } },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
         -- viewer the belief drops a landed Insect Swarm on an avoid row and recasts it; all 5 extra polls are Wrath's

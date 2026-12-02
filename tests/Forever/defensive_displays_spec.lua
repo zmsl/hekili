@@ -236,7 +236,7 @@ describe("every built-in priority's Defensives lines", function()
             n = n + 1
             assert.is_true(lines > 0, name .. ": no Defensives line")
         end
-        assert.are.equal(31, n) -- 30 -> 31: Retribution Seal of Fury (RP-PAL)
+        assert.are.equal(32, n) -- 30 -> 32: Retribution Seal of Fury (RP-PAL), Fury 2H (wowsims.com) (RP-WAR)
     end)
 end)
 

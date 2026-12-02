@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -35,38 +34,47 @@
             },
             "equipment":{
               "items":[{
-                  "id":12620
+                  "id":12640,
+                  "enchant":2543
                 },{
-                  "id":18404
+                  "id":15411,
+                  "enchant":856
                 },{
-                  "id":12625
+                  "id":22241
                 },{
-                  "id":10148
+                  "id":272414,
+                  "enchant":7667
                 },{
-                  "id":11604
+                  "id":252484,
+                  "enchant":1891
                 },{
-                  "id":16735
+                  "id":13400,
+                  "enchant":1885
                 },{
-                  "id":13072
+                  "id":15063,
+                  "enchant":8207
                 },{
-                  "id":13077
+                  "id":272403
                 },{
-                  "id":12619
+                  "id":15062,
+                  "enchant":2543
                 },{
-                  "id":13070
+                  "id":226857,
+                  "enchant":1887
                 },{
-                  "id":18821
+                  "id":272408
                 },{
-                  "id":15855
+                  "id":19325
                 },{
-                  "id":10659
+                  "id":22321
                 },{
-                  "id":10779
+                  "id":13965
                 },{
-                  "id":12784
+                  "id":647,
+                  "enchant":1900
                 },{
                 },{
-                  "id":16996
+                  "id":19107
                 }]
             },
             "race":"RaceOrc",
@@ -79,15 +87,6 @@
                   "name":"Pre-pull: Stance",
                   "actions":[{
                       "action":{
-                        "condition":{
-                          "not":{
-                            "val":{
-                              "actionGroupUsed":{
-                                "name":"Stance Dance ON/OFF"
-                              }
-                            }
-                          }
-                        },
                         "castSpell":{
                           "spellId":{
                             "spellId":2457
@@ -163,6 +162,14 @@
                         "castSpell":{
                           "spellId":{
                             "itemId":11566
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":260814
                           }
                         }
                       }
@@ -594,6 +601,27 @@
                           }
                         }
                       }
+                    },{
+                      "action":{
+                        "condition":{
+                          "multipleCdUsages":{
+                            "offset":{
+                              "const":{
+                                "val":"0ms"
+                              }
+                            },
+                            "targetSpellId":{
+                              "itemId":10725
+                            },
+                            "alignCdEnd":true
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":10725
+                          }
+                        }
+                      }
                     }]
                 }],
               "priorityList":[{
@@ -608,8 +636,7 @@
                     "groupReference":{
                       "groupName":"Stance Dance ON/OFF"
                     }
-                  },
-                  "hide":true
+                  }
                 },{
                   "action":{
                     "groupReference":{
@@ -802,6 +829,83 @@
                               "name":"Recklessness: Used"
                             }
                           },{
+                            "auraIsInactive":{
+                              "auraId":{
+                                "spellId":2458
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"0s"
+                                }
+                              },
+                              "lhs":{
+                                "spellTimeToReady":{
+                                  "spellId":{
+                                    "spellId":2458
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"0s"
+                                }
+                              },
+                              "lhs":{
+                                "spellTimeToReady":{
+                                  "spellId":{
+                                    "spellId":1719
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "multipleCdUsages":{
+                              "offset":{
+                                "const":{
+                                  "val":"0ms"
+                                }
+                              },
+                              "targetSpellId":{
+                                "spellId":1719
+                              },
+                              "alignCdEnd":true
+                            }
+                          }]
+                      }
+                    },
+                    "strictSequence":{
+                      "actions":[{
+                          "castSpell":{
+                            "spellId":{
+                              "spellId":2458
+                            }
+                          }
+                        },{
+                          "castSpell":{
+                            "spellId":{
+                              "spellId":1719
+                            }
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "variableRef":{
+                              "name":"Recklessness: Used"
+                            }
+                          },{
                             "multipleCdUsages":{
                               "offset":{
                                 "const":{
@@ -845,19 +949,6 @@
                     "castSpell":{
                       "spellId":{
                         "spellId":12723
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":21553
-                      }
-                    },
-                    "condition":{
-                      "actionGroupUsed":{
-                        "name":"Stance Dance ON/OFF"
                       }
                     }
                   }
@@ -976,6 +1067,19 @@
                               }
                             }
                           },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"40"
+                                }
+                              },
+                              "lhs":{
+                                "currentRage":{
+                                }
+                              }
+                            }
+                          },{
                             "gcdIsReady":{
                             }
                           },{
@@ -1012,15 +1116,6 @@
                     "castSpell":{
                       "spellId":{
                         "spellId":21553
-                      }
-                    },
-                    "condition":{
-                      "not":{
-                        "val":{
-                          "actionGroupUsed":{
-                            "name":"Stance Dance ON/OFF"
-                          }
-                        }
                       }
                     }
                   }
@@ -1241,14 +1336,6 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "not":{
-                              "val":{
-                                "actionGroupUsed":{
-                                  "name":"Stance Dance ON/OFF"
-                                }
-                              }
-                            }
-                          },{
                             "auraIsInactive":{
                               "auraId":{
                                 "spellId":2457
@@ -1263,75 +1350,6 @@
                               }
                             }
                           }]
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":2458
-                      }
-                    },
-                    "condition":{
-                      "and":{
-                        "vals":[{
-                            "actionGroupUsed":{
-                              "name":"Stance Dance ON/OFF"
-                            }
-                          },{
-                            "auraIsActive":{
-                              "auraId":{
-                                "spellId":2457
-                              }
-                            }
-                          },{
-                            "auraIsInactive":{
-                              "auraId":{
-                                "spellId":1282733
-                              }
-                            }
-                          },{
-                            "or":{
-                              "vals":[{
-                                  "isExecutePhase":{
-                                    "threshold":"E20"
-                                  }
-                                },{
-                                  "cmp":{
-                                    "op":"OpGt",
-                                    "rhs":{
-                                      "spellGcdHastedDuration":{
-                                        "spellId":{
-                                          "spellId":11574
-                                        }
-                                      }
-                                    },
-                                    "lhs":{
-                                      "dotRemainingTime":{
-                                        "spellId":{
-                                          "spellId":11574
-                                        }
-                                      }
-                                    }
-                                  }
-                                }]
-                            }
-                          }]
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":1680,
-                        "tag":14
-                      }
-                    },
-                    "condition":{
-                      "actionGroupUsed":{
-                        "name":"Stance Dance ON/OFF"
                       }
                     }
                   }
@@ -1488,7 +1506,7 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":25286,
+                        "spellId":11567,
                         "tag":1
                       }
                     }
@@ -1500,6 +1518,19 @@
                         "vals":[{
                             "variableRef":{
                               "name":"Whirlwind Weave: Ready"
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpGe",
+                              "rhs":{
+                                "const":{
+                                  "val":"2"
+                                }
+                              },
+                              "lhs":{
+                                "numberTargets":{
+                                }
+                              }
                             }
                           },{
                             "auraIsInactive":{
@@ -1546,6 +1577,46 @@
                     "condition":{
                       "and":{
                         "vals":[{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"1s"
+                                }
+                              },
+                              "lhs":{
+                                "autoTimeToNext":{
+                                  "autoType":"MainHandAuto"
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLt",
+                              "rhs":{
+                                "const":{
+                                  "val":"50"
+                                }
+                              },
+                              "lhs":{
+                                "currentRage":{
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":1329555
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
                             "variableRef":{
                               "name":"Delay Check"
                             }
@@ -1564,7 +1635,7 @@
                               "lhs":{
                                 "auraRemainingTime":{
                                   "auraId":{
-                                    "spellId":25289
+                                    "spellId":11551
                                   }
                                 }
                               }
@@ -1574,7 +1645,7 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":25289
+                        "spellId":11551
                       }
                     }
                   }
@@ -1662,13 +1733,26 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":25289
+                        "spellId":11551
                       }
                     }
                   },
                   "doAtValue":{
                     "const":{
                       "val":"-3s"
+                    }
+                  }
+                },{
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":1329555
+                      }
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-1s"
                     }
                   }
                 },{
@@ -1733,29 +1817,17 @@
                         },{
                           "or":{
                             "vals":[{
-                                "and":{
-                                  "vals":[{
-                                      "not":{
-                                        "val":{
-                                          "actionGroupUsed":{
-                                            "name":"Stance Dance ON/OFF"
-                                          }
-                                        }
-                                      }
-                                    },{
-                                      "cmp":{
-                                        "op":"OpLt",
-                                        "rhs":{
-                                          "const":{
-                                            "val":"2"
-                                          }
-                                        },
-                                        "lhs":{
-                                          "numberTargets":{
-                                          }
-                                        }
-                                      }
-                                    }]
+                                "cmp":{
+                                  "op":"OpLt",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"2"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "numberTargets":{
+                                    }
+                                  }
                                 }
                               },{
                                 "cmp":{
@@ -1826,29 +1898,17 @@
                 },{
                   "name":"Whirlwind Weave",
                   "value":{
-                    "and":{
-                      "vals":[{
-                          "not":{
-                            "val":{
-                              "actionGroupUsed":{
-                                "name":"Stance Dance ON/OFF"
-                              }
-                            }
-                          }
-                        },{
-                          "cmp":{
-                            "op":"OpGe",
-                            "rhs":{
-                              "const":{
-                                "val":"2"
-                              }
-                            },
-                            "lhs":{
-                              "numberTargets":{
-                              }
-                            }
-                          }
-                        }]
+                    "cmp":{
+                      "op":"OpGe",
+                      "rhs":{
+                        "const":{
+                          "val":"2"
+                        }
+                      },
+                      "lhs":{
+                        "numberTargets":{
+                        }
+                      }
                     }
                   }
                 },{
