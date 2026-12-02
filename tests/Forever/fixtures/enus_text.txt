@@ -29536,11 +29536,11 @@ options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0003	|cFFFFD1003
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 15487 - |cFFFFD100|cffffd100target.casting|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 15473 - |cFFFFD100|cffffd100!buff.shadowform.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 1277324 - |cFFFFD100|cffffd100(mana.lo<=2000&mana.pct_lo<=42)|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 1277324 - |cFFFFD100|cffffd100(mana.lo<=2000&mana.pct_lo<=36)|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 1259799 - |cFFFFD100|cffffd100(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 1259813 - |cFFFFD100|cffffd100(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 20554
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r |cff00ccff[Use Items]|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20554
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 12662]
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 13444]
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 589 - |cFFFFD100|cffffd100!debuff.shadow_word_pain.up|r|r
@@ -29669,9 +29669,11 @@ options.packs.shadow.Shadow (wowsims.com).lists.label_if	desc	If entered, the La
 options.packs.shadow.Shadow (wowsims.com).lists.label_if	name	Label Condition
 options.packs.shadow.Shadow (wowsims.com).lists.listName	desc	Select the action list to view or modify.
 options.packs.shadow.Shadow (wowsims.com).lists.listName	name	Action List
+options.packs.shadow.Shadow (wowsims.com).lists.listName	values.cooldowns	cooldowns
 options.packs.shadow.Shadow (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
 options.packs.shadow.Shadow (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
 options.packs.shadow.Shadow (wowsims.com).lists.list_name	name	Action List
+options.packs.shadow.Shadow (wowsims.com).lists.list_name	values.cooldowns	cooldowns
 options.packs.shadow.Shadow (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
 options.packs.shadow.Shadow (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.shadow.Shadow (wowsims.com).lists.max_energy	name	Max Energy

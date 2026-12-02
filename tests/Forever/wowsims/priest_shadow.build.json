@@ -1,0 +1,820 @@
+{
+  "settings": {
+    "iterations": 25000
+  },
+  "raidBuffs": {
+    "arcaneIntellect": true,
+    "prayerOfSpirit": true,
+    "markOfTheWild": true,
+    "powerWordFortitude": true,
+    "moonkinAura": true
+  },
+  "debuffs": {
+    "judgementOfTheCrusader": "TristateEffectRegular",
+    "judgementOfWisdom": true,
+    "curseOfElements": true
+  },
+  "partyBuffs": {
+    "manaSpringTotem": "TristateEffectRegular"
+  },
+  "player": {
+    "race": "RaceHuman",
+    "class": "ClassPriest",
+    "equipment": {
+      "items": [
+        {
+          "id": 22267,
+          "enchant": 2544
+        },
+        {
+          "id": 22403,
+          "enchant": 8218
+        },
+        {
+          "id": 226955
+        },
+        {
+          "id": 272411
+        },
+        {
+          "id": 14136,
+          "enchant": 8492
+        },
+        {
+          "id": 13409,
+          "randomSuffix": 13062,
+          "enchant": 7665
+        },
+        {
+          "id": 14146,
+          "enchant": 8492
+        },
+        {
+          "id": 18405
+        },
+        {
+          "id": 10252,
+          "randomSuffix": 12761,
+          "enchant": 2544
+        },
+        {
+          "id": 10247,
+          "randomSuffix": 12761,
+          "enchant": 8492
+        },
+        {
+          "id": 12543
+        },
+        {
+          "id": 21563
+        },
+        {
+          "id": 272438
+        },
+        {
+          "id": 13968
+        },
+        {
+          "id": 13937,
+          "enchant": 7662
+        },
+        {},
+        {
+          "id": 13396
+        }
+      ]
+    },
+    "consumables": {
+      "flaskId": 13512,
+      "foodId": 13935,
+      "conjuredId": 12662,
+      "mhImbueId": 20750,
+      "extraIds": [
+        8423
+      ],
+      "elixirIds": [
+        9264,
+        13454,
+        250341,
+        250337,
+        250335
+      ],
+      "resourcePotId": 13444,
+      "offensivePotId": 250937
+    },
+    "buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfWisdom": 1
+    },
+    "dpsPriest": {
+      "options": {
+        "classOptions": {
+          "armor": "InnerFire",
+          "preShadowform": true
+        }
+      }
+    },
+    "talentsString": "00530200103-3-50042201251312051",
+    "profession1": "Enchanting",
+    "profession2": "Tailoring",
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "itemId": 13937
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-3s"
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Troll"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 19312,
+                "rank": 6
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-3s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10947,
+                "rank": 9
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-1.5s"
+            }
+          }
+        }
+      ],
+      "priorityList": [
+        {
+          "action": {
+            "condition": {
+              "not": {
+                "val": {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 15473
+                    }
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 15473
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Dark Sac"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1277328,
+                "rank": 5
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Night Elf"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1259799
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Gnome"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 1259823
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "groupReference": {
+              "groupName": "Cooldowns"
+            }
+          }
+        },
+        {
+          "action": {
+            "autocastOtherCooldowns": {}
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "SWP Refresh"
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 10894,
+                "rank": 8
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "not": {
+                "val": {
+                  "dotIsActive": {
+                    "spellId": {
+                      "spellId": 19280,
+                      "rank": 6
+                    }
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 19280,
+                "rank": 6
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10947,
+                "rank": 9
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 1309636,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "hide": true,
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 15286
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "cmp": {
+                      "op": "OpGt",
+                      "lhs": {
+                        "spellExpectedDpet": {
+                          "spellId": {
+                            "spellId": 19305,
+                            "rank": 7
+                          }
+                        }
+                      },
+                      "rhs": {
+                        "spellExpectedDpet": {
+                          "spellId": {
+                            "spellId": 18807,
+                            "rank": 6
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "cmp": {
+                      "op": "OpGe",
+                      "lhs": {
+                        "spellTimeToReady": {
+                          "spellId": {
+                            "spellId": 10947,
+                            "rank": 9
+                          }
+                        }
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "4s"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 19305,
+                "rank": 7
+              }
+            }
+          }
+        },
+        {
+          "hide": true,
+          "action": {
+            "strictSequence": {
+              "actions": [
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 14751
+                    }
+                  }
+                },
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 19305,
+                      "rank": 7
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "action": {
+            "strictSequence": {
+              "actions": [
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 14751
+                    }
+                  }
+                },
+                {
+                  "castSpell": {
+                    "spellId": {
+                      "spellId": 18807,
+                      "rank": 6
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "action": {
+            "channelSpell": {
+              "spellId": {
+                "spellId": 18807,
+                "rank": 6
+              },
+              "interruptIf": {
+                "or": {
+                  "vals": [
+                    {
+                      "variableRef": {
+                        "name": "MF3"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "groups": [
+        {
+          "name": "Cooldowns",
+          "actions": [
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "itemId": 272438
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "itemId": 13968
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "valueVariables": [
+        {
+          "name": "Dark Sac",
+          "value": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "currentMana": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "2000"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inner Focus Rules",
+          "value": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "spellIsReady": {
+                        "spellId": {
+                          "spellId": 10947,
+                          "rank": 9
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentTime": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "4.5s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SWP Refresh",
+          "value": {
+            "not": {
+              "val": {
+                "dotIsActive": {
+                  "spellId": {
+                    "spellId": 10894,
+                    "rank": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Troll",
+          "value": {
+            "spellIsKnown": {
+              "spellId": {
+                "spellId": 19312,
+                "rank": 6
+              }
+            }
+          }
+        },
+        {
+          "name": "Night Elf",
+          "value": {
+            "and": {
+              "vals": [
+                {
+                  "spellIsKnown": {
+                    "spellId": {
+                      "spellId": 1259799
+                    }
+                  }
+                },
+                {
+                  "and": {
+                    "vals": [
+                      {
+                        "gcdIsReady": {}
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "dotRemainingTime": {
+                              "spellId": {
+                                "spellId": 10894,
+                                "rank": 8
+                              }
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "10s"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "or": {
+                          "vals": [
+                            {
+                              "cmp": {
+                                "op": "OpGe",
+                                "lhs": {
+                                  "dotRemainingTime": {
+                                    "spellId": {
+                                      "spellId": 19280,
+                                      "rank": 6
+                                    }
+                                  }
+                                },
+                                "rhs": {
+                                  "const": {
+                                    "val": "10s"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "cmp": {
+                                "op": "OpGe",
+                                "lhs": {
+                                  "spellTimeToReady": {
+                                    "spellId": {
+                                      "spellId": 19280,
+                                      "rank": 6
+                                    }
+                                  }
+                                },
+                                "rhs": {
+                                  "const": {
+                                    "val": "8s"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gnome",
+          "value": {
+            "and": {
+              "vals": [
+                {
+                  "spellIsKnown": {
+                    "spellId": {
+                      "spellId": 1259823
+                    }
+                  }
+                },
+                {
+                  "and": {
+                    "vals": [
+                      {
+                        "gcdIsReady": {}
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "dotRemainingTime": {
+                              "spellId": {
+                                "spellId": 10894,
+                                "rank": 8
+                              }
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "8s"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "or": {
+                          "vals": [
+                            {
+                              "cmp": {
+                                "op": "OpGe",
+                                "lhs": {
+                                  "dotRemainingTime": {
+                                    "spellId": {
+                                      "spellId": 19280,
+                                      "rank": 6
+                                    }
+                                  }
+                                },
+                                "rhs": {
+                                  "const": {
+                                    "val": "8s"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "cmp": {
+                                "op": "OpGe",
+                                "lhs": {
+                                  "spellTimeToReady": {
+                                    "spellId": {
+                                      "spellId": 19280,
+                                      "rank": 6
+                                    }
+                                  }
+                                },
+                                "rhs": {
+                                  "const": {
+                                    "val": "8s"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "MF3",
+          "value": {
+            "cmp": {
+              "op": "OpEq",
+              "lhs": {
+                "spellChanneledTicks": {
+                  "spellId": {
+                    "spellId": 18807,
+                    "rank": 6
+                  }
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "3"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "MF2",
+          "value": {
+            "cmp": {
+              "op": "OpEq",
+              "lhs": {
+                "spellChanneledTicks": {
+                  "spellId": {
+                    "spellId": 18807,
+                    "rank": 6
+                  }
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "2"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reactionTimeMs": 100,
+    "channelClipDelayMs": 100,
+    "distanceFromTarget": 20
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 2601,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ]
+  }
+}

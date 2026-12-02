@@ -42,8 +42,8 @@ return {
     spec = "shadow",
     name = "Shadow",
     talentTree = "priest",
-    build = "ui/specs/priest/dps/builds/testing.build.json",
-    map = { ["item:272438"] = "use_items" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    siml = "ui/specs/priest/dps/defaults.siml",
+    map = { ["item:272438"] = "use_items", ["item:13937"] = "use_items" }, -- Headmaster's Charge 13937 (the worn staff, cast in the pre-pull at -3; owner L2035), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },
     -- before Mind Flay (a Shadow talent): Smite fills while Mind Blast and the DoTs wait; silent once Mind Flay is known,

@@ -64,7 +64,7 @@ M.SPEC_PIN = {
 
     paladin_retribution_sof = NEW,
 
-    priest_shadow = OLD,
+    priest_shadow = NEW,
 
     priest_smite = OLD,
 
