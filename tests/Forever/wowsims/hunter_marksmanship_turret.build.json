@@ -14,10 +14,10 @@
           "id":252605,
           "enchant":1508
         },{
-          "id":15411,
+          "id":22340,
           "enchant":904
         },{
-          "id":272106
+          "id":18686
         },{
           "id":13340,
           "enchant":7667
@@ -29,19 +29,19 @@
           "enchant":7656
         },{
           "id":15063,
-          "enchant":2564
+          "enchant":8206
         },{
-          "id":22232
+          "id":272397
         },{
           "id":15062,
           "enchant":1508
         },{
           "id":13967,
-          "enchant":1887
+          "enchant":911
         },{
           "id":272408
         },{
-          "id":18500
+          "id":19325
         },{
           "id":13965
         },{
@@ -51,8 +51,8 @@
           "enchant":2646
         },{
         },{
-          "id":13023,
-          "enchant":8720
+          "id":19107,
+          "enchant":664
         }]
     },
     "reactionTimeMaxMs":350,
@@ -77,7 +77,7 @@
       "conjuredId":12662,
       "foodId":250072,
       "resourcePotId":13444,
-      "elixirIds":[13452,250341,9179],
+      "elixirIds":[13452,250341],
       "explosiveId":18588
     },
     "rotation":{
@@ -134,6 +134,65 @@
                 }
               },
               "notes":"Standing for my Auto Shot."
+            }]
+        },{
+          "name":"Track the target",
+          "actions":[{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":1494
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19878
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19879
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19880
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19882
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19883
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19884
+                  }
+                }
+              }
             }]
         }],
       "priorityList":[{
@@ -387,6 +446,17 @@
           "notes":"Start of the fight: get to my spot without losing an Auto Shot."
         }],
       "prepullActions":[{
+          "action":{
+            "groupReference":{
+              "groupName":"Track the target"
+            }
+          },
+          "doAtValue":{
+            "const":{
+              "val":"-24s"
+            }
+          }
+        },{
           "action":{
             "castSpell":{
               "spellId":{

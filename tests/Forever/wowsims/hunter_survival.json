@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -25,7 +24,7 @@
                   "id":15411,
                   "enchant":904
                 },{
-                  "id":272106
+                  "id":272640
                 },{
                   "id":13340,
                   "enchant":7667
@@ -33,34 +32,34 @@
                   "id":252483,
                   "enchant":1891
                 },{
-                  "id":226885,
+                  "id":18375,
                   "enchant":7656
                 },{
-                  "id":272099,
-                  "enchant":2564
+                  "id":15063,
+                  "enchant":8206
                 },{
                   "id":272397
                 },{
-                  "id":18736,
+                  "id":15062,
                   "enchant":1508
                 },{
-                  "id":13967,
-                  "enchant":1887
+                  "id":272496,
+                  "enchant":911
                 },{
                   "id":272408
                 },{
-                  "id":18500
-                },{
-                  "id":13965
+                  "id":19325
                 },{
                   "id":22321
+                },{
+                  "id":13965
                 },{
                   "id":12784,
                   "enchant":2646
                 },{
                 },{
-                  "id":19107,
-                  "enchant":8720
+                  "id":280020,
+                  "enchant":664
                 }]
             },
             "profession1":"Engineering",
@@ -76,12 +75,12 @@
               "extraIds":[10646,10310,12460,12217,8412],
               "foodId":250072,
               "resourcePotId":13444,
-              "elixirIds":[13452,250341,9179],
+              "elixirIds":[13452,250341],
               "mhImbueId":18262
             },
             "reactionTimeMaxMs":350,
             "name":"Survival",
-            "talentsString":"-00530501114-530200230050220151",
+            "talentsString":"-00530501114-500230230050220151",
             "profession2":"Blacksmithing",
             "buffs":{
               "greaterBlessingOfWisdom":2,
@@ -403,6 +402,65 @@
                         }
                       },
                       "notes":"Standing for my Auto Shot."
+                    }]
+                },{
+                  "name":"Track the target",
+                  "actions":[{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":1494
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19878
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19879
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19880
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19882
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19883
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":19884
+                          }
+                        }
+                      }
                     }]
                 }],
               "priorityList":[{
@@ -873,6 +931,17 @@
                   }
                 }],
               "prepullActions":[{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Track the target"
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-24s"
+                    }
+                  }
+                },{
                   "action":{
                     "castSpell":{
                       "spellId":{

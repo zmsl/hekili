@@ -17,7 +17,7 @@
           "id":15411,
           "enchant":904
         },{
-          "id":272106
+          "id":18686
         },{
           "id":13340,
           "enchant":7667
@@ -29,7 +29,7 @@
           "enchant":7656
         },{
           "id":15063,
-          "enchant":2564
+          "enchant":931
         },{
           "id":272397
         },{
@@ -37,37 +37,36 @@
           "enchant":2543
         },{
           "id":226881,
-          "enchant":1887
+          "enchant":911
         },{
           "id":272408
         },{
-          "id":13098
+          "id":19325
         },{
           "id":22321
         },{
-          "id":19289
+          "id":260205
         },{
-          "id":12798,
+          "id":1728,
           "enchant":1900
         },{
           "id":18392,
           "enchant":2564
         },{
           "id":18323,
-          "enchant":8720
+          "enchant":664
         }]
     },
     "reactionTimeMaxMs":350,
     "race":"RaceOrc",
-    "talentsString":"53200005001-005005-5302002300500221",
+    "talentsString":"53200005001-005005-5002302300500221",
     "profession2":"Blacksmithing",
     "hunter":{
       "options":{
         "classOptions":{
-          "petType":"Raptor",
-          "petAttackSpeed":"FasterAttackII",
-          "ammo":"ThoriumHeadedArrow",
           "petUptime":1,
+          "ammo":"ThoriumHeadedArrow",
+          "petType":"Raptor",
           "quiverBonus":"AncientSinewWrappedLamina"
         }
       }
@@ -81,7 +80,7 @@
       "conjuredId":12662,
       "foodId":250072,
       "resourcePotId":13444,
-      "elixirIds":[13452,250341,9179],
+      "elixirIds":[13452,250341],
       "explosiveId":18588
     },
     "rotation":{
@@ -190,6 +189,65 @@
                 }
               },
               "notes":"Standing for my Auto Shot."
+            }]
+        },{
+          "name":"Track the target",
+          "actions":[{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":1494
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19878
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19879
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19880
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19882
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19883
+                  }
+                }
+              }
+            },{
+              "action":{
+                "castSpell":{
+                  "spellId":{
+                    "spellId":19884
+                  }
+                }
+              }
             }]
         }],
       "priorityList":[{
@@ -365,6 +423,17 @@
           }
         }],
       "prepullActions":[{
+          "action":{
+            "groupReference":{
+              "groupName":"Track the target"
+            }
+          },
+          "doAtValue":{
+            "const":{
+              "val":"-24s"
+            }
+          }
+        },{
           "action":{
             "castSpell":{
               "spellId":{
