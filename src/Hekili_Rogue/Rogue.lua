@@ -112,6 +112,16 @@ local function relentless(talent, points, gain, mayGain)
     end
 end
 
+-- Bonescythe Armor (set 524; wowsims a4bb3482df assets/database/db.json) 4-piece Head Rush (28812, sim/rogue/item_sets.go):
+-- a Backstab, Sinister Strike or Hemorrhage crit restores 5 energy. A crit is a chance (owner L1397, CHANCE): the belief's
+-- `now` only may gain it, the sim's `handler` books nothing.
+local BONESCYTHE = { 22476, 22477, 22478, 22479, 22480, 22481, 22482, 22483, 23060 }
+local function headRush(set_bonus, mayGain)
+    if mayGain and set_bonus.bonescythe_4pc > 0 then
+        mayGain(5, "energy")
+    end
+end
+
 -- Improved Expose Armor (14168): the energy curve {-5, -10} by rank (the old rank x 10 priced rank 2 at 5, not 15).
 local IMPROVED_EXPOSE_ARMOR = { [0] = 0, 5, 10 }
 -- Efficient Strikes (13732, Sinister Strike and Hemorrhage): the rank curve {-3, -5}, by rank.
@@ -173,6 +183,8 @@ spec:RegisterResource(Enum.PowerType.Energy, {
 -- max rank }: Forever's tree as wowsims/forever's ui/sim/talents/trees/rogue.json lists it (tools/wowsims/talents.lua
 -- writes it; tests/Forever/talent_trees_spec.lua checks it and the spec detection over it). A key is Classic's where the
 -- talent exists there (code reads `talent.<key>.rank`; Setup is setup_talent), else the snake_case of the node's name.
+spec:RegisterGear("bonescythe", unpack(BONESCYTHE))
+
 spec:RegisterTalents({
     -- Assassination (tree 1)
     improved_gouge = { 1, 13741, 3 },
@@ -590,6 +602,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             removeBuff("cold_blood")
             gain(1, "combo_points")
+            headRush(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -789,6 +802,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             applyDebuff("target", "hemorrhage")
             gain(1, "combo_points")
+            headRush(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -976,6 +990,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             removeBuff("cold_blood")
             gain(1, "combo_points")
+            headRush(set_bonus, mayGain)
         end,
 
         handler = function()

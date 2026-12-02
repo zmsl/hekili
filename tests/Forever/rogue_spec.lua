@@ -301,6 +301,38 @@ describe("Forever Rogue", function()
         end
     end)
 
+    -- Bonescythe Armor 4-piece (set 524, 28812 Head Rush; wowsims a4bb3482df sim/rogue/item_sets.go): a Backstab, Sinister
+    -- Strike or Hemorrhage crit restores 5 energy. A crit is a chance, so the belief's `now` only may gain it (owner L1397,
+    -- CHANCE) and the sim's `handler` books nothing.
+    it("lets Bonescythe's 4-piece crit energy be a chance gain on Backstab, Sinister Strike and Hemorrhage", function()
+        for _, key in ipairs({ "backstab", "sinister_strike", "hemorrhage" }) do
+            for _, pieces in ipairs({ 0, 4 }) do
+                for _, field in ipairs({ "now", "handler" }) do
+                    local env = ld.env(w)
+                    env.talent = rank(0)
+                    env.may = {}
+                    if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                        function env.mayGain(n, resource)
+                            table.insert(env.may, { n, resource })
+                        end
+                    end
+                    env.set_bonus = setmetatable({}, {
+                        __index = function(_, k)
+                            return k == "bonescythe_4pc" and (pieces >= 4 and 1 or 0) or 0
+                        end,
+                    })
+                    ld.run(w.abilities[key][field], env)
+                    local at = key .. " " .. field .. " " .. pieces
+                    assert.are.same({ { 1, "combo_points" } }, env.gained, at)
+                    local want = (field == "now" and pieces >= 4) and { { 5, "energy" } } or {}
+                    assert.are.same(want, env.may, at)
+                end
+            end
+        end
+        -- the set's nine pieces (wowsims a4bb3482df assets/database/db.json, setId 524)
+        assert.are.same({ { "bonescythe", 22476, 22477, 22478, 22479, 22480, 22481, 22482, 22483, 23060 } }, w.gear)
+    end)
+
     it("applies Elusiveness, Endurance and Camouflage to the cooldowns they name", function()
         local function cd(key, k, n)
             local env = ld.env(w)
