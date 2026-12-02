@@ -280,11 +280,11 @@ local PACKS = {
         weapon = { 180, 260, 3.8 }, -- prebis_weave's Arcanite Reaper (wowsims db: 3.8 s)
         aspect = "aspect_of_the_hawk", -- the pack's (its precombat Aspect of the Hawk)
         talents = { [440529] = 2 }, -- the export's Resourcefulness 2/2 (hunter_survival.json)
-        -- its log (Pre-BiS weave gear, ab0f00e4fc: +elixir 9179, 3975 mana, was 3555): 1.200 a tick casting (mp5 part 12.00
-        -- a second), 2.950 outside (spirit part 29.50 - 12.00 = 17.50), 2.075 casting under Resourcefulness (12.00 + 0.5 x
-        -- 17.50 = 20.75)
-        fsr = { 17.5, 12, auras = { [RESOURCEFULNESS] = { share = 0.5 } } },
-        max = 3975,
+        -- its log (Pre-BiS weave gear, a4bb3482df: 3465 mana, was 3975 at ab0f00e4fc): 1.200 a tick casting (mp5 part 12.00
+        -- a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75), 2.038 casting under Resourcefulness (12.00 + 0.5 x
+        -- 16.75 = 20.375; ab0f00e4fc: 2.950 outside, 2.075)
+        fsr = { 16.75, 12, auras = { [RESOURCEFULNESS] = { share = 0.5 } } },
+        max = 3465,
         uptime = { "hunters_mark" },
     },
 }
@@ -313,10 +313,10 @@ local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
     end
     return out
 end
--- The turret builds' logs (one gear set, 3750 mana, ab0f00e4fc: was 3330 and 12.40 mp5): 1.540 a tick casting with no
--- share (mp5 part 15.40 a second), 3.290 outside (spirit part 32.90 - 15.40 = 17.50), 2.415 casting under a 50% share
--- (15.40 + 0.5 x 17.50 = 24.15).
-local TURRET_FSR = { 17.5, 15.4 }
+-- The turret builds' logs (one gear set, 3765 mana at a4bb3482df, was 3750 at ab0f00e4fc and 3330 before): 1.500 a tick
+-- casting with no share (mp5 part 15.00 a second), 3.250 outside (spirit part 32.50 - 15.00 = 17.50), 2.375 casting under a
+-- 50% share (15.00 + 0.5 x 17.50 = 23.75).
+local TURRET_FSR = { 17.5, 15.0 }
 local function turret(pack, spec, extra, fsr, uptime)
     local kit = {
         "auto_shot",
@@ -339,7 +339,7 @@ local function turret(pack, spec, extra, fsr, uptime)
         aspect = "aspect_of_the_hawk",
         talents = header(spec),
         fsr = fsr,
-        max = 3750,
+        max = 3765,
         uptime = uptime or { "serpent_sting", "hunters_mark" },
     }
 end
@@ -388,10 +388,10 @@ PACKS.SurvivalMelee = {
     offhand = { 49, 92, 1.3 }, -- its Distracting Dagger (1.3 s; the amounts are the old Bonescraper's)
     aspect = "aspect_of_the_beast",
     talents = header("hunter_survival_melee"),
-    -- no Resourcefulness in this build; its log (Pre-BiS melee gear, ab0f00e4fc, 3915 mana, was 3270): 1.200 a tick casting
+    -- no Resourcefulness in this build; its log (Pre-BiS melee gear, a4bb3482df, 3690 mana, was 3915 at ab0f00e4fc): 1.200 a tick casting
     -- (12.00 a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75)
     fsr = { 16.75, 12 },
-    max = 3915,
+    max = 3690,
     uptime = { "hunters_mark" },
 }
 -- Survival Melee's live bars only, at the weave's range with a ranged weapon (R63, as SurvivalRanged): in melee at
