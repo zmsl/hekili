@@ -34,12 +34,6 @@ describe("priority labels (headless Arms)", function()
         assert.are.equal("Arms", Registry.PackLabel("Arms")) -- retired (spec:RetirePacks): not registered
     end)
 
-    it("resolves a label's spell token to the client's plain name", function()
-        local name = H.env.C_Spell.GetSpellInfo(12294).name
-        rawset(labels, ww.PACK, "Waffen {spell:12294} (wowsims.com)")
-        assert.are.equal("Waffen " .. name .. " (wowsims.com)", Registry.PackLabel(ww.PACK))
-    end)
-
     it("labels the priority in the spec page's dropdown, the pack tree and the share list; keys stay names", function()
         rawset(labels, ww.PACK, "Waffen (wowsims.com)")
         hk:RefreshOptions()

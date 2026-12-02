@@ -30,11 +30,10 @@ function Registry.Kit() return class.kit or nil end
 --- The name priority `name` shows as (localization spec §5b): a built-in one's (`class.packs`) label from its pack's
 --- string table (ns.PackAddon, the class pack Engine/Content.lua loaded; silent, so an untranslated label is the name),
 --- any other (the player's own, imported or retired) the name itself. The name stays the key wherever it is stored or
---- typed (the profile, `/hekili priority`, import strings). A label may name a spell by its `{spell:id}` token (the
---- client's name, never typed): resolved plain here, as some callers print it to chat.
+--- typed (the profile, `/hekili priority`, import strings).
 function Registry.PackLabel(name)
     local L = class.packs[name] and ns.PackAddon and LibStub("AceLocale-3.0"):GetLocale(ns.PackAddon, true)
-    return L and L[name] and (Hekili:ResolveTokens(L[name], "plain")) or name
+    return L and L[name] or name
 end
 
 --- A pack payload's `spec` (a share key "WARRIOR:arms", a legacy pseudo-spec id or an id) as this session's spec id.
