@@ -103,7 +103,7 @@ spec:RegisterSetting("assigned_curse", "elements", {
 
 ## Reading a setting
 
-Every setting's tooltip on the specialization's page ends with a dim line `In APL: settings.<key>`, the text a priority line reads it by; the Potion has it too (`settings.potion`, nil until a potion is chosen). The page's Priority and Disable controls have none: they are the specialization's own options, not settings a priority line is written against.
+Every setting's tooltip on the specialization's page ends with a dim line `In APL: settings.<key>`, the text a priority line reads it by; the Potion has it too (`settings.potion`: nil while unset, the string `"default"` once Default is picked from another potion; the drop-down does nothing when the entry it already shows is picked again). The page's Priority and Disable controls have none: they are the specialization's own options, not settings a priority line is written against.
 
 A priority line reads `settings.<key>`. A toggle reads as true or false, a number as the number, and a choice as its candidate key, compared with a quoted string. From the Warlock's generated priorities, shortened:
 

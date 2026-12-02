@@ -193,6 +193,10 @@ class German(unittest.TestCase):
             "danach {spell:2} aus der so gewonnenen {spell:1}.",
             "Kein neues {spell:1}, sobald",
             "Wechselt in die {spell:1}.",
+            "statt neuem {spell:1}",
+            "wegen neuem {spell:1}",
+            "seit neuem {spell:1}",
+            "bis neuem {spell:1}",
         ):
             self.assertTrue(locales.german_problems(text), text)
 

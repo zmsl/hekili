@@ -1,7 +1,7 @@
 -- tests/Forever/settings_apl_line_spec.lua (lane SET-S, owner 11-30): a spec setting's tooltip ends with a dim line
--- "In APL: settings.<key>" (the code a priority reads it by); the header's Priority and Disable have none. Decided by the real resolver, including the spec's profile table (state.settings.spec): every field
--- of every supported spec's page has the line and `settings.<key>` reads its stored value, except the header's Priority
--- and Disable controls (HEADER).
+-- "In APL: settings.<key>" (the code a priority reads it by); the header's Priority and Disable have none. Decided by the
+-- real resolver, including the spec's profile table (state.settings.spec): every field of every supported spec's page has
+-- the line and `settings.<key>` reads its stored value, except the header's Priority and Disable controls (HEADER).
 local headless = require("Game.harness.headless")
 local addons = require("helpers.addons")
 
@@ -85,12 +85,14 @@ describe("the APL line of a setting's tooltip", function()
                                 shown = shown + 1
                                 if f.key == "potion" then
                                     -- the page shows "default" while none is chosen; the profile then holds nil, which
-                                    -- a priority reads as nil and the item falls back to the spec's own (Consumables.lua)
+                                    -- a priority reads as nil and the item falls back to the spec's own (Consumables.lua).
+                                    -- Picking Default after another potion stores the string "default"; the drop-down never
+                                    -- calls the setter on the entry it already shows (AceGUI Dropdown: an unchecking click)
                                     assert.is_nil(read(H, t.id, f.key), where)
                                     local pick = "potion_key" -- any key: the page writes the profile, the resolver reads it
                                     store.set("potion", pick)
                                     assert.are.equal(pick, read(H, t.id, f.key), where)
-                                    store.set("potion", f.value)
+                                    store.set("potion", nil) -- back to unset, as it was read above
                                 else
                                     assert.are.equal(f.value, read(H, t.id, f.key), where) -- reachable, the stored value
                                 end

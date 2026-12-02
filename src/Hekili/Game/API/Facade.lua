@@ -1176,7 +1176,7 @@ kept("UnitCastingInfo", "hybrid", function(unit, ...)
     if not rec then
         return nil
     end
-    -- trailing, after the client's castBarID: whether the end is the guess while the library's watch primes
+    -- 11th: the client's delayTimeMs slot on Forever; here the priming flag (a boolean, not a delay): the end is the guess while the library's watch primes
     return "Casting",
         "",
         CAST_ICON,
