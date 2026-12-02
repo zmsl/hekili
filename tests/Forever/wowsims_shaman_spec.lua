@@ -135,8 +135,11 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- tools/wowsims/apl.lua: use_off_gcd=1 is the documented deviation from wowsims's GCD wait); off the GCD per the
     -- wowsims pin ab0f00e4fc (shaman_elemental.log 80: `GCD = 0s`; Items.lua's `gcd = "off"` from the pin's db.json); no
     -- live capture yet (L1973). Decisions, agreement and flicker unchanged.
+    -- 0.97 -> 0.99 re-pin ab0f00e4fc -> a4bb3482df (lane rp-sha): 0.990 (103), was 0.980 (98); the new defaults.siml list
+    -- (recast_totems group, cooldowns and Chain Lightning on 2+ targets, Water Shield gone) and the Headmaster's Charge
+    -- prepull use; one miss [lightning_bolt -> searing_totem 1, gap BL]; the single-target log runs no 2+ branch
     it(ELE .. " follows wowsims's casts", function()
-        ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.97, ELE_REPLAY)
+        ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.99, ELE_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims runs its mana out (its log of 6295 sits under
     -- 330 at 100-107 s), so the priority waits for mana. 5.0 -> 5.0 at the re-pin e2842f0a78 (5650 mana) and at

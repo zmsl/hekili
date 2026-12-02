@@ -60,13 +60,14 @@ return {
     -- trinket; the list's variables inlined (Fire Nova above Elemental Mastery; Chain Lightning only at mana.pct_lo >
     -- 40 without Elemental Mastery up, no multi-target branch; Earth Shock on Revelation at any target count).
     -- Elemental Focus also rolls once per Lightning Overload launch (sim/shaman/talents_elemental.go): the world does.
-    build = "ui/specs/shaman/elemental/builds/default.build.json",
+    siml = "ui/specs/shaman/elemental/defaults.siml",
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
     map = {
         OtherActionResourcePotion = "major_mana_potion",
         ["item:272438"] = "use_items",
         ["item:13968"] = "use_items",
+        ["item:13937"] = "use_items",
     },
     -- by role (docs/dev/wowsims-packs.md): Flame Shock upkeep, Earth Shock on Revelation; Chain Lightning, Lightning
     -- Bolt and the AoE lines rotational; the totems none (the user, 2026-10-21)
