@@ -930,9 +930,10 @@ M.FLICKER = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 92,
-        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
-    }, -- 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
+        heldReady = 107,
+        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+    }, -- heldReady 92 -> 107 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3975 -> 3465 and regen
+    -- 17.5 -> 16.75 spirit part from the new log (A/B: the old world on the new log reads exactly 92). 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661), first measured (R6; seeds 1-20 / 21-40 / 41-60, steady
     -- icons on): flicker 0 / 0 / 0 each (Survival Melee's oracle 0.02 / 0.03 / 0.02, the others' 0), retracted 0,
     -- readyShort 0; heldReady the Hunter rows' cost-crossing class (the floor a few units under the truth, gap BT),
@@ -983,9 +984,10 @@ M.FLICKER = {
         loOver = 272,
         flicker = 0,
         retracted = 0,
-        heldReady = 234,
-        cause = { loOver = "untraced", heldReady = "L1814" },
-    }, -- heldReady 125 / 128 / 118; after L667 121 / 111 / 127
+        heldReady = 259,
+        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+    }, -- heldReady 234 -> 259 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3750 -> 3765 and
+    -- casting regen 15.4 -> 15.0 mp5 part from the new log (A/B: the old world on the new log reads exactly 234). 125 / 128 / 118; after L667 121 / 111 / 127
     -- Marksmanship Turret, 0.8.5 close (ledger L1132, measured on integ/0.8.5-w2 fa22dc2ad; seeds 1-20 / 21-40 / 41-60
     -- heldReady 132 / 115 / 108, flicker 0 / 0 / 0, retracted 0 / 0 / 0, readyShort 0 / 0 / 0): heldReady 118 -> 132
     -- (the worst set). Cause harness: ladder-usable-085 cc02f47e5's between-fight rest window (fights start at the true
@@ -1051,7 +1053,7 @@ M.FLICKER = {
     -- the poll's; fights 26-40 re-time (per fight -2 to +5)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 295
     -- -> 273; held 272 on forever: untraced (stage 1, already at e59706ac9)
-    ["Survival Melee"] = { flicker = 0, retracted = 0, heldReady = 273, cause = { heldReady = "untraced" } }, -- heldReady 166 / 183 / 177; after L667 173 / 169 / 174
+    ["Survival Melee"] = { flicker = 0, retracted = 0, heldReady = 285, cause = { heldReady = "rp-small@d69c3586d" } }, -- 273 -> 285 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3915 -> 3690 from the new log (A/B: the old world reads exactly 273); -- heldReady 166 / 183 / 177; after L667 173 / 169 / 174
     -- 0.1 -> 0.9 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.47 / 0.88 / 0.77, was 0.04 / 0 / 0.02; oracle 0.66 / 1.23 / 1.01):
     -- wowsims's logged regen (Ret 8.25/s casting) runs the world at an empty mana pool; the oracle's flicker rose too; our
     -- extra disagreement is gap AB (lo = 0 at an empty pool vs truth ~16: Judgement vs Holy Strike); controller ruling
