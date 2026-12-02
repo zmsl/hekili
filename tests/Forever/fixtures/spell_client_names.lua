@@ -275,6 +275,14 @@ return {
         itIT = "Desperate Prayer",
         zhCN = "绝望祷言",
     },
+    [14079] = {
+        enUS = "Improved Ambush",
+        deDE = "Verbesserter Hinterhalt",
+        esES = "Emboscada mejorada",
+        frFR = "Embuscade améliorée",
+        itIT = "Improved Ambush",
+        zhCN = "强化伏击",
+    },
     [19263] = {
         enUS = "Deterrence",
         deDE = "Abschreckung",
