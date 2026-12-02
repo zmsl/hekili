@@ -197,6 +197,16 @@ describe("the settings store at the boot", function()
         })
     end)
 
+    it("keeps an old profile's saved Stance Dance false as chosen under the new default true", function()
+        local saved = {
+            profiles = { Default = { specs = { [100011] = { settings = { wowsims_stance_dance = false } } } } },
+        }
+        local H, id = boot(saved)
+        local sp = H.Hekili.DB.profile.specs[id]
+        assert.is_false(sp.packSettings["warrior-arms-wowsims"].wowsims_stance_dance)
+        assert.is_false(H.Hekili.State.settings.wowsims_stance_dance)
+    end)
+
     it("follows a profile switch", function()
         local H, id = boot()
         local hk = H.Hekili
