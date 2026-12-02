@@ -92,7 +92,13 @@ end)
 describe("wowsims replay ranks on the pinned logs", function()
     -- every checked-in log is on the OLD pin (ab0f), which casts the book's top ranks: trimming moves no world
     for token, specs in pairs({
-        WARLOCK = { "warlock_affliction", "warlock_sm_ruin", "warlock_demonology", "warlock_shadow_brand", "warlock_destruction" },
+        WARLOCK = {
+            "warlock_affliction",
+            "warlock_sm_ruin",
+            "warlock_demonology",
+            "warlock_shadow_brand",
+            "warlock_destruction",
+        },
         WARRIOR = { "warrior_arms", "warrior_fury", "warrior_protection" },
     }) do
         for _, spec in ipairs(specs) do
