@@ -596,12 +596,21 @@ M.FLICKER = {
     -- fact's undo (L1832) is a counted fact, so a dodged builder shows again at once (L1768): Rake, Shred (our press),
     -- Rake one poll later; base held Shred a second poll. The ledger books the dodge at the press poll, so the return
     -- has no ledger fact (6 flips: seeds 2, 4, 11, 13, 15, 17); now dips 0.60 -> 0.56
+    -- re-pin a4bb3482df (RP-DRU part 4; seeds 1-20, one machine, A/B: base dc2a26f82 14 / 296, the flip dc388431f 8 /
+    -- 312, the 4b settings b1f74bce3 identical, the 4c world 5efff2b80 30 / 324, the regen-step fix 0aa440612 30 / 323,
+    -- the reading; loOver / heldReady): heldReady 296 -> 323 (the a4bb list, then the world's pool 3349 and its
+    -- regen); loOver 14 -> 30, all seed 10: two Rip presses (46.6, 154.2) the energy belief books at about 4 against
+    -- the world's 30 (lo 26.3 over a truth 3 for 13 polls), the 4c world re-timing seed 10 into it; untraced below that
     ["Feral"] = {
-        loOver = 14,
+        loOver = 30,
         flicker = 0.13,
         retracted = 0,
-        heldReady = 296,
-        cause = { loOver = "untraced", flicker = "L1832 + L1768", heldReady = "L1814" },
+        heldReady = 323,
+        cause = {
+            loOver = "rp-dru@5efff2b80", -- the a4bb world re-times seed 10 into a short-booked Rip (above)
+            flicker = "L1832 + L1768",
+            heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the a4bb list, then its world's pool
+        },
     }, -- 0.56 / 0.89 / 0.56, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 133 / 125 / 136):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -626,6 +635,10 @@ M.FLICKER = {
     -- loOver 107 (L1504 gate, baseline 2026-11-20, 1b824d9fc: 0 / 0 / 107): untraced -> per-cell follow-up lane
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 189
     -- -> 183, loOver 107 -> 0
+    -- re-pin a4bb3482df (RP-DRU part 4; seeds 1-20, one machine, A/B: base dc2a26f82 0 / 183, the flip f6c8e9f23 0 /
+    -- 178, the 4c world 5efff2b80 597 / 51, the regen-step fix 0aa440612 0 / 51, the reading; loOver / heldReady): the
+    -- world's 6409 pool and a4bb regen put seeds 2-3's never-read mana point 1.06 over the truth at each window end (the
+    -- belief's continuous regen against the server step), fixed in the belief (Resources.lua edges); floors kept
     ["Balance"] = { loOver = 0, flicker = 0, retracted = 0, heldReady = 183, cause = { heldReady = "L1814" } }, -- 0.03 / 0.05 / 0.07, 0
     -- none -> floored (gap CH, 2026-10-31, measured on d7b972d76 at seeds 1-20 / 21-40 / 41-60; oracle flicker 0.30 /
     -- 0.37 / 0.21): the swing-paid rage class (a forecast swing's gain shows Lacerate or Primal Bite ready; retracted
@@ -715,13 +728,23 @@ M.FLICKER = {
     -- (the pre-existing spend class). heldReady 443 -> 488: base's floor sat over the truth at cost crossings, so a press
     -- went at the crossing; the honest floor waits out the usability lag (not the factor: factor-1 run 484; inferred).
     -- loOver's cause field stays untraced: the 12 left are seed 8's spend class (L1504 rule, L1988), not this lane's
+    -- re-pin a4bb3482df (RP-DRU part 4; seeds 1-20, one machine, A/B: base dc2a26f82 12 / 488 / 0.26, the flip
+    -- dc388431f 157 / 263 / 0.05, the 4b settings b1f74bce3 identical, the 4c world 5efff2b80 (Hybrid talents, no Blood
+    -- Frenzy) 167 / 262 / 0.04, the regen-step fix 0aa440612 identical, the reading; loOver / heldReady / flicker):
+    -- loOver 12 -> 167, traced shape: the pull's rage (seeds 4, 5, 8, 11, 14, 15, 17, 19, 20: lo 1-9.99 over a truth
+    -- 0 from t 3.0, the belief carrying the last fight's rage over the gap, the top at a short answer's 9.99) and the
+    -- first Primal Bite's 1.25 after it; untraced below that. heldReady and flicker read under their floors (kept)
     ["Guardian"] = {
-        loOver = 12,
+        loOver = 167,
         flicker = 0.27,
         retracted = 0,
         readyShort = 0,
         heldReady = 488,
-        cause = { loOver = "untraced", flicker = "untraced", heldReady = "L1992" },
+        cause = {
+            loOver = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the pull's carried rage (above)
+            flicker = "untraced",
+            heldReady = "L1992",
+        },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
     -- 41-60 flicker 0.00 / 0.00 / 0.00, retracted 0.00 / 0.00 / 0.00, readyShort 0 / 0 / 0, heldReady 159 / 156 / 150):
