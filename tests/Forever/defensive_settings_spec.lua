@@ -232,6 +232,12 @@ describe("the healing potion", function()
         assert.are.same({ false, true }, usable(MAX - 1600))
         assert.are.same({ false, false }, usable(MAX - 1599))
         assert.are.same({ true, true }, usable(MAX - 2350))
+        -- in combat mana and its regen read secret: the belief answers, a plain verdict and no error
+        H.ctl.combat, H.ctl.regen[0] = true, nil
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local got = usable(require("Game.State.helpers.fake_api").SECRET)
+        assert.are.same({ "boolean", "boolean" }, { type(got[1]), type(got[2]) })
+        assert.are.same({}, H.errors)
     end)
 end)
 
