@@ -77,9 +77,16 @@ local MUTILATE_HANDS = { procs = { ["1241584:14"] = true, ["1241584:15"] = true 
 -- Armor Energize (27788, +20 energy, 0.8 PPM since #1086) fires in the new logs (Assassination 0 -> 2, Combat 0 -> 1, Subtlety 0 -> 5). The
 -- proc is a random resource source and is not modelled (owner L1396/L1397); energy is secret in combat, so the belief sees each gain at the
 -- next read. Live idle bars unchanged (L10/40/60 all under 6 s).
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG; the shared APL rework: Ambush after Vanish with Improved Ambush, the 3-4 point
+-- finishers with Mutilate, Preparation's waits): replay floors Assassination 0.99 (0.990 of 101), Combat 0.97 -> 0.98 (0.982 of
+-- 109), Subtlety 0.99 (0.990 of 100). One miss each: Assassination mutilate -> slice_and_dice, Combat shank -> garrote and
+-- sinister_strike -> slice_and_dice, Subtlety ghostly_strike -> hemorrhage. Subtlety's flicker 0.00 -> 0.33/min is one poll:
+-- log 12.80, Hemorrhage for one poll between Death Mark polls; Death Mark's cooldown (cast 3.00, 10 s) and Shank's GCD (12.00,
+-- 1 s) both end at 13.00, where wowsims casts Death Mark (a tie of a cooldown end with the GCD end; the sub-poll order is not
+-- traced further). Live idle L10/40/60: Assassination 3.6/5.0/5.2, Combat 3.6/3.0/3.0, Subtlety 3.6/5.0/3.8 s.
 local PACKS = {
     { "Assassination (wowsims.com)", "rogue_assassination", W.Assassination, 0.99, 5.2, MUTILATE_HANDS },
-    { "Combat (wowsims.com)", "rogue_combat", W.Combat, 0.97, 3.0 },
+    { "Combat (wowsims.com)", "rogue_combat", W.Combat, 0.98, 3.0 },
     { "Subtlety (wowsims.com)", "rogue_subtlety", W.Subtlety, 0.99, 3.6 },
 }
 

@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -137,12 +136,76 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "variableRef":{
-                              "name":"Use Vanish for Damage"
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Use Ambush Opener"
+                            "or":{
+                              "vals":[{
+                                  "and":{
+                                    "vals":[{
+                                        "variableRef":{
+                                          "name":"Start In Stealth"
+                                        }
+                                      },{
+                                        "variableRef":{
+                                          "name":"Use Ambush Opener"
+                                        }
+                                      },{
+                                        "cmp":{
+                                          "op":"OpEq",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"0s"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "currentTime":{
+                                            }
+                                          }
+                                        }
+                                      }]
+                                  }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "variableRef":{
+                                          "name":"Use Vanish for Damage"
+                                        }
+                                      },{
+                                        "variableRef":{
+                                          "name":"Use Ambush when Vanishing"
+                                        }
+                                      },{
+                                        "or":{
+                                          "vals":[{
+                                              "not":{
+                                                "val":{
+                                                  "talentIsKnown":{
+                                                    "talentId":{
+                                                      "spellId":14278,
+                                                      "rank":1
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },{
+                                              "cmp":{
+                                                "op":"OpGt",
+                                                "rhs":{
+                                                  "const":{
+                                                    "val":"7s"
+                                                  }
+                                                },
+                                                "lhs":{
+                                                  "dotRemainingTime":{
+                                                    "spellId":{
+                                                      "spellId":11290
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }]
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           },{
                             "variableRef":{
@@ -162,16 +225,32 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "not":{
-                              "val":{
-                                "variableRef":{
-                                  "name":"Use Ambush Opener"
-                                }
-                              }
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Use Vanish for Damage"
+                            "or":{
+                              "vals":[{
+                                  "not":{
+                                    "val":{
+                                      "variableRef":{
+                                        "name":"Use Ambush Opener"
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "variableRef":{
+                                          "name":"Use Vanish for Damage"
+                                        }
+                                      },{
+                                        "not":{
+                                          "val":{
+                                            "variableRef":{
+                                              "name":"Use Ambush when Vanishing"
+                                            }
+                                          }
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           },{
                             "variableRef":{
@@ -199,130 +278,14 @@
                 },{
                   "action":{
                     "condition":{
-                      "and":{
+                      "or":{
                         "vals":[{
-                            "not":{
-                              "val":{
-                                "dotIsActive":{
-                                  "spellId":{
-                                    "spellId":11290
-                                  }
-                                }
-                              }
-                            }
-                          },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "spellCurrentCost":{
-                                  "spellId":{
-                                    "spellId":11290
-                                  }
-                                }
-                              },
-                              "lhs":{
-                                "currentEnergy":{
-                                }
-                              }
-                            }
-                          },{
-                            "not":{
-                              "val":{
-                                "variableRef":{
-                                  "name":"Use Ambush Opener"
-                                }
-                              }
+                            "variableRef":{
+                              "name":"Vanish - Garrote"
                             }
                           },{
                             "variableRef":{
-                              "name":"Use Vanish for Damage"
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Current Points less than 5"
-                            }
-                          },{
-                            "not":{
-                              "val":{
-                                "variableRef":{
-                                  "name":"SnD Fall Imminent"
-                                }
-                              }
-                            }
-                          },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"1s"
-                                }
-                              },
-                              "lhs":{
-                                "currentTime":{
-                                }
-                              }
-                            }
-                          }]
-                      }
-                    },
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":1857,
-                        "rank":2
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "condition":{
-                      "and":{
-                        "vals":[{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "spellCurrentCost":{
-                                  "spellId":{
-                                    "spellId":11269
-                                  }
-                                }
-                              },
-                              "lhs":{
-                                "currentEnergy":{
-                                }
-                              }
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Use Ambush Opener"
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Use Vanish for Damage"
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Current Points less than 5"
-                            }
-                          },{
-                            "not":{
-                              "val":{
-                                "variableRef":{
-                                  "name":"SnD Fall Imminent"
-                                }
-                              }
-                            }
-                          },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"1s"
-                                }
-                              },
-                              "lhs":{
-                                "currentTime":{
-                                }
-                              }
+                              "name":"Vanish - Ambush"
                             }
                           }]
                       }
@@ -346,6 +309,59 @@
                                     "spellId":1857,
                                     "rank":2
                                   }
+                                }
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "spellIsReady":{
+                                  "spellId":{
+                                    "spellId":14278
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "spellIsReady":{
+                                  "spellId":{
+                                    "spellId":14183
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "spellIsReady":{
+                                  "spellId":{
+                                    "spellId":14177
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "spellIsReady":{
+                                  "spellId":{
+                                    "spellId":13877
+                                  }
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"85"
+                                }
+                              },
+                              "lhs":{
+                                "currentEnergy":{
                                 }
                               }
                             }
@@ -1052,17 +1068,45 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "cmp":{
-                              "op":"OpEq",
-                              "rhs":{
-                                "const":{
-                                  "val":"5"
-                                }
-                              },
-                              "lhs":{
-                                "currentComboPoints":{
-                                }
-                              }
+                            "or":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpEq",
+                                    "rhs":{
+                                      "const":{
+                                        "val":"5"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "currentComboPoints":{
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "talentIsKnown":{
+                                          "talentId":{
+                                            "spellId":399956,
+                                            "rank":1
+                                          }
+                                        }
+                                      },{
+                                        "cmp":{
+                                          "op":"OpGe",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"4"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "currentComboPoints":{
+                                            }
+                                          }
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           },{
                             "not":{
@@ -1138,7 +1182,7 @@
                                   "and":{
                                     "vals":[{
                                         "cmp":{
-                                          "op":"OpEq",
+                                          "op":"OpGe",
                                           "rhs":{
                                             "const":{
                                               "val":"4"
@@ -1150,19 +1194,8 @@
                                           }
                                         }
                                       },{
-                                        "or":{
-                                          "vals":[{
-                                              "spellIsKnown":{
-                                                "spellId":{
-                                                  "spellId":1241584,
-                                                  "rank":3
-                                                }
-                                              }
-                                            },{
-                                              "variableRef":{
-                                                "name":"Use Backstab"
-                                              }
-                                            }]
+                                        "variableRef":{
+                                          "name":"Use Backstab"
                                         }
                                       }]
                                   }
@@ -1182,8 +1215,19 @@
                                           }
                                         }
                                       },{
-                                        "variableRef":{
-                                          "name":"Fight About to End"
+                                        "or":{
+                                          "vals":[{
+                                              "spellIsKnown":{
+                                                "spellId":{
+                                                  "spellId":1241584,
+                                                  "rank":3
+                                                }
+                                              }
+                                            },{
+                                              "variableRef":{
+                                                "name":"Fight About to End"
+                                              }
+                                            }]
                                         }
                                       }]
                                   }
@@ -1239,6 +1283,14 @@
                                   }
                                 }]
                             }
+                          },{
+                            "not":{
+                              "val":{
+                                "variableRef":{
+                                  "name":"SnD Fall Imminent"
+                                }
+                              }
+                            }
                           }]
                       }
                     },
@@ -1272,20 +1324,65 @@
                                 }]
                             }
                           },{
-                            "cmp":{
-                              "op":"OpLe",
-                              "rhs":{
-                                "const":{
-                                  "val":"4s"
-                                }
-                              },
-                              "lhs":{
-                                "dotRemainingTime":{
-                                  "spellId":{
-                                    "spellId":11290
+                            "or":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpLe",
+                                    "rhs":{
+                                      "const":{
+                                        "val":"4s"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "dotRemainingTime":{
+                                        "spellId":{
+                                          "spellId":11290,
+                                          "rank":6
+                                        }
+                                      }
+                                    }
                                   }
-                                }
-                              }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "cmp":{
+                                          "op":"OpGe",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"21s"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "dotRemainingTime":{
+                                              "spellId":{
+                                                "spellId":11290,
+                                                "rank":6
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },{
+                                        "cmp":{
+                                          "op":"OpGe",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"2s"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "auraRemainingTime":{
+                                              "sourceUnit":{
+                                                "type":"CurrentTarget"
+                                              },
+                                              "auraId":{
+                                                "spellId":16511
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           }]
                       }
@@ -1613,20 +1710,8 @@
                           },{
                             "or":{
                               "vals":[{
-                                  "cmp":{
-                                    "op":"OpGe",
-                                    "rhs":{
-                                      "const":{
-                                        "val":"8s"
-                                      }
-                                    },
-                                    "lhs":{
-                                      "dotRemainingTime":{
-                                        "spellId":{
-                                          "spellId":11290
-                                        }
-                                      }
-                                    }
+                                  "variableRef":{
+                                    "name":"Hemo+Ghostly - Check for Timers"
                                   }
                                 },{
                                   "not":{
@@ -1819,6 +1904,13 @@
                   }
                 }],
               "valueVariables":[{
+                  "name":"Use Backstab",
+                  "value":{
+                    "const":{
+                      "val":"false"
+                    }
+                  }
+                },{
                   "name":"Start In Stealth",
                   "value":{
                     "const":{
@@ -1826,7 +1918,7 @@
                     }
                   }
                 },{
-                  "name":"Use Backstab",
+                  "name":"Use Ambush Opener",
                   "value":{
                     "const":{
                       "val":"false"
@@ -1847,10 +1939,21 @@
                     }
                   }
                 },{
-                  "name":"Use Ambush Opener",
+                  "name":"Use Ambush when Vanishing",
                   "value":{
-                    "const":{
-                      "val":"false"
+                    "and":{
+                      "vals":[{
+                          "const":{
+                            "val":"true"
+                          }
+                        },{
+                          "talentIsKnown":{
+                            "talentId":{
+                              "spellId":14079,
+                              "rank":1
+                            }
+                          }
+                        }]
                     }
                   }
                 },{
@@ -2265,6 +2368,334 @@
                         "spellId":14082,
                         "rank":2
                       }
+                    }
+                  }
+                },{
+                  "name":"Ghostly - Use for Ambush",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "spellTimeToReady":{
+                                "spellId":{
+                                  "spellId":14278
+                                }
+                              }
+                            },
+                            "lhs":{
+                              "dotRemainingTime":{
+                                "spellId":{
+                                  "spellId":11290,
+                                  "rank":6
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "spellCurrentCost":{
+                                "spellId":{
+                                  "spellId":11269,
+                                  "rank":6
+                                }
+                              }
+                            },
+                            "lhs":{
+                              "currentEnergy":{
+                              }
+                            }
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"Use Ambush Opener"
+                              }
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Use Vanish for Damage"
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpLe",
+                            "rhs":{
+                              "const":{
+                                "val":"3"
+                              }
+                            },
+                            "lhs":{
+                              "currentComboPoints":{
+                              }
+                            }
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"SnD Fall Imminent"
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"1s"
+                              }
+                            },
+                            "lhs":{
+                              "currentTime":{
+                              }
+                            }
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Hemo+Ghostly - Check for Timers",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"8s"
+                              }
+                            },
+                            "lhs":{
+                              "dotRemainingTime":{
+                                "spellId":{
+                                  "spellId":11290,
+                                  "rank":6
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":1329326
+                            }
+                          }
+                        },{
+                          "or":{
+                            "vals":[{
+                                "not":{
+                                  "val":{
+                                    "spellIsReady":{
+                                      "spellId":{
+                                        "spellId":14278
+                                      }
+                                    }
+                                  }
+                                }
+                              },{
+                                "and":{
+                                  "vals":[{
+                                      "cmp":{
+                                        "op":"OpGt",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"4s"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "dotRemainingTime":{
+                                            "spellId":{
+                                              "spellId":11290,
+                                              "rank":6
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpLt",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"21s"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "dotRemainingTime":{
+                                            "spellId":{
+                                              "spellId":11290,
+                                              "rank":6
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }]
+                                }
+                              }]
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Vanish - Garrote",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "not":{
+                            "val":{
+                              "dotIsActive":{
+                                "spellId":{
+                                  "spellId":11290
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "spellCurrentCost":{
+                                "spellId":{
+                                  "spellId":11290
+                                }
+                              }
+                            },
+                            "lhs":{
+                              "currentEnergy":{
+                              }
+                            }
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"Use Ambush Opener"
+                              }
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Use Vanish for Damage"
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Current Points less than 5"
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"SnD Fall Imminent"
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"1s"
+                              }
+                            },
+                            "lhs":{
+                              "currentTime":{
+                              }
+                            }
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Vanish - Ambush",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "spellTimeToReady":{
+                                "spellId":{
+                                  "spellId":14278
+                                }
+                              }
+                            },
+                            "lhs":{
+                              "dotRemainingTime":{
+                                "spellId":{
+                                  "spellId":11290,
+                                  "rank":6
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "spellCurrentCost":{
+                                "spellId":{
+                                  "spellId":11269,
+                                  "rank":6
+                                }
+                              }
+                            },
+                            "lhs":{
+                              "currentEnergy":{
+                              }
+                            }
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"Use Ambush Opener"
+                              }
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Use Vanish for Damage"
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpLe",
+                            "rhs":{
+                              "const":{
+                                "val":"3"
+                              }
+                            },
+                            "lhs":{
+                              "currentComboPoints":{
+                              }
+                            }
+                          }
+                        },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"SnD Fall Imminent"
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"1s"
+                              }
+                            },
+                            "lhs":{
+                              "currentTime":{
+                              }
+                            }
+                          }
+                        }]
                     }
                   }
                 }]

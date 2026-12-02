@@ -265,14 +265,15 @@ local PACKS = {
         talents = { [13732] = 2, [14165] = 3, [14179] = 5, [1310711] = 1, [1329328] = 1, [1329256] = 1 },
         uptime = { "rupture", "garrote" },
     },
-    -- Subtlety Hemo: Efficient Strikes 2, Improved Slice and Dice 3, Setup 3, Dirty Deeds 2, Hemorrhage, Premeditation,
-    -- Preparation, Ghostly Strike, Death Mark, Blood Splatter (no Cold Blood, no Relentless Strikes).
+    -- Subtlety Hemo (TALENTS_SUB_HEMO at a4bb3482df: Setup 3 moved to Improved Ambush 3): Efficient Strikes 2, Improved
+    -- Slice and Dice 3, Improved Ambush 3, Dirty Deeds 2, Hemorrhage, Premeditation, Preparation, Ghostly Strike, Death Mark,
+    -- Blood Splatter, Boot Knife 5 (no Cold Blood, no Relentless Strikes).
     Subtlety = {
         kit = kit({ "hemorrhage", "premeditation", "preparation", "ghostly_strike", "death_mark" }),
         talents = {
             [13732] = 2,
             [14165] = 3,
-            [13983] = 3,
+            [14079] = 3,
             [14082] = 2,
             [16511] = 1,
             [14183] = 1,

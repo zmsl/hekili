@@ -44,6 +44,11 @@
 -- reissue pieces again, so the 4-piece Rogue Armor Energize (27788, +20 energy, 0.8 PPM on landed white swings) fires in the log (the oracle set has no
 -- Darkmantle set-ID patch: the reissue pieces carry their own set ID), and Stormshroud's 3-piece 23863 (+30 energy) too. Both are random
 -- resource procs and are NOT modelled (owner L1396/L1397); energy is secret in combat, so the belief sees each gain at its next read.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG): the shared APL rework (4041bc96a1, bc9f96ce1a, 60a4baaae8, 49f836925f): Ambush after
+-- Vanish only with Improved Ambush (this build has none: Vanish's Ambush branch stays, Garrote follows when it is down),
+-- Eviscerate at 3+ points and Cold Blood at 4 with Mutilate, Preparation waits on every cooldown it resets. The talents and
+-- muti.gear.json are a4bb's (presets.ts TALENTS_MUTILATE_ASN, MUTI_GEAR). Relentless Strikes below 5 points is a chance
+-- (mayGain), so the 3-4 point finishers add unseen energy; Darkmantle 27788 (5, was 2) and Stormshroud 23863 (now +18).
 return {
     class = "ROGUE",
     pack = "Assassination (wowsims.com)",
@@ -63,7 +68,7 @@ return {
         distanceFromTarget = 5,
     },
     -- the build's simple rotation (presets.ts:57 DEFAULT_SIMPLE_ROTATION (:58 SIMPLE_ROTATION)) writes these over the raw APL (spec.ts:195-196;
-    -- ruling R29): Use Backstab is `true` raw, Use Expose Armor already `false`
+    -- ruling R29): Use Backstab and Use Expose Armor are already `false` raw at a4bb3482df
     vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false" },
     map = {},
     -- by role (docs/dev/wowsims-packs.md): Garrote a stealth-window cast; Slice and Dice and Rupture both at 1, so they

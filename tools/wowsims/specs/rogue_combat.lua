@@ -38,6 +38,9 @@
 -- Lane TR-1 (L1246): Blade Flurry's in-fight cast is the #8 strict sequence after Blood Fury, which wowsims prunes for
 -- any race but the Orc, so #9's autocast casts it there (the Human log: 117.53, "priority 9"); the pack's #9 line
 -- `blade_flurry,if=...&!action.blood_fury.known` gives it to every non-Orc (rule 13).
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG): the shared APL rework (as rogue_assassination.lua); the talents and
+-- sinister.gear.json are a4bb's (presets.ts TALENTS_COMBAT_SS, SINISTER_GEAR "Slow Main Hand"); the gear no longer wears
+-- the Stormshroud set (no 23863 in the log), Darkmantle 27788 six times (was once).
 return {
     class = "ROGUE",
     pack = "Combat (wowsims.com)",
@@ -57,7 +60,7 @@ return {
         distanceFromTarget = 5,
     },
     -- the build's simple rotation (presets.ts:57 DEFAULT_SIMPLE_ROTATION (:58 SIMPLE_ROTATION)) writes these over the raw APL (spec.ts:195-196;
-    -- ruling R29): Use Backstab is `true` raw, Use Expose Armor already `false`
+    -- ruling R29): Use Backstab and Use Expose Armor are already `false` raw at a4bb3482df
     vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false" },
     map = {},
     -- by role (docs/dev/wowsims-packs.md): Garrote a stealth-window cast; Slice and Dice and Rupture both at 1, so they
