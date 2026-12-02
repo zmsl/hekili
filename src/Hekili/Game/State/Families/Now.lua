@@ -87,7 +87,7 @@ I.nowCtx = ctx
 I.nowErrors, I.nowError, I.nowRuns, I.castsRun = 0, nil, 0, 0
 
 --- Ability a's cost at its own cast success of spell `id` (Sources/Casts.lua): I.CostOf with `cast_id` the cast's ID,
---- so a ranked `spend` can price the rank cast (a cheaper rank on purpose: wowsims's Starfire rank 6). Allocates nothing.
+--- so a ranked `spend` can price the rank cast (a cheaper rank cast on purpose). Allocates nothing.
 function I.CostAtCast(a, id)
     rawset(NAMES, "cast_id", id)
     local c = I.CostOf(a)

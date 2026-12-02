@@ -73,13 +73,12 @@ local GAPS = {
 -- stylua: ignore
 local TALENT_GAPS = {
     DRUID = {
-        -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the pack's talent table follows wowsims's tree, the client's data does not
-        -- (wago.tools, wowf 1.60.1.71139, the latest build: TraitNodeEntry Moonfury 16896 max 5 on node 104936, Improved
-        -- Starfire 16850 max 5 on node 104933, Dreamstate 408258 max 3 on node 104798): a divergence for the owner (game
-        -- accuracy over wowsims), not closed here
-        [16850] = { "Improved Starfire", "max ranks differ (live 5, pack improved_starfire 2); wowsims a4bb3482df 2 ranks, the client's data 5 (owner)" },
-        [16896] = { "Moonfury", "live-only (node 104936, max 5); wowsims a4bb3482df replaced it with Dreamstate, the client's data keeps it (owner)" },
-        ["dreamstate"] = { "dreamstate", "pack-only (spell 408258, max 5); wowsims a4bb3482df's, not in the 2026-11-12 export; the client's data has it at max 3 on node 104798 (owner)" },
+        -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the pack's talent table follows wowsims's tree (hotfix push 114344, wowsims
+        -- b57a61d659, confirmed in the client's hotfix cache), and this fixture is the 2026-11-12 export, before that push;
+        -- the three lines go when the Druid export is re-taken (rp-dru-qs-decision.md Q1)
+        [16850] = { "Improved Starfire", "max ranks differ (live 5, pack improved_starfire 2); the fixture predates hotfix push 114344, the pack follows it (wowsims a4bb3482df)" },
+        [16896] = { "Moonfury", "live-only (node 104936, max 5); the fixture predates hotfix push 114344, which made it Dreamstate (wowsims a4bb3482df)" },
+        ["dreamstate"] = { "dreamstate", "pack-only (spell 408258, max 5); in the pack from hotfix push 114344, not in the 2026-11-12 export" },
     },
     HUNTER = {
         [19464] = { "Improved Serpent Sting", "live-only (node 105003, max 5); lane cov-hunter (node off the visible tree: posY 39300)" },

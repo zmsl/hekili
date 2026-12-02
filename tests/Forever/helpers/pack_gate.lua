@@ -608,7 +608,7 @@ M.FLICKER = {
         retracted = 0,
         heldReady = 324,
         cause = {
-            loOver = "rp-dru@5efff2b80", -- the a4bb world re-times seed 10 into a short-booked Rip (above)
+            loOver = "rp-dru@5efff2b80 + L2125", -- the a4bb world re-times seed 10 into a short-booked Rip (above)
             flicker = "L1832 + L1768",
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the a4bb list, then its world's pool
         },
@@ -753,7 +753,7 @@ M.FLICKER = {
         readyShort = 0,
         heldReady = 488,
         cause = {
-            loOver = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the pull's carried rage (above)
+            loOver = "rp-dru@dc388431f + rp-dru@5efff2b80 + L2125", -- the pull's carried rage (above)
             flicker = "untraced",
             heldReady = "L1992",
         },

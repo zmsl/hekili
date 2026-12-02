@@ -7,8 +7,8 @@ local PACKS = {
     -- Balance: Innervate's 380 s claim and its X2 known term (`fight_remains_known` counts as a fight term), R20a retired;
     -- re-pin a4bb3482df (RP-DRU f6c8e9f23; the translator's classes, adjudication pending with the controller): the
     -- three DoT refresh lines (Moonfire at <=2.5 s, Moonfire and Insect Swarm at >8 s) apply a target aura: T;
-    -- Hurricane's `active_enemies>=3&fight_remains<14` (no target aura): F, and it never fires (fight_remains reads
-    -- 3600 with several enemies)
+    -- Hurricane's `active_enemies>=3&fight_remains<14` (no target aura): F, and it never fires while the fight's length is
+    -- unknown (fight_remains reads 3600 with several enemies and no time-to-die estimate)
     ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 3, 4 },
     -- lane FMT: its 3 swap lines read target.time_to_die; re-pin a4bb3482df (RP-DRU dc388431f, b1f74bce3; the
     -- translator's classes, adjudication pending): Rake's line reads the target's
