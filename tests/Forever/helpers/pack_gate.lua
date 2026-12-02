@@ -597,15 +597,16 @@ M.FLICKER = {
     -- Rake one poll later; base held Shred a second poll. The ledger books the dodge at the press poll, so the return
     -- has no ledger fact (6 flips: seeds 2, 4, 11, 13, 15, 17); now dips 0.60 -> 0.56
     -- re-pin a4bb3482df (RP-DRU part 4; seeds 1-20, one machine, A/B: base dc2a26f82 14 / 296, the flip dc388431f 8 /
-    -- 312, the 4b settings b1f74bce3 identical, the 4c world 5efff2b80 30 / 324, the regen-step fix 0aa440612 30 / 323,
-    -- the reading; loOver / heldReady): heldReady 296 -> 323 (the a4bb list, then the world's pool 3349 and its
-    -- regen); loOver 14 -> 30, all seed 10: two Rip presses (46.6, 154.2) the energy belief books at about 4 against
+    -- 312, the 4b settings b1f74bce3 identical, the 4c world 5efff2b80 30 / 324; the regen-step fix 0aa440612 read 30 /
+    -- 323 and is reverted (part 5, FABLE-FOR-OWNER option b, L2124): its tip reads 30 / 324, the reading; loOver /
+    -- heldReady): heldReady 296 -> 324 (the a4bb list, then the world's pool 3349 and its regen); loOver 14 -> 30,
+    -- all seed 10: two Rip presses (46.6, 154.2) the energy belief books at about 4 against
     -- the world's 30 (lo 26.3 over a truth 3 for 13 polls), the 4c world re-timing seed 10 into it; untraced below that
     ["Feral"] = {
         loOver = 30,
         flicker = 0.13,
         retracted = 0,
-        heldReady = 323,
+        heldReady = 324,
         cause = {
             loOver = "rp-dru@5efff2b80", -- the a4bb world re-times seed 10 into a short-booked Rip (above)
             flicker = "L1832 + L1768",
@@ -636,10 +637,21 @@ M.FLICKER = {
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 189
     -- -> 183, loOver 107 -> 0
     -- re-pin a4bb3482df (RP-DRU part 4; seeds 1-20, one machine, A/B: base dc2a26f82 0 / 183, the flip f6c8e9f23 0 /
-    -- 178, the 4c world 5efff2b80 597 / 51, the regen-step fix 0aa440612 0 / 51, the reading; loOver / heldReady): the
-    -- world's 6409 pool and a4bb regen put seeds 2-3's never-read mana point 1.06 over the truth at each window end (the
-    -- belief's continuous regen against the server step), fixed in the belief (Resources.lua edges); floors kept
-    ["Balance"] = { loOver = 0, flicker = 0, retracted = 0, heldReady = 183, cause = { heldReady = "L1814" } }, -- 0.03 / 0.05 / 0.07, 0
+    -- 178, the 4c world 5efff2b80 597 / 51, the reading (part 5's tip, the regen-step fix reverted: 597 / 51;
+    -- loOver / heldReady): loOver 0 -> 597 (seed 2 152 + seed 3 445, every other seed 0; LuaJIT and PUC), traced in
+    -- part 4: the test world pays mana regen in 0.1 s steps at the rate in force at each step, the belief sums it
+    -- continuously, so seeds 2-3's never-read mana point sits up to one step x the rate change over the truth at each
+    -- five-second-window end (+1.06 a window end, 2.12-4.24 standing). Exposed by the 4c world (pool 6409 + a4bb
+    -- regen), not caused by a belief change; the fix (0aa440612, kept on shelf/regen-step: 597 -> 0) moved untraced
+    -- rows in other mana classes and waits for its own lane (FABLE-FOR-OWNER option b, L2124). Whether the live server
+    -- steps mana regen is unmeasured (L1800). heldReady 51 reads under the floor (kept)
+    ["Balance"] = {
+        loOver = 597,
+        flicker = 0,
+        retracted = 0,
+        heldReady = 183,
+        cause = { loOver = "rp-dru@5efff2b80 + L2124 + L1800", heldReady = "L1814" },
+    }, -- 0.03 / 0.05 / 0.07, 0
     -- none -> floored (gap CH, 2026-10-31, measured on d7b972d76 at seeds 1-20 / 21-40 / 41-60; oracle flicker 0.30 /
     -- 0.37 / 0.21): the swing-paid rage class (a forecast swing's gain shows Lacerate or Primal Bite ready; retracted
     -- is lacerate:swing/cost). Applied on the reported branch: Guardian clears M.gate's agreement (0.900 / 0.896 /
