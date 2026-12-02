@@ -1,5 +1,5 @@
 # Demonology (wowsims.com): the wowsims/forever default APL for Demonology (ui/specs/warlock/dps/builds/demo_fire_brand.build.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc83.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at a4bb3482dff9.
 # Below level 18 (before Searing Pain) this priority fills with Shadow Bolt.
 # Before the Demonic Brand talent, Searing Pain leads the list (its brand is never up), as wowsims's own list would.
 
@@ -9,6 +9,7 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting assigned_curse (choice of curseOptions: elements, nocurse, recklessness, weakness), default elements in game and in the harness.
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
+# Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: default #4: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #8: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #10: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
@@ -25,13 +26,14 @@
 # Deviation: single_target_dot_logic #3: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Dropped (movement): default #3: unitIsMoving
 # Movement: default #3 reaches default: hellfire
-# Omitted: precombat #2: petAttack
+# Omitted: precombat #3: petAttack
 # Omitted: default #3: move
 # Omitted: multi_target_dot_logic #2: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #7: changeTarget Target: no main target in Hekili
 # Omitted: cooldowns #2: item 250937
 
-actions.precombat=soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time
+actions.precombat=use_items,use_off_gcd=1
+actions.precombat+=/soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time
 actions.precombat+=/immolate,if=!debuff.immolate.up
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
@@ -67,4 +69,4 @@ actions.cooldowns+=/eureka,use_off_gcd=1,if=(!action.bane_of_doom.known|((action
 actions.cooldowns+=/blood_fury,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/berserking,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/searing_pain,if=((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)&active_enemies=1)
-actions.cooldowns+=/life_tap,if=((!action.bane_of_doom.known|((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<43)&fight_remains>60))
+actions.cooldowns+=/life_tap,if=((!action.bane_of_doom.known|((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<41)&fight_remains>60))

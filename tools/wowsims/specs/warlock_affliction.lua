@@ -66,7 +66,7 @@ return {
     talentTree = "warlock",
     build = "ui/specs/warlock/dps/builds/aff_wrack.build.json",
     -- no `gear`: the build carries its own at ab0f00e4fc (wowsims #1048; owner L1397)
-    map = { ["item:272438"] = "use_items" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    map = { ["item:13937"] = "use_items", ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 (the worn staff, cast pre-pull at a4bb3482df; owner L2035 Q2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- the build's "Improved Shadow Bolt Known" variable is auraIsKnown(Shadow Vulnerability 17794): the talent that makes it
     knownAs = { [17794] = "improved_shadow_bolt" },
     select = {

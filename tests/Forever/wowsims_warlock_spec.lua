@@ -104,11 +104,11 @@ end
 -- now the Eye reads 0 and the curse its own 0.0004 (the GCD's remains). Observed, not derived from code: only the Eye's
 -- wait differs at that poll and the curse's follows it, a direct consequence of the trinket's wait reading 0. Every other row, agreement and flicker unchanged.
 local PACKS = {
-    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.95, 0.2, 0 },
-    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.80, 0.2, 0 },
-    { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.96, 0.2, 0 },
-    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0 },
-    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.97, 0.2, 0 },
+    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.89, 0.2, 0 },
+    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.89, 0.2, 0 },
+    { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.99, 0.2, 0 },
+    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.83, 0.2, 0 },
+    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.96, 0.2, 0 },
 }
 
 describe("the Warlock wowsims.com packs #slow #wowsims", function()

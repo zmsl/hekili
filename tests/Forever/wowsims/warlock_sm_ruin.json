@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -22,7 +21,6 @@
             "profession2":"Tailoring",
             "class":"ClassWarlock",
             "rotation":{
-              "type":"TypeAPL",
               "valueVariables":[{
                   "name":"Doom tick",
                   "value":{
@@ -107,7 +105,7 @@
                       "vals":[{
                           "spellExpectedDpet":{
                             "spellId":{
-                              "spellId":25307
+                              "spellId":11661
                             }
                           }
                         },{
@@ -123,6 +121,21 @@
                             }
                           }
                         }]
+                    }
+                  }
+                }],
+              "type":"TypeAPL",
+              "prepullActions":[{
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "itemId":13937
+                      }
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-1.5s"
                     }
                   }
                 }],
@@ -289,7 +302,7 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":25307
+                        "spellId":11661
                       }
                     }
                   }
@@ -354,7 +367,7 @@
                         "lhs":{
                           "spellExpectedDpet":{
                             "spellId":{
-                              "spellId":25311
+                              "spellId":11672
                             }
                           }
                         }
@@ -363,12 +376,12 @@
                     "strictMultidot":{
                       "maxDots":10,
                       "spellId":{
-                        "spellId":25311
+                        "spellId":11672
                       },
                       "maxOverlap":{
                         "spellCastTime":{
                           "spellId":{
-                            "spellId":25311
+                            "spellId":11672
                           }
                         }
                       }
@@ -420,7 +433,7 @@
                         "lhs":{
                           "spellExpectedDpet":{
                             "spellId":{
-                              "spellId":25309
+                              "spellId":11668
                             }
                           }
                         }
@@ -429,12 +442,12 @@
                     "strictMultidot":{
                       "maxDots":10,
                       "spellId":{
-                        "spellId":25309
+                        "spellId":11668
                       },
                       "maxOverlap":{
                         "spellCastTime":{
                           "spellId":{
-                            "spellId":25309
+                            "spellId":11668
                           }
                         }
                       }
@@ -483,7 +496,7 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":25307
+                        "spellId":11661
                       }
                     }
                   }
@@ -504,9 +517,9 @@
               "flaskId":13512,
               "mhImbueId":20750,
               "mhWeaponImbueId":13603,
-              "foodId":13931,
+              "foodId":13935,
               "resourcePotId":13444,
-              "elixirIds":[250341,250335,13454,250337,250347],
+              "elixirIds":[250341,250335,13454,250337,9264,6373],
               "extraIds":[18269,10309]
             },
             "warlock":{
@@ -533,40 +546,40 @@
                   "id":22403,
                   "enchant":8218
                 },{
-                  "id":19050
+                  "id":18681
                 },{
                   "id":272411,
                   "enchant":2621
                 },{
-                  "id":280057,
+                  "id":14153,
                   "enchant":8492
                 },{
                   "id":18497,
-                  "enchant":1901
+                  "enchant":7665
                 },{
-                  "id":18407,
+                  "id":14146,
                   "enchant":8492
                 },{
-                  "id":11662
+                  "id":18405
                 },{
-                  "id":13170,
-                  "enchant":8492
+                  "id":22342,
+                  "enchant":2544
                 },{
                   "id":11822,
-                  "enchant":911
+                  "enchant":8492
                 },{
                   "id":272406
                 },{
-                  "id":12543
+                  "id":22339
                 },{
                   "id":272438
                 },{
                   "id":13968
                 },{
-                  "id":18372,
+                  "id":22383,
                   "enchant":8217
                 },{
-                  "id":18316
+                  "id":19315
                 },{
                   "id":13396
                 }]
