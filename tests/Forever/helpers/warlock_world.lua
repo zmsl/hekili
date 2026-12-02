@@ -35,12 +35,12 @@ local MANA = 0 -- Enum.PowerType
 local BASE = 1373 -- base mana at 60 (wowsims's ExtraClassBaseStats): a percent-of-base cost's base
 local GCD = { spell = 1.5, off = 0 }
 -- The regen a second, outside the five-second rule and inside it: the spirit part (paused inside it) and the mp5 part.
--- The five builds at ab0f00e4fc (wowsims #1048/#1070: each carries its own gear; every build is Orc): Life Tap
--- 712.8 = (424 + 170) x 1.2 (Improved Life Tap 2/2) in Affliction, Destruction and SM Ruin, 594 = 424 + 170 in Demonology
--- (no Improved Life Tap), 603 = 424 + 179 in Shadow Brand; so Spirit 170 (179), the spirit part 6.25 + 170 / 8 = 27.5
--- (6.25 + 179 / 8 = 28.625; wowsims mana.go's default curve) and the mp5 part the logs' 1.200 a 0.1 s tick inside the
--- rule (the logs leave it only briefly, so the spirit part is derived, not logged). UNMEASURED in game. A pack's `fsr` /
--- `spirit` override them.
+-- The five builds at a4bb3482df (re-pin, RP-WLK; each carries its own gear, every build is Orc): Life Tap 715.2 =
+-- (424 + 172) x 1.2 (Improved Life Tap 2/2) in Affliction and Destruction, 596 = 424 + 172 in Demonology (no Improved
+-- Life Tap), 688.8 = (424 + 150) x 1.2 in SM Ruin, 574 = 424 + 150 in Shadow Brand; so Spirit 172 (150), the spirit
+-- part 6.25 + 172 / 8 = 27.75 (6.25 + 150 / 8 = 25; wowsims mana.go's default curve) and the mp5 part the logs' 1.200 a
+-- 0.1 s tick inside the rule (the logs leave it only briefly, so the spirit part is derived, not logged). The pools
+-- 6070 / 6466 / 5578 / 5323 / 6259 are the logs'. UNMEASURED in game. A pack's `fsr` / `spirit` override them.
 local FSR = { 27.75, 12 }
 local SPIRIT = 172
 local FSR_SB, SPIRIT_SB = { 25, 12 }, 150
