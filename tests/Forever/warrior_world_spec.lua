@@ -133,7 +133,7 @@ describe(
             end
         end)
 
-        -- the shared rule's table is the pin's: every spec that opts into it sits at that pin (tools/wowsims/export.lua)
+        -- the shared rule's table is the pins': every spec that opts into it sits at one of them (tools/wowsims/export.lua)
         it("opts into a damage-taken rage rule written at its own pin", function()
             local rage = require("Game.harness.rage_taken")
             local M = loadfile("tools/wowsims/export.lua")()
@@ -144,7 +144,7 @@ describe(
                 "warrior_fury",
                 "warrior_protection",
             }) do
-                assert.are.equal(rage.PIN, M.pin(spec), spec)
+                assert.is_true(rage.PINS[M.pin(spec)], spec)
             end
         end)
 
