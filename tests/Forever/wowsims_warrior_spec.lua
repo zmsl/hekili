@@ -11,7 +11,7 @@ local function content(spec, base, pack, level, extra)
         pack = pack,
         level = level,
         talents = ws.header(spec).talents,
-        learn = ws.learn("WARRIOR"),
+        learn = ws.learn("WARRIOR", spec),
         race = ws.race(spec),
     }
     for k, v in pairs(extra or {}) do
