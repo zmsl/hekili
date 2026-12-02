@@ -59,9 +59,11 @@ function M.distance(spec)
     return req.raid.parties[1].players[1].distanceFromTarget or 0
 end
 
---- The learn levels of class `token` ({ [spellID] = level }).
-function M.learn(token)
-    return dofile(M.DIR .. "learn_" .. token:lower() .. ".lua")
+--- The learn levels of class `token` ({ [spellID] = level }). With `spec`, the ranks above the one spec's log casts of
+--- each ability are unknown (`M.logRanks`): the world knows the ranks its log's character knew.
+function M.learn(token, spec)
+    local learn = dofile(M.DIR .. "learn_" .. token:lower() .. ".lua")
+    return spec and M.logRanks(token, M.log(spec), learn) or learn
 end
 
 local sets = {}
@@ -88,6 +90,42 @@ local function rankIDs(token, key)
         out[#out + 1] = id
     end
     return out
+end
+
+-- Ability keys whose id/copy list is not a rank ladder (data): Slam lists Improved Slam's replacement IDs after its
+-- ranks, and the log casts the base rank for either.
+M.NOT_A_LADDER = { slam = true }
+
+--- `learn` ({ [spellID] = level }) with every rank above the highest one log `text` casts of its ability set to level 61
+--- (unknown at any level): wowsims's oracle character may know only trainer ranks (a4bb: Shadow Bolt 11661, not the
+--- book's 25307), and a world that knows a higher rank prices and picks it, not the one the log cast. An ability the
+--- log never casts keeps every rank; ranks are the ability's id then copies, lowest first.
+function M.logRanks(token, text, learn)
+    local cast = {}
+    for _, e in ipairs(replay.parse(text).ev) do
+        if e.kind == "casting" and e.id then
+            cast[e.id] = true
+        end
+    end
+    local set, skip = abilities(token), {}
+    for key in pairs(M.NOT_A_LADDER) do
+        skip[set[key] or false] = true -- by ability: aliases of the key share it
+    end
+    for key, a in pairs(set) do
+        local ids, top = rankIDs(token, key), 0
+        if skip[a] then -- its list is not rank order: leave every id known
+            ids = {}
+        end
+        for i, id in ipairs(ids) do
+            if cast[id] then
+                top = i
+            end
+        end
+        for i = top + 1, top > 0 and #ids or 0 do
+            learn[ids[i]] = 61
+        end
+    end
+    return learn
 end
 
 -- wowsims's ItemSlot order (proto/common.proto: Head 0 ... Ranged 16) as client inventory slots; 0 not equipped here:
