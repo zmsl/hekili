@@ -1069,7 +1069,7 @@ M.FLICKER = {
         readyShort = 0,
         heldReady = 200,
         loOver = 25,
-        cause = { heldReady = "rp-pal@ecadc2927", loOver = "L1975" },
+        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "L1975" },
     }, -- 0.04 / 0.04 / 0.04, 0 (oracle 0.04 / 0.00 / 0.11)
     -- 0.5 -> 0.8 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.54 / 0.71 / 0.49, was 0.45 / 0.03 / 0.68; oracle 0.59 / 1.81 / 1.73):
     -- wowsims's logged regen (Prot 0 casting) runs the world at an empty mana pool; the oracle's flicker rose to 0.59-1.81;
@@ -1167,7 +1167,7 @@ M.FLICKER = {
         readyShort = 0,
         heldReady = 247,
         loOver = 8,
-        cause = { heldReady = "rp-pal@ecadc2927", loOver = "L1975" },
+        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "L1975" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)
@@ -1715,6 +1715,9 @@ M.ARM_FLOORS = {
         ["Combat"] = { heldReady = 168, cause = { heldReady = "untraced" } },
         ["Marksmanship Turret"] = { heldReady = 219, cause = { heldReady = "untraced" } },
         ["Elemental"] = { heldReady = 336, cause = { heldReady = "untraced" } },
+        -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
+        -- heldReady 51, agreement .967), the same L1975 regen-low shape at the world's a4bb regen
+        ["Holy Shock"] = { loOver = 5, cause = { loOver = "L1975" } },
         -- then batch 5 (controller ruling, stage 3; seeds 1-20 on 9a8a95e23): flicker 0.30 -> 0.31, heldReady 400 -> 391.
         -- The Rows.lua gate (df3072694, L1810) keeps a cast's own-stamp MISS on the cast, and the frames-merge step
         -- (integ5 tracer C, seed 16 t166.0, the L1783 stale class: 17 -> 18 flips, 0.304/min) now shows in this arm too:
@@ -1783,6 +1786,13 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
+    {
+        "shipped",
+        "Holy Shock",
+        "loOver",
+        why = "re-pin a4bb3482df (RP-PAL): the gated shipped arm read 5; the record-only bands arm's line equals it "
+            .. "(heldReady 51, agreement .967) and asserts no loOver",
+    },
     {
         "shipped",
         "Combat",
