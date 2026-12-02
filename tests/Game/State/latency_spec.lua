@@ -67,6 +67,7 @@ describe("the latency table", function()
             "channel.stop",
             "gcd.edge",
             "own.tick",
+            "regen.step",
             "unit.dup",
             "unit.kill",
             "usable.flip",
@@ -87,6 +88,7 @@ describe("the latency table", function()
         assert.are.equal(Lat.lag("aura.read"), I.SAME_FRAME)
         assert.are.equal(Lat.lag("band.margin"), I.BAND_MARGIN)
         assert.are.equal(Lat.lag("band.stamp"), I.BAND_STAMP)
+        assert.are.equal(Lat.lag("regen.step"), I.REGEN_STEP)
         assert.are.equal(Lat.lag("usable.shows"), I.GAIN_SHOWS)
         assert.are.equal(Lat.lag("usable.flip"), I.PIN_EXACT)
         assert.are.equal(Lat.lag("wound.taken"), I.TAKEN_ROW_LAG)

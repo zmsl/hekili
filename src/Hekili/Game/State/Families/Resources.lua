@@ -6,8 +6,8 @@
 -- player (the paying entry's `taken`, tank design §1.2) and its learned rate, and the Power/Regen accessors.
 -- Ported from Taco Dog Forever, src/TacoDogForever/Model/Belief/Resources.lua (calibrate :117-136, pin :218-263,
 -- ladder :275-315, Applier Usable :327, Reader Resource :365-372) and the resource conf of
--- src/TacoDogForever/Model/Belief.lua:695-699. The power-tick phase (TDF's Applier PowerTick :378) is not modelled in
--- Phase 1.
+-- src/TacoDogForever/Model/Belief.lua:695-699. The power-tick phase (TDF's Applier PowerTick :378) is not modelled; the
+-- floor and the top take one server step of each rate change a stretch starts (edges).
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
@@ -19,6 +19,8 @@ local Stats = I.Stats
 I.PIN_EXACT = I.Lat.lag("usable.flip")
 --- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing).
 I.BAND_STAMP = I.Lat.lag("band.stamp")
+--- The server step regen lands in: the floor and the top widen by one step of each changed rate a stretch starts (edges).
+I.REGEN_STEP = I.Lat.lag("regen.step")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
 --- same-frame press after Bloodrage), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
@@ -257,6 +259,7 @@ local M = {
     spiritDef = {},
     mp5Def = {},
     shareDef = {},
+    paid = {}, -- the aura application each entry's edge was last widened for (edges)
 }
 R.regenMult = M
 -- I.FSR: the five-second rule's window after our own spend of an `fsr` slot, in seconds: the core's constant
@@ -907,7 +910,7 @@ I.OnBuild(function(def, now)
                     M.n = M.n + 1
                     M.slot[M.n], M.aura[M.n] = r, i
                     M.mult[M.n], M.spiritDef[M.n], M.mp5Def[M.n], M.shareDef[M.n] = f or 1, m, x, sh
-                    M.mp5Mult[M.n], M.energize[M.n] = p or 1, e.energize == true
+                    M.mp5Mult[M.n], M.energize[M.n], M.paid[M.n] = p or 1, e.energize == true, -1
                     R.shaped[r] = true
                 end
             end
@@ -1074,10 +1077,10 @@ end
 -- shortcut: an entry whose p exceeds its spirit multiple (an `mp5Mult` with no `spirit`) makes fb negative, so the
 -- spirit term of the band's lo and hi swap sides; the estimate is exact. Upgrade by taking the band's ends apart when a
 -- pack declares one (the shared all-regen entry has m = p).
-local function coefAt(r, t, inside)
+local function coefAt(r, t, inside, skip)
     local f, m, s, p, k, kE = 1, 1, 0, 1, 0, 0
     for i = 1, M.n do
-        if M.slot[i] == r then
+        if M.slot[i] == r and i ~= skip then
             local j = M.aura[i]
             if I.AuraUpAt(1, j, t) then -- unit 1 is always "player"
                 f, m, s, p = f * M.mult[i], m * M.spirit[i], s + M.share[i], p * M.mp5Mult[i]
@@ -1158,6 +1161,41 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
+-- What slot r's floor and top widen by over (from, to]: the game pays regen in server steps (I.REGEN_STEP) at a phase
+-- the belief does not see, each at the rate in force at its time, so a stretch at a changed rate (out of the window
+-- from its end; a regen entry's aura from its application) gains a whole number of steps, off the continuous sum by up
+-- to one step of the change either way, and nothing in combat narrows it (RP-DRU part 4: Balance seed 3, 1.06 over a
+-- window end, 4.24 by its 79th second). One step a stretch, at its start: its end adds none (its count is off by at
+-- most one). An application is seen at its own time, the clock then on it: it counts from `from` on, once (`pay`: the
+-- fold's, which stamps it). 0, 0 for a plain slot. Allocates nothing.
+local function edges(r, from, to, pay)
+    if not R.shaped[r] then
+        return 0, 0
+    end
+    local wa, wb, wk = 0, 0, 0
+    local u = R.fsr[r] and R.fsrUntil[r] or -1
+    if u > from and u <= to then
+        local a1, b1, k1 = coefAt(r, u, true)
+        local a2, b2, k2 = coefAt(r, u, false)
+        wa, wb, wk = abs(a2 - a1), abs(b2 - b1), abs(k2 - k1)
+    end
+    for i = 1, M.n do
+        if M.slot[i] == r then
+            local ap = I.auras.applied[1][M.aura[i]]
+            if ap > 0 and ap >= from and ap <= to and ap ~= M.paid[i] then
+                if pay then
+                    M.paid[i] = ap
+                end
+                local a1, b1, k1 = coefAt(r, ap, ap < u, i)
+                local a2, b2, k2 = coefAt(r, ap, ap < u)
+                wa, wb, wk = wa + abs(a2 - a1), wb + abs(b2 - b1), wk + abs(k2 - k1)
+            end
+        end
+    end
+    local step = I.REGEN_STEP
+    return (R.regL[r] * wa + R.spL[r] * wb + wk) * step, (R.regH[r] * wa + R.spH[r] * wb + wk) * step
+end
+
 -- No decay while a `pausesDecay` entry's player aura of slot r is up (Bloodrage: +1/s and no decay for 10 s, in game):
 -- false while one is up through `to`, else when in (from, to] the decay runs from (the latest expiry in it, or `from`).
 local function decayFrom(r, from, to)
@@ -1208,12 +1246,13 @@ I.OnAdvance(function(from, to)
         if R.swing[r] == 0 and (learned or R.shaped[r]) then
             local a, b, k = spans(r, from, dt)
             if learned or k ~= 0 then -- a slot with no learned regen still gains an `mp5` entry's k (as VS.Power does)
+                local sl, sh = edges(r, from, to, true)
                 apply(
                     r,
                     "regen",
                     R.est0[r] + R.regE[r] * a + R.spE[r] * b + k,
-                    R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k,
-                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k
+                    R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k - sl,
+                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k + sh
                 )
                 R.pinA[r], R.pinB[r] = R.pinA[r] + a, R.pinB[r] + b
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
@@ -2803,7 +2842,7 @@ function I.RegenLo(r, from, dt)
         return 0
     end
     local a, b, k = spans(r, from, dt)
-    return R.regL[r] * a + R.spL[r] * b + k
+    return R.regL[r] * a + R.spL[r] * b + k - edges(r, from, from + dt)
 end
 
 --- An avoided cast's refund `d` (> 0) to slot r, dated at that cast's success (the server refunds there, the user
@@ -2992,10 +3031,14 @@ function VS.Power(powerType, now)
         end
     end
     local a, b, k = spans(r, I.clock, dt)
+    local sl, sh = 0, 0
+    if dt > 0 then
+        sl, sh = edges(r, I.clock, I.clock + dt)
+    end
     gain = gain + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
-    local hi = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
+    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain - sl, max)
+    local hi = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain + sh, max)
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
     if drop > 0 then -- a swing-paid slot too: its decay runs by time (I.OnAdvance)
