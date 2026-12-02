@@ -34,9 +34,9 @@ M.OLD_PIN, M.NEW_PIN = OLD, NEW
 M.SPEC_PIN = {
     druid_balance = OLD,
 
-    druid_feral = OLD,
+    druid_feral = NEW,
 
-    druid_guardian = OLD,
+    druid_guardian = NEW,
 
     hunter_beast_mastery_turret = OLD,
 

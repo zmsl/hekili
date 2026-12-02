@@ -75,6 +75,7 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
             { "feral/preferences", { "behind:toggle", "barkskin_cat_health:slider" } },
+            { "feral/section/bleed_immune", { "bleed_immune:toggle" } },
             {
                 "feral/section/rip_target_cp",
                 { "rip_target_cp:slider", "rip_preferred_cp:slider", "rip_min_fight_left:slider" },
@@ -95,7 +96,7 @@ describe("Feral's settings page (headless)", function()
             },
             {
                 "feral/section/builder_energy",
-                { "builder_energy:slider", "builder_pool_cp:slider", "builder_pool_cp_blood_frenzy:slider" },
+                { "builder_energy:slider", "builder_pool_cp:slider" },
             },
             {
                 "feral/section/short_fight_rip_remains",
@@ -103,17 +104,16 @@ describe("Feral's settings page (headless)", function()
             },
             { "feral/section/shifting_power_energy", { "shifting_power_energy:slider" } },
             {
-                "feral/section/maul_min_rage", -- the card's first registration (advanced: after the divider)
+                "feral/section/maintain_demoralizing_roar", -- the card's first registration (re-pin a4bb3482df: no
+                -- advanced Maul minimum rage below a divider any more: upstream dropped it)
                 {
                     "maintain_demoralizing_roar:toggle",
                     "barkskin_health:slider",
                     "frenzied_regeneration_health:slider",
-                    "-:divider",
-                    "maul_min_rage:slider",
                 },
             },
         }, t)
-        for i = 4, 9 do
+        for i = 5, 10 do
             assert.is_true(tree.children[i].advancedOnly, tree.children[i].id)
         end
         local bark = tree.children[3].children[2]
@@ -124,7 +124,7 @@ describe("Feral's settings page (headless)", function()
 
     -- SET-D review M3: with advanced on, Feral's own generated cards come before the Bear Form card, and Maul minimum
     -- rage (read only by the Bear Form lines Feral imports) sits in that card, not a card of its own
-    it("with advanced on: Feral's own cards, then Bear Form with Maul minimum rage in it", function()
+    it("with advanced on: Feral's own cards, then Bear Form", function()
         local ctx = P.Context(FERAL)
         ctx.advanced = true
         local cards = P.Filter(P.Group(P.Scope(P.Collect(ctx.entries, ctx), ctx), ctx), ctx)
@@ -139,18 +139,19 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({
             { "Consumables", "potion healthstone_health healing_potion_health" },
             { "Feral Preferences", "behind barkskin_cat_health" },
+            { "Target", "bleed_immune" },
             { "{spell:1079}", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
             {
                 "{spell:1328618} Timing",
                 "bite_min_cp bite_min_cp_blood_frenzy bite_min_rip_remains bite_min_rip_remains_blood_frenzy bite_fight_end_cp",
             },
             { "{spell:1328618} Energy", "bite_energy bite_energy_reduced bite_energy_clearcasting" },
-            { "Builders and pooling", "builder_energy builder_pool_cp builder_pool_cp_blood_frenzy" },
+            { "Builders and pooling", "builder_energy builder_pool_cp" },
             { "Short fights", "short_fight_rip_remains short_fight_length" },
             { "Energy cooldowns", "shifting_power_energy" },
             {
                 "{spell:5487} (Guardian)",
-                "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health - maul_min_rage",
+                "maintain_demoralizing_roar barkskin_health frenzied_regeneration_health",
             },
         }, t)
     end)
@@ -199,12 +200,12 @@ describe("Feral's settings page (headless)", function()
         page:SetCustomData(FERAL)
         page:SetWidth(700)
         assert.is_true(page.frame.height > 0)
-        local kinds = {} -- the header band, nine cards (six advanced-only, hidden: SET-D); no footer row
+        local kinds = {} -- the header band, ten cards (six advanced-only, hidden: SET-D); no footer row
         for i, c in ipairs(page.children) do
             kinds[i] = c.type .. (c.kitHidden and " hidden" or "")
         end
         local kc, kh = "HekiliKitCard", "HekiliKitCard hidden"
-        assert.are.same({ "HekiliSpecHeader", kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
+        assert.are.same({ "HekiliSpecHeader", kc, kc, kc, kh, kh, kh, kh, kh, kh, kc }, kinds)
         local head = page.children[1]
         assert.are.same({ "Active", "Disable" }, { head.left[1].rawLabel, head.left[2].rawLabel })
         assert.are.same(
@@ -714,7 +715,7 @@ describe("the settings page host (headless)", function()
         end
         local found = open()
         assert.are.equal(1, found.HekiliSettingsPage)
-        assert.are.equal(9, found.HekiliKitCard) -- three shown, six advanced-only (SET-D) hidden
+        assert.are.equal(10, found.HekiliKitCard) -- four shown, six advanced-only (SET-D) hidden
         assert.is_nil(found.Slider) -- no stock field of the old page
         ACD:Close("Hekili")
         H.Hekili.settingsPageOff = true

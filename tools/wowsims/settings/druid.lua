@@ -23,6 +23,7 @@ return {
         },
         energy_cooldowns = { name = "Energy cooldowns", desc = "The energy below which {spell:1322605} is used." },
         rage = { name = "Rage", desc = "Rage kept before a rage spender." },
+        target = { name = "Target", desc = "What the game does not tell Hekili about your target." },
         -- (SET-D review M3) the cards of the settings a spec reads only through the other's imported lists: the same
         -- tables Druid.lua's hand-written imported settings use
         cat_form = {
@@ -37,6 +38,14 @@ return {
     -- a setting a spec reads only through an import sits in the import's card: { [source spec] = section id }
     imports = { feral = "cat_form", guardian = "bear_form" },
     settings = {
+        -- owner 2026-11-28 (L2035): upstream's targetIsBleedImmune (the client gives no immunity) as a spec setting, off
+        -- by default; not advanced: the player turns it on for such a target (or with /hek set spec bleed_immune on)
+        {
+            key = "bleed_immune",
+            section = "target",
+            name = "Bleed-Immune Target",
+            desc = "Hekili treats your target as immune to bleeds: no {spell:1079}, {spell:1822} or {spell:1328617}, and {spell:1328618} or {spell:779} instead. The game does not tell Hekili; turn it on for such a target, or in a macro: /hek set spec bleed_immune on.",
+        },
         {
             key = "rip_target_cp",
             var = "Rip target CP",
@@ -52,7 +61,7 @@ return {
         },
         {
             key = "rip_preferred_cp",
-            var = "Preferred Rip CP with zero or two Blood Frenzy points",
+            var = "Preferred Rip CP",
             section = "rip",
             spell = "rip",
             advanced = true,
@@ -60,8 +69,8 @@ return {
             min = 1,
             max = 5,
             step = 1,
-            name = "{spell:1079} Combo Points ({spell:16958} 0 or 2)",
-            desc = "The combo points {spell:1079} waits for when {spell:16958} has 0 or 2 points.",
+            name = "Preferred {spell:1079} Combo Points",
+            desc = "The combo points {spell:1079} waits for while one more builder still leaves energy for it, unless you have 2 points in {spell:16958} without {spell:1322605}.",
         },
         {
             key = "rip_min_fight_left",
@@ -205,18 +214,6 @@ return {
             desc = "Below these combo points a builder is used whatever your energy; from them on it waits for the builder energy.",
         },
         {
-            key = "builder_pool_cp_blood_frenzy",
-            var = "Paid-builder pooling CP with two Blood Frenzy points",
-            section = "builders",
-            advanced = true,
-            unit = "combo_points",
-            min = 1,
-            max = 5,
-            step = 1,
-            name = "Pooling Combo Points ({spell:16958})",
-            desc = "The same with 2 points in {spell:16958}.",
-        },
-        {
             key = "short_fight_rip_remains",
             var = "Short-fight Claw Bite minimum Rip remaining",
             section = "short_fights",
@@ -255,19 +252,6 @@ return {
             step = 1,
             name = "{spell:1322605} Energy",
             desc = "{spell:1322605} is used at or below this energy.",
-        },
-        {
-            key = "maul_min_rage",
-            var = "Maul minimum rage",
-            section = "rage",
-            spell = "maul",
-            advanced = true,
-            unit = "rage",
-            min = 1,
-            max = 100,
-            step = 1,
-            name = "{spell:6807} Minimum Rage",
-            desc = "{spell:6807} is used only with at least this much rage.",
         },
     },
 }

@@ -10,11 +10,11 @@ local ww = require("Forever.helpers.warrior_world")
 local PACKS = {
     ["Guardian (wowsims.com)"] = {
         dlw.Guardian.character,
-        { barkskin_health = 60, frenzied_regeneration_health = 25 },
+        { barkskin_health = 60, frenzied_regeneration_health = 28 },
     },
     ["Feral (wowsims.com)"] = { -- the imported Guardian lines read the same keys on Feral's own page
         dlw.Feral.character,
-        { barkskin_health = 60, frenzied_regeneration_health = 25 },
+        { barkskin_health = 60, frenzied_regeneration_health = 28 },
     },
     ["Protection (wowsims.com)"] = {
         ww.Protection.character,

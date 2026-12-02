@@ -1155,11 +1155,11 @@ describe("Forever Druid", function()
             n = n + 1
         end
         local roar = w.settings.maintain_demoralizing_roar
-        assert.are.same({ 23, false, false }, { n, w.settings.behind.default, roar.default }) -- 18 generated (SET-D)
+        assert.are.same({ 22, false, false }, { n, w.settings.behind.default, roar.default }) -- 17 generated (SET-D; re-pin a4bb3482df: two gone upstream, bleed_immune new)
         assert.is_nil(roar.option.sim) -- the harness turns it on itself (tests/Forever/helpers/harness_settings.lua)
         -- L1808: the recorder keeps the first default, Balance's own Barkskin 50 (Guardian's and Feral's bear line 60
         -- is registered after it, on those specs: tests/Forever/defensive_settings_spec.lua reads each spec's)
-        assert.are.same({ 50, 25, 50 }, {
+        assert.are.same({ 50, 28, 50 }, {
             w.settings.barkskin_health.default,
             w.settings.frenzied_regeneration_health.default,
             w.settings.barkskin_cat_health.default,
@@ -1882,13 +1882,13 @@ describe("Forever Druid Movement (R8)", function()
     end)
 
     -- Guardian's Maul (off the GCD, rage full). re-pin ab0f00e4fc (wowsims #1087): one flat list; its Maul line carries
-    -- the gate (no Feral Charge clause); the leveling Maul (before Primal Bite) follows it, silent at 60.
+    -- the gate (no Feral Charge clause). Re-pin a4bb3482df: the leveling Maul (before Primal Bite) is gone, the line
+    -- itself reads `!action.primal_bite.known|...` (no rage floor upstream).
     it("OFF hides Guardian's Maul outside 5 yd and shows it inside", function()
         local g = "Guardian (wowsims.com)"
         local maul = lines("maul", g)
-        assert.are.equal(2, #maul)
+        assert.are.equal(1, #maul)
         assert.matches("&%(toggle%.movement&target%.outside5|target%.within5%)$", maul[1])
-        assert.are.equal("actions+=/maul,use_off_gcd=1,focus=2,if=!action.primal_bite.known", maul[2])
         local function at(yd)
             return world(yd, dlw.Guardian, g, "maul", 1)
         end

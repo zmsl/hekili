@@ -2,8 +2,8 @@
 -- and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) ui/specs/druid/feralcat/presets.ts:19
 -- (DefaultOptions), :31-37 (OtherDefaults), :109 (CatTalents, "Monocat") at d33930d040; the re-pin (e2842f0a78) moves the
--- APL to apls/adaptive.apl.json (presets.ts:9, :65-68 JVMES_APL "Adaptive Cat", spec.ts:79 the default rotation;
--- 2250 lines); the gear stays gear_sets/pre_raid.gear.json (presets.ts:11, spec.ts:65).
+-- APL to apls/adaptive.apl.siml (presets.ts:9, :65-68 JVMES_APL "Adaptive Cat", spec.ts:79 the default rotation;
+-- 2250 lines); the gear moves to gear_sets/cat.gear.siml (it was pre_raid.gear.json) (presets.ts:11, spec.ts:65).
 -- Replay (re-pin e2842f0a78, Movement on): decisions on-GCD 0.916 (76/83), flicker 1.33/min (oracle 0.00). The
 -- request follows the preset build (Tauren, 25 yd, CatTalents); assumeBleedActive only moves wowsims's own damage for
 -- Feral (no Feral line reads druid_bleed_active). The Rip line's "two Blood Frenzy points with Shifting Power" read
@@ -51,11 +51,11 @@ return {
     spec = "feral",
     name = "Feral",
     talentTree = "druid",
-    apl = "ui/specs/druid/feralcat/apls/adaptive.apl.json",
+    apl = "ui/specs/druid/feralcat/apls/adaptive.apl.siml",
     player = {
         race = "RaceTauren",
         class = "ClassDruid",
-        gear = "ui/specs/druid/feralcat/gear_sets/pre_raid.gear.json",
+        gear = "ui/specs/druid/feralcat/gear_sets/cat.gear.siml",
         talentsString = "050021-53200032123012125001-055",
         specKey = "feralCatDruid",
         options = { assumeBleedActive = true },
@@ -79,7 +79,7 @@ return {
         -- `energy.lo>=action.claw.cost`, then the line's own `energy.lo>=action.claw.cost`; the rest as generated
         -- (re-derive both on a re-pin: translate with this key removed, take the first Claw line's condition and the
         -- `v_claw_can_replace_shred` value, each without the movement gate)
-        claw = "(((!action.cat_form.known|buff.cat_form.up)&!talent.improved_shred.enabled&energy.lo>=action.claw.cost&variable.v_paid_builder_fits_the_energy_pool))|((((!action.cat_form.known|buff.cat_form.up)&(!action.shred.known|(!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up))&(!action.shred.known|energy.lo>=action.claw.cost)&(buff.clearcasting.up|!(((!action.cat_form.known|buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=4)|(!talent.primal_fury.enabled&combo_points.current>=5))&((talent.primal_fury.enabled&(!action.rip.known|debuff.rip.remains>=3))|(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=60)&(!action.rip.known|debuff.rip.remains>=2))|(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=60)&(!action.rip.known|debuff.rip.remains>=4))))))&!((buff.clearcasting.up&energy.lo>=45)|(!buff.clearcasting.up&(energy.lo>=75|((combo_points.current>=5|(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=60)))))))&energy.lo>=action.claw.cost))",
+        claw = "(((!action.cat_form.known|buff.cat_form.up)&!talent.improved_shred.enabled&energy.lo>=action.claw.cost&variable.v_paid_builder_fits_the_energy_pool))|(((!(settings.bleed_immune&combo_points.current>=5)&(!action.cat_form.known|buff.cat_form.up)&(!action.shred.known|(!settings.behind&target.is_targeting_player|talent.improved_shred.rank<2&!buff.clearcasting.up))&(!action.shred.known|energy.lo>=action.claw.cost)&(buff.clearcasting.up|!(((!action.cat_form.known|buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)|(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known|debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))|(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known|debuff.rip.remains>=settings.short_fight_rip_remains))|(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known|debuff.rip.remains>=settings.bite_min_rip_remains))))))&!((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)|(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)|(talent.primal_fury.rank=1&energy.lo>=85)|(talent.primal_fury.rank>=2&energy.lo>=65))|((combo_points.current>=5|(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))))&energy.lo>=action.claw.cost))",
     },
     guard = {
         -- R69 too: Faerie Fire (wowsims's line above Ravage) breaks Prowl, so it waits while Prowl is up
@@ -130,5 +130,7 @@ return {
     },
     settings = {
         barkskin_cat_health = { default = 50, desc = "player health threshold, percent" },
+        -- owner 2026-11-28 (L2035): upstream's targetIsBleedImmune, which the client never tells, is this setting
+        bleed_immune = { default = false, desc = "the target takes no bleeds, set by the player" },
     },
 }
