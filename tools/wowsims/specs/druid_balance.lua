@@ -53,6 +53,14 @@
 -- Gear-aware (task #3; floor 0.97): the replay wears the request's gear (ws.gear), the Swarming Idol's 16 s Insect
 -- Swarm; decisions on-GCD 0.975 (79) top [wrath -> starfire 2] (the 3 wrath -> insect_swarm gone); LIVE L10 0.2,
 -- L40 0.2, L60 0.2 s; ready-time median 0.260 (22 real, never 5 -> 2), M.READY kept.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU, owner Q2 L2035): a new list of 29 lines (Hurricane at 3+ enemies, Starfire
+-- under Revelation and Wrath otherwise, Read Ley Line then two Wraths, the DoT refresh), the siml build (its `player`
+-- table dropped), `hitCapped = false` (the log's Wrath miss at 52.10 s), Headmaster's Charge (13937) pre-pull through
+-- use_items; the Major Spellblasting Potion (250937) omitted (a potion, ledger L2120). Dreamstate replaced Moonfury
+-- in the tree; Starfire's cast follows Starlight Wrath (16814). The belief prices a heard Starfire at its own rank
+-- (`cast_id`: wowsims casts rank 6, 236.25 mana). Replay 0.918 (90/98), floor 0.91: 5 early Innervates (the
+-- Wildheart 5-piece's random mana procs 27782, the Demonic Rune's floor), two same-instant DoT fades, one hasted
+-- Wrath end; timing real 0.
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",

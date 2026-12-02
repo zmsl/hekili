@@ -36,6 +36,12 @@
 -- neither fires there.
 -- Sim-setup difference (ruling L16): wowsims's sim starts in Dire Bear Form (its pre-pull) and its list never shifts, so out of form
 -- the list showed nothing; the `bear_form` line (the Feral APL's own cat_form pattern) never fires in the replay.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU, owner Q3 L2035): the talents follow upstream's HybridTalents
+-- 050012-50230302123110125011-055 (gear stays BearGear); upstream's Maul line has no rage floor (maul_min_rage gone)
+-- and the in-combat Enrage line is gone (the pre-pull one stays); Frenzied Regeneration at <= 28%; Swipe at the
+-- bleed-immune Swipe rage on a bleed-immune target (`bleed_immune`). Replay 0.965 (109/113), floor 0.96 (two
+-- same-instant Roar fades, two hits-taken rage reads: CN7); live L60 re-floored 6.0 -> 6.9 (owner (A): Maul spends
+-- each swing's rage off the GCD in a world with no hits-taken rage; with a 20 rage floor back, 4.3).
 return {
     class = "DRUID",
     pack = "Guardian (wowsims.com)",

@@ -45,6 +45,12 @@
 -- less, Ferocious Bite pooling to 75 energy (60 at 5 combo points, 45 under Clearcasting). The 0.9 owner deviation
 -- L1169 (omit the 2/3-target group calls) and CN24 (other-target reads) have nothing left to apply to: gone. Claw: two
 -- adjacent lines (`condition.claw`, re-derived on the new lines).
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU): `bleed_immune` (the player's setting, hand-registered beside Always
+-- Behind), "Preferred Rip CP" for the old Rip CP variable, the Blood Frenzy pooling CP gone; the new constants (Rake
+-- minimum fight left, the Blood Frenzy 1/2 Bite energies, the bleed-immune Bite, the Ferocity and Howling builder
+-- energies, the Howling Shifting Power energy and cutoff, low mana, the mana cooldowns' fight left) are settings
+-- (tools/wowsims/settings/druid.lua). `condition.claw` re-derived. Replay 0.978 (89/91), floor 0.97; timing real 6
+-- (rip 78.14: the Wildheart set's random energy proc 27784, not modelled, owner L1397).
 return {
     class = "DRUID",
     pack = "Feral (wowsims.com)",
