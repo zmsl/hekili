@@ -103,6 +103,10 @@ describe("check_wowsims_pin", function()
         assert.are.equal(0.35, ex.ENCOUNTER.executeProportion35)
     end)
 
+    it("sends no target mob type (upstream default target: none since 49333c3997; owner 12-02, L2035)", function()
+        assert.is_nil(ex.ENCOUNTER.targets[1].mobType)
+    end)
+
     it("reads a siml recipe's build from the converted <spec>.build.json under M.OUT, not the checkout", function()
         local base = os.tmpname() -- creates an empty file: removed below with the build
         local out = base .. "_" -- M.OUT is a path prefix
