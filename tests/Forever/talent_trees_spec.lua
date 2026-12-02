@@ -144,7 +144,7 @@ describe("spec detection counts each shipped build's own points per tree", funct
         end)
     end
 
-    it("counts Enhancement as 17/31/3", function()
+    it("counts Enhancement as 17/32/2 (the a4bb3482df build)", function()
         local req = assert(json.decode(slurp("tests/Forever/wowsims/shaman_enhancement.json")))
         local trees, reg = gen.trees("shaman", TREES), select(2, kit("shaman"))
         local rank = {}
@@ -154,6 +154,6 @@ describe("spec detection counts each shipped build's own points per tree", funct
         local got = ns.TreePoints(reg, function(entry)
             return rank[entry[2]]
         end)
-        assert.same({ 17, 31, 3 }, { got[1], got[2], got[3] })
+        assert.same({ 17, 32, 2 }, { got[1], got[2], got[3] })
     end)
 end)
