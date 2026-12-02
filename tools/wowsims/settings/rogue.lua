@@ -49,7 +49,7 @@ return {
             spell = "vanish",
             advanced = true,
             name = "Use {spell:1856} for Damage",
-            desc = "Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}, else {spell:703}. Off: neither.",
+            desc = "Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}; without it, {spell:703} only if its effect is not already on the target. Off: neither.",
         },
         {
             key = "prio_slice_and_dice",

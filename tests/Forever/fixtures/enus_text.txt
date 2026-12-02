@@ -20909,7 +20909,7 @@ options.packs.assassination.core.use_backstab	desc	Builds combo points with Spel
 options.packs.assassination.core.use_backstab	name	Use Spell 53
 options.packs.assassination.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.assassination.core.use_expose_armor	name	Use Spell 8647
-options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079, else Spell 703. Off: neither.
+options.packs.assassination.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079; without it, Spell 703 only if its effect is not already on the target. Off: neither.
 options.packs.assassination.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.assassination.performance	name	Performance
 options.packs.assassination.performance.forecastHeader	name	Forecast
@@ -22130,7 +22130,7 @@ options.packs.combat.core.use_backstab	desc	Builds combo points with Spell 53, k
 options.packs.combat.core.use_backstab	name	Use Spell 53
 options.packs.combat.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.combat.core.use_expose_armor	name	Use Spell 8647
-options.packs.combat.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079, else Spell 703. Off: neither.
+options.packs.combat.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079; without it, Spell 703 only if its effect is not already on the target. Off: neither.
 options.packs.combat.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.combat.performance	name	Performance
 options.packs.combat.performance.forecastHeader	name	Forecast
@@ -29534,7 +29534,7 @@ options.packs.subtlety.core.use_backstab	desc	Builds combo points with Spell 53,
 options.packs.subtlety.core.use_backstab	name	Use Spell 53
 options.packs.subtlety.core.use_expose_armor	desc	Keeps Spell 8647 on the target and holds your other finishers while it needs refreshing, for when your raid assigns it to you.
 options.packs.subtlety.core.use_expose_armor	name	Use Spell 8647
-options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079, else Spell 703. Off: neither.
+options.packs.subtlety.core.use_vanish_for_damage	desc	Recommends Spell 1856 during the fight for its damage, then Spell 8676 from the Spell 1784 it gives with Spell 14079; without it, Spell 703 only if its effect is not already on the target. Off: neither.
 options.packs.subtlety.core.use_vanish_for_damage	name	Use Spell 1856 for Damage
 options.packs.subtlety.performance	name	Performance
 options.packs.subtlety.performance.forecastHeader	name	Forecast

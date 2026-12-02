@@ -1451,7 +1451,7 @@ spec:RegisterSetting("use_ambush_opener", false, {
 spec:RegisterSetting("use_vanish_for_damage", true, {
     type = "toggle",
     name = L["Use {spell:1856} for Damage"],
-    desc = L["Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}, else {spell:703}. Off: neither."],
+    desc = L["Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}; without it, {spell:703} only if its effect is not already on the target. Off: neither."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "vanish",
