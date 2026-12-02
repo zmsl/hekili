@@ -354,7 +354,9 @@ M.READY = {
     -- 0.260 -> 0.350
     -- integ/0.8.5-w2 merge (lane-r2-mage + lane-r2-dh + flicker-085), measured on the merged tree: real 1 (late 1),
     -- median 0.230, so integ's accepted { 0.27, 22 } holds and stays
-    druid_balance = { 0.27, 22 },
+    -- { 0.27, 22 } -> { 0.00, 0 } (R6) re-pin ab0f00e4fc -> a4bb3482df (rp-dru, with the cast-rank price): 95 on-GCD,
+    -- real 0; the 8 never rows are the replay's 8 misses (wowsims_druid_spec)
+    druid_balance = { 0.00, 0 },
     -- 0.26 -> 0.43: 0.26 rested on the Innervate miscalibration that ran the mana belief ~31 high before the 107.74 s
     -- Shifting Power; with regen correct the floor (lo) reaches the cost ~0.4 s after the truth (gap BQ); owner ruling
     -- 2026-10-26
@@ -392,7 +394,15 @@ M.READY = {
     -- (early 1, late 3), median 0.134: rake 2.00 early 1.00 (wowsims's slack after the 1 s GCD, as before), shred 13.79
     -- late 0.07 and 163.63 late 0.134 (cost edges a poll late), shifting_power 75.64 late 0.53 (mana 686.6 against
     -- the 684 cost: the belief's mana near cost, shared, the old 150.13 row's class)
-    druid_feral = { 0.14, 4 },
+    -- { 0.14, 4 } -> { 0.38, 6 } (R6) re-pin ab0f00e4fc -> a4bb3482df (rp-dru, the new log): real 6 (early 2, late 4),
+    -- median 0.380: rake 2.00 early 1.00 and 55.38 early 0.38 (wowsims's slack: after the 1 s GCD, and its cast on its
+    -- next white swing with Rake down from 55.00); shred 17.79 late 0.07 and ferocious_bite 69.14 late 0.055 (cost
+    -- edges a poll late, the belief's energy 0.4 / 1.6 under the truth); shifting_power 36.00 late 1.00 (the belief's
+    -- mana near cost, shared: the usable pin at 36.00 sets est to the 684 cost and lo 118 under it, one second of
+    -- Innervate's regen, so lo pays it a second later; the old 75.64 row's class); rip 78.14 late 0.77 (energy 8
+    -- under the truth: two 4-energy ticks of 27784, the Wildheart / Feralheart set proc 450608's energy over 5 s off a
+    -- white swing, a random proc not modelled, owner L1397)
+    druid_feral = { 0.38, 6 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone

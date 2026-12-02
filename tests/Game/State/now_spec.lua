@@ -258,6 +258,28 @@ describe("now handlers", function()
         assert.are.equal(0, I.nowCtx.cast_id)
     end)
 
+    -- A cheaper rank the player casts (wowsims's Balance casts Starfire rank 6, RP-DRU): the cost priced at the success
+    -- reads the cast's own ID too, so a ranked `spend` pays the rank cast, not the top known one.
+    it("prices a cast success with its own spell ID as cast_id, 0 after", function()
+        register("rank_test", {
+            id = 2687,
+            copy = { 2688, 2689 },
+            spendType = "rage",
+            spend = function()
+                return cast_id == 2689 and 15 or 10 -- luacheck: ignore 113 (the `now` context's read)
+            end,
+        })
+        start()
+        local paid = {}
+        I.On(VS.Obs.CastSuccess, function(o)
+            paid[#paid + 1] = o.b
+        end)
+        cast(2689, 9)
+        cast(2687, 12)
+        assert.are.same({ 15, 10 }, paid)
+        assert.are.equal(0, I.nowCtx.cast_id)
+    end)
+
     it("keeps a `now` gain over a short answer read before the gain can show, and caps on one after", function()
         register("rage_test", {
             id = 2687,

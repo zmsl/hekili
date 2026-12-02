@@ -86,6 +86,15 @@ local ctx = setmetatable({}, {
 I.nowCtx = ctx
 I.nowErrors, I.nowError, I.nowRuns, I.castsRun = 0, nil, 0, 0
 
+--- Ability a's cost at its own cast success of spell `id` (Sources/Casts.lua): I.CostOf with `cast_id` the cast's ID,
+--- so a ranked `spend` can price the rank cast (a cheaper rank on purpose: wowsims's Starfire rank 6). Allocates nothing.
+function I.CostAtCast(a, id)
+    rawset(NAMES, "cast_id", id)
+    local c = I.CostOf(a)
+    rawset(NAMES, "cast_id", 0)
+    return c
+end
+
 -- The cast's belief time and ability while its effects run; `live` only then: a `now` called from anywhere else (Hekili
 -- keeps it in `ability.funcs`, where RunStressTest or an APL reading `action.x.now` can call it) writes nothing.
 local T, curA, live = 0, 0, false

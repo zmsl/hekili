@@ -44,13 +44,13 @@ S.On("UNIT_SPELLCAST_SUCCEEDED", "player", function(api, t, unit, castGUID, spel
     end
     -- priced now, on the last fold's belief: a cost-cutting aura the cast consumes (its UNIT_AURA read, Direct, can
     -- reach the log before this staged success) still prices it (I.CastCost); `c` the cast ID's place among the
-    -- ability's IDs (a rank: the `now`'s cast_id, Families/Now.lua)
+    -- ability's IDs (a rank: the `now`'s cast_id, Families/Now.lua), the price read with it (I.CostAtCast)
     I.PinSent(a, t, castGUID, spellID) -- the mob it was SENT at (Sources/Target.lua, L1734)
     local j = I.auras.bySpell[spellID]
     if j and I.formAura[j] then -- only a form's cast (Sources/Forms.lua's window)
         I.ownCastSpell, I.ownCastT = spellID, t
     end
-    Stage(Obs.CastSuccess, t, a, I.CostOf(a), I.ab.idPos[spellID] or 1)
+    Stage(Obs.CastSuccess, t, a, I.CostAtCast(a, spellID), I.ab.idPos[spellID] or 1)
     I.Log.Cast("SPELL_CAST_SUCCESS", t, spellID, I.Units.Sent(castGUID) or I.Units.Pin(api, t))
 end)
 

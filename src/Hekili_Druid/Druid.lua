@@ -225,8 +225,16 @@ local function knows(ids)
     end
 end
 
--- A per-rank value at the highest known rank, else the first rank's (nothing known yet).
-local function byRank(values, ids)
+-- A per-rank value at the highest known rank, else the first rank's (nothing known yet); `id`, a cast's own spell ID
+-- (the belief's `cast_id` at its success, 0 elsewhere), picks that rank when it is one of the list's.
+local function byRank(values, ids, id)
+    if id and id > 0 then
+        for k = 1, #ids do
+            if ids[k] == id then
+                return values[k]
+            end
+        end
+    end
     return values[rankOf(ids)] or values[1]
 end
 
@@ -869,6 +877,12 @@ spec:RegisterGcdMod({
     pct = -0.1,
     spells = { 339, 467, 770, 774, 1126, 2912, 5176, 5185, 5570, 8921, 8936, 16689, 16914, 21849 },
 })
+
+-- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
+-- forecast casts the top known rank (Starfire's `spend`).
+spec:RegisterStateExpr("cast_id", function()
+    return 0
+end)
 
 -- wowsims's druidBleedIsActive (wowsims/forever sim/druid/feral.go targetIsBleeding, apl_values.go): Rake, Rip, Lacerate
 -- or Pounce's bleed on the target. Its assumeBleedActive (both requests set it) has no in-game reading: the real target.
@@ -2057,7 +2071,8 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(STARFIRE_COST, STARFIRE) * moonglow(talent.moonglow.rank)
+            -- the rank cast (wowsims's Balance casts rank 6, 9876, on purpose: cheaper), the top known one forecast
+            return byRank(STARFIRE_COST, STARFIRE, cast_id) * moonglow(talent.moonglow.rank)
         end,
         spendType = "mana",
 

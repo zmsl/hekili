@@ -98,12 +98,18 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- 76.64, where Rake fades in the instant wowsims Shreds: same-instant order, as 23.25 above; the other is 44.13,
     -- the fixture's Shred never row (timing_druid_feral.lua; read as a Shred cost edge, mechanism not traced); both
     -- located by a scratch print of each miss's time) and innervate -> cat_form 1 (the powershift tie, now at 14.79)
+    -- 0.96 -> 0.97 (0.978, 89/91; flicker 0.00/min) re-pin ab0f00e4fc -> a4bb3482df (rp-dru: the new list with
+    -- bleed_immune and the folded Rip CP, the new log's fight). The 2 misses: 31.00 innervate -> cat_form (the
+    -- powershift tie, as before); 44.00 shifting_power -> rip (the belief's mana holds at 62 from 36.2 to 44.0 while the
+    -- log's Innervate regen takes the truth 14 -> 958; the forecast has the rate, Shifting Power shown at 5.34 s; the
+    -- replay world's own mana read sits flat too between the log's lines: HYPOTHESIS, a replay-world mana gap in Cat
+    -- Form, not traced further)
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
             content("druid_feral", W.Feral, "Feral (wowsims.com)", 60),
             "druid_feral",
-            0.96,
+            0.97,
             -- wowsims's Feral stands behind its target (no inFrontOfTarget in the request): the client says the mob
             -- targets someone else, so the pack's Shred lines run as wowsims's (L602)
             { notTargeted = true }
@@ -283,7 +289,16 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- branch held for us from the first mana dip (fight_remains reads 3600: gap AN, API-forced), 8 of the 11
             -- misses. 0.909 (50/55) on central fix 22 (cast bars: the DoT-refresh replay limit gone); 0.855 (47/55) on
             -- central fixes 14-15 (Task 7g); 0.836 on central fix 13 over fix 12; 0.818 on central fix 12 (GAP R), from 0.56
-            0.97
+            -- 0.97 -> 0.91 (0.918, 90/98) re-pin ab0f00e4fc -> a4bb3482df (the new 29-line list, Starlight Wrath's
+            -- Starfire, the new gear; rp-dru): 0.878 before the belief priced a cast at its own rank (I.CostAtCast:
+            -- wowsims casts Starfire rank 6, 236.25, the belief booked the top rank's 255, -337.5 by 74 s). The 8 left:
+            -- 5 Innervate early at 74.41-81.85 (mana lo ~450 under the truth: the Wildheart Raiment 5-piece's random
+            -- 200-mana procs 27782 at 32.89 and 68.05, not modelled (owner L1397), and the Demonic Rune's 900 floor, its
+            -- roll 1054); 117.73 wrath -> insect_swarm and 31.40 wrath -> moonfire (wowsims decides the filler while
+            -- the DoT still runs, 0.00 / 0.03 s before it falls: same-instant order, the 0.2 s early exit); 13.98
+            -- starfire -> wrath (Eclipse at the Wrath's end: the log's Wrath is 1.471 s, 2% hasted, the kit's 1.5, so
+            -- the belief's Wrath ends 0.03 s after the decision; the haste's source not traced)
+            0.91
         )
     end)
     -- wowsims's sim starts in Moonkin Form (its list never casts it); the recipe's `moonkin_form` line does, once

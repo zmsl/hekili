@@ -360,6 +360,15 @@ describe("Forever Druid", function()
                 e.talent.moonglow.rank = r
                 assert.is_near(want, ld.run(w.abilities.moonfire.spend, e), 1e-9)
             end
+            -- a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast): wowsims's
+            -- Balance casts Starfire rank 6 (9876) on purpose, 315 x 0.75 = 236.25 in its log; the top rank's 255 else
+            e.talent.moonglow.rank = 3
+            local paid = {}
+            for i, id in ipairs({ 9876, 25298, 0 }) do
+                e.cast_id = id
+                paid[i] = ld.run(w.abilities.starfire.spend, e)
+            end
+            assert.are.same({ 236.25, 255, 255 }, paid)
         end
     )
 
