@@ -11,7 +11,8 @@
 -- Unmodelled: the totems' effects (their buffs are applied on the summon, as wowsims does), Flametongue and Windfury
 -- Weapon's procs, Windfury Totem's proc (a main-hand weapon strike, 10610, since hotfix push 114060: no
 -- Maelstrom Weapon stack, no swing reset; it grants its attack power on the attack, since the 2026-12-01 patch, which
--- nothing here models; it spends a Flurry charge, likewise unmodelled), Improved
+-- nothing here models; it spends no Flurry charge: only white swings and Windfury Weapon hits do, wowsims a4bb3482df
+-- talents_enhancement.go applyFlurry), Improved
 -- Lightning Shield (+5% a rank on the shield's damage: not a charge), Rage of the Farseer's +30% attack speed (the swing
 -- family observes the hasted durations; only the swing in flight when it is cast lags one swing).
 -- Also here: Improved Stormstrike (rank 2 applied by Stormstrike; rank 1's 50% roll is observed only) and its reset of
@@ -643,9 +644,9 @@ spec:RegisterAuras({
     flametongue_weapon = { enchants = { 5, 4, 3, 523, 1665, 1666 }, duration = 3600, max_stack = 1 },
     windfury_weapon = { enchants = { 283, 284, 525, 1669 }, duration = 3600, max_stack = 1 },
     frostbrand_weapon = { enchants = { 2, 12, 524, 1667, 1668 }, duration = 3600, max_stack = 1 },
-    -- Flurry (16257, wowsims e4ef929e54: 15 s, 3 charges, set on any melee crit; every white swing spends one whatever
-    -- its outcome, and so does a Windfury Weapon or Windfury Totem strike, 0.5 s apart; Stormstrike and spells spend
-    -- none) and Elemental Devastation (30165: 10 s, +3/6/9% melee crit after a spell crit): registered for reads; crits
+    -- Flurry (16257, wowsims a4bb3482df applyFlurry: 15 s, 3 charges, set on any melee crit; every white swing spends one
+    -- whatever its outcome, and so does a Windfury Weapon hit, 0.5 s apart; a Windfury Totem hit, Stormstrike and spells
+    -- spend none) and Elemental Devastation (30165: 10 s, +3/6/9% melee crit after a spell crit): registered for reads; crits
     -- are unobservable live, so nothing here applies them.
     flurry = { id = 16257, copy = { 16256 }, duration = 15, max_stack = 3, reapplies = true }, -- 16256: the talent's CDM item
     elemental_devastation = { id = 30165, copy = { 30160 }, duration = 10, max_stack = 1, reapplies = true },
