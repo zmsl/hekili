@@ -441,6 +441,8 @@ describe("the row feed #slow", function()
             speed = 2.40,
             -- a4bb3482df (RP-WAR): two extra attacks of the Pre-BiS gear ({OtherID: 3, Tag: 15494}) in one instant at
             -- 51.03, the second on the first's anchor: one duplicate, one settled twice (as Arms's Weaponmaster swings)
+            -- 51.87 carries two Tag 15494 extra attacks in one instant as well (behind a Heroic Strike swing); that pair
+            -- is not counted in the {1, 1} and its cause is unexplained: the pin is the measured result, not derived.
         }, { 1, 1 })
     end)
 end)

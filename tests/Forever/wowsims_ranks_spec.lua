@@ -106,7 +106,8 @@ describe("wowsims replay ranks on the pinned logs", function()
         for _, spec in ipairs(specs) do
             it(spec .. ": the log's ranks drop nothing the unlogged world knew (OLD pin)", function()
                 if ex.pin(spec) ~= ex.OLD_PIN then
-                    return
+                    -- a NEW-pin log's ranks are not claimed to drop nothing: the check is only for OLD-pin logs
+                    return pending("pinned at NEW: the OLD-pin rank check does not apply")
                 end
                 local base, learn = ws.learn(token), ws.learn(token, spec)
                 for id, level in pairs(base) do
