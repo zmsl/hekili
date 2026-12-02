@@ -93,7 +93,7 @@ The generated `src/Hekili_Warrior/APLs/Arms (wowsims.com).simc` then holds the `
 
 ```text
 actions+=/victory_rush,focus=1
-actions+=/mortal_strike,if=settings.wowsims_stance_dance
+actions+=/mortal_strike
 ...
 actions+=/thunder_clap,if=settings.maintain_thunder_clap&!action.mortal_strike.known&!debuff.thunder_clap.up
 ```
