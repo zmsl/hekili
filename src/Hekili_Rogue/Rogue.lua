@@ -676,6 +676,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             removeBuff("cold_blood")
             relentless(talent, combo_points.current, gain, mayGain)
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()
@@ -707,6 +708,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             applyDebuff("target", "expose_armor")
             relentless(talent, combo_points.current, gain, mayGain)
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()
@@ -962,6 +964,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             applyDebuff("target", "rupture", 6 + 2 * combo_points.current + 6 * talent.blood_splatter.rank)
             relentless(talent, combo_points.current, gain, mayGain)
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()
@@ -1140,6 +1143,7 @@ spec:RegisterAbilities(rogue({
         now = function()
             applyDebuff("target", "death_mark")
             relentless(talent, combo_points.current, gain, mayGain)
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()

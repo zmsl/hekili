@@ -133,6 +133,12 @@ local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
 -- PT_AVOID from the owner's two Feral captures (probe-cp-lag-2026-11-25.txt): of 33 landed builders, 29 showed the point
 -- in the success's own frame and 4 later, at 0.102 / 0.103 / 0.105 / 0.119 s; none before the success. 0.3 s covers the
 -- tail with margin (n = 33: a longer tail is unseen); a crit's second point once came 0.089 s after the first.
+-- The spend fact (RP-ROG part 2), its mirror for a `now` that spends such a slot (ptDir -1; a builder's gain is 1): a
+-- finisher spends its points only when it lands (wowsims a4bb3482df rogue.go:107-109 ApplyFinisher, called under
+-- result.Landed() only, rupture.go:32-40; an avoided one keeps them and refunds), so a read
+-- showing the slot fallen proves the landing (the same captures' 7 Ferocious Bites: 6 fell in the success's frame, 1
+-- 0.134 s after, inside PT_AVOID). No fall decides nothing (no capture holds an avoided finisher keeping its points):
+-- silent, the rows' verdict stands at the settle.
 local PT_AVOID = I.Lat.lag("cp.avoid")
 local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- The cast record (refactor Pr-4, lane 10): the latest avoidable cast (one whose kind opens a ticket, L1848), what it
@@ -181,6 +187,7 @@ local C = {
     ptV0 = 0,
     ptSwap = 0,
     ptGo = 0,
+    ptDir = 0,
     ptV = 0,
     ptVT = -1,
     held = false,
@@ -477,12 +484,13 @@ local function shift(n, resource, spread)
     if n > 0 and ticketless and C.ptA ~= 0 and C.ptGo == 0 and r == C.ptR then
         ptEnd = true
     end
-    -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832)
+    -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832); its
+    -- own spend of one above 0, the spend fact
     local R = I.res
     -- a counter only (no regen, no swing pay, no decay: the points): a pool that moves by itself proves nothing by a
     -- read, and in the plain oracle energy and rage read plain too
     if
-        n > 0
+        n ~= 0
         and journal
         and curA == C.a
         and C.ptA == 0
@@ -496,8 +504,9 @@ local function shift(n, resource, spread)
         local v0 = rdT1[r] <= old and rdT1[r] >= I.curSwapT and rdV1[r]
             or rdT2[r] <= old and rdT2[r] >= I.curSwapT and rdV2[r]
             or -1
-        if v0 >= 0 and v0 < R.max[r] then
+        if n > 0 and v0 >= 0 and v0 < R.max[r] or n < 0 and v0 > 0 then
             C.ptA, C.ptT, C.ptR, C.ptV0, C.ptSwap, C.ptGo, C.ptVT = curA, C.t, r, v0, I.curSwapN, 0, -1
+            C.ptDir = n > 0 and 1 or -1
         end
     end
     if n < 0 and emptyR == 0 then
@@ -1378,19 +1387,23 @@ end)
 -- answers (polls 1.6 and 2), as an avoid row's would: after them, those answers read as already holding the refund
 -- (I.Refund) and it is lost. At the settle (`final`), no plain read past PT_AVOID is silent. Allocates nothing.
 local MISS = I.HitKind.MISS
+-- The fact's slot read moved the way its `now` did (risen for a gain, fallen for a spend): the landing.
+local function moved()
+    return C.ptVT >= C.ptT and (C.ptDir > 0 and C.ptV > C.ptV0 or C.ptDir < 0 and C.ptV < C.ptV0)
+end
 local function decide(t, final)
     if C.ptA == 0 or C.ptGo ~= 0 then
         return
     elseif I.curSwapN ~= C.ptSwap or C.ptVT == -2 then
         return pointSilent(t)
-    elseif C.ptVT >= C.ptT and C.ptV > C.ptV0 then
+    elseif moved() then
         if C.held then
             reopen(t)
         end
         C.ptGo, C.held = 1, false
         forget(C.ptA, C.ptT) -- proven landed: no CDM verdict refunds it
         settled(C.ptA, C.ptT)
-    elseif C.ptV == C.ptV0 and C.ptVT - C.ptT >= PT_AVOID - 1e-6 then
+    elseif C.ptDir > 0 and C.ptV == C.ptV0 and C.ptVT - C.ptT >= PT_AVOID - 1e-6 then
         local a, held = C.ptA, C.held
         C.ptA, C.held = 0, false
         if a == C.a and C.ptT == C.t then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
@@ -1420,7 +1433,7 @@ end)
 -- it still proves the landing (the drain's poll 1 read folds before poll 4's TargetGone).
 I.On(Obs.TargetGone, function(_, t)
     if C.ptA ~= 0 and C.ptGo == 0 then
-        if C.ptVT >= C.ptT and C.ptV > C.ptV0 then
+        if moved() then
             C.ptGo, C.held = 1, false
             settled(C.ptA, C.ptT)
         else

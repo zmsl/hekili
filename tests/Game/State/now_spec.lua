@@ -1957,6 +1957,41 @@ describe("now handlers", function()
                 VS.Drain(5.02)
                 assert.are.same({ 8, 1 }, rageAvoids(5.02))
             end)
+            -- (RP-ROG part 2) The spend fact, the mirror for a finisher whose `now` spends the points (wowsims: only a
+            -- landed finisher spends them, rogue.go ApplyFinisher; an avoided one keeps them): a plain read after the
+            -- cast showing the slot fallen proves the landing, so a white swing's avoid row in the cast's frame (the
+            -- loop's Subtlety Rupture / Death Mark) is another's and refunds nothing. No fall decides nothing (the
+            -- point's timing is measured for builders only): the row's verdict stands.
+            local function beginSpend(before)
+                h.Class.resources.combo_points = { type = POINTS, state = { meta = TARGET_POINTS } }
+                h.Class.abilities.spender_c.funcs.now = function()
+                    applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    spend(before, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
+                end
+                ctl.power[POINTS], ctl.powerMax[POINTS] = before, 5
+                begin()
+                ctl.Fire("PLAYER_REGEN_DISABLED")
+                ctl.now = 4.5
+                VS.Drain(4.5)
+            end
+            it(
+                "a finisher: a dodge row in the cast's frame and the points spent: landed, the row is another's",
+                function()
+                    beginSpend(3)
+                    castRead("DODGE", 0)
+                    assert.are.same({ 20, 0, 0 }, landedState())
+                end
+            )
+            it("a finisher: a dodge row and the points kept: the row's verdict stands, undone once", function()
+                beginSpend(3)
+                castRead("DODGE", 3)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            it("a finisher: no row and the points kept: silent, the cast stays landed", function()
+                beginSpend(3)
+                castRead(nil, 3)
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
         end)
 
         -- (L1832, owner 2026-11-25 "guard every refund") No regen measurement while a refund on the slot is unsettled:

@@ -520,9 +520,12 @@ describe("Forever Rogue", function()
                 assert.are.same({}, run("slice_and_dice", 5, field, rank(4)).gained, field) -- 5 x 16%
                 assert.are.equal(16, run("rupture", 5, field).durations.rupture, field)
             end
-            -- the sim spends the points; the belief's poll reads them (no `now` spend)
-            assert.are.same({ { 3, "combo_points" } }, run("eviscerate", 3, "handler").spent)
-            assert.are.same({}, run("eviscerate", 3, "now").spent)
+            -- the sim spends the points; the belief's `now` declares the same spend for its spend fact (Families/Now.lua:
+            -- a read showing them fallen proves the landing; its poll still reads them), each refunded finisher
+            for _, key in ipairs({ "eviscerate", "expose_armor", "rupture", "death_mark" }) do
+                assert.are.same({ { 3, "combo_points" } }, run(key, 3, "handler").spent, key)
+                assert.are.same({ { 3, "combo_points" } }, run(key, 3, "now").spent, key)
+            end
         end
     )
 
