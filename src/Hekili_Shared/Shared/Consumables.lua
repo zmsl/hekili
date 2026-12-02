@@ -227,14 +227,27 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn)
         toggle = "potions",
 
         usable = function()
-            if worn then
-                return IsUsableItem(items[1]) == true, "not usable"
+            local item, have = items[1], true
+            if not worn then
+                item, have = best()
             end
-            local item, have = best()
             if not have then
                 return false, "none in the bags"
+            elseif IsUsableItem(item) ~= true then
+                return false, "not usable"
             end
-            return IsUsableItem(item) == true, "not usable"
+            -- L2136: a refill only when it cannot waste (wowsims's rule): its top roll fits under the max, a potion's
+            -- and a rune's with 5 s of casting regen beside it; read at the ceiling, since the truth is at most `hi`
+            local pool = spells and mana -- luacheck: ignore 113 (the state env's mana pool, setfenv)
+            if pool then
+                local r = byItem[item] or 1
+                local regen = (key == "major_mana_potion" or key == "demonic_rune") and (pool.active_regen or 0) * 5
+                    or 0
+                if pool.hi + mids[r] + spreads[r] + regen > pool.max then
+                    return false, "would waste mana"
+                end
+            end
+            return true
         end,
 
         now = spells and function()

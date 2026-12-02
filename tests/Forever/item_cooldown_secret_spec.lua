@@ -15,6 +15,7 @@ local function boot()
     local H = headless.new({ character = C.character(), pack = C.PACK })
     assert.are.same({}, H.loadErrors)
     H.ctl.inRange.target, H.ctl.level.target = true, 60
+    H.ctl.power[0] = H.ctl.powerMax[0] - 3000 -- room for the potion's top roll (L2136: not offered at full mana)
     H.Fire("PLAYER_TARGET_CHANGED")
     local t = H.ctl.now + 0.2
     assert(headless.cycle(H, t))
