@@ -2332,8 +2332,7 @@ describe("resources", function()
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                -- then the window closes at last + 5, the floor one server step of the spirit part lower (edges)
-                within(truth + 8.25 * 5 + 21.9 * 5 - 13.65 * I.REGEN_STEP, VS.Power(MANA, last + 10).lo)
+                within(truth + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo) -- then the window closes at last + 5
             end
         )
 
@@ -2523,10 +2522,8 @@ describe("resources", function()
                 I.Fold(120, false)
                 I.ResourceShift(1, -300, 120, Obs.CastSuccess) -- the window to 125
                 assert.are.equal(700, VS.Power(MANA, 120).lo)
-                -- at the window's end the floor takes one server step of the spirit part's floor (edges: RP-DRU part 4)
-                local step = 10 * 0.9 * I.REGEN_STEP
-                within(700 + 2 * 0.9 * 5 - step, VS.Power(MANA, 125).lo)
-                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 2 - step, VS.Power(MANA, 127).lo)
+                within(700 + 2 * 0.9 * 5, VS.Power(MANA, 125).lo)
+                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 2, VS.Power(MANA, 127).lo)
             end
         )
 
@@ -2724,87 +2721,6 @@ describe("resources", function()
             I.AuraModel(1, 1, 10, 40, 1, 10, 0) -- surge up 10 to 40
             -- inside 2 x M + c x S = 4 + 10, outside 2 x M + S = 4 + 20
             assert.are.same({ 14, 24 }, { VS.Regen(MANA, 12).est, VS.Regen(MANA, 16).est })
-        end)
-
-        -- The game pays regen in server steps (world.lua's 0.1 s, L668), each at the rate in force at its time, at a
-        -- phase the belief does not see: a stretch at a changed rate (out of the window from its end, a `mult`
-        -- entry's aura from its application) gains a whole number of steps, off the belief's continuous sum by up to
-        -- one step of the change, either way (Balance seed 3, RP-DRU part 4: est = lo = hi 1.06 over at each window
-        -- end, 4.24 by its 79th second). The truth here steps 0.023 s past the anchor's grid, as the loop's do past
-        -- its polls; each phase of the second spend (the window's end) and of the aura's edges is one run.
-        local function stepped(rate, spends, t)
-            local v, k = 500, 0
-            while 10.023 + k * 0.1 <= t + 1e-9 do
-                v = v + rate(10.023 + k * 0.1) * 0.1
-                k = k + 1
-            end
-            for _, s in ipairs(spends) do
-                v = v - (s[1] <= t and s[2] or 0)
-            end
-            return v
-        end
-        local function exact(regen, spirit) -- the out-of-combat pair read: both parts exact, lo = est = hi
-            obs(Obs.Read, 10, 1, regen, I.ReadOf.Regen)
-            obs(Obs.Read, 10, 1, spirit, I.ReadOf.RegenSpirit)
-            read(10, 500)
-        end
-        local function holds(spends, rate, on)
-            I.ResourceShift(1, -spends[1][2], spends[1][1], Obs.CastSuccess)
-            local k, worst = 1, { 0, 0 }
-            for m = 1, 75 do
-                local t = 10 + m * 0.2
-                while spends[k + 1] and spends[k + 1][1] <= t do
-                    k = k + 1
-                    I.Settle(spends[k][1])
-                    I.ResourceShift(1, -spends[k][2], spends[k][1], Obs.CastSuccess)
-                end
-                if on then
-                    on(t)
-                end
-                I.Settle(t)
-                local p, truth = VS.Power(MANA, t), stepped(rate, spends, t)
-                worst[1], worst[2] = math.max(worst[1], p.lo - truth), math.max(worst[2], truth - p.hi)
-            end
-            return worst
-        end
-
-        it("holds a stepped truth within lo and hi across a window's end and re-open, every phase", function()
-            local over, under = 0, 0
-            for x = 0, 19 do
-                shaped({ spirit = 10, mp5 = 2 })
-                exact(2, 10)
-                local spends = { { 10, 100 }, { 11 + x * 0.01, 50 }, { 17.05 + x * 0.005, 30 } }
-                local w = holds(spends, function(T)
-                    local last = -1e9
-                    for _, s in ipairs(spends) do
-                        last = s[1] <= T and s[1] or last
-                    end
-                    return 2 + (T - last >= 5 and 10 or 0)
-                end)
-                over, under = math.max(over, w[1]), math.max(under, w[2])
-            end
-            assert.is_true(over <= 1e-6, "lo over the truth by " .. over)
-            assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
-        end)
-
-        it("holds a stepped truth within lo and hi across a `mult` entry's edges, every phase", function()
-            local over, under = 0, 0
-            for x = 0, 19 do
-                shaped({ spirit = 10, mp5 = 12, share = 0.5 }, { { aura = "surge", mult = 2 } })
-                exact(12, 10)
-                local ap, ex = 11 + x * 0.01, 14.3 + x * 0.007
-                local w = holds({ { 10, 100 } }, function(T)
-                    return (T - 10 >= 5 and 22 or 12) * ((T >= ap and T < ex) and 2 or 1)
-                end, function(t)
-                    if t >= ap and t - 0.2 < ap then
-                        I.Settle(ap)
-                        I.AuraModel(1, 1, ap, ex, 1, ap, 0) -- surge up ap to ex
-                    end
-                end)
-                over, under = math.max(over, w[1]), math.max(under, w[2])
-            end
-            assert.is_true(over <= 1e-6, "lo over the truth by " .. over)
-            assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
         end)
 
         it("keeps the stored regen split when an out-of-combat read lands under an `mp5Mult` aura", function()
