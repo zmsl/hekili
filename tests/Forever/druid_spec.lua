@@ -673,7 +673,9 @@ describe("Forever Druid", function()
             assert.is_true(has(w.auras.natures_grace, 16880))
         end)
 
-        it("Starfire's cast follows Improved Starfire, the Eclipse charge and Nature's Grace", function()
+        -- (re-pin a4bb3482df, hotfix 114344) Starlight Wrath (16814, the kit's improved_wrath) takes 0.1 s a rank off
+        -- Starfire too (its cast-time row's class mask names Wrath and Starfire); Improved Starfire only stuns now
+        it("Starfire's cast follows Starlight Wrath, the Eclipse charge and Nature's Grace", function()
             local e = ld.env(w)
             local function ranks(t)
                 return setmetatable(t, getmetatable(rank(0)))
@@ -685,8 +687,9 @@ describe("Forever Druid", function()
             end
             local up = { up = true, stack = 2 }
             assert.is_near(3.5, cast(rank(0), {}), 1e-9)
-            assert.is_near(3.0, cast(ranks({ improved_starfire = { rank = 5 } }), {}), 1e-9)
-            local both = ranks({ improved_starfire = { rank = 5 }, eclipse = { rank = 3 } })
+            assert.is_near(3.0, cast(ranks({ improved_wrath = { rank = 5 } }), {}), 1e-9)
+            assert.is_near(3.5, cast(ranks({ improved_starfire = { rank = 2 } }), {}), 1e-9)
+            local both = ranks({ improved_wrath = { rank = 5 }, eclipse = { rank = 3 } })
             assert.is_near(2.5, cast(both, { eclipse = up }), 1e-9)
             assert.is_near(3.33, cast(ranks({ eclipse = { rank = 1 } }), { eclipse = up }), 1e-9)
             assert.is_near(3.17, cast(ranks({ eclipse = { rank = 2 } }), { eclipse = up }), 1e-9)
@@ -1105,8 +1108,13 @@ describe("Forever Druid", function()
         -- Hekili's `all`: Hekili_Shared/Shared/Items.lua's use_items; Hekili_Shared/Races' Night Elf racial and the
         -- Skyborne racial's aura (energized); the core's cancel_buff (tests/Forever/apl_entry_spec.lua), its buff_name a
         -- registered aura
-        local sharedActions = { use_items = true, elunes_light = true, cancel_buff = true, variable = true }
-        local sharedAuras = { energized = true }
+        -- (re-pin a4bb3482df) and the High Order Skyborne's Read Leyline (Hekili_Shared/Races/HighOrderSkyborne.lua),
+        -- Balance's pre-pull
+        local sharedActions =
+            { use_items = true, elunes_light = true, read_ley_line = true, cancel_buff = true, variable = true }
+        -- (re-pin a4bb3482df) Balance reads the druid group's Revelation (Hekili_Shared/Shared/Auras.lua: the weapon
+        -- enchant 8217's proc buff)
+        local sharedAuras = { energized = true, revelation_1323400 = true }
         local shared = { buff = sharedAuras, debuff = sharedAuras, action = sharedActions, cooldown = sharedActions }
         local kinds = {
             buff = w.auras,

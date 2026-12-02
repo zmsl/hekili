@@ -29,32 +29,26 @@ local function content(spec, base, pack, level, extra)
 end
 
 describe("the Druid wowsims.com packs #slow #wowsims", function()
-    it("Balance's replay runs the Serenity Field regen entry over the log's window", function()
+    -- re-pin a4bb3482df: the new gear wears no Serenity Field (Weakness Analyzer and Eye of the Beast), so the old
+    -- window check (16.61 inside it, 12.11 outside) has nothing left to read; the log's casting regen is one rate,
+    -- 2.873 a 0.1 s tick (28.73 a second, Tag 1) from the pull to Innervate (84.08 s), which the belief's casting rate
+    -- must read over 10-80 s
+    it("Balance's replay belief reads the log's casting regen before Innervate", function()
         local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
         local L = loop.new(C)
         local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
-        local up, down = 0, math.huge -- the belief's casting rate at the log's 21.5-24.5 s and 50-170 s
+        local up, down = 0, math.huge -- the belief's casting rate over the log's 10-80 s
         loop.replay(L, R, {
             on = function(_, steps, t)
                 local st = steps[1]
                 local VS = st.H.ns.VirtualState
                 local rate, at = VS.Regen(0, st.base + t, VS.CASTING).est, t - R.pull
-                if at > 21.5 and at < 24.5 then
-                    up = math.max(up, rate)
-                elseif at > 50 and at < 170 then
-                    down = math.min(down, rate)
+                if at > 10 and at < 80 then
+                    up, down = math.max(up, rate), math.min(down, rate)
                 end
             end,
         })
-        -- re-pin e2842f0a78: the log's regen is 12.6 a second and 17.1 inside Serenity Field (112.21-127.21 s), all
-        -- Tag 1 (Reflection 3/3 in the new build); was Tag 2's 31 and 22 (up > 30, down < 24). Lane R2: the casting
-        -- rate is the one the log shows (it never leaves the rule); the not-casting rate this read before (up > 16,
-        -- down < 13) was the replay world's, which answered a casting-only log with no spirit part (now M + S, 24.4)
-        -- re-pin e4ef929e54: Serenity Field's passive Spirit 14 -> 7 (the 11-13 item nerf; unverified as the cause: it predicts ~12.17, the log reads 12.11) moves the log's casting
-        -- regen to 12.11 a second and 16.61 inside the one Serenity Field window left (21.09-36.09 s; Innervate from
-        -- 24.86 s, so the window read is 21.5-24.5 s); the log has no second use (was 112.21 s; the pack omits the
-        -- trinket, so not traced)
-        assert.is_true(math.abs(up - 16.61) < 0.5 and math.abs(down - 12.11) < 0.5, up .. " vs " .. down)
+        assert.is_true(math.abs(up - 28.73) < 0.5 and math.abs(down - 28.73) < 0.5, up .. " vs " .. down)
     end)
 
     it("Feral's replay world reports the energy rate the client reads", function()

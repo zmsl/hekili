@@ -379,7 +379,7 @@ spec:RegisterResource(
 -- name.
 spec:RegisterTalents({
     -- Balance (tree 1)
-    improved_wrath = { 1, 16814, 5 },
+    improved_wrath = { 1, 16814, 5 }, -- "Starlight Wrath" on Forever (hotfix 114344): Wrath and Starfire cast time
     genesis = { 1, 1223081, 5 },
     moonglow = { 1, 16845, 3 },
     improved_moonfire = { 1, 16821, 2 },
@@ -389,11 +389,11 @@ spec:RegisterTalents({
     natures_splendor = { 1, 1223083, 1 },
     insect_swarm = { 1, 5570, 1 },
     vengeance = { 1, 16909, 5 },
-    improved_starfire = { 1, 16850, 5 },
+    improved_starfire = { 1, 16850, 2 },
     improved_natures_grasp = { 1, 17245, 2 },
     natures_grace = { 1, 16880, 1 },
     eclipse = { 1, 408248, 3 },
-    moonfury = { 1, 16896, 5 },
+    dreamstate = { 1, 408258, 5 },
     moonkin_form = { 1, 24858, 1 },
     -- Feral Combat (tree 2)
     ferocity = { 2, 16934, 5 },
@@ -2041,9 +2041,10 @@ spec:RegisterAbilities({
         expects = "instant",
         school = "arcane",
         copy = rest(STARFIRE),
-        -- 3.5 s less Improved Starfire (0.1 a rank) and the Eclipse cut, then Nature's Grace's 10 % cast speed
+        -- 3.5 s less Starlight Wrath (0.1 a rank; hotfix 114344, wowsims b57a61d659: its cast-time row names Wrath and
+        -- Starfire, and Improved Starfire only stuns) and the Eclipse cut, then Nature's Grace's 10 % cast speed
         cast = function()
-            local t = 3.5 - 0.1 * talent.improved_starfire.rank
+            local t = 3.5 - 0.1 * talent.improved_wrath.rank
             if buff.eclipse.up then
                 t = t - (ECLIPSE_CUT[talent.eclipse.rank] or 0)
             end
@@ -2925,8 +2926,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Balance (wowsims.com)",
-    20261201000,
-    [[Hekili:9AvBVTTnq4Fl5lzwyb6LeVKSG4a0IGHLI1IHPUVszkQtwCMMuGKkEPiq)23rj)cTS9Qtlq)Ib19YZZXZ39assiFMKwqTa5txgF51jxgNehhtsTVudK0AkBoDgEqsxG)(EQGkzq70rlvln8fMqMArGlSxekAHdQ8gUW(KKKFqun1aJK(4F93p94D59GrsR4ffqFgGHDmwURDQTcnUYwuPsdpd62PfqjTryBN(U)8pANIMBNUfHgEKJttuHUHxeTIZiATan1Nyi(r4)yuYGlqk0uPrGfEbEw5OKBANslkuYFcpmhEXe2o9rQLE3bkLrF8PpJGuzT1M7IIMXTvn5UQpAqObiMyftZJlJJHXLSBVkeBJAvjxGDekZYvstyTgWKZP2jluk5CUmdZFXf8YjNL3uwg6BnSPU9d7L4ppjAPMARC54C(mKbsybhm3pEt4Vr0rmZP65g0Nl4kGkSvHZLQLYZx9rnZE)edyTC5mt46OZ696duVfJvjHlAmqMQSmBgRysYPHSx6hbCmSSALZY3k(Br4auucAQiJvr1ZGmU0cADtTDFQSUaSHmQXbSpcGOrcMmbFw1G88JAjqNJHzYOsQ4LVa6Jhkxkb9Z4iSJ3rJgv6qotdlOCPjR)YUJThU624GZxGi7U9zc193eh86iFdJJhMsCqGpPUzLsUgUOuXAmtUSBkQa2mh58nygcHbq0nlP4q3bsZ3)GuRA0AoJkH9hRFyYy)inyJ3RUs67jNzPcqAdbMGxBGqqsZfqXRD8U2ytDW5JgD4ipFNirsyZFij41Z6joCnRHW)cSg3)472T6wjB)ajfLcmOTbQKcUXA60L7vOWJFQtNEf7K3VwIGK6VKsszAoocYPK0dUctSithbO1lP(G81xqgSA7i4Qbe4nO6UgBi0B39TX5(l9oAh)gOD7k9BN59KdCK)lNi5hwUWVi2vOWH91Ni2(cjU8U5eZBpPfxY3EKPKnIl(183UiZjOY4QMFDq14nMVVgZU7goJyF3T97M9rWsI)QOnq6X)6V1Xaup2c6gTkFI2tZQdIHRM(D4Jjz9DRz9)kAT9AS27MBDsxjpCzFZqLtHJ4Mdt38wKFiYy9eF0w99J7kkSSOn2kLMK(7WCUGJVD73w90So3K)7d]]
+    20261202000,
+    [[Hekili:1M16pUPrq8)wUV4cnNW4hj9YPJtQrrvnvTrv1PFL1RHb7vgwS2DjoU6K)BVZYddydyW5YxoHxM53m78E4CN4(f3f(uf4(5P2tF3e8p222Uluh2bUl2r92sxJpWPr4F)anKY9GJln2hVxYIKwEXrMAYoegt91qTkHfQ(e3DvJOk3bEUl(4)8VF6JpUkdm3fBy((qghG0RnP84XLQn4H5NnoiwaFfehx6db0Kq1XL)6F)NhxIhFCzjcjSXAzkh7lsy(JZL54CEKwiuHM3JqlOCziQW(4ZXArXKhxs99J5)e(Ww4G064Ypsv0hBqfm(Rp9feKnk1o5JJhVMP2KSsR1JpJutetutPZxTA28hM6he8El08jIdyHOLG6PyXCP1obGmVIQCIIJ5BzCcYF09SaN7wLeeyv9uRKDh)Jly8noJtKaHPGi596NIdciR98DM0mXE0Wqs2liHmP6ETd3rauFsiCiKXbcA95K9cQAdrTN5bA1jJdRc6iAcT2YJ3ZF1eZRpqd0OIsBfvSvIVtt8gGgQ2KDjhL)JDEQNCKGsX4RLwfutYEBvGYorQI5qDVs)qUc7TaosgzxS(KBf)seAqebGGgs82qfRXGlUceIKDQlfLstGYYJk1axfbimHds0NTEJQLatKQ9aDlsMKq50Wd)hiANuFikMZ8iIKZTP1e7b9l0XeKvaQvTtjJZbXxXkb67HHHrGwtjciIY4ssMXR2zp7m7bBZrggrOYIPcRb(ppX228nP)om28P0hIOFZ8LmAqJojm(P52JQJ(ZZSFPkbtSnnnRQBnh1VjriyEumMapwQlZG(OmpG86ClGabi3q0H)bmbGMCF01kbuhK7PIORdHefwkR7XcFeWlKTtBDrJTypdFknjSmpUZSuNA1s6BnMoHuhpvxd6YIvAotdaslnORDJnh036jZMoBUTnwGyKgTVceGdrmqhgy2pjOtvRkJZX5T3gmgxOp1JtFAY8BubpdzN5JmUl3Rue1K5qEXhovkn90KDML0wnOQo91EdYJzvp7vcpDkEZ9bXEjsNPvQ)Oyry4qmXNbp5m16Tdaw0gCcyVdEHWP4Jj3JPYK6NnVQWnUu6p)WOZnnfEfh7HCBtlqv(ZxvvRMxOr1Rxj6NkhKl4jdlp6PzdvGf53PY5UoeKXDgnh22AakwXUzwWY93skWvO9KrpN80RvAxuSrWlgTQMv0M(NKn4eZo1UQDQ6TBRXifJ7u0qGRSY5Zc40vHG)lPAuXHPxaJMPCunkrH4T95jMVuCDlKQf8nWlrpGYTO75TuCxGLoLiNNTPJU7OuVquxfAX3)50fWYvC3puSdqf(Cx4jW54fmQ7I(NgPBh5QqLAiWFrNincZgcc9PjKg05FhG2r)Nb3aQ1oqOsQ0lKMUNyx(PQRnuvPBCPIU8ifRnufKRpY(zlB0KdRYOU6RrPTUCBIHjZlxdPjxAxITCjJHl5lwqrl832tH38cmvvI6RUOX(D9e7QR2O57x6jFxSSJM5h6jZvx)rZ377jFNVqKM3j2TeAEANOAzLVY7g1JLJUC7Ou1UTuZZ3wjRQmj7Bz1zDznQTLN2jQxDaUuOBRKANq3RgtzLTo9Ls(Hw4QTqRtF4PMkgvVztZ711tdsNl91vtMVpupVuZRcQQ(6FBWHElJhGtzxQ5fsglpQNdtlHo6tLPhvL6nnZDxdDp8PUh0y3dCU7BEW7BAY7BA07UZ0AFK6V7zQ7CO6RfH1w(zLkzDN30r1TALv6zzNRg0NRsxReFN5OT8PjQxxUMTAAxkwj11w7pTG8fFmaTjVe1Qrid9tw0uaxHkvZw8JtTA7ZvK6Lq)enrTjw4U43HTSq2XLg)w()dM0x7())]]
 )
 spec:RegisterPack(
     "Guardian (wowsims.com)",
