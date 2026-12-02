@@ -835,12 +835,16 @@ M.FLICKER = {
     -- 193, flicker 0 -> 0.03 (floor 0.04), agreement 0.996 -> 0.998. Cause: the a4bb pack (A/B with the ab0f packs on
     -- 316c16e6f: 172 / 0.00 exactly); the world's talent refresh (Setup 3 -> Improved Ambush 3) moves the row by one held
     -- tick (194 with Setup). Shipped 181 -> 197, bands 181 -> 202 (record-only arm)
+    -- RP-ROG part 2 (seeds 1-20, local LuaJIT): the a4bb re-timing showed 15 polls of loOver (a landed Rupture / Death
+    -- Mark paid a swing's avoid row, refunded into lo); the spend fact (49e354567) takes them to 0 and holds a finisher's
+    -- own avoid row PT_AVOID for its points: flicker 0.03 -> 0.08 (floor 0.09), the two added flips (seeds 7 t 12.2, 13
+    -- t 66.4) each a truly missed Rupture refunded one poll late (the builders' L1832 class); held, shipped, bands same
     ["Subtlety"] = {
         loOver = 0,
-        flicker = 0.04,
+        flicker = 0.09,
         retracted = 0,
         heldReady = 193,
-        cause = { flicker = "rp-rog@316c16e6f", heldReady = "L1814 + rp-rog@316c16e6f" },
+        cause = { flicker = "rp-rog@316c16e6f + rp-rog@49e354567", heldReady = "L1814 + rp-rog@316c16e6f" },
     }, -- 0.02 / 0 / 0, 0 (gap CE)
     -- 0.1 -> 0.2 (Task 5b, gap BV: the world takes the export's Resourcefulness 2/2, so wowsims's 60% cut makes the
     -- strikes cheap; seeds 1-20 / 21-40 / 41-60: 0.20 / 0.02 / 0.07, was 0.05 / 0 / 0; oracle 2.18 / 1.68 / 2.26, was 0):
