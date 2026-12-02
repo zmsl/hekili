@@ -1423,7 +1423,7 @@ spec:RegisterSetting("start_in_stealth", false, {
 spec:RegisterSetting("use_ambush_opener", false, {
     type = "toggle",
     name = L["Use {spell:8676} Opener"],
-    desc = L["Opens the fight with {spell:8676} from {spell:1784}, and uses {spell:1856} to set up another {spell:8676}. Does nothing with Use {spell:1856} for Damage off."],
+    desc = L["Opens the fight with {spell:8676} when you start in {spell:1784}. While on, {spell:1856} is not used for damage."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "ambush",
@@ -1432,7 +1432,7 @@ spec:RegisterSetting("use_ambush_opener", false, {
 spec:RegisterSetting("use_vanish_for_damage", true, {
     type = "toggle",
     name = L["Use {spell:1856} for Damage"],
-    desc = L["Recommends {spell:1856} during the fight for its damage, then {spell:703} from the {spell:1784} it gives. Off: neither."],
+    desc = L["Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}, else {spell:703}. Off: neither."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "vanish",

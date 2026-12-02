@@ -40,7 +40,7 @@ return {
             spell = "ambush",
             advanced = true,
             name = "Use {spell:8676} Opener",
-            desc = "Opens the fight with {spell:8676} from {spell:1784}, and uses {spell:1856} to set up another {spell:8676}. Does nothing with Use {spell:1856} for Damage off.",
+            desc = "Opens the fight with {spell:8676} when you start in {spell:1784}. While on, {spell:1856} is not used for damage.",
         },
         {
             key = "use_vanish_for_damage",
@@ -49,7 +49,7 @@ return {
             spell = "vanish",
             advanced = true,
             name = "Use {spell:1856} for Damage",
-            desc = "Recommends {spell:1856} during the fight for its damage, then {spell:703} from the {spell:1784} it gives. Off: neither.",
+            desc = "Recommends {spell:1856} during the fight for its damage, then {spell:8676} from the {spell:1784} it gives with {spell:14079}, else {spell:703}. Off: neither.",
         },
         {
             key = "prio_slice_and_dice",
