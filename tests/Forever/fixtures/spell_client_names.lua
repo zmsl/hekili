@@ -595,4 +595,28 @@ return {
         itIT = "Unsealed Wrath",
         zhCN = "解封之怒",
     },
+    [779] = {
+        enUS = "Swipe",
+        deDE = "Prankenhieb",
+        esES = "Flagelo",
+        frFR = "Balayage",
+        itIT = "Swipe",
+        zhCN = "挥击",
+    },
+    [1822] = {
+        enUS = "Rake",
+        deDE = "Krallenhieb",
+        esES = "Arañazo",
+        frFR = "Griffure",
+        itIT = "Rake",
+        zhCN = "扫击",
+    },
+    [29166] = {
+        enUS = "Innervate",
+        deDE = "Anregen",
+        esES = "Enervar",
+        frFR = "Innervation",
+        itIT = "Innervate",
+        zhCN = "激活",
+    },
 }

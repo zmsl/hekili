@@ -1140,6 +1140,22 @@ describe("the wowsims APL translator", function()
         assert.are.same({ "default #1: currentMana against a number (no log: the kit's pool unknown)" }, none)
     end)
 
+    -- rule 22 with rule 26: the share follows the setting, so a raised setting never binds at the kit's pool
+    it("writes our mana under a setting as the setting's share of the kit's pool (rules 22, 26)", function()
+        local log =
+            "[-1.00] [Spec (#1)] Gained 1.500 mana from {OtherID: 2, Tag: 1} (4000.000 --> 4000.000) of 4000 total."
+        local text, omitted = apl.translate({
+            valueVariables = { { name = "Low Mana", value = const("1400") } },
+            priorityList = { cast(100, cmp("OpLt", { currentMana = {} }, { variableRef = { name = "Low Mana" } })) },
+        }, ctx({ executePhase = "execute_phase", variables = { ["Low Mana"] = "low_mana" } }, nil, nil, log))
+        assert.are.equal("actions=strike,if=(mana.lo<settings.low_mana&mana.pct_lo<settings.low_mana*100/4000)", text)
+        assert.are.same({}, omitted)
+        -- the share's arithmetic: setting 2000 at the kit's pool, mana 1900 (47.5%) is under it
+        local settings = { low_mana = 2000 }
+        local lo, max = 1900, 4000
+        assert.is_true(lo < settings.low_mana and 100 * (lo / max) < settings.low_mana * 100 / max)
+    end)
+
     it("reads auraIsKnown as registered on Self or the target; another unit's or player's is false", function()
         local function known(id, unit)
             return { auraIsKnown = { sourceUnit = unit and { type = unit } or nil, auraId = { spellId = id } } }
