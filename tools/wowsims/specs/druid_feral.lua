@@ -48,7 +48,8 @@
 -- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU): `bleed_immune` (the player's setting, hand-registered beside Always
 -- Behind), "Preferred Rip CP" for the old Rip CP variable, the Blood Frenzy pooling CP gone; the new constants (Rake
 -- minimum fight left, the Blood Frenzy 1/2 Bite energies, the bleed-immune Bite, the Ferocity and Howling builder
--- energies, the Howling Shifting Power energy and cutoff, low mana, the mana cooldowns' fight left) are settings
+-- energies, the Howling Shifting Power energy, low mana, the mana cooldowns' fight left) are settings; the Howling
+-- cooldown cutoff stays the literal 8 (FABLE-FOR-OWNER D3: it only tells the idol's 7.5 s from 8 s)
 -- (tools/wowsims/settings/druid.lua). `condition.claw` re-derived. Replay 0.978 (89/91), floor 0.97; timing real 6
 -- (rip 78.14: the Wildheart set's random energy proc 27784, not modelled, owner L1397).
 return {

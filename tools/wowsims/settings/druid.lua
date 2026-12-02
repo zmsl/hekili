@@ -1,8 +1,10 @@
 -- tools/wowsims/settings/druid.lua: the Druid's wowsims settings (lane SET-D; tools/wowsims/settings.lua writes their
--- registrations into src/Hekili_Druid/Druid.lua, defaults from the packs' `# Setting` headers). Feral's 27 APL
+-- registrations into src/Hekili_Druid/Druid.lua, defaults from the packs' `# Setting` headers). 26 of Feral's 27 APL
 -- constants of druid/feralcat/apls/adaptive.apl.siml at the pin (the translator reaches exactly these 27: the Tea and
 -- Ravage numbers sit only in entries the Feral pack omits) and Guardian's bleed-immune Swipe rage
--- (feralbear/apls/adaptive.apl.siml).
+-- (feralbear/apls/adaptive.apl.siml). Left out (FABLE-FOR-OWNER D3, rp-owner-qs-decision.md): the Howling Shifting
+-- Power cooldown cutoff (8 s): Shifting Power's cooldown is only 7.5 s (the Howling Idol) or 8 s, so it detects the
+-- idol and tunes nothing; the pack reads the literal 8.
 -- Every one is an APL constant wowsims's Rotation tab does not show: advanced. Guardian imports Feral's lists for
 -- Cat Form (and Feral Guardian's for Bear Form), so each spec registers the other's too. Cards: the Feral page layout
 -- of wowsims-settings-plan.md. A minimum of 1 everywhere: no setting reaches 0.
@@ -282,7 +284,7 @@ return {
             max = 100,
             step = 1,
             name = "Builder Energy (Fast Cooldown)",
-            desc = "The builder energy instead while the cooldown of {spell:1322605} is under its cooldown cutoff (the {item:272427}), in a build with neither {spell:16958} nor {spell:16966}, outside a short fight.",
+            desc = "The builder energy instead while the cooldown of {spell:1322605} is under 8 seconds (the {item:272427}), in a build with neither {spell:16958} nor {spell:16966}, outside a short fight.",
         },
         {
             key = "builder_pool_cp",
@@ -347,20 +349,7 @@ return {
             max = 100,
             step = 1,
             name = "{spell:1322605} Energy (Fast Cooldown)",
-            desc = "{spell:1322605} is used at or below this energy instead while its cooldown is under its cooldown cutoff (the {item:272427}), in a build with neither {spell:16958} nor {spell:16966}, outside a short fight.",
-        },
-        {
-            key = "howling_shifting_power_cutoff",
-            var = "Howling Shifting Power cooldown cutoff",
-            section = "energy_cooldowns",
-            spell = "shifting_power",
-            advanced = true,
-            unit = "seconds",
-            min = 1,
-            max = 60,
-            step = 0.5,
-            name = "{spell:1322605} Cooldown Cutoff",
-            desc = "A cooldown of {spell:1322605} under this (7.5 seconds with the {item:272427}, 8 without) selects the {item:272427} energy numbers.",
+            desc = "{spell:1322605} is used at or below this energy instead while its cooldown is under 8 seconds (the {item:272427}), in a build with neither {spell:16958} nor {spell:16966}, outside a short fight.",
         },
         {
             key = "low_mana",

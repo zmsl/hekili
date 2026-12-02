@@ -121,7 +121,6 @@ describe("Feral's settings page (headless)", function()
                 {
                     "shifting_power_energy:slider",
                     "howling_shifting_power_energy:slider",
-                    "howling_shifting_power_cutoff:slider",
                 },
             },
             { "feral/section/low_mana", { "low_mana:slider", "mana_cooldown_min_fight_left:slider" } },
@@ -178,7 +177,7 @@ describe("Feral's settings page (headless)", function()
             { "Short fights", "short_fight_rip_remains short_fight_length" },
             {
                 "Energy cooldowns",
-                "shifting_power_energy howling_shifting_power_energy howling_shifting_power_cutoff",
+                "shifting_power_energy howling_shifting_power_energy",
             },
             { "{spell:29166}", "low_mana mana_cooldown_min_fight_left" },
             {
