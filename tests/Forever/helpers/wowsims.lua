@@ -724,8 +724,9 @@ M.READY = {
     -- since, fixture re-recorded
     -- { 0.00, 0 } -> { 0.43, 1 } re-pin a4bb3482df (rp-wlk, R6): 66 decisions, 59 timed, real 1: 155.43 corruption shown 0.43 s
     -- early (the GCD end + 0.1 s after the 153.43 Wrack, whose interrupt_if opens at 155.43, two ticks in; Corruption
-    -- faded at 154.54): the forecast does not hold the next icon to a channel's interrupt_if; untraced past the times
-    -- (the a4bb log's first interrupted Wrack channels fall in the same hour of fight as this row)
+    -- faded at 154.54): ours shows Corruption at the GCD's end, wowsims casts it when the Wrack channel's interrupt_if
+    -- lets it go. Untraced; not "a DoT fell before the Wrack's GCD end", since Bane at 53.18 and Corruption at 118.13
+    -- fell early in their Wracks and are in grain (ledgered with the DoT near-expiry rows, rp-wlk r2)
     warlock_affliction = { 0.43, 1 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and

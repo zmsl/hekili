@@ -103,6 +103,22 @@ end
 -- Beast, slot 2 the curse; at base the Eye waited the GCD's last 0.0004 s (the flag lost) and the curse read 0.0010;
 -- now the Eye reads 0 and the curse its own 0.0004 (the GCD's remains). Observed, not derived from code: only the Eye's
 -- wait differs at that poll and the curse's follows it, a direct consequence of the trinket's wait reading 0. Every other row, agreement and flicker unchanged.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-WLK, R6, DECISIONS on-GCD; replay flicker 0.00/min in all five, oracle 0.00): new
+-- pools (6070 / 6466 / 5578 / 5323 / 6259), Life Tap at the pools' shares (30 / 41 / 47; Shadow Brand 42), 13937 pre-pull
+-- in Affliction, Demonology and Destruction. Each floor's A/B is the old log on this tree (the a4bb pack, world and seeds):
+--   Affliction 0.95 -> 0.89 (0.897, 68; old log 0.954, 65; cause rp-wlk@2683c8f0c, the new log, pack A/B neutral). 7 misses:
+--   3 Life Tap at mana.pct_lo<30 on an honest low floor (62.06, 68.06, 90.36: lo 466.6, 466.6, 22.2 under the truth, the
+--   new log's rune and potion rolls above the belief's floors; the truth sits over 30% there, so wowsims casts Wrack), and 4
+--   DoT refreshes ready within 0.2 s (40.77 Corruption +0.06, 51.18 Bane +0.12, 77.01 Bane +0.17 over a true Life Tap line,
+--   116.13 Corruption +0.17): the walk stops at a pick ready within EARLY_EXIT (Core.lua), so the lower line never runs;
+--   wowsims's !dotIsActive is still false. At ab0f: 2 of the second kind, 1 of the first.
+--   SM Ruin 0.80 -> 0.89 (0.894, 94; old log 0.798): the new log; its 5 Shadow Bolt over Immolate misses are gone.
+--   Demonology 0.96 -> 0.99 (0.991, 117; old log 0.983): the new log.
+--   Shadow Brand 0.82 -> 0.83 (0.835, 103; old log 0.822, 101): the new log.
+--   Destruction 0.97 -> 0.96 (0.964, 110; old log 0.972, 109, 3 Life Tap misses): 2 Life Tap at mana.pct_lo<35 on an honest
+--   low floor (35.90, 39.40: lo 565 under the truth, the rune's 965.7 and the potion's 1849.9 over their 900 / 1350 floors),
+--   and 2 Immolate refreshes at the edge (115.40, 163.90: Immolate's 2.00 s left equals Incinerate's 2.00 s cast; ours reads
+--   remains < cast at +0.00 and +0.01, wowsims's is false and it casts Incinerate). Traced rp-wlk r2 (DECMISS dumps).
 local PACKS = {
     { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.89, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.89, 0.2, 0 },
