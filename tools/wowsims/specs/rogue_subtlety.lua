@@ -36,7 +36,7 @@
 -- resource procs and are NOT modelled (owner L1396/L1397); energy is secret in combat, so the belief sees each gain at its next read.
 -- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG): talents 00530301-320003-005233031321001151 (presets.ts TALENTS_SUB_HEMO at
 -- a4bb, the RP-0 recipe patch); the shared APL rework (as rogue_assassination.lua): with Improved Ambush, Vanish leads to
--- Ambush (Ghostly Strike first only while Garrote lasts over 7 s); Ghostly Strike / Hemorrhage gate on Garrote's and
+-- Ambush (with Ghostly Strike talented, only while Garrote lasts over 7 s); Ghostly Strike / Hemorrhage gate on Garrote's and
 -- Hemorrhage's remains. No Stormshroud set in the a4bb hemo gear (no 23863).
 return {
     class = "ROGUE",
