@@ -1,11 +1,12 @@
 -- tools/wowsims/settings/paladin.lua: the Paladin's wowsims settings (lane SET-D; tools/wowsims/settings.lua writes
 -- their registrations into src/Hekili_Paladin/Paladin.lua, defaults from the packs' `# Setting` headers).
--- Retribution's Delay Major CDs (retribution/inputs.ts delayMajorCds: a Rotation tab box, basic); only the Retribution
--- priority reads it (Holy Shock omits the line).
+-- Retribution's Delay Major CDs (retribution/inputs.ts delayMajorCds: a Rotation tab box, basic); every Retribution
+-- priority reads it at a4bb3482df (Holy Shock's consumable lines too).
 -- SET-D2 (translator rule 27): the Rotation tab's three icon choices at the pin (retribution/inputs.ts:36-88,
 -- spec.ts:141-176): the assigned judgement and aura replace a group's cast (Inputs.JUDGE_SPELLS / AURA_SPELLS) and the
 -- judgement writes `Has assigned judgement`; the seal writes `Use Seal of Command` / `Use Seal of Righteousness` (both
--- true with Unsealed Wrath, as the pin's builds: "both" here). Owner 11-29: Assigned judgement defaults to None in game
+-- true with Unsealed Wrath, as the pin's builds: "both" here; Holy Shock's list sets Use Seal of Command only at
+-- a4bb3482df, so its pack defaults to "command"). Owner 11-29: Assigned judgement defaults to None in game
 -- (the replay keeps the request's Crusader), the aura and seal to the pin's.
 return {
     sections = {

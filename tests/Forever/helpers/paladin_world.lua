@@ -217,6 +217,25 @@ local PACKS = {
         fsr = { 11.9, 5.1, share = 0.3 },
         uptime = { "consecrated_ground" },
     },
+    -- (RP-PAL) Retribution Seal of Fury: Retribution's world (the same build at a4bb3482df) that also knows Seal of Fury,
+    -- twisted with Seal of Righteousness (upstream's uw_sor_sof list)
+    RetributionSoF = {
+        kit = {
+            "seal_of_fury",
+            "seal_of_righteousness",
+            "seal_of_the_crusader",
+            "judgement",
+            "hammer_of_wrath",
+            "holy_strike",
+            "consecration",
+            "exorcism",
+            "retribution_aura",
+        },
+        talents = { [1310735] = 1, [20375] = 1, [1310899] = 2 },
+        weapon = { 150, 230, 3.6 },
+        fsr = { 11.9, 5.1, share = 0.3 },
+        uptime = { "consecrated_ground" },
+    },
     -- Seal of Fury, Holy Shield and Swift Judgement, a one-hander and a shield; the mob's swings at us blocked.
     Protection = {
         kit = {
@@ -316,7 +335,7 @@ end
 local function content(name, pack)
     local P = PACKS[name]
     local C = { PACK = pack or name, IDS = {} }
-    C.SPEC = ({ Retribution = 100023, Protection = 100022, HolyShock = 100023 })[name]
+    C.SPEC = ({ Retribution = 100023, Protection = 100022, HolyShock = 100023, RetributionSoF = 100023 })[name]
 
     function C.character()
         local w = class()
@@ -497,5 +516,6 @@ end
 M.Retribution, M.Protection =
     content("Retribution", "Retribution (wowsims.com)"), content("Protection", "Protection (wowsims.com)")
 M.HolyShock = content("HolyShock", "Holy Shock (wowsims.com)")
+M.RetributionSoF = content("RetributionSoF", "Retribution Seal of Fury (wowsims.com)")
 
 return M

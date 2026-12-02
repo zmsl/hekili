@@ -117,7 +117,11 @@ local WORLDS = {
     { "druid", dlw, { "Feral", "Balance", "Guardian" } },
     { "rogue", require("Forever.helpers.rogue_world"), { "Combat", "Assassination", "Subtlety" } },
     { "mage", require("Forever.helpers.mage_world"), { "Arcane", "Fire", "Frostfire", "Frost" } },
-    { "paladin", require("Forever.helpers.paladin_world"), { "Retribution", "Protection", "HolyShock" } },
+    {
+        "paladin",
+        require("Forever.helpers.paladin_world"),
+        { "Retribution", "Protection", "HolyShock", "RetributionSoF" },
+    },
     { "priest", require("Forever.helpers.priest_world"), { "Shadow", "Smite" } },
     {
         "hunter",

@@ -68,20 +68,10 @@ return {
     name = "Retribution",
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/default.apl.siml",
-    player = {
-        race = "RaceHuman",
-        class = "ClassPaladin",
-        gear = "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
-        talentsString = "050250002-501-05233011201301351",
-        specKey = "retributionPaladin",
-        -- PaladinOptions is an empty message: an object, not dkjson's default empty array
-        options = { classOptions = setmetatable({}, { __jsontype = "object" }) },
-        profession1 = "Engineering",
-        profession2 = "Blacksmithing",
-        reactionTimeMs = 100,
-        distanceFromTarget = 25,
-    },
-    map = { ["item:274759"] = "use_items" }, -- the Everlook Pathcarver (ItemSparse 274759: a trinket, InventoryType 12)
+    siml = "ui/specs/paladin/retribution/builds/unsealed_wrath.siml", -- talents, gear, race, professions, reaction time, distance, consumables, buffs
+    -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac, the build's explosive, a 1 s
+    -- cast) is `use_items`; the Everlook Pathcarver (274759) left the gear at a4bb3482df
+    map = { ["item:284868"] = "use_items" },
     -- by role (docs/dev/wowsims-packs.md); the Twist of Light seals (1) open
     focus = { hammer_of_wrath = 1, seal_of_command = 1, seal_of_righteousness = 1, consecration = 2 },
     -- The Twist of Light lines need the talent (wowsims's Auto rotation picks this APL by it): without it they swap the

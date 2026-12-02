@@ -1,0 +1,131 @@
+{
+  "raidBuffs": {
+    "arcaneIntellect": true,
+    "prayerOfSpirit": true,
+    "markOfTheWild": true,
+    "powerWordFortitude": true,
+    "strengthOfEarthTotem": 1,
+    "graceOfAirTotem": 1,
+    "windfuryTotem": true,
+    "battleShout": 1,
+    "leaderOfThePack": true
+  },
+  "debuffs": {
+    "judgementOfLight": true,
+    "judgementOfWisdom": true,
+    "curseOfElements": true,
+    "curseOfRecklessness": true,
+    "faerieFire": true,
+    "exposeArmor": true,
+    "sunderArmor": true
+  },
+  "partyBuffs": {
+    "manaSpringTotem": "TristateEffectRegular"
+  },
+  "player": {
+    "race": "RaceHuman",
+    "class": "ClassPaladin",
+    "equipment": {
+      "items": [
+        {
+          "id": 250599,
+          "enchant": 2544
+        },
+        {
+          "id": 22403,
+          "enchant": 8218
+        },
+        {
+          "id": 226969
+        },
+        {
+          "id": 272411,
+          "enchant": 7667
+        },
+        {
+          "id": 226973,
+          "enchant": 1891
+        },
+        {
+          "id": 226970,
+          "enchant": 7665
+        },
+        {
+          "id": 226975,
+          "enchant": 7646
+        },
+        {
+          "id": 226971
+        },
+        {
+          "id": 252606,
+          "enchant": 2544
+        },
+        {
+          "id": 226974,
+          "enchant": 8492
+        },
+        {
+          "id": 272406
+        },
+        {
+          "id": 19325
+        },
+        {
+          "id": 13213
+        },
+        {
+          "id": 22321
+        },
+        {
+          "id": 647,
+          "enchant": 7662
+        },
+        {},
+        {
+          "id": 23203
+        }
+      ]
+    },
+    "consumables": {
+      "flaskId": 13512,
+      "foodId": 13933,
+      "conjuredId": 12662,
+      "explosiveId": 284868,
+      "mhImbueId": 3824,
+      "extraIds": [
+        8410,
+        10646,
+        12217,
+        18269,
+        12460,
+        12451
+      ],
+      "elixirIds": [
+        21546,
+        13452,
+        250329,
+        13454,
+        250341
+      ],
+      "swapMhImbueId": 3829,
+      "resourcePotId": 13444,
+      "offensivePotId": 250937
+    },
+    "buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfMight": 1,
+      "greaterBlessingOfWisdom": 1
+    },
+    "retributionPaladin": {
+      "options": {
+        "classOptions": {}
+      }
+    },
+    "talentsString": "05025210221001--0523330110130035",
+    "profession1": "Engineering",
+    "profession2": "Blacksmithing",
+    "reactionTimeMs": 100,
+    "distanceFromTarget": 25
+  }
+}

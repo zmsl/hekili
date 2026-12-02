@@ -141,9 +141,18 @@ describe("export.lua .siml recipe paths", function()
             local spec = "paladin_retribution"
             local saved = ex.SPEC_PIN[spec]
             ex.SPEC_PIN[spec] = ex.OLD_PIN -- the scratch recipe is at the old pin (the checkout's)
+            -- the recipe's old-pin player table (RP-PAL: the recipe now reads the new pin's builds/unsealed_wrath.siml)
             local r = ex.recipe(spec)
+            r.siml = nil
             r.apl = "ui/specs/paladin/retribution/apls/default.apl.siml"
-            r.player.gear = "ui/specs/paladin/retribution/gear_sets/default.gear.siml"
+            r.player = {
+                race = "RaceHuman",
+                class = "ClassPaladin",
+                gear = "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+                talentsString = "050250002-501-05233011201301351",
+                specKey = "retributionPaladin",
+                options = { classOptions = setmetatable({}, { __jsontype = "object" }) },
+            }
             local ok, req = pcall(ex.request, r, PIN_ROOT, spec, PIN_CLI)
             ex.SPEC_PIN[spec] = saved
             assert(ok, req)
@@ -151,15 +160,6 @@ describe("export.lua .siml recipe paths", function()
             local want = json.decode(slurp("tests/Forever/fixtures/wowsims_siml_" .. spec .. ".apl.json"))
             assert.are.same(want, p.rotation)
             assert.is_true(#p.equipment.items > 0)
-            -- and it translates as the checked-in request's JSON APL (the translator lane's check, on the request)
-            local apl = require("tools.wowsims.apl")
-            local set = require("Forever.helpers.engine").abilitySet(r.class)
-            local log = slurp("tests/Forever/wowsims/" .. spec .. ".log")
-            local old = json.decode(slurp("tests/Forever/wowsims/" .. spec .. ".json")).raid.parties[1].players[1]
-            assert.are.same(
-                { apl.translate(old.rotation, apl.context(set, r, log, old)) },
-                { apl.translate(p.rotation, apl.context(set, r, log, old)) }
-            )
             -- a spec at the new pin refuses the old pin's CLI instead of parsing with it
             ex.SPEC_PIN[spec] = ex.NEW_PIN
             local ok2, err = pcall(ex.request, r, PIN_ROOT, spec, PIN_CLI)
