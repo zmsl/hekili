@@ -37,7 +37,7 @@ L["Both"] = "Entrambi"
 L["Retribution (wowsims.com)"] = "Castigo (wowsims.com)"
 L["Protection (wowsims.com)"] = "Protezione (wowsims.com)"
 L["Holy Shock (wowsims.com)"] = "Folgore Sacra (wowsims.com)"
-L["Retribution Seal of Fury (wowsims.com)"] = "Castigo Seal of Fury (wowsims.com)"
+L["Retribution Seal of Fury (wowsims.com)"] = "Castigo {spell:1311649} (wowsims.com)"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Delay major cooldowns"] = "Ritarda i recuperi maggiori"

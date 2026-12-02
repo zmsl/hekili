@@ -37,7 +37,7 @@ L["Both"] = "Beide"
 L["Retribution (wowsims.com)"] = "Vergeltung (wowsims.com)"
 L["Protection (wowsims.com)"] = "Schutz (wowsims.com)"
 L["Holy Shock (wowsims.com)"] = "Heiliger Schock (wowsims.com)"
-L["Retribution Seal of Fury (wowsims.com)"] = "Vergeltung Seal of Fury (wowsims.com)"
+L["Retribution Seal of Fury (wowsims.com)"] = "Vergeltung {spell:1311649} (wowsims.com)"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Delay major cooldowns"] = "Große Abklingzeiten verzögern"

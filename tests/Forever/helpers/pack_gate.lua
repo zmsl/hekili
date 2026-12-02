@@ -1061,9 +1061,10 @@ M.FLICKER = {
     -- 0 -> 25. The flip alone (the new pack, the world at ecadc2927): heldReady 178, loOver 0. The world's a4bb build
     -- (no Reverence, its regen 32.52 / 14.40 a second, was 11.9 / 5.1: the true rate near three times the old one) moves
     -- 178 -> 200 and brings the lo over the truth: in the five-second rule the lo's regen runs about 0.8% over the true
-    -- casting rate (2.905 vs 2.880 a poll), 0.07-0.16 over the truth for a few polls. Untraced to its source (suspected:
-    -- the floor-rate lanes' L1975 spirit branch, Resources.lua ema(); not confirmed against the ledger row). The kit
-    -- seeds do not matter: the old seeds measure the same 200 / 25
+    -- casting rate (2.905 vs 2.880 a poll), 0.07-0.16 over the truth for a few polls. Untraced to its source: inside
+    -- the rule with no Reverence (kit share 0) the spirit part does not run, so not L1975's spirit branch; suspected:
+    -- the mp5 part's floor over its own truth (Resources.lua ema()'s invariant, its header). The kit seeds do not
+    -- matter: the old seeds measure the same 200 / 25
     ["Retribution"] = {
         flicker = 0,
         retracted = 0,
@@ -1149,7 +1150,8 @@ M.FLICKER = {
     -- re-pin a4bb3482df (RP-PAL; seeds 1-20 local LuaJIT default): heldReady 88 -> 47 kept at 88 (a fall), loOver 0 -> 4.
     -- The flip alone: heldReady 86, loOver 0; the world's a4bb build (Seal of Command, a 3.6 s two-hander, 4097 mana,
     -- regen 32.52 / 19.84, was 17.59 / 7.54) moves both: 4 polls of lo 0.1-0.3 over the truth outside the rule
-    -- (untraced, as Retribution's); the old kit seeds measure the same. The oracle's flicker 0.00 -> 4.17/min (ours 0,
+    -- (untraced; suspected: the floor-rate lanes' L1975 spirit branch, Reverence's share outside the rule, not
+    -- confirmed); the old kit seeds measure the same. The oracle's flicker 0.00 -> 4.17/min (ours 0,
     -- steady icons): its top pairs exorcism / seal_of_command both ways (81 / 69), wowsims's seal-refresh variable (Seal
     -- of Command at 10 s left while Consecration, Holy Shock and Holy Strike cool a GCD or more) against Exorcism's
     -- line; read from the line's top pairs only
@@ -1163,8 +1165,8 @@ M.FLICKER = {
     },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
-    -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's L1975 shape (lo
-    -- 0.06-0.19 over the truth in the five-second rule; untraced)
+    -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's shape (lo
+    -- 0.06-0.19 over the truth in the five-second rule, no Reverence: suspected the mp5 part's floor, untraced)
     ["Retribution Seal of Fury"] = {
         flicker = 0,
         retracted = 0,

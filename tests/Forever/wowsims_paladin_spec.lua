@@ -144,12 +144,12 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- deadlocks from a melee start, see the recipe): nothing useful to cast, the strikes cooling, a seal up
     -- 5.0 -> 5.2 pin move 2 on CN8 (steady icons on), measured 5.2 at L60 (the same cause; the 6 s bar governs)
     -- 5.2 -> 6.4 re-pin a4bb3482df (RP-PAL; L40 6.4 too, its own limit): nothing useful to cast, traced tick by tick
-    -- (L60 t 67.8-74.0, L40 t 26.6-32.8, on the world before its a4bb build; that world measures 6.4 too): every icon
-    -- shown with a wait equal to the world's cooldown, none ready and
-    -- unpressed. Holy Strike (10 s) and Consecration (8 s) ready together go back to back (wowsims's order, Holy Strike
-    -- first), so Consecration's cooldown leaves 6.5 s after the GCD; Judgement is off the GCD and the twist's next seal
-    -- waits on Echo of Command 3 (two swings in that time). wowsims's own log never idles that long (longest 5.6 s
-    -- from 171.50, a mana wait; where its Consecration and Holy Strike meet, 54.0 / 55.5, Consecration comes first: 5.0 s)
+    -- (L60 and L40 t 26.6-32.8): Holy Strike 23.4, Consecration 25.0, Judgement 26.0, then nothing until
+    -- Consecration 33.0. With Seal of Command up, the swap to Seal of Righteousness waits for the next Judgement
+    -- (upstream's $judgement_outlasts_the_swap), and Judgement and Consecration (both 8 s) drift into phase because
+    -- only Consecration waits on the GCD. wowsims idles the same: its seed 101 log never reaches that phase (longest
+    -- 5.6 s), but the same request at seeds 1-20 idles 6.5-6.6 s in all 20 (seed 1: Judgement and Consecration both
+    -- at 97.90, Holy Strike 96.01, nothing until 105.90)
     local RET_LIVE60, RET_LIVE40 = 6.4, 6.4
     -- R41 (owner policy: no filler for filling's sake): the old `remains<24` Seal of Righteousness refresh held L10 at
     -- 4.4; it re-seals now only under two GCDs left. Nothing useful to cast: Holy Strike and Judgement cooling, Seal of
@@ -194,13 +194,12 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     local SOF_LIVE_W = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), {})
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
-    -- Live limits (first measurement): nothing useful to cast at every level, traced tick by tick, each icon shown with a
-    -- wait equal to the world's cooldown, none ready and unpressed (traced on the world before its a4bb build, which
-    -- measures the same). L10 8.4 (t 53.8-62.0): Holy Strike cooling (10 s),
-    -- Judgement off the GCD, Seal of Righteousness up and Seal of Fury waiting on Echo of Righteousness 3 while three
-    -- swings in a row were avoided (54.4 dodge, 57.6 and 61.1 miss); no Consecration at 10. L40 and L60 6.4 (t 26.6-32.8):
-    -- Retribution's shape (Holy Strike and Consecration back to back, Consecration's 8 s). wowsims's own log's longest
-    -- idle is 5.5 s (from 78.52)
+    -- Live limits (first measurement): nothing useful to cast at every level, traced tick by tick. L10 8.4 (t
+    -- 53.8-62.0): no Consecration at 10, Holy Strike and Judgement cooling, Seal of Righteousness up and Seal of Fury
+    -- waiting on Echo of Righteousness 3 while the world avoided three swings in a row (54.43 dodge, 57.58 and 61.14
+    -- miss: the harness's own avoid rates). L40 and L60 6.4 (t 26.6-32.8): Retribution's shape (the swap waits for
+    -- the next Judgement, in phase with Consecration). wowsims's seed 101 log idles 5.5 s at most (from 78.52); the same
+    -- request at seeds 1-20 idles 6.4-6.5 s in all 20
     local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60)
