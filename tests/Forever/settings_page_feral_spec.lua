@@ -61,6 +61,17 @@ describe("Feral's settings page (headless)", function()
         return ps[id]
     end
 
+    it("scans Feral's built-in priority, Bear Form import included (SET-E review M-5)", function()
+        local tabs = P.Context(FERAL).tabs
+        local reads
+        for _, t in ipairs(tabs) do
+            if t.name == "Feral (wowsims.com)" then
+                reads = t.reads
+            end
+        end
+        assert.is_true(reads.maintain_demoralizing_roar)
+    end)
+
     it("builds the cards from Feral's registrations: Consumables, Feral's own, the Bear Form section", function()
         local tree = P.View(P.Context(FERAL), P.Store(FERAL))
         local t = {}

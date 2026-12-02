@@ -1072,6 +1072,8 @@ L["Entered in combo points."] = true
 L["%s |4combo point:combo points;"] = true
 L["Entered in %s."] = true
 L["%s %s"] = true
+L["Hekili uses this priority now."] = true
+L["Show and change this priority's settings. The Priority drop-down above picks the one Hekili uses."] = true
 L["Consumables"] = true
 L["on"] = true
 L["off"] = true
@@ -1087,6 +1089,8 @@ L["Disable"] = true
 L["Open this priority and its action lists."] = true
 L["Settings"] = true
 L["Reset %s to defaults"] = true
+L["This priority has no settings of its own."] = true
+L["Priority Preferences"] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true

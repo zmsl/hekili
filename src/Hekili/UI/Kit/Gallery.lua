@@ -209,7 +209,14 @@ local function content(page)
     local left, prio, more = bag(), bag(), bag()
     toggle(left, "h_active", "Active", { default = true })
     toggle(left, "h_disable", "Disable")
-    choice(prio, "h_priority", "Priority", { a = spellTok(s1) .. " First", b = "Second" }, { "a", "b" }, { default = "a" })
+    choice(
+        prio,
+        "h_priority",
+        "Priority",
+        { a = spellTok(s1) .. " First", b = "Second" },
+        { "a", "b" },
+        { default = "a" }
+    )
     prio[1]:SetBare(true) -- as the settings page's: the row's label names it
     local spy = AceGUI:Create("HekiliKitIcon")
     spy:SetIcon("communities-icon-searchmagnifyingglass", 24)
@@ -223,6 +230,20 @@ local function content(page)
         left = left,
         rows = { { label = "Priority", children = prio }, { label = "Settings", children = more } },
     })
+
+    -- the tab strip (sample data): the selected tab, a marked one, and labels long enough to wrap when narrow
+    state.tab = state.tab or 1
+    local tabs = AceGUI:Create("HekiliKitTabs")
+    page:AddChild(tabs)
+    local list = {}
+    for i, name in ipairs({ "First Sample (example.com)", "Second Sample (example.com)", "Third Sample (example.com)" }) do
+        list[i] = { label = name, selected = i == state.tab, marked = i == 1, tooltip = "Shows this sample's cards." }
+    end
+    tabs:SetTabs(list)
+    tabs:SetCallback("OnTabSelected", function(_, _, i)
+        state.tab = i
+        build()
+    end)
 
     local c = card(page, "Toggles", "Every toggle state; the action slot holds a reset button.")
     local reset = AceGUI:Create("HekiliKitButton")

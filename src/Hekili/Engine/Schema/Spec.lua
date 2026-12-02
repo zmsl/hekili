@@ -899,13 +899,13 @@ function ns.SettingEntry( specID, key, spec )
     end
 end
 
---- Saves `value` (nil: back to the default) as spec `specID`'s setting `key` under its selected priority (a common
---- setting: on the spec) through the settings store, and refreshes the effective values and the belief's copy. True
---- when it was saved.
-function ns.SetSpecSetting( specID, key, value )
+--- Saves `value` (nil: back to the default) as spec `specID`'s setting `key` under priority `pack` (default: its
+--- selected one; a common setting: on the spec) through the settings store, and refreshes the effective values and the
+--- belief's copy. True when it was saved.
+function ns.SetSpecSetting( specID, key, value, pack )
     local entry = ns.SettingEntry( specID, key )
     local sp = entry and rawget( Hekili.Engine.settings.specs, specID )
-    if not entry or not Hekili.Engine.SetSetting( sp, entry, ns.PackID( sp and sp.package ), value ) then return false end
+    if not entry or not Hekili.Engine.SetSetting( sp, entry, ns.PackID( pack or ( sp and sp.package ) ), value ) then return false end
     Hekili:SettingsChanged()
     return true
 end
