@@ -1057,12 +1057,19 @@ M.FLICKER = {
     -- 0.177 s, mean truth - lo 2.23 -> 2.05). Unsealed Wrath's 0.1 s proc cooldown is inert here (reverted: 177, the same)
     -- integ/0.10.1 re-floor, worst of three (R6; seeds 1-20 / 21-40 / 41-60 on 8e31c1cb7: flicker 0 / 0 / 0, retracted
     -- 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 155 / 151 / 140): flicker 0.02 -> 0, heldReady 177 -> 155
+    -- re-pin a4bb3482df (RP-PAL; seeds 1-20 local LuaJIT default, the Mac's arms re-measure): heldReady 155 -> 200, loOver
+    -- 0 -> 25. The flip alone (the new pack, the world at ecadc2927): heldReady 178, loOver 0. The world's a4bb build
+    -- (no Reverence, its regen 32.52 / 14.40 a second, was 11.9 / 5.1: the true rate near three times the old one) moves
+    -- 178 -> 200 and brings the lo over the truth: in the five-second rule the lo's regen runs about 0.8% over the true
+    -- casting rate (2.905 vs 2.880 a poll), 0.07-0.16 over the truth for a few polls (L1975 family: the fsr spirit
+    -- sample prices the mp5 part at regE). The kit seeds do not matter: the old seeds measure the same 200 / 25
     ["Retribution"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 155,
-        cause = { heldReady = "integ/0.10.1@5bd9a14d5" },
+        heldReady = 200,
+        loOver = 25,
+        cause = { heldReady = "rp-pal@ecadc2927", loOver = "L1975" },
     }, -- 0.04 / 0.04 / 0.04, 0 (oracle 0.04 / 0.00 / 0.11)
     -- 0.5 -> 0.8 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.54 / 0.71 / 0.49, was 0.45 / 0.03 / 0.68; oracle 0.59 / 1.81 / 1.73):
     -- wowsims's logged regen (Prot 0 casting) runs the world at an empty mana pool; the oracle's flicker rose to 0.59-1.81;
@@ -1138,13 +1145,29 @@ M.FLICKER = {
     -- cooldown-on-event (L2012; seeds 1-20 / 21-40 / 41-60 on dc0c77fa0, default 75 / 88 / 75, shipped 68 / 70 / 67):
     -- heldReady 89 -> 88. The world holds Divine Favor until its aura is spent (no second press at 120 s with the
     -- first still up), so the boot's later fights start at other mana and re-time
+    -- re-pin a4bb3482df (RP-PAL; seeds 1-20 local LuaJIT default): heldReady 88 -> 47 kept at 88 (a fall), loOver 0 -> 4.
+    -- The flip alone: heldReady 86, loOver 0; the world's a4bb build (Seal of Command, a 3.6 s two-hander, 4097 mana,
+    -- regen 32.52 / 19.84, was 17.59 / 7.54) moves both: 4 polls of lo 0.1-0.3 over the truth outside the rule (L1975
+    -- family, as Retribution's); the old kit seeds measure the same
     ["Holy Shock"] = {
-        loOver = 0,
+        loOver = 4,
         flicker = 0,
         retracted = 0,
         readyShort = 0,
         heldReady = 88,
-        cause = { heldReady = "untraced" },
+        cause = { heldReady = "untraced", loOver = "L1975" },
+    },
+    -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
+    -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
+    -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's L1975 shape (lo
+    -- 0.06-0.19 over the truth in the five-second rule)
+    ["Retribution Seal of Fury"] = {
+        flicker = 0,
+        retracted = 0,
+        readyShort = 0,
+        heldReady = 247,
+        loOver = 8,
+        cause = { heldReady = "rp-pal@ecadc2927", loOver = "L1975" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)

@@ -150,11 +150,11 @@ describe("Forever Paladin", function()
             w.state.spec = { [key] = true } -- the pack's functions read state.spec (the file's `spec` is the class)
             return { ld.run(fsr.spirit, e), ld.run(fsr.mp5, e) }
         end
-        assert.are.same({ 11.9, 5.1 }, seed("retribution")) -- the e4ef929e54 log: 17.00 outside, 5.10 while casting
-        assert.are.same({ 16.5, 0 }, seed("protection")) -- the e4ef929e54 log: 16.50 outside, none while casting
-        -- Holy Shock known (the Holy Shock build, its own gear): its own log, 25.13 outside, 7.54 while casting
+        assert.are.same({ 32.52, 14.4 }, seed("retribution")) -- the a4bb3482df log: 46.92 outside, 14.40 while casting
+        assert.are.same({ 16.5, 0 }, seed("protection")) -- the a4bb3482df log: 16.50 outside, none while casting
+        -- Holy Shock known (the Holy Shock build, its own gear): its own log, 52.36 outside, 19.84 while casting
         w.game.known[1311606] = true
-        assert.are.same({ 17.59, 7.54 }, seed("retribution"))
+        assert.are.same({ 32.52, 19.84 }, seed("retribution"))
         -- Protection knows Holy Shock too (its kit): it keeps its own seed
         assert.are.same({ 16.5, 0 }, seed("protection"))
         w.game.known[1311606] = nil
@@ -874,8 +874,15 @@ describe("Forever Paladin priorities", function()
                     local where = name .. " " .. list .. " " .. i
                     local isList = e.action == "run_action_list" or e.action == "call_action_list" or pe.LINE[e.action]
                     -- stoneform: the Dwarf racial (Hekili_Shared/Races), rule 13's low-health line for a tank
-                    -- use_items is Hekili's `all` (Hekili_Shared/Shared/Items.lua), as in druid_spec
-                    local shared = e.action == "use_items" or e.action == "stoneform" or pe.SHARED[e.action]
+                    -- use_items is Hekili's `all` (Hekili_Shared/Shared/Items.lua), as in druid_spec; demonic_rune and
+                    -- major_mana_potion Hekili_Shared's consumables (the a4bb builds' lines, as in shaman_spec); a hoisted
+                    -- `variable` (Holy Shock's seal check) is the engine's, as in druid_spec
+                    local shared = e.action == "use_items"
+                        or e.action == "variable"
+                        or e.action == "stoneform"
+                        or e.action == "demonic_rune"
+                        or e.action == "major_mana_potion"
+                        or pe.SHARED[e.action]
                     assert.is_true(cls.abilities[e.action] ~= nil or isList or shared, where)
                     for kind, key in (e.criteria or ""):gmatch("(%a+)%.([%w_]+)") do
                         if kinds[kind] and not pe.SHARED[key] then

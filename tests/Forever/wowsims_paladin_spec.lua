@@ -84,10 +84,10 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     pw.Retribution.character() -- fills IDS
     pw.Protection.character()
 
-    -- Mana: its regen per second, { from 5 s after the last spend, inside the five-second rule }
-    -- (Retribution: 1.700 and 0.510 each 0.1 s in the e4ef929e54 log, was 2.252 and 0.844; Protection: 1.650 and none
-    -- in the e4ef929e54 log, was 1.73 and 0.08). The replay's log regen wins over these (replay.lua's R.manaIdle).
-    local RET = wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 17.0, 5.1 } } })
+    -- Mana: its regen per second, the world's { spirit part from 5 s after the last spend, the part inside the rule }
+    -- (Retribution: 3.252 and 1.440 each 0.1 s in the a4bb3482df log, was 1.700 outside and 0.510 inside; Protection:
+    -- 1.650 and none). The replay's log regen wins over these (replay.lua's R.manaIdle).
+    local RET = wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 14.4 } } })
     local RET_LIVE = wowsims(pw.Retribution, set(EXORCISM_ANY), {})
 
     -- the replay floor: 0.860 measured on central fix 13 (49/57: removals shown as removals, the cooldown restart); 0.877
@@ -143,26 +143,36 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- 5.2 -> 5.0 re-pin e2842f0a78 (Task 17, with the recipe's Seal of Command kick-start; 86.4 without it: the twist
     -- deadlocks from a melee start, see the recipe): nothing useful to cast, the strikes cooling, a seal up
     -- 5.0 -> 5.2 pin move 2 on CN8 (steady icons on), measured 5.2 at L60 (the same cause; the 6 s bar governs)
-    local RET_LIVE60 = 5.2
+    -- 5.2 -> 6.4 re-pin a4bb3482df (RP-PAL; L40 6.4 too, its own limit): nothing useful to cast, traced tick by tick
+    -- (L60 t 67.8-74.0, L40 t 26.6-32.8): every icon shown with a wait equal to the world's cooldown, none ready and
+    -- unpressed. Holy Strike (10 s) and Consecration (8 s) ready together go back to back (wowsims's order, Holy Strike
+    -- first), so Consecration's cooldown leaves 6.5 s after the GCD; Judgement is off the GCD and the twist's next seal
+    -- waits on Echo of Command 3 (two swings in that time). wowsims's own log never idles that long (longest 5.6 s
+    -- from 171.50, a mana wait; where its Consecration and Holy Strike meet, 54.0 / 55.5, Consecration comes first: 5.0 s)
+    local RET_LIVE60, RET_LIVE40 = 6.4, 6.4
     -- R41 (owner policy: no filler for filling's sake): the old `remains<24` Seal of Righteousness refresh held L10 at
     -- 4.4; it re-seals now only under two GCDs left. Nothing useful to cast: Holy Strike and Judgement cooling, Seal of
     -- Righteousness up (L10-L15 8.6, t 5.2-13.6). L40 keeps the 6 s bar (5.2); only L60 follows LIVE60 (R22)
     -- 8.6 -> 8.8 re-pin e2842f0a78 (Task 17): the same cause, Holy Strike (now waiting for Judgement on cooldown,
     -- wowsims's line), Judgement and Exorcism cooling, Seal of Righteousness up (t 5.0-13.2); L40 5.2
     -- 8.8 -> 8.6 (R61, the swing-clock recheck: the same cause, one tick shorter)
-    local RET_LIVE10 = 8.6
+    -- 8.6 -> 8.4 re-pin a4bb3482df (RP-PAL, the world on the new build: no Reverence, its regen): the same cause
+    local RET_LIVE10 = 8.4
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Retribution (wowsims.com) stays live at level " .. level, function()
             local C = content("paladin_retribution", RET_LIVE, "Retribution (wowsims.com)", level)
-            local limit = level == 60 and math.max(6, RET_LIVE60) or level == 10 and RET_LIVE10 or 6
+            local limit = level == 60 and math.max(6, RET_LIVE60)
+                or level == 40 and RET_LIVE40
+                or level == 10 and RET_LIVE10
+                or 6
             ws.live("Retribution (wowsims.com)", C, limit)
         end)
     end
 
     -- Holy Shock (wowsims.com): the Holy Shock build (wowsims/forever's builds/holy_shock.siml) on its own list. Its
     -- casts log as rank 3's damage row 25902, replayed as the kit's 20930 (replay.lua's alias; the recipe's header).
-    -- Mana: the e4ef929e54 log's 2.513 and 0.754 each 0.1 s (was 2.625 and 0.788).
-    local HS = wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 25.13, 7.54 } } })
+    -- Mana: the a4bb3482df log's 3.252 and 1.984 each 0.1 s (was 2.513 outside and 0.754 inside).
+    local HS = wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 19.84 } } })
     local HS_LIVE = wowsims(pw.HolyShock, set(EXORCISM_ANY), {})
     local HS_REPLAY = { alias = { [25902] = 20930 } }
     it("Holy Shock (wowsims.com) follows wowsims's casts", function()
@@ -179,11 +189,17 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
 
     -- (RP-PAL) Retribution Seal of Fury (wowsims.com): the Unsealed Wrath build (builds/unsealed_wrath.siml) on upstream's
     -- Seal of Fury twist list (apls/uw_sor_sof.apl.siml); floors: SOF_FLOOR (replay), SOF_LIVE (per level)
-    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 17.0, 5.1 } } })
+    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 14.4 } } })
     local SOF_LIVE_W = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), {})
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
-    local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 6, [40] = 6, [60] = 6 }
+    -- Live limits (first measurement): nothing useful to cast at every level, traced tick by tick, each icon shown with a
+    -- wait equal to the world's cooldown, none ready and unpressed. L10 8.4 (t 53.8-62.0): Holy Strike cooling (10 s),
+    -- Judgement off the GCD, Seal of Righteousness up and Seal of Fury waiting on Echo of Righteousness 3 while three
+    -- swings in a row were avoided (54.4 dodge, 57.6 and 61.1 miss); no Consecration at 10. L40 and L60 6.4 (t 26.6-32.8):
+    -- Retribution's shape (Holy Strike and Consecration back to back, Consecration's 8 s). wowsims's own log's longest
+    -- idle is 5.5 s (from 78.52)
+    local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60)
         local r, line =

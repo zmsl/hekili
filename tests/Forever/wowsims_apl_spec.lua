@@ -3760,7 +3760,9 @@ end)
 -- into protojson with the CLI's `siml parse -json` (its `siml` step; a recipe `apl` path is CN1's); the translator then
 -- reads the request's rotation as it reads a JSON APL. The fixtures are upstream/master 4b0030a44b's
 -- ui/specs/paladin/{retribution,protection}/apls/default.apl.siml through a CLI built at that commit (the pin's CLI
--- cannot parse them). SIML writes no `rank` fields; the translator ignores ranks (rule 5), so the pack is the same.
+-- cannot parse them); Retribution's is a4bb3482df's (re-pin RP-PAL, through the CLI built at that pin: its request's
+-- build, builds/unsealed_wrath.siml, carries the same list). SIML writes no `rank` fields; the translator ignores ranks
+-- (rule 5), so the pack is the same.
 describe("the wowsims APL translator on a .siml-parsed APL", function()
     local json = require("dkjson")
     local function slurp(path)

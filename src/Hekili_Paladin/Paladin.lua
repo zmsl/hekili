@@ -260,27 +260,27 @@ end
 local REVERENCE = { 0.15, 0.3 }
 
 -- The five-second rule (C3): spirit and mp5 regen per second, the declared starting point the out-of-combat read and
--- the in-combat calibration replace, as wowsims's e4ef929e54 logs measure them at 60: Retribution 11.9 spirit + 5.1
--- casting = 17.0 outside (Reverence 2/2's share is the 5.1: the share below is the static share those parts hold; was
--- 13.65 + 8.25 before its gear lost the Soulforge pieces), Protection 0 while casting and 16.5 outside (was 17.38). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class
+-- the in-combat calibration replace, as wowsims's a4bb3482df logs measure them at 60: Retribution 32.52 spirit + 14.40
+-- casting = 46.92 outside (the buffs' mp5 in the casting part; no Reverence in its build since a4bb, was 11.9 + 5.1),
+-- Protection 0 while casting and 16.5 outside. Forever's Spirit regen is `6.25 + Spirit/8` a second for every class
 -- (wowsims mana.go:75-76), not Classic's formula. Holy Shock known (the Holy Shock build, a Retribution spec on its own
--- gear): its own e4ef929e54 log, 2.513 a 0.1 s tick outside, 0.754 casting: 17.59 spirit + 7.54 casting (was
--- Retribution's 11.9 / 5.1).
+-- gear): its own a4bb3482df log, 5.236 a 0.1 s tick outside, 1.984 casting: 32.52 spirit + 19.84 casting (was 17.59 /
+-- 7.54).
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class). The core resolves them
 -- at the build, before its talent walk, so the Holy Shock build is told by the spellbook (knownRank), not talent.*.
 spec:RegisterResource(Enum.PowerType.Mana, nil, nil, {
     fsr = {
         spirit = function()
             if state.spec.retribution and knownRank(HOLY_SHOCK) > 0 then
-                return 17.59
+                return 32.52
             end
-            return state.spec.retribution and 11.9 or 16.5
+            return state.spec.retribution and 32.52 or 16.5
         end,
         mp5 = function()
             if state.spec.retribution and knownRank(HOLY_SHOCK) > 0 then
-                return 7.54
+                return 19.84
             end
-            return state.spec.retribution and 5.1 or 0
+            return state.spec.retribution and 14.4 or 0
         end,
         share = function() -- Reverence's rank (the belief reads it after its talent walk), never the spec
             return REVERENCE[talent.reverence.rank] or 0

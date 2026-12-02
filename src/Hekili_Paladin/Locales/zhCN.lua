@@ -37,7 +37,7 @@ L["Both"] = "两者"
 L["Retribution (wowsims.com)"] = "惩戒（wowsims）"
 L["Protection (wowsims.com)"] = "防护（wowsims）"
 L["Holy Shock (wowsims.com)"] = "神圣震击（wowsims）"
--- L["Retribution Seal of Fury (wowsims.com)"] = ""
+L["Retribution Seal of Fury (wowsims.com)"] = "惩戒 Seal of Fury（wowsims）"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Delay major cooldowns"] = "延迟主要冷却技能"

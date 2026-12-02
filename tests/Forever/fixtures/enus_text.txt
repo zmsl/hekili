@@ -28038,20 +28038,23 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.wait	|T13
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.weakness_analyzer	|T0:0|t [Item 272438]
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	desc	Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off.
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	name	Entry
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r Spell 642 - |cFFFFD100|cffffd100health.known&health.pct<=settings.divine_shield_health|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 633 - |cFFFFD100|cffffd100health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known||!buff.divine_shield.up)|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move_to_melee_2.up&!window.move_to_melee_2.done&!(window.before_first_swing.up)|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 20271 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 26573 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100(((!talent.seal_of_command.enabled||settings.seal!='command'||(settings.seal='command'&settings.seal='righteousness'))&((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)||((!action.seal_of_righteousness.known||buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd)))))||((talent.seal_of_command.enabled&settings.seal!='righteousness'&settings.seal='command')&((action.seal_of_command.known&!buff.seal_of_command.up)||((!action.seal_of_command.known||buff.seal_of_command.remains<=10)&(!action.seal_of_command.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_command.gcd))))))&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 679 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20216 - |cFFFFD100|cffffd100(!action.holy_shock.known||cooldown.holy_shock.ready)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 1311606 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 879 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r |cff00ccff[Variable]|r - |cFFFFD100set |cff00ccffv_should_refresh_seal|r (|cffffd100(((!talent.seal_of_command.enabled||settings.seal!='command'||settings.seal='righteousness')&((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)||((!action.seal_of_righteousness.known||buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd)))))||((talent.seal_of_command.enabled&settings.seal!='righteousness'&!(!talent.seal_of_command.enabled||settings.seal!='command'||settings.seal='righteousness'))&((action.seal_of_command.known&!buff.seal_of_command.up)||((!action.seal_of_command.known||buff.seal_of_command.remains<=10)&(!action.seal_of_command.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_command.gcd))))))|r)|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 642 - |cFFFFD100|cffffd100health.known&health.pct<=settings.divine_shield_health|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r Spell 633 - |cFFFFD100|cffffd100health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known||!buff.divine_shield.up)|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move_to_melee_2.up&!window.move_to_melee_2.done&!(window.before_first_swing.up)|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 20271 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 26573 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100variable.v_should_refresh_seal&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 679 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20216 - |cFFFFD100|cffffd100(!action.holy_shock.known||cooldown.holy_shock.ready)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 1311606 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 879 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
@@ -28227,7 +28230,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.modMoving.moving	values
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.extra_amount	desc	Specify the amount of extra resources to pool in addition to what is needed for the next entry.
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.extra_amount	name	Extra Pooling
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	desc	If checked, the addon will pool resources until the next entry has enough resources to use.
-options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 633)
+options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 642)
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	name	Pooling Time
 options.packs.retribution.Holy Shock (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
@@ -28381,17 +28384,19 @@ options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0005	|
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move2.up&!window.move2.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move3.up&!window.move3.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 20271 - |cFFFFD100|cffffd100(mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 679 - |cFFFFD100|cffffd100((mainhand_remains<=mainhand_speed-0.1&mainhand_remains>=0.1)&(!action.judgement.known||!cooldown.judgement.ready)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack=3))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 20271 - |cFFFFD100|cffffd100(!action.seal_of_fury.known||!buff.seal_of_fury.up)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1)||(!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&buff.echo_of_command.stack<3&buff.echo_of_righteousness.stack<1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack>=3&(!(action.seal_of_command.known||action.judgement.known)||((action.seal_of_command.known&!buff.seal_of_command.up)||(action.judgement.known&cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))))))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
@@ -28639,6 +28644,348 @@ options.packs.retribution.Retribution (wowsims.com).profile.signature.date	name	
 options.packs.retribution.Retribution (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.retribution.Retribution (wowsims.com).profile.signature.source	name	Source
 options.packs.retribution.Retribution (wowsims.com).profile.warnings	name	Import Log
+options.packs.retribution.Retribution Seal of Fury (wowsims.com)	name	|cFF00B4FFRetribution Seal of Fury (wowsims.com)|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).export	name	Export
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).export.exportString	desc	Press CTRL+A to select, then CTRL+C to copy.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).export.exportString	name	Priority Export String
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).export.stressResults	name	Stress Test Results
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists	desc	Action Lists are used to determine which abilities should be used at what time.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists	name	Action Lists
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	name	Action
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blessing_of_freedom	|T136000:0|t Spell 1044
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blessing_of_protection	|T136000:0|t Spell 1022
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blessing_of_sacrifice	|T136000:0|t Spell 6940
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.cleanse	|T136000:0|t Spell 4987
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.concentration_aura	|T136000:0|t Spell 19746
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.consecration	|T136000:0|t Spell 26573
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.devotion_aura	|T136000:0|t Spell 465
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.divine_favor	|T136000:0|t Spell 20216
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.divine_intervention	|T136000:0|t Spell 19752
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.divine_protection	|T136000:0|t Spell 498
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.divine_shield	|T136000:0|t Spell 642
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.exorcism	|T136000:0|t Spell 879
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.fire_resistance_aura	|T136000:0|t Spell 19891
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_light	|T136000:0|t Spell 635
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_shield	|T136000:0|t Spell 20925
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_shock	|T136000:0|t Spell 1311606
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_strike	|T136000:0|t Spell 679
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_wrath	|T136000:0|t Spell 2812
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.judgement	|T136000:0|t Spell 20271
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.lay_on_hands	|T136000:0|t Spell 633
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.lights_vigil	|T136000:0|t Spell 1310911
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.oath_of_light	|T136000:0|t Spell 1328548
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.purify	|T136000:0|t Spell 1152
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.repentance	|T136000:0|t Spell 20066
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.retribution_aura	|T136000:0|t Spell 7294
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.righteous_fury	|T136000:0|t Spell 25780
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_command	|T136000:0|t Spell 20375
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_fury	|T136000:0|t Spell 1311649
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_justice	|T136000:0|t Spell 20164
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_light	|T136000:0|t Spell 20165
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_righteousness	|T136000:0|t Spell 20154
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_the_crusader	|T136000:0|t Spell 21082
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.shadow_resistance_aura	|T136000:0|t Spell 19876
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.swift_judgement	|T136000:0|t Spell 1310994
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.templars_bulwark	|T136000:0|t Spell 1311015
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.turn_undead	|T136000:0|t Spell 2878
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.voice_of_truth	|T136000:0|t Spell 1310897
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	desc	Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	name	Entry
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r Spell 642 - |cFFFFD100|cffffd100health.known&health.pct<=settings.divine_shield_health|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 633 - |cFFFFD100|cffffd100health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known||!buff.divine_shield.up)|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move1.up&!window.move1.done&!(window.before_first_swing.up)|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move2.up&!window.move2.done&!(window.before_first_swing.up)|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 20271 - |cFFFFD100|cffffd100(!action.seal_of_fury.known||!buff.seal_of_fury.up)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1311649 - |cFFFFD100|cffffd100(!buff.seal_of_fury.up&buff.echo_of_righteousness.stack>=3&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(!action.seal_of_righteousness.known||(!action.judgement.known||cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))&(!action.seal_of_righteousness.known||mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20154 - |cFFFFD100|cffffd100(!buff.seal_of_righteousness.up&((action.seal_of_fury.known&!buff.seal_of_fury.up)||buff.echo_of_fury.stack>=1)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	name	Action Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blessing_of_protection	|T136000:0|t Spell 1022
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blessing_of_sacrifice	|T136000:0|t Spell 6940
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.cleanse	|T136000:0|t Spell 4987
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.concentration_aura	|T136000:0|t Spell 19746
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.consecration	|T136000:0|t Spell 26573
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.devotion_aura	|T136000:0|t Spell 465
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.divine_favor	|T136000:0|t Spell 20216
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.divine_intervention	|T136000:0|t Spell 19752
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.divine_protection	|T136000:0|t Spell 498
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.divine_shield	|T136000:0|t Spell 642
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.exorcism	|T136000:0|t Spell 879
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.flash_of_light	|T136000:0|t Spell 19750
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_light	|T136000:0|t Spell 635
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_shield	|T136000:0|t Spell 20925
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_shock	|T136000:0|t Spell 1311606
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_strike	|T136000:0|t Spell 679
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_wrath	|T136000:0|t Spell 2812
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.judgement	|T136000:0|t Spell 20271
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.lay_on_hands	|T136000:0|t Spell 633
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.lights_vigil	|T136000:0|t Spell 1310911
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.oath_of_light	|T136000:0|t Spell 1328548
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.purify	|T136000:0|t Spell 1152
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.repentance	|T136000:0|t Spell 20066
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.retribution_aura	|T136000:0|t Spell 7294
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.righteous_fury	|T136000:0|t Spell 25780
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_command	|T136000:0|t Spell 20375
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_fury	|T136000:0|t Spell 1311649
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_justice	|T136000:0|t Spell 20164
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_light	|T136000:0|t Spell 20165
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.swift_judgement	|T136000:0|t Spell 1310994
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.templars_bulwark	|T136000:0|t Spell 1311015
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.turn_undead	|T136000:0|t Spell 2878
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.voice_of_truth	|T136000:0|t Spell 1310897
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	desc	Specify the buff to remove.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	name	Buff Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.concentration_aura	|T136000:0|t Spell 19746
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.consecrated_ground	|T136000:0|t Spell 1280353
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.devotion_aura	|T136000:0|t Spell 465
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.divine_favor	|T136000:0|t Spell 20216
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.divine_shield	|T136000:0|t Spell 642
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_command	|T136000:0|t Spell 1311703
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_fury	|T136000:0|t Spell 1311701
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_justice	|T136000:0|t Spell 1311705
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_light	|T136000:0|t Spell 1328198
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_righteousness	|T136000:0|t Spell 1311704
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.echo_of_wisdom	|T136000:0|t Spell 1328206
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.forbearance	|T136000:0|t Spell 25771
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.holy_alacrity	|T136000:0|t Spell 449982
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.infusion_of_light	|T136000:0|t Spell 437063
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.judgement_of_fury	|T136000:0|t Spell 20232
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.judgement_of_justice	|T136000:0|t Spell 20184
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.justice_armor_5pc	|T136000:0|t Spell 1301694
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.justice_battlegear_5pc	|T136000:0|t Spell 1301702
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.justice_battleplate_5pc	|T136000:0|t Spell 1301697
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.oath_of_light	|T136000:0|t Spell 1328548
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.repentance	|T136000:0|t Spell 1324538
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.retribution_aura	|T136000:0|t Spell 7294
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.righteous_fury	|T136000:0|t Spell 25780
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_command	|T136000:0|t Spell 20375
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_fury	|T136000:0|t Spell 1311649
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_justice	|T136000:0|t Spell 20164
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_light	|T136000:0|t Spell 20165
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_righteousness	|T136000:0|t Spell 20154
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_the_crusader	|T136000:0|t Spell 21082
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.seal_of_wisdom	|T136000:0|t Spell 20166
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.shadow_resistance_aura	|T136000:0|t Spell 19876
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.shieldsworn_block	|T136000:0|t Spell 1328551
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.templars_bulwark	|T136000:0|t Spell 1311015
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.tenets_of_the_silver_hand	|T136000:0|t Spell 1302545
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.vengeance	|T136000:0|t Spell 20050
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.vindication	|T136000:0|t Spell 440667
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.buff_name	values.voice_of_truth	|T136000:0|t Spell 1310897
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.caption	name	Caption
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.condHeader	name	Condition
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.criteria	name	Conditions
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.delListBtn	desc	Delete this Action List
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	name	Description
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.displayHeader	name	Display
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.enabled	name	Enabled
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.icon	name	Icon
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.icon_if	desc	If entered, the Icon shows only while this is true.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.icon_if	name	Icon Condition
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.label	desc	Text shown on the recommendation while the Label Condition (if any) holds, e.g. a downranking note.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.label	name	Label
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.label_if	desc	If entered, the Label shows only while this is true.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.label_if	name	Label Condition
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	desc	Select the action list to view or modify.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	name	Action List
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.activate_assigned_aura	activate_assigned_aura
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.cast_assigned_judgement	cast_assigned_judgement
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.consecration	consecration
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.exorcism	exorcism
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.move_to_melee	move_to_melee
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.listName	values.prep_seal_of_righteousness	prep_seal_of_righteousness
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	name	Action List
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.activate_assigned_aura	activate_assigned_aura
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.cast_assigned_judgement	cast_assigned_judgement
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.consecration	consecration
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.exorcism	exorcism
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.move_to_melee	move_to_melee
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.list_name	values.prep_seal_of_righteousness	prep_seal_of_righteousness
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.max_energy	name	Max Energy
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAPL.strict	name	Test Conditions Immediately
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAPL.strict_if	desc	If entered, these Immediate Criteria must be met before the Conditions above will be tested.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAPL.strict_if	name	Additional Immediate Criteria
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.focus	desc	Timeline style: 0 is off; a tier (1 highest) makes this entry a focus candidate. When it is predicted within the focus horizon it takes the Now circle; the lowest tier wins, then the soonest.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.focus	name	Focus Tier
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.only_cwc	desc	If checked, this entry can only be used if you are channeling another spell.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.only_cwc	name	During Channel
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.use_off_gcd	desc	If checked, this entry can be checked even if the global cooldown (GCD) is active.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.use_off_gcd	name	Use Off GCD
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.use_while_casting	desc	If checked, this entry can be checked even if you are already casting or channeling.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modAsyncUsage.use_while_casting	name	Use While Casting
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCooldown.line_cd	desc	If set, this entry cannot be recommended unless this time has passed since the last time the ability was used.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCooldown.line_cd	name	Entry Cooldown
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCycle.cycle_targets	desc	If checked, the addon will check each available target and show whether to switch targets.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCycle.cycle_targets	name	Cycle Targets
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCycle.max_cycle_targets	desc	If cycle targets is checked, the addon will check up to the specified number of targets.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modCycle.max_cycle_targets	name	Max Cycle Targets
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.enable_moving	desc	If checked, this entry can only be recommended when your character movement matches the setting.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.enable_moving	name	Check Movement
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.moving	desc	If set, this entry can only be recommended when your movement matches the setting.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.moving	name	Movement
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.moving	values.0	Stationary
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modMoving.moving	values.1	Moving
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.extra_amount	desc	Specify the amount of extra resources to pool in addition to what is needed for the next entry.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.extra_amount	name	Extra Pooling
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.for_next	desc	If checked, the addon will pool resources until the next entry has enough resources to use.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 633)
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListBtn	desc	Create a New Action List
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListGroup.cancel	name	Cancel
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListGroup.createList	name	Add List
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListGroup.newListName	name	List Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	name	Operation
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.add	Add Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.ceil	Ceiling of Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.default	Set Default Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.div	Divide Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.floor	Floor of Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.max	Maximum of Values
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.min	Minimum of Values
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.mod	Modulo of Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.mul	Multiply Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.pow	Raise Value to X Power
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.reset	Reset to Default
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.set	Set Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.setif	Set Value If...
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.op	values.sub	Subtract Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.potion	name	Potion
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.potion	values.default	|T967533:0|t |cFFFFD100Default|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.sec	name	Seconds
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.showModifiers	desc	If checked, additional modifiers that are not currently used by this entry.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.showModifiers	name	Show Unused Modifiers (if applicable)
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.value	desc	Provide the value to store (or calculate) when this variable is invoked.\n\nIf Conditions are provided, this value is set when Conditions are met.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.value	name	Value
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.value_else	desc	Provide the value to store (or calculate) if Conditions are not met.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.value_else	name	Value when Conditions are Not Met
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.var_name	desc	Specify a name for this variable.  Variables must be lowercase with no spaces or symbols aside from the underscore.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.var_name	name	Variable Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.window_name	name	Window Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.window_name	values.before_first_swing	before_first_swing
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack	name	|cFF00B4FFSummary|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.copyPack	desc	Copy Priority
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.deletePack	desc	Delete Priority
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.desc	name	Description
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.packName	name	Priority Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.reloadPack	desc	Reload Priority
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.spec	name	Specialization
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.spec	values.100022	|W|T135893:0::::64:64:4:60:4:60|t Protection|w
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.spec	values.100023	|W|T135873:0::::64:64:4:60:4:60|t Retribution|w
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.toggleActive	desc	If checked, the addon's recommendations for this specialization are based on this priority package.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile	name	Source
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.importWarning	name	You must be in the |T135873:0|t |cFFFFD100Retribution|r specialization to import this priority.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.importWarningSpace	name	\032
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.profile	desc	If this pack's action lists were imported from a SimulationCraft profile, the profile is included here.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.profile	name	Priority (SimulationCraft Action Priority List)
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.profileConsiderations	name	\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.profilewarning	name	|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.reimport	desc	Clear existing action list(s) and load the priority above.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.reimport	name	|A:UI-LFG-DeclineMark:16:16|a Import
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.author	desc	The author field is automatically filled out when creating a new Priority.  You can update it here.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.author	name	Author
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.date	desc	This date is automatically updated when any changes are made to the action lists for this Priority.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.date	name	Last Updated
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.source	name	Source
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.warnings	name	Import Log
 options.packs.retribution.core	desc	Core features and specialization options for |W|T135873:0::::64:64:4:60:4:60|t Retribution|w.
 options.packs.retribution.core	name	Specialization Settings
 options.packs.retribution.core.activate	desc	Recommend for Retribution from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
@@ -28677,6 +29024,7 @@ options.packs.retribution.core.package	name	Priority
 options.packs.retribution.core.package	values.(none)	(none)
 options.packs.retribution.core.package	values.Holy Shock (wowsims.com)	|W|T135873:0::::64:64:4:60:4:60|t |cFF00B4FFHoly Shock (wowsims.com)|r|w
 options.packs.retribution.core.package	values.Retribution (wowsims.com)	|W|T135873:0::::64:64:4:60:4:60|t |cFF00B4FFRetribution (wowsims.com)|r|w
+options.packs.retribution.core.package	values.Retribution Seal of Fury (wowsims.com)	|W|T135873:0::::64:64:4:60:4:60|t |cFF00B4FFRetribution Seal of Fury (wowsims.com)|r|w
 options.packs.retribution.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
 options.packs.retribution.core.potion	name	Potion
 options.packs.retribution.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
@@ -29162,6 +29510,7 @@ options.packs.sharePacks.export.actionPack	values.Holy Shock (wowsims.com)	Holy 
 options.packs.sharePacks.export.actionPack	values.Marksmanship Turret (wowsims.com)	Marksmanship Turret (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Protection (wowsims.com)	Protection (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Retribution (wowsims.com)	Retribution (wowsims.com)
+options.packs.sharePacks.export.actionPack	values.Retribution Seal of Fury (wowsims.com)	Retribution Seal of Fury (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.SM Ruin (wowsims.com)	SM Ruin (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Shadow (wowsims.com)	Shadow (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Shadow Brand (wowsims.com)	Shadow Brand (wowsims.com)

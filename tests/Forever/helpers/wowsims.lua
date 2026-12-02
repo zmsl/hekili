@@ -559,8 +559,11 @@ M.READY = {
     -- (lo -1.154); real 3 (early 2, late 1), median 0.10
     -- { 0.10, 3 } -> { 1.50, 1 } re-pin a4bb3482df (RP-PAL: the Unsealed Wrath build with its consumables and buffs, the
     -- new log): one row, consecration 121.00 late 1.50 (a GCD): its `mana.pct_lo>=10` at the band's lo, the truth 16.8%
-    -- (710 of 4232) with the lo about 240 under it (at-cost lo-truth -240.8 mean); the same pack with `mana.pct>=10`
-    -- has the row in:grain (traced RP-PAL); the regen band's lo under the estimate (gap BQ)
+    -- (710 of 4232) with the lo about 350 under it (the same pack with `mana.pct>=10` has the row in:grain). Traced
+    -- (RP-PAL part 2): the lo is Demonic Rune's roll, not regen. The log's rune at 30.51 restores 1274.8; the kit books
+    -- its 900-1500 range (Consumables.lua demonic_rune 1200 +/- 300), so the lo is 900 up, 374.8 under the truth, and
+    -- no read narrows it before 121.0 (belief-range-is-a-range: the lo holds the truth while the roll is unknown); est
+    -- and hi are 75 under and 225 over. The class seeds' a4bb refresh moves no row
     paladin_retribution = { 1.50, 1 }, -- 1.500, 1
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement): consecration 111.02 late 0.15 (cooldown)
     paladin_retribution_sof = { 0.16, 1 }, -- 0.154, 1

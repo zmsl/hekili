@@ -3379,6 +3379,10 @@ describe("the shipped plain sequences are fight-bound (fable-eng3b-decision.md Q
         ["Retribution (wowsims.com)"] = function()
             return require("Forever.helpers.paladin_world").Retribution
         end,
+        -- (RP-PAL) its opener, move1/move2 under window.before_first_swing.up
+        ["Retribution Seal of Fury (wowsims.com)"] = function()
+            return require("Forever.helpers.paladin_world").RetributionSoF
+        end,
         -- (SET-D3) its None opener, move to melee 2
         ["Holy Shock (wowsims.com)"] = function()
             return require("Forever.helpers.paladin_world").HolyShock
