@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -21,55 +20,6 @@
             "distanceFromTarget":25,
             "reactionTimeMs":100,
             "class":"ClassPaladin",
-            "equipment":{
-              "items":[{
-                  "id":16686
-                },{
-                  "id":15856,
-                  "enchant":8218
-                },{
-                  "id":16729
-                },{
-                  "id":18510,
-                  "enchant":849
-                },{
-                  "id":16666,
-                  "enchant":1891
-                },{
-                  "id":16722,
-                  "enchant":2566
-                },{
-                  "id":16672,
-                  "enchant":2617
-                },{
-                  "id":16723
-                },{
-                  "id":16687,
-                  "enchant":8492
-                },{
-                  "id":16682,
-                  "enchant":8492
-                },{
-                  "id":272407
-                },{
-                  "id":272406
-                },{
-                  "id":270225
-                },{
-                  "id":272437
-                },{
-                  "id":15257,
-                  "randomSuffix":12759,
-                  "enchant":8211
-                },{
-                },{
-                  "id":272435
-                }]
-            },
-            "race":"RaceHuman",
-            "name":"Holy Shock",
-            "talentsString":"05025210221021--0523330110130033",
-            "profession2":"Blacksmithing",
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
@@ -434,17 +384,6 @@
                 }],
               "prepullActions":[{
                   "action":{
-                    "groupReference":{
-                      "groupName":"Activate assigned aura"
-                    }
-                  },
-                  "doAtValue":{
-                    "const":{
-                      "val":"-20s"
-                    }
-                  }
-                },{
-                  "action":{
                     "condition":{
                       "spellIsKnown":{
                         "spellId":{
@@ -459,6 +398,17 @@
                   "doAtValue":{
                     "const":{
                       "val":"-30s"
+                    }
+                  }
+                },{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Activate assigned aura"
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-20s"
                     }
                   }
                 },{
@@ -524,7 +474,7 @@
                   "name":"Use Seal of Righteousness",
                   "value":{
                     "const":{
-                      "val":"true"
+                      "val":"false"
                     }
                   }
                 },{
@@ -989,20 +939,38 @@
                             "name":"Use Seal of Righteousness"
                           }
                         },{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"Use Seal of Command"
+                              }
+                            }
+                          }
+                        },{
+                          "auraIsActive":{
+                            "auraId":{
+                              "spellId":13494
+                            }
+                          }
+                        },{
                           "and":{
                             "vals":[{
-                                "not":{
-                                  "val":{
-                                    "variableRef":{
-                                      "name":"Use Seal of Righteousness"
-                                    }
-                                  }
+                                "activeItemSwapSet":{
+                                  "swapSet":"Swap1"
                                 }
                               },{
-                                "not":{
-                                  "val":{
-                                    "variableRef":{
-                                      "name":"Use Seal of Command"
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"10s"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "spellTimeToReady":{
+                                      "spellId":{
+                                        "itemId":9449
+                                      }
                                     }
                                   }
                                 }
@@ -1030,7 +998,7 @@
                           "not":{
                             "val":{
                               "variableRef":{
-                                "name":"Use Seal of Righteousness"
+                                "name":"Is using Seal of Righteousness"
                               }
                             }
                           }
@@ -1039,11 +1007,77 @@
                   }
                 }]
             },
+            "equipment":{
+              "items":[{
+                  "id":250599,
+                  "enchant":2544
+                },{
+                  "id":22403,
+                  "enchant":8218
+                },{
+                  "id":226969
+                },{
+                  "id":272411,
+                  "enchant":7667
+                },{
+                  "id":226973,
+                  "enchant":1891
+                },{
+                  "id":226970,
+                  "enchant":7665
+                },{
+                  "id":226975,
+                  "enchant":7646
+                },{
+                  "id":226971
+                },{
+                  "id":252606,
+                  "enchant":2544
+                },{
+                  "id":226974,
+                  "enchant":8492
+                },{
+                  "id":272406
+                },{
+                  "id":19325
+                },{
+                  "id":13213
+                },{
+                  "id":22321
+                },{
+                  "id":647,
+                  "enchant":7662
+                },{
+                },{
+                  "id":23203
+                }]
+            },
+            "race":"RaceHuman",
+            "name":"Holy Shock",
+            "talentsString":"05025210221001--0523330110130035",
             "retributionPaladin":{
               "options":{
                 "classOptions":{
                 }
               }
+            },
+            "buffs":{
+              "greaterBlessingOfWisdom":2,
+              "greaterBlessingOfMight":2,
+              "greaterBlessingOfKings":true
+            },
+            "profession2":"Blacksmithing",
+            "consumables":{
+              "extraIds":[8410,10646,12217,18269,12460,12451],
+              "swapMhImbueId":3829,
+              "offensivePotId":250937,
+              "flaskId":13512,
+              "mhImbueId":3824,
+              "conjuredId":12662,
+              "foodId":13933,
+              "resourcePotId":13444,
+              "elixirIds":[21546,13452,250329,13454,250341],
+              "explosiveId":284868
             }
           }]
       }]

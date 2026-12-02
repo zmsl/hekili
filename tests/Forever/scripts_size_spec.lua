@@ -474,4 +474,31 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         assert.are.same({ 6, 8 }, S.recheckTimes)
         assert.are.same({}, H.errors)
     end)
+
+    -- L2094 (RP-PAL): a calling line whose only time-moving read is a pure variable gives the called list's lines that
+    -- variable's times, as its inlined text would (Holy Shock's seal refresh call read 0.954 hoisted vs 0.985 inline).
+    it("gives a called list's line the times of the pure variables its calling line reads", function()
+        local H = boot(false)
+        H.Hekili.Class.stateExprs.probe_remains = function()
+            return 10
+        end
+        local lists = H.Hekili.DB.profile.packs[ww.PACK].lists
+        lists.probe = { { action = "bloodrage", enabled = true } }
+        local call = { action = "call_action_list", enabled = true, list_name = "probe", criteria = "variable.a" }
+        table.insert(lists.default, 1, call)
+        table.insert(
+            lists.default,
+            1,
+            { action = "variable", enabled = true, var_name = "a", value = "probe_remains<=3", pure = 1 }
+        )
+        H.Hekili:LoadScripts()
+        H.Hekili:ReviewPacks()
+        assert(headless.cycle(H, H.ctl.now + 0.5))
+        local S, Sc = H.Hekili.State, H.Hekili.Scripts
+        S.system.packName, S.delayMin, S.delayMax = ww.PACK, 0, 3600
+        assert.is_nil(Sc.DB[ww.PACK .. ":default:2"].Recheck) -- the call's own text has no time
+        S.recheck("bloodrage", Sc.DB[ww.PACK .. ":probe:1"], { { script = ww.PACK .. ":default:2" } })
+        assert.are.same({ 7 }, S.recheckTimes)
+        assert.are.same({}, H.errors)
+    end)
 end)

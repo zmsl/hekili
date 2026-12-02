@@ -137,7 +137,7 @@ When the priority loads, each error is reported once as an error message and its
 | Window | Class | Covers | Read by |
 |---|---|---|---|
 | `weave` | Hunter | The moment after a ranged shot in which a melee strike fits before the next shot | No built-in priority |
-| `before_first_swing` | Paladin | In combat, until the fight's first main-hand swing | Retribution (wowsims.com), its opener sequences |
+| `before_first_swing` | Paladin | In combat, until the fight's first main-hand swing | Retribution (wowsims.com) and Retribution Seal of Fury (wowsims.com), their opener sequences |
 | `riposte` | Rogue | The 5 seconds after a parry in which Riposte can be used | The class pack, to decide when Riposte is usable |
 
 ## See also

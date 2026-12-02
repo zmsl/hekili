@@ -2121,12 +2121,13 @@ do
             end
         end
 
+        -- a caller's times: its own and its variables' (L2094: a call whose only timed read is a pure variable)
         if stack and #stack > 0 then
             for i, caller in ipairs( stack ) do
                 local callScript = caller.script
                 callScript = callScript and scripts:GetScript( callScript )
 
-                if callScript and callScript.Recheck then addRechecks( callScript ) end
+                if callScript and ( callScript.Recheck or callScript.Variables ) then addRechecks( callScript ) end
             end
         end
 
@@ -2135,7 +2136,7 @@ do
                 local callScript = caller.script
                 callScript = callScript and scripts:GetScript( callScript )
 
-                if callScript and callScript.Recheck then addRechecks( callScript ) end
+                if callScript and ( callScript.Recheck or callScript.Variables ) then addRechecks( callScript ) end
             end
         end
 

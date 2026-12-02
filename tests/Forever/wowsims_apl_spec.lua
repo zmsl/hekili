@@ -3760,7 +3760,9 @@ end)
 -- into protojson with the CLI's `siml parse -json` (its `siml` step; a recipe `apl` path is CN1's); the translator then
 -- reads the request's rotation as it reads a JSON APL. The fixtures are upstream/master 4b0030a44b's
 -- ui/specs/paladin/{retribution,protection}/apls/default.apl.siml through a CLI built at that commit (the pin's CLI
--- cannot parse them). SIML writes no `rank` fields; the translator ignores ranks (rule 5), so the pack is the same.
+-- cannot parse them); Retribution's is a4bb3482df's (wowsims_siml_paladin_retribution_a4bb.apl.json, re-pin RP-PAL,
+-- through the CLI built at that pin: its request's build, builds/unsealed_wrath.siml, carries the same list). SIML writes no `rank` fields; the translator ignores ranks
+-- (rule 5), so the pack is the same.
 describe("the wowsims APL translator on a .siml-parsed APL", function()
     local json = require("dkjson")
     local function slurp(path)
@@ -3778,7 +3780,9 @@ describe("the wowsims APL translator on a .siml-parsed APL", function()
             local player = req.raid.parties[1].players[1]
             local tank = apl.isTank(req) -- as dry.lua translates it: a tank gets rule 13 lines (Protection guards one)
             local want = { apl.translate(player.rotation, apl.context(set, r, log, player, req.encounter, tank)) }
-            local siml = json.decode(slurp("tests/Forever/fixtures/wowsims_siml_" .. spec .. ".apl.json"))
+            -- Retribution at the new pin reads its a4bb fixture (the 4b0030a44b one stays wowsims_siml_spec's old-pin case)
+            local fixture = spec == "paladin_retribution" and spec .. "_a4bb" or spec
+            local siml = json.decode(slurp("tests/Forever/fixtures/wowsims_siml_" .. fixture .. ".apl.json"))
             assert.are.equal("TypeAPL", siml.type)
             local got = { apl.translate(siml, apl.context(set, r, log, player, req.encounter, tank)) }
             assert.are.same(want, got)

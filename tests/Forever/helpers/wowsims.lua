@@ -568,7 +568,9 @@ M.READY = {
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27
     -- Cause (traced, arms-trace-2 item 4): frame model truer: exact pin at 82.9; rate 7.556 against truth 7.55, where
     -- base's seed band sat 0.7 under truth
-    paladin_holy_shock = { 0.27, 1 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
+    -- { 0.27, 1 } -> { 0.08, 1 } re-pin a4bb3482df (RP-PAL: the Seal of Command build, its new log): one row,
+    -- holy_shock 116.40 late 0.08 (slack)
+    paladin_holy_shock = { 0.08, 1 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike
     -- late 0.43 s, cost class: lo under the truth at the cost (-208 mana, the unmodelled Shieldsworn return, gaps.md CU)
@@ -582,7 +584,10 @@ M.READY = {
     -- holy_strike late 0.32 (lo -5.55) and 98.81 late 0.71 (lo -12.1); seal_of_fury 142.31 never again. Sampled 37.90:
     -- part 3's tree held the mana floor 10-13 over the truth from 35.5 to 37.1 (lo 12.96-18.93, truth 5.55), which let
     -- 37.90 read in:cost; now lo stays under the truth (0 -> 14.85 at 37.9, truth 18.75), so holy_strike shows late
-    paladin_protection = { 0.32, 2 }, -- 0.320, 2
+    -- { 0.32, 2 } -> { 0.62, 3 } re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): holy_strike 47.20 late 2.22
+    -- (lo 116 under the truth), 64.91 0.51 (lo 8.8 under), 116.31 0.62 (lo 11.7 under), cost class: the unmodelled
+    -- Shieldsworn return (gaps.md CU) and the cost-crossing edge (gap BQ)
+    paladin_protection = { 0.62, 3 }, -- 0.620, 3
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
     -- { 0.10, 7 } -> { 0.07, 2 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 2, cost
@@ -590,7 +595,16 @@ M.READY = {
     -- { 0.07, 2 } -> { 0.10, 3 } regen-read band fix 89d1613b5 (L1341): the believed mana is exact, which moves a near tie
     -- by one tick: 79.14 judgement late 0.21 -> in:grain (lo -4.611 -> -0.565), 79.24 holy_strike in:grain -> early -0.10
     -- (lo -1.154); real 3 (early 2, late 1), median 0.10
-    paladin_retribution = { 0.10, 3 }, -- 0.100, 3
+    -- { 0.10, 3 } -> { 1.50, 1 } re-pin a4bb3482df (RP-PAL: the Unsealed Wrath build with its consumables and buffs, the
+    -- new log): one row, consecration 121.00 late 1.50 (a GCD): its `mana.pct_lo>=10` at the band's lo, the truth 16.8%
+    -- (710 of 4232) with the lo about 350 under it (the same pack with `mana.pct>=10` has the row in:grain). Traced
+    -- (RP-PAL part 2): the lo is Demonic Rune's roll, not regen. The log's rune at 30.51 restores 1274.8; the kit books
+    -- its 900-1500 range (Consumables.lua demonic_rune 1200 +/- 300), so the lo is 900 up, 374.8 under the truth, and
+    -- no read narrows it before 121.0 (belief-range-is-a-range: the lo holds the truth while the roll is unknown); est
+    -- and hi are 75 under and 225 over. The class seeds' a4bb refresh moves no row
+    paladin_retribution = { 1.50, 1 }, -- 1.500, 1
+    -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement): consecration 111.02 late 0.15 (cooldown)
+    paladin_retribution_sof = { 0.16, 1 }, -- 0.154, 1
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     priest_shadow = { 1.50, 36 },

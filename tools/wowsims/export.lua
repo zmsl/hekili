@@ -56,11 +56,13 @@ M.SPEC_PIN = {
 
     mage_frostfire = OLD,
 
-    paladin_holy_shock = OLD,
+    paladin_holy_shock = NEW,
 
-    paladin_protection = OLD,
+    paladin_protection = NEW,
 
-    paladin_retribution = OLD,
+    paladin_retribution = NEW,
+
+    paladin_retribution_sof = NEW,
 
     priest_shadow = OLD,
 
@@ -101,7 +103,8 @@ M.OUT = os.getenv("WOWSIMS_OUT") or "tests/Forever/wowsims/"
 M.SEED, M.DURATION, M.TARGET_LEVEL = 101, 180, 63
 
 -- The encounter of every export (the spike's: wowsims's default target, one, 180 s, execute at 20%; the pin's sim
--- reads only the 20% and 35% phases).
+-- reads only the 20% and 35% phases). No mob type: upstream's default target has none since 49333c3997 (owner
+-- 2026-12-02, L2035; the logs at both pins are the same without it).
 M.ENCOUNTER = {
     duration = M.DURATION,
     executeProportion20 = 0.2,
@@ -111,7 +114,6 @@ M.ENCOUNTER = {
             level = M.TARGET_LEVEL,
             -- index 15 (1-based) is attack power 320, index 28 armour 3731: wowsims's default target
             stats = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3731 },
-            mobType = "MobTypeMechanical",
             swingSpeed = 2,
             minBaseDamage = 2601,
             parryHaste = true,

@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -21,55 +20,6 @@
             "distanceFromTarget":25,
             "reactionTimeMs":100,
             "class":"ClassPaladin",
-            "equipment":{
-              "items":[{
-                  "id":12640,
-                  "enchant":2543
-                },{
-                  "id":22150,
-                  "enchant":904
-                },{
-                  "id":14503
-                },{
-                  "id":279269,
-                  "enchant":849
-                },{
-                  "id":252484,
-                  "enchant":1891
-                },{
-                  "id":21184,
-                  "enchant":2566
-                },{
-                  "id":19049,
-                  "enchant":8206
-                },{
-                  "id":19044
-                },{
-                  "id":22385,
-                  "enchant":2543
-                },{
-                  "id":275618,
-                  "enchant":1887
-                },{
-                  "id":21182
-                },{
-                  "id":19325
-                },{
-                  "id":274759
-                },{
-                  "id":272437
-                },{
-                  "id":12784,
-                  "enchant":1900
-                },{
-                },{
-                  "id":272435
-                }]
-            },
-            "race":"RaceHuman",
-            "name":"Retribution",
-            "talentsString":"050250002-501-05233011201301351",
-            "profession2":"Blacksmithing",
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
@@ -119,6 +69,14 @@
                                 "variableRef":{
                                   "name":"Use Seal of Command"
                                 }
+                              },{
+                                "not":{
+                                  "val":{
+                                    "variableRef":{
+                                      "name":"MCP twist"
+                                    }
+                                  }
+                                }
                               }]
                           }
                         },
@@ -145,29 +103,41 @@
                                   }
                                 }
                               },{
-                                "variableRef":{
-                                  "name":"Use Seal of Righteousness"
-                                }
-                              },{
                                 "or":{
                                   "vals":[{
-                                      "not":{
-                                        "val":{
-                                          "variableRef":{
-                                            "name":"Use Seal of Command"
-                                          }
-                                        }
+                                      "variableRef":{
+                                        "name":"MCP twist"
                                       }
                                     },{
-                                      "not":{
-                                        "val":{
-                                          "talentIsKnown":{
-                                            "talentId":{
-                                              "spellId":20375,
-                                              "rank":1
+                                      "and":{
+                                        "vals":[{
+                                            "variableRef":{
+                                              "name":"Use Seal of Righteousness"
                                             }
-                                          }
-                                        }
+                                          },{
+                                            "or":{
+                                              "vals":[{
+                                                  "not":{
+                                                    "val":{
+                                                      "variableRef":{
+                                                        "name":"Use Seal of Command"
+                                                      }
+                                                    }
+                                                  }
+                                                },{
+                                                  "not":{
+                                                    "val":{
+                                                      "talentIsKnown":{
+                                                        "talentId":{
+                                                          "spellId":20375,
+                                                          "rank":1
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }]
+                                            }
+                                          }]
                                       }
                                     }]
                                 }
@@ -179,6 +149,20 @@
                             "spellId":20293,
                             "rank":8
                           }
+                        }
+                      }
+                    }]
+                },{
+                  "name":"MCP swap",
+                  "actions":[{
+                      "action":{
+                        "condition":{
+                          "variableRef":{
+                            "name":"Should swap from MCP"
+                          }
+                        },
+                        "itemSwap":{
+                          "swapSet":"Main"
                         }
                       }
                     }]
@@ -220,6 +204,14 @@
                                         }
                                       }
                                     }]
+                                }
+                              },{
+                                "not":{
+                                  "val":{
+                                    "variableRef":{
+                                      "name":"MCP twist"
+                                    }
+                                  }
                                 }
                               },{
                                 "not":{
@@ -297,6 +289,10 @@
                               },{
                                 "or":{
                                   "vals":[{
+                                      "variableRef":{
+                                        "name":"MCP twist"
+                                      }
+                                    },{
                                       "not":{
                                         "val":{
                                           "talentIsKnown":{
@@ -461,56 +457,17 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "and":{
-                            "vals":[{
-                                "cmp":{
-                                  "op":"OpGt",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"1.5s"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "autoTimeToNext":{
-                                      "autoType":"MainHandAuto"
-                                    }
-                                  }
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpGe",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"10%"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "currentManaPercent":{
-                                    }
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "spellIsReady":{
-                                      "spellId":{
-                                        "spellId":20271
-                                      }
-                                    }
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "spellIsReady":{
-                                      "spellId":{
-                                        "spellId":10333,
-                                        "rank":8
-                                      }
-                                    }
-                                  }
-                                }
-                              }]
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"10%"
+                              }
+                            },
+                            "lhs":{
+                              "currentManaPercent":{
+                              }
+                            }
                           }
                         },
                         "castSpell":{
@@ -526,56 +483,17 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "and":{
-                            "vals":[{
-                                "cmp":{
-                                  "op":"OpGt",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"1.5s"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "autoTimeToNext":{
-                                      "autoType":"MainHandAuto"
-                                    }
-                                  }
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpGe",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"10%"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "currentManaPercent":{
-                                    }
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "spellIsReady":{
-                                      "spellId":{
-                                        "spellId":20271
-                                      }
-                                    }
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "spellIsReady":{
-                                      "spellId":{
-                                        "spellId":10333,
-                                        "rank":8
-                                      }
-                                    }
-                                  }
-                                }
-                              }]
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "const":{
+                                "val":"10%"
+                              }
+                            },
+                            "lhs":{
+                              "currentManaPercent":{
+                              }
+                            }
                           }
                         },
                         "castSpell":{
@@ -607,9 +525,17 @@
                   }
                 },{
                   "action":{
+                    "groupReference":{
+                      "groupName":"MCP swap"
+                    }
+                  }
+                },{
+                  "action":{
                     "condition":{
-                      "variableRef":{
-                        "name":"WF guard"
+                      "auraIsInactive":{
+                        "auraId":{
+                          "spellId":20423
+                        }
                       }
                     },
                     "castSpell":{
@@ -685,31 +611,41 @@
                 },{
                   "action":{
                     "condition":{
-                      "and":{
-                        "vals":[{
-                            "variableRef":{
-                              "name":"WF guard"
-                            }
-                          },{
-                            "not":{
-                              "val":{
-                                "spellIsReady":{
-                                  "spellId":{
-                                    "spellId":20271
-                                  }
-                                }
-                              }
-                            }
-                          },{
-                            "variableRef":{
-                              "name":"Judge realism protection"
-                            }
-                          }]
+                      "variableRef":{
+                        "name":"Judge realism protection"
                       }
                     },
                     "castSpell":{
                       "spellId":{
                         "spellId":10333,
+                        "rank":8
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Should swap to SoF"
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":20423,
+                        "rank":7
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Should swap to SoR from SoF"
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":20293,
                         "rank":8
                       }
                     }
@@ -756,6 +692,44 @@
                   }
                 }],
               "prepullActions":[{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "talentIsKnown":{
+                              "talentId":{
+                                "spellId":1310735
+                              }
+                            }
+                          },{
+                            "spellIsKnown":{
+                              "spellId":{
+                                "itemId":9449
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "spellCanCast":{
+                                  "spellId":{
+                                    "itemId":9449
+                                  }
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "itemSwap":{
+                      "swapSet":"Swap1"
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-30s"
+                    }
+                  }
+                },{
                   "action":{
                     "groupReference":{
                       "groupName":"Activate assigned aura"
@@ -837,6 +811,20 @@
                     }
                   }
                 },{
+                  "name":"Max Seal of Command Stacks",
+                  "value":{
+                    "const":{
+                      "val":"3"
+                    }
+                  }
+                },{
+                  "name":"Max Seal of Righteousness Stacks",
+                  "value":{
+                    "const":{
+                      "val":"1"
+                    }
+                  }
+                },{
                   "name":"Delay Major CDs",
                   "value":{
                     "const":{
@@ -858,12 +846,76 @@
                     }
                   }
                 },{
-                  "name":"WF guard",
+                  "name":"MCP Max Seal of Righteousness Stacks",
+                  "value":{
+                    "const":{
+                      "val":"3"
+                    }
+                  }
+                },{
+                  "name":"MCP Max Seal of Fury Stacks",
+                  "value":{
+                    "const":{
+                      "val":"1"
+                    }
+                  }
+                },{
+                  "name":"MCP twist",
                   "value":{
                     "and":{
                       "vals":[{
+                          "talentIsKnown":{
+                            "talentId":{
+                              "spellId":1310735
+                            }
+                          }
+                        },{
+                          "spellIsKnown":{
+                            "spellId":{
+                              "itemId":9449
+                            }
+                          }
+                        },{
+                          "or":{
+                            "vals":[{
+                                "activeItemSwapSet":{
+                                  "swapSet":"Swap1"
+                                }
+                              },{
+                                "const":{
+                                  "val":"false"
+                                }
+                              }]
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Should swap",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "talentIsKnown":{
+                            "talentId":{
+                              "spellId":1310735
+                            }
+                          }
+                        },{
+                          "spellIsKnown":{
+                            "spellId":{
+                              "itemId":9449
+                            }
+                          }
+                        },{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":13494
+                            }
+                          }
+                        },{
                           "cmp":{
-                            "op":"OpGe",
+                            "op":"OpLe",
                             "rhs":{
                               "const":{
                                 "val":"0.1s"
@@ -875,17 +927,34 @@
                               }
                             }
                           }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Should swap from MCP",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "variableRef":{
+                            "name":"Should swap"
+                          }
+                        },{
+                          "activeItemSwapSet":{
+                            "swapSet":"Swap1"
+                          }
                         },{
                           "cmp":{
-                            "op":"OpGe",
+                            "op":"OpGt",
                             "rhs":{
                               "const":{
-                                "val":"0.1s"
+                                "val":"40s"
                               }
                             },
                             "lhs":{
-                              "autoTimeToNext":{
-                                "autoType":"MainHandAuto"
+                              "spellTimeToReady":{
+                                "spellId":{
+                                  "itemId":9449
+                                }
                               }
                             }
                           }
@@ -893,10 +962,146 @@
                     }
                   }
                 },{
+                  "name":"Should swap to SoF",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "variableRef":{
+                            "name":"MCP twist"
+                          }
+                        },{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":20423
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpGe",
+                            "rhs":{
+                              "variableRef":{
+                                "name":"MCP Max Seal of Righteousness Stacks"
+                              }
+                            },
+                            "lhs":{
+                              "auraNumStacks":{
+                                "includeReactionTime":true,
+                                "auraId":{
+                                  "spellId":1311704
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Judge realism protection"
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Judgement outlasts the swap"
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Can pay for both swaps"
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Should swap to SoR from SoF",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "variableRef":{
+                            "name":"MCP twist"
+                          }
+                        },{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":20293
+                            }
+                          }
+                        },{
+                          "or":{
+                            "vals":[{
+                                "auraIsInactive":{
+                                  "auraId":{
+                                    "spellId":20423
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpGe",
+                                  "rhs":{
+                                    "variableRef":{
+                                      "name":"MCP Max Seal of Fury Stacks"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "auraNumStacks":{
+                                      "includeReactionTime":true,
+                                      "auraId":{
+                                        "spellId":1311701
+                                      }
+                                    }
+                                  }
+                                }
+                              }]
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Judge realism protection"
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Can pay for both swaps",
+                  "value":{
+                    "cmp":{
+                      "op":"OpGe",
+                      "rhs":{
+                        "math":{
+                          "op":"OpAdd",
+                          "rhs":{
+                            "spellCurrentCost":{
+                              "spellId":{
+                                "spellId":20293,
+                                "rank":8
+                              }
+                            }
+                          },
+                          "lhs":{
+                            "spellCurrentCost":{
+                              "spellId":{
+                                "spellId":20423,
+                                "rank":7
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "lhs":{
+                        "currentMana":{
+                        }
+                      }
+                    }
+                  }
+                },{
                   "name":"Should refresh SoC",
                   "value":{
                     "and":{
                       "vals":[{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"MCP twist"
+                              }
+                            }
+                          }
+                        },{
                           "or":{
                             "vals":[{
                                 "variableRef":{
@@ -979,8 +1184,8 @@
                                       "cmp":{
                                         "op":"OpGe",
                                         "rhs":{
-                                          "const":{
-                                            "val":"1"
+                                          "variableRef":{
+                                            "name":"Max Seal of Righteousness Stacks"
                                           }
                                         },
                                         "lhs":{
@@ -993,6 +1198,10 @@
                                         }
                                       }
                                     }]
+                                }
+                              },{
+                                "variableRef":{
+                                  "name":"Twist has stopped"
                                 }
                               }]
                           }
@@ -1008,6 +1217,14 @@
                   "value":{
                     "and":{
                       "vals":[{
+                          "not":{
+                            "val":{
+                              "variableRef":{
+                                "name":"MCP twist"
+                              }
+                            }
+                          }
+                        },{
                           "or":{
                             "vals":[{
                                 "variableRef":{
@@ -1131,10 +1348,10 @@
                                       }
                                     },{
                                       "cmp":{
-                                        "op":"OpEq",
+                                        "op":"OpGe",
                                         "rhs":{
-                                          "const":{
-                                            "val":"3"
+                                          "variableRef":{
+                                            "name":"Max Seal of Command Stacks"
                                           }
                                         },
                                         "lhs":{
@@ -1145,6 +1362,20 @@
                                             }
                                           }
                                         }
+                                      }
+                                    },{
+                                      "or":{
+                                        "vals":[{
+                                            "auraIsInactive":{
+                                              "auraId":{
+                                                "spellId":20920
+                                              }
+                                            }
+                                          },{
+                                            "variableRef":{
+                                              "name":"Judgement outlasts the swap"
+                                            }
+                                          }]
                                       }
                                     }]
                                 }
@@ -1187,13 +1418,165 @@
                       }
                     }
                   }
+                },{
+                  "name":"Judgement outlasts the swap",
+                  "value":{
+                    "cmp":{
+                      "op":"OpGe",
+                      "rhs":{
+                        "math":{
+                          "op":"OpAdd",
+                          "rhs":{
+                            "spellGcdHastedDuration":{
+                              "spellId":{
+                                "spellId":20293,
+                                "rank":8
+                              }
+                            }
+                          },
+                          "lhs":{
+                            "autoTimeToNext":{
+                              "autoType":"MainHandAuto"
+                            }
+                          }
+                        }
+                      },
+                      "lhs":{
+                        "spellTimeToReady":{
+                          "spellId":{
+                            "spellId":20271
+                          }
+                        }
+                      }
+                    }
+                  }
+                },{
+                  "name":"Twist has stopped",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":20920
+                            }
+                          }
+                        },{
+                          "auraIsInactive":{
+                            "includeReactionTime":true,
+                            "auraId":{
+                              "spellId":20293
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpLt",
+                            "rhs":{
+                              "variableRef":{
+                                "name":"Max Seal of Command Stacks"
+                              }
+                            },
+                            "lhs":{
+                              "auraNumStacks":{
+                                "includeReactionTime":true,
+                                "auraId":{
+                                  "spellId":1311703
+                                }
+                              }
+                            }
+                          }
+                        },{
+                          "cmp":{
+                            "op":"OpLt",
+                            "rhs":{
+                              "variableRef":{
+                                "name":"Max Seal of Righteousness Stacks"
+                              }
+                            },
+                            "lhs":{
+                              "auraNumStacks":{
+                                "includeReactionTime":true,
+                                "auraId":{
+                                  "spellId":1311704
+                                }
+                              }
+                            }
+                          }
+                        }]
+                    }
+                  }
                 }]
             },
+            "equipment":{
+              "items":[{
+                  "id":12640,
+                  "enchant":2543
+                },{
+                  "id":15411,
+                  "enchant":8218
+                },{
+                  "id":226969
+                },{
+                  "id":272411,
+                  "enchant":7667
+                },{
+                  "id":226973,
+                  "enchant":1891
+                },{
+                  "id":226970,
+                  "enchant":7665
+                },{
+                  "id":226975,
+                  "enchant":7646
+                },{
+                  "id":226971
+                },{
+                  "id":252606,
+                  "enchant":2543
+                },{
+                  "id":226974,
+                  "enchant":1887
+                },{
+                  "id":19325
+                },{
+                  "id":272406
+                },{
+                  "id":22321
+                },{
+                  "id":272437
+                },{
+                  "id":647,
+                  "enchant":1900
+                },{
+                },{
+                  "id":23203
+                }]
+            },
+            "race":"RaceHuman",
+            "name":"Retribution",
+            "talentsString":"050050002-503-05233011201301351",
             "retributionPaladin":{
               "options":{
                 "classOptions":{
                 }
               }
+            },
+            "buffs":{
+              "greaterBlessingOfWisdom":2,
+              "greaterBlessingOfMight":2,
+              "greaterBlessingOfKings":true
+            },
+            "profession2":"Blacksmithing",
+            "consumables":{
+              "extraIds":[8410,10646,12217,18269,12460,12451],
+              "offensivePotId":250937,
+              "flaskId":13512,
+              "mhImbueId":3824,
+              "conjuredId":12662,
+              "foodId":13933,
+              "resourcePotId":13444,
+              "elixirIds":[21546,13452,250329,13454,250341],
+              "explosiveId":284868
             }
           }]
       }]

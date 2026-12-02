@@ -8,11 +8,18 @@
 
 return {
     class = "PALADIN",
-    packs = { "Retribution (wowsims.com)", "Protection (wowsims.com)", "Holy Shock (wowsims.com)" },
+    packs = {
+        "Retribution (wowsims.com)",
+        "Protection (wowsims.com)",
+        "Holy Shock (wowsims.com)",
+        "Retribution Seal of Fury (wowsims.com)",
+    },
     specs = {
         ["Retribution (wowsims.com)"] = "retribution",
         ["Protection (wowsims.com)"] = "protection",
         -- Retribution's second (the Holy Shock build is 23 Holy points to 28 Retribution), picked by its talents
         ["Holy Shock (wowsims.com)"] = "retribution",
+        -- Retribution's third (RP-PAL): the default build's talents with upstream's Seal of Fury twist list, picked by hand
+        ["Retribution Seal of Fury (wowsims.com)"] = "retribution",
     },
 }

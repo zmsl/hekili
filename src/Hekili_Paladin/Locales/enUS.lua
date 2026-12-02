@@ -28,3 +28,4 @@ L["Both"] = true
 L["Retribution (wowsims.com)"] = true
 L["Protection (wowsims.com)"] = true
 L["Holy Shock (wowsims.com)"] = true
+L["Retribution Seal of Fury (wowsims.com)"] = true
