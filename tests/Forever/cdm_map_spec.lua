@@ -72,7 +72,15 @@ local GAPS = {
 -- [live spellID] (live-only, spell ID differs, max ranks differ) or ["pack key"] (pack-only) = { name, why / lane }
 -- stylua: ignore
 local TALENT_GAPS = {
-    DRUID = {},
+    DRUID = {
+        -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the pack's talent table follows wowsims's tree, the client's data does not
+        -- (wago.tools, wowf 1.60.1.71139, the latest build: TraitNodeEntry Moonfury 16896 max 5 on node 104936, Improved
+        -- Starfire 16850 max 5 on node 104933, Dreamstate 408258 max 3 on node 104798): a divergence for the owner (game
+        -- accuracy over wowsims), not closed here
+        [16850] = { "Improved Starfire", "max ranks differ (live 5, pack improved_starfire 2); wowsims a4bb3482df 2 ranks, the client's data 5 (owner)" },
+        [16896] = { "Moonfury", "live-only (node 104936, max 5); wowsims a4bb3482df replaced it with Dreamstate, the client's data keeps it (owner)" },
+        ["dreamstate"] = { "dreamstate", "pack-only (spell 408258, max 5); wowsims a4bb3482df's, not in the 2026-11-12 export; the client's data has it at max 3 on node 104798 (owner)" },
+    },
     HUNTER = {
         [19464] = { "Improved Serpent Sting", "live-only (node 105003, max 5); lane cov-hunter (node off the visible tree: posY 39300)" },
     },

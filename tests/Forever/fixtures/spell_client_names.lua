@@ -619,4 +619,12 @@ return {
         itIT = "Innervate",
         zhCN = "激活",
     },
+    [27851] = { -- the Idol of Ferocity's aura, named in Feral's builder_energy_ferocity tooltip (RP-DRU b1f74bce3)
+        enUS = "Reduced Claw and Rake Cost",
+        deDE = "Verringerte Kosten für 'Klaue' und 'Krallenhieb'",
+        esES = "Reducción de coste por garra y arañazo",
+        frFR = "Coût de Griffe et Griffure réduit",
+        itIT = "Reduced Claw and Rake Cost",
+        zhCN = "Reduced Claw and Rake Cost",
+    },
 }
