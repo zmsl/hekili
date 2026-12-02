@@ -7421,7 +7421,8 @@ do
                             type = "range",
                             name = L["Interrupt Timing"],
                             desc = L["By default, interrupts are recommended when an enemy's cast has 0.25 seconds (or less) remaining.\n\n"
-                                    .. "If set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining."],
+                                    .. "If set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining.\n\n"
+                                    .. "An interrupt that triggers the global cooldown is recommended earlier, once your usual global cooldown plus this time remain."],
                             min = 0.25,
                             max = 3,
                             step = 0.25,

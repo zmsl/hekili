@@ -33,7 +33,8 @@
 -- on a first band or a rise at least the poll time + lo (at most the ceiling), and at most t + hi once hi is at or under
 -- the timing (the kick is due);
 -- unknown, priming, gone or no cast kind (minor 11, the library off) unknown: the guess stands, except that a
--- mid-cast re-prime keeps the known end as a floor (TargetCast.lua).
+-- mid-cast re-prime keeps the known end as a floor (TargetCast.lua); a priming watch also sets I.castPriming, which
+-- the engine reads to hold a due time resting on the guess alone (INT-3 review I1).
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
@@ -73,9 +74,15 @@ I.boolLogged = -1
 -- The target cast's seconds left: its handle (false: none), refused (until the next build or combat's end), paused,
 -- the Interrupt Timing its edges hold, the last dir its sink told, and the end's bounds last logged (lo > hi: unknown).
 local castH, castRefused, castPaused, castEdge, castDir = false, false, false, 0, 0
--- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game
+-- the 3 s edge (owner 2026-12-01) shrinks the top band that has no due time; not probed in game. Past the five fixed
+-- ones: the player's standard GCD + the timing when the class has a kick on the GCD (L2115; def.providers.interruptGcd),
+-- castGcd the GCD watched (0: none) and castDue the larger threshold (a first band with hi at or under it is due)
 local CAST = { kind = "cast", unit = "target", edges = { 0.25, 0.5, 1, 1.5, 3 } }
+local castGcd, castDue = 0, 0
 local castLo, castHi = 1, 0
+-- (INT-3 review I1, owner 2026-12-01) whether the last poll found the cast watch priming (Families/TargetCast.lua's
+-- priming flag: its first band for the cast not given yet)
+I.castPriming = false
 local function castSink(_, _, _, dir)
     castDir = dir
 end
@@ -83,6 +90,15 @@ end
 local function timing()
     local v = I.def.providers and I.def.providers.interruptTiming
     return type(v) == "number" and v > 0.01 and v < math.huge and v or 0.25
+end
+-- The GCD the core passes for the kicks' thresholds (seconds: the standard GCD; 0: no kick on the GCD).
+local function gcdLead()
+    local v = I.def.providers and I.def.providers.interruptGcd
+    return type(v) == "number" and v > 0 and v < math.huge and v or 0
+end
+-- Whether the watch's edges are this timing's and this GCD's (a new one is watched again out of combat).
+local function castEdgesHeld()
+    return castEdge == timing() and castGcd == gcdLead()
 end
 local want = {} -- the list being resolved (never a def.bandPoints table: those are the stored sources)
 -- By channel: the library's stamp of the last live band, its low and high end (the family's units), whether the last
@@ -240,6 +256,9 @@ local function ensure(api)
         if state ~= "unavailable" then
             castEdge = timing()
             CAST.edges[1] = castEdge -- the library copies and sorts them
+            castGcd = gcdLead()
+            CAST.edges[6] = castGcd > 0 and castEdge + castGcd or nil
+            castDue = castEdge + castGcd
             local h = LHV:Watch(OWNER, CAST, castSink)
             if h and select(2, h:State()) ~= "unproven" then
                 castH, castPaused, castDir = h, false, 0
@@ -433,6 +452,7 @@ end)
 -- combat, the pauses, then each watch's band. Allocates nothing once its watches exist.
 S.Poll(1.6, function(api, t)
     lastDrain = t
+    I.castPriming = false -- set below while the cast watch primes; never latched by a release or the switch
     local pv = I.def.providers
     local want = pv ~= nil and pv.bands == true
     if want ~= on and not I.inCombat then
@@ -446,7 +466,7 @@ S.Poll(1.6, function(api, t)
     end
     if not I.inCombat then
         toPercent()
-        if castH and castEdge ~= timing() then -- a new Interrupt Timing: its edge is watched again (edges fixed at Watch)
+        if castH and not castEdgesHeld() then -- a new timing or GCD: its edges are watched again (fixed at Watch)
             castH:Release()
             castH = false
             logCast(t, 1, 0)
@@ -533,7 +553,9 @@ S.Poll(1.6, function(api, t)
             castPaused = false
         end
         local lo, hi, bt
-        if castH:State() == "live" then
+        local st = castH:State()
+        I.castPriming = st == "priming"
+        if st == "live" then
             lo, hi, bt = castH:Get()
         end
         if not lo then
@@ -544,7 +566,7 @@ S.Poll(1.6, function(api, t)
             -- while [lo, hi) is live at least lo is left now (less the firing lag), so the floor moves with the poll
             -- (I1, owner accepted 2026-12-01): a long cast's kick is never due before the band says so; the trade, a
             -- top band whose bars stop firing withholds the kick for that cast (to its end event or the cap)
-            local c = hi <= castEdge and bt + hi or math.huge
+            local c = hi <= castDue and bt + hi or math.huge
             logCast(t, math.min(t + lo, c), c)
         end
     end

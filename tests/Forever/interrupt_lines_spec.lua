@@ -83,6 +83,19 @@ local function charge(d)
     end
 end
 
+-- (INT-3 review m4) Shield Bash: on the GCD as Pummel is (Warrior.lua's `gcd = "spell"`), Protection with a shield
+local WARRIOR_WORLD = require("Forever.helpers.warrior_world")
+local SHIELD_BASH = {
+    "Warrior",
+    with({ PACK = WARRIOR_WORLD.PACK, character = WARRIOR_WORLD.Protection.character }, function(c)
+        c.known[#c.known + 1] = 72 -- Shield Bash (the world's kit lacks it)
+    end),
+    "shield_bash",
+    function(H)
+        H.ctl.power[1] = 60
+    end,
+}
+
 local CLASSES = {
     { "Rogue", require("Forever.helpers.rogue_world").Combat, "kick" },
     { "Mage", require("Forever.helpers.mage_world").Arcane, "counterspell" },
@@ -140,11 +153,49 @@ end)
 -- start + 2 s, and the engine's interrupt timing (Interrupt Timing, 0.25 s) readies a kick 1.75 s after the start: past
 -- the 1.5 s casts of the owner's kick probe, until the library answers the cast's remaining time. Pinned so a change to
 -- either is seen.
+-- (L2115) a kick on the GCD readies one standard GCD earlier (the player's: 1 s for the Rogue, 1.5 s here for the
+-- others): the guessed end less that GCD and the timing; library off, the same rule on the guess.
 describe("the kick's timing on a secret cast end", function()
-    it("is the guessed end less the Interrupt Timing", function()
-        local _, _, recs = run(CLASSES[1][2], YES)
-        assert.are.equal("kick", recs[1].actionName)
-        assert.is_true(math.abs(recs[1].time - 1.70) < 0.01, tostring(recs[1].time))
+    for _, c in ipairs({
+        { CLASSES[2], 1.70, "off the GCD" },
+        { CLASSES[1], 0.70, "a 1 s GCD" },
+        { CLASSES[4], 0.20, "a 1.5 s GCD" },
+        { CLASSES[5], 0.20, "a 1.5 s GCD" },
+        { CLASSES[3], 0.20, "a 1.5 s GCD" },
+        { CLASSES[6], 1.70, "off the GCD" },
+        { SHIELD_BASH, 0.20, "a 1.5 s GCD" },
+    }) do
+        local key = c[1][3]
+        it("is the guessed end less the timing and the standard GCD: " .. key .. " (" .. c[3] .. ")", function()
+            local _, _, recs = run(c[1][2], YES, c[1][4])
+            assert.are.equal(key, recs[1].actionName)
+            assert.is_true(math.abs(recs[1].time - c[2]) < 0.01, tostring(recs[1].time))
+        end)
+    end
+    -- an explicit action (`action.counterspell.ready_time` from another line) reads whether that kick triggers the GCD,
+    -- not whether the acting line does (Arcane Blast on the GCD, Counterspell off it)
+    it("TimeToReady given a kick reads that kick's GCD declaration whatever line is acting", function()
+        for _, c in ipairs({ { CLASSES[2], "arcane_blast" }, { CLASSES[4], "battle_shout" } }) do
+            local key = c[1][3]
+            local _, _, recs, H = run(c[1][2], YES, c[1][4])
+            local st = H.Hekili.State
+            st.reset("Interrupts", true)
+            st.this_action = key
+            local own = st:TimeToReady()
+            assert.is_true(own > 0 and own < 3, key .. ": " .. own)
+            st.this_action = c[2]
+            assert.are.near(own, st:TimeToReady(key), 1e-9, key)
+            assert.are.equal(c[2], st.this_action)
+            assert.are.near(recs[1].time, own, 0.06, key)
+        end
+    end)
+
+    it("a channel: every kick at once, on the GCD or not", function()
+        for _, c in ipairs({ CLASSES[1], CLASSES[2], CLASSES[4] }) do
+            local _, _, recs = run(c[2], YES, c[4], "UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal(c[3], recs[1].actionName)
+            assert.are.equal(0, recs[1].time, c[3])
+        end
     end)
 end)
 
@@ -154,15 +205,15 @@ describe("the kick on a running cast", function()
     local rogue = CLASSES[1][2]
     local S = fake.SECRET
 
-    -- The Rogue's kick on an interruptible cast or channel (`start`); returns H, the start time and kick(t): the
-    -- kick's time at t (false: no kick).
+    -- The Mage's Counterspell (off the GCD: the timing alone) on an interruptible cast or channel (`start`); returns H,
+    -- the start time and kick(t): the kick's time at t (false: no kick).
     local function begin(start)
-        local _, _, _, H = run(rogue, YES, nil, start)
+        local _, _, _, H = run(CLASSES[2][2], YES, nil, start)
         local function kick(t)
             assert(headless.cycle(H, t))
             assert.are.same({}, H.errors)
             local r = H.Hekili.Engine.Output.Interrupts.recs[1]
-            return r and r.actionName == "kick" and r.time or false
+            return r and r.actionName == "counterspell" and r.time or false
         end
         return H, H.ctl.now - 0.05, kick
     end
@@ -274,16 +325,22 @@ describe("the library's interruptible answer", function()
     local fake_lhv = require("Game.harness.fake_lhv")
     local rogue = CLASSES[1][2]
 
-    -- The Rogue booted with the fake library (`avail` false: the bool kind unavailable; `castAvail` false: the cast
-    -- kind, as on minor 11), a watch made out of combat; returns H, the library and a function running `answer` (1, 0,
-    -- nil) through a new cast, giving the Interrupts names.
-    local function boot(avail, castAvail)
-        local H = headless.new({ character = rogue.character(), pack = rogue.PACK })
+    -- The Rogue (or class entry `cls` of CLASSES, its setup run) booted with the fake library (`avail` false: the bool
+    -- kind unavailable; `castAvail` false: the cast kind, as on minor 11), a watch made out of combat; returns H, the
+    -- library and a function running `answer` (1, 0, nil) through a new cast, giving the Interrupts names. `frame`: the
+    -- fake library's frame time (default 1/60).
+    local function boot(avail, castAvail, cls, frame)
+        local world = cls and cls[2] or rogue
+        local H = headless.new({ character = world.character(), pack = world.PACK })
+        if cls and cls[4] then
+            cls[4](H)
+        end
         assert.are.same({}, H.loadErrors)
         local lhv = fake_lhv.new({
             now = function()
                 return H.ctl.now
             end,
+            frame = frame,
         })
         if avail == false then
             lhv:SetAvailable("unavailable", "api", "bool")
@@ -391,9 +448,12 @@ describe("the library's interruptible answer", function()
     -- at or under the Interrupt Timing; unknown, gone or no cast kind keep the guess (start + 2 s); a re-prime mid-cast
     -- keeps the known end as a floor (I2).
     describe("the kick's timing from the cast's time left", function()
+        -- the band arithmetic on the Mage's Counterspell (off the GCD: the timing alone)
+        local CS = CLASSES[2]
         -- An interruptible cast of `len` s starting now (its true end in the fake library); returns the start s and
-        -- kick(dt): the kick's time at s + dt (false: none).
-        local function timed(H, lhv, len)
+        -- kick(dt): the time at s + dt of `key` (default Counterspell; false: none).
+        local function timed(H, lhv, len, key)
+            key = key or "counterspell"
             lhv:SetBool("target", nil)
             lhv:SetCast("target", nil)
             assert(headless.cycle(H, H.ctl.now + 0.05))
@@ -405,7 +465,7 @@ describe("the library's interruptible answer", function()
                 assert(headless.cycle(H, s + dt))
                 assert.are.same({}, H.errors)
                 local r = H.Hekili.Engine.Output.Interrupts.recs[1]
-                return r and r.actionName == "kick" and r.time or false
+                return r and r.actionName == key and r.time or false
             end
             return s, kick
         end
@@ -414,7 +474,7 @@ describe("the library's interruptible answer", function()
         end
 
         it("a 3 s cast: ready about 0.25 s before its end, not 1.75 s in", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local _, kick = timed(H, lhv, 3)
             near(1.55, kick(0.2), "the first band [1.5, 3): the guess") -- floor now + 1.5 under start + 2
             near(1.0, kick(1.75), "past the 1.5 s crossing: the end t + hi")
@@ -423,7 +483,7 @@ describe("the library's interruptible answer", function()
         end)
 
         it("a 1.5 s cast: ready about 1.25 s in", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local _, kick = timed(H, lhv, 1.5)
             near(1.55, kick(0.2), "the first band [1, 1.5): max(guess, t + lo)")
             near(0.65, kick(0.6), "past the 1 s crossing")
@@ -433,7 +493,7 @@ describe("the library's interruptible answer", function()
 
         -- (INT-2 I2) a pushback only moves a cast's end later: while the bars prime the known end stays a floor
         it("a pushback: the known end stays a floor while the bars prime, then the later end", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local s, kick = timed(H, lhv, 3)
             near(1.55, kick(0.2), "the first band")
             near(1.0, kick(1.75), "past the 1.5 s crossing: the end t + hi")
@@ -450,7 +510,7 @@ describe("the library's interruptible answer", function()
         -- (INT-2 I2 residual) a pushback whose old due time falls inside the prime: the old end holds as the floor, so
         -- the kick reads due once at that time before the new band corrects it (bounded by one prime, ~0.18 s)
         it("a pushback at the old due time: one read on the old end, then the later end", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local s, kick = timed(H, lhv, 2)
             near(0.15, kick(1.6), "past the 0.5 s crossing")
             lhv:SetCast("target", s + 3.5) -- pushed back 1.5 s
@@ -465,7 +525,7 @@ describe("the library's interruptible answer", function()
         -- says at least 3 s left at each poll, so the floor is the poll time + 3: the kick waits for the 3 s crossing,
         -- then counts down to the end less 0.25 s
         it("a 5 s cast: the 3 s crossing, never ready before its end less 0.25 s", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local _, kick = timed(H, lhv, 5)
             for i = 1, 9 do
                 near(2.75, kick(i / 5), "the band's floor now + 3 at " .. i / 5)
@@ -476,7 +536,7 @@ describe("the library's interruptible answer", function()
         end)
 
         it("the cast kind unavailable (minor 11): today's timing", function()
-            local H, lhv = boot(nil, false)
+            local H, lhv = boot(nil, false, CS)
             local _, kick = timed(H, lhv, 3)
             near(0.75, kick(1), "the guess: start + 2 s")
             assert.are.equal(0, kick(1.8))
@@ -484,7 +544,7 @@ describe("the library's interruptible answer", function()
         end)
 
         it("a new Interrupt Timing watches again with its edge, out of combat", function()
-            local H, lhv = boot()
+            local H, lhv = boot(nil, nil, CS)
             local function watched()
                 for _, h in ipairs(lhv.handles) do
                     if h.cast and not h.released then
@@ -509,6 +569,221 @@ describe("the library's interruptible answer", function()
             -- a 0.9 s cast: its first band [0.5, 1) has hi at the timing, so the kick is due at once
             local _, kick = timed(H, lhv, 0.9)
             assert.are.equal(0, kick(0.2))
+        end)
+
+        -- (L2115) a kick on the GCD is due once the time left is under the player's standard GCD + the timing, so a
+        -- rotation press cannot lock it out of the cast's last GCD: Kick at 1.25 s left (the Rogue's 1 s), Pummel at
+        -- 1.75 s left (the Warrior's 1.5 s); the band's edges hold that threshold for a class with a kick on the GCD
+        describe("a kick on the GCD", function()
+            local ROGUE, WARRIOR = CLASSES[1], CLASSES[4]
+            local function watched(lhv)
+                for _, h in ipairs(lhv.handles) do
+                    if h.cast and not h.released then
+                        return h
+                    end
+                end
+            end
+
+            it("the band's edges add the kick's GCD + the timing", function()
+                local _, lhv = boot(nil, nil, ROGUE)
+                assert.are.same({ 0.25, 0.5, 1, 1.25, 1.5, 3 }, watched(lhv).edges)
+                _, lhv = boot(nil, nil, WARRIOR)
+                assert.are.same({ 0.25, 0.5, 1, 1.5, 1.75, 3 }, watched(lhv).edges)
+            end)
+
+            -- the player's standard GCD (1 s Rogue, 1.5 s Warrior) is added only for a class with a kick on the GCD
+            it("no kick on the GCD (Counterspell, Feral Charge): the five edges and nothing more", function()
+                for _, cls in ipairs({ CS, CLASSES[6] }) do
+                    local _, lhv = boot(nil, nil, cls)
+                    assert.are.same({ 0.25, 0.5, 1, 1.5, 3 }, watched(lhv).edges, cls[1])
+                end
+            end)
+
+            it("a new Interrupt Timing moves the kick's edge too, out of combat", function()
+                local H, lhv = boot(nil, nil, ROGUE)
+                H.Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold = 1
+                H.Hekili:ProvidersChanged()
+                H.ctl.combat = false
+                H.Fire("PLAYER_REGEN_ENABLED")
+                assert(headless.cycle(H, H.ctl.now + 0.2))
+                assert.are.same({ 0.5, 1, 1, 1.5, 2, 3 }, watched(lhv).edges)
+            end)
+
+            -- A 5 s cast's kick `key` sampled every 0.05 s from 0.2 s to 4.8 s: the times by i (dt = i / 20); each
+            -- sample shows it and never moves back (no flicker), and once due it stays due.
+            local function sampled(cls, key)
+                local H, lhv = boot(nil, nil, cls)
+                local _, kick = timed(H, lhv, 5, key)
+                local at, last = {}, math.huge
+                for i = 4, 96 do
+                    local got = kick(i / 20)
+                    assert.is_true(type(got) == "number", "shown at " .. i / 20)
+                    assert.is_true(got <= last + 0.02, "never back at " .. i / 20 .. ": " .. got .. " after " .. last)
+                    at[i], last = got, got
+                end
+                assert.are.equal(0, last)
+                return at
+            end
+
+            -- the band [3, inf) floors the end at now + 3, the 3 s crossing gives it, then the kick counts down to
+            -- its threshold
+            for _, c in ipairs({ { WARRIOR, 1.75 }, { ROGUE, 1.25 } }) do
+                local cls, due = c[1], c[2]
+                it(cls[3] .. " on a 5 s cast is due at " .. due .. " s left, and stays", function()
+                    local at = sampled(cls, cls[3])
+                    near(3 - due, at[20], "the band [3, inf) at 1 s")
+                    near(2 - due, at[60], "past the 3 s crossing, 2 s left")
+                    local i = math.floor((5 - due) * 20 + 0.5)
+                    near(0.05, at[i - 1], "0.05 s before its threshold")
+                    assert.are.equal(0, at[i], "at " .. due .. " s left")
+                end)
+            end
+
+            -- the case the rule is for: the player's GCD runs through the kick's threshold; the kick still shows at each
+            -- sample, due at 1.75 s left, the GCD's end (0.65 s before the cast's) the moment it can be pressed
+            it("pummel on a 5 s cast with the player's GCD running: shown, due at 1.75 s left", function()
+                local H, lhv = boot(nil, nil, WARRIOR)
+                local s, kick = timed(H, lhv, 5, "pummel")
+                local last = math.huge
+                for i = 4, 63 do
+                    if i == 58 then -- 2.9 s in: a 1.5 s GCD to 4.35 s
+                        H.ctl.cooldown[H.ns.GCD_SPELL] =
+                            { isActive = true, isOnGCD = false, startTime = s + 2.9, duration = 1.5 }
+                    end
+                    local got = kick(i / 20)
+                    assert.is_true(type(got) == "number", "shown at " .. i / 20)
+                    assert.is_true(got <= last + 0.02, "never back at " .. i / 20 .. ": " .. got .. " after " .. last)
+                    last = got
+                end
+                local st = H.Hekili.State
+                st.reset("Interrupts", true)
+                assert.is_true(st.cooldown.global_cooldown.remains > 1, tostring(st.cooldown.global_cooldown.remains))
+                near(0.05, kick(3.2), "0.05 s before")
+                assert.are.equal(0, kick(3.25))
+            end)
+
+            -- the ceiling: a first band whose hi is at or under the kick's threshold says the kick is due now
+            it("Kick on a 1 s or 1.4 s cast is due from its first band", function()
+                for _, len in ipairs({ 1, 1.4 }) do
+                    local H, lhv = boot(nil, nil, ROGUE)
+                    local _, kick = timed(H, lhv, len, "kick")
+                    assert.are.equal(0, kick(0.2), tostring(len))
+                end
+            end)
+
+            -- the limit (reported, L2115): a first band above the threshold reads the guess or its floor now + lo, so on
+            -- a 3 s cast (band [1.75, 3)) Pummel reads due from about 0.4 s in, the time left still about 2.6 s
+            it("Pummel on a 3 s cast: due from its first band [1.75, 3) (the limit)", function()
+                local H, lhv = boot(nil, nil, WARRIOR)
+                local _, kick = timed(H, lhv, 3, "pummel")
+                assert.are.equal(0, kick(0.4))
+                assert.are.equal(0, kick(2))
+            end)
+
+            it("Counterspell (off the GCD) keeps the timing alone", function()
+                local at = sampled(CS, "counterspell")
+                near(2.75, at[20], "the band [3, inf) at 1 s")
+                near(0.05, at[94], "0.3 s left")
+                assert.are.equal(0, at[95])
+            end)
+
+            -- (INT-3 review I1, owner 2026-12-01 option b) the cast watch primes for about 10 frames after START (the
+            -- fake's 11); until its first band the end is the guess (start + 2 s), under which Pummel reads due from
+            -- 0.25 s in at the default timing (at once at 0.5) and the first read takes it back. While the watch primes
+            -- the guess's due time is held to 0.5 s after the start, so an update inside the prime never reads ready
+            -- before the next one (0.2 s later, the Driver's wait during a target cast), at 60 or 30 fps.
+            local function pummelAt(tm)
+                return {
+                    "Warrior",
+                    FURY,
+                    "pummel",
+                    function(H)
+                        H.ctl.power[1] = 60
+                        H.Hekili.Engine.settings.toggles.interrupts.castRemainingThreshold = tm
+                    end,
+                }
+            end
+            -- the kick's time, which must be at least 0.2 s (the next update's): never ready before it (false: none)
+            local function notReady(got, what)
+                assert.is_true(type(got) == "number" and got >= 0.2 - 0.01, what .. ": " .. tostring(got))
+            end
+            -- by fps, the first updates sampled (30 fps: the fake's prime is 0.37 s; an update past 0.3 s is the limit below)
+            for _, f in ipairs({ { 60, { 0.05, 0.1, 0.15 } }, { 30, { 0.05, 0.1 } } }) do
+                local fps, dts = f[1], f[2]
+                for _, tm in ipairs({ 0.25, 0.5 }) do
+                    it(
+                        "pummel on a 5 s cast through the prime at " .. fps .. " fps, timing " .. tm .. ": no ready",
+                        function()
+                            for _, dt in ipairs(dts) do
+                                local H, lhv = boot(nil, nil, pummelAt(tm), 1 / fps)
+                                local _, kick = timed(H, lhv, 5, "pummel")
+                                for k = 0, 3 do -- updates 0.2 s apart from dt: inside the prime, then the band [3, inf)
+                                    notReady(kick(dt + k * 0.2), dt .. " + " .. k .. " x 0.2")
+                                end
+                                near(3 - 1.5 - tm, kick(dt + 0.8), "the band [3, inf) at " .. dt + 0.8)
+                            end
+                        end
+                    )
+                end
+            end
+
+            -- the limit (the cap): under about 33 fps the prime runs past 0.3 s, so an update between then and its end
+            -- reads the hold's end (s + 0.5), under 0.2 s ahead; the next update gives the band
+            it("pummel on a 5 s cast at 30 fps: an update 0.35 s in reads the hold's end, the next the band", function()
+                local H, lhv = boot(nil, nil, WARRIOR, 1 / 30)
+                local _, kick = timed(H, lhv, 5, "pummel")
+                near(0.15, kick(0.35), "inside the prime: held to s + 0.5")
+                near(1.25, kick(0.55), "the band [3, inf)")
+            end)
+
+            -- the cost: a cast under about 2 s shows the kick due at the first read, not on the guess inside the prime
+            it("pummel on a 1.5 s cast, timing 0.5: held inside the prime, due at the first read", function()
+                local H, lhv = boot(nil, nil, pummelAt(0.5))
+                local _, kick = timed(H, lhv, 1.5, "pummel")
+                notReady(kick(0.05), "inside the prime")
+                assert.are.equal(0, kick(0.2), "the first band [1, 1.5)")
+            end)
+
+            -- the cap: a watch whose bars never fire after START holds 0.5 s from the start, then the guess applies
+            it("pummel on a cast whose prime never ends: held to 0.5 s from the start, then the guess", function()
+                local H, lhv = boot(nil, nil, WARRIOR)
+                local _, kick = timed(H, lhv, 5, "pummel")
+                lhv.casts.target.from = math.huge -- the bars never fire: the watch primes to the cast's end
+                near(0.45, kick(0.05), "held to s + 0.5")
+                near(0.05, kick(0.45), "held to s + 0.5")
+                assert.are.equal(0, kick(0.55), "past the cap: the guess (start + 2 s), due")
+            end)
+
+            -- library off (the cast kind unavailable, as on minor 11; or the bands switched off): the guess at 0.25 s
+            -- as today, and a hold read before the switch never carries to the next cast
+            it("pummel with the cast kind unavailable: the guess, due 0.25 s in", function()
+                local H, lhv = boot(nil, false, WARRIOR)
+                local _, kick = timed(H, lhv, 5, "pummel")
+                near(0.2, kick(0.05), "the guess: start + 2 s")
+                assert.are.equal(0, kick(0.3))
+            end)
+
+            -- the bands switched off after a held read: the next cast (its interruptibility from the client's event)
+            -- reads the guess, the flag never latched
+            it("pummel with the bands switched off after a held read: the next cast's guess, due 0.25 s in", function()
+                local H, lhv = boot(nil, nil, WARRIOR)
+                local _, kick = timed(H, lhv, 5, "pummel")
+                near(0.45, kick(0.05), "held inside the prime")
+                H.Hekili.bandOff = true
+                H.Hekili:ProvidersChanged()
+                H.ctl.combat = false
+                H.Fire("PLAYER_REGEN_ENABLED")
+                assert(headless.cycle(H, H.ctl.now + 0.2))
+                H.ctl.combat = true
+                H.Fire("PLAYER_REGEN_DISABLED")
+                local s = H.ctl.now
+                H.Fire("UNIT_SPELLCAST_START", "target", fake.SECRET, fake.SECRET, 78)
+                H.Fire(YES, "target")
+                assert(headless.cycle(H, s + 0.05))
+                assert.are.same({}, H.errors)
+                local r = H.Hekili.Engine.Output.Interrupts.recs[1]
+                near(0.2, r and r.actionName == "pummel" and r.time, "the guess: start + 2 s")
+            end)
         end)
     end)
 end)

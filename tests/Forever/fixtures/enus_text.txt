@@ -30792,7 +30792,7 @@ options.toggles.displayModes.mode.value	values.reactive	Reactive Dual Display
 options.toggles.displayModes.mode.value	values.single	Single-Target
 options.toggles.interrupts	desc	Toggle Interrupts (and other utility) and Defensives as needed.
 options.toggles.interrupts	name	Interrupts and Defensives
-options.toggles.interrupts.castRemainingThreshold	desc	By default, interrupts are recommended when an enemy's cast has 0.25 seconds (or less) remaining.\n\nIf set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining.
+options.toggles.interrupts.castRemainingThreshold	desc	By default, interrupts are recommended when an enemy's cast has 0.25 seconds (or less) remaining.\n\nIf set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining.\n\nAn interrupt that triggers the global cooldown is recommended earlier, once your usual global cooldown plus this time remain.
 options.toggles.interrupts.castRemainingThreshold	name	Interrupt Timing
 options.toggles.interrupts.defensives.key	desc	Set a key to toggle recommendations of Defensives on or off.\n\nThis toggle applies primarily to Tank specializations.
 options.toggles.interrupts.defensives.key	name	Defensives

@@ -70,12 +70,14 @@ local function up(now)
     return active and now < start + I.TARGET_CAST_CAP
 end
 
---- (spec §3.1) channel, castBarID, start, interruptible (1 yes, 0 no, -1 unknown); nil when the target is not casting.
+--- (spec §3.1) channel, castBarID, start, interruptible (1 yes, 0 no, -1 unknown), priming (INT-3 review I1: the
+--- hidden-value library's cast watch primes and has given no band for this cast, so the end is the guess alone; a
+--- re-prime after a band keeps its floor and says false); nil when the target is not casting.
 function VS.TargetCastFacts()
     if not active then
         return nil
     end
-    return channel, bar, start, interruptible
+    return channel, bar, start, interruptible, I.castPriming == true and endLo > endHi
 end
 
 --- (spec §3.2) Belief end of the target's cast (est: the guess, else just ahead of now, held inside the time left's

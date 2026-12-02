@@ -36,7 +36,7 @@ local def = {
     talents = {},
     units = {},
     pets = {}, -- the guardians: { key, cap, duration, slot } of each pet registered with a `cap` (Families/Pets.lua)
-    providers = {}, -- outcomes, presence, viewer, bands, interruptTiming (providersOf)
+    providers = {}, -- outcomes, presence, viewer, bands, interruptTiming (providersOf), interruptGcd
     settings = {}, -- the spec's settings as plain values (Families/Now.lua's `settings`; refreshed by Hekili:SettingsChanged)
     windows = {}, -- the rotation windows (RegisterWindow's records; `steps` as ability indexes): Families/Windows.lua
     reactions = {}, -- RegisterReaction's records { key, who, outcome, hand, now }: Families/Now.lua (no ability index)
@@ -260,6 +260,24 @@ local function providersOf()
         type(timing) == "number" and timing or 0.25
 end
 
+-- (L2115) The player's standard GCD (state.gcdStandard) when the class has an interrupt that triggers one (readyTime
+-- the engine's timeToInterrupt, state.gcdOf > 0), else 0: def.providers.interruptGcd, the target cast band's edge at
+-- it plus the Interrupt Timing (Sources/Bands.lua).
+-- shortcut: read at the build and at ProvidersChanged, so a haste or form change since is not followed (a crossing
+-- above the threshold still gives the exact end); upgrade if a hasted GCD makes a kick late in game.
+local function interruptGcd()
+    for k, a in pairs(class.abilities) do
+        if type(k) == "string" and a.key == k and a.funcs and a.funcs.readyTime == state.timeToInterrupt then
+            local ok, g = pcall(state.gcdOf, k)
+            if ok and type(g) == "number" and g > 0 then
+                local ok2, std = pcall(state.gcdStandard)
+                return ok2 and type(std) == "number" and std > 0 and std < math.huge and std or 0
+            end
+        end
+    end
+    return 0
+end
+
 -- (cdm-panel) The Cooldown Manager switch of aura record `rec` (the Cooldown Manager panel, Options.lua): the profile's
 -- per-spec value by aura key when set (profile.specs[id].cdm[key]), else the pack's `cdm = false` (RegisterAura data,
 -- copied raw by recordOf), else on (nil). False: the leaf maps none of the aura's items (Presence/CooldownViewer.lua).
@@ -286,6 +304,7 @@ local function buildDef()
     end
     local pv = def.providers
     pv.outcomes, pv.presence, pv.viewer, pv.bands, pv.interruptTiming = providersOf()
+    pv.interruptGcd = interruptGcd()
     def.school = ns.SCHOOL -- the spell schools by name (Families/Expect.lua compiles an ability's `school` to the mask)
     def.error = ns.Error -- the core's error channel (Sources/Forms.lua warns once per untracked form)
     -- the game constants, defined once in Engine/Sim/Constants.lua (border batch 3 item 4): the five-second rule's
@@ -475,6 +494,7 @@ end
 function Hekili:ProvidersChanged()
     local pv = def.providers
     pv.outcomes, pv.presence, pv.viewer, pv.bands, pv.interruptTiming = providersOf()
+    pv.interruptGcd = interruptGcd()
 end
 
 --- (cdm-panel) A Cooldown Manager switch changed (the Cooldown Manager panel's setters): each aura record's `cdm`

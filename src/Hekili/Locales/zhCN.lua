@@ -752,7 +752,7 @@ L["If checked, abilities that require the |cFFFFD100Interrupts|r toggle can be r
 L["Show in Separate %s Interrupts Display"] = "在单独的 %s 打断显示框中显示"
 L["If checked, abilities that require the |cFFFFD100Interrupts|r toggle will be shown separately in your %s Interrupts display."] = "勾选后，需要|cFFFFD100打断|r开关的技能会单独显示在你的 %s 打断显示框中。"
 L["Interrupt Timing"] = "打断时机"
-L["By default, interrupts are recommended when an enemy's cast has 0.25 seconds (or less) remaining.\n\nIf set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining."] = "默认情况下，当敌人的施法剩余 0.25 秒（或更少）时推荐打断。\n\n如果设置为 2，则在施法剩余不到 2 秒时就可能推荐打断。"
+L["By default, interrupts are recommended when an enemy's cast has 0.25 seconds (or less) remaining.\n\nIf set to 2, an interrupt could be recommended when the cast has less than 2 seconds remaining.\n\nAn interrupt that triggers the global cooldown is recommended earlier, once your usual global cooldown plus this time remain."] = "默认情况下，当敌人的施法剩余 0.25 秒（或更少）时推荐打断。\n\n如果设置为 2，则在施法剩余不到 2 秒时就可能推荐打断。\n\n会触发公共冷却的打断会更早推荐：施法剩余时间只剩你通常的公共冷却时间加上此时间时即推荐。"
 L["Set a key to toggle recommendations of Defensives on or off.\n\nThis toggle applies primarily to Tank specializations."] = "设置一个按键，用于开启或关闭防御技能的推荐。\n\n此开关主要适用于坦克专精。"
 L["Enable Defensives"] = "启用防御技能"
 L["If checked, abilities that require the |cFFFFD100Defensives|r toggle can be recommended.\n\nThis toggle applies primarily to Tank specializations."] = "勾选后，可以推荐需要|cFFFFD100防御技能|r开关的技能。\n\n此开关主要适用于坦克专精。"
