@@ -34,6 +34,10 @@
 -- reissue pieces again, so the 4-piece Rogue Armor Energize (27788, +20 energy, 0.8 PPM on landed white swings) fires in the log (the oracle set has no
 -- Darkmantle set-ID patch: the reissue pieces carry their own set ID), and Stormshroud's 3-piece 23863 (+30 energy) too. Both are random
 -- resource procs and are NOT modelled (owner L1396/L1397); energy is secret in combat, so the belief sees each gain at its next read.
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG): talents 00530301-320003-005233031321001151 (presets.ts TALENTS_SUB_HEMO at
+-- a4bb, the RP-0 recipe patch); the shared APL rework (as rogue_assassination.lua): with Improved Ambush, Vanish leads to
+-- Ambush (with Ghostly Strike talented, only while Garrote lasts over 7 s); Ghostly Strike / Hemorrhage gate on Garrote's and
+-- Hemorrhage's remains. No Stormshroud set in the a4bb hemo gear (no 23863).
 return {
     class = "ROGUE",
     pack = "Subtlety (wowsims.com)",
@@ -45,7 +49,7 @@ return {
         race = "RaceHuman",
         class = "ClassRogue",
         gear = "ui/specs/rogue/dps/gear_sets/hemo.gear.json", -- renamed upstream at ab0f00e4fc (wowsims #1067)
-        talentsString = "00530301-320003-305230031321001151",
+        talentsString = "00530301-320003-005233031321001151",
         specKey = "rogue",
         options = { classOptions = setmetatable({}, { __jsontype = "object" }) }, -- an empty message (dkjson: {} is [])
         profession1 = "Engineering",
@@ -53,7 +57,7 @@ return {
         distanceFromTarget = 5,
     },
     -- the build's simple rotation (presets.ts:57 DEFAULT_SIMPLE_ROTATION (:58 SIMPLE_ROTATION)) writes these over the raw APL (spec.ts:195-196;
-    -- ruling R29): Use Backstab is `true` raw, Use Expose Armor already `false`
+    -- ruling R29): Use Backstab and Use Expose Armor are already `false` raw at a4bb3482df
     vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false" },
     map = {},
     -- by role (docs/dev/wowsims-packs.md): Garrote a stealth-window cast; Slice and Dice and Rupture both at 1, so they

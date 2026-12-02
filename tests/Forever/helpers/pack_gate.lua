@@ -784,12 +784,18 @@ M.FLICKER = {
     -- -> 166; held 130 on forever: cp-fact L1832 + cp-fact-4 (their rows above)
     -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0 -> 0.10 (0.09), the same
     -- point-fact undo class as Feral's row (Mutilate dodged; 3 flips: seeds 4, 16, 20); now dips unchanged
+    -- re-pin ab0f00e4fc -> a4bb3482df (RP-ROG; seeds 1-20, Mac runs 46923355733 default LuaJIT / 46924405008 PUC, equal to
+    -- the local run; non-Rogue rows identical): heldReady 166 -> 188, flicker 0.09 -> 0.13 (floor 0.14), dps A/B 0.969 ->
+    -- 0.996. Cause: the a4bb pack alone (A/B on 316c16e6f with the three ab0f packs regenerated: 166 / 0.09 exactly, the
+    -- base row); the a4bb list finishes at 3-4 points with Mutilate (Eviscerate 3+, Cold Blood 4), so more finishers
+    -- roll Relentless Strikes below 100% (unbooked, L1397): more cost-lag held ticks (the mechanism inferred, not
+    -- traced tick by tick); top mutilate -> shank 45 -> 62. Shipped / bands read 165 / 165 (were 142 / 145)
     ["Assassination"] = {
         loOver = 0,
-        flicker = 0.1,
+        flicker = 0.14,
         retracted = 0,
-        heldReady = 166,
-        cause = { flicker = "L1832 + L1768", heldReady = "L1832 + L1814" },
+        heldReady = 188,
+        cause = { flicker = "L1832 + L1768 + rp-rog@316c16e6f", heldReady = "L1832 + L1814 + rp-rog@316c16e6f" },
     }, -- 0 / 0 / 0, 0
     -- 0.1 -> 0.2 (gap CE; 0.15 / 0 / 0.02, was 0.04 / 0 / 0, oracle 0.04 / 0.06 / 0.04): seeds 1-20 flips 2 (round 2)
     -- -> 7, base 15; the extra 5 are fight 8, t 23.0-24.2, sinister_strike vs slice_and_dice, no capped read in either
@@ -850,7 +856,21 @@ M.FLICKER = {
     -- loOver 9 (L1504 gate, baseline 2026-11-20, 1b824d9fc: 5 / 9 / 5): untraced -> per-cell follow-up lane
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 216
     -- -> 172, loOver 9 -> 0
-    ["Subtlety"] = { loOver = 0, flicker = 0, retracted = 0, heldReady = 172, cause = { heldReady = "L1814" } }, -- 0.02 / 0 / 0, 0 (gap CE)
+    -- re-pin ab0f00e4fc -> a4bb3482df (RP-ROG; seeds 1-20, Mac default LuaJIT / PUC equal to local): heldReady 172 ->
+    -- 193, flicker 0 -> 0.03 (floor 0.04), agreement 0.996 -> 0.998. Cause: the a4bb pack (A/B with the ab0f packs on
+    -- 316c16e6f: 172 / 0.00 exactly); the world's talent refresh (Setup 3 -> Improved Ambush 3) moves the row by one held
+    -- tick (194 with Setup). Shipped 181 -> 197, bands 181 -> 202 (record-only arm)
+    -- RP-ROG part 2 (seeds 1-20, local LuaJIT): the a4bb re-timing showed 15 polls of loOver (a landed Rupture / Death
+    -- Mark paid a swing's avoid row, refunded into lo); the spend fact (49e354567) takes them to 0 and holds a finisher's
+    -- own avoid row PT_AVOID for its points: flicker 0.03 -> 0.08 (floor 0.09), the two added flips (seeds 7 t 12.2, 13
+    -- t 66.4) each a truly missed Rupture refunded one poll late (the builders' L1832 class); held, shipped, bands same
+    ["Subtlety"] = {
+        loOver = 0,
+        flicker = 0.09,
+        retracted = 0,
+        heldReady = 193,
+        cause = { flicker = "rp-rog@316c16e6f + rp-rog@49e354567", heldReady = "L1814 + rp-rog@316c16e6f" },
+    }, -- 0.02 / 0 / 0, 0 (gap CE)
     -- 0.1 -> 0.2 (Task 5b, gap BV: the world takes the export's Resourcefulness 2/2, so wowsims's 60% cut makes the
     -- strikes cheap; seeds 1-20 / 21-40 / 41-60: 0.20 / 0.02 / 0.07, was 0.05 / 0 / 0; oracle 2.18 / 1.68 / 2.26, was 0):
     -- no longer mana-gated, Raptor Strike comes up on its cooldown end beside Wing Clip or Strider Kick, and in its last
@@ -1665,7 +1685,8 @@ M.ARM_FLOORS = {
         -- (default 0 / 0; old floor 0.02 / 1), Subtlety held 181 (172; 216), Survival flicker 0.02 / held 84 (0 / 83;
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
         ["Fire"] = { retracted = 0.03, readyShort = 1, cause = { retracted = "untraced", readyShort = "untraced" } },
-        ["Subtlety"] = { heldReady = 181, cause = { heldReady = "untraced" } },
+        -- re-pin a4bb3482df (RP-ROG, Mac run 46924142485): 181 -> 202, the a4bb pack (the default row's A/B)
+        ["Subtlety"] = { heldReady = 202, cause = { heldReady = "rp-rog@316c16e6f" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
@@ -1811,7 +1832,8 @@ M.ARM_FLOORS = {
         -- (default 0 / 0; old floor 0.02 / 1), Subtlety held 181 (172; 216), Survival flicker 0.02 / held 84 (0 / 83;
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
         ["Fire"] = { retracted = 0.03, readyShort = 1, cause = { retracted = "untraced", readyShort = "untraced" } },
-        ["Subtlety"] = { heldReady = 181, cause = { heldReady = "untraced" } },
+        -- re-pin a4bb3482df (RP-ROG, Mac run 46923818514): 181 -> 197, the a4bb pack (the default row's A/B)
+        ["Subtlety"] = { heldReady = 197, cause = { heldReady = "rp-rog@316c16e6f" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
