@@ -1,6 +1,7 @@
-# wowsims ab0f00e4fc83cdede13ba8a184f2a384b8efa3ab warrior_arms seed 101 180 s target 63
+# wowsims a4bb3482dff9ebdab523139459092800934b7d00 warrior_arms seed 101 180 s target 63
 # talents 12282=3@1 12286=3@1 12295=3@1 12290=2@1 12296=1@1 12834=3@1 1310222=1@1 12163=3@1 16493=2@1 1289682=2@1 12292=1@1 1290261=5@1 12862=2@1 12294=1@1 12321=5@2 12320=5@2 12322=5@2 20502=2@2 12301=2@3
-[0.00] [Arms (#1)] Aura gained: {SpellID: 1290261, Tag: 1}
+[0.00] [Arms (#1)] Aura gained: {SpellID: 460230}
+[0.00] [Arms (#1)] Aura gained: {SpellID: 1290261, Tag: 3}
 [0.00] [Arms (#1)] Aura gained: {SpellID: 2458}
 [-4.50] [Arms (#1)] Casting {SpellID: 18499} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: prepull 1
 [-4.50] [Arms (#1)] Completed cast {SpellID: 18499}
@@ -13,16 +14,16 @@
 [-3.00] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: prepull 3
 [-3.00] [Arms (#1)] Completed cast {SpellID: 2687}
 [-3.00] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (25.000 --> 40.000) of 100 total.
-[-3.00] [Arms (#1)] Spent 525.800 health from {SpellID: 2687} (4199.000 --> 3673.200) of 4199 total.
+[-3.00] [Arms (#1)] Spent 337.800 health from {SpellID: 2687} (4544.000 --> 4206.200) of 4544 total.
 [-3.00] [Arms (#1)] Aura gained: {SpellID: 29131}
-[-3.00] [Arms (#1)] Casting {SpellID: 25289} (Cost = 7.500, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: prepull 4
-[-3.00] [Arms (#1)] Completed cast {SpellID: 25289}
-[-3.00] [Arms (#1)] Spent 7.500 rage from {SpellID: 25289} (40.000 --> 32.500) of 100 total.
-[-3.00] [Arms (#1)] [Target 1] {SpellID: 25289} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[-3.00] [Arms (#1)] Aura gained: {SpellID: 25289}
+[-3.00] [Arms (#1)] Casting {SpellID: 11551} (Cost = 7.500, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: prepull 4
+[-3.00] [Arms (#1)] Completed cast {SpellID: 11551}
+[-3.00] [Arms (#1)] Spent 7.500 rage from {SpellID: 11551} (40.000 --> 32.500) of 100 total.
+[-3.00] [Arms (#1)] [Target 1] {SpellID: 11551} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[-3.00] [Arms (#1)] Aura gained: {SpellID: 11551}
 [-2.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (32.500 --> 34.000) of 100 total.
 [-1.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (34.000 --> 35.500) of 100 total.
-[-0.90] [Arms (#1)] Casting {SpellID: 11578} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: prepull 5 > group 2.1
+[-0.90] [Arms (#1)] Casting {SpellID: 11578} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: prepull 6 > group 2.1
 [-0.90] [Arms (#1)] Completed cast {SpellID: 11578}
 [-0.90] [Arms (#1)] Aura gained: {SpellID: 11578}
 [-0.90] [Arms (#1)] Gained 15.000 rage from {SpellID: 11578} (35.500 --> 50.500) of 100 total.
@@ -36,830 +37,1151 @@
 [0.00] [Arms (#1)] Casting {SpellID: 20572} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 11 > group 7.1
 [0.00] [Arms (#1)] Completed cast {SpellID: 20572}
 [0.00] [Arms (#1)] Aura gained: {SpellID: 20572}
-[0.00] [Arms (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 79.300,}
-[0.00] [Arms (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 9.200,}
-[0.00] [Arms (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {"SpellDamage": 1.500,}
-[0.00] [Arms (#1)] Dynamic dep enabled (HealingPower *= 1.10): {"HealingPower": 4.400,}
+[0.00] [Arms (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 96.100,}
+[0.00] [Arms (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 14.200,}
+[0.00] [Arms (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (ArcaneDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (FireDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (FrostDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (HolyDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (NatureDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (ShadowDamage *= 1.10): {}
+[0.00] [Arms (#1)] Dynamic dep enabled (HealingPower *= 1.10): {}
 [0.05] [Arms (#1)] {OtherID: 20} stacks: 6 --> 4
 [0.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [0.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[0.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 527.281 damage (SpellSchool: 1). (Threat: 421.825)
-[0.05] [Arms (#1)] Gained 34.200 rage from {OtherID: 3, Tag: 14} (52.000 --> 86.200) of 100 total.
+[0.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 565.607 damage (SpellSchool: 1). (Threat: 452.486)
+[0.05] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (52.000 --> 84.400) of 100 total.
 [0.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
 [0.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[0.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (86.200 --> 71.200) of 100 total.
+[0.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (84.400 --> 69.400) of 100 total.
 [0.05] [Target 1] Aura gained: {SpellID: 11597}
 [0.05] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[0.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
+[0.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
 [0.05] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [0.05] [Arms (#1)] Completed cast {SpellID: 412609}
 [0.05] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
 [0.05] [Target 1] Aura gained: {SpellID: 412609}
-[0.06] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (71.200 --> 72.200) of 100 total.
 [0.08] [Arms (#1)] Aura faded: {OtherID: 20}
 [0.08] [Arms (#1)] {OtherID: 20} stacks: 4 --> 0
 [0.08] [Arms (#1)] Stopped walking at 4.50 yards
 [0.08] [Arms (#1)] Aura faded: {SpellID: 11578}
-[1.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (72.200 --> 73.700) of 100 total.
+[1.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (69.400 --> 70.900) of 100 total.
 [1.55] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
 [1.55] [Arms (#1)] Completed cast {SpellID: 11597}
-[1.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (73.700 --> 58.700) of 100 total.
+[1.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (70.900 --> 55.900) of 100 total.
 [1.55] [Target 1] Aura refreshed: {SpellID: 11597}
 [1.55] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[1.55] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[2.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (58.700 --> 60.200) of 100 total.
-[3.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (60.200 --> 61.700) of 100 total.
-[3.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
+[1.55] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[2.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (55.900 --> 57.400) of 100 total.
+[3.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (57.400 --> 58.900) of 100 total.
+[3.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
 [3.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
 [3.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[3.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (61.700 --> 46.700) of 100 total.
+[3.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (58.900 --> 43.900) of 100 total.
 [3.05] [Target 1] Aura refreshed: {SpellID: 11597}
 [3.05] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[3.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[3.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[3.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[3.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 179.396 damage (SpellSchool: 1). (Threat: 143.517)
-[3.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (46.700 --> 63.800) of 100 total.
-[4.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (63.800 --> 65.300) of 100 total.
+[3.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[3.58] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[3.58] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[3.58] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 252.317 damage (SpellSchool: 1). (Threat: 201.854)
+[3.58] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (43.900 --> 60.100) of 100 total.
+[4.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (60.100 --> 61.600) of 100 total.
 [4.55] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
 [4.55] [Arms (#1)] Completed cast {SpellID: 11597}
-[4.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (65.300 --> 50.300) of 100 total.
+[4.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (61.600 --> 46.600) of 100 total.
 [4.55] [Target 1] Aura refreshed: {SpellID: 11597}
 [4.55] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[4.55] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[5.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (50.300 --> 51.800) of 100 total.
-[5.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (51.800 --> 53.300) of 100 total.
+[4.55] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[5.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (46.600 --> 48.100) of 100 total.
+[5.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (48.100 --> 49.600) of 100 total.
 [5.50] [Arms (#1)] Aura faded: {SpellID: 18499}
-[6.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (53.300 --> 54.800) of 100 total.
-[6.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
+[6.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (49.600 --> 51.100) of 100 total.
+[6.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
 [6.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
 [6.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[6.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (54.800 --> 39.800) of 100 total.
+[6.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (51.100 --> 36.100) of 100 total.
 [6.05] [Target 1] Aura refreshed: {SpellID: 11597}
 [6.05] [Target 1] {SpellID: 11597} stacks: 4 --> 5
-[6.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
+[6.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[6.05] [Arms (#1)] Casting {OtherID: 3, Tag: 1290261} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[6.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 1290261}
+[6.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 1290261} Hit for 401.374 damage (SpellSchool: 1). (Threat: 321.099)
+[6.05] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 1290261} (36.100 --> 52.300) of 100 total.
+[6.05] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[6.05] [Arms (#1)] Completed cast {SpellID: 27655}
+[6.05] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 156.287 damage (SpellSchool: 4). (Threat: 125.029)
+[6.06] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (52.300 --> 53.300) of 100 total.
 [7.00] [Arms (#1)] Aura faded: {SpellID: 29131}
-[7.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (39.800 --> 41.300) of 100 total.
+[7.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (53.300 --> 54.800) of 100 total.
+[7.11] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[7.11] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[7.11] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 275.239 damage (SpellSchool: 1). (Threat: 220.192)
+[7.11] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (54.800 --> 71.000) of 100 total.
+[7.12] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (71.000 --> 72.000) of 100 total.
+[7.21] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 7.552381953s.
 [7.55] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
 [7.55] [Arms (#1)] Completed cast {SpellID: 21553}
-[7.55] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (41.300 --> 11.300) of 100 total.
-[7.55] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 500.888 damage (SpellSchool: 1). (Threat: 400.710)
-[7.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[7.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[7.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 253.533 damage (SpellSchool: 1). (Threat: 202.826)
-[7.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (11.300 --> 28.400) of 100 total.
-[7.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (28.400 --> 29.400) of 100 total.
-[9.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
+[7.55] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (72.000 --> 42.000) of 100 total.
+[7.55] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 528.427 damage (SpellSchool: 1). (Threat: 422.742)
+[9.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
 [9.05] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[10.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (29.400 --> 30.900) of 100 total.
+[10.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (42.000 --> 43.500) of 100 total.
 [10.05] [Arms (#1)] Completed cast {SpellID: 11605}
-[10.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (30.900 --> 15.900) of 100 total.
-[10.05] [Arms (#1)] [Target 1] {SpellID: 11605} Dodge (SpellSchool: 1). (Threat: 0.000)
-[10.05] [Arms (#1)] Aura gained: {SpellID: 1282733}
-[10.05] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (15.900 --> 27.900) of 100 total.
-[10.05] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[10.05] [Arms (#1)] Completed cast {SpellID: 11585}
-[10.05] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (27.900 --> 22.900) of 100 total.
-[10.05] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 909.968 damage (SpellSchool: 1). (Threat: 545.981)
-[10.05] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[10.05] [Arms (#1)] Completed cast {SpellID: 412609}
-[10.05] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[10.05] [Arms (#1)] Aura faded: {SpellID: 1282733}
-[11.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[11.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[11.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 250.380 damage (SpellSchool: 1). (Threat: 200.304)
-[11.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (22.900 --> 40.000) of 100 total.
-[11.45] [Arms (#1)] Queueing up {SpellID: 11574} to cast at 11.552381953s.
-[11.55] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[11.55] [Arms (#1)] Completed cast {SpellID: 11574}
-[11.55] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (40.000 --> 30.000) of 100 total.
-[11.55] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[11.55] [Target 1] Aura gained: {SpellID: 11574}
-[12.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[13.05] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[13.05] [Arms (#1)] Completed cast {SpellID: 1310222}
-[13.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (30.000 --> 15.000) of 100 total.
-[13.05] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 286.593 damage (SpellSchool: 1). (Threat: 229.275)
-[14.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 55.016 damage (SpellSchool: 1). (Threat: 44.013)
+[10.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (43.500 --> 28.500) of 100 total.
+[10.05] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 465.290 damage (SpellSchool: 1). (Threat: 437.032)
+[10.05] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[10.05] [Arms (#1)] Completed cast {SpellID: 27655}
+[10.05] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 138.395 damage (SpellSchool: 4). (Threat: 110.716)
+[10.05] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[10.05] [Arms (#1)] Completed cast {SpellID: 11574}
+[10.05] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (28.500 --> 18.500) of 100 total.
+[10.05] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[10.05] [Target 1] Aura gained: {SpellID: 11574}
+[10.64] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[10.64] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[10.64] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 382.641 damage (SpellSchool: 1). (Threat: 306.113)
+[10.64] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (18.500 --> 34.700) of 100 total.
+[10.65] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (34.700 --> 35.700) of 100 total.
+[11.55] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[11.55] [Arms (#1)] Completed cast {SpellID: 1310222}
+[11.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (35.700 --> 20.700) of 100 total.
+[11.55] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 264.781 damage (SpellSchool: 1). (Threat: 211.825)
+[12.05] [Target 1] Aura faded: {SpellID: 412609}
+[12.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[13.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 60.305 damage (SpellSchool: 1). (Threat: 48.244)
+[14.17] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[14.17] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[14.17] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 825.499 damage (SpellSchool: 1). (Threat: 660.400)
+[14.17] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (20.700 --> 53.100) of 100 total.
+[14.17] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[14.17] [Arms (#1)] Completed cast {SpellID: 21553}
+[14.17] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (53.100 --> 23.100) of 100 total.
+[14.17] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 514.571 damage (SpellSchool: 1). (Threat: 411.657)
+[14.17] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[14.17] [Arms (#1)] Completed cast {SpellID: 412609}
+[14.17] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[14.17] [Target 1] Aura gained: {SpellID: 412609}
 [15.00] [Arms (#1)] Aura faded: {SpellID: 20572}
-[15.00] [Arms (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -79.300,}
-[15.00] [Arms (#1)] Dynamic dep disabled (RangedAttackPower *= 1.10): {"RangedAttackPower": -9.200,}
-[15.00] [Arms (#1)] Dynamic dep disabled (SpellDamage *= 1.10): {"SpellDamage": -1.500,}
-[15.00] [Arms (#1)] Dynamic dep disabled (HealingPower *= 1.10): {"HealingPower": -4.400,}
-[15.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (15.000 --> 16.500) of 100 total.
-[15.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[15.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[15.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[15.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[17.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[18.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[19.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[19.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[19.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[19.65] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 20.052381953s.
-[19.75] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 20.052381953s.
-[19.85] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 20.052381953s.
-[19.95] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 20.052381953s.
-[20.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (16.500 --> 18.000) of 100 total.
-[20.05] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[20.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[21.05] [Target 1] Aura faded: {SpellID: 412609}
-[21.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[21.05] [Arms (#1)] Completed cast {SpellID: 11605}
-[21.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (18.000 --> 3.000) of 100 total.
-[21.05] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 423.175 damage (SpellSchool: 1). (Threat: 403.340)
-[22.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[22.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[22.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 284.191 damage (SpellSchool: 1). (Threat: 227.353)
-[22.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (3.000 --> 20.100) of 100 total.
-[22.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (20.100 --> 21.100) of 100 total.
-[23.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[25.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (21.100 --> 22.600) of 100 total.
-[26.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[26.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[26.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[26.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 377.688 damage (SpellSchool: 1). (Threat: 302.150)
-[26.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (22.600 --> 39.700) of 100 total.
-[26.65] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[26.65] [Arms (#1)] Completed cast {SpellID: 21553}
-[26.65] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (39.700 --> 9.700) of 100 total.
-[26.65] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 448.035 damage (SpellSchool: 1). (Threat: 358.428)
-[26.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (9.700 --> 10.700) of 100 total.
-[29.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[30.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (10.700 --> 12.200) of 100 total.
-[30.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[30.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[30.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 214.662 damage (SpellSchool: 1). (Threat: 171.730)
-[30.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (12.200 --> 29.300) of 100 total.
-[30.65] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 31.052381953s.
-[30.75] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 31.052381953s.
-[30.85] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 31.052381953s.
-[30.95] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 31.052381953s.
-[31.05] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[32.05] [Arms (#1)] Completed cast {SpellID: 11605}
-[32.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (29.300 --> 14.300) of 100 total.
-[32.05] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 381.254 damage (SpellSchool: 1). (Threat: 369.803)
-[32.05] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[32.05] [Arms (#1)] Completed cast {SpellID: 11574}
-[32.05] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (14.300 --> 4.300) of 100 total.
-[32.05] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[32.05] [Target 1] Aura faded: {SpellID: 11574}
-[32.05] [Target 1] Aura gained: {SpellID: 11574}
-[34.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[34.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[34.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 235.459 damage (SpellSchool: 1). (Threat: 188.367)
-[34.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (4.300 --> 21.400) of 100 total.
-[34.25] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[34.25] [Arms (#1)] Completed cast {SpellID: 1310222}
-[34.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (21.400 --> 6.400) of 100 total.
-[34.25] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 266.338 damage (SpellSchool: 1). (Threat: 213.070)
-[34.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (6.400 --> 7.400) of 100 total.
-[35.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (7.400 --> 8.900) of 100 total.
-[35.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
+[15.00] [Arms (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -96.100,}
+[15.00] [Arms (#1)] Dynamic dep disabled (RangedAttackPower *= 1.10): {"RangedAttackPower": -14.200,}
+[15.00] [Arms (#1)] Dynamic dep disabled (SpellDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (ArcaneDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (FireDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (FrostDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (HolyDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (NatureDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (ShadowDamage *= 1.10): {}
+[15.00] [Arms (#1)] Dynamic dep disabled (HealingPower *= 1.10): {}
+[15.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (23.100 --> 24.600) of 100 total.
+[16.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[17.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[17.70] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[17.70] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[17.70] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 341.682 damage (SpellSchool: 1). (Threat: 273.346)
+[17.70] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (24.600 --> 40.800) of 100 total.
+[17.71] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (40.800 --> 41.800) of 100 total.
+[19.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[19.70] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 20.052381953s.
+[19.80] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 20.168645061s.
+[19.90] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 20.168645061s.
+[20.00] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 20.168645061s.
+[20.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (41.800 --> 43.300) of 100 total.
+[20.10] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 20.168645061s.
+[20.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[20.17] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[20.17] [Arms (#1)] Completed cast {SpellID: 21553}
+[20.17] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (43.300 --> 13.300) of 100 total.
+[20.17] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 517.206 damage (SpellSchool: 1). (Threat: 413.765)
+[21.23] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[21.23] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[21.23] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 718.146 damage (SpellSchool: 1). (Threat: 574.517)
+[21.23] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (13.300 --> 45.700) of 100 total.
+[21.23] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[21.23] [Arms (#1)] Completed cast {SpellID: 412609}
+[21.23] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[21.24] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (45.700 --> 46.700) of 100 total.
+[21.33] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 21.668645062s.
+[21.67] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[22.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[22.67] [Arms (#1)] Completed cast {SpellID: 11605}
+[22.67] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (46.700 --> 31.700) of 100 total.
+[22.67] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 429.736 damage (SpellSchool: 1). (Threat: 408.589)
+[22.67] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[22.67] [Arms (#1)] Completed cast {SpellID: 27655}
+[22.67] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 159.998 damage (SpellSchool: 4). (Threat: 127.999)
+[23.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 43.650 damage (SpellSchool: 1). (Threat: 34.920)
+[24.76] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[24.76] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[24.76] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 368.013 damage (SpellSchool: 1). (Threat: 294.410)
+[24.76] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (31.700 --> 47.900) of 100 total.
+[24.76] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[24.76] [Arms (#1)] Completed cast {SpellID: 27655}
+[24.76] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 149.695 damage (SpellSchool: 4). (Threat: 119.756)
+[24.77] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (47.900 --> 48.900) of 100 total.
+[25.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (48.900 --> 50.400) of 100 total.
+[25.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[25.86] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 26.168645062s.
+[25.96] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 26.168645062s.
+[26.06] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 26.168645062s.
+[26.16] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 26.168645062s.
+[26.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 43.650 damage (SpellSchool: 1). (Threat: 34.920)
+[26.17] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[26.17] [Arms (#1)] Completed cast {SpellID: 21553}
+[26.17] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (50.400 --> 20.400) of 100 total.
+[26.17] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 1046.093 damage (SpellSchool: 1). (Threat: 836.874)
+[26.17] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[26.17] [Arms (#1)] Completed cast {SpellID: 27655}
+[26.17] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 134.022 damage (SpellSchool: 4). (Threat: 107.217)
+[26.17] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[26.17] [Arms (#1)] Completed cast {SpellID: 412609}
+[26.17] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[28.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[28.28] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[28.28] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[28.28] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 239.151 damage (SpellSchool: 1). (Threat: 191.321)
+[28.28] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (20.400 --> 36.600) of 100 total.
+[29.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[29.58] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[29.58] [Arms (#1)] Completed cast {SpellID: 11574}
+[29.58] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (36.600 --> 26.600) of 100 total.
+[29.58] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[29.58] [Target 1] Aura faded: {SpellID: 11574}
+[29.58] [Target 1] Aura gained: {SpellID: 11574}
+[30.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (26.600 --> 28.100) of 100 total.
+[31.18] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 31.552381953s.
+[31.28] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 31.552381953s.
+[31.38] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 31.552381953s.
+[31.48] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 31.552381953s.
+[31.55] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[31.55] [Arms (#1)] Completed cast {SpellID: 1310222}
+[31.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (28.100 --> 13.100) of 100 total.
+[31.55] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 268.410 damage (SpellSchool: 1). (Threat: 214.728)
+[31.81] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[31.81] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[31.81] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 199.316 damage (SpellSchool: 1). (Threat: 159.453)
+[31.81] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (13.100 --> 29.300) of 100 total.
+[31.82] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (29.300 --> 30.300) of 100 total.
+[32.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[32.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[33.05] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[33.05] [Arms (#1)] Completed cast {SpellID: 21553}
+[33.05] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (30.300 --> 0.300) of 100 total.
+[33.05] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 481.096 damage (SpellSchool: 1). (Threat: 384.877)
+[35.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.300 --> 1.800) of 100 total.
+[35.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[35.34] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[35.34] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[35.34] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 204.909 damage (SpellSchool: 1). (Threat: 163.927)
+[35.34] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.800 --> 18.000) of 100 total.
+[35.34] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[35.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
 [36.05] [Target 1] Aura faded: {SpellID: 11597}
-[36.05] [Target 1] {SpellID: 11597} stacks: 5 --> 0
-[38.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[38.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[38.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 262.103 damage (SpellSchool: 1). (Threat: 209.682)
-[38.05] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (8.900 --> 26.000) of 100 total.
-[38.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[38.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[38.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (26.000 --> 11.000) of 100 total.
-[38.05] [Target 1] Aura gained: {SpellID: 11597}
-[38.05] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[38.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[38.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[40.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (11.000 --> 12.500) of 100 total.
-[41.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[41.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[41.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[41.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 159.522 damage (SpellSchool: 1). (Threat: 127.618)
-[41.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (12.500 --> 29.600) of 100 total.
-[41.85] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[41.85] [Arms (#1)] Completed cast {SpellID: 11597}
-[41.85] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (29.600 --> 14.600) of 100 total.
-[41.85] [Target 1] Aura refreshed: {SpellID: 11597}
-[41.85] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[41.85] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[41.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (14.600 --> 15.600) of 100 total.
-[43.35] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[43.35] [Arms (#1)] Completed cast {SpellID: 11597}
-[43.35] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (15.600 --> 0.600) of 100 total.
-[43.35] [Target 1] Aura refreshed: {SpellID: 11597}
-[43.35] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[43.35] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[44.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[45.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.600 --> 2.100) of 100 total.
-[45.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[45.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[45.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 309.931 damage (SpellSchool: 1). (Threat: 247.945)
-[45.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (2.100 --> 19.200) of 100 total.
-[45.65] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[45.65] [Arms (#1)] Completed cast {SpellID: 11597}
-[45.65] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (19.200 --> 4.200) of 100 total.
-[45.65] [Target 1] Aura refreshed: {SpellID: 11597}
-[45.65] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[45.65] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[47.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[49.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[49.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[49.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 313.092 damage (SpellSchool: 1). (Threat: 250.474)
-[49.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (4.200 --> 21.300) of 100 total.
-[49.45] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[49.45] [Arms (#1)] Completed cast {SpellID: 11597}
-[49.45] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (21.300 --> 6.300) of 100 total.
-[49.45] [Target 1] Aura refreshed: {SpellID: 11597}
-[49.45] [Target 1] {SpellID: 11597} stacks: 4 --> 5
-[49.45] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[49.46] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (6.300 --> 7.300) of 100 total.
-[50.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (7.300 --> 8.800) of 100 total.
-[50.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[53.05] [Target 1] Aura faded: {SpellID: 11574}
-[53.05] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[53.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[53.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[53.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 222.625 damage (SpellSchool: 1). (Threat: 178.100)
-[53.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (8.800 --> 25.900) of 100 total.
-[53.25] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[54.25] [Arms (#1)] Completed cast {SpellID: 11605}
-[54.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (25.900 --> 10.900) of 100 total.
-[54.25] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 420.711 damage (SpellSchool: 1). (Threat: 401.369)
-[54.25] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[54.25] [Arms (#1)] Completed cast {SpellID: 11574}
-[54.25] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (10.900 --> 0.900) of 100 total.
-[54.25] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[54.25] [Target 1] Aura gained: {SpellID: 11574}
-[55.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.900 --> 2.400) of 100 total.
-[56.65] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
-[56.75] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
-[56.85] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
-[56.95] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
-[57.00] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 34
+[36.34] [Target 1] {SpellID: 11597} stacks: 5 --> 0
+[36.34] [Arms (#1)] Completed cast {SpellID: 11605}
+[36.34] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (18.000 --> 3.000) of 100 total.
+[36.34] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 325.365 damage (SpellSchool: 1). (Threat: 325.092)
+[36.35] [Arms (#1)] Aura gained: {SpellID: 17152}
+[36.35] [Arms (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
+[38.17] [Target 1] Aura faded: {SpellID: 412609}
+[38.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[38.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[38.87] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[38.87] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[38.87] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 225.899 damage (SpellSchool: 1). (Threat: 180.719)
+[38.87] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (3.000 --> 19.200) of 100 total.
+[38.87] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[38.87] [Arms (#1)] Completed cast {SpellID: 11597}
+[38.87] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (19.200 --> 4.200) of 100 total.
+[38.87] [Target 1] Aura gained: {SpellID: 11597}
+[38.87] [Target 1] {SpellID: 11597} stacks: 0 --> 1
+[38.87] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[40.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (4.200 --> 5.700) of 100 total.
+[41.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[42.40] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[42.40] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[42.40] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 725.068 damage (SpellSchool: 1). (Threat: 580.054)
+[42.40] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (5.700 --> 38.100) of 100 total.
+[42.40] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[42.40] [Arms (#1)] Completed cast {SpellID: 11597}
+[42.40] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (38.100 --> 23.100) of 100 total.
+[42.40] [Target 1] Aura refreshed: {SpellID: 11597}
+[42.40] [Target 1] {SpellID: 11597} stacks: 1 --> 2
+[42.40] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[42.40] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[42.40] [Arms (#1)] Completed cast {SpellID: 412609}
+[42.40] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[42.40] [Target 1] Aura gained: {SpellID: 412609}
+[42.41] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (23.100 --> 24.100) of 100 total.
+[43.90] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[43.90] [Arms (#1)] Completed cast {SpellID: 11597}
+[43.90] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (24.100 --> 9.100) of 100 total.
+[43.90] [Target 1] Aura refreshed: {SpellID: 11597}
+[43.90] [Target 1] {SpellID: 11597} stacks: 2 --> 3
+[43.90] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[44.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[45.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (9.100 --> 10.600) of 100 total.
+[45.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[45.93] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[45.93] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[45.93] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 817.750 damage (SpellSchool: 1). (Threat: 654.200)
+[45.93] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (10.600 --> 43.000) of 100 total.
+[45.93] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[45.93] [Arms (#1)] Completed cast {SpellID: 11597}
+[45.93] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (43.000 --> 28.000) of 100 total.
+[45.93] [Target 1] Aura refreshed: {SpellID: 11597}
+[45.93] [Target 1] {SpellID: 11597} stacks: 3 --> 4
+[45.93] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[45.93] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[45.93] [Arms (#1)] Completed cast {SpellID: 412609}
+[45.93] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[45.94] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (28.000 --> 29.000) of 100 total.
+[47.43] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[47.43] [Arms (#1)] Completed cast {SpellID: 11597}
+[47.43] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (29.000 --> 14.000) of 100 total.
+[47.43] [Target 1] Aura refreshed: {SpellID: 11597}
+[47.43] [Target 1] {SpellID: 11597} stacks: 4 --> 5
+[47.43] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[47.44] [Arms (#1)] Aura gained: {SpellID: 20007, Tag: 14}
+[47.44] [Arms (#1)] Gained {"Strength": 100.000,} from {SpellID: 20007, Tag: 14}.
+[47.44] [Arms (#1)] Gained 88.803 health from {SpellID: 20007} (4206.200 --> 4295.003) of 4544 total.
+[47.58] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 74.727 damage (SpellSchool: 1). (Threat: 59.781)
+[48.35] [Arms (#1)] Aura faded: {SpellID: 17152}
+[48.40] [Arms (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[48.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[49.13] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[49.13] [Arms (#1)] Completed cast {SpellID: 11574}
+[49.13] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (14.000 --> 4.000) of 100 total.
+[49.13] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[49.13] [Target 1] Aura faded: {SpellID: 11574}
+[49.13] [Target 1] Aura gained: {SpellID: 11574}
+[49.46] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[49.46] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[49.46] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 253.525 damage (SpellSchool: 1). (Threat: 202.820)
+[49.46] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (4.000 --> 20.200) of 100 total.
+[50.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (20.200 --> 21.700) of 100 total.
+[50.63] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[51.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[51.63] [Arms (#1)] Completed cast {SpellID: 11605}
+[51.63] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (21.700 --> 6.700) of 100 total.
+[51.63] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 502.511 damage (SpellSchool: 1). (Threat: 466.809)
+[52.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[52.99] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[52.99] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[52.99] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 413.743 damage (SpellSchool: 1). (Threat: 330.994)
+[52.99] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.700 --> 22.900) of 100 total.
+[52.99] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[52.99] [Arms (#1)] Completed cast {SpellID: 1310222}
+[52.99] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (22.900 --> 7.900) of 100 total.
+[52.99] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 276.796 damage (SpellSchool: 1). (Threat: 221.437)
+[53.00] [Arms (#1)] Aura gained: {SpellID: 17152}
+[53.00] [Arms (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
+[53.00] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[54.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[54.49] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[54.49] [Arms (#1)] Completed cast {SpellID: 11585}
+[54.49] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (7.900 --> 2.900) of 100 total.
+[54.49] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 1133.566 damage (SpellSchool: 1). (Threat: 680.140)
+[54.49] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[54.49] [Arms (#1)] Completed cast {SpellID: 412609}
+[54.49] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[54.49] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[55.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (2.900 --> 4.400) of 100 total.
+[55.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 74.727 damage (SpellSchool: 1). (Threat: 59.781)
+[56.52] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[56.52] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[56.52] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 390.732 damage (SpellSchool: 1). (Threat: 312.586)
+[56.52] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (4.400 --> 20.600) of 100 total.
+[56.52] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[56.52] [Arms (#1)] Completed cast {SpellID: 27655}
+[56.52] [Arms (#1)] [Target 1] {SpellID: 27655} Crit for 199.454 damage (SpellSchool: 4). (Threat: 159.563)
+[56.53] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[56.62] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
+[56.72] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
+[56.82] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
+[56.92] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 57.000000001s.
+[57.00] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 32
 [57.00] [Arms (#1)] Completed cast {SpellID: 2687}
-[57.00] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (2.400 --> 17.400) of 100 total.
-[57.00] [Arms (#1)] Spent 525.800 health from {SpellID: 2687} (3673.200 --> 3147.400) of 4199 total.
+[57.00] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (20.600 --> 35.600) of 100 total.
+[57.00] [Arms (#1)] Spent 337.800 health from {SpellID: 2687} (4295.003 --> 3957.203) of 4544 total.
 [57.00] [Arms (#1)] Aura gained: {SpellID: 29131}
-[57.00] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[57.00] [Arms (#1)] Completed cast {SpellID: 1310222}
-[57.00] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (17.400 --> 2.400) of 100 total.
-[57.00] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 257.619 damage (SpellSchool: 1). (Threat: 206.095)
-[57.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[57.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[57.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 393.321 damage (SpellSchool: 1). (Threat: 314.657)
-[57.05] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (2.400 --> 19.500) of 100 total.
-[57.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[58.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (19.500 --> 21.000) of 100 total.
-[59.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (21.000 --> 22.500) of 100 total.
-[60.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (22.500 --> 24.000) of 100 total.
-[60.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (24.000 --> 25.500) of 100 total.
-[60.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[60.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[60.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[60.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 223.107 damage (SpellSchool: 1). (Threat: 178.485)
-[60.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (25.500 --> 42.600) of 100 total.
-[60.85] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[60.85] [Arms (#1)] Completed cast {SpellID: 21553}
-[60.85] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (42.600 --> 12.600) of 100 total.
-[60.85] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 480.589 damage (SpellSchool: 1). (Threat: 384.471)
-[60.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (12.600 --> 13.600) of 100 total.
-[61.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (13.600 --> 15.100) of 100 total.
-[62.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (15.100 --> 16.600) of 100 total.
-[63.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (16.600 --> 18.100) of 100 total.
-[63.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[63.85] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m4.252381953s.
-[63.95] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m4.252381953s.
-[64.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (18.100 --> 19.600) of 100 total.
-[64.05] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m4.252381953s.
-[64.15] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m4.252381953s.
-[64.25] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[64.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[64.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[64.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 256.906 damage (SpellSchool: 1). (Threat: 205.524)
-[64.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (19.600 --> 36.700) of 100 total.
-[64.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (36.700 --> 37.700) of 100 total.
-[65.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (37.700 --> 39.200) of 100 total.
-[65.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (39.200 --> 40.700) of 100 total.
-[65.10] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m5.252381953s.
-[65.25] [Arms (#1)] Completed cast {SpellID: 11605}
-[65.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (40.700 --> 25.700) of 100 total.
-[65.25] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 453.911 damage (SpellSchool: 1). (Threat: 427.929)
-[65.25] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 1m5.252381953s
-[66.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (25.700 --> 27.200) of 100 total.
-[66.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
+[57.00] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[57.00] [Arms (#1)] Completed cast {SpellID: 21553}
+[57.00] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (35.600 --> 5.600) of 100 total.
+[57.00] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 1280.742 damage (SpellSchool: 1). (Threat: 1024.593)
+[57.00] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[57.00] [Arms (#1)] Completed cast {SpellID: 412609}
+[57.00] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[57.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 70.931 damage (SpellSchool: 1). (Threat: 56.745)
+[58.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (5.600 --> 7.100) of 100 total.
+[58.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 74.727 damage (SpellSchool: 1). (Threat: 59.781)
+[59.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (7.100 --> 8.600) of 100 total.
+[59.10] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 59.488368608s.
+[59.20] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 59.488368608s.
+[59.30] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 59.488368608s.
+[59.40] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 59.488368608s.
+[59.49] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[59.49] [Arms (#1)] Completed cast {SpellID: 11585}
+[59.49] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (8.600 --> 3.600) of 100 total.
+[59.49] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 1051.053 damage (SpellSchool: 1). (Threat: 630.632)
+[59.49] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[59.49] [Arms (#1)] Completed cast {SpellID: 412609}
+[59.49] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[59.49] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[60.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (3.600 --> 5.100) of 100 total.
+[60.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (5.100 --> 6.600) of 100 total.
+[60.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[60.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[60.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 269.795 damage (SpellSchool: 1). (Threat: 215.836)
+[60.05] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.600 --> 22.800) of 100 total.
+[60.06] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (22.800 --> 23.800) of 100 total.
+[60.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 82.298 damage (SpellSchool: 1). (Threat: 65.839)
+[61.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (23.800 --> 25.300) of 100 total.
+[61.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 164.399 damage (SpellSchool: 1). (Threat: 131.519)
+[61.29] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m1.630237054s.
+[61.39] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m1.630237054s.
+[61.49] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m1.630237054s.
+[61.59] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m1.630237054s.
+[61.63] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[62.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (25.300 --> 26.800) of 100 total.
+[62.44] [Arms (#1)] Aura faded: {SpellID: 20007, Tag: 14}
+[62.63] [Arms (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
+[62.63] [Arms (#1)] Completed cast {SpellID: 11605}
+[62.63] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (26.800 --> 11.800) of 100 total.
+[62.63] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 514.614 damage (SpellSchool: 1). (Threat: 476.491)
+[62.63] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[62.63] [Arms (#1)] Completed cast {SpellID: 27655}
+[62.63] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 143.201 damage (SpellSchool: 4). (Threat: 114.561)
+[63.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (11.800 --> 13.300) of 100 total.
+[63.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 82.298 damage (SpellSchool: 1). (Threat: 65.839)
+[63.58] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[63.58] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[63.58] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 481.670 damage (SpellSchool: 1). (Threat: 385.336)
+[63.58] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (13.300 --> 29.500) of 100 total.
+[63.58] [Arms (#1)] Casting {OtherID: 3, Tag: 1290261} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[63.58] [Arms (#1)] Completed cast {OtherID: 3, Tag: 1290261}
+[63.58] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 1290261} Crit for 958.897 damage (SpellSchool: 1). (Threat: 767.118)
+[63.58] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 1290261} (29.500 --> 61.900) of 100 total.
+[63.58] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[63.58] [Arms (#1)] Completed cast {SpellID: 412609}
+[63.58] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[63.68] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[63.68] [Arms (#1)] Completed cast {SpellID: 21553}
+[63.68] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (61.900 --> 31.900) of 100 total.
+[63.68] [Arms (#1)] [Target 1] {SpellID: 21553} Dodge (SpellSchool: 1). (Threat: 0.000)
+[63.68] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[63.68] [Arms (#1)] Gained 24.000 rage from {OtherID: 8} (31.900 --> 55.900) of 100 total.
+[64.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (55.900 --> 57.400) of 100 total.
+[64.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[65.00] [Arms (#1)] Aura faded: {SpellID: 17152}
+[65.00] [Arms (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[65.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (57.400 --> 58.900) of 100 total.
+[65.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (58.900 --> 60.400) of 100 total.
+[65.10] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 1m5.175565939s.
+[65.18] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[65.18] [Arms (#1)] Completed cast {SpellID: 11585}
+[65.18] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (60.400 --> 55.400) of 100 total.
+[65.18] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 835.316 damage (SpellSchool: 1). (Threat: 501.189)
+[65.18] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[65.18] [Arms (#1)] Completed cast {SpellID: 412609}
+[65.18] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[65.18] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[65.19] [Arms (#1)] Aura gained: {SpellID: 17152}
+[65.19] [Arms (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
+[66.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (55.400 --> 56.900) of 100 total.
+[66.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 99.349 damage (SpellSchool: 1). (Threat: 79.479)
 [67.00] [Arms (#1)] Aura faded: {SpellID: 29131}
-[67.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (27.200 --> 28.700) of 100 total.
-[68.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[68.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[68.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 372.353 damage (SpellSchool: 1). (Threat: 297.883)
-[68.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (28.700 --> 45.800) of 100 total.
-[68.45] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[68.45] [Arms (#1)] Completed cast {SpellID: 21553}
-[68.45] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (45.800 --> 15.800) of 100 total.
-[68.45] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 1012.029 damage (SpellSchool: 1). (Threat: 809.623)
-[68.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[68.45] [Arms (#1)] Completed cast {SpellID: 412609}
-[68.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[68.45] [Target 1] Aura gained: {SpellID: 412609}
-[69.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[70.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (15.800 --> 17.300) of 100 total.
-[71.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[72.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[72.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[72.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 219.006 damage (SpellSchool: 1). (Threat: 175.205)
-[72.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (17.300 --> 34.400) of 100 total.
-[72.25] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[72.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (34.400 --> 35.400) of 100 total.
-[73.75] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[73.75] [Arms (#1)] Completed cast {SpellID: 11574}
-[73.75] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (35.400 --> 25.400) of 100 total.
-[73.75] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[73.75] [Target 1] Aura faded: {SpellID: 11574}
-[73.75] [Target 1] Aura gained: {SpellID: 11574}
-[74.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[75.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (25.400 --> 26.900) of 100 total.
-[75.10] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m15.252381953s.
-[75.25] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[76.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[76.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[76.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[76.05] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m16.252381953s.
-[76.15] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m16.252381953s.
-[76.25] [Arms (#1)] Completed cast {SpellID: 11605}
-[76.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (26.900 --> 11.900) of 100 total.
-[76.25] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 384.637 damage (SpellSchool: 1). (Threat: 372.509)
-[76.25] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 1m16.252381953s
-[76.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[77.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[79.45] [Target 1] Aura faded: {SpellID: 11597}
-[79.45] [Target 1] {SpellID: 11597} stacks: 5 --> 0
-[79.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[79.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[79.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[79.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
-[79.85] [Arms (#1)] Aura gained: {SpellID: 1282733}
-[79.85] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[79.85] [Arms (#1)] Completed cast {SpellID: 11585}
-[79.85] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (11.900 --> 6.900) of 100 total.
-[79.85] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 559.420 damage (SpellSchool: 1). (Threat: 335.652)
-[79.85] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[79.85] [Arms (#1)] Completed cast {SpellID: 412609}
-[79.85] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[79.85] [Arms (#1)] Aura faded: {SpellID: 1282733}
-[80.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (6.900 --> 8.400) of 100 total.
-[80.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[82.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[83.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[83.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[83.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[83.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 275.708 damage (SpellSchool: 1). (Threat: 220.566)
-[83.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (8.400 --> 25.500) of 100 total.
-[83.65] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[83.65] [Arms (#1)] Completed cast {SpellID: 11597}
-[83.65] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (25.500 --> 10.500) of 100 total.
-[83.65] [Target 1] Aura gained: {SpellID: 11597}
-[83.65] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[83.65] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[83.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (10.500 --> 11.500) of 100 total.
-[85.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (11.500 --> 13.000) of 100 total.
-[85.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[86.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[87.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[87.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[87.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 286.343 damage (SpellSchool: 1). (Threat: 229.075)
-[87.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (13.000 --> 30.100) of 100 total.
-[87.45] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[87.45] [Arms (#1)] Completed cast {SpellID: 11597}
-[87.45] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (30.100 --> 15.100) of 100 total.
-[87.45] [Target 1] Aura refreshed: {SpellID: 11597}
-[87.45] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[87.45] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[88.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[88.95] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[88.95] [Arms (#1)] Completed cast {SpellID: 11597}
-[88.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (15.100 --> 0.100) of 100 total.
-[88.95] [Target 1] Aura refreshed: {SpellID: 11597}
-[88.95] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[88.95] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[89.45] [Target 1] Aura faded: {SpellID: 412609}
-[89.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[90.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.100 --> 1.600) of 100 total.
-[91.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[91.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[91.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 284.717 damage (SpellSchool: 1). (Threat: 227.774)
-[91.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (1.600 --> 18.700) of 100 total.
-[91.25] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[91.25] [Arms (#1)] Completed cast {SpellID: 11597}
-[91.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (18.700 --> 3.700) of 100 total.
-[91.25] [Target 1] Aura refreshed: {SpellID: 11597}
-[91.25] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[91.25] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[91.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (3.700 --> 4.700) of 100 total.
-[91.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[94.75] [Target 1] Aura faded: {SpellID: 11574}
-[94.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 116.043 damage (SpellSchool: 1). (Threat: 92.834)
-[95.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (4.700 --> 6.200) of 100 total.
-[95.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[95.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[95.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 618.013 damage (SpellSchool: 1). (Threat: 494.411)
-[95.05] [Arms (#1)] Gained 34.200 rage from {OtherID: 3, Tag: 14} (6.200 --> 40.400) of 100 total.
-[95.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[95.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[95.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (40.400 --> 25.400) of 100 total.
-[95.05] [Target 1] Aura refreshed: {SpellID: 11597}
-[95.05] [Target 1] {SpellID: 11597} stacks: 4 --> 5
-[95.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[95.05] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[95.05] [Arms (#1)] Completed cast {SpellID: 412609}
-[95.05] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[95.05] [Target 1] Aura gained: {SpellID: 412609}
-[96.55] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[97.55] [Arms (#1)] Completed cast {SpellID: 11605}
-[97.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (25.400 --> 10.400) of 100 total.
-[97.55] [Arms (#1)] [Target 1] {SpellID: 11605} Miss (SpellSchool: 1). (Threat: 0.000)
-[97.55] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (10.400 --> 22.400) of 100 total.
-[97.55] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[97.55] [Arms (#1)] Completed cast {SpellID: 11574}
-[97.55] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (22.400 --> 12.400) of 100 total.
-[97.55] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[97.55] [Target 1] Aura gained: {SpellID: 11574}
-[98.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[98.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[98.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[98.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 345.637 damage (SpellSchool: 1). (Threat: 276.509)
-[98.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (12.400 --> 29.500) of 100 total.
-[98.85] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 1m39.052381953s.
-[98.95] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 1m39.052381953s.
-[99.05] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[99.05] [Arms (#1)] Completed cast {SpellID: 1310222}
-[99.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (29.500 --> 14.500) of 100 total.
-[99.05] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 276.478 damage (SpellSchool: 1). (Threat: 221.183)
-[100.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (14.500 --> 16.000) of 100 total.
-[100.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[101.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[102.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[102.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[102.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 207.628 damage (SpellSchool: 1). (Threat: 166.102)
-[102.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (16.000 --> 33.100) of 100 total.
-[102.65] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[102.65] [Arms (#1)] Completed cast {SpellID: 21553}
-[102.65] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (33.100 --> 3.100) of 100 total.
-[102.65] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 480.471 damage (SpellSchool: 1). (Threat: 384.377)
-[103.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[104.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[105.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (3.100 --> 4.600) of 100 total.
-[106.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[106.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[106.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 336.264 damage (SpellSchool: 1). (Threat: 269.011)
-[106.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (4.600 --> 21.700) of 100 total.
-[106.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 116.043 damage (SpellSchool: 1). (Threat: 92.834)
-[107.05] [Target 1] Aura faded: {SpellID: 412609}
-[107.05] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[107.15] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m47.552381953s.
-[107.25] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m47.552381953s.
-[107.35] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m47.552381953s.
-[107.45] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m47.552381953s.
-[107.55] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[108.55] [Arms (#1)] Completed cast {SpellID: 11605}
-[108.55] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (21.700 --> 6.700) of 100 total.
-[108.55] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 436.223 damage (SpellSchool: 1). (Threat: 413.779)
-[109.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[110.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (6.700 --> 8.200) of 100 total.
-[110.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[110.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[110.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 654.169 damage (SpellSchool: 1). (Threat: 523.335)
-[110.25] [Arms (#1)] Gained 34.200 rage from {OtherID: 3, Tag: 14} (8.200 --> 42.400) of 100 total.
-[110.25] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[110.25] [Arms (#1)] Completed cast {SpellID: 21553}
-[110.25] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (42.400 --> 12.400) of 100 total.
-[110.25] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 425.571 damage (SpellSchool: 1). (Threat: 340.457)
-[110.25] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[110.25] [Arms (#1)] Completed cast {SpellID: 412609}
-[110.25] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[110.25] [Target 1] Aura gained: {SpellID: 412609}
-[110.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (12.400 --> 13.400) of 100 total.
-[112.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[113.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[114.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[114.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[114.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 389.050 damage (SpellSchool: 1). (Threat: 311.240)
-[114.05] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (13.400 --> 30.500) of 100 total.
-[115.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (30.500 --> 32.000) of 100 total.
-[115.55] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[115.85] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m56.252381953s.
-[115.95] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m56.252381953s.
-[116.05] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m56.252381953s.
-[116.15] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m56.252381953s.
-[116.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[116.25] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[116.25] [Arms (#1)] Completed cast {SpellID: 21553}
-[116.25] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (32.000 --> 2.000) of 100 total.
-[116.25] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 462.786 damage (SpellSchool: 1). (Threat: 370.229)
-[117.75] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 34
-[117.75] [Arms (#1)] Completed cast {SpellID: 2687}
-[117.75] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (2.000 --> 17.000) of 100 total.
-[117.75] [Arms (#1)] Spent 525.800 health from {SpellID: 2687} (3147.400 --> 2621.600) of 4199 total.
-[117.75] [Arms (#1)] Aura gained: {SpellID: 29131}
-[117.75] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[117.75] [Arms (#1)] Completed cast {SpellID: 11574}
-[117.75] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (17.000 --> 7.000) of 100 total.
-[117.75] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[117.75] [Target 1] Aura faded: {SpellID: 11574}
-[117.75] [Target 1] Aura gained: {SpellID: 11574}
-[117.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[117.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[117.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 244.147 damage (SpellSchool: 1). (Threat: 195.317)
-[117.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (7.000 --> 24.100) of 100 total.
-[117.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (24.100 --> 25.100) of 100 total.
-[118.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (25.100 --> 26.600) of 100 total.
-[118.85] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m59.252381953s.
-[119.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[119.25] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[119.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (26.600 --> 28.100) of 100 total.
-[119.85] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 2m0.252381953s.
-[120.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (28.100 --> 29.600) of 100 total.
-[120.10] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 2m0.252381953s.
-[120.25] [Arms (#1)] Completed cast {SpellID: 11605}
-[120.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (29.600 --> 14.600) of 100 total.
-[120.25] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 420.046 damage (SpellSchool: 1). (Threat: 400.836)
-[120.25] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 2m0.252381953s
-[120.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[120.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (14.600 --> 16.100) of 100 total.
-[120.75] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[120.75] [Arms (#1)] Completed cast {SpellID: 1310222}
-[120.75] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (16.100 --> 1.100) of 100 total.
-[120.75] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 218.342 damage (SpellSchool: 1). (Threat: 174.674)
-[121.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[121.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[121.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 731.360 damage (SpellSchool: 1). (Threat: 585.088)
-[121.65] [Arms (#1)] Gained 34.200 rage from {OtherID: 3, Tag: 14} (1.100 --> 35.300) of 100 total.
-[121.65] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[121.65] [Arms (#1)] Completed cast {SpellID: 412609}
-[121.65] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[121.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (35.300 --> 36.300) of 100 total.
-[121.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (36.300 --> 37.800) of 100 total.
-[122.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[122.25] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[122.25] [Arms (#1)] Completed cast {SpellID: 21553}
-[122.25] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (37.800 --> 7.800) of 100 total.
-[122.25] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 432.954 damage (SpellSchool: 1). (Threat: 346.363)
-[122.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (7.800 --> 9.300) of 100 total.
-[123.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[123.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (9.300 --> 10.800) of 100 total.
-[124.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (10.800 --> 12.300) of 100 total.
-[125.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (12.300 --> 13.800) of 100 total.
-[125.05] [Target 1] Aura faded: {SpellID: 11597}
-[125.05] [Target 1] {SpellID: 11597} stacks: 5 --> 0
-[125.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[125.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[125.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[125.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 170.409 damage (SpellSchool: 1). (Threat: 136.327)
-[125.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (13.800 --> 30.900) of 100 total.
-[125.45] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[125.45] [Arms (#1)] Completed cast {SpellID: 11597}
-[125.45] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (30.900 --> 15.900) of 100 total.
-[125.45] [Target 1] Aura gained: {SpellID: 11597}
-[125.45] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[125.45] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[125.46] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (15.900 --> 16.900) of 100 total.
-[125.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (16.900 --> 18.400) of 100 total.
-[126.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[126.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (18.400 --> 19.900) of 100 total.
-[126.85] [Arms (#1)] Queueing up {SpellID: 11597} to cast at 2m6.952381953s.
-[126.95] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[126.95] [Arms (#1)] Completed cast {SpellID: 11597}
-[126.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (19.900 --> 4.900) of 100 total.
-[126.95] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (4.900 --> 16.900) of 100 total.
-[126.95] [Arms (#1)] [Target 1] {SpellID: 11597} Miss (SpellSchool: 1). (Threat: 0.000)
-[127.75] [Arms (#1)] Aura faded: {SpellID: 29131}
-[127.75] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (16.900 --> 18.400) of 100 total.
-[128.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[128.45] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[128.45] [Arms (#1)] Completed cast {SpellID: 11597}
-[128.45] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (18.400 --> 3.400) of 100 total.
-[128.45] [Target 1] Aura refreshed: {SpellID: 11597}
-[128.45] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[128.45] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[129.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[129.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[129.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 198.019 damage (SpellSchool: 1). (Threat: 158.415)
-[129.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (3.400 --> 20.500) of 100 total.
-[129.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (20.500 --> 21.500) of 100 total.
-[129.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[129.95] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[129.95] [Arms (#1)] Completed cast {SpellID: 11597}
-[129.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (21.500 --> 6.500) of 100 total.
-[129.95] [Target 1] Aura refreshed: {SpellID: 11597}
-[129.95] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[129.95] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[130.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (6.500 --> 8.000) of 100 total.
-[131.25] [Target 1] Aura faded: {SpellID: 412609}
-[131.25] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 38.344 damage (SpellSchool: 1). (Threat: 30.675)
-[132.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[133.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[133.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[133.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 310.141 damage (SpellSchool: 1). (Threat: 248.113)
-[133.05] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (8.000 --> 25.100) of 100 total.
-[133.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[133.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[133.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (25.100 --> 10.100) of 100 total.
-[133.05] [Target 1] Aura refreshed: {SpellID: 11597}
-[133.05] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[133.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[135.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (10.100 --> 11.600) of 100 total.
-[135.75] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[136.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[136.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[136.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 342.264 damage (SpellSchool: 1). (Threat: 273.811)
-[136.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (11.600 --> 28.700) of 100 total.
-[136.85] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[136.85] [Arms (#1)] Completed cast {SpellID: 11597}
-[136.85] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (28.700 --> 13.700) of 100 total.
-[136.85] [Target 1] Aura refreshed: {SpellID: 11597}
-[136.85] [Target 1] {SpellID: 11597} stacks: 4 --> 5
-[136.85] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 196.520)
-[136.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (13.700 --> 14.700) of 100 total.
-[138.35] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
-[138.35] [Arms (#1)] Completed cast {SpellID: 11574}
-[138.35] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (14.700 --> 4.700) of 100 total.
-[138.35] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[138.35] [Target 1] Aura faded: {SpellID: 11574}
-[138.35] [Target 1] Aura gained: {SpellID: 11574}
-[140.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (4.700 --> 6.200) of 100 total.
-[140.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[140.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[140.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 328.807 damage (SpellSchool: 1). (Threat: 263.045)
-[140.65] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (6.200 --> 23.300) of 100 total.
-[140.65] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[140.66] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (23.300 --> 24.300) of 100 total.
-[141.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[141.65] [Arms (#1)] Completed cast {SpellID: 11605}
-[141.65] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (24.300 --> 9.300) of 100 total.
-[141.65] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 394.807 damage (SpellSchool: 1). (Threat: 380.645)
-[144.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[144.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[144.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[144.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 740.031 damage (SpellSchool: 1). (Threat: 592.025)
-[144.45] [Arms (#1)] Gained 34.200 rage from {OtherID: 3, Tag: 14} (9.300 --> 43.500) of 100 total.
-[144.45] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
-[144.45] [Arms (#1)] Completed cast {SpellID: 21553}
-[144.45] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (43.500 --> 13.500) of 100 total.
-[144.45] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 948.974 damage (SpellSchool: 1). (Threat: 759.179)
-[144.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[144.45] [Arms (#1)] Completed cast {SpellID: 412609}
-[144.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[144.45] [Target 1] Aura gained: {SpellID: 412609}
-[144.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[144.45] [Arms (#1)] Completed cast {SpellID: 412609}
-[144.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[144.46] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (13.500 --> 14.500) of 100 total.
-[145.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (14.500 --> 16.000) of 100 total.
-[145.95] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
-[145.95] [Arms (#1)] Completed cast {SpellID: 1310222}
-[145.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (16.000 --> 1.000) of 100 total.
-[145.95] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 270.760 damage (SpellSchool: 1). (Threat: 216.608)
-[147.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[147.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 61.350 damage (SpellSchool: 1). (Threat: 49.080)
-[148.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[148.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[148.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 307.562 damage (SpellSchool: 1). (Threat: 246.050)
-[148.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (1.000 --> 18.100) of 100 total.
-[148.25] [Arms (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 30
-[148.25] [Arms (#1)] Completed cast {SpellID: 20662}
-[148.25] [Arms (#1)] Spent 10.000 rage from {SpellID: 20662} (18.100 --> 8.100) of 100 total.
-[148.25] [Arms (#1)] Spent 8.100 rage from {SpellID: 20662} (8.100 --> 0.000) of 100 total.
-[148.25] [Arms (#1)] [Target 1] {SpellID: 20662} Hit for 602.542 damage (SpellSchool: 1). (Threat: 482.034)
-[150.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
-[150.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[150.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 61.350 damage (SpellSchool: 1). (Threat: 49.080)
-[152.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[152.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[152.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
-[152.05] [Arms (#1)] Aura gained: {SpellID: 1282733}
-[153.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[153.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 61.350 damage (SpellSchool: 1). (Threat: 49.080)
-[155.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (1.500 --> 3.000) of 100 total.
-[155.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[155.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[155.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[156.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[156.45] [Target 1] Aura faded: {SpellID: 412609}
-[156.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 61.350 damage (SpellSchool: 1). (Threat: 49.080)
-[157.05] [Arms (#1)] Aura faded: {SpellID: 1282733}
-[159.35] [Target 1] Aura faded: {SpellID: 11574}
-[159.35] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 52.747 damage (SpellSchool: 1). (Threat: 42.197)
-[159.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[159.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[159.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
-[159.65] [Arms (#1)] Aura gained: {SpellID: 1282733}
-[160.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (3.000 --> 4.500) of 100 total.
-[163.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[163.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[163.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 241.242 damage (SpellSchool: 1). (Threat: 192.994)
-[163.45] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (4.500 --> 21.600) of 100 total.
-[163.45] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[163.45] [Arms (#1)] Completed cast {SpellID: 11585}
-[163.45] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (21.600 --> 16.600) of 100 total.
-[163.45] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 701.494 damage (SpellSchool: 1). (Threat: 420.897)
-[163.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[163.45] [Arms (#1)] Completed cast {SpellID: 412609}
-[163.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[163.45] [Target 1] Aura gained: {SpellID: 412609}
-[163.45] [Arms (#1)] Aura faded: {SpellID: 1282733}
-[164.95] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
-[165.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (16.600 --> 18.100) of 100 total.
-[165.95] [Arms (#1)] Completed cast {SpellID: 11605}
-[165.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (18.100 --> 3.100) of 100 total.
-[165.95] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 393.679 damage (SpellSchool: 1). (Threat: 379.743)
-[165.95] [Arms (#1)] Casting {SpellID: 20572} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 11 > group 7.1
-[165.95] [Arms (#1)] Completed cast {SpellID: 20572}
-[165.95] [Arms (#1)] Aura gained: {SpellID: 20572}
-[165.95] [Arms (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 79.300,}
-[165.95] [Arms (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 9.200,}
-[165.95] [Arms (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {"SpellDamage": 1.500,}
-[165.95] [Arms (#1)] Dynamic dep enabled (HealingPower *= 1.10): {"HealingPower": 4.400,}
-[166.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[166.85] [Target 1] Aura faded: {SpellID: 11597}
-[166.85] [Target 1] {SpellID: 11597} stacks: 5 --> 0
-[167.25] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[167.25] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[167.25] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 191.507 damage (SpellSchool: 1). (Threat: 153.206)
-[167.25] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (3.100 --> 20.200) of 100 total.
-[167.25] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[167.25] [Arms (#1)] Completed cast {SpellID: 11597}
-[167.25] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (20.200 --> 5.200) of 100 total.
-[167.25] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (5.200 --> 17.200) of 100 total.
-[167.25] [Arms (#1)] [Target 1] {SpellID: 11597} Dodge (SpellSchool: 1). (Threat: 0.000)
-[167.25] [Arms (#1)] Aura gained: {SpellID: 1282733}
-[167.26] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (17.200 --> 18.200) of 100 total.
-[168.75] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[168.75] [Arms (#1)] Completed cast {SpellID: 11597}
-[168.75] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (18.200 --> 3.200) of 100 total.
-[168.75] [Target 1] Aura gained: {SpellID: 11597}
-[168.75] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[168.75] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[169.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[170.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (3.200 --> 4.700) of 100 total.
-[171.05] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[171.05] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[171.05] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 153.509 damage (SpellSchool: 1). (Threat: 122.808)
-[171.05] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (4.700 --> 21.800) of 100 total.
-[171.05] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[171.05] [Arms (#1)] Completed cast {SpellID: 11597}
-[171.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (21.800 --> 6.800) of 100 total.
-[171.05] [Target 1] Aura refreshed: {SpellID: 11597}
-[171.05] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[171.05] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[172.25] [Arms (#1)] Aura faded: {SpellID: 1282733}
-[172.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[174.85] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[174.85] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[174.85] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 177.810 damage (SpellSchool: 1). (Threat: 142.248)
-[174.85] [Arms (#1)] Gained 17.100 rage from {OtherID: 3, Tag: 14} (6.800 --> 23.900) of 100 total.
-[174.85] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[174.85] [Arms (#1)] Completed cast {SpellID: 11597}
-[174.85] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (23.900 --> 8.900) of 100 total.
-[174.85] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (8.900 --> 20.900) of 100 total.
-[174.85] [Arms (#1)] [Target 1] {SpellID: 11597} Miss (SpellSchool: 1). (Threat: 0.000)
-[174.86] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (20.900 --> 21.900) of 100 total.
-[175.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (21.900 --> 23.400) of 100 total.
-[175.45] [Target 1] Aura faded: {SpellID: 412609}
-[175.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 30.675 damage (SpellSchool: 1). (Threat: 24.540)
-[176.35] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[176.35] [Arms (#1)] Completed cast {SpellID: 11597}
-[176.35] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (23.400 --> 8.400) of 100 total.
-[176.35] [Target 1] Aura refreshed: {SpellID: 11597}
-[176.35] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[176.35] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 199.692)
-[177.00] [Arms (#1)] Aura faded: {SpellID: 25289}
-[177.85] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 34
-[177.85] [Arms (#1)] Completed cast {SpellID: 2687}
-[177.85] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (8.400 --> 23.400) of 100 total.
-[177.85] [Arms (#1)] Spent 525.800 health from {SpellID: 2687} (2621.600 --> 2095.800) of 4199 total.
-[177.85] [Arms (#1)] Aura gained: {SpellID: 29131}
-[177.85] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
-[177.85] [Arms (#1)] Completed cast {SpellID: 11597}
-[177.85] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (23.400 --> 8.400) of 100 total.
-[177.85] [Target 1] Aura refreshed: {SpellID: 11597}
-[177.85] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[177.85] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 193.576)
-[178.65] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[178.65] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
-[178.65] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[178.85] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (8.400 --> 9.900) of 100 total.
-[179.85] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (9.900 --> 11.400) of 100 total.
-[179.85] [Arms (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 30
-[179.85] [Arms (#1)] Completed cast {SpellID: 20662}
-[179.85] [Arms (#1)] Spent 10.000 rage from {SpellID: 20662} (11.400 --> 1.400) of 100 total.
-[179.85] [Arms (#1)] Spent 1.400 rage from {SpellID: 20662} (1.400 --> 0.000) of 100 total.
-[179.85] [Arms (#1)] [Target 1] {SpellID: 20662} Hit for 487.206 damage (SpellSchool: 1). (Threat: 389.765)
-[180.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
+[67.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (56.900 --> 58.400) of 100 total.
+[67.10] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[67.10] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[67.10] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 467.359 damage (SpellSchool: 1). (Threat: 373.887)
+[67.10] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (58.400 --> 74.600) of 100 total.
+[67.10] [Arms (#1)] Casting {OtherID: 3, Tag: 1290261} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[67.10] [Arms (#1)] Completed cast {OtherID: 3, Tag: 1290261}
+[67.10] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 1290261} Dodge (SpellSchool: 1). (Threat: 0.000)
+[67.10] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[67.13] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[68.70] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[68.70] [Arms (#1)] Completed cast {SpellID: 11574}
+[68.70] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (74.600 --> 64.600) of 100 total.
+[68.70] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[68.70] [Target 1] Aura faded: {SpellID: 11574}
+[68.70] [Target 1] Aura gained: {SpellID: 11574}
+[68.71] [Arms (#1)] Aura refreshed: {SpellID: 17152}
+[69.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 99.349 damage (SpellSchool: 1). (Threat: 79.479)
+[70.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (64.600 --> 66.100) of 100 total.
+[70.10] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 1m10.204631716s.
+[70.20] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[70.20] [Arms (#1)] Completed cast {SpellID: 11585}
+[70.20] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (66.100 --> 61.100) of 100 total.
+[70.20] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 984.172 damage (SpellSchool: 1). (Threat: 590.503)
+[70.20] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[70.20] [Arms (#1)] Completed cast {SpellID: 412609}
+[70.20] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[70.20] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[70.63] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[70.63] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[70.63] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 461.074 damage (SpellSchool: 1). (Threat: 368.860)
+[70.63] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (61.100 --> 77.300) of 100 total.
+[70.64] [Arms (#1)] Aura refreshed: {SpellID: 17152}
+[70.64] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[70.64] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (77.300 --> 78.300) of 100 total.
+[71.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[71.70] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[71.70] [Arms (#1)] Completed cast {SpellID: 21553}
+[71.70] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (78.300 --> 48.300) of 100 total.
+[71.70] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 585.481 damage (SpellSchool: 1). (Threat: 468.385)
+[71.70] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[71.70] [Arms (#1)] Completed cast {SpellID: 27655}
+[71.70] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 133.504 damage (SpellSchool: 4). (Threat: 106.803)
+[72.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 78.775 damage (SpellSchool: 1). (Threat: 63.020)
+[73.20] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[74.16] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[74.16] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[74.16] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 293.428 damage (SpellSchool: 1). (Threat: 234.743)
+[74.16] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (48.300 --> 64.500) of 100 total.
+[74.16] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 1m14.204631716s.
+[74.20] [Arms (#1)] Completed cast {SpellID: 11605}
+[74.20] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (64.500 --> 49.500) of 100 total.
+[74.20] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 527.492 damage (SpellSchool: 1). (Threat: 486.794)
+[74.20] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 1m14.204631716s
+[74.20] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[74.20] [Arms (#1)] Completed cast {SpellID: 1310222}
+[74.20] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (49.500 --> 34.500) of 100 total.
+[74.20] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 316.822 damage (SpellSchool: 1). (Threat: 253.458)
+[74.21] [Arms (#1)] Aura refreshed: {SpellID: 17152}
+[74.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[75.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (34.500 --> 36.000) of 100 total.
+[75.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 78.775 damage (SpellSchool: 1). (Threat: 63.020)
+[75.64] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[77.30] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m17.704631716s.
+[77.40] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m17.704631716s.
+[77.43] [Target 1] Aura faded: {SpellID: 11597}
+[77.50] [Target 1] {SpellID: 11597} stacks: 5 --> 0
+[77.50] [Arms (#1)] Queueing up {SpellID: 21553} to cast at 1m17.704631716s.
+[77.60] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[77.60] [Arms (#1)] Completed cast {SpellID: 11597}
+[77.60] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (36.000 --> 21.000) of 100 total.
+[77.60] [Arms (#1)] Gained 12.000 rage from {OtherID: 8} (21.000 --> 33.000) of 100 total.
+[77.60] [Arms (#1)] [Target 1] {SpellID: 11597} Dodge (SpellSchool: 1). (Threat: 0.000)
+[77.60] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[77.69] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[77.69] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[77.69] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 228.091 damage (SpellSchool: 1). (Threat: 182.473)
+[77.69] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (33.000 --> 49.200) of 100 total.
+[77.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[78.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 78.775 damage (SpellSchool: 1). (Threat: 63.020)
+[79.10] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[79.10] [Arms (#1)] Completed cast {SpellID: 11597}
+[79.10] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (49.200 --> 34.200) of 100 total.
+[79.10] [Target 1] Aura gained: {SpellID: 11597}
+[79.10] [Target 1] {SpellID: 11597} stacks: 0 --> 1
+[79.10] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[80.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (34.200 --> 35.700) of 100 total.
+[80.60] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[80.60] [Arms (#1)] Completed cast {SpellID: 11597}
+[80.60] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (35.700 --> 20.700) of 100 total.
+[80.60] [Target 1] Aura refreshed: {SpellID: 11597}
+[80.60] [Target 1] {SpellID: 11597} stacks: 1 --> 2
+[80.60] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[80.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[81.22] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[81.22] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[81.22] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 373.023 damage (SpellSchool: 1). (Threat: 298.418)
+[81.22] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (20.700 --> 36.900) of 100 total.
+[81.40] [Target 1] Aura faded: {SpellID: 412609}
+[81.40] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 78.775 damage (SpellSchool: 1). (Threat: 63.020)
+[82.10] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[82.10] [Arms (#1)] Completed cast {SpellID: 11597}
+[82.10] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (36.900 --> 21.900) of 100 total.
+[82.10] [Target 1] Aura refreshed: {SpellID: 11597}
+[82.10] [Target 1] {SpellID: 11597} stacks: 2 --> 3
+[82.10] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[82.60] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[83.60] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[83.60] [Arms (#1)] Completed cast {SpellID: 11597}
+[83.60] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (21.900 --> 6.900) of 100 total.
+[83.60] [Target 1] Aura refreshed: {SpellID: 11597}
+[83.60] [Target 1] {SpellID: 11597} stacks: 3 --> 4
+[83.60] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[83.61] [Arms (#1)] Aura refreshed: {SpellID: 17152}
+[83.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 151.806 damage (SpellSchool: 1). (Threat: 121.445)
+[84.75] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[84.75] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[84.75] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 401.128 damage (SpellSchool: 1). (Threat: 320.903)
+[84.75] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.900 --> 23.100) of 100 total.
+[84.75] [Arms (#1)] Queueing up {SpellID: 11597} to cast at 1m25.104631717s.
+[84.76] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[84.76] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (23.100 --> 24.100) of 100 total.
+[84.85] [Arms (#1)] Queueing up {SpellID: 11597} to cast at 1m25.104631717s.
+[85.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (24.100 --> 25.600) of 100 total.
+[85.10] [Arms (#1)] Queueing up {SpellID: 11597} to cast at 1m25.104631717s.
+[85.10] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[85.10] [Arms (#1)] Completed cast {SpellID: 11597}
+[85.10] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (25.600 --> 10.600) of 100 total.
+[85.10] [Target 1] Aura refreshed: {SpellID: 11597}
+[85.10] [Target 1] {SpellID: 11597} stacks: 4 --> 5
+[85.10] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 219.240)
+[86.60] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[86.60] [Arms (#1)] Completed cast {SpellID: 11585}
+[86.60] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (10.600 --> 5.600) of 100 total.
+[86.60] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 956.697 damage (SpellSchool: 1). (Threat: 574.018)
+[86.60] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[86.60] [Arms (#1)] Completed cast {SpellID: 412609}
+[86.60] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[86.60] [Target 1] Aura gained: {SpellID: 412609}
+[86.60] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[86.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 151.806 damage (SpellSchool: 1). (Threat: 121.445)
+[88.28] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[88.28] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[88.28] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 326.037 damage (SpellSchool: 1). (Threat: 260.829)
+[88.28] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (5.600 --> 21.800) of 100 total.
+[88.28] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[88.29] [Arms (#1)] Aura gained: {SpellID: 20007, Tag: 14}
+[88.29] [Arms (#1)] Gained {"Strength": 100.000,} from {SpellID: 20007, Tag: 14}.
+[88.29] [Arms (#1)] Gained 118.243 health from {SpellID: 20007} (3957.203 --> 4075.446) of 4544 total.
+[88.29] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (21.800 --> 22.800) of 100 total.
+[89.28] [Arms (#1)] Completed cast {SpellID: 11605}
+[89.28] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (22.800 --> 7.800) of 100 total.
+[89.28] [Arms (#1)] [Target 1] {SpellID: 11605} Crit for 1259.382 damage (SpellSchool: 1). (Threat: 1072.306)
+[89.28] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[89.28] [Arms (#1)] Completed cast {SpellID: 412609}
+[89.28] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[89.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 58.200 damage (SpellSchool: 1). (Threat: 46.560)
+[89.70] [Target 1] Aura faded: {SpellID: 11574}
+[89.70] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 164.399 damage (SpellSchool: 1). (Threat: 131.519)
+[90.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (7.800 --> 9.300) of 100 total.
+[91.81] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[91.81] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[91.81] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 939.614 damage (SpellSchool: 1). (Threat: 751.691)
+[91.81] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (9.300 --> 41.700) of 100 total.
+[91.81] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[91.81] [Arms (#1)] Completed cast {SpellID: 21553}
+[91.81] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (41.700 --> 11.700) of 100 total.
+[91.81] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 577.744 damage (SpellSchool: 1). (Threat: 462.195)
+[91.81] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[91.81] [Arms (#1)] Completed cast {SpellID: 412609}
+[91.81] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[91.82] [Arms (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[91.82] [Arms (#1)] Gained 89.762 health from {SpellID: 20007} (4075.446 --> 4165.207) of 4544 total.
+[91.82] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (11.700 --> 12.700) of 100 total.
+[92.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 72.750 damage (SpellSchool: 1). (Threat: 58.200)
+[93.31] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[93.31] [Arms (#1)] Completed cast {SpellID: 11574}
+[93.31] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (12.700 --> 2.700) of 100 total.
+[93.31] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[93.31] [Target 1] Aura gained: {SpellID: 11574}
+[95.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (2.700 --> 4.200) of 100 total.
+[95.34] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[95.34] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[95.34] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 1051.255 damage (SpellSchool: 1). (Threat: 841.004)
+[95.34] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (4.200 --> 36.600) of 100 total.
+[95.34] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[95.34] [Arms (#1)] Completed cast {SpellID: 1310222}
+[95.34] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (36.600 --> 21.600) of 100 total.
+[95.34] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 337.149 damage (SpellSchool: 1). (Threat: 269.719)
+[95.34] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[95.34] [Arms (#1)] Completed cast {SpellID: 27655}
+[95.34] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 130.374 damage (SpellSchool: 4). (Threat: 104.299)
+[95.34] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[95.34] [Arms (#1)] Completed cast {SpellID: 412609}
+[95.34] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[95.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 83.662 damage (SpellSchool: 1). (Threat: 66.930)
+[95.61] [Arms (#1)] Aura faded: {SpellID: 17152}
+[96.31] [Arms (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[96.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[98.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 83.662 damage (SpellSchool: 1). (Threat: 66.930)
+[98.87] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[98.87] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[98.87] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 385.698 damage (SpellSchool: 1). (Threat: 308.559)
+[98.87] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (21.600 --> 37.800) of 100 total.
+[98.87] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[98.87] [Arms (#1)] Completed cast {SpellID: 21553}
+[98.87] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (37.800 --> 7.800) of 100 total.
+[98.87] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 516.253 damage (SpellSchool: 1). (Threat: 413.002)
+[98.87] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[98.87] [Arms (#1)] Completed cast {SpellID: 27655}
+[98.87] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 155.025 damage (SpellSchool: 4). (Threat: 124.020)
+[98.88] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (7.800 --> 8.800) of 100 total.
+[99.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 139.213 damage (SpellSchool: 1). (Threat: 111.371)
+[100.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (8.800 --> 10.300) of 100 total.
+[101.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 83.662 damage (SpellSchool: 1). (Threat: 66.930)
+[102.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[102.40] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[102.40] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[102.40] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 866.128 damage (SpellSchool: 1). (Threat: 692.902)
+[102.40] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (10.300 --> 42.700) of 100 total.
+[102.40] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[102.40] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[102.40] [Arms (#1)] Completed cast {SpellID: 412609}
+[102.40] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[102.41] [Arms (#1)] Aura gained: {SpellID: 17152}
+[102.41] [Arms (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
+[102.41] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[103.40] [Arms (#1)] Completed cast {SpellID: 11605}
+[103.40] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (42.700 --> 27.700) of 100 total.
+[103.40] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 553.789 damage (SpellSchool: 1). (Threat: 507.831)
+[103.40] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[103.40] [Arms (#1)] Completed cast {SpellID: 11585}
+[103.40] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (27.700 --> 22.700) of 100 total.
+[103.40] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 1029.105 damage (SpellSchool: 1). (Threat: 617.463)
+[103.40] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[103.40] [Arms (#1)] Completed cast {SpellID: 412609}
+[103.40] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[103.40] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[104.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 79.116 damage (SpellSchool: 1). (Threat: 63.292)
+[105.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (22.700 --> 24.200) of 100 total.
+[105.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 74.727 damage (SpellSchool: 1). (Threat: 59.781)
+[105.92] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[105.92] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[105.92] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 300.022 damage (SpellSchool: 1). (Threat: 240.017)
+[105.92] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (24.200 --> 40.400) of 100 total.
+[105.92] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[105.92] [Arms (#1)] Completed cast {SpellID: 21553}
+[105.92] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (40.400 --> 10.400) of 100 total.
+[105.92] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 612.093 damage (SpellSchool: 1). (Threat: 489.675)
+[105.93] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (10.400 --> 11.400) of 100 total.
+[106.82] [Arms (#1)] Aura faded: {SpellID: 20007, Tag: 14}
+[107.42] [Arms (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
+[107.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 79.116 damage (SpellSchool: 1). (Threat: 63.292)
+[108.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 151.806 damage (SpellSchool: 1). (Threat: 121.445)
+[109.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[109.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
+[109.45] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[109.45] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[109.45] [Arms (#1)] Completed cast {SpellID: 11585}
+[109.45] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (11.400 --> 6.400) of 100 total.
+[109.45] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 1078.151 damage (SpellSchool: 1). (Threat: 646.891)
+[109.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.45] [Arms (#1)] Completed cast {SpellID: 412609}
+[109.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[109.45] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[110.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (6.400 --> 7.900) of 100 total.
+[110.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 68.658 damage (SpellSchool: 1). (Threat: 54.926)
+[111.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[112.98] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[112.98] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[112.98] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 950.783 damage (SpellSchool: 1). (Threat: 760.627)
+[112.98] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (7.900 --> 40.300) of 100 total.
+[112.98] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[112.98] [Arms (#1)] Completed cast {SpellID: 21553}
+[112.98] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (40.300 --> 10.300) of 100 total.
+[112.98] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 594.603 damage (SpellSchool: 1). (Threat: 475.683)
+[112.98] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[112.98] [Arms (#1)] Completed cast {SpellID: 27655}
+[112.98] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 143.308 damage (SpellSchool: 4). (Threat: 114.646)
+[112.98] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[112.98] [Arms (#1)] Completed cast {SpellID: 412609}
+[112.98] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[113.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 80.593 damage (SpellSchool: 1). (Threat: 64.475)
+[114.31] [Target 1] Aura faded: {SpellID: 11574}
+[114.31] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.003 damage (SpellSchool: 1). (Threat: 55.202)
+[114.41] [Arms (#1)] Aura faded: {SpellID: 17152}
+[114.48] [Arms (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[114.48] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[114.48] [Arms (#1)] Completed cast {SpellID: 11574}
+[114.48] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (10.300 --> 0.300) of 100 total.
+[114.48] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[114.48] [Target 1] Aura gained: {SpellID: 11574}
+[115.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (0.300 --> 1.800) of 100 total.
+[115.10] [Target 1] Aura faded: {SpellID: 11597}
+[115.98] [Target 1] {SpellID: 11597} stacks: 5 --> 0
+[116.51] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[116.51] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[116.51] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 173.012 damage (SpellSchool: 1). (Threat: 138.410)
+[116.51] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.800 --> 18.000) of 100 total.
+[116.51] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[116.51] [Arms (#1)] Completed cast {SpellID: 11597}
+[116.51] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (18.000 --> 3.000) of 100 total.
+[116.51] [Target 1] Aura gained: {SpellID: 11597}
+[116.51] [Target 1] {SpellID: 11597} stacks: 0 --> 1
+[116.51] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[116.52] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[116.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 80.593 damage (SpellSchool: 1). (Threat: 64.475)
+[117.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[118.01] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 32
+[118.01] [Arms (#1)] Completed cast {SpellID: 2687}
+[118.01] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (3.000 --> 18.000) of 100 total.
+[118.01] [Arms (#1)] Spent 337.800 health from {SpellID: 2687} (4165.207 --> 3827.407) of 4544 total.
+[118.01] [Arms (#1)] Aura gained: {SpellID: 29131}
+[118.01] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[118.01] [Arms (#1)] Completed cast {SpellID: 11597}
+[118.01] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (18.000 --> 3.000) of 100 total.
+[118.01] [Target 1] Aura refreshed: {SpellID: 11597}
+[118.01] [Target 1] {SpellID: 11597} stacks: 1 --> 2
+[118.01] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[119.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (3.000 --> 4.500) of 100 total.
+[119.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 80.593 damage (SpellSchool: 1). (Threat: 64.475)
+[120.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (4.500 --> 6.000) of 100 total.
+[120.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (6.000 --> 7.500) of 100 total.
+[120.01] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[120.01] [Arms (#1)] Completed cast {SpellID: 11585}
+[120.01] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (7.500 --> 2.500) of 100 total.
+[120.01] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 707.377 damage (SpellSchool: 1). (Threat: 424.426)
+[120.01] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[120.01] [Arms (#1)] Completed cast {SpellID: 412609}
+[120.01] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[120.01] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[120.04] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[120.04] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[120.04] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 201.059 damage (SpellSchool: 1). (Threat: 160.848)
+[120.04] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (2.500 --> 18.700) of 100 total.
+[120.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[121.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (18.700 --> 20.200) of 100 total.
+[121.11] [Arms (#1)] Queueing up {SpellID: 11597} to cast at 2m1.511552594s.
+[121.51] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[121.51] [Arms (#1)] Completed cast {SpellID: 11597}
+[121.51] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (20.200 --> 5.200) of 100 total.
+[121.51] [Target 1] Aura refreshed: {SpellID: 11597}
+[121.51] [Target 1] {SpellID: 11597} stacks: 2 --> 3
+[121.51] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[122.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (5.200 --> 6.700) of 100 total.
+[122.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 49.248 damage (SpellSchool: 1). (Threat: 39.399)
+[123.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (6.700 --> 8.200) of 100 total.
+[123.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.555 damage (SpellSchool: 1). (Threat: 46.044)
+[123.57] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[123.57] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[123.57] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 340.304 damage (SpellSchool: 1). (Threat: 272.243)
+[123.57] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (8.200 --> 24.400) of 100 total.
+[123.57] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[123.57] [Arms (#1)] Completed cast {SpellID: 11597}
+[123.57] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (24.400 --> 9.400) of 100 total.
+[123.57] [Target 1] Aura refreshed: {SpellID: 11597}
+[123.57] [Target 1] {SpellID: 11597} stacks: 3 --> 4
+[123.57] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[123.58] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (9.400 --> 10.400) of 100 total.
+[124.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (10.400 --> 11.900) of 100 total.
+[125.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (11.900 --> 13.400) of 100 total.
+[125.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (13.400 --> 14.900) of 100 total.
+[125.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 49.248 damage (SpellSchool: 1). (Threat: 39.399)
+[126.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (14.900 --> 16.400) of 100 total.
+[126.07] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[126.07] [Arms (#1)] Completed cast {SpellID: 11597}
+[126.07] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (16.400 --> 1.400) of 100 total.
+[126.07] [Target 1] Aura refreshed: {SpellID: 11597}
+[126.07] [Target 1] {SpellID: 11597} stacks: 4 --> 5
+[126.07] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[126.08] [Arms (#1)] Aura gained: {SpellID: 20007, Tag: 14}
+[126.08] [Arms (#1)] Gained {"Strength": 100.000,} from {SpellID: 20007, Tag: 14}.
+[126.08] [Arms (#1)] Gained 120.161 health from {SpellID: 20007} (3827.407 --> 3947.568) of 4544 total.
+[126.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[127.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (1.400 --> 2.900) of 100 total.
+[127.10] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[127.10] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[127.10] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 422.245 damage (SpellSchool: 1). (Threat: 337.796)
+[127.10] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (2.900 --> 19.100) of 100 total.
+[127.20] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 2m7.569684148s.
+[127.57] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[128.01] [Arms (#1)] Aura faded: {SpellID: 29131}
+[128.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (19.100 --> 20.600) of 100 total.
+[128.57] [Arms (#1)] Completed cast {SpellID: 11605}
+[128.57] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (20.600 --> 5.600) of 100 total.
+[128.57] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 485.348 damage (SpellSchool: 1). (Threat: 453.078)
+[128.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 49.248 damage (SpellSchool: 1). (Threat: 39.399)
+[129.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 139.213 damage (SpellSchool: 1). (Threat: 111.371)
+[130.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (5.600 --> 7.100) of 100 total.
+[130.63] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[130.63] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[130.63] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 853.248 damage (SpellSchool: 1). (Threat: 682.599)
+[130.63] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (7.100 --> 39.500) of 100 total.
+[130.63] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[130.63] [Arms (#1)] Completed cast {SpellID: 21553}
+[130.63] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (39.500 --> 9.500) of 100 total.
+[130.63] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 1191.034 damage (SpellSchool: 1). (Threat: 952.827)
+[130.63] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[130.63] [Arms (#1)] Completed cast {SpellID: 412609}
+[130.63] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[130.63] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[130.63] [Arms (#1)] Completed cast {SpellID: 412609}
+[130.63] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[131.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 70.512 damage (SpellSchool: 1). (Threat: 56.410)
+[132.48] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[134.16] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[134.16] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[134.16] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 392.850 damage (SpellSchool: 1). (Threat: 314.280)
+[134.16] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (9.500 --> 25.700) of 100 total.
+[134.16] [Arms (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 23
+[134.16] [Arms (#1)] Completed cast {SpellID: 11574}
+[134.16] [Arms (#1)] Spent 10.000 rage from {SpellID: 11574} (25.700 --> 15.700) of 100 total.
+[134.16] [Arms (#1)] [Target 1] {SpellID: 11574} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[134.16] [Target 1] Aura faded: {SpellID: 11574}
+[134.16] [Target 1] Aura gained: {SpellID: 11574}
+[134.16] [Arms (#1)] Casting {OtherID: 3, Tag: 1290261} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[134.16] [Arms (#1)] Completed cast {OtherID: 3, Tag: 1290261}
+[134.16] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 1290261} Hit for 380.832 damage (SpellSchool: 1). (Threat: 304.665)
+[134.16] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 1290261} (15.700 --> 31.900) of 100 total.
+[134.17] [Arms (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[134.17] [Arms (#1)] Gained 101.319 health from {SpellID: 20007} (3947.568 --> 4048.887) of 4544 total.
+[134.17] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (31.900 --> 32.900) of 100 total.
+[134.17] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (32.900 --> 33.900) of 100 total.
+[134.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 70.512 damage (SpellSchool: 1). (Threat: 56.410)
+[135.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (33.900 --> 35.400) of 100 total.
+[135.66] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[135.66] [Arms (#1)] Completed cast {SpellID: 1310222}
+[135.66] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (35.400 --> 20.400) of 100 total.
+[135.66] [Arms (#1)] [Target 1] {SpellID: 1310222} Crit for 642.308 damage (SpellSchool: 1). (Threat: 513.847)
+[135.66] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[135.66] [Arms (#1)] Completed cast {SpellID: 412609}
+[135.66] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[137.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[137.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 64.356 damage (SpellSchool: 1). (Threat: 51.485)
+[137.69] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[137.69] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[137.69] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 875.635 damage (SpellSchool: 1). (Threat: 700.508)
+[137.69] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (20.400 --> 52.800) of 100 total.
+[137.69] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[137.69] [Arms (#1)] Completed cast {SpellID: 21553}
+[137.69] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (52.800 --> 22.800) of 100 total.
+[137.69] [Arms (#1)] [Target 1] {SpellID: 21553} Hit for 492.786 damage (SpellSchool: 1). (Threat: 394.229)
+[137.69] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[137.69] [Arms (#1)] Completed cast {SpellID: 412609}
+[137.69] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[137.70] [Arms (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[137.70] [Arms (#1)] Gained 91.468 health from {SpellID: 20007} (4048.887 --> 4140.354) of 4544 total.
+[137.70] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[137.70] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (22.800 --> 23.800) of 100 total.
+[139.19] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[139.19] [Arms (#1)] Completed cast {SpellID: 11585}
+[139.19] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (23.800 --> 18.800) of 100 total.
+[139.19] [Arms (#1)] [Target 1] {SpellID: 11585} Crit for 967.017 damage (SpellSchool: 1). (Threat: 580.210)
+[139.19] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[139.19] [Arms (#1)] Completed cast {SpellID: 412609}
+[139.19] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[139.19] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[140.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (18.800 --> 20.300) of 100 total.
+[140.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[140.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 106.467 damage (SpellSchool: 1). (Threat: 85.174)
+[140.69] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[141.22] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[141.22] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[141.22] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 392.541 damage (SpellSchool: 1). (Threat: 314.032)
+[141.22] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (20.300 --> 36.500) of 100 total.
+[141.23] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[141.23] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (36.500 --> 37.500) of 100 total.
+[141.32] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 2m21.685947256s.
+[141.69] [Arms (#1)] Completed cast {SpellID: 11605}
+[141.69] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (37.500 --> 22.500) of 100 total.
+[141.69] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 464.974 damage (SpellSchool: 1). (Threat: 436.779)
+[141.69] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 2m21.685947256s
+[143.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 139.213 damage (SpellSchool: 1). (Threat: 111.371)
+[143.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 106.467 damage (SpellSchool: 1). (Threat: 85.174)
+[143.79] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 2m24.185947256s.
+[143.89] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 2m24.185947256s.
+[143.99] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 2m24.185947256s.
+[144.09] [Arms (#1)] Queueing up {SpellID: 11585} to cast at 2m24.185947256s.
+[144.19] [Arms (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[144.19] [Arms (#1)] Completed cast {SpellID: 11585}
+[144.19] [Arms (#1)] Spent 5.000 rage from {SpellID: 11585} (22.500 --> 17.500) of 100 total.
+[144.19] [Arms (#1)] [Target 1] {SpellID: 11585} Hit for 442.339 damage (SpellSchool: 1). (Threat: 265.404)
+[144.19] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[144.74] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[144.74] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[144.74] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 256.338 damage (SpellSchool: 1). (Threat: 205.071)
+[144.74] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (17.500 --> 33.700) of 100 total.
+[144.74] [Arms (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[144.74] [Arms (#1)] Completed cast {SpellID: 27655}
+[144.74] [Arms (#1)] [Target 1] {SpellID: 27655} Hit for 116.842 damage (SpellSchool: 4). (Threat: 93.474)
+[144.75] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (33.700 --> 34.700) of 100 total.
+[145.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (34.700 --> 36.200) of 100 total.
+[145.69] [Arms (#1)] Casting {SpellID: 21553} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
+[145.69] [Arms (#1)] Completed cast {SpellID: 21553}
+[145.69] [Arms (#1)] Spent 30.000 rage from {SpellID: 21553} (36.200 --> 6.200) of 100 total.
+[145.69] [Arms (#1)] [Target 1] {SpellID: 21553} Crit for 1183.070 damage (SpellSchool: 1). (Threat: 946.456)
+[145.69] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[145.69] [Arms (#1)] Completed cast {SpellID: 412609}
+[145.69] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[146.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 139.213 damage (SpellSchool: 1). (Threat: 111.371)
+[146.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 82.334 damage (SpellSchool: 1). (Threat: 65.867)
+[148.27] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.27] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[148.27] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 829.247 damage (SpellSchool: 1). (Threat: 663.397)
+[148.27] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (6.200 --> 38.600) of 100 total.
+[148.27] [Arms (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 28
+[148.27] [Arms (#1)] Completed cast {SpellID: 20662}
+[148.27] [Arms (#1)] Spent 10.000 rage from {SpellID: 20662} (38.600 --> 28.600) of 100 total.
+[148.27] [Arms (#1)] Spent 28.600 rage from {SpellID: 20662} (28.600 --> 0.000) of 100 total.
+[148.27] [Arms (#1)] [Target 1] {SpellID: 20662} Hit for 859.343 damage (SpellSchool: 1). (Threat: 859.343)
+[148.27] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.27] [Arms (#1)] Completed cast {SpellID: 412609}
+[148.27] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[148.28] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (0.000 --> 1.000) of 100 total.
+[149.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[149.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 90.850 damage (SpellSchool: 1). (Threat: 72.680)
+[150.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (1.000 --> 2.500) of 100 total.
+[151.80] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[151.80] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[151.80] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 402.010 damage (SpellSchool: 1). (Threat: 321.608)
+[151.80] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (2.500 --> 18.700) of 100 total.
+[151.80] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[151.81] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (18.700 --> 19.700) of 100 total.
+[152.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.279 damage (SpellSchool: 1). (Threat: 50.623)
+[152.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 90.850 damage (SpellSchool: 1). (Threat: 72.680)
+[152.70] [Arms (#1)] Aura faded: {SpellID: 20007, Tag: 14}
+[152.80] [Arms (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
+[152.80] [Arms (#1)] Completed cast {SpellID: 11605}
+[152.80] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (19.700 --> 4.700) of 100 total.
+[152.80] [Arms (#1)] [Target 1] {SpellID: 11605} Crit for 936.092 damage (SpellSchool: 1). (Threat: 813.673)
+[152.80] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[152.80] [Arms (#1)] Completed cast {SpellID: 412609}
+[152.80] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[155.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (4.700 --> 6.200) of 100 total.
+[155.16] [Target 1] Aura faded: {SpellID: 11574}
+[155.16] [Arms (#1)] [Target 1] {SpellID: 11574} tick Crit for 126.621 damage (SpellSchool: 1). (Threat: 101.296)
+[155.33] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[155.33] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[155.33] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 214.518 damage (SpellSchool: 1). (Threat: 171.615)
+[155.33] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.200 --> 22.400) of 100 total.
+[155.33] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 2m35.656881479s.
+[155.34] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (22.400 --> 23.400) of 100 total.
+[155.43] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 2m35.656881479s.
+[155.53] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 2m35.656881479s.
+[155.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 74.525 damage (SpellSchool: 1). (Threat: 59.620)
+[155.63] [Arms (#1)] Queueing up {SpellID: 1310222} to cast at 2m35.656881479s.
+[155.66] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[155.66] [Arms (#1)] Completed cast {SpellID: 1310222}
+[155.66] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (23.400 --> 8.400) of 100 total.
+[155.66] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 260.416 damage (SpellSchool: 1). (Threat: 208.333)
+[156.07] [Target 1] Aura faded: {SpellID: 11597}
+[157.16] [Target 1] {SpellID: 11597} stacks: 5 --> 0
+[158.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 74.525 damage (SpellSchool: 1). (Threat: 59.620)
+[158.86] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[158.86] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[158.86] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 299.905 damage (SpellSchool: 1). (Threat: 239.924)
+[158.86] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (8.400 --> 24.600) of 100 total.
+[158.86] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[158.86] [Arms (#1)] Completed cast {SpellID: 11597}
+[158.86] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (24.600 --> 9.600) of 100 total.
+[158.86] [Target 1] Aura gained: {SpellID: 11597}
+[158.86] [Target 1] {SpellID: 11597} stacks: 0 --> 1
+[158.86] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[158.87] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (9.600 --> 10.600) of 100 total.
+[160.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (10.600 --> 12.100) of 100 total.
+[160.10] [Arms (#1)] Queueing up {SpellID: 20662} to cast at 2m40.360341918s.
+[160.36] [Arms (#1)] Casting {ItemID: 13965} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 5 > group 10.9
+[160.36] [Arms (#1)] Completed cast {ItemID: 13965}
+[160.36] [Target 1] Aura gained: {SpellID: 1318944}
+[160.36] [Arms (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 28
+[160.36] [Arms (#1)] Completed cast {SpellID: 20662}
+[160.36] [Arms (#1)] Spent 10.000 rage from {SpellID: 20662} (12.100 --> 2.100) of 100 total.
+[160.36] [Arms (#1)] Spent 2.100 rage from {SpellID: 20662} (2.100 --> 0.000) of 100 total.
+[160.36] [Arms (#1)] [Target 1] {SpellID: 20662} Hit for 419.274 damage (SpellSchool: 1). (Threat: 419.274)
+[161.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 74.525 damage (SpellSchool: 1). (Threat: 59.620)
+[162.39] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[162.39] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[162.39] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 308.287 damage (SpellSchool: 1). (Threat: 246.630)
+[162.39] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
+[162.39] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[162.39] [Arms (#1)] Completed cast {SpellID: 11597}
+[162.39] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (16.200 --> 1.200) of 100 total.
+[162.39] [Target 1] Aura refreshed: {SpellID: 11597}
+[162.39] [Target 1] {SpellID: 11597} stacks: 1 --> 2
+[162.39] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 203.240)
+[162.40] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (1.200 --> 2.200) of 100 total.
+[164.60] [Target 1] Aura faded: {SpellID: 412609}
+[164.60] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 74.525 damage (SpellSchool: 1). (Threat: 59.620)
+[165.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (2.200 --> 3.700) of 100 total.
+[165.09] [Arms (#1)] Casting {SpellID: 20572} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 11 > group 7.1
+[165.09] [Arms (#1)] Completed cast {SpellID: 20572}
+[165.09] [Arms (#1)] Aura gained: {SpellID: 20572}
+[165.09] [Arms (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 96.100,}
+[165.09] [Arms (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 14.200,}
+[165.09] [Arms (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (ArcaneDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (FireDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (FrostDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (HolyDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (NatureDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (ShadowDamage *= 1.10): {}
+[165.09] [Arms (#1)] Dynamic dep enabled (HealingPower *= 1.10): {}
+[165.92] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[165.92] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[165.92] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
+[165.92] [Arms (#1)] Aura gained: {SpellID: 1282733}
+[169.45] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[169.45] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[169.45] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 692.708 damage (SpellSchool: 1). (Threat: 554.166)
+[169.45] [Arms (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (3.700 --> 36.100) of 100 total.
+[169.45] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[169.45] [Arms (#1)] Completed cast {SpellID: 11597}
+[169.45] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (36.100 --> 21.100) of 100 total.
+[169.45] [Target 1] Aura refreshed: {SpellID: 11597}
+[169.45] [Target 1] {SpellID: 11597} stacks: 2 --> 3
+[169.45] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[169.45] [Arms (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[169.45] [Arms (#1)] Completed cast {SpellID: 412609}
+[169.45] [Arms (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[169.45] [Target 1] Aura gained: {SpellID: 412609}
+[169.46] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (21.100 --> 22.100) of 100 total.
+[170.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (22.100 --> 23.600) of 100 total.
+[170.92] [Arms (#1)] Aura faded: {SpellID: 1282733}
+[170.95] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[170.95] [Arms (#1)] Completed cast {SpellID: 11597}
+[170.95] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (23.600 --> 8.600) of 100 total.
+[170.95] [Target 1] Aura refreshed: {SpellID: 11597}
+[170.95] [Target 1] {SpellID: 11597} stacks: 3 --> 4
+[170.95] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[172.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[172.98] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[172.98] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[172.98] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 393.707 damage (SpellSchool: 1). (Threat: 314.966)
+[172.98] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (8.600 --> 24.800) of 100 total.
+[172.98] [Arms (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 8.1
+[172.98] [Arms (#1)] Completed cast {SpellID: 11597}
+[172.98] [Arms (#1)] Spent 15.000 rage from {SpellID: 11597} (24.800 --> 9.800) of 100 total.
+[172.98] [Target 1] Aura refreshed: {SpellID: 11597}
+[172.98] [Target 1] {SpellID: 11597} stacks: 4 --> 5
+[172.98] [Arms (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 207.084)
+[175.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (9.800 --> 11.300) of 100 total.
+[175.08] [Arms (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 28
+[175.08] [Arms (#1)] Completed cast {SpellID: 20662}
+[175.08] [Arms (#1)] Spent 10.000 rage from {SpellID: 20662} (11.300 --> 1.300) of 100 total.
+[175.08] [Arms (#1)] Spent 1.300 rage from {SpellID: 20662} (1.300 --> 0.000) of 100 total.
+[175.08] [Arms (#1)] [Target 1] {SpellID: 20662} Hit for 517.359 damage (SpellSchool: 1). (Threat: 517.359)
+[175.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[176.51] [Arms (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[176.51] [Arms (#1)] Completed cast {OtherID: 3, Tag: 14}
+[176.51] [Arms (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 299.439 damage (SpellSchool: 1). (Threat: 239.551)
+[176.51] [Arms (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
+[176.51] [Arms (#1)] Queueing up {SpellID: 11605} to cast at 2m56.576605026s.
+[176.52] [Arms (#1)] Gained 1.000 rage from {SpellID: 12964} (16.200 --> 17.200) of 100 total.
+[176.58] [Arms (#1)] Casting {SpellID: 11605} (Cost = 15.000, Cast Time = 1s, GCD = 1s, Effective Time = 1s) APL: priority 21
+[177.00] [Arms (#1)] Aura faded: {SpellID: 11551}
+[177.58] [Arms (#1)] Completed cast {SpellID: 11605}
+[177.58] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (17.200 --> 2.200) of 100 total.
+[177.58] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 466.513 damage (SpellSchool: 1). (Threat: 438.010)
+[177.68] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 2m58.011552594s.
+[177.78] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 2m58.011552594s.
+[177.88] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 2m58.011552594s.
+[177.98] [Arms (#1)] Queueing up {SpellID: 2687} to cast at 2m58.011552594s.
+[178.01] [Arms (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 32
+[178.01] [Arms (#1)] Completed cast {SpellID: 2687}
+[178.01] [Arms (#1)] Gained 15.000 rage from {SpellID: 2687} (2.200 --> 17.200) of 100 total.
+[178.01] [Arms (#1)] Spent 337.800 health from {SpellID: 2687} (4140.354 --> 3802.554) of 4544 total.
+[178.01] [Arms (#1)] Aura gained: {SpellID: 29131}
+[178.01] [Arms (#1)] Casting {SpellID: 1310222} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 25
+[178.01] [Arms (#1)] Completed cast {SpellID: 1310222}
+[178.01] [Arms (#1)] Spent 15.000 rage from {SpellID: 1310222} (17.200 --> 2.200) of 100 total.
+[178.01] [Arms (#1)] [Target 1] {SpellID: 1310222} Hit for 276.861 damage (SpellSchool: 1). (Threat: 221.488)
+[178.45] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[179.01] [Arms (#1)] Gained 1.500 rage from {SpellID: 29131} (2.200 --> 3.700) of 100 total.
+[180.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (3.700 --> 5.200) of 100 total.
 [180.00] [Arms (#1)] Aura faded: {SpellID: 20572}
-[180.00] [Arms (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -65.400,}
-[180.00] [Arms (#1)] Dynamic dep disabled (RangedAttackPower *= 1.10): {"RangedAttackPower": -9.200,}
-[180.00] [Arms (#1)] Dynamic dep disabled (SpellDamage *= 1.10): {"SpellDamage": -1.500,}
-[180.00] [Arms (#1)] Dynamic dep disabled (HealingPower *= 1.10): {"HealingPower": -4.400,}
-[180.00] [Arms (#1)] Aura faded: {SpellID: 1290261, Tag: 1}
+[180.00] [Arms (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -84.600,}
+[180.00] [Arms (#1)] Dynamic dep disabled (RangedAttackPower *= 1.10): {"RangedAttackPower": -14.200,}
+[180.00] [Arms (#1)] Dynamic dep disabled (SpellDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (ArcaneDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (FireDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (FrostDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (HolyDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (NatureDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (ShadowDamage *= 1.10): {}
+[180.00] [Arms (#1)] Dynamic dep disabled (HealingPower *= 1.10): {}
+[180.00] [Arms (#1)] Aura faded: {SpellID: 460230}
+[180.00] [Arms (#1)] Aura faded: {SpellID: 1290261, Tag: 3}
 [180.00] [Arms (#1)] Aura faded: {SpellID: 29131}
 [180.00] [Arms (#1)] Aura faded: {SpellID: 2457}
+[180.00] [Target 1] Aura faded: {SpellID: 1318944}
+[180.00] [Target 1] Aura faded: {SpellID: 412609}
 [180.00] [Target 1] Aura faded: {SpellID: 11597}
-[180.00] [Target 1] {SpellID: 11597} stacks: 4 --> 0
+[180.00] [Target 1] {SpellID: 11597} stacks: 5 --> 0

@@ -538,6 +538,17 @@ end
 local FURY_SPEED = { 2.1, 1.9 }
 M.charges = 0 -- Reckless Swings' charges left (its effect sets them)
 local DUAL_WIELD_SPEC = 23584
+--- Reckless Swings' charge on a white hit: 5 rage while a charge is left (one spent), else 0.
+function M.recklessCharge()
+    if M.charges <= 0 then
+        return 0
+    end
+    M.charges = M.charges - 1
+    if M.charges == 0 then -- wowsims's RemoveStack ends the aura at the last charge
+        M.dropReckless()
+    end
+    return 5
+end
 M.Fury = setmetatable({
     WORLD = setmetatable(
         { weapons = { { 100, 180, FURY_SPEED[1] }, { 60, 110, FURY_SPEED[2] } } },
@@ -563,16 +574,26 @@ M.Fury = setmetatable({
     -- doubles the swing's rage (W1); Unbridled Wrath's roll (wrath above) at the character's rank.
     gain = function(_, hand, _, flag, character)
         local rate = hand == 1 and 3.46 or 1.73 * (1 + 0.1 * (character.talents[DUAL_WIELD_SPEC] or 0))
-        local paid = 0
-        if M.charges > 0 then -- Reckless Swings' charge: 5 rage on a white hit
-            M.charges, paid = M.charges - 1, 5
-            if M.charges == 0 then -- wowsims's RemoveStack ends the aura at the last charge
-                M.dropReckless()
-            end
-        end
+        local paid = M.recklessCharge()
         return rate * FURY_SPEED[hand] * (flag == "CRITICAL" and 2 or 1)
             + paid
             + wrath(character.talents[UNBRIDLED_WRATH])
+    end,
+}, { __index = M })
+
+-- The Fury 2H base (RP-WAR, re-pin a4bb3482df; ws.content's base for Fury 2H (wowsims.com)): the Fury character (no
+-- Mortal Strike) with the world above's two-hander (3.6 s, Destiny's speed in wowsims/forever's db, the Pre-BiS Fury 2H
+-- main hand) and its rage (M.gain, plus Reckless Swings' charge as Fury's); damage UNMEASURED.
+M.Fury2H = setmetatable({
+    PACK = "Fury 2H (wowsims.com)",
+    character = function()
+        local c, two = M.Fury.character(), M.character()
+        c.speed, c.items = two.speed, two.items
+        return c
+    end,
+    gain = function(w, hand, x, flag, character)
+        local rage = M.gain(w, hand, x, flag, character)
+        return hand == 1 and rage + M.recklessCharge() or rage
     end,
 }, { __index = M })
 

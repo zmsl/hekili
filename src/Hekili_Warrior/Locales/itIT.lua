@@ -29,7 +29,7 @@ L["Swaps to {spell:2457} for {spell:7384} when it becomes usable, then back to {
 L["Use {spell:1719}"] = "Usa {spell:1719}"
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = "Raccomanda {spell:1719} quando un altro uso entra ancora nel combattimento o il combattimento sta per finire, e vi allinea i tuoi tempi di recupero razziali e dei monili. Solo con il cambio di postura attivo."
 L["Stance Dance"] = "Cambio di postura"
-L["Fights from {spell:2458} and swaps to {spell:2457} for {spell:7384} and {spell:772}. Off: stays in {spell:2457} and swaps to {spell:2458} only for {spell:1680} on two or more targets."] = "Combatte in {spell:2458} e passa alla {spell:2457} per {spell:7384} e {spell:772}. Disattivato: resta in {spell:2457} e passa alla {spell:2458} solo per {spell:1680} su due o più bersagli."
+L["Fights from {spell:2457}. On: leaves {spell:2458} at once for {spell:7384} or {spell:772}, and lets {spell:1719} swap to {spell:2458}. Off: goes back to {spell:2457} only when nothing else is ready."] = "Combatte in {spell:2457}. Attivato: lascia subito la {spell:2458} per {spell:7384} o {spell:772} e permette a {spell:1719} di passare alla {spell:2458}. Disattivato: torna alla {spell:2457} solo quando nient'altro è pronto."
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Raccomanda {spell:1719} quando un altro uso entra ancora nel combattimento o il combattimento sta per finire, e vi allinea i tuoi tempi di recupero razziali e dei monili."
 L["{spell:772} Weave"] = "Intercala {spell:772}"
 L["Swaps to {spell:2457} to keep {spell:772} on a single target outside {spell:5308} range, then back to {spell:2458}."] = "Passa alla {spell:2457} per mantenere {spell:772} su un solo bersaglio fuori dalla fase di {spell:5308}, poi torna alla {spell:2458}."
@@ -40,6 +40,7 @@ L["Keep {spell:6343}'s slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "Protezione (wowsims.com)"
 L["Fury (wowsims.com)"] = "Furia (wowsims.com)"
 L["Arms (wowsims.com)"] = "Armi (wowsims.com)"
+L["Fury 2H (wowsims.com)"] = "Furia a due mani (wowsims.com)"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Recklessness (wowsims.com)"] = "Avventatezza (wowsims.com)"

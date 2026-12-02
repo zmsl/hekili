@@ -1,5 +1,5 @@
 # Fury (wowsims.com): the wowsims/forever default APL for Fury (ui/specs/warrior/dps/apls/fury.apl.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc83.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at a4bb3482dff9.
 # Cooldowns toggle hides: Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).
 # No line here sits under the Potions or Defensives toggles.
 # Rend is used on every target, boss or not.
@@ -13,7 +13,7 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Omitted: default #1: hidden
 # Omitted: default #8: other OtherActionOffensivePotion
-# Omitted: default #15: never: targetIsMobType is the request's target type (mechanical); the client's creature type is not read.
+# Omitted: default #15: never
 # Omitted: default #25: never
 # Omitted: default #26: other OtherActionResourcePotion
 # Omitted: default #27: other OtherActionOffensivePotion
@@ -23,7 +23,8 @@
 # Omitted: default #35: hidden
 # Omitted: engineering #1: item 10646
 # Omitted: engineering #2: item 11566
-# Omitted: engineering #3: item 18588
+# Omitted: engineering #3: item 260814
+# Omitted: engineering #4: item 18588
 # Omitted: cd_trinkets #1: castAllStatBuffCooldowns: none in the log
 # Omitted: cd_trinkets #2: castAllStatBuffCooldowns: none in the log
 # Omitted: cd_trinkets #3: item 21670
@@ -31,6 +32,7 @@
 # Omitted: cd_trinkets #5: item 22954
 # Omitted: cd_trinkets #6: spell 29602
 # Omitted: cd_trinkets #7: item 21891
+# Omitted: cd_trinkets #11: item 10725
 # Omitted: default: empty group engineering
 
 actions.precombat=berserker_rage,if=talent.improved_berserker_rage.enabled
@@ -58,10 +60,10 @@ actions+=/cleave,use_off_gcd=1,focus=2,if=(active_enemies>1&rage.lo>=25)
 actions+=/victory_rush,focus=1
 actions+=/bloodthirst
 actions+=/heroic_strike,use_off_gcd=1,focus=2,if=((active_enemies=1&!execute_phase&rage.lo>=40)|((!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>60))
-actions+=/battle_stance,use_off_gcd=1,focus=1,if=(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0))&(!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))
-actions+=/rend,focus=2,if=((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0))))&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10))
+actions+=/battle_stance,use_off_gcd=1,focus=1,if=(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=40)&(!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))
+actions+=/rend,focus=2,if=((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=40)))&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&rage.lo<=40)
 actions+=/rend,focus=2,if=(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)
-actions+=/berserker_stance,use_off_gcd=1,if=((!action.battle_stance.known|buff.battle_stance.up)&!((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&(!action.overpower.known|cooldown.overpower.ready))|(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)))
+actions+=/berserker_stance,use_off_gcd=1,if=((!action.battle_stance.known|buff.battle_stance.up)&!((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known|cooldown.overpower.ready))|(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)))
 actions+=/reckless_swings
 actions+=/bloodrage,use_off_gcd=1,if=((fight_remains>cooldown.bloodrage.duration&rage.lo<90)|fight_remains<2|(execute_phase&(!action.execute.known|(rage.lo+10)>=action.execute.cost)&(!action.execute.known|!action.execute.ready)&min(mainhand_remains,offhand_remains)>0.5&(!action.berserker_stance.known|buff.berserker_stance.up)))
 actions+=/berserker_rage,if=((!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd)))&talent.improved_berserker_rage.enabled)
@@ -79,6 +81,6 @@ actions.sunder_armor_refresh=sunder_armor,if=((!(action.bloodthirst.known|action
 actions.cd_trinkets=everlook_pathcarver,use_off_gcd=1
 actions.cd_trinkets+=/blackhands_breadth,use_off_gcd=1,if=(!settings.wowsims_recklessness&(fight_remains<=20|fight_remains>310))
 actions.cd_trinkets+=/blackhands_breadth,use_off_gcd=1,if=(settings.wowsims_recklessness&(!action.recklessness.known|!buff.recklessness.up)&fight_remains>15&(fight_remains>320|fight_remains<=35))
-actions.overpower_weaving=battle_stance,use_off_gcd=1,focus=1,if=((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&(!action.overpower.known|cooldown.overpower.remains<=0))&(!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))
-actions.overpower_weaving+=/overpower,focus=1,if=((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&(!action.overpower.known|cooldown.overpower.remains<=0))))&((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&(!action.overpower.known|cooldown.overpower.remains<=0))
-actions.overpower_weaving+=/overpower,focus=1,if=(settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&rage.lo<=73&cooldown.overpower.ready)
+actions.overpower_weaving=battle_stance,use_off_gcd=1,focus=1,if=((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=40&(!action.overpower.known|cooldown.overpower.remains<=0))&(!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))
+actions.overpower_weaving+=/overpower,focus=1,if=((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=40&(!action.overpower.known|cooldown.overpower.remains<=0))))&((settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&(!action.overpower.known|cooldown.overpower.ready))&buff.overpower_ready.remains>gcd.remains&rage.lo<=40&(!action.overpower.known|cooldown.overpower.remains<=0))
+actions.overpower_weaving+=/overpower,focus=1,if=(settings.overpower_weaving&buff.overpower_ready.up&rage.lo>=5&cooldown.overpower.ready)

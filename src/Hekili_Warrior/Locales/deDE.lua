@@ -29,7 +29,7 @@ L["Swaps to {spell:2457} for {spell:7384} when it becomes usable, then back to {
 L["Use {spell:1719}"] = "{spell:1719} verwenden"
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it. Only with Stance Dance on."] = "Empfiehlt {spell:1719}, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf. Nur mit Haltungstanz."
 L["Stance Dance"] = "Haltungstanz"
-L["Fights from {spell:2458} and swaps to {spell:2457} for {spell:7384} and {spell:772}. Off: stays in {spell:2457} and swaps to {spell:2458} only for {spell:1680} on two or more targets."] = "Kämpft in {spell:2458} und wechselt für {spell:7384} und {spell:772} in {spell:2457}. Aus: bleibt in {spell:2457} und wechselt nur für {spell:1680} bei zwei oder mehr Zielen in {spell:2458}."
+L["Fights from {spell:2457}. On: leaves {spell:2458} at once for {spell:7384} or {spell:772}, and lets {spell:1719} swap to {spell:2458}. Off: goes back to {spell:2457} only when nothing else is ready."] = "Kämpft in {spell:2457}. An: verlässt {spell:2458} sofort für {spell:7384} oder {spell:772} und lässt {spell:1719} in {spell:2458} wechseln. Aus: wechselt erst zurück in {spell:2457}, wenn nichts anderes bereit ist."
 L["Recommends {spell:1719} when another use still fits in the fight or the fight is about to end, and lines your racial and trinket cooldowns up with it."] = "Empfiehlt {spell:1719}, wenn noch ein weiterer Einsatz in den Kampf passt oder der Kampf gleich endet, und legt deine Volks- und Schmuckstück-Abklingzeiten darauf."
 L["{spell:772} Weave"] = "{spell:772} einflechten"
 L["Swaps to {spell:2457} to keep {spell:772} on a single target outside {spell:5308} range, then back to {spell:2458}."] = "Wechselt in {spell:2457}, um {spell:772} auf einem einzelnen Ziel außerhalb der {spell:5308}-Reichweite zu halten, dann zurück in {spell:2458}."
@@ -40,3 +40,4 @@ L["Keep {spell:6343}'s slow on the target, recasting it only when it is missing 
 L["Protection (wowsims.com)"] = "Schutz (wowsims.com)"
 L["Fury (wowsims.com)"] = "Furor (wowsims.com)"
 L["Arms (wowsims.com)"] = "Waffen (wowsims.com)"
+L["Fury 2H (wowsims.com)"] = "Furor Zweihand (wowsims.com)"

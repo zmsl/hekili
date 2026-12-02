@@ -3,14 +3,13 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
@@ -44,52 +43,48 @@
             "equipment":{
               "items":[{
                   "id":12640,
-                  "enchant":1506
+                  "enchant":1503
                 },{
-                  "id":275736
+                  "id":275736,
+                  "enchant":904
                 },{
-                  "id":10390,
-                  "randomSuffix":12736
+                  "id":226867
                 },{
-                  "id":272414,
+                  "id":272415,
                   "enchant":7667
                 },{
-                  "id":10378,
-                  "randomSuffix":12736,
-                  "enchant":1891
+                  "id":226862,
+                  "enchant":1892
                 },{
-                  "id":250582,
-                  "enchant":8214
-                },{
-                  "id":9410,
-                  "randomSuffix":13103,
-                  "enchant":8207
-                },{
-                  "id":250572
-                },{
-                  "id":22385,
-                  "enchant":1506
-                },{
-                  "id":287033,
-                  "enchant":1887
-                },{
-                  "id":17713
-                },{
-                  "id":272409
-                },{
-                  "id":272440
-                },{
-                  "id":19120
-                },{
-                  "id":12798,
-                  "enchant":1900
-                },{
-                  "id":10271,
-                  "randomSuffix":12736,
+                  "id":226865,
                   "enchant":1886
                 },{
-                  "id":15289,
-                  "randomSuffix":12736
+                  "id":226870,
+                  "enchant":8207
+                },{
+                  "id":272403
+                },{
+                  "id":13498,
+                  "enchant":1503
+                },{
+                  "id":287033,
+                  "enchant":929
+                },{
+                  "id":272408
+                },{
+                  "id":19325
+                },{
+                  "id":272437
+                },{
+                  "id":18466
+                },{
+                  "id":11684,
+                  "enchant":1900
+                },{
+                  "id":19321,
+                  "enchant":7663
+                },{
+                  "id":18323
                 }]
             },
             "race":"RaceOrc",
@@ -99,6 +94,12 @@
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
+                  "name":"Execute Swap ON/OFF",
+                  "actions":[{
+                      "action":{
+                      }
+                    }]
+                },{
                   "name":"Recklessness ON/OFF",
                   "actions":[{
                       "action":{
@@ -245,6 +246,27 @@
                           }
                         }
                       }
+                    },{
+                      "action":{
+                        "condition":{
+                          "multipleCdUsages":{
+                            "offset":{
+                              "const":{
+                                "val":"0ms"
+                              }
+                            },
+                            "targetSpellId":{
+                              "itemId":10725
+                            },
+                            "alignCdEnd":true
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":10725
+                          }
+                        }
+                      }
                     }]
                 },{
                   "name":"CD: Racials",
@@ -286,8 +308,16 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "isExecutePhase":{
-                            "threshold":"E20"
+                          "and":{
+                            "vals":[{
+                                "actionGroupUsed":{
+                                  "name":"Execute Swap ON/OFF"
+                                }
+                              },{
+                                "isExecutePhase":{
+                                  "threshold":"E20"
+                                }
+                              }]
                           }
                         },
                         "castSpell":{
@@ -299,8 +329,16 @@
                     },{
                       "action":{
                         "condition":{
-                          "isExecutePhase":{
-                            "threshold":"E20"
+                          "and":{
+                            "vals":[{
+                                "actionGroupUsed":{
+                                  "name":"Recklessness ON/OFF"
+                                }
+                              },{
+                                "isExecutePhase":{
+                                  "threshold":"E20"
+                                }
+                              }]
                           }
                         },
                         "castSpell":{
@@ -413,6 +451,20 @@
                     }]
                 }],
               "priorityList":[{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Execute Swap ON/OFF"
+                    }
+                  },
+                  "hide":true
+                },{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Recklessness ON/OFF"
+                    }
+                  },
+                  "hide":true
+                },{
                   "action":{
                     "groupReference":{
                       "groupName":"Engineering"
@@ -699,7 +751,7 @@
                                   "auraIsInactive":{
                                     "includeReactionTime":true,
                                     "auraId":{
-                                      "spellId":25288
+                                      "spellId":11601
                                     }
                                   }
                                 },{
@@ -713,8 +765,7 @@
                                     "lhs":{
                                       "spellTimeToReady":{
                                         "spellId":{
-                                          "spellId":25288,
-                                          "rank":6
+                                          "spellId":11601
                                         }
                                       }
                                     }
@@ -788,14 +839,12 @@
                     "groupReference":{
                       "groupName":"Execute"
                     }
-                  },
-                  "hide":true
+                  }
                 },{
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":25288,
-                        "rank":6
+                        "spellId":11601
                       }
                     }
                   }
@@ -858,34 +907,6 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "auraShouldRefresh":{
-                              "maxOverlap":{
-                                "const":{
-                                  "val":"6s"
-                                }
-                              },
-                              "sourceUnit":{
-                                "type":"CurrentTarget"
-                              },
-                              "auraId":{
-                                "spellId":11556
-                              }
-                            }
-                          }]
-                      }
-                    },
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":11556,
-                        "rank":5
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "condition":{
-                      "and":{
-                        "vals":[{
                             "auraIsInactive":{
                               "sourceUnit":{
                                 "type":"CurrentTarget"
@@ -926,6 +947,63 @@
                 },{
                   "action":{
                     "condition":{
+                      "cmp":{
+                        "op":"OpLt",
+                        "rhs":{
+                          "const":{
+                            "val":"5"
+                          }
+                        },
+                        "lhs":{
+                          "auraNumStacks":{
+                            "sourceUnit":{
+                              "type":"CurrentTarget"
+                            },
+                            "auraId":{
+                              "spellId":11597
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":11597,
+                        "rank":5
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "auraShouldRefresh":{
+                              "maxOverlap":{
+                                "const":{
+                                  "val":"6s"
+                                }
+                              },
+                              "sourceUnit":{
+                                "type":"CurrentTarget"
+                              },
+                              "auraId":{
+                                "spellId":11556
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":11556,
+                        "rank":5
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
                       "and":{
                         "vals":[{
                             "not":{
@@ -960,8 +1038,7 @@
                               "lhs":{
                                 "auraRemainingTime":{
                                   "auraId":{
-                                    "spellId":25289,
-                                    "rank":7
+                                    "spellId":11551
                                   }
                                 }
                               }
@@ -971,8 +1048,7 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":25289,
-                        "rank":7
+                        "spellId":11551
                       }
                     }
                   }
@@ -1124,7 +1200,7 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":25286,
+                        "spellId":11567,
                         "tag":1
                       }
                     }
@@ -1219,6 +1295,32 @@
                   }
                 },{
                   "action":{
+                    "condition":{
+                      "or":{
+                        "vals":[{
+                            "not":{
+                              "val":{
+                                "variableRef":{
+                                  "name":"Shield Equipped"
+                                }
+                              }
+                            }
+                          },{
+                            "variableRef":{
+                              "name":"Delay Check"
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":11597,
+                        "rank":5
+                      }
+                    }
+                  }
+                },{
+                  "action":{
                     "autocastOtherCooldowns":{
                     }
                   },
@@ -1241,8 +1343,7 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":25289,
-                        "rank":7
+                        "spellId":11551
                       }
                     }
                   },

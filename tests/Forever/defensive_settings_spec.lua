@@ -130,14 +130,15 @@ local WORLDS = {
         { "Affliction", "Demonology", "Destruction", "SMRuin", "ShadowBrand" },
     },
     { "shaman", require("Forever.helpers.shaman_world"), { "Enhancement", "Elemental" } },
-    { "warrior", ww, { "Arms", "Fury", "Protection" } }, -- Arms: the module itself
+    { "warrior", ww, { "Arms", "Fury", "Fury2H", "Protection" } }, -- Arms: the module itself
 }
 
 for _, W in ipairs(WORLDS) do
     local class, mod = W[1], W[2]
     for _, name in ipairs(W[3]) do
         local C = rawget(mod, name) or mod
-        local PACK = class == "warrior" and name .. " (wowsims.com)" or C.PACK -- Fury's and Protection's inherit Arms's
+        -- Fury's and Protection's inherit Arms's PACK; Fury 2H names its own
+        local PACK = class == "warrior" and (rawget(C, "PACK") or name .. " (wowsims.com)") or C.PACK
         describe("the defensive lines of " .. PACK, function()
             it("each read a 1-100 setting registered on the spec, the shared lines and the class's own", function()
                 local H = headless.new({ character = C.character(), pack = PACK })

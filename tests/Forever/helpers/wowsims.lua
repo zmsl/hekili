@@ -750,7 +750,11 @@ M.READY = {
     -- cost waits (Execute 2.01, Sunder Armor 1.81 on a same-instant gain wowsims casts on)
     -- -> { 0.90, 2 } (re-pin e5a9cd2a2d -> e4ef929e54, 0.9 warrior lane, R6; harness-gcd-edge merged): 67 decisions, 2
     -- real, both late cost waits (Mortal Strike 3.80, Spearing Strike 0.90)
-    warrior_arms = { 0.90, 2 },
+    -- -> { 0.20, 4 } (re-pin ab0f00e4fc -> a4bb3482df, RP-WAR, R6): 92 decisions, 4 real (3 late, 1 early): the new
+    -- log's (Pre-BiS Arms gear: Destiny's 3.53 s swings and Weaponmaster's extra swings): Mortal Strike 63.68 late 1.31
+    -- (cost: a swing and a Weaponmaster crit, 48.6 rage, at 63.58, heard a landing lag later), Sunder Armor 126.07 late
+    -- 1.04 (cost, lo 2.9 under), Slam 176.58 late 0.14 (GCD edge), Sunder Armor 77.60 early 0.20 (slack)
+    warrior_arms = { 0.20, 4 },
     -- 0.51, 35 (was 0.48, 32): harness corrected to the measured swing timing (2026-10-22); 0.44 (fix 40): Whirlwind at
     -- 57.09 and 117.06 late -> early 0.09 and 0.06
     -- { 0.52, 26 } -> { 0.90, 19 } (lane 14, replay world fix, as druid_guardian's): 6 early GCD-chain rows in grain,
@@ -780,7 +784,12 @@ M.READY = {
     -- scale: base calibrated 1.30 on a window holding proc rage; hf stays 1.00
     -- -> { 0.68, 11 } (form-reread, L2037): the same-frame form rule keeps the stance across the replay's one-poll form-0
     -- answer at 1093.12 / 1152.23; the one moved row, Whirlwind 53.15 (cost on), never -> late 1.89 s; real 10 -> 11, median 0.68
-    warrior_fury = { 0.68, 11 },
+    -- -> { 0.19, 8 } (re-pin ab0f00e4fc -> a4bb3482df, RP-WAR, R6): 165 decisions, 8 real, all late (Bloodthirst 4,
+    -- Whirlwind 2, Rend 1, Execute 1; cost waits on a gain wowsims casts on, and two GCD edges 0.10 / 0.16)
+    warrior_fury = { 0.19, 8 },
+    -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
+    -- under) and Execute 149.06 (0.12, GCD edge)
+    warrior_fury_2h = { 0.12, 2 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready
@@ -795,7 +804,10 @@ M.READY = {
     -- with the belief 0.7-19.7 under the log's rage at wowsims's cast: Revenge 18.44 and 68.74, Sunder Armor 23.23,
     -- 88.42 and 153.22 (1.00), Shield Slam 49.54, 71.14 and 92.74 (0.48), Rend 143.22 (0.41), Sunder Armor 116.24 early
     -- (0.34); GCD edges: Shield Slam 64.44 (0.19), Sunder Armor 158.12 (1.00)
-    warrior_protection = { 0.48, 12 },
+    -- -> { 0.48, 7 } (re-pin ab0f00e4fc -> a4bb3482df, RP-WAR, R6): 266 decisions, 7 real, all late cost waits on a
+    -- hit taken's rage inside the poll before wowsims's cast (Shield Slam 77.37 0.91, 91.74 / 103.74 0.48, 161.42 0.41;
+    -- Sunder Armor 72.54 0.94; Revenge 89.34 0.48; Demoralizing Shout 166.22 0.41)
+    warrior_protection = { 0.48, 7 },
 }
 
 --- The ready-time check of replay `R` (timing.lua) on spec `spec` after its run: prints "<label> wowsims timing:

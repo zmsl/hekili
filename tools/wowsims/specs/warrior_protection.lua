@@ -1,7 +1,7 @@
 -- tools/wowsims/specs/warrior_protection.lua (wowsims packs plan, Task 6): Protection (wowsims.com)'s wowsims/forever
 -- request and translation. Values from wowsims/forever (MIT, https://github.com/wowsims/forever)
 -- ui/specs/warrior/protection/presets.ts (ProtectionTalents :32, DefaultOptions :93-102, OtherDefaults :127-142) and spec.ts
--- (default gear: Pre-BiS (Defense Cap), prebis.gear.json) at the pin.
+-- (default gear: Pre-BiS Balanced, prebis_balanced.gear.json, spec.ts:87 at a4bb3482df) at the pin.
 -- Disagreements (P7; floor 0.90): decisions on-GCD 0.904 (94) top [shield_slam -> demoralizing_shout 3; shield_slam ->
 -- sunder_armor 3; rend -> shield_slam 1], on the tanked export (central fix 13: the target swings at us, 76 swings;
 -- the incoming healing model; Revenge's window read through the aura-only map). Each disagreement once, wowsims ->
@@ -42,6 +42,10 @@
 -- Measured after 5049ede22 (the replay's GCD end): 0.990 (98); ready-time real 3, all early (wowsims's queued Shield
 -- Block holds the GCD; wowsims.lua M.READY); live 6.0 / 17.2 / 17.2 (was 10.2 / 14.6 at L40 / L60; rage-starved, gap
 -- CK; L60 at its limit; the seeds 1-20 sweep behind the limits predates this export).
+-- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR; recipe patch warrior_protection.patch): gear prebis_balanced; the APL
+-- casts the trainer ranks (Revenge 11601, Heroic Strike 11567), Sunder Armor after Thunder Clap and as the filler
+-- (41db2c3fa6 / 69b290bbf4), and a new `execute` group behind two hidden ON/OFF switches (Execute Swap, Recklessness:
+-- settings off). Floors: tests/Forever/wowsims_warrior_spec.lua.
 return {
     class = "WARRIOR",
     pack = "Protection (wowsims.com)",
@@ -52,7 +56,7 @@ return {
     player = {
         race = "RaceOrc",
         class = "ClassWarrior",
-        gear = "ui/specs/warrior/protection/gear_sets/prebis.gear.json",
+        gear = "ui/specs/warrior/protection/gear_sets/prebis_balanced.gear.json",
         talentsString = "05-05050005-150531120300001351",
         specKey = "protectionWarrior",
         options = {
@@ -72,7 +76,7 @@ return {
     },
     -- player-facing lines of the in-game description (the user's audit rulings, 2026-10-21)
     notes = {
-        "Cooldowns toggle hides: Retaliation, Death Wish, Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).",
+        "Cooldowns toggle hides: Retaliation, Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).",
         "Last Stand, Shield Wall, Stoneform, Shatter Curse and Healthstone wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
         "Demoralizing Shout is off unless you turn on Maintain Demoralizing Shout. To keep it (when on) and Thunder Clap for bosses, tick Boss Encounter Only on those abilities, or put them under the Custom 1 toggle.",
         "Rend is used on every target, boss or not.",
@@ -89,10 +93,16 @@ return {
         inspirationUptime = 0.25,
     },
     -- the Revenge window (DB2 5302 Defensive State, 5 s), the kit's revenge_usable; wowsims logged and read it under
-    -- Revenge's own ID (25288) before e2842f0a78, read 5302 at e2842f0a78 and reads 25288 again at 4b0030a44b
-    auras = { [25288] = "revenge_usable" },
+    -- Revenge's own ID (25288) before e2842f0a78, read 5302 at e2842f0a78, 25288 again at 4b0030a44b and the trainer
+    -- rank's 11601 at a4bb3482df (163727b08: the APL casts the trainer ranks)
+    auras = { [11601] = "revenge_usable" },
+    -- the default list's `execute` group (isExecutePhase 20%) at a4bb3482df, as Arms and Fury read it
+    executePhase = "execute_phase",
     exclusive = { [11556] = true }, -- Demoralizing Shout bids in wowsims's "Demoralizing" category (an exclusive effect)
-    map = { [12723] = "sweeping_strikes" }, -- Sweeping Strikes's effect id (wowdb); the kit's ability is 12292
+    -- Sweeping Strikes's effect id (wowdb; the kit's ability is 12292); the Pre-BiS Balanced gear's on-use trinket,
+    -- Adaptive Combat Assistant (272437, cast at 0.00 in the a4bb3482df log), as the trinket line (owner L2035 Q2: map
+    -- on-use items)
+    map = { [12723] = "sweeping_strikes", ["item:272437"] = "use_items" },
     -- the user's tiers (2026-10-21): Revenge 1 (its reactive window); Heroic Strike and Cleave always 2 (the owner's
     -- ruling, 2026-10-22); Victory Rush 1 on its extra line; Shield Slam, Bloodthirst, Mortal Strike and Sunder Armor rotational (untiered)
     focus = { revenge = 1, heroic_strike = 2, cleave = 2 },

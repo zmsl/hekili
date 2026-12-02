@@ -306,7 +306,7 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
             return names
         end
         assert.are.same({ "Arms (wowsims.com)" }, under("arms"))
-        assert.are.same({ "Aaa", "Fury (wowsims.com)" }, under("fury"))
+        assert.are.same({ "Aaa", "Fury (wowsims.com)", "Fury 2H (wowsims.com)" }, under("fury"))
         assert.are.same({ "Protection (wowsims.com)" }, under("protection"))
         local order = function(key, name)
             return nodes[key].plugins.packs[name].order
@@ -506,7 +506,7 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         assert.are.same({ "arms", "fury", "protection", "sharePacks" }, entries)
         assert.are.same({
             arms = { "Arms (wowsims.com)" },
-            fury = { "Fury (wowsims.com)" },
+            fury = { "Fury (wowsims.com)", "Fury 2H (wowsims.com)" },
             protection = { "Protection (wowsims.com)" },
         }, kids)
         assert.is_true(ACD:GetStatusTable("Hekili").groups.groups.packs) -- Priorities starts expanded
@@ -601,8 +601,8 @@ describe("the legacy profile and shares (headless Warrior)", function()
         local H = boot({ saved = saved })
         settle(H)
         local p = H.Hekili.DB.profile
-        -- the value in force per spec (the settings store, Engine/Settings.lua); Protection registers no such setting,
-        -- so the merged value stays where the legacy merge put it
+        -- the value in force per spec (the settings store, Engine/Settings.lua); Protection registers it too since
+        -- a4bb3482df (its execute group)
         local function value(hk, id, key)
             local sp = hk.DB.profile.specs[id]
             return hk.Engine.SettingValue(sp, assert(H.ns.SettingEntry(id, key)), H.ns.PackID(sp.package))
@@ -610,11 +610,11 @@ describe("the legacy profile and shares (headless Warrior)", function()
         assert.are.same({ true, true, true }, {
             value(H.Hekili, ARMS, "wowsims_recklessness"),
             value(H.Hekili, FURY, "wowsims_recklessness"),
-            p.specs[PROT].settings.wowsims_recklessness,
+            value(H.Hekili, PROT, "wowsims_recklessness"),
         })
         assert.is_true(p.specs[ARMS].packSettings["custom-mine"].wowsims_recklessness) -- each of Arms's priorities
         assert.is_true(p.specs[ARMS].packSettings["warrior-arms-wowsims"].wowsims_recklessness)
-        assert.is_false(value(H.Hekili, ARMS, "wowsims_stance_dance")) -- a default the legacy table never saved
+        assert.is_true(value(H.Hekili, ARMS, "wowsims_stance_dance")) -- a default the legacy table never saved (on since a4bb3482df)
         assert.are.equal(0, p.specs[ARMS].abilities.mortal_strike.clash)
         assert.are.same(
             { "Mine", "Fury (wowsims.com)", "Protection (wowsims.com)" },
@@ -622,14 +622,14 @@ describe("the legacy profile and shares (headless Warrior)", function()
         )
         assert.are.equal(ARMS, p.packs.Mine.spec)
         assert.is_true(p.specMigrated.WARRIOR)
-        assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_stance_dance", true))
+        assert.is_true(H.ns.SetSpecSetting(ARMS, "wowsims_stance_dance", false))
         H.Hekili:SpecializationChanged()
-        assert.is_true(value(H.Hekili, ARMS, "wowsims_stance_dance"))
+        assert.is_false(value(H.Hekili, ARMS, "wowsims_stance_dance"))
         assert.is_true(p.specs[1491].settings.wowsims_recklessness)
         local H2 = boot({ saved = H.env.HekiliDB }) -- a /reload: the migration does not run again
         settle(H2)
         local p2 = H2.Hekili.DB.profile
-        assert.is_true(value(H2.Hekili, ARMS, "wowsims_stance_dance"))
+        assert.is_false(value(H2.Hekili, ARMS, "wowsims_stance_dance"))
         assert.are.equal("Mine", p2.specs[ARMS].package)
         assert.is_true(p2.specMigrated.WARRIOR)
     end)

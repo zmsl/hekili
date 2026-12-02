@@ -104,7 +104,7 @@ describe("Engine.Configure (headless Arms boot)", function()
         -- the settings store's migration moved it under the spec's priority; the default stays unset
         assert.is_true(p.specs[100011].packSettings["warrior-arms-wowsims"].wowsims_recklessness)
         assert.is_true(H.Hekili.State.settings.wowsims_recklessness)
-        assert.is_false(H.Hekili.State.settings.wowsims_stance_dance) -- a default the spec registered
+        assert.is_true(H.Hekili.State.settings.wowsims_stance_dance) -- a default the spec registered (on since a4bb3482df)
         assert.are.equal(p.iconStore, saved.profiles.Default.iconStore)
         local icon = H.env.LibStub("LibDBIcon-1.0", true)
         local button = icon and icon:GetMinimapButton("Hekili")
@@ -131,28 +131,28 @@ describe("the settings store at the boot", function()
         end
         assert.is_nil(rawget(sp, "packSettings"))
         -- and every reader answers the registered default
-        assert.is_false(H.Hekili.State.settings.wowsims_stance_dance)
-        assert.is_false(H.Hekili.Engine.effective.wowsims_stance_dance)
+        assert.is_true(H.Hekili.State.settings.wowsims_stance_dance)
+        assert.is_true(H.Hekili.Engine.effective.wowsims_stance_dance)
         assert.are.equal(30, H.Hekili.State.settings.healthstone_health) -- a common (shared content) setting
     end)
 
     it("reads a value saved for the selected priority; another priority keeps its own", function()
         local H, id = boot()
         local hk = H.Hekili
-        assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", true))
+        assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", false))
         assert.are.same(
-            { ["warrior-arms-wowsims"] = { wowsims_stance_dance = true } },
+            { ["warrior-arms-wowsims"] = { wowsims_stance_dance = false } },
             hk.DB.profile.specs[id].packSettings
         )
-        assert.is_true(hk.State.settings.wowsims_stance_dance)
+        assert.is_false(hk.State.settings.wowsims_stance_dance)
         -- the priority switch (another priority of the spec, activated): its own values, the default here
         hk.DB.profile.packs.Other = { spec = id, lists = {}, builtIn = false }
         hk:ActivatePack(id, "Other")
-        assert.is_false(hk.State.settings.wowsims_stance_dance)
-        hk:ActivatePack(id, ww.PACK)
         assert.is_true(hk.State.settings.wowsims_stance_dance)
-        assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", nil)) -- Reset
+        hk:ActivatePack(id, ww.PACK)
         assert.is_false(hk.State.settings.wowsims_stance_dance)
+        assert.is_true(H.ns.SetSpecSetting(id, "wowsims_stance_dance", nil)) -- Reset
+        assert.is_true(hk.State.settings.wowsims_stance_dance)
         assert.is_nil(hk.DB.profile.specs[id].packSettings["warrior-arms-wowsims"].wowsims_stance_dance)
     end)
 
@@ -174,7 +174,7 @@ describe("the settings store at the boot", function()
                         [100011] = {
                             settings = {
                                 wowsims_recklessness = true, -- chosen (default off)
-                                wowsims_stance_dance = false, -- seeded
+                                wowsims_stance_dance = true, -- seeded (the default since a4bb3482df)
                                 healthstone_health = 30, -- seeded (common)
                                 healing_potion_health = 40, -- chosen (common)
                             },
@@ -189,7 +189,7 @@ describe("the settings store at the boot", function()
         assert.are.same({ ["warrior-arms-wowsims"] = { wowsims_recklessness = true } }, sp.packSettings)
         assert.are.equal(2, sp.settingsStore)
         local s = H.Hekili.State.settings
-        assert.are.same({ true, false, 30, 40 }, {
+        assert.are.same({ true, true, 30, 40 }, {
             s.wowsims_recklessness,
             s.wowsims_stance_dance,
             s.healthstone_health,
@@ -200,13 +200,13 @@ describe("the settings store at the boot", function()
     it("follows a profile switch", function()
         local H, id = boot()
         local hk = H.Hekili
-        H.ns.SetSpecSetting(id, "wowsims_stance_dance", true)
+        H.ns.SetSpecSetting(id, "wowsims_stance_dance", false)
         hk.DB:SetProfile("Other")
         H.RunTimers(H.ctl.now + 10)
-        assert.is_false(hk.State.settings.wowsims_stance_dance)
+        assert.is_true(hk.State.settings.wowsims_stance_dance)
         hk.DB:SetProfile("Default")
         H.RunTimers(H.ctl.now + 20)
-        assert.is_true(hk.State.settings.wowsims_stance_dance)
+        assert.is_false(hk.State.settings.wowsims_stance_dance)
     end)
 end)
 
