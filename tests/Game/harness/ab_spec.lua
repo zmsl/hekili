@@ -25,6 +25,18 @@ describe("the A/B harness", function()
                 ab.check(true, "r", "fine", "default")
             end)
         end)
+        local _, e2 = pcall(ab.batch, function() -- an error of fn keeps the fields collected before it
+            ab.check(false, "r", "first", "default")
+            error("boom", 0)
+        end)
+        assert.are.equal("r: first\nboom", e2)
+        local _, e3 = pcall(ab.batch, function() -- nested: one report
+            ab.check(false, "r", "a", "default")
+            ab.batch(function()
+                ab.check(false, "r", "b", "default")
+            end)
+        end)
+        assert.are.equal("r: a\nr: b", e3)
         assert.has_error(function() -- outside a batch the first failure still raises at once
             ab.check(false, "r", "x", "default")
         end)

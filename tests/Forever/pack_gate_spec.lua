@@ -272,4 +272,58 @@ describe("pack_gate's floor tables", function()
         fh:close()
         assert.are.same({}, duplicateKeys(src))
     end)
+
+    -- L2123: a row with two failing floor fields raises once and names both (default arm)
+    local function names(fn, ...)
+        local ok, err = pcall(fn, ...)
+        assert.is_false(ok)
+        return err
+    end
+
+    it("M.flicker reports every failing field of the row", function()
+        local fl = pack_gate.FLICKER["Arms"]
+        local r = {
+            flicker = fl.flicker + 1,
+            retracted = 0,
+            readyShort = (fl.readyShort or 0) + 1,
+            heldReady = 0,
+            loOver = 0,
+        }
+        local err = names(pack_gate.flicker, "Arms", r, "L", true)
+        assert.is_truthy(err:find("flicker floor", 1, true))
+        assert.is_truthy(err:find("ready-while-short floor", 1, true))
+    end)
+
+    it("M.gate reports every failing field of the row", function()
+        local m = { errors = 0, raises = 0, selfCheck = 0, misses = {}, secrets = {} }
+        local r = { agreement = 0, reactMedian = 5, reactP90 = 0, per100 = {}, per100U = {}, cpuRatio = 0 }
+        local err = names(pack_gate.gate, m, r, "L", "x")
+        assert.are.equal(2, select(2, err:gsub("x: L", "")))
+    end)
+
+    it("fury_gate.solo reports every failing bar", function()
+        local fury = require("Forever.helpers.fury_gate")
+        local solo = pack_gate.solo
+        finally(function()
+            pack_gate.solo = solo
+        end)
+        pack_gate.solo = function()
+            return {
+                agreement = 0,
+                reactP90 = 99,
+                per100U = {},
+                dps = 1,
+                never = 0,
+                idleA = 0,
+                idleB = 0,
+                upA = {},
+                upB = {},
+                focus = 1,
+                pressedBy = {},
+            },
+                "L"
+        end
+        local err = names(fury.solo, 20, { agreement = 1, reactP90 = 1, unmatched = 0, dps = 1, overpower = 0 })
+        assert.is_truthy(err:find("Fury L20: L\nFury L20: L", 1, true))
+    end)
 end)

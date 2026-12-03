@@ -910,8 +910,14 @@ function M.ready(label, spec, R)
             moved = moved
                 + (util.deepcompare(want[i], { r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9] }) and 0 or 1)
         end
-        ab.check(moved == 0, label .. " timing", ("%d of %d decisions off the fixture; %s"):format(moved, #want, line))
-        ab.check(s.realMedian <= floor[1] + 1e-9 and s.real <= floor[2], label .. " timing floor", line)
+        ab.batch(function() -- both fields reported (L2123)
+            ab.check(
+                moved == 0,
+                label .. " timing",
+                ("%d of %d decisions off the fixture; %s"):format(moved, #want, line)
+            )
+            ab.check(s.realMedian <= floor[1] + 1e-9 and s.real <= floor[2], label .. " timing floor", line)
+        end)
         return s, line
     end
     assert.are.equal(#want, #rows, "decisions in " .. path)

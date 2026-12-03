@@ -1996,6 +1996,12 @@ M.FLICKER_K = 0.5
 --- The flicker floors of `label` (M.FLICKER) and, unless `reported`, flicker <= oracle + FLICKER_K, reported next to
 --- react p90 and the unmatched cost refusals (the line).
 function M.flicker(label, r, line, reported)
+    ab.batch(function() -- every failing field of the row is reported (L2123)
+        M.flickerFields(label, r, line, reported)
+    end)
+end
+
+function M.flickerFields(label, r, line, reported)
     local fl, own = M.FLICKER[label], (M.ARM_FLOORS[ab.arm()] or {})[label]
     if own then -- the arm's fields over the label's (M.ARM_FLOORS)
         local merged = {}
@@ -2072,6 +2078,12 @@ end
 
 --- The engine and the first icon, gated at any fight count; `label` picks a re-based unmatched bar (M.UNMATCHED_BY).
 function M.gate(m, r, line, label)
+    ab.batch(function() -- every failing field of the row is reported (L2123)
+        M.gateFields(m, r, line, label)
+    end)
+end
+
+function M.gateFields(m, r, line, label)
     local at = label or "gate" -- loop_spec's bar checks pass no label
     ab.check(r.agreement >= (M.AGREEMENT_BY[label] or 0.85), at, line)
     ab.check(r.reactMedian <= 1 and r.reactP90 <= (M.REACT_P90_BY[label] or 3), at, line)
@@ -2096,14 +2108,16 @@ function M.solo(label, world, n, seed0, tag, reported)
     print(
         "\n" .. label .. " solo: " .. line .. (tag and " [" .. tag .. "]" or "") .. (reported and " (reported)" or "")
     )
-    if reported then
-        M.health(m, r, line)
-    else
-        M.gate(m, r, line, label)
-    end
-    if n >= 20 and not m.hold and (m.steady == 1 or m.steady == true) then -- the floors are the shipped display's
-        M.flicker(label, r, line, reported)
-    end
+    ab.batch(function() -- the gate's and the flicker's fields in one report (L2123)
+        if reported then
+            M.health(m, r, line)
+        else
+            M.gate(m, r, line, label)
+        end
+        if n >= 20 and not m.hold and (m.steady == 1 or m.steady == true) then -- the floors are the shipped display's
+            M.flicker(label, r, line, reported)
+        end
+    end)
     return r, line
 end
 

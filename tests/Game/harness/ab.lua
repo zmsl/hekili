@@ -330,14 +330,18 @@ function M.check(ok, label, line, arm)
     end
 end
 
---- Runs `fn` (a row's checks): every failing field is reported, then one error raises (a field per line).
+--- Runs `fn` (a row's checks): every failing field is reported, then one error raises (a field per line). A batch
+--- inside a batch is part of the outer one; an error of `fn` itself is raised after the fields collected so far.
 function M.batch(fn)
+    if batching then
+        return fn()
+    end
     batching, fails = true, nil
     local ok, err = pcall(fn)
     local f = fails
     batching, fails = false, nil
     if not ok then
-        error(err, 0)
+        error(f and (table.concat(f, "\n") .. "\n" .. tostring(err)) or err, 0)
     end
     if f then
         error(table.concat(f, "\n"), 0)

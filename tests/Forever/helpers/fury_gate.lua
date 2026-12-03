@@ -32,20 +32,22 @@ end
 function M.solo(level, floors)
     local label = "Fury L" .. level
     local r, line = pack_gate.solo(label, M.content(level), 20)
-    -- the bars: asserted in the default arm, recorded in a provider arm (providers spec §4.1)
-    ab.check(r.agreement >= floors.agreement, label, line)
-    ab.check(r.reactP90 <= floors.reactP90, label, line)
-    ab.check((r.per100U.cost or 0) <= floors.unmatched, label, line)
-    ab.check(r.dps >= floors.dps, label, line)
-    -- the Arms bars; measured (fix 21): never 0.047 L24 / 0.027 L60, idle A/B 0.530/0.537 and 0.502/0.518, Sunder
-    -- Armor up 0.94/0.96 and 0.93/0.95
-    ab.check(r.never <= 0.08, label, line)
-    ab.check(r.idleA <= r.idleB + 0.03, label, line)
-    for key, up in pairs(r.upB) do
-        if not arms_gate.REPORTED[key] then
-            ab.check((r.upA[key] or 0) >= up - 0.03, label, key .. ": " .. line)
+    ab.batch(function() -- every failing bar is reported (L2123)
+        -- the bars: asserted in the default arm, recorded in a provider arm (providers spec §4.1)
+        ab.check(r.agreement >= floors.agreement, label, line)
+        ab.check(r.reactP90 <= floors.reactP90, label, line)
+        ab.check((r.per100U.cost or 0) <= floors.unmatched, label, line)
+        ab.check(r.dps >= floors.dps, label, line)
+        -- the Arms bars; measured (fix 21): never 0.047 L24 / 0.027 L60, idle A/B 0.530/0.537 and 0.502/0.518, Sunder
+        -- Armor up 0.94/0.96 and 0.93/0.95
+        ab.check(r.never <= 0.08, label, line)
+        ab.check(r.idleA <= r.idleB + 0.03, label, line)
+        for key, up in pairs(r.upB) do
+            if not arms_gate.REPORTED[key] then
+                ab.check((r.upA[key] or 0) >= up - 0.03, label, key .. ": " .. line)
+            end
         end
-    end
+    end)
     assert.is_true(r.focus > 0, "no flagged line ran: " .. line)
     -- the loop client's Overpower answer stays alive: an always-no client presses none of them
     local overpower = r.pressedBy.overpower or 0
