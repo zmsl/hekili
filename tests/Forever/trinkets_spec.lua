@@ -110,6 +110,37 @@ describe("an on-use trinket", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- ITEMS-1 (L2159): the staff's buff (900 s) outlasts its cooldown (600 s): once cast, the staff is not offered again
+    -- in the 300 s the cooldown is back but the buff still runs; after the buff it is offered again.
+    it("is not offered while its own buff runs, though its cooldown is back", function()
+        local H, t = boot(nil, nil, nil, STAFF)
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.equal("headmasters_charge", first(H))
+        H.ctl.itemCooldown[STAFF] = { SECRET, SECRET }
+        H.ctl.now = t + 0.3
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", STAFF_SPELL)
+        for _, c in ipairs({ { 650, "frostbolt" }, { 880, "frostbolt" }, { 905, "headmasters_charge" } }) do
+            assert(headless.cycle(H, t + c[1]))
+            assert.are.equal(c[2], first(H), "at +" .. c[1])
+        end
+        assert.are.same({}, H.errors)
+    end)
+
+    -- ITEMS-1 (N6, stage 26 review): an item named only by a precombat line is not "scripted" (Scripts.lua counts
+    -- non-precombat lines), so the in-combat Use Items still offers it.
+    it("stays in the in-combat Use Items when only a precombat line names it", function()
+        local H, t = boot(nil, nil, "use_items", STAFF)
+        local pack = H.Hekili.DB.profile.packs[C.PACK]
+        local pre = H.Hekili:ParseActionList("actions+=/headmasters_charge,use_off_gcd=1")
+        pre[1].enabled = true
+        pack.lists.precombat = pre
+        H.Hekili:LoadScripts()
+        assert.is_nil(H.Hekili.Scripts.PackInfo[C.PACK].items.headmasters_charge)
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.equal("headmasters_charge", first(H))
+        assert.are.same({}, H.errors)
+    end)
+
     it("is not offered by its own line while not worn", function()
         local H, t = boot(ANALYZER, nil, "headmasters_charge,use_off_gcd=1")
         assert(headless.cycle(H, t + 0.2))
