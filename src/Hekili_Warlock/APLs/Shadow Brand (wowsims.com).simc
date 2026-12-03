@@ -7,6 +7,7 @@
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting assigned_curse (choice of curseOptions: elements, nocurse, recklessness, weakness), default elements in game and in the harness.
+# Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: default #4: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #8: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
@@ -24,14 +25,14 @@
 # Deviation: single_target_dot_logic #3: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Dropped (movement): default #3: unitIsMoving
 # Movement: default #3 reaches default: hellfire
-# Omitted: precombat #1: item 13937
 # Omitted: precombat #3: petAttack
 # Omitted: default #3: move
 # Omitted: multi_target_dot_logic #2: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #7: changeTarget Target: no main target in Hekili
 # Omitted: cooldowns #2: item 250937
 
-actions.precombat=shadow_bolt,if=action.shadow_bolt.time_since>action.shadow_bolt.travel_time
+actions.precombat=headmasters_charge,use_off_gcd=1
+actions.precombat+=/shadow_bolt,if=action.shadow_bolt.time_since>action.shadow_bolt.travel_time
 actions.precombat+=/corruption,if=!debuff.corruption.up
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health

@@ -55,8 +55,8 @@
 -- L40 0.2, L60 0.2 s; ready-time median 0.260 (22 real, never 5 -> 2), M.READY kept.
 -- Re-pin ab0f00e4fc -> a4bb3482df (RP-DRU, owner Q2 L2035): a new list of 29 lines (Hurricane at 3+ enemies, Starfire
 -- under Revelation and Wrath otherwise, Read Ley Line then two Wraths, the DoT refresh), the siml build (its `player`
--- table dropped), `hitCapped = false` (the log's Wrath miss at 52.10 s), Headmaster's Charge (13937) pre-pull through
--- use_items; the Major Spellblasting Potion (250937) omitted (a potion, ledger L2120). Dreamstate replaced Moonfury
+-- table dropped), `hitCapped = false` (the log's Wrath miss at 52.10 s), Headmaster's Charge (13937) pre-pull by its
+-- own key (lane gear-2); the Major Spellblasting Potion (250937) omitted (a potion, ledger L2120). Dreamstate replaced Moonfury
 -- in the tree; Starfire's cast follows Starlight Wrath (16814). The belief prices a heard Starfire at its own rank
 -- (`cast_id`: wowsims casts rank 6, 236.25 mana). Replay 0.918 (90/98), floor 0.91: 5 early Innervates (the
 -- Wildheart 5-piece's random mana procs 27782, the Demonic Rune's floor), two same-instant DoT fades, one hasted
@@ -69,9 +69,9 @@ return {
     talentTree = "druid",
     siml = "ui/specs/druid/balance/defaults.siml",
     executePhase = "execute_phase",
-    -- owner 2026-12-02 (L2035 Q2): the pre-pull Headmaster's Charge (13937, the build's staff: a worn on-use item) is
-    -- `use_items`. 250937 (Major Spellblasting Potion) is cast as `other.offensive_potion`, no item entry: nothing to map.
-    map = { ["item:13937"] = "use_items" },
+    -- Headmaster's Charge (13937, the build's worn staff) needs no map: Shared Items.lua registers it, so the pre-pull
+    -- line names it (lane gear-2; a pre-pull `use_items` offered the longest-cooldown trinket instead). 250937 (Major
+    -- Spellblasting Potion) is cast as `other.offensive_potion`, no item entry: nothing to map.
     -- spellIsHitCapped (Wrath): the build is not spell-hit capped against the level 63 target; the a4bb log's Wrath
     -- misses (52.10 s) show it
     hitCapped = false,

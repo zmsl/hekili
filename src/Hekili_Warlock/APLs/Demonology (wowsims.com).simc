@@ -32,7 +32,7 @@
 # Omitted: multi_target_dot_logic #7: changeTarget Target: no main target in Hekili
 # Omitted: cooldowns #2: item 250937
 
-actions.precombat=use_items,use_off_gcd=1
+actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time
 actions.precombat+=/immolate,if=!debuff.immolate.up
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health

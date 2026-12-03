@@ -780,6 +780,10 @@ function M.context(set, r, log, player, encounter, tank)
             end
         end
     end
+    -- a registered item the recipe keeps out (`omitItems`): no key, so its entries are omitted (lane gear-2)
+    for _, id in ipairs(r.omitItems or {}) do
+        c.itemKey[id] = nil
+    end
     local akeys = {}
     for key, a in pairs(set.auras) do
         if type(key) == "string" and type(a) == "table" and type(a.id) == "number" then

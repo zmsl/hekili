@@ -80,7 +80,7 @@ class.trinkets = {
     },
 }
 
--- The on-use trinkets, from the wowsims pin's db.json (ab0f00e4fc, the item's first itemEffect: buffId the use spell,
+-- The on-use trinkets (and one worn staff), from the wowsims pin's db.json (ab0f00e4fc, the item's first itemEffect: buffId the use spell,
 -- onUse cooldownMs, categoryId, categoryCooldownMs): { item, key, use spell, cooldown, category, category cooldown }.
 -- Each is an off-GCD ability on its item (Events.lua binds a worn one to trinket1/trinket2 and `use_items`), its use
 -- spell a `copy` so our cast of it is the ability's (the belief tracks it by that ID; the cast row resolves to it), on
@@ -97,6 +97,9 @@ local ON_USE = {
     { 274759, "everlook_pathcarver", 1295270, 300, 1141, 15 },
     { 13968, "eye_of_the_beast", 1287840, 300, 1141, 20 },
     { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 },
+    { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15 },
+    -- the worn staff (main hand, Events.lua binds main_hand): no category, so its use locks nothing (lane gear-2)
+    { 13937, "headmasters_charge", 18264, 600 },
 }
 
 local C_Item, issecretvalue = Hekili.Client.C_Item, Hekili.Client.issecretvalue
@@ -115,8 +118,10 @@ end
 
 local byCategory = {}
 for _, u in ipairs(ON_USE) do
-    byCategory[u[5]] = byCategory[u[5]] or {}
-    table.insert(byCategory[u[5]], u[2])
+    if u[5] then
+        byCategory[u[5]] = byCategory[u[5]] or {}
+        table.insert(byCategory[u[5]], u[2])
+    end
 end
 
 for _, u in ipairs(ON_USE) do
@@ -138,8 +143,8 @@ for _, u in ipairs(ON_USE) do
             return not issecretvalue(ok) and ok == true, "not usable"
         end,
 
-        handler = locker(key, byCategory[category], lock),
-        now = locker(key, byCategory[category], lock),
+        handler = category and locker(key, byCategory[category], lock),
+        now = category and locker(key, byCategory[category], lock),
     })
     class.trinkets[item] = { ability = key }
 end

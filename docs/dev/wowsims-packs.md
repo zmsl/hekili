@@ -240,6 +240,9 @@ Translation:
   (the translator errors when there is none). Only under an owner ruling against a wowsims pre-pull cast, named in the
   recipe comment: Retribution's "the pre-pull must not twist; one starter seal, Seal of the Crusader" (2026-10-21)
   drops its -3 s Seal of Command.
+- `omitItems` (`{ <item ID>, ... }`): a registered on-use item gets no key in this recipe, so every entry casting it
+  is omitted as an unregistered item is. Guardian keeps out the Adaptive Combat Assistant (272437) its defensive
+  trinket group casts: a defensive needs its own toggle key and threshold setting first (lane gear-2).
 
 The autocast context: rule 13 reads the spec's exported log (`tests/Forever/wowsims/<spec>.log`, its "Major cooldown
 used" lines), so `make wowsims-packs` needs the checked-in log; a re-export can move those lines.

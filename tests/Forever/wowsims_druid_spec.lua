@@ -1,5 +1,7 @@
 -- tests/Forever/wowsims_druid_spec.lua (wowsims packs plan, Task 7): the Druid wowsims.com packs against
 -- wowsims/forever's own fights (tests/Forever/wowsims/*.log, MIT) and at three levels.
+-- Lane gear-2: Balance's timing fixture gains the pre-pull Headmaster's Charge row (-3.99, scope): the staff is
+-- registered (Shared Items.lua) and the pack names it; every other row unchanged.
 local ws = require("Forever.helpers.wowsims")
 local W = require("Forever.helpers.druid_loop_world")
 local loop = require("Game.harness.loop")

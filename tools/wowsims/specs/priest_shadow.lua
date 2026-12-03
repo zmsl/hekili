@@ -21,7 +21,7 @@
 -- translator does not support spellExpectedDpet; owner question). Binding Heal (left the game) is out of the kit.
 -- Re-pin a4bb3482df (RP-SMALL): Mental Strength 2 (was 3), Silence 1 (15487, a Shadow talent), pool 5596 (was 4846), the
 -- log's pre-pull tick 2.706 (was 2.838) and its Dark Inspiration tick 2.881; the loop world follows (priest_world.lua
--- max 5596, mp5 part 27.06, talents). Headmaster's Charge 13937 (worn staff, cast at -3) is mapped to use_items.
+-- max 5596, mp5 part 27.06, talents). Headmaster's Charge 13937 (worn staff, cast at -3) is named by its key (gear-2).
 -- Worked (P8): Smite fills below Mind Flay (a talent: the L10 bracket idled 8.0 s on Mind Blast's cooldown); the world's
 -- Shadow character knows Smite (P9.4), silent at 60.
 -- Mind Flay's channelSpell.interruptIf (MF3: clip at its third tick) is its line's interrupt_if (translator rule 24,
@@ -44,7 +44,7 @@ return {
     name = "Shadow",
     talentTree = "priest",
     siml = "ui/specs/priest/dps/defaults.siml",
-    map = { ["item:272438"] = "use_items", ["item:13937"] = "use_items" }, -- Headmaster's Charge 13937 (the worn staff, cast in the pre-pull at -3; owner L2035; NOT in Shared Items.lua ON_USE yet, so use_items never offers it until GEAR-2 registers it), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    map = { ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast in the pre-pull at -3: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },
     -- before Mind Flay (a Shadow talent): Smite fills while Mind Blast and the DoTs wait; silent once Mind Flay is known,

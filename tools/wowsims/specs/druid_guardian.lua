@@ -77,6 +77,9 @@ return {
     },
     executePhase = "execute_phase",
     map = {},
+    -- the Adaptive Combat Assistant (272437, registered by lane gear-2) stays out of reactive_defensive_trinkets: a
+    -- defensive needs its own toggle key and threshold on Guardian's and Feral's pages (owner question, gear-2 report)
+    omitItems = { 272437 },
     -- Faerie Fire's armor and Demoralizing Roar's attack power are exclusive effects (wowsims
     -- sim/core/debuffs_generated_test.go:326 with Curse of Recklessness, :446 with Demoralizing Shout): rule 10
     exclusive = { [9907] = true, [9898] = true },

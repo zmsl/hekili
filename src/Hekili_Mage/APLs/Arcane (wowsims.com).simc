@@ -5,12 +5,14 @@
 # Setting ice_block_health (player health threshold, percent), default 15.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
+# Deviation: precombat #1: the pre-pull time uses the kit's unhasted GCD (1 s off the GCD, wowsims's floor); wowsims uses the hasted GCD.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #2: the pre-pull time uses the kit's unhasted GCD (1 s off the GCD, wowsims's floor); wowsims uses the hasted GCD.
 # Deviation: precombat #3: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
-# Omitted: precombat #1: item 13937
 
-actions.precombat=read_ley_line
+actions.precombat=headmasters_charge,use_off_gcd=1
+actions.precombat+=/read_ley_line
 actions.precombat+=/arcane_wrath
 actions=ice_block,if=health.known&health.pct<=settings.ice_block_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
