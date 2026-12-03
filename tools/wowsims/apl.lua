@@ -400,6 +400,12 @@
 --    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
 --    default list after rule 25's lines, by key; a pack whose default list casts it already keeps its own line. The
 --    toggle routes it to the Interrupts display (separate by default), never Primary's rotation.
+-- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983): a comparison of our pool's read (`rage.lo`,
+--    `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the number first flipped, an odd
+--    number of `not`s around it flipping the side) reads that pool's ceiling (`.hi`, `.pct_hi`) when M.CEILING names
+--    the pool: "surely at most N". "At least N" reads keep the floor, as do `=`/`!=`, a pool inside math, the press
+--    gates and costs (the engine's, not the APL's). Rule 22's fold follows: `(mana.hi<N&mana.pct_hi<P)`, its `not` on
+--    the floor.
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -997,6 +1003,9 @@ local function reads(c, x)
 end
 
 -- Rule 8's percent reads (0-100 in the engine, 0-1 in wowsims).
+-- Rule 29 (X3, owner D6 L1885): the pools whose "at most N" reads (`<`, `<=`, either side, a `not` flipping the side)
+-- read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`): "surely at most N"; "at least N" keeps the floor.
+M.CEILING = {}
 M.PERCENT = { currentManaPercent = true, currentHealthPercent = true }
 
 -- Rule 23: a read of a hidden value of ours -> the enablement term its line is guarded by (Facade.Known's conditions).
@@ -1660,6 +1669,19 @@ end
 -- A condition: its text, constant (when it folds) and nil condition, as wowsims builds it (sim/core
 -- apl_values_operators.go): a nil child of `and`/`or` is dropped and one whose every child is nil is nil; `not`,
 -- `cmp` and `math` of a nil are nil; a constant `false` in an `and` (`true` in an `or`) decides it.
+-- Rule 29: read `s`, one side of a comparison whose op (`op`, that side on the left) is "at most" under the `not`s
+-- around it (c.ttdNeg: their parity), as its pool's ceiling when M.CEILING names the pool. Only a side that is the
+-- read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps the floor; none of the pins' at-most
+-- reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade with a monotone-sign walk if one matters.
+local AT_MOST = { [false] = { OpLt = true, OpLe = true }, [true] = { OpGt = true, OpGe = true } }
+local function ceiling(c, s, op)
+    local pool = s and (s:match("^(%a+)%.lo$") or s:match("^(%a+)%.pct_lo$"))
+    if pool and M.CEILING[pool] and AT_MOST[c.ttdNeg == true][op] then
+        return (s:gsub("lo$", "hi"))
+    end
+    return s
+end
+
 local function bool(c, n)
     local k, v = next(n)
     if k == nil then
@@ -1818,8 +1840,10 @@ local function bool(c, n)
             local max = c.manaMax or unsupported("currentMana against a number (no log: the kit's pool unknown)")
             local o = M.OPS[under]
             local share = tonumber(n) and tostring(math.ceil(100 * tonumber(n) / max)) or ("%s*100/%d"):format(n, max)
-            return ("(mana.lo%s%s&mana.pct_lo%s%s)"):format(o, n, o, share), nil, u
+            local b = ceiling(c, "mana.lo", "OpLt") == "mana.hi" and "hi" or "lo" -- rule 29
+            return ("(mana.%s%s%s&mana.pct_%s%s%s)"):format(b, o, n, b, o, share), nil, u
         end
+        l, r = ceiling(c, l, v.op), ceiling(c, r, FLIP[v.op]) -- rule 29
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number
         if l == "health.pct" and tonumber(r) then

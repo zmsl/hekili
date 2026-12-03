@@ -41,6 +41,12 @@ return {
         forever = "Estimated while hidden",
         example = "mana.pct_lo<30",
     },
+    ["<resource>.pct_hi"] = {
+        type = "percent",
+        meaning = "`hi` as a share of `max`",
+        forever = "Estimated while hidden",
+        example = "mana.pct_hi<30",
+    },
     ["<resource>.deficit"] = {
         type = "number",
         meaning = "`max` minus `current`",

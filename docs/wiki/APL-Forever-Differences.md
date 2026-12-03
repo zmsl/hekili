@@ -13,7 +13,7 @@ The tables list the differences a priority author meets. The importer also rewri
 | Expression | SimulationCraft | Retail Hekili | Hekili Forever |
 |---|---|---|---|
 | `<resource>.current`, `.pct`, `.deficit` | The simulated amount | The amount the game reports | An estimate while the game hides the resource |
-| `<resource>.lo`, `.hi`, `.pct_lo` | Not available | Not available | The low and high ends of the estimate ([Resources](APL-Expression-Reference#resources)) |
+| `<resource>.lo`, `.hi`, `.pct_lo`, `.pct_hi` | Not available | Not available | The low and high ends of the estimate ([Resources](APL-Expression-Reference#resources)) |
 | `fight_remains` | From the simulated fight | Worked out from target health | The target's estimated time to die with one enemy; with several, the longest estimate among the target and up to four other enemies with a nameplate; 3600 seconds (unknown) while a counted enemy has none |
 | `fight_remains_known`, `target.ttd_known` | Not available | Not available | True only while `fight_remains` or `target.time_to_die` reads a real estimate. On a line checked for a target swap, `target.ttd_known` reads as `fight_remains_known` |
 | `target.time_to_die` | From the simulated fight | Worked out from target health | An estimate at any number of enemies; 3600 seconds while there is none. On a line checked for a target swap it reads as `fight_remains` does with several enemies |

@@ -105,6 +105,16 @@ describe("the APL threshold harvest", function()
             assert.are.same({}, rows("pet.energy.lo>=40"))
         end)
 
+        -- X3 (translator rule 29): an at-most read on the ceiling watches the same point as on the floor (the bar
+        -- deciding `x<=N` is "at least N+1" on either bound), so the point cap counts it once
+        it("the band's ceiling: <res>.hi is points, <res>.pct_hi is pct, at the floor's points", function()
+            assert.are.same(rows("rage.lo<=73"), rows("rage.hi<=73"))
+            assert.are.same({ { "rage", "points", 41 } }, rows("40>=rage.hi"))
+            assert.are.same({ { "mana", "points", 2600 } }, rows("mana.hi<2600"))
+            assert.are.same({ { "mana", "pct", 30 } }, rows("mana.pct_hi<30"))
+            assert.are.same({}, rows("pet.energy.hi<=40"))
+        end)
+
         it("pct: <res>.pct and .percent, the literal as written", function()
             assert.are.same({ { "mana", "pct", 35 } }, rows("mana.pct<35"))
             assert.are.same({ { "mana", "pct", 33.3 } }, rows("mana.percent>=33.3"))
