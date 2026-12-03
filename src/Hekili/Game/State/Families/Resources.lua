@@ -2023,9 +2023,14 @@ I.On(Obs.Usable, function(o, t, lag)
             local width = R.regH[r] * wa + R.spH[r] * wb + wk
             -- (L1828) no regen crossing, a rung (at least c: it never lowers a floor, and a jump opens the top): a yes
             -- opened the top since the short answer (a gain the belief has not booked came between them), the top plus
-            -- the most regen since is still under the cost (this answer is that jump), or a dearer yes at this
-            -- instant already proved more
-            if shortT[a] < R.jumpT[r] or jump(r, c, t) or (R.yesT[r] == t and R.yesC[r] > c) then
+            -- the most regen since is still under the cost (this answer is that jump), a chance gain came between them
+            -- (I.ResourceMayGain: its lift in the top hides the jump), or a dearer yes at this instant already proved more
+            if
+                shortT[a] < R.jumpT[r]
+                or shortT[a] <= R.mayT[r] + 1e-6 -- a short answer in the cast's own frame included (I.ResourceMayGain)
+                or jump(r, c, t)
+                or (R.yesT[r] == t and R.yesC[r] > c)
+            then
                 if ladder(r, c, true, t, lag) then
                     I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
                 end

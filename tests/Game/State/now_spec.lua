@@ -2171,6 +2171,21 @@ describe("now handlers", function()
                 drainAt(5.15, 0)
                 assert.are.same({ 0, 0, 5.99 }, rage(5.15))
             end)
+            -- a fact inside the hold (a short answer at 10: the truth [8, 9) avoided or [0, 1) landed without the proc)
+            -- already holds the pool without the lift: the avoid's undo then takes no top back (hi holds the share)
+            it("a finisher that may gain, a short answer inside the hold, then avoided: hi keeps the share", function()
+                local b = h.Class.abilities.spender_b
+                b.spendType, b.spend = "rage", 10
+                tight(mayGaining, 3)
+                castHeld(3)
+                ctl.usable[fs.SPENDER_B] = { false, true } -- short of 10: the top 10 - EPS, under the lifted 12.99
+                drainAt(5.1, 3)
+                ctl.usable[fs.SPENDER_B] = nil
+                drainAt(5.4, 3)
+                local p = rage(5.4)
+                assert.are.equal(1, I.avoidsRun)
+                assert.is_true(p[3] >= 8.99 and p[2] <= 8, ("lo %.2f hi %.2f, the truth [8, 9)"):format(p[2], p[3]))
+            end)
             it("a builder held: the same ceiling, then avoided (no rise) or landed (a late rise)", function()
                 tight(beginPoints, 2)
                 castHeld(2)
@@ -2845,6 +2860,23 @@ describe("now handlers", function()
             assert.is_true(p.hi > 90, ("hi %.3f"):format(p.hi)) -- the base top 47.15, lifted 50
             answer(2.1, false)
             assert.is_true(VS.Power(ENERGY, 2.1).hi < 40, ("hi %.3f"):format(VS.Power(ENERGY, 2.1).hi))
+        end)
+        -- the lifted top no longer shows a proc that came as a jump over it, so a yes since a short answer with a chance
+        -- gain between them is a rung (at least the cost), never a crossing pin at it: true regen 10, pinned at 40 at
+        -- 1.5; the probe spends 40 at 2.0 (45 -> 5), short at 2.05; spender_c (free) procs 50 at 2.5 (60); usable at
+        -- 2.6 (61): a pin at 40 (its top 40 + the regen since the short answer) would put the top under the truth
+        it("a yes after a short answer and a possible gain is a rung, not a pin at the cost", function()
+            boot(0, function()
+                mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
+            end)
+            answer(1.4, false)
+            answer(1.5, true)
+            castAt(fs.SPENDER_A, 2.0)
+            answer(2.05, false)
+            castAt(fs.SPENDER_C, 2.5)
+            answer(2.6, true)
+            local p = VS.Power(ENERGY, 2.6)
+            assert.is_true(p.hi >= 61 and p.lo <= 61, ("lo %.2f est %.2f hi %.2f, truth 61"):format(p.lo, p.est, p.hi))
         end)
         it("raises on an untracked resource, as the other verbs", function()
             boot(0, function()

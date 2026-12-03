@@ -158,7 +158,7 @@ local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- `refundNowOnAvoid`, 0 otherwise; with them est and lo before the `now` (nowE0, nowL0), the slot's pin time (nowPin),
 -- its rung lifts (nowLE/LL/LH, Resources.lua owe) and its spend serial (nowSp) at the cast. gainE/L/H what its `now`
 -- gained that slot (L1832: a finisher's Relentless Strikes energy, which only a landing gives), gainPin the slot's pin
--- time after the `now`; 0 otherwise. castE/L/Sp/Pin the slot after its spend. pt* its point fact and held/hC/hT its
+-- time after the `now` (gainTop, gainBand: its top fact and band stamps then); 0 otherwise. castE/L/Sp/Pin the slot after its spend. pt* its point fact and held/hC/hT its
 -- held avoid row (above); lift* the ceiling that row lifts (lift, below: its slot, 0 none, what hi took, and the
 -- slot's top fact, pin, band and raising-answer stamps then), low* the floor it lowers (its slot, what lo lost, the
 -- slot's spend serial then). Each field keeps its own lifetime: a cast resets only some, each is
@@ -188,6 +188,8 @@ local C = {
     gainL = 0,
     gainH = 0,
     gainPin = 0,
+    gainTop = 0,
+    gainBand = 0,
     castE = 0,
     castL = 0,
     castSp = 0,
@@ -1158,7 +1160,7 @@ local function run(o, t)
                 C.nowSp = R.spends[s]
             end
             C.gainE, C.gainL, C.gainH = de < 0 and -de or 0, dl < 0 and -dl or 0, dh < 0 and -dh or 0
-            C.gainPin = R.pinT[s]
+            C.gainPin, C.gainTop, C.gainBand = R.pinT[s], R.topT[s], R.bandAt[s]
         end
         flight = 0
         rawset(NAMES, "cast_start", 0)
@@ -1253,6 +1255,18 @@ end)
 local DEFLECT, EVADE, UNLANDED = I.HitKind.DEFLECT, I.HitKind.EVADE, I.UNLANDED
 -- Forgets the CDM verdict's refund memory of the cast of ability a at castT on every target record it wrote (L1029):
 -- refunded, avoided with no refund, or proven landed. Allocates nothing.
+-- (MAY-HI) What of the `now`'s gain of the top an avoid's undo takes back: all of it while no fact has set slot r's top
+-- since the `now` (a short answer or a pin: R.topT, R.pinT; a band: R.bandAt), no live band holds it and hi is under the
+-- max, as drop()'s rule; else none: that fact's top already holds the pool without the gain (a chance gain's whole
+-- lift, mayGain) and taking it off could pass under the truth, so hi stays (wide at most) until the next answer.
+local function topBack(r)
+    local R = I.res
+    if R.topT[r] ~= C.gainTop or R.pinT[r] ~= C.gainPin or R.bandAt[r] ~= C.gainBand or R.bandOn[r] then
+        return 0
+    end
+    return R.hi0[r] < R.max[r] and C.gainH or 0
+end
+
 local function forget(a, castT)
     for j = 1, I.auras.nAura do
         if vA[j] == a and vT[j] == castT then
@@ -1321,7 +1335,7 @@ local function undo(a, castT, c, rowT, t, late)
     -- the gain, and this takes it off again: est low by the gain until the next answer (rare: 100% Relentless, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
     if r > 0 and C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-        I.Unrefund(r, C.gainE, C.gainE, C.gainL, C.gainH, t, C.gainPin)
+        I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin)
         I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
     end
     local d = r > 0 and C.paid * A.refund[a] or 0
@@ -1557,7 +1571,7 @@ function I.VerdictRefund(j, ser, t)
         -- its `now`'s gain goes back out too (the undo's rule); a strike gives it back no more (est low, the safe side;
         -- shortcut: upgrade if a struck verdict on a gaining finisher shows in a trace)
         if C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-            I.Unrefund(r, C.gainE, C.gainE, C.gainL, C.gainH, t, C.gainPin)
+            I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin)
             I.res.castGain[r] = I.res.castGain[r] - C.gainE
             C.gainE, C.gainL, C.gainH = 0, 0, 0
         end
