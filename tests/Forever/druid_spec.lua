@@ -1780,6 +1780,33 @@ describe("Forever Druid in VirtualState's now context", function()
         near(1 + 65 + 28 + 1, power(3, 3.2))
     end)
 
+    -- FERAL-SPEND: the same Bite with 3 points read plain before it (the spend fact opens) and its own dodge row: the
+    -- points kept, the row is held through PT_AVOID (no refund yet), then undone with the share and the extra energy
+    it("holds a dodged Bite's refund while its points are unread, then gives back the same share and extra", function()
+        I.Sources.Direct(VS.Obs.CombatStart, 1.5)
+        I.SetTalentRank(I.talents.bySpell[17056], 5)
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        cast(768, 2)
+        ctl.power[4], ctl.powerMax[4], ctl.comboPoints.target = 3, 5, 3
+        ctl.now = 2.5
+        ctl.Tick(2.5)
+        VS.Drain(2.5) -- an in-combat plain read of 3 points before the cast's frame
+        assert.are.equal(3, VS.Power(4, 2.5).est)
+        ctl.now = 3
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 22568)
+        ctl.now = 3.004
+        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+        ctl.Tick(3.1)
+        VS.Drain(3.1)
+        near(1, power(3, 3.1)) -- inside the hold: nothing back yet
+        assert.are.equal(0, I.avoidsRun)
+        ctl.now = 3.4
+        ctl.Tick(3.4)
+        VS.Drain(3.4)
+        assert.are.equal(1, I.avoidsRun)
+        near(1 + 65 + 28 + 3, power(3, 3.4)) -- the 28 share, the 65 extra, 3 regen by 3.4 (the case above: 1 by 3.2)
+    end)
+
     -- re-pin e4ef929e54 (poised.go, EV-0035): an avoided cast spends Poised too; the refund is 80% of what it paid
     it("keeps Poised spent and refunds 80% of the discounted cost when the Claw it priced is dodged", function()
         local j = I.auras.bySpell[1328827]
