@@ -622,7 +622,7 @@ landing, no proc) while no fact has set the top since the cast (a short answer, 
 the held row's lift rule (`topBack` in `Families/Now.lua`, which guards a booked `gain`'s top the same way); after such a
 fact hi stays, wide at most, until the next answer. The held avoid row's lift nets it (no second lift). The lifted top
 hides a proc that would have shown as a jump over it, so the usability rungs keep it: a short answer read within
-`I.GAIN_SHOWS` of the cast that contradicts only the top (the estimate under the cost, the top at or over it) is no
+`I.GAIN_SHOWS` of the cast that contradicts only the top (the floor under the cost, the top at or over it) is no
 rung, as one read before a booked gain showed; and a yes after a short answer with the cast between them (its own frame
 included) is a rung, not a crossing pin at the cost. Without the window rule the
 next pin pair learned an unseen proc as regen (Assassination 10 to 11.5-13 a second, then a finisher shown ready while
