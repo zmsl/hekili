@@ -869,10 +869,10 @@ the library.
 its own cache of reach times. Press gates and costs read the floor, and so does every shipped priority line, on both
 sides: translator rule 29 (X3) reads the ceiling for an "at most N" comparison only of a pool `M.CEILING`
 (`tools/wowsims/apl.lua`) names, and it names none (ledger L2171); a custom line may read `.hi`/`.pct_hi` itself.
-`Engine/Sim/Scripts.lua` gives a
-bound's "at least" comparison its reach on that bound's stream (`timeToLo`, `timeToHi`) and leaves an "at most" one on
-the generic fallback, as an at-most read turns true only at a spend; a plain pool line's end (the comparison negated)
-reaches on the same stream. `Engine/Sim/AplThresholds.lua` watches the same band points for either bound.
+`Engine/Sim/Scripts.lua` gives a bound's "at least" comparison its reach on that bound's stream (`timeToLo`,
+`timeToHi`) and leaves an "at most" one on the generic fallback, as an at-most read turns true only at a spend; a plain
+pool line's end (the comparison negated) reaches on the same stream. `Engine/Sim/AplThresholds.lua` watches the same
+band points for either bound.
 
 **Player health.** The client hides the player's own health (`UnitHealth`/`UnitHealthMax("player")` secret in combat, owner L1461,
 and `UnitHealth` out of it too on live, L1710, as the headless fake client answers): `health.pct`,

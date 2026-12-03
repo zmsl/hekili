@@ -64,7 +64,7 @@
 - Shadow Priests: the starting guess for how fast your mana regenerates while casting, used until Hekili has measured your own, is a little higher (27.06 instead of 26.88 mana per second), matching wowsims.com's current Shadow build.
 
 ### Fixed
-- Dual-wielding Warriors without the LibHiddenValues library: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
+- Dual-wielding Warriors, mostly when the LibHiddenValues library is off or has no answer: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
 - Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
 - Custom and imported priorities: a Warrior or Rogue priority that names a Major Mana Potion (or another mana refill) no longer causes a Lua error while the item is in your bags (an error shipped in v0.12.1).
 - Custom and imported priorities: a `call_action_list` or `run_action_list` line whose condition is only a variable now shows its list's spell on time when that variable turns true as time passes (such as a buff's time left); it could show a moment late.
