@@ -1434,6 +1434,7 @@ do
         wipe( r.values )
         wipe( r.times_lo )
         wipe( r.values_lo )
+        wipe( r.times_hi )
         wipe( r.values_hi )
 
         -- Each slice carries the three streams (border batch 2): the estimate `v`, the floor `l` and the ceiling `h`,
@@ -3994,14 +3995,17 @@ function state:AddResourceMetaFunction( name, f )
     resource_meta_functions[ name ] = f
 end
 
--- The seconds until the pool reaches `amount`, on the estimate's stream, or on the floor's with `lo` (border batch 2:
--- the press gates' wait; each stream keeps its own cache of reach times, keyed by amount).
+-- The seconds until the pool reaches `amount`, on the estimate's stream, or on the floor's with `lo` true (border
+-- batch 2: the press gates' wait), or the ceiling's with `lo` "hi" (X3: an at-most read's end); each stream keeps its
+-- own cache of reach times, keyed by amount.
 function state:TimeToResource( t, amount, lo )
     -- Handle invalid or overflow cases.
     if not amount or amount > t.max then return 3600 end
     local field, times, current
-    -- a pool without a floor stream (health) has no times_lo: it answers on the estimate
-    if lo and t.times_lo then field, times, current = "l", t.times_lo, t.lo else field, times, current = "v", t.times, t.current end
+    -- a pool without a band's streams (health) has no times_lo/times_hi: it answers on the estimate
+    if lo == "hi" and t.times_hi then field, times, current = "h", t.times_hi, t.hi
+    elseif lo and t.times_lo then field, times, current = "l", t.times_lo, t.lo
+    else field, times, current = "v", t.times, t.current end
     if current >= amount then return 0 end
 
     local regen = t.regen
@@ -4139,6 +4143,9 @@ local mt_resource = {
 
         elseif k == "pct_lo" then
             return 100 * ( t.lo / t.max )
+
+        elseif k == "pct_hi" then
+            return 100 * ( t.hi / t.max )
 
         elseif k == "deficit" or k == "base_deficit" then
             return t.max - t.current
