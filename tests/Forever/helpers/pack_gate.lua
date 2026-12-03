@@ -627,13 +627,18 @@ M.FLICKER = {
     -- heldReady): heldReady 296 -> 324 (the a4bb list, then the world's pool 3349 and its regen); loOver 14 -> 30,
     -- all seed 10: two Rip presses (46.6, 154.2) the energy belief books at about 4 against
     -- the world's 30 (lo 26.3 over a truth 3 for 13 polls), the 4c world re-timing seed 10 into it; untraced below that
+    -- FERAL-SPEND (L2125; seeds 1-20 local LuaJIT, every field, base 815739a06 / fix 2adccee0a: flicker 0.10 / 0.12,
+    -- retracted 0 / 0, readyShort 0 / 0, heldReady 324 / 323, loOver 30 / 0): both Rips had LANDED in the world and were
+    -- paid a white swing's avoid row, the undo refunding 0.8 x 30 (traced: every poll after rip@46.60 / @153.80 WOUND);
+    -- Rip and Bite now declare their points' spend in `now`, so the spend fact proves the landing. loOver 30 -> 0 (row
+    -- removed; cause feral-spend@2adccee0a). Flicker +0.02 under the floor, one flip added (FLIP trace, base 6, fix 7): seed 2 t 78.0 rip ->
+    -- faerie_fire -> rip, a dodged Rip whose refund waits out the spend fact's 0.3 s hold (Subtlety's class, owner
+    -- question 3)
     ["Feral"] = {
-        loOver = 30,
         flicker = 0.13,
         retracted = 0,
         heldReady = 324,
         cause = {
-            loOver = "rp-dru@5efff2b80 + L2125", -- the a4bb world re-times seed 10 into a short-booked Rip (above)
             flicker = "L1832 + L1768",
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the a4bb list, then its world's pool
         },
@@ -1853,7 +1858,15 @@ M.ARM_FLOORS = {
         -- re-opens it (lane report 1c; base's hold hid it)
         -- lane R14 review round (aa1123e17, seeds 1-20): Feral reads 0.02 (one flip, seed 2 t 59.0: the point-fact undo
         -- class, as M.FLICKER's row); M.FLICKER's 0.13 would leave the arm loose, so its own row at the reading + 0.01
-        ["Feral"] = { flicker = 0.03, cause = { flicker = "L1832 + L1768" } },
+        -- FERAL-SPEND (L2125; seeds 1-20 local LuaJIT, base 815739a06 / fix 2adccee0a: flicker 0 / 0, retracted 0 / 0,
+        -- readyShort 0 / 0, heldReady 321 / 328, loOver 1 / 0): heldReady 324 (M.FLICKER's) -> 328, re-timed fights:
+        -- seeds 1, 11, 12 identical, the others move both ways (-4 .. +6), and no held tick falls inside the 0.4 s after
+        -- an avoided Rip or Bite (the hold itself holds nothing here)
+        ["Feral"] = {
+            flicker = 0.03,
+            heldReady = 328,
+            cause = { flicker = "L1832 + L1768", heldReady = "feral-spend@2adccee0a" },
+        },
         ["Balance"] = {
             flicker = 0.03,
             heldReady = 202,
@@ -1920,6 +1933,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Feral",
         "flicker",
         why = "lane R14 review round: bands reads 0, under M.FLICKER's 0.13, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Feral",
+        "heldReady",
+        why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 324; only the shipped arm's re-timed fights read over it",
     },
     {
         "shipped",
