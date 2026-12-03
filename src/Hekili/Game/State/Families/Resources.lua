@@ -319,6 +319,11 @@ local swE, swL, swT, swTop, swSp = { 0, 0 }, { 0, 0 }, { -1, -1 }, { math.huge, 
 -- a settled row): a swing-scale window closes only when the hand's last swing inside it is in (settled), or a landed step
 -- still on its way would be in the pins' gain only.
 local swPrev, swDone = { -1, -1 }, { -1, -1 }
+-- Per hand, the latest swing whose landed step reached the floor (a landed credit, a confirmation, or the earlier swing
+-- whose rung lift a credit paid for it: swingStep's `owedL`).
+local lowT = { -1, -1 }
+-- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
+local avT = { -1, -1 }
 
 -- Whether every swing of either hand at or before t (a window's end) has its outcome. Allocates nothing.
 local function settled(t)
@@ -1660,8 +1665,9 @@ end
 
 -- One swing step of slot r for `hand` at t: c = 1 a landed swing (the hand's value x scale, its floor and top by
 -- stepFactors), c = 3 its crit (the hand's `crit`, unscaled); none for a crit of a slot without one. `owed`: the step
--- first covers the slot's rung lift (R.liftE/L/H). Allocates nothing.
-local function swingStep(r, hand, c, t, owed, at)
+-- first covers the slot's rung lift (R.liftE/L/H); `owedL` (not `owed`): its estimate and floor steps do, its top keeps its
+-- whole step (the row may be an earlier swing's, Obs.Swing; L2166). Allocates nothing.
+local function swingStep(r, hand, c, t, owed, at, owedL)
     local v, s, fl, fh, w = 0, 1, 1, 1, 0
     if c == 1 then
         v, s, w = I.SwingValue(r, hand, at), R.scale[r], I.SwingWidth(r, hand, at)
@@ -1678,6 +1684,9 @@ local function swingStep(r, hand, c, t, owed, at)
             de, R.liftE[r] = net(de, R.liftE[r])
             dl, R.liftL[r] = net(dl, R.liftL[r])
             dh, R.liftH[r] = net(dh, R.liftH[r])
+        elseif owedL then
+            de, R.liftE[r] = net(de, R.liftE[r])
+            dl, R.liftL[r] = net(dl, R.liftL[r])
         end
         if c == 1 then
             booked(r, v, at)
@@ -2235,6 +2244,9 @@ I.On(Obs.SwingSettled, function(o)
     if (h == 1 or h == 2) and o.b > swDone[h] then
         swDone[h] = o.b
     end
+    if (h == 1 or h == 2) and o.c ~= I.HitKind.WOUND and o.c ~= -1 and o.b > avT[h] then
+        avT[h] = o.b
+    end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then
         if o.c == I.HitKind.WOUND then
             smpLand[h] = true
@@ -2400,6 +2412,7 @@ I.On(Obs.Swing, function(o, t)
                         dl, R.liftL[r] = net(dl, R.liftL[r])
                     end
                     apply(r, "confirmed", de, dl, dh > 0 and dh or 0)
+                    lowT[hand] = o.t > lowT[hand] and o.t or lowT[hand]
                     booked(r, v * (1 - recAsm[k]) * keep, o.t)
                     local h = hitRate[hand] + HIT_ALPHA
                     h = h < 1 and h or 1
@@ -2430,17 +2443,37 @@ I.On(Obs.Swing, function(o, t)
     for r = 1, R.n do
         if R.swing[r] == hand or (hand == 2 and R.swing[r] == 1 and R.swingOff[r] ~= 0) then
             local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
-            local owes = false
+            local owes, owesL = false, false
             if c == 1 then -- the swing's own time (o.t), not the fold's
-                owes = o.t <= R.liftT[r] and t - R.liftT[r] <= I.LIFT_WINDOW
-                R.liftRec[r] = owes and o.b or 0
+                local lifted = t - R.liftT[r] <= I.LIFT_WINDOW
+                owes = o.t <= R.liftT[r] and lifted
+                -- the row may be the hand's swing before this one (its row up to a landing lag late, so a fast off
+                -- hand's rows cross its swings: Rows.lua stages it at the next swing), when that one has no landed
+                -- step yet, was not settled as avoided, and a rung after it lifted the slot: the floor and the
+                -- estimate then hold its rage, so their steps cover the lift first; the top keeps its step (the row
+                -- may be this swing's: L2166)
+                local prev = -1
+                for j = (hand - 1) * SWN + 1, hand * SWN do
+                    if snT[j] < o.t - 1e-6 and snT[j] > prev then
+                        prev = snT[j]
+                    end
+                end
+                owesL = not owes
+                    and lifted
+                    and prev > lowT[hand] + 1e-6
+                    and prev <= R.liftT[r]
+                    and t - prev <= I.LIFT_WINDOW
+                    and abs(prev - avT[hand]) > 1e-6
+                R.liftRec[r] = owes and o.b or (owesL and -o.b or 0)
+                lowT[hand] = owesL and prev or (o.t > lowT[hand] and o.t or lowT[hand])
             else
                 owes = R.liftRec[r] == o.b -- its crit pays the rest of what its landed step owed
+                owesL = not owes and R.liftRec[r] == -o.b
             end
             local pE, pL, pH = R.liftE[r], R.liftL[r], R.liftH[r]
             -- a swing stamped in the emptying cast's own frame is dropped whatever the real order was (the safe side)
             if at > R.emptyT[r] then -- else a cast since spent this swing's rage with the whole pool
-                swingStep(r, hand, c, t, owes, at)
+                swingStep(r, hand, c, t, owes, at, owesL)
             end
             ownCover(r, hand, at, pE, pL, pH)
             if k > 0 and c == 1 then
