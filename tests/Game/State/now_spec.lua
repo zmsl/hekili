@@ -2014,6 +2014,113 @@ describe("now handlers", function()
                 castRead(nil, 3)
                 assert.are.same({ 20, 0, 0 }, landedState())
             end)
+            -- (SPEND-HI, L2127, owner belief-range-is-a-range) While the fact holds the cast's own avoid row, the
+            -- outcome is unknown: hi carries the refund an avoid would give (the share, 8), lo and est stay (the refund
+            -- is no fact yet). The decision collapses it: avoided, est and lo take it; landed, hi drops back.
+            local function rage(t)
+                local p = VS.Power(fs.RAGE, t)
+                local function c(v) -- to the hundredth: the probe's top is 11 - EPS
+                    return math.floor(v * 100 + 0.5) / 100
+                end
+                return { c(p.est), c(p.lo), c(p.hi) }
+            end
+            -- the cast at 5 with the points `after`, its dodge row 4 ms on, and the drain inside the hold
+            local function castHeld(after)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.comboPoints.target = after
+                ctl.now = 5.004
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                ctl.Tick(5.01)
+                VS.Drain(5.02)
+            end
+            local function drainAt(t, points)
+                ctl.comboPoints.target = points
+                ctl.now = t
+                ctl.Tick(t)
+                VS.Drain(t)
+            end
+            -- `boot` (beginSpend / beginPoints) with a probe at 11 rage short before the cast: rage in [10, 11), so after
+            -- the cast's 10 the top (1) is under an avoid's truth (8)
+            local function tight(boot, n)
+                local probe = h.Class.abilities.spender_a
+                probe.spendType, probe.spend = "rage", 11
+                boot(n)
+                ctl.usable[fs.SPENDER_A] = { false, true }
+                drainAt(4.7, n)
+                ctl.usable[fs.SPENDER_A] = nil
+            end
+            it("a finisher held: hi holds the possible refund, est and lo do not; avoided: they take it", function()
+                tight(beginSpend, 3)
+                castHeld(3)
+                assert.are.same({ 0, 0, 8.99 }, rage(5.02))
+                drainAt(5.4, 3)
+                assert.are.same({ 8, 8, 8.99 }, rage(5.4))
+                assert.are.equal(1, I.avoidsRun)
+            end)
+            it("a finisher held, then its points fall late inside the hold: landed, hi back, no lift left", function()
+                tight(beginSpend, 3)
+                castHeld(3)
+                assert.are.same({ 0, 0, 8.99 }, rage(5.02))
+                drainAt(5.15, 0) -- the capture's late Bite fall (0.134 s)
+                assert.are.same({ 0, 0, 0.99 }, rage(5.15))
+                drainAt(5.4, 0)
+                assert.are.same({ 0, 0, 0.99 }, rage(5.4))
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
+            it("a finisher whose fall comes with its row: landed in that drain, no lift", function()
+                tight(beginSpend, 3)
+                castHeld(0)
+                assert.are.same({ 0, 0, 0.99 }, rage(5.02))
+            end)
+            it("a builder held: the same ceiling, then avoided (no rise) or landed (a late rise)", function()
+                tight(beginPoints, 2)
+                castHeld(2)
+                assert.are.same({ 0, 0, 8.99 }, rage(5.02))
+                drainAt(5.4, 2)
+                assert.are.same({ 8, 8, 8.99 }, rage(5.4))
+            end)
+            it("a builder held, then its point late: landed, hi back", function()
+                tight(beginPoints, 2)
+                castHeld(2)
+                drainAt(5.12, 3)
+                assert.are.same({ 0, 0, 0.99 }, rage(5.12))
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
+            it("a fact under the top inside the hold (a short answer) keeps its top at the landing", function()
+                local b = h.Class.abilities.spender_b
+                b.spendType, b.spend = "rage", 5
+                tight(beginSpend, 3)
+                castHeld(3)
+                ctl.usable[fs.SPENDER_B] = { false, true } -- short of 5: the top 5 - EPS, under the lifted 9
+                drainAt(5.1, 3)
+                ctl.usable[fs.SPENDER_B] = nil
+                local held = rage(5.1)
+                drainAt(5.15, 0)
+                local p = rage(5.15)
+                assert.is_true(held[3] < 5, ("held hi %.3f"):format(held[3]))
+                assert.are.same({ 0, 0, held[3] }, p) -- not the lift taken off a top a fact set since
+            end)
+            it("allocates nothing across 1000 held finishers, avoided and landed in turn", function()
+                beginSpend(3)
+                function h:ForceUpdate() end
+                cleu:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+                local t, k = 50, 0
+                local bytes = alloc.bytes(function()
+                    t, k = t + 1, k + 1
+                    ctl.comboPoints.target = 3
+                    ctl.now = t
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = t + 0.004
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    ctl.Tick(t + 0.01)
+                    VS.Drain(t + 0.02)
+                    drainAt(t + 0.15, k % 2 == 0 and 0 or 3)
+                    drainAt(t + 0.4, k % 2 == 0 and 0 or 3)
+                end, 1000)
+                assert.are.equal(0, bytes)
+                assert.is_true(I.avoidsRun >= 400)
+            end)
         end)
 
         -- (L1832, owner 2026-11-25 "guard every refund") No regen measurement while a refund on the slot is unsettled:

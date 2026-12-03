@@ -2424,7 +2424,54 @@ describe("Forever Druid finishers' spend fact (FERAL-SPEND)", function()
         it(key .. ": no row and the points kept: silent, the cast stays landed", function()
             assert.are.same({ 0, 0 }, { finisher(id, nil, 3) })
         end)
+        -- (FERAL-SPEND review M3) the captures' late Bite: the points fall 0.134 s after the success, inside the hold
+        it(key .. ": a dodge row, the points kept at the first read and fallen at the next: landed", function()
+            t = t + 1
+            H.ctl.now = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(id))
+            H.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+            assert.is_true(headless.cycle(H, t + 0.05)) -- 3 points still
+            H.ctl.power[POINTS], H.ctl.comboPoints.target = 0, 0
+            H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+            assert.is_true(headless.cycle(H, t + 0.15))
+            assert.is_true(headless.cycle(H, t + 0.5))
+            assert.are.same({}, H.errors)
+            assert.are.equal(0, I.avoidsRun)
+        end)
     end
+
+    -- SPEND-HI (L2127, owner belief-range-is-a-range): energy secret in combat as live, so only the belief's range
+    -- holds it. Rip (30) at 100: a dodge with the points kept is refunded 24 at its success, so at +0.1 s the truth is
+    -- 70 + 24 + 1 regen = 95; the hold must keep it under hi, never under lo. Landed (points fallen), hi is as with no
+    -- row at all.
+    local SECRET = require("Game.State.helpers.fake_api").SECRET
+    local function ripHeld(act, after)
+        H.ctl.power[ENERGY] = SECRET
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(1079))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        return VS.Power(ENERGY, t + 0.1)
+    end
+    it("rip dodged, points kept: during the hold hi holds the refunded truth, lo stays under it", function()
+        local p = ripHeld("DODGE", 3)
+        assert.are.equal(0, I.avoidsRun)
+        assert.is_true(
+            p.hi >= 95 - 1e-6 and p.lo <= 95,
+            ("lo %.2f est %.2f hi %.2f, truth 95"):format(p.lo, p.est, p.hi)
+        )
+        assert.is_true(math.abs(p.est - 71) < 0.2, ("est %.2f: no refund yet"):format(p.est))
+    end)
+    it("rip dodged in its frame but its points fallen: landed, hi as with no row (no lift left)", function()
+        local p = ripHeld("DODGE", 0)
+        assert.is_true(p.hi < 72 and p.lo <= 71, ("lo %.2f hi %.2f, truth 71"):format(p.lo, p.hi))
+    end)
 end)
 
 -- The harness worlds' shift entry rules come from the class file's swap_form (tests/Forever/helpers/druid_world.lua):
