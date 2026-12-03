@@ -198,6 +198,41 @@ local LINES = {
         label = ", Paladin",
         shield = 642, -- (owner 2026-11-24, L1808) it waits while Divine Shield is up, as Lay on Hands does
     },
+    -- x4-racials: a non-tank Dwarf's Stoneform and Orc's Shatter Curse, every pack of a class that can be that race
+    -- (Arms has no autocast entry; Frost's carries an offensive condition the line must not take)
+    {
+        ww,
+        "Arms (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+    },
+    {
+        ww,
+        "Arms (wowsims.com)",
+        "shatter_curse",
+        "shatter_curse_health",
+        spell = 1299026,
+        race = "Orc",
+    },
+    {
+        require("Forever.helpers.mage_world").Frost,
+        "Frost (wowsims.com)",
+        "shatter_curse",
+        "shatter_curse_health",
+        spell = 1299026,
+        race = "Orc",
+    },
+    {
+        require("Forever.helpers.paladin_world").Retribution,
+        "Retribution (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+        shield = 642, -- as Protection's: it waits while Divine Shield is up
+    },
     { -- owner: "Desperate Prayer is exclusive to dwarf priests"
         require("Forever.helpers.priest_world").Shadow,
         "Shadow (wowsims.com)",
