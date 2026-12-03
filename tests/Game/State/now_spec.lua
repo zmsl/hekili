@@ -2179,7 +2179,22 @@ describe("now handlers", function()
                 tight(mayGaining, 3)
                 castHeld(3)
                 ctl.usable[fs.SPENDER_B] = { false, true } -- short of 10: the top 10 - EPS, under the lifted 12.99
-                drainAt(5.1, 3)
+                drainAt(5.11, 3) -- past I.GAIN_SHOWS: a fact, not a read before the proc showed
+                ctl.usable[fs.SPENDER_B] = nil
+                drainAt(5.4, 3)
+                local p = rage(5.4)
+                assert.are.equal(1, I.avoidsRun)
+                assert.is_true(p[3] >= 8.99 and p[2] <= 8, ("lo %.2f hi %.2f, the truth [8, 9)"):format(p[2], p[3]))
+            end)
+            -- the same guard on a certain gain's top (`gain`, booked): a short answer at 10 past I.GAIN_SHOWS (the gain
+            -- did not come: the truth [8, 9) avoided) already holds the pool without it; the undo takes no top back
+            it("a finisher that gains, a short answer inside the hold, then avoided: hi keeps the share", function()
+                local b = h.Class.abilities.spender_b
+                b.spendType, b.spend = "rage", 10
+                tight(gaining, 3)
+                castHeld(3)
+                ctl.usable[fs.SPENDER_B] = { false, true } -- short of 10: the top 10 - EPS, under the booked 12.99
+                drainAt(5.11, 3)
                 ctl.usable[fs.SPENDER_B] = nil
                 drainAt(5.4, 3)
                 local p = rage(5.4)
@@ -2877,6 +2892,45 @@ describe("now handlers", function()
             answer(2.6, true)
             local p = VS.Power(ENERGY, 2.6)
             assert.is_true(p.hi >= 61 and p.lo <= 61, ("lo %.2f est %.2f hi %.2f, truth 61"):format(p.lo, p.est, p.hi))
+        end)
+        -- (MAY-HI review, Important 1) the same, but a short answer after the cast and before its proc shows (inside
+        -- I.GAIN_SHOWS) cuts the lifted top under the cost; the yes after it must still hold the proc
+        it(
+            "a short answer after the chance-gain cast but before its proc shows, then a yes: hi holds the proc",
+            function()
+                boot(0, function()
+                    mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
+                end)
+                answer(1.4, false)
+                answer(1.5, true) -- pinned at 40
+                castAt(fs.SPENDER_A, 2.0) -- 45 -> 5
+                answer(2.05, false)
+                castAt(fs.SPENDER_C, 2.5) -- 10, may gain 50
+                answer(2.55, false) -- truth 10.5: the proc not shown yet (inside I.GAIN_SHOWS)
+                answer(2.65, true) -- the proc shown: truth 61.5
+                local p = VS.Power(ENERGY, 2.65)
+                assert.is_true(p.hi >= 61.5 and p.lo <= 61.5, ("lo %.2f hi %.2f, truth 61.5"):format(p.lo, p.hi))
+            end
+        )
+        -- the same with no proc: the short answer inside I.GAIN_SHOWS keeps the lifted top, the next one past it cuts the
+        -- top again, and the regen's crossing at 5.5 (truth 40) is a pin, its top no longer lifted
+        it("with no proc, a short answer past I.GAIN_SHOWS cuts the top and the regen yes pins", function()
+            boot(0, function()
+                mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
+            end)
+            answer(1.4, false)
+            answer(1.5, true)
+            castAt(fs.SPENDER_A, 2.0)
+            answer(2.05, false)
+            castAt(fs.SPENDER_C, 2.5)
+            answer(2.55, false)
+            assert.is_true(VS.Power(ENERGY, 2.55).hi >= 60, ("hi %.2f"):format(VS.Power(ENERGY, 2.55).hi))
+            answer(2.7, false) -- truth 12
+            assert.is_true(VS.Power(ENERGY, 2.7).hi < 40, ("hi %.2f"):format(VS.Power(ENERGY, 2.7).hi))
+            answer(5.4, false)
+            answer(5.5, true) -- truth 40
+            local p = VS.Power(ENERGY, 5.5)
+            assert.is_true(p.lo <= 40 and p.hi >= 40 and p.hi < 45, ("lo %.2f hi %.2f, truth 40"):format(p.lo, p.hi))
         end)
         it("raises on an untracked resource, as the other verbs", function()
             boot(0, function()

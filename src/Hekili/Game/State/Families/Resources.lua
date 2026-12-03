@@ -1927,6 +1927,15 @@ I.On(Obs.Usable, function(o, t, lag)
             now = NOT -- read before our gain showed (I.GAIN_SHOWS): no rung; a later answer still counts
         end
     end
+    if now == SHORT and r ~= 0 and o.t >= R.mayT[r] and o.t - R.mayT[r] < I.GAIN_SHOWS then
+        local c = I.CostOf(a)
+        if R.est0[r] < c and R.hi0[r] >= c then
+            -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, the answer contradicts
+            -- only the top, which holds it; cutting the top, and the crossing pin a yes after would make, loses the gain
+            -- if it came (any order of cast, answer and showing: lo <= truth <= hi)
+            now = NOT
+        end
+    end
     -- a short answer read before the regen's crossing of the cost could show (I.GAIN_SHOWS) still caps, but leaves the
     -- modelled floor: a pin a tick of regen contradicts is no proof the rest assumption was wrong (remeasure)
     keepFloor, edgeFloor = false, false
