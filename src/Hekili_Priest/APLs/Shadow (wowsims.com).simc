@@ -6,6 +6,8 @@
 # Setting power_word_shield_health (player health threshold, percent), default 50.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting stoneform_health (player health threshold, percent), default 50.
+# Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Omitted: default #6: autocastOtherCooldowns: unmapped item 250937
 # Omitted: default #11: hidden
 # Omitted: default #12: spellExpectedDpet
@@ -16,6 +18,7 @@ actions.precombat+=/shadowguard,if=!buff.shadowguard.up&action.shadowguard.known
 actions.precombat+=/mind_blast
 actions=power_word_shield,if=health.known&health.pct<=settings.power_word_shield_health
 actions+=/desperate_prayer,if=health.known&health.pct<=settings.desperate_prayer_health
+actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/silence,if=target.casting

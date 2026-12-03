@@ -10,7 +10,11 @@
 # Setting deterrence_health (player health threshold, percent), default 35.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting shatter_curse_health (player health threshold, percent), default 50.
+# Setting stoneform_health (player health threshold, percent), default 50.
 # Deviation: precombat #5: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
+# Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
+# Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
 # Omitted: precombat #4: move
 # Omitted: default #1: autocastOtherCooldowns: unmapped item 250943
 # Omitted: default #1: autocastOtherCooldowns: unmapped item 18588
@@ -34,6 +38,8 @@ actions.precombat+=/sniper_shot,if=settings.use_sniper_shot
 actions=call_pet,if=!pet_out&!pet.dead&!talent.lone_wolf.enabled
 actions+=/revive_pet,if=pet.dead
 actions+=/deterrence,use_off_gcd=1,if=health.known&health.pct<=settings.deterrence_health
+actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
+actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/elunes_light,use_off_gcd=1,if=time>=5
