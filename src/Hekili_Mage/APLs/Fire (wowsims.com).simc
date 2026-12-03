@@ -13,7 +13,7 @@
 actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/pyroblast
 actions=ice_block,if=health.known&health.pct<=settings.ice_block_health
-actions+=/ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&!buff.ice_barrier.up
+actions+=/ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up)
 actions+=/mana_shield,if=health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health

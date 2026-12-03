@@ -58,7 +58,7 @@ return {
         { first = true, line = "divine_shield,if=health.known&health.pct<=settings.divine_shield_health" },
         {
             first = true,
-            line = "divine_protection,if=health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known&!buff.divine_shield.up",
+            line = "divine_protection,if=health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known",
         },
         {
             first = true,

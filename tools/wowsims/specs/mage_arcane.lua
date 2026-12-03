@@ -103,7 +103,7 @@ return {
         { first = true, line = "ice_block,if=health.known&health.pct<=settings.ice_block_health" },
         {
             first = true,
-            line = "ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&!buff.ice_barrier.up",
+            line = "ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up)",
         },
         {
             first = true,
