@@ -692,8 +692,13 @@ describe("Forever Rogue priorities", function()
         local w = ld.load(nil, FILE, "ROGUE")
         -- the shared kit's (Hekili_Shared: an item and the races' racials), not the class file's
         local shared = { -- x4-racials: Stoneform and Shatter Curse in every pack
-            thistle_tea = true, blood_fury = true, eureka = true, elunes_light = true, berserking = true,
-            stoneform = true, shatter_curse = true,
+            thistle_tea = true,
+            blood_fury = true,
+            eureka = true,
+            elunes_light = true,
+            berserking = true,
+            stoneform = true,
+            shatter_curse = true,
         }
         local kinds =
             { buff = w.auras, debuff = w.auras, talent = w.talents, settings = w.settings, action = w.abilities }
