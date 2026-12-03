@@ -537,6 +537,9 @@ end
 -- at 0.05 and 2.16), the off hand 1.13 s (Tag 15 white swings at 0.75 and 1.88: the Flurry Axe, base 1.5 s); damage
 -- UNMEASURED. Mortal Strike is an Arms talent, so the Fury character does not know it.
 local FURY_SPEED = { 2.1, 1.13 }
+-- A swing's rage is priced by the weapon's BASE speed, not by the Flurry period it lands at: the log's first crits pay
+-- 19.376 (Tag 14: 3.46 x 2 x 2.8) and 7.785 (Tag 15: 1.73 x 1.5 x 2 x 1.5).
+local FURY_PRICE = { 2.8, 1.5 }
 M.charges = 0 -- Reckless Swings' charges left (its effect sets them)
 local DUAL_WIELD_SPEC = 23584
 --- Reckless Swings' charge on a white hit: 5 rage while a charge is left (one spent), else 0.
@@ -576,7 +579,7 @@ M.Fury = setmetatable({
     gain = function(_, hand, _, flag, character)
         local rate = hand == 1 and 3.46 or 1.73 * (1 + 0.1 * (character.talents[DUAL_WIELD_SPEC] or 0))
         local paid = M.recklessCharge()
-        return rate * FURY_SPEED[hand] * (flag == "CRITICAL" and 2 or 1)
+        return rate * FURY_PRICE[hand] * (flag == "CRITICAL" and 2 or 1)
             + paid
             + wrath(character.talents[UNBRIDLED_WRATH])
     end,

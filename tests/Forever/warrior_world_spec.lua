@@ -103,15 +103,15 @@ describe(
                 -- and a landed white swing its roll: 3.46 x 2.1 main hand, + 1 on a proc
                 local c = C.character()
                 procs = { true, false }
-                assert.is_near(3.46 * 2.1 + 1, C.gain(1, 1, 100, "", c), 1e-9)
-                assert.is_near(3.46 * 2.1, C.gain(1, 1, 100, "", c), 1e-9)
+                assert.is_near(3.46 * 2.8 + 1, C.gain(1, 1, 100, "", c), 1e-9)
+                assert.is_near(3.46 * 2.8, C.gain(1, 1, 100, "", c), 1e-9)
                 -- a two-hander's swing (the Arms world) 1 rage a proc too (owner L1419, wowsims ab0f EnergizeEffect 10 tenths)
                 procs = { true }
                 assert.is_near(4.5 * 3.6 + 1, ww.gain(1, 1, 100, "", c), 1e-9)
                 -- no rank, no draw (the Arms build; kill_rows' rage hook passes no character)
                 asked = {}
                 assert.is_near(4.5 * 3.6, ww.gain(1, 1, 100, "", nil), 1e-9)
-                assert.is_near(3.46 * 2.1, C.gain(1, 1, 100, "", { talents = {} }), 1e-9)
+                assert.is_near(3.46 * 2.8, C.gain(1, 1, 100, "", { talents = {} }), 1e-9)
                 assert.are.same({}, asked)
                 ww.wrng = nil
             end
@@ -167,7 +167,7 @@ describe(
             ww.WORLD.script(A)
             local c, n, procs = C.character(), 20000, 0
             for _ = 1, n do
-                local d = C.gain(1, 1, 100, "", c) - 3.46 * 2.1
+                local d = C.gain(1, 1, 100, "", c) - 3.46 * 2.8
                 assert.is_true(math.abs(d) < 1e-9 or math.abs(d - 1) < 1e-9, tostring(d)) -- 0 or 1, never a share
                 procs = procs + d
             end

@@ -106,8 +106,8 @@ describe("the Fury world's off hand", function()
                 return true
             end,
         }
-        assert.is_near(1.73 * 1.13 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
-        assert.is_near(1.73 * 1.5 * 1.13 + 1, offHand(60), 1e-9)
+        assert.is_near(1.73 * 1.5 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
+        assert.is_near(1.73 * 1.5 * 1.5 + 1, offHand(60), 1e-9)
         ww.wrng = nil
     end)
 end)
@@ -131,5 +131,23 @@ describe("the Fury world's weapons", function()
         assert.is_near(mh[2] - mh[1], w[1][3], 0.02)
         assert.is_near(oh[2] - oh[1], w[2][3], 0.02)
         assert.are.same({ w[1][3], w[2][3] }, fury.character().speed)
+    end)
+end)
+
+-- FURY-WEAPONS fix round 1: a swing pays rage by the weapon's BASE speed (main hand 2.8 s, off hand 1.5 s), not by the
+-- Flurry period it lands at: the a4bb log's first crits, Tag 14 "Gained 19.376 rage" and Tag 15 "Gained 7.785 rage".
+describe("the Fury world's swing rage", function()
+    it("pays the log's crit amounts", function()
+        local ww = require("Forever.helpers.warrior_world")
+        local gate = require("Forever.helpers.fury_gate")
+        local C = gate.content(60)
+        ww.wrng = {
+            chance = function()
+                return false
+            end,
+        }
+        assert.is_near(19.376, C.gain(1, 1, 0, "CRITICAL", C.character()), 0.001)
+        assert.is_near(7.785, C.gain(1, 2, 0, "CRITICAL", C.character()), 0.001)
+        ww.wrng = nil
     end)
 end)
