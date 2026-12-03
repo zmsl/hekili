@@ -1338,10 +1338,17 @@ M.FLICKER = {
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 134,
+        heldReady = 126,
         readyShort = 0,
-        cause = { heldReady = "rp-sha@8cef245ee" },
+        cause = { heldReady = "world-1@381c0ebdc" },
     },
+    -- world-1 (L2144; Mac runs on 339cac5c2: default LJ 47131957388, shipped 47132451242, bands 47132945089, PUC
+    -- 47133451711; stage 27 47097695842 / 47105947698 / 47112586494 / 47117215004): the world carries Call of Flame 3/3, Flame
+    -- Shock 21 s (was 12). Every arm reads heldReady 126, so the arm rows (145) are dropped. Moved: agreement .893 -> .971
+    -- (default) / .964 (shipped, bands), never-react .037 -> .005, dps A/B .966 -> .990, flame_shock -> stormstrike 1909 ->
+    -- 453 ticks, flame_shock uptime .44 -> .65, waits 2.48 -> 0.95 a minute (oracle 0.00); at cost lo-truth max 6.8 -> 115.4
+    -- (default only; the same class as the 631 -> 637 polls with lo 50 to 650 over truth in both worlds, seeds 1-20 trace,
+    -- loOver 0 in every fight: not a world effect, untraced to the crossing)
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
     -- flicker 0.1 -> 0.03 (S, steady icons on by default; the measured worst + 0.01: the line rounds to two decimals); heldReady 100 -> 109 (cost crossings, lo < cost <= truth, on fights D2 re-times; C1 shows a crossing one update later)
@@ -1695,7 +1702,6 @@ M.ARM_FLOORS = {
         -- first Flame Shock / Magma Totem / Stormstrike decision of each fight (t 21.8 to 88.6) and the held count moves per
         -- seed: +21 in seeds 6-11, 14, 17 (6-9 +1 +2 +4 +6), -10 in seeds 1, 4, 15, 16, 19, 20: 134 + 11 = 145, the sum of the
         -- re-timings at the same cost crossing, no single tick
-        ["Enhancement"] = { heldReady = 145, cause = { heldReady = "untraced" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1826,7 +1832,6 @@ M.ARM_FLOORS = {
         -- Enhancement (RP-SHA, seeds 1-20 local shipped run): heldReady 145 against the default 134, flicker 0, agreement
         -- .893 as the default: the same mana-crossing waits on the a4bb world (see the default row), the viewer's facts
         -- re-time the fights; the per-fight differences are listed at the bands row (traced there to seed level)
-        ["Enhancement"] = { heldReady = 145, cause = { heldReady = "untraced" } },
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
         -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen
         ["Holy Shock"] = { loOver = 5, cause = { loOver = "untraced" } },
