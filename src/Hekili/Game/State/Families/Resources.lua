@@ -1927,6 +1927,16 @@ I.On(Obs.Usable, function(o, t, lag)
             now = NOT -- read before our gain showed (I.GAIN_SHOWS): no rung; a later answer still counts
         end
     end
+    if now == SHORT and r ~= 0 and o.t >= R.mayT[r] and o.t - R.mayT[r] < I.GAIN_SHOWS then
+        local c = I.CostOf(a)
+        if R.lo0[r] + R.over[r] < c and R.hi0[r] >= c then
+            -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, an answer over the
+            -- floor may predate it; cutting the top, and the crossing pin a yes after would make, loses the gain if it
+            -- came (lo <= truth <= hi in any order of cast, answer and showing within I.GAIN_SHOWS; an estimate over
+            -- the cost stays until the next answer)
+            now = NOT
+        end
+    end
     -- a short answer read before the regen's crossing of the cost could show (I.GAIN_SHOWS) still caps, but leaves the
     -- modelled floor: a pin a tick of regen contradicts is no proof the rest assumption was wrong (remeasure)
     keepFloor, edgeFloor = false, false
@@ -2023,9 +2033,14 @@ I.On(Obs.Usable, function(o, t, lag)
             local width = R.regH[r] * wa + R.spH[r] * wb + wk
             -- (L1828) no regen crossing, a rung (at least c: it never lowers a floor, and a jump opens the top): a yes
             -- opened the top since the short answer (a gain the belief has not booked came between them), the top plus
-            -- the most regen since is still under the cost (this answer is that jump), or a dearer yes at this
-            -- instant already proved more
-            if shortT[a] < R.jumpT[r] or jump(r, c, t) or (R.yesT[r] == t and R.yesC[r] > c) then
+            -- the most regen since is still under the cost (this answer is that jump), a chance gain came between them
+            -- (I.ResourceMayGain: its lift in the top hides the jump), or a dearer yes at this instant already proved more
+            if
+                shortT[a] < R.jumpT[r]
+                or shortT[a] <= R.mayT[r] + 1e-6 -- a short answer in the cast's own frame included (I.ResourceMayGain)
+                or jump(r, c, t)
+                or (R.yesT[r] == t and R.yesC[r] > c)
+            then
                 if ladder(r, c, true, t, lag) then
                     I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
                 end
@@ -2917,10 +2932,12 @@ function I.ResourceSet(r, v, width, t, event)
     R.over[r], R.topNext[r] = 0, 0
 end
 
---- (L1832, cp-fact-4) Our own cast at t may have gained slot r something the belief does not book (a proc chance
---- strictly between 0 and 1: owner L1397, no expected value): est, lo and hi stay; only the regen pins learn of it (a
---- window holding t measures nothing, Families/Resources.lua pin). Allocates nothing.
-function I.ResourceMayGain(r, t)
+--- (L1832, cp-fact-4) Our own cast at t may have gained slot r `d` (> 0) the belief does not book (a proc chance
+--- strictly between 0 and 1: owner L1397, no expected value): est and lo stay; the top takes d (L1852 (a): as a
+--- crit's critMay, the top only, capped at the max; facts since set it again), and the regen pins learn of it (a window
+--- holding t measures nothing, pin). Allocates nothing.
+function I.ResourceMayGain(r, d, t)
+    apply(r, "shift", nil, nil, d)
     if t > R.mayT[r] then
         R.mayT[r] = t
     end

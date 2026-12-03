@@ -613,9 +613,18 @@ A refund booked after a pin since its cast leaves that pin measuring nothing (`p
 guard: they measure band values only, and the cast's booked spend and the late refund each start the pair over.
 
 **A gain that may not come** (L1832, cp-fact-4). A `now` declares a gain with a chance strictly between 0 and 100% with
-`mayGain(amount, resource)` (Rogue's Relentless Strikes below 100%, Paladin's Sanctified Judgement below 3/3): nothing
-is booked (owner L1397), and the slot's exact pins measure no regen across a window whose start is at or before the
-cast (`I.ResourceMayGain`; inclusive, so a pin in the cast's own frame starts no measuring window). Without it the
+`mayGain(amount, resource)` (Rogue's Relentless Strikes below 100%, Paladin's Sanctified Judgement below 3/3): the
+estimate and the floor book nothing (owner L1397), the top takes the whole amount, capped at the max (L1852 (a), the
+rule of a crit's `critMay`: facts since set it again), and the slot's exact pins measure no regen across a window whose
+start is at or before the cast (`I.ResourceMayGain`; inclusive, so a pin in the cast's own frame starts no measuring
+window). The cast's own-slot net counts the top's rise as its `now`'s gain, so an avoid's undo takes it back (no
+landing, no proc) while no fact has set the top since the cast (a short answer, a pin, a band) and hi is under the max,
+the held row's lift rule (`topBack` in `Families/Now.lua`, which guards a booked `gain`'s top the same way); after such a
+fact hi stays, wide at most, until the next answer. The held avoid row's lift nets it (no second lift). The lifted top
+hides a proc that would have shown as a jump over it, so the usability rungs keep it: a short answer read within
+`I.GAIN_SHOWS` of the cast that contradicts only the top (the floor under the cost, the top at or over it) is no
+rung, as one read before a booked gain showed; and a yes after a short answer with the cast between them (its own frame
+included) is a rung, not a crossing pin at the cost. Without the window rule the
 next pin pair learned an unseen proc as regen (Assassination 10 to 11.5-13 a second, then a finisher shown ready while
 short). Band crossings measured 10 a second on the bands arm without it. The swing scale's window does not honour it
 yet (no pack declares one on a swing-paid slot). On a swing-paid slot a chance gain is declared as a range instead (a
