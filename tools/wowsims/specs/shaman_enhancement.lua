@@ -1,9 +1,11 @@
 -- tools/wowsims/specs/shaman_enhancement.lua (wowsims packs plan, Task 10): Enhancement (wowsims.com)'s
 -- wowsims/forever request and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) ui/specs/shaman/enhancement/presets.ts:14-23 (DefaultGear: the Testing build's
--- gear; StandardTalents 053503102-053030031005112251, the build's own talentsString) and builds/default.build.json at
+-- gear; StandardTalents 053503102-053030031005112251, the build's own talentsString) and builds/testing.build.json at
 -- d33930d040, where the rotation was apls/default.apl.json (the presets' default), replacing the build's. The re-pin
--- (e2842f0a78) deletes apls/: the rotation is the build's own (builds/default.build.json's player.rotation).
+-- (e2842f0a78) deletes apls/: the rotation is the build's own (builds/testing.build.json's player.rotation). From the
+-- re-pin ab0f00e4fc the build file is builds/default.build.json (renamed); at a4bb3482df its talentsString is
+-- 053303102-053030310051012251-02 (17/32/2), not StandardTalents.
 -- At d33930d040, disagreements worked (P7, decisions on-GCD 0.807 of 88; first clean run 0.557):
 -- 1. "* -> flame_shock" (was 19 of 35): content gap, fixed in the kit. Call of Flame: wowsims spell data, absent from
 --    DB2 (wowdb effects 16038 has none): +3 s a rank on Flame Shock (21 s at 3/3, the log's). IN-GAME CHECK: Flame

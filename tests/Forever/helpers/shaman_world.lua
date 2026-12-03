@@ -346,7 +346,7 @@ local PACKS = {
         fsr = { 20.38, 14.0, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
-    -- wowsims/forever's Elemental build (builds/default.build.json, talents 5500331023001351-05500001-053): the casts,
+    -- wowsims/forever's Elemental build (defaults.siml at a4bb3482df; shaman_elemental.build.json, talents 5500331023001351-05500001-053): the casts,
     -- the totems its pre-pull and list summon, at a caster's range. Mana Tide Totem and Water Shield are left out:
     -- the build lacks their Restoration talents, so wowsims never casts them.
     Elemental = {

@@ -84,8 +84,8 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- 4.80 (0.2 s left, the early exit) and pushed it to 0.201, which broke timing.lua's b streak, so b read 0; now no
     -- swap, b -0.8 (an existing early reading the swap hid). Decisions, agreement and flicker unchanged.
     -- 0.96 -> 1.00 re-pin ab0f00e4fc -> a4bb3482df (lane rp-sha): 1.000 (81), was 0.975 (80) at the ab0f log; the new build
-    -- (builds/default.build.json) and list (Earth Shock before the Maelstrom Weapon 5 Lightning Bolt, mana potion at 60%)
-    -- leave no miss; the timing fixture is re-recorded; live idle L10 0.0 / L40 2.8 / L60 5.8 unchanged
+    -- (builds/default.build.json at a4bb3482df) and list (Earth Shock before the Maelstrom Weapon 5 Lightning Bolt, mana potion at 60%)
+    -- leave no miss; the timing fixture is re-recorded; live idle L10 0.0 unchanged, L40 4.4 and L60 6.0 (see LIVE60)
     it(PACK .. " follows wowsims's casts", function()
         local C = content("shaman_enhancement", sw.Enhancement, PACK, 60)
         ws.gate(PACK, C, "shaman_enhancement", 1.0, ENH_REPLAY)
@@ -141,15 +141,16 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- wowsims pin ab0f00e4fc (shaman_elemental.log 80: `GCD = 0s`; Items.lua's `gcd = "off"` from the pin's db.json); no
     -- live capture yet (L1973). Decisions, agreement and flicker unchanged.
     -- 0.97 -> 0.99 re-pin ab0f00e4fc -> a4bb3482df (lane rp-sha): 0.990 (103), was 0.980 (98); the new defaults.siml list
-    -- (recast_totems group, cooldowns and Chain Lightning on 2+ targets, Water Shield gone) and the Headmaster's Charge
-    -- prepull use; one miss [lightning_bolt -> searing_totem 1, gap BL]; the single-target log runs no 2+ branch
+    -- (recast_totems group, cooldowns and Chain Lightning on 2+ targets, Water Shield gone); the Headmaster's Charge
+    -- prepull cast is mapped to use_items but no fixture row scores the item (the replay scores the use_items key); one miss [lightning_bolt -> searing_totem 1, gap BL]; the single-target log runs no 2+ branch
     it(ELE .. " follows wowsims's casts", function()
         ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.99, ELE_REPLAY)
     end)
-    -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims runs its mana out (its log of 6295 sits under
-    -- 330 at 100-107 s), so the priority waits for mana. 5.0 -> 5.0 at the re-pin e2842f0a78 (5650 mana) and at
+    -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims runs its mana out (the a4bb3482df log's 6145 mana; the
+    -- old 6295 log sat under 330 at 100-107 s), so the priority waits for mana. 5.0 -> 5.0 at the re-pin e2842f0a78 (5650 mana) and at
     -- e4ef929e54 (the world's 5950 mana and regen from the new log); L10/L40 keep the 6 s bar, only L60 may follow
     -- LIVE60 (R22, both packs)
+    -- 5.0 holds at a4bb3482df (lane rp-sha: 6145 mana, regen 14.62 / 28.23): re-run, no move
     local ELE_LIVE60 = 5.0
     for _, level in ipairs({ 10, 40, 60 }) do
         it(ELE .. " stays live at level " .. level, function()
