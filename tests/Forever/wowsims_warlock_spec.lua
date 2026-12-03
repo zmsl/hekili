@@ -116,11 +116,11 @@ end
 --   (5 at the old log) left the top three.
 --   Demonology 0.96 -> 0.99 (0.991, 117; old log 0.983; cause rp-wlk@2683c8f0c, the new log).
 --   Shadow Brand 0.82 -> 0.83 (0.835, 103; old log 0.822, 101; cause rp-wlk@2683c8f0c, the new log).
---   Destruction 0.97 -> 0.96 (0.964, 110; old log 0.972, 109, 3 Life Tap misses; cause rp-wlk@2683c8f0c,
---   the new log): 2 Life Tap at mana.pct_lo<35 on an honest
---   low floor (35.90, 39.40: lo 565 under the truth, the rune's 965.7 and the potion's 1849.9 over their 900 / 1350 floors),
---   and 2 Immolate refreshes at the edge (115.40, 163.90: Immolate's 2.00 s left equals Incinerate's 2.00 s cast; ours reads
---   remains < cast at +0.00 and +0.01, wowsims's is false and it casts Incinerate). Traced rp-wlk r2 (DECMISS dumps).
+--   Destruction 0.97 -> 0.96 (0.964, 110; old log 0.972, 109, 3 Life Tap misses; cause rp-wlk@2683c8f0c, the new log):
+--   2 Life Tap at mana.pct_lo<35 on an honest low floor (35.90, 39.40: lo 565 under the truth, the rune's 965.7 and the
+--   potion's 1849.9 over their 900 / 1350 floors), and 2 Immolate refreshes at the edge (115.40, 163.90: Immolate's
+--   2.00 s left equals Incinerate's 2.00 s cast; ours reads remains < cast at +0.00 and +0.01, wowsims's is false and
+--   it casts Incinerate). Traced rp-wlk r2 (DECMISS dumps).
 local PACKS = {
     { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.89, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.89, 0.2, 0 },

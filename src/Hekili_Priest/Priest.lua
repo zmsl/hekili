@@ -140,7 +140,7 @@ end
 
 -- The same, less Mental Agility's percent (DB2 14520 effect 0: aura 108 misc 14; its mask names Power Word: Shield,
 -- Smite, Inner Fire, Shadow Word: Pain, Devouring Plague, Power Infusion, Holy Fire, Holy Nova, Vampiric Embrace,
--- Shadowform and Shadowguard; wowsims's Smite log: 252 = 280 x 0.9 at 3/3).
+-- Shadowform and Shadowguard; wowsims's Smite log, gone with the Smite pack: 252 = 280 x 0.9 at 3/3).
 local function agile(values, ids)
     return function()
         local c = values[knownRank(ids)] or values[1]
@@ -430,7 +430,7 @@ spec:RegisterAuras({
     power_word_fortitude = { id = 1243, copy = FORTITUDE_BUFF, duration = 3600, max_stack = 1 }, -- the Prayer's ranks too (the CDM links them)
     -- L451: wowsims ab0f00e4fc talents_discipline.go applyDivineAegis: a crit heal
     divine_aegis = { id = 431624, copy = { 431622 }, duration = 12, max_stack = 1, reapplies = true },
-    holy_purpose = { id = 1284536, duration = 10, max_stack = 1, reapplies = true }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing the Smite priority
+    holy_purpose = { id = 1284536, duration = 10, max_stack = 1, reapplies = true }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing a translated priority
     dark_sacrifice = { id = 1277324, copy = rest(DARK_SACRIFICE), duration = 15, tick_time = 3, max_stack = 1 },
     -- The target's (unreadable in combat), modelled from our casts.
     shadow_word_pain = {
@@ -860,8 +860,8 @@ spec:RegisterAbilities({
     },
 
     -- The wand (5019, off the GCD, free): wowsims's Shoot is a channel that blocks the rotation until its one shot, a
-    -- wand speed later (its core/wand.go; the Smite log's target aura 5019 from the cast to the shot). UNMEASURED: what
-    -- the client shows for an auto-repeat Shoot (a channel, a success per shot).
+    -- wand speed later (its core/wand.go; the former Smite log's target aura 5019 from the cast to the shot).
+    -- UNMEASURED: what the client shows for an auto-repeat Shoot (a channel, a success per shot).
     shoot = {
         id = 5019,
         expects = "travel",

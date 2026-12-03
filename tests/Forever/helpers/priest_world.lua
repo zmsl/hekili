@@ -180,7 +180,7 @@ local PACKS = {
             "inner_fire",
             "smite", -- the pack's leveling filler before Mind Flay (silent at 60)
         },
-        talents = { -- 00530300103-3-50042201251302051 (Human; Twilight Focus, a Holy no-op upstream, is not carried)
+        talents = { -- 00530200103-3-50042201251312051 (Human; Twilight Focus, a Holy no-op upstream, is not carried)
             [1225132] = 5, -- Twin Disciplines
             [14523] = 3, -- Silent Resolve
             [18551] = 2, -- Mental Strength
