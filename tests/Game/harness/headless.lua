@@ -1079,6 +1079,7 @@ function M.new(o)
         if c.speed then
             ctl.speed = c.speed
         end
+        ctl.meleeHaste = c.meleeHaste or ctl.meleeHaste -- GetMeleeHaste's percent (the speeds above are hasted)
         for id, r in pairs(c.ranges or {}) do -- { [spellID] = { min, max } yards }: GetSpellInfo's, the range checks'
             ctl.ranges[id] = r
         end

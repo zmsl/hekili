@@ -151,3 +151,22 @@ describe("the Fury world's swing rage", function()
         ww.wrng = nil
     end)
 end)
+
+-- FURY-WEAPONS fix round 2: the Fury world tells the addon what it prices by. The client's attack speeds are the Flurry
+-- periods (2.11 / 1.13 s) and its melee haste the Flurry's, so the addon's own base read (swingBase = speed x (1 +
+-- haste)) is the weapons' base speed the world pays by (2.8 / 1.5), never above it (lo stays a floor).
+describe("the Fury world's reads", function()
+    it("gives the addon base 2.8 / 1.5 at periods 2.11 / 1.13", function()
+        local H = headless.new({ character = ww.Fury.character(), pack = "Fury (wowsims.com)" })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local main, off = H.api.UnitAttackSpeed("player")
+        assert.are.same({ 2.11, 1.13 }, { main, off })
+        local st = H.Hekili.State
+        for hand, price in ipairs({ 2.8, 1.5 }) do
+            assert.is_near(price, st.swingBase(hand), 0.01)
+            assert.is_true(st.swingBase(hand) <= price)
+            assert.is_near(price, H.ns.VirtualState.SwingBase(hand), 0.01) -- the belief's own base read
+        end
+    end)
+end)

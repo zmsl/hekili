@@ -100,7 +100,7 @@ describe(
                     assert.are.equal(4, #asked)
                     assert.is_near(0.595, asked[1], 1e-9)
                 end
-                -- and a landed white swing its roll: 3.46 x 2.1 main hand, + 1 on a proc
+                -- and a landed white swing its roll: 3.46 x 2.8 main hand, + 1 on a proc
                 local c = C.character()
                 procs = { true, false }
                 assert.is_near(3.46 * 2.8 + 1, C.gain(1, 1, 100, "", c), 1e-9)

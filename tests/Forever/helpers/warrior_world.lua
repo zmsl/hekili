@@ -536,10 +536,13 @@ end
 -- first swing pairs of tests/Forever/wowsims/warrior_fury.log under Flurry: the main hand 2.11 s (Heroic Strike's swings
 -- at 0.05 and 2.16), the off hand 1.13 s (Tag 15 white swings at 0.75 and 1.88: the Flurry Axe, base 1.5 s); damage
 -- UNMEASURED. Mortal Strike is an Arms talent, so the Fury character does not know it.
-local FURY_SPEED = { 2.1, 1.13 }
+local FURY_SPEED = { 2.11, 1.13 }
 -- A swing's rage is priced by the weapon's BASE speed, not by the Flurry period it lands at: the log's first crits pay
 -- 19.376 (Tag 14: 3.46 x 2 x 2.8) and 7.785 (Tag 15: 1.73 x 1.5 x 2 x 1.5).
 local FURY_PRICE = { 2.8, 1.5 }
+-- What the addon is told: the hasted period above and the melee haste (Flurry) that takes it back to the price, so
+-- its base read (speed x (1 + haste)) is 2.80 / 1.50 (2.8 / 2.11 and 1.5 / 1.13 are both 1.327; just under, lo stays a floor).
+local FURY_HASTE = 32.7
 M.charges = 0 -- Reckless Swings' charges left (its effect sets them)
 local DUAL_WIELD_SPEC = 23584
 --- Reckless Swings' charge on a white hit: 5 rage while a charge is left (one spent), else 0.
@@ -569,7 +572,7 @@ M.Fury = setmetatable({
                 known[#known + 1] = id
             end
         end
-        c.known, c.speed = known, FURY_SPEED
+        c.known, c.speed, c.meleeHaste = known, FURY_SPEED, FURY_HASTE
         c.items = { [16] = { 1, "One-Hander", "INVTYPE_WEAPON" }, [17] = { 2, "Off Hand", "INVTYPE_WEAPON" } }
         return c
     end,
@@ -592,7 +595,7 @@ M.Fury2H = setmetatable({
     PACK = "Fury 2H (wowsims.com)",
     character = function()
         local c, two = M.Fury.character(), M.character()
-        c.speed, c.items = two.speed, two.items
+        c.speed, c.items, c.meleeHaste = two.speed, two.items, 0
         return c
     end,
     gain = function(w, hand, x, flag, character)
