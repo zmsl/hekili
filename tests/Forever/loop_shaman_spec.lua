@@ -83,7 +83,11 @@ describe("the Shaman loop worlds", function()
             hit = function(e)
                 e.lastHit = { act = "WOUND" }
             end,
-            rng = { chance = function() return false end },
+            rng = {
+                chance = function()
+                    return false
+                end,
+            },
             applyAura = function(_, id, d)
                 got = got or { id, d }
             end,
