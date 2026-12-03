@@ -1394,6 +1394,7 @@ spec:RegisterAbilities({
             if not talent.predatory_discipline.enabled then
                 spend(energy.current, "energy")
             end
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()
@@ -1984,6 +1985,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyDebuff("target", "rip")
+            spend(combo_points.current, "combo_points") -- the spend fact: the points go only with a landing
         end,
 
         handler = function()

@@ -612,7 +612,7 @@ describe("Forever Druid", function()
             e.energy.current = 25
             ld.run(w.abilities.ferocious_bite.now, e)
             assert.are.same({ { 40, "energy" }, { 10, "rage" } }, e.gained)
-            assert.are.same({ { 25, "energy" } }, e.spent)
+            assert.are.same({ { 25, "energy" }, { 0, "combo_points" } }, e.spent) -- the env's 0 points: the spend fact's
             assert.are.same({ "enrage" }, e.applied)
         end)
 
@@ -624,7 +624,8 @@ describe("Forever Druid", function()
                 e.energy.current = 25
                 ld.run(w.abilities.ferocious_bite.now, e)
                 ld.run(w.abilities.ferocious_bite.handler, e)
-                assert.are.same({ { 0, "combo_points" } }, e.spent) -- no energy beyond the declared 35
+                -- no energy beyond the declared 35; the points from `now` (the spend fact) and `handler`
+                assert.are.same({ { 0, "combo_points" }, { 0, "combo_points" } }, e.spent)
             end
         )
 
@@ -840,13 +841,15 @@ describe("Forever Druid", function()
         )
 
         -- the builders' point is the point fact's prediction (L1832: the plain read after the cast proves landed or
-        -- avoided); no `now` spends points (a finisher's spend is read; a missed one keeps them, wowsims rip.go:29-33)
-        it("writes a builder's one combo point from its `now`, and spends none from any", function()
+        -- avoided); the refunded finishers' `now` spends all the points, as their `handler` does: the spend fact (a read
+        -- showing them fallen proves the landing; a missed one keeps them, wowsims rip.go:29-33)
+        it("writes a builder's one combo point from its `now`, and spends them from the finishers' only", function()
             local e = ld.env(w)
             e.talent = rank(1)
-            local builders = {}
+            e.combo_points.current = 3
+            local builders, finishers = {}, {}
             for _, k in ipairs(NOW) do
-                e.gained = {}
+                e.gained, e.spent = {}, {}
                 ld.run(w.abilities[k].now, e)
                 for _, v in ipairs(e.gained) do
                     if v[2] == "combo_points" then
@@ -854,12 +857,17 @@ describe("Forever Druid", function()
                         builders[#builders + 1] = k
                     end
                 end
+                for _, v in ipairs(e.spent) do
+                    if v[2] == "combo_points" then
+                        assert.is_true(v[1] == 3 and w.abilities[k].refundOnAvoid == true, k)
+                        finishers[#finishers + 1] = k
+                    end
+                end
             end
             table.sort(builders)
+            table.sort(finishers)
             assert.are.same({ "claw", "pounce", "rake", "ravage", "shred" }, builders)
-            for _, v in ipairs(e.spent) do
-                assert.are_not.equal("combo_points", v[2])
-            end
+            assert.are.same({ "ferocious_bite", "rip" }, finishers)
         end)
     end)
 
@@ -2332,6 +2340,64 @@ describe("Forever Druid Rake after an avoided recast (hotfix 0.8.6)", function()
         assert.is_false(S.debuff.rake.up)
         assert.are.same({}, H.errors)
     end)
+end)
+
+-- FERAL-SPEND (L2125): Rip and Ferocious Bite declare their points' spend in `now`, so the spend fact (Families/Now.lua,
+-- RP-ROG part 2) decides them: a plain read showing the points fallen proves the landing (wowsims rip.go:29-33 and
+-- ferocious_bite.go: only a landed finisher spends them), so a dodge row in the cast's frame is another's and refunds
+-- nothing; points kept and a row: the row's verdict stands, undone once after the fact's hold (PT_AVOID).
+describe("Forever Druid finishers' spend fact (FERAL-SPEND)", function()
+    local headless = require("Game.harness.headless")
+    local dlw = require("Forever.helpers.druid_loop_world")
+    local POINTS, ENERGY = 4, 3
+    local H, VS, I, t
+
+    before_each(function()
+        local C = dlw.Feral
+        H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.power[ENERGY] = true, 60, 100
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = 3, 3
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now + 1
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t)) -- an in-combat plain read of 3 points before the cast: the fact opens
+        assert.are.equal(3, VS.Power(POINTS, t).est)
+    end)
+
+    -- The finisher `id`'s known rank at t + 1, the target's row `act` (nil: none) in its frame and the points `after`
+    -- from its success on; one cycle inside the hold, one past it. Returns the avoids run inside and after the hold.
+    local function finisher(id, act, after)
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(id))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        local inside = I.avoidsRun
+        assert.is_true(headless.cycle(H, t + 0.5))
+        assert.are.same({}, H.errors)
+        return inside, I.avoidsRun
+    end
+
+    for _, f in ipairs({ { "rip", 1079 }, { "ferocious_bite", 1328618 } }) do
+        local key, id = f[1], f[2]
+        it(key .. ": a dodge row in its frame and the points fallen: landed, the row refunds nothing", function()
+            assert.are.same({ 0, 0 }, { finisher(id, "DODGE", 0) })
+        end)
+        it(key .. ": a dodge row and the points kept: held through the hold, then undone once", function()
+            assert.are.same({ 0, 1 }, { finisher(id, "DODGE", 3) })
+        end)
+        it(key .. ": no row and the points kept: silent, the cast stays landed", function()
+            assert.are.same({ 0, 0 }, { finisher(id, nil, 3) })
+        end)
+    end
 end)
 
 -- The harness worlds' shift entry rules come from the class file's swap_form (tests/Forever/helpers/druid_world.lua):
