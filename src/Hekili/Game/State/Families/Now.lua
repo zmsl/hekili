@@ -1439,7 +1439,9 @@ I.On(Obs.Read, function(o, t)
     end
 end)
 -- A death since the cast: its points went with the target (wowsims core/energy.go:233-243), so only a rise read before
--- it still proves the landing (the drain's poll 1 read folds before poll 4's TargetGone).
+-- it still proves a gain's landing (the drain's poll 1 read folds before poll 4's TargetGone). A spend's fall cannot
+-- tell: a dead target reads 0 in poll 1 too, so an avoided spend whose target dies inside the hold reads as landed and
+-- its refund is lost (L2127: est and hi under the truth, lo on the safe side).
 I.On(Obs.TargetGone, function(_, t)
     if C.ptA ~= 0 and C.ptGo == 0 then
         if moved() then
