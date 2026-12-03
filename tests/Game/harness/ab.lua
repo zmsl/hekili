@@ -305,15 +305,42 @@ local function write(arm, ok, label, line)
     fh:close()
 end
 
+local batching, fails -- inside M.batch: failures wait for the end of the row (L2123); `fails` is made on the first one
+
+local function judged(ok, label, line)
+    if ok then
+        return
+    end
+    local msg = label .. ": " .. tostring(line)
+    if not batching then
+        error(msg, 0)
+    end
+    fails = fails or {}
+    fails[#fails + 1] = msg
+end
+
 function M.check(ok, label, line, arm)
     arm = arm or M.arm()
     if arm == "default" then
-        assert(ok, label .. ": " .. tostring(line))
-        return
+        return judged(ok, label, line)
     end
     write(arm, ok, label, line)
     if M.ARMS[arm] and M.ARMS[arm].gate then -- a gated arm (shipped): its row written, then judged
-        assert(ok, label .. ": " .. tostring(line))
+        return judged(ok, label, line)
+    end
+end
+
+--- Runs `fn` (a row's checks): every failing field is reported, then one error raises (a field per line).
+function M.batch(fn)
+    batching, fails = true, nil
+    local ok, err = pcall(fn)
+    local f = fails
+    batching, fails = false, nil
+    if not ok then
+        error(err, 0)
+    end
+    if f then
+        error(table.concat(f, "\n"), 0)
     end
 end
 
