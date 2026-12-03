@@ -2163,6 +2163,145 @@ describe("now handlers", function()
                 assert.is_true(held[3] < 5, ("held hi %.3f"):format(held[3]))
                 assert.are.same({ 0, 0, held[3] }, p) -- not the lift taken off a top a fact set since
             end)
+            -- (ROWS-2, L2152 M1: the max guard, Families/Now.lua drop()) A regen pool (100 a second declared, its top rate
+            -- 10% over), secret in combat, pinned at 98 - EPS at 4.99 (usable at 90, short of 98). The finisher costs 30 (an
+            -- avoid gives back 24) at 5. Held, hi carries the 24 and its regen reaches the max: the top then holds less of
+            -- the lift than it took. Landed late (points fallen at 5.15): the truth is at most 98 + 0.16 x 110 - 30 = 85.6,
+            -- so taking the whole 24 off the max would put hi under it (at est, 84).
+            it(
+                "a finisher held while its lifted top reaches the max, then landed late: hi not under the truth",
+                function()
+                    local ENERGY = 3
+                    h.Class.resources.energy =
+                        { type = ENERGY, state = { meta = { regen = 100, refundOnAvoid = 0.8 } } }
+                    local c, probe, short =
+                        h.Class.abilities.spender_c, h.Class.abilities.spender_a, h.Class.abilities.spender_b
+                    c.spendType, c.spend = "energy", 30
+                    probe.spendType, probe.spend = "energy", 90
+                    short.spendType, short.spend = "energy", 98
+                    ctl.power[ENERGY], ctl.powerMax[ENERGY] = fake.SECRET, 100
+                    beginSpend(3)
+                    ctl.usable[fs.SPENDER_A], ctl.usable[fs.SPENDER_B] = { true, false }, { false, true }
+                    drainAt(4.99, 3)
+                    ctl.usable[fs.SPENDER_A], ctl.usable[fs.SPENDER_B] = nil, nil
+                    assert.is_true(math.abs(VS.Power(ENERGY, 4.99).hi - 98) < 0.02) -- the pin
+                    castHeld(3)
+                    assert.is_true(VS.Power(ENERGY, 5.12).hi > 99.99) -- the lifted top at the max
+                    drainAt(5.15, 0) -- the late fall: landed
+                    local p = VS.Power(ENERGY, 5.15)
+                    assert.are.equal(0, I.avoidsRun)
+                    assert.is_true(
+                        p.lo <= 85.6 and p.hi >= 85.6,
+                        ("lo %.2f hi %.2f, truth up to 85.6"):format(p.lo, p.hi)
+                    )
+                end
+            )
+            -- (ROWS-2, L2158: the restore's band guards, Families/Now.lua drop()) a live 1% band of a pool 1000 wide is 10
+            -- points: `band(t, lo)` stamps [lo, lo + 10) at t, `reband(t)` re-asserts the live one at t (Sources/Bands.lua
+            -- does every drain, its stamp unchanged while the pool stays inside it), `unband(t)` ends it (lo over hi)
+            local function band(t, lo, bt)
+                local s = I.res.slotOf[fs.RAGE]
+                I.bandT[s], I.bandShows[s] = bt or t, 1 / 6
+                I.Sources.Direct(VS.Obs.Band, t, s, lo, lo + 10)
+            end
+            local function bandDrain(t, points, lo, bt)
+                band(t, lo, bt)
+                drainAt(t, points)
+            end
+            -- the gaining finisher (12 against the share's 8) with the band [10, 20) live from 4.8: the landed truth [12, 13)
+            -- stays in it (one stamp), the avoided [8, 9) would not. Held, lo leaves out the 4; once our spend's hold-back
+            -- (1/6 s) is over the band raises lo back to its low end (10) every drain, unseen by the lift's stamps
+            it("a gaining finisher held under a live band, landed late: lo not lifted past the band's floor", function()
+                tight(gaining, 3)
+                bandDrain(4.8, 3, 10)
+                castHeld(3)
+                bandDrain(5.1, 3, 10, 4.8)
+                assert.are.same({ 12, 8, 12.99 }, rage(5.1)) -- held back: our spend at 5 is under 1/6 s old
+                bandDrain(5.2, 3, 10, 4.8)
+                assert.are.same({ 12, 10, 12.99 }, rage(5.2)) -- the band's floor
+                bandDrain(5.25, 0, 10, 4.8) -- the late fall: landed
+                assert.are.equal(0, I.avoidsRun)
+                -- the band holds the slot: the lowered 4 is not added on its floor (that reads 12, clamped at est)
+                assert.are.same({ 12, 10, 12.99 }, rage(5.25))
+            end)
+            -- a band that comes inside the hold and ends before the landing: its stamp (bandAt) is a fact under the top
+            -- though no band is live at the drop. The pin before the cast put the truth after it in [0, 1); a band
+            -- [0, 2) (a 1% band of a 200 pool) at 5.08 cuts the lifted top, then ends (5.1)
+            it("a finisher held, a band since that has ended, then landed late: hi not under the truth", function()
+                tight(beginSpend, 3)
+                castHeld(3)
+                local s = I.res.slotOf[fs.RAGE]
+                I.bandT[s], I.bandShows[s] = 5.08, 1 / 6
+                I.Sources.Direct(VS.Obs.Band, 5.08, s, 0, 2)
+                drainAt(5.08, 3)
+                local cut = rage(5.08)
+                assert.is_true(cut[3] <= 2 and I.res.bandOn[s], ("cut hi %.2f"):format(cut[3]))
+                I.Sources.Direct(VS.Obs.Band, 5.1, s, 5, 4) -- no band (low end over the top)
+                drainAt(5.1, 3)
+                assert.is_false(I.res.bandOn[s])
+                drainAt(5.15, 0) -- the late fall: landed
+                assert.are.equal(0, I.avoidsRun)
+                local p = rage(5.15)
+                assert.is_true(p[2] <= 0 and p[3] >= 0.99, ("lo %.2f hi %.2f, truth in [0, 1)"):format(p[2], p[3]))
+            end)
+            -- (ROWS-2, L2159 part 3: the three spend-fact corners of the stage 26 Fable review N2) current behaviour,
+            -- pinned so a change to any of them names its test
+            local function castRow(act, cost)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                if cost then -- a ticketless spend of the slot between the cast and its row (the probe's 11)
+                    ctl.now = 5.002
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_A)
+                end
+                ctl.now = 5.004
+                ctl.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+                ctl.Tick(5.01)
+                VS.Drain(5.02)
+            end
+            -- N2a: lift() lowers the measured floor (lo0) only, clamped at 0: a ticketless spend between the cast and its
+            -- row leaves lo0 1, so lo falls by 1 of the 4 (truth landed [1, 2)). This slot has no modelled floor (over 0):
+            -- the review's case, lo0 under y with `over` above 0, does not arise here
+            it(
+                "corner N2a: a ticketless spend before the row: lift() lowers the measured floor only, at most to 0",
+                function()
+                    tight(gaining, 3)
+                    castRow("DODGE", true)
+                    assert.are.same({ 1, 0, 1.99 }, rage(5.02))
+                end
+            )
+            -- N2b: a free gaining finisher with its top at the max: the gain raised lo (gainL 5) but not hi (gainH 0).
+            -- Held, y counts the gain: lo 95, wide over the landed 100 and the avoided [95, 100]. Avoided, the undo takes
+            -- the gain back only when gainH > 0, so lo stays 100: over an avoided truth that may be 95 (no pack has a free
+            -- gaining refundable cast: ROWS-2 deferral candidate, the undo's `C.gainH > 0` test)
+            it(
+                "corner N2b: a free gaining finisher with its top at the max: y counts the gain, the undo keeps it",
+                function()
+                    local c, probe = h.Class.abilities.spender_c, h.Class.abilities.spender_a
+                    probe.spendType, probe.spend, c.spend = "rage", 95, 0
+                    beginSpend(3, 12)
+                    ctl.usable[fs.SPENDER_A] = { true, false } -- usable at 95: rage in [95, 100]
+                    drainAt(4.7, 3)
+                    ctl.usable[fs.SPENDER_A] = nil
+                    assert.are.same({ 95, 95, 100 }, rage(4.7))
+                    castRow("DODGE")
+                    assert.are.same({ 100, 95, 100 }, rage(5.02))
+                    drainAt(5.4, 3)
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.are.same({ 100, 100, 100 }, rage(5.4))
+                end
+            )
+            -- N2c, the PIN of L1845 (the file's standing shortcut, ROWS-2 part C flips it): a full resist or immunity
+            -- (I.UNLANDED) lifts nothing, and its undo is the target's only, so the cast's landing-only gain (12) stays:
+            -- lo 12 over the unlanded truth [0, 1) (the cost paid, no refund, no gain)
+            it("corner N2c (L1845): a full resist lowers nothing and its undo keeps the gain", function()
+                tight(gaining, 3)
+                castRow("RESIST")
+                assert.are.same({ 12, 12, 12.99 }, rage(5.02))
+                drainAt(5.4, 3)
+                assert.are.equal(1, I.avoidsRun)
+                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
+                assert.are.same({ 12, 12, 12.99 }, rage(5.4))
+            end)
             local function thousand(gainRage)
                 beginSpend(3, gainRage)
                 function h:ForceUpdate() end
