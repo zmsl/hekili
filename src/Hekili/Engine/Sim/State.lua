@@ -4122,8 +4122,9 @@ local mt_resource = {
             end
         end
 
+        -- max 0 (a pool the belief has no slot for): 0, since the client raises on x/0
         if k == "pct" or k == "percent" then
-            return 100 * ( t.current / t.max )
+            return t.max > 0 and 100 * ( t.current / t.max ) or 0
 
         elseif k == "deficit_pct" or k == "deficit_percent" then
             return 100 - t.pct
@@ -4142,10 +4143,10 @@ local mt_resource = {
             return streamValue( t, "h", t.actual_hi, t.values_hi )
 
         elseif k == "pct_lo" then
-            return 100 * ( t.lo / t.max )
+            return t.max > 0 and 100 * ( t.lo / t.max ) or 0
 
         elseif k == "pct_hi" then
-            return 100 * ( t.hi / t.max )
+            return t.max > 0 and 100 * ( t.hi / t.max ) or 0
 
         elseif k == "deficit" or k == "base_deficit" then
             return t.max - t.current

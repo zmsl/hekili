@@ -182,6 +182,16 @@ describe("the sim's near-cost mark (TimeToReady)", function()
         assert.is_true(r.timeTo(419) > t and r.timeToLo(419) > r.timeTo(419)) -- each stream keeps its own reach
     end)
 
+    -- X3 review M1: a pool can read max 0 (Facade's UnitPowerMax for a pool the belief has no slot for); the client
+    -- raises on x/0 (stock Lua gives nan), so the percent reads answer 0 there
+    it("answers 0 for pct, pct_lo and pct_hi of a pool whose max is 0", function()
+        r.max, r.actual, r.actual_lo, r.actual_hi = 0, 0, 0, 0
+        S.forecastResources("mana")
+        assert.are.equal(0, r.pct)
+        assert.are.equal(0, r.pct_lo)
+        assert.are.equal(0, r.pct_hi)
+    end)
+
     it(
         "compiles a `.hi` or `.pct_hi` line's recheck as the floor's: timeToHi turning true, at-most on the fallback",
         function()
