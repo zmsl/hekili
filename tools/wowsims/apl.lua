@@ -188,14 +188,16 @@
 --    off-GCD ability (a documented deviation, packs_spec requiring the flag on every off-GCD line: wowsims waits for
 --    the GCD before an automatic cast, the fork shows an off-GCD cooldown as soon as it is ready; the replay scores
 --    on-GCD decisions only), under the entry's condition and
---    the ability's own toggle (the engine gates `toggle = "cooldowns"`/`"defensives"` itself; a defensive one appears
---    only when wowsims fired it: its default is a tank's). The log samples one race, so `autocastOtherCooldowns` also
---    takes every racial major cooldown of the request's class (M.RACIALS by M.CLASS_RACES, the defensive ones only for a
---    tank, none the APL casts itself), as one block in racials.go's order where the log first used one, else first
+--    the ability's own toggle (the engine gates `toggle = "cooldowns"`/`"defensives"` itself; a defensive non-racial
+--    one appears only when wowsims fired it: its default is a tank's). The log samples one race, so `autocastOtherCooldowns` also
+--    takes every racial major cooldown of the request's class (M.RACIALS by M.CLASS_RACES, none the APL casts itself),
+--    as one block in racials.go's order where the log first used one, else first
 --    (racials register first, sim/core/character.go:304, all at priority 0); each other race's line is inert, its
---    racial unknown (Engine/Schema/Races.lua). A defensive racial's line waits for low health (owner 2026-11-24):
---    `health.known&health.pct<=settings.<key>_health&...` (rule 23's guard and per-spec setting, default M.RACIALS's
---    `health`), with a `# Deviation:` line (wowsims autocasts it on cooldown for a tank: `hpPercentForDefensives` 0).
+--    racial unknown (Engine/Schema/Races.lua). A defensive racial's line waits for low health (owner 2026-11-24), in
+--    every pack (X4, L1839; wowsims autocasts one for a tank alone): `health.known&health.pct<=settings.<key>_health&...`
+--    (rule 23's guard and per-spec setting through M.healthSetting, default M.RACIALS's `health`, which a defensive
+--    entry must have), with a `# Deviation:` line (wowsims autocasts it on cooldown for a tank,
+--    `hpPercentForDefensives` 0, and never for another role).
 --    The player's cooldown timings or `hpPercentForDefensives`, which
 --    change when wowsims autocasts a racial, are an error (none at the pin). `castAllStatBuffCooldowns` (every instant major cooldown
 --    whose buff raises one of its stat types, out of the autocast list) is one line per instant cast (Effective Time 0s: off
@@ -540,7 +542,8 @@ end
 
 -- Rule 13's racials: wowsims's racial major cooldowns (sim/core/racials.go, AddMajorCooldown), in its registration
 -- order (the race switch's), each { race, spell ID (Eureka!: by class, racials.go:349-363), defensive (Survival only:
--- autocast for a tank alone, sim/core/major_cooldown.go:258-263), health (a defensive one's low-health default, the
+-- wowsims autocasts it for a tank alone, sim/core/major_cooldown.go:258-263; here every pack's line waits for low
+-- health), health (a defensive one's low-health default, required, the
 -- owner's 2026-11-24 ruling: Protection Warrior's wowsims APL value for both) }. Read Ley Line and Elemental Blessing
 -- are APL-only (racials.go:261-264); the other races have no cooldown.
 M.RACIALS = {
@@ -560,6 +563,11 @@ M.RACIALS = {
     { race = "RaceOrc", id = 1299026, defensive = true, health = 50 }, -- Shatter Curse, racials.go:120-160
     { race = "RaceTroll", id = 20554 }, -- Berserking, racials.go:166-197
 }
+
+--- A defensive M.RACIALS entry's low-health default (L1839 (c): one without it raises, its line would not wait).
+function M.racialHealth(rc)
+    return rc.health or error(("rule 13: defensive racial %d has no health (M.RACIALS)"):format(rc.id), 0)
+end
 
 -- The races each class can be (wowsims ui/sim/player/classes/capabilities_auto_gen.ts:58-68, CLASS_RACES).
 M.CLASS_RACES = {}
@@ -1012,12 +1020,14 @@ M.unguarded = core.HealthUnguarded
 
 -- Rule 23 (L1808): the setting key of the line's own action's health threshold `n` (`<action>_health`), recorded with
 -- its default for the header and the class's registration; one threshold an action (a second, different one raises).
-function M.healthSetting(c, n)
-    local key = (c.self or unsupported("the player's health against a number outside a cast line")) .. "_health"
+-- `action`: another line's action than the one being translated (rule 13's defensive racials).
+function M.healthSetting(c, n, action)
+    local self = action or c.self or unsupported("the player's health against a number outside a cast line")
+    local key = self .. "_health"
     c.healthSettings = c.healthSettings or {}
     local had = c.healthSettings[key]
     if had and had ~= n then
-        error(("rule 23: %s reads two health thresholds (%s and %s)"):format(c.self, tostring(had), tostring(n)), 0)
+        error(("rule 23: %s reads two health thresholds (%s and %s)"):format(self, tostring(had), tostring(n)), 0)
     end
     c.healthSettings[key] = n
     return key
@@ -2210,7 +2220,7 @@ local function automatic(c, kind, v)
         if id then
             x, what = spellLookup(c, { spellId = id })
         end
-        if (M.CLASS_RACES[c.class] or {})[rc.race] and id and (c.tank or not rc.defensive) then
+        if (M.CLASS_RACES[c.class] or {})[rc.race] and id then
             if next(c.cooldowns.cooldowns or {}) then -- timings: autocast at those times only (major_cooldown.go:122)
                 error("rule 13: the player's cooldown timings are not modelled", 0)
             elseif rc.defensive and (tonumber(c.cooldowns.hpPercentForDefensives) or 0) ~= 0 then -- :126-130
@@ -2218,10 +2228,13 @@ local function automatic(c, kind, v)
             elseif not x then
                 c.notes[#c.notes + 1] = kind .. ": unmapped " .. what
             elseif not c.namedKeys[x] then -- one the APL casts is no autocast cooldown (sim/core/apl.go:333-340)
-                block[#block + 1] = x
-                if rc.defensive then -- a tank's: its low-health default (the entry's emission reads it)
+                if not rc.defensive then
+                    block[#block + 1] = x
+                elseif c.tank then -- a tank's: its low-health default (the entry's emission reads it); another
+                    -- role's is no autocast of wowsims's: translate's own line in every pack (before rule 25's)
+                    block[#block + 1] = x
                     c.lowHealth = c.lowHealth or {}
-                    c.lowHealth[x] = rc.health
+                    c.lowHealth[x] = M.racialHealth(rc)
                 end
             end
         end
@@ -2770,9 +2783,7 @@ local function entryBody(c, e)
             end
             local hp = c.lowHealth and c.lowHealth[x]
             if hp then -- rule 13: a tank's defensive racial waits for low health, rule 23's setting and guard outermost
-                local key = x .. "_health"
-                c.healthSettings = c.healthSettings or {}
-                c.healthSettings[key] = hp
+                local key = M.healthSetting(c, hp, x)
                 cx = "health.known&health.pct<=settings." .. key .. (cx and ("&" .. paren(cx)) or "")
                 c.deviations[#c.deviations + 1] = x
                     .. ": wowsims autocasts it on cooldown for a tank; here at or below settings."
@@ -3963,6 +3974,33 @@ function M.translate(rotation, c)
         local a = origin.default[i] ~= false and c.set.abilities[body:match("^[%w_]+")]
         if a and rawget(a, "toggle") == "defensives" then
             at = math.max(at, i)
+        end
+    end
+    -- rule 13 (X4, owner: every pack): a non-tank's defensive racials (M.RACIALS by M.CLASS_RACES), one line each in
+    -- every pack, first of these lines, whether or not the APL autocasts; no autocast entry's condition (wowsims never
+    -- casts them for this role: an offensive sync would hold a defensive back), a recipe guard inside the health term.
+    -- One the APL casts itself keeps its own line.
+    for _, rc in ipairs(c.tank and {} or M.RACIALS) do
+        local x = rc.defensive and (M.CLASS_RACES[c.class] or {})[rc.race] and spellLookup(c, { spellId = rc.id })
+        if x and not c.namedKeys[x] then
+            local key = M.healthSetting(c, M.racialHealth(rc), x)
+            local cx = guarded(c, x, nil)
+            at = at + 1
+            table.insert(
+                byName.default,
+                at,
+                x
+                    .. (c.offGcd[x] and ",use_off_gcd=1" or "")
+                    .. ",if=health.known&health.pct<=settings."
+                    .. key
+                    .. (cx and ("&" .. paren(cx)) or "")
+            )
+            table.insert(origin.default, at, false)
+            c.deviated[#c.deviated + 1] = "# Deviation: "
+                .. x
+                .. ": wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings."
+                .. key
+                .. ", under health.known"
         end
     end
     for _, s in ipairs(c.set.sharedSettings or {}) do

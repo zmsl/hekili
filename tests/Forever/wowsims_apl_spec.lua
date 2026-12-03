@@ -2304,7 +2304,8 @@ describe("the wowsims APL translator", function()
     end)
 
     -- Rule 13's racials: wowsims's autocast uses every racial major cooldown the class can have (sim/core/racials.go),
-    -- not only the sampled race's; a defensive one only for a tank.
+    -- not only the sampled race's; a defensive one waits for low health, a tank's or not (x4-racials: wowsims's is a
+    -- tank's alone).
     it("expands every racial the class can have that wowsims's autocast would use, at the racial's place", function()
         local kit = {
             abilities = {
@@ -2348,10 +2349,17 @@ describe("the wowsims APL translator", function()
         local function low(x)
             return x .. ",if=health.known&health.pct<=settings." .. x .. "_health&time>=5"
         end
+        -- x4-racials: a non-tank's defensive racial (wowsims autocasts one for a tank alone) is one line a pack, its
+        -- health term alone (no autocast entry's condition), first of rule 25's shared health lines
+        local function hp(x)
+            return x .. ",if=health.known&health.pct<=settings." .. x .. "_health"
+        end
         -- every class racial in racials.go's order, where the sampled one was used; Stoneform and Shatter Curse
-        -- (defensive only) are a tank's
+        -- (defensive) at low health for every class that can be a Dwarf or an Orc: a tank's in the autocast block
         assert.are.equal(
             want(
+                hp("stoneform"),
+                hp("shatter_curse"),
                 "trinket,use_off_gcd=1",
                 "eureka,use_off_gcd=1",
                 "elunes_light,use_off_gcd=1",
@@ -2377,6 +2385,8 @@ describe("the wowsims APL translator", function()
         -- only the class's races (capabilities_auto_gen.ts CLASS_RACES): a Hunter is never a Gnome
         assert.are.equal(
             want(
+                hp("stoneform"),
+                hp("shatter_curse"),
                 "trinket,use_off_gcd=1",
                 "elunes_light,use_off_gcd=1",
                 "blood_fury,use_off_gcd=1",
@@ -2385,9 +2395,11 @@ describe("the wowsims APL translator", function()
             ),
             lines("ClassHunter", orc)
         )
-        -- a sample with no racial (a Human's): the racials lead (registered first, all ready at the pull)
+        -- a sample with no racial (a Human's): the racials lead (registered first, all ready at the pull); a Mage can
+        -- be an Orc, never a Dwarf: Shatter Curse alone (x4-racials)
         assert.are.equal(
             want(
+                hp("shatter_curse"),
                 "eureka,use_off_gcd=1",
                 "blood_fury,use_off_gcd=1",
                 "berserking,use_off_gcd=1",
@@ -2396,13 +2408,37 @@ describe("the wowsims APL translator", function()
             ),
             lines("ClassMage", log("ItemID: 555", "SpellID: 300"))
         )
+        -- a Druid is never a Dwarf or an Orc: no defensive racial
+        assert.are.equal(
+            want("elunes_light,use_off_gcd=1", "trinket,use_off_gcd=1", "roar,use_off_gcd=1"),
+            lines("ClassDruid", log("ItemID: 555", "SpellID: 300"))
+        )
+        -- x4-racials (owner: every pack): a list with no autocast entry still gets them, once a pack however many
+        -- autocast entries, after wowsims's own Defensives lines (here none) and before the shared health lines
+        assert.are.equal(
+            table.concat(
+                { "actions=" .. hp("stoneform"), "actions+=/" .. hp("shatter_curse"), "actions+=/roar,use_off_gcd=1" },
+                "\n"
+            ),
+            (apl.translate({ priorityList = { cast(300) } }, apl.context(kit, {}, orc, { class = "ClassWarrior" })))
+        )
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1",
+            (apl.translate({ priorityList = { cast(300) } }, apl.context(kit, {}, orc, { class = "ClassDruid" })))
+        )
+        local twoAuto =
+            apl.translate({ priorityList = { auto, auto } }, apl.context(kit, {}, orc, { class = "ClassMage" }))
+        local _, n = twoAuto:gsub("shatter_curse,", "")
+        assert.are.equal(1, n)
         -- a racial the APL casts itself is not wowsims's to autocast: its own line stands, not repeated, no note
         local text, omitted = apl.translate({
             priorityList = { cast(20572), cast(1259813), auto },
         }, apl.context(kit, {}, orc, { class = "ClassWarrior" }))
         assert.are.equal(
             table.concat({
-                "actions=blood_fury,use_off_gcd=1",
+                "actions=" .. hp("stoneform"), -- x4-racials: a non-tank's defensive racials too
+                "actions+=/" .. hp("shatter_curse"),
+                "actions+=/blood_fury,use_off_gcd=1",
                 "actions+=/eureka,use_off_gcd=1",
                 "actions+=/trinket,use_off_gcd=1,if=time>=5",
                 "actions+=/elunes_light,use_off_gcd=1,if=time>=5",
@@ -2430,7 +2466,48 @@ describe("the wowsims APL translator", function()
         local core = {}
         assert(loadfile("src/Hekili/Engine/Sim/AplThresholds.lua"))("Hekili", core)
         assert.is_true(core.HealthGuarded(want(low("stoneform")):match(",if=(.*)$")))
-        assert.are.equal("", lines("ClassPaladin", log()))
+        -- a non-tank Paladin gets the same line and setting (x4-racials: was none), its deviation worded for a non-tank
+        assert.are.equal("actions=" .. hp("stoneform"), lines("ClassPaladin", log()))
+        _, _, read, header =
+            apl.translate({ priorityList = { auto } }, apl.context(kit, {}, log(), { class = "ClassPaladin" }))
+        assert.are.same({ { "stoneform_health", 50, "player health threshold, percent" } }, read)
+        assert.are.same({
+            "# Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every "
+                .. "pack, at or below settings.stoneform_health, under health.known",
+        }, header)
+        assert.is_true(core.HealthGuarded(hp("stoneform"):match(",if=(.*)$")))
+        -- L1839 (c): a defensive racial with no low-health default raises (its line would not wait for low health),
+        -- a tank's or not
+        local stoneform = apl.RACIALS[1]
+        assert.are.equal(20594, stoneform.id)
+        for _, tank in ipairs({ false, true }) do
+            stoneform.health = nil
+            local okNoHealth, errNoHealth = pcall(lines, "ClassPaladin", log(), tank)
+            stoneform.health = 50
+            assert.is_false(okNoHealth)
+            assert.matches("rule 13: defensive racial 20594 has no health", errNoHealth)
+            -- L1839 (c): the line's threshold goes through M.healthSetting, one threshold an action
+            local twice = apl.context(kit, {}, log(), { class = "ClassPaladin" }, nil, tank)
+            twice.healthSettings = { stoneform_health = 40 }
+            local okTwice, errTwice = pcall(apl.translate, { priorityList = { auto } }, twice)
+            assert.is_false(okTwice)
+            assert.matches("rule 23: stoneform reads two health thresholds %(40 and 50%)", errTwice)
+        end
+        -- a non-tank's line takes the recipe guard too, inside the health term (X4: Retribution's Divine Shield wait)
+        assert.are.equal(
+            "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health&(!action.roar.known|!buff.roar.up)",
+            (
+                apl.translate(
+                    { priorityList = { auto } },
+                    apl.context(
+                        kit,
+                        { guard = { stoneform = "!action.roar.known|!buff.roar.up" } },
+                        log(),
+                        { class = "ClassPaladin" }
+                    )
+                )
+            )
+        )
         -- a recipe guard (rule 7, keyed by the racial's action) is one more term inside the health term, which stays
         -- outermost (owner 2026-11-24, L1808: Protection Paladin's Stoneform waits while Divine Shield is up)
         local shielded = apl.translate(
@@ -3768,7 +3845,10 @@ describe("the wowsims APL translator's auto-attack clocks", function()
         local text = apl.translate(rotation, apl.context(set, lines, nil, player))
         assert.are.equal(
             table.concat({
-                "actions=arcane_shot,if=(ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))",
+                -- x4-racials: a Hunter's defensive racials lead every pack (rule 13; their own test)
+                "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health",
+                "actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health",
+                "actions+=/arcane_shot,if=(ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))",
                 -- 0.7 re-pin (e5a9cd2a2d, acc6bcb5f8's weave): "Weave fits" no longer carries the walk and swing addends; the
                 -- variable keeps its ranged clock term alone
                 "actions+=/arcane_shot,if=ranged_remains>ranged_speed-0",

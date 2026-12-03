@@ -6,8 +6,10 @@
 # Setting death_coil_defensive_health (player health threshold, percent), default 35.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting assigned_curse (choice of curseOptions: elements, nocurse, recklessness, weakness), default elements in game and in the harness.
 # Deviation: default #4: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
+# Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
 # Omitted: default #3: hidden
 # Omitted: default #6: spellExpectedDpet
 # Omitted: default #7: spellExpectedDpet
@@ -17,6 +19,7 @@
 
 actions.precombat=headmasters_charge,use_off_gcd=1
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health
+actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/eureka,use_off_gcd=1

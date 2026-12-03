@@ -6,6 +6,7 @@
 # Setting death_coil_defensive_health (player health threshold, percent), default 35.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting assigned_curse (choice of curseOptions: elements, nocurse, recklessness, weakness), default elements in game and in the harness.
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
@@ -13,6 +14,7 @@
 # Deviation: default #11: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #13: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #14: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
+# Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
 # Cycle: single_multi_target_curse_logic #2 changeTarget -> #1 curse_of_the_elements, curse_of_recklessness, curse_of_weakness: cycle_targets=1 (shown with Recommend Target Swaps on)
 # Deviation: multi_target_dot_logic #1: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: multi_target_dot_logic #4: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
@@ -39,6 +41,7 @@ actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time
 actions.precombat+=/immolate,if=!debuff.immolate.up
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health
+actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/use_items,use_off_gcd=1

@@ -644,13 +644,13 @@ describe("the shipped selectors (headless)", function()
             common(Hu, "deterrence_health", "survival"),
         })
         local P = boot("paladin", build("paladin_retribution", "paladin"))
-        assert.are.same({ "common", "common", "common", "common", "common", "none" }, {
+        assert.are.same({ "common", "common", "common", "common", "common", "common" }, {
             common(P, "divine_shield_health", "protection"),
             common(P, "divine_shield_health", "retribution"),
             common(P, "lay_on_hands_health", "protection"),
             common(P, "lay_on_hands_health", "retribution"),
             common(P, "stoneform_health", "protection"),
-            common(P, "stoneform_health", "retribution"), -- only Protection's line reads it
+            common(P, "stoneform_health", "retribution"), -- x4-racials: every Paladin pack reads it now
         })
     end)
 

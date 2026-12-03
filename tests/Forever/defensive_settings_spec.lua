@@ -315,12 +315,56 @@ describe("the health sliders", function()
             assert.are.equal(hidden, info.hidden ~= nil and info.hidden() == true, race)
         end
     end)
+
+    -- L1839 (b), x4-racials: the racial thresholds are on every pack of a class that can be that race, shown to that
+    -- race alone (a tank pack and a damage pack; a class that can be a Dwarf only, an Orc only, and both)
+    local RACIAL = {
+        {
+            require("Forever.helpers.warrior_world").Protection,
+            "Protection (wowsims.com)",
+            "WARRIOR",
+            { "stoneform", "shatter_curse" },
+        },
+        { require("Forever.helpers.warrior_world"), "Arms (wowsims.com)", "WARRIOR", { "stoneform", "shatter_curse" } },
+        {
+            require("Forever.helpers.paladin_world").Retribution,
+            "Retribution (wowsims.com)",
+            "PALADIN",
+            { "stoneform" },
+        },
+        { require("Forever.helpers.mage_world").Frost, "Frost (wowsims.com)", "MAGE", { "shatter_curse" } },
+        {
+            require("Forever.helpers.shaman_world").Enhancement,
+            "Enhancement (wowsims.com)",
+            "SHAMAN",
+            { "stoneform", "shatter_curse" },
+        },
+    }
+    local OWN = { stoneform = "Dwarf", shatter_curse = "Orc" }
+    for _, R in ipairs(RACIAL) do
+        it("show Stoneform's and Shatter Curse's to their race alone (" .. R[2] .. ", " .. R[3] .. ")", function()
+            for _, race in ipairs({ "Dwarf", "Orc", "Human" }) do
+                local c = R[1].character()
+                c.race = race
+                local H = headless.new({ character = c, pack = R[2] })
+                for _, ability in ipairs(R[4]) do
+                    local info = entry(H, ability .. "_health").info
+                    assert.are.equal(
+                        race ~= OWN[ability],
+                        info.hidden ~= nil and info.hidden() == true,
+                        race .. " " .. ability
+                    )
+                end
+            end
+        end)
+    end
 end)
 
--- (owner 2026-11-24) Protection Paladin's Stoneform threshold is that spec's own setting, not a shared one: a shared
--- `<action>_health` would give every pack of every class the line (translator rule 25)
-describe("Protection Paladin's Stoneform setting", function()
-    it("is registered on Protection, not on Retribution", function()
+-- (owner 2026-11-24) the Paladin's Stoneform threshold is the class's own setting, not a shared one: a shared
+-- `<action>_health` would give every pack of every class the line (translator rule 25); x4-racials: every Paladin
+-- pack reads it, so every spec registers it
+describe("the Paladin's Stoneform setting", function()
+    it("is registered on Protection and on Retribution", function()
         local pw = require("Forever.helpers.paladin_world")
         local function has(C)
             local H = headless.new({ character = C.character(), pack = C.PACK })
@@ -332,6 +376,6 @@ describe("Protection Paladin's Stoneform setting", function()
             return false
         end
         assert.is_true(has(pw.Protection))
-        assert.is_false(has(pw.Retribution))
+        assert.is_true(has(pw.Retribution))
     end)
 end)

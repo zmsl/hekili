@@ -404,10 +404,11 @@ describe("a choice setting", function()
     end)
 end)
 
--- (owner 2026-11-29) Warrior's defensive thresholds show only where a priority reads them (Protection's lines), common
--- there: Shield Wall, Stoneform and Shatter Curse (baseline, racials) and Last Stand (a Protection talent)
+-- (owner 2026-11-29) Warrior's defensive thresholds show only where a priority reads them, common there: Shield Wall
+-- (baseline) and Last Stand (a Protection talent) on Protection; Stoneform and Shatter Curse (racials) on every spec
+-- (x4-racials: every pack's line)
 describe("the Warrior's health thresholds", function()
-    it("are common, on Protection only (the only priority that reads them)", function()
+    it("are common, where a priority reads them", function()
         local H = headless.new({ character = ww.character(), pack = ww.PACK })
         assert.are.same({}, H.loadErrors)
         local out = {}
@@ -424,12 +425,12 @@ describe("the Warrior's health thresholds", function()
         end
         assert.are.same({
             "arms shield_wall_health none",
-            "arms stoneform_health none",
-            "arms shatter_curse_health none",
+            "arms stoneform_health common", -- x4-racials: every Warrior pack's racial lines read them
+            "arms shatter_curse_health common",
             "arms last_stand_health none",
             "fury shield_wall_health none",
-            "fury stoneform_health none",
-            "fury shatter_curse_health none",
+            "fury stoneform_health common",
+            "fury shatter_curse_health common",
             "fury last_stand_health none",
             "protection shield_wall_health common",
             "protection stoneform_health common",

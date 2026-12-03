@@ -35,6 +35,8 @@ return {
             line = "lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known|!buff.divine_shield.up)",
         },
     },
+    -- (X4, Protection's owner ruling 2026-11-24) rule 13's low-health Stoneform waits while Divine Shield is up
+    guard = { stoneform = "!action.divine_shield.known|!buff.divine_shield.up" },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },
         lay_on_hands_health = { default = 15, desc = "player health threshold, percent" },

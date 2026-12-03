@@ -77,6 +77,8 @@ return {
         "seal_of_righteousness,focus=2,if=(!action.seal_of_command.known|settings.seal='righteousness')"
             .. "&buff.seal_of_righteousness.remains<gcd.max*2",
     },
+    -- (X4, Protection's owner ruling 2026-11-24) rule 13's low-health Stoneform waits while Divine Shield is up
+    guard = { stoneform = "!action.divine_shield.known|!buff.divine_shield.up" },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },
         lay_on_hands_health = { default = 15, desc = "player health threshold, percent" },

@@ -811,6 +811,7 @@ describe("Forever Mage priorities", function()
             eureka = true,
             blood_fury = true,
             berserking = true,
+            shatter_curse = true, -- x4-racials: the Orc's, every pack
         }
         local pe = require("Forever.helpers.pack_entries") -- a sequence's members walked too
         for _, p in ipairs(assert(loadfile("tools/make_pack.lua"))("lists", "mage")) do
