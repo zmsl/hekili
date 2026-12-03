@@ -392,6 +392,27 @@ describe("shared content", function()
         assert.is_true((usable("healing_potion", 10000))) -- a health potion: mana plays no part
     end)
 
+    -- ITEMS-1 (L2145 m3): the gem gate follows the best rank in the bags: with only a lower rank held, its smaller top
+    -- roll (Agate 400 + 25, Jade 600 + 50) is what must fit; a higher rank in the bags takes over.
+    it("gates a mana gem on the best rank in the bags, a lower rank's roll being smaller", function()
+        load({ "Consumables" })
+        local gem = all.abilities.mana_gem
+        local mana = { max = 10000, active_regen = 0 }
+        local function usable(hi)
+            mana.hi, mana.lo, mana.current = hi, hi, hi
+            setfenv(gem.usable, { mana = mana, has_mana = true })
+            return (gem.usable())
+        end
+        for _, c in ipairs({ { 5514, 425 }, { 5513, 650 }, { 8007, 925 }, { 8008, 1200 } }) do
+            for id in pairs(bags) do
+                bags[id] = nil
+            end
+            bags[c[1]] = 1
+            assert.is_true(usable(10000 - c[2]), c[1])
+            assert.is_false(usable(10000 - c[2] + 1), c[1])
+        end
+    end)
+
     -- L481 (owner L969): the belief cannot know the roll, so a refill credits its average (the midpoint of the use
     -- spell's range, wowsims pin spelldata: 17531 BasePoints 1800, 16666 1200, both Variance 0.5: +-450, +-300), est at
     -- the midpoint and the floor and top at the range's ends; the simulation gains the midpoint.

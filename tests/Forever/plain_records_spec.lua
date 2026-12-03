@@ -172,9 +172,17 @@ end
 -- Hekili_Shared Races/NightElf.lua: Shadowmeld's gate reads the core's boss / solo / moving; nil in the belief, which
 -- answers "requires boss fight" there (deferral D1).
 local SHADOWMELD = { "shadowmeld.usable reads boss", "shadowmeld.usable reads moving", "shadowmeld.usable reads solo" }
+-- Hekili_Shared Shared/Consumables.lua (ITEMS-1, L2145 m5): the mana refills' gate reads the simulation's `has_mana`
+-- state expression (no mana pool: no refill, no unknown-key log); nil in the belief, which keeps reading `mana` as before.
+local HAS_MANA = {
+    "demonic_rune.usable reads has_mana",
+    "major_mana_potion.usable reads has_mana",
+    "mana_gem.usable reads has_mana",
+    "robe_of_the_archmage.usable reads has_mana",
+}
 local function with(...)
     local out = {}
-    for _, list in ipairs({ SHADOWMELD, ... }) do
+    for _, list in ipairs({ SHADOWMELD, HAS_MANA, ... }) do
         for _, v in ipairs(list) do
             out[#out + 1] = v
         end
