@@ -80,7 +80,7 @@ class.trinkets = {
     },
 }
 
--- The on-use trinkets (and one worn staff), from the wowsims pin's db.json (ab0f00e4fc, the item's first itemEffect: buffId the use spell,
+-- The on-use trinkets (and one worn staff), from the wowsims pin's db.json (a4bb3482df, the item's first itemEffect: buffId the use spell,
 -- onUse cooldownMs, categoryId, categoryCooldownMs): { item, key, use spell, cooldown, category, category cooldown }.
 -- Each is an off-GCD ability on its item (Events.lua binds a worn one to trinket1/trinket2 and `use_items`), its use
 -- spell a `copy` so our cast of it is the ability's (the belief tracks it by that ID; the cast row resolves to it), on
