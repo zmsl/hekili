@@ -121,8 +121,11 @@ local PACKS = {
         -- 1.1 -> 1.0 (1.00 measured on integ/0.8.5-w2, the merged tree, L1037/L1103): the Serpent Sting debuff at its
         -- landing, flicker-085 and the timing merges are all in; one flip a minute remains.
         -- 1.0 -> 0.4 (0.33 measured at the batch): replay-flips-09 ade4d6379 (L1317)
-        -- 0.4 -> 1.0 (1.00 measured, 2 flips in 180 s, both the decision misses multi_shot / arcane_shot -> serpent_sting
-        -- of the floor above; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; untraced per tick)
+        -- 0.4 -> 1.0 (1.00 measured: 3 flips in 180 s; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; named by tick in
+        -- rp-small-r2, the cause not traced further): t 7.2 immolation_trap > arcane_shot > immolation_trap (no fact); t 119.8
+        -- strider_kick > mongoose_bite > strider_kick (the change follows our press, the return has no fact); t 123.0
+        -- mongoose_bite > arcane_shot > mongoose_bite (the return follows an aura edge). The 2 decision flips of the line are
+        -- another count (the decision misses multi_shot / arcane_shot -> serpent_sting of the floor above)
         1.0,
         "SurvivalRanged",
     },

@@ -738,6 +738,35 @@ describe("Forever Priest through the engine", function()
         H.RunTimers(H.ctl.now + 6)
         assert.are.same({}, H.errors)
     end)
+
+    -- (RP-SMALL, owner decision) Discipline is unsupported, but a player may choose Shadow by hand (`/hekili spec shadow`).
+    it("gives a Discipline-talented character the Shadow pack when it chooses Shadow by hand", function()
+        local c = character()
+        c.talents = { [1225132] = 5, [14523] = 3, [14521] = 3 } -- Twin Disciplines, Silent Resolve, Meditation: tree 1 leads
+        local H = headless.new({ character = c })
+        assert.are.same({}, H.loadErrors)
+        local function settle() -- the event frame's real OnUpdate, while a spec change is pending (spec_choice_spec.lua)
+            for _, f in ipairs(H.frames) do
+                local u = f.__scripts.OnUpdate
+                if u and debug.getinfo(u, "S").source:find("Engine/Sim/Events.lua", 1, true) then
+                    for _ = 1, 2 do
+                        if H.Hekili.PendingSpecializationChange then
+                            u(f, 0.016)
+                        end
+                    end
+                end
+            end
+        end
+        settle()
+        assert.are.equal(100051, H.Hekili.State.spec.id)
+        assert.is_truthy(H.Hekili:SetSpecChoice("shadow"))
+        settle()
+        assert.are.equal(100053, H.Hekili.State.spec.id)
+        assert.are.equal("Shadow (wowsims.com)", H.Hekili.DB.profile.specs[100053].package)
+        assert.is_true(headless.cycle(H, H.ctl.now + 0.2))
+        assert.is_true(H.Hekili.Engine.Output.Primary.count > 0)
+        assert.are.same({}, H.errors)
+    end)
 end)
 
 -- A percent-of-base cost is rounded whole before Mental Agility cuts it, the cut left unrounded (wowsims mana.go

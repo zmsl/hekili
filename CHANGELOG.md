@@ -86,7 +86,7 @@
 ### Known issues
 
 ### Upgrade notes
-- Discipline Priests no longer have a built-in priority: wowsims.com dropped its Smite rotation, so "Smite (wowsims.com)" is gone. If Smite was your Discipline priority, Hekili now shows nothing for Discipline, the same as Holy, and says so on the specialization's page. Priorities you copied or made yourself stay saved. Shadow Priests are not affected.
+- Discipline Priests no longer have a built-in priority: wowsims.com dropped its Smite rotation, so "Smite (wowsims.com)" is gone. If Smite was your Discipline priority, Hekili now shows nothing for Discipline, the same as Holy, and says so on the specialization's page. If you want damage suggestions as Discipline, type `/hekili spec shadow`: Hekili then follows the Shadow (wowsims.com) priority and skips the spells you do not have. It is not tuned or measured for Discipline talents. Priorities you copied or made yourself stay saved. Shadow Priests are not affected.
 - If you made your own copy of Beast Mastery Turret (wowsims.com) or Retribution (wowsims.com), your copy keeps its old lines that read `window.hha`, `window.move1` or `window.move2`. After this update it can still read a window it no longer declares, so Summon Hawk (Beast Mastery) or the opener (Retribution) may not show. Hekili warns about this on the Warnings page when it loads. Edits made in place on the built-in priority are replaced by the new built-in priority. To fix a copy, copy the new built-in priority again and redo your edits on it.
 
 ## v0.12.1
