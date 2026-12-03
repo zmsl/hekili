@@ -1385,11 +1385,12 @@ local function lift()
     end
 end
 -- The lift comes off only while no fact has set the slot's top since (a short answer or a pin: R.topT; a pin: R.pinT;
--- a live band: R.bandAt) and hi is under the slot's max: that fact's top is a true bound on the pool, and a top at the
--- max may hold less of the lift than it took (regen clamped), so taking it off either could pass under the truth; it
--- stands (wide at most) until the next answer. The lowered floor comes back only while, besides, no answer raised it
--- (R.raised), no live band holds it (one re-asserted with its stamp unchanged raises lo unseen) and nothing spent from
--- the slot (a spend's clamp at 0 may have taken less than it should): else lo stays low (wide at most).
+-- a band: R.bandAt), no live band holds the slot (a band not one point wide re-asserts every drain with its stamp
+-- unchanged, cutting hi and raising lo unseen: stage 25 Fable N2) and hi is under the slot's max: that fact's top is a
+-- true bound on the pool, and a top at the max may hold less of the lift than it took (regen clamped), so taking it
+-- off either could pass under the truth; it stands (wide at most) until the next answer. The lowered floor comes back
+-- only while, besides, no answer raised it (R.raised) and nothing spent from the slot (a spend's clamp at 0 may have
+-- taken less than it should): else lo stays low (wide at most).
 -- shortcut: a top that reached the max and then fell by a spend inside the hold (a ticketless cast's: an own cast ends
 -- the hold first) still has the whole lift taken off; upgrade if a hi-under row traces there
 -- shortcut: a ticketless `now` that sets the slot (resetResource: Druid's Furor rage only, no lowering finisher's
@@ -1401,13 +1402,13 @@ local function drop()
     end
     C.liftR, C.lowR = 0, 0
     local R, k = I.res, r > 0 and r or s
-    if R.topT[k] ~= C.liftTop or R.pinT[k] ~= C.liftPin or R.bandAt[k] ~= C.liftBand then
+    if R.topT[k] ~= C.liftTop or R.pinT[k] ~= C.liftPin or R.bandAt[k] ~= C.liftBand or R.bandOn[k] then
         return
     end
     if r > 0 and R.hi0[r] < R.max[r] then
         I.ResourceApply(r, "unrefund", nil, nil, -C.liftX)
     end
-    if s > 0 and R.raised[s] == C.liftRaised and not R.bandOn[s] and R.spends[s] == C.lowSp then
+    if s > 0 and R.raised[s] == C.liftRaised and R.spends[s] == C.lowSp then
         I.ResourceApply(s, "shift", nil, C.lowX, nil)
     end
 end
