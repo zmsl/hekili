@@ -1146,6 +1146,8 @@ local function run(o, t)
         journal, ticketless = own, not own
         call(A.now[a], a, t)
         journal, ticketless = true, false
+        -- shortcut: a `now` that spends the whole pool and also calls mayGain keeps hi over 0 (the lift), so this misses
+        -- it; only a swing-paid slot needs it and no pack declares mayGain there (a range instead); net the lift if one does
         if emptyTop > 0 and R.hi0[emptyR] <= 0 then -- the `now` spent the whole pool (L1793): a swing before it was in it
             I.Emptied(emptyR, o.t)
         end
@@ -1258,7 +1260,10 @@ local DEFLECT, EVADE, UNLANDED = I.HitKind.DEFLECT, I.HitKind.EVADE, I.UNLANDED
 -- (MAY-HI) What of the `now`'s gain of the top an avoid's undo takes back: all of it while no fact has set slot r's top
 -- since the `now` (a short answer or a pin: R.topT, R.pinT; a band: R.bandAt), no live band holds it and hi is under the
 -- max, as drop()'s rule; else none: that fact's top already holds the pool without the gain (a chance gain's whole
--- lift, mayGain) and taking it off could pass under the truth, so hi stays (wide at most) until the next answer.
+-- lift, mayGain) and taking it off could pass under the truth, so hi stays (wide at most) until the next answer. A
+-- certain gain's (`gain`) top is guarded the same way.
+-- shortcut: as drop()'s, a top that reached the max and then fell by a ticketless spend still has the whole gain taken
+-- off; upgrade if a hi-under row traces there
 local function topBack(r)
     local R = I.res
     if R.topT[r] ~= C.gainTop or R.pinT[r] ~= C.gainPin or R.bandAt[r] ~= C.gainBand or R.bandOn[r] then
