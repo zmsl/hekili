@@ -34,6 +34,14 @@ return {
         itIT = "Devotion Aura",
         zhCN = "虔诚光环",
     },
+    [498] = {
+        enUS = "Divine Protection",
+        deDE = "Göttlicher Schutz",
+        esES = "Protección divina",
+        frFR = "Protection divine",
+        itIT = "Divine Protection",
+        zhCN = "圣佑术",
+    },
     [603] = {
         enUS = "Bane of Doom",
         deDE = "Omen der Verdammnis",
@@ -250,6 +258,14 @@ return {
         frFR = "Eclats stellaires",
         itIT = "Starshards",
         zhCN = "星辰碎片",
+    },
+    [11426] = {
+        enUS = "Ice Barrier",
+        deDE = "Eisbarriere",
+        esES = "Barrera de hielo",
+        frFR = "Barrière de glace",
+        itIT = "Ice Barrier",
+        zhCN = "寒冰护体",
     },
     [11958] = {
         enUS = "Ice Block",
@@ -498,6 +514,14 @@ return {
         frFR = "Hémorragie",
         itIT = "Hemorrhage",
         zhCN = "出血",
+    },
+    [1463] = {
+        enUS = "Mana Shield",
+        deDE = "Manaschild",
+        esES = "Escudo de maná",
+        frFR = "Bouclier de mana",
+        itIT = "Mana Shield",
+        zhCN = "法力护盾",
     },
     [1680] = {
         enUS = "Whirlwind",

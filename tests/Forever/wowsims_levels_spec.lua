@@ -37,6 +37,17 @@ describe("tools/check_pack_levels.lua", function()
         assert.are.same({}, levels.unguarded("!action.big_hit.known&rage.current>=45", "strike", isAbility))
     end)
 
+    it("lets a line read the aura Divine Shield and Divine Protection share, unguarded", function()
+        local ab = function()
+            return true
+        end
+        assert.are.same({}, levels.unguarded("!buff.divine_shield.up", "lay_on_hands", ab))
+        assert.are.same(
+            { "cooldown.divine_shield.remains" },
+            levels.unguarded("cooldown.divine_shield.remains>0", "lay_on_hands", ab)
+        )
+    end)
+
     it("refuses a guard of the wrong polarity, which blocks an unlearned ability like no guard", function()
         assert.are.same(
             { "cooldown.big_hit.remains" },

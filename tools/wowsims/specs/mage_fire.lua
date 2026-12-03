@@ -84,10 +84,26 @@ return {
     -- silent without it) at or below 15%, each the def-int-beyond-wowsims review's default and a per-spec setting,
     -- shown in the Defensives display only while the player's health is read (rule 23). The Healthstone and healing
     -- potion lines come from the shared settings (rule 25).
+    -- DEFX (owner decision 2026-12-03): Ice Barrier (the defensive key; a talent, silent without it; one cast per cooldown and buff,
+    -- shared with the rotation key) at or below 60%, then Mana Shield (physical damage only on Forever; a 40% mana floor read
+    -- on the lower bound, its drain is unmodelled) at or below 35%.
     extra = {
         { first = true, line = "ice_block,if=health.known&health.pct<=settings.ice_block_health" },
+        {
+            first = true,
+            line = "ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up)",
+        },
+        {
+            first = true,
+            line = "mana_shield,if=health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40",
+        },
     },
     settings = {
         ice_block_health = { default = 15, desc = "player health threshold, percent" },
+        ice_barrier_defensive_health = { default = 60, desc = "player health threshold, percent" },
+        mana_shield_health = {
+            default = 35,
+            desc = "player health threshold, percent; Mana Shield absorbs physical damage only and is shown at 40% mana or more",
+        },
     },
 }

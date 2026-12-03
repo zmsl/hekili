@@ -17,6 +17,10 @@ local M = {}
 
 local KINDS = { cooldown = true, action = true, buff = true, debuff = true, dot = true }
 
+-- Auras another ability applies too, so a pack line may read them unguarded: `buff.divine_shield` is Divine Shield's and
+-- Divine Protection's shared aura (Paladin.lua `shielded`), up for a Paladin who has not learned Divine Shield yet.
+local SHARED_AURA = { divine_shield = true }
+
 -- The criteria's logic tree: { op = "or"|"and", ... }, { op = "not", x } or { op = "atom" } (a read, a comparison
 -- or arithmetic, parentheses inside it included), `&` binding tighter than `|`; s, e: an atom's or a chain's span.
 local function parse(c)
@@ -103,7 +107,13 @@ function M.unguarded(criteria, self, isAbility)
     local walk
     local function plain(text, covered, bad)
         for kind, x, field in text:gmatch("(%a+)%.([%w_]+)%.([%w_]+)") do
-            if KINDS[kind] and x ~= self and isAbility(x) and not (kind == "action" and field == "known") then
+            if
+                KINDS[kind]
+                and x ~= self
+                and isAbility(x)
+                and not (kind == "action" and field == "known")
+                and not (kind == "buff" and SHARED_AURA[x])
+            then
                 if not covered[x] then
                     bad[#bad + 1] = kind .. "." .. x .. "." .. field
                 end

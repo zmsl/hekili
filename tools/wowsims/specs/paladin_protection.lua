@@ -102,7 +102,11 @@ return {
         { first = true, line = "divine_shield,if=health.known&health.pct<=settings.divine_shield_health" },
         {
             first = true,
-            line = "lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known|!buff.divine_shield.up)",
+            line = "divine_protection,if=health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known",
+        },
+        {
+            first = true,
+            line = "lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&!buff.divine_shield.up",
         },
     },
     -- guard (owner ruling 2026-11-24, L1808): rule 13's low-health Stoneform waits while Divine Shield is up, the term
@@ -114,6 +118,10 @@ return {
     },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },
+        divine_protection_health = {
+            default = 20,
+            desc = "player health threshold, percent; full immunity for 6 or 8 s without attacking, only before Divine Shield is learned",
+        },
         lay_on_hands_health = { default = 15, desc = "player health threshold, percent" },
     },
 }
