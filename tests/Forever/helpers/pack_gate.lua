@@ -276,11 +276,11 @@ M.FLICKER = {
         readyShort = 14,
         heldReady = 337,
         cause = {
-            loOver = "fury-weapons@191f3b79b",
-            flicker = "fury-weapons@191f3b79b",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b",
             flickerK = "forever-repin@9b802404f",
-            readyShort = "fury-weapons@191f3b79b",
-            heldReady = "fury-weapons@191f3b79b",
+            readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -456,10 +456,10 @@ M.FLICKER = {
         readyShort = 0,
         heldReady = 1339,
         cause = {
-            loOver = "fury-weapons@191f3b79b",
-            flicker = "fury-weapons@191f3b79b",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
             flickerK = "forever-repin@dd94c1854",
-            heldReady = "fury-weapons@191f3b79b",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
