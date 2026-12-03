@@ -1676,6 +1676,9 @@ M.ARM_FLOORS = {
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
+        ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
+        ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
@@ -1784,6 +1787,12 @@ M.ARM_FLOORS = {
         -- sunder_armor > rend (stale / none), 18 t 50.2 heroic_strike > sunder_armor (none / band). Every flip, gone or
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
+        ["Fury L60"] = { flicker = 0.50, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
+        ["Fury L24"] = {
+            flicker = 0.25,
+            cause = { flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850 + L2165 + fury-weapons@191f3b79b" },
+        },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
