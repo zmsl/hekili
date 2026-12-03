@@ -337,7 +337,8 @@ local PACKS = {
         -- Improved Stormstrike 2/2 (rank 2: always; wowsims talents_enhancement.go:188-210); Maelstrom Weapon 5/5 (the
         -- build's 408498=5@2: the world stacks it on every landed swing, and the pack's Lightning Bolt line reads the talent
         -- since central-talents registered it)
-        talents = { [1223031] = 2, [408498] = 5 },
+        -- Call of Flame 3/3 (the build's 053303102-..., a4bb3482df: Flame Shock lasts 21 s, the log's; world-1, L2144)
+        talents = { [1223031] = 2, [408498] = 5, [16038] = 3 },
         -- wowsims's log (shaman_enhancement.log, re-pin a4bb3482df: Dwarf, new default gear; 6250 / 25.75 / 12.0 at
         -- ab0f00e4fc, 6565 / 17.8 / 49.05 at e2842f0a78): 4690 mana, 19.0 a second while casting, 39.38 outside;
         -- Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the spirit part while casting (29.19: the log's

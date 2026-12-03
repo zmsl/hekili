@@ -215,7 +215,7 @@ local MEDITATION = { 0.17, 0.33, 0.5 }
 -- The five-second rule (C3): the regen per second the declared starting point the out-of-combat read and the in-combat
 -- calibration replace, per spec as wowsims's logs measure it at 60 (Forever's Spirit regen is `6.25 + Spirit/8` a
 -- second for every class, wowsims mana.go:75-76). Shadow (testing.build.json, priest_shadow.log): 2.688 a 0.1 s tick
--- pre-pull while casting, so mp5 26.88 (Meditation's 50% share of the spirit part); Dark Inspiration's "Spirit *= 1.15:
+-- pre-pull while casting at a4bb3482df (2.688 at ab0f00e4fc), so mp5 27.06; Dark Inspiration's "Spirit *= 1.15:
 -- +28.000" puts Spirit at 186.67 without it, so S = 6.25 + 186.67/8 = 29.58 and the spirit part's other half 14.79
 -- (the log's 2.863 a tick from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
 -- UNMEASURED in game.
@@ -268,7 +268,7 @@ spec:RegisterResource(
                 return state.spec.shadow and 14.79 or 20.12
             end,
             mp5 = function()
-                return state.spec.shadow and 26.88 or 35.73
+                return state.spec.shadow and 27.06 or 35.73
             end,
             share = function() -- Meditation's rank (the belief reads it after its talent walk), never the spec
                 return MEDITATION[talent.meditation.rank] or 0
