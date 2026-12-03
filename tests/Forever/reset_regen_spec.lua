@@ -8,7 +8,7 @@ local headless = require("Game.harness.headless")
 local WORLDS = {
     { "Forever.helpers.warrior_world", nil, "rage", nil }, -- the regen-model branch: anchor and rate only
     { "Forever.helpers.rogue_world", "Combat", "energy", 101 },
-    { "Forever.helpers.priest_world", "Smite", "mana", 101 },
+    { "Forever.helpers.priest_world", "Shadow", "mana", 101 },
 }
 
 describe("the reset's regen tail (border batch 2)", function()

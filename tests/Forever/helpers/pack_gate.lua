@@ -1674,8 +1674,11 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
-        ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
+        ["Survival"] = {
+            flicker = 0.03,
+            heldReady = 121,
+            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+        }, -- 94 -> 121 as the shipped arm (a4bb3482df; Survival Melee 273 -> 285 default reads above both arms: the row is gone)
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
     -- live-like-arm 04ca28b70 (batch 4 b72b09cd0 + the arm), seeds 1-20 / 21-40 / 41-60 beside each row (the floor is
@@ -1820,8 +1823,11 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
-        ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
+        ["Survival"] = {
+            flicker = 0.03,
+            heldReady = 121,
+            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+        }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 46997472169, seeds 1-20): the refreshed world (default arm 92 -> 107)
     },
 }
 

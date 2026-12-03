@@ -116,8 +116,10 @@ describe("a wowsims pack's absolute mana threshold on a small pool (rule 22)", f
         assert.are.same({ "shadow_word_pain", "dark_sacrifice" }, { d(1132), d(300) })
     end)
 
-    it("Shadow Priest: the kit's pool (4846) still sacrifices at 2000 and under, not over", function()
-        local d = sacrifice(4846) -- tests/Forever/wowsims/priest_shadow.log
+    it("Shadow Priest: the kit's pool (5596) still sacrifices at 2000 and under, not over", function()
+        -- tests/Forever/wowsims/priest_shadow.log (a4bb3482df: 5596, was 4846; the pack's `mana.pct_lo<=36` is 2014 here,
+        -- so the absolute 2000 still binds first)
+        local d = sacrifice(5596)
         assert.are.same({ "dark_sacrifice", "dark_sacrifice", "shadow_word_pain" }, { d(1999), d(2000), d(2001) })
     end)
 end)
