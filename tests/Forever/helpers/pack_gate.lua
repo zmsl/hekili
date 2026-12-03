@@ -985,9 +985,10 @@ M.FLICKER = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 92,
-        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
-    }, -- 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
+        heldReady = 107,
+        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+    }, -- heldReady 92 -> 107 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3975 -> 3465 and regen
+    -- 17.5 -> 16.75 spirit part from the new log (A/B: the old world on the new log reads exactly 92). 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661), first measured (R6; seeds 1-20 / 21-40 / 41-60, steady
     -- icons on): flicker 0 / 0 / 0 each (Survival Melee's oracle 0.02 / 0.03 / 0.02, the others' 0), retracted 0,
     -- readyShort 0; heldReady the Hunter rows' cost-crossing class (the floor a few units under the truth, gap BT),
@@ -1038,9 +1039,10 @@ M.FLICKER = {
         loOver = 272,
         flicker = 0,
         retracted = 0,
-        heldReady = 234,
-        cause = { loOver = "untraced", heldReady = "L1814" },
-    }, -- heldReady 125 / 128 / 118; after L667 121 / 111 / 127
+        heldReady = 259,
+        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+    }, -- heldReady 234 -> 259 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3750 -> 3765 and
+    -- casting regen 15.4 -> 15.0 mp5 part from the new log (A/B: the old world on the new log reads exactly 234). 125 / 128 / 118; after L667 121 / 111 / 127
     -- Marksmanship Turret, 0.8.5 close (ledger L1132, measured on integ/0.8.5-w2 fa22dc2ad; seeds 1-20 / 21-40 / 41-60
     -- heldReady 132 / 115 / 108, flicker 0 / 0 / 0, retracted 0 / 0 / 0, readyShort 0 / 0 / 0): heldReady 118 -> 132
     -- (the worst set). Cause harness: ladder-usable-085 cc02f47e5's between-fight rest window (fights start at the true
@@ -1106,7 +1108,7 @@ M.FLICKER = {
     -- the poll's; fights 26-40 re-time (per fight -2 to +5)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 295
     -- -> 273; held 272 on forever: untraced (stage 1, already at e59706ac9)
-    ["Survival Melee"] = { flicker = 0, retracted = 0, heldReady = 273, cause = { heldReady = "untraced" } }, -- heldReady 166 / 183 / 177; after L667 173 / 169 / 174
+    ["Survival Melee"] = { flicker = 0, retracted = 0, heldReady = 285, cause = { heldReady = "rp-small@d69c3586d" } }, -- 273 -> 285 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3915 -> 3690 from the new log (A/B: the old world reads exactly 273); -- heldReady 166 / 183 / 177; after L667 173 / 169 / 174
     -- 0.1 -> 0.9 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.47 / 0.88 / 0.77, was 0.04 / 0 / 0.02; oracle 0.66 / 1.23 / 1.01):
     -- wowsims's logged regen (Ret 8.25/s casting) runs the world at an empty mana pool; the oracle's flicker rose too; our
     -- extra disagreement is gap AB (lo = 0 at an empty pool vs truth ~16: Judgement vs Holy Strike); controller ruling
@@ -1479,43 +1481,10 @@ M.FLICKER = {
     -- 411): heldReady 406 -> 415. The world starts Inner Focus's cooldown at its spend, not its press (the game's rule),
     -- so it is no longer pressed again in a fight's last second; the boot's later fights re-time. Held ticks the same
     -- class (mind_flay waiting 0.07-0.09 s at the mana crossing, L755): base 405 of 406, lane 413 of 415
-    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 415, cause = { heldReady = "L755 + L2012" } }, -- flicker 0 / 0 / 0, retracted 0, heldReady default 404 / 406 / 412, shipped 415 / 406 / 411
-    -- retracted 0.9 -> 0: 0.83 (oracle 0.63, Shoot at mana.pct<=10) before gap BD's cast bar, 0 / 0 / 0 after
-    -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0.02 / 0, readyShort 0 / 0 / 0, heldReady 0 / 0 / 0):
-    -- flicker 0.1 -> 0.03 (S, steady icons on by default; the measured worst + 0.01: the line rounds to two decimals)
-    -- Priest re-pin lane (pin e5a9cd2a2dfc, integ/0.7 27add4428, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0.05, retracted 0, heldReady 0 / 0 / 0):
-    -- row unchanged at 0.03: the gate's seeds (1-20) read 0.02; seeds 41-60 read 0.05, above the row, and its cause is not traced, so the row is not raised (recorded as a deferral candidate)
-    -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
-    -- 41-60 flicker 0.02 / 0.00 / 0.02, retracted 0.00 / 0.00 / 0.00, readyShort 0 / 0 / 0, heldReady 0 / 0 / 0):
-    -- flicker 0.03 -> 0.02
-    -- re-pin e5a9cd2a2d -> e4ef929e54 (Priest lane, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, retracted 0, heldReady 0 / 0 / 0):
-    -- flicker 0.02 -> 0 (the worst set reads 0; the old 0.05 at seeds 41-60 is gone)
-    -- 0.9 batch (integ/0.9 a464ca6a4; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, retracted 0 / 0 / 0, readyShort
-    -- 0 / 0 / 0, heldReady 0 / 1 / 0, agreement .948 / .947 / .959): flicker 0 -> 0.02, the row before the Priest lane
-    -- (0.02 passes at seeds 1-20). Not from the batch merges: the lane's own tip 12c555178 reads 0.02 / .948 at seeds 1-20
-    -- in this spec, so its 0.02 -> 0 above did not reproduce; why the lane read 0 is not known.
-    -- 0.9 measure lane (forever 1a83bc208; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, retracted 0 / 0 / 0, readyShort
-    -- 0 / 0 / 0, heldReady 0 / 1 / 0, agreement .948 / .947 / .959): heldReady 0 -> 1, traced: seeds 21-40, one tick at
-    -- 183.0 s, power_infusion shown 0.07 s out (past the 0.05 s react window) while the oracle shows it ready; the truth
-    -- covers its 248 cost by 2.8 mana: a one-poll near-cost crossing (the belief's own mana at that tick not read)
-    -- harness-timing (L1281 a / L1376 B, L1383; cause harness: a poll owns the world's events due within a float step of it, f3ad60903; seeds 1-20 / 21-40 / 41-60 flicker
-    -- 0 / 0 / 0, retracted 0 / 0.0333 / 0, heldReady 0 / 1 / 0): retracted 0 -> 0.04 (the measured worst rounded up).
-    -- First divergence seed 22 t 34.40: our Holy Fire's cast bar ending at 34.4000000000000x (its success, 229.5
-    -- mana, its hit and an aura) is the poll's; the
-    -- re-timed set retracts one ready (held, ready-short and flip counts per fight unchanged); the retracted tick itself
-    -- (seeds 21-40) is untraced
-    -- integ/0.10.1 re-floor, worst of three (R6; seeds 1-20 / 21-40 / 41-60 on 8e31c1cb7: flicker 0 / 0 / 0, retracted
-    -- 0 / 0.033 / 0, readyShort 0 / 0 / 0, heldReady 0 / 1 / 1): flicker 0.02 -> 0
-    -- jitter rule L1762: now-slot gating (R6; seeds 1-20 / 21-40 / 41-60: retracted, slot 1, 0 / 0 / 0; the all-slot
-    -- count 0 / 0.03 / 0: seeds 21-40's two are Shoot in a next slot at a near-tie, next R 0.03): retracted 0.04 -> 0
-    -- harness-frames L1793 meets L1791 (5ee7dce0c; seeds 1-20 flicker 0.02, press-only 0.02): flicker 0 -> 0.03 (the
-    -- measured worst + 0.01). One flip, seed 18 t 58.6 holy_fire > shoot > holy_fire: Shoot's channel ends (a fact),
-    -- the .simc:10 mana.pct_lo<=10 line takes slot 1 on lo 615.0 (truth 626.7, the 10 % line 615.1); the return one poll
-    -- later is regen crossing it, no fact (L1813/L1816 class, Pr-5). The frame model re-times the fights; lo-truth
-    -- unchanged (integ5-trace-B-report.md move 1)
-    -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 1
-    -- -> 0
-    ["Smite"] = { flicker = 0.03, retracted = 0, heldReady = 0, cause = { flicker = "L1793 + L1791" } }, -- flicker 0.02 / 0 / 0, retracted 0, heldReady 0 / 1 / 0
+    -- RP-SMALL fix round 1 (the world refreshed to the a4bb3482df log: pool 5596, mp5 part 27.06; seeds 1-20, flicker 0 / 0 / 0,
+    -- retracted 0, heldReady default 413, shipped 420, bands 420): heldReady 415 -> 420. A/B on the shipped arm, old world 406:
+    -- the pool alone 423, the mp5 part alone 418, both 420 (the mana crossing's class, L755, at a larger pool)
+    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } }, -- flicker 0 / 0 / 0, retracted 0, heldReady default 413, shipped 420, bands 420 (was 404 / 415)
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in; seeds 1-20 / 21-40 / 41-60: 0.15 / 0.1996 / 0.17, was 0.03 / 0.03 /
     -- 0.02; oracle 0.03 / 0.03 / 0.03): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s; a pick ~0.23 s
     -- from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2). After Task 11 (Mana Spring Totem's
@@ -1764,8 +1733,11 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
-        ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
+        ["Survival"] = {
+            flicker = 0.03,
+            heldReady = 121,
+            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+        }, -- 94 -> 121 (a4bb3482df, Mac bands 47001402642; own A/B in rp-small-r2: the old world on this arm reads 94, the refreshed 121, the shipped arm's reading too; Survival Melee 273 -> 285 default reads above both arms: the row is gone)
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
     -- live-like-arm 04ca28b70 (batch 4 b72b09cd0 + the arm), seeds 1-20 / 21-40 / 41-60 beside each row (the floor is
@@ -1915,8 +1887,11 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
-        ["Survival"] = { flicker = 0.03, heldReady = 94, cause = { flicker = "untraced", heldReady = "L1947 + L1828" } },
-        ["Survival Melee"] = { heldReady = 274, cause = { heldReady = "untraced" } },
+        ["Survival"] = {
+            flicker = 0.03,
+            heldReady = 121,
+            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+        }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 47001312476, seeds 1-20): the refreshed world (default arm 92 -> 107); own A/B in rp-small-r2: the old world on this arm reads 94
     },
 }
 

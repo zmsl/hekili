@@ -489,7 +489,9 @@ M.READY = {
     -- strider_kick 1
     -- { 0.36, 4 } -> { 0.24, 5 } re-pin e5a9cd2a2d -> e4ef929e54 (R6; the hawk rotation): 5 late, 3 of them the new
     -- 189 spends at the cost crossing (summon_hawk 1, arcane_shot 2: lo 5.8-7.7 under the truth, gap BQ), Serpent Sting 2
-    hunter_beast_mastery_turret = { 0.24, 5 },
+    -- { 0.24, 5 } -> { 0.25, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log; untraced per row): real 1,
+    -- serpent_sting early 0.25 (the cast-anchored dot class above); the cost-class rows are now in grain
+    hunter_beast_mastery_turret = { 0.25, 1 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430
     -- re-pin e5a9cd2a2d -> e4ef929e54 (R6, re-set to the measurement on the flipped logs, Pre-BiS gear): Marksmanship
@@ -503,9 +505,13 @@ M.READY = {
     -- to 220; trainer-taught since (hunter_world.lua BOOK), it is in grain. Survival Turret { 0.27, 2 } holds; Survival Melee
     -- { 0.23, 3 } -> { 0.17, 5 } (new talents, gear and Immolation Trap first: mongoose_bite 3 max 0.30, wing_clip 2 max
     -- 0.16; early 2, late 3, median 0.161)
-    hunter_marksmanship_turret = { 0.00, 0 },
+    -- { 0.00, 0 } -> { 0.12, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight,
+    -- the cost crossings: untraced per row): arcane_shot 2 late (max 0.20), cost class (cost 7 rows, lo -4.3 under)
+    hunter_marksmanship_turret = { 0.12, 2 },
     hunter_survival_turret = { 0.27, 2 },
-    hunter_survival_melee = { 0.17, 5 },
+    -- { 0.17, 5 } -> { 0.22, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log; untraced per row): real 2
+    -- (early 1 late 1) median 0.22, hunters_mark max 0.35 and mongoose_bite max 0.22; fewer rows, a larger median
+    hunter_survival_melee = { 0.22, 2 },
     -- { 0.47, 21 } -> { 0.76, 9 } re-pin e2842f0a78 (the new log): the 9 real rows late, cost class (gap BQ: lo reaches
     -- a cost after the truth), fire_blast 7 (max 0.76: the dry-mana waits on its 340)
     -- Re-pin e5a9cd2a2d -> e4ef929e54 (lane mage 0.9, R6; the new preraid gear's logs, with item-restores-09's Robe of
@@ -521,7 +527,11 @@ M.READY = {
     -- the truth at Fire Blast's 340).
     -- { 0.22, 2 } -> { 0.00, 0 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new preraid gear's log
     -- re-times the fight): real 0, no late row
-    mage_arcane = { 0.00, 0 }, -- 0.000, 0
+    -- { 0.00, 0 } -> { 0.23, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight, traced
+    -- to the rows): arcane_wrath 105.20 late 1.33 (cost class, lo 38.6 under the truth, est exact) and arcane_blast 175.60
+    -- late 0.23 (cost class, gap BQ, lo 6.7 under); Sudden Insight (450554, 200 mana, unmodelled: owner L1396) fires at
+    -- 55.01 / 69.01 / 72.01 / 89.01 / 95.51, none within 9 s of either row
+    mage_arcane = { 0.23, 2 }, -- 0.230, 2
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)
@@ -571,12 +581,20 @@ M.READY = {
     -- { 0.39, 2 } -> { 0.36, 4 } (the harness models a full client frame per event time (L1793)): 16 rows moved, re-recorded
     -- Cause (traced, arms-trace-2 item 3): frame model truer: exact pin at the 104.6 Scorch flip; the regen fit measures
     -- 28.0 against truth 28.6, where base's 32.2 included an uncredited Master of Elements refund (L1412/U7)
-    mage_frostfire = { 0.36, 4 }, -- 0.360, 4
+    -- { 0.36, 4 } -> { 0.34, 8 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight;
+    -- the late rows are the cost class, lo under the truth, gap BQ): frostfire_bolt 100.80 / 114.20 / 171.80 and scorch
+    -- 137.00 / 144.60 / 152.20 late 0.24-0.60 (lo 8-18 under, est within 1-8), frostfire_bolt 158.70 late 4.49 (lo 86.4
+    -- under the truth, est 5.6: untraced past the band; Sudden Insight 450554 fires once, 74.01, 85 s earlier)
+    mage_frostfire = { 0.34, 8 }, -- 0.340, 8
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):
     -- frostbolt 119.90 / 152.70 / 163.70 / 174.70 late 0.21-0.27, the cost-crossing edge (gap BQ, lo 7.4-8.6 under)
-    mage_frost = { 0.23, 4 }, -- 0.230, 4
+    -- { 0.23, 4 } -> { 8.52, 3 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause traced): frostbolt 140.20 (cost
+    -- class) and 177.10 (slack) both late 8.52 s: Sudden Insight (450554, +200 mana, owner L1396 unmodelled) fires in the
+    -- log at 140.11 and 177.01 (mana 72 -> 272 / 72 -> 272, Frostbolt costs 260+), lo 204 under the truth, the belief
+    -- waiting for regen to the cost; the third row is the usual cost-edge 0.07-0.16
+    mage_frost = { 8.52, 3 }, -- 8.520, 3
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27
@@ -621,14 +639,9 @@ M.READY = {
     paladin_retribution_sof = { 0.16, 1 }, -- 0.154, 1
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
-    priest_shadow = { 1.50, 36 },
-    -- 0.50, 27 -> 0.70, 10, owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by
-    -- decision none worse and none new; the median of the rest rose
-    -- 0.70, 10 -> 0.70, 11 (gap CE; one fight, the log's seed; owner standing approval 2026-10-30): the fractional read
-    -- moves `shoot,if=mana.pct<=10`: at log 150.4 lo is 615.703, whole-number 615 stayed on the shoot side, the fraction
-    -- crosses, so Penance shows one poll sooner (150.4 vs 150.6) with truth 621.4 above the crossing; wowsims acts at
-    -- 150.7, offset -0.10 -> -0.30, past the reaction window: early against its decision grid, no promotion
-    priest_smite = { 0.70, 11 },
+    -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the
+    -- new log and APL leave 84 rows timed with 1 real, mind_flay aura class late 0.20, the Mind Flay rows now in grain)
+    priest_shadow = { 0.20, 1 }, -- 0.200, 1
     -- 30 -> 25 (fix 40): a short answer before our own energy gain shows is no rung; 0.20, 25 -> 0.15, 14 (gap CE, the
     -- fractional read) -> 0.16, 15 (gap CE; one fight, the log's seed; owner standing approval 2026-10-30): a poll whose
     -- short answer stands on the crossing now waits a whole energy, 0.10 s, the old read's wait: never ready before the

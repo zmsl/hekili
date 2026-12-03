@@ -106,7 +106,9 @@ local PACKS = {
         -- cooldown.
         -- 0.93 -> 0.96 (0.967 of 92 measured on integ/0.8.5-w2, the merged tree): the Serpent Sting debuff now starts at
         -- its landing (startsAtLanding, L1103) and flicker-085 and the timing merges are in (L1037); 3 misses remain.
-        0.97, -- 0.96 -> 0.97 (0.977 of 86; re-pin e4ef929e54 -> ab0f00e4fc: set to the measurement on the new log)
+        -- 0.97 -> 0.96 (0.964 of 83; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): multi_shot ->
+        -- serpent_sting 2, arcane_shot -> serpent_sting 1, the Serpent Sting near-tie class of the Turret rows (below)
+        0.96,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
         -- live L40 10.0 -> 13.8, the re-pin's L40 cause (above, traced): Arcane Shot 12 x 189
@@ -119,7 +121,12 @@ local PACKS = {
         -- 1.1 -> 1.0 (1.00 measured on integ/0.8.5-w2, the merged tree, L1037/L1103): the Serpent Sting debuff at its
         -- landing, flicker-085 and the timing merges are all in; one flip a minute remains.
         -- 1.0 -> 0.4 (0.33 measured at the batch): replay-flips-09 ade4d6379 (L1317)
-        0.4,
+        -- 0.4 -> 1.0 (1.00 measured: 3 flips in 180 s; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; named by tick in
+        -- rp-small-r2, the cause not traced further): t 7.2 immolation_trap > arcane_shot > immolation_trap (no fact); t 119.8
+        -- strider_kick > mongoose_bite > strider_kick (the change follows our press, the return has no fact); t 123.0
+        -- mongoose_bite > arcane_shot > mongoose_bite (the return follows an aura edge). The 2 decision flips of the line are
+        -- another count (the decision misses multi_shot / arcane_shot -> serpent_sting of the floor above)
+        1.0,
         "SurvivalRanged",
     },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): new rows, first measured on this lane (R6; the
@@ -164,7 +171,10 @@ local PACKS = {
         -- 0.98 -> 1.00 (1.000 of 55; re-pin ab0f00e4fc: the new log's hawk rotation has no sting miss)
         -- 1.00 -> 0.98 (0.982 of 55, L1793): gap DB: the engine exits the list at an ability ready in < 0.2 s (Arcane
         -- Shot 0.17 s at 173.07); the L1793 frame model folds Summon Hawk at 167.24 as wowsims's log does
-        0.98,
+        -- 0.98 -> 0.96 (0.963 of 54; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): summon_hawk ->
+        -- serpent_sting 2: the Serpent Sting against Summon Hawk near-tie of the 84.41 note above (our sting comes due
+        -- just after the decision tick and outranks the hawk), 2 of 54 now (was 1 of 51); not traced per tick
+        0.96,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.
@@ -184,7 +194,7 @@ local PACKS = {
         -- 0.95 -> 0.98 (0.983 of 60; re-pin ab0f00e4fc; 0.982 (56) before). The one miss, located per decision (fix
         -- round): 155.96, wowsims casts Arcane Shot at its GCD end with the sting fading 0.03 s later (155.99); our
         -- sting ends 156.00, so serpent_sting 0.04 s off outranks it (the Turret rows' Serpent Sting near-tie class)
-        0.98,
+        1.0, -- 0.98 -> 1.00 (1.000 of 58; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, set to the measurement)
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
         -- Shot 140.8.

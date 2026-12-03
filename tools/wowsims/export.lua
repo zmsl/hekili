@@ -38,23 +38,23 @@ M.SPEC_PIN = {
 
     druid_guardian = NEW,
 
-    hunter_beast_mastery_turret = OLD,
+    hunter_beast_mastery_turret = NEW,
 
-    hunter_marksmanship_turret = OLD,
+    hunter_marksmanship_turret = NEW,
 
-    hunter_survival = OLD,
+    hunter_survival = NEW,
 
-    hunter_survival_melee = OLD,
+    hunter_survival_melee = NEW,
 
-    hunter_survival_turret = OLD,
+    hunter_survival_turret = NEW,
 
-    mage_arcane = OLD,
+    mage_arcane = NEW,
 
-    mage_fire = OLD,
+    mage_fire = NEW,
 
-    mage_frost = OLD,
+    mage_frost = NEW,
 
-    mage_frostfire = OLD,
+    mage_frostfire = NEW,
 
     paladin_holy_shock = NEW,
 
@@ -64,9 +64,7 @@ M.SPEC_PIN = {
 
     paladin_retribution_sof = NEW,
 
-    priest_shadow = OLD,
-
-    priest_smite = OLD,
+    priest_shadow = NEW,
 
     rogue_assassination = NEW,
 

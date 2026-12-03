@@ -11355,7 +11355,6 @@ options.abilities.spec	values.100033	|W|T132215:0::::64:64:4:60:4:60|t Survival|
 options.abilities.spec	values.100041	|W|T132292:0::::64:64:4:60:4:60|t Assassination|w
 options.abilities.spec	values.100042	|W|T132090:0::::64:64:4:60:4:60|t Combat|w
 options.abilities.spec	values.100043	|W|T132320:0::::64:64:4:60:4:60|t Subtlety|w
-options.abilities.spec	values.100051	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w
 options.abilities.spec	values.100053	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w
 options.abilities.spec	values.100071	|W|T136048:0::::64:64:4:60:4:60|t Elemental|w
 options.abilities.spec	values.100072	|W|T136051:0::::64:64:4:60:4:60|t Enhancement|w
@@ -18663,10 +18662,10 @@ options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or a
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T132292:0::::64:64:4:60:4:60|t Assassination|w|r, regardless of any other options selected below.
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T135893:0::::64:64:4:60:4:60|t Protection|w|r, regardless of any other options selected below.
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T135932:0::::64:64:4:60:4:60|t Arcane|w|r, regardless of any other options selected below.
-options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T135987:0::::64:64:4:60:4:60|t Discipline|w|r, regardless of any other options selected below.
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T136048:0::::64:64:4:60:4:60|t Elemental|w|r, regardless of any other options selected below.
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T136096:0::::64:64:4:60:4:60|t Balance|w|r, regardless of any other options selected below.
 options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T136145:0::::64:64:4:60:4:60|t Affliction|w|r, regardless of any other options selected below.
+options.items.disable_items	desc	If checked, no equipped trinkets, weapons, or armor with |cFF00FF00Use:|r effects will be recommended for |cFFFFD100|W|T136207:0::::64:64:4:60:4:60|t Shadow|w|r, regardless of any other options selected below.
 options.items.disable_items	name	Disable Gear and Items
 options.items.everlook_pathcarver	name	Item 274759
 options.items.everlook_pathcarver.boss	desc	If checked, the addon will not recommend [Item 274759] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 274759] can be recommended in any type of fight.
@@ -18921,7 +18920,6 @@ options.items.spec	values.100033	|W|T132215:0::::64:64:4:60:4:60|t Survival|w
 options.items.spec	values.100041	|W|T132292:0::::64:64:4:60:4:60|t Assassination|w
 options.items.spec	values.100042	|W|T132090:0::::64:64:4:60:4:60|t Combat|w
 options.items.spec	values.100043	|W|T132320:0::::64:64:4:60:4:60|t Subtlety|w
-options.items.spec	values.100051	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w
 options.items.spec	values.100053	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w
 options.items.spec	values.100071	|W|T136048:0::::64:64:4:60:4:60|t Elemental|w
 options.items.spec	values.100072	|W|T136051:0::::64:64:4:60:4:60|t Enhancement|w
@@ -23358,392 +23356,12 @@ options.packs.destruction.targets.petbasedGuidance	name	For pet-based detection 
 options.packs.destruction.targets.targetsHeader	name	These settings control how targets are counted when generating ability recommendations.\n\nBy default, the number of targets is shown on the bottom-right of the primary icon in the Primary and AOE displays, unless only one target is detected.\n\nYour true in-game target is always counted. \n\n|cFFFF0000WARNING:|r 'Soft' targets from the Action Targeting system are not presently supported.\n\n
 options.packs.destruction.targets.yourTarget	desc	Your actual target is always counted as an enemy, even if you do not have a target.\n\nThis setting cannot be disabled.
 options.packs.destruction.targets.yourTarget	name	Your Target
-options.packs.discipline	name	|cFFFFD100Discipline|r
-options.packs.discipline.Smite (wowsims.com)	name	|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t |cFF00B4FFSmite (wowsims.com)|r
-options.packs.discipline.Smite (wowsims.com).export	name	Export
-options.packs.discipline.Smite (wowsims.com).export.exportString	desc	Press CTRL+A to select, then CTRL+C to copy.
-options.packs.discipline.Smite (wowsims.com).export.exportString	name	Priority Export String
-options.packs.discipline.Smite (wowsims.com).export.stressResults	name	Stress Test Results
-options.packs.discipline.Smite (wowsims.com).lists	desc	Action Lists are used to determine which abilities should be used at what time.
-options.packs.discipline.Smite (wowsims.com).lists	name	Action Lists
-options.packs.discipline.Smite (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
-options.packs.discipline.Smite (wowsims.com).lists.action	name	Action
-options.packs.discipline.Smite (wowsims.com).lists.action	values.abolish_disease	|T136000:0|t Spell 552
-options.packs.discipline.Smite (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.chastise	|T136000:0|t Spell 1277331
-options.packs.discipline.Smite (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.cure_disease	|T136000:0|t Spell 528
-options.packs.discipline.Smite (wowsims.com).lists.action	values.dark_sacrifice	|T136000:0|t Spell 1277324
-options.packs.discipline.Smite (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.desperate_prayer	|T136000:0|t Spell 13908
-options.packs.discipline.Smite (wowsims.com).lists.action	values.devouring_plague	|T136000:0|t Spell 2944
-options.packs.discipline.Smite (wowsims.com).lists.action	values.dispel_magic	|T136000:0|t Spell 527
-options.packs.discipline.Smite (wowsims.com).lists.action	values.divine_spirit	|T136000:0|t Spell 14752
-options.packs.discipline.Smite (wowsims.com).lists.action	values.elunes_grace	|T136000:0|t Spell 2651
-options.packs.discipline.Smite (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.fade_spell	|T136000:0|t Spell 586
-options.packs.discipline.Smite (wowsims.com).lists.action	values.fear_ward	|T136000:0|t Spell 6346
-options.packs.discipline.Smite (wowsims.com).lists.action	values.feedback	|T136000:0|t Spell 13896
-options.packs.discipline.Smite (wowsims.com).lists.action	values.flash_heal	|T136000:0|t Spell 2061
-options.packs.discipline.Smite (wowsims.com).lists.action	values.greater_heal	|T136000:0|t Spell 2060
-options.packs.discipline.Smite (wowsims.com).lists.action	values.heal_spell	|T136000:0|t Spell 2054
-options.packs.discipline.Smite (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.hex_of_weakness	|T136000:0|t Spell 9035
-options.packs.discipline.Smite (wowsims.com).lists.action	values.holy_fire	|T136000:0|t Spell 14914
-options.packs.discipline.Smite (wowsims.com).lists.action	values.holy_nova	|T136000:0|t Spell 15237
-options.packs.discipline.Smite (wowsims.com).lists.action	values.inner_fire	|T136000:0|t Spell 588
-options.packs.discipline.Smite (wowsims.com).lists.action	values.inner_focus	|T136000:0|t Spell 14751
-options.packs.discipline.Smite (wowsims.com).lists.action	values.lesser_heal	|T136000:0|t Spell 2050
-options.packs.discipline.Smite (wowsims.com).lists.action	values.lightwell	|T136000:0|t Spell 724
-options.packs.discipline.Smite (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mana_burn	|T136000:0|t Spell 8129
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mind_blast	|T136000:0|t Spell 8092
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mind_flay	|T136000:0|t Spell 15407
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mind_quickening_gem	|T0:0|t [Item 19339]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.mind_soothe	|T136000:0|t Spell 453
-options.packs.discipline.Smite (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.penance	|T136000:0|t Spell 402174
-options.packs.discipline.Smite (wowsims.com).lists.action	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.potion	|T136243:0|t |cff00ccff[Potion]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.power_infusion	|T136000:0|t Spell 10060
-options.packs.discipline.Smite (wowsims.com).lists.action	values.power_word_fortitude	|T136000:0|t Spell 1243
-options.packs.discipline.Smite (wowsims.com).lists.action	values.power_word_shield	|T136000:0|t Spell 17
-options.packs.discipline.Smite (wowsims.com).lists.action	values.prayer_of_fortitude	|T136000:0|t Spell 21562
-options.packs.discipline.Smite (wowsims.com).lists.action	values.prayer_of_healing	|T136000:0|t Spell 596
-options.packs.discipline.Smite (wowsims.com).lists.action	values.prayer_of_mending	|T136000:0|t Spell 401859
-options.packs.discipline.Smite (wowsims.com).lists.action	values.prayer_of_spirit	|T136000:0|t Spell 27681
-options.packs.discipline.Smite (wowsims.com).lists.action	values.psychic_scream	|T136000:0|t Spell 8122
-options.packs.discipline.Smite (wowsims.com).lists.action	values.renew	|T136000:0|t Spell 139
-options.packs.discipline.Smite (wowsims.com).lists.action	values.resurrection	|T136000:0|t Spell 2006
-options.packs.discipline.Smite (wowsims.com).lists.action	values.robe_of_the_archmage	|T0:0|t [Item 14152]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shackle_undead	|T136000:0|t Spell 9484
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shadow_protection	|T136000:0|t Spell 976
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shadow_word_death	|T136000:0|t Spell 1309595
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shadow_word_pain	|T136000:0|t Spell 589
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shadowform	|T136000:0|t Spell 15473
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shadowguard	|T136000:0|t Spell 18137
-options.packs.discipline.Smite (wowsims.com).lists.action	values.shoot	|T136000:0|t Spell 5019
-options.packs.discipline.Smite (wowsims.com).lists.action	values.silence	|T136000:0|t Spell 15487
-options.packs.discipline.Smite (wowsims.com).lists.action	values.smite	|T136000:0|t Spell 585
-options.packs.discipline.Smite (wowsims.com).lists.action	values.starshards	|T136000:0|t Spell 10797
-options.packs.discipline.Smite (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.thistle_tea	|T0:0|t [Item 7676]
-options.packs.discipline.Smite (wowsims.com).lists.action	values.touch_of_weakness	|T136000:0|t Spell 2652
-options.packs.discipline.Smite (wowsims.com).lists.action	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.vampiric_embrace	|T136000:0|t Spell 15286
-options.packs.discipline.Smite (wowsims.com).lists.action	values.variable	|T136243:0|t |cff00ccff[Variable]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.wait	|T136243:0|t |cff00ccff[Wait]|r
-options.packs.discipline.Smite (wowsims.com).lists.action	values.weakness_analyzer	|T0:0|t [Item 272438]
-options.packs.discipline.Smite (wowsims.com).lists.actionID	desc	Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off.
-options.packs.discipline.Smite (wowsims.com).lists.actionID	name	Entry
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r Spell 17 - |cFFFFD100|cffffd100health.known&health.pct<=settings.power_word_shield_health|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 13908 - |cFFFFD100|cffffd100health.known&health.pct<=settings.desperate_prayer_health|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 15487 - |cFFFFD100|cffffd100target.casting|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 5019 - |cFFFFD100|cffffd100mana.pct_lo<=10|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 14914 - |cFFFFD100|cffffd100(!debuff.holy_fire.up&mana.pct_lo<=20)|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 14914 - |cFFFFD100|cffffd100(!debuff.holy_fire.up&mana.pct_lo>=20)|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 15237 - |cFFFFD100|cffffd100(buff.holy_purpose.up&active_enemies>=3)|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 589 - |cFFFFD100|cffffd100!debuff.shadow_word_pain.up|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 402174 - |cFFFFD100|cffffd100action.penance.ready|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 585 - |cFFFFD100|cffffd100mana.pct_lo<=20|r|r
-options.packs.discipline.Smite (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 585
-options.packs.discipline.Smite (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
-options.packs.discipline.Smite (wowsims.com).lists.action_name	name	Action Name
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.abolish_disease	|T136000:0|t Spell 552
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.chastise	|T136000:0|t Spell 1277331
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.cure_disease	|T136000:0|t Spell 528
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.dark_sacrifice	|T136000:0|t Spell 1277324
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.desperate_prayer	|T136000:0|t Spell 13908
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.devouring_plague	|T136000:0|t Spell 2944
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.dispel_magic	|T136000:0|t Spell 527
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.divine_spirit	|T136000:0|t Spell 14752
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.elunes_grace	|T136000:0|t Spell 2651
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.fade_spell	|T136000:0|t Spell 586
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.fear_ward	|T136000:0|t Spell 6346
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.feedback	|T136000:0|t Spell 13896
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.flash_heal	|T136000:0|t Spell 2061
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.greater_heal	|T136000:0|t Spell 2060
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.heal_spell	|T136000:0|t Spell 2054
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.hex_of_weakness	|T136000:0|t Spell 9035
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.holy_fire	|T136000:0|t Spell 14914
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.holy_nova	|T136000:0|t Spell 15237
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.inner_fire	|T136000:0|t Spell 588
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.inner_focus	|T136000:0|t Spell 14751
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.lesser_heal	|T136000:0|t Spell 2050
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.lightwell	|T136000:0|t Spell 724
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mana_burn	|T136000:0|t Spell 8129
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mind_blast	|T136000:0|t Spell 8092
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mind_flay	|T136000:0|t Spell 15407
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mind_quickening_gem	|T0:0|t [Item 19339]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.mind_soothe	|T136000:0|t Spell 453
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.penance	|T136000:0|t Spell 402174
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.potion	|T136243:0|t |cff00ccff[Potion]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.power_infusion	|T136000:0|t Spell 10060
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.power_word_fortitude	|T136000:0|t Spell 1243
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.power_word_shield	|T136000:0|t Spell 17
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.prayer_of_fortitude	|T136000:0|t Spell 21562
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.prayer_of_healing	|T136000:0|t Spell 596
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.prayer_of_mending	|T136000:0|t Spell 401859
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.prayer_of_spirit	|T136000:0|t Spell 27681
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.psychic_scream	|T136000:0|t Spell 8122
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.renew	|T136000:0|t Spell 139
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.resurrection	|T136000:0|t Spell 2006
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.robe_of_the_archmage	|T0:0|t [Item 14152]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shackle_undead	|T136000:0|t Spell 9484
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shadow_protection	|T136000:0|t Spell 976
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shadow_word_death	|T136000:0|t Spell 1309595
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shadow_word_pain	|T136000:0|t Spell 589
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shadowform	|T136000:0|t Spell 15473
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shadowguard	|T136000:0|t Spell 18137
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.shoot	|T136000:0|t Spell 5019
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.silence	|T136000:0|t Spell 15487
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.smite	|T136000:0|t Spell 585
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.starshards	|T136000:0|t Spell 10797
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.thistle_tea	|T0:0|t [Item 7676]
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.touch_of_weakness	|T136000:0|t Spell 2652
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.vampiric_embrace	|T136000:0|t Spell 15286
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.variable	|T136243:0|t |cff00ccff[Variable]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.wait	|T136243:0|t |cff00ccff[Wait]|r
-options.packs.discipline.Smite (wowsims.com).lists.action_name	values.weakness_analyzer	|T0:0|t [Item 272438]
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	desc	Specify the buff to remove.
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	name	Buff Name
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.abolish_disease	|T136000:0|t Spell 552
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.dark_inspiration	|T136000:0|t Spell 1326168
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.dark_sacrifice	|T136000:0|t Spell 1277324
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.devouring_plague	|T136000:0|t Spell 2944
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.elunes_grace	|T136000:0|t Spell 2651
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.fear_ward	|T136000:0|t Spell 6346
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.focused_casting	|T136000:0|t Spell 27828
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.holy_fire	|T136000:0|t Spell 14914
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.holy_purpose	|T136000:0|t Spell 1284536
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.inner_focus	|T136000:0|t Spell 14751
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.shadow_word_pain	|T136000:0|t Spell 589
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.shadowform	|T136000:0|t Spell 15473
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.shadowguard	|T136000:0|t Spell 18137
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.shoot	|T136000:0|t Spell 5019
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.vampiric_embrace	|T136000:0|t Spell 15286
-options.packs.discipline.Smite (wowsims.com).lists.buff_name	values.weakened_soul	|T136000:0|t Spell 6788
-options.packs.discipline.Smite (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
-options.packs.discipline.Smite (wowsims.com).lists.caption	name	Caption
-options.packs.discipline.Smite (wowsims.com).lists.condHeader	name	Condition
-options.packs.discipline.Smite (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
-options.packs.discipline.Smite (wowsims.com).lists.criteria	name	Conditions
-options.packs.discipline.Smite (wowsims.com).lists.delListBtn	desc	Delete this Action List
-options.packs.discipline.Smite (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
-options.packs.discipline.Smite (wowsims.com).lists.description	name	Description
-options.packs.discipline.Smite (wowsims.com).lists.displayHeader	name	Display
-options.packs.discipline.Smite (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
-options.packs.discipline.Smite (wowsims.com).lists.enabled	name	Enabled
-options.packs.discipline.Smite (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
-options.packs.discipline.Smite (wowsims.com).lists.icon	name	Icon
-options.packs.discipline.Smite (wowsims.com).lists.icon_if	desc	If entered, the Icon shows only while this is true.
-options.packs.discipline.Smite (wowsims.com).lists.icon_if	name	Icon Condition
-options.packs.discipline.Smite (wowsims.com).lists.label	desc	Text shown on the recommendation while the Label Condition (if any) holds, e.g. a downranking note.
-options.packs.discipline.Smite (wowsims.com).lists.label	name	Label
-options.packs.discipline.Smite (wowsims.com).lists.label_if	desc	If entered, the Label shows only while this is true.
-options.packs.discipline.Smite (wowsims.com).lists.label_if	name	Label Condition
-options.packs.discipline.Smite (wowsims.com).lists.listName	desc	Select the action list to view or modify.
-options.packs.discipline.Smite (wowsims.com).lists.listName	name	Action List
-options.packs.discipline.Smite (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
-options.packs.discipline.Smite (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
-options.packs.discipline.Smite (wowsims.com).lists.list_name	name	Action List
-options.packs.discipline.Smite (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
-options.packs.discipline.Smite (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
-options.packs.discipline.Smite (wowsims.com).lists.max_energy	name	Max Energy
-options.packs.discipline.Smite (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
-options.packs.discipline.Smite (wowsims.com).lists.modAPL.strict	name	Test Conditions Immediately
-options.packs.discipline.Smite (wowsims.com).lists.modAPL.strict_if	desc	If entered, these Immediate Criteria must be met before the Conditions above will be tested.
-options.packs.discipline.Smite (wowsims.com).lists.modAPL.strict_if	name	Additional Immediate Criteria
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.focus	desc	Timeline style: 0 is off; a tier (1 highest) makes this entry a focus candidate. When it is predicted within the focus horizon it takes the Now circle; the lowest tier wins, then the soonest.
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.focus	name	Focus Tier
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.only_cwc	desc	If checked, this entry can only be used if you are channeling another spell.
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.only_cwc	name	During Channel
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.use_off_gcd	desc	If checked, this entry can be checked even if the global cooldown (GCD) is active.
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.use_off_gcd	name	Use Off GCD
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.use_while_casting	desc	If checked, this entry can be checked even if you are already casting or channeling.
-options.packs.discipline.Smite (wowsims.com).lists.modAsyncUsage.use_while_casting	name	Use While Casting
-options.packs.discipline.Smite (wowsims.com).lists.modCooldown.line_cd	desc	If set, this entry cannot be recommended unless this time has passed since the last time the ability was used.
-options.packs.discipline.Smite (wowsims.com).lists.modCooldown.line_cd	name	Entry Cooldown
-options.packs.discipline.Smite (wowsims.com).lists.modCycle.cycle_targets	desc	If checked, the addon will check each available target and show whether to switch targets.
-options.packs.discipline.Smite (wowsims.com).lists.modCycle.cycle_targets	name	Cycle Targets
-options.packs.discipline.Smite (wowsims.com).lists.modCycle.max_cycle_targets	desc	If cycle targets is checked, the addon will check up to the specified number of targets.
-options.packs.discipline.Smite (wowsims.com).lists.modCycle.max_cycle_targets	name	Max Cycle Targets
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.enable_moving	desc	If checked, this entry can only be recommended when your character movement matches the setting.
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.enable_moving	name	Check Movement
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.moving	desc	If set, this entry can only be recommended when your movement matches the setting.
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.moving	name	Movement
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.moving	values.0	Stationary
-options.packs.discipline.Smite (wowsims.com).lists.modMoving.moving	values.1	Moving
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.extra_amount	desc	Specify the amount of extra resources to pool in addition to what is needed for the next entry.
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.extra_amount	name	Extra Pooling
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.for_next	desc	If checked, the addon will pool resources until the next entry has enough resources to use.
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 13908)
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
-options.packs.discipline.Smite (wowsims.com).lists.modPooling.wait	name	Pooling Time
-options.packs.discipline.Smite (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
-options.packs.discipline.Smite (wowsims.com).lists.newListBtn	desc	Create a New Action List
-options.packs.discipline.Smite (wowsims.com).lists.newListGroup.cancel	name	Cancel
-options.packs.discipline.Smite (wowsims.com).lists.newListGroup.createList	name	Add List
-options.packs.discipline.Smite (wowsims.com).lists.newListGroup.newListName	name	List Name
-options.packs.discipline.Smite (wowsims.com).lists.op	name	Operation
-options.packs.discipline.Smite (wowsims.com).lists.op	values.add	Add Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.ceil	Ceiling of Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.default	Set Default Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.div	Divide Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.floor	Floor of Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.max	Maximum of Values
-options.packs.discipline.Smite (wowsims.com).lists.op	values.min	Minimum of Values
-options.packs.discipline.Smite (wowsims.com).lists.op	values.mod	Modulo of Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.mul	Multiply Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.pow	Raise Value to X Power
-options.packs.discipline.Smite (wowsims.com).lists.op	values.reset	Reset to Default
-options.packs.discipline.Smite (wowsims.com).lists.op	values.set	Set Value
-options.packs.discipline.Smite (wowsims.com).lists.op	values.setif	Set Value If...
-options.packs.discipline.Smite (wowsims.com).lists.op	values.sub	Subtract Value
-options.packs.discipline.Smite (wowsims.com).lists.potion	name	Potion
-options.packs.discipline.Smite (wowsims.com).lists.potion	values.default	|T967533:0|t |cFFFFD100Default|r
-options.packs.discipline.Smite (wowsims.com).lists.sec	name	Seconds
-options.packs.discipline.Smite (wowsims.com).lists.showModifiers	desc	If checked, additional modifiers that are not currently used by this entry.
-options.packs.discipline.Smite (wowsims.com).lists.showModifiers	name	Show Unused Modifiers (if applicable)
-options.packs.discipline.Smite (wowsims.com).lists.value	desc	Provide the value to store (or calculate) when this variable is invoked.\n\nIf Conditions are provided, this value is set when Conditions are met.
-options.packs.discipline.Smite (wowsims.com).lists.value	name	Value
-options.packs.discipline.Smite (wowsims.com).lists.value_else	desc	Provide the value to store (or calculate) if Conditions are not met.
-options.packs.discipline.Smite (wowsims.com).lists.value_else	name	Value when Conditions are Not Met
-options.packs.discipline.Smite (wowsims.com).lists.var_name	desc	Specify a name for this variable.  Variables must be lowercase with no spaces or symbols aside from the underscore.
-options.packs.discipline.Smite (wowsims.com).lists.var_name	name	Variable Name
-options.packs.discipline.Smite (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
-options.packs.discipline.Smite (wowsims.com).lists.window_name	name	Window Name
-options.packs.discipline.Smite (wowsims.com).pack	name	|cFF00B4FFSummary|r
-options.packs.discipline.Smite (wowsims.com).pack.copyPack	desc	Copy Priority
-options.packs.discipline.Smite (wowsims.com).pack.deletePack	desc	Delete Priority
-options.packs.discipline.Smite (wowsims.com).pack.desc	name	Description
-options.packs.discipline.Smite (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
-options.packs.discipline.Smite (wowsims.com).pack.packName	name	Priority Name
-options.packs.discipline.Smite (wowsims.com).pack.reloadPack	desc	Reload Priority
-options.packs.discipline.Smite (wowsims.com).pack.spec	name	Specialization
-options.packs.discipline.Smite (wowsims.com).pack.spec	values.100051	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w
-options.packs.discipline.Smite (wowsims.com).pack.spec	values.100053	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w
-options.packs.discipline.Smite (wowsims.com).pack.toggleActive	desc	If checked, the addon's recommendations for this specialization are based on this priority package.
-options.packs.discipline.Smite (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
-options.packs.discipline.Smite (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
-options.packs.discipline.Smite (wowsims.com).profile	name	Source
-options.packs.discipline.Smite (wowsims.com).profile.importWarning	name	You must be in the |T135987:0|t |cFFFFD100Discipline|r specialization to import this priority.
-options.packs.discipline.Smite (wowsims.com).profile.importWarningSpace	name	\032
-options.packs.discipline.Smite (wowsims.com).profile.profile	desc	If this pack's action lists were imported from a SimulationCraft profile, the profile is included here.
-options.packs.discipline.Smite (wowsims.com).profile.profile	name	Priority (SimulationCraft Action Priority List)
-options.packs.discipline.Smite (wowsims.com).profile.profileConsiderations	name	\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n
-options.packs.discipline.Smite (wowsims.com).profile.profilewarning	name	|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n
-options.packs.discipline.Smite (wowsims.com).profile.reimport	desc	Clear existing action list(s) and load the priority above.
-options.packs.discipline.Smite (wowsims.com).profile.reimport	name	Import
-options.packs.discipline.Smite (wowsims.com).profile.signature.author	desc	The author field is automatically filled out when creating a new Priority.  You can update it here.
-options.packs.discipline.Smite (wowsims.com).profile.signature.author	name	Author
-options.packs.discipline.Smite (wowsims.com).profile.signature.date	desc	This date is automatically updated when any changes are made to the action lists for this Priority.
-options.packs.discipline.Smite (wowsims.com).profile.signature.date	name	Last Updated
-options.packs.discipline.Smite (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
-options.packs.discipline.Smite (wowsims.com).profile.signature.source	name	Source
-options.packs.discipline.Smite (wowsims.com).profile.warnings	name	Import Log
-options.packs.discipline.core	desc	Core features and specialization options for |W|T135987:0::::64:64:4:60:4:60|t Discipline|w.
+options.packs.discipline	name	Discipline
 options.packs.discipline.core	name	Specialization Settings
 options.packs.discipline.core.activate	desc	Recommend for Discipline from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.discipline.core.activate	name	Activate Discipline
 options.packs.discipline.core.activeMarker	name	|cFFFFD100Active|r
-options.packs.discipline.core.desperate_prayer_health	desc	Recommend Spell 13908 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
-options.packs.discipline.core.desperate_prayer_health	name	Spell 13908 Threshold
-options.packs.discipline.core.disableSpacer	name	\032
-options.packs.discipline.core.enabled	desc	No recommendations while this specialization is active.
-options.packs.discipline.core.enabled	name	Disable Discipline
-options.packs.discipline.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
-options.packs.discipline.core.healing_potion_health	name	Healing Potion Threshold
-options.packs.discipline.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
-options.packs.discipline.core.healthstone_health	name	Healthstone Threshold
-options.packs.discipline.core.openPackage	desc	Open and view this priority pack and its action lists.
-options.packs.discipline.core.package	desc	The addon will use the selected package when making its priority recommendations.
-options.packs.discipline.core.package	name	Priority
-options.packs.discipline.core.package	values.(none)	(none)
-options.packs.discipline.core.package	values.Smite (wowsims.com)	|W|T135987:0::::64:64:4:60:4:60|t |cFF00B4FFSmite (wowsims.com)|r|w
-options.packs.discipline.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
-options.packs.discipline.core.potion	name	Potion
-options.packs.discipline.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
-options.packs.discipline.core.power_word_shield_health	desc	Recommend Spell 17 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
-options.packs.discipline.core.power_word_shield_health	name	Spell 17 Threshold
-options.packs.discipline.core.prefHeader	name	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w Preferences
-options.packs.discipline.core.prefSpacer	name	\032
-options.packs.discipline.performance	name	Performance
-options.packs.discipline.performance.forecastHeader	name	Forecast
-options.packs.discipline.performance.forecastWindow	desc	How far ahead the recommendations look for the next affordable action. A resource paid by swings can take longer to arrive than one that regenerates steadily; raise it if the queue sits empty while that resource builds.
-options.packs.discipline.performance.forecastWindow	name	Forecast window (s)
-options.packs.discipline.performance.forecastWindowInfo	name	\nThis setting determines how far ahead the Primary and AOE recommendations look for the next affordable action, and how far the resource forecast runs.\n\n|cFFFFD100• Higher values|r show the next action while a resource paid by swings is still building, so the queue |cFF00FF00stays filled at the pull|r, at a small cost per recommendation that grows with the window.\n|cFFFFD100• Lower values|r |cFF00FF00cost less|r and suit a resource that regenerates steadily.\n\nThe other displays (Cooldowns, Defensives, Interrupts) keep their own |cFFFFD100Forecast Period|r in their display settings.\n\n|cFF00B4FFDefault|r: |cFFFFD10015 s|r\n\nA separate Cooldowns, Defensives or Interrupts display with a longer Forecast Period makes the resource forecast run that far.\n\nCurrent window: |cFF00FF0015 s|r
-options.packs.discipline.performance.frameBudget	desc	This setting determines how much time can be used to calculate recommendations.
-options.packs.discipline.performance.frameBudget	name	Frame Budget
-options.packs.discipline.performance.frameBudgetInfo	name	\nThis setting determines how much time can be used to generate recommendations.\n\n|cFFFFD100• Higher values|r allow recommendations to |cFF00FF00update more quickly|r but may risk lowering your frame rate, especially when other addons are working at the same time.\n|cFFFFD100• Lower values|r mean recommendations may update more slowly but may |cFF00FF00preserve your frame rate|r.\n\nAdjust this budget to balance |cFF00FF00smooth gameplay|r and |cFF00FF00responsive recommendations|r. Use the highest value that feels smooth on your system without your screen freezing or stuttering.\n\n|cFF00B4FFDefault (recommended)|r: |cFFFFD10070%|r\n\nAt |cFFFFD70060.0 FPS|r, a budget of |cFFFFD70070%|r allows up to |cFFFFD70011.67 ms|r of frame time per update. Recommendations that take longer to calculate will be delayed by at least 1 frame.
-options.packs.discipline.targets	desc	Settings related to how enemies are identified and counted.
-options.packs.discipline.targets	name	Targeting
-options.packs.discipline.targets.aoe	desc	When the AOE display is shown (or AOE mode is active), its recommendations will assume that there are at least this many targets available. \n\nThis can be useful with the Dual display mode to guarantee your AOE priority is shown if it doesn't normally change until, for example, 5 targets. \n\nUsing a setting of 5 would make sure the right priority is followed for "AOE" mode. Different values may be optimal different specializations and builds.
-options.packs.discipline.targets.aoe	name	Minimum Targets for Dedicated AOE Recommendations
-options.packs.discipline.targets.cycle	desc	When target swapping is enabled, an icon (|TInterface\\Addons\\Hekili\\Textures\\Cycle:0|t) may be shown when you should use an ability on a different target.\n\nThis works well for some specs that simply want to apply a debuff to another target, but can be less-effective for specializations that are concerned with maintaining dots/debuffs based on their durations.\n\nThis feature is targeted for improvement in a future update.
-options.packs.discipline.targets.cycle	name	Allow Target Swaps |TInterface\\Addons\\Hekili\\Textures\\Cycle:0|t
-options.packs.discipline.targets.cycleGroup	name	Secondary Targets
-options.packs.discipline.targets.cycleGroup.cycle_min	desc	When |cffffd100Recommend Target Swaps|r is checked, this value determines which targets are counted for target swapping purposes.  If set to 5, target swapping will not be recommended if no other target will live 5 seconds or longer.  This can be beneficial to avoid applying damage-over-time effects to a target that will die too quickly to be damaged by them.\n\nSet to 0 to count all detected targets.
-options.packs.discipline.targets.cycleGroup.cycle_min	name	Filter by Time-to-Die
-options.packs.discipline.targets.damage	desc	If checked, targets you've damaged will be counted as a valid enemy for several seconds, distinguishing them from other enemies that you have not attacked.\n\n Auto-enabled when nameplates are disabled\n\n Recommended for |cffffd100ranged|r unable to use |cffffd100Pet-Based Target Detection|r
-options.packs.discipline.targets.damage	name	Count Damaged Enemies
-options.packs.discipline.targets.dmgGroup	name	Damage Detection
-options.packs.discipline.targets.dmgGroup.damageDots	desc	When checked, enemies that have your debuffs or damage-over-time effects will be counted as targets, regardless of their location on the battlefield.\n\nThis may not be ideal for melee specializations, as enemies may wander away after you've applied your dots/bleeds.  If |cFFFFD100Count Nameplates|r is enabled, enemies that are no longer in range will be filtered.\n\nRecommended for ranged specializations that will DoT multiple enemies and do not rely on the enemy being stacked for AOE damage.
-options.packs.discipline.targets.dmgGroup.damageDots	name	Include Enemies With Your DOTs / Debuffs
-options.packs.discipline.targets.dmgGroup.damageExpiration	desc	Enemies will be counted until they have been ignored/undamaged for this period of time (or they die).\n\nIdeally, this period should reflect enough time that to continue to do AOE/cleave damage to enemies in this period, but not so long that enemies could have wandered out of range.
-options.packs.discipline.targets.dmgGroup.damageExpiration	name	Timeout
-options.packs.discipline.targets.dmgGroup.damageOnScreen	desc	If checked, the damage-based target system will only count enemies that are on screen.  If unchecked, offscreen targets can be included in target counts.\n\n|cFF00FF00Requires Enemy Nameplates|r
-options.packs.discipline.targets.dmgGroup.damageOnScreen	name	Filter Off-Screen (Nameplate-less) Enemies
-options.packs.discipline.targets.dmgGroup.damagePets	desc	If checked, the addon will count enemies that your pets or minions have hit (or hit you) within the past several seconds.  This may give misleading target counts if your pet/minions are spread out over the battlefield.
-options.packs.discipline.targets.dmgGroup.damagePets	name	Include Enemies Damaged by Your Pets and Minions
-options.packs.discipline.targets.nameplates	desc	If checked, enemy nameplates within the specified radius of your character will be counted as enemy targets.\n\ncommon-icon-checkmark Recommended for melee specializations using a range of 10 yds or fewer\n\ncommon-icon-checkmark Ranged specializations count enemies in combat out to the radius; target swaps need it.
-options.packs.discipline.targets.nameplates	name	Count Nameplates Near You
-options.packs.discipline.targets.npGroup	name	Nameplate Detection
-options.packs.discipline.targets.npGroup.nameplateRange	desc	If |cFFFFD100Count Nameplates|r is enabled, enemies within this range will be included in target counts. Beyond 10 yards, only enemies in combat are counted.\n\nThis setting is only available if |cFFFFD100Show Enemy Nameplates|r and |cFFFFD100Show All Nameplates|r are both enabled.
-options.packs.discipline.targets.npGroup.nameplateRange	name	Enemy Range Radius
-options.packs.discipline.targets.npGroup.nameplateRequirements	name	This feature requires that |cFFFFD100Show Enemy Nameplates|r and |cFFFFD100Show All Nameplates|r are both enabled.
-options.packs.discipline.targets.npGroup.nameplateShowAll	desc	If checked, all enemy nameplates (rather than just your target) will be displayed and can be used to count enemy targets.
-options.packs.discipline.targets.npGroup.nameplateShowAll	name	Show All Nameplates
-options.packs.discipline.targets.npGroup.nameplateShowEnemies	desc	If checked, enemy nameplates will be displayed and can be used to count enemy targets.
-options.packs.discipline.targets.npGroup.nameplateShowEnemies	name	Show Enemy Nameplates
-options.packs.discipline.targets.petbased	desc	If checked and properly configured, the addon will count targets near your pet as valid targets, when your target is also within range of your pet.\n\n|cFFFF0000Requires pet ability on one of your action bars.|r\n\n|cFFFF0000Requires enemy nameplates.|r
-options.packs.discipline.targets.petbased	name	Count Targets Near Your Pet
-options.packs.discipline.targets.petbasedGuidance	name	\032
-options.packs.discipline.targets.targetsHeader	name	These settings control how targets are counted when generating ability recommendations.\n\nBy default, the number of targets is shown on the bottom-right of the primary icon in the Primary and AOE displays, unless only one target is detected.\n\nYour true in-game target is always counted. \n\n|cFFFF0000WARNING:|r 'Soft' targets from the Action Targeting system are not presently supported.\n\n
-options.packs.discipline.targets.yourTarget	desc	Your actual target is always counted as an enemy, even if you do not have a target.\n\nThis setting cannot be disabled.
-options.packs.discipline.targets.yourTarget	name	Your Target
+options.packs.discipline.core.notice	name	No priorities on Forever for Discipline: Hekili Forever recommends nothing while this specialization is active.
 options.packs.elemental	name	|cFFFFD100Elemental|r
 options.packs.elemental.Elemental (wowsims.com)	name	|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t |cFF00B4FFElemental (wowsims.com)|r
 options.packs.elemental.Elemental (wowsims.com).export	name	Export
@@ -27766,7 +27384,6 @@ options.packs.newPackSpec	values.100033	|W|T132215:0::::64:64:4:60:4:60|t Surviv
 options.packs.newPackSpec	values.100041	|W|T132292:0::::64:64:4:60:4:60|t Assassination|w
 options.packs.newPackSpec	values.100042	|W|T132090:0::::64:64:4:60:4:60|t Combat|w
 options.packs.newPackSpec	values.100043	|W|T132320:0::::64:64:4:60:4:60|t Subtlety|w
-options.packs.newPackSpec	values.100051	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w
 options.packs.newPackSpec	values.100053	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w
 options.packs.newPackSpec	values.100071	|W|T136048:0::::64:64:4:60:4:60|t Elemental|w
 options.packs.newPackSpec	values.100072	|W|T136051:0::::64:64:4:60:4:60|t Enhancement|w
@@ -29493,8 +29110,8 @@ options.packs.retribution.targets.petbasedGuidance	name	\032
 options.packs.retribution.targets.targetsHeader	name	These settings control how targets are counted when generating ability recommendations.\n\nBy default, the number of targets is shown on the bottom-right of the primary icon in the Primary and AOE displays, unless only one target is detected.\n\nYour true in-game target is always counted. \n\n|cFFFF0000WARNING:|r 'Soft' targets from the Action Targeting system are not presently supported.\n\n
 options.packs.retribution.targets.yourTarget	desc	Your actual target is always counted as an enemy, even if you do not have a target.\n\nThis setting cannot be disabled.
 options.packs.retribution.targets.yourTarget	name	Your Target
-options.packs.shadow	name	Shadow
-options.packs.shadow.Shadow (wowsims.com)	name	|cFF00B4FFShadow (wowsims.com)|r
+options.packs.shadow	name	|cFFFFD100Shadow|r
+options.packs.shadow.Shadow (wowsims.com)	name	|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t |cFF00B4FFShadow (wowsims.com)|r
 options.packs.shadow.Shadow (wowsims.com).export	name	Export
 options.packs.shadow.Shadow (wowsims.com).export.exportString	desc	Press CTRL+A to select, then CTRL+C to copy.
 options.packs.shadow.Shadow (wowsims.com).export.exportString	name	Priority Export String
@@ -29587,11 +29204,11 @@ options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0003	|cFFFFD1003
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r Spell 15487 - |cFFFFD100|cffffd100target.casting|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 15473 - |cFFFFD100|cffffd100!buff.shadowform.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 1277324 - |cFFFFD100|cffffd100(mana.lo<=2000&mana.pct_lo<=42)|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 1277324 - |cFFFFD100|cffffd100(mana.lo<=2000&mana.pct_lo<=36)|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 1259799 - |cFFFFD100|cffffd100(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 1259813 - |cFFFFD100|cffffd100(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 20554
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r |cff00ccff[Use Items]|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20554
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 12662]
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 13444]
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 589 - |cFFFFD100|cffffd100!debuff.shadow_word_pain.up|r|r
@@ -29690,7 +29307,6 @@ options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.devouring_plagu
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.elunes_grace	|T136000:0|t Spell 2651
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.fear_ward	|T136000:0|t Spell 6346
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.focused_casting	|T136000:0|t Spell 27828
-options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.holy_fire	|T136000:0|t Spell 14914
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.holy_purpose	|T136000:0|t Spell 1284536
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.inner_focus	|T136000:0|t Spell 14751
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.shadow_word_pain	|T136000:0|t Spell 589
@@ -29720,9 +29336,11 @@ options.packs.shadow.Shadow (wowsims.com).lists.label_if	desc	If entered, the La
 options.packs.shadow.Shadow (wowsims.com).lists.label_if	name	Label Condition
 options.packs.shadow.Shadow (wowsims.com).lists.listName	desc	Select the action list to view or modify.
 options.packs.shadow.Shadow (wowsims.com).lists.listName	name	Action List
+options.packs.shadow.Shadow (wowsims.com).lists.listName	values.cooldowns	cooldowns
 options.packs.shadow.Shadow (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
 options.packs.shadow.Shadow (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
 options.packs.shadow.Shadow (wowsims.com).lists.list_name	name	Action List
+options.packs.shadow.Shadow (wowsims.com).lists.list_name	values.cooldowns	cooldowns
 options.packs.shadow.Shadow (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
 options.packs.shadow.Shadow (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.shadow.Shadow (wowsims.com).lists.max_energy	name	Max Energy
@@ -29797,7 +29415,6 @@ options.packs.shadow.Shadow (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is 
 options.packs.shadow.Shadow (wowsims.com).pack.packName	name	Priority Name
 options.packs.shadow.Shadow (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.shadow.Shadow (wowsims.com).pack.spec	name	Specialization
-options.packs.shadow.Shadow (wowsims.com).pack.spec	values.100051	|W|T135987:0::::64:64:4:60:4:60|t Discipline|w
 options.packs.shadow.Shadow (wowsims.com).pack.spec	values.100053	|W|T136207:0::::64:64:4:60:4:60|t Shadow|w
 options.packs.shadow.Shadow (wowsims.com).pack.toggleActive	desc	If checked, the addon's recommendations for this specialization are based on this priority package.
 options.packs.shadow.Shadow (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
@@ -29810,7 +29427,7 @@ options.packs.shadow.Shadow (wowsims.com).profile.profile	name	Priority (Simulat
 options.packs.shadow.Shadow (wowsims.com).profile.profileConsiderations	name	\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n
 options.packs.shadow.Shadow (wowsims.com).profile.profilewarning	name	|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n
 options.packs.shadow.Shadow (wowsims.com).profile.reimport	desc	Clear existing action list(s) and load the priority above.
-options.packs.shadow.Shadow (wowsims.com).profile.reimport	name	|A:UI-LFG-DeclineMark:16:16|a Import
+options.packs.shadow.Shadow (wowsims.com).profile.reimport	name	Import
 options.packs.shadow.Shadow (wowsims.com).profile.signature.author	desc	The author field is automatically filled out when creating a new Priority.  You can update it here.
 options.packs.shadow.Shadow (wowsims.com).profile.signature.author	name	Author
 options.packs.shadow.Shadow (wowsims.com).profile.signature.date	desc	This date is automatically updated when any changes are made to the action lists for this Priority.
@@ -29923,7 +29540,6 @@ options.packs.sharePacks.export.actionPack	values.Retribution Seal of Fury (wows
 options.packs.sharePacks.export.actionPack	values.SM Ruin (wowsims.com)	SM Ruin (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Shadow (wowsims.com)	Shadow (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Shadow Brand (wowsims.com)	Shadow Brand (wowsims.com)
-options.packs.sharePacks.export.actionPack	values.Smite (wowsims.com)	Smite (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Subtlety (wowsims.com)	Subtlety (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Survival (wowsims.com)	Survival (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Survival Melee (wowsims.com)	Survival Melee (wowsims.com)
@@ -31596,9 +31212,9 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Shadow:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100prefer_starshards|r = |cFFFF0000OFF|r (Prefer Spell 10797)\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prefer_starshards|r\n - Enable: |cFFFFD100/hek set spec prefer_starshards on|r\n - Disable: |cFFFFD100/hek set spec prefer_starshards off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili help	Target Swap Setting:\n - Toggle Target Swap: |cFFFFD100/hek set cycle|r\n - Set minimum time to die for target swaps: |cFFFFD100/hek set cycle #|r (0-20)\n - Enable: |cFFFFD100/hek set cycle on|r\n - Disable: |cFFFFD100/hek set cycle off|r\n\n
 ~message	/hekili help	Toggle Options:\n - |cFFFFD100cooldowns|r, |cFFFFD100potions|r, |cFFFFD100interrupts|r, |cFFFFD100movement|r, etc.\n - Example commands:\n   - Enable Cooldowns: |cFFFFD100/hek set cooldowns on|r\n   - Disable Interrupts: |cFFFFD100/hek set interrupts off|r\n   - Toggle Defensives: |cFFFFD100/hek set defensives|r\n\n
 ~message	/hekili help	Use |cFFFFD100/hekili set|r to adjust toggles, display modes, and specialization settings via chat commands or macros.\n\n
@@ -31613,7 +31229,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Beast Mastery Turret (wowsims.com)|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Elemental (wowsims.com)|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Protection (wowsims.com)|r.
-~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Smite (wowsims.com)|r.
+~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Shadow (wowsims.com)|r.
 ~message	/hekili profile	Use |cFFFFD100/hekili profile name|r to swap profiles. Valid profile names are:\n - |cFFFFD100Default|r |cFF00FF00(current)|r
 ~message	/hekili profile Nope	Invalid profile name. Please choose a valid profile.
 ~message	/hekili set	Display Mode Control (currently |cFFFFD100automatic|r):\n - Toggle Mode: |cFFFFD100/hek set mode|r\n - Set specific mode:\n   - |cFFFFD100/hek set mode automatic|r\n   - |cFFFFD100/hek set mode single|r\n   - |cFFFFD100/hek set mode aoe|r\n   - |cFFFFD100/hek set mode dual|r\n   - |cFFFFD100/hek set mode reactive|r\n\n
@@ -31624,9 +31240,9 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Discipline:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Elemental:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Protection:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100divine_shield_health|r = |cFF00FF0020.00|r, min: 1.00, max: 100.00\n - |cFFFFD100lay_on_hands_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100stoneform_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec stoneform_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Shadow:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100prefer_starshards|r = |cFFFF0000OFF|r (Prefer Spell 10797)\n - |cFFFFD100power_word_shield_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100desperate_prayer_health|r = |cFF00FF0040.00|r, min: 1.00, max: 100.00\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prefer_starshards|r\n - Enable: |cFFFFD100/hek set spec prefer_starshards on|r\n - Disable: |cFFFFD100/hek set spec prefer_starshards off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec desperate_prayer_health #|r ( 1-100)\n\n
 ~message	/hekili set	Target Swap Setting:\n - Toggle Target Swap: |cFFFFD100/hek set cycle|r\n - Set minimum time to die for target swaps: |cFFFFD100/hek set cycle #|r (0-20)\n - Enable: |cFFFFD100/hek set cycle on|r\n - Disable: |cFFFFD100/hek set cycle off|r\n\n
 ~message	/hekili set	Toggle Options:\n - |cFFFFD100cooldowns|r, |cFFFFD100potions|r, |cFFFFD100interrupts|r, |cFFFFD100movement|r, etc.\n - Example commands:\n   - Enable Cooldowns: |cFFFFD100/hek set cooldowns on|r\n   - Disable Interrupts: |cFFFFD100/hek set interrupts off|r\n   - Toggle Defensives: |cFFFFD100/hek set defensives|r\n\n
 ~message	/hekili set	Use |cFFFFD100/hekili set|r to adjust toggles, display modes, and specialization settings via chat commands or macros.\n\n
@@ -31657,6 +31273,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec maintain_thunder_clap	maintain_thunder_clap set to |cFF00FF00ON|r.
 ~message	/hekili set spec nope	Invalid spec setting specified.
 ~message	/hekili set spec power_word_shield_health	Invalid value for power_word_shield_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec prefer_starshards	prefer_starshards set to |cFF00FF00ON|r.
 ~message	/hekili set spec prio_slice_and_dice	prio_slice_and_dice set to |cFF00FF00ON|r.
 ~message	/hekili set spec start_in_stealth	start_in_stealth set to |cFF00FF00ON|r.
 ~message	/hekili set spec stoneform_health	Invalid value for stoneform_health. Must be between 1.00 and 100.00.
@@ -31677,7 +31294,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100assassination|r |cFF00FF00(current)|r\n - |cFFFFD100combat|r\n - |cFFFFD100subtlety|r
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100balance|r |cFF00FF00(current)|r\n - |cFFFFD100feral|r\n - |cFFFFD100guardian|r\n - |cFFFFD100restoration|r (no priorities on Forever)
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100beast_mastery|r |cFF00FF00(current)|r\n - |cFFFFD100marksmanship|r\n - |cFFFFD100survival|r
-~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100discipline|r |cFF00FF00(current)|r\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100shadow|r
+~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100discipline|r (no priorities on Forever)\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100shadow|r |cFF00FF00(current)|r
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100elemental|r |cFF00FF00(current)|r\n - |cFFFFD100enhancement|r\n - |cFFFFD100restoration|r (no priorities on Forever)
 ~message	/hekili spec	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100protection|r |cFF00FF00(current)|r\n - |cFFFFD100retribution|r
 ~message	/hekili spec nope	No single specialization matches 'nope'.
@@ -31687,7 +31304,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100assassination|r |cFF00FF00(current)|r\n - |cFFFFD100combat|r\n - |cFFFFD100subtlety|r
 ~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100balance|r |cFF00FF00(current)|r\n - |cFFFFD100feral|r\n - |cFFFFD100guardian|r\n - |cFFFFD100restoration|r (no priorities on Forever)
 ~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100beast_mastery|r |cFF00FF00(current)|r\n - |cFFFFD100marksmanship|r\n - |cFFFFD100survival|r
-~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100discipline|r |cFF00FF00(current)|r\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100shadow|r
+~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100discipline|r (no priorities on Forever)\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100shadow|r |cFF00FF00(current)|r
 ~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100elemental|r |cFF00FF00(current)|r\n - |cFFFFD100enhancement|r\n - |cFFFFD100restoration|r (no priorities on Forever)
 ~message	/hekili spec nope	Use |cFFFFD100/hekili spec name|r to choose your specialization. They are:\n - |cFFFFD100holy|r (no priorities on Forever)\n - |cFFFFD100protection|r |cFF00FF00(current)|r\n - |cFFFFD100retribution|r
 ~message	/hekili unlock	UI unlocked for movement.
@@ -31727,7 +31344,6 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	retired 3	The |cFFFFD100Gamma|r priority was retired; a spec that used it now runs |cFFFFD100Balance (wowsims.com)|r.
 ~message	retired 3	The |cFFFFD100Gamma|r priority was retired; a spec that used it now runs |cFFFFD100Beast Mastery Turret (wowsims.com)|r.
 ~message	retired 3	The |cFFFFD100Gamma|r priority was retired; a spec that used it now runs |cFFFFD100Elemental (wowsims.com)|r.
-~message	retired 3	The |cFFFFD100Gamma|r priority was retired; a spec that used it now runs |cFFFFD100Smite (wowsims.com)|r.
 ~message	reverted 1	The |cFFFFD100Alpha|r priority was reverted.
 ~message	reverted 2	The |cFFFFD100Alpha|r and |cFFFFD100Beta|r priorities were reverted.
 ~message	reverted 3	The |cFFFFD100Alpha|r, |cFFFFD100Beta|r, and |cFFFFD100Gamma|r priorities were reverted.

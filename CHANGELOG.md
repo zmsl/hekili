@@ -37,6 +37,9 @@
 - Shamans: the Elemental and Enhancement priorities follow wowsims.com's latest builds.
   - Elemental (wowsims.com): Elemental Mastery, Blood Fury, Berserking and Chain Lightning now come at the start of every pull with two or more enemies, Fire Nova sits below the cooldowns, Earth Shock is for a single enemy only, a single enemy's Chain Lightning now needs Clearcasting (it was used above 40% mana), Water Shield is no longer suggested in combat, and Strength of Earth, Mana Spring and Windfury Totem are now recast in combat when they run out (before, only the fire totem was).
   - Enhancement (wowsims.com): on a single enemy, Earth Shock comes before the Lightning Bolt at 5 Maelstrom Weapon stacks, and the mana potion is used at 60% mana instead of 80%.
+- Mage priorities (Arcane, Fire, Frost, Frostfire) follow wowsims.com's latest Mage data (spell ranks, the Ice Lance numbers, mana from the Lapidis Tankard); their rotations are unchanged.
+- Hunter priorities (Beast Mastery Turret, Marksmanship Turret, Survival, Survival Melee, Survival Turret) follow wowsims.com's latest Hunter data (pet changes, gear); their rotations are unchanged. wowsims.com's new pre-pull tracking step (Track Beasts, Demons and the other Track spells) is not suggested.
+- Shadow Priests: Shadow (wowsims.com) follows wowsims.com's latest build. Dark Sacrifice is suggested at 36% mana instead of 42%, and your on-use trinkets (the Weakness Analyzer, Eye of the Beast) are suggested from one cooldowns group.
 - Every setting's tooltip on a Specialization Settings page ends with a dim line, "In APL: `settings.<key>`", the text a priority line reads the setting by (the Potion has it too; the Priority and Disable controls have none).
 - Health threshold settings have shorter names: "Healthstone Threshold", "Barkskin Threshold" and so on (the form is named where a list shows two, such as "Barkskin Threshold (Bear Form)"), and their tooltips say plainly when the ability is recommended.
 - Specialization Settings name every spell the same way in every language: a label, tooltip, card title or drop-down entry that names a spell (Ferocious Bite, Seal of Command, Thunder Clap...) shows the game's own icon and name for it, so a German, Spanish, French, Italian or Chinese client reads its own spell names, and chat shows the game's plain name.
@@ -96,6 +99,7 @@
 ### Known issues
 
 ### Upgrade notes
+- Discipline Priests no longer have a built-in priority: wowsims.com dropped its Smite rotation, so "Smite (wowsims.com)" is gone. If Smite was your Discipline priority, Hekili now shows nothing for Discipline, the same as Holy, and says so on the specialization's page. If you want damage suggestions as Discipline, type `/hekili spec shadow`: Hekili then follows the Shadow (wowsims.com) priority and skips the spells you do not have. It is not tuned or measured for Discipline talents. Priorities you copied or made yourself stay saved. Shadow Priests are not affected.
 - If you made your own copy of Beast Mastery Turret (wowsims.com) or Retribution (wowsims.com), your copy keeps its old lines that read `window.hha`, `window.move1` or `window.move2`. After this update it can still read a window it no longer declares, so Summon Hawk (Beast Mastery) or the opener (Retribution) may not show. Hekili warns about this on the Warnings page when it loads. Edits made in place on the built-in priority are replaced by the new built-in priority. To fix a copy, copy the new built-in priority again and redo your edits on it.
 
 ## v0.12.1

@@ -28,7 +28,7 @@ A class pack holds:
 - `Hekili_<Class>.toc`, which lists the locale files before the class file.
 - `APLs/`, the priority sources (`<Pack>.simc`) and the priority manifest (`packs.lua`). The TOC does not list them, so the game never loads them, and the packager leaves them out of the release. `make packs` turns them into the `RegisterPack` blocks.
 
-The built-in priorities are generated from wowsims.com and named "&lt;Name&gt; (wowsims.com)", each translated from one of wowsims's own action lists ([Pack wowsims recipes](Pack-wowsims-Recipes)). Each supported spec has at least one, and one of them is its default. The name is not always the spec's: Discipline's is Smite, the Hunter defaults are the Turret priorities, and some specs have two or three ([Supported classes and priorities](Supported-Classes-And-Priorities)).
+The built-in priorities are generated from wowsims.com and named "&lt;Name&gt; (wowsims.com)", each translated from one of wowsims's own action lists ([Pack wowsims recipes](Pack-wowsims-Recipes)). Each supported spec has at least one, and one of them is its default. The name is not always the spec's: the Hunter defaults are the Turret priorities, and some specs have two or three ([Supported classes and priorities](Supported-Classes-And-Priorities)).
 
 `Hekili_Shared` is a content addon too. It holds what every class uses: racial abilities, consumables, items and common auras, and one race file per race under `Races/`. It registers through `Hekili:NewShared` and `Hekili:NewRace` instead of `NewClass`.
 

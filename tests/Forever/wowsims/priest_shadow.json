@@ -3,146 +3,43 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
   "raid":{
     "parties":[{
         "players":[{
-            "bonusStats":{
-              "apiVersion":2,
-              "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-              "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-            },
-            "class":"ClassPriest",
-            "itemSwap":{
-              "items":[{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                },{
-                }],
-              "prepullBonusStats":{
-                "apiVersion":2,
-                "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-                "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-              }
-            },
-            "consumables":{
-              "conjuredId":12662,
-              "flaskId":13512,
-              "mhImbueId":20749,
-              "foodId":13931,
-              "resourcePotId":13444,
-              "elixirIds":[9264,13454,250328,250337,250338,250341],
-              "offensivePotId":250937
-            },
-            "race":"RaceHuman",
-            "dpsPriest":{
-              "options":{
-                "classOptions":{
-                  "armor":"InnerFire",
-                  "preShadowform":true
-                }
-              }
-            },
-            "apiVersion":2,
             "channelClipDelayMs":100,
             "profession1":"Enchanting",
-            "reactionTimeMs":100,
-            "equipment":{
-              "items":[{
-                  "id":10250,
-                  "randomSuffix":12761
-                },{
-                  "id":23125
-                },{
-                  "id":14112
-                },{
-                  "id":279269
-                },{
-                  "id":14136,
-                  "enchant":8492
-                },{
-                  "id":10248,
-                  "randomSuffix":12761,
-                  "enchant":1901
-                },{
-                  "id":18407,
-                  "enchant":8492
-                },{
-                  "id":18405
-                },{
-                  "id":10252,
-                  "randomSuffix":12761,
-                  "enchant":8492
-                },{
-                  "id":254129,
-                  "enchant":8492
-                },{
-                  "id":272407
-                },{
-                  "id":275973
-                },{
-                  "id":272438
-                },{
-                  "id":270225
-                },{
-                  "id":22688,
-                  "enchant":8217
-                },{
-                  "id":15942,
-                  "randomSuffix":12761
-                },{
-                  "id":15283,
-                  "randomSuffix":12761
-                }]
-            },
             "distanceFromTarget":20,
-            "name":"Shadow",
-            "talentsString":"00530300103-3-50042201251302051",
-            "profession2":"Tailoring",
-            "buffs":{
-              "greaterBlessingOfWisdom":2,
-              "greaterBlessingOfKings":true
-            },
-            "cooldowns":{
-            },
+            "reactionTimeMs":100,
+            "class":"ClassPriest",
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
                   "name":"Cooldowns",
                   "actions":[{
                       "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":272438
+                          }
+                        }
                       }
                     },{
                       "action":{
-                      }
-                    },{
-                      "action":{
-                      }
-                    },{
-                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":13968
+                          }
+                        }
                       }
                     }]
                 }],
@@ -174,7 +71,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":1277328
+                        "spellId":1277328,
+                        "rank":5
                       }
                     }
                   }
@@ -206,6 +104,12 @@
                   }
                 },{
                   "action":{
+                    "groupReference":{
+                      "groupName":"Cooldowns"
+                    }
+                  }
+                },{
+                  "action":{
                     "autocastOtherCooldowns":{
                     }
                   }
@@ -218,7 +122,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":10894
+                        "spellId":10894,
+                        "rank":8
                       }
                     }
                   }
@@ -229,7 +134,8 @@
                         "val":{
                           "dotIsActive":{
                             "spellId":{
-                              "spellId":19280
+                              "spellId":19280,
+                              "rank":6
                             }
                           }
                         }
@@ -237,7 +143,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":19280
+                        "spellId":19280,
+                        "rank":6
                       }
                     }
                   }
@@ -245,7 +152,8 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":10947
+                        "spellId":10947,
+                        "rank":9
                       }
                     }
                   }
@@ -253,7 +161,8 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":1309636
+                        "spellId":1309636,
+                        "rank":4
                       }
                     }
                   }
@@ -312,7 +221,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":19305
+                        "spellId":19305,
+                        "rank":7
                       }
                     }
                   }
@@ -359,7 +269,8 @@
                   "action":{
                     "channelSpell":{
                       "spellId":{
-                        "spellId":18807
+                        "spellId":18807,
+                        "rank":6
                       },
                       "interruptIf":{
                         "or":{
@@ -374,6 +285,19 @@
                   }
                 }],
               "prepullActions":[{
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "itemId":13937
+                      }
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-3s"
+                    }
+                  }
+                },{
                   "action":{
                     "condition":{
                       "variableRef":{
@@ -432,7 +356,8 @@
                             "val":{
                               "spellIsReady":{
                                 "spellId":{
-                                  "spellId":10947
+                                  "spellId":10947,
+                                  "rank":9
                                 }
                               }
                             }
@@ -460,7 +385,8 @@
                       "val":{
                         "dotIsActive":{
                           "spellId":{
-                            "spellId":10894
+                            "spellId":10894,
+                            "rank":8
                           }
                         }
                       }
@@ -667,6 +593,79 @@
                     }
                   }
                 }]
+            },
+            "equipment":{
+              "items":[{
+                  "id":22267,
+                  "enchant":2544
+                },{
+                  "id":22403,
+                  "enchant":8218
+                },{
+                  "id":226955
+                },{
+                  "id":272411
+                },{
+                  "id":14136,
+                  "enchant":8492
+                },{
+                  "id":13409,
+                  "randomSuffix":13062,
+                  "enchant":7665
+                },{
+                  "id":14146,
+                  "enchant":8492
+                },{
+                  "id":18405
+                },{
+                  "id":10252,
+                  "randomSuffix":12761,
+                  "enchant":2544
+                },{
+                  "id":10247,
+                  "randomSuffix":12761,
+                  "enchant":8492
+                },{
+                  "id":12543
+                },{
+                  "id":21563
+                },{
+                  "id":272438
+                },{
+                  "id":13968
+                },{
+                  "id":13937,
+                  "enchant":7662
+                },{
+                },{
+                  "id":13396
+                }]
+            },
+            "race":"RaceHuman",
+            "name":"Shadow",
+            "talentsString":"00530200103-3-50042201251312051",
+            "profession2":"Tailoring",
+            "buffs":{
+              "greaterBlessingOfWisdom":2,
+              "greaterBlessingOfKings":true
+            },
+            "consumables":{
+              "conjuredId":12662,
+              "flaskId":13512,
+              "mhImbueId":20750,
+              "offensivePotId":250937,
+              "foodId":13935,
+              "resourcePotId":13444,
+              "elixirIds":[9264,13454,250341,250337,250335],
+              "extraIds":[8423]
+            },
+            "dpsPriest":{
+              "options":{
+                "classOptions":{
+                  "armor":"InnerFire",
+                  "preShadowform":true
+                }
+              }
             }
           }]
       }]

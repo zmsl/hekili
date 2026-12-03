@@ -18,7 +18,7 @@ local function settled(H)
 end
 
 describe("the Priest loop worlds", function()
-    for _, name in ipairs({ "Shadow", "Smite" }) do
+    for _, name in ipairs({ "Shadow" }) do
         it(name .. ": boots on its spec, and maps every ability the character knows", function()
             local C = pw[name]
             local H = headless.new({ character = C.character() })
@@ -100,46 +100,10 @@ describe("the Priest loop worlds", function()
         assert.are.same({ 589, 24 }, put)
         assert.are.same({}, H.errors)
     end)
-
-    -- Smite's presses: the Mental Agility and Divine Fury talents, Penance's channel (a bolt at its start and two ticks)
-    -- and the wand's one shot a wand speed later.
-    it("Smite: resolves its casts, Penance's channel and the wand's Shoot", function()
-        local C = pw.Smite
-        local H = settled(headless.new({ character = C.character() }))
-        local function resolve(key)
-            local p = C.resolve(key, H)
-            return { p.cost, p.cast, p.cooldown, p.channel and p.channel.length or false, p.offGcd }
-        end
-        assert.are.same({ 252, 2, 0, false, false }, resolve("smite"))
-        assert.are.same({ 229.5, 3, 0, false, false }, resolve("holy_fire"))
-        assert.are.same({ 385, 0, 12, 2, false }, resolve("penance"))
-        assert.are.same({ 247.5, 0, 180, false, true }, resolve("power_infusion"))
-        assert.are.same({ 0, 0, 0, 1.2, true }, resolve("shoot"))
-        local W = scenarios.world(setmetatable({ fsr = C.WORLD.fsr }, { __index = C.WORLD }), 1)
-        local us = W.ents[1]
-        W.t = 1
-        assert.is_true(W.press(us, "penance", C.resolve("penance", H)))
-        W.run(4)
-        local bolts = 0
-        for _, ev in ipairs(W.truth) do
-            bolts = bolts + ((ev.kind == "spell" and ev.src == us and (ev.school == 2 or ev.act ~= "WOUND")) and 1 or 0) -- a miss is school 1
-        end
-        assert.are.equal(3, bolts)
-        W.t = 4
-        assert.is_true(W.press(us, "shoot", C.resolve("shoot", H)))
-        assert.are.same({ false, "casting" }, { W.press(us, "smite", C.resolve("smite", H)) })
-        W.run(5.3)
-        local shots = 0
-        for _, ev in ipairs(W.truth) do
-            shots = shots + ((ev.kind == "spell" and ev.src == us and ev.school == 4) and 1 or 0)
-        end
-        assert.are.same({ 1, nil }, { shots, us.channel })
-        assert.are.same({}, H.errors)
-    end)
 end)
 
 describe("the headless Priest gates, 3 fights a pack #slow", function()
-    for _, name in ipairs({ "Shadow", "Smite" }) do
+    for _, name in ipairs({ "Shadow" }) do
         it(
             name .. " solo, level 60, one mob, 3 fights of up to 3 minutes: the first icon against the oracle's",
             function()

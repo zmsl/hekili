@@ -1,7 +1,7 @@
 -- tools/wowsims/specs/priest_shadow.lua (wowsims packs plan, Task 14): Shadow (wowsims.com)'s wowsims/forever
 -- request and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) ui/specs/priest/dps/builds/testing.build.json
--- (the Shadow Testing build: Human, talents 00530320103--50052201251302051, its rotation the spec's default,
+-- (the Shadow Testing build: Human, talents 00530200103-3-50042201251312051 at a4bb3482df, its rotation the spec's default,
 -- presets.ts:12 ROTATION_PRESET_DEFAULT) at the pin. The request takes the build's `player` whole (race, gear,
 -- consumables, options, reaction 100 ms, channel clip delay 100 ms, 20 yd); its raid buffs and debuffs are not sent.
 -- Disagreements (P7; floor 1.00), first run decisions on-GCD 0.859 (85) top [mind_flay -> shadow_word_death 5;
@@ -19,6 +19,9 @@
 -- and on Shadow Word: Pain / Devouring Plague having 10 s (Eureka! 8 s) left, no longer on the clock (5ba44c16f6);
 -- default #11 (Starshards vs Mind Flay on spellExpectedDpet) is no longer `hidden` but still omitted (CN5: the
 -- translator does not support spellExpectedDpet; owner question). Binding Heal (left the game) is out of the kit.
+-- Re-pin a4bb3482df (RP-SMALL): Mental Strength 2 (was 3), Silence 1 (15487, a Shadow talent), pool 5596 (was 4846), the
+-- log's pre-pull tick 2.706 (was 2.838) and its Dark Inspiration tick 2.881; the loop world follows (priest_world.lua
+-- max 5596, mp5 part 27.06, talents). Headmaster's Charge 13937 (worn staff, cast at -3) is mapped to use_items.
 -- Worked (P8): Smite fills below Mind Flay (a talent: the L10 bracket idled 8.0 s on Mind Blast's cooldown); the world's
 -- Shadow character knows Smite (P9.4), silent at 60.
 -- Mind Flay's channelSpell.interruptIf (MF3: clip at its third tick) is its line's interrupt_if (translator rule 24,
@@ -26,15 +29,13 @@
 -- Deviations: the Dark Sac variable reads `mana.current<=2000` (absolute, as wowsims): the belief answers its floor on the secret
 -- pool; the line is for an Undead build (Dark Sacrifice is the Undead's), never this Human one. The replay's mana belief
 -- runs about 1000 under the truth after the Demonic Rune and Major Mana Potion (rule 13 lines; the replay emits no cast
--- for an item's use: the Mage lane's shared gap); no decision reads it here. Follow-up: the world's pool was not
--- refreshed from the re-pin log (priest_world.lua 4711, the log 4846): no decision reads it, lane 10's precedent.
+-- for an item's use: the Mage lane's shared gap); no decision reads it here.
 -- Omitted: the hidden entries (#10 Vampiric Embrace, #12 the Inner Focus -> Starshards sequence) and #11 (Starshards on
 -- its expected damage: spellExpectedDpet, unsupported since the re-pin un-hid it); the Major Spellblasting Potion (item 250937, rule 13: no such consumable in Hekili_Shared; a
 -- potion under Potions, off). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's
 -- Elune's Light and the Gnome's Eureka! (wowsims's variables: at the old pin `time=3|time>=N|known`, now the GCD and the DoTs' time left, see Re-pin 4b0030a44b), the Undead's Dark Sacrifice: each
--- silent for another race (the engine skips an unknown action). The Cooldowns group is empty and unread (no setting).
--- Kit notes (owner rulings on the kit task): mana regen is declared from this build's log (one value per class: the
--- Smite world keeps its own); talent max ranks stay at the DB2's Era values where wowsims differs (per-rank lookups
+-- silent for another race (the engine skips an unknown action). The Cooldowns group is not empty: use_items and eye_of_the_beast.
+-- Kit notes (owner rulings on the kit task): mana regen is declared from this build's log (one value per class); talent max ranks stay at the DB2's Era values where wowsims differs (per-rank lookups
 -- clamp to wowsims's last value).
 return {
     class = "PRIEST",
@@ -42,8 +43,8 @@ return {
     spec = "shadow",
     name = "Shadow",
     talentTree = "priest",
-    build = "ui/specs/priest/dps/builds/testing.build.json",
-    map = { ["item:272438"] = "use_items" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    siml = "ui/specs/priest/dps/defaults.siml",
+    map = { ["item:272438"] = "use_items", ["item:13937"] = "use_items" }, -- Headmaster's Charge 13937 (the worn staff, cast in the pre-pull at -3; owner L2035; NOT in Shared Items.lua ON_USE yet, so use_items never offers it until GEAR-2 registers it), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },
     -- before Mind Flay (a Shadow talent): Smite fills while Mind Blast and the DoTs wait; silent once Mind Flay is known,
