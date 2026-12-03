@@ -1,5 +1,7 @@
 -- tests/Forever/wowsims_priest_spec.lua (wowsims packs plan, Task 14): the Priest wowsims.com packs against
 -- wowsims/forever's own fights (tests/Forever/wowsims/*.log, MIT) and at three levels.
+-- Lane gear-2: Shadow's timing fixture gains the pre-pull Headmaster's Charge row (-3.00, scope): the staff is
+-- registered (Shared Items.lua) and the pack names it; every other row unchanged.
 local ws = require("Forever.helpers.wowsims")
 local W = require("Forever.helpers.priest_world")
 

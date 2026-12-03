@@ -155,6 +155,20 @@ describe("the wowsims APL translator", function()
         end
     )
 
+    -- lane gear-2: a registered item a recipe keeps out (Guardian's defensive Adaptive Combat Assistant) is omitted
+    it("omits the recipe's omitItems entries, as an item with no key", function()
+        local function use(item)
+            return { action = { castSpell = { spellId = { itemId = item } } } }
+        end
+        local text, omitted = apl.translate({ priorityList = { use(555), cast(100) } }, ctx({ omitItems = { 555 } }))
+        assert.are.equal("actions=strike", text)
+        assert.are.same({ "default #1: item 555" }, omitted)
+        assert.are.equal(
+            "actions=trinket,use_off_gcd=1\nactions+=/strike",
+            apl.translate({ priorityList = { use(555), cast(100) } }, ctx({}))
+        )
+    end)
+
     it("puts each recipe extra line before the first line of its anchor action, the rest in order", function()
         local text = apl.translate(
             { priorityList = { cast(300), cast(100), cast(200), cast(100) } },

@@ -63,7 +63,7 @@ return {
     -- Re-pin a4bb3482df (lane rp-sha): the build is defaults.siml (a .siml build, parsed by the pinned CLI), not a build
     -- json: recast_totems group, Elemental Mastery / Blood Fury / Berserking / Chain Lightning on 2+ targets, Fire Nova
     -- under the cooldowns, single-target Chain Lightning on Clearcasting, in-combat Water Shield hidden; Headmaster's Charge
-    -- 13937 worn, cast before the pull.
+    -- 13937 worn, cast before the pull (unmapped: Shared Items.lua registers it, the line names it; lane gear-2).
     siml = "ui/specs/shaman/elemental/defaults.siml",
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
@@ -71,7 +71,6 @@ return {
         OtherActionResourcePotion = "major_mana_potion",
         ["item:272438"] = "use_items",
         ["item:13968"] = "use_items",
-        ["item:13937"] = "use_items",
     },
     -- by role (docs/dev/wowsims-packs.md): Flame Shock upkeep, Earth Shock on Revelation; Chain Lightning, Lightning
     -- Bolt and the AoE lines rotational; the totems none (the user, 2026-10-21)

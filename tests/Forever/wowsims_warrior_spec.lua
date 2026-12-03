@@ -1,6 +1,8 @@
 -- tests/Forever/wowsims_warrior_spec.lua (wowsims packs plan, Tasks 5-6): the Warrior wowsims.com packs against
 -- wowsims/forever's own fights (tests/Forever/wowsims/*.log; wowsims/forever (MIT, https://github.com/wowsims/forever))
 -- and at three levels.
+-- Lane gear-2: Protection's timing fixture gains the Adaptive Combat Assistant at 0.00 (now registered, so its
+-- use_items line offers it: early -1.30 as Blood Fury beside it), Blood Fury's predicted offset -0.100 -> -0.000.
 local ws = require("Forever.helpers.wowsims")
 local ww = require("Forever.helpers.warrior_world")
 local loop = require("Game.harness.loop")

@@ -23,10 +23,16 @@ describe("RegisterWindow", function()
         kit = H.Hekili.Class.kit
     end)
 
-    -- two abilities the belief tracks (the build's first two: the class's, sorted; passives come after them)
+    -- two abilities the belief tracks (the build's first two the class kit registers, sorted; passives come after
+    -- them; a shared on-use item such as gear-2's adaptive_combat_assistant can sort first, and is no kit step)
     local function steps()
-        local def = H.ns.VirtualStateInternal.def
-        return { def.abilities[2].key, def.abilities[1].key }
+        local def, got = H.ns.VirtualStateInternal.def, {}
+        for _, a in ipairs(def.abilities) do
+            if kit.abilities[a.key] and #got < 2 then
+                got[#got + 1] = a.key
+            end
+        end
+        return { got[2], got[1] }
     end
 
     it("hands a plain record to Build(def), steps as ability indexes", function()

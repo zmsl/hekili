@@ -50,7 +50,7 @@ All of these come on top of the priority's own conditions: an ability still need
 
 The **Gear and Items** page lists the items that the class addon knows for the specialization, such as potions, healthstones and mana items. Each item has **Boss Encounter Only**, **Require Toggle**, **Minimum Targets**, **Maximum Targets** and **Override Keybind Text**, with the same meaning as for an ability, and its own **Disable *item name*** box.
 
-On-use trinkets that the class addons know, such as the Weakness Analyzer, Talisman of Ephemeral Power, Mind Quickening Gem, Everlook Pathcarver, Eye of the Beast and Blackhand's Breadth, are recommended through a priority's Use Items line while you wear them. Using one holds your other trinket for their shared lockout.
+On-use trinkets that the class addons know, such as the Weakness Analyzer, Talisman of Ephemeral Power, Mind Quickening Gem, Everlook Pathcarver, Eye of the Beast, Blackhand's Breadth and Adaptive Combat Assistant, are recommended through a priority's Use Items line while you wear them. Using one holds your other trinket for their shared lockout. Headmaster's Charge, a staff, is recommended the same way while you wield it, and the priorities that open with it suggest it before the pull.
 
 A Major Mana Potion, Demonic Rune, mana gem or Robe of the Archmage is recommended only while its largest possible restore fits under your maximum mana (with five seconds of mana regeneration beside it for the potion and the rune), so it never wastes mana.
 

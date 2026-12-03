@@ -11,7 +11,7 @@
 # Omitted: default #12: spellExpectedDpet
 # Omitted: default #13: hidden
 
-actions.precombat=use_items,use_off_gcd=1
+actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/shadowguard,if=!buff.shadowguard.up&action.shadowguard.known
 actions.precombat+=/mind_blast
 actions=power_word_shield,if=health.known&health.pct<=settings.power_word_shield_health

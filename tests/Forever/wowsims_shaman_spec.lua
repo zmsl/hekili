@@ -1,5 +1,7 @@
 -- tests/Forever/wowsims_shaman_spec.lua (wowsims packs plan, Task 10): the Shaman wowsims.com packs against
 -- wowsims/forever's own fights (tests/Forever/wowsims/*.log, MIT) and at three levels.
+-- Lane gear-2: Elemental's timing fixture gains the pre-pull Headmaster's Charge row (-5.50, scope): the staff
+-- is registered (Shared Items.lua) and the pack names it; every other row unchanged.
 local ws = require("Forever.helpers.wowsims")
 local sw = require("Forever.helpers.shaman_world")
 

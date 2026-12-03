@@ -18585,6 +18585,30 @@ options.gettingStarted.gettingStarted_welcome_header	name	Welcome to Hekili Fore
 options.gettingStarted.gettingStarted_welcome_info	name	This section is a quick overview of the addon basics. At the end, you will also find answers to a few of the most common questions we get on GitHub. \n\n|cFF00CCFFTaking a couple minutes to read it is highly encouraged to improve your experience!|r\n\n
 options.items	desc	Edit specific items, such as disabling, assigning to a toggle, overriding the keybind text and more.
 options.items	name	Gear and Items
+options.items.adaptive_combat_assistant	name	Item 272437
+options.items.adaptive_combat_assistant.boss	desc	If checked, the addon will not recommend [Item 272437] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 272437] can be recommended in any type of fight.
+options.items.adaptive_combat_assistant.boss	name	Boss Encounter Only
+options.items.adaptive_combat_assistant.clash	desc	If set above zero, the addon will pretend [Item 272437] has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.items.adaptive_combat_assistant.clash	name	Clash
+options.items.adaptive_combat_assistant.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using [Item 272437].
+options.items.adaptive_combat_assistant.disabled	name	Disable [Item 272437]
+options.items.adaptive_combat_assistant.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if the addon incorrectly detects your keybindings.
+options.items.adaptive_combat_assistant.keybind	name	Override Keybind Text
+options.items.adaptive_combat_assistant.targetMax	desc	If set above zero, the addon will only allow [Item 272437] to be recommended via [Use Items] if there are this many detected enemies (or fewer).\nSet to zero to ignore.
+options.items.adaptive_combat_assistant.targetMax	name	Maximum Targets
+options.items.adaptive_combat_assistant.targetMin	desc	If set above zero, the addon will only allow [Item 272437] to be recommended via [Use Items] if there are at least this many detected enemies.\nSet to zero to ignore.
+options.items.adaptive_combat_assistant.targetMin	name	Minimum Targets
+options.items.adaptive_combat_assistant.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.items.adaptive_combat_assistant.toggle	name	Require Toggle
+options.items.adaptive_combat_assistant.toggle	values.cooldowns	Cooldowns
+options.items.adaptive_combat_assistant.toggle	values.custom1	Custom 1
+options.items.adaptive_combat_assistant.toggle	values.custom2	Custom 2
+options.items.adaptive_combat_assistant.toggle	values.default	Default |cffffd100(Cooldowns)|r
+options.items.adaptive_combat_assistant.toggle	values.defensives	Defensives
+options.items.adaptive_combat_assistant.toggle	values.interrupts	Interrupts
+options.items.adaptive_combat_assistant.toggle	values.minor_cooldowns	Minor CDs
+options.items.adaptive_combat_assistant.toggle	values.none	None
+options.items.adaptive_combat_assistant.toggle	values.potions	Potions
 options.items.blackhands_breadth	name	Item 13965
 options.items.blackhands_breadth.boss	desc	If checked, the addon will not recommend [Item 13965] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 13965] can be recommended in any type of fight.
 options.items.blackhands_breadth.boss	name	Boss Encounter Only
@@ -18715,6 +18739,30 @@ options.items.eye_of_the_beast.toggle	values.interrupts	Interrupts
 options.items.eye_of_the_beast.toggle	values.minor_cooldowns	Minor CDs
 options.items.eye_of_the_beast.toggle	values.none	None
 options.items.eye_of_the_beast.toggle	values.potions	Potions
+options.items.headmasters_charge	name	Item 13937
+options.items.headmasters_charge.boss	desc	If checked, the addon will not recommend [Item 13937] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 13937] can be recommended in any type of fight.
+options.items.headmasters_charge.boss	name	Boss Encounter Only
+options.items.headmasters_charge.clash	desc	If set above zero, the addon will pretend [Item 13937] has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.items.headmasters_charge.clash	name	Clash
+options.items.headmasters_charge.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using [Item 13937].
+options.items.headmasters_charge.disabled	name	Disable [Item 13937]
+options.items.headmasters_charge.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if the addon incorrectly detects your keybindings.
+options.items.headmasters_charge.keybind	name	Override Keybind Text
+options.items.headmasters_charge.targetMax	desc	If set above zero, the addon will only allow [Item 13937] to be recommended via [Use Items] if there are this many detected enemies (or fewer).\nSet to zero to ignore.
+options.items.headmasters_charge.targetMax	name	Maximum Targets
+options.items.headmasters_charge.targetMin	desc	If set above zero, the addon will only allow [Item 13937] to be recommended via [Use Items] if there are at least this many detected enemies.\nSet to zero to ignore.
+options.items.headmasters_charge.targetMin	name	Minimum Targets
+options.items.headmasters_charge.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.items.headmasters_charge.toggle	name	Require Toggle
+options.items.headmasters_charge.toggle	values.cooldowns	Cooldowns
+options.items.headmasters_charge.toggle	values.custom1	Custom 1
+options.items.headmasters_charge.toggle	values.custom2	Custom 2
+options.items.headmasters_charge.toggle	values.default	Default |cffffd100(Cooldowns)|r
+options.items.headmasters_charge.toggle	values.defensives	Defensives
+options.items.headmasters_charge.toggle	values.interrupts	Interrupts
+options.items.headmasters_charge.toggle	values.minor_cooldowns	Minor CDs
+options.items.headmasters_charge.toggle	values.none	None
+options.items.headmasters_charge.toggle	values.potions	Potions
 options.items.healing_potion	name	Healing Potion
 options.items.healing_potion.boss	desc	If checked, the addon will not recommend [Item 268881] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 268881] can be recommended in any type of fight.
 options.items.healing_potion.boss	name	Boss Encounter Only
@@ -19016,6 +19064,7 @@ options.packs.affliction.Affliction (wowsims.com).lists	desc	Action Lists are us
 options.packs.affliction.Affliction (wowsims.com).lists	name	Action Lists
 options.packs.affliction.Affliction (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.affliction.Affliction (wowsims.com).lists.action	name	Action
+options.packs.affliction.Affliction (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.bane_of_doom	|T136000:0|t Spell 603
@@ -19047,6 +19096,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.action	values.everlook_p
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.fear	|T136000:0|t Spell 5782
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.affliction.Affliction (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.health_funnel	|T136000:0|t Spell 755
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -19110,6 +19160,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0018	|cF
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1454 - |cFFFFD100|cffffd100!action.shadow_bolt.known||mana.lo<action.shadow_bolt.cost|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	name	Action Name
+options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.bane_of_doom	|T136000:0|t Spell 603
@@ -19141,6 +19192,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.everl
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.fear	|T136000:0|t Spell 5782
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.health_funnel	|T136000:0|t Spell 755
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -19355,6 +19407,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists	desc	Action Lists are used 
 options.packs.affliction.SM Ruin (wowsims.com).lists	name	Action Lists
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	name	Action
+options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.bane_of_doom	|T136000:0|t Spell 603
@@ -19386,6 +19439,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.everlook_path
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.fear	|T136000:0|t Spell 5782
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.health_funnel	|T136000:0|t Spell 755
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -19450,6 +19504,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0019	|cFFFF
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1454 - |cFFFFD100|cffffd100!action.shadow_bolt.known||mana.lo<action.shadow_bolt.cost|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	name	Action Name
+options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.bane_of_doom	|T136000:0|t Spell 603
@@ -19481,6 +19536,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.everlook
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.fear	|T136000:0|t Spell 5782
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.health_funnel	|T136000:0|t Spell 755
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -19580,7 +19636,9 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.label_if	name	Label Conditi
 options.packs.affliction.SM Ruin (wowsims.com).lists.listName	desc	Select the action list to view or modify.
 options.packs.affliction.SM Ruin (wowsims.com).lists.listName	name	Action List
 options.packs.affliction.SM Ruin (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
+options.packs.affliction.SM Ruin (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.list_name	name	Action List
+options.packs.affliction.SM Ruin (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.affliction.SM Ruin (wowsims.com).lists.max_energy	name	Max Energy
 options.packs.affliction.SM Ruin (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
@@ -19765,6 +19823,7 @@ options.packs.arcane.Arcane (wowsims.com).lists	desc	Action Lists are used to de
 options.packs.arcane.Arcane (wowsims.com).lists	name	Action Lists
 options.packs.arcane.Arcane (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.arcane.Arcane (wowsims.com).lists.action	name	Action
+options.packs.arcane.Arcane (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -19799,6 +19858,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.action	values.frost_nova	|T13600
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.frostbolt	|T136000:0|t Spell 116
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.arcane.Arcane (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.ice_armor	|T136000:0|t Spell 7302
@@ -19852,6 +19912,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.actionID	values.0018	|cFFFFD1001
 options.packs.arcane.Arcane (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 116 - |cFFFFD100|cffffd100!talent.arcane_instability.enabled|r|r
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	name	Action Name
+options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -19886,6 +19947,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.frost_nova	|T
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.frostbolt	|T136000:0|t Spell 116
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.ice_armor	|T136000:0|t Spell 7302
@@ -20136,6 +20198,7 @@ options.packs.arms.Arms (wowsims.com).lists	desc	Action Lists are used to determ
 options.packs.arms.Arms (wowsims.com).lists	name	Action Lists
 options.packs.arms.Arms (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.arms.Arms (wowsims.com).lists.action	name	Action
+options.packs.arms.Arms (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.arms.Arms (wowsims.com).lists.action	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.arms.Arms (wowsims.com).lists.action	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.arms.Arms (wowsims.com).lists.action	values.berserker_rage	|T136000:0|t Spell 18499
@@ -20160,6 +20223,7 @@ options.packs.arms.Arms (wowsims.com).lists.action	values.everlook_pathcarver	|T
 options.packs.arms.Arms (wowsims.com).lists.action	values.execute	|T136000:0|t Spell 5308
 options.packs.arms.Arms (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.arms.Arms (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
+options.packs.arms.Arms (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.arms.Arms (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.arms.Arms (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.arms.Arms (wowsims.com).lists.action	values.heroic_strike	|T136000:0|t Spell 78
@@ -20243,6 +20307,7 @@ options.packs.arms.Arms (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.mortal_strike.known&debuff.sunder_armor.stack<5|r|r
 options.packs.arms.Arms (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.arms.Arms (wowsims.com).lists.action_name	name	Action Name
+options.packs.arms.Arms (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.berserker_rage	|T136000:0|t Spell 18499
@@ -20267,6 +20332,7 @@ options.packs.arms.Arms (wowsims.com).lists.action_name	values.everlook_pathcarv
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.execute	|T136000:0|t Spell 5308
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
+options.packs.arms.Arms (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.heroic_strike	|T136000:0|t Spell 78
@@ -20567,6 +20633,7 @@ options.packs.assassination.Assassination (wowsims.com).lists	desc	Action Lists 
 options.packs.assassination.Assassination (wowsims.com).lists	name	Action Lists
 options.packs.assassination.Assassination (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.assassination.Assassination (wowsims.com).lists.action	name	Action
+options.packs.assassination.Assassination (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.ambush	|T136000:0|t Spell 8676
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.backstab	|T136000:0|t Spell 53
@@ -20592,6 +20659,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.action	values.fein
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.garrote	|T136000:0|t Spell 703
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.gouge	|T136000:0|t Spell 1776
+options.packs.assassination.Assassination (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.hemorrhage	|T136000:0|t Spell 16511
@@ -20666,6 +20734,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.actionID	values.00
 options.packs.assassination.Assassination (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 1752 - |cFFFFD100|cffffd100(!action.mutilate.known&!action.hemorrhage.known&!settings.use_backstab&combo_points.current<5&(!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice)||((!action.slice_and_dice.known||energy.lo>(action.slice_and_dice.cost+action.sinister_strike.cost))&!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice))||!(combo_points.current>=1||settings.prio_slice_and_dice)||energy.lo>=75||(settings.use_expose_armor&(!action.expose_armor.known||((action.expose_armor.known&!debuff.expose_armor.up)||(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&(!action.eureka.known||(action.eureka.known&buff.eureka.up)||(action.eureka.known&!cooldown.eureka.ready)||(action.eureka.known&((!action.eureka.known||cooldown.eureka.ready)&(!action.eureka.known||(!action.adrenaline_rush.known||cooldown.adrenaline_rush.remains<=cooldown.eureka.duration))))))&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)|r|r
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	name	Action Name
+options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.ambush	|T136000:0|t Spell 8676
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.backstab	|T136000:0|t Spell 53
@@ -20691,6 +20760,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.action_name	values
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.garrote	|T136000:0|t Spell 703
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.gouge	|T136000:0|t Spell 1776
+options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.hemorrhage	|T136000:0|t Spell 16511
@@ -20963,6 +21033,7 @@ options.packs.balance.Balance (wowsims.com).lists	name	Action Lists
 options.packs.balance.Balance (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.balance.Balance (wowsims.com).lists.action	name	Action
 options.packs.balance.Balance (wowsims.com).lists.action	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.balance.Balance (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.balance.Balance (wowsims.com).lists.action	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.balance.Balance (wowsims.com).lists.action	values.barkskin	|T136000:0|t Spell 22812
 options.packs.balance.Balance (wowsims.com).lists.action	values.bash	|T136000:0|t Spell 5211
@@ -20993,6 +21064,7 @@ options.packs.balance.Balance (wowsims.com).lists.action	values.ferocious_bite	|
 options.packs.balance.Balance (wowsims.com).lists.action	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.balance.Balance (wowsims.com).lists.action	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.balance.Balance (wowsims.com).lists.action	values.growl	|T136000:0|t Spell 6795
+options.packs.balance.Balance (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.balance.Balance (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.balance.Balance (wowsims.com).lists.action	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.balance.Balance (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -21064,6 +21136,7 @@ options.packs.balance.Balance (wowsims.com).lists.actionID	values.0013	|cFFFFD10
 options.packs.balance.Balance (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.balance.Balance (wowsims.com).lists.action_name	name	Action Name
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.balance.Balance (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.barkskin	|T136000:0|t Spell 22812
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.bash	|T136000:0|t Spell 5211
@@ -21094,6 +21167,7 @@ options.packs.balance.Balance (wowsims.com).lists.action_name	values.ferocious_b
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.growl	|T136000:0|t Spell 6795
+options.packs.balance.Balance (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -21389,6 +21463,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists	desc	Action
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists	name	Action Lists
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	name	Action
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -21419,6 +21494,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	valu
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.flare	|T136000:0|t Spell 1543
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.hunters_mark	|T136000:0|t Spell 1130
@@ -21485,6 +21561,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	va
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 3044 - |cFFFFD100|cffffd100!action.summon_hawk.known&target.outside8|r|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	name	Action Name
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -21515,6 +21592,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.flare	|T136000:0|t Spell 1543
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.hunters_mark	|T136000:0|t Spell 1130
@@ -21794,6 +21872,7 @@ options.packs.combat.Combat (wowsims.com).lists	desc	Action Lists are used to de
 options.packs.combat.Combat (wowsims.com).lists	name	Action Lists
 options.packs.combat.Combat (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.combat.Combat (wowsims.com).lists.action	name	Action
+options.packs.combat.Combat (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.combat.Combat (wowsims.com).lists.action	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.combat.Combat (wowsims.com).lists.action	values.ambush	|T136000:0|t Spell 8676
 options.packs.combat.Combat (wowsims.com).lists.action	values.backstab	|T136000:0|t Spell 53
@@ -21819,6 +21898,7 @@ options.packs.combat.Combat (wowsims.com).lists.action	values.feint	|T136000:0|t
 options.packs.combat.Combat (wowsims.com).lists.action	values.garrote	|T136000:0|t Spell 703
 options.packs.combat.Combat (wowsims.com).lists.action	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.combat.Combat (wowsims.com).lists.action	values.gouge	|T136000:0|t Spell 1776
+options.packs.combat.Combat (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.combat.Combat (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.combat.Combat (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.combat.Combat (wowsims.com).lists.action	values.hemorrhage	|T136000:0|t Spell 16511
@@ -21895,6 +21975,7 @@ options.packs.combat.Combat (wowsims.com).lists.actionID	values.0035	|cFFFFD1003
 options.packs.combat.Combat (wowsims.com).lists.actionID	values.0036	|cFFFFD10036.|r Spell 1752 - |cFFFFD100|cffffd100(!action.mutilate.known&!action.hemorrhage.known&!settings.use_backstab&combo_points.current<5&(!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice)||((!action.slice_and_dice.known||energy.lo>(action.slice_and_dice.cost+action.sinister_strike.cost))&!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice))||!(combo_points.current>=1||settings.prio_slice_and_dice)||energy.lo>=75||(settings.use_expose_armor&(!action.expose_armor.known||((action.expose_armor.known&!debuff.expose_armor.up)||(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&(!action.eureka.known||(action.eureka.known&buff.eureka.up)||(action.eureka.known&!cooldown.eureka.ready)||(action.eureka.known&((!action.eureka.known||cooldown.eureka.ready)&(!action.eureka.known||(!action.adrenaline_rush.known||cooldown.adrenaline_rush.remains<=cooldown.eureka.duration))))))&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)|r|r
 options.packs.combat.Combat (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.combat.Combat (wowsims.com).lists.action_name	name	Action Name
+options.packs.combat.Combat (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.ambush	|T136000:0|t Spell 8676
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.backstab	|T136000:0|t Spell 53
@@ -21920,6 +22001,7 @@ options.packs.combat.Combat (wowsims.com).lists.action_name	values.feint	|T13600
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.garrote	|T136000:0|t Spell 703
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.gouge	|T136000:0|t Spell 1776
+options.packs.combat.Combat (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.hemorrhage	|T136000:0|t Spell 16511
@@ -22192,6 +22274,7 @@ options.packs.demonology.Demonology (wowsims.com).lists	desc	Action Lists are us
 options.packs.demonology.Demonology (wowsims.com).lists	name	Action Lists
 options.packs.demonology.Demonology (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.demonology.Demonology (wowsims.com).lists.action	name	Action
+options.packs.demonology.Demonology (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.bane_of_doom	|T136000:0|t Spell 603
@@ -22223,6 +22306,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.action	values.everlook_p
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.fear	|T136000:0|t Spell 5782
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.demonology.Demonology (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.health_funnel	|T136000:0|t Spell 755
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -22287,6 +22371,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.actionID	values.0019	|cF
 options.packs.demonology.Demonology (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1454 - |cFFFFD100|cffffd100!action.shadow_bolt.known||mana.lo<action.shadow_bolt.cost|r|r
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	name	Action Name
+options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.bane_of_doom	|T136000:0|t Spell 603
@@ -22318,6 +22403,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.everl
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.fear	|T136000:0|t Spell 5782
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.health_funnel	|T136000:0|t Spell 755
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -22532,6 +22618,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists	desc	Action Lists are 
 options.packs.demonology.Shadow Brand (wowsims.com).lists	name	Action Lists
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	name	Action
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.bane_of_doom	|T136000:0|t Spell 603
@@ -22563,6 +22650,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.everlook
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.fear	|T136000:0|t Spell 5782
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.health_funnel	|T136000:0|t Spell 755
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -22627,6 +22715,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.actionID	values.0019	|
 options.packs.demonology.Shadow Brand (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1454 - |cFFFFD100|cffffd100!action.shadow_bolt.known||mana.lo<action.shadow_bolt.cost|r|r
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	name	Action Name
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.bane_of_doom	|T136000:0|t Spell 603
@@ -22658,6 +22747,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.eve
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.fear	|T136000:0|t Spell 5782
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.health_funnel	|T136000:0|t Spell 755
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -22948,6 +23038,7 @@ options.packs.destruction.Destruction (wowsims.com).lists	desc	Action Lists are 
 options.packs.destruction.Destruction (wowsims.com).lists	name	Action Lists
 options.packs.destruction.Destruction (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.destruction.Destruction (wowsims.com).lists.action	name	Action
+options.packs.destruction.Destruction (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.bane_of_doom	|T136000:0|t Spell 603
@@ -22979,6 +23070,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.action	values.everlook
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.fear	|T136000:0|t Spell 5782
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.destruction.Destruction (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.health_funnel	|T136000:0|t Spell 755
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -23046,6 +23138,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.actionID	values.0022	|
 options.packs.destruction.Destruction (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1454 - |cFFFFD100|cffffd100!action.shadow_bolt.known||mana.lo<action.shadow_bolt.cost|r|r
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	name	Action Name
+options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.amplify_curse	|T136000:0|t Spell 18288
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.bane_of_agony	|T136000:0|t Spell 980
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.bane_of_doom	|T136000:0|t Spell 603
@@ -23077,6 +23170,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.eve
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.fear	|T136000:0|t Spell 5782
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.fel_domination	|T136000:0|t Spell 18708
+options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.health_funnel	|T136000:0|t Spell 755
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -23372,6 +23466,7 @@ options.packs.elemental.Elemental (wowsims.com).lists	desc	Action Lists are used
 options.packs.elemental.Elemental (wowsims.com).lists	name	Action Lists
 options.packs.elemental.Elemental (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.elemental.Elemental (wowsims.com).lists.action	name	Action
+options.packs.elemental.Elemental (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -23400,6 +23495,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.action	values.frostbrand_w
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.ghost_wolf	|T136000:0|t Spell 2645
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.grace_of_air_totem	|T136000:0|t Spell 8835
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.grounding_totem	|T136000:0|t Spell 8177
+options.packs.elemental.Elemental (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.healing_stream_totem	|T136000:0|t Spell 5394
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.healing_wave	|T136000:0|t Spell 331
@@ -23468,6 +23564,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0016	|cFFF
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 403
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	name	Action Name
+options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -23496,6 +23593,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.frostbr
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.ghost_wolf	|T136000:0|t Spell 2645
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.grace_of_air_totem	|T136000:0|t Spell 8835
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.grounding_totem	|T136000:0|t Spell 8177
+options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.healing_stream_totem	|T136000:0|t Spell 5394
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.healing_wave	|T136000:0|t Spell 331
@@ -23753,6 +23851,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists	desc	Action Lists are 
 options.packs.enhancement.Enhancement (wowsims.com).lists	name	Action Lists
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	name	Action
+options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -23781,6 +23880,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.frostbra
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.ghost_wolf	|T136000:0|t Spell 2645
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.grace_of_air_totem	|T136000:0|t Spell 8835
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.grounding_totem	|T136000:0|t Spell 8177
+options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.healing_stream_totem	|T136000:0|t Spell 5394
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.healing_wave	|T136000:0|t Spell 331
@@ -23851,6 +23951,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0018	|
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 403 - |cFFFFD100|cffffd100!action.stormstrike.known|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	name	Action Name
+options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -23879,6 +23980,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.fro
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.ghost_wolf	|T136000:0|t Spell 2645
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.grace_of_air_totem	|T136000:0|t Spell 8835
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.grounding_totem	|T136000:0|t Spell 8177
+options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.healing_stream_totem	|T136000:0|t Spell 5394
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.healing_wave	|T136000:0|t Spell 331
@@ -24139,6 +24241,7 @@ options.packs.feral.Feral (wowsims.com).lists	name	Action Lists
 options.packs.feral.Feral (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.feral.Feral (wowsims.com).lists.action	name	Action
 options.packs.feral.Feral (wowsims.com).lists.action	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.feral.Feral (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.feral.Feral (wowsims.com).lists.action	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.feral.Feral (wowsims.com).lists.action	values.barkskin	|T136000:0|t Spell 22812
 options.packs.feral.Feral (wowsims.com).lists.action	values.bash	|T136000:0|t Spell 5211
@@ -24169,6 +24272,7 @@ options.packs.feral.Feral (wowsims.com).lists.action	values.ferocious_bite	|T136
 options.packs.feral.Feral (wowsims.com).lists.action	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.feral.Feral (wowsims.com).lists.action	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.feral.Feral (wowsims.com).lists.action	values.growl	|T136000:0|t Spell 6795
+options.packs.feral.Feral (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.feral.Feral (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.feral.Feral (wowsims.com).lists.action	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.feral.Feral (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -24254,6 +24358,7 @@ options.packs.feral.Feral (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.
 options.packs.feral.Feral (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.feral.Feral (wowsims.com).lists.action_name	name	Action Name
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.feral.Feral (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.barkskin	|T136000:0|t Spell 22812
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.bash	|T136000:0|t Spell 5211
@@ -24284,6 +24389,7 @@ options.packs.feral.Feral (wowsims.com).lists.action_name	values.ferocious_bite	
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.growl	|T136000:0|t Spell 6795
+options.packs.feral.Feral (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -24657,6 +24763,7 @@ options.packs.fire.Fire (wowsims.com).lists	desc	Action Lists are used to determ
 options.packs.fire.Fire (wowsims.com).lists	name	Action Lists
 options.packs.fire.Fire (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.fire.Fire (wowsims.com).lists.action	name	Action
+options.packs.fire.Fire (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fire.Fire (wowsims.com).lists.action	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.fire.Fire (wowsims.com).lists.action	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.fire.Fire (wowsims.com).lists.action	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -24691,6 +24798,7 @@ options.packs.fire.Fire (wowsims.com).lists.action	values.frost_nova	|T136000:0|
 options.packs.fire.Fire (wowsims.com).lists.action	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.fire.Fire (wowsims.com).lists.action	values.frostbolt	|T136000:0|t Spell 116
 options.packs.fire.Fire (wowsims.com).lists.action	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.fire.Fire (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fire.Fire (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fire.Fire (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fire.Fire (wowsims.com).lists.action	values.ice_armor	|T136000:0|t Spell 7302
@@ -24744,6 +24852,7 @@ options.packs.fire.Fire (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2948
 options.packs.fire.Fire (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.fire.Fire (wowsims.com).lists.action_name	name	Action Name
+options.packs.fire.Fire (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -24778,6 +24887,7 @@ options.packs.fire.Fire (wowsims.com).lists.action_name	values.frost_nova	|T1360
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.frostbolt	|T136000:0|t Spell 116
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.fire.Fire (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.ice_armor	|T136000:0|t Spell 7302
@@ -24959,6 +25069,7 @@ options.packs.fire.Frostfire (wowsims.com).lists	desc	Action Lists are used to d
 options.packs.fire.Frostfire (wowsims.com).lists	name	Action Lists
 options.packs.fire.Frostfire (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.fire.Frostfire (wowsims.com).lists.action	name	Action
+options.packs.fire.Frostfire (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -24993,6 +25104,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.action	values.frost_nova	|T1360
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.frostbolt	|T136000:0|t Spell 116
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.fire.Frostfire (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.ice_armor	|T136000:0|t Spell 7302
@@ -25043,6 +25155,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.actionID	values.0015	|cFFFFD100
 options.packs.fire.Frostfire (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 133 - |cFFFFD100|cffffd100!action.frostfire_bolt.known|r|r
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	name	Action Name
+options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -25077,6 +25190,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.frost_nova	|
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.frostbolt	|T136000:0|t Spell 116
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.ice_armor	|T136000:0|t Spell 7302
@@ -25328,6 +25442,7 @@ options.packs.frost.Frost (wowsims.com).lists	desc	Action Lists are used to dete
 options.packs.frost.Frost (wowsims.com).lists	name	Action Lists
 options.packs.frost.Frost (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.frost.Frost (wowsims.com).lists.action	name	Action
+options.packs.frost.Frost (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.frost.Frost (wowsims.com).lists.action	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.frost.Frost (wowsims.com).lists.action	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.frost.Frost (wowsims.com).lists.action	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -25362,6 +25477,7 @@ options.packs.frost.Frost (wowsims.com).lists.action	values.frost_nova	|T136000:
 options.packs.frost.Frost (wowsims.com).lists.action	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.frost.Frost (wowsims.com).lists.action	values.frostbolt	|T136000:0|t Spell 116
 options.packs.frost.Frost (wowsims.com).lists.action	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.frost.Frost (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.frost.Frost (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.frost.Frost (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.frost.Frost (wowsims.com).lists.action	values.ice_armor	|T136000:0|t Spell 7302
@@ -25413,6 +25529,7 @@ options.packs.frost.Frost (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.
 options.packs.frost.Frost (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 116
 options.packs.frost.Frost (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.frost.Frost (wowsims.com).lists.action_name	name	Action Name
+options.packs.frost.Frost (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.amplify_magic	|T136000:0|t Spell 1008
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.arcane_blast	|T136000:0|t Spell 400574
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.arcane_explosion	|T136000:0|t Spell 1449
@@ -25447,6 +25564,7 @@ options.packs.frost.Frost (wowsims.com).lists.action_name	values.frost_nova	|T13
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.frost_ward	|T136000:0|t Spell 6143
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.frostbolt	|T136000:0|t Spell 116
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.frost.Frost (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.ice_armor	|T136000:0|t Spell 7302
@@ -25699,6 +25817,7 @@ options.packs.fury.Fury (wowsims.com).lists	desc	Action Lists are used to determ
 options.packs.fury.Fury (wowsims.com).lists	name	Action Lists
 options.packs.fury.Fury (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.fury.Fury (wowsims.com).lists.action	name	Action
+options.packs.fury.Fury (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fury.Fury (wowsims.com).lists.action	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.fury.Fury (wowsims.com).lists.action	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.fury.Fury (wowsims.com).lists.action	values.berserker_rage	|T136000:0|t Spell 18499
@@ -25723,6 +25842,7 @@ options.packs.fury.Fury (wowsims.com).lists.action	values.everlook_pathcarver	|T
 options.packs.fury.Fury (wowsims.com).lists.action	values.execute	|T136000:0|t Spell 5308
 options.packs.fury.Fury (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.fury.Fury (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fury.Fury (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fury.Fury (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fury.Fury (wowsims.com).lists.action	values.heroic_strike	|T136000:0|t Spell 78
@@ -25801,6 +25921,7 @@ options.packs.fury.Fury (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.bloodthirst.known&debuff.sunder_armor.stack<5|r|r
 options.packs.fury.Fury (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.fury.Fury (wowsims.com).lists.action_name	name	Action Name
+options.packs.fury.Fury (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.berserker_rage	|T136000:0|t Spell 18499
@@ -25825,6 +25946,7 @@ options.packs.fury.Fury (wowsims.com).lists.action_name	values.everlook_pathcarv
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.execute	|T136000:0|t Spell 5308
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.heroic_strike	|T136000:0|t Spell 78
@@ -26045,6 +26167,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists	desc	Action Lists are used to det
 options.packs.fury.Fury 2H (wowsims.com).lists	name	Action Lists
 options.packs.fury.Fury 2H (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.fury.Fury 2H (wowsims.com).lists.action	name	Action
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.berserker_rage	|T136000:0|t Spell 18499
@@ -26069,6 +26192,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.action	values.everlook_pathcarver
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.execute	|T136000:0|t Spell 5308
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.heroic_strike	|T136000:0|t Spell 78
@@ -26147,6 +26271,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0028	|cFFFFD10028
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 7386 - |cFFFFD100|cffffd100settings.sunder_armor!='none'&!action.bloodthirst.known&debuff.sunder_armor.stack<5|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	name	Action Name
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.berserker_rage	|T136000:0|t Spell 18499
@@ -26171,6 +26296,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.everlook_pathc
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.execute	|T136000:0|t Spell 5308
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.heroic_strike	|T136000:0|t Spell 78
@@ -26473,6 +26599,7 @@ options.packs.guardian.Guardian (wowsims.com).lists	name	Action Lists
 options.packs.guardian.Guardian (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.guardian.Guardian (wowsims.com).lists.action	name	Action
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.guardian.Guardian (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.barkskin	|T136000:0|t Spell 22812
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.bash	|T136000:0|t Spell 5211
@@ -26503,6 +26630,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.action	values.ferocious_bite
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.growl	|T136000:0|t Spell 6795
+options.packs.guardian.Guardian (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -26578,6 +26706,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0017	|cFFFFD
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	name	Action Name
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.abolish_poison	|T136000:0|t Spell 2893
+options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.aquatic_form	|T136000:0|t Spell 1066
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.barkskin	|T136000:0|t Spell 22812
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.bash	|T136000:0|t Spell 5211
@@ -26608,6 +26737,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.ferocious
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.frenzied_regeneration	|T136000:0|t Spell 22842
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.gift_of_the_wild	|T136000:0|t Spell 21849
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.growl	|T136000:0|t Spell 6795
+options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.healing_touch	|T136000:0|t Spell 5185
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -26973,6 +27103,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists	desc	Action L
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists	name	Action Lists
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	name	Action
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -27003,6 +27134,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.flare	|T136000:0|t Spell 1543
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.hunters_mark	|T136000:0|t Spell 1130
@@ -27068,6 +27200,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	valu
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	name	Action Name
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -27098,6 +27231,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	v
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.flare	|T136000:0|t Spell 1543
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.hunters_mark	|T136000:0|t Spell 1130
@@ -27409,6 +27543,7 @@ options.packs.protection.Protection (wowsims.com).lists	desc	Action Lists are us
 options.packs.protection.Protection (wowsims.com).lists	name	Action Lists
 options.packs.protection.Protection (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.protection.Protection (wowsims.com).lists.action	name	Action
+options.packs.protection.Protection (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.protection.Protection (wowsims.com).lists.action	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.protection.Protection (wowsims.com).lists.action	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.protection.Protection (wowsims.com).lists.action	values.berserker_rage	|T136000:0|t Spell 18499
@@ -27450,6 +27585,7 @@ options.packs.protection.Protection (wowsims.com).lists.action	values.frost_resi
 options.packs.protection.Protection (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.protection.Protection (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.protection.Protection (wowsims.com).lists.action	values.hamstring	|T136000:0|t Spell 1715
+options.packs.protection.Protection (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.protection.Protection (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.protection.Protection (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.protection.Protection (wowsims.com).lists.action	values.heroic_strike	|T136000:0|t Spell 78
@@ -27570,6 +27706,7 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0031	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 7386 - |cFFFFD100|cffffd100(!(offhand_speed=0)||(action.shield_slam.known&cooldown.shield_slam.remains>=1.5))|r|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.protection.Protection (wowsims.com).lists.action_name	name	Action Name
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.battle_shout	|T136000:0|t Spell 6673
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.battle_stance	|T136000:0|t Spell 2457
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.berserker_rage	|T136000:0|t Spell 18499
@@ -27611,6 +27748,7 @@ options.packs.protection.Protection (wowsims.com).lists.action_name	values.frost
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.hamstring	|T136000:0|t Spell 1715
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.heroic_strike	|T136000:0|t Spell 78
@@ -27992,6 +28130,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists	desc	Action Lists are u
 options.packs.retribution.Holy Shock (wowsims.com).lists	name	Action Lists
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	name	Action
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28017,6 +28156,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.flash_of_
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.holy_light	|T136000:0|t Spell 635
@@ -28082,6 +28222,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0016	|c
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 879 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	name	Action Name
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28107,6 +28248,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.flas
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.holy_light	|T136000:0|t Spell 635
@@ -28330,6 +28472,7 @@ options.packs.retribution.Retribution (wowsims.com).lists	desc	Action Lists are 
 options.packs.retribution.Retribution (wowsims.com).lists	name	Action Lists
 options.packs.retribution.Retribution (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.retribution.Retribution (wowsims.com).lists.action	name	Action
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28355,6 +28498,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action	values.flash_of
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.holy_light	|T136000:0|t Spell 635
@@ -28424,6 +28568,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0020	|
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	name	Action Name
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28449,6 +28594,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.fla
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.holy_light	|T136000:0|t Spell 635
@@ -28678,6 +28824,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists	desc	Acti
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists	name	Action Lists
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	name	Action
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28703,6 +28850,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	va
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.holy_light	|T136000:0|t Spell 635
@@ -28768,6 +28916,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	name	Action Name
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blessing_of_freedom	|T136000:0|t Spell 1044
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.blessing_of_protection	|T136000:0|t Spell 1022
@@ -28793,6 +28942,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_na
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.frost_resistance_aura	|T136000:0|t Spell 19888
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.hammer_of_justice	|T136000:0|t Spell 853
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.hammer_of_wrath	|T136000:0|t Spell 24275
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.holy_light	|T136000:0|t Spell 635
@@ -29121,6 +29271,7 @@ options.packs.shadow.Shadow (wowsims.com).lists	name	Action Lists
 options.packs.shadow.Shadow (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.shadow.Shadow (wowsims.com).lists.action	name	Action
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.abolish_disease	|T136000:0|t Spell 552
+options.packs.shadow.Shadow (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -29142,6 +29293,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.action	values.fear_ward	|T136000
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.feedback	|T136000:0|t Spell 13896
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.flash_heal	|T136000:0|t Spell 2061
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.greater_heal	|T136000:0|t Spell 2060
+options.packs.shadow.Shadow (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.heal_spell	|T136000:0|t Spell 2054
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -29223,6 +29375,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0022	|cFFFFD1002
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	name	Action Name
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.abolish_disease	|T136000:0|t Spell 552
+options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
@@ -29244,6 +29397,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.fear_ward	|T1
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.feedback	|T136000:0|t Spell 13896
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.flash_heal	|T136000:0|t Spell 2061
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.greater_heal	|T136000:0|t Spell 2060
+options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.heal_spell	|T136000:0|t Spell 2054
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
@@ -29571,6 +29725,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists	desc	Action Lists are used t
 options.packs.subtlety.Subtlety (wowsims.com).lists	name	Action Lists
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	name	Action
+options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.ambush	|T136000:0|t Spell 8676
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.backstab	|T136000:0|t Spell 53
@@ -29596,6 +29751,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.feint	|T136000
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.garrote	|T136000:0|t Spell 703
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.gouge	|T136000:0|t Spell 1776
+options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.hemorrhage	|T136000:0|t Spell 16511
@@ -29670,6 +29826,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.actionID	values.0033	|cFFFFD
 options.packs.subtlety.Subtlety (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 1752 - |cFFFFD100|cffffd100(!action.mutilate.known&!action.hemorrhage.known&!settings.use_backstab&combo_points.current<5&(!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice)||((!action.slice_and_dice.known||energy.lo>(action.slice_and_dice.cost+action.sinister_strike.cost))&!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice))||!(combo_points.current>=1||settings.prio_slice_and_dice)||energy.lo>=75||(settings.use_expose_armor&(!action.expose_armor.known||((action.expose_armor.known&!debuff.expose_armor.up)||(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&(!action.eureka.known||(action.eureka.known&buff.eureka.up)||(action.eureka.known&!cooldown.eureka.ready)||(action.eureka.known&((!action.eureka.known||cooldown.eureka.ready)&(!action.eureka.known||(!action.adrenaline_rush.known||cooldown.adrenaline_rush.remains<=cooldown.eureka.duration))))))&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)|r|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	name	Action Name
+options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.adrenaline_rush	|T136000:0|t Spell 13750
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.ambush	|T136000:0|t Spell 8676
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.backstab	|T136000:0|t Spell 53
@@ -29695,6 +29852,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.feint	|T1
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.garrote	|T136000:0|t Spell 703
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.ghostly_strike	|T136000:0|t Spell 14278
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.gouge	|T136000:0|t Spell 1776
+options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.hemorrhage	|T136000:0|t Spell 16511
@@ -29966,6 +30124,7 @@ options.packs.survival.Survival (wowsims.com).lists	desc	Action Lists are used t
 options.packs.survival.Survival (wowsims.com).lists	name	Action Lists
 options.packs.survival.Survival (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.survival.Survival (wowsims.com).lists.action	name	Action
+options.packs.survival.Survival (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival (wowsims.com).lists.action	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival (wowsims.com).lists.action	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival (wowsims.com).lists.action	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -29996,6 +30155,7 @@ options.packs.survival.Survival (wowsims.com).lists.action	values.feign_death	|T
 options.packs.survival.Survival (wowsims.com).lists.action	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival (wowsims.com).lists.action	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival (wowsims.com).lists.action	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival (wowsims.com).lists.action	values.hunters_mark	|T136000:0|t Spell 1130
@@ -30092,6 +30252,7 @@ options.packs.survival.Survival (wowsims.com).lists.actionID	values.0051	|cFFFFD
 options.packs.survival.Survival (wowsims.com).lists.actionID	values.0052	|cFFFFD10052.|r Spell 2974 - |cFFFFD100|cffffd100(!action.strider_kick.known||(action.strider_kick.known&cooldown.strider_kick.remains>1.5))&toggle.movement&ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)|r|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival (wowsims.com).lists.action_name	name	Action Name
+options.packs.survival.Survival (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -30122,6 +30283,7 @@ options.packs.survival.Survival (wowsims.com).lists.action_name	values.feign_dea
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.hunters_mark	|T136000:0|t Spell 1130
@@ -30322,6 +30484,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists	desc	Action Lists are 
 options.packs.survival.Survival Melee (wowsims.com).lists	name	Action Lists
 options.packs.survival.Survival Melee (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.survival.Survival Melee (wowsims.com).lists.action	name	Action
+options.packs.survival.Survival Melee (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -30352,6 +30515,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action	values.feign_de
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival Melee (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.hunters_mark	|T136000:0|t Spell 1130
@@ -30420,6 +30584,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0023	|
 options.packs.survival.Survival Melee (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2974 - |cFFFFD100|cffffd100target.within5|r|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	name	Action Name
+options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -30450,6 +30615,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.fei
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.hunters_mark	|T136000:0|t Spell 1130
@@ -30652,6 +30818,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists	desc	Action Lists are
 options.packs.survival.Survival Turret (wowsims.com).lists	name	Action Lists
 options.packs.survival.Survival Turret (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
 options.packs.survival.Survival Turret (wowsims.com).lists.action	name	Action
+options.packs.survival.Survival Turret (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -30682,6 +30849,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action	values.feign_d
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival Turret (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.hunters_mark	|T136000:0|t Spell 1130
@@ -30747,6 +30915,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0020	
 options.packs.survival.Survival Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	name	Action Name
+options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.aimed_shot	|T136000:0|t Spell 19434
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.arcane_shot	|T136000:0|t Spell 3044
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.aspect_of_the_beast	|T136000:0|t Spell 13161
@@ -30777,6 +30946,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.fe
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.flare	|T136000:0|t Spell 1543
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.freezing_trap	|T136000:0|t Spell 1324500
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.frost_trap	|T136000:0|t Spell 13809
+options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.hunters_mark	|T136000:0|t Spell 1130

@@ -9,17 +9,21 @@ local C = require("Forever.helpers.mage_world").Frost
 local SECRET = fake.SECRET
 local ANALYZER, ANALYZER_SPELL = 272438, 1291101 -- Weakness Analyzer: 360 s, category 1141 (20 s)
 local EYE, EYE_SPELL = 13968, 1287840 -- Eye of the Beast: 300 s, category 1141 (20 s)
+local STAFF, STAFF_SPELL = 13937, 18264 -- Headmaster's Charge: a worn staff (main hand), 600 s, no category (lane gear-2)
 
 -- A Frost Mage wearing `t13` and `t14`, its gear read, in combat, on a pack of `line` (simc lines, "\n" apart) then
 -- Frostbolt; a strict sequence's windows are applied and built as an options edit would.
-local function boot(t13, t14, line)
+local function boot(t13, t14, line, mh, pre)
     local char = C.character()
     char.items = char.items or {}
     char.items[13] = t13 and { t13 } or nil
     char.items[14] = t14 and { t14 } or nil
+    if mh then
+        char.items[16] = { mh }
+    end
     local H = headless.new({ character = char, pack = C.PACK })
     assert.are.same({}, H.loadErrors)
-    for _, id in ipairs({ ANALYZER, EYE }) do
+    for _, id in ipairs({ ANALYZER, EYE, STAFF }) do
         H.ctl.itemUsable[id] = true
     end
     H.ctl.inRange.target, H.ctl.level.target = true, 60
@@ -31,8 +35,10 @@ local function boot(t13, t14, line)
     for _, l in ipairs(lines) do
         l.enabled = true
     end
-    lines[#lines + 1] = { enabled = true, action = "frostbolt" }
-    H.Hekili.DB.profile.packs[C.PACK].lists = { precombat = {}, default = lines }
+    local fill = { enabled = true, action = "frostbolt" }
+    lines[#lines + 1] = not pre and fill or nil
+    H.Hekili.DB.profile.packs[C.PACK].lists = pre and { precombat = lines, default = { fill } }
+        or { precombat = {}, default = lines }
     H.Hekili:LoadScripts()
     if line and line:find("strict_sequence", 1, true) then
         H.Hekili:ReviewPacks()
@@ -41,7 +47,9 @@ local function boot(t13, t14, line)
         H.ns.VirtualState.Drain(H.ctl.now)
     end
     H.Hekili:FireToggle("cooldowns", "on")
-    H.Fire("PLAYER_REGEN_DISABLED")
+    if not pre then
+        H.Fire("PLAYER_REGEN_DISABLED")
+    end
     assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
     return H, t
 end
@@ -65,6 +73,81 @@ describe("an on-use trinket", function()
         assert.are.equal("weakness_analyzer", class.itemMap[ANALYZER])
         assert.are.equal("off", class.abilities.weakness_analyzer.gcd)
         assert.are.equal(360, class.abilities.weakness_analyzer.cooldown)
+    end)
+
+    -- lane gear-2 (RP-SHA review I1): the two worn on-use items the re-pin maps were not registered, so `use_items`
+    -- skipped them; the Adaptive Combat Assistant shares category 1141, Headmaster's Charge has none.
+    it("registers the Adaptive Combat Assistant and Headmaster's Charge", function()
+        local class = boot().Hekili.Class
+        local aca = class.abilities.adaptive_combat_assistant
+        assert.are.equal("adaptive_combat_assistant", class.itemMap[272437])
+        assert.are.equal(aca, class.abilities[1291097])
+        assert.are.same({ 300, 1141, 15, "off" }, { aca.cooldown, aca.category, aca.categoryCooldown, aca.gcd })
+        local hc = class.abilities.headmasters_charge
+        assert.are.equal("headmasters_charge", class.itemMap[STAFF])
+        assert.are.equal(hc, class.abilities[STAFF_SPELL])
+        assert.are.same({ 600, "off" }, { hc.cooldown, hc.gcd })
+        assert.is_nil(hc.category)
+    end)
+
+    it("offers a worn Headmaster's Charge (main hand) and holds it 600 s, no trinket locked by it", function()
+        local H, t = boot(nil, EYE, nil, STAFF)
+        local st = H.Hekili.State
+        assert.are.equal("headmasters_charge", H.Hekili.Class.abilities.main_hand.key)
+        assert.is_truthy(st.items[1] == "headmasters_charge" or st.items[2] == "headmasters_charge")
+        t = t + 0.2
+        assert(headless.cycle(H, t))
+        assert.are.equal("headmasters_charge", first(H)) -- the longer cooldown first (itemSorter)
+        H.ctl.itemCooldown[STAFF], H.ctl.itemCooldown[EYE] = { SECRET, SECRET }, { SECRET, SECRET }
+        H.ctl.now = t + 0.1
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", STAFF_SPELL)
+        t = t + 1
+        assert(headless.cycle(H, t))
+        st.reset("Primary", true)
+        assert.is_true(math.abs(st.cooldown.headmasters_charge.remains - 599.1) < 0.5)
+        assert.are.equal(0, st.cooldown.trinket2.remains) -- no category: the Eye is not held
+        assert.are.equal("eye_of_the_beast", first(H))
+        assert.are.same({}, H.errors)
+    end)
+
+    it("is not offered by its own line while not worn", function()
+        local H, t = boot(ANALYZER, nil, "headmasters_charge,use_off_gcd=1")
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.equal("frostbolt", first(H))
+        assert.are.same({}, H.errors)
+    end)
+
+    -- I1 (RP-SHA review): the six packs whose wowsims log casts the staff before the pull open with its own line, so
+    -- the pre-pull offers the staff only; the old `use_items` line offered the longest-cooldown worn trinket there.
+    for _, c in ipairs({
+        { "use_items,use_off_gcd=1", ANALYZER, nil, "weakness_analyzer" }, -- the old line: a trinket before the pull
+        { "headmasters_charge,use_off_gcd=1", ANALYZER, STAFF, "headmasters_charge" },
+        { "headmasters_charge,use_off_gcd=1", ANALYZER, nil, "frostbolt" },
+    }) do
+        it(("before the pull, %s with %s worn: %s"):format(c[1], c[3] and "the staff" or "no staff", c[4]), function()
+            local H, t = boot(c[2], nil, c[1], c[3], true)
+            assert.is_false(H.Hekili.State.combat > 0)
+            assert(headless.cycle(H, t + 0.2))
+            assert.are.equal(c[4], first(H))
+            assert.are.same({}, H.errors)
+        end)
+    end
+
+    it("gives each pack that casts the staff before the pull the staff's line, no pre-pull use_items", function()
+        for _, p in ipairs({
+            "Hekili_Druid/APLs/Balance",
+            "Hekili_Shaman/APLs/Elemental",
+            "Hekili_Warlock/APLs/Affliction",
+            "Hekili_Warlock/APLs/Demonology",
+            "Hekili_Warlock/APLs/Destruction",
+            "Hekili_Priest/APLs/Shadow",
+        }) do
+            local f = assert(io.open("src/" .. p .. " (wowsims.com).simc"))
+            local text = f:read("*a")
+            f:close()
+            assert.is_truthy(text:find("\nactions%.precombat%+?=/?headmasters_charge,use_off_gcd=1\n"), p)
+            assert.is_nil(text:find("actions.precombat[+]?=/?use_items"), p)
+        end
     end)
 
     it("joins use_items and binds trinket1 while worn; an unequip rebinds to none", function()

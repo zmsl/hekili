@@ -105,7 +105,8 @@ end
 -- wait differs at that poll and the curse's follows it, a direct consequence of the trinket's wait reading 0. Every other row, agreement and flicker unchanged.
 -- Re-pin ab0f00e4fc -> a4bb3482df (RP-WLK, R6, DECISIONS on-GCD; replay flicker 0.00/min in all five, oracle 0.00): new
 -- pools (6070 / 6466 / 5578 / 5323 / 6259), Life Tap at the pools' shares (30 / 41 / 47; Shadow Brand 42), 13937 mapped
--- to use_items pre-pull in Affliction, Demonology and Destruction (not shown yet: Items.lua does not register it). Each floor's A/B is the old log on this tree (the a4bb pack, world and seeds):
+-- to use_items pre-pull in Affliction, Demonology and Destruction (lane gear-2: now registered and unmapped, so the pre-pull
+-- line names the staff, headmasters_charge). Each floor's A/B is the old log on this tree (the a4bb pack, world and seeds):
 --   Affliction 0.95 -> 0.89 (0.897, 68; old log 0.954, 65; cause rp-wlk@2683c8f0c, the new log, pack A/B neutral). 7 misses:
 --   3 Life Tap at mana.pct_lo<30 on an honest low floor (62.06, 68.06, 90.36: lo 467.4, 468.2, 22.2 under the truth, the
 --   new log's rune and potion rolls above the belief's floors; the truth sits over 30% there, so wowsims casts Wrack), and 4
