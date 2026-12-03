@@ -1929,10 +1929,11 @@ I.On(Obs.Usable, function(o, t, lag)
     end
     if now == SHORT and r ~= 0 and o.t >= R.mayT[r] and o.t - R.mayT[r] < I.GAIN_SHOWS then
         local c = I.CostOf(a)
-        if R.est0[r] < c and R.hi0[r] >= c then
-            -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, the answer contradicts
-            -- only the top, which holds it; cutting the top, and the crossing pin a yes after would make, loses the gain
-            -- if it came (any order of cast, answer and showing: lo <= truth <= hi)
+        if R.lo0[r] + R.over[r] < c and R.hi0[r] >= c then
+            -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, an answer over the
+            -- floor may predate it; cutting the top, and the crossing pin a yes after would make, loses the gain if it
+            -- came (lo <= truth <= hi in any order of cast, answer and showing within I.GAIN_SHOWS; an estimate over
+            -- the cost stays until the next answer)
             now = NOT
         end
     end

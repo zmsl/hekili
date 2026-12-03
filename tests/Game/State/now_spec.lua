@@ -2873,8 +2873,8 @@ describe("now handlers", function()
                 mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
             end)
             assert.is_true(p.hi > 90, ("hi %.3f"):format(p.hi)) -- the base top 47.15, lifted 50
-            answer(2.1, false)
-            assert.is_true(VS.Power(ENERGY, 2.1).hi < 40, ("hi %.3f"):format(VS.Power(ENERGY, 2.1).hi))
+            answer(2.15, false) -- past I.GAIN_SHOWS (0.1 s): the gain would show by now
+            assert.is_true(VS.Power(ENERGY, 2.15).hi < 40, ("hi %.3f"):format(VS.Power(ENERGY, 2.15).hi))
         end)
         -- the lifted top no longer shows a proc that came as a jump over it, so a yes since a short answer with a chance
         -- gain between them is a rung (at least the cost), never a crossing pin at it: true regen 10, pinned at 40 at
@@ -2908,6 +2908,50 @@ describe("now handlers", function()
                 castAt(fs.SPENDER_C, 2.5) -- 10, may gain 50
                 answer(2.55, false) -- truth 10.5: the proc not shown yet (inside I.GAIN_SHOWS)
                 answer(2.65, true) -- the proc shown: truth 61.5
+                local p = VS.Power(ENERGY, 2.65)
+                assert.is_true(p.hi >= 61.5 and p.lo <= 61.5, ("lo %.2f hi %.2f, truth 61.5"):format(p.lo, p.hi))
+            end
+        )
+        -- the cast's own frame: the short answer read after the lift (the proc not shown yet), the yes in the next poll
+        it("a short answer in the chance-gain cast's own frame, then a yes: hi holds the proc", function()
+            boot(0, function()
+                mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
+            end)
+            answer(1.4, false)
+            answer(1.5, true)
+            castAt(fs.SPENDER_A, 2.0)
+            answer(2.05, false)
+            castAt(fs.SPENDER_C, 2.5)
+            answer(2.5, false) -- truth 10
+            answer(2.6, true) -- truth 61
+            local p = VS.Power(ENERGY, 2.6)
+            assert.is_true(p.hi >= 61 and p.lo <= 61, ("lo %.2f hi %.2f, truth 61"):format(p.lo, p.hi))
+        end)
+        -- the estimate at the cost (spender_b's rolled gain at 2.2, 30 +/- 30, rolled 0; its top under the short
+        -- answer's cap: est 40, lo 9, truth 10) when the short answer comes: the floor, not the estimate, says whether it may predate the proc
+        it(
+            "a short answer with the estimate over the cost but the floor under it, then a yes: hi holds the proc",
+            function()
+                local b = h.Class.abilities.spender_b
+                b.spendType, b.spend, b.onNextSwing, b.gcd = "energy", 0, nil, nil -- an instant cast here
+                b.funcs.now = function()
+                    gain(30, "energy", 30) -- luacheck: ignore 113 (the `now` context's verb)
+                end
+                boot(0, function()
+                    mayGain(50, "energy") -- luacheck: ignore 113 (the `now` context's verb)
+                end)
+                answer(1.4, false)
+                answer(1.5, true)
+                castAt(fs.SPENDER_A, 2.0)
+                answer(2.05, false)
+                castAt(fs.SPENDER_B, 2.2)
+                castAt(fs.SPENDER_C, 2.5)
+                ctl.usable[fs.SPENDER_A] = nil -- no answer: the drain alone
+                VS.Drain(2.5)
+                local q = VS.Power(ENERGY, 2.5)
+                assert.is_true(q.est >= 40 and q.lo < 40, ("lo %.2f est %.2f"):format(q.lo, q.est))
+                answer(2.55, false) -- truth 10.5: the proc not shown yet
+                answer(2.65, true) -- truth 61.5
                 local p = VS.Power(ENERGY, 2.65)
                 assert.is_true(p.hi >= 61.5 and p.lo <= 61.5, ("lo %.2f hi %.2f, truth 61.5"):format(p.lo, p.hi))
             end
