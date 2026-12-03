@@ -279,7 +279,6 @@ M.FLICKER = {
             loOver = "fury-weapons@2e7a56e8e",
             flicker = "fury-weapons@2e7a56e8e",
             flickerK = "forever-repin@9b802404f",
-            retracted = "fury-weapons@2e7a56e8e",
             readyShort = "fury-weapons@2e7a56e8e",
             heldReady = "fury-weapons@2e7a56e8e",
         },
@@ -1682,7 +1681,6 @@ M.ARM_FLOORS = {
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
-        ["Fury L24"] = { flicker = 0.27, cause = { flicker = "fury-weapons@2e7a56e8e" } }, -- fury-weapons: reading 0.26 + 0.01 (was 0.21)
         -- re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, shipped the same): the new Protection pack holds 319 against
         -- the default 295 (its flicker 0.17 stays judged on M.FLICKER, as above); Fury 2H (new pack) 0.35 + 0.01, the
         -- flips not traced
@@ -1789,7 +1787,6 @@ M.ARM_FLOORS = {
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
         ["Fury L60"] = { flicker = 0.34, cause = { flicker = "fury-weapons@2e7a56e8e" } }, -- fury-weapons: reading 0.335 (was 0.31)
-        ["Fury L24"] = { flicker = 0.20, cause = { flicker = "fury-weapons@2e7a56e8e" } }, -- fury-weapons: reading 0.19 + 0.01 (was 0.28)
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
