@@ -176,12 +176,14 @@ describe("the Warlock loop worlds", function()
     it(
         "declares the shards, the demon and Spirit; the shard spells take a reagent, the summons and Sacrifice the pet",
         function()
-            assert.are.same({ [5] = 179 }, ww.ShadowBrand.WORLD.stats)
+            -- the a4bb3482df logs' Life Tap (424 + Spirit, x Improved Life Tap): Spirit 150 in Shadow Brand and SM Ruin
+            assert.are.same({ [5] = 150 }, ww.ShadowBrand.WORLD.stats)
+            assert.are.same({ [5] = 150 }, ww.SMRuin.WORLD.stats)
             for _, name in ipairs({ "Affliction", "Demonology", "Destruction" }) do
                 local C = ww[name]
                 assert.are.same({ [6265] = 32 }, C.WORLD.bags, name)
-                -- the re-pin ab0f00e4fc Orc builds read Spirit 170 (Shadow Brand 179, below)
-                assert.are.same({ [5] = 170 }, C.WORLD.stats, name)
+                -- the re-pin a4bb3482df Orc builds read Spirit 172 (Shadow Brand and SM Ruin 150, above)
+                assert.are.same({ [5] = 172 }, C.WORLD.stats, name)
                 local pet = C.WORLD.pet
                 -- wowsims's logs at 60: the Imp 2180 mana, 85.2 mp5; the Succubus 1871, 28.4 mp5; Affliction's Imp is
                 -- sacrificed (no demon out)

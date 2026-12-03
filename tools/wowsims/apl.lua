@@ -325,12 +325,12 @@
 --    never on the current one (the engine's forced cycle). Any other action aimed there stays omitted (rule 2).
 -- 22. Our mana under an absolute amount N (`currentMana` on Self `<` or `<=` a number, either side), an amount wowsims
 --    writes for its kit's pool, is `(mana.lo<N&mana.pct_lo<P)` (the op kept): P is N's share of the kit's pool, the
---    spec's exported log's first "... mana ... of <max> total" line of our character (the replay's UnitPowerMax,
---    tests/Game/harness/replay.lua M.pools), rounded up, so at the kit's pool the share never binds and a smaller
---    pool (a lower level, whose N may exceed its whole pool) reads the share. No log: unsupported (rule 2). A `not` of
---    our mana under a number is rewritten too (`!(mana.lo<N&mana.pct_lo<P)`), while a direct `>` or `>=` a number
---    stays absolute; no APL at the pins has either form. A rule 26 setting in N's place reads its share from the
---    setting (`mana.pct_lo<settings.x*100/<pool>`), so a raised setting never binds at the kit's pool.
+--    spec's exported log's first "... mana ... of <max> total" line of our character (the replay's UnitPowerMax to the
+--    log's whole-mana print: tests/Game/harness/replay.lua M.pools), rounded up, so at the kit's pool the share never
+--    binds and a smaller pool (a lower level, whose N may exceed its whole pool) reads the share. No log: unsupported
+--    (rule 2). A `not` of our mana under a number is rewritten too (`!(mana.lo<N&mana.pct_lo<P)`), while a direct `>`
+--    or `>=` a number stays absolute; no APL at the pins has either form. A rule 26 setting in N's place reads its share
+--    from the setting (`mana.pct_lo<settings.x*100/<pool>`), so a raised setting never binds at the kit's pool.
 -- 23. A hidden value of ours read through the hidden-value library (owner L1805, replacing L1462's omission): the
 --    player's health (`currentHealthPercent` `health.pct`, a percent read under rule 8; `currentHealth`
 --    `health.current`) is read, and the whole line's condition gets that kind's enablement term first (M.KNOWN:

@@ -749,7 +749,12 @@ M.READY = {
     -- Re-pin e4ef929e54 (60 decisions, 56 timed, real 0): the 127.13 Wrack row read 1.13 s early before
     -- harness-gcd-edge-09 5654d9dad (a replay GCD end 1 ms past the next rise cleared the client's GCD flag); in grain
     -- since, fixture re-recorded
-    warlock_affliction = { 0.00, 0 },
+    -- { 0.00, 0 } -> { 0.43, 1 } re-pin a4bb3482df (rp-wlk, R6): 66 decisions, 59 timed, real 1: 155.43 corruption shown 0.43 s
+    -- early (the GCD end + 0.1 s after the 153.43 Wrack, whose interrupt_if opens at 155.43, two ticks in; Corruption
+    -- faded at 154.54): ours shows Corruption at the GCD's end, wowsims casts it when the Wrack channel's interrupt_if
+    -- lets it go. Untraced; not "a DoT fell before the Wrack's GCD end", since Bane at 53.18 and Corruption at 118.13
+    -- fell early in their Wracks and are in grain (a ledger row proposed with the DoT near-expiry rows, rp-wlk r2)
+    warlock_affliction = { 0.43, 1 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and
     -- none new; the median of the rest rose (the one left: life_tap 0.2 s early)
@@ -773,7 +778,10 @@ M.READY = {
     -- fixture re-recorded (hotfix 0.8.6, the same brand hold through the Searing Pain misses at 19.71, 30.00 and
     -- 156.59): the 11 rows after them never or tie -> in grain, the tie partners 18.24 / 28.53 searing_pain tie ->
     -- never, 162.57 life_tap stays never (predicted 1.531 -> 1.561); floor unchanged
-    warlock_shadow_brand = { 0.20, 1 },
+    -- { 0.20, 1 } -> { 0.23, 1 } re-pin a4bb3482df (rp-wlk, R6): the one real row is now 143.63 shadow_bolt early 0.23
+    -- (was late 0.20): the log queues item 250937, the Major Spellblasting Potion the pack omits (L2120), at 143.26 for
+    -- 143.63, so wowsims's Shadow Bolt waits for it and ours does not
+    warlock_shadow_brand = { 0.23, 1 },
     -- 0.900, 18: Shadow Bolt's, likewise; 14 -> 18 on fix 31 (never 37 -> 28). -> { 0.20, 8 } re-pin e2842f0a78 (Task
     -- 16, R6, L82 M5; R49's stand-in DoT lines): 93 decisions, 8 real all early (shadow_bolt 4 max 0.30, life_tap 2,
     -- immolate 1), never 20

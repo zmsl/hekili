@@ -1613,7 +1613,10 @@ M.FLICKER = {
     -- + 0.01: the line rounds to two decimals), cause "jitter rule L1762: press justified"
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): flicker 0.03
     -- -> 0, heldReady 2 -> 0
-    ["SM Ruin"] = { flicker = 0, retracted = 0, heldReady = 0 }, -- 0.017 / 0 / 0.033, 0
+    -- re-pin a4bb3482df (rp-wlk; seeds 1-20, flicker 0.017, oracle 0.017, retracted 0, readyShort 0, heldReady 0, loOver 0): flicker
+    -- 0 -> 0.02. A/B on the tree: the world's pool 5113 -> 5323, Spirit 170 -> 150 and fsr 27.5 -> 25 (the new log's Life Tap and
+    -- pool) alone move 0.000 -> 0.017; the old world values read 0.000
+    ["SM Ruin"] = { flicker = 0.02, retracted = 0, heldReady = 0, cause = { flicker = "rp-wlk@2683c8f0c" } }, -- 0.017 / 0 / 0.033, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 0 / 2 / 0):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
     -- 0.7 re-pin (R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 0 / 0 / 0): heldReady 4 -> 0
