@@ -2416,14 +2416,18 @@ describe("the wowsims APL translator", function()
         -- x4-racials (owner: every pack): a list with no autocast entry still gets them, once a pack however many
         -- autocast entries, after wowsims's own Defensives lines (here none) and before the shared health lines
         assert.are.equal(
-            table.concat({ "actions=" .. hp("stoneform"), "actions+=/" .. hp("shatter_curse"), "actions+=/roar,use_off_gcd=1" }, "\n"),
+            table.concat(
+                { "actions=" .. hp("stoneform"), "actions+=/" .. hp("shatter_curse"), "actions+=/roar,use_off_gcd=1" },
+                "\n"
+            ),
             (apl.translate({ priorityList = { cast(300) } }, apl.context(kit, {}, orc, { class = "ClassWarrior" })))
         )
         assert.are.equal(
             "actions=roar,use_off_gcd=1",
             (apl.translate({ priorityList = { cast(300) } }, apl.context(kit, {}, orc, { class = "ClassDruid" })))
         )
-        local twoAuto = apl.translate({ priorityList = { auto, auto } }, apl.context(kit, {}, orc, { class = "ClassMage" }))
+        local twoAuto =
+            apl.translate({ priorityList = { auto, auto } }, apl.context(kit, {}, orc, { class = "ClassMage" }))
         local _, n = twoAuto:gsub("shatter_curse,", "")
         assert.are.equal(1, n)
         -- a racial the APL casts itself is not wowsims's to autocast: its own line stands, not repeated, no note
@@ -2464,7 +2468,8 @@ describe("the wowsims APL translator", function()
         assert.is_true(core.HealthGuarded(want(low("stoneform")):match(",if=(.*)$")))
         -- a non-tank Paladin gets the same line and setting (x4-racials: was none), its deviation worded for a non-tank
         assert.are.equal("actions=" .. hp("stoneform"), lines("ClassPaladin", log()))
-        _, _, read, header = apl.translate({ priorityList = { auto } }, apl.context(kit, {}, log(), { class = "ClassPaladin" }))
+        _, _, read, header =
+            apl.translate({ priorityList = { auto } }, apl.context(kit, {}, log(), { class = "ClassPaladin" }))
         assert.are.same({ { "stoneform_health", 50, "player health threshold, percent" } }, read)
         assert.are.same({
             "# Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every "

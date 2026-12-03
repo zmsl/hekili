@@ -317,11 +317,26 @@ describe("the health sliders", function()
     -- L1839 (b), x4-racials: the racial thresholds are on every pack of a class that can be that race, shown to that
     -- race alone (a tank pack and a damage pack; a class that can be a Dwarf only, an Orc only, and both)
     local RACIAL = {
-        { require("Forever.helpers.warrior_world").Protection, "Protection (wowsims.com)", "WARRIOR", { "stoneform", "shatter_curse" } },
+        {
+            require("Forever.helpers.warrior_world").Protection,
+            "Protection (wowsims.com)",
+            "WARRIOR",
+            { "stoneform", "shatter_curse" },
+        },
         { require("Forever.helpers.warrior_world"), "Arms (wowsims.com)", "WARRIOR", { "stoneform", "shatter_curse" } },
-        { require("Forever.helpers.paladin_world").Retribution, "Retribution (wowsims.com)", "PALADIN", { "stoneform" } },
+        {
+            require("Forever.helpers.paladin_world").Retribution,
+            "Retribution (wowsims.com)",
+            "PALADIN",
+            { "stoneform" },
+        },
         { require("Forever.helpers.mage_world").Frost, "Frost (wowsims.com)", "MAGE", { "shatter_curse" } },
-        { require("Forever.helpers.shaman_world").Enhancement, "Enhancement (wowsims.com)", "SHAMAN", { "stoneform", "shatter_curse" } },
+        {
+            require("Forever.helpers.shaman_world").Enhancement,
+            "Enhancement (wowsims.com)",
+            "SHAMAN",
+            { "stoneform", "shatter_curse" },
+        },
     }
     local OWN = { stoneform = "Dwarf", shatter_curse = "Orc" }
     for _, R in ipairs(RACIAL) do
@@ -332,7 +347,11 @@ describe("the health sliders", function()
                 local H = headless.new({ character = c, pack = R[2] })
                 for _, ability in ipairs(R[4]) do
                     local info = entry(H, ability .. "_health").info
-                    assert.are.equal(race ~= OWN[ability], info.hidden ~= nil and info.hidden() == true, race .. " " .. ability)
+                    assert.are.equal(
+                        race ~= OWN[ability],
+                        info.hidden ~= nil and info.hidden() == true,
+                        race .. " " .. ability
+                    )
                 end
             end
         end)
