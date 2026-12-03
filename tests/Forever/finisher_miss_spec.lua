@@ -28,8 +28,10 @@ local TIE = -0.471 -- a swing whose row lands 3 ms after the success (LAND 0.474
 -- the information time; the cast's own row before it is held for the fact
 local PT_AVOID = 0.3
 
+-- (FERAL-SPEND) A missed Rip with a row of its own: its points never fell (Rip's `now` declares their spend), so the
+-- spend fact holds the row PT_AVOID and the refund comes at the first read past it; with no row the fact is silent
 local function run(c)
-    if c.bleed == "rake" and c.act ~= "WOUND" and not c.pointFact then
+    if (c.bleed == "rake" or c.row) and c.act ~= "WOUND" and not c.pointFact then
         c.pointFact = PT_AVOID
         c.info = c.info or math.max(PT_AVOID, c.row or 0)
     end
@@ -191,18 +193,17 @@ describe("Forever Feral: a landed Rip and a white swing's avoid in its window (l
             end)
         end
     end
-    -- F5 (owner ruling 2026-10-24: a same-frame avoid the swing refuses is the spell's): with no Cooldown Manager fact, a
-    -- landed Rip is refunded and believed down when our swing misses in its own ms. PINNED as today's window: the belief
-    -- holds Rip down and the energy over the truth (ledger, lane finisher-miss-fix).
+    -- F5 (owner ruling 2026-10-24: a same-frame avoid the swing refuses is the spell's): with no Cooldown Manager fact,
+    -- the swing's MISS in its own ms is held to Rip; the spend fact (FERAL-SPEND: Rip's points fell, so it landed) proves
+    -- it another's: no refund, Rip up (was PINNED refunded and believed down, ledger lane finisher-miss-fix)
     local OWN_MS = { act = "WOUND", swingAt = 0.011, odd = { act = "MISS", lag = 0 }, pointsAt = { 1.5, 5 } }
-    it(
-        "the swing's own ms, secret amounts, no viewer: PINNED, Rip believed down and refunded (the tie ruling)",
-        function()
-            local W, T, fails = run(OWN_MS)
-            local msg = table.concat(fails, "\n") .. "\n" .. fw.timeline(W, T)
-            assert(#fails > 0 and fails[1]:find("the belief holds rip down", 1, true), msg)
+    it("the swing's own ms, secret amounts, no viewer: the points' fall keeps Rip up, no refund, Bite at 5", function()
+        local c = { expect = { { 1.5, "ferocious_bite" } } }
+        for k, v in pairs(OWN_MS) do
+            c[k] = v
         end
-    )
+        expectPass(c)
+    end)
     -- F4b: the light (Rip's item lit since the cast) is the fact that Rip landed: no refund, the light's record up
     local function withViewer(base)
         local c = { viewer = "proven", expect = { { 1.5, "ferocious_bite" } } }
@@ -215,13 +216,16 @@ describe("Forever Feral: a landed Rip and a white swing's avoid in its window (l
         withViewer(OWN_MS)
     end)
     -- the F1 residual: a bleed's tick (a secret white wound) in the swing's core band 1 ms before the swing's own MISS in
-    -- Rip's frame reads as the swing's landing, so the MISS goes to Rip. PINNED with no viewer; the light takes it back.
+    -- Rip's frame reads as the swing's landing, so the MISS goes to Rip; the points' fall (the spend fact, FERAL-SPEND)
+    -- proves Rip landed, as the light does with a viewer (was PINNED refunded)
     local TICK =
         { act = "WOUND", swingAt = TIE, odd = { act = "MISS", lag = 0.474 }, tickAt = 0.002, pointsAt = { 1.5, 5 } }
-    it("the core band with a tick 1 ms before the swing's MISS, secret, no viewer: PINNED, Rip refunded", function()
-        local W, T, fails = run(TICK)
-        local msg = table.concat(fails, "\n") .. "\n" .. fw.timeline(W, T)
-        assert(#fails > 0 and fails[1]:find("the belief holds rip down", 1, true), msg)
+    it("the core band with a tick 1 ms before the swing's MISS, secret, no viewer: Rip stays up, no refund", function()
+        local c = { expect = { { 1.5, "ferocious_bite" } } }
+        for k, v in pairs(TICK) do
+            c[k] = v
+        end
+        expectPass(c)
     end)
     it(
         "the core band with a tick 1 ms before the swing's MISS, secret, viewer proven: Rip stays up, no refund",
@@ -244,7 +248,7 @@ end)
 
 -- (L1832) The combo point fact: a builder that lands adds a point and an avoided one adds none (wowsims rake.go:26-30),
 -- and the points are plain in combat. Rake's `now` predicts its point, so the plain read after the cast confirms or
--- refutes it whatever the rows' timing said. Rip predicts no point (a finisher: silent; the pinned Rip cases above stand).
+-- refutes it whatever the rows' timing said. Rip's `now` spends its points (the spend fact, FERAL-SPEND, cases above).
 describe("Forever Feral: the combo point fact (lane cp-fact, L1832)", function()
     local function with(base, more)
         local c = {}
