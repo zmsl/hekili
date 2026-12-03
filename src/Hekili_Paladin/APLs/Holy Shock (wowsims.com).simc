@@ -6,6 +6,7 @@
 # Setting assigned_judgement (choice: none, crusader, light, wisdom), default none in game, crusader in the harness.
 # Setting delay_major_cds (wowsims variable: Delay Major CDs), default 0.
 # Setting seal (choice: command, righteousness, both), default command.
+# Setting divine_protection_health (player health threshold, percent; full immunity for 6 or 8 s without attacking, only before Divine Shield is learned), default 20.
 # Setting divine_shield_health (player health threshold, percent), default 20.
 # Setting lay_on_hands_health (player health threshold, percent), default 15.
 # Setting healing_potion_health (player health threshold, percent), default 25.
@@ -32,7 +33,8 @@ actions.precombat+=/call_action_list,name=cast_selected_seal,if=settings.assigne
 actions.precombat+=/call_action_list,name=cast_assigned_judgement,if=settings.assigned_judgement!='none'
 actions=variable,name=v_should_refresh_seal,pure=1,value=(((!talent.seal_of_command.enabled|settings.seal!='command'|settings.seal='righteousness')&((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)|((!action.seal_of_righteousness.known|buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known|(!action.consecration.known|cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known|(!action.holy_shock.known|cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known|(!action.holy_strike.known|cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd)))))|((talent.seal_of_command.enabled&settings.seal!='righteousness'&!(!talent.seal_of_command.enabled|settings.seal!='command'|settings.seal='righteousness'))&((action.seal_of_command.known&!buff.seal_of_command.up)|((!action.seal_of_command.known|buff.seal_of_command.remains<=10)&(!action.seal_of_command.known|(!action.consecration.known|cooldown.consecration.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known|(!action.holy_shock.known|cooldown.holy_shock.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known|(!action.holy_strike.known|cooldown.holy_strike.remains>=action.seal_of_command.gcd))))))
 actions+=/divine_shield,if=health.known&health.pct<=settings.divine_shield_health
-actions+=/lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&(!action.divine_shield.known|!buff.divine_shield.up)
+actions+=/divine_protection,if=health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known&!buff.divine_shield.up
+actions+=/lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&!buff.divine_shield.up
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/close_window,name=move_to_melee_2,if=window.move_to_melee_2.up&!window.move_to_melee_2.done&!(window.before_first_swing.up)

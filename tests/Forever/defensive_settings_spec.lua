@@ -102,8 +102,16 @@ local OWN = {
         Guardian = {},
     },
     rogue = { evasion = { "evasion_health", 50 } },
-    mage = { ice_block = { "ice_block_health", 15 } },
-    paladin = { divine_shield = { "divine_shield_health", 20 }, lay_on_hands = { "lay_on_hands_health", 15 } },
+    mage = {
+        ice_block = { "ice_block_health", 15 },
+        ice_barrier_defensive = { "ice_barrier_defensive_health", 60 },
+        mana_shield = { "mana_shield_health", 35 },
+    },
+    paladin = {
+        divine_shield = { "divine_shield_health", 20 },
+        divine_protection = { "divine_protection_health", 20 },
+        lay_on_hands = { "lay_on_hands_health", 15 },
+    },
     priest = {
         power_word_shield = { "power_word_shield_health", 50 },
         desperate_prayer = { "desperate_prayer_health", 40 },
@@ -312,6 +320,32 @@ describe("the health sliders", function()
             local info = entry(H, "desperate_prayer_health").info
             assert.are.equal(hidden, info.hidden ~= nil and info.hidden() == true, race)
         end
+    end)
+
+    -- (DEFX, owner decision Q4) Divine Protection's slider shows only while Divine Shield is not known (before 34)
+    it("show Divine Protection's only while Divine Shield is unknown", function()
+        local pw = require("Forever.helpers.paladin_world")
+        for _, learned in ipairs({ false, true }) do
+            local c = pw.Retribution.character()
+            c.known[#c.known + 1] = 498
+            if learned then
+                c.known[#c.known + 1] = 642
+            end
+            local H = headless.new({ character = c, pack = "Retribution (wowsims.com)" })
+            local info = entry(H, "divine_protection_health").info
+            assert.are.equal(learned, info.hidden ~= nil and info.hidden() == true, tostring(learned))
+        end
+    end)
+
+    -- (DEFX) Ice Barrier's defensive key: on the Defensives toggle, the offensive key's spell and cooldown
+    it("pin Ice Barrier's defensive key to the Defensives toggle and the offensive key's spell", function()
+        local mw = require("Forever.helpers.mage_world")
+        local H = headless.new({ character = mw.Frost.character(), pack = "Frost (wowsims.com)" })
+        local A = H.Hekili.Class.abilities
+        assert.are.equal("defensives", A.ice_barrier_defensive.toggle)
+        assert.is_nil(A.ice_barrier.toggle)
+        assert.are.equal("ice_barrier", A.ice_barrier_defensive.variantOf)
+        assert.are.equal(A.ice_barrier.id, A.ice_barrier_defensive.id)
     end)
 end)
 
