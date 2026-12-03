@@ -1984,10 +1984,13 @@ describe("now handlers", function()
             -- cast showing the slot fallen proves the landing, so a white swing's avoid row in the cast's frame (the
             -- loop's Subtlety Rupture / Death Mark) is another's and refunds nothing. No fall decides nothing (the
             -- point's timing is measured for builders only): the row's verdict stands.
-            local function beginSpend(before)
+            local function beginSpend(before, gainRage)
                 h.Class.resources.combo_points = { type = POINTS, state = { meta = TARGET_POINTS } }
                 h.Class.abilities.spender_c.funcs.now = function()
                     applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    if gainRage then -- a landing-only gain of the cost's slot (Rogue's Relentless Strikes)
+                        gain(gainRage, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                    end
                     spend(before, "combo_points") -- luacheck: ignore 113 (the `now` context's verb)
                 end
                 ctl.power[POINTS], ctl.powerMax[POINTS] = before, 5
@@ -2073,6 +2076,65 @@ describe("now handlers", function()
                 castHeld(0)
                 assert.are.same({ 0, 0, 0.99 }, rage(5.02))
             end)
+            -- (SPEND-LO, L2153, owner belief-range-is-a-range) The floor's mirror: a finisher whose `now` gains the cost's
+            -- slot more than the avoid gives back (12 against the share's 8) holds a range whose landed truth is [12, 13)
+            -- and avoided truth [8, 9): while held, lo carries no part of the gain the avoid would take back (12 - 8),
+            -- est and hi stay; the decision collapses it as before.
+            local function gaining(n)
+                beginSpend(n, 12)
+            end
+            it(
+                "a finisher gaining more than its share, held: lo without the gain's excess; avoided: as before",
+                function()
+                    tight(gaining, 3)
+                    castHeld(3)
+                    assert.are.same({ 12, 8, 12.99 }, rage(5.02))
+                    drainAt(5.4, 3)
+                    assert.are.same({ 8, 8, 8.99 }, rage(5.4))
+                    assert.are.equal(1, I.avoidsRun)
+                end
+            )
+            it("a finisher gaining more than its share, held, then its points fall late: landed, lo back", function()
+                tight(gaining, 3)
+                castHeld(3)
+                assert.are.same({ 12, 8, 12.99 }, rage(5.02))
+                drainAt(5.15, 0)
+                assert.are.same({ 12, 12, 12.99 }, rage(5.15))
+                drainAt(5.4, 0)
+                assert.are.same({ 12, 12, 12.99 }, rage(5.4))
+                assert.are.equal(0, I.avoidsRun)
+            end)
+            it(
+                "a finisher gaining more than its share, held, an answer raising lo, then landed: lo not lifted past it",
+                function()
+                    local b = h.Class.abilities.spender_b
+                    b.spendType, b.spend = "rage", 9
+                    tight(gaining, 3)
+                    castHeld(3)
+                    ctl.usable[fs.SPENDER_B] = { true, false } -- usable at 9: lo up to 9, a fact (the truth is [12, 13))
+                    drainAt(5.1, 3)
+                    ctl.usable[fs.SPENDER_B] = nil
+                    assert.are.same({ 12, 9, 12.99 }, rage(5.1))
+                    drainAt(5.15, 0)
+                    assert.are.same({ 12, 9, 12.99 }, rage(5.15)) -- not 13: the lowered part is not added on the answer's floor
+                end
+            )
+            it("a finisher gaining more than its share, held, a ticketless spend clamped at 0, then landed", function()
+                tight(gaining, 3)
+                castHeld(3)
+                drainAt(5.08, 3)
+                ctl.now = 5.1 -- the probe (11 rage, no ticket: the hold stays) takes lo 8 to 0, 3 short of its 11
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_A)
+                drainAt(5.12, 3)
+                assert.are.same({ 1, 0, 1.99 }, rage(5.12))
+                drainAt(5.15, 0)
+                assert.are.same({ 1, 0, 1.99 }, rage(5.15)) -- a spend since: lo stays low (wide), the truth [1, 2)
+            end)
+            it("a finisher gaining more than its share whose fall comes with its row: landed, its gain kept", function()
+                tight(gaining, 3)
+                castHeld(0)
+                assert.are.same({ 12, 12, 12.99 }, rage(5.02))
+            end)
             it("a builder held: the same ceiling, then avoided (no rise) or landed (a late rise)", function()
                 tight(beginPoints, 2)
                 castHeld(2)
@@ -2101,8 +2163,8 @@ describe("now handlers", function()
                 assert.is_true(held[3] < 5, ("held hi %.3f"):format(held[3]))
                 assert.are.same({ 0, 0, held[3] }, p) -- not the lift taken off a top a fact set since
             end)
-            it("allocates nothing across 1000 held finishers, avoided and landed in turn", function()
-                beginSpend(3)
+            local function thousand(gainRage)
+                beginSpend(3, gainRage)
                 function h:ForceUpdate() end
                 cleu:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
                 local t, k = 50, 0
@@ -2120,7 +2182,16 @@ describe("now handlers", function()
                 end, 1000)
                 assert.are.equal(0, bytes)
                 assert.is_true(I.avoidsRun >= 400)
+            end
+            it("allocates nothing across 1000 held finishers, avoided and landed in turn", function()
+                thousand()
             end)
+            it(
+                "allocates nothing across 1000 held gaining finishers (lo lowered and back), avoided and landed",
+                function()
+                    thousand(12)
+                end
+            )
         end)
 
         -- (L1832, owner 2026-11-25 "guard every refund") No regen measurement while a refund on the slot is unsettled:

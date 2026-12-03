@@ -1014,6 +1014,70 @@ describe("Forever Rogue finisher held by the spend fact (SPEND-HI)", function()
     end)
 end)
 
+-- SPEND-LO (L2153, owner belief-range-is-a-range): the floor's mirror. Assassination's Relentless Strikes 5/5 at 5
+-- points books 25 energy in a finisher's `now`, a gain only its landing gives; an avoided Rupture (25) gives back only
+-- 20. While the spend fact holds the row, lo must not carry the 5 the avoid takes back over its refund; landed, it does.
+-- The loops cannot show it (Combat and Subtlety have no Relentless Strikes, Assassination finishes at 3-4 points).
+describe("Forever Rogue gaining finisher held by the spend fact (SPEND-LO)", function()
+    local POINTS, ENERGY = 4, 3
+    local SECRET = require("Game.State.helpers.fake_api").SECRET
+    local H, VS, I, t
+
+    before_each(function()
+        local C = require("Forever.helpers.rogue_world").Assassination
+        H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.power[ENERGY] = true, 60, 60
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = 5, 5
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now + 1
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t)) -- plain reads before the cast: energy 60, 5 points
+        H.ctl.power[ENERGY] = SECRET
+    end)
+
+    -- Rupture at t (energy secret), its row `act`, the points `after`; the range at +0.1 s (inside the hold) and the
+    -- estimate at +0.5 s (decided)
+    local function rupture(act, after)
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(1943))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        local r = VS.Power(ENERGY, t + 0.1) -- a shared record: copied before the next cycle
+        local p, inside = { lo = r.lo, est = r.est, hi = r.hi }, I.avoidsRun
+        assert.is_true(headless.cycle(H, t + 0.5))
+        p.decided = VS.Power(ENERGY, t + 0.5).est
+        assert.are.same({}, H.errors)
+        return p, inside, I.avoidsRun
+    end
+
+    -- energy 70 at the cast (60 read a second before, 10 a second): avoided, the truth at +0.1 s is 70 - 25 + 20 + 1 = 66
+    -- (+0.5 s: 70); landed, 71 (+0.5 s: 75)
+    it("dodged with its points kept: during the hold lo holds the refunded truth, without the gain", function()
+        local p, inside, after = rupture("DODGE", 5)
+        assert.are.same({ 0, 1 }, { inside, after })
+        assert.is_true(
+            p.lo <= 66 and p.lo > 64.5 and p.hi >= 66,
+            ("lo %.2f est %.2f hi %.2f, truth 66"):format(p.lo, p.est, p.hi)
+        )
+        assert.is_true(math.abs(p.decided - 70) < 0.2, ("decided est %.2f, truth 70"):format(p.decided))
+    end)
+    it("landed (points fallen with a dodge row): lo keeps its gain", function()
+        local p, inside, after = rupture("DODGE", 0)
+        assert.are.same({ 0, 0 }, { inside, after })
+        assert.is_true(p.lo > 69.5 and p.lo <= 71, ("lo %.2f est %.2f hi %.2f, truth 71"):format(p.lo, p.est, p.hi))
+        assert.is_true(math.abs(p.decided - 75) < 0.2, ("decided est %.2f, truth 75"):format(p.decided))
+    end)
+end)
+
 -- Audit item 1: an Assassination Rogue whose energy rate never came plain (a /reload or a build in combat): the forecast
 -- window must stay finite (the client raises on x/0, stock Lua gives inf). L576 bug 1: its rate is the pack's declared
 -- 10 a second (wowsims energy.go:48-49) from the build, not 0.
