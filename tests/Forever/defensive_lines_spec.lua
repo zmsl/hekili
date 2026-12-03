@@ -171,6 +171,7 @@ local LINES = {
         "mana_shield",
         "mana_shield_health",
         spell = 1463,
+        mana = true,
     },
     {
         require("Forever.helpers.paladin_world").Retribution,
@@ -185,6 +186,7 @@ local LINES = {
         "divine_protection",
         "divine_protection_health",
         spell = 498,
+        silent_with = 642,
     },
     {
         require("Forever.helpers.paladin_world").Retribution,
@@ -199,7 +201,7 @@ local LINES = {
         "lay_on_hands",
         "lay_on_hands_health",
         spell = 633,
-        aura = 642,
+        aura = 498,
         label = ", under Divine Protection",
     },
     {
@@ -378,6 +380,39 @@ for _, P in ipairs(LINES) do
         -- forecasts the shield's fall, so the line is queued for then, not offered now (Lay on Hands the same)
         local function wait(n)
             return frames(n) and H.Hekili.Engine.Output.Defensives.recs[1].wait or nil
+        end
+
+        if P.mana then
+            -- (the first test above shows it at full mana)
+            it("is not offered under 40% mana (mana_lo)", function()
+                H.ctl.power[0] = math.floor(H.ctl.powerMax[0] * 0.2)
+                H.ctl.Fire("UNIT_POWER_UPDATE", "player", "MANA")
+                push(100)
+                frames(14)
+                H.ctl.combat = true
+                H.ctl.Fire("PLAYER_REGEN_DISABLED")
+                push(S.settings[key] - 1)
+                assert.is_true(S.mana.pct_lo < 40, "mana_lo " .. S.mana.pct_lo)
+                assert.is_false(frames(3), "at 20% mana")
+                assert.are.same({}, H.errors)
+            end)
+        end
+
+        if P.silent_with then
+            it("goes silent once the spell that replaces it is learned", function()
+                push(100)
+                frames(14)
+                H.ctl.combat = true
+                H.ctl.Fire("PLAYER_REGEN_DISABLED")
+                push(S.settings[key] - 1)
+                assert.is_true(frames(3), "before")
+                H.ctl.known[P.silent_with] = true
+                H.ctl.Fire("SPELLS_CHANGED")
+                H.Hekili:ResetSpellCaches()
+                assert.is_true(S.action.divine_shield.known, "divine_shield known")
+                assert.is_false(frames(3), "after")
+                assert.are.same({}, H.errors)
+            end)
         end
 
         if P.shield or P.aura then

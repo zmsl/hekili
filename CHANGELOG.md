@@ -116,6 +116,8 @@ This release fills the remaining translation gaps for Simplified Chinese, German
 - Simplified Chinese: the health warning on custom priority lines and the Healing Potion name are now translated.
 - German, Spanish, French and Simplified Chinese: the priority editor warning shown when a priority compares more exact values than Hekili can watch is now translated.
 - German, Spanish, French and Simplified Chinese are now fully translated throughout Hekili.
+- Arcane, Fire, Frost and Frostfire (wowsims.com): Ice Barrier is suggested under 60% health (a talent; its own slider, and Frost keeps casting it for Frigid Power), and Mana Shield under 35% health while you have 40% mana or more. Mana Shield absorbs physical damage only on Forever.
+- All specializations: before you learn Divine Shield, Divine Protection (full immunity for 6 or 8 seconds, during which you cannot attack) is suggested under 20% health; its slider shows only until you learn Divine Shield. Lay on Hands now also waits while Divine Protection is up.
 
 ## v0.12.0
 
@@ -133,11 +135,9 @@ Hekili Forever v0.12.0 adds low-health defensive suggestions for every class wit
 - Deterrence is suggested once your health is under 35%.
 ### Mage
 - Ice Block is suggested once your health is under 15%.
-- Arcane, Fire, Frost and Frostfire (wowsims.com): Ice Barrier is suggested under 60% health (a talent; its own slider, and Frost keeps casting it for Frigid Power), and Mana Shield under 35% health while you have 40% mana or more. Mana Shield absorbs physical damage only on Forever.
 - Arcane, Fire, Frost and Frostfire (wowsims.com): Evocation is now cut early once your mana is nearly full, as the reference rotation does.
 ### Paladin
 - All specializations: Divine Shield is suggested under 20% health, and Lay on Hands under 15% but not while Divine Shield is up.
-- All specializations: before you learn Divine Shield, Divine Protection (full immunity for 6 or 8 seconds, during which you cannot attack) is suggested under 20% health; its slider shows only until you learn Divine Shield. Lay on Hands now also waits while Divine Protection is up.
 - Protection (wowsims.com): a Dwarf's Stoneform is suggested under 50% health with its own slider, and waits while Divine Shield is up.
 ### Priest
 - Power Word: Shield on yourself is suggested once your health is under 50%.

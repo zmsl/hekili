@@ -115,7 +115,7 @@ return {
         ice_barrier_defensive_health = { default = 60, desc = "player health threshold, percent" },
         mana_shield_health = {
             default = 35,
-            desc = "player health threshold, percent; Mana Shield absorbs physical damage only and is shown above 40% mana",
+            desc = "player health threshold, percent; Mana Shield absorbs physical damage only and is shown at 40% mana or more",
         },
     },
 }
