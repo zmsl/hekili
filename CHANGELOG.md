@@ -22,6 +22,8 @@
 - Retribution Paladins: a new built-in priority, Retribution Seal of Fury (wowsims.com), wowsims.com's Unsealed Wrath priority that twists Seal of Righteousness and Seal of Fury instead of Seal of Command. Same talents as Retribution (wowsims.com); pick it by hand in the Priority drop-down.
 - Fury Warriors: a new priority, Fury 2H (wowsims.com), wowsims.com's rotation for Fury with a two-handed weapon. It is not picked for you: choose it under **Priorities**, Fury, or type `/hekili priority fury 2h`.
 - Protection Warriors: two new settings, Execute Swap and Use Recklessness. Execute Swap starts off. Use Recklessness starts off, unless your profile from before the split already had Use Recklessness on (it then comes on for Protection too). Recklessness can only be used in Berserker Stance, so it shows only while you are in that stance; Execute Swap is what moves you there below 20% target health.
+- Arcane, Fire, Frost and Frostfire (wowsims.com): Ice Barrier is suggested under 60% health (a talent; its own slider, and Frost keeps casting it for Frigid Power), and Mana Shield under 35% health while you have 40% mana or more. Mana Shield absorbs physical damage only on Forever.
+- Paladins (all specializations): before you learn Divine Shield, Divine Protection (full immunity for 6 or 8 seconds, during which you cannot attack) is suggested under 20% health; its slider shows only until you learn Divine Shield. Lay on Hands now also waits while Divine Protection is up.
 
 ### Changed
 - Paladins: the Retribution, Holy Shock and Protection priorities follow wowsims.com's latest Paladin builds and priorities. Retribution and Holy Shock now suggest Demonic Rune and a Major Mana Potion when you carry them. Holy Shock now keeps Seal of Command up (its Seal setting now starts at Seal of Command; a Seal you chose yourself is kept). Each priority can show its next spell a little differently from before.
@@ -116,8 +118,6 @@ This release fills the remaining translation gaps for Simplified Chinese, German
 - Simplified Chinese: the health warning on custom priority lines and the Healing Potion name are now translated.
 - German, Spanish, French and Simplified Chinese: the priority editor warning shown when a priority compares more exact values than Hekili can watch is now translated.
 - German, Spanish, French and Simplified Chinese are now fully translated throughout Hekili.
-- Arcane, Fire, Frost and Frostfire (wowsims.com): Ice Barrier is suggested under 60% health (a talent; its own slider, and Frost keeps casting it for Frigid Power), and Mana Shield under 35% health while you have 40% mana or more. Mana Shield absorbs physical damage only on Forever.
-- All specializations: before you learn Divine Shield, Divine Protection (full immunity for 6 or 8 seconds, during which you cannot attack) is suggested under 20% health; its slider shows only until you learn Divine Shield. Lay on Hands now also waits while Divine Protection is up.
 
 ## v0.12.0
 
