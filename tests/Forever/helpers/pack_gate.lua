@@ -634,13 +634,16 @@ M.FLICKER = {
     -- removed; cause feral-spend@2adccee0a). Flicker +0.02 under the floor, one flip added (FLIP trace, base 6, fix 7): seed 2 t 78.0 rip ->
     -- faerie_fire -> rip, a dodged Rip whose refund waits out the spend fact's 0.3 s hold (Subtlety's class, owner
     -- question 3)
+    -- FERAL-SPEND review M6: heldReady 324 -> 323, the reading since feral-spend@2adccee0a (default LuaJIT and PUC, Mac
+    -- 47012590991 / 47014513865); SPEND-HI (hi carries a held row's refund) reads every field the same
     ["Feral"] = {
         flicker = 0.13,
         retracted = 0,
-        heldReady = 324,
+        heldReady = 323,
         cause = {
             flicker = "L1832 + L1768",
-            heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80", -- the a4bb list, then its world's pool
+            -- the a4bb list, then its world's pool; then the spend fact's re-timing
+            heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
         },
     }, -- 0.56 / 0.89 / 0.56, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 133 / 125 / 136):
@@ -1860,8 +1863,9 @@ M.ARM_FLOORS = {
         -- class, as M.FLICKER's row); M.FLICKER's 0.13 would leave the arm loose, so its own row at the reading + 0.01
         -- FERAL-SPEND (L2125; seeds 1-20 local LuaJIT, base 815739a06 / fix 2adccee0a: flicker 0 / 0, retracted 0 / 0,
         -- readyShort 0 / 0, heldReady 321 / 328, loOver 1 / 0): heldReady 324 (M.FLICKER's) -> 328, re-timed fights:
-        -- seeds 1, 11, 12 identical, the others move both ways (-4 .. +6), and no held tick falls inside the 0.4 s after
-        -- an avoided Rip or Bite (the hold itself holds nothing here)
+        -- the held count of seeds 1, 11, 12 unchanged (only seed 1's fight identical: 11 and 12 re-time too), the others
+        -- move both ways (-4 .. +6), and no held tick falls inside the 0.4 s after an avoided Rip or Bite (the hold
+        -- itself holds nothing here)
         ["Feral"] = {
             flicker = 0.03,
             heldReady = 328,
@@ -1938,7 +1942,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Feral",
         "heldReady",
-        why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 324; only the shipped arm's re-timed fights read over it",
+        why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
     },
     {
         "shipped",
