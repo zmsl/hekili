@@ -268,19 +268,24 @@ M.FLICKER = {
     -- row exactly (0.14 / 0 / 10 / 240 / 539), so the pack moves none of it. loOver 539 -> 572, retracted 0 -> 0.04 (one:
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
     -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
+    -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): a late off-hand row credited to the next swing nets the lift its
+    -- previous swing holds: loOver 309 -> 252 (the reading). Up, traced (controller's call: revert this commit to keep
+    -- 0.28 / 337): flicker 0.272 -> 0.315, ONE flip more (6 -> 7: fight 2 tick 158 heroic_strike > berserker_rage >
+    -- heroic_strike, no fact, ~28 s after that fight's presses re-timed at t 3.6); heldReady 337 -> 356 (+5 in
+    -- same-press segments: the honest floor holds a rage.lo>=c line a tick longer; +14 in re-timed fights)
     ["Fury L60"] = {
-        loOver = 309,
-        flicker = 0.28, -- reading 0.272 + 0.01 (oracle 0.499); was 0.16 (fury-weapons fix round 2: the log's weapons, told to the addon as priced)
+        loOver = 252,
+        flicker = 0.32, -- reading 0.315 + 0.01 (oracle 0.495); was 0.28 (fury-weapons), 0.16 (fury-weapons fix round 2)
         flickerK = 0.6,
         retracted = 0, -- reads 0.00 again (was 0.05)
         readyShort = 14,
-        heldReady = 337,
+        heldReady = 356,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166",
             flickerK = "forever-repin@9b802404f",
             readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -448,18 +453,20 @@ M.FLICKER = {
     -- Precision 3, Enrage 2). Traced as Fury L60's: the ab0f00e4fc talents on the new pack read the old row exactly
     -- (0.18 / 0 / 5 / 1091 / 79). heldReady 1091 -> 1109; the rest tighter: loOver 79 -> 27, flicker 0.18 -> 0.12 + 0.01,
     -- readyShort 5 -> 3
+    -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): loOver 77 -> 19, flicker 0.195 -> 0.16 (+ 0.01), heldReady 1339
+    -- -> 1222 (the readings; hi under truth 9.7% -> 9.8%, est error 7.23 -> 5.34)
     ["Fury L24"] = {
-        loOver = 77,
-        flicker = 0.21, -- reading 0.195 + 0.01 (oracle 0.312); was 0.13 (fury-weapons fix round 2)
+        loOver = 19,
+        flicker = 0.17, -- reading 0.16 + 0.01 (oracle 0.35); was 0.21 (fury-weapons), 0.13 (fury-weapons fix round 2)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
-        heldReady = 1339,
+        heldReady = 1222,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
-            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flickerK = "forever-repin@dd94c1854",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
