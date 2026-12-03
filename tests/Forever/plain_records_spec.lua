@@ -191,9 +191,17 @@ local function locked(...)
     end
     return out
 end
+-- Hekili_Shared Shared/Consumables.lua (L2136): a mana refill's no-waste gate reads `mana`, which a pack with no mana pool
+-- lacks in the belief; nil there, the gate is skipped (the bags and IsUsableItem still decide). Not a deferral.
+local NO_MANA = {
+    "demonic_rune.usable reads mana",
+    "major_mana_potion.usable reads mana",
+    "mana_gem.usable reads mana",
+    "robe_of_the_archmage.usable reads mana",
+}
 local KNOWN_MISSING = {
-    ["warrior_world"] = with(),
-    ["rogue_world Combat"] = with(),
+    ["warrior_world"] = with(NO_MANA),
+    ["rogue_world Combat"] = with(NO_MANA),
     ["hunter_world Survival"] = with(),
     ["shaman_world Enhancement"] = with(),
     ["druid_loop_world Feral"] = with(),

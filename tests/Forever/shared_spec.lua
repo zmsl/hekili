@@ -362,6 +362,36 @@ describe("shared content", function()
         assert.is_true(a.thistle_tea.usable())
     end)
 
+    -- L2136 (POT-1): a mana refill is offered only when it cannot waste, wowsims's own rule: the potion's and the rune's
+    -- top roll plus five seconds of casting regen fit under the max (sim/common/shared/consumable_potion.go `fits`), a
+    -- gem's and the robe's top roll alone (sim/mage/mana_gems.go, spell_data_energize.go `room() >= whole`). Read at the
+    -- ceiling `hi`: the truth is at most hi, so neither the floor nor the estimate may offer it.
+    it("offers a mana refill only when its top roll fits under the max, read at the ceiling", function()
+        load({ "Consumables" })
+        local a = all.abilities
+        bags[13444], bags[12662], bags[8008], bags[13446] = 1, 1, 1, 1
+        local mana = { max = 10000, active_regen = 20 } -- 5 s of casting regen: 100
+        local function usable(key, hi, lo, est)
+            mana.hi, mana.lo, mana.current = hi, lo or hi, est or hi
+            local fn = a[key].usable
+            setfenv(fn, { mana = mana, health = { current = 50, max = 100 } })
+            return fn()
+        end
+        -- the top rolls: potion 1800 + 450, rune 1200 + 300 (each + the 100 of regen), Mana Ruby 1100 + 100, robe 500 + 125
+        for key, top in pairs({
+            major_mana_potion = 2350,
+            demonic_rune = 1600,
+            mana_gem = 1200,
+            robe_of_the_archmage = 625,
+        }) do
+            assert.are.same({ false, "would waste mana" }, { usable(key, 10000) }, key) -- full
+            assert.is_false((usable(key, 10000 - top + 1)), key)
+            assert.is_true((usable(key, 10000 - top)), key) -- the whole roll fits: wowsims's room >= max
+            assert.is_false((usable(key, 10000 - top + 1, 0, 0)), key) -- the floor and the estimate far under: hi decides
+        end
+        assert.is_true((usable("healing_potion", 10000))) -- a health potion: mana plays no part
+    end)
+
     -- L481 (owner L969): the belief cannot know the roll, so a refill credits its average (the midpoint of the use
     -- spell's range, wowsims pin spelldata: 17531 BasePoints 1800, 16666 1200, both Variance 0.5: +-450, +-300), est at
     -- the midpoint and the floor and top at the range's ends; the simulation gains the midpoint.

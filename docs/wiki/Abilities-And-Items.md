@@ -52,6 +52,8 @@ The **Gear and Items** page lists the items that the class addon knows for the s
 
 On-use trinkets that the class addons know, such as the Weakness Analyzer, Talisman of Ephemeral Power, Mind Quickening Gem, Everlook Pathcarver, Eye of the Beast and Blackhand's Breadth, are recommended through a priority's Use Items line while you wear them. Using one holds your other trinket for their shared lockout.
 
+A Major Mana Potion, Demonic Rune, mana gem or Robe of the Archmage is recommended only while its largest possible restore fits under your maximum mana (with five seconds of mana regeneration beside it for the potion and the rune), so it never wastes mana.
+
 **Disable Gear and Items**, at the top of the page, stops every equipped item with a "Use:" effect, such as a trinket, from being recommended for that specialization.
 
 ## Check that it works

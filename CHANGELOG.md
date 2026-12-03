@@ -51,6 +51,7 @@
 - Balance (wowsims.com): Innervate now also follows wowsims.com's early use below 70% mana when the fight is known to last more than 380 seconds (one enemy, with a time-to-die estimate). While the fight's length is unknown it waits for 40% mana as before. Custom priorities can test `fight_remains_known` and `target.ttd_known`, true only while there is a real time-to-die estimate.
 
 ### Fixed
+- Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
 - Custom and imported priorities: a `call_action_list` or `run_action_list` line whose condition is only a variable now shows its list's spell on time when that variable turns true as time passes (such as a buff's time left); it could show a moment late.
 - Rogues: when your white swing was dodged, parried or missed just as Eviscerate, Expose Armor, Rupture or Death Mark landed, Hekili could take that swing's miss for the finisher's and believe its energy refunded, showing a dearer ability ready too soon. Your combo points falling now proves the finisher landed. A finisher that really misses keeps your combo points, so Hekili waits about a third of a second before counting its refund.
 - Balance: a Starfire cast at a lower rank (wowsims.com casts rank 6 to save mana) is now charged that rank's mana, so Hekili no longer thinks your mana is lower than it is and no longer suggests Innervate too early.

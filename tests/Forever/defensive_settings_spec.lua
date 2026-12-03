@@ -208,6 +208,37 @@ describe("the healing potion", function()
         S.runHandler("major_mana_potion")
         assert.is_true(S.cooldown.healing_potion.true_remains > 100)
     end)
+
+    -- L2136 (POT-1): the mana consumables, wowsims's rule (sim/common/shared/consumable_potion.go `fits`): not at full
+    -- mana; offered once the top roll (potion 2250, rune 1500) and 5 s of casting regen fit under the max. On the
+    -- engine's own state: its mana ceiling and the belief's casting rate.
+    it("leaves the mana potion and the Demonic Rune out until their top roll fits under the max", function()
+        local mw = require("Forever.helpers.mage_world")
+        local H = headless.new({ character = mw.Arcane.character(), pack = mw.Arcane.PACK })
+        local MAX = H.ctl.powerMax[0]
+        for _, id in ipairs({ 13444, 12662, 13446 }) do
+            H.ctl.itemCount[id], H.ctl.itemUsable[id] = 1, true
+        end
+        H.ctl.regen[0] = { 10, 20 } -- not casting, casting: 5 s of casting regen is 100
+        local S = H.Hekili.State
+        local function usable(mana)
+            H.ctl.power[0] = mana
+            H.Fire("UNIT_POWER_UPDATE", "player", "MANA")
+            assert(headless.cycle(H, H.ctl.now + 0.2))
+            S.reset("Primary")
+            return { (S:IsUsable("major_mana_potion")), (S:IsUsable("demonic_rune")) }
+        end
+        assert.are.same({ false, false }, usable(MAX))
+        assert.are.same({ false, true }, usable(MAX - 1600))
+        assert.are.same({ false, false }, usable(MAX - 1599))
+        assert.are.same({ true, true }, usable(MAX - 2350))
+        -- in combat mana and its regen read secret: the belief answers, a plain verdict and no error
+        H.ctl.combat, H.ctl.regen[0] = true, nil
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local got = usable(require("Game.State.helpers.fake_api").SECRET)
+        assert.are.same({ "boolean", "boolean" }, { type(got[1]), type(got[2]) })
+        assert.are.same({}, H.errors)
+    end)
 end)
 
 -- L1808 (def-2 part 2, item 3): the shared lines' sliders name their item in the player's language: the client's item
