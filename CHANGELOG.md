@@ -59,7 +59,7 @@
 
 ### Fixed
 - Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
-- Warriors and Rogues: carrying a Major Mana Potion (or another mana refill) no longer causes a Lua error (an error shipped in v0.12.1).
+- Custom and imported priorities: a Warrior or Rogue priority that names a Major Mana Potion (or another mana refill) no longer causes a Lua error while the item is in your bags (an error shipped in v0.12.1).
 - Custom and imported priorities: a `call_action_list` or `run_action_list` line whose condition is only a variable now shows its list's spell on time when that variable turns true as time passes (such as a buff's time left); it could show a moment late.
 - Rogues: when your white swing was dodged, parried or missed just as Eviscerate, Expose Armor, Rupture or Death Mark landed, Hekili could take that swing's miss for the finisher's and believe its energy refunded, showing a dearer ability ready too soon. Your combo points falling now proves the finisher landed. A finisher that really misses keeps your combo points, so Hekili waits about a third of a second before counting its refund.
 - Feral: the same for Rip and Ferocious Bite. A white swing dodged, parried or missed just as your Rip landed no longer makes Hekili believe Rip missed: it could show Rip again, or a Shred or Rake ready before you can afford it, as if Rip's energy had come back. Your combo points falling proves the finisher landed; a Rip or Bite that really misses gets its refund counted about a third of a second later.
