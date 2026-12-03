@@ -17,6 +17,9 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- idle ours/oracle .529/.486 (bar +0.03 -> +0.05), dps A/B 1.008 -> 0.999. The period alone does it (price alone .938 / .028): the pack's swing forecast
         -- credits an off-hand swing into lo before it lands (traced, seed 9 t 1053.0: lo 35.54, truth 30.65 until the
         -- swing at 1053.4), and a 1.13 s swing leaves it less room; the oracle shadow's own flicker rises too (0.27 -> 0.47)
-        gate.solo(24, { agreement = 0.85, reactP90 = 1, unmatched = 0.9, dps = 0.95, overpower = 60, never = 0.13, idle = 0.05 })
+        gate.solo(
+            24,
+            { agreement = 0.85, reactP90 = 1, unmatched = 0.9, dps = 0.95, overpower = 60, never = 0.13, idle = 0.05 }
+        )
     end)
 end)
