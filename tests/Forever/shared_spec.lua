@@ -520,9 +520,11 @@ describe("shared content", function()
     it("registers use_items, the slots Events.lua rebinds and the on-use trinkets", function()
         load({ "Items" })
         assert.are.same({
+            "adaptive_combat_assistant", -- lane gear-2
             "blackhands_breadth",
             "everlook_pathcarver",
             "eye_of_the_beast",
+            "headmasters_charge", -- lane gear-2
             "main_hand",
             "mind_quickening_gem",
             "null_cooldown",
