@@ -8,8 +8,8 @@
 -- Devouring Plague, Shadowform's -50% on the Shadow spells, Inner Focus's free next spell and Holy Purpose's free Holy
 -- Nova, Divine Fury's -0.1 s a rank on Smite and Holy Fire, Improved Shadow Word: Pain's +3 s a rank, the percent
 -- costs (Shadowform 40%, Power Infusion 20% of base mana), Dark Sacrifice's mana (320 and the Undead build's Spirit
--- over five 3 s ticks), mana under the five-second rule (the pools and the regen wowsims's logs': testing.build.json
--- and smite_testing.build.json at the pin, seed 101). Damage amounts are UNMEASURED.
+-- over five 3 s ticks), mana under the five-second rule (the pools and the regen wowsims's log's: the a4bb3482df
+-- priest_shadow log, seed 101). Damage amounts are UNMEASURED.
 -- The hard casts are cast bars (Mind Blast, Smite, Holy Fire: UNIT_SPELLCAST_START and UnitCastingInfo at the press,
 -- the success at the end) and the four channels are the world's channels (W.press `channel`): Mind Flay 3 s and
 -- Starshards 6 s, a tick a second; Penance 2 s, a bolt at its start and each second; the wand's Shoot one shot a wand
@@ -158,16 +158,15 @@ end
 -- character knows (every rank), `talents` the preset build's ({ [rank-1 spell] = rank }; a rank past the DB2's maximum
 -- as the DB2's), `forms` / `form` the client's forms and the one up at login (wowsims's preShadowform), `uptime` the
 -- debuffs reported. `max` the mana pool and `fsr` the regen ({ the spirit part, the part that continues while casting }
--- a second, as W.regenRate): the logs' (Shadow: 2.688 a 0.1 s tick pre-pull while casting, Meditation's 0.5 share,
--- S = 6.25 + 186.67/8 = 29.58 without Dark Inspiration; under it Spirit +28, S + 3.5: the log's 2.863 a tick while
--- casting; Smite: 3.573 casting, 5.585 outside); `stats` UnitStat's (the belief's Spirit read: Shadow 187, Dark
--- Inspiration's 186.67; Smite 272, the Dark Sacrifice tick's).
+-- a second, as W.regenRate): the log's (a4bb3482df, was 2.688 / 2.863 at ab0f00e4fc: Shadow 2.706 a 0.1 s tick pre-pull while
+-- casting, Meditation's 0.5 share, S = 6.25 + 186.67/8 = 29.58 without Dark Inspiration; under it Spirit +28, S + 3.5: the
+-- log's 2.881 a tick while casting); `stats` UnitStat's (the belief's Spirit read: Shadow 187, Dark Inspiration's 186.67).
 local PACKS = {
     Shadow = {
         pack = "Shadow (wowsims.com)",
         spec = 100053,
-        max = 4711,
-        fsr = { 14.79, 26.88, share = 0.5, auras = { [1326168] = { spirit = (29.58 + 3.5) / 29.58 } } },
+        max = 5596,
+        fsr = { 14.79, 27.06, share = 0.5, auras = { [1326168] = { spirit = (29.58 + 3.5) / 29.58 } } },
         stats = { [5] = 187 },
         kit = {
             "shadowform",
@@ -184,7 +183,7 @@ local PACKS = {
         talents = { -- 00530300103-3-50042201251302051 (Human; Twilight Focus, a Holy no-op upstream, is not carried)
             [1225132] = 5, -- Twin Disciplines
             [14523] = 3, -- Silent Resolve
-            [18551] = 3, -- Mental Strength
+            [18551] = 2, -- Mental Strength
             [14751] = 1, -- Inner Focus
             [14521] = 3, -- Meditation
             [15260] = 5, -- Shadow Focus
@@ -196,6 +195,7 @@ local PACKS = {
             [1326159] = 5, -- Dark Inspiration
             [15286] = 1, -- Vampiric Embrace
             [15257] = 3, -- Shadow Weaving
+            [15487] = 1, -- Silence
             [1309950] = 2, -- Devouring Contagion
             [15259] = 5, -- Darkness
             [15473] = 1, -- Shadowform

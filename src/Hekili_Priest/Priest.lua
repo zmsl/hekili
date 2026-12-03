@@ -217,7 +217,7 @@ local MEDITATION = { 0.17, 0.33, 0.5 }
 -- second for every class, wowsims mana.go:75-76). Shadow (testing.build.json, priest_shadow.log): 2.688 a 0.1 s tick
 -- pre-pull while casting, so mp5 26.88 (Meditation's 50% share of the spirit part); Dark Inspiration's "Spirit *= 1.15:
 -- +28.000" puts Spirit at 186.67 without it, so S = 6.25 + 186.67/8 = 29.58 and the spirit part's other half 14.79
--- (the log's 2.863 a tick from 0.01 s is under Dark Inspiration). Smite (Discipline): 35.73 casting, 20.12 the rest.
+-- (the log's 2.863 a tick from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
 -- UNMEASURED in game.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
 -- Dark Inspiration (aura 1326168, wowsims spells_auto_gen.go: Spirit +15%, 10 s; on Mind Blast and a full Mind Flay,
@@ -352,7 +352,7 @@ spec:RegisterCostMod({
 spec:RegisterCostMod({ aura = "holy_purpose", pct = -1, charges = 1, spells = { 15237 } })
 
 -- The wand's speed: the ranged hand's (UnitRangedDamage's first return, the belief's out-of-combat stat read), else
--- the Smite build's Brilliant Wand (ItemSparse 249385, ItemDelay 1200) before a plain read.
+-- the dropped Smite build's Brilliant Wand (ItemSparse 249385, ItemDelay 1200) before a plain read.
 local WAND_SPEED = 1.2
 local function wand(s)
     return s > 0 and s or WAND_SPEED

@@ -153,7 +153,7 @@ describe("Forever Priest", function()
             return { ld.run(r.meta.fsr.spirit, e), ld.run(r.meta.fsr.mp5, e), ld.run(r.meta.fsr.share, e) or 0 }
         end
         assert.are.same({ 14.79, 26.88, 0 }, seed("shadow")) -- before Dark Inspiration
-        assert.are.same({ 20.12, 35.73, 0 }, seed("discipline")) -- the Smite build's
+        assert.are.same({ 20.12, 35.73, 0 }, seed("discipline")) -- the dropped Smite build's
         -- the static share follows Meditation's rank (17/33/50%, wowsims's curve), never the spec
         local shares = {}
         for rank = 0, 3 do
@@ -226,7 +226,7 @@ describe("Forever Priest", function()
             { "mind_flay", true, 3, 1 },
             { "starshards", true, 6, 1 },
             { "penance", true, 2, 1 },
-            { "shoot", true, 1.2, 1.2 }, -- the Smite build's wand before a ranged read
+            { "shoot", true, 1.2, 1.2 }, -- the dropped Smite build's wand before a ranged read
         }, out)
         ranged, e.haste = 1.5, 0.8
         assert.are.same(

@@ -522,7 +522,7 @@ Frostfire solo: fights=20 agreement 0.919 (18040 ticks); react median 0 p90 0 ne
 
 `tests/Forever/loop_priest_spec.lua` runs 3 fights of each Priest pack in `make check` (seeds 1-3, `#slow`) and 20 in
 `make test-priest` (`#priest`, `loop_priest_shadow_spec.lua`), gated by `pack_gate.solo`
-and asserting that some focus line ran (Shadow Word: Pain, Devouring Plague and Holy Fire upkeep at tier 2, Inner Focus
+and asserting that some focus line ran (Shadow Word: Pain and Devouring Plague upkeep at tier 2, Inner Focus
 at tier 1: ruling P5). The pack is Shadow (wowsims.com) on Shadow (Discipline and Holy are unsupported: upstream deleted
 its Smite build, owner 2026-11-28, and the Smite pack went at the 1.0.0 re-pin), Task 14 of the wowsims packs plan, from
 wowsims/forever's Priest default (`ui/specs/priest/dps/defaults.siml` at a4bb3482df); its replay and leveling gates
