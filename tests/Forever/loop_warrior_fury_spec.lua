@@ -24,7 +24,10 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- held to the world's Overpower expiry) keeps its rate (33.0 a tick); the rest is re-timed fights both ways: ours
         -- seeds 10 +43 ticks (starts in Battle Stance after seed 9's weave), 13 +87 (one stance press a tick later), 9 -20,
         -- 17 -53; the oracle's 13 +87, 20 -46, 9 -35. Every fight after seed 1 that moved has a moved boot clock
-        -- provisional: the log's rage price (A/B .930 / .903, seeds 21-40 same), mechanism open, L2165; SWING-LO restores .92 if it reads it
+        -- the log's rage price (A/B .930 / .903, seeds 21-40 same), L2165; SWING-LO (L2166) reads .905, so .90 stays. Its
+        -- mechanism (SWING-LO trace (b), all 139 heroic_strike -> bloodthirst ticks): the pack's Heroic Strike line reads
+        -- rage.lo>=40 and lo sits 9-10 under the truth above Bloodthirst's 30, the ladder's top rung (the log pays 1.33x
+        -- per swing, the scale < 1 shrinks the steps above it); the oracle reads the truth. The under side: no lo fix lifts it
         gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)
