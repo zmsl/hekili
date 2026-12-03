@@ -8,7 +8,7 @@
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 
-actions.precombat=headmasters_charge,use_off_gcd=1
+actions.precombat=headmasters_charge,use_off_gcd=1,if=!buff.headmasters_charge.up
 actions.precombat+=/pyroblast
 actions=ice_block,if=health.known&health.pct<=settings.ice_block_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health

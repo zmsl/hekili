@@ -12,7 +12,7 @@
 # Deviation: precombat #3: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Omitted: precombat #4: doAtValue not a constant
 
-actions.precombat=headmasters_charge,use_off_gcd=1
+actions.precombat=headmasters_charge,use_off_gcd=1,if=!buff.headmasters_charge.up
 actions.precombat+=/ice_barrier,if=!buff.ice_barrier.up
 actions.precombat+=/frostbolt
 actions=ice_block,if=health.known&health.pct<=settings.ice_block_health

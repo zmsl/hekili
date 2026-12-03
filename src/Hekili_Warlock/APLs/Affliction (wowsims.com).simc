@@ -26,7 +26,7 @@
 # Omitted: cooldowns #1: item 249469
 # Omitted: cooldowns #2: item 250937
 
-actions.precombat=headmasters_charge,use_off_gcd=1
+actions.precombat=headmasters_charge,use_off_gcd=1,if=!buff.headmasters_charge.up
 actions.precombat+=/shadow_bolt
 actions=death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
