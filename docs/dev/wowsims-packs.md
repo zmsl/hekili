@@ -455,8 +455,8 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   Incinerate Immolate shows only inside the filler's cast of falling off, as wowsims's own line uses Incinerate's; with
   Incinerate the lines are wowsims's.
 - Paladin Protection, Stoneform under Divine Shield (owner 2026-11-24, L1808): rule 13's low-health Stoneform must not
-  show while Divine Shield is up, the term the Lay on Hands line has: `guard = { stoneform =
-  "!action.divine_shield.known|!buff.divine_shield.up" }`. wowsims never casts Divine Shield, so no replay or loop
+  show while Divine Shield is up, the term the Lay on Hands line has: `guard = { stoneform = "!buff.divine_shield.up" }`
+  (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop
   number moves, and the gate's races cannot use Stoneform. Under the shield the engine forecasts its fall and queues
   the line for then (Lay on Hands the same), unit-tested in defensive_lines_spec. Not checked in game.
 

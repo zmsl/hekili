@@ -40,7 +40,8 @@ return {
         },
     },
     -- (X4, Protection's owner ruling 2026-11-24) rule 13's low-health Stoneform waits while Divine Shield is up
-    guard = { stoneform = "!action.divine_shield.known|!buff.divine_shield.up" },
+    -- (L2164) and under Divine Protection before 34: the one shared aura, as Lay on Hands
+    guard = { stoneform = "!buff.divine_shield.up" },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },
         divine_protection_health = {

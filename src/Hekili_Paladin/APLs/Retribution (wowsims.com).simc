@@ -32,7 +32,7 @@ actions.precombat+=/call_action_list,name=cast_assigned_judgement
 actions=divine_shield,if=health.known&health.pct<=settings.divine_shield_health
 actions+=/divine_protection,if=health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known
 actions+=/lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&!buff.divine_shield.up
-actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health&(!action.divine_shield.known|!buff.divine_shield.up)
+actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health&!buff.divine_shield.up
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/close_window,name=move1,if=window.move1.up&!window.move1.done&!(window.before_first_swing.up)

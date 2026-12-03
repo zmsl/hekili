@@ -35,9 +35,10 @@ return {
     -- (SET-D2) with no assigned judgement wowsims casts the selected seal once at -1.5 s; its list is the fight's
     -- too, so rule 1's pre-pull guard is not on it: this guard keeps the pre-pull call from recasting over a seal
     -- stoneform (X4, Protection's owner ruling 2026-11-24): rule 13's low-health Stoneform waits while Divine Shield is up
+    -- (L2164) and under Divine Protection before 34: the one shared aura, as Lay on Hands
     guard = {
         ["precombat #4"] = { expect = "groupReference", cond = "!seal_up" },
-        stoneform = "!action.divine_shield.known|!buff.divine_shield.up",
+        stoneform = "!buff.divine_shield.up",
     },
     -- by role (docs/dev/wowsims-packs.md): Hammer of Wrath's execute window 1, the seal and Consecration kept up 2
     focus = { hammer_of_wrath = 1, seal_of_righteousness = 2, consecration = 2 },

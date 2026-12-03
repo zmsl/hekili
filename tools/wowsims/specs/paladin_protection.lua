@@ -111,7 +111,8 @@ return {
     },
     -- guard (owner ruling 2026-11-24, L1808): rule 13's low-health Stoneform waits while Divine Shield is up, the term
     -- the Lay on Hands line has (a wasted GCD and 3 min cooldown under the shield; wowsims never casts Divine Shield)
-    guard = { stoneform = "!action.divine_shield.known|!buff.divine_shield.up" },
+    -- (L2164) and under Divine Protection before 34: the one shared aura, as Lay on Hands
+    guard = { stoneform = "!buff.divine_shield.up" },
     -- player-facing lines of the in-game description (L1839 (a): as Protection Warrior's and Guardian's)
     notes = {
         "Divine Shield, Lay on Hands, Stoneform and Healthstone wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",

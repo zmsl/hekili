@@ -267,6 +267,48 @@ local LINES = {
         race = "Dwarf",
         shield = 642, -- as Protection's: it waits while Divine Shield is up
     },
+    -- L2164: before level 34 every Paladin pack's Stoneform also waits under Divine Protection (the shared shield
+    -- aura), as Lay on Hands does
+    {
+        require("Forever.helpers.paladin_world").Protection,
+        "Protection (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+        aura = 498,
+        label = ", Paladin, under Divine Protection",
+    },
+    {
+        require("Forever.helpers.paladin_world").Retribution,
+        "Retribution (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+        aura = 498,
+        label = ", under Divine Protection",
+    },
+    {
+        require("Forever.helpers.paladin_world").HolyShock,
+        "Holy Shock (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+        aura = 498,
+        label = ", under Divine Protection",
+    },
+    {
+        require("Forever.helpers.paladin_world").RetributionSoF,
+        "Retribution Seal of Fury (wowsims.com)",
+        "stoneform",
+        "stoneform_health",
+        spell = 20594,
+        race = "Dwarf",
+        aura = 498,
+        label = ", under Divine Protection",
+    },
     { -- owner: "Desperate Prayer is exclusive to dwarf priests"
         require("Forever.helpers.priest_world").Shadow,
         "Shadow (wowsims.com)",
