@@ -217,7 +217,7 @@ local MEDITATION = { 0.17, 0.33, 0.5 }
 -- second for every class, wowsims mana.go:75-76). Shadow (testing.build.json, priest_shadow.log): 2.706 a 0.1 s tick
 -- pre-pull while casting at a4bb3482df (2.688 at ab0f00e4fc), so mp5 27.06; Dark Inspiration's "Spirit *= 1.15:
 -- +28.000" puts Spirit at 186.67 without it, so S = 6.25 + 186.67/8 = 29.58 and the spirit part's other half 14.79
--- (the log's 2.863 a tick from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
+-- (the log's 2.881 a tick from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
 -- UNMEASURED in game.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
 -- Dark Inspiration (aura 1326168, wowsims spells_auto_gen.go: Spirit +15%, 10 s; on Mind Blast and a full Mind Flay,

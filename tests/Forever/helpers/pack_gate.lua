@@ -271,7 +271,7 @@ M.FLICKER = {
     -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): a late off-hand row credited to the next swing nets the lift its
     -- previous swing holds: loOver 309 -> 252 (the reading). Up, traced (controller's call: revert this commit to keep
     -- 0.28 / 337): flicker 0.272 -> 0.315, ONE flip more (6 -> 7: fight 2 tick 158 heroic_strike > berserker_rage >
-    -- heroic_strike, no fact, ~28 s after that fight's presses re-timed at t 3.6); heldReady 337 -> 356 (+5 in
+    -- heroic_strike, no fact, about 31 s after that fight's presses re-timed at t 3.6); heldReady 337 -> 356 (+5 in
     -- same-press segments: the honest floor holds a rage.lo>=c line a tick longer; +14 in re-timed fights)
     ["Fury L60"] = {
         loOver = 252,
@@ -1346,7 +1346,7 @@ M.FLICKER = {
     -- re-timing the fights at the same cost crossing) are dropped. Moved: agreement .893 -> .971
     -- (default) / .964 (shipped, bands), never-react .037 -> .005, dps A/B .966 -> .990, flame_shock -> stormstrike 1909 ->
     -- 453 ticks, flame_shock uptime .44 -> .65, waits 2.48 -> 0.95 a minute (oracle 0.00); at cost lo-truth p90 6.8 -> 115.4
-    -- (default only): a metric artifact (world-1 review), not a lo-over-truth break. The field is the median / p90 of
+    -- (default only): a metric artifact (world-1 review), not a lo-over-truth break. The field is the signed median / p90 of
     -- |lo - truth| against the truth after the press; every gap over 50 (631 -> 637 polls, seeds 1-20 trace) is a press
     -- tick within the pressed spell's cost, unpressed polls over the truth 0, loOver 0 in every fight
     ["Enhancement"] = {
