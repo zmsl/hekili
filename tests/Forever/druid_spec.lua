@@ -612,7 +612,7 @@ describe("Forever Druid", function()
             e.energy.current = 25
             ld.run(w.abilities.ferocious_bite.now, e)
             assert.are.same({ { 40, "energy" }, { 10, "rage" } }, e.gained)
-            assert.are.same({ { 25, "energy" } }, e.spent)
+            assert.are.same({ { 25, "energy" }, { 0, "combo_points" } }, e.spent) -- the env's 0 points: the spend fact's
             assert.are.same({ "enrage" }, e.applied)
         end)
 
@@ -624,7 +624,8 @@ describe("Forever Druid", function()
                 e.energy.current = 25
                 ld.run(w.abilities.ferocious_bite.now, e)
                 ld.run(w.abilities.ferocious_bite.handler, e)
-                assert.are.same({ { 0, "combo_points" } }, e.spent) -- no energy beyond the declared 35
+                -- no energy beyond the declared 35; the points from `now` (the spend fact) and `handler`
+                assert.are.same({ { 0, "combo_points" }, { 0, "combo_points" } }, e.spent)
             end
         )
 
@@ -840,13 +841,15 @@ describe("Forever Druid", function()
         )
 
         -- the builders' point is the point fact's prediction (L1832: the plain read after the cast proves landed or
-        -- avoided); no `now` spends points (a finisher's spend is read; a missed one keeps them, wowsims rip.go:29-33)
-        it("writes a builder's one combo point from its `now`, and spends none from any", function()
+        -- avoided); the refunded finishers' `now` spends all the points, as their `handler` does: the spend fact (a read
+        -- showing them fallen proves the landing; a missed one keeps them, wowsims rip.go:29-33)
+        it("writes a builder's one combo point from its `now`, and spends them from the finishers' only", function()
             local e = ld.env(w)
             e.talent = rank(1)
-            local builders = {}
+            e.combo_points.current = 3
+            local builders, finishers = {}, {}
             for _, k in ipairs(NOW) do
-                e.gained = {}
+                e.gained, e.spent = {}, {}
                 ld.run(w.abilities[k].now, e)
                 for _, v in ipairs(e.gained) do
                     if v[2] == "combo_points" then
@@ -854,12 +857,17 @@ describe("Forever Druid", function()
                         builders[#builders + 1] = k
                     end
                 end
+                for _, v in ipairs(e.spent) do
+                    if v[2] == "combo_points" then
+                        assert.is_true(v[1] == 3 and w.abilities[k].refundOnAvoid == true, k)
+                        finishers[#finishers + 1] = k
+                    end
+                end
             end
             table.sort(builders)
+            table.sort(finishers)
             assert.are.same({ "claw", "pounce", "rake", "ravage", "shred" }, builders)
-            for _, v in ipairs(e.spent) do
-                assert.are_not.equal("combo_points", v[2])
-            end
+            assert.are.same({ "ferocious_bite", "rip" }, finishers)
         end)
     end)
 
@@ -1772,6 +1780,33 @@ describe("Forever Druid in VirtualState's now context", function()
         near(1 + 65 + 28 + 1, power(3, 3.2))
     end)
 
+    -- FERAL-SPEND: the same Bite with 3 points read plain before it (the spend fact opens) and its own dodge row: the
+    -- points kept, the row is held through PT_AVOID (no refund yet), then undone with the share and the extra energy
+    it("holds a dodged Bite's refund while its points are unread, then gives back the same share and extra", function()
+        I.Sources.Direct(VS.Obs.CombatStart, 1.5)
+        I.SetTalentRank(I.talents.bySpell[17056], 5)
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        cast(768, 2)
+        ctl.power[4], ctl.powerMax[4], ctl.comboPoints.target = 3, 5, 3
+        ctl.now = 2.5
+        ctl.Tick(2.5)
+        VS.Drain(2.5) -- an in-combat plain read of 3 points before the cast's frame
+        assert.are.equal(3, VS.Power(4, 2.5).est)
+        ctl.now = 3
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 22568)
+        ctl.now = 3.004
+        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+        ctl.Tick(3.1)
+        VS.Drain(3.1)
+        near(1, power(3, 3.1)) -- inside the hold: nothing back yet
+        assert.are.equal(0, I.avoidsRun)
+        ctl.now = 3.4
+        ctl.Tick(3.4)
+        VS.Drain(3.4)
+        assert.are.equal(1, I.avoidsRun)
+        near(1 + 65 + 28 + 3, power(3, 3.4)) -- the 28 share, the 65 extra, 3 regen by 3.4 (the case above: 1 by 3.2)
+    end)
+
     -- re-pin e4ef929e54 (poised.go, EV-0035): an avoided cast spends Poised too; the refund is 80% of what it paid
     it("keeps Poised spent and refunds 80% of the discounted cost when the Claw it priced is dodged", function()
         local j = I.auras.bySpell[1328827]
@@ -2331,6 +2366,111 @@ describe("Forever Druid Rake after an avoided recast (hotfix 0.8.6)", function()
         S.reset("Primary", true)
         assert.is_false(S.debuff.rake.up)
         assert.are.same({}, H.errors)
+    end)
+end)
+
+-- FERAL-SPEND (L2125): Rip and Ferocious Bite declare their points' spend in `now`, so the spend fact (Families/Now.lua,
+-- RP-ROG part 2) decides them: a plain read showing the points fallen proves the landing (wowsims rip.go:29-33 and
+-- ferocious_bite.go: only a landed finisher spends them), so a dodge row in the cast's frame is another's and refunds
+-- nothing; points kept and a row: the row's verdict stands, undone once after the fact's hold (PT_AVOID).
+describe("Forever Druid finishers' spend fact (FERAL-SPEND)", function()
+    local headless = require("Game.harness.headless")
+    local dlw = require("Forever.helpers.druid_loop_world")
+    local POINTS, ENERGY = 4, 3
+    local H, VS, I, t
+
+    before_each(function()
+        local C = dlw.Feral
+        H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.power[ENERGY] = true, 60, 100
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = 3, 3
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now + 1
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t)) -- an in-combat plain read of 3 points before the cast: the fact opens
+        assert.are.equal(3, VS.Power(POINTS, t).est)
+    end)
+
+    -- The finisher `id`'s known rank at t + 1, the target's row `act` (nil: none) in its frame and the points `after`
+    -- from its success on; one cycle inside the hold, one past it. Returns the avoids run inside and after the hold.
+    local function finisher(id, act, after)
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(id))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        local inside = I.avoidsRun
+        assert.is_true(headless.cycle(H, t + 0.5))
+        assert.are.same({}, H.errors)
+        return inside, I.avoidsRun
+    end
+
+    for _, f in ipairs({ { "rip", 1079 }, { "ferocious_bite", 1328618 } }) do
+        local key, id = f[1], f[2]
+        it(key .. ": a dodge row in its frame and the points fallen: landed, the row refunds nothing", function()
+            assert.are.same({ 0, 0 }, { finisher(id, "DODGE", 0) })
+        end)
+        it(key .. ": a dodge row and the points kept: held through the hold, then undone once", function()
+            assert.are.same({ 0, 1 }, { finisher(id, "DODGE", 3) })
+        end)
+        it(key .. ": no row and the points kept: silent, the cast stays landed", function()
+            assert.are.same({ 0, 0 }, { finisher(id, nil, 3) })
+        end)
+        -- (FERAL-SPEND review M3) the captures' late Bite: the points fall 0.134 s after the success, inside the hold
+        it(key .. ": a dodge row, the points kept at the first read and fallen at the next: landed", function()
+            t = t + 1
+            H.ctl.now = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(id))
+            H.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+            assert.is_true(headless.cycle(H, t + 0.05)) -- 3 points still
+            H.ctl.power[POINTS], H.ctl.comboPoints.target = 0, 0
+            H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+            assert.is_true(headless.cycle(H, t + 0.15))
+            assert.is_true(headless.cycle(H, t + 0.5))
+            assert.are.same({}, H.errors)
+            assert.are.equal(0, I.avoidsRun)
+        end)
+    end
+
+    -- SPEND-HI (L2127, owner belief-range-is-a-range): energy secret in combat as live, so only the belief's range
+    -- holds it. Rip (30) at 100: a dodge with the points kept is refunded 24 at its success, so at +0.1 s the truth is
+    -- 70 + 24 + 1 regen = 95; the hold must keep it under hi, never under lo. Landed (points fallen), hi is as with no
+    -- row at all.
+    local SECRET = require("Game.State.helpers.fake_api").SECRET
+    local function ripHeld(act, after)
+        H.ctl.power[ENERGY] = SECRET
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(1079))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        return VS.Power(ENERGY, t + 0.1)
+    end
+    it("rip dodged, points kept: during the hold hi holds the refunded truth, lo stays under it", function()
+        local p = ripHeld("DODGE", 3)
+        assert.are.equal(0, I.avoidsRun)
+        assert.is_true(
+            p.hi >= 95 - 1e-6 and p.lo <= 95,
+            ("lo %.2f est %.2f hi %.2f, truth 95"):format(p.lo, p.est, p.hi)
+        )
+        assert.is_true(math.abs(p.est - 71) < 0.2, ("est %.2f: no refund yet"):format(p.est))
+    end)
+    it("rip dodged in its frame but its points fallen: landed, hi as with no row (no lift left)", function()
+        local p = ripHeld("DODGE", 0)
+        assert.is_true(p.hi < 72 and p.lo <= 71, ("lo %.2f hi %.2f, truth 71"):format(p.lo, p.hi))
     end)
 end)
 

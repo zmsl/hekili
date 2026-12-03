@@ -955,6 +955,65 @@ describe("Forever Rogue combo points on the current target (L90)", function()
     end)
 end)
 
+-- SPEND-HI (L2127, owner belief-range-is-a-range): Eviscerate declares its points' spend in `now` (the spend fact,
+-- Families/Now.lua, RP-ROG part 2). Energy secret in combat as live: a dodge with the points kept is refunded 80% of
+-- its cost at its success, so while the fact holds the row the truth must stay inside the belief's range: hi holds the
+-- refund, lo does not pass it; landed (points fallen), no lift is left.
+describe("Forever Rogue finisher held by the spend fact (SPEND-HI)", function()
+    local POINTS, ENERGY = 4, 3
+    local SECRET = require("Game.State.helpers.fake_api").SECRET
+    local H, VS, I, t
+
+    before_each(function()
+        local C = require("Forever.helpers.rogue_world").Combat
+        H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.power[ENERGY] = true, 60, 100
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = 3, 3
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now + 1
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t)) -- plain reads before the cast: energy 100, 3 points
+        H.ctl.power[ENERGY] = SECRET
+    end)
+
+    local function eviscerate(act, after)
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(2098))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        local r = VS.Power(ENERGY, t + 0.1) -- a shared record: copied before the next cycle
+        local p, inside = { lo = r.lo, est = r.est, hi = r.hi }, I.avoidsRun
+        assert.is_true(headless.cycle(H, t + 0.5))
+        assert.are.same({}, H.errors)
+        return p, inside, I.avoidsRun
+    end
+
+    -- Eviscerate (20 of 100, 10 a second): avoided, the truth at +0.1 s is 80 + 16 + 1 = 97; landed, 81
+    it("dodged with its points kept: during the hold hi holds the refunded truth, lo and est do not take it", function()
+        local p, inside, after = eviscerate("DODGE", 3)
+        assert.are.same({ 0, 1 }, { inside, after })
+        assert.is_true(
+            p.hi >= 97 - 1e-6 and p.lo <= 97,
+            ("lo %.2f est %.2f hi %.2f, truth 97"):format(p.lo, p.est, p.hi)
+        )
+        assert.is_true(math.abs(p.est - 81) < 0.2, ("est %.2f: no refund yet"):format(p.est))
+    end)
+    it("dodged in its frame with its points fallen: landed, hi as with no row (no lift left)", function()
+        local p, inside, after = eviscerate("DODGE", 0)
+        assert.are.same({ 0, 0 }, { inside, after })
+        assert.is_true(p.hi < 81.2 and p.lo <= 81, ("lo %.2f hi %.2f, truth 81 (no row: 81.10)"):format(p.lo, p.hi))
+    end)
+end)
+
 -- Audit item 1: an Assassination Rogue whose energy rate never came plain (a /reload or a build in combat): the forecast
 -- window must stay finite (the client raises on x/0, stock Lua gives inf). L576 bug 1: its rate is the pack's declared
 -- 10 a second (wowsims energy.go:48-49) from the build, not 0.

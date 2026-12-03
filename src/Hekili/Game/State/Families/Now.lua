@@ -159,9 +159,10 @@ local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- its rung lifts (nowLE/LL/LH, Resources.lua owe) and its spend serial (nowSp) at the cast. gainE/L/H what its `now`
 -- gained that slot (L1832: a finisher's Relentless Strikes energy, which only a landing gives), gainPin the slot's pin
 -- time after the `now`; 0 otherwise. castE/L/Sp/Pin the slot after its spend. pt* its point fact and held/hC/hT its
--- held avoid row (above). Each field keeps its own lifetime: a cast resets only some, each is written where its file
--- scalar was before lane 10. Every field is seeded here, so no key is added at runtime; no scope resets it (none was
--- ever reset at a build).
+-- held avoid row (above); lift* the ceiling that row lifts (lift, below: its slot, 0 none, what hi took, and the
+-- slot's top fact, pin and band stamps then). Each field keeps its own lifetime: a cast resets only some, each is
+-- written where its file scalar was before lane 10. Every field is seeded here, so no key is added at runtime; no
+-- scope resets it (none was ever reset at a build).
 local C = {
     a = 0,
     t = -1,
@@ -202,6 +203,11 @@ local C = {
     held = false,
     hC = 0,
     hT = 0,
+    liftR = 0,
+    liftX = 0,
+    liftTop = 0,
+    liftPin = 0,
+    liftBand = 0,
 }
 -- (L1832, owner 2026-11-25 "guard every refund") By cost slot: the success time of the latest cast whose avoid would
 -- refund it, while that refund is unsettled (-1 none), and the window end of an earlier such cast a newer one replaced
@@ -1339,9 +1345,52 @@ local function undo(a, castT, c, rowT, t, late)
     end
 end
 
+-- (SPEND-HI, L2127, owner belief-range-is-a-range) While the point fact holds the latest cast's own avoid row, its
+-- outcome is unknown: hi carries what that avoid's undo would give the cost's slot (the share, plus the `now`'s take
+-- with refundNowOnAvoid, less the `now`'s gain the undo takes back), est and lo nothing (no fact yet). lift() at the
+-- hold, drop() before every exit of it, so each decision then runs on the slot as before. hi only, through the
+-- bounded writer: "shift" adds to hi alone, "unrefund" takes it off and keeps hi at est or above. Allocates nothing.
+-- shortcut: a full resist or immunity (UNLANDED) lifts nothing (its undo refunds nothing); the cast -> row window
+-- with no row yet keeps every refundable cast's old ceiling gap (the server refunds at the success); upgrade if the
+-- hi-under rows trace there
+local function lift()
+    local a = C.a
+    local r = a > 0 and A.slot[a] or 0
+    if r == 0 or C.hC == UNLANDED then
+        return
+    end
+    local g = A.refund[a] > 0 and not A.onAvoid[a] and C.gainH or 0
+    local x = C.paid * A.refund[a] + C.nowH - g
+    if x <= 0 then
+        return
+    end
+    local R = I.res
+    local h = R.hi0[r]
+    I.ResourceApply(r, "shift", nil, nil, x)
+    C.liftR, C.liftX, C.liftTop, C.liftPin, C.liftBand = r, R.hi0[r] - h, R.topT[r], R.pinT[r], R.bandAt[r]
+end
+-- The lift comes off only while no fact has set the slot's top since (a short answer or a pin: R.topT; a pin: R.pinT;
+-- a live band: R.bandAt) and hi is under the slot's max: that fact's top is a true bound on the pool, and a top at the
+-- max may hold less of the lift than it took (regen clamped), so taking it off either could pass under the truth; it
+-- stands (wide at most) until the next answer.
+-- shortcut: a top that reached the max and then fell by a spend inside the hold (a ticketless cast's: an own cast ends
+-- the hold first) still has the whole lift taken off; upgrade if a hi-under row traces there
+local function drop()
+    local r = C.liftR
+    if r == 0 then
+        return
+    end
+    C.liftR = 0
+    local R = I.res
+    if R.topT[r] == C.liftTop and R.pinT[r] == C.liftPin and R.bandAt[r] == C.liftBand and R.hi0[r] < R.max[r] then
+        I.ResourceApply(r, "unrefund", nil, nil, -C.liftX)
+    end
+end
+
 pointSilent = function(t)
     local a = C.ptA
     C.ptA = 0
+    drop()
     if C.held then
         C.held = false
         if a == C.a and C.ptT == C.t then
@@ -1382,6 +1431,7 @@ I.On(Obs.Avoided, function(o, t)
     elseif C.ptA == o.a and C.ptT == o.b then -- (L1832) the point fact decides: held until the settle, or another's
         if C.ptGo == 0 and not C.held then
             C.held, C.hC, C.hT = true, o.c, o.t
+            lift()
         elseif C.ptGo == 1 then -- decided landed before this row (live: the point in the success's frame, rows ~0.47 s on)
             reopen(t)
         end
@@ -1406,6 +1456,7 @@ local function decide(t, final)
     elseif I.curSwapN ~= C.ptSwap or C.ptVT == -2 then
         return pointSilent(t)
     elseif moved() then
+        drop()
         if C.held then
             reopen(t)
         end
@@ -1415,6 +1466,7 @@ local function decide(t, final)
     elseif C.ptDir > 0 and C.ptV == C.ptV0 and C.ptVT - C.ptT >= PT_AVOID - 1e-6 then
         local a, held = C.ptA, C.held
         C.ptA, C.held = 0, false
+        drop()
         if a == C.a and C.ptT == C.t then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
             undo(a, C.ptT, held and C.hC or MISS, held and C.hT or C.ptVT, t, true)
         end
@@ -1439,10 +1491,13 @@ I.On(Obs.Read, function(o, t)
     end
 end)
 -- A death since the cast: its points went with the target (wowsims core/energy.go:233-243), so only a rise read before
--- it still proves the landing (the drain's poll 1 read folds before poll 4's TargetGone).
+-- it still proves a gain's landing (the drain's poll 1 read folds before poll 4's TargetGone). A spend's fall cannot
+-- tell: a dead target reads 0 in poll 1 too, so an avoided spend whose target dies inside the hold reads as landed and
+-- its refund is lost (L2127: est and hi under the truth, lo on the safe side).
 I.On(Obs.TargetGone, function(_, t)
     if C.ptA ~= 0 and C.ptGo == 0 then
         if moved() then
+            drop()
             C.ptGo, C.held = 1, false
             settled(C.ptA, C.ptT)
         else
@@ -1470,6 +1525,7 @@ function I.VerdictRefund(j, ser, t)
     forget(a, castT)
     settled(a, castT)
     if C.a == a and C.t == castT then
+        drop() -- (SPEND-HI) a held row's lift: this refund books the share; what is left is lifted again below
         -- its `now`'s gain goes back out too (the undo's rule); a strike gives it back no more (est low, the safe side;
         -- shortcut: upgrade if a struck verdict on a gaining finisher shows in a trace)
         if C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
@@ -1482,6 +1538,9 @@ function I.VerdictRefund(j, ser, t)
         C.paid, C.n = 0, 0
         if C.nowH == 0 then
             C.a = 0
+        end
+        if C.held and C.a ~= 0 then
+            lift()
         end
     end
     -- shortcut: a target immune to this debuff only (the cast landed, its record never lights) reads as a miss and is

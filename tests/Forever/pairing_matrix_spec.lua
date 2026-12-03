@@ -17,7 +17,7 @@
 -- MATRIX_CAPTURE=<file> and the spec appends every row's actual columns there.
 local fw = require("Forever.helpers.finisher_world")
 
-local PT_AVOID = 0.3 -- finisher_miss_spec's: a missed builder's information time is the point that never came (L1832)
+local PT_AVOID = 0.3 -- finisher_miss_spec's: a missed builder's (L1832) or held Rip's (FERAL-SPEND) information time
 local TIE = -0.471 -- finisher_miss_spec's: a swing whose row lands 3 ms after the success (its core band)
 
 -- One case as finisher_miss_spec's run() runs it; returns the row's columns.
@@ -27,7 +27,7 @@ local function outcome(knobs)
         c[k] = v
     end
     c.rows = true
-    if c.bleed == "rake" and c.act ~= "WOUND" and not c.pointFact then
+    if (c.bleed == "rake" or c.row) and c.act ~= "WOUND" and not c.pointFact then -- a held Rip row too (FERAL-SPEND)
         c.pointFact = PT_AVOID
         c.info = c.info or math.max(PT_AVOID, c.row or 0)
     end
@@ -63,7 +63,7 @@ local MATRIX = {
         "1 Rip MISS own row +4 ms",
         { act = "MISS", bleed = "rip", row = 0.004 },
         "SPELL_MISSED MISS +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -72,7 +72,7 @@ local MATRIX = {
         "2 Rip MISS row -15 ms (fix A)",
         { act = "MISS", bleed = "rip", row = -0.015 },
         "SPELL_MISSED MISS +0.000",
-        "+0.000",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -81,7 +81,7 @@ local MATRIX = {
         "3 Rip MISS swing frame, secret",
         { act = "MISS", bleed = "rip", row = 0.004, swingAt = TIE },
         "SPELL_MISSED MISS +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -90,7 +90,7 @@ local MATRIX = {
         "3 Rip MISS swing frame, secret, viewer",
         { act = "MISS", bleed = "rip", row = 0.004, swingAt = TIE, viewer = "proven", windowW = true },
         "SPELL_MISSED MISS +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -99,7 +99,7 @@ local MATRIX = {
         "3 Rip MISS swing frame, plain",
         { act = "MISS", bleed = "rip", plain = true, row = 0.004, swingAt = TIE },
         "SPELL_MISSED MISS +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -108,7 +108,7 @@ local MATRIX = {
         "3b Rip MISS swing -16 ms (SAME_FRAME)",
         { act = "MISS", bleed = "rip", row = 0.004, swingAt = -0.016 },
         "SPELL_MISSED MISS +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -126,7 +126,7 @@ local MATRIX = {
         "1 Rip DODGE own row +4 ms",
         { act = "DODGE", bleed = "rip", row = 0.004 },
         "SPELL_MISSED DODGE +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -135,7 +135,7 @@ local MATRIX = {
         "2 Rip DODGE row -15 ms (fix A)",
         { act = "DODGE", bleed = "rip", row = -0.015 },
         "SPELL_MISSED DODGE +0.000",
-        "+0.000",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -144,7 +144,7 @@ local MATRIX = {
         "3 Rip DODGE swing frame, secret",
         { act = "DODGE", bleed = "rip", row = 0.004, swingAt = TIE },
         "SPELL_MISSED DODGE +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -153,7 +153,7 @@ local MATRIX = {
         "3 Rip DODGE swing frame, secret, viewer",
         { act = "DODGE", bleed = "rip", row = 0.004, swingAt = TIE, viewer = "proven", windowW = true },
         "SPELL_MISSED DODGE +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -162,7 +162,7 @@ local MATRIX = {
         "3 Rip DODGE swing frame, plain",
         { act = "DODGE", bleed = "rip", plain = true, row = 0.004, swingAt = TIE },
         "SPELL_MISSED DODGE +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -171,7 +171,7 @@ local MATRIX = {
         "3b Rip DODGE swing -16 ms (SAME_FRAME)",
         { act = "DODGE", bleed = "rip", row = 0.004, swingAt = -0.016 },
         "SPELL_MISSED DODGE +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -189,7 +189,7 @@ local MATRIX = {
         "1 Rip PARRY own row +4 ms",
         { act = "PARRY", bleed = "rip", row = 0.004 },
         "SPELL_MISSED PARRY +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -198,7 +198,7 @@ local MATRIX = {
         "2 Rip PARRY row -15 ms (fix A)",
         { act = "PARRY", bleed = "rip", row = -0.015 },
         "SPELL_MISSED PARRY +0.000",
-        "+0.000",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -207,7 +207,7 @@ local MATRIX = {
         "3 Rip PARRY swing frame, secret",
         { act = "PARRY", bleed = "rip", row = 0.004, swingAt = TIE },
         "SPELL_MISSED PARRY +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -216,7 +216,7 @@ local MATRIX = {
         "3 Rip PARRY swing frame, secret, viewer",
         { act = "PARRY", bleed = "rip", row = 0.004, swingAt = TIE, viewer = "proven", windowW = true },
         "SPELL_MISSED PARRY +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -225,7 +225,7 @@ local MATRIX = {
         "3 Rip PARRY swing frame, plain",
         { act = "PARRY", bleed = "rip", plain = true, row = 0.004, swingAt = TIE },
         "SPELL_MISSED PARRY +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -234,7 +234,7 @@ local MATRIX = {
         "3b Rip PARRY swing -16 ms (SAME_FRAME)",
         { act = "PARRY", bleed = "rip", row = 0.004, swingAt = -0.016 },
         "SPELL_MISSED PARRY +0.000",
-        "+0.004",
+        "+0.367",
         1,
         "pass",
         "0.150 -",
@@ -602,12 +602,12 @@ local MATRIX = {
         "- -",
     },
     {
-        "M own ms, secret (PINNED)",
+        "M own ms, secret (spend fact)",
         { act = "WOUND", odd = { act = "MISS", lag = 0 }, pointsAt = { 1.5, 5 }, swingAt = 0.011 },
         "SPELL_MISSED MISS +0.000",
-        "+0.011",
-        1,
-        "+0.050 the belief holds rip down, the truth the other",
+        "-",
+        0,
+        "pass",
         "- -",
     },
     {
@@ -621,18 +621,18 @@ local MATRIX = {
             viewer = "proven",
         },
         "SPELL_MISSED MISS +0.000",
-        "+0.011",
-        1,
+        "-",
+        0,
         "pass",
         "- -",
     },
     {
-        "M tick, secret (PINNED)",
+        "M tick, secret (spend fact)",
         { act = "WOUND", odd = { act = "MISS", lag = 0.474 }, pointsAt = { 1.5, 5 }, swingAt = TIE, tickAt = 0.002 },
         "SPELL_MISSED MISS +0.000",
-        "+0.003",
-        1,
-        "+0.050 the belief holds rip down, the truth the other",
+        "-",
+        0,
+        "pass",
         "- -",
     },
     {
@@ -647,8 +647,8 @@ local MATRIX = {
             viewer = "proven",
         },
         "SPELL_MISSED MISS +0.000",
-        "+0.003",
-        1,
+        "-",
+        0,
         "pass",
         "- -",
     },
@@ -827,9 +827,9 @@ local RULE_PIN = {
     ["M core band, secret"] = "+0.003 MISS cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1; +1.003 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_row; +2.000 WOUND secret_wound_landed>secret_row; +2.003 WOUND secret_wound_landed>secret_row",
     ["M core band, plain"] = "+0.003 MISS cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1; +1.003 WOUND swing_score>credit_swing>=swing1; +1.500 WOUND foreign; +2.000 WOUND swing_score>credit_swing>=swing1; +2.003 WOUND foreign",
     ["M own ms, plain"] = "-0.515 WOUND swing_score>credit_swing>=swing1; +0.011 MISS cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1; +1.485 WOUND swing_score>credit_swing>=swing1; +1.500 WOUND foreign; +2.000 WOUND foreign; +2.485 WOUND swing_score>credit_swing>=swing1",
-    ["M own ms, secret (PINNED)"] = "-0.515 WOUND secret_wound_landed>secret_row; +0.011 MISS cast_narrow>swing_wins_tie>tie_refused>pay_cast>=cast; +1.485 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_wound_landed>secret_row; +2.000 WOUND secret_row; +2.485 WOUND secret_wound_landed>secret_row",
+    ["M own ms, secret (spend fact)"] = "-0.515 WOUND secret_wound_landed>secret_row; +0.011 MISS cast_narrow>swing_wins_tie>tie_refused>pay_cast>=cast; +1.485 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_wound_landed>secret_row; +2.000 WOUND secret_row; +2.485 WOUND secret_wound_landed>secret_row",
     ["M own ms, secret, viewer"] = "-0.515 WOUND secret_wound_landed>secret_row; +0.011 MISS cast_narrow>swing_wins_tie>tie_refused>pay_cast>=cast; +1.485 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_wound_landed>secret_row; +2.000 WOUND secret_row; +2.485 WOUND secret_wound_landed>secret_row",
-    ["M tick, secret (PINNED)"] = "+0.002 WOUND secret_wound_landed>secret_row; +0.003 MISS cast_narrow>swing_secret_first>pay_cast>=cast; +1.003 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_row; +2.000 WOUND secret_wound_landed>secret_row; +2.003 WOUND secret_wound_landed>secret_row",
+    ["M tick, secret (spend fact)"] = "+0.002 WOUND secret_wound_landed>secret_row; +0.003 MISS cast_narrow>swing_secret_first>pay_cast>=cast; +1.003 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_row; +2.000 WOUND secret_wound_landed>secret_row; +2.003 WOUND secret_wound_landed>secret_row",
     ["M tick, secret, viewer"] = "+0.002 WOUND secret_wound_landed>secret_row; +0.003 MISS cast_narrow>swing_secret_first>pay_cast>=cast; +1.003 WOUND secret_wound_landed>secret_row; +1.500 WOUND secret_row; +2.000 WOUND secret_wound_landed>secret_row; +2.003 WOUND secret_wound_landed>secret_row",
     ["M seed 2, plain, viewer"] = "-0.191 WOUND swing_score>credit_swing>=swing1; +0.511 DODGE cast_avoid_wide>swing_owes_row>credit_swing>=swing1; +1.500 WOUND swing_score>credit_swing>=swing1; +1.809 WOUND reroute>swing_replaces_credit>credit_swing>=swing1; +2.000 WOUND foreign; +2.809 WOUND swing_score>credit_swing>=swing1",
     ["P Rake lands, swing MISS core band"] = "+0.001 WOUND secret_wound_landed>secret_row; +0.030 MISS cast_narrow>swing_secret_first>pay_cast>=cast; +1.030 WOUND secret_wound_landed>secret_row; +2.030 WOUND secret_wound_landed>secret_row",
@@ -845,7 +845,7 @@ local function chains(knobs)
         c[k] = v
     end
     c.rows = true
-    if c.bleed == "rake" and c.act ~= "WOUND" and not c.pointFact then
+    if (c.bleed == "rake" or c.row) and c.act ~= "WOUND" and not c.pointFact then -- a held Rip row too (FERAL-SPEND)
         c.pointFact = PT_AVOID
         c.info = c.info or math.max(PT_AVOID, c.row or 0)
     end
