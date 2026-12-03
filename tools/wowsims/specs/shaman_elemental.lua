@@ -55,18 +55,23 @@ return {
     spec = "elemental",
     name = "Elemental",
     talentTree = "shaman",
-    -- Re-pin ab0f00e4fc (lane repin-ab0f-shaman): default.build.json (renamed from testing.build.json): new gear,
+    -- Re-pin ab0f00e4fc (lane repin-ab0f-shaman; the list below is that pin's, superseded by the siml line): default.build.json (renamed from testing.build.json): new gear,
     -- main-hand imbue 20750 (was 20749), an extra elixir 250335, distance 20, Eye of the Beast 13968 as the on-use
     -- trinket; the list's variables inlined (Fire Nova above Elemental Mastery; Chain Lightning only at mana.pct_lo >
     -- 40 without Elemental Mastery up, no multi-target branch; Earth Shock on Revelation at any target count).
     -- Elemental Focus also rolls once per Lightning Overload launch (sim/shaman/talents_elemental.go): the world does.
-    build = "ui/specs/shaman/elemental/builds/default.build.json",
+    -- Re-pin a4bb3482df (lane rp-sha): the build is defaults.siml (a .siml build, parsed by the pinned CLI), not a build
+    -- json: recast_totems group, Elemental Mastery / Blood Fury / Berserking / Chain Lightning on 2+ targets, Fire Nova
+    -- under the cooldowns, single-target Chain Lightning on Clearcasting, in-combat Water Shield hidden; Headmaster's Charge
+    -- 13937 worn, cast before the pull.
+    siml = "ui/specs/shaman/elemental/defaults.siml",
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
     map = {
         OtherActionResourcePotion = "major_mana_potion",
         ["item:272438"] = "use_items",
         ["item:13968"] = "use_items",
+        ["item:13937"] = "use_items",
     },
     -- by role (docs/dev/wowsims-packs.md): Flame Shock upkeep, Earth Shock on Revelation; Chain Lightning, Lightning
     -- Bolt and the AoE lines rotational; the totems none (the user, 2026-10-21)

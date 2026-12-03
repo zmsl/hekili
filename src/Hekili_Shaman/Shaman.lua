@@ -11,7 +11,8 @@
 -- Unmodelled: the totems' effects (their buffs are applied on the summon, as wowsims does), Flametongue and Windfury
 -- Weapon's procs, Windfury Totem's proc (a main-hand weapon strike, 10610, since hotfix push 114060: no
 -- Maelstrom Weapon stack, no swing reset; it grants its attack power on the attack, since the 2026-12-01 patch, which
--- nothing here models; it spends a Flurry charge, likewise unmodelled), Improved
+-- nothing here models; it spends no Flurry charge: only white swings and Windfury Weapon hits do, wowsims a4bb3482df
+-- talents_enhancement.go applyFlurry), Improved
 -- Lightning Shield (+5% a rank on the shield's damage: not a charge), Rage of the Farseer's +30% attack speed (the swing
 -- family observes the hasted durations; only the swing in flight when it is cast lags one swing).
 -- Also here: Improved Stormstrike (rank 2 applied by Stormstrike; rank 1's 50% roll is observed only) and its reset of
@@ -538,15 +539,16 @@ end
 local MINDFULNESS = { 0.17, 0.33, 0.5 }
 
 -- The five-second rule (C3): spirit and mp5 regen per second, the declared starting point the out-of-combat read and
--- the in-combat calibration replace, as wowsims's e4ef929e54 and ab0f00e4fc logs measure them at 60. The mp5 is the
+-- the in-combat calibration replace, as wowsims's a4bb3482df logs measure them at 60. The mp5 is the
 -- casting rate without Mana Spring Totem's buff (the casting tick before the totem stands), the spirit part the rate
--- outside the rule less the casting one, both with the totem: shaman_elemental 2.685 a tick before -2.0 s (26.85 a
--- second), 31.85 with the totem (Mindfulness 3/3's 50% share inside), 45.10 outside, so spirit 13.25 and mp5 26.85
--- (6295 mana at ab0f00e4fc; was 14.31 / 26.31, 5950 at e4ef929e54, 14.12 / 26.13 at e2842f0a78); shaman_enhancement 1.200 a tick before -3.0 s (12.0), 17.0 with the totem, 42.75
--- outside, so spirit 25.75 and mp5 12.0 (its gear lost the Five Thunders pieces; was 17.8 / 49.05 at e2842f0a78, 9.8 /
--- 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims mana.go:75-76), not
--- Classic's formula. The totem's own entry (below) adds its mp5 while the buff is up, as wowsims models it
--- (totems.go:105-109).
+-- outside the rule less the casting one, both with the totem: shaman_elemental 2.823 a tick before -2.0 s (28.23 a
+-- second), 33.23 with the totem (Mindfulness 3/3's 50% share inside), 47.85 outside, so spirit 14.62 and mp5 28.23
+-- (6145 mana at a4bb3482df; was 13.25 / 26.85, 6295 at ab0f00e4fc, 14.31 / 26.31, 5950 at e4ef929e54, 14.12 / 26.13 at
+-- e2842f0a78); shaman_enhancement 1.400 a tick before -3.0 s (14.0), 19.0 with the totem, 39.38 outside, so spirit
+-- 20.38 and mp5 14.0 (4690 mana: the new default gear and Dwarf; was 25.75 / 12.0, 6250 mana at ab0f00e4fc, 17.8 / 49.05 at
+-- e2842f0a78, 9.8 / 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims
+-- mana.go:75-76), not Classic's formula. The totem's own entry (below) adds its mp5 while the buff is up, as wowsims
+-- models it (totems.go:105-109).
 -- Improved Stormstrike (1238931, DB2 aura 134 = 50): +50% of Spirit regen while casting for 15 s.
 -- Mana Spring (DB2 aura 24, 4/6/8/10 every 2 s by rank, +5% a rank of Restorative Totems 16187): mp5 = value / 2.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
@@ -578,10 +580,10 @@ spec:RegisterResource(
     {
         fsr = {
             spirit = function()
-                return state.spec.elemental and 13.25 or 25.75
+                return state.spec.elemental and 14.62 or 20.38
             end,
             mp5 = function()
-                return state.spec.elemental and 26.85 or 12.0
+                return state.spec.elemental and 28.23 or 14.0
             end,
             -- Mindfulness's rank (the belief reads it after its talent walk), never the spec; + 8% with the Polished
             -- Driftwood Icon relic (its equip aura 1248756: aura 134 +8, wowsims item_totems.go:13-20)
@@ -643,9 +645,9 @@ spec:RegisterAuras({
     flametongue_weapon = { enchants = { 5, 4, 3, 523, 1665, 1666 }, duration = 3600, max_stack = 1 },
     windfury_weapon = { enchants = { 283, 284, 525, 1669 }, duration = 3600, max_stack = 1 },
     frostbrand_weapon = { enchants = { 2, 12, 524, 1667, 1668 }, duration = 3600, max_stack = 1 },
-    -- Flurry (16257, wowsims e4ef929e54: 15 s, 3 charges, set on any melee crit; every white swing spends one whatever
-    -- its outcome, and so does a Windfury Weapon or Windfury Totem strike, 0.5 s apart; Stormstrike and spells spend
-    -- none) and Elemental Devastation (30165: 10 s, +3/6/9% melee crit after a spell crit): registered for reads; crits
+    -- Flurry (16257, wowsims a4bb3482df applyFlurry: 15 s, 3 charges, set on any melee crit; every white swing spends one
+    -- whatever its outcome, and so does a Windfury Weapon hit, 0.5 s apart; a Windfury Totem hit, Stormstrike and spells
+    -- spend none) and Elemental Devastation (30165: 10 s, +3/6/9% melee crit after a spell crit): registered for reads; crits
     -- are unobservable live, so nothing here applies them.
     flurry = { id = 16257, copy = { 16256 }, duration = 15, max_stack = 3, reapplies = true }, -- 16256: the talent's CDM item
     elemental_devastation = { id = 30165, copy = { 30160 }, duration = 10, max_stack = 1, reapplies = true },
@@ -1375,13 +1377,13 @@ end)
 -- it, never this block (tests/Forever/shaman_spec.lua checks it matches).
 spec:RegisterPack(
     "Elemental (wowsims.com)",
-    20261201000,
-    [[Hekili:TEvyVTTnq0Fl9lzoygsYojnzbXfidBdTfRbdq9ZsMwIYI1sKcKujZad63(oszlrkj64ueeGaksEV74X7EpZOfrFpkmfjXrpTmy5hxSmyrqqquOCFfokScLSdTfgqrLW))ZcCjMkrfnRN9c7fbPu4LWkVuTX9fmuQcSn1Kc5xOrBMexrfojkm8Zp(ThF6E8r8IcZjPP4wJWIe3U6(M1YCCZ6dZ5NX44NX8M1P4muDHSz9J)ZF3SgMUzTjg1eFLRf(ICujI635AFv8Mk8pyVN(tVFiy0lNd(IJOIc4yKcJzkFtenRrPPm6Vad2H3l8Aw)hij6(jIPzF7lFhajxkRe377VLiZR3Oog(d26LaMqOJ2eKfeGVol5UR8GKkNLrkG8okrsyuHxfhdgVbjx9ces8yrobxKoNKT6dBQZY8mN1RUQ5RJm8xx5lKCmDRmpMLfJrCyGKjXLAu0J80Z60(xi00SA((rMHiCNgbPCuSOItOBhzNoQDhUq0mLvzeogm6cLnpJJXuCjblwTWL)3wIotm(upgRYXOczUqYO451cmKZYI3MKUAHcL2f92rzVqV4WhvjYhwjWsjeZcpdZJBh3bneuQzuhTkMAMFw87rycx0EblYzj7IjuipZRRKkSLi(wS0lbjuizAsj6hmES(cZvGPwufjXfShUlW04uCjJssI51tLWmT72aBNcUtssX93rMB(gRn)2k(bdubcbGvyhsMBzuz2SHfwxyuZWXLicv8WQGlTpfwvzZgwxDgqOwlMYEgPaWzDP6M9ibgCvjGt((XP7zFOD7Ezfa9DBvqB10)LI15mZfQRScKnfmwASQr)9gymxG57GK97mWj5qcnUGSnxsvORWZOi6txhCrh(JYEh8sBP04vbxzFn1hgZt2Nua1T6gkOozEj6FJTN7Q5zSKAXQLQyAIdsFTGJE3d2RZrARvQgGSK6OyxQ3D8J3WkKd7Jwg4EVnFnkeKIeWId0SlicPq)7eA1iHHpP)DdykAtbon63JcnUkvlEqYc017zaJct4qxiNGoo9RrTztDgjH46n42EIX3UNhrQQC(vdC(rNnjjRPpTjBvqD9zEogrgBcRnnSc2BotynPPDH4TAe)OJZ8acBxGCJgKBDaIjLTjctsORa6UZ881r4Rm63C4DlkFt3FUu)kWxe4mb1PfCcSDQjOXEyt2rS7ejmrEiWAeo3(LrmEwXSBwzh0YAFpSDXLV7vAEhC652y1Rc9o40HTDhDYafjlp9wvMoP0KokC1QAeXqeykmPZiJKRueDHAbhfFRrmFsLlDimSrV32XQwtYF2542Y3H97hTWw5Yf5ZY2GYv))aqu)f29MHP04(PPTg2f2Xan9tXSW0(jzNsgY(Hztas7d0Ms(XIv38zAtGYXNRnLEZRsT(kpE70kotsO(kpLl6WflQwMZ4rHFgVJuqGNM)xhE5TE5O)p]]
+    20261202001,
+    [[Hekili:9I13Vnkoq4)w6l9s0fr(rB32TQ8qpD3PUNUT6KyFgWaMGVayKTP5Iuf)TFJnPjgWMsxPDFPIA88nFEgMz(I9x7)nFVeKa7)8MvB(0A4pRwT23tCOc77vHI3H2cpuIkG)(h54cCPaL3eoBpDpNuWDIPfZLB8qofLiblQMKl(sPFKrC5v4yFpVNE8Rp(8943WZ3lJKKGBncZJT7Q7Bcfz4MWJRTmLYWVGznHj4uuDUOj8X)5VBcHLBc1XOMSu6A(sEgQavU8KRxE0qUdGx(8fa(mujphOEc8mv6pcVjeLKql)f4HD4dCNMWFhjq3BGhZ(6x(gasMquXVF5YTerwDKK6l7T15aMaDrxhfD113Tjjn9ZoqGKrtj5qSgfli0sUtfddghHeU1CCarGl4lKprttd2gN4UU5VgS1F1D5EG)SaEgbNNSGK6EruDAQJ(Qo1vMnLly4YTImWfbyedEqqb3Qqr9KJAvR2VNuMKwZomWmeHz1iiNGc4vms52b2PyTD6cSXKvPeggm6sPnVGdWL4ccMBlEvG2wGSIXfZ6JY8tW4MHr5ImUGwI7MzKa1(sNDL09LxE8FQIfp4YXcbqBUJM5bTpFcAGxYvKNUkQCLVx8pJGbx0MJ5z04DbKsiuZQResSfi2wSWjgXLiPBsb6FPSavoZgXKVuYKGC6d3Ts34eCbTKehWQnfW0T72vDDk4objbFonPV5B6S5yuEEq7)gKt4IfYoyUqchomT2Z13(7vBjdtV1Xao3CikDyi3Nz47KxN1cHtAoWG2W8X0vcwvuQ)I6Q5Z1DAuoLMeiRM(P4nmJJz7GK9pdVfNHiYKZ2mrP0LwDIcP4C470JFkkljNDXrFpiV0YGxB74n8TsA0HhYI8Gs6livH)iv6Y9E(8Si(aWPG2IeyFlkq)xq31UArknUM7UrISHicdxaHa(dURSupE0(2eqFIDPcp5SeyyLmsaNmDCofzdIO5I(LlBwzFVNBr2PGXDKjd6dgoES0ovDXXut7HNoToWNaCUDe71a30xsFCinmtsFK0eoOdhgEEwOM5(EGIaoGqp5sYwxCPQQo4cl8Ss4gUefLJt8)T30lacSmNJ89IzqdogbbA7mLR8fGRTHPE2shPjM1KyFLfS1YBDqEY5pj4xBf8EzWHHHEzsjA3ybTU5YHq1jNcajKIzvIlnLW06WkF5jVOPhq3ftBqFxHeMYPJ52ZYe(4EEGeJXs6gLC0jG2r6HPuSTZXaPj6W2vuIPCTny1fTydXBvi(PX(w8S8fBGCJcKBTasFznTDicA)5zD7raOC3epCNu)in6Zt0ObtwFVY3x)4YfK8z9QjsOZAL(rXKPwcFwh1pkMyRtDpnvtW9FFIRgxDLII2Q9pj3sNCg4MceBn21ckam6IUujIbsXKTI8uIPKDe1C8OQYuuOFhIXM(zqrMXMEN4YALlS1YORQmBDm20YtBTm6bIAS0PF57hzWuNUe2(au)gg6KGnD)dJnIyc6y6DBeJjeW(O7o3nXyt)hvlrVBQyS5awft9o3BXyJfSiI69Vfd)JFqGQfzuMV3t4DKCst4S)84LuPET))d]]
 )
 spec:RegisterPack(
     "Enhancement (wowsims.com)",
-    20261201000,
-    [[Hekili:DJ1xVTTnq8pl9LmBSaz7K2MSG4aKHTH2H1GbO(SKPLOSyTePajv8mWG)SVJuowuuKYQzO9H(sIS4D)U)F8ofTi6ZrHPijo6PRMF17xC18fZNppkuUVchfwHs2I2apqrLWF)DAoIMGlXu5Hvt2X2jiLIGew5ufP7lyOufCRRjfYpsJw7ezrfojkm8dp(PhF6oClIrH5K0uCdByrYqI7UdRK54dRo(Uzzmo(zm)WQuCgQUai)X)(VoScE9HvDrPMmtPaIzICujIoZqbMP07uXmjwij0nb6Fg8fbJo9sqECevuaMtk8mtjFI4WkuAkJ(tWdBX7fbhw9Bij6oh61Kp9XpdGKlLvI7MnBdrMxVwzkZSiDkGjONO1ZZMph)2SKBVoaCUCwgPaIaOejHrfbvCmW8AKCzwbeAKm6MAC8omQIrVKKT8nRRZYckreAmyFPXyAc8FzqD1H)Shg)8YzCwY21ejMpkmU4nnye0x4bBPSDu3czhsjarobxK2kaZ36v)2rOPz189XsMexQzw)uaIW9YeeFrXIkoem7XNwQE5ui5y6gzEmllgJ4Wd28RF7asEtjQhpzeo2KLxFS7ByedGohJkK5cGk8L1cm4eYI3KKUCHsgnh2W0fh)rvI8(LcSuv2icmypU5zBWvbKkM6nVw8BrWHiAIyICWdftOGlIxxjvylr8nyzqcsxGBYsj6lmESoHXNIPouPjXfS7VDUjZP4sgLKeZRD5Wm57Mo81PEiJLulwE15RlCwn0wmWXQ4V4(LxzYXaj0M5ZUz2zDKzzKp26ueyud4M(1fmwASYU66e7qdMlW8TGM4Ng1bqHrPWpjC4snLRaUejodbqI5(jobvue38Z4cIqEP6YWLcqhkWXnPuXCMePtBadvr6ZyO4dxsWIXGfIHhaHh6GqbztUKQcfRzf6S6xkTHkoEjeOjBX2DHDRSn9FAkumZ)sX6eqJtBJyZphO6KTtkYiO2YGA0dDLZejQaUxgAOHla4yLV0XctrRlWPxCSDN1Pcjm1YY3nDeY2OtXiOwL7gtzpJAP1mYTeA2suH1J2JPjGl0JyGGGFbkHtK7dG5j2(WYRVyI343)EmqyEqD10lkj0jQWHUh)XiZLqQR5VN(WruTukDZVPUnGZBIkkmYzs2NCYrPIzLO)jU77U(vKxzjqNztw08DihYsIDYCIcHj3eWbwJ6QQWfQjInzg(9t6PUpQbr)6lJ1ffAfSGxWvxXtqrH))YK(2LkfjbJ2J5CkBsr01(iQnDaSxZShLFkSxoLcPqDewjydp0GPxkn4TE0adNIIS3zrw)yWRmzQvIDZxpzoluI)9E0sJmoGmGj39PCLEnwFK7yYjF9arAlxODS(7Sl0xGURlSxG2vARu5Z07uouDB)PQnTz)JLpKl1Ea)XH4zh03v4Xy0hDn3lQGXK8MsFCJO3DfaxHLHeB7a(F9sU3YbdfSDUSGPm7U0GRkuF2rVLkmHT76ekyVzKWAUUHpeVrJ4TEldDUIrRimpOBdGFXJBS7kjD8FownrH0I5E7L4CxL(yAVZIgvFLO9wIPpE2lZOXZx5PX2n9rYAlhnqJTORDninBJTOPDZinB2P7(y70YsAUgBMTJ9N08BNc36xuCAUuKXmpwRe1m2uCZxC0ZDCkz5p5URSEySYQZqAkj4lx3(QhJYQJnF7nawZnjN(er)aFxI7wiNRZZaxA7VZsNpb4q94hS236dc6Qb)xrNjRppOR(6NPds3pwOoXbsDq1YCgpk8d4TKcYHvt(JJFVy9Xr)3d]]
+    20261202000,
+    [[Hekili:DJ1xVTTnq8pl9LSySazN)0K2G4aKHTH2H1IbO(SKPLOSyTePajv8mWG)SVJukwuuKYQzO9H9sIS0D)UJ397oDNIUm6lrHPijo6ZxT4QBVe(ZIflIcL7RWrHvOKTOnWfuuj83FJMJOj4smvEy157y7eKsrqcRCMs09fmuQcU11Kc5hPrRDISOcNefg(HN(0tF(EChIrH5K0uCJAyrYyM7(dRK54dRAV38mgh)mMFyvkodvxaI)0F9Nhwb3(WQ(OutMRCaXCroQerNB4aZv(DQyElgb6Fg8vbJo7cWECevuahNu4AMY(eXHvO0ug9NGl2I3lcoS6xrs09o8RZ)0h)casUuwjUF(8nezE9A1rzULOZamb)eDZ61xFZ7Uknl79bqWLZYifqgaLijmQiOIJbLxJKlZkGuJKr3uJJ3Hrvm6fKSLVzDDwwqjIqJHZxAmMMa)xguxD4pgGXpVCoNLSDnrI5tcJZEtdgbdnEWwkBh1Tr2HugqKtWfPDgW8UE9VDeAAwnFFSKjXLAL1xfGiCVkb5xuSOItOBgON2QE1ui5y6gzEmllgJ4Wf26RV7iwEtjAGozeo2uLxFU77ygdGohJkK5cqk8f1cmeeYI3KKU8sLnAEyJsN1(JQe5dlfyPeI0Iad1JBU2gCvcPIPUZRf)oeCyIMmMihIqXekeI41vsf2seFdwgKGekKmvPe9vgpwty85yQhQ8K4c2d3UWu5uCjJssI51UcyM6Dxp96vpKXsQflV601foRg6kg4yv(x8WYRm1yecTjF2TYoRJmlJ8PwVIaJAa3YVUGXsJvNR(bXEYG5cmFl4j(Lr9aOWOu4xeo8snvOaEjsCgcGeZ9lCcQOiU5NXfeH8c1ldxkaFOah3qPI5mjstBGdQs0NXqXhUKGftbledpccp2dHcYMCjvLkwZk0S6xkTHkoEjKOjBX2DHD7Sn9FAkum5FPynb04PDzSfNcunz7OJmbPnQwNG0wh)gVwxNDUevaVfhA)HlaJZkFP)gMIwxGtpRT5O1tfsygNLVD2eSTI7gtzpJ6K1mZTeA2suP1wp00PWf6rmqqYVaLWjY9bW8eBFC51NDU383)0MimFqD1SZkj0ZvPdDp(2mZfa1183ZESfvlNs38BM7dWPpIkjm4mj7togOuzHs0Fh3)Ex)k4vwg0jBYsMFaScll2J1gfctUjGhynQRQcxOMi2uz43Fwp1DRhe9lVmwxuOvYcUbx9kEckk8)gt67hvkschAphNJSjLqx7tOo6aCEnzpQ4u4aoLcPqDgwzyJi0O0lLhCJhpWiOOe7TwInmh8kjtDwSpF94X5sL5V1JxAW4aXaLC3NYf9AQXi35KJX6rY0wHqF56(NHbjKFWrA7eTlARufZ07dowD7WPQnpm(hlFSqQ9a(tdXtoOVR0JXOp6AUxCbJj5nT(0grV)kaUs3Jz2Ub8)2T8GLdglz7CzbtB2FPbxvO(ohdwQWe2(RtOG9UjcR56g(q8onIVZB9LZvm6mH5d63a49EcJ9xjPx8ZXQjkKUCH3Ejo3vziM27SOr1xj6GLygIN9YmA88vEASDZqKS2Yrd0ul66wdsR2ulA62msRMnD3NAhxwsR1uz2o2FsRVnfUlUO00CPiJzESwjQzSP4MV4ON3XPSLFYDFB94uTvVH0uwWhx3(DkgLvTnFhmawZBso(jI(F87sC3c5uDEgz6m)Dw69jahRh)O1(wFqqxn4)g6mz95bD1x)eDq6)Xc1ehG6GQL5mEu4hWBjfKdRo)3B)EX6hh9V]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

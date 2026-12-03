@@ -3,25 +3,23 @@
     "executeProportion35":0.35,
     "duration":180,
     "targets":[{
-        "minBaseDamage":2601,
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
         "canCrush":true,
         "swingSpeed":2,
         "damageSpread":0.5,
         "level":63,
         "parryHaste":true,
-        "mobType":"MobTypeMechanical"
+        "minBaseDamage":2601
       }],
     "executeProportion20":0.2
   },
   "raid":{
     "parties":[{
         "players":[{
-            "enableItemSwap":true,
             "bonusStats":{
               "apiVersion":2,
               "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-              "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+              "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
             },
             "class":"ClassShaman",
             "itemSwap":{
@@ -40,78 +38,87 @@
                 },{
                 },{
                 },{
-                  "id":250617,
-                  "enchant":8211
+                  "id":19323,
+                  "enchant":1900
                 },{
                 },{
                 }],
               "prepullBonusStats":{
                 "apiVersion":2,
                 "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-                "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+                "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
               }
             },
             "consumables":{
               "potions":[1072,2455,2456,3087,3385,3827,6048,6049,6050,6051,6052,6149,9144,9224,13443,13444,13456,13457,13458,13459,13460,13461,14894,17351,17352,18253,18841,250932,250933,250934,250935,250936,250937,250938,250939,250940,250941,250942,250943,250951,250953,250954,250955,255663,274935,282013],
-              "swapMhImbueId":20750,
               "conjuredItems":[11952,12662,15723,17747],
               "flaskId":13512,
-              "mhImbueId":20750,
+              "mhImbueId":12404,
               "conjuredId":12662,
-              "foodId":13935,
+              "foodId":20452,
               "resourcePotId":13444,
-              "elixirIds":[250343,13454,250351,13452,250337,250338,250341,12820],
-              "extraIds":[12217,8423]
+              "elixirIds":[250343,13454,250351,250341,12820,9187],
+              "extraIds":[12217,8410]
             },
-            "race":"RaceWindshaperSkyborne",
+            "race":"RaceDwarf",
             "apiVersion":2,
             "profession1":"Engineering",
             "reactionTimeMs":100,
             "distanceFromTarget":5,
             "equipment":{
               "items":[{
-                  "id":252604,
-                  "enchant":1509
+                  "id":227021,
+                  "enchant":2543
                 },{
-                  "id":22149,
-                  "enchant":8218
+                  "id":15411,
+                  "enchant":856
                 },{
-                  "id":19050
+                  "id":227003
                 },{
-                  "id":279270,
-                  "enchant":849
+                  "id":272411,
+                  "enchant":7667
                 },{
-                  "id":21183,
-                  "enchant":1893
+                  "id":227024,
+                  "enchant":1891
                 },{
-                  "id":21186,
-                  "enchant":1901
+                  "id":227017,
+                  "enchant":1885
                 },{
-                  "id":12632,
-                  "enchant":8213
+                  "id":227022,
+                  "enchant":931
                 },{
-                  "id":18405
+                  "id":227018
                 },{
-                  "id":252486,
-                  "enchant":1509
+                  "id":252606,
+                  "enchant":2543
                 },{
-                  "id":275621,
-                  "enchant":8492
+                  "id":273336,
+                  "enchant":1887
                 },{
-                  "id":275972
+                  "id":19325
                 },{
                   "id":272406
                 },{
-                  "id":272438
+                  "id":22321
                 },{
-                  "id":249469
+                  "id":13965
                 },{
-                  "id":9449,
-                  "enchant":8211
+                  "id":13285,
+                  "enchant":1900
                 },{
                 },{
-                  "id":23199
+                  "id":22395
                 }]
+            },
+            "cooldowns":{
+            },
+            "name":"Enhancement",
+            "talentsString":"053303102-053030310051012251-02",
+            "profession2":"Leatherworking",
+            "buffs":{
+              "greaterBlessingOfWisdom":2,
+              "greaterBlessingOfMight":2,
+              "greaterBlessingOfKings":true
             },
             "rotation":{
               "type":"TypeAPL",
@@ -137,6 +144,15 @@
                         "castSpell":{
                           "spellId":{
                             "spellId":17364
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":10414,
+                            "rank":7
                           }
                         }
                       }
@@ -174,15 +190,6 @@
                           "spellId":{
                             "spellId":15208,
                             "rank":10
-                          }
-                        }
-                      }
-                    },{
-                      "action":{
-                        "castSpell":{
-                          "spellId":{
-                            "spellId":10414,
-                            "rank":7
                           }
                         }
                       }
@@ -331,7 +338,7 @@
                         "op":"OpLt",
                         "rhs":{
                           "const":{
-                            "val":"80%"
+                            "val":"60%"
                           }
                         },
                         "lhs":{
@@ -642,23 +649,12 @@
                   }
                 }]
             },
-            "name":"Enhancement",
-            "talentsString":"053303102-053030310051002251-03",
-            "profession2":"Leatherworking",
-            "buffs":{
-              "greaterBlessingOfWisdom":2,
-              "greaterBlessingOfMight":2,
-              "greaterBlessingOfKings":true
-            },
             "enhancementShaman":{
               "options":{
                 "classOptions":{
-                  "imbueMh":"FlametongueWeapon",
-                  "imbueMhSwap":"FlametongueWeapon"
+                  "imbueMh":"WindfuryWeapon"
                 }
               }
-            },
-            "cooldowns":{
             }
           }]
       }]

@@ -196,7 +196,7 @@ describe("Forever Shaman", function()
                 return 0
             end,
         })
-        assert.are.same({ 13.25, 26.85, 0 }, seed("elemental")) -- no totem; re-pin ab0f00e4fc log
+        assert.are.same({ 14.62, 28.23, 0 }, seed("elemental")) -- no totem; re-pin a4bb3482df log
         -- the static share follows Mindfulness's rank (17/33/50%, wowsims's curve; was 15% at 3/3), never the spec
         local shares = {}
         for rank = 0, 3 do
@@ -210,7 +210,7 @@ describe("Forever Shaman", function()
         e.talent.mindfulness = nil
         e.set_bonus.polished_driftwood_icon = nil
         assert.are.same({ 0, 0.17, 0.33, 0.5, 0.58 }, shares)
-        assert.are.same({ 25.75, 12.0, 0 }, seed("enhancement")) -- re-pin e4ef929e54 log (its gear lost Five Thunders)
+        assert.are.same({ 20.38, 14.0, 0 }, seed("enhancement")) -- re-pin a4bb3482df log (new default gear, Dwarf)
         assert.are.same({ aura = "improved_stormstrike", share = 0.5 }, r.models.improved_stormstrike)
         assert.are.same({ 2, 1223031, 2 }, w.talents.improved_stormstrike)
         -- Mana Spring Totem's buff: 10 every 2 s at rank 4 (DB2 aura 24), +5% a rank of Restorative Totems
