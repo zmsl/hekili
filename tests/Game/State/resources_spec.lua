@@ -1704,6 +1704,67 @@ describe("resources", function()
                 assert.is_true(r.lo <= 13, ("lo %.2f, truth 13"):format(r.lo))
             end)
 
+            -- L2166 (SWING-LO): a fast off hand's late row is paired with its NEXT swing (Events/Rows.lua stages it at
+            -- that swing's stamp). Truth: the main hand's 9 at 1.0; the off hand's swing N at 4.8 makes 13.5;
+            -- spender_a (10) answers usable at 5.0 (the rung lifts the floor over N's rage); N + 1 at 6.1 misses; N's
+            -- row lands at 6.6, credited to N + 1. The floor already holds N's rage: its step covers the lift first.
+            for _, assumed in ipairs({ false, true }) do
+                it(
+                    "keeps lo a floor when a late off-hand row is credited to the next swing after a rung"
+                        .. (assumed and " (after N's assumed credit, c = 5)" or ""),
+                    function()
+                        local def = fs.def(fs.new(9))
+                        def.resources[1].swingOff = 4.5
+                        boot(def)
+                        obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                        obs(Obs.Swing, 1.0, 1, 0, 1)
+                        I.Fold(1.47, false)
+                        obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                        obs(Obs.Usable, 5.0, 1, 1, 0)
+                        I.Fold(5.0, false)
+                        obs(Obs.Swing, 6.1, 2, 1.3, 4)
+                        I.Fold(6.1, false)
+                        if assumed then -- N's close lost: its expected share into est and hi, never lo
+                            obs(Obs.Swing, 4.8, 2, 0, 5)
+                            I.Fold(6.3, false)
+                        end
+                        I.Settle(6.6)
+                        obs(Obs.Swing, 6.1, 2, 0, 1)
+                        I.Fold(6.6, false)
+                        local r = VS.Power(fs.RAGE, 6.6)
+                        assert.is_true(r.lo <= 13.5 + 1e-6, ("lo %.2f, truth 13.5"):format(r.lo))
+                        if not assumed then -- (with it, est keeps the assumption's expected share: its own rule)
+                            -- est too: the rung's lift holds N's rage (a double count kept in est stops a later yes
+                            -- above it from re-pinning)
+                            assert.is_true(r.est <= 13.5 + 1e-6, ("est %.2f, truth 13.5"):format(r.est))
+                        end
+                        assert.is_true(r.hi >= 13.5, ("hi %.2f, truth 13.5"):format(r.hi)) -- the top keeps its step
+                    end
+                )
+            end
+
+            it("credits a late row in full to the next swing when the swing before it settled as avoided", function()
+                -- as above, but N's avoid row is heard (SwingSettled, a DODGE) before the late WOUND: the row is N + 1's
+                -- own (truth 9 + 4.5 at N + 1 = 13.5 after the rung lifted 9 to 10): its whole floor step counts
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                obs(Obs.Usable, 5.0, 1, 1, 0)
+                I.Fold(5.0, false)
+                local lo0 = VS.Power(fs.RAGE, 5.0).lo
+                obs(Obs.Swing, 6.1, 2, 1.3, 4)
+                obs(Obs.SwingSettled, 6.2, 2, 4.8, I.HitKind.DODGE)
+                I.Fold(6.2, false)
+                I.Settle(6.6)
+                obs(Obs.Swing, 6.1, 2, 0, 1)
+                I.Fold(6.6, false)
+                within(lo0 + 4.5 * (1 - I.REGEN_SPREAD), VS.Power(fs.RAGE, 6.6).lo, 1e-3)
+            end)
+
             it("takes a short answer in the frame of a modelled gain (an avoid's refund) as after the gain", function()
                 -- 9 believed; spender_a (10) at 5 pays from a rung-lifted 10, then its avoid refunds 8 (the outcome's
                 -- modelled gain) and the client answers short in that frame: the answer bounds 8, not the 0 before
