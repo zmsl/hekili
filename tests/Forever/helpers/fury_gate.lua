@@ -39,8 +39,8 @@ function M.solo(level, floors)
     ab.check(r.dps >= floors.dps, label, line)
     -- the Arms bars; measured (fix 21): never 0.047 L24 / 0.027 L60, idle A/B 0.530/0.537 and 0.502/0.518, Sunder
     -- Armor up 0.94/0.96 and 0.93/0.95
-    ab.check(r.never <= (floors.never or 0.08), label, line)
-    ab.check(r.idleA <= r.idleB + (floors.idle or 0.03), label, line)
+    ab.check(r.never <= 0.08, label, line)
+    ab.check(r.idleA <= r.idleB + 0.03, label, line)
     for key, up in pairs(r.upB) do
         if not arms_gate.REPORTED[key] then
             ab.check((r.upA[key] or 0) >= up - 0.03, label, key .. ": " .. line)

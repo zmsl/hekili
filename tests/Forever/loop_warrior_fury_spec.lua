@@ -24,9 +24,6 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- held to the world's Overpower expiry) keeps its rate (33.0 a tick); the rest is re-timed fights both ways: ours
         -- seeds 10 +43 ticks (starts in Battle Stance after seed 9's weave), 13 +87 (one stance press a tick later), 9 -20,
         -- 17 -53; the oracle's 13 +87, 20 -46, 9 -35. Every fight after seed 1 that moved has a moved boot clock
-        -- fury-weapons (L2131 + fix round 1; seeds 1-20): the log's off hand reads agreement .928 -> .904, never-reacts
-        -- .042 -> .086, unmatched 0.46 -> 0.00, dps A/B 0.990 -> 0.985 (the period alone: .928 / .048; the same swing-forecast
-        -- class as Fury L24's, see its spec)
-        gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10, never = 0.09 })
+        gate.solo(60, { agreement = 0.92, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)
