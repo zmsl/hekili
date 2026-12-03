@@ -269,18 +269,17 @@ M.FLICKER = {
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
     -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     ["Fury L60"] = {
-        loOver = 361,
-        flicker = 0.30, -- reading 0.29 + 0.01 (fury-weapons: was 0.16)
+        loOver = 298,
+        flicker = 0.24, -- reading 0.225 + 0.01; was 0.16 (fury-weapons: the off hand's 1.13 s period, A/B)
         flickerK = 0.6,
         retracted = 0, -- reads 0.00 again (was 0.05)
-        readyShort = 4,
-        heldReady = 201,
+        readyShort = 0,
+        heldReady = 353,
         cause = {
-            loOver = "fury-weapons@2e7a56e8e",
-            flicker = "fury-weapons@2e7a56e8e",
+            loOver = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            flicker = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
             flickerK = "forever-repin@9b802404f",
-            readyShort = "fury-weapons@2e7a56e8e",
-            heldReady = "fury-weapons@2e7a56e8e",
+            heldReady = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -449,18 +448,18 @@ M.FLICKER = {
     -- (0.18 / 0 / 5 / 1091 / 79). heldReady 1091 -> 1109; the rest tighter: loOver 79 -> 27, flicker 0.18 -> 0.12 + 0.01,
     -- readyShort 5 -> 3
     ["Fury L24"] = {
-        loOver = 71,
-        flicker = 0.27, -- reading 0.26 + 0.01 (fury-weapons: was 0.13)
+        loOver = 45,
+        flicker = 0.40, -- reading 0.39 + 0.01; was 0.13 (fury-weapons: the off hand's 1.13 s period, A/B; the oracle's own 0.27 -> 0.47)
         flickerK = 0.6,
         retracted = 0,
-        readyShort = 2,
-        heldReady = 1124,
+        readyShort = 5,
+        heldReady = 2077,
         cause = {
-            loOver = "fury-weapons@2e7a56e8e",
-            flicker = "fury-weapons@2e7a56e8e",
+            loOver = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            flicker = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
             flickerK = "forever-repin@dd94c1854",
-            readyShort = "fury-weapons@2e7a56e8e",
-            heldReady = "fury-weapons@2e7a56e8e",
+            readyShort = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            heldReady = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -1677,7 +1676,6 @@ M.ARM_FLOORS = {
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L60"] = { flicker = 0.44, cause = { flicker = "L2019" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
@@ -1786,7 +1784,6 @@ M.ARM_FLOORS = {
         -- sunder_armor > rend (stale / none), 18 t 50.2 heroic_strike > sunder_armor (none / band). Every flip, gone or
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L60"] = { flicker = 0.34, cause = { flicker = "fury-weapons@2e7a56e8e" } }, -- fury-weapons: reading 0.335 (was 0.31)
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
