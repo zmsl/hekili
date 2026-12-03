@@ -146,10 +146,14 @@ function P.Context(id)
     for _, s in ipairs(ns.sharedSettings or {}) do
         common[s.key] = true
     end
+    local keys = {}
+    for _, e in ipairs(entries) do
+        keys[e.name] = true
+    end
     local tabs = {} -- (lane SET-E) every priority of the spec, the drop-down's order: its plain label, what its text reads
     for _, name in ipairs(order) do
         if name ~= "(none)" then
-            tabs[#tabs + 1] = { name = name, label = R.PackLabel(name), reads = P.Reads(prof.packs[name]) }
+            tabs[#tabs + 1] = { name = name, label = R.PackLabel(name), reads = P.Reads(prof.packs[name], keys) }
         end
     end
     return {

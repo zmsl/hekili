@@ -767,8 +767,6 @@ local HekiliSpecMixin = {
     --            "rage", "mana", "focus", "runic_power"; Options/SettingsPage.lua P.UNITS), never a translated word:
     --            the settings page names it in the player's language (a power by the client's own name)
     --   item     an item id: the item the setting is for; the label draws it as that item's icon + name
-    --   showIf   { key = <a setting registered before this one on the same spec>, value = <a value of it> }: shown
-    --            only while that setting has that value. Data only: never a talent or the level.
     --   spell    an ability key: the label shows that ability's icon + name (a spell's, an item ability's list label);
     --            a name inside a phrase is written as the kit's token ("Maintain {spell:6343}"), never typed
     --   spells   a choice's { [value] = ability key }: that value's entry shows the ability's icon + name
@@ -797,8 +795,8 @@ local HekiliSpecMixin = {
         if type( value ) == "table" or type( value ) == "function" then bad( "the default is a " .. type( value ) .. " (per-priority defaults go in `defaults`)" ) end
 
         -- the store's and the page's fields, taken out: AceConfig rejects unknown keys
-        local section, advanced, defaults, unit, showIf, spell, spells = option.section, option.advanced, option.defaults, option.unit, option.showIf, option.spell, option.spells
-        option.section, option.advanced, option.defaults, option.unit, option.showIf, option.spell, option.spells = nil, nil, nil, nil, nil, nil, nil
+        local section, advanced, defaults, unit, spell, spells = option.section, option.advanced, option.defaults, option.unit, option.spell, option.spells
+        option.section, option.advanced, option.defaults, option.unit, option.spell, option.spells = nil, nil, nil, nil, nil, nil
         local item = option.item -- (owner 11-30) the item the setting is for: the settings page draws it (icon + name)
         option.item = nil
         -- (owner 2026-11-29) a health threshold (ns.HealthOption) is common to the spec's priorities, a talent's too
@@ -835,15 +833,6 @@ local HekiliSpecMixin = {
                 candidate( v )
             end
         end
-        if showIf ~= nil then
-            local other = type( showIf ) == "table" and type( showIf.key ) == "string" and ns.SettingEntry( self.id, showIf.key, self )
-            if not other then bad( "showIf names no setting registered before it on this spec" ) end
-            if showIf.value == nil or type( showIf.value ) ~= type( other.default ) then bad( "showIf.value is not a value of " .. showIf.key ) end
-            for k in pairs( showIf ) do
-                if k ~= "key" and k ~= "value" then bad( "showIf." .. tostring( k ) .. " is not a field (key, value)" ) end
-            end
-        end
-
         local entry = {
             name = key,
             default = value,
@@ -853,7 +842,6 @@ local HekiliSpecMixin = {
             advanced = advanced,
             unit = unit,
             item = item,
-            showIf = showIf,
             section = section,
             spell = spell,
             spells = spells,

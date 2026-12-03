@@ -724,6 +724,20 @@ describe("the settings page's priority tabs", function()
         assert.are.same({}, P.Reads({}))
     end)
 
+    it("reads a bare key too: a registered setting's name as a word of a line (L2121 m4)", function()
+        local pack = {
+            lists = {
+                default = {
+                    { action = "bite", criteria = "bite_y>2&buff.bite_y.up", enabled = true },
+                    { action = "other_z", value = "settings.z" },
+                },
+            },
+        }
+        -- bite_y read bare; `buff.bite_y` is a field of something else; an action named like a setting is not a read
+        assert.are.same({ bite_y = true, z = true }, P.Reads(pack, { bite_y = true, other_z = true, bite = true }))
+        assert.are.same({ z = true }, P.Reads(pack)) -- no registered keys given: only the prefixed reads
+    end)
+
     it("puts the shared cards above the strip and the shown priority's own cards under it (E1, E2, E13a)", function()
         local tree = P.View(tctx(), tstore())
         assert.are.same({

@@ -1996,6 +1996,12 @@ M.FLICKER_K = 0.5
 --- The flicker floors of `label` (M.FLICKER) and, unless `reported`, flicker <= oracle + FLICKER_K, reported next to
 --- react p90 and the unmatched cost refusals (the line).
 function M.flicker(label, r, line, reported)
+    ab.batch(function() -- every failing field of the row is reported (L2123)
+        M.flickerFields(label, r, line, reported)
+    end)
+end
+
+function M.flickerFields(label, r, line, reported)
     local fl, own = M.FLICKER[label], (M.ARM_FLOORS[ab.arm()] or {})[label]
     if own then -- the arm's fields over the label's (M.ARM_FLOORS)
         local merged = {}
@@ -2034,19 +2040,35 @@ end
 -- Per VM, the same headroom over the slowest loop spec (seeds 1-20, 32 solo lines): PUC 5.1.5 reads 0.27-0.59, bar 1.0
 -- (1.7x); LuaJIT (compiler on, loop.calibrate interpreted) reads 0.11-0.36, bar 0.6 (1.65x).
 local LUAJIT = rawget(_G, "jit") ~= nil
--- HEKILI_CPU_SCALE (a positive finite number, else 1) scales the bar for a runner whose interpreted calibration runs faster than
+-- HEKILI_CPU_SCALE (a positive finite number up to 2, else 1) scales the LuaJIT bar for a runner whose interpreted calibration runs faster than
 -- the PC's (the Mac, ~1.4: fury-cpu-trace, L2098); the local bar is unscaled.
 function M.cpuScale(raw)
     local n = tonumber(raw)
-    return (n and n > 0 and n < math.huge) and n or 1
+    return (n and n > 0 and n < math.huge) and math.min(n, 2) or 1 -- capped at 2 (L2121 m2)
 end
-M.CPU_RATIO = (LUAJIT and 0.6 or 1.0) * M.cpuScale(os.getenv("HEKILI_CPU_SCALE"))
+-- Only the LuaJIT bar scales (L2121 m2): PUC's bar stays 1.0 on every runner.
+M.CPU_SCALE = LUAJIT and M.cpuScale(os.getenv("HEKILI_CPU_SCALE")) or 1
+M.CPU_RATIO = (LUAJIT and 0.6 or 1.0) * M.CPU_SCALE
+--- The effective bar on its own log line (L2121 m1), so a runner's scale is visible.
+function M.cpuBarLine()
+    return ("cpu bar %.3f (bar %.1f x scale %.2f, %s)"):format(
+        M.CPU_RATIO,
+        LUAJIT and 0.6 or 1.0,
+        M.CPU_SCALE,
+        LUAJIT and "LuaJIT" or "PUC"
+    )
+end
 -- A one-fight line's bar (wowsims.gate's replay): headroom over a replay's ratio (PUC 0.23-0.60 quiet, about 20
 -- calibration windows a replay); 1.2 times the loop bar.
 M.CPU_RATIO_ONE_FIGHT = M.CPU_RATIO * 1.2
 
 --- The engine's health, gated at any fight count: no error, raise, self-check miss, unlisted read or secret, CPU.
+local barShown
 function M.health(m, r, line)
+    if not barShown then
+        barShown = true
+        print(M.cpuBarLine())
+    end
     assert.are.same({ 0, 0, 0 }, { m.errors, m.raises, m.selfCheck })
     assert.are.same({}, m.misses)
     assert.are.same({}, m.secrets) -- no facade passthrough answered a secret (the traced first fight)
@@ -2056,6 +2078,12 @@ end
 
 --- The engine and the first icon, gated at any fight count; `label` picks a re-based unmatched bar (M.UNMATCHED_BY).
 function M.gate(m, r, line, label)
+    ab.batch(function() -- every failing field of the row is reported (L2123)
+        M.gateFields(m, r, line, label)
+    end)
+end
+
+function M.gateFields(m, r, line, label)
     local at = label or "gate" -- loop_spec's bar checks pass no label
     ab.check(r.agreement >= (M.AGREEMENT_BY[label] or 0.85), at, line)
     ab.check(r.reactMedian <= 1 and r.reactP90 <= (M.REACT_P90_BY[label] or 3), at, line)
@@ -2080,14 +2108,16 @@ function M.solo(label, world, n, seed0, tag, reported)
     print(
         "\n" .. label .. " solo: " .. line .. (tag and " [" .. tag .. "]" or "") .. (reported and " (reported)" or "")
     )
-    if reported then
-        M.health(m, r, line)
-    else
-        M.gate(m, r, line, label)
-    end
-    if n >= 20 and not m.hold and (m.steady == 1 or m.steady == true) then -- the floors are the shipped display's
-        M.flicker(label, r, line, reported)
-    end
+    ab.batch(function() -- the gate's and the flicker's fields in one report (L2123)
+        if reported then
+            M.health(m, r, line)
+        else
+            M.gate(m, r, line, label)
+        end
+        if n >= 20 and not m.hold and (m.steady == 1 or m.steady == true) then -- the floors are the shipped display's
+            M.flicker(label, r, line, reported)
+        end
+    end)
     return r, line
 end
 

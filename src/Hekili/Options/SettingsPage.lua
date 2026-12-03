@@ -145,15 +145,24 @@ end
 
 --- The settings priority `pack` (its saved table) reads: { [key] = true } for each `settings.<key>` in any string of
 --- any entry of its lists (L2071: what a priority uses is derived from its text, never registered; a custom or
---- imported priority alike). Options only, never per update.
-function P.Reads(pack)
+--- imported priority alike), and each of `keys` ({ [key] = true }, the spec's registered settings) written bare, the
+--- state's fallback (L2121 m4; not after a `.`, and never the `action` field). A read from class code cannot be
+--- scanned: that setting shows on every tab no priority's text reads it. Options only, never per update.
+function P.Reads(pack, keys)
     local out = {}
     for _, list in pairs(type(pack) == "table" and type(pack.lists) == "table" and pack.lists or {}) do
         for _, entry in ipairs(type(list) == "table" and list or {}) do
-            for _, v in pairs(type(entry) == "table" and entry or {}) do
+            for f, v in pairs(type(entry) == "table" and entry or {}) do
                 if type(v) == "string" then
                     for k in v:gmatch("settings%.([%w_]+)") do
                         out[k] = true
+                    end
+                    if keys and f ~= "action" then
+                        for dot, w in v:gmatch("(%.?)([%a_][%w_]*)") do
+                            if dot == "" and keys[w] then
+                                out[w] = true
+                            end
+                        end
                     end
                 end
             end

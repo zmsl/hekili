@@ -547,7 +547,7 @@ describe("/hekili set spec", function()
 end)
 
 -- (1.0.0 settings, lane A) The registry fields beside AceConfig's (owner-approved, L2071): `advanced`, `defaults`,
--- `unit`, `showIf`, and `section` as the card. Taken out of the AceConfig option, kept on the entry, checked at load.
+-- `unit`, and `section` as the card. Taken out of the AceConfig option, kept on the entry, checked at load.
 describe("a setting's registry fields", function()
     local function spec()
         local H = headless.new({ character = ww.character(), pack = ww.PACK })
@@ -567,7 +567,6 @@ describe("a setting's registry fields", function()
             unit = "seconds",
             item = 5509,
             defaults = { ["warrior-arms-wowsims"] = 20, Other = 30 },
-            showIf = { key = "base", value = true },
             section = { name = "Card", desc = "Text." },
         }
         s:RegisterSetting("depth", 10, o)
@@ -579,7 +578,6 @@ describe("a setting's registry fields", function()
             "seconds",
             5509,
             { ["warrior-arms-wowsims"] = 20, Other = 30 },
-            { key = "base", value = true },
         }, {
             e.name,
             e.default,
@@ -587,10 +585,9 @@ describe("a setting's registry fields", function()
             e.unit,
             e.item,
             e.defaults,
-            e.showIf,
         })
         assert.are.equal("Card", e.section.name)
-        for _, k in ipairs({ "advanced", "unit", "item", "defaults", "showIf", "section" }) do
+        for _, k in ipairs({ "advanced", "unit", "item", "defaults", "section" }) do
             assert.is_nil(o[k], k)
         end
         -- the selected priority supplies the default
@@ -630,13 +627,5 @@ describe("a setting's registry fields", function()
         refused("t4", 1, { type = "range", name = "T", defaults = 5 }, "defaults is not a table")
         refused("t5", 1, { type = "range", name = "T", defaults = { [1] = 2 } }, "a defaults key is not a priority id")
         refused("t6", 1, { type = "range", name = "T", defaults = { P = true } }, "defaults[P] is not a number")
-        refused("t7", 1, { type = "range", name = "T", showIf = { key = "later" } }, "showIf names no setting")
-        refused("t8", 1, { type = "range", name = "T", showIf = { key = "base", value = 1 } }, "showIf.value is not")
-        refused(
-            "t9",
-            1,
-            { type = "range", name = "T", showIf = { key = "base", value = true, talent = 1 } },
-            "showIf.talent"
-        )
     end)
 end)

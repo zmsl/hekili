@@ -385,43 +385,45 @@ function M.check(kind, band, m)
     local fl = (M.floors()[kind] or {})[band]
     assert(fl, kind .. " " .. band .. ": no floor; run once with DETECT_WRITE=1")
     local v, line, at = cell(m), metrics.ticketLine(m), kind .. " " .. band -- ab.check prefixes "<at>: "
-    ab.check(v.recall >= fl.recall, at, "recall below its floor: " .. line)
-    ab.check(v.melee >= fl.melee, at, "melee recall below its floor: " .. line)
-    ab.check(v.melee2 >= fl.melee2, at, "off-hand recall below its floor: " .. line)
-    local mm = m.melee
-    local signed = mm.windows > 0 and mm.errSum / mm.windows or 0
-    ab.check(v.rageErr <= fl.rageErr, at, ("rage error %.1f above its ceiling: %s"):format(signed, line))
-    ab.check(v.staged >= fl.staged, at, "staged below its floor: " .. line)
-    ab.check(v.false100 <= fl.false100, at, "false credit above its ceiling: " .. line)
-    ab.check(v.leak100 <= fl.leak100, at, "foreign leak above its ceiling: " .. line)
-    ab.check(v.lostDiff <= fl.lostDiff, at, "lost reported off the truth: " .. line)
-    ab.check(v.residual <= fl.residual, at, "dedupe residual above its ceiling: " .. line)
-    ab.check(v.postClear >= fl.postClear, at, "post-clear rows below their floor: " .. line)
     assert(fl.unrecovered, at .. ": no unrecovered ceiling")
-    ab.check(v.unrecovered <= fl.unrecovered, at, "unrecovered false credit above its ceiling: " .. line)
-    ab.check(v.wash <= (fl.wash or math.huge), at, "net wash above its ceiling: " .. line)
-    local a = m.audit
-    if a then -- a provider arm: its audit beside the cell
-        ab.check(true, at, M.cellLine(m))
-        ab.check(
-            true,
-            at,
-            ("audit tick=%d/%d row=%d unknown=%d muted=%d collide=%d ownUnclaimed=%d foreignByMeter=%d disagree=%d overflow=%d pins=%d pinErr=%.1f"):format(
-                a.swingsTick,
-                a.swingsAvoid,
-                a.swingsRow,
-                a.swingsUnknown,
-                a.muted,
-                a.collide,
-                a.ownUnclaimed,
-                a.foreignByMeter,
-                a.disagree,
-                a.overflow,
-                a.pins,
-                a.pins > 0 and a.pinErr / a.pins or 0
+    ab.batch(function() -- every failing field of the row is reported (L2123)
+        ab.check(v.recall >= fl.recall, at, "recall below its floor: " .. line)
+        ab.check(v.melee >= fl.melee, at, "melee recall below its floor: " .. line)
+        ab.check(v.melee2 >= fl.melee2, at, "off-hand recall below its floor: " .. line)
+        local mm = m.melee
+        local signed = mm.windows > 0 and mm.errSum / mm.windows or 0
+        ab.check(v.rageErr <= fl.rageErr, at, ("rage error %.1f above its ceiling: %s"):format(signed, line))
+        ab.check(v.staged >= fl.staged, at, "staged below its floor: " .. line)
+        ab.check(v.false100 <= fl.false100, at, "false credit above its ceiling: " .. line)
+        ab.check(v.leak100 <= fl.leak100, at, "foreign leak above its ceiling: " .. line)
+        ab.check(v.lostDiff <= fl.lostDiff, at, "lost reported off the truth: " .. line)
+        ab.check(v.residual <= fl.residual, at, "dedupe residual above its ceiling: " .. line)
+        ab.check(v.postClear >= fl.postClear, at, "post-clear rows below their floor: " .. line)
+        ab.check(v.unrecovered <= fl.unrecovered, at, "unrecovered false credit above its ceiling: " .. line)
+        ab.check(v.wash <= (fl.wash or math.huge), at, "net wash above its ceiling: " .. line)
+        local a = m.audit
+        if a then -- a provider arm: its audit beside the cell
+            ab.check(true, at, M.cellLine(m))
+            ab.check(
+                true,
+                at,
+                ("audit tick=%d/%d row=%d unknown=%d muted=%d collide=%d ownUnclaimed=%d foreignByMeter=%d disagree=%d overflow=%d pins=%d pinErr=%.1f"):format(
+                    a.swingsTick,
+                    a.swingsAvoid,
+                    a.swingsRow,
+                    a.swingsUnknown,
+                    a.muted,
+                    a.collide,
+                    a.ownUnclaimed,
+                    a.foreignByMeter,
+                    a.disagree,
+                    a.overflow,
+                    a.pins,
+                    a.pins > 0 and a.pinErr / a.pins or 0
+                )
             )
-        )
-    end
+        end
+    end)
 end
 
 --- K17's /reload: the first half of a fight on one VirtualState, the rest on a fresh one (an empty registry while

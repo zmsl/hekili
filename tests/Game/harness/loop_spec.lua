@@ -234,6 +234,11 @@ describe("the headless loop's CPU metric", function()
         local gate = require("Forever.helpers.pack_gate")
         assert.are.equal(1, gate.cpuScale(nil))
         assert.are.equal(1.4, gate.cpuScale("1.4"))
+        assert.are.equal(2, gate.cpuScale("5")) -- capped (L2121 m2)
+        assert.is_truthy(gate.cpuBarLine():find("cpu bar " .. ("%.3f"):format(gate.CPU_RATIO), 1, true))
+        if not rawget(_G, "jit") then
+            assert.are.equal(1, gate.CPU_SCALE) -- PUC never scales
+        end
         for _, bad in ipairs({ "", "abc", "0", "-2", "nan", "inf" }) do
             assert.are.equal(1, gate.cpuScale(bad), bad)
         end
