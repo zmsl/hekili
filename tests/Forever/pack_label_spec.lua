@@ -34,6 +34,21 @@ describe("priority labels (headless Arms)", function()
         assert.are.equal("Arms", Registry.PackLabel("Arms")) -- retired (spec:RetirePacks): not registered
     end)
 
+    it("names a spell in a label by the client's name; the key until the client has it (L2126)", function()
+        local C_Spell = H.ns.Facade.C_Spell
+        local info = C_Spell.GetSpellInfo
+        local known = {}
+        C_Spell.GetSpellInfo = function(id)
+            return known[id] and { name = known[id], iconID = 1 } or nil
+        end
+        rawset(labels, ww.PACK, "{spell:1311606} (wowsims.com)")
+        local label = Registry.PackLabel(ww.PACK)
+        assert.are.equal(ww.PACK, label) -- not loaded: the key, never the raw token or the id
+        known[1311606] = "Choque Sagrado"
+        assert.are.equal("Choque Sagrado (wowsims.com)", Registry.PackLabel(ww.PACK))
+        C_Spell.GetSpellInfo = info
+    end)
+
     it("labels the priority in the spec page's dropdown, the pack tree and the share list; keys stay names", function()
         rawset(labels, ww.PACK, "Waffen (wowsims.com)")
         hk:RefreshOptions()

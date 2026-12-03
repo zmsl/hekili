@@ -370,9 +370,14 @@ def length_warning(key, value):
     return None
 
 
-def code_problems(key, value):
+def code_problems(key, value, pack=False):
+    """What a translation drops or changes of its English's codes. A built-in priority's label (`pack`) may hold
+    {spell:id} tokens its key does not (the client's name of the spell the label names): those are checked for parity
+    across the languages instead (label_token_problems)."""
     out = []
     for what, rx in CODES:
+        if pack and what == "string token":
+            continue
         want = [re.sub(r"%\d+\$", "%", m) for m in rx.findall(key)]
         got = [re.sub(r"%\d+\$", "%", m) for m in rx.findall(value)]
         if what == "format code":
@@ -680,6 +685,19 @@ def adopt(keys, own, core, pack_only):
     return out
 
 
+def label_token_problems(name, packs, by_locale):
+    """A priority label's tokens must be the same in every language that translates it (by_locale: locale -> {key: value})."""
+    out = []
+    for pack in packs:
+        seen = {}
+        for locale, tr in sorted(by_locale.items()):
+            if pack in tr:
+                seen.setdefault(tuple(sorted(re.findall(r"\{[A-Za-z]+:[^}]*\}", tr[pack]))), []).append(locale)
+        if len(seen) > 1:
+            out.append("%s/Locales: the label %r holds different tokens by language: %s" % (name, pack, sorted(seen.items())))
+    return out
+
+
 def label_problems(name, packs, translations, locale):
     """A translated priority label that reads as another priority of the addon (its key or its label)."""
     out = []
@@ -743,6 +761,7 @@ def main(argv):
             continue  # an addon with no text has no Locales/
         keys = [k for ks in grouped.values() for k in ks]
         sync(os.path.join(locales_dir(name), "enUS.lua"), render_enus(name, grouped), check, stale)
+        by_locale = {}
         for locale in sorted(set(languages(name)) | set(core_langs)):
             path = os.path.join(locales_dir(name), locale + ".lua")
             translations = read_translations(path)
@@ -759,7 +778,7 @@ def main(argv):
                 translations = adopt(keys, translations, core_tr.get(locale, {}), pack_only)
                 held.setdefault(locale, set()).update(translations)
             for key, value in translations.items():
-                problems += ["%s/Locales/%s.lua: %s" % (name, locale, p) for p in code_problems(key, value)]
+                problems += ["%s/Locales/%s.lua: %s" % (name, locale, p) for p in code_problems(key, value, key in packs)]
                 if locale == "deDE":
                     problems += [
                         "%s/Locales/deDE.lua: %s in %r: the name would need a declined ending; put it after a noun "
@@ -776,9 +795,11 @@ def main(argv):
                 if w:
                     warnings.append("warning: %s/Locales/%s.lua: %s" % (name, locale, w))
             problems += label_problems(name, packs, translations, locale)
+            by_locale[locale] = translations
             sync(path, render(name, locale, grouped, translations), check, stale)
             done = sum(1 for k in keys if k in translations)
             print("%s %s: %d of %d translated" % (name, locale, done, len(keys)))
+        problems += label_token_problems(name, packs, by_locale)
     problems += lint()
     for w in warnings:
         print(w)

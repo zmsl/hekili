@@ -153,7 +153,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     local RET_LIVE60, RET_LIVE40 = 6.4, 6.4
     -- R41 (owner policy: no filler for filling's sake): the old `remains<24` Seal of Righteousness refresh held L10 at
     -- 4.4; it re-seals now only under two GCDs left. Nothing useful to cast: Holy Strike and Judgement cooling, Seal of
-    -- Righteousness up (L10-L15 8.6, t 5.2-13.6). L40 keeps the 6 s bar (5.2); only L60 follows LIVE60 (R22)
+    -- Righteousness up (L10-L15 8.6, t 5.2-13.6). L40 is RET_LIVE40, L60 follows LIVE60 (R22)
     -- 8.6 -> 8.8 re-pin e2842f0a78 (Task 17): the same cause, Holy Strike (now waiting for Judgement on cooldown,
     -- wowsims's line), Judgement and Exorcism cooling, Seal of Righteousness up (t 5.0-13.2); L40 5.2
     -- 8.8 -> 8.6 (R61, the swing-clock recheck: the same cause, one tick shorter)
@@ -195,11 +195,11 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
     -- Live limits (first measurement): nothing useful to cast at every level, traced tick by tick. L10 8.4 (t
-    -- 53.8-62.0): no Consecration at 10, Holy Strike and Judgement cooling, Seal of Righteousness up and Seal of Fury
-    -- waiting on Echo of Righteousness 3 while the world avoided three swings in a row (54.43 dodge, 57.58 and 61.14
-    -- miss: the harness's own avoid rates). L40 and L60 6.4 (t 26.6-32.8): Retribution's shape (the swap waits for
+    -- 53.8-62.0): no Consecration at 10, the Holy Strike window (Holy Strike and Judgement cooling), Seal of
+    -- Righteousness up and Seal of Fury waiting on Echo of Righteousness 3; the world avoiding three swings in a row
+    -- (54.43 dodge, 57.58 and 61.14 miss: the harness's own avoid rates) stretched the wait. L40 and L60 6.4 (t 26.6-32.8): Retribution's shape (the swap waits for
     -- the next Judgement, in phase with Consecration). wowsims's seed 101 log idles 5.5 s at most (from 78.52); the same
-    -- request at seeds 1-20 idles 6.4-6.5 s in all 20
+    -- request at seeds 1-20 idles 6.5-6.6 s at its longest in all 20
     local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60)

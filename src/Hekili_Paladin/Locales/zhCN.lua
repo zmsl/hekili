@@ -36,8 +36,8 @@ L["Which seal you keep up. Both: as your talents favour, twisted with {spell:131
 L["Both"] = "两者"
 L["Retribution (wowsims.com)"] = "惩戒（wowsims）"
 L["Protection (wowsims.com)"] = "防护（wowsims）"
-L["Holy Shock (wowsims.com)"] = "神圣震击（wowsims）"
-L["Retribution Seal of Fury (wowsims.com)"] = "惩戒 Seal of Fury（wowsims）"
+L["Holy Shock (wowsims.com)"] = "{spell:1311606}（wowsims）"
+L["Retribution Seal of Fury (wowsims.com)"] = "惩戒 {spell:1311649}（wowsims）"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Delay major cooldowns"] = "延迟主要冷却技能"
