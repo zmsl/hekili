@@ -2917,10 +2917,12 @@ function I.ResourceSet(r, v, width, t, event)
     R.over[r], R.topNext[r] = 0, 0
 end
 
---- (L1832, cp-fact-4) Our own cast at t may have gained slot r something the belief does not book (a proc chance
---- strictly between 0 and 1: owner L1397, no expected value): est, lo and hi stay; only the regen pins learn of it (a
---- window holding t measures nothing, Families/Resources.lua pin). Allocates nothing.
-function I.ResourceMayGain(r, t)
+--- (L1832, cp-fact-4) Our own cast at t may have gained slot r `d` (> 0) the belief does not book (a proc chance
+--- strictly between 0 and 1: owner L1397, no expected value): est and lo stay; the top takes d (L1852 (a): as a
+--- crit's critMay, the top only, capped at the max; facts since set it again), and the regen pins learn of it (a window
+--- holding t measures nothing, pin). Allocates nothing.
+function I.ResourceMayGain(r, d, t)
+    apply(r, "shift", nil, nil, d)
     if t > R.mayT[r] then
         R.mayT[r] = t
     end

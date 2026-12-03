@@ -1078,6 +1078,72 @@ describe("Forever Rogue gaining finisher held by the spend fact (SPEND-LO)", fun
     end)
 end)
 
+-- MAY-HI (L1852 (a), owner 2026-11-28: "lift hi by a chance gain's amount, top only, floor never; same rule as critMay"):
+-- Assassination's Relentless Strikes 5/5 at 3 points is a 60% chance of 25 energy (Rogue.lua relentless: `mayGain`).
+-- The belief's top takes the 25, est and lo none; the held row's top holds both outcomes without a second lift, and an
+-- avoid (no landing, no proc) takes the lift back out.
+describe("Forever Rogue finisher's chance gain lifts the top (MAY-HI)", function()
+    local POINTS, ENERGY = 4, 3
+    local SECRET = require("Game.State.helpers.fake_api").SECRET
+    local H, VS, I, t
+
+    before_each(function()
+        local C = require("Forever.helpers.rogue_world").Assassination
+        H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        H.ctl.inRange.target, H.ctl.level.target, H.ctl.power[ENERGY] = true, 60, 60
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = 3, 3
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = H.ctl.now + 1
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t)) -- plain reads before the cast: energy 60, 3 points
+        H.ctl.power[ENERGY] = SECRET
+    end)
+
+    -- Rupture at t (energy secret), its row `act`, the points `after`; the range at +0.1 s and at +0.5 s
+    local function rupture(act, after)
+        t = t + 1
+        H.ctl.now = t
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. t, VS.KnownID(1943))
+        if act then
+            H.Fire("UNIT_COMBAT", "target", act, "", 0, 1)
+        end
+        H.ctl.power[POINTS], H.ctl.comboPoints.target = after, after
+        H.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+        assert.is_true(headless.cycle(H, t + 0.1))
+        local r = VS.Power(ENERGY, t + 0.1) -- a shared record: copied before the next cycle
+        local p = { lo = r.lo, est = r.est, hi = r.hi }
+        assert.is_true(headless.cycle(H, t + 0.5))
+        r = VS.Power(ENERGY, t + 0.5)
+        local q = { lo = r.lo, est = r.est, hi = r.hi }
+        assert.are.same({}, H.errors)
+        return p, q, I.avoidsRun
+    end
+    local function show(p)
+        return ("lo %.2f est %.2f hi %.2f"):format(p.lo, p.est, p.hi)
+    end
+
+    -- energy 70 at the cast (60 read a second before, 10 a second): landed, the truth at +0.1 s is 71 with the proc,
+    -- 46 without it (+0.5 s: 75 / 50)
+    it("landed: the top holds the proc's truth, est and lo book none", function()
+        local p, q, avoids = rupture(nil, 0)
+        assert.are.equal(0, avoids)
+        assert.is_true(p.hi >= 71 and p.lo <= 46 and math.abs(p.est - 46) < 0.2, show(p) .. ", truth 46 or 71")
+        assert.is_true(q.hi >= 75 and q.lo <= 50 and math.abs(q.est - 50) < 0.2, show(q) .. ", truth 50 or 75")
+    end)
+    -- avoided (points kept), the truth at +0.1 s is 70 - 25 + 20 + 1 = 66 (+0.5 s: 70): held, hi holds it and the
+    -- landed proc's 71; decided, the lift is gone (no landing, no proc)
+    it("dodged with its points kept: held, the top holds either outcome; decided, the lift is out", function()
+        local p, q, avoids = rupture("DODGE", 3)
+        assert.are.equal(1, avoids)
+        assert.is_true(p.hi >= 71 and p.lo <= 66, show(p) .. ", truth 66 or 71")
+        assert.is_true(q.hi >= 70 and q.hi < 72 and math.abs(q.est - 70) < 0.2, show(q) .. ", truth 70, no proc")
+    end)
+end)
+
 -- Audit item 1: an Assassination Rogue whose energy rate never came plain (a /reload or a build in combat): the forecast
 -- window must stay finite (the client raises on x/0, stock Lua gives inf). L576 bug 1: its rate is the pack's declared
 -- 10 a second (wowsims energy.go:48-49) from the build, not 0.

@@ -553,8 +553,10 @@ function NAMES.spend(amount, resource)
     shift(type(amount) == "number" and -amount or amount, resource)
 end
 -- The belief's own verb (L1832, cp-fact-4): the cast may give `amount` of `resource`, by a proc chance strictly between
--- 0 and 100% (owner L1397: never its expected value). Nothing is booked; the slot's regen pins measure no window that
--- holds the cast (I.ResourceMayGain). A certain gain is `gain`'s.
+-- 0 and 100% (owner L1397: never its expected value). est and lo book none; the top takes the whole amount (L1852 (a),
+-- owner 2026-11-28: as a crit's critMay, capped at the max), so the run's own-slot net counts it in the `now`'s gain
+-- of the top (C.gainH): an avoid's undo takes it back, the held row's lift nets it. The slot's regen pins measure no
+-- window that holds the cast (I.ResourceMayGain). A certain gain is `gain`'s.
 function NAMES.mayGain(amount, resource)
     if not live then
         return
@@ -564,7 +566,7 @@ function NAMES.mayGain(amount, resource)
         error("now: no tracked resource " .. tostring(resource), 2) -- counted as the `now`'s error; no write
     end
     if type(amount) == "number" and amount > 0 then
-        I.ResourceMayGain(r, T)
+        I.ResourceMayGain(r, amount, T)
     end
 end
 -- The belief's own verb (Hekili's handlers spend and gain): the cast set `resource` to `amount`, or up to `upto` more by
