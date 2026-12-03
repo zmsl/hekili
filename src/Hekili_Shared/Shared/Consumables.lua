@@ -29,6 +29,12 @@ local state = Hekili.State -- upvalue: Hekili setfenv's ability functions to `st
 
 local shared = Hekili:NewShared()
 
+-- ITEMS-1 (L2145 m5): whether the class has a mana pool, for the simulation's mana refills: a read of `mana` on a class
+-- without one logs the core's unknown key (a Warrior's or Rogue's custom priority naming a mana consumable).
+shared:RegisterStateExpr("has_mana", function()
+    return class.resources.mana ~= nil
+end)
+
 -- State.lua's applyBuff mirrors a potion's aura to `potion`; with no Forever potion registered, `fake_potion` is the
 -- alias's only member.
 shared:RegisterAura("fake_potion", {
@@ -200,8 +206,8 @@ shared:RegisterSetting("healing_potion_health", 25, potionOption)
 -- `now` credits the rank the cast was (`cast_id`), the simulation's `handler` the best one in the bags. The roll is
 -- unseen, so it credits the average (owner L969): the `now` puts the estimate at the midpoint and the floor and top at
 -- the ends, the `handler` gains the midpoint. `worn`: an equipped item (offered only while worn, the core's `equipped`
--- test), also under Potions (owner L1235).
-local function consume(key, items, cooldown, name, spells, mids, spreads, worn)
+-- test), also under Potions (owner L1235). `regenSeconds`: the seconds of casting regen the no-waste gate allows beside the top roll (wowsims `fits`: the potion and the rune, 5).
+local function consume(key, items, cooldown, name, spells, mids, spreads, worn, regenSeconds)
     local function best()
         return inBags(items)
     end
@@ -238,11 +244,15 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn)
             end
             -- L2136: a refill only when it cannot waste (wowsims's rule): its top roll fits under the max, a potion's
             -- and a rune's with 5 s of casting regen beside it; read at the ceiling, since the truth is at most `hi`
+            -- ITEMS-1 (L2145 m5): a class with no mana pool (Warrior, Rogue) has nothing to refill, and its state env logs
+            -- an unknown key on the read
+            if spells and has_mana == false then -- luacheck: ignore 113 (the simulation's state expression; nil in the belief)
+                return false, "no mana pool"
+            end
             local pool = spells and mana -- luacheck: ignore 113 (the state env's mana pool, setfenv)
             if pool then
                 local r = byItem[item] or 1
-                local regen = (key == "major_mana_potion" or key == "demonic_rune") and (pool.active_regen or 0) * 5
-                    or 0
+                local regen = (pool.active_regen or 0) * (regenSeconds or 0)
                 if pool.hi + mids[r] + spreads[r] + regen > pool.max then
                     return false, "would waste mana"
                 end
@@ -269,8 +279,8 @@ end
 -- gems' Replenish Mana 10058 1100 +- 100, 10057 850 +- 75, 10052 600 +- 50, 5405 400 +- 25, their cooldown the items'
 -- on-use category 1153, 120 s (the pin's db.json; sim/mage/mana_gems.go), not the spells' 60 s category 30; Robe of
 -- the Archmage's 18385 500 +- 125, its item's on-use 300 s (db.json).
-consume("major_mana_potion", { 13444 }, 120, nil, 17531, 1800, 450)
-consume("demonic_rune", { 12662 }, 120, nil, 16666, 1200, 300)
+consume("major_mana_potion", { 13444 }, 120, nil, 17531, 1800, 450, nil, 5)
+consume("demonic_rune", { 12662 }, 120, nil, 16666, 1200, 300, nil, 5)
 consume("thistle_tea", { 7676 }, 300)
 consume( -- Ruby, Citrine, Jade, Agate
     "mana_gem",

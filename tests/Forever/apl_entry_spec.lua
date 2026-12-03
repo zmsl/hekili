@@ -64,6 +64,34 @@ describe("a priority naming another race's racial", function()
     end)
 end)
 
+-- ITEMS-1 (L2145 m5): a Warrior (no mana pool) naming a mana consumable that is in its bags: the refill's no-waste
+-- gate reads the pool only where the class has one, so the core's "Unknown key 'mana'" never logs.
+describe("a priority naming a mana consumable on a class without mana", function()
+    it("a Warrior with a Major Mana Potion in the bags logs no unknown key", function()
+        local H = boot()
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        local t = H.ctl.now + 0.2
+        assert(headless.cycle(H, t))
+        H.ctl.itemCount[13444], H.ctl.itemUsable[13444] = 1, true
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = {
+                { enabled = true, action = "major_mana_potion" },
+                { enabled = true, action = "berserker_stance" },
+            },
+        }
+        H.Hekili:LoadScripts()
+        H.Hekili:FireToggle("potions", "on")
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        t = t + 0.2
+        assert(headless.cycle(H, t))
+        assert.are.same({}, H.errors)
+        assert.are.equal("berserker_stance", out.recs[1] and out.recs[1].actionName)
+    end)
+end)
+
 describe("a priority reading time to die", function()
     it("loads unwarned and reads the fight as far from over", function()
         local H = boot()

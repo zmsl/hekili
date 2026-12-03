@@ -86,8 +86,11 @@ class.trinkets = {
 -- spell a `copy` so our cast of it is the ability's (the belief tracks it by that ID; the cast row resolves to it), on
 -- its item's cooldown; a use holds every other member of its category for the category's cooldown, never shortening
 -- a longer one (`lockCooldown`, in the simulation and the belief alike). Offered while the client calls the item usable
--- (plain [W PR13]; a secret answer is not usable). No buff aura is registered: no line reads one yet (State.lua's
--- `trinket.*.buff` reads stay down), and every registered aura is tracked by the belief.
+-- (plain [W PR13]; a secret answer is not usable). A 7th field declares the use's buff duration (the db's
+-- effectDurationMs; its aura is the use spell, the db's buffId): that aura is registered, applied by the cast in both
+-- layers, and the item is not offered while it runs (L2159); a buff the belief cannot place reads down, so the item is
+-- offered as without the field. The other uses register no buff: no line reads one (State.lua's `trinket.*.buff`
+-- reads stay down), and every registered aura is tracked by the belief.
 -- Owner call pending: the Weakness Analyzer's cooldown is the pin's 360 s (90 s in wowsims e2842f0a78); a live
 -- measurement beats both (probe-trinkets-runsheet.md, probe 6).
 local ON_USE = {
@@ -99,19 +102,22 @@ local ON_USE = {
     { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 },
     { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15 },
     -- the worn staff (main hand, Events.lua binds main_hand): no category, so its use locks nothing (lane gear-2)
-    { 13937, "headmasters_charge", 18264, 600 },
+    { 13937, "headmasters_charge", 18264, 600, nil, nil, 900 },
 }
 
 local C_Item, issecretvalue = Hekili.Client.C_Item, Hekili.Client.issecretvalue
 
--- A use's lock on the rest of its category: one closure per layer (the simulation's `handler` and the belief's `now`
--- are each bound to their own context).
-local function locker(key, members, duration)
+-- A use's effect: its lock on the rest of its category and its buff. One closure per layer (the simulation's `handler`
+-- and the belief's `now` are each bound to their own context, so the verbs are called in the closure itself).
+local function locker(key, members, duration, buffed)
     return function()
-        for i = 1, #members do
+        for i = 1, members and #members or 0 do
             if members[i] ~= key then
                 lockCooldown(members[i], duration) -- luacheck: ignore 113 (the context's verb)
             end
+        end
+        if buffed then
+            applyBuff(buffed) -- luacheck: ignore 113 (the context's verb)
         end
     end
 end
@@ -125,7 +131,12 @@ for _, u in ipairs(ON_USE) do
 end
 
 for _, u in ipairs(ON_USE) do
-    local item, key, spell, cooldown, category, lock = u[1], u[2], u[3], u[4], u[5], u[6]
+    local item, key, spell, cooldown, category, lock, buffTime = u[1], u[2], u[3], u[4], u[5], u[6], u[7]
+    -- its own key, so the wowsims translator does not guard the use line with `!buff.<key>.up` (the usable already does)
+    local auraKey = buffTime and key .. "_buff"
+    if buffTime then
+        shared:RegisterAura(auraKey, { id = spell, duration = buffTime, max_stack = 1 })
+    end
     shared:RegisterAbility(key, {
         cast = 0,
         cooldown = cooldown,
@@ -140,11 +151,14 @@ for _, u in ipairs(ON_USE) do
 
         usable = function()
             local ok = C_Item.IsUsableItem(item)
+            if auraKey and buff[auraKey].up then -- luacheck: ignore 113 (the state env's `buff`)
+                return false, "buff up"
+            end
             return not issecretvalue(ok) and ok == true, "not usable"
         end,
 
-        handler = category and locker(key, byCategory[category], lock),
-        now = category and locker(key, byCategory[category], lock),
+        handler = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
+        now = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
     })
     class.trinkets[item] = { ability = key }
 end

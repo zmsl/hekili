@@ -236,7 +236,9 @@ describe("the healing potion", function()
         H.ctl.combat, H.ctl.regen[0] = true, nil
         H.Fire("PLAYER_REGEN_DISABLED")
         local got = usable(require("Game.State.helpers.fake_api").SECRET)
-        assert.are.same({ "boolean", "boolean" }, { type(got[1]), type(got[2]) })
+        -- ITEMS-1 (L2145 m4): the answers, not only their type. The belief's ceiling rose a little with the in-combat
+        -- regen from the last plain read (MAX - 2350): the potion's top roll no longer fits, the rune's (1600) still does.
+        assert.are.same({ false, true }, got)
         assert.are.same({}, H.errors)
     end)
 end)
