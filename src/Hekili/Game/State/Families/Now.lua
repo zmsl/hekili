@@ -160,7 +160,8 @@ local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- gained that slot (L1832: a finisher's Relentless Strikes energy, which only a landing gives), gainPin the slot's pin
 -- time after the `now`; 0 otherwise. castE/L/Sp/Pin the slot after its spend. pt* its point fact and held/hC/hT its
 -- held avoid row (above); lift* the ceiling that row lifts (lift, below: its slot, 0 none, what hi took, and the
--- slot's top fact, pin and band stamps then). Each field keeps its own lifetime: a cast resets only some, each is
+-- slot's top fact, pin, band and raising-answer stamps then), low* the floor it lowers (its slot, what lo lost, the
+-- slot's spend serial then). Each field keeps its own lifetime: a cast resets only some, each is
 -- written where its file scalar was before lane 10. Every field is seeded here, so no key is added at runtime; no
 -- scope resets it (none was ever reset at a build).
 local C = {
@@ -208,6 +209,10 @@ local C = {
     liftTop = 0,
     liftPin = 0,
     liftBand = 0,
+    liftRaised = 0,
+    lowR = 0,
+    lowX = 0,
+    lowSp = 0,
 }
 -- (L1832, owner 2026-11-25 "guard every refund") By cost slot: the success time of the latest cast whose avoid would
 -- refund it, while that refund is unsettled (-1 none), and the window end of an earlier such cast a newer one replaced
@@ -1350,40 +1355,61 @@ end
 -- with refundNowOnAvoid, less the `now`'s gain the undo takes back), est and lo nothing (no fact yet). lift() at the
 -- hold, drop() before every exit of it, so each decision then runs on the slot as before. hi only, through the
 -- bounded writer: "shift" adds to hi alone, "unrefund" takes it off and keeps hi at est or above. Allocates nothing.
+-- (SPEND-LO, L2153) The floor's mirror: a `now` gain the undo takes back past what it gives (Rogue's Relentless
+-- Strikes 25 against an avoided Rupture's 20) is no fact either, so lo leaves out that excess while held (the gain's
+-- floor less the share and the `now`'s floor take).
 -- shortcut: a full resist or immunity (UNLANDED) lifts nothing (its undo refunds nothing); the cast -> row window
--- with no row yet keeps every refundable cast's old ceiling gap (the server refunds at the success); upgrade if the
--- hi-under rows trace there
+-- with no row yet keeps every refundable cast's old ceiling gap (the server refunds at the success) and its floor
+-- gap (a landing-only gain in lo); upgrade if the hi-under or lo-over rows trace there
 local function lift()
     local a = C.a
     local r = a > 0 and A.slot[a] or 0
     if r == 0 or C.hC == UNLANDED then
         return
     end
-    local g = A.refund[a] > 0 and not A.onAvoid[a] and C.gainH or 0
-    local x = C.paid * A.refund[a] + C.nowH - g
-    if x <= 0 then
-        return
-    end
+    local back = A.refund[a] > 0 and not A.onAvoid[a] -- the undo takes the `now`'s gain back
+    local d = C.paid * A.refund[a]
+    local x = d + C.nowH - (back and C.gainH or 0)
+    local y = (back and C.gainL or 0) - d - C.nowL
     local R = I.res
-    local h = R.hi0[r]
-    I.ResourceApply(r, "shift", nil, nil, x)
-    C.liftR, C.liftX, C.liftTop, C.liftPin, C.liftBand = r, R.hi0[r] - h, R.topT[r], R.pinT[r], R.bandAt[r]
+    C.liftTop, C.liftPin, C.liftBand, C.liftRaised = R.topT[r], R.pinT[r], R.bandAt[r], R.raised[r]
+    if x > 0 then
+        local h = R.hi0[r]
+        I.ResourceApply(r, "shift", nil, nil, x)
+        C.liftR, C.liftX = r, R.hi0[r] - h
+    end
+    if y > 0 then
+        local l = R.lo0[r]
+        I.ResourceApply(r, "shift", nil, -y, nil)
+        C.lowR, C.lowX, C.lowSp = r, l - R.lo0[r], R.spends[r]
+    end
 end
 -- The lift comes off only while no fact has set the slot's top since (a short answer or a pin: R.topT; a pin: R.pinT;
--- a live band: R.bandAt) and hi is under the slot's max: that fact's top is a true bound on the pool, and a top at the
--- max may hold less of the lift than it took (regen clamped), so taking it off either could pass under the truth; it
--- stands (wide at most) until the next answer.
+-- a band: R.bandAt), no live band holds the slot (a band not one point wide re-asserts every drain with its stamp
+-- unchanged, cutting hi and raising lo unseen: stage 25 Fable N2) and hi is under the slot's max: that fact's top is a
+-- true bound on the pool, and a top at the max may hold less of the lift than it took (regen clamped), so taking it
+-- off either could pass under the truth; it stands (wide at most) until the next answer. The lowered floor comes back
+-- only while, besides, no answer raised it (R.raised) and nothing spent from the slot (a spend's clamp at 0 may have
+-- taken less than it should): else lo stays low (wide at most).
 -- shortcut: a top that reached the max and then fell by a spend inside the hold (a ticketless cast's: an own cast ends
 -- the hold first) still has the whole lift taken off; upgrade if a hi-under row traces there
+-- shortcut: a ticketless `now` that sets the slot (resetResource: Druid's Furor rage only, no lowering finisher's
+-- slot) inside the hold gets the lowered part back on top; upgrade if a pack pairs the two
 local function drop()
-    local r = C.liftR
-    if r == 0 then
+    local r, s = C.liftR, C.lowR
+    if r == 0 and s == 0 then
         return
     end
-    C.liftR = 0
-    local R = I.res
-    if R.topT[r] == C.liftTop and R.pinT[r] == C.liftPin and R.bandAt[r] == C.liftBand and R.hi0[r] < R.max[r] then
+    C.liftR, C.lowR = 0, 0
+    local R, k = I.res, r > 0 and r or s
+    if R.topT[k] ~= C.liftTop or R.pinT[k] ~= C.liftPin or R.bandAt[k] ~= C.liftBand or R.bandOn[k] then
+        return
+    end
+    if r > 0 and R.hi0[r] < R.max[r] then
         I.ResourceApply(r, "unrefund", nil, nil, -C.liftX)
+    end
+    if s > 0 and R.raised[s] == C.liftRaised and R.spends[s] == C.lowSp then
+        I.ResourceApply(s, "shift", nil, C.lowX, nil)
     end
 end
 
