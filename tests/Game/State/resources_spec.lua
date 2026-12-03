@@ -1744,8 +1744,9 @@ describe("resources", function()
             end
 
             it("credits a late row in full to the next swing when the swing before it settled as avoided", function()
-                -- as above, but N's avoid row is heard (SwingSettled, a DODGE) before the late WOUND: the row is N + 1's
-                -- own (truth 9 + 4.5 at N + 1 = 13.5 after the rung lifted 9 to 10): its whole floor step counts
+                -- the branch test of the avoided-swing term: as above, but N's avoid row is heard (SwingSettled, a DODGE)
+                -- before the late WOUND, so the row is N + 1's own and its whole floor step counts, nothing netted (the
+                -- yes's lift to 12.15 read N's pending swing as landed: that is the yes rule's, not this path's)
                 local def = fs.def(fs.new(9))
                 def.resources[1].swingOff = 4.5
                 boot(def)
