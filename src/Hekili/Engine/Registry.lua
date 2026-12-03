@@ -33,7 +33,18 @@ function Registry.Kit() return class.kit or nil end
 --- typed (the profile, `/hekili priority`, import strings).
 function Registry.PackLabel(name)
     local L = class.packs[name] and ns.PackAddon and LibStub("AceLocale-3.0"):GetLocale(ns.PackAddon, true)
-    return L and L[name] or name
+    local label = L and L[name]
+    if not label then
+        return name
+    end
+    -- a label may name a client spell ("{spell:N} (wowsims.com)", the client's own name in every language); until the
+    -- client has the name, the key stands (the rich resolve asks the client to load it)
+    local text, loading = Hekili:ResolveTokens(label, "plain")
+    if loading then
+        Hekili:ResolveTokens(label)
+        return name
+    end
+    return text
 end
 
 --- A pack payload's `spec` (a share key "WARRIOR:arms", a legacy pseudo-spec id or an id) as this session's spec id.

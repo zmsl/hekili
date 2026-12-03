@@ -138,6 +138,16 @@ class PackNames(unittest.TestCase):
         self.assertTrue(locales.label_problems("Hekili_Warrior", packs, {"Arms (wowsims.com)": "Fury (wowsims.com)"}, "zhCN"))
         self.assertTrue(locales.label_problems("Hekili_Warrior", packs, {"Arms (wowsims.com)": "X", "Fury (wowsims.com)": "X"}, "zhCN"))
 
+    def test_a_label_may_hold_a_spell_token_its_key_lacks_the_same_in_every_language(self):
+        key = "Holy Shock (wowsims.com)"
+        self.assertEqual(locales.code_problems(key, "{spell:1} (wowsims.com)", True), [])
+        self.assertTrue(locales.code_problems(key, "{spell:1} (wowsims.com)"))
+        same = {"deDE": {key: "{spell:1} (a)"}, "zhCN": {key: "{spell:1}（b）"}, "frFR": {}}
+        self.assertEqual(locales.label_token_problems("A", [key], same), [])
+        same["frFR"] = {key: "{spell:2} (c)"}
+        self.assertTrue(locales.label_token_problems("A", [key], same))
+
+
 
 class Codes(unittest.TestCase):
     def test_format_codes_colours_and_breaks_must_survive(self):

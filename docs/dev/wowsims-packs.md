@@ -533,8 +533,8 @@ Strike or Maul does not end it) longer than the limit.
   a recast of a still-active buff or seal to occupy an idle window is forbidden, and no line is added to pass this
   gate. An idle window with nothing useful to cast is correct: that bracket gets a measured per-bracket limit with the
   named cause `nothing useful to cast: <what is cooling / what is up>` in the spec comment (owner FYI), never where a
-  real rotation ability was castable. Paladin: Retribution and Protection L10 8.6 s (Holy Strike and Judgement
-  cooling, the seal up), Protection L40 8.4 s (out of mana). The 60 line and the floor must not move.
+  real rotation ability was castable. Paladin: Retribution L10 8.4 s and L40/L60 6.4 s (Holy Strike, Judgement and
+  Consecration cooling, a seal up), Protection L10 and L40 8.4 s. The 60 line and the floor must not move.
 - Recorded exceptions from before R41. Fury below Bloodthirst
   (`FURY_LIVE[10] = 7.6` in `tests/Forever/wowsims_warrior_spec.lua`, the owner's call): its leveling Sunder
   Armor filler stops at five stacks since central fix 18, so the recipe's own idle at L10 (in Battle Stance, pooling

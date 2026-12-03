@@ -36,8 +36,8 @@ L["Which seal you keep up. Both: as your talents favour, twisted with {spell:131
 L["Both"] = "Les deux"
 L["Retribution (wowsims.com)"] = "Vindicte (wowsims.com)"
 L["Protection (wowsims.com)"] = "Protection (wowsims.com)"
-L["Holy Shock (wowsims.com)"] = "Horion sacré (wowsims.com)"
-L["Retribution Seal of Fury (wowsims.com)"] = "Vindicte Seal of Fury (wowsims.com)"
+L["Holy Shock (wowsims.com)"] = "{spell:1311606} (wowsims.com)"
+L["Retribution Seal of Fury (wowsims.com)"] = "Vindicte {spell:1311649} (wowsims.com)"
 
 -- No longer used (the English changed or went away): reuse or delete
 L["Delay major cooldowns"] = "Retarder les gros temps de recharge"
