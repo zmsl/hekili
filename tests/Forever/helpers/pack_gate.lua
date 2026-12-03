@@ -269,17 +269,18 @@ M.FLICKER = {
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
     -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     ["Fury L60"] = {
-        loOver = 298,
-        flicker = 0.24, -- reading 0.225 + 0.01; was 0.16 (fury-weapons: the off hand's 1.13 s period, A/B)
+        loOver = 309,
+        flicker = 0.28, -- reading 0.272 + 0.01 (oracle 0.499); was 0.16 (fury-weapons fix round 2: the log's weapons, told to the addon as priced)
         flickerK = 0.6,
         retracted = 0, -- reads 0.00 again (was 0.05)
-        readyShort = 0,
-        heldReady = 353,
+        readyShort = 14,
+        heldReady = 337,
         cause = {
-            loOver = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
-            flicker = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            loOver = "fury-weapons@191f3b79b",
+            flicker = "fury-weapons@191f3b79b",
             flickerK = "forever-repin@9b802404f",
-            heldReady = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            readyShort = "fury-weapons@191f3b79b",
+            heldReady = "fury-weapons@191f3b79b",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -448,18 +449,17 @@ M.FLICKER = {
     -- (0.18 / 0 / 5 / 1091 / 79). heldReady 1091 -> 1109; the rest tighter: loOver 79 -> 27, flicker 0.18 -> 0.12 + 0.01,
     -- readyShort 5 -> 3
     ["Fury L24"] = {
-        loOver = 45,
-        flicker = 0.40, -- reading 0.39 + 0.01; was 0.13 (fury-weapons: the off hand's 1.13 s period, A/B; the oracle's own 0.27 -> 0.47)
+        loOver = 77,
+        flicker = 0.21, -- reading 0.195 + 0.01 (oracle 0.312); was 0.13 (fury-weapons fix round 2)
         flickerK = 0.6,
         retracted = 0,
-        readyShort = 5,
-        heldReady = 2077,
+        readyShort = 0,
+        heldReady = 1339,
         cause = {
-            loOver = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
-            flicker = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            loOver = "fury-weapons@191f3b79b",
+            flicker = "fury-weapons@191f3b79b",
             flickerK = "forever-repin@dd94c1854",
-            readyShort = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
-            heldReady = "fury-weapons@2e7a56e8e + fury-weapons@fea026702",
+            heldReady = "fury-weapons@191f3b79b",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every

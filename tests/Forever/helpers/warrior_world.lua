@@ -621,7 +621,7 @@ M.Protection = setmetatable({
     ),
     character = function()
         local c = M.Fury.character()
-        c.speed, c.form = { PROT_SPEED }, M.FORM.defensive_stance
+        c.speed, c.form, c.meleeHaste = { PROT_SPEED }, M.FORM.defensive_stance, 0
         c.items = { [16] = { 1, "One-Hander", "INVTYPE_WEAPON" }, [17] = { 2, "Shield", "INVTYPE_SHIELD" } }
         return c
     end,
