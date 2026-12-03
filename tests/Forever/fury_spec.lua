@@ -106,8 +106,30 @@ describe("the Fury world's off hand", function()
                 return true
             end,
         }
-        assert.is_near(1.73 * 1.9 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
-        assert.is_near(1.73 * 1.5 * 1.9 + 1, offHand(60), 1e-9)
+        assert.is_near(1.73 * 1.13 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
+        assert.is_near(1.73 * 1.5 * 1.13 + 1, offHand(60), 1e-9)
         ww.wrng = nil
+    end)
+end)
+
+-- FURY-WEAPONS (ledger L2131): the world's swing periods are the a4bb log's first main-hand and off-hand pairs under
+-- Flurry: the queued Heroic Strike's first two swings (0.05, 2.16: 2.11 s) and the first two Tag 15 white swings
+-- (0.75, 1.88: 1.13 s, the Flurry Axe, base 1.5 s).
+describe("the Fury world's weapons", function()
+    it("swing at the a4bb log's first Flurry periods", function()
+        local mh, oh = {}, {}
+        for line in io.lines("tests/Forever/wowsims/warrior_fury.log") do
+            local t, what = line:match("^%[([%d.]+)%] %[Fury %(#1%)%] Casting {(.-)}")
+            if what == "SpellID: 11567, Tag: 1" then
+                mh[#mh + 1] = tonumber(t)
+            elseif what == "OtherID: 3, Tag: 15" then
+                oh[#oh + 1] = tonumber(t)
+            end
+        end
+        local fury = require("Forever.helpers.warrior_world").Fury
+        local w = fury.WORLD.weapons
+        assert.is_near(mh[2] - mh[1], w[1][3], 0.02)
+        assert.is_near(oh[2] - oh[1], w[2][3], 0.02)
+        assert.are.same({ w[1][3], w[2][3] }, fury.character().speed)
     end)
 end)

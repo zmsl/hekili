@@ -158,7 +158,7 @@ M.FLICKER = {
     -- 0.16 / 0.30 / 0.30, heldReady 129 / 130 / 186, retracted 0.16 / 0.10 / -): readyShort 5 -> 20. Traced (seeds 1-20, 20 attempts; 21-40
     -- seed 40: 9): every one is a Whirlwind (25) or Bloodthirst (30) pressed as ready 0.02-4.5 rage under its cost (pre 21.2-28.3),
     -- repeated on the 1-3 ticks the first icon stayed ready before the GCD's end, with no cast or spend in flight; the shortfall is
-    -- the size of one forecast off-hand swing's rage (the loop world's off hand stays at FURY_SPEED 1.9 s, recipe header). Not traced
+    -- the size of one forecast off-hand swing's rage (the loop world's off hand was at FURY_SPEED 1.9 s then, recipe header; fury-weapons: 1.13 s, the a4bb log's Flurry Axe). Not traced
     -- to the swing time itself: the off-hand forecast is the named class, not measured per event. heldReady/flicker keep their rows
     -- translator-2 (autoTimeToNext: the Bloodrage line), seeds 1-20 ONLY re-measured (not 21-40 / 41-60): readyShort 20 ->
     -- 26 (counter 20 -> 26), every event the class above (Bloodthirst / Whirlwind shown ready a few rage short on a

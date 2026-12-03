@@ -532,10 +532,11 @@ function M.usable(H)
 end
 
 -- The Fury base (wowsims packs plan, Task 6; ws.content's base for Fury (wowsims.com)): the world above dual wielding
--- wowsims/forever's p1_fury weapons (MIT, https://github.com/wowsims/forever), Dawn's Edge and Serathil, at the periods
--- of the first Tag 1 and Tag 2 swing pairs of tests/Forever/wowsims/warrior_fury.log (2.1 s, 1.9 s); damage UNMEASURED.
--- Mortal Strike is an Arms talent, so the Fury character does not know it.
-local FURY_SPEED = { 2.1, 1.9 }
+-- the a4bb log's weapons (wowsims/forever's prebis_fury, MIT, https://github.com/wowsims/forever) at the periods of the
+-- first swing pairs of tests/Forever/wowsims/warrior_fury.log under Flurry: the main hand 2.11 s (Heroic Strike's swings
+-- at 0.05 and 2.16), the off hand 1.13 s (Tag 15 white swings at 0.75 and 1.88: the Flurry Axe, base 1.5 s); damage
+-- UNMEASURED. Mortal Strike is an Arms talent, so the Fury character does not know it.
+local FURY_SPEED = { 2.1, 1.13 }
 M.charges = 0 -- Reckless Swings' charges left (its effect sets them)
 local DUAL_WIELD_SPEC = 23584
 --- Reckless Swings' charge on a white hit: 5 rage while a charge is left (one spent), else 0.
