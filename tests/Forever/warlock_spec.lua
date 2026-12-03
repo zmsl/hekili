@@ -1138,6 +1138,7 @@ describe("Forever Warlock priorities", function()
             blood_fury = true,
             berserking = true,
             eureka = true,
+            shatter_curse = true, -- x4-racials: the Orc's, every pack
             demonic_rune = true,
             major_mana_potion = true,
         }

@@ -860,7 +860,7 @@ describe("Forever Hunter priorities", function()
             for _, key in ipairs({ "elunes_light", "blood_fury", "berserking" }) do
                 assert.is_true(have[key] == true, name .. " " .. key)
             end
-            assert.is_nil(have.stoneform, name)
+            assert.is_true(have.stoneform and have.shatter_curse, name) -- x4-racials: every pack
         end
         assert.are.equal(5, n)
     end)

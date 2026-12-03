@@ -180,9 +180,15 @@ describe("Forever Shaman", function()
         assert.are.same({ 2, 425336, 1 }, w.talents.rage_of_the_farseer)
     end)
 
-    it("declares no settings (the hand-built list's are retired with it)", function()
+    it("declares no settings but the racial thresholds (the hand-built list's are retired with it)", function()
         assert.are.same({ 0 }, w.order)
-        assert.is_nil(next(w.settings or {}))
+        local keys = {}
+        for key, s in pairs(w.settings or {}) do
+            keys[#keys + 1] = key .. " " .. s.default
+        end
+        table.sort(keys)
+        -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
+        assert.are.same({ "shatter_curse_health 50", "stoneform_health 50" }, keys)
     end)
 
     it("declares mana as wowsims's logs measure it per spec, and Improved Stormstrike's casting share", function()
@@ -995,6 +1001,8 @@ describe("Forever Shaman priorities", function()
             call_action_list = true,
             blood_fury = true,
             berserking = true,
+            stoneform = true, -- x4-racials: every pack
+            shatter_curse = true,
         }
         local kinds = { buff = cls.auras, debuff = cls.auras, cooldown = cls.abilities, settings = cls.settings }
         local elements = { fire = true, earth = true, water = true, air = true, main_hand_enchant = true }

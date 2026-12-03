@@ -833,6 +833,7 @@ describe("Forever Priest priorities", function()
             elunes_light = true,
             eureka = true,
             berserking = true, -- rule 13's Troll racial
+            stoneform = true, -- x4-racials: the Dwarf's, every pack
             call_action_list = true,
         }
         local pe = require("Forever.helpers.pack_entries") -- a sequence's members walked too
