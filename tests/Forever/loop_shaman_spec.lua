@@ -71,6 +71,32 @@ describe("the Shaman loop worlds", function()
         end
     )
 
+    -- world-1 (L2144): the Enhancement build (053303102-..., a4bb3482df) carries Call of Flame 3/3, so the world's Flame
+    -- Shock lasts the talented kit's 21 s (the log's), not 12
+    it("Enhancement: the world's Flame Shock lasts the talented kit's 21 s (Call of Flame 3/3)", function()
+        local C = sw.Enhancement
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.equal(3, H.Hekili.State.talent.call_of_flame.rank)
+        local got, dots = nil, {}
+        local W = {
+            t = 0,
+            hit = function(e)
+                e.lastHit = { act = "WOUND" }
+            end,
+            rng = { chance = function() return false end },
+            applyAura = function(_, id, d)
+                got = got or { id, d }
+            end,
+            dot = function(_, _, _, tick)
+                dots[#dots + 1] = tick
+            end,
+        }
+        local e = { cdUntil = {}, target = {}, auras = {} }
+        C.resolve("flame_shock", H).effect(W, e)
+        assert.are.same({ 8050, 21 }, got)
+        assert.are.same({ 7 }, dots)
+    end)
+
     -- A shock's press sends both shocks' ranks (the shared category) but is priced by its own rank: at level 30 the
     -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2), not the top rank's 410.
     it("prices a shock by its own known rank", function()
