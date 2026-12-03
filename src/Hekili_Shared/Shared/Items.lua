@@ -117,7 +117,7 @@ local function locker(key, members, duration, buffed)
             end
         end
         if buffed then
-            applyBuff(key) -- luacheck: ignore 113 (the context's verb)
+            applyBuff(buffed) -- luacheck: ignore 113 (the context's verb)
         end
     end
 end
@@ -132,8 +132,10 @@ end
 
 for _, u in ipairs(ON_USE) do
     local item, key, spell, cooldown, category, lock, buffTime = u[1], u[2], u[3], u[4], u[5], u[6], u[7]
+    -- its own key, so the wowsims translator does not guard the use line with `!buff.<key>.up` (the usable already does)
+    local auraKey = buffTime and key .. "_buff"
     if buffTime then
-        shared:RegisterAura(key, { id = spell, duration = buffTime, max_stack = 1 })
+        shared:RegisterAura(auraKey, { id = spell, duration = buffTime, max_stack = 1 })
     end
     shared:RegisterAbility(key, {
         cast = 0,
@@ -149,14 +151,14 @@ for _, u in ipairs(ON_USE) do
 
         usable = function()
             local ok = C_Item.IsUsableItem(item)
-            if buffTime and buff[key].up then -- luacheck: ignore 113 (the state env's `buff`)
+            if auraKey and buff[auraKey].up then -- luacheck: ignore 113 (the state env's `buff`)
                 return false, "buff up"
             end
             return not issecretvalue(ok) and ok == true, "not usable"
         end,
 
-        handler = (category or buffTime) and locker(key, byCategory[category or 0], lock, buffTime),
-        now = (category or buffTime) and locker(key, byCategory[category or 0], lock, buffTime),
+        handler = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
+        now = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
     })
     class.trinkets[item] = { ability = key }
 end

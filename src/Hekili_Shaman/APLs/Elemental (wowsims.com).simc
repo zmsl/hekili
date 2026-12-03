@@ -7,7 +7,7 @@
 # Deviation: default #12: multidot keeps the DoT on the first 3 targets in wowsims; here on up to 3, the current one first, with Recommend Target Swaps on.
 # Omitted: default #4: hidden
 
-actions.precombat=headmasters_charge,use_off_gcd=1,if=!buff.headmasters_charge.up
+actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/water_shield,if=!buff.water_shield.up
 actions.precombat+=/strength_of_earth_totem,if=!totem.earth.up
 actions.precombat+=/windfury_totem,if=!totem.air.up

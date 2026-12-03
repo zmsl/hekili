@@ -23,7 +23,7 @@
 # Omitted: default: empty group spellblasting_or_a_mana_potion
 
 actions.precombat=moonkin_form,if=!buff.moonkin_form.up
-actions.precombat+=/headmasters_charge,use_off_gcd=1,if=!buff.headmasters_charge.up
+actions.precombat+=/headmasters_charge,use_off_gcd=1
 actions.precombat+=/call_action_list,name=read_leyline_then_wrath_twice,if=action.read_ley_line.known
 actions.precombat+=/call_action_list,name=read_leyline_then_wrath_twice
 actions.precombat+=/call_action_list,name=read_leyline_then_wrath_twice
