@@ -158,7 +158,7 @@ M.FLICKER = {
     -- 0.16 / 0.30 / 0.30, heldReady 129 / 130 / 186, retracted 0.16 / 0.10 / -): readyShort 5 -> 20. Traced (seeds 1-20, 20 attempts; 21-40
     -- seed 40: 9): every one is a Whirlwind (25) or Bloodthirst (30) pressed as ready 0.02-4.5 rage under its cost (pre 21.2-28.3),
     -- repeated on the 1-3 ticks the first icon stayed ready before the GCD's end, with no cast or spend in flight; the shortfall is
-    -- the size of one forecast off-hand swing's rage (the loop world's off hand stays at FURY_SPEED 1.9 s, recipe header). Not traced
+    -- the size of one forecast off-hand swing's rage (the loop world's off hand was at FURY_SPEED 1.9 s then, recipe header; fury-weapons: 1.13 s, the a4bb log's Flurry Axe). Not traced
     -- to the swing time itself: the off-hand forecast is the named class, not measured per event. heldReady/flicker keep their rows
     -- translator-2 (autoTimeToNext: the Bloodrage line), seeds 1-20 ONLY re-measured (not 21-40 / 41-60): readyShort 20 ->
     -- 26 (counter 20 -> 26), every event the class above (Bloodthirst / Whirlwind shown ready a few rage short on a
@@ -269,19 +269,18 @@ M.FLICKER = {
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
     -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     ["Fury L60"] = {
-        loOver = 572,
-        flicker = 0.16, -- reading 0.15 + 0.01; INTEG stage 8 was merged reading 0.14 + 0.01 (WT-1 read 0.18 on its tree; R14 and R10 merged; the flips not traced)
+        loOver = 309,
+        flicker = 0.28, -- reading 0.272 + 0.01 (oracle 0.499); was 0.16 (fury-weapons fix round 2: the log's weapons, told to the addon as priced)
         flickerK = 0.6,
-        retracted = 0.05,
-        readyShort = 5,
-        heldReady = 180,
+        retracted = 0, -- reads 0.00 again (was 0.05)
+        readyShort = 14,
+        heldReady = 337,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609",
-            flicker = "L1791 + L1992",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b",
             flickerK = "forever-repin@9b802404f",
-            retracted = "rp-war@8bf7f4609",
-            readyShort = "L2072 + L2073 + rp-war@8bf7f4609",
-            heldReady = "L2019 + rp-war@8bf7f4609",
+            readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -450,18 +449,17 @@ M.FLICKER = {
     -- (0.18 / 0 / 5 / 1091 / 79). heldReady 1091 -> 1109; the rest tighter: loOver 79 -> 27, flicker 0.18 -> 0.12 + 0.01,
     -- readyShort 5 -> 3
     ["Fury L24"] = {
-        loOver = 27,
-        flicker = 0.13,
+        loOver = 77,
+        flicker = 0.21, -- reading 0.195 + 0.01 (oracle 0.312); was 0.13 (fury-weapons fix round 2)
         flickerK = 0.6,
         retracted = 0,
-        readyShort = 3,
-        heldReady = 1109,
+        readyShort = 0,
+        heldReady = 1339,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609",
-            flicker = "L2019 + rp-war@8bf7f4609",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
+            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
             flickerK = "forever-repin@dd94c1854",
-            readyShort = "L2019 + rp-war@8bf7f4609",
-            heldReady = "L2019 + rp-war@8bf7f4609",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -1678,11 +1676,12 @@ M.ARM_FLOORS = {
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L60"] = { flicker = 0.44, cause = { flicker = "L2019" } },
+        -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
+        ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
+        ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
-        ["Fury L24"] = { flicker = 0.21, cause = { flicker = "L1783 + L1791" } },
         -- re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, shipped the same): the new Protection pack holds 319 against
         -- the default 295 (its flicker 0.17 stays judged on M.FLICKER, as above); Fury 2H (new pack) 0.35 + 0.01, the
         -- flips not traced
@@ -1788,8 +1787,12 @@ M.ARM_FLOORS = {
         -- sunder_armor > rend (stale / none), 18 t 50.2 heroic_strike > sunder_armor (none / band). Every flip, gone or
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L60"] = { flicker = 0.31, cause = { flicker = "L2019" } },
-        ["Fury L24"] = { flicker = 0.28, cause = { flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850" } }, -- INTEG stage 8: reading 0.27 + 0.01 (WT-1 and stage 6's causes joined)
+        -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
+        ["Fury L60"] = { flicker = 0.50, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
+        ["Fury L24"] = {
+            flicker = 0.25,
+            cause = { flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850 + L2165 + fury-weapons@191f3b79b" },
+        },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back

@@ -106,8 +106,67 @@ describe("the Fury world's off hand", function()
                 return true
             end,
         }
-        assert.is_near(1.73 * 1.9 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
-        assert.is_near(1.73 * 1.5 * 1.9 + 1, offHand(60), 1e-9)
+        assert.is_near(1.73 * 1.5 + 1, offHand(24), 1e-9) -- the L24 cut stops short of the talent
+        assert.is_near(1.73 * 1.5 * 1.5 + 1, offHand(60), 1e-9)
         ww.wrng = nil
+    end)
+end)
+
+-- FURY-WEAPONS (ledger L2131): the world's swing periods are the a4bb log's first main-hand and off-hand pairs under
+-- Flurry: the queued Heroic Strike's first two swings (0.05, 2.16: 2.11 s) and the first two Tag 15 white swings
+-- (0.75, 1.88: 1.13 s, the Flurry Axe, base 1.5 s).
+describe("the Fury world's weapons", function()
+    it("swing at the a4bb log's first Flurry periods", function()
+        local mh, oh = {}, {}
+        for line in io.lines("tests/Forever/wowsims/warrior_fury.log") do
+            local t, what = line:match("^%[([%d.]+)%] %[Fury %(#1%)%] Casting {(.-)}")
+            if what == "SpellID: 11567, Tag: 1" then
+                mh[#mh + 1] = tonumber(t)
+            elseif what == "OtherID: 3, Tag: 15" then
+                oh[#oh + 1] = tonumber(t)
+            end
+        end
+        local fury = require("Forever.helpers.warrior_world").Fury
+        local w = fury.WORLD.weapons
+        assert.is_near(mh[2] - mh[1], w[1][3], 0.02)
+        assert.is_near(oh[2] - oh[1], w[2][3], 0.02)
+        assert.are.same({ w[1][3], w[2][3] }, fury.character().speed)
+    end)
+end)
+
+-- FURY-WEAPONS fix round 1: a swing pays rage by the weapon's BASE speed (main hand 2.8 s, off hand 1.5 s), not by the
+-- Flurry period it lands at: the a4bb log's first crits, Tag 14 "Gained 19.376 rage" and Tag 15 "Gained 7.785 rage".
+describe("the Fury world's swing rage", function()
+    it("pays the log's crit amounts", function()
+        local ww = require("Forever.helpers.warrior_world")
+        local gate = require("Forever.helpers.fury_gate")
+        local C = gate.content(60)
+        ww.wrng = {
+            chance = function()
+                return false
+            end,
+        }
+        assert.is_near(19.376, C.gain(1, 1, 0, "CRITICAL", C.character()), 0.001)
+        assert.is_near(7.785, C.gain(1, 2, 0, "CRITICAL", C.character()), 0.001)
+        ww.wrng = nil
+    end)
+end)
+
+-- FURY-WEAPONS fix round 2: the Fury world tells the addon what it prices by. The client's attack speeds are the Flurry
+-- periods (2.11 / 1.13 s) and its melee haste the Flurry's, so the addon's own base read (swingBase = speed x (1 +
+-- haste)) is the weapons' base speed the world pays by (2.8 / 1.5), never above it (lo stays a floor).
+describe("the Fury world's reads", function()
+    it("gives the addon base 2.8 / 1.5 at periods 2.11 / 1.13", function()
+        local H = headless.new({ character = ww.Fury.character(), pack = "Fury (wowsims.com)" })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local main, off = H.api.UnitAttackSpeed("player")
+        assert.are.same({ 2.11, 1.13 }, { main, off })
+        local st = H.Hekili.State
+        for hand, price in ipairs({ 2.8, 1.5 }) do
+            assert.is_near(price, st.swingBase(hand), 0.01)
+            assert.is_true(st.swingBase(hand) <= price)
+            assert.is_near(price, H.ns.VirtualState.SwingBase(hand), 0.01) -- the belief's own base read
+        end
     end)
 end)

@@ -848,7 +848,9 @@ M.READY = {
     -- answer at 1093.12 / 1152.23; the one moved row, Whirlwind 53.15 (cost on), never -> late 1.89 s; real 10 -> 11, median 0.68
     -- -> { 0.19, 8 } (re-pin ab0f00e4fc -> a4bb3482df, RP-WAR, R6): 165 decisions, 8 real, all late (Bloodthirst 4,
     -- Whirlwind 2, Rend 1, Execute 1; cost waits on a gain wowsims casts on, and two GCD edges 0.10 / 0.16)
-    warrior_fury = { 0.19, 8 },
+    -- -> { 0.20, 8 } (fury-weapons@2e7a56e8e, L2131): the a4bb log's off hand in the Fury world; 8 real still, median 0.19 -> 0.20;
+    -- 14 fixture rows moved (Heroic Strike queue/landing, cost waits), fixture re-recorded
+    warrior_fury = { 0.20, 8 },
     -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
     -- under) and Execute 149.06 (0.12, GCD edge)
     warrior_fury_2h = { 0.12, 2 },

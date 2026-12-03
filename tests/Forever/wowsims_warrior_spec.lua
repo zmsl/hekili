@@ -237,7 +237,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
     -- L10 10.4 -> 10.6 (re-pin a4bb3482df, RP-WAR, R41): the header's new Fury talents re-time the fight; traced seed 1,
     -- 71.2-81.8 s: Rend up and waiting to drop (second in the queue), rage 23-52 to the off-GCD Heroic Strike: nothing
     -- useful to cast, the class above
-    local FURY_LIVE = { [10] = 10.6, [40] = 8.4, [60] = 8.6 } -- 10.6 / 8.4 / 8.6
+    -- L10 10.6 -> 11.0 (fury-weapons fix round 2, A/B on the melee haste the world tells the addon: haste 0, base read 2.11, 10.4; the
+    -- consistent 2.8 read, 11.0; not traced past that: one 0.4 s idle in the single L10 fight)
+    local FURY_LIVE = { [10] = 11.0, [40] = 8.4, [60] = 8.6 } -- 11.0 / 8.4 / 8.6
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Fury (wowsims.com) stays live at level " .. level, function()
             ws.live(
