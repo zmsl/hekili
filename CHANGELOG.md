@@ -69,6 +69,7 @@
 ### Fixed
 - With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
 - A Bartender4 binding on action slot 72 no longer hides the keybind of the first button of your first stance or form bar.
+- A macro on an action bar now shows its keybind on Hekili's icons for the spell (or item) it casts, as the action bar glow already lit it; before, some macros showed no key.
 - Dual-wielding Warriors, mostly when the LibHiddenValues library is off or has no answer: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
 - Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
 - Custom and imported priorities: a Warrior or Rogue priority that names a Major Mana Potion (or another mana refill) no longer causes a Lua error while the item is in your bags (an error shipped in v0.12.1).

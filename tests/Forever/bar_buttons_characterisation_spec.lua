@@ -291,6 +291,19 @@ describe("Bartender4", function()
         assert.are.equal("S9", i.slam.upper[6])
     end)
 
+    -- The inherited reader gave a macro slot a key only when the macro's id was an ability's (Forever answers a macro
+    -- slot with its spell's id); a macro index read nothing. CHANGED ON PURPOSE by the move to providers (EXT-1): keys
+    -- resolve as the glow always did, the macro's spell (GetMacroSpell), else its item.
+    it("gives a macro slot's key to the macro's spell (the glow's fallback, now the keys' too)", function()
+        local H = boot()
+        world.actions[5] = { "macro", 3 } -- macro index 3, casting Overpower
+        world.keys.ACTIONBUTTON5 = "5"
+        H.ns.Facade.GetMacroSpell = function(m)
+            return m == 3 and id(H, "overpower") or nil
+        end
+        assert.are.equal("5", info(H).overpower.upper[1])
+    end)
+
     it("glows a BT4 button by its state action", function()
         local H = boot()
         world.actions[2] = spell(H, "overpower")
