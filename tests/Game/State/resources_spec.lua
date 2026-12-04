@@ -2616,11 +2616,9 @@ describe("resources", function()
             within(I.ALPHA * 2, I.res.regE[1])
         end)
 
-        -- (L2122, HAR-1a: Retribution seed 3) usability flips are stamped at the poll that hears them, each end up to
-        -- a step late: 20 mana at 14.40/s take 1.389 s but a pair can read 1.3 s (15.38/s); the floor's rate is a
-        -- fact's (owner): over a run of such pairs it stays at or under the truth, while the estimate learns them
-        it("keeps the mp5 floor's rate at or under the truth over flip pin pairs each read a step short", function()
-            local A, B = 1, 2
+        -- (L2122) Retribution's slot (fsr {spirit 17, mp5 0}: the bound branch), two spenders at 100 and 120 mana
+        local A, B = 1, 2
+        local function bootRule()
             boot({
                 abilities = { { key = "a", spend = 100 }, { key = "b", spend = 120 } },
                 abilityIds = { { 1001 }, { 1002 } },
@@ -2640,22 +2638,71 @@ describe("resources", function()
                 talents = {},
                 units = { "player", "target" },
             })
-            local function flip(t, ab)
-                obs(Obs.Usable, t - 0.1, ab, 0, 1) -- short at the poll before
-                obs(Obs.Usable, t, ab, 1, 0)
-                I.Fold(t, false)
-            end
             I.res.regH[1] = 2 * 14.4 -- a ceiling's rate already learned: a flip under the top pins
+        end
+        -- a flip heard at t, its short answer `gap` before it (default: the poll before)
+        local function flip(t, ab, gap)
+            obs(Obs.Usable, t - (gap or 0.1), ab, 0, 1)
+            obs(Obs.Usable, t, ab, 1, 0)
+            I.Fold(t, false)
+        end
+        -- inside the five-second rule from t; the truth 92.8 at t + 14.40/s: 100 at t + 0.5, 120 at t + 1.889
+        local function start(t)
+            I.Settle(t)
+            I.ResourceShift(1, -500, t, Obs.CastSuccess)
+            read(t, 92.8)
+        end
+
+        -- (L2122, HAR-1a: Retribution seed 3) usability flips are stamped at the poll that hears them, each end up to
+        -- a step late: 20 mana at 14.40/s take 1.389 s but a pair can read 1.3 s (15.38/s); the floor's rate is a
+        -- fact's (owner): over a run of such pairs it stays at or under the truth, while the estimate learns them
+        it("keeps the mp5 floor's rate at or under the truth over flip pin pairs each read a step short", function()
+            bootRule()
             for k = 1, 30 do
                 local t = 20 * k
-                I.Settle(t)
-                I.ResourceShift(1, -500, t, Obs.CastSuccess) -- inside the five-second rule from t
-                read(t, 92.8) -- the truth 92.8 + 14.40/s: 100 at t + 0.5, 120 at t + 1.889
+                start(t)
                 flip(t + 0.59, A) -- stamped 0.09 late (under one step, the latency row band.stamp)
                 flip(t + 1.89, B) -- on time: the pair reads 20 in 1.3 s
             end
             assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
             assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
+        end)
+
+        -- (pin-low-decision, INFERRED) a flip measures while its short answer is at most usable.flip (0.15 s) before
+        -- it, so its crossing may be that early, past band.stamp. Here 0.14 s: the pair reads 20 in 1.26 s (15.87/s)
+        it("keeps the floor's rate at or under the truth when a pair's start flip is heard its short answer's gap late", function()
+            bootRule()
+            for k = 1, 30 do
+                local t = 20 * k
+                start(t)
+                flip(t + 0.63, A, 0.14) -- 100 crossed at t + 0.5: heard 0.13 late, 0.14 after its short answer
+                flip(t + 1.89, B)
+            end
+            assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
+            assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
+        end)
+
+        -- a usable answer shows usable.shows after the value (I.GAIN_SHOWS): between two flips it cancels, but a pair
+        -- that ends at an exact read carries it whole on its start
+        it("keeps the floor's rate at or under the truth over a flip -> read pair, the answer's lag included", function()
+            bootRule()
+            for k = 1, 30 do
+                local t = 20 * k
+                start(t)
+                flip(t + 0.5 + I.GAIN_SHOWS + 0.13, A, 0.14) -- shows usable.shows after the crossing, heard 0.13 on
+                read(t + 1.9, 92.8 + 14.4 * 1.9) -- exact: the pair reads 20.16 in 1.17 s (17.23/s)
+            end
+            assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
+            assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
+        end)
+
+        -- an exact read is not heard late: a pair that starts at one prices no stamp (high 0)
+        it("prices no stamp on a pair that starts at an exact read", function()
+            bootRule()
+            start(20)
+            flip(21.89, B) -- read -> flip: 27.2 in 1.89 s
+            assert.is_true(I.res.regE[1] > 0, I.res.regE[1])
+            assert.are.equal(0, I.res.regQ[1])
         end)
 
         -- A `spirit` entry with `share = 1` (a regen-while-casting aura): its multiple of the spirit regen runs inside the
