@@ -409,7 +409,7 @@ function ns.FindLowHpPlayerWithoutBuffByID(id)
                     local player = unitName..numGroupMembers
                     local Health = (UnitHealth(player))/1000
                     local HealthMax = (UnitHealthMax(player))/1000
-                    local HealthPercent = (UnitHealth(player)/UnitHealthMax(player))*100
+                    local HealthPercent = UnitHealthMax(player) > 0 and (UnitHealth(player)/UnitHealthMax(player))*100 or 100 -- the client raises on x/0
 
                     if HealthPercent <= 80 and UnitName(player) then
                         playerWithoutBuff = playerWithoutBuff + 1
@@ -432,7 +432,7 @@ function ns.FindLowHpPlayerWithoutBuffByID(id)
                     local player = unitName..numGroupMembers
                     local Health = (UnitHealth(player))/1000
                     local HealthMax = (UnitHealthMax(player))/1000
-                    local HealthPercent = (UnitHealth(player)/UnitHealthMax(player))*100
+                    local HealthPercent = UnitHealthMax(player) > 0 and (UnitHealth(player)/UnitHealthMax(player))*100 or 100 -- the client raises on x/0
 
                     if HealthPercent <= 80 and UnitName(player) then
                         playerWithoutBuff = playerWithoutBuff + 1
@@ -453,7 +453,7 @@ function ns.FindLowHpPlayerWithoutBuffByID(id)
                 local player = "player"
                 local Health = (UnitHealth(player))/1000
                 local HealthMax = (UnitHealthMax(player))/1000
-                local HealthPercent = (UnitHealth(player)/UnitHealthMax(player))*100
+                local HealthPercent = UnitHealthMax(player) > 0 and (UnitHealth(player)/UnitHealthMax(player))*100 or 100 -- the client raises on x/0
 
                 if HealthPercent <= 80 then
                     playerWithoutBuff = playerWithoutBuff + 1
