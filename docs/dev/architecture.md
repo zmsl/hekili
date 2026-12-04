@@ -1012,8 +1012,9 @@ display whose profile already names the style binds it.
 spec/trait changes; bar and binding events belong to the providers. One scan calls each provider's `Scan` under pcall
 (first error to `geterrorhandler()`, partial entries kept; a provider registered during the scan is scanned from the next
 one; one removed during it is skipped if its turn has not come) with one shared `add(button, kind, id, binding, page,
-class)`: `kind, id` resolve through `ns.ResolveAction` (macro index or name: its spell, else its item) to an ability key,
-so the glow map (`Buttons.map[key] = { n, button... }`,
+class)`: `kind, id` resolve through `ns.ResolveAction` to an ability key (a provider's macro index or name: the macro's
+spell, else its item, never an ability that shares the number or name; an action slot's `"macro"` answer, on Forever
+its spell's ID, is looked up as an ability first), so the glow map (`Buttons.map[key] = { n, button... }`,
 `Buttons.version` bumps only when a list really changed) and the keybind table (`ns.hotkeys` = `Hekili.KeybindInfo`:
 key -> `upper`/`lower`/`pad`/`console`, each page -> text) come from one walk. `binding` is the raw key (nil: glow only;
 false: claim the slot with no key); `class` nil is a keyboard key (`ns.BindingText` formats it, once per raw key),

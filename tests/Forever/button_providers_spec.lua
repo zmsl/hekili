@@ -142,6 +142,67 @@ describe("the button-provider registry", function()
         assert.are.same({ m }, glowList(H, "overpower"))
     end)
 
+    -- Abilities are keyed by spell ID and name too, and packs hold spell IDs inside the macro index range (Heroic
+    -- Strike 78): a provider's macro is asked for its own spell, else its item, else it lights nothing.
+    it(
+        "resolves a provider's macro index or name by the macro's own spell or item, never a colliding ability",
+        function()
+            local hs = H.Hekili.Engine.Registry.Abilities().heroic_strike
+            assert.are.equal(78, hs.id)
+            local spells = { [78] = id(H, "overpower"), [hs.name] = id(H, "slam") }
+            H.ns.Facade.GetMacroSpell = function(m)
+                return spells[m]
+            end
+            H.ns.Facade.GetMacroItem = function(m)
+                if m == 79 then
+                    return "Healthstone", "item:5512"
+                end
+            end
+            H.ns.Facade.C_Item.GetItemInfoInstant = function(item)
+                return item == "item:5512" and 5512 or nil
+            end
+            local ms = id(H, "mortal_strike")
+            assert.is_nil(spells[ms]) -- a macro numbered as Mortal Strike that casts nothing Hekili knows
+            local byIndex, byName, byItem, none = {}, {}, {}, {}
+            H.Hekili:RegisterButtonProvider(
+                "Mine",
+                provider({
+                    { byIndex, "macro", 78, "SHIFT-2" },
+                    { byName, "macro", hs.name, "SHIFT-3" },
+                    { byItem, "macro", 79 },
+                    { none, "macro", ms, "SHIFT-4" },
+                })
+            )
+            H.ns.Buttons.Rescan()
+            assert.are.same({ byIndex }, glowList(H, "overpower"))
+            assert.are.same({ byName }, glowList(H, "slam"))
+            assert.are.same({ byItem }, glowList(H, "healthstone"))
+            assert.are.same({}, glowList(H, "heroic_strike"))
+            assert.are.same({}, glowList(H, "mortal_strike"))
+            local keys = H.Hekili.KeybindInfo
+            assert.are.equal("S2", keys.overpower.upper[0])
+            assert.are.equal("S3", keys.slam.upper[0])
+            assert.is_nil(keys.heroic_strike and keys.heroic_strike.upper[0])
+            assert.is_nil(keys.mortal_strike and keys.mortal_strike.upper[0])
+        end
+    )
+
+    it(
+        "keeps an action slot's macro answer (Forever: the macro's spell ID) ahead of a macro with that index",
+        function()
+            local b = {}
+            world.actions[9] = { "macro", id(H, "overpower") }
+            H.ns.Facade.GetMacroSpell = function()
+                return id(H, "slam") -- a macro whose index equals Overpower's spell ID casts Slam
+            end
+            H.Hekili:RegisterButtonProvider("Mine", provider({ { b, "action", 9, "SHIFT-5" } }))
+            H.ns.Buttons.Rescan()
+            assert.are.same({ b }, glowList(H, "overpower"))
+            assert.are.same({}, glowList(H, "slam"))
+            assert.are.equal("S5", H.Hekili.KeybindInfo.overpower.upper[0])
+        end
+    )
+
     it(
         "isolates a raising Scan: its entries so far stay, the others scan, the first error alone is reported",
         function()

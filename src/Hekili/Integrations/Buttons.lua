@@ -99,18 +99,22 @@ local function put(key, button)
 end
 
 -- The ability key (and registry entry) behind (kind, id), and the (kind, id) the keybind store resolves the same way.
--- A macro slot on Forever answers its spell's id ("macro 778", in game 2026-11-11); a macro index or name falls back
--- to the macro's spell, else its item.
+-- A macro slot on Forever answers its spell's id ("macro 778", in game 2026-11-11), so a slot's macro is looked up as
+-- an ability first, then as a macro index; a provider's macro (an index or a name) is asked for its own spell, else
+-- its item, never looked up as an ability that only shares the number or the name.
 local function resolve(kind, id)
+    local key, ability
     if kind == "action" then
         kind, id = GetActionInfo(id)
         if not kind or not id then
             return
         end
-    elseif kind ~= "spell" and kind ~= "item" and kind ~= "macro" then
+        key, ability = ns.ResolveAction(kind, id)
+    elseif kind == "spell" or kind == "item" then
+        key, ability = ns.ResolveAction(kind, id)
+    elseif kind ~= "macro" then
         return
     end
-    local key, ability = ns.ResolveAction(kind, id)
     if not key and kind == "macro" then
         local spell = Facade.GetMacroSpell(id)
         if spell then
