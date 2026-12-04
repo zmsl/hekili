@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### New
+- Action bar addons can now tell Hekili Forever about their own buttons: the action bar glow then lights those buttons, and the keybind on Hekili's icons is the key you really press. Blizzard's bars, the gamepad bars, Bartender4, Dominos, ElvUI and ConsolePort use the same new way. Addon authors: see Button providers on the wiki (a provider can also give gamepad keys, drawn as your controller's pictures, or a controller addon's own button pictures).
+- Addons that follow Hekili's recommendations can now listen to one display only and keep it worked out while you hide it, as the action bar glow does.
 - The names of the Holy Shock and Retribution Seal of Fury priorities follow your game language's spell names.
 - Dwarves and Orcs of every class now see Stoneform / Shatter Curse in the Defensives display at low health (before, only in the two Protection priorities). Each waits for your health to fall to its threshold (50% by default; a Stoneform Threshold or Shatter Curse Threshold slider on the specialization's settings, shown only to that race) and shows only while Hekili can read your health in combat. A Paladin's Stoneform waits while Divine Shield is up.
 - Feral and Guardian: a new Bleed-Immune Target setting (on Feral's page beside Always Behind, on Guardian's among Guardian's own settings). Turn it on for a target that takes no bleeds (the game does not tell Hekili which ones do), or use `/hek set spec bleed_immune on` in a macro: Rip, Rake and Lacerate are no longer suggested; Feral pools for a 5 combo point Ferocious Bite at 95 energy instead, and Guardian uses Swipe from 30 rage.
@@ -65,6 +67,10 @@
 - Retribution and Holy Shock Paladins: the starting guess for how fast your mana regenerates outside the five-second rule, used until Hekili has measured your own, now follows the game: 32.52 mana per second, as wowsims.com's current builds regenerate, instead of 46.92 (Retribution) or 52.36 (Holy Shock). The rate while casting is unchanged.
 
 ### Fixed
+- With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
+- A Bartender4 binding on action slot 72 no longer hides the keybind of the first button of your first stance or form bar.
+- The ConsolePort options on a display's Gamepad tab show only while ConsolePort gives Hekili its buttons; without ConsolePort they no longer sit there greyed out. With ConsolePort loaded but none of your actions bound through it, the icons show your keyboard keys instead of nothing.
+- A macro on an action bar now shows its keybind on Hekili's icons for the spell (or item) it casts, as the action bar glow already lit it; before, some macros showed no key.
 - Dual-wielding Warriors, mostly when the LibHiddenValues library is off or has no answer: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
 - Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
 - Custom and imported priorities: a Warrior or Rogue priority that names a Major Mana Potion (or another mana refill) no longer causes a Lua error while the item is in your bags (an error shipped in v0.12.1).

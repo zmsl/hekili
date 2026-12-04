@@ -165,9 +165,9 @@ L["Keybinds"] = "Atajos"
 L["Options for keybinding text on displayed icons."] = "Opciones del texto de atajos de teclado en los iconos."
 L["Size"] = "Tamaño"
 L["The size of the controller button pictures, in pixels."] = "Tamaño de las imágenes de los botones del gamepad, en píxeles."
-L["Use ConsolePort Buttons"] = "Botones de ConsolePort"
-L["ConsolePort Button Zoom"] = "Zoom de botones de ConsolePort"
-L["The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = "Las texturas de botones de ConsolePort suelen tener bastante margen vacío alrededor. Al acercar el zoom se recorta parte de ese margen para que los botones quepan en el icono.  El valor predeterminado es |cFFFFD1000.6|r."
+L["Use %s Buttons"] = "Botones de %s"
+L["%s Button Zoom"] = "Zoom de botones de %s"
+L["The %s button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = "Las texturas de botones de %s suelen tener bastante margen vacío alrededor. Al acercar el zoom se recorta parte de ese margen para que los botones quepan en el icono.  El valor predeterminado es |cFFFFD1000.6|r."
 L["Gamepad"] = "Gamepad"
 L["Options for the controller button pictures shown for the game's gamepad action bars."] = "Opciones de las imágenes de los botones del gamepad que se muestran en las barras de acción para gamepad del juego."
 L["Border"] = "Borde"
@@ -943,6 +943,10 @@ L["Action Criteria"] = "Criterios de acción"
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = "El estilo de panel '%s' apunta a la API de estilos %s, y este Hekili Forever tiene la %d; no se registra."
 L["Display style '%s' not registered: the name is a core display setting."] = "El estilo de panel '%s' no se registra: el nombre es un ajuste básico de panel."
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = "El proveedor de botones '%s' apunta a la API de botones %s, este Hekili Forever tiene la %d; no registrado."
+L["Button provider '%s' not registered: another provider has that name."] = "Proveedor de botones '%s' no registrado: otro proveedor tiene ese nombre."
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = "Clásico"
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = "Si tus iconos principal o en cola no son cuadrados, esta opción evita que las texturas de los iconos se estiren y deformen, recortando parte de la textura en su lugar."
@@ -1118,6 +1122,9 @@ L["Search auras"] = "Buscar auras"
 L["%d of %d read by Hekili"] = "Hekili lee %d de %d"
 L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100Dorado|r: en una barra   |cffa19d92Gris|r: sin barra"
 L["No aura matches."] = "Ninguna aura coincide."
+
+-- Hekili/Integrations/Recommendations.lua
+L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = "Un oyente de recomendaciones para la pantalla %s no se registró: ya hay %d oyentes con una pantalla registrados."
 
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "Esta prioridad compara %s con %d valores exactos; Hekili puede vigilar %d. Esas condiciones usan en su lugar el paso del 1 %% más cercano."

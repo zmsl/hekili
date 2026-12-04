@@ -164,9 +164,9 @@ L["Keybinds"] = "快捷键"
 L["Options for keybinding text on displayed icons."] = "显示图标上快捷键文字的选项。"
 L["Size"] = "尺寸"
 L["The size of the controller button pictures, in pixels."] = "手柄按键图标的大小（像素）。"
-L["Use ConsolePort Buttons"] = "使用 ConsolePort 按钮"
-L["ConsolePort Button Zoom"] = "ConsolePort 按钮缩放"
-L["The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = "ConsolePort 的按钮材质周围通常有大量空白边距。放大可去掉部分边距，使按钮更好地适配图标。默认值为 |cFFFFD1000.6|r。"
+L["Use %s Buttons"] = "使用 %s 按钮"
+L["%s Button Zoom"] = "%s 按钮缩放"
+L["The %s button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = "%s 的按钮材质周围通常有大量空白边距。放大可去掉部分边距，使按钮更好地适配图标。默认值为 |cFFFFD1000.6|r。"
 L["Gamepad"] = "手柄"
 L["Options for the controller button pictures shown for the game's gamepad action bars."] = "游戏手柄动作条上所显示的手柄按键图标的选项。"
 L["Border"] = "边框"
@@ -942,6 +942,10 @@ L["Action Criteria"] = "动作条件"
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = "显示样式“%s”面向样式 API %s，而此 Hekili Forever 为 %d；未注册。"
 L["Display style '%s' not registered: the name is a core display setting."] = "显示样式“%s”未注册：该名称是核心显示设置。"
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = "按钮提供者“%s”面向按钮 API %s，而此 Hekili Forever 为 %d；未注册。"
+L["Button provider '%s' not registered: another provider has that name."] = "按钮提供者“%s”未注册：已有其他提供者使用该名称。"
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = "经典"
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = "如果你的主图标或队列图标不是正方形，勾选此项可防止图标材质被拉伸变形，改为裁掉部分材质。"
@@ -1117,6 +1121,9 @@ L["Search auras"] = "搜索光环"
 L["%d of %d read by Hekili"] = "Hekili读取 %d / %d"
 L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100金色|r：在状态栏上   |cffa19d92灰色|r：不在状态栏上"
 L["No aura matches."] = "没有匹配的光环。"
+
+-- Hekili/Integrations/Recommendations.lua
+L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = "未注册 %s 显示的推荐监听器：已注册 %d 个指定显示的监听器。"
 
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "此优先级将%s与 %d 个精确数值作比较，而 Hekili 只能监视 %d 个。这些条件会改用最接近的 1%%。"

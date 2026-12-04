@@ -94,11 +94,12 @@ describe("action bar glow", function()
         H.ns.Output.Publish("Primary", count or (second and 2 or first and 1 or 0))
     end
 
-    -- Is the glow an active (non-passive) subscriber of `name`'s stream?
+    -- Does the glow keep `name`'s stream computed? It follows it as a recommendation listener for that display
+    -- (EXT-1 step 6), which makes the listeners' one subscription to it active (non-passive).
     local function active(name)
         local o = H.Hekili.Engine.Output[name]
         for i = 1, o.subs.n do
-            if o.subs[i] == BG.OnPublish then
+            if o.subs[i] == H.ns.RecommendationsOnPublish then
                 return o.passive[i] == false
             end
         end
@@ -281,13 +282,13 @@ describe("action bar glow", function()
     it("allocates nothing in an update when the recommendation is unchanged", function()
         bars()
         put("mortal_strike", "overpower")
-        local o = H.Hekili.Engine.Output.Primary
-        BG.OnPublish("Primary", o.version, o)
+        local p = H.Hekili.Engine.Output.Primary.payload -- the listener's argument (EXT-1 step 6)
+        BG.OnPublish("Primary", p)
         collectgarbage("collect")
         collectgarbage("stop")
         local before = collectgarbage("count")
         for _ = 1, 1000 do
-            BG.OnPublish("Primary", o.version, o)
+            BG.OnPublish("Primary", p)
         end
         local bytes = (collectgarbage("count") - before) * 1024
         collectgarbage("restart")
@@ -335,6 +336,25 @@ describe("action bar glow", function()
         cfg.enabled, cfg.follow = true, "NoSuchDisplay"
         BG.Apply() -- an unknown display: no subscription, no error
         assert.is_false(active("AOE"))
+    end)
+
+    it("still follows its display with 4 outside display listeners registered first (the same public cap)", function()
+        cfg.enabled = false
+        BG.Apply()
+        local outside = {}
+        for i = 1, 4 do
+            outside[i] = function() end
+            assert.is_true(H.Hekili:RegisterRecommendationListener(outside[i], "Primary"))
+        end
+        cfg.enabled = true
+        BG.Apply()
+        assert.is_true(active("Primary"))
+        local e = bars()
+        put("mortal_strike", "overpower")
+        assert.are.same(NOW, (glow.on(e.ActionButton1)))
+        for i = 1, 4 do
+            H.Hekili:UnregisterRecommendationListener(outside[i])
+        end
     end)
 
     it("clears its glows when the followed display changes", function()

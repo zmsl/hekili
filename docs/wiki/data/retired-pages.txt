@@ -1,1 +1,2 @@
 Report-an-issue.md
+Integration-WeakAuras-Example.md

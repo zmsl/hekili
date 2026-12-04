@@ -270,8 +270,8 @@ describe("recommendation listeners (headless Arms)", function()
         cfg.enabled = true
         BG.Apply()
         local glow, listeners = false, 0
-        for i = 1, o.subs.n do
-            glow = glow or o.subs[i] == BG.OnPublish
+        for i = 1, o.subs.n do -- the glow is a listener for Primary: the listeners' subscription, active
+            glow = glow or (o.subs[i] == H.ns.RecommendationsOnPublish and o.passive[i] == false)
         end
         assert.is_true(glow, "the action bar glow lost its slot")
         listen(function()
@@ -279,5 +279,98 @@ describe("recommendation listeners (headless Arms)", function()
         end)
         pub("Primary", { "a" })
         assert.are.equal(1, listeners)
+    end)
+
+    -- The display argument (ext-api-design §4 B.2): a listener for one display hears only it and keeps it computed
+    -- while hidden (an active subscription); at most 8 such listeners; the payload is copied only for a display that
+    -- has a listener (or for WeakAuras).
+    local function listenTo(fn, display)
+        added[#added + 1] = fn
+        return hk:RegisterRecommendationListener(fn, display)
+    end
+
+    local function hideAll()
+        for _, display in pairs(hk.DB.profile.displays) do
+            display.enabled = false
+        end
+        hk:UpdateDisplayVisibility()
+    end
+
+    it("a listener for one display hears only that display, and keeps it computed while hidden", function()
+        hideAll()
+        assert.is_false(Out.Wanted("AOE"))
+        local got = {}
+        local fn = function(d, p)
+            got[#got + 1] = d .. ":" .. tostring(p[1].actionName)
+        end
+        assert.is_true(listenTo(fn, "AOE"))
+        assert.is_true(Out.Wanted("AOE"))
+        pub("Primary", { "a" })
+        pub("AOE", { "b" })
+        assert.are.same({ "AOE:b" }, got)
+        assert.is_true(listenTo(fn, "Primary")) -- registering again moves it
+        assert.is_false(Out.Wanted("AOE"))
+        assert.is_true(Out.Wanted("Primary"))
+        pub("AOE", { "c" })
+        pub("Primary", { "d" })
+        assert.are.same({ "AOE:b", "Primary:d" }, got)
+        hk:UnregisterRecommendationListener(fn)
+        assert.is_false(Out.Wanted("Primary"))
+    end)
+
+    it("takes 8 display listeners and refuses the 9th with one notice; a plain listener still registers", function()
+        local notices = {}
+        local notify = hk.Notify
+        hk.Notify = function(_, msg)
+            notices[#notices + 1] = msg
+        end
+        for i = 1, 8 do
+            assert.is_true(listenTo(function() end, i % 2 == 0 and "Primary" or "AOE"), i)
+        end
+        assert.is_false(listenTo(function() end, "Cooldowns"))
+        assert.is_false(listenTo(function() end, "Cooldowns"))
+        hk.Notify = notify
+        assert.are.equal(1, #notices) -- once a session: a refusing addon may retry on every update
+        assert.truthy(notices[1]:find("Cooldowns", 1, true))
+        assert.is_true(listen(function() end))
+    end)
+
+    it("raises on a display that is not one of the five", function()
+        assert.has_error(function()
+            hk:RegisterRecommendationListener(function() end, "Nope")
+        end)
+    end)
+
+    it("copies the payload only for a display that has a listener", function()
+        local n = 0
+        listenTo(function()
+            n = n + 1
+        end, "Primary")
+        pub("AOE", { "a" })
+        pub("Primary", { "b" })
+        assert.is_nil(Out.AOE.payload)
+        assert.is_table(Out.Primary.payload)
+        assert.are.equal(1, n)
+    end)
+
+    it("allocates nothing over 1000 publishes with a display listener", function()
+        local n = 0
+        listenTo(function(_, p)
+            n = n + (p.actionID or 0)
+        end, "Primary")
+        pub("Primary", { "a", "b" })
+        pub("AOE", { "a", "b" })
+        local fill, DS = { "a", "b" }, { "Primary", "AOE" }
+        local bytes = alloc.bytes(function(r)
+            for _, d in ipairs(DS) do
+                local s = Out.Begin(d)
+                for i = 1, 2 do
+                    s[i].actionName, s[i].actionID = fill[i], r
+                end
+                Out.Publish(d, 2)
+            end
+        end, 1000)
+        assert.are.equal(0, bytes)
+        assert.is_true(n >= 1000)
     end)
 end)

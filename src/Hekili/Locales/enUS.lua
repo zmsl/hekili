@@ -155,9 +155,9 @@ L["Keybinds"] = true
 L["Options for keybinding text on displayed icons."] = true
 L["Size"] = true
 L["The size of the controller button pictures, in pixels."] = true
-L["Use ConsolePort Buttons"] = true
-L["ConsolePort Button Zoom"] = true
-L["The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = true
+L["Use %s Buttons"] = true
+L["%s Button Zoom"] = true
+L["The %s button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."] = true
 L["Gamepad"] = true
 L["Options for the controller button pictures shown for the game's gamepad action bars."] = true
 L["Border"] = true
@@ -933,6 +933,10 @@ L["Action Criteria"] = true
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = true
 L["Display style '%s' not registered: the name is a core display setting."] = true
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = true
+L["Button provider '%s' not registered: another provider has that name."] = true
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = true
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = true
@@ -1108,6 +1112,9 @@ L["Search auras"] = true
 L["%d of %d read by Hekili"] = true
 L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = true
 L["No aura matches."] = true
+
+-- Hekili/Integrations/Recommendations.lua
+L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = true
 
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = true

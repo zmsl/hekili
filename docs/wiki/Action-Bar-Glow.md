@@ -26,7 +26,7 @@ This page shows how to make the action buttons that cast Hekili Forever's recomm
 - **Glow the next recommendation** makes the buttons of the second recommendation glow too, in **Next Color**, blue by default. The followed display must show at least two recommendations.
 - **In Combat Only**, on by default, limits the glow to combat.
 
-The glow is placed on every button that casts the ability, so an ability on two bars glows on both. A bar that changes with a form or a stance is followed as it changes.
+The glow is placed on every button that casts the ability, so an ability on two bars glows on both. A bar that changes with a form or a stance is followed as it changes. Blizzard's bars, the gamepad bars, Bartender4, Dominos and ElvUI are supported, and another action bar addon can register its own buttons ([Button providers](Integration-Button-Providers)).
 
 ## Hide the display
 
