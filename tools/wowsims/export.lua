@@ -22,77 +22,75 @@ local json = require("dkjson")
 
 local M = {}
 
---- The two wowsims/forever commits of the per-spec pin (docs/dev/wowsims-packs.md "Moving the pin"): OLD, the pin every
---- spec still sits at (ab0f00e4fc, pin 4), and NEW, the 1.0.0 re-pin's target (a4bb3482df, pin 5: upstream master on
---- 2026-12-02, the pin cut-off, ledger L1885 D8). Each has its oracle patch set in tools/wowsims/sim-pin/<first 12 hex>/.
-local OLD, NEW = "ab0f00e4fc83cdede13ba8a184f2a384b8efa3ab", "a4bb3482dff9ebdab523139459092800934b7d00"
-M.OLD_PIN, M.NEW_PIN = OLD, NEW
+--- The wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"): a4bb3482df, pin 5, upstream
+--- master on 2026-12-02, the 1.0.0 cut-off (ledger L1885 D8). Its oracle patch set is in tools/wowsims/sim-pin/<first 12 hex>/.
+local PIN = "a4bb3482dff9ebdab523139459092800934b7d00"
+M.PIN = PIN
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). A class lane flips its spec by re-exporting it at NEW and changing its own
---- line to NEW; once every line says NEW, OLD and its patch set go. One spec per line, a blank line between: two lanes
---- flipping neighbours then merge without a conflict.
+--- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN; a later re-pin moves specs one line at a time (one spec
+--- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = NEW,
+    druid_balance = PIN,
 
-    druid_feral = NEW,
+    druid_feral = PIN,
 
-    druid_guardian = NEW,
+    druid_guardian = PIN,
 
-    hunter_beast_mastery_turret = NEW,
+    hunter_beast_mastery_turret = PIN,
 
-    hunter_marksmanship_turret = NEW,
+    hunter_marksmanship_turret = PIN,
 
-    hunter_survival = NEW,
+    hunter_survival = PIN,
 
-    hunter_survival_melee = NEW,
+    hunter_survival_melee = PIN,
 
-    hunter_survival_turret = NEW,
+    hunter_survival_turret = PIN,
 
-    mage_arcane = NEW,
+    mage_arcane = PIN,
 
-    mage_fire = NEW,
+    mage_fire = PIN,
 
-    mage_frost = NEW,
+    mage_frost = PIN,
 
-    mage_frostfire = NEW,
+    mage_frostfire = PIN,
 
-    paladin_holy_shock = NEW,
+    paladin_holy_shock = PIN,
 
-    paladin_protection = NEW,
+    paladin_protection = PIN,
 
-    paladin_retribution = NEW,
+    paladin_retribution = PIN,
 
-    paladin_retribution_sof = NEW,
+    paladin_retribution_sof = PIN,
 
-    priest_shadow = NEW,
+    priest_shadow = PIN,
 
-    rogue_assassination = NEW,
+    rogue_assassination = PIN,
 
-    rogue_combat = NEW,
+    rogue_combat = PIN,
 
-    rogue_subtlety = NEW,
+    rogue_subtlety = PIN,
 
-    shaman_elemental = NEW,
+    shaman_elemental = PIN,
 
-    shaman_enhancement = NEW,
+    shaman_enhancement = PIN,
 
-    warlock_affliction = NEW,
+    warlock_affliction = PIN,
 
-    warlock_demonology = NEW,
+    warlock_demonology = PIN,
 
-    warlock_destruction = NEW,
+    warlock_destruction = PIN,
 
-    warlock_shadow_brand = NEW,
+    warlock_shadow_brand = PIN,
 
-    warlock_sm_ruin = NEW,
+    warlock_sm_ruin = PIN,
 
-    warrior_arms = NEW,
+    warrior_arms = PIN,
 
-    warrior_fury = NEW,
+    warrior_fury = PIN,
 
-    warrior_fury_2h = NEW,
+    warrior_fury_2h = PIN,
 
-    warrior_protection = NEW,
+    warrior_protection = PIN,
 }
 
 --- The pin of spec `spec` (raises on a spec with no line in M.SPEC_PIN).

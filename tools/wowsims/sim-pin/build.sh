@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/wowsims/sim-pin/build.sh <checkout>: the oracle CLI <checkout>/wowsimcli-sim-pin, built from a wowsims/forever
-# checkout at one of export.lua's pins (M.OLD_PIN, M.NEW_PIN) with that pin's oracle patches, this directory's
+# checkout at export.lua's pin (M.PIN) with that pin's oracle patches, this directory's
 # <first 12 hex of the pin>/ (docs/dev/wowsims-packs.md "Oracle patches"): every *.patch applied and, where the set
 # has one, leftover_db.go's items put back in the db. The checkout's files are restored after, built or not.
 set -e

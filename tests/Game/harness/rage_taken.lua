@@ -6,9 +6,7 @@
 -- Form's bar, Berserker Rage's x2). A crit's or crush's multiplier is inside the amount; no draw.
 local M = {}
 
--- rage.go's code is the same at both (ab0f00e4fc -> a4bb3482df changes comments only; RP-WAR moved the Warriors first)
 M.PINS = {
-    ["ab0f00e4fc83cdede13ba8a184f2a384b8efa3ab"] = true,
     ["a4bb3482dff9ebdab523139459092800934b7d00"] = true,
 }
 local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }

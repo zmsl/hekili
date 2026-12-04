@@ -3999,7 +3999,7 @@ describe("the wowsims APL translator on a .siml-parsed APL", function()
             local player = req.raid.parties[1].players[1]
             local tank = apl.isTank(req) -- as dry.lua translates it: a tank gets rule 13 lines (Protection guards one)
             local want = { apl.translate(player.rotation, apl.context(set, r, log, player, req.encounter, tank)) }
-            -- Retribution at the new pin reads its a4bb fixture (the 4b0030a44b one stays wowsims_siml_spec's old-pin case)
+            -- Retribution at the pin reads its a4bb fixture
             local fixture = spec == "paladin_retribution" and spec .. "_a4bb" or spec
             local siml = json.decode(slurp("tests/Forever/fixtures/wowsims_siml_" .. fixture .. ".apl.json"))
             assert.are.equal("TypeAPL", siml.type)
