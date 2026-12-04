@@ -187,6 +187,29 @@ describe("the button-provider registry", function()
         end
     )
 
+    it("ignores an add kept and called after its Scan returned", function()
+        local kept
+        H.Hekili:RegisterButtonProvider("Keeper", {
+            api = 1,
+            Scan = function(add)
+                kept = add
+            end,
+        })
+        H.ns.Buttons.Rescan()
+        world.actions[9] = { "spell", id(H, "slam") }
+        local version = H.ns.Buttons.version
+        assert.has_no.errors(function()
+            kept({}, "action", 9, "SHIFT-6")
+            kept({}, "spell", id(H, "overpower"), "SHIFT-7")
+        end)
+        assert.are.same({}, glowList(H, "slam"))
+        assert.are.same({}, glowList(H, "overpower"))
+        assert.are.equal(version, H.ns.Buttons.version)
+        local keys = H.Hekili.KeybindInfo
+        assert.is_nil(keys.slam and keys.slam.upper[0])
+        assert.is_nil(keys.overpower and keys.overpower.upper[0])
+    end)
+
     it(
         "keeps an action slot's macro answer (Forever: the macro's spell ID) ahead of a macro with that index",
         function()

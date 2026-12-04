@@ -68,7 +68,7 @@ A scan follows every registration and removal, 0.2 seconds later.
 
 ### add
 
-`Scan` is called as `Scan(add)`, and calls `add(button, kind, id, binding, page, class)` once per entry:
+`Scan` is called as `Scan(add)`, and calls `add(button, kind, id, binding, page, class)` once per entry. `add` counts only while that `Scan` runs: a call after it returned is ignored.
 
 | Argument | Meaning |
 |---|---|

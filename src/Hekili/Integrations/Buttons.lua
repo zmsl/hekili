@@ -202,6 +202,9 @@ local CLASSES = { pad = true, console = true }
 --- addon's button textures). Pad and console bindings neither claim a slot nor lose one to a claim; another class's
 --- binding is ignored.
 local function add(button, kind, id, binding, page, class)
+    if not current then
+        return -- kept and called after its Scan returned
+    end
     if button ~= nil and type(button) ~= "table" then
         return
     end
