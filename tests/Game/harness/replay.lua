@@ -100,7 +100,9 @@ local function ours(rest)
         local id, other, tag, item = ids(b)
         return { kind = "completed", id = id, other = other, tag = tag, item = item }
     end
-    local amount, name, src, from, to = rest:match("^%a+ ([%d.]+) ([%a ]-) from {([^}]*)} %(([%d.]+) %-%-> ([%d.]+)%)")
+    -- `}[^(]*%(`: a boosted regen line has ", N of it from regen boosts" before its values (L2172)
+    local amount, name, src, from, to =
+        rest:match("^%a+ ([%d.]+) ([%a ]-) from {([^}]*)}[^(]*%(([%d.]+) %-%-> ([%d.]+)%)")
     if name then
         local id, other, tag = ids(src)
         return {

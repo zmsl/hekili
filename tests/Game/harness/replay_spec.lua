@@ -1187,6 +1187,24 @@ describe("the replay's pools (replay.pools)", function()
     end)
 end)
 
+-- L2172 (HAR-1a2): a boosted regen line (Innervate, Evocation) carries ", N of it from regen boosts" before its
+-- values; dropping it left the replay's mana flat under the boost (Feral 44.00).
+describe("the replay's boosted regen lines", function()
+    it("parses '..., N of it from regen boosts (a --> b)' as a power line with its after-value", function()
+        local p = replay.parse(table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            "[1.00] [Tester (#1)] Gained 11.800 mana from {OtherID: 2, Tag: 1}, 11.640 of it from regen boosts "
+                .. "(14.200 --> 26.000) of 4000 total.",
+        }, "\n"))
+        local e = p.ev[1]
+        assert.is_truthy(e, "the boosted line is an event")
+        assert.are.same(
+            { "power", "mana", 11.8, 14.2, 26, 2, 1, 4000 },
+            { e.kind, e.name, e.amount, e.from, e.to, e.other, e.tag, e.total }
+        )
+    end)
+end)
+
 describe("the replay's mana regen (wowsims's regen lines)", function()
     local observer = require("Game.harness.observer")
     local fake = require("Game.State.helpers.fake_api")
