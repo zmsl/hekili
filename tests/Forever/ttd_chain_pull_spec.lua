@@ -1,5 +1,5 @@
 -- tests/Forever/ttd_chain_pull_spec.lua (ttd-chain-pull; lane B8, L1730, L1736): the next target does not take the last
--- one's kill time, and the first answers on a new target are the library's own. The real LibTimeToDie (vendored v0.5.0,
+-- one's kill time, and the first answers on a new target are the library's own. The real LibTimeToDie (vendored v1.0.0,
 -- minor 5) over the fake bands (ttd_rig.lua), through the core's fight_remains, target.time_to_die and time to a
 -- percent. vendor-libs removed B8's forget at the pull and its 0.5 s keep; a seed still reads unknown (the fight runs).
 local headless = require("Game.harness.headless")
