@@ -1460,7 +1460,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
         est = R.est0[r] < v and v or (R.est0[r] > v + width and v + width or R.est0[r])
     end
     apply(r, "pin", est, v, top and top > v + width and top or v + width)
-    R.topT[r] = t -- (L1828) a fact under the top
+    R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     R.swOpenV[r] = 0
