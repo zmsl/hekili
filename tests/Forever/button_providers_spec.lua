@@ -345,6 +345,16 @@ describe("a binding's key class (add's optional 6th argument)", function()
         end
     )
 
+    it("shows a pad binding given for page 0 (on screen now) ahead of keyboard text", function()
+        local conf = H.Hekili.DB.profile.displays.Primary
+        world.actions[5] = { "spell", id(H, "mortal_strike") }
+        world.keys.ACTIONBUTTON5 = "5"
+        H.Hekili:RegisterButtonProvider("Pad", provider({ { nil, "action", 5, "PAD1", nil, "pad" } }))
+        H.ns.Buttons.Rescan()
+        assert.are.equal("A", H.Hekili.KeybindInfo.mortal_strike.pad[0])
+        assert.are.equal("A", (H.Hekili:GetBindingForAction("mortal_strike", conf, 1)))
+    end)
+
     it("stores a console binding as given, sized by the icon, and names its provider", function()
         local conf = H.Hekili.DB.profile.displays.Primary
         world.actions[5] = { "spell", id(H, "mortal_strike") }

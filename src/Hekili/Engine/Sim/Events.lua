@@ -1948,7 +1948,7 @@ function Pad.Pick( db, size )
         readSet = iconSet()
         reread()
     end
-    for page = 1, PAGES do
+    for page = 0, PAGES do -- 0: a provider's "on screen now"
         local text = db[ page ]
         if text then
             size = size or 14
