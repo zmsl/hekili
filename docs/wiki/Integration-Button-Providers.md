@@ -56,7 +56,7 @@ end
 
 | Part | Value |
 |---|---|
-| `name` | A string that names the provider. Another provider can name it in `replaces`. |
+| `name` | A string that names the provider. Another provider can name it in `replaces`. Players see it: while the provider gives `"console"` keys, the display's Gamepad tab names its options after it (**Use *name* Buttons**). |
 | `impl.api` | Must be `Hekili.ButtonProviderAPI`. |
 | `impl.Scan` | `function(add)`, called on every scan; it calls `add` once for each button or key it owns. |
 | `impl.priority` | Optional number, 50 by default. A higher priority is scanned first. Blizzard's bars, the gamepad bars and ConsolePort are 0, Bartender4, Dominos and ElvUI 50. |
@@ -94,7 +94,7 @@ One entry need not give both a button and a key. Hekili Forever's own Blizzard p
 
 - With `## OptionalDeps: Hekili` (or `## Dependencies: Hekili`), the call exists when the addon's own files run. The first scan runs as the player enters the world; a provider registered later is scanned 0.2 seconds after it registers.
 - `Scan` runs inside `pcall`. Its first error is passed to the game's error handler; later ones are not shown. The entries it added before the error still count, and the other providers are scanned.
-- A provider registered or removed from inside a `Scan` takes effect when that scan ends; the scan itself sees every provider registered when it began.
+- A provider registered from inside a `Scan` is first scanned in the next scan. A provider removed from inside a `Scan` is gone when that scan ends, and is not scanned in it if its turn has not come yet.
 
 ## Gotchas
 

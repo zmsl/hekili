@@ -1010,9 +1010,10 @@ display whose profile already names the style binds it.
 `priority`, default 50, and `replaces`, provider names skipped while it is registered), `Hekili:UnregisterButtonProvider`,
 `Hekili:ButtonsChanged()` (a flag; one scan 0.2 s later). The registry listens to PLAYER_ENTERING_WORLD, SPELLS_CHANGED and
 spec/trait changes; bar and binding events belong to the providers. One scan calls each provider's `Scan` under pcall
-(first error to `geterrorhandler()`, partial entries kept; a provider registered or removed during the scan takes effect
-after it) with one shared `add(button, kind, id, binding, page, class)`: `kind, id` resolve through `ns.ResolveAction`
-(macro index or name: its spell, else its item) to an ability key, so the glow map (`Buttons.map[key] = { n, button... }`,
+(first error to `geterrorhandler()`, partial entries kept; a provider registered during the scan is scanned from the next
+one; one removed during it is skipped if its turn has not come) with one shared `add(button, kind, id, binding, page,
+class)`: `kind, id` resolve through `ns.ResolveAction` (macro index or name: its spell, else its item) to an ability key,
+so the glow map (`Buttons.map[key] = { n, button... }`,
 `Buttons.version` bumps only when a list really changed) and the keybind table (`ns.hotkeys` = `Hekili.KeybindInfo`:
 key -> `upper`/`lower`/`pad`/`console`, each page -> text) come from one walk. `binding` is the raw key (nil: glow only;
 false: claim the slot with no key); `class` nil is a keyboard key (`ns.BindingText` formats it, once per raw key),
