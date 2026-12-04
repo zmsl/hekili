@@ -271,7 +271,7 @@ describe("the button-provider registry", function()
     it("allocates nothing in a rescan once the layout has been seen", function()
         local entries = {}
         local names = { "mortal_strike", "overpower", "slam" }
-        local keys = { "SHIFT-1", "CTRL-2", "3" }
+        local keys = { "CTRL-SHIFT-MOUSEWHEELUP", "ALT-CTRL-BUTTON4", "SHIFT-NUMPADPLUS" } -- the longest abbreviations
         for n = 1, 30 do
             entries[n] = { {}, "spell", id(H, names[n % 3 + 1]), keys[n % 3 + 1], n % 4 }
         end

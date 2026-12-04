@@ -1018,7 +1018,7 @@ priority's key for it is dropped (equal priorities both count). `page` nil = 0, 
 `GetBindingForAction` checks first (after the per-ability override and the gamepad pick). The keybind half runs only
 with a valid spec, and ends in `ns.FinishKeybindings` (Engine/Sim/Events.lua: the gamepad bars' and ConsolePort's keys,
 still read there, the `bind` aliases, pet-based target detection). `ns.ReadKeybindings` and `BarGlow.Rescan` run the
-scan synchronously. Zero allocation per rescan once the layout has been seen (`tests/Forever/button_providers_spec.lua`).
+scan synchronously. Zero allocation per rescan once the layout has been seen, keyboard text made once per raw key (`tests/Forever/button_providers_spec.lua`); gamepad pictures and console text are made again each scan (they follow the controller style).
 
 **Dogfood rule.** Hekili's own bars are providers registered through the public call, each in its own file
 (`Integrations/Buttons/{Blizzard,Gamepad,Bartender4,Dominos,ElvUI}.lua`), written as an outside addon would: only the

@@ -1998,9 +1998,16 @@ end
 --- The keybinding text of raw key `key` (GetBindingKey's answer) in upper and lower case: abbreviated, a gamepad key
 --- as its picture (whose markup is case-sensitive, so both cases keep it). The button registry stores it
 --- (Integrations/Buttons.lua).
+local textUpper, textLower = {}, {} -- raw keyboard key -> its text, made once (a scan then allocates nothing)
+
 function ns.BindingText( key )
-    local upper = improvedGetBindingText( key )
-    return upper, key:find( PAD_KEY ) and upper or lower( upper )
+    local upper = textUpper[ key ]
+    if upper then return upper, textLower[ key ] end
+    upper = improvedGetBindingText( key )
+    -- a gamepad picture follows the controller style: made again each time
+    if key:find( PAD_KEY ) then return upper, upper end
+    textUpper[ key ], textLower[ key ] = upper, lower( upper )
+    return upper, textLower[ key ]
 end
 
 
