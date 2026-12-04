@@ -258,6 +258,37 @@ describe("the button-provider registry", function()
     end)
 end)
 
+describe("the keybind build's tail", function()
+    it("copies an ability's keys onto its bind aliases, and sets up pet-based target detection", function()
+        world = { actions = {}, keys = {} }
+        local H = boot()
+        local abilities = H.Hekili.Engine.Registry.Abilities()
+        abilities.mortal_strike.bind = "ms_alias"
+        abilities.slam.bind = { "slam_a", "slam_b" }
+        local pets = 0
+        H.Hekili.SetupPetBasedTargetDetection = function()
+            pets = pets + 1
+        end
+        H.Hekili:RegisterButtonProvider(
+            "Mine",
+            provider({
+                { nil, "spell", id(H, "mortal_strike"), "SHIFT-1", 1 },
+                { nil, "spell", id(H, "mortal_strike"), "PAD1", 2, "pad" },
+                { nil, "spell", id(H, "slam"), "CTRL-2", 3 },
+            })
+        )
+        H.ns.Buttons.Rescan()
+        local info = H.Hekili.KeybindInfo
+        assert.are.equal("S1", info.ms_alias.upper[1])
+        assert.are.equal("s1", info.ms_alias.lower[1])
+        assert.are.equal("A", info.ms_alias.pad[2])
+        assert.are.equal("C2", info.slam_a.upper[3])
+        assert.are.equal("C2", info.slam_b.upper[3])
+        assert.are.equal(1, pets)
+        abilities.mortal_strike.bind, abilities.slam.bind = nil, nil
+    end)
+end)
+
 describe("a binding's key class (add's optional 6th argument)", function()
     local H
 

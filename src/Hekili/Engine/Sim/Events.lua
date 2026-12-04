@@ -1864,7 +1864,6 @@ end
 
 local keys = ns.hotkeys
 Hekili.KeybindInfo = keys
-local updatedKeys = {}
 
 local bindingSubs = {
     { "CTRL%-", "C" },
@@ -1996,6 +1995,14 @@ local function improvedGetBindingText( binding )
     return out .. subs( binding:sub( pos ) )
 end
 
+--- The keybinding text of raw key `key` (GetBindingKey's answer) in upper and lower case: abbreviated, a gamepad key
+--- as its picture (whose markup is case-sensitive, so both cases keep it). The button registry stores it
+--- (Integrations/Buttons.lua).
+function ns.BindingText( key )
+    local upper = improvedGetBindingText( key )
+    return upper, key:find( PAD_KEY ) and upper or lower( upper )
+end
+
 
 local itemToAbility = {
     [5512]   = "healthstone",
@@ -2035,71 +2042,6 @@ end
 ns.ResolveAction = ResolveAction
 
 
-local function StoreKeybindInfo( page, key, aType, id, console )
-
-    if not key or not aType or not id then return end
-
-    local action, ability = ResolveAction( aType, id )
-
-    if action then
-        keys[ action ] = keys[ action ] or {
-            lower = {},
-            upper = {},
-            console = {},
-            pad = {}
-        }
-
-        if console == "console" then
-            local newKey = key:gsub( ":%d+:%d+:0:0", ":0:0:0:0" )
-            keys[ action ].console[ page ] = newKey
-        elseif console == "pad" then
-            keys[ action ].pad[ page ] = Pad.Text( key )
-        else
-            keys[ action ].upper[ page ] = improvedGetBindingText( key )
-            -- a gamepad picture's markup is case-sensitive
-            keys[ action ].lower[ page ] = key:find( PAD_KEY ) and keys[ action ].upper[ page ] or lower( keys[ action ].upper[ page ] )
-        end
-        updatedKeys[ action ] = true
-
-        local bind = ability and ability.bind
-
-        if bind then
-            if type( bind ) == 'table' then
-                for _, b in ipairs( bind ) do
-                    keys[ b ] = keys[ b ] or {
-                        lower = {},
-                        upper = {},
-                        console = {},
-                        pad = {}
-                    }
-
-                    keys[ b ].lower[ page ] = keys[ action ].lower[ page ]
-                    keys[ b ].upper[ page ] = keys[ action ].upper[ page ]
-                    keys[ b ].console[ page ] = keys[ action ].console[ page ]
-                    keys[ b ].pad[ page ] = keys[ action ].pad[ page ]
-
-                    updatedKeys[ b ] = true
-                end
-            else
-                keys[ bind ] = keys[ bind ] or {
-                    lower = {},
-                    upper = {},
-                    console = {},
-                    pad = {}
-                }
-
-                keys[ bind ].lower[ page ] = keys[ action ].lower[ page ]
-                keys[ bind ].upper[ page ] = keys[ action ].upper[ page ]
-                keys[ bind ].console[ page ] = keys[ action ].console[ page ]
-                keys[ bind ].pad[ page ] = keys[ action ].pad[ page ]
-
-                updatedKeys[ bind ] = true
-            end
-        end
-    end
-end
-
-
 local defaultBarMap = {
     WARRIOR = {
         { bonus = 1, bar = 7 },
@@ -2123,36 +2065,6 @@ local defaultBarMap = {
 }
 
 
-
--- The end of the button registry's keybind build (Integrations/Buttons.lua), after the providers: the abilities'
--- `bind` aliases, and pet-based target detection.
-local function CopyPages( from, to )
-    if not keys[ to ] then keys[ to ] = { lower = {}, upper = {}, console = {}, pad = {} } end
-    local t = keys[ to ]
-    for page, value in pairs( from.lower ) do
-        t.lower[ page ] = value
-        t.upper[ page ] = from.upper[ page ]
-        t.console[ page ] = from.console[ page ]
-        t.pad[ page ] = from.pad[ page ]
-    end
-end
-
-local function FinishKeybindings()
-    for k, v in pairs( keys ) do
-        local ability = class.abilities[ k ]
-        local bind = ability and ability.bind
-        if type( bind ) == "table" then
-            for _, b in ipairs( bind ) do CopyPages( v, b ) end
-        elseif bind then
-            CopyPages( v, bind )
-        end
-    end
-
-    -- This is also the right time to update pet-based target detection.
-    Hekili:SetupPetBasedTargetDetection()
-end
-ns.FinishKeybindings = FinishKeybindings
-ns.StoreKeybindInfo = StoreKeybindInfo
 
 --- Re-reads every keybind now (and the action bar glow's buttons): the button registry's scan.
 local function ReadKeybindings()

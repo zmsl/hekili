@@ -9,6 +9,7 @@ local _, ns = ...
 local L = ns.L
 local Facade = ns.Facade
 local GetActionInfo = Facade.GetActionInfo
+local Abilities = Hekili.Engine.Registry.Abilities
 
 Hekili.ButtonProviderAPI = 1
 
@@ -77,6 +78,64 @@ local function resolve(kind, id)
     end
 end
 
+-- The keybind table (ns.hotkeys, Hekili.KeybindInfo): ability key -> { upper, lower, console, pad }, each page -> text.
+local function entry(key)
+    local k = keys[key]
+    if not k then
+        k = { lower = {}, upper = {}, console = {}, pad = {} }
+        keys[key] = k
+    end
+    return k
+end
+
+local function copyPage(from, to, page)
+    to.lower[page], to.upper[page] = from.lower[page], from.upper[page]
+    to.console[page], to.pad[page] = from.console[page], from.pad[page]
+end
+
+-- Stores binding `binding` of key class `class` for ability `key` on `page`, and the page of each of its `bind` aliases.
+local function store(page, binding, class, key, ability)
+    local k = entry(key)
+    if class == "console" then
+        k.console[page] = binding:gsub(":%d+:%d+:0:0", ":0:0:0:0")
+    elseif class == "pad" then
+        k.pad[page] = ns.Gamepad.Text(binding)
+    else
+        k.upper[page], k.lower[page] = ns.BindingText(binding)
+    end
+    local bind = ability and ability.bind
+    if type(bind) == "table" then
+        for _, b in ipairs(bind) do
+            copyPage(k, entry(b), page)
+        end
+    elseif bind then
+        copyPage(k, entry(bind), page)
+    end
+end
+
+-- After every provider: each ability's keys again onto its `bind` aliases (a page an alias's own key took gets the
+-- ability's back).
+local function copyAliases()
+    local abilities = Abilities()
+    for key, v in pairs(keys) do
+        local ability = abilities[key]
+        local bind = ability and ability.bind
+        if type(bind) == "table" then
+            for _, b in ipairs(bind) do
+                local t = entry(b)
+                for page in pairs(v.lower) do
+                    copyPage(v, t, page)
+                end
+            end
+        elseif bind then
+            local t = entry(bind)
+            for page in pairs(v.lower) do
+                copyPage(v, t, page)
+            end
+        end
+    end
+end
+
 local CLASSES = { pad = true, console = true }
 
 --- The one `add` every provider's Scan gets. button: the frame to glow, or nil (binding only); kind, id: "action"
@@ -110,7 +169,7 @@ local function add(button, kind, id, binding, page, class)
         return
     end
 
-    local key, ability, rKind, rId = resolve(kind, id)
+    local key, ability = resolve(kind, id)
     if not key then
         return
     end
@@ -128,7 +187,7 @@ local function add(button, kind, id, binding, page, class)
     end
 
     if binding and keybinds then
-        ns.StoreKeybindInfo(type(page) == "number" and page or 0, binding, rKind, rId, class)
+        store(type(page) == "number" and page or 0, binding, class, key, ability)
         if class == "console" then
             Buttons.consoleBy = current.name
         end
@@ -182,7 +241,8 @@ function Buttons.Rescan()
     if not keybinds then
         return
     end
-    ns.FinishKeybindings() -- Engine/Sim/Events.lua: the gamepad bars' and ConsolePort's keys, the bind aliases
+    copyAliases()
+    Hekili:SetupPetBasedTargetDetection() -- also the right time for pet-based target detection, as ever
 end
 
 --- The registered providers' names, in scan order (a new table: for tests and diagnostics).
