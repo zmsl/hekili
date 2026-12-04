@@ -686,13 +686,15 @@ M.FLICKER = {
     -- five-second-window end (+1.06 a window end, 2.12-4.24 standing). Exposed by the 4c world (pool 6409 + a4bb
     -- regen), not caused by a belief change; the fix (0aa440612, kept on shelf/regen-step: 597 -> 0) moved untraced
     -- rows in other mana classes and waits for its own lane (FABLE-FOR-OWNER option b, L2124). Whether the live server
-    -- steps mana regen is unmeasured (L1800). heldReady 51 reads under the floor (kept)
+    -- steps mana regen is unmeasured (L1800). FLOOR-1 part 3 (FABLE-FOR-OWNER, floor-open-decision.md item 1): heldReady
+    -- 183 -> 51, the reading; the fall landed at stage 23 (the A/B above: base 183, the flip 178, the 4c world 5efff2b80 51;
+    -- Mac rows 183 at s1-s22, 51 from s23)
     ["Balance"] = {
         loOver = 597,
         flicker = 0,
         retracted = 0,
-        heldReady = 183,
-        cause = { loOver = "rp-dru@5efff2b80 + L2124 + L1800", heldReady = "L1814" },
+        heldReady = 51,
+        cause = { loOver = "rp-dru@5efff2b80 + L2124 + L1800", heldReady = "L1814 + rp-dru@5efff2b80" },
     }, -- 0.03 / 0.05 / 0.07, 0
     -- none -> floored (gap CH, 2026-10-31, measured on d7b972d76 at seeds 1-20 / 21-40 / 41-60; oracle flicker 0.30 /
     -- 0.37 / 0.21): the swing-paid rage class (a forecast swing's gain shows Lacerate or Primal Bite ready; retracted
@@ -1000,7 +1002,10 @@ M.FLICKER = {
     -- Strike first, head keeps [239, 1063] and shows Hunter's Mark; fights 10-20 re-timed; dps A/B 0.992 -> 1.003
 
     ["Survival"] = {
-        loOver = 5711,
+        -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 5711 -> 4490, the reading; by stage (not A/B'd on the count): seeds 1-5
+        -- the same, seed 6 now 635, seeds 7-8 now 0, the one streak (lo over a never-read mana point) ending in fight 6, not 8;
+        -- the row changed at stage 24 only: RP-SMALL's world (pool 3975 -> 3465). Cause stays untraced (the Hunter loOver class, L2124)
+        loOver = 4490,
         flicker = 0,
         retracted = 0,
         readyShort = 0,
@@ -1054,8 +1059,11 @@ M.FLICKER = {
     -- loOver 302 (L1504 gate, baseline 2026-11-20, 1b824d9fc: 302 / 103 / 2): untraced -> per-cell follow-up lane
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): flicker 0.02
     -- -> 0, heldReady 249 -> 234, loOver 302 -> 272
+    -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 272 -> 262, the reading; the fall landed at stage 24 (RP-SMALL's world
+    -- refresh d69c3586d; all 262 polls are seed 1; lo over 272 / regE 24.150 at s1-s23, 262 / 23.750 from s24); cause stays
+    -- untraced (the shape is the shelved regen-step fix's class, L2124)
     ["Beast Mastery Turret"] = {
-        loOver = 272,
+        loOver = 262,
         flicker = 0,
         retracted = 0,
         heldReady = 259,
@@ -1115,9 +1123,9 @@ M.FLICKER = {
         loOver = 164,
         flicker = 0,
         retracted = 0,
-        heldReady = 224,
-        cause = { loOver = "untraced", heldReady = "L1814" },
-    }, -- heldReady 115 / 117 / 106; after L667 104 / 103 / 105
+        heldReady = 222,
+        cause = { loOver = "untraced", heldReady = "L1814 + rp-small@b74a966b9" },
+    }, -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): heldReady 224 -> 222, the reading; the fall landed at stage 24, proven per lane (lane small's tip b74a966b9 reads 222; the s23 and the other lane tips 224). heldReady 115 / 117 / 106; after L667 104 / 103 / 105
     -- heldReady 183 -> 361 (re-pin e5a9cd2a2d -> e4ef929e54, repin-hunter-09 fix round 1: the world's pool and regen
     -- from its log, 3270 mana, 12.40 mp5 + 16.75 spirit (was 5000 and spirit 15.88, no mp5); seeds 1-20 / 21-40 /
     -- 41-60 heldReady 346 / 342 / 361, flicker 0 (oracle 0.13 / 0 / 0.02), retracted 0, readyShort 0, agreement .992 /
@@ -1213,7 +1221,7 @@ M.FLICKER = {
     -- 200 / 177 / 198, flicker 0): heldReady 198 -> 200. First divergence: seed 5's last mob swing and the fight's kill
     -- event at 174.0000000000000x now fall at the 174.00 poll, so the fight ends a poll earlier (its in-combat ticks ran
     -- on to 175.2 before) and fight 6 starts on another pool (33.1 -> 16.6); fights 7-20 re-time
-    ["Protection"] = { flicker = 0, retracted = 0, heldReady = 200, cause = { heldReady = "L1376" } }, -- 0.02 / 0.02 / 0.02, 0 (oracle 0.38 / 0.00 / 0.00)
+    ["Protection"] = { flicker = 0, retracted = 0, heldReady = 182, cause = { heldReady = "L1376 + L1828 + L2125" } }, -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): 200 -> 175 at stage 3 (RES-1, L1828), 175 -> 182 is L2125 (FLOOR-1's A/B); -- 0.02 / 0.02 / 0.02, 0 (oracle 0.38 / 0.00 / 0.00)
     -- new pack 2026-11-12 (R6 first measurement; seeds 1-20 / 21-40 / 41-60 flicker 0.00 / 0.00 / 0.00 (oracle 0 / 0 /
     -- 0.08), retracted 0, readyShort 0 / 0 / 0, heldReady 65 / 70 / 94, agreement .998 / .999 / .997): flicker 0.01 (the
     -- measured worst + 0.01: the line rounds to two decimals), heldReady 94 (the worst set)
@@ -1401,7 +1409,7 @@ M.FLICKER = {
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 104
     -- -> 93
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 93 -> 91, the default's reading; bands / shipped read 93 (rows)
-    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 91, cause = { heldReady = "L1814" } }, -- 0 / 0 / 0, 0
+    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 91, cause = { heldReady = "L1814 + L1828" } }, -- 0 / 0 / 0, 0
     -- heldReady 116 -> 175 (re-pin e2842f0a78; seeds 1-20 / 21-40 / 41-60 175 / 171 / 175, the fix round): the new
     -- list runs dry onto the Scorch filler; 174 of the 175 ticks (seeds 1-20) are Scorch at its 150 cost crossing, one
     -- tick an episode, lo 141-150 against the truth's 150-152 (gap BQ)
@@ -1500,7 +1508,8 @@ M.FLICKER = {
     -- integ/0.10.1 re-floor, worst of three (R6; seeds 1-20 / 21-40 / 41-60 on 8e31c1cb7: flicker 0 / 0 / 0, retracted
     -- 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 116 / 110 / 110): flicker 0.01 -> 0 (seeds 21-40 heldReady 117 -> 110
     -- from crowd-harness d7fba5a8a, the Frost row school; floored 116 there)
-    ["Frost"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 116, cause = { heldReady = "L1507" } },
+    -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): heldReady 116 -> 113, RES-1 (stage 3, L1828; the lane's base vs head 116 -> 113)
+    ["Frost"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 113, cause = { heldReady = "L1507 + L1828" } },
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 396 / 398 / 399):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
     -- Priest re-pin lane (pin e5a9cd2a2dfc, CN8 merged, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, retracted 0, readyShort 0, heldReady 395 / 395 / 397):
@@ -1768,7 +1777,7 @@ M.ARM_FLOORS = {
         -- difference from the default arm is the arm's own (bands on), not traced: Fire retracted 0.02 / readyShort 1
         -- (default 0 / 0; old floor 0.02 / 1), Subtlety held 181 (172; 216), Survival flicker 0.02 / held 84 (0 / 83;
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
-        ["Fire"] = { retracted = 0.03, readyShort = 1, cause = { retracted = "untraced", readyShort = "untraced" } },
+        -- Fire's retracted .03 / readyShort 1 rows dropped (FLOOR-1 part 3, FABLE-FOR-OWNER item 1): both arms read 0 / 0 since stage 3 (RES-1)
         -- re-pin a4bb3482df (RP-ROG, Mac run 46924142485): 181 -> 202, the a4bb pack (the default row's A/B)
         ["Subtlety"] = { heldReady = 202, cause = { heldReady = "rp-rog@316c16e6f" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
@@ -1922,15 +1931,13 @@ M.ARM_FLOORS = {
         -- the held count of seeds 1, 11, 12 unchanged (only seed 1's fight identical: 11 and 12 re-time too), the others
         -- move both ways (-4 .. +6), and no held tick falls inside the 0.4 s after an avoided Rip or Bite (the hold
         -- itself holds nothing here)
+        -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): Feral flicker .03 -> 0 (reads 0.00 since stage 23; a 0 takes no cause; the row
+        -- stays: M.FLICKER's 0.13 would loosen it); shipped Balance's row (.03 / 202) dropped: reads 0.00 / 47 since stage 23, and
+        -- M.FLICKER's 0 / 51 is tighter
         ["Feral"] = {
-            flicker = 0.03,
+            flicker = 0,
             heldReady = 328,
-            cause = { flicker = "L1832 + L1768", heldReady = "feral-spend@2adccee0a" },
-        },
-        ["Balance"] = {
-            flicker = 0.03,
-            heldReady = 202,
-            cause = { flicker = "L1768 + L2056", heldReady = "L1823 + L1793 + L2005" },
+            cause = { heldReady = "feral-spend@2adccee0a" },
         },
         -- Feral { flicker = 0.05 } dropped (batch 5 one rule, 9a8a95e23): seeds 1-20 read 0, inside M.FLICKER
         -- batch 5 one rule (L1814): rows the arm read inside the old M.FLICKER floors, named once the default table
@@ -1939,7 +1946,7 @@ M.ARM_FLOORS = {
         -- difference from the default arm is the arm's own (bands on), not traced: Fire retracted 0.02 / readyShort 1
         -- (default 0 / 0; old floor 0.02 / 1), Subtlety held 181 (172; 216), Survival flicker 0.02 / held 84 (0 / 83;
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
-        ["Fire"] = { retracted = 0.03, readyShort = 1, cause = { retracted = "untraced", readyShort = "untraced" } },
+        -- Fire's retracted .03 / readyShort 1 rows dropped (FLOOR-1 part 3, FABLE-FOR-OWNER item 1): both arms read 0 / 0 since stage 3 (RES-1)
         -- re-pin a4bb3482df (RP-ROG, Mac run 46923818514): 181 -> 197, the a4bb pack (the default row's A/B)
         ["Subtlety"] = { heldReady = 197, cause = { heldReady = "rp-rog@316c16e6f" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
@@ -1971,18 +1978,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Feral",
         "heldReady",
         why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
-    },
-    {
-        "shipped",
-        "Balance",
-        "flicker",
-        why = "lane R14: bands reads 0 (no viewer: the refreshed Insect Swarm's avoid undo is a shipped-arm case only)",
-    },
-    {
-        "shipped",
-        "Balance",
-        "heldReady",
-        why = "uniform: bands reads within M.FLICKER (no row); only the shipped viewer re-times the fights (L1823)",
     },
     {
         "FLICKER",
