@@ -10,7 +10,7 @@ A **button provider** tells Hekili Forever which action buttons an addon draws a
 
 Use a button provider when your addon puts action buttons on the screen, in place of Blizzard's or beside them, and the player presses them with a key. Without a provider, the glow and the keybind text follow Blizzard's buttons, which your addon may hide or cover.
 
-An addon that only reads the recommendations, to draw its own glow or icon, uses a [recommendation listener](Integration-Reference#registerrecommendationlistener) instead.
+An addon that only reads the recommendations, to draw its own glow or icon, uses a [recommendation listener](Integration-Recommendation-Listeners) instead.
 
 ## Example
 
@@ -105,4 +105,5 @@ One entry need not give both a button and a key. Hekili Forever's own Blizzard p
 ## See also
 
 - [Action bar glow](Action-Bar-Glow)
-- [Integration reference](Integration-Reference)
+- [Integration overview](Integration-Overview)
+- [Recommendation listeners](Integration-Recommendation-Listeners)

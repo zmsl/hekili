@@ -26,7 +26,8 @@
 - [Testing and gates](Pack-Testing-And-Gates) · [wowsims recipes](Pack-wowsims-Recipes) · [Adding a spec or class](Pack-Adding-A-Spec-Or-Class)
 
 **Integrate with Hekili Forever**
-- [Overview](Integration-Overview) · [Reference](Integration-Reference) · [Button providers](Integration-Button-Providers) · [WeakAuras example](Integration-WeakAuras-Example)
+- [Overview](Integration-Overview) · [Reference](Integration-Reference)
+- [Recommendation listeners](Integration-Recommendation-Listeners) · [Button providers](Integration-Button-Providers) · [Display styles](Integration-Display-Styles) · [WeakAuras](Integration-WeakAuras) · [Toggles and commands](Integration-Toggles-And-Commands) · [Snapshot listeners](Integration-Snapshot-Listeners)
 
 **Contribute**
 - [Contributing](Contributing) · [Architecture](Contributing-Architecture) · [Display styles and integrations](Contributing-Display-Styles-And-Integrations) · [Docs](Contributing-Docs) · [Style guide](Style-Guide)

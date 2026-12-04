@@ -4,26 +4,38 @@ Type: Explanation
 Audience: addon and WeakAura authors
 Prerequisites: None.
 -->
-The **integration surface** of Hekili Forever is the set of functions, events and commands that another addon or a WeakAura may rely on to read Hekili Forever's recommendations or react to them. Everything on the surface is listed here and described in the [Integration reference](Integration-Reference). Anything else that can be reached through the `Hekili` global works, but it is not a promise: it can change in any release without notice.
+The **integration surface** of Hekili Forever is the set of functions, events and commands that another addon or a WeakAura may rely on to read Hekili Forever's recommendations or react to them. Everything on the surface is listed here, each hook has its own page, and the [Integration reference](Integration-Reference) indexes them. Anything else that can be reached through the `Hekili` global works, but it is not a promise: it can change in any release without notice.
 
 The recommendations come from Hekili Forever's own simulation of the next few seconds of the fight. They are estimates, not values read from the game, which matters on the Forever client because the game hides many combat values from addons.
+
+## Your goal, and the hook for it
+
+| Your goal | Hook | Page |
+|---|---|---|
+| Follow each update of the recommendations from an addon: glow your own buttons, play a sound, show the next ability | `Hekili:RegisterRecommendationListener` | [Recommendation listeners](Integration-Recommendation-Listeners) |
+| Make the action bar glow light your addon's action buttons, and show the keys that press them | `Hekili:RegisterButtonProvider` | [Button providers](Integration-Button-Providers) |
+| Draw a display's recommendations in your own way | `Hekili:RegisterDisplayStyle` | [Display styles](Integration-Display-Styles) |
+| Show the recommendations, or follow a toggle, in a WeakAura | `HEKILI_RECOMMENDATION_UPDATE`, `HEKILI_TOGGLE` | [WeakAuras](Integration-WeakAuras) |
+| Read or change the toggles and the display mode, from an addon, a macro or a panel bar | `Hekili:GetToggleState`, the chat commands, the LibDataBroker data source | [Toggles and commands](Integration-Toggles-And-Commands) |
+| Add your addon's state to Hekili Forever's snapshots | `Hekili:RegisterSnapshotListener` | [Snapshot listeners](Integration-Snapshot-Listeners) |
+| Tell Hekili Forever from retail Hekili | `Hekili.IsForever()` | [Detecting Hekili Forever](#detecting-hekili-forever) |
 
 ## What is stable
 
 | Surface | Kind | For |
 |---|---|---|
-| `Hekili:RegisterDisplayStyle(name, impl)` and `Hekili.DisplayStyleAPI` | Function, number | An addon that draws a display's recommendations in its own way |
-| The recommendation record | Table fields | Every reader of the recommendations |
-| `Hekili:RegisterRecommendationListener(fn, display)` and `Hekili:UnregisterRecommendationListener(fn)` | Functions | An addon that follows each update of the recommendations, of every display or of one |
+| `Hekili:RegisterDisplayStyle(name, impl)` and `Hekili.DisplayStyleAPI` | Function, number | An addon that draws a display's recommendations in its own way ([Display styles](Integration-Display-Styles)) |
+| The recommendation record | Table fields | Every reader of the recommendations ([The recommendation record](Integration-Recommendation-Listeners#the-recommendation-record)) |
+| `Hekili:RegisterRecommendationListener(fn, display)` and `Hekili:UnregisterRecommendationListener(fn)` | Functions | An addon that follows each update of the recommendations, of every display or of one ([Recommendation listeners](Integration-Recommendation-Listeners)) |
 | `Hekili:RegisterButtonProvider(name, impl)`, `Hekili:UnregisterButtonProvider(name)`, `Hekili:ButtonsChanged()` and `Hekili.ButtonProviderAPI` | Functions, number | An action bar addon whose buttons the action bar glow should light and whose keys Hekili Forever should show ([Button providers](Integration-Button-Providers)) |
-| `HEKILI_RECOMMENDATION_UPDATE` | WeakAuras event | A WeakAura that shows or reacts to recommendations |
-| `Hekili:GetToggleState(name)` and `HEKILI_TOGGLE` | Function, WeakAuras event | Reading the toggles and the display mode, and reacting when they change |
+| `HEKILI_RECOMMENDATION_UPDATE` | WeakAuras event | A WeakAura that shows or reacts to recommendations ([WeakAuras](Integration-WeakAuras)) |
+| `Hekili:GetToggleState(name)` and `HEKILI_TOGGLE` | Function, WeakAuras event | Reading the toggles and the display mode, and reacting when they change ([Toggles and commands](Integration-Toggles-And-Commands)) |
 | `Hekili.IsForever()` and `Hekili.Version` | Function, string | Telling Hekili Forever from retail Hekili, and which release is loaded ([Detecting Hekili Forever](#detecting-hekili-forever)) |
-| `Hekili:RegisterSnapshotListener(fn)` and `Hekili:UnregisterSnapshotListener(fn)` | Functions | An addon that adds its own lines to a snapshot |
-| The public chat commands | Commands | Macros and buttons that change toggles, priorities and profiles |
-| The LibDataBroker data source `Hekili` | Data source name | A display addon for LibDataBroker, such as a panel bar, that shows Hekili Forever's mode and toggles and its menu |
+| `Hekili:RegisterSnapshotListener(fn)` and `Hekili:UnregisterSnapshotListener(fn)` | Functions | An addon that adds its own lines to a snapshot ([Snapshot listeners](Integration-Snapshot-Listeners)) |
+| The public chat commands | Commands | Macros and buttons that change toggles, priorities and profiles ([Chat commands in macros](Integration-Toggles-And-Commands#chat-commands-in-macros)) |
+| The LibDataBroker data source `Hekili` | Data source name | A display addon for LibDataBroker, such as a panel bar, that shows Hekili Forever's mode and toggles and its menu ([The LibDataBroker data source](Integration-Toggles-And-Commands#the-libdatabroker-data-source)) |
 
-The display style interface and the fields of a recommendation record are described in [Contributing display styles and integrations](Contributing-Display-Styles-And-Integrations). `Hekili.DisplayStyleAPI` changes only when that interface or the record's fields change. The chat commands are listed in [Slash commands](Slash-Commands); each one also works in a macro.
+The display style interface is described in [Display styles](Integration-Display-Styles) and the fields of a recommendation record in [The recommendation record](Integration-Recommendation-Listeners#the-recommendation-record). `Hekili.DisplayStyleAPI` changes only when that interface or the record's fields change. The chat commands are listed in [Slash commands](Slash-Commands); each one also works in a macro.
 
 Only the name of the LibDataBroker data source is promised: a display addon finds it under `Hekili`. What the data source holds (its text, icon and click handler) is internal and can change.
 
@@ -47,12 +59,14 @@ end
 
 | Name | What it gives |
 |---|---|
-| `Hekili.IsForever()` | Always `true` in Hekili Forever. Retail Hekili has no such function, so the test above is false there. |
+| `Hekili.IsForever()` | Takes no argument and always returns `true` in Hekili Forever. Retail Hekili has no such function, so the test above is false there. |
 | `Hekili.Version` | The version as a string: the release's tag, such as `v0.9.0`, or `Dev-` followed by the game build and a date for a copy run straight from the source. It does not tell Hekili Forever from retail Hekili. |
 | `Hekili.ButtonProviderAPI` | The version of the button provider interface, 1 in this release. `Hekili:RegisterButtonProvider` refuses a provider written for another version. |
 | `Hekili.DisplayStyleAPI` | The version of the display style interface and the recommendation record, 1 in this release. Comparing it with the version an addon was written for tells the addon that both are the ones it expects. `Hekili:RegisterDisplayStyle` itself refuses a style written for another version. |
 
 ## Load order
+
+Each hook's page has its own load order section; in short:
 
 | Function or event | When it can be used |
 |---|---|
@@ -80,5 +94,6 @@ An integration that reads the game itself meets the game's limits. On Forever th
 
 ## See also
 
-- [Show the next recommendation in a WeakAura](Integration-WeakAuras-Example)
+- [Show the next recommendation in a WeakAura](Integration-WeakAuras)
+- [Integration reference](Integration-Reference): every function and event, with its source file and page
 - [Contributing architecture](Contributing-Architecture): where the recommendations come from
