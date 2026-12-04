@@ -62,7 +62,7 @@ end
 -- caller-recheck fix 67e7a80c9 (L2094: the hoisted seal variable's times never reached its call line)
 local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0, { [10] = 8.4, [40] = 6, [60] = 6 }
 
--- wowsims's Paladin knows the 879 ranks of Exorcism only (Undead or Demon targets; its target is Mechanical).
+-- wowsims's Paladin knows the 879 ranks of Exorcism only (Undead or Demon targets; its target has no creature type).
 local EXORCISM_ANY = { 415068, 415069, 415070, 415071, 415072, 415073 }
 -- The seals' hits (Seal of Command 20424, Seal of Righteousness 25713, Seal of Fury 20418, Vindication 440667) log
 -- under their own IDs, never a seal's: no kit key, nothing to list in `procs`.

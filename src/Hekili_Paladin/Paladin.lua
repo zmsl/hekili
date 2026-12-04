@@ -871,8 +871,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(EXORCISM),
 
-        -- The 879 ranks (Holy) hit only an Undead or Demon target (the DB2 tooltip; wowsims casts none at its
-        -- Mechanical target); the 415068 ranks any target, still a living attackable one (L1160).
+        -- The 879 ranks (Holy) hit only an Undead or Demon target (the DB2 tooltip; wowsims casts none: its
+        -- target has no creature type); the 415068 ranks any target, still a living attackable one (L1160).
         usable_on = function()
             if knownRank(EXORCISM) < EXORCISM_ANY then
                 return UNDEAD_DEMON

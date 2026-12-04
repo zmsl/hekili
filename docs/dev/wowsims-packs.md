@@ -355,7 +355,7 @@ The second translator lane (0.7): `spellIsChanneling` is `action.<key>.channelin
 the request's constants, `inFrontOfTarget` (absent: false, behind the target) and the encounter target's `mobType`
 (absent: unknown, so every type test is false), each a `# Deviation:` line where its entry emits, since the client gives
 no facing and the target's creature type is not read (CN16: Subtlety's Ghostly Strike, Fury's Dragonkin/Giant Spearing
-Strike weave, which folds false on the Mechanical target); `autoTimeToNext` MeleeAuto is `min(mainhand_remains,
+Strike weave, which folds false: the target has no creature type); `autoTimeToNext` MeleeAuto is `min(mainhand_remains,
 offhand_remains)` and AnyAuto adds `ranged_remains` where the kit registers it (translator-5: Fury's Bloodrage,
 Enhancement's AoE Chain Lightning; a hand with no weapon reads 3600 s, never; a kit without both hand
 clocks leaves the entry unsupported). The weave's `wait` rows stay omitted (CN19): a `wait X if C` holds wowsims's
