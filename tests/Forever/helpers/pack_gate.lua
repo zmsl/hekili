@@ -142,13 +142,15 @@ M.FLICKER = {
     -- t 48.612, whose parry haste pulls our swing 51.412 -> 49.972 (0.012 s after a poll -> 0.028 s before one) for the rest of
     -- the fight
 
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 327 -> 331 and loOver 2413 -> 2403, cause L2125 (the
+    -- observer ends combat at our own death; A/B with it reverted reads s35's 327 / 2413)
     ["Arms"] = {
-        loOver = 2413,
+        loOver = 2403,
         flicker = 0.05,
         retracted = 0,
         readyShort = 0,
-        heldReady = 327,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075" },
+        heldReady = 331,
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075 + L2125" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -786,16 +788,18 @@ M.FLICKER = {
     -- loOver 12 -> 167, traced shape: the pull's rage (seeds 4, 5, 8, 11, 14, 15, 17, 19, 20: lo 1-9.99 over a truth
     -- 0 from t 3.0, the belief carrying the last fight's rage over the gap, the top at a short answer's 9.99) and the
     -- first Primal Bite's 1.25 after it; untraced below that. heldReady and flicker read under their floors (kept)
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): loOver 167 -> 0, cause L2125 (HAR-1a row 2c: our death now ends
+    -- combat, so no pull carries the last fight's rage; A/B with it reverted reads s35's rows); flicker 0.27 -> 0.06 (the
+    -- re-pin's 0.04 + L2125 0.04 -> 0.05), heldReady 488 -> 263 (the re-pin's 262 + L2125 262 -> 263)
     ["Guardian"] = {
-        loOver = 167,
-        flicker = 0.27,
+        loOver = 0,
+        flicker = 0.06,
         retracted = 0,
         readyShort = 0,
-        heldReady = 488,
+        heldReady = 263,
         cause = {
-            loOver = "rp-dru@dc388431f + rp-dru@5efff2b80 + L2125", -- the pull's carried rage (above)
-            flicker = "untraced",
-            heldReady = "L1992",
+            flicker = "rp-dru@dc388431f + L2125",
+            heldReady = "rp-dru@dc388431f + L2125",
         },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
@@ -1084,12 +1088,14 @@ M.FLICKER = {
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): flicker 0.03
     -- -> 0; loOver 196 not tightened (controller ruling): default 0, but bands / shipped read 15 vs forever's 14 (seed 2,
     -- one poll), untraced and ledgered
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): loOver 196 -> 0 (L1889 item 7, HAR-1a row 3c: all three arms
+    -- read 0, the arms' 15 gone), heldReady 218 -> 199 (L1799, HAR-1b: 199 in every arm; the shipped row dropped)
     ["Marksmanship Turret"] = {
-        loOver = 196,
+        loOver = 0,
         flicker = 0,
         retracted = 0,
-        heldReady = 218,
-        cause = { loOver = "untraced", heldReady = "repin-ab0f-hunter@b95e5ed91" },
+        heldReady = 199,
+        cause = { heldReady = "L1799" },
     }, -- heldReady 101 / 116 / 104; after L667 118 / 102 / 101 (116 -> 118, cause harness)
     -- heldReady 117 -> 236 (re-pin e5a9cd2a2d -> e4ef929e54, repin-hunter-09 fix round 1: the world's pool and regen
     -- from its log, 3330 mana, 12.40 mp5 + 17.50 spirit, Resourcefulness's 50% share while casting (was 5000 and
@@ -1394,7 +1400,8 @@ M.FLICKER = {
     -- 18.6 now pays 395 at its landing, so the belief's est no longer runs 118.5 over truth (the L1375 trace)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 104
     -- -> 93
-    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 93, cause = { heldReady = "L1814" } }, -- 0 / 0 / 0, 0
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 93 -> 91, the default's reading; bands / shipped read 93 (rows)
+    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 91, cause = { heldReady = "L1814" } }, -- 0 / 0 / 0, 0
     -- heldReady 116 -> 175 (re-pin e2842f0a78; seeds 1-20 / 21-40 / 41-60 175 / 171 / 175, the fix round): the new
     -- list runs dry onto the Scorch filler; 174 of the 175 ticks (seeds 1-20) are Scorch at its 150 cost crossing, one
     -- tick an episode, lo 141-150 against the truth's 150-152 (gap BQ)
@@ -1513,7 +1520,8 @@ M.FLICKER = {
     -- RP-SMALL fix round 1 (the world refreshed to the a4bb3482df log: pool 5596, mp5 part 27.06; seeds 1-20, flicker 0 / 0 / 0,
     -- retracted 0, heldReady default 413, shipped 420, bands 420): heldReady 415 -> 420. A/B on the shipped arm, old world 406:
     -- the pool alone 423, the mp5 part alone 418, both 420 (the mana crossing's class, L755, at a larger pool)
-    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } }, -- flicker 0 / 0 / 0, retracted 0, heldReady default 413, shipped 420, bands 420 (was 404 / 415)
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 420 -> 413, the default's reading above; bands / shipped 420 (rows)
+    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 413, cause = { heldReady = "rp-small-r2@4d866f904" } }, -- flicker 0 / 0 / 0, retracted 0, heldReady default 413, shipped 420, bands 420 (was 404 / 415)
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in; seeds 1-20 / 21-40 / 41-60: 0.15 / 0.1996 / 0.17, was 0.03 / 0.03 /
     -- 0.02; oracle 0.03 / 0.03 / 0.03): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s; a pick ~0.23 s
     -- from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2). After Task 11 (Mana Spring Totem's
@@ -1635,7 +1643,8 @@ M.FLICKER = {
     -- 2.500 s boundary tie (remains<2.5); no Life Tap or mana hold; oracle flicker 0)
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 21
     -- -> 1
-    ["Shadow Brand"] = { flicker = 0, retracted = 0, heldReady = 1, cause = { heldReady = "L1814" } }, -- 0 / 0 / 0, 0
+    -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 1 -> 0, the default's reading; bands / shipped read 1 (rows)
+    ["Shadow Brand"] = { flicker = 0, retracted = 0, heldReady = 0 }, -- 0 / 0 / 0, 0
     -- the excess over the oracle (0 / 0 / 0) is at Conflagrate's and Shadowburn's cooldown ends, as Fire's Fire Blast
     -- (the not-ready flag's CD_PROBE, central). 0.4 -> 0.2 (Task 10b, gap CQ: the flag keeps a modelled end the GCD or a
     -- hard cast covers; 0.13 / 0.17 / 0.07, was 0.23 / 0.40 / 0.25; agreement .995 / .992 / .996); the rest is the probe
@@ -1708,8 +1717,21 @@ M.ARM_FLOORS = {
         -- re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, shipped the same): the new Protection pack holds 319 against
         -- the default 295 (its flicker 0.17 stays judged on M.FLICKER, as above); Fury 2H (new pack) 0.35 + 0.01, the
         -- flips not traced
-        ["Warrior Protection"] = { heldReady = 319, cause = { heldReady = "rp-war@8bf7f4609" } },
-        ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "untraced" } },
+        -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Warrior Protection flicker 0.166 + 0.01 (HAR-1b: L1783 + L1791, as
+        -- the shipped arm's); Fury 2H's 0.356 traced (HAR-1b: 13 of 18 flips L1783, the rest L1791 or oracle-identical).
+        -- The one rule's rows (the arm worse than the default's new floor): Combat held 170 (L1797 / L1784, HAR-1b),
+        -- Guardian held 283 (L2125 re-timed) and loOver 5 (untraced), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
+        ["Warrior Protection"] = {
+            flicker = 0.18,
+            heldReady = 319,
+            cause = { flicker = "L1783 + L1791", heldReady = "rp-war@8bf7f4609" },
+        },
+        ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
+        ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
+        ["Guardian"] = { loOver = 5, heldReady = 283, cause = { loOver = "untraced", heldReady = "L1814 + L2125" } },
+        ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
+        ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
+        ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
         -- (seeds 2, 11, 12, 16, 20); the default arm reads 0 / 0.02 / 0 on the same rule (M.FLICKER 0.03)
@@ -1739,7 +1761,7 @@ M.ARM_FLOORS = {
         -- then band-edge (L1947 round 2: a pair's floor rate bounded by its stamp lateness, so the floor no longer
         -- climbs over the truth): SM Ruin, Destruction, Frost, Elemental and Affliction read loOver 0 (stage 4
         -- 836403e07, seeds 1-20, bands and shipped the same): their loOver rows removed (were 279 / 303 / 4 / 1 / 43)
-        ["Destruction"] = { heldReady = 1, cause = { heldReady = "untraced" } },
+        -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Destruction's row dropped (reads 0 = the default: L1799, HAR-1b)
         -- batch 5 one rule (L1814): rows the arm read inside the old M.FLICKER floors, named once the default table
         -- tightened to its seeds 1-20 reading (integ/batch5 9a8a95e23, + 0.01 on flicker / retracted). Each reading is
         -- unchanged against forever b72b09cd0's bands run (batch 4, 76cc46e51; Subtlety 184 there), the
@@ -1830,7 +1852,7 @@ M.ARM_FLOORS = {
         -- 452 / 0, Destruction 303 / 0 / 0, Frost 4 / 49 / 0
         -- then band-edge (L1947 round 2, see the bands arm's): SM Ruin, Destruction, Frost, Elemental and Affliction
         -- read loOver 0 (stage 4 836403e07, seeds 1-20): their loOver fields removed
-        ["Destruction"] = { heldReady = 1, cause = { heldReady = "untraced" } },
+        -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Destruction's row dropped (reads 0 = the default: L1799, HAR-1b)
         -- The bands arm's untraced held-while-ready rows (L1799: they read MISS in that arm since batch 3), the shipped
         -- arm equal or under: Combat 168 / 161 / 173 (bands 169 / 173 / 177; default 160 / 157 on 21-60), Marksmanship
         -- Turret 219 / 218 / 211 (bands the same). Elemental 336 / 345 / 314, loOver 1 / 0 / 0 (bands the same; default
@@ -1838,8 +1860,14 @@ M.ARM_FLOORS = {
         -- probe, L1784), not traced. Warrior Protection held 400 / 304 / 374 (L1799; bands the same; default 289 /
         -- 331) and flicker 0.29 / 0.10 / 0.13 (bands 0.29 / 0.12 / 0.12): its 0.25 -> 0.29 is L1791 (Fable batch 4
         -- m1), the rest above the default 0.11 untraced (L1823)
-        ["Combat"] = { heldReady = 168, cause = { heldReady = "untraced" } },
-        ["Marksmanship Turret"] = { heldReady = 219, cause = { heldReady = "untraced" } },
+        -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Combat held 168 traced (L1797 / L1784, HAR-1b); Marksmanship
+        -- Turret's row dropped (199 in every arm, L1799, HAR-1b). The one rule's rows: Guardian held 285 (L2125
+        -- re-timed) and loOver 5 (untraced), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
+        ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
+        ["Guardian"] = { loOver = 5, heldReady = 285, cause = { loOver = "untraced", heldReady = "L1814 + L2125" } },
+        ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
+        ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
+        ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
         -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen; WORLD-2 (L2173,
@@ -1865,7 +1893,9 @@ M.ARM_FLOORS = {
             cause = { flicker = "L2019 + rp-war@8bf7f4609", heldReady = "rp-war@8bf7f4609" },
         },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
-        ["Fury 2H L60"] = { flicker = 0.32, cause = { flicker = "untraced" } },
+        -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
+        -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
+        ["Fury 2H L60"] = { flicker = 0.31, cause = { flicker = "L1783 + L1791 + L2125" } },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
         -- viewer the belief drops a landed Insect Swarm on an avoid row and recasts it; all 5 extra polls are Wrath's
@@ -1932,24 +1962,6 @@ M.ARM_FLOORS = {
 M.ONE_RULE_EXCEPTIONS = {
     {
         "shipped",
-        "Combat",
-        "heldReady",
-        why = "bands reads 170, MISS since batch 3 (L1799): the gated shipped arm took its reading, the record-only arm none",
-    },
-    {
-        "shipped",
-        "Marksmanship Turret",
-        "heldReady",
-        why = "bands reads 219, MISS since batch 3 (L1799); bands' flicker MISS too, a field no table names",
-    },
-    {
-        "shipped",
-        "Warrior Protection",
-        "flicker",
-        why = "bands reads 0.13, MISS (L1799, L1823): the batch-5 stage-3 ruling (L1841) floored the gated arm only",
-    },
-    {
-        "shipped",
         "Feral",
         "flicker",
         why = "lane R14 review round: bands reads 0, under M.FLICKER's 0.13, and a bands row names only a worse reading",
@@ -1971,12 +1983,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Balance",
         "heldReady",
         why = "uniform: bands reads within M.FLICKER (no row); only the shipped viewer re-times the fights (L1823)",
-    },
-    {
-        "FLICKER",
-        "Marksmanship Turret",
-        "loOver",
-        why = "reads 0, kept at 196 (batch-5 ruling): at 0 the bands / shipped arms' untraced 15 need rows (L1853)",
     },
     {
         "FLICKER",
