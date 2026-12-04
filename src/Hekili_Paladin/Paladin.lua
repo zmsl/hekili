@@ -268,6 +268,8 @@ local REVERENCE = { 0.15, 0.3 }
 -- spec on its own gear): its own a4bb3482df log, 3.252 a 0.1 s tick outside, 1.984 casting: 32.52 = 12.68 + 19.84
 -- casting (Reverence 2/2's 30% of the same 18.12 spirit regen in the casting part). Was 32.52 spirit for both (L2173:
 -- 46.92 / 52.36 outside).
+-- shortcut: the Holy Shock seed bakes in Reverence 2/2, so at Reverence 0/1 the casting seed reads high until the
+-- out-of-combat poll replaces it, upgrade when a build without Reverence 2/2 is shipped (L2175).
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class). The core resolves them
 -- at the build, before its talent walk, so the Holy Shock build is told by the spellbook (knownRank), not talent.*.
 spec:RegisterResource(Enum.PowerType.Mana, nil, nil, {
