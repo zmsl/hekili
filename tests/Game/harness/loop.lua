@@ -934,7 +934,7 @@ function M.run(L, seed, o, drivers)
     if arm.world then -- an edge-anchor stress arm's world knobs (ab.lua), each from its own draw
         W.auraOnAvoid = arm.world.auraOnAvoid ~= false
         local jit, dur, drng, scale = arm.world.castJitter, arm.world.durError, rng.new(seed + 86028121), {}
-        W.castJitter, W.jrng = jit, rng.new(seed + 49979687)
+        W.castJitter, W.jrng = jit, rng.new(seed + 104395301) -- its own offset (L2066: it shared prng's)
         W.lateLight = arm.world.lateLight -- a share of the viewer's lights late (observer.lua), its own draw
         W.lrng = W.lateLight and rng.new(seed + 61031) or nil
         W.durScale = dur

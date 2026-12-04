@@ -992,3 +992,23 @@ describe("the headless loop's aura placement (loop.auraPlacement)", function()
         })
     end)
 end)
+
+-- L2066: each harness random stream draws from its own seed offset (W.jrng shared W.prng's 49979687)
+describe("the harness's random streams", function()
+    it("each seed one stream: no two rng.new(seed + N) share an offset", function()
+        local seen, dup = {}, {}
+        for _, f in ipairs({ "world", "loop", "scenarios" }) do
+            local h = assert(io.open("tests/Game/harness/" .. f .. ".lua", "rb"))
+            local src = h:read("*a")
+            h:close()
+            for n in src:gmatch("rng%.new%(seed%s*%+%s*(%d+)%)") do
+                if seen[n] then
+                    dup[#dup + 1] = n .. " (" .. seen[n] .. ", " .. f .. ")"
+                end
+                seen[n] = f
+            end
+        end
+        assert.is_not_nil(seen["49979687"], "the scan reads the world's prng")
+        assert.are.same({}, dup)
+    end)
+end)
