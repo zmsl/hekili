@@ -7,10 +7,9 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 `docs/superpowers/plans/2026-10-19-wowsims-packs.md`). This page is what a pack author needs to know beside them.
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
-Each spec has its own pin (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by `M.pin(spec)`): the wowsims/forever
-commit its recipe, request and log come from, `OLD` (ab0f00e4fc, pin 4) or `NEW` (a4bb3482df, the
-1.0.0 re-pin's target, upstream master on 2026-12-02) while the pin moves ("Moving the pin" below;
-`tests/Forever/wowsims_pin_spec.lua` checks every log's header against its spec's pin). `export.lua export <spec>`,
+Every spec is pinned at one wowsims/forever commit, `M.PIN` (a4bb3482df, pin 5, upstream master on 2026-12-02, the
+1.0.0 cut-off), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+`M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
 the request reads as its build.
@@ -30,28 +29,31 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
   the re-pin; the checked-in requests keep them until re-exported) and Shadow's hidden
   `dotExpectedDps` entry, which the proto silently drops without changing the sim.
 
-### Moving the pin
+### The pin
 
-The re-pin moves every spec from `OLD` to `NEW` one class lane at a time. One-time setup, by the coordinator, before the
-class lanes start (only one build per checkout, never while a lane exports from it): a standalone clone at `NEW`, not a
-worktree of ~/src/wowsims-forever (never change that repo's own HEAD): `git clone ~/src/wowsims-forever
-~/src/wowsims-pin-a4bb3482df`, `git -C ~/src/wowsims-pin-a4bb3482df fetch https://github.com/wowsims/forever.git
-a4bb3482dff9ebdab523139459092800934b7d00` (the target by SHA: the local clone may not have it yet),
-`git -C ~/src/wowsims-pin-a4bb3482df checkout --detach a4bb3482dff9ebdab523139459092800934b7d00`, then
+The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
+`git clone ~/src/wowsims-forever ~/src/wowsims-pin-a4bb3482df`, `git -C ~/src/wowsims-pin-a4bb3482df fetch
+https://github.com/wowsims/forever.git a4bb3482dff9ebdab523139459092800934b7d00` (by SHA: the local clone may not have
+it yet), `git -C ~/src/wowsims-pin-a4bb3482df checkout --detach a4bb3482dff9ebdab523139459092800934b7d00`, then
 `make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df` (Go, protoc and protoc-gen-go on PATH; about 2
-minutes). Its `go.mod` names `toolchain go1.27.3`: the build needs network (no `GOPROXY=off`) unless that toolchain
-and the module deps are already local. The `OLD` oracle stays in ~/src/wowsims-pin-ab0f00e4fc.
+minutes; one build per checkout, never while a lane exports from it). Its `go.mod` names `toolchain go1.27.3`: the
+build needs network (no `GOPROXY=off`) unless that toolchain and the module deps are already local. Export and re-run
+against it: `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
+`WOWSIMS`, ~/src/wowsims-forever, is not at the pin, so leaving it out is refused, not wrong). `drift.lua` reads a
+`.siml` recipe path at the pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev
+with `WOWSIMS_NEW_CLI`.
 
-A class lane flips a spec, the flip and the new log in one commit (the pin spec checks each log against its line):
-1. Change the spec's own line in `M.SPEC_PIN` from `OLD` to `NEW` (the one line of `export.lua` a class lane edits;
-   the blank lines between entries keep two lanes' flips from conflicting: leave them).
-2. Fix the recipe for `NEW` (paths, talent string, options from that commit's presets) and re-export:
-   `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims/export.lua export <spec>`.
+A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` with its oracle patch
+set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, the flip and the new log in one commit
+(the pin spec checks each log against its line):
+1. Change the spec's own line in `M.SPEC_PIN` to the new commit (the one line of `export.lua` a class lane edits; the
+   blank lines between entries keep two lanes' flips from conflicting: leave them).
+2. Fix the recipe for the new commit (paths, talent string, options from that commit's presets) and re-export with
+   `export` at its checkout.
 3. `make wowsims-packs && make packs`, then the spec's replay and gates, floors by R6.
-A flip always uses `export`, never `rerun`: requests carry no pin, only the log header does, so `rerun` would give a new log on the old request (old APL and talents) and still pass the pin spec.
-A spec still at `OLD` keeps exporting and re-running against ~/src/wowsims-pin-ab0f00e4fc (pass `WOWSIMS=$HOME/src/wowsims-pin-ab0f00e4fc`: the default `WOWSIMS`, ~/src/wowsims-forever, is at neither pin, so leaving it out is refused, not wrong); `dry.lua` uses one `WOWSIMS` for every spec, so once the pins are mixed the specs on the other pin print `error`; untouched. `drift.lua` reads a `.siml` recipe path of a spec still at `OLD` with `WOWSIMS_PIN_CLI` (the `OLD` checkout's `wowsimcli-sim-pin`), and one of a spec at `NEW` with `WOWSIMS_NEW_CLI`. When every line says
-`NEW`, the coordinator collapses the pin: `NEW` becomes the only commit, `OLD` and `tools/wowsims/sim-pin/ab0f00e4fc83/`
-go, and `M.SPEC_PIN`'s entries all name one pin (the state the pin spec then checks).
+A flip always uses `export`, never `rerun`: requests carry no pin, only the log header does, so `rerun` would give a new
+log on the old request (old APL and talents) and still pass the pin spec. When every line names the new commit, the
+old one and its patch set go.
 
 ### Oracle patches
 
@@ -59,13 +61,13 @@ go, and `M.SPEC_PIN`'s entries all name one pin (the state the pin spec then che
 `tools/wowsims/sim-pin/<first 12 hex of the pin>/`, then restores the checkout; it refuses a checkout at no pin of
 `export.lua`'s. Drop a patch from a set only with evidence that its reason is gone (rebuild without it and compare the
 replays).
-- No cast-end pick (`no-cast-end-pick.patch`; both sets): upstream 1435e39a74 (#640) picks a
+- No cast-end pick (`no-cast-end-pick.patch`): upstream 1435e39a74 (#640) picks a
   hardcast's next cast at the cast's end, before it lands (its "Queueing up" lines), so an APL without upstream's later
   `not(Spell Is Casting)` guards recasts on a proc or stack the landing cast just spent (a second Pyroblast on spent
   Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick,
   its landed aura reads and its mana-after-cast off (a constant, not a switch). It changes only logs with a hardcast
-  (the casters, Arms' Slam). Upstream still picks at the cast end at ab0f00e4fc and a4bb3482df (sim/core/gcd.go pickAtCastEnd), so both
-  sets keep it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
+  (the casters, Arms' Slam). Upstream still picks at the cast end at a4bb3482df (sim/core/gcd.go pickAtCastEnd), so the
+  set keeps it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
   (the spell queued after a hardcast, spell_queueing.go `afterHardcast` and `queuedSpellWentOff`, exist at both pins;
   new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
   `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
@@ -123,7 +125,7 @@ Request (export):
   a whole build): `M.request` reads it through `siml parse -json` of the CLI of the checkout at the spec's pin
   (`WOWSIMS_CLI`, else `$WOWSIMS/wowsimcli-sim-pin`), which gives the APL, the equipment or the build as the JSON file
   would; a `.siml` `build` takes `defaults` like `siml`. The CLI's directory must be a checkout at `M.pin(spec)`, or the
-  export stops naming spec, pin and path (the `OLD` CLI cannot parse `NEW`'s Paladin siml: flip the spec first).
+  export stops naming spec, pin and path.
   `M.simlParse` (the parse) and `M.simlBuild` (a `siml` build over its `defaults`) are shared with `drift.lua`, which
   parses with `WOWSIMS_NEW_CLI` instead.
 - `tank = true` and `healingModel = { hps, cadenceSeconds, ... }` for a tank spec: the player becomes the raid's tank

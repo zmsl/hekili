@@ -1,5 +1,5 @@
--- tests/Forever/wowsims_ranks_spec.lua (RP-H): a replay world knows the ranks its log's character cast. The a4bb logs
--- cast trainer ranks (Shadow Bolt 11661, Heroic Strike 11567), the ab0f ones the book's top ranks; ws.learn(token, spec)
+-- tests/Forever/wowsims_ranks_spec.lua (RP-H): a replay world knows the ranks its log's character cast. The logs (a4bb)
+-- cast trainer ranks (Shadow Bolt 11661, Heroic Strike 11567); ws.learn(token, spec)
 -- drops every rank above the highest one the log casts, keyed on the ability set (no class or spell named in the helper).
 local ws = require("Forever.helpers.wowsims")
 local replay = require("Game.harness.replay")
@@ -84,35 +84,6 @@ describe("wowsims replay ranks", function()
                     end
                 end
                 assert.is_true(n > 0)
-            end)
-        end
-    end
-end)
-
-describe("wowsims replay ranks on the pinned logs", function()
-    -- a checked-in log still on the OLD pin (ab0f) casts the book's top ranks: trimming moves no world. A log at NEW
-    -- (a4bb, trainer ranks) trims by design; the cases above check it keeps every rank the log casts.
-    local ex = assert(loadfile("tools/wowsims/export.lua"))()
-    for token, specs in pairs({
-        WARLOCK = {
-            "warlock_affliction",
-            "warlock_sm_ruin",
-            "warlock_demonology",
-            "warlock_shadow_brand",
-            "warlock_destruction",
-        },
-        WARRIOR = { "warrior_arms", "warrior_fury", "warrior_fury_2h", "warrior_protection" },
-    }) do
-        for _, spec in ipairs(specs) do
-            it(spec .. ": the log's ranks drop nothing the unlogged world knew (OLD pin)", function()
-                if ex.pin(spec) ~= ex.OLD_PIN then
-                    -- a NEW-pin log's ranks are not claimed to drop nothing: the check is only for OLD-pin logs
-                    return pending("pinned at NEW: the OLD-pin rank check does not apply")
-                end
-                local base, learn = ws.learn(token), ws.learn(token, spec)
-                for id, level in pairs(base) do
-                    assert.equal(level, learn[id], id)
-                end
             end)
         end
     end

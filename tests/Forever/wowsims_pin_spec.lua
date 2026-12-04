@@ -49,15 +49,13 @@ describe("check_wowsims_pin", function()
         end
     end)
 
-    -- The transitional per-spec pin (docs/dev/wowsims-packs.md "Moving the pin"): every spec is at the old pin or the
-    -- new one, so once every line says NEW the tooling is at one global pin again.
-    it("pins every recipe, and only recipes, to the old or the new pin, each with its oracle patch set", function()
-        assert.are.equal(40, #ex.OLD_PIN)
-        assert.are.equal(40, #ex.NEW_PIN)
+    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at the one pin, M.PIN.
+    it("pins every recipe, and only recipes, to the pin, with its oracle patch set", function()
+        assert.are.equal(40, #ex.PIN)
         local seen = {}
         for _, spec in ipairs(recipes()) do
             local pin = ex.SPEC_PIN[spec]
-            assert.is_true(pin == ex.OLD_PIN or pin == ex.NEW_PIN, spec)
+            assert.are.equal(ex.PIN, pin, spec)
             assert.are.equal(pin, ex.pin(spec))
             seen[spec] = true
             local f = io.open("tools/wowsims/sim-pin/" .. pin:sub(1, 12) .. "/no-cast-end-pick.patch", "rb")

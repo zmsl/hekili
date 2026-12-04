@@ -482,11 +482,8 @@ function M.main(specs)
             specs[#specs + 1] = f
         end
     end
-    -- the oldest pin any spec is at (export.lua M.SPEC_PIN): the class-neutral section drifts from it
-    local base = ex.NEW_PIN
-    for _, spec in ipairs(specs) do
-        base = ex.pin(spec) == ex.OLD_PIN and ex.OLD_PIN or base
-    end
+    -- the class-neutral section drifts from the pin (export.lua M.PIN)
+    local base = ex.PIN
     -- each pin's ui/ files in a scratch directory (git archive: the repo's checkout is never touched), and its store
     local trees, stores = {}, {}
     local function treeAt(pin)
