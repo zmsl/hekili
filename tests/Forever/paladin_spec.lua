@@ -5,6 +5,8 @@
 -- by blocks on us. What Hekili does with the rest is verified in game (the checkpoint list, docs/dev/layout.md).
 local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
+local replay = require("Game.harness.replay")
+local ws = require("Forever.helpers.wowsims")
 
 local FILE = "src/Hekili_Paladin/Paladin.lua"
 
@@ -150,11 +152,22 @@ describe("Forever Paladin", function()
             w.state.spec = { [key] = true } -- the pack's functions read state.spec (the file's `spec` is the class)
             return { ld.run(fsr.spirit, e), ld.run(fsr.mp5, e) }
         end
-        assert.are.same({ 32.52, 14.4 }, seed("retribution")) -- the a4bb3482df log: 46.92 outside, 14.40 while casting
-        assert.are.same({ 16.5, 0 }, seed("protection")) -- the a4bb3482df log: 16.50 outside, none while casting
-        -- Holy Shock known (the Holy Shock build, its own gear): its own log, 52.36 outside, 19.84 while casting
+        -- the seed pays its build's a4bb3482df log (L2173): spirit + mp5 the not-casting rate (Tag 2 ticks x 10), mp5
+        -- the casting rate (Tag 1); the spirit slot is the difference, never the out-of-rule total
+        local function pays(log, got)
+            local idle, casting = replay.manaRegen(replay.parse(ws.log(log)).ev)
+            assert.is_true(
+                math.abs(got[1] + got[2] - idle) < 1e-6,
+                log .. " idle " .. idle .. " seed " .. got[1] + got[2]
+            )
+            assert.is_true(math.abs(got[2] - casting) < 1e-6, log .. " casting " .. casting .. " seed " .. got[2])
+        end
+        pays("paladin_retribution", seed("retribution")) -- 32.52 outside = 18.12 spirit + 14.40 casting
+        pays("paladin_retribution_sof", seed("retribution")) -- the same build
+        pays("paladin_protection", seed("protection")) -- 16.50 outside, none while casting
+        -- Holy Shock known (the Holy Shock build, its own gear): 32.52 outside = 12.68 + 19.84 casting (Reverence 2/2)
         w.game.known[1311606] = true
-        assert.are.same({ 32.52, 19.84 }, seed("retribution"))
+        pays("paladin_holy_shock", seed("retribution"))
         -- Protection knows Holy Shock too (its kit): it keeps its own seed
         assert.are.same({ 16.5, 0 }, seed("protection"))
         w.game.known[1311606] = nil
