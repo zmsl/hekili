@@ -2317,7 +2317,9 @@ ns.StoreKeybindInfo = StoreKeybindInfo
 
 --- Re-reads every keybind now (and the action bar glow's buttons): the button registry's scan.
 local function ReadKeybindings()
-    ns.Buttons.Rescan()
+    -- An item ability's load callback (Engine/Schema/Spec/Abilities.lua) can ask before Integrations/Buttons.lua has
+    -- loaded; nothing is lost: no provider exists yet, and OnEnable plus each provider's registration scan again.
+    if ns.Buttons then ns.Buttons.Rescan() end
 end
 ns.ReadKeybindings = ReadKeybindings
 

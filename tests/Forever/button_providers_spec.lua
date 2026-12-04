@@ -257,3 +257,22 @@ describe("the button-provider registry", function()
         assert.are.equal(0, bytes)
     end)
 end)
+
+describe("an item ability registered before the registry has loaded", function()
+    it("raises nothing when its item callback asks for a keybind read (Abilities.lua, synchronous at load)", function()
+        world = { actions = {}, keys = {} }
+        local H = boot()
+        local spec, registry = H.Hekili.Class.specs[0], H.ns.Buttons
+        H.ns.Buttons = nil -- the load between Engine/Schema/Spec/Abilities.lua and Integrations/Buttons.lua
+        -- the harness's ContinueOnItemLoad runs its callback at once, as the client's does for a cached item
+        local ok, err = pcall(spec.RegisterAbility, spec, "load_order_probe", {
+            item = 999100,
+            items = { 999100, 999101 },
+            cast = 0,
+            cooldown = 0,
+            gcd = "off",
+        })
+        H.ns.Buttons = registry
+        assert(ok, tostring(err))
+    end)
+end)
