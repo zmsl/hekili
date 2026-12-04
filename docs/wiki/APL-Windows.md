@@ -102,6 +102,11 @@ actions+=/strict_sequence,name=burst,start_on_first=1,hold_off_gcd=1:bloodrage,u
   default, SimC) drops a member that cannot be cast; `mode=wait` (or `wait_on_ready=1`) shows the due member and
   nothing below the line, in its list or below the lines that called it;
   `mode=continue` stays on the member and lets the list carry on.
+- A plain `sequence` lasts until combat ends, and combat's end closes it, but out of combat its line is still
+  walked: with no in-combat test in its `if=`, it opens again right after the fight, counts the casts you make out
+  of combat, and keeps its step into the next pull, however long after, so that fight can start part-way through it.
+  Add `time>0` to its `if=`, as Beast Mastery Turret (wowsims.com) does, to start it only in combat, at its first
+  member.
 - A `strict_sequence` opens when its line is the pick at now. By default every member must be castable then;
   `start_on_first=1` tests only the first member, within the spell queue window; `allow_skip=1` starts on the first
   member that can be cast and skips members that cannot. While it is open the display shows its members; outside lines
