@@ -440,7 +440,10 @@ M.READY = {
     -- Innervate's regen, so lo pays it a second later; the old 75.64 row's class); rip 78.14 late 0.77 (energy 8
     -- under the truth: two 4-energy ticks of 27784, the Wildheart / Feralheart set proc 450608's energy over 5 s off a
     -- white swing, a random proc not modelled, owner L1397)
-    druid_feral = { 0.38, 6 },
+    -- { 0.38, 6 } -> { 0.38, 5 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, so its mana
+    -- follows Innervate): shifting_power 36.00 late 1.00 -> in:grain and the 44.00 never row in grain; real 5 (early
+    -- 2, late 3), median 0.380
+    druid_feral = { 0.38, 5 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone
@@ -594,7 +597,9 @@ M.READY = {
     -- class) and 177.10 (slack) both late 8.52 s: Sudden Insight (450554, +200 mana, owner L1396 unmodelled) fires in the
     -- log at 140.11 and 177.01 (mana 72 -> 272 / 72 -> 272, Frostbolt costs 260+), lo 204 under the truth, the belief
     -- waiting for regen to the cost; the third row is the usual cost-edge 0.07-0.16
-    mage_frost = { 8.52, 3 }, -- 8.520, 3
+    -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
+    -- frostbolt 68.50 late 0.07 (aura) -> in:grain; real 2 (the 140.20 Sudden Insight row and one cost edge)
+    mage_frost = { 8.52, 2 }, -- 8.520, 2
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27
@@ -767,7 +772,10 @@ M.READY = {
     -- faded at 154.54): ours shows Corruption at the GCD's end, wowsims casts it when the Wrack channel's interrupt_if
     -- lets it go. Untraced; not "a DoT fell before the Wrack's GCD end", since Bane at 53.18 and Corruption at 118.13
     -- fell early in their Wracks and are in grain (a ledger row proposed with the DoT near-expiry rows, rp-wlk r2)
-    warlock_affliction = { 0.43, 1 },
+    -- { 0.43, 1 } -> { 0.00, 0 } L2142 (HAR-1b; FLOOR-1b): the replay client's Wrack channel ended at wowsims's
+    -- 2nd-tick clip (155.43), so channel_remains read 0.43 at the GCD end and the interrupt_if opened early; with the
+    -- full 6 s channel 155.43 is in grain (-0.03); 66 decisions, 59 timed, real 0; fixture re-recorded
+    warlock_affliction = { 0.00, 0 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and
     -- none new; the median of the rest rose (the one left: life_tap 0.2 s early)

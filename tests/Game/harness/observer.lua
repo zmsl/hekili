@@ -914,7 +914,8 @@ function M.new(W, k)
             for _, e in ipairs(mobs) do
                 left = left or (not e.dead and e.target == us)
             end
-            if not left then -- after the killing row (Rogue capture: about 1 s after the kill)
+            -- after the killing row (Rogue capture: about 1 s after the kill); our own death ends combat too (L2125)
+            if not left or ev.dst == us then
                 local te = t + M.COMBAT_END
                 push(te, "@combat", false)
                 combat(te, false)

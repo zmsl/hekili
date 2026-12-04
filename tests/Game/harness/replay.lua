@@ -100,7 +100,9 @@ local function ours(rest)
         local id, other, tag, item = ids(b)
         return { kind = "completed", id = id, other = other, tag = tag, item = item }
     end
-    local amount, name, src, from, to = rest:match("^%a+ ([%d.]+) ([%a ]-) from {([^}]*)} %(([%d.]+) %-%-> ([%d.]+)%)")
+    -- `}[^(]*%(`: a boosted regen line has ", N of it from regen boosts" before its values (L2172)
+    local amount, name, src, from, to =
+        rest:match("^%a+ ([%d.]+) ([%a ]-) from {([^}]*)}[^(]*%(([%d.]+) %-%-> ([%d.]+)%)")
     if name then
         local id, other, tag = ids(src)
         return {
@@ -597,19 +599,32 @@ function M.new(text, H, o)
     -- a channel's end (an ability the kit declares `channeled`): its aura's next fade on either unit before its next
     -- cast (wowsims's channel is a dot whose aura fades at the end or at a clip), else its declared length (`cast`)
     -- shortcut: a function `channeled` or `cast` reads as none; read the engine's answer if a kit declares one
+    local chans, natural = {}, {} -- the channels that ran (a fade), and each spell's longest run in the log
     for i, e in ipairs(p.ev) do
         local key = e.kind == "completed" and e.id and keyFor(e)
         local a = key and class.abilities[key]
         if a and rawget(a, "channeled") == true then
+            local fade
             for j = i + 1, #p.ev do
                 local f = p.ev[j]
                 if f.id == e.id and (f.kind == "completed" or (f.kind == "aura" and f.verb == "faded")) then
-                    e.chanEnd = f.kind == "aura" and f.wt or nil
+                    fade = f.kind == "aura" and f.wt or nil
                     break
                 end
             end
-            e.chanEnd = e.chanEnd or e.wt + (tonumber(rawget(a, "cast")) or 0)
+            e.chanEnd = fade or e.wt + (tonumber(rawget(a, "cast")) or 0)
+            e.chanFull = e.chanEnd
+            if fade then
+                chans[#chans + 1] = e
+                natural[e.id] = math.max(natural[e.id] or 0, fade - e.wt)
+            end
         end
+    end
+    -- the client's channel (UnitChannelInfo) runs its full length: a clip only stops it (L2142, Wrack's 2nd-tick clip)
+    -- shortcut: the full length is the spell's longest run in the log (wowsims's hasted natural end); a log mixing
+    -- lengths (a haste change, Missile Barrage's half) would read its shorter natural ends as clips: none do at a4bb
+    for _, e in ipairs(chans) do
+        e.chanFull = math.max(e.chanEnd, e.wt + natural[e.id])
     end
     -- wowsims's casts (procs out): the decisions just before their Casting lines, sorted
     R.decisions, R.casts = {}, {}
@@ -914,7 +929,7 @@ function M.new(text, H, o)
                     gcd = (e.cast or 0) == 0 and gcdk or nil,
                     order = 1,
                     hard = (e.cast or 0) > 0 or nil,
-                    chanEnds = e.chanEnd,
+                    chanEnds = e.chanFull,
                 })
                 if e.chanEnd then
                     W.at(e.chanEnd, function()
