@@ -323,6 +323,9 @@ function M.new(W, k)
         return out
     end
     local castOpen, castFrom, castTo = false, 0, 0 -- our hard cast in progress and its bar (DELAYED, pushback)
+    -- the latest time our cast events reached the client (a success late by the cast-event latency): the client hears
+    -- our casts in order, so a later cast's events never come before it
+    local castHeard = -math.huge
     -- One player cast event, echoed on targettarget (another castBarID) while our target targets us: every kind of
     -- them (captures b and c: SENT, START, SUCCEEDED, STOP, FAILED, INTERRUPTED, DELAYED).
     local cursor = 0 -- the truth rows read (obs.step)
@@ -935,7 +938,8 @@ function M.new(W, k)
                 cooldown(t, k.gcdSpell, ev.gcd)
             end
             local guid, bar, id = "Cast-" .. castN, nil, spellID(ev.spell)
-            local tc = t + (ev.jitter or 0) -- cast-event latency (K10), recorded on the truth by the behaviour
+            local tc = math.max(t + (ev.jitter or 0), castHeard) -- cast-event latency (K10), recorded on the truth by the behaviour
+            castHeard = tc
             if ev.hard then -- the start's castGUID; UnitCastingInfo answers nothing from the success on
                 castN, guid, bar, castOpen = castN - 1, "Cast-" .. hardN, "Bar-" .. hardN, false
                 push(tc, "@casting", nil)
@@ -976,11 +980,12 @@ function M.new(W, k)
             castN = castN + 1
             hardN, castSpell, castOpen, castFrom, castTo = castN, ev.spell, true, t, ev.ends
             local g, id, bar = "Cast-" .. castN, spellID(ev.spell), "Bar-" .. castN
-            sent(t, ev.onUs, g, id)
-            push(t, "@casting", t * 1000, ev.ends * 1000)
-            castEv(t, ev.onUs, "UNIT_SPELLCAST_START", g, id, bar)
+            local ts = math.max(t, castHeard) -- heard after the last cast's late success (the bar's times stay the truth's)
+            sent(ts, ev.onUs, g, id)
+            push(ts, "@casting", t * 1000, ev.ends * 1000)
+            castEv(ts, ev.onUs, "UNIT_SPELLCAST_START", g, id, bar)
             if ev.gcd and k.gcdSpell then
-                cooldown(t, k.gcdSpell, ev.gcd)
+                cooldown(t, k.gcdSpell, ev.gcd) -- the truth GCD: a later start would end it past the next GCD's rise
             end
         elseif kind == "castStop" and ev.src == us then -- capture b: a death is FAILED then STOP in one ms, then three
             -- INTERRUPTED with no castBarID 0.15 s later; a move is INTERRUPTED (castBarID 5th), STOP 1 ms later, then two;
