@@ -18,6 +18,7 @@ local DEFAULT_PRIORITY = 50
 local Buttons = {
     map = {}, -- ability key -> { n = count, button, ... }; lists reused, a stale tail cleared
     version = 0, -- bumped when a scan changed the map
+    consoleBy = nil, -- the provider whose console keys the last keybind scan stored, or nil
     OnScan = nil, -- core's hook after a debounced scan (the glow repaints)
 }
 ns.Buttons = Buttons
@@ -76,19 +77,27 @@ local function resolve(kind, id)
     end
 end
 
+local CLASSES = { pad = true, console = true }
+
 --- The one `add` every provider's Scan gets. button: the frame to glow, or nil (binding only); kind, id: "action"
 --- and a slot, "spell", "item" or "macro" (other kinds are ignored); binding: the raw key (GetBindingKey's answer),
 --- nil for glow only, false to claim the slot with no key; page: the bar page (1-15) for the class page order, nil
---- for 0, "on screen now".
-local function add(button, kind, id, binding, page)
+--- for 0, "on screen now"; class: nil for a keyboard key, "pad" for gamepad key names separated by spaces, modifiers
+--- first ("PADLTRIGGER PAD1", drawn as the controller's pictures), "console" for text drawn as given (a controller
+--- addon's button textures). Pad and console bindings neither claim a slot nor lose one to a claim; another class's
+--- binding is ignored.
+local function add(button, kind, id, binding, page, class)
     if button ~= nil and type(button) ~= "table" then
         return
+    end
+    if class ~= nil and not CLASSES[class] then
+        binding = nil
     end
     if kind == "action" then
         if type(id) ~= "number" then
             return
         end
-        if binding ~= nil and keybinds then
+        if binding ~= nil and keybinds and class == nil then
             local by = claimed[id]
             if by and by > current.priority then
                 binding = nil -- a higher priority's key holds this slot
@@ -119,7 +128,10 @@ local function add(button, kind, id, binding, page)
     end
 
     if binding and keybinds then
-        ns.StoreKeybindInfo(type(page) == "number" and page or 0, binding, rKind, rId)
+        ns.StoreKeybindInfo(type(page) == "number" and page or 0, binding, rKind, rId, class)
+        if class == "console" then
+            Buttons.consoleBy = current.name
+        end
     end
 end
 
@@ -128,6 +140,7 @@ end
 function Buttons.Rescan()
     keybinds = Hekili:IsValidSpec()
     if keybinds then
+        Buttons.consoleBy = nil
         for _, v in pairs(keys) do
             wipe(v.console)
             wipe(v.pad)

@@ -15,7 +15,6 @@ local SpellIsSelfBuff, UnitAttackSpeed, UnitCastingInfo, UnitChannelInfo = Facad
 local UnitClass, UnitExists, UnitGUID, UnitInParty = Facade.UnitClass, Facade.UnitExists, Facade.UnitGUID, Facade.UnitInParty
 local UnitInRaid, UnitIsPlayer, UnitLevel, UnitName = Facade.UnitInRaid, Facade.UnitIsPlayer, Facade.UnitLevel, Facade.UnitName
 local UnitPower = Facade.UnitPower
-local C_ActionBar, C_GamepadUI, GetCVar = Facade.C_ActionBar, Facade.C_GamepadUI, Facade.GetCVar
 local Hekili = _G[ addon ]
 
 local class = Hekili.Class
@@ -1900,7 +1899,6 @@ ns.Gamepad = Pad
 local ICON_SUFFIX = { Generic = "_LTR", Letters = "_LTR", Shapes = "_SHP", Reverse = "_REV" }
 local PAD_TEXT = { PADLTRIGGER = "LT", PADRTRIGGER = "RT", PADLSHOULDER = "LB", PADRSHOULDER = "RB",
     PADDUP = "Up", PADDDOWN = "Dn", PADDLEFT = "Lf", PADDRIGHT = "Rt", PAD1 = "A", PAD2 = "B", PAD3 = "X", PAD4 = "Y" }
-local PAD_BARS = { Top = 1, Left = 2, Right = 3, Bottom = 4 }
 local PAGE_SIZE, PAGES = 28, 3
 local isPad, sized = {}, {} -- text -> true for a gamepad binding; size -> text -> text resized
 
@@ -1924,7 +1922,7 @@ end
 
 --- Storage slot `slot` as page, bar (1 top, 2 left, 3 right, 4 bottom), position (1-8; GAMEPADACTIONBUTTONn), given the
 --- first gamepad storage slot; nil outside the three standard pages. Offsets 0-3 of a page are the top bar's d-pad,
---- 4-11 the left bar, 12-19 the right, 20-27 the bottom.
+--- 4-11 the left bar, 12-19 the right, 20-27 the bottom (the layout Integrations/Buttons/Gamepad.lua reads).
 function Pad.Slot( slot, first )
     local off = slot - first
     if off < 0 or off >= PAGE_SIZE * PAGES then return end
@@ -1934,69 +1932,14 @@ function Pad.Slot( slot, first )
     return page, 2 + floor( ( off - 4 ) / 8 ), ( off - 4 ) % 8 + 1
 end
 
--- The bar the active form bar replaces (page, bar), or nil for None / an unknown value.
-local function stanceOverride()
-    local E = Enum and Enum.GamepadStanceBarOverride
-    local v = tonumber( GetCVar( "GamepadStanceBarOverride" ) )
-    if not E or not v then return end
-    for name, n in pairs( E ) do
-        if n == v then
-            local page, bar = name:match( "^Page(%d)(%a+)Bar$" )
-            bar = bar and PAD_BARS[ bar ]
-            if bar then return tonumber( page ), bar end
-        end
-    end
-end
-
---- Calls store( page, markup, type, id ) for every gamepad-bar slot holding an action whose button can be pressed.
---- The modifiers' keys are read now, never named here.
--- Gamepad mode binds its buttons as override bindings: a plain read can answer nil (owner, in game 2026-11-10); read
--- them as Blizzard does (Blizzard_GamepadActionBars/ActionBarEditFrame.lua:101), the plain binding as a fallback.
-local function padKey( command )
-    return GetBindingKey( command, 1 ) or GetBindingKey( command )
-end
-
-function Pad.Read( store )
-    local first = C_GamepadUI.GetFirstGamepadActionStorageSlotIndex()
-    if not first then return end
+--- The pictures of gamepad key names `keys` ("PADLTRIGGER PAD1": separated by spaces, modifiers first; a button
+--- provider's "pad" binding, Integrations/Buttons/Gamepad.lua) in the active controller style, the style recorded for
+--- Pick's re-read.
+function Pad.Text( keys )
     readSet = iconSet()
-
-    local left, right = padKey( "GAMEPADLEFTMOD" ), padKey( "GAMEPADRIGHTMOD" )
-    left, right = left and Pad.Glyph( left ), right and Pad.Glyph( right )
-    local mods = { "", left, right, left and right and left .. right } -- by bar: top, left, right, bottom
-
-    -- the form bar replaces one bar while it shows: its 8 slots take that bar's modifiers, the bar's own are not offered
-    local formBase, fpage, fbar
-    if C_ActionBar.HasBonusActionBar() then
-        formBase = C_GamepadUI.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
-        if formBase then
-            fpage, fbar = stanceOverride()
-            if not fpage then formBase = nil end
-        end
-    end
-
-    local buttons = {}
-    for pos = 1, 8 do
-        local key = padKey( "GAMEPADACTIONBUTTON" .. pos )
-        buttons[ pos ] = key and Pad.Glyph( key )
-    end
-
-    for page = 1, PAGES do
-        for off = 0, PAGE_SIZE - 1 do
-            local _, bar, pos = Pad.Slot( first + ( page - 1 ) * PAGE_SIZE + off, first )
-            if not ( formBase and page == fpage and bar == fbar ) then
-                local aType, id = GetActionInfo( first + ( page - 1 ) * PAGE_SIZE + off )
-                if aType and id and mods[ bar ] and buttons[ pos ] then store( page, mods[ bar ] .. buttons[ pos ], aType, id ) end
-            end
-        end
-    end
-
-    if formBase then
-        for pos = 1, 8 do
-            local aType, id = GetActionInfo( formBase + pos - 1 )
-            if aType and id and mods[ fbar ] and buttons[ pos ] then store( fpage, mods[ fbar ] .. buttons[ pos ], aType, id ) end
-        end
-    end
+    local out = ""
+    for key in keys:gmatch( "%S+" ) do out = out .. Pad.Glyph( key ) end
+    return out
 end
 
 --- The gamepad text for an ability's `pad` table (page -> markup), pictures sized to `size`, or nil; the second value
@@ -2106,11 +2049,11 @@ local function StoreKeybindInfo( page, key, aType, id, console )
             pad = {}
         }
 
-        if console == "cPort" then
+        if console == "console" then
             local newKey = key:gsub( ":%d+:%d+:0:0", ":0:0:0:0" )
             keys[ action ].console[ page ] = newKey
         elseif console == "pad" then
-            keys[ action ].pad[ page ] = key
+            keys[ action ].pad[ page ] = Pad.Text( key )
         else
             keys[ action ].upper[ page ] = improvedGetBindingText( key )
             -- a gamepad picture's markup is case-sensitive
@@ -2181,10 +2124,6 @@ local defaultBarMap = {
 
 
 
-local function padStore( page, key, aType, id )
-    StoreKeybindInfo( page, key, aType, id, "pad" )
-end
-
 -- ConsolePort's current bindings, read once per refresh: binding id -> button and modifier (what GetCurrentBindingOwner
 -- rebuilds on every call).
 local cpKey, cpMod = {}, {}
@@ -2204,7 +2143,7 @@ local function StoreConsolePort( page, binding, action, id )
     local key = cpKey[ binding ]
 
     if key then
-        StoreKeybindInfo( page, ConsolePort:GetFormattedButtonCombination( key, cpMod[ binding ] ), action, id, "cPort" )
+        StoreKeybindInfo( page, ConsolePort:GetFormattedButtonCombination( key, cpMod[ binding ] ), action, id, "console" )
     end
 end
 
@@ -2273,9 +2212,9 @@ local function ReadConsolePortSlots()
     end
 end
 
--- The end of the button registry's keybind build (Integrations/Buttons.lua), after the providers: the gamepad bars' and
--- ConsolePort's keys (shortcut: still read here, not through providers; lane EXT-2 moves them, ext-api-design §5.1
--- phase 3), the abilities' `bind` aliases, and pet-based target detection.
+-- The end of the button registry's keybind build (Integrations/Buttons.lua), after the providers: ConsolePort's keys
+-- (shortcut: still read here, not through a provider; lane EXT-2 moves them, ext-api-design §5.1 phase 3), the
+-- abilities' `bind` aliases, and pet-based target detection.
 local function CopyPages( from, to )
     if not keys[ to ] then keys[ to ] = { lower = {}, upper = {}, console = {}, pad = {} } end
     local t = keys[ to ]
@@ -2288,11 +2227,8 @@ local function CopyPages( from, to )
 end
 
 local function FinishKeybindings()
-    -- ConsolePort's gamepad model reuses slots 185+ with its own layout: the native reader would name the wrong buttons
     local cport = rawget( _G, "ConsolePort" ) ~= nil
     local model = cport and GuardConsolePort( ConsolePortModel ) and cpGp ~= nil
-
-    if not model then Pad.Read( padStore ) end
 
     if cport and GuardConsolePort( ReadConsolePortBindings ) then
         GuardConsolePort( ReadConsolePortSlots )
@@ -2323,15 +2259,13 @@ local function ReadKeybindings()
 end
 ns.ReadKeybindings = ReadKeybindings
 
--- The keyboard bars' events belong to their providers (Integrations/Buttons/); these are the gamepad bars' and
--- ConsolePort's, until lane EXT-2 moves them into theirs. One debounced scan either way (Hekili:ButtonsChanged).
+-- The bars' events belong to their providers (Integrations/Buttons/); these are ConsolePort's, until lane EXT-2 moves
+-- them into its provider. One debounced scan either way (Hekili:ButtonsChanged).
 local function DelayedUpdateKeybindings()
     Hekili:ButtonsChanged()
 end
 reread = DelayedUpdateKeybindings
 
-RegisterEvent( "UPDATE_BINDINGS", DelayedUpdateKeybindings ) -- the gamepad buttons' and modifiers' keys
-RegisterEvent( "UPDATE_BONUS_ACTIONBAR", DelayedUpdateKeybindings ) -- a form change swaps the gamepad form bar
 RegisterEvent( "UPDATE_OVERRIDE_ACTIONBAR", DelayedUpdateKeybindings ) -- the pages ConsolePort's paged widget follows
 -- only the gamepad storage slots (181 up) and "all" (0) matter here
 RegisterEvent( "ACTIONBAR_SLOT_CHANGED", function( event, slot )
