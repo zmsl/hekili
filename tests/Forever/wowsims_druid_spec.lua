@@ -109,8 +109,12 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- 0.97 -> 0.98 (0.989, 90/91) and the flicker ceiling 0 -> 0.34 (0.33/min, oracle 0.00) FLOOR-1, cause L2172 (the
     -- replay parses the log's boosted regen lines): the 44.00 row's hypothesis held, Innervate's boosted ticks were
     -- dropped; now the replay's mana follows them and 44.00 is in grain. The one counted flip: combat tick 331 rake >
-    -- shifting_power > rake (the change on a press fact, the return on none); triggered by L2172 (0 flips before it),
-    -- mechanism UNTRACED. Left: 31.00 innervate -> cat_form (the powershift tie)
+    -- shifting_power > rake (the change on a press fact, the return on none); re-timed by L2172 (FLOOR-1b trace): the
+    -- log's 65.89 Rake is dodged with its 28 refund in the same instant; the belief takes the 35 spend with the dodge
+    -- row (energy est 1.1, hi 30.0, truth 29.6) and the refund a poll later (31.0), so Rake reads 3.07 s away for one
+    -- poll. Before L2172 that dip never moved the top (mana est 282, Shifting Power past the first three); with the
+    -- boosted ticks mana is 647 and Shifting Power's 684 is 2.07 s away (wowsims casts it at 67.89), so it shows.
+    -- Left: 31.00 innervate -> cat_form (the powershift tie)
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
