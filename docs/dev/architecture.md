@@ -140,7 +140,8 @@ use too (the action bar glow follows its display through it). After every publis
 the bridge calls `fn(display, payload)` inside pcall, in registration order, with the same `payload` as the WeakAuras
 event. 16 slots of its own (never an engine slot); a listener's first error goes to `geterrorhandler()`, later ones are
 dropped, and it stays registered. With `display` (one of the five) the listener hears only that display and the bridge's
-subscription to it turns active, so the display is computed while hidden; at most 4 such listeners (the player's CPU).
+subscription to it turns active, so the display is computed while hidden; at most 8 such listeners (the player's CPU),
+a refusal tells the player once a session.
 The payload is copied only for a display that has a listener (or for every display once WeakAuras is loaded).
 Allocation-free per publish (`tests/Forever/recommendation_listener_spec.lua`).
 

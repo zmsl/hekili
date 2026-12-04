@@ -49,7 +49,7 @@ local function OnPrimary(display, payload)
 end
 
 if not Hekili:RegisterRecommendationListener(OnPrimary, "Primary") then
-    -- 4 listeners with a display are registered already: follow every display, which the player must show
+    -- 8 listeners with a display are registered already: follow every display, which the player must show
     Hekili:RegisterRecommendationListener(OnPrimary)
 end
 ```
@@ -69,7 +69,7 @@ end
 |---|---|
 | `fn` | A function. Anything else raises an error. |
 | `display` | Optional: one of the five display names. `fn` then hears only that display, and Hekili Forever keeps working it out while the player hides it. Any other value raises an error. |
-| Returns | `true` when `fn` is registered, also when it already was; `false` when 16 listeners are already registered, or when `display` is given and 4 listeners with a display are already registered (the action bar glow, while it is on, is one of them) |
+| Returns | `true` when `fn` is registered, also when it already was; `false` when 16 listeners are already registered, or when `display` is given and 8 listeners with a display are already registered (the action bar glow, while it is on, is one of them); the player then sees one notice per session naming the display |
 | Registering the same `fn` again | Has no effect with the same `display`; with another `display` (or none), `fn` follows that one from then on |
 | Called | After every update of each of the five displays (or of `display`), in the order the listeners were registered |
 
@@ -133,7 +133,7 @@ The numbers are worked out by Hekili Forever's simulation, so they are plain Lua
 
 - **Hidden displays.** Without `display`, a listener hears only the displays the player shows. With `display`, the display is worked out while it is hidden too.
 - **The cost.** A listener registered with `display` costs the player's computer the work of that display while it is hidden. Register for the one display you need, and unregister when your addon stops using it.
-- **The limit of 4.** Only 4 listeners with a display can be registered, and the action bar glow takes one while it is on. Check the return value, as the glow example does.
+- **The limit of 8.** Only 8 listeners with a display can be registered, and the action bar glow takes one while it is on. Check the return value, as the glow example does.
 - **Keep it short.** The listener runs inside Hekili Forever's update: copy the values it needs and do the work elsewhere.
 - **Copies.** The payload is reused on every update; keep values, not the tables.
 - **Retail Hekili** has a global function, `Hekili_GetRecommendedAbility`, which Hekili Forever does not have: follow the recommendations with a listener.

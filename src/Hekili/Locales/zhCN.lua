@@ -1122,6 +1122,9 @@ L["%d of %d read by Hekili"] = "Hekili读取 %d / %d"
 L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100金色|r：在状态栏上   |cffa19d92灰色|r：不在状态栏上"
 L["No aura matches."] = "没有匹配的光环。"
 
+-- Hekili/Integrations/Recommendations.lua
+L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = "未注册 %s 显示的推荐监听器：已注册 %d 个指定显示的监听器。"
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "此优先级将%s与 %d 个精确数值作比较，而 Hekili 只能监视 %d 个。这些条件会改用最接近的 1%%。"
 L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = "优先级“%s”的列表“%s”第 %d 行读取了窗口“%s”，但此优先级没有声明该窗口，因此该窗口视为关闭，此行可能永远不会触发，或以不同方式触发。如果这是内置优先级的副本，请重新复制。"

@@ -3,11 +3,14 @@ local _, ns = ...
 -- in Hekili's own engine slots, copies the published records into a payload and hands it to the WeakAuras event
 -- HEKILI_RECOMMENDATION_UPDATE (when WeakAuras was loaded as the player entered the world) and to the listeners of Hekili:RegisterRecommendationListener.
 -- Passive, as stock: neither makes the engine compute a hidden display; a listener registered for one display
--- (Hekili:RegisterRecommendationListener( fn, display )) makes that display's subscription active, at most 4 such.
+-- (Hekili:RegisterRecommendationListener( fn, display )) makes that display's subscription active, at most 8 such.
+
+local L = ns.L
 
 local NAMES = { "Interrupts", "Defensives", "Cooldowns", "Primary", "AOE" }
 local MAX = 16 -- listener slots
-local MAX_ACTIVE = 4 -- display listeners: each keeps its display computed while hidden (the player's CPU)
+local MAX_ACTIVE = 8 -- display listeners: each keeps its display computed while hidden (the player's CPU)
+local refusedNotice = false -- the player hears of a refused display listener once a session
 local IS_NAME = {}
 for i = 1, #NAMES do
     IS_NAME[NAMES[i]] = true
@@ -141,10 +144,10 @@ end)
 
 --- Registers `fn(display, payload)`, called after every update of the five displays (Interrupts, Defensives,
 --- Cooldowns, Primary, AOE) with the display's name and the HEKILI_RECOMMENDATION_UPDATE event's payload. With
---- `display` (one of the five), fn hears that display only and keeps it computed while the player hides it; at most 4
---- such listeners. Called inside pcall: a listener's first error goes to the error handler, later ones are dropped,
---- and it stays registered. Registering a registered fn again moves it to `display`. Returns true when registered,
---- false when the 16 slots (or the 4 display slots) are full.
+--- `display` (one of the five), fn hears that display only and keeps it computed while the player hides it; at most 8
+--- such listeners (a refusal tells the player once a session). Called inside pcall: a listener's first error goes to
+--- the error handler, later ones are dropped, and it stays registered. Registering a registered fn again moves it to
+--- `display`. Returns true when registered, false when the 16 slots (or the 8 display slots) are full.
 ---@param fn fun(display: string, payload: table)
 ---@param display? string
 ---@return boolean
@@ -168,6 +171,15 @@ function Hekili:RegisterRecommendationListener(fn, display)
         end
     end
     if f and active == MAX_ACTIVE then
+        if not refusedNotice then
+            refusedNotice = true
+            self:Notify(
+                L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."]:format(
+                    display,
+                    MAX_ACTIVE
+                )
+            )
+        end
         return false
     end
     subscribe()

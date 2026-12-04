@@ -1122,6 +1122,9 @@ L["%d of %d read by Hekili"] = "Hekili liest %d von %d"
 L["|cffffd100Gold|r: on a bar   |cffa19d92Grey|r: not on a bar"] = "|cffffd100Gold|r: auf einer Leiste   |cffa19d92Grau|r: auf keiner Leiste"
 L["No aura matches."] = "Keine Aura passt."
 
+-- Hekili/Integrations/Recommendations.lua
+L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = "Ein Empfehlungs-Listener für die Anzeige %s wurde nicht registriert: %d Listener mit einer Anzeige sind bereits registriert."
+
 -- Hekili/Engine/Sim/Scripts.lua
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = "Diese Priorität vergleicht %s mit %d exakten Werten; Hekili kann %d beobachten. Diese Bedingungen nutzen stattdessen den nächsten 1-%%-Schritt."
 L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = "Priorität '%s', Liste '%s', Zeile %d liest das Fenster '%s', das diese Priorität nicht deklariert. Daher gilt dieses Fenster als geschlossen, und die Zeile greift vielleicht nie oder anders. Ist dies eine Kopie einer eingebauten Priorität, kopiere sie erneut."

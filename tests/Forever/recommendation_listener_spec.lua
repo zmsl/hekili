@@ -282,7 +282,7 @@ describe("recommendation listeners (headless Arms)", function()
     end)
 
     -- The display argument (ext-api-design §4 B.2): a listener for one display hears only it and keeps it computed
-    -- while hidden (an active subscription); at most 4 such listeners; the payload is copied only for a display that
+    -- while hidden (an active subscription); at most 8 such listeners; the payload is copied only for a display that
     -- has a listener (or for WeakAuras).
     local function listenTo(fn, display)
         added[#added + 1] = fn
@@ -318,11 +318,20 @@ describe("recommendation listeners (headless Arms)", function()
         assert.is_false(Out.Wanted("Primary"))
     end)
 
-    it("takes 4 display listeners and refuses the 5th; a plain listener still registers", function()
-        for i = 1, 4 do
+    it("takes 8 display listeners and refuses the 9th with one notice; a plain listener still registers", function()
+        local notices = {}
+        local notify = hk.Notify
+        hk.Notify = function(_, msg)
+            notices[#notices + 1] = msg
+        end
+        for i = 1, 8 do
             assert.is_true(listenTo(function() end, i % 2 == 0 and "Primary" or "AOE"), i)
         end
         assert.is_false(listenTo(function() end, "Cooldowns"))
+        assert.is_false(listenTo(function() end, "Cooldowns"))
+        hk.Notify = notify
+        assert.are.equal(1, #notices) -- once a session: a refusing addon may retry on every update
+        assert.truthy(notices[1]:find("Cooldowns", 1, true))
         assert.is_true(listen(function() end))
     end)
 

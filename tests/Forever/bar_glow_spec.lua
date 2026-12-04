@@ -338,6 +338,25 @@ describe("action bar glow", function()
         assert.is_false(active("AOE"))
     end)
 
+    it("still follows its display with 4 outside display listeners registered first (the same public cap)", function()
+        cfg.enabled = false
+        BG.Apply()
+        local outside = {}
+        for i = 1, 4 do
+            outside[i] = function() end
+            assert.is_true(H.Hekili:RegisterRecommendationListener(outside[i], "Primary"))
+        end
+        cfg.enabled = true
+        BG.Apply()
+        assert.is_true(active("Primary"))
+        local e = bars()
+        put("mortal_strike", "overpower")
+        assert.are.same(NOW, (glow.on(e.ActionButton1)))
+        for i = 1, 4 do
+            H.Hekili:UnregisterRecommendationListener(outside[i])
+        end
+    end)
+
     it("clears its glows when the followed display changes", function()
         local e = bars()
         put("mortal_strike", "overpower")
