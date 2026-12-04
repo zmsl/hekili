@@ -266,24 +266,30 @@ describe("a binding's key class (add's optional 6th argument)", function()
         H = boot()
     end)
 
-    it("draws a pad binding's key names as controller pictures, modifiers first, and stores no keyboard text", function()
-        world.actions[5] = { "spell", id(H, "mortal_strike") }
-        H.Hekili:RegisterButtonProvider("Pad", provider({ { nil, "action", 5, "PADLTRIGGER PAD1", 2, "pad" } }))
-        H.ns.Buttons.Rescan()
-        local info = H.Hekili.KeybindInfo.mortal_strike
-        assert.are.equal("LTA", info.pad[2]) -- no KEY_ABBR_* globals here: the readable names
-        assert.is_nil(info.upper[2])
-        H.env.KEY_ABBR_PAD1 = "|A:pad1:14:14|a"
-        H.ns.Buttons.Rescan()
-        assert.are.equal("LT|A:pad1:14:14|a", info.pad[2])
-    end)
+    it(
+        "draws a pad binding's key names as controller pictures, modifiers first, and stores no keyboard text",
+        function()
+            world.actions[5] = { "spell", id(H, "mortal_strike") }
+            H.Hekili:RegisterButtonProvider("Pad", provider({ { nil, "action", 5, "PADLTRIGGER PAD1", 2, "pad" } }))
+            H.ns.Buttons.Rescan()
+            local info = H.Hekili.KeybindInfo.mortal_strike
+            assert.are.equal("LTA", info.pad[2]) -- no KEY_ABBR_* globals here: the readable names
+            assert.is_nil(info.upper[2])
+            H.env.KEY_ABBR_PAD1 = "|A:pad1:14:14|a"
+            H.ns.Buttons.Rescan()
+            assert.are.equal("LT|A:pad1:14:14|a", info.pad[2])
+        end
+    )
 
     it("stores a console binding as given, sized by the icon, and names its provider", function()
         local conf = H.Hekili.DB.profile.displays.Primary
         world.actions[5] = { "spell", id(H, "mortal_strike") }
         world.keys.ACTIONBUTTON5 = "5"
         assert.is_nil(H.ns.Buttons.consoleBy)
-        H.Hekili:RegisterButtonProvider("Pads", provider({ { nil, "action", 5, "|TIcons32:16:16:0:0|t", 1, "console" } }))
+        H.Hekili:RegisterButtonProvider(
+            "Pads",
+            provider({ { nil, "action", 5, "|TIcons32:16:16:0:0|t", 1, "console" } })
+        )
         H.ns.Buttons.Rescan()
         local info = H.Hekili.KeybindInfo.mortal_strike
         assert.are.equal("|TIcons32:0:0:0:0|t", info.console[1])

@@ -13114,10 +13114,9 @@ options.displays.AOE.classic.delays.type	values.TEXT	Show Text (Countdown)
 options.displays.AOE.classic.delays.type	values.__NA	No Indicator
 options.displays.AOE.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.AOE.classic.gamepad	name	Gamepad
-options.displays.AOE.classic.gamepad.cPort	name	ConsolePort
-options.displays.AOE.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.AOE.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.AOE.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.AOE.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.AOE.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.AOE.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.AOE.classic.gamepad.pos	name	Position
 options.displays.AOE.classic.gamepad.pos.anchor	name	Anchor Point
 options.displays.AOE.classic.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -13625,10 +13624,9 @@ options.displays.AOE.timeline.tab_now.focusReadyStyle	values.gold	Gold Ring
 options.displays.AOE.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.AOE.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.AOE.timeline.tab_now.gamepad	name	Gamepad
-options.displays.AOE.timeline.tab_now.gamepad.cPort	name	ConsolePort
-options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.AOE.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.AOE.timeline.tab_now.gamepad.pos	name	Position
 options.displays.AOE.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
 options.displays.AOE.timeline.tab_now.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -14006,10 +14004,9 @@ options.displays.Cooldowns.classic.delays.type	values.TEXT	Show Text (Countdown)
 options.displays.Cooldowns.classic.delays.type	values.__NA	No Indicator
 options.displays.Cooldowns.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Cooldowns.classic.gamepad	name	Gamepad
-options.displays.Cooldowns.classic.gamepad.cPort	name	ConsolePort
-options.displays.Cooldowns.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Cooldowns.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Cooldowns.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Cooldowns.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Cooldowns.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Cooldowns.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Cooldowns.classic.gamepad.pos	name	Position
 options.displays.Cooldowns.classic.gamepad.pos.anchor	name	Anchor Point
 options.displays.Cooldowns.classic.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -14515,10 +14512,9 @@ options.displays.Cooldowns.timeline.tab_now.focusReadyStyle	values.gold	Gold Rin
 options.displays.Cooldowns.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.Cooldowns.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Cooldowns.timeline.tab_now.gamepad	name	Gamepad
-options.displays.Cooldowns.timeline.tab_now.gamepad.cPort	name	ConsolePort
-options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Cooldowns.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Cooldowns.timeline.tab_now.gamepad.pos	name	Position
 options.displays.Cooldowns.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
 options.displays.Cooldowns.timeline.tab_now.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -14896,10 +14892,9 @@ options.displays.Defensives.classic.delays.type	values.TEXT	Show Text (Countdown
 options.displays.Defensives.classic.delays.type	values.__NA	No Indicator
 options.displays.Defensives.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Defensives.classic.gamepad	name	Gamepad
-options.displays.Defensives.classic.gamepad.cPort	name	ConsolePort
-options.displays.Defensives.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Defensives.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Defensives.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Defensives.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Defensives.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Defensives.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Defensives.classic.gamepad.pos	name	Position
 options.displays.Defensives.classic.gamepad.pos.anchor	name	Anchor Point
 options.displays.Defensives.classic.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -15405,10 +15400,9 @@ options.displays.Defensives.timeline.tab_now.focusReadyStyle	values.gold	Gold Ri
 options.displays.Defensives.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.Defensives.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Defensives.timeline.tab_now.gamepad	name	Gamepad
-options.displays.Defensives.timeline.tab_now.gamepad.cPort	name	ConsolePort
-options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Defensives.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Defensives.timeline.tab_now.gamepad.pos	name	Position
 options.displays.Defensives.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
 options.displays.Defensives.timeline.tab_now.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -15786,10 +15780,9 @@ options.displays.Interrupts.classic.delays.type	values.TEXT	Show Text (Countdown
 options.displays.Interrupts.classic.delays.type	values.__NA	No Indicator
 options.displays.Interrupts.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Interrupts.classic.gamepad	name	Gamepad
-options.displays.Interrupts.classic.gamepad.cPort	name	ConsolePort
-options.displays.Interrupts.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Interrupts.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Interrupts.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Interrupts.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Interrupts.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Interrupts.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Interrupts.classic.gamepad.pos	name	Position
 options.displays.Interrupts.classic.gamepad.pos.anchor	name	Anchor Point
 options.displays.Interrupts.classic.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -16295,10 +16288,9 @@ options.displays.Interrupts.timeline.tab_now.focusReadyStyle	values.gold	Gold Ri
 options.displays.Interrupts.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.Interrupts.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Interrupts.timeline.tab_now.gamepad	name	Gamepad
-options.displays.Interrupts.timeline.tab_now.gamepad.cPort	name	ConsolePort
-options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Interrupts.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Interrupts.timeline.tab_now.gamepad.pos	name	Position
 options.displays.Interrupts.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
 options.displays.Interrupts.timeline.tab_now.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -16692,11 +16684,10 @@ options.displays.Multi.classic.delays.type	values.TEXT	Show Text (Countdown)
 options.displays.Multi.classic.delays.type	values.__NA	No Indicator
 options.displays.Multi.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Multi.classic.gamepad	name	Gamepad
-options.displays.Multi.classic.gamepad.cPort	name	ConsolePort
 options.displays.Multi.classic.gamepad.cPort.cPortOverride	desc	|cFF00B4FFPrimary:|r |cFF00FF00Checked|r\n|cFF00B4FFAOE:|r |cFF00FF00Checked|r\n|cFF00B4FFCooldowns:|r |cFF00FF00Checked|r\n|cFF00B4FFDefensives:|r |cFF00FF00Checked|r\n|cFF00B4FFInterrupts:|r |cFF00FF00Checked|r
-options.displays.Multi.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Multi.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.\n\n|cFF00B4FFPrimary:|r |cFFFFD1000.60|r\n|cFF00B4FFAOE:|r |cFFFFD1000.60|r\n|cFF00B4FFCooldowns:|r |cFFFFD1000.60|r\n|cFF00B4FFDefensives:|r |cFFFFD1000.60|r\n|cFF00B4FFInterrupts:|r |cFFFFD1000.60|r
-options.displays.Multi.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Multi.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Multi.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.\n\n|cFF00B4FFPrimary:|r |cFFFFD1000.60|r\n|cFF00B4FFAOE:|r |cFFFFD1000.60|r\n|cFF00B4FFCooldowns:|r |cFFFFD1000.60|r\n|cFF00B4FFDefensives:|r |cFFFFD1000.60|r\n|cFF00B4FFInterrupts:|r |cFFFFD1000.60|r
+options.displays.Multi.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Multi.classic.gamepad.pos	name	Position
 options.displays.Multi.classic.gamepad.pos.anchor	desc	|cFF00B4FFPrimary:|r |cFFFFD100Top Right|r\n|cFF00B4FFAOE:|r |cFFFFD100Top Right|r\n|cFF00B4FFCooldowns:|r |cFFFFD100Top Right|r\n|cFF00B4FFDefensives:|r |cFFFFD100Top Right|r\n|cFF00B4FFInterrupts:|r |cFFFFD100Top Right|r
 options.displays.Multi.classic.gamepad.pos.anchor	name	Anchor Point
@@ -17258,11 +17249,10 @@ options.displays.Multi.timeline.tab_now.focusReadyStyle	values.gold	Gold Ring
 options.displays.Multi.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.Multi.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Multi.timeline.tab_now.gamepad	name	Gamepad
-options.displays.Multi.timeline.tab_now.gamepad.cPort	name	ConsolePort
 options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortOverride	desc	|cFF00B4FFPrimary:|r |cFF00FF00Checked|r\n|cFF00B4FFAOE:|r |cFF00FF00Checked|r\n|cFF00B4FFCooldowns:|r |cFF00FF00Checked|r\n|cFF00B4FFDefensives:|r |cFF00FF00Checked|r\n|cFF00B4FFInterrupts:|r |cFF00FF00Checked|r
-options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.\n\n|cFF00B4FFPrimary:|r |cFFFFD1000.60|r\n|cFF00B4FFAOE:|r |cFFFFD1000.60|r\n|cFF00B4FFCooldowns:|r |cFFFFD1000.60|r\n|cFF00B4FFDefensives:|r |cFFFFD1000.60|r\n|cFF00B4FFInterrupts:|r |cFFFFD1000.60|r
-options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.\n\n|cFF00B4FFPrimary:|r |cFFFFD1000.60|r\n|cFF00B4FFAOE:|r |cFFFFD1000.60|r\n|cFF00B4FFCooldowns:|r |cFFFFD1000.60|r\n|cFF00B4FFDefensives:|r |cFFFFD1000.60|r\n|cFF00B4FFInterrupts:|r |cFFFFD1000.60|r
+options.displays.Multi.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Multi.timeline.tab_now.gamepad.pos	name	Position
 options.displays.Multi.timeline.tab_now.gamepad.pos.anchor	desc	|cFF00B4FFPrimary:|r |cFFFFD100Top Right|r\n|cFF00B4FFAOE:|r |cFFFFD100Top Right|r\n|cFF00B4FFCooldowns:|r |cFFFFD100Top Right|r\n|cFF00B4FFDefensives:|r |cFFFFD100Top Right|r\n|cFF00B4FFInterrupts:|r |cFFFFD100Top Right|r
 options.displays.Multi.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
@@ -17660,10 +17650,9 @@ options.displays.Primary.classic.delays.type	values.TEXT	Show Text (Countdown)
 options.displays.Primary.classic.delays.type	values.__NA	No Indicator
 options.displays.Primary.classic.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Primary.classic.gamepad	name	Gamepad
-options.displays.Primary.classic.gamepad.cPort	name	ConsolePort
-options.displays.Primary.classic.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Primary.classic.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Primary.classic.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Primary.classic.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Primary.classic.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Primary.classic.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Primary.classic.gamepad.pos	name	Position
 options.displays.Primary.classic.gamepad.pos.anchor	name	Anchor Point
 options.displays.Primary.classic.gamepad.pos.anchor	values.BOTTOM	Bottom
@@ -18171,10 +18160,9 @@ options.displays.Primary.timeline.tab_now.focusReadyStyle	values.gold	Gold Ring
 options.displays.Primary.timeline.tab_now.focusReadyStyle	values.ring	Ring
 options.displays.Primary.timeline.tab_now.gamepad	desc	Options for the controller button pictures shown for the game's gamepad action bars.
 options.displays.Primary.timeline.tab_now.gamepad	name	Gamepad
-options.displays.Primary.timeline.tab_now.gamepad.cPort	name	ConsolePort
-options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use ConsolePort Buttons
-options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The ConsolePort button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
-options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortZoom	name	ConsolePort Button Zoom
+options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortOverride	name	Use  Buttons
+options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortZoom	desc	The  button textures generally have a significant amount of blank padding around them. Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r.
+options.displays.Primary.timeline.tab_now.gamepad.cPort.cPortZoom	name	 Button Zoom
 options.displays.Primary.timeline.tab_now.gamepad.pos	name	Position
 options.displays.Primary.timeline.tab_now.gamepad.pos.anchor	name	Anchor Point
 options.displays.Primary.timeline.tab_now.gamepad.pos.anchor	values.BOTTOM	Bottom

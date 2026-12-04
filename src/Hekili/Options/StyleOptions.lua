@@ -18,6 +18,11 @@ Hekili.StyleOptions = SO
 
 local max = math.max
 
+-- The button provider whose controller textures the keybind scan stored (Integrations/Buttons.lua), or "".
+local function consoleName()
+    return ns.Buttons.consoleBy or ""
+end
+
 local function title( zone )
     return zone:sub( 1, 1 ):upper() .. zone:sub( 2 )
 end
@@ -154,7 +159,7 @@ local function base()
         },
 
         -- The gamepad pictures (Engine/Sim/Events.lua ns.Gamepad): on the icon at their own anchor, as keybinding text
-        -- (the same defaults), `size` px. The ConsolePort options of this tab stay stored in `keybindings`.
+        -- (the same defaults), `size` px. The controller texture options of this tab stay stored in `keybindings`.
         gamepad = {
             anchor = "TOPRIGHT",
             x = 1,
@@ -437,8 +442,10 @@ return L["Position"] end,
             },
         },
 
+        -- A controller addon's own button textures ("console" bindings, Integrations/Buttons.lua): named after the
+        -- button provider that supplies them, shown only while one does.
         cPort = {
-            name = "ConsolePort", -- l10n: verbatim
+            name = consoleName,
             type = "group",
             inline = true,
             order = 4,
@@ -446,7 +453,7 @@ return L["Position"] end,
                 cPortOverride = {
                     arg = "keybindings",
                     type = "toggle",
-                    name = L["Use ConsolePort Buttons"],
+                    name = function() return L["Use %s Buttons"]:format( consoleName() ) end,
                     order = 6,
                     width = 1.49,
                 },
@@ -454,9 +461,11 @@ return L["Position"] end,
                 cPortZoom = {
                     arg = "keybindings",
                     type = "range",
-                    name = L["ConsolePort Button Zoom"],
-                    desc = L["The ConsolePort button textures generally have a significant amount of blank padding around them. " ..
-                        "Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."],
+                    name = function() return L["%s Button Zoom"]:format( consoleName() ) end,
+                    desc = function()
+                        return L["The %s button textures generally have a significant amount of blank padding around them. " ..
+                            "Zooming in removes some of this padding to help the buttons fit on the icon.  The default is |cFFFFD1000.6|r."]:format( consoleName() )
+                    end,
                     order = 7,
                     min = 0,
                     max = 1,
@@ -464,7 +473,7 @@ return L["Position"] end,
                     width = 1.49,
                 },
             },
-            disabled = function() return ConsolePort == nil end,
+            hidden = function() return ns.Buttons.consoleBy == nil end,
         },
 
     }

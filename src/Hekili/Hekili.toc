@@ -123,6 +123,7 @@ Integrations\Buttons\Gamepad.lua
 Integrations\Buttons\Bartender4.lua
 Integrations\Buttons\Dominos.lua
 Integrations\Buttons\ElvUI.lua
+Integrations\Buttons\ConsolePort.lua
 UI\BarGlow.lua
 UI\Styles\Classic.lua
 UI\Styles\Timeline.lua
