@@ -335,6 +335,20 @@ describe("recommendation listeners (headless Arms)", function()
         assert.is_true(listen(function() end))
     end)
 
+    it("names the refused display in the player's language, as the options do", function()
+        local de = headless.new({ character = ww.character(), pack = ww.PACK, locale = "deDE" })
+        local notices = {}
+        de.Hekili.Notify = function(_, msg)
+            notices[#notices + 1] = msg
+        end
+        for i = 1, 8 do
+            assert.is_true(de.Hekili:RegisterRecommendationListener(function() end, "AOE"), i)
+        end
+        assert.is_false(de.Hekili:RegisterRecommendationListener(function() end, "Cooldowns"))
+        assert.are.equal(1, #notices)
+        assert.truthy(notices[1]:find("Anzeige Abklingzeiten", 1, true), notices[1])
+    end)
+
     it("raises on a display that is not one of the five", function()
         assert.has_error(function()
             hk:RegisterRecommendationListener(function() end, "Nope")

@@ -175,7 +175,7 @@ function Hekili:RegisterRecommendationListener(fn, display)
             refusedNotice = true
             self:Notify(
                 L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."]:format(
-                    display,
+                    L[display], -- the name the options show (all five are locale keys)
                     MAX_ACTIVE
                 )
             )
