@@ -48,4 +48,29 @@ describe("the /hekili command table", function()
         H.Hekili:CmdLine("set cds")
         assert.are.equal(not before, p.toggles.cooldowns.value)
     end)
+
+    -- (L2169) `/hekili set` lists what a setting's page would show: its own `hidden`, never the wrapper the kit page
+    -- puts on every old entry while it shows (SettingsPageView P.Host)
+    it("lists a setting the page hosts, and leaves out one whose own hidden is true", function()
+        local settings = H.Hekili.Engine.Registry.Settings(H.Hekili.State.spec.id)
+        local core = { args = {} }
+        for _, s in ipairs(settings) do
+            core.args[s.name] = s.info
+        end
+        local mine = { type = "toggle", name = "Never Shown", hidden = true }
+        settings[#settings + 1] = { name = "doc1_never_shown", info = mine }
+        core.args.doc1_never_shown = mine
+        H.ns.SettingsPage.Host(core, H.Hekili.State.spec.id)
+        local out = {}
+        local print = rawget(H.Hekili, "Print")
+        H.Hekili.Print = function(_, s)
+            out[#out + 1] = s
+        end
+        H.Hekili:CmdLine("set")
+        H.Hekili.Print = print
+        settings[#settings] = nil
+        local text = table.concat(out, "\n")
+        assert.truthy(text:find("wowsims_stance_dance", 1, true))
+        assert.falsy(text:find("doc1_never_shown", 1, true))
+    end)
 end)
