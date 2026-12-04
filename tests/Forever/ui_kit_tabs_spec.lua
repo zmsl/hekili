@@ -60,9 +60,9 @@ describe("HekiliKitTabs", function()
             assert.is_false(t.tabs[2].selected)
             assert.are.equal("box", t.tabs[1].fill)
             assert.are.equal("band", t.tabs[2].fill)
-            -- the running priority's marker: the gold dot before its label, on that tab only
-            assert.is_truthy(t.tabs[1].label:GetText():find("Indicator-Yellow", 1, true))
-            assert.is_falsy(t.tabs[2].label:GetText():find("Indicator-Yellow", 1, true))
+            -- the running priority's marker: a green dot before its label (gold marks a changed setting), on that tab only
+            assert.is_truthy(t.tabs[1].label:GetText():find("Indicator-Green", 1, true))
+            assert.is_falsy(t.tabs[2].label:GetText():find("Indicator-Green", 1, true))
             assert.are.equal(WIDE, t.bottomEdge.w)
             assert.are.equal(K.px or 1, t.bottomEdge.h)
             assert.are.equal(t.frame.height - t.bottomEdge.h, t.bottomEdge.y)
