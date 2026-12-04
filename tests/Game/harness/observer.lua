@@ -991,6 +991,7 @@ function M.new(W, k)
             -- INTERRUPTED with no castBarID 0.15 s later; a move is INTERRUPTED (castBarID 5th), STOP 1 ms later, then two;
             -- each echoed on targettarget while our target targets us
             local g, id, bar = "Cast-" .. hardN, spellID(ev.spell), "Bar-" .. hardN
+            local t = math.max(t, castHeard) -- heard in order too (after its START)
             castOpen = false
             push(t, "@casting", nil)
             if ev.cause == "move" then
@@ -1009,6 +1010,7 @@ function M.new(W, k)
         elseif kind == "refused" and ev.src == us then -- a cast refused at its start (range, line of sight): K15
             castN = castN + 1
             local g, id = "Cast-" .. castN, spellID(ev.spell)
+            local t = math.max(t, castHeard) -- heard in order too
             sent(t, ev.onUs, g, id)
             castEv(t, ev.onUs, "UNIT_SPELLCAST_FAILED", g, id, nil)
         elseif kind == "plateOff" then -- soft-targeting log: the removal still answers the GUID; the plate goes after
