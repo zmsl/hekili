@@ -1010,25 +1010,32 @@ display whose profile already names the style binds it.
 `priority`, default 50, and `replaces`, provider names skipped while it is registered), `Hekili:UnregisterButtonProvider`,
 `Hekili:ButtonsChanged()` (a flag; one scan 0.2 s later). The registry listens to PLAYER_ENTERING_WORLD, SPELLS_CHANGED and
 spec/trait changes; bar and binding events belong to the providers. One scan calls each provider's `Scan` under pcall
-(first error to `geterrorhandler()`, partial entries kept) with one shared `add(button, kind, id, binding, page)`:
-`kind, id` resolve through `ns.ResolveAction` (macro index or name: its spell, else its item) to an ability key, so
-the glow map (`Buttons.map[key] = { n, button... }`, `Buttons.version` bumps only when a list really changed) and
-the keybind table (`ns.hotkeys`, through `StoreKeybindInfo`) come from one walk. `binding` is the raw key (nil: glow
-only; false: claim the slot with no key); an `action` entry with a binding claims its slot, and a strictly lower
-priority's key for it is dropped (equal priorities both count). `page` nil = 0, "on screen now", which
-`GetBindingForAction` checks first (after the per-ability override and the gamepad pick). The keybind half runs only
-with a valid spec, and ends in `ns.FinishKeybindings` (Engine/Sim/Events.lua: the gamepad bars' and ConsolePort's keys,
-still read there, the `bind` aliases, pet-based target detection). `ns.ReadKeybindings` and `BarGlow.Rescan` run the
-scan synchronously. Zero allocation per rescan once the layout has been seen, keyboard text made once per raw key (`tests/Forever/button_providers_spec.lua`); gamepad pictures and console text are made again each scan (they follow the controller style).
+(first error to `geterrorhandler()`, partial entries kept; a provider registered or removed during the scan takes effect
+after it) with one shared `add(button, kind, id, binding, page, class)`: `kind, id` resolve through `ns.ResolveAction`
+(macro index or name: its spell, else its item) to an ability key, so the glow map (`Buttons.map[key] = { n, button... }`,
+`Buttons.version` bumps only when a list really changed) and the keybind table (`ns.hotkeys` = `Hekili.KeybindInfo`:
+key -> `upper`/`lower`/`pad`/`console`, each page -> text) come from one walk. `binding` is the raw key (nil: glow only;
+false: claim the slot with no key); `class` nil is a keyboard key (`ns.BindingText` formats it, once per raw key),
+`"pad"` gamepad key names (`ns.Gamepad.Text` draws the pictures in the controller style), `"console"` text kept as given
+(`Buttons.consoleBy` names the provider that gave any; the options' controller-texture group and `GetBindingForAction`
+read it); another class's binding is ignored. A keyboard `action` entry with a binding claims its slot, and a strictly
+lower priority's keyboard key for it is dropped (equal priorities both count); pad and console keys neither claim nor are
+dropped. `page` nil = 0, "on screen now", which `GetBindingForAction` checks first (after the per-ability override and
+the gamepad pick, `Pad.Pick`, which also starts at page 0). The keybind half runs only with a valid spec; each store also
+copies the page to the ability's `bind` aliases, and the scan ends by copying every key onto them again and calling
+`Hekili:SetupPetBasedTargetDetection()`. `ns.ReadKeybindings` and `BarGlow.Rescan` run the scan synchronously. Zero
+allocation per rescan once the layout has been seen, for keyboard keys (`tests/Forever/button_providers_spec.lua`);
+gamepad pictures and console text are made again each scan (they follow the controller style).
 
 **Dogfood rule.** Hekili's own bars are providers registered through the public call, each in its own file
-(`Integrations/Buttons/{Blizzard,Gamepad,Bartender4,Dominos,ElvUI}.lua`), written as an outside addon would: only the
+(`Integrations/Buttons/{Blizzard,Gamepad,Bartender4,Dominos,ElvUI,ConsolePort}.lua`), written as an outside addon would: only the
 public members (`RegisterButtonProvider`, `UnregisterButtonProvider`, `ButtonsChanged`, `ButtonProviderAPI`,
 `IsForever`), `ns.Facade` for the game and `ns.RegisterEvent` for events. `tests/boundary_spec.lua` enforces it (with
 fixtures), loads each file against a stub `Hekili`, and keeps bar-addon names (`BT4Button`, `ElvUI_`, `DominosFrame`,
-`Bartender4`, `BarSwap`, `ConsolePort`) out of `src/Hekili` outside `Integrations/Buttons/` (exempt by file until their
-readers move: Events.lua's ConsolePort reader, StyleOptions' ConsolePort options). A built-in that needs more than the
-public contract forces a public addition. Hekili's own outbound consumers likewise use the public listener.
+`Bartender4`, `BarSwap`, `ConsolePort`) out of `src/Hekili` outside `Integrations/Buttons/`, with no exemption. The
+gamepad bars' storage-slot walk and ConsolePort's bindings are providers too (key classes `"pad"` and `"console"`, the
+optional 6th `add` argument, API still 1); core keeps only the formatting (`Pad.Glyph`/`Text`/`Pick`/`Is`, `Pad.Slot` the
+layout). A built-in that needs more than the public contract forces a public addition. Hekili's own outbound consumers likewise use the public listener.
 
 **Timeline zones.** On each publish the press record is record 1. With `focusEnabled` (default on), a record is
 flagged when `focus` is a tier (N >= 1), and the focus record is, among the flagged records due within `focusHorizon`

@@ -11,6 +11,8 @@ local Facade = ns.Facade
 local GetActionInfo = Facade.GetActionInfo
 local Abilities = Hekili.Engine.Registry.Abilities
 
+-- The version of the provider contract. An optional argument added to `add` (the 6th, `class`) keeps it: a provider
+-- written without it works unchanged.
 Hekili.ButtonProviderAPI = 1
 
 local MAX = 16 -- provider slots, as the recommendation listeners'
