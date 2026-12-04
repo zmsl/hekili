@@ -20,6 +20,7 @@ local RESOURCE_ORDER = {
     "max",
     "pct",
     "pct_lo",
+    "pct_hi",
     "deficit",
     "deficit_pct",
     "regen",

@@ -212,9 +212,10 @@ local PACKS = {
         },
         talents = { [1310735] = 1, [20375] = 1 }, -- no Reverence since a4bb3482df (builds/unsealed_wrath.siml; was 2/2)
         weapon = { 150, 230, 3.6 },
-        -- the true regen parts: wowsims's a4bb3482df log at 60 (the class file declares the same, per spec): 46.92
-        -- outside, 14.40 casting, the buffs' mp5 (was 17.00 / 5.10 with Reverence 2/2)
-        fsr = { 32.52, 14.4 },
+        -- the true regen parts: wowsims's a4bb3482df log at 60 (the class file declares the same, per spec): 32.52
+        -- outside (3.252 a 0.1 s tick, the whole gain) = 18.12 spirit + 14.40 casting, the buffs' mp5 (L2173: was 32.52
+        -- spirit, 46.92 outside)
+        fsr = { 18.12, 14.4 },
         uptime = { "consecrated_ground" },
     },
     -- (RP-PAL) Retribution Seal of Fury: Retribution's world (the same build at a4bb3482df) that also knows Seal of Fury,
@@ -233,7 +234,7 @@ local PACKS = {
         },
         talents = { [1310735] = 1, [20375] = 1 },
         weapon = { 150, 230, 3.6 },
-        fsr = { 32.52, 14.4 },
+        fsr = { 18.12, 14.4 }, -- Retribution's: its log's 32.52 outside, 14.40 casting
         uptime = { "consecrated_ground" },
     },
     -- Seal of Fury, Holy Shield and Swift Judgement, a one-hander and a shield; the mob's swings at us blocked.
@@ -260,7 +261,7 @@ local PACKS = {
     },
     -- Holy Shock: Seal of Command, Holy Shock under Divine Favor; wowsims/forever's builds/holy_shock.siml talents at
     -- a4bb3482df (05025210221001--0523330110130035, 21 Holy to 30 Retribution: the selector's build), the log's pool
-    -- (4097), its regen parts (5.236 a 0.1 s tick outside the rule, 1.984 inside, the a4bb3482df log; was 2.513 / 0.754)
+    -- (4097), its regen parts (3.252 a 0.1 s tick outside the rule, 1.984 inside, the a4bb3482df log; was 2.513 / 0.754)
     -- and its main hand's swing (3.6 s, a two-hander since a4bb, was 2.2; the amounts UNMEASURED).
     HolyShock = {
         kit = {
@@ -299,7 +300,9 @@ local PACKS = {
             [1311084] = 5, -- Champion of the Light
         },
         weapon = { 150, 230, 3.6 },
-        fsr = { 32.52, 19.84, share = 0.3 }, -- Reverence 2/2 (its talents above): the parts hold its 30%
+        -- Reverence 2/2 (its talents above): the parts hold its 30%; 32.52 outside = 12.68 + 19.84 casting, the spirit
+        -- regen S = 12.68 / 0.7 = 18.11, Retribution's (L2173: was 32.52, 52.36 outside)
+        fsr = { 12.68, 19.84, share = 0.3 },
         max = 4097,
         uptime = { "consecrated_ground" },
     },

@@ -41,14 +41,14 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 | `<resource>.max` | Read | The maximum, read from the game | n/a |
 | `<resource>.current`, `<resource>.pct` | Estimated | The best guess for mana, energy and rage, which the game hides | `<resource>.lo`, `<resource>.pct_lo` |
 | `<resource>.lo`, `<resource>.pct_lo` | Estimated | The low end of the estimate: the amount that is certain to be there | n/a |
-| `<resource>.hi` | Estimated | The high end of the estimate | n/a |
+| `<resource>.hi`, `<resource>.pct_hi` | Estimated | The high end of the estimate: Hekili's best upper bound, which can sit under the true amount | n/a |
 | `<resource>.deficit`, `<resource>.deficit_pct` | Estimated | Worked out from the best guess | `<resource>.hi>=<resource>.max-<N>` to act before the resource caps |
 | `<resource>.regen` | Estimated | The regeneration rate the class pack models | n/a |
 | `<resource>.time_to_max`, `<resource>.time_to_<N>`, `<resource>.time_to_deficit_<N>` | Estimated | Worked out from the best guess, not the low end | A comparison that waits, such as `energy.lo>=60` |
 | `cast_regen` | Estimated | From the modelled regeneration | n/a |
 
 - A comparison such as `energy.lo>=60` also waits: Hekili Forever shows the ability as far ahead as the resource takes to arrive ([Comparisons that wait](APL-Expression-Reference#comparisons-that-wait)).
-- The high end has no percentage: write `mana.hi>=mana.max*0.9`, not `mana.pct_hi`.
+- To ask that a resource is at most an amount, test the high end, such as `rage.hi<=40`: it is true when Hekili's upper bound is at most 40. That bound can sit under the true amount, so the line can be true while the resource is over 40.
 - A resource the class does not have, such as `mana` on a class without mana, is an error in the condition.
 
 ## Time to die and fight length

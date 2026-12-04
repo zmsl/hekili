@@ -7,6 +7,10 @@ local headless = require("Game.harness.headless")
 local loop = require("Game.harness.loop")
 local pack_gate = require("Forever.helpers.pack_gate")
 local pw = require("Forever.helpers.paladin_world")
+local world = require("Game.harness.world")
+local entities = require("Game.harness.entities")
+local replay = require("Game.harness.replay")
+local ws = require("Forever.helpers.wowsims")
 
 -- the contents (paladin_world.lua): each on its wowsims.com pack. Central fix 22 round 2 (presses resolve from the
 -- current state, not Update's leftover prediction): Protection's seeds 1-3 0.977 -> 0.997, flicker 0.49 -> 0.50/min
@@ -29,6 +33,31 @@ describe("the Paladin loop worlds", function()
             end
             assert.are.same({}, unmapped)
             assert.is_false(pcall(C.resolve, "not_an_ability", H))
+        end)
+    end
+
+    -- L2173 (WORLD-2): each world pays its a4bb3482df log's mana regen: outside the rule the not-casting rate (the Tag 2
+    -- ticks x 10, the whole gain), inside it the casting rate (Tag 1); never the out-of-rule total plus the casting part
+    local LOG = {
+        Retribution = "paladin_retribution",
+        Protection = "paladin_protection",
+        HolyShock = "paladin_holy_shock",
+        RetributionSoF = "paladin_retribution_sof",
+    }
+    for _, name in ipairs(PACKS) do
+        it(name .. ": the world's mana regen is its log's, in and out of the rule", function()
+            local idle, casting = replay.manaRegen(replay.parse(ws.log(LOG[name])).ev)
+            local W = world.new(1)
+            local us = W.add(
+                entities.new({ guid = "Player-1", weapons = { { 10, 10, 2 } }, res = { [0] = { cur = 0, max = 6000 } } })
+            )
+            W.startRegen(us, {}, 0.1, nil, pw[name].WORLD.fsr)
+            local got = { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }
+            assert.is_true(math.abs(got[1] - idle) < 1e-6, name .. " idle " .. got[1] .. " vs the log's " .. idle)
+            assert.is_true(
+                math.abs(got[2] - casting) < 1e-6,
+                name .. " casting " .. got[2] .. " vs the log's " .. casting
+            )
         end)
     end
 end)

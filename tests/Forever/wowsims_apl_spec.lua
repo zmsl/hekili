@@ -1170,6 +1170,115 @@ describe("the wowsims APL translator", function()
         assert.is_true(lo < settings.low_mana and 100 * (lo / max) < settings.low_mana * 100 / max)
     end)
 
+    -- X3 (D6, L1885): an "at most N" read of a pool M.CEILING names reads the ceiling; "at least N" keeps the floor
+    describe("at-most resource reads (rule 29, M.CEILING)", function()
+        local saved
+        before_each(function()
+            saved = apl.CEILING
+            apl.CEILING = { rage = true, energy = true, mana = true }
+        end)
+        after_each(function()
+            apl.CEILING = saved
+        end)
+        local rage, energy = { currentRage = {} }, { currentEnergy = {} }
+        local log =
+            "[-1.00] [Spec (#1)] Gained 1.500 mana from {OtherID: 2, Tag: 1} (4000.000 --> 4000.000) of 4000 total."
+
+        it("reads hi under `<`/`<=` (either side), lo under `>`/`>=`; a `not` flips the side", function()
+            local text, omitted = apl.translate({
+                priorityList = {
+                    cast(100, cmp("OpLe", rage, const("40"))),
+                    cast(100, cmp("OpGe", const("40"), rage)), -- the number first
+                    cast(100, cmp("OpGe", rage, const("40"))),
+                    cast(100, cmp("OpLt", const("40"), rage)),
+                    cast(100, NOT(cmp("OpLe", rage, const("40")))), -- not at most: at least, the floor
+                    cast(100, NOT(cmp("OpGt", rage, const("40")))), -- not over: at most, the ceiling
+                    cast(100, NOT(NOT(cmp("OpLt", energy, const("25"))))),
+                    cast(100, cmp("OpEq", energy, const("25"))), -- neither side: the floor
+                    cast(100, cmp("OpLt", { currentManaPercent = {} }, const("30%"))),
+                    cast(100, cmp("OpGt", { currentManaPercent = {} }, const("30%"))),
+                    -- math around the pool is no direct read: the floor (shortcut in the translator)
+                    cast(100, cmp("OpLt", { math = { op = "OpAdd", lhs = rage, rhs = const("10") } }, const("40"))),
+                },
+            }, ctx())
+            assert.are.equal(
+                table.concat({
+                    "actions=strike,focus=1,if=rage.hi<=40",
+                    "actions+=/strike,focus=1,if=40>=rage.hi",
+                    "actions+=/strike,focus=1,if=rage.lo>=40",
+                    "actions+=/strike,focus=1,if=40<rage.lo",
+                    "actions+=/strike,focus=1,if=!(rage.lo<=40)",
+                    "actions+=/strike,focus=1,if=!(rage.hi>40)",
+                    "actions+=/strike,focus=1,if=!(!(energy.hi<25))",
+                    "actions+=/strike,focus=1,if=energy.lo=25",
+                    "actions+=/strike,focus=1,if=mana.pct_hi<30",
+                    "actions+=/strike,focus=1,if=mana.pct_lo>30",
+                    "actions+=/strike,focus=1,if=(rage.lo+10)<40",
+                }, "\n"),
+                text
+            )
+            assert.are.same({}, omitted)
+        end)
+
+        it("folds our mana under a number on the ceiling, a `not` of it on the floor (rule 22)", function()
+            local mana = { currentMana = {} }
+            local text = apl.translate({
+                priorityList = {
+                    cast(100, cmp("OpLt", mana, const("1800"))),
+                    cast(200, NOT(cmp("OpLt", mana, const("1800")))),
+                    cast(300, cmp("OpLt", mana, { variableRef = { name = "Low Mana" } })),
+                },
+                valueVariables = { { name = "Low Mana", value = const("1400") } },
+            }, ctx(
+                { executePhase = "execute_phase", variables = { ["Low Mana"] = "low_mana" } },
+                nil,
+                nil,
+                log
+            ))
+            assert.are.equal(
+                table.concat({
+                    "actions=strike,if=(mana.hi<1800&mana.pct_hi<45)",
+                    "actions+=/big_hit,if=!(mana.lo<1800&mana.pct_lo<45)",
+                    "actions+=/roar,use_off_gcd=1,if=(mana.hi<settings.low_mana&mana.pct_hi<settings.low_mana*100/4000)",
+                }, "\n"),
+                text
+            )
+        end)
+
+        it("leaves a pool M.CEILING does not name on the floor", function()
+            apl.CEILING = { rage = true }
+            local text = apl.translate({
+                priorityList = {
+                    cast(100, cmp("OpLe", rage, const("40"))),
+                    cast(200, cmp("OpLe", energy, const("40"))),
+                    cast(300, cmp("OpLt", { currentManaPercent = {} }, const("30%"))),
+                },
+            }, ctx())
+            assert.are.equal(
+                table.concat({
+                    "actions=strike,focus=1,if=rage.hi<=40",
+                    "actions+=/big_hit,if=energy.lo<=40",
+                    "actions+=/roar,use_off_gcd=1,if=mana.pct_lo<30",
+                }, "\n"),
+                text
+            )
+        end)
+
+        it("splits a variable read plain and under a `not` into two texts", function()
+            local text = apl.translate({
+                valueVariables = { { name = "Low", value = cmp("OpLt", rage, const("30")) } },
+                priorityList = {
+                    cast(100, { variableRef = { name = "Low" } }),
+                    cast(200, NOT({ variableRef = { name = "Low" } })),
+                },
+            }, ctx())
+            assert.are.equal(
+                table.concat({ "actions=strike,focus=1,if=rage.hi<30", "actions+=/big_hit,if=!(rage.lo<30)" }, "\n"),
+                text
+            )
+        end)
+    end)
+
     it("reads auraIsKnown as registered on Self or the target; another unit's or player's is false", function()
         local function known(id, unit)
             return { auraIsKnown = { sourceUnit = unit and { type = unit } or nil, auraId = { spellId = id } } }

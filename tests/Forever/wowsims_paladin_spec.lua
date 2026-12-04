@@ -86,8 +86,9 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
 
     -- Mana: its regen per second, the world's { spirit part from 5 s after the last spend, the part inside the rule }
     -- (Retribution: 3.252 and 1.440 each 0.1 s in the a4bb3482df log, was 1.700 outside and 0.510 inside; Protection:
-    -- 1.650 and none). The replay's log regen wins over these (replay.lua's R.manaIdle).
-    local RET = wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 14.4 } } })
+    -- 1.650 and none; the spirit part is the outside tick less the inside one, L2173). The replay's log regen wins over
+    -- these (replay.lua's R.manaIdle).
+    local RET = wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } } })
     local RET_LIVE = wowsims(pw.Retribution, set(EXORCISM_ANY), {})
 
     -- the replay floor: 0.860 measured on central fix 13 (49/57: removals shown as removals, the cooldown restart); 0.877
@@ -173,7 +174,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- Holy Shock (wowsims.com): the Holy Shock build (wowsims/forever's builds/holy_shock.siml) on its own list. Its
     -- casts log as rank 3's damage row 25902, replayed as the kit's 20930 (replay.lua's alias; the recipe's header).
     -- Mana: the a4bb3482df log's 3.252 and 1.984 each 0.1 s (was 2.513 outside and 0.754 inside).
-    local HS = wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 19.84 } } })
+    local HS = wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 12.68, 19.84 } } })
     local HS_LIVE = wowsims(pw.HolyShock, set(EXORCISM_ANY), {})
     local HS_REPLAY = { alias = { [25902] = 20930 } }
     it("Holy Shock (wowsims.com) follows wowsims's casts", function()
@@ -190,7 +191,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
 
     -- (RP-PAL) Retribution Seal of Fury (wowsims.com): the Unsealed Wrath build (builds/unsealed_wrath.siml) on upstream's
     -- Seal of Fury twist list (apls/uw_sor_sof.apl.siml); floors: SOF_FLOOR (replay), SOF_LIVE (per level)
-    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 32.52, 14.4 } } })
+    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } } })
     local SOF_LIVE_W = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), {})
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0

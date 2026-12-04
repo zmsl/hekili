@@ -169,4 +169,46 @@ describe("the sim's near-cost mark (TimeToReady)", function()
         assert.is_truthy((Sc:BuildRecheck("mana.lo>=370") or ""):find("timeToLo", 1, true))
         assert.is_truthy((Sc:BuildRecheck("mana.pct_lo>=50") or ""):find("timeToLo", 1, true))
     end)
+
+    -- X3 (translator rule 29): "at most N" reads the ceiling, `.hi` and `.pct_hi`, on the ceiling's own stream
+    it("answers pct_hi and timeToHi on the ceiling's stream", function()
+        r.actual, r.actual_lo, r.actual_hi = 380, 360, 400
+        S.forecastResources("mana")
+        assert.are.equal(4, r.pct_hi) -- 400 of 10000
+        assert.is_true(r.pct_lo < r.pct and r.pct < r.pct_hi)
+        assert.are.equal(0, r.timeToHi(390))
+        local t = r.timeToHi(419) -- 19 over the ceiling at 38/s: 0.5 s
+        assert.is_true(t > 0.49 and t < 0.56, t)
+        assert.is_true(r.timeTo(419) > t and r.timeToLo(419) > r.timeTo(419)) -- each stream keeps its own reach
+    end)
+
+    -- X3 review M1: a pool can read max 0 (Facade's UnitPowerMax for a pool the belief has no slot for); the client
+    -- raises on x/0 (stock Lua gives nan), so the percent reads answer 0 there
+    it("answers 0 for pct, pct_lo and pct_hi of a pool whose max is 0", function()
+        r.max, r.actual, r.actual_lo, r.actual_hi = 0, 0, 0, 0
+        S.forecastResources("mana")
+        assert.are.equal(0, r.pct)
+        assert.are.equal(0, r.pct_lo)
+        assert.are.equal(0, r.pct_hi)
+    end)
+
+    it(
+        "compiles a `.hi` or `.pct_hi` line's recheck as the floor's: timeToHi turning true, at-most on the fallback",
+        function()
+            local Sc = H.Hekili.Scripts
+            assert.is_truthy((Sc:BuildRecheck("mana.hi>=370") or ""):find("timeToHi", 1, true))
+            assert.is_truthy((Sc:BuildRecheck("mana.pct_hi>=50") or ""):find("timeToHi", 1, true))
+            assert.is_truthy((Sc:BuildRecheck("370<=mana.hi") or ""):find("timeToHi", 1, true))
+            -- an at-most read turns true only on a spend (no clock): the same fallback as the floor's, so the ceiling
+            -- changes the value read, not the recheck
+            for _, x in ipairs({ "mana.%s<=370", "mana.%s<370", "mana.pct_%s<50", "370>=mana.%s" }) do
+                local lo, hi = Sc:BuildRecheck(x:format("lo")), Sc:BuildRecheck(x:format("hi"))
+                assert.are.equal(lo and (lo:gsub("lo", "hi")), hi, x)
+            end
+            -- a plain pool line's end (`ends`): the time the ceiling passes N, on its own stream
+            assert.is_truthy(
+                (Sc:BuildRecheck("mana.hi<=370", nil, true) or ""):find("0.01+mana.timeToHi(370)", 1, true)
+            )
+        end
+    )
 end)
