@@ -17,7 +17,7 @@ local Stats = I.Stats
 
 --- A flip pin measures regen only when the last short report was at most this long before it (TDF Belief.PIN_EXACT).
 I.PIN_EXACT = I.Lat.lag("usable.flip")
---- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing).
+--- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing, pin).
 I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
@@ -1291,7 +1291,7 @@ end
 -- One measurement m of a continuous part of slot r (its declared rate ref, its EMA E/L/H and deviation D) into that
 -- part's EMA (TDF calibrate). False when m is noise (a missed spend, a cap) or the part has no declared rate. A part
 -- declared 0 with a `bound` (an `fsr` slot's mp5 part: the slot's declared total) learns any m in [0, bound x
--- REGEN_RATIO] instead of the ratio test. `high`: how far m may read over the truth (a band pair's stamps, crossing;
+-- REGEN_RATIO] instead of the ratio test. `high`: how far m may read over the truth (a pair's stamps: crossing, pin;
 -- 0: none); Q, its EMA beside E's, makes E - Q the EMA of the samples' lower ends, and L = E - max(spread, Q) is at
 -- most that. On a plain slot and an `fsr` mp5 part that is at or under the true rate (owner: the floor's rate never
 -- above the true regen) while each stamp is at most band.stamp late and never early, the seed is at or under the truth
@@ -1363,7 +1363,7 @@ end
 -- to one tick of it, and a multiplied spirit rate's first tick dwarfs the parts it would measure (a plain slot's
 -- whole-rate `mult` keeps its tick error small next to the interval's gain, and still measures). `a`, `b`: the
 -- interval's weights (pinA, pinB between two pins; spans between two band crossings), `from`: its start, `event`: what
--- measured it, `low`: the lowest m the interval allows (a band pair's, crossing; nil: m).
+-- measured it, `low`: the lowest m the interval allows (its ends' stamps, crossing and pin; nil: m).
 local function calibrate(r, m, t, a, b, from, event, low)
     local high = low and m - low or 0
     if R.shaped[r] then
@@ -1452,7 +1452,9 @@ local function pin(r, v, width, t, origin, event, mid, top)
         -- learning and keeps its last value (Assassination skips 25%); bound the skipped share if a pack declares one
         local gain = vm - R.pinV[r] - R.pinDelta[r]
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable)
+        -- (L2122) each pin is stamped at the poll that heard it, up to a step late: the regen took up to dt + a step
+        local low = gain / (dt + I.BAND_STAMP)
+        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low * dt or low)
     end
     local was = R.lo0[r] + R.over[r]
     local est = v + width / 2

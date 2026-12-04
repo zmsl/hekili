@@ -3630,7 +3630,8 @@ describe("resources", function()
             obs(Obs.Read, 14, 1, v + 2 * 2 + 2 * 22, I.ReadOf.Resource) -- outside: the spirit part (48 - 2 x 2) / 2
             I.Fold(14, false)
             within(20 + I.ALPHA * 2, R.spE[1])
-            within(16 + I.ALPHA * (22 - 16), R.spE[1] - R.spQ[1]) -- a pin: its high 0
+            -- a pin pair: its ends up to band.stamp late (L2122), the spirit part's low end 22 - 48 x stamp / (2 + stamp) / 2
+            within(16 + I.ALPHA * (22 - 48 * I.BAND_STAMP / (2 + I.BAND_STAMP) / 2 - 16), R.spE[1] - R.spQ[1])
         end)
 
         it("takes S from the mp5 part when the share was all of it (shortcut: M 0)", function()
