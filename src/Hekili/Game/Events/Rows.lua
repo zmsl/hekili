@@ -358,8 +358,8 @@ S.On("PLAYER_SWING", nil, function(api, t, duration, swingType)
 end)
 
 -- U10 (owner ruling): auto-attack turns on at once, and the first PLAYER_SWING after entering combat is that first
--- swing; its row's lag is one sample (989 ms in the second Rogue capture), so it teaches nothing and its Due band is
--- its whole window. The client may send that swing first in the same ms (second Rogue capture: both at 628).
+-- swing; its row's lag is one sample (989 ms in the second capture), so it teaches nothing and its Due band is
+-- its whole window. The client may send that swing first in the same ms (the second capture: both at 628).
 local FIRST_SWING = I.Lat.lag("combat.first") -- "the same ms", with float room
 S.On("PLAYER_ENTER_COMBAT", nil, function(api, t)
     local marked = false

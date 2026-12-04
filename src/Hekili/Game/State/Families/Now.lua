@@ -127,25 +127,25 @@ local vSer = {} -- and that record's application serial then (Families/Auras.lua
 -- replaces it.
 local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
 -- (L1832) The point fact of the latest cast (the cast record's pt* fields): its `now` gained slot ptR, a counter the client answers plain in combat
--- (its reads keep it, Resources.lua R.readable; no regen, swing pay or decay: the combo points); ptV0 the slot before the
+-- (its reads keep it, Resources.lua R.readable; no regen, swing pay or decay: a points slot); ptV0 the slot before the
 -- cast: its last plain read before the cast's frame (I.SAME_FRAME; live, a builder's point never came before its
 -- success, but the harness's assumed bands spend-first / gain-first arms show it up to a frame early), on this target;
 -- ptSwap the target serial. A plain read after the cast showing the slot above ptV0 proves the cast landed; one PT_AVOID
 -- or more after it showing no rise proves it avoided (wowsims: a builder's point comes only with a landed hit,
--- rake.go:26-30, sinister_strike.go:23-27; live, an avoided builder sends no point event at all). The fact beats the rows'
+-- the builders' own code at the pin, L1832; live, an avoided builder sends no point event at all). The fact beats the rows'
 -- timing: the cast's own avoid waits for it (held: hC its kind, hT its row's time). Silent, so the rows' verdict
 -- stands: at the slot's max, no read old enough, a read that fell (a spend), a secret read, a target swap or death since
 -- the cast, no plain read past PT_AVOID by the settle, the next cast. ptGo 1: landed (a later avoid of the cast is
 -- another's). ptV, ptVT: the latest read at or after the cast (ptVT -1 none, -2 secret). rdV/rdT 1 and 2: by slot, its
 -- last two plain reads (time -1e9 none). castE, castL, castSp, castPin: the cast's slot after its spend, its spend
 -- serial and its pin time then.
--- PT_AVOID from the owner's two Feral captures (probe-cp-lag-2026-11-25.txt): of 33 landed builders, 29 showed the point
+-- PT_AVOID from the owner's two captures (probe-cp-lag-2026-11-25.txt): of 33 landed builders, 29 showed the point
 -- in the success's own frame and 4 later, at 0.102 / 0.103 / 0.105 / 0.119 s; none before the success. 0.3 s covers the
 -- tail with margin (n = 33: a longer tail is unseen); a crit's second point once came 0.089 s after the first.
 -- The spend fact (RP-ROG part 2), its mirror for a `now` that spends such a slot (ptDir -1; a builder's gain is 1): a
--- finisher spends its points only when it lands (wowsims a4bb3482df rogue.go:107-109 ApplyFinisher, called under
--- result.Landed() only, rupture.go:32-40; an avoided one keeps them and refunds), so a read
--- showing the slot fallen proves the landing (the same captures' 7 Ferocious Bites: 6 fell in the success's frame, 1
+-- finisher spends its points only when it lands (wowsims a4bb3482df: its finisher code runs under
+-- result.Landed() only; an avoided one keeps them and refunds), so a read
+-- showing the slot fallen proves the landing (the same captures' 7 finishers: 6 fell in the success's frame, 1
 -- 0.134 s after, inside PT_AVOID). No fall decides nothing (no capture holds an avoided finisher keeping its points):
 -- silent, the rows' verdict stands at the settle.
 local PT_AVOID = I.Lat.lag("cp.avoid")
@@ -157,7 +157,7 @@ local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- what its `now` took from the ability's own slot (the estimate, the floor lo0, the top; L1237) for an ability with
 -- `refundNowOnAvoid`, 0 otherwise; with them est and lo before the `now` (nowE0, nowL0), the slot's pin time (nowPin),
 -- its rung lifts (nowLE/LL/LH, Resources.lua owe) and its spend serial (nowSp) at the cast. gainE/L/H what its `now`
--- gained that slot (L1832: a finisher's Relentless Strikes energy, which only a landing gives), gainPin the slot's pin
+-- gained that slot (L1832: a finisher's energy gain, which only a landing gives), gainPin the slot's pin
 -- time after the `now` (gainTop, gainBand: its top fact and band stamps then); 0 otherwise. castE/L/Sp/Pin the slot after its spend. pt* its point fact and held/hC/hT its
 -- held avoid row (above); lift* the ceiling that row lifts (lift, below: its slot, 0 none, what hi took, and the
 -- slot's top fact, pin, band and raising-answer stamps then), low* the floor it lowers (its slot, what lo lost, the
@@ -500,7 +500,7 @@ local function shift(n, resource, spread)
     if type(n) ~= "number" or n == 0 then
         return
     end
-    -- (review I2) a ticketless cast's own gain of the fact's slot (Rogue Premeditation's +2) is no rise of the
+    -- (review I2) a ticketless cast's own gain of the fact's slot (a cast that grants 2 points) is no rise of the
     -- builder's: the fact ends silently once the `now` returns (run; an undo here would nest the builder's onAvoid
     -- inside this `now`, re-review R2), and the rows' verdict stands
     if n > 0 and ticketless and C.ptA ~= 0 and C.ptGo == 0 and r == C.ptR then
@@ -1104,10 +1104,10 @@ local function run(o, t)
         return
     end
 
-    -- (L1848) a cast that opens no ticket (expects none, Events/Tickets.lua: Feral Berserk, Rogue Cold Blood, Sprint) has
+    -- (L1848) a cast that opens no ticket (expects none, Events/Tickets.lua: a self-buff such as a cooldown) has
     -- no avoid row: the latest avoidable cast keeps its undo and point fact (its late row may follow), and this cast's
     -- writes and cost are no avoid's to undo or refund; its gain of the fact's own slot ends the fact (shift, review I2)
-    -- shortcut: an off-GCD cast that opens a ticket (Rogue Riposte) still takes the journal; upgrade (a journal per
+    -- shortcut: an off-GCD cast that opens a ticket (a strike after an avoid) still takes the journal; upgrade (a journal per
     -- ticket) if a trace shows a landed builder's record dropped after one
     local own = A.expKind[a] ~= I.Expect.NONE
     local keep = C.paid
@@ -1179,7 +1179,7 @@ end
 I.On(Obs.CastSuccess, run)
 
 -- Our cast's own crit (Events/Rows.lua, GAP T): the ability's `onCrit` runs in the same context, its writes `modelled` at
--- the crit's row (what a crit gives, as Primal Fury's rage, is the class file's to declare). Allocates nothing.
+-- the crit's row (what a crit gives, such as extra rage, is the class file's to declare). Allocates nothing.
 I.On(Obs.Crit, function(o)
     fire(2, CRIT, o.t) -- first: the target's crit reactions (a 0: our white swing's, Rows stages it once final)
     local a = o.a
@@ -1327,17 +1327,17 @@ local function undo(a, castT, c, rowT, t, late)
         r = 0
     end
     -- (L1832) what the `now` gained the slot goes back out, as no spend (I.Unrefund: the refund below still sees no
-    -- spend since the cast): only a landing gives it (wowsims rogue.go:107-114, Relentless Strikes in ApplyFinisher).
+    -- spend since the cast): only a landing gives it (wowsims grants it in its finisher code, on a landing).
     -- First, so a short answer's top since the cast clamps the refund against the pool without it. Its pin since the
     -- cast took it whole (pinDelta). Only an ability whose avoid refunds (`refundOnAvoid`: what it does needs the
-    -- landing) loses it; one with no refund keeps its gain (Rogue's Shank: its energy is no landing's). An ability with
-    -- an `onAvoid` takes back its own (Warrior's Heroic Strike: Unbridled Wrath and Reckless Swings), not again here.
+    -- landing) loses it; one with no refund keeps its gain (one whose gain the cast itself gives, not its landing). An ability with
+    -- an `onAvoid` takes back its own (a next-swing ability's own proc gains), not again here.
     -- shortcut: a full resist or immunity (UNLANDED, returned above) keeps the gain, unmeasured as its refund is;
     -- upgrade if such a gain shows over the truth
     -- shortcut (review M6): "refundOnAvoid" stands for "its `now` gain needs the landing", a proxy true of every pack
     -- today, not a declaration; upgrade with the pack field registry lane (pack-declares-specifics)
     -- shortcut (review M3, ledger L1844): an exact pin between the cast and a late row already holds the pool without
-    -- the gain, and this takes it off again: est low by the gain until the next answer (rare: 100% Relentless, an
+    -- the gain, and this takes it off again: est low by the gain until the next answer (rare: a sure finisher gain, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
     if r > 0 and C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
         I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin)
@@ -1376,8 +1376,8 @@ end
 -- with refundNowOnAvoid, less the `now`'s gain the undo takes back), est and lo nothing (no fact yet). lift() at the
 -- hold, drop() before every exit of it, so each decision then runs on the slot as before. hi only, through the
 -- bounded writer: "shift" adds to hi alone, "unrefund" takes it off and keeps hi at est or above. Allocates nothing.
--- (SPEND-LO, L2153) The floor's mirror: a `now` gain the undo takes back past what it gives (Rogue's Relentless
--- Strikes 25 against an avoided Rupture's 20) is no fact either, so lo leaves out that excess while held (the gain's
+-- (SPEND-LO, L2153) The floor's mirror: a `now` gain the undo takes back past what it gives (a finisher's
+-- gain of 25 against its avoided spend's refund of 20) is no fact either, so lo leaves out that excess while held (the gain's
 -- floor less the share and the `now`'s floor take).
 -- shortcut: a full resist or immunity (UNLANDED) lifts nothing (its undo refunds nothing); the cast -> row window
 -- with no row yet keeps every refundable cast's old ceiling gap (the server refunds at the success) and its floor
@@ -1414,7 +1414,7 @@ end
 -- taken less than it should): else lo stays low (wide at most).
 -- shortcut: a top that reached the max and then fell by a spend inside the hold (a ticketless cast's: an own cast ends
 -- the hold first) still has the whole lift taken off; upgrade if a hi-under row traces there
--- shortcut: a ticketless `now` that sets the slot (resetResource: Druid's Furor rage only, no lowering finisher's
+-- shortcut: a ticketless `now` that sets the slot (resetResource: a form's rage only, no lowering finisher's
 -- slot) inside the hold gets the lowered part back on top; upgrade if a pack pairs the two
 local function drop()
     local r, s = C.liftR, C.lowR

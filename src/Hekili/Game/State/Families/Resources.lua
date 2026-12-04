@@ -1449,7 +1449,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
         -- a cast may have given at or after the window's start (I.ResourceMayGain; a pin at its own stamp included:
         -- one frame per event time) is in the pin or not, unseen: either way the window measures nothing
         -- shortcut: a chance gain declared on a cast every <= PIN_GAP (1 s) skips every window, so the slot's regen stops
-        -- learning and keeps its last value (Assassination skips 25%); bound the skipped share if a pack declares one
+        -- learning and keeps its last value (one pack's loop skips 25%); bound the skipped share if a pack declares one
         local gain = vm - R.pinV[r] - R.pinDelta[r]
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
         calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable)
@@ -1996,7 +1996,7 @@ I.On(Obs.Usable, function(o, t, lag)
     keepFloor = keepFloor and rung and c > 0 -- no rung, no kept floor: a later read must not inherit it
     edgeFloor = edgeFloor and rung and c > 0
     if not rung then
-        return -- a second power cost (Overpower's combo points) makes a short answer ambiguous: no rung
+        return -- a second power cost (points beside the pool) makes a short answer ambiguous: no rung
     end
     if c <= 0 then
         return
