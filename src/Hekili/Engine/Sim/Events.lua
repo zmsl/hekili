@@ -2180,7 +2180,6 @@ local defaultBarMap = {
 }
 
 
-local slotsUsed = {}
 
 local function padStore( page, key, aType, id )
     StoreKeybindInfo( page, key, aType, id, "pad" )
@@ -2274,254 +2273,77 @@ local function ReadConsolePortSlots()
     end
 end
 
-local function ReadKeybindings( event )
-        if not Hekili:IsValidSpec() then return end
+-- The end of the button registry's keybind build (Integrations/Buttons.lua), after the providers: the gamepad bars' and
+-- ConsolePort's keys (shortcut: still read here, not through providers; lane EXT-2 moves them, ext-api-design §5.1
+-- phase 3), the abilities' `bind` aliases, and pet-based target detection.
+local function CopyPages( from, to )
+    if not keys[ to ] then keys[ to ] = { lower = {}, upper = {}, console = {}, pad = {} } end
+    local t = keys[ to ]
+    for page, value in pairs( from.lower ) do
+        t.lower[ page ] = value
+        t.upper[ page ] = from.upper[ page ]
+        t.console[ page ] = from.console[ page ]
+        t.pad[ page ] = from.pad[ page ]
+    end
+end
 
-        for k, v in pairs( keys ) do
-            wipe( v.console )
-            wipe( v.pad )
-            wipe( v.upper )
-            wipe( v.lower )
+local function FinishKeybindings()
+    -- ConsolePort's gamepad model reuses slots 185+ with its own layout: the native reader would name the wrong buttons
+    local cport = rawget( _G, "ConsolePort" ) ~= nil
+    local model = cport and GuardConsolePort( ConsolePortModel ) and cpGp ~= nil
+
+    if not model then Pad.Read( padStore ) end
+
+    if cport and GuardConsolePort( ReadConsolePortBindings ) then
+        GuardConsolePort( ReadConsolePortSlots )
+        if model then GuardConsolePort( ReadConsolePortGamepad ) end
+    end
+
+    for k, v in pairs( keys ) do
+        local ability = class.abilities[ k ]
+        local bind = ability and ability.bind
+        if type( bind ) == "table" then
+            for _, b in ipairs( bind ) do CopyPages( v, b ) end
+        elseif bind then
+            CopyPages( v, bind )
         end
+    end
 
-        -- Bartender4 support; if BT4 bindings are set, use them, otherwise fall back on default UI bindings below.
-        -- This will still get viewed as misleading...
-        if _G["Bartender4"] then
-            table.wipe( slotsUsed )
+    -- This is also the right time to update pet-based target detection.
+    Hekili:SetupPetBasedTargetDetection()
+end
+ns.FinishKeybindings = FinishKeybindings
+ns.StoreKeybindInfo = StoreKeybindInfo
 
-            for i = 1, 180 do
-                local keybind = "CLICK BT4Button" .. i .. ":Keybind"
-                local bar = ceil( i / 12 )
-
-                if GetBindingKey( keybind ) then
-                    StoreKeybindInfo( bar, GetBindingKey( keybind ), GetActionInfo( i ) )
-                    slotsUsed[ i ] = true
-                end
-            end
-
-        -- Dominos support
-        elseif C_AddOns.IsAddOnLoaded("Dominos") then
-            table.wipe( slotsUsed )
-
-            for i = 1, 14 do
-                local bar = _G["DominosFrame" .. i]
-                for b = 1, 12 do
-                    local btn = bar and bar.buttons and bar.buttons[b]
-
-                    if btn and btn.action then
-                        local keybind
-                        local action = btn.action
-                        if action <= 0 then
-                            keybind = "CLICK " .. btn:GetName() .. ":HOTKEY"
-                        elseif action <= 12 then
-                            keybind = "ACTIONBUTTON" .. action
-                        elseif action <= 24 then
-                            keybind = "CLICK " .. btn:GetName() .. ":HOTKEY"
-                        elseif action <= 36 then
-                            keybind = "MULTIACTIONBAR3BUTTON" .. (action - 24)
-                        elseif action <= 48 then
-                            keybind = "MULTIACTIONBAR4BUTTON" .. (action - 36)
-                        elseif action <= 60 then
-                            keybind = "MULTIACTIONBAR2BUTTON" .. (action - 48)
-                        elseif action <= 72 then
-                            keybind = "MULTIACTIONBAR1BUTTON" .. (action - 60)
-                        elseif action <= 132 then
-                            keybind = "CLICK " .. btn:GetName() .. ":HOTKEY"
-                        elseif action <= 144 then
-                            keybind = "MULTIACTIONBAR5BUTTON" .. (action - 132)
-                        elseif action <= 156 then
-                            keybind = "MULTIACTIONBAR6BUTTON" .. (action - 144)
-                        elseif action <= 168 then
-                            keybind = "MULTIACTIONBAR7BUTTON" .. (action - 156)
-                        end
-
-                        if keybind and GetBindingKey( keybind ) then
-                            StoreKeybindInfo( i, GetBindingKey( keybind ), GetActionInfo( btn.action ) )
-                            slotsUsed[ btn.action ] = true
-                        end
-                    end
-                end
-            end
-
-        -- Use ElvUI's actionbars only if they are actually enabled.
-        elseif _G["ElvUI"] and _G[ "ElvUI_Bar1Button1" ] then
-            table.wipe( slotsUsed )
-
-            for i = 1, 15 do
-                for b = 1, 12 do
-                    local btn = _G["ElvUI_Bar" .. i .. "Button" .. b]
-
-                    if btn then
-                        local binding = btn.bindstring or btn.keyBoundTarget or ( "CLICK " .. btn:GetName() .. ":LeftButton" )
-
-                        if i > 6 then
-                            -- Checking whether bar is active.
-                            local bar = _G["ElvUI_Bar" .. i]
-
-                            if not bar or not bar.db.enabled then
-                                binding = "ACTIONBUTTON" .. b
-                            end
-                        end
-
-                        local action, aType = btn._state_action, "spell"
-
-                        if action and type( action ) == "number" then
-                            slotsUsed[ action ] = true
-
-                            binding = GetBindingKey( binding )
-                            action, aType = GetActionInfo( action )
-                            if binding then StoreKeybindInfo( i, binding, action, aType ) end
-                        end
-                    end
-                end
-            end
-        end
-
-            for i = 1, 12 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 1, GetBindingKey( "ACTIONBUTTON" .. i ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 13, 24 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 2, GetBindingKey( "ACTIONBUTTON" .. i - 12 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 25, 36 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 3, GetBindingKey( "MULTIACTIONBAR3BUTTON" .. i - 24 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 37, 48 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 4, GetBindingKey( "MULTIACTIONBAR4BUTTON" .. i - 36 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 49, 60 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 5, GetBindingKey( "MULTIACTIONBAR2BUTTON" .. i - 48 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 61, 72 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 6, GetBindingKey( "MULTIACTIONBAR1BUTTON" .. i - 60 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 72, 143 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 7 + floor( ( i - 72 ) / 12 ), GetBindingKey( "ACTIONBUTTON" .. 1 + ( i - 72 ) % 12 ), GetActionInfo( i + 1 ) )
-                end
-            end
-
-            for i = 145, 156 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 13, GetBindingKey( "MULTIACTIONBAR5BUTTON" .. i - 144 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 157, 168 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 14, GetBindingKey( "MULTIACTIONBAR6BUTTON" .. i - 156 ), GetActionInfo( i ) )
-                end
-            end
-
-            for i = 169, 180 do
-                if not slotsUsed[ i ] then
-                    StoreKeybindInfo( 15, GetBindingKey( "MULTIACTIONBAR7BUTTON" .. i - 168 ), GetActionInfo( i ) )
-                end
-            end
-
-        -- ConsolePort's gamepad model reuses slots 185+ with its own layout: the native reader would name the wrong buttons
-        local cport = _G.ConsolePort ~= nil
-        local model = cport and GuardConsolePort( ConsolePortModel ) and cpGp ~= nil
-
-        if not model then Pad.Read( padStore ) end
-
-        if cport and GuardConsolePort( ReadConsolePortBindings ) then
-            GuardConsolePort( ReadConsolePortSlots )
-            if model then GuardConsolePort( ReadConsolePortGamepad ) end
-        end
-
-        for k, v in pairs( keys ) do
-            local ability = class.abilities[ k ]
-
-            if ability and ability.bind then
-                if type( ability.bind ) == 'table' then
-                    for _, b in ipairs( ability.bind ) do
-                        for page, value in pairs( v.lower ) do
-                            keys[ b ] = keys[ b ] or {
-                                lower = {},
-                                upper = {},
-                                console = {},
-                                pad = {}
-                            }
-                            keys[ b ].lower[ page ] = value
-                            keys[ b ].upper[ page ] = v.upper[ page ]
-                            keys[ b ].console[ page ] = v.console[ page ]
-                            keys[ b ].pad[ page ] = v.pad[ page ]
-                        end
-                    end
-                else
-                    for page, value in pairs( v.lower ) do
-                        keys[ ability.bind ] = keys[ ability.bind ] or {
-                            lower = {},
-                            upper = {},
-                            console = {},
-                            pad = {}
-                        }
-                        keys[ ability.bind ].lower[ page ] = value
-                        keys[ ability.bind ].upper[ page ] = v.upper[ page ]
-                        keys[ ability.bind ].console[ page ] = v.console[ page ]
-                        keys[ ability.bind ].pad[ page ] = v.pad[ page ]
-                    end
-                end
-            end
-        end
-
-        -- This is also the right time to update pet-based target detection.
-        Hekili:SetupPetBasedTargetDetection()
+--- Re-reads every keybind now (and the action bar glow's buttons): the button registry's scan.
+local function ReadKeybindings()
+    ns.Buttons.Rescan()
 end
 ns.ReadKeybindings = ReadKeybindings
 
-local allTimer
-
-local function DelayedUpdateKeybindings( event )
-    if allTimer and not allTimer:IsCancelled() then allTimer:Cancel() end
-    allTimer = C_Timer.After( 0.2, function()
-        ReadKeybindings( event )
-    end )
+-- The keyboard bars' events belong to their providers (Integrations/Buttons/); these are the gamepad bars' and
+-- ConsolePort's, until lane EXT-2 moves them into theirs. One debounced scan either way (Hekili:ButtonsChanged).
+local function DelayedUpdateKeybindings()
+    Hekili:ButtonsChanged()
 end
-reread = function() DelayedUpdateKeybindings( "GAMEPAD_ICON_SET" ) end
+reread = DelayedUpdateKeybindings
 
-RegisterEvent( "UPDATE_BINDINGS", DelayedUpdateKeybindings )
-RegisterEvent( "SPELLS_CHANGED", DelayedUpdateKeybindings )
-RegisterEvent( "ACTIONBAR_SHOWGRID", DelayedUpdateKeybindings )
-RegisterEvent( "ACTIONBAR_HIDEGRID", DelayedUpdateKeybindings )
+RegisterEvent( "UPDATE_BINDINGS", DelayedUpdateKeybindings ) -- the gamepad buttons' and modifiers' keys
 RegisterEvent( "UPDATE_BONUS_ACTIONBAR", DelayedUpdateKeybindings ) -- a form change swaps the gamepad form bar
 RegisterEvent( "UPDATE_OVERRIDE_ACTIONBAR", DelayedUpdateKeybindings ) -- the pages ConsolePort's paged widget follows
-RegisterEvent( "UPDATE_VEHICLE_ACTIONBAR", DelayedUpdateKeybindings )
--- a keyboard slot edit already raises SHOWGRID/HIDEGRID; only the gamepad storage slots (181 up) and "all" (0) matter here
+-- only the gamepad storage slots (181 up) and "all" (0) matter here
 RegisterEvent( "ACTIONBAR_SLOT_CHANGED", function( event, slot )
-    if slot == nil or slot == 0 or slot > 180 then DelayedUpdateKeybindings( event ) end
+    if slot == nil or slot == 0 or slot > 180 then DelayedUpdateKeybindings() end
 end )
-
-RegisterEvent( "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", DelayedUpdateKeybindings )
-RegisterEvent( "TRAIT_CONFIG_UPDATED", DelayedUpdateKeybindings )
 
 
 
 if select( 2, UnitClass( "player" ) ) == "DRUID" then
-    local prowlOrder = { 8, 7, 1, 2, 3, 4, 5, 6, 10, 9, 13, 14, 15 }
-    local catOrder = { 7, 8, 1, 2, 3, 4, 5, 6, 10, 9, 13, 14, 15 }
-    local bearOrder = { 9, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 14, 15, 1 }
-    local owlOrder = { 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15 }
-    local defaultOrder = { 1, 2, 3, 4, 5, 6, 10, 7, 8, 9, 13, 14, 15 }
+    local prowlOrder = { 0, 8, 7, 1, 2, 3, 4, 5, 6, 10, 9, 13, 14, 15 }
+    local catOrder = { 0, 7, 8, 1, 2, 3, 4, 5, 6, 10, 9, 13, 14, 15 }
+    local bearOrder = { 0, 9, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 14, 15, 1 }
+    local owlOrder = { 0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15 }
+    local defaultOrder = { 0, 1, 2, 3, 4, 5, 6, 10, 7, 8, 9, 13, 14, 15 }
 
     function Hekili:GetBindingForAction( key, display, i )
         if not key then return "" end
@@ -2593,8 +2415,8 @@ if select( 2, UnitClass( "player" ) ) == "DRUID" then
     end
 
 elseif select( 2, UnitClass( "player" ) ) == "ROGUE" then
-    local stealthedOrder = { 7, 8, 1, 2, 3, 4, 5, 6, 9, 10, 13, 14, 15 }
-    local defaultOrder = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 }
+    local stealthedOrder = { 0, 7, 8, 1, 2, 3, 4, 5, 6, 9, 10, 13, 14, 15 }
+    local defaultOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 }
 
     function Hekili:GetBindingForAction( key, display, i )
         if not key then return "" end
@@ -2660,6 +2482,8 @@ elseif select( 2, UnitClass( "player" ) ) == "ROGUE" then
     end
 
 else
+    local ORDER = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 } -- page 0: a provider's "on screen now"
+
     function Hekili:GetBindingForAction( key, display, i )
         local ability = class.abilities[ key ]
         key = ability and ability.key or key
@@ -2693,7 +2517,7 @@ else
 
         local output, source
 
-        for _, n in ipairs( { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 } ) do
+        for _, n in ipairs( ORDER ) do
             output = db[ n ]
 
             if output then

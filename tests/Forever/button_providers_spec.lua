@@ -1,0 +1,259 @@
+-- tests/Forever/button_providers_spec.lua: the public button-provider registry (Integrations/Buttons.lua,
+-- ext-api-design.md §4 B.1): Hekili:RegisterButtonProvider / UnregisterButtonProvider / ButtonsChanged and
+-- Hekili.ButtonProviderAPI. One debounced scan calls every provider's Scan(add) under pcall and builds both the action
+-- bar glow's map and the keybind table (ns.hotkeys); Hekili's own bars register through the same call.
+local headless = require("Game.harness.headless")
+local ww = require("Forever.helpers.warrior_world")
+local fake = require("Game.State.helpers.fake_api")
+
+local world
+
+local fakeNew = fake.new
+local function boot()
+    fake.new = function(...)
+        local api, ctl = fakeNew(...)
+        api.GetActionInfo = function(slot)
+            local a = world.actions[slot]
+            if a then
+                return a[1], a[2]
+            end
+        end
+        api.GetBindingKey = function(command)
+            return world.keys[command]
+        end
+        return api, ctl
+    end
+    local H = headless.new({ character = ww.character(), pack = ww.PACK })
+    fake.new = fakeNew
+    assert.are.same({}, H.loadErrors)
+    assert(headless.cycle(H, H.ctl.now + 0.5))
+    return H
+end
+
+local function id(H, name)
+    return H.Hekili.Engine.Registry.Abilities()[name].id
+end
+
+-- A provider whose Scan replays `entries` ({ button, kind, id, binding, page }), counting its calls.
+local function provider(entries, extra)
+    local p = { api = 1, calls = 0 }
+    function p.Scan(add)
+        p.calls = p.calls + 1
+        for i = 1, #entries do
+            local e = entries[i]
+            add(e[1], e[2], e[3], e[4], e[5])
+        end
+    end
+    for k, v in pairs(extra or {}) do
+        p[k] = v
+    end
+    return p
+end
+
+local function glowList(H, key)
+    local list = H.ns.Buttons.map[key]
+    local out = {}
+    for i = 1, list and list.n or 0 do
+        out[i] = list[i]
+    end
+    return out
+end
+
+describe("the button-provider registry", function()
+    local H, notices
+
+    before_each(function()
+        world = { actions = {}, keys = {} }
+        H = boot()
+        notices = {}
+        H.Hekili.Notify = function(_, msg)
+            notices[#notices + 1] = msg
+        end
+    end)
+
+    it("is version 1 and registers Hekili's own bars through the public call", function()
+        assert.are.equal(1, H.Hekili.ButtonProviderAPI)
+        local names = {}
+        for _, name in ipairs(H.ns.Buttons.Providers()) do
+            names[name] = true
+        end
+        for _, name in ipairs({ "Blizzard", "Gamepad", "Bartender4", "Dominos", "ElvUI" }) do
+            assert.is_true(names[name], name)
+        end
+    end)
+
+    it("refuses another API version with one notice and never scans it", function()
+        local p = provider({}, { api = 2 })
+        assert.is_false(H.Hekili:RegisterButtonProvider("Old", p))
+        assert.are.equal(1, #notices)
+        H.ns.Buttons.Rescan()
+        assert.are.equal(0, p.calls)
+    end)
+
+    it("refuses a name another provider holds, and accepts the same provider twice", function()
+        local p = provider({})
+        assert.is_true(H.Hekili:RegisterButtonProvider("Mine", p))
+        assert.is_true(H.Hekili:RegisterButtonProvider("Mine", p))
+        assert.is_false(H.Hekili:RegisterButtonProvider("Mine", provider({})))
+        assert.are.equal(1, #notices)
+        assert.is_false(H.Hekili:RegisterButtonProvider("Blizzard", provider({})))
+    end)
+
+    it("raises on a provider without a Scan function", function()
+        assert.has_error(function()
+            H.Hekili:RegisterButtonProvider("NoScan", { api = 1 })
+        end)
+    end)
+
+    it("glows a provider's button and stores its raw key on page 0, which GetBindingForAction answers first", function()
+        local b = {}
+        world.actions[1] = { "spell", id(H, "mortal_strike") }
+        world.keys.ACTIONBUTTON1 = "1" -- Blizzard's page 1
+        H.Hekili:RegisterButtonProvider("Mine", provider({ { b, "spell", id(H, "mortal_strike"), "SHIFT-1" } }))
+        H.ns.Buttons.Rescan()
+        assert.are.same({ b }, glowList(H, "mortal_strike"))
+        local info = H.Hekili.KeybindInfo.mortal_strike
+        assert.are.equal("S1", info.upper[0])
+        assert.are.equal("1", info.upper[1])
+        local conf = H.Hekili.DB.profile.displays.Primary
+        assert.are.same({ "S1", 0 }, { H.Hekili:GetBindingForAction("mortal_strike", conf, 1) })
+    end)
+
+    it("resolves action slots, items and macros through the shared lookup, and ignores other kinds", function()
+        local a, i, m, x, y = {}, {}, {}, {}, {}
+        world.actions[9] = { "spell", id(H, "slam") }
+        H.ns.Facade.GetMacroSpell = function(name)
+            return name == "MyMacro" and id(H, "overpower") or nil
+        end
+        H.Hekili:RegisterButtonProvider(
+            "Mine",
+            provider({
+                { a, "action", 9 },
+                { i, "item", 5512 }, -- a healthstone
+                { m, "macro", "MyMacro" },
+                { x, "mount", 12345 },
+                { y, "action", "nine" }, -- not a slot number
+                { "not a frame", "spell", id(H, "slam") },
+            })
+        )
+        H.ns.Buttons.Rescan()
+        assert.are.same({ a }, glowList(H, "slam"))
+        assert.are.same({ i }, glowList(H, "healthstone"))
+        assert.are.same({ m }, glowList(H, "overpower"))
+    end)
+
+    it(
+        "isolates a raising Scan: its entries so far stay, the others scan, the first error alone is reported",
+        function()
+            local b1, b2 = {}, {}
+            local errors = {}
+            H.env.geterrorhandler = function()
+                return function(err)
+                    errors[#errors + 1] = err
+                end
+            end
+            H.Hekili:RegisterButtonProvider("Bad", {
+                api = 1,
+                priority = 60,
+                Scan = function(add)
+                    add(b1, "spell", id(H, "slam"))
+                    error("boom")
+                end,
+            })
+            H.Hekili:RegisterButtonProvider("Good", provider({ { b2, "spell", id(H, "overpower") } }))
+            H.ns.Buttons.Rescan()
+            H.ns.Buttons.Rescan()
+            assert.are.same({ b1 }, glowList(H, "slam"))
+            assert.are.same({ b2 }, glowList(H, "overpower"))
+            assert.are.equal(1, #errors)
+            assert.is_truthy(tostring(errors[1]):find("boom"))
+        end
+    )
+
+    it("debounces: 96 notifies in a burst run one scan 0.2 s later", function()
+        local p = provider({})
+        H.Hekili:RegisterButtonProvider("Mine", p)
+        H.RunTimers(H.ctl.now + 1)
+        p.calls = 0
+        for _ = 1, 96 do
+            H.Hekili:ButtonsChanged()
+        end
+        assert.are.equal(0, p.calls)
+        H.RunTimers(H.ctl.now + 0.1)
+        assert.are.equal(0, p.calls)
+        H.RunTimers(H.ctl.now + 0.3)
+        assert.are.equal(1, p.calls)
+    end)
+
+    it("skips the providers another one replaces, while it is registered", function()
+        local blizz, mine = { action = 1 }, {}
+        world.actions[1] = { "spell", id(H, "mortal_strike") }
+        world.keys.ACTIONBUTTON1 = "1"
+        H.env.ActionButton1 = blizz
+        H.ns.Buttons.Rescan()
+        assert.are.same({ blizz }, glowList(H, "mortal_strike"))
+        local p = provider({ { mine, "spell", id(H, "mortal_strike"), "SHIFT-1" } }, { replaces = { "Blizzard" } })
+        H.Hekili:RegisterButtonProvider("Swap", p)
+        H.ns.Buttons.Rescan()
+        assert.are.same({ mine }, glowList(H, "mortal_strike"))
+        assert.is_nil(H.Hekili.KeybindInfo.mortal_strike.upper[1]) -- Blizzard's key is not read
+        H.Hekili:UnregisterButtonProvider("Swap")
+        H.ns.Buttons.Rescan()
+        assert.are.same({ blizz }, glowList(H, "mortal_strike"))
+        assert.are.equal("1", H.Hekili.KeybindInfo.mortal_strike.upper[1])
+    end)
+
+    it("lets a slot's key from a higher priority keep a lower one's out; equal priorities both count", function()
+        local ms, sl = id(H, "mortal_strike"), id(H, "slam")
+        world.actions[5], world.actions[6] = { "spell", ms }, { "spell", sl }
+        H.Hekili:RegisterButtonProvider("High", provider({ { nil, "action", 5, "SHIFT-1", 1 } }, { priority = 70 }))
+        H.Hekili:RegisterButtonProvider("Low", provider({ { nil, "action", 5, "CTRL-1", 2 } }, { priority = 20 }))
+        H.Hekili:RegisterButtonProvider("Claim", provider({ { nil, "action", 6, false, 3 } }, { priority = 70 }))
+        H.Hekili:RegisterButtonProvider("Low2", provider({ { nil, "action", 6, "ALT-6", 4 } }, { priority = 20 }))
+        H.Hekili:RegisterButtonProvider("Peer", provider({ { nil, "action", 5, "ALT-1", 3 } }, { priority = 70 }))
+        H.ns.Buttons.Rescan()
+        assert.are.same({ [1] = "S1", [3] = "A1" }, H.Hekili.KeybindInfo.mortal_strike.upper)
+        local slam = H.Hekili.KeybindInfo.slam
+        assert.is_true(slam == nil or next(slam.upper) == nil) -- claimed with no key
+    end)
+
+    it("bumps the glow version only when the map changed, also for the same slots on other frames", function()
+        local B = H.ns.Buttons
+        local b1, b2 = {}, {}
+        local entries = { { b1, "spell", id(H, "slam") } }
+        H.Hekili:RegisterButtonProvider("Mine", provider(entries))
+        B.Rescan()
+        local v = B.version
+        B.Rescan()
+        assert.are.equal(v, B.version)
+        entries[1][1] = b2
+        B.Rescan()
+        assert.are.equal(v + 1, B.version)
+        entries[1] = nil
+        B.Rescan()
+        assert.are.equal(v + 2, B.version)
+        assert.are.same({}, glowList(H, "slam"))
+    end)
+
+    it("allocates nothing in a rescan once the layout has been seen", function()
+        local entries = {}
+        local names = { "mortal_strike", "overpower", "slam" }
+        local keys = { "SHIFT-1", "CTRL-2", "3" }
+        for n = 1, 30 do
+            entries[n] = { {}, "spell", id(H, names[n % 3 + 1]), keys[n % 3 + 1], n % 4 }
+        end
+        H.Hekili:RegisterButtonProvider("Mine", provider(entries))
+        local B = H.ns.Buttons
+        B.Rescan()
+        B.Rescan()
+        collectgarbage("collect")
+        collectgarbage("stop")
+        local before = collectgarbage("count")
+        for _ = 1, 50 do
+            B.Rescan()
+        end
+        local bytes = (collectgarbage("count") - before) * 1024
+        collectgarbage("restart")
+        assert.are.equal(0, bytes)
+    end)
+end)

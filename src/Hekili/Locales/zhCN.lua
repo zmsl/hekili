@@ -942,6 +942,10 @@ L["Action Criteria"] = "动作条件"
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = "显示样式“%s”面向样式 API %s，而此 Hekili Forever 为 %d；未注册。"
 L["Display style '%s' not registered: the name is a core display setting."] = "显示样式“%s”未注册：该名称是核心显示设置。"
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = "按钮提供者“%s”面向按钮 API %s，而此 Hekili Forever 为 %d；未注册。"
+L["Button provider '%s' not registered: another provider has that name."] = "按钮提供者“%s”未注册：已有其他提供者使用该名称。"
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = "经典"
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = "如果你的主图标或队列图标不是正方形，勾选此项可防止图标材质被拉伸变形，改为裁掉部分材质。"

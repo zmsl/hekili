@@ -933,6 +933,10 @@ L["Action Criteria"] = true
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = true
 L["Display style '%s' not registered: the name is a core display setting."] = true
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = true
+L["Button provider '%s' not registered: another provider has that name."] = true
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = true
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = true

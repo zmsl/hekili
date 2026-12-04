@@ -942,6 +942,10 @@ L["Action Criteria"] = "Critères de l’action"
 L["Display style '%s' targets style API %s, this Hekili Forever has %d; not registered."] = "Le style d’affichage '%s' vise l’API de style %s, cet Hekili Forever a la %d ; non enregistré."
 L["Display style '%s' not registered: the name is a core display setting."] = "Style d’affichage '%s' non enregistré : ce nom est un réglage d’affichage de base."
 
+-- Hekili/Integrations/Buttons.lua
+L["Button provider '%s' targets button API %s, this Hekili Forever has %d; not registered."] = "Le fournisseur de boutons '%s' vise l’API de boutons %s, ce Hekili Forever a la %d ; non enregistré."
+L["Button provider '%s' not registered: another provider has that name."] = "Fournisseur de boutons '%s' non enregistré : un autre fournisseur porte ce nom."
+
 -- Hekili/UI/Styles/Classic.lua
 L["Classic"] = "Classique"
 L["If your primary or queued icons are not square, checking this option will prevent the icon textures from being stretched and distorted, trimming some of the texture instead."] = "Si tes icônes principale ou en file ne sont pas carrées, cocher cette option évite que les textures d’icône soient étirées et déformées, en rognant une partie de la texture à la place."

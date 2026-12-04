@@ -277,16 +277,17 @@ describe("Bartender4", function()
         assert.are.same({ [3] = "6" }, info(H).mortal_strike.upper)
     end)
 
-    -- The inherited stance-page loop checks slot i's claim but reads slot i + 1 (slots 73-144): a Bartender4 claim on
-    -- slot 72 hides the Blizzard key of slot 73, and one on 73 does not. CHANGED ON PURPOSE by the move to providers.
-    it("hides the Blizzard key of slot 73 behind a Bartender4 claim on slot 72 (the inherited off-by-one)", function()
+    -- The inherited stance-page loop checked slot i's claim but read slot i + 1 (slots 73-144): a Bartender4 claim on
+    -- slot 72 hid the Blizzard key of slot 73. CHANGED ON PURPOSE by the move to providers (EXT-1): a claim holds its
+    -- own slot only.
+    it("keeps the Blizzard key of slot 73 when Bartender4 claims slot 72 (the inherited off-by-one, fixed)", function()
         local H = boot()
         H.env.Bartender4 = {}
         world.actions[72], world.actions[73] = spell(H, "slam"), spell(H, "mortal_strike")
         world.keys["CLICK BT4Button72:Keybind"] = "SHIFT-9"
         world.keys.ACTIONBUTTON1 = "1" -- slot 73's key (page 7)
         local i = info(H)
-        assert.is_nil(i.mortal_strike and i.mortal_strike.upper[7])
+        assert.are.equal("1", i.mortal_strike.upper[7])
         assert.are.equal("S9", i.slam.upper[6])
     end)
 
@@ -382,10 +383,11 @@ describe("Dominos", function()
     end)
 end)
 
--- Two bar addons at once. Today the keybind chain is exclusive (Bartender4, else Dominos, else ElvUI) while the glow
--- walks every bar addon. CHANGED ON PURPOSE by the move to providers (owner, ext-api-design §7 item 10): both count.
+-- Two bar addons at once. The inherited keybind chain was exclusive (Bartender4, else Dominos, else ElvUI) while the
+-- glow walked every bar addon. CHANGED ON PURPOSE by the move to providers (owner 12-04, ext-api-design §7 item 10):
+-- both count (one priority: neither keeps the other's key out, even on one slot).
 describe("two bar addons loaded at once", function()
-    it("reads Bartender4's keys only, and glows both addons' buttons", function()
+    it("reads both addons' keys, and glows both addons' buttons", function()
         local H = boot()
         H.env.Bartender4, H.env.ElvUI = {}, {}
         world.actions[30], world.actions[5] = spell(H, "mortal_strike"), spell(H, "slam")
@@ -395,7 +397,7 @@ describe("two bar addons loaded at once", function()
         world.keys.ELVUIBAR1BUTTON1 = "CTRL-1"
         local i = info(H)
         assert.are.equal("S5", i.mortal_strike.upper[3])
-        assert.is_true(i.slam == nil or next(i.slam.upper) == nil) -- ElvUI's key is never read
+        assert.are.same({ [1] = "C1" }, i.slam.upper) -- ElvUI's key counts too
         local e = H.env
         e.BT4Button30 = { _state_action = 30 }
         local BG, g, put = glowing(H)

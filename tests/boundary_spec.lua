@@ -153,3 +153,170 @@ describe("core/content boundary", function()
         assert.are.same({}, found)
     end)
 end)
+
+-- The button providers (ext-api-design.md §5.2): Hekili's own bars register through the public button-provider API
+-- exactly as an outside addon would, so every contract feature they need is public. A provider file may reach
+-- Hekili only through these members, and Hekili's namespace only for the game (ns.Facade) and the event facade.
+local BUTTONS = { "src/Hekili/Integrations/Buttons" }
+local BUTTONS_PUBLIC = {
+    RegisterButtonProvider = true,
+    UnregisterButtonProvider = true,
+    ButtonsChanged = true,
+    ButtonProviderAPI = true,
+    IsForever = true,
+}
+local BUTTONS_NS = { Facade = true, RegisterEvent = true }
+local BUTTONS_PRIVATE = { "_G%s*%.%s*Hekili", "_G%s*%[%s*[\"']Hekili", "rawget%s*%(%s*_G%s*,%s*[\"']Hekili" }
+
+-- What in provider source `src` (comments stripped) reaches past the public surface.
+local function providerLeaks(path, src)
+    src = src:gsub("%-%-%[(=*)%[.-%]%1%]", ""):gsub("%-%-[^\n]*", "")
+    local found = {}
+    for name in src:gmatch("Hekili%s*[.:]%s*([%w_]+)") do
+        if not BUTTONS_PUBLIC[name] then
+            found[#found + 1] = path .. ": Hekili." .. name
+        end
+    end
+    for name in src:gmatch("%f[%w_]ns%s*%.%s*([%w_]+)") do
+        if not BUTTONS_NS[name] then
+            found[#found + 1] = path .. ": ns." .. name
+        end
+    end
+    for _, pat in ipairs(BUTTONS_PRIVATE) do
+        if src:find(pat) then
+            found[#found + 1] = path .. ": " .. pat
+        end
+    end
+    return found
+end
+
+-- Bar-addon names live in the providers only. shortcut: what lane EXT-2 has not moved into providers yet is exempt by
+-- file, each with its reason; EXT-2 deletes these lines as it moves them.
+local ADDON_NAMES = { "BT4Button", "ElvUI_", "DominosFrame", "Bartender4", "BarSwap", "ConsolePort" }
+local NAMES_EXEMPT = {
+    ["src/Hekili/Engine/Sim/Events.lua"] = "the ConsolePort keybind reader and its icon sizing (EXT-2 phase 3)",
+    ["src/Hekili/Options/StyleOptions.lua"] = "the ConsolePort keybinding options (EXT-2 phase 3)",
+}
+
+describe("the button providers' boundary", function()
+    it("flags private reads in a provider: ns internals, the engine, Hekili through _G", function()
+        local src = table.concat({
+            "local k = ns.hotkeys",
+            "local r = ns.ResolveAction",
+            "local e = Hekili.Engine",
+            "local h = _G.Hekili",
+            'local g = _G["Hekili"]',
+            "-- ns.hotkeys in a comment is fine",
+            "local ok = ns.Facade.GetBindingKey",
+            "Hekili:RegisterButtonProvider('x', {}); Hekili:ButtonsChanged(); ns.RegisterEvent('E', f)",
+        }, "\n")
+        local found = providerLeaks("x.lua", src)
+        assert.are.same({
+            "x.lua: Hekili.Engine",
+            "x.lua: ns.hotkeys",
+            "x.lua: ns.ResolveAction",
+            "x.lua: _G%s*%.%s*Hekili",
+            "x.lua: _G%s*%[%s*[\"']Hekili",
+        }, found)
+    end)
+
+    it("keeps every provider file on the public API, the game facade and the event facade", function()
+        local found = {}
+        local files = B.coreFiles(BUTTONS, {})
+        assert.is_true(#files >= 5)
+        for _, path in ipairs(files) do
+            for _, hit in ipairs(providerLeaks(path, B.read(path))) do
+                found[#found + 1] = hit
+            end
+        end
+        assert.are.same({}, found)
+    end)
+
+    it("loads each provider against only the public API and a stub facade, and it registers and scans", function()
+        for _, path in ipairs(B.coreFiles(BUTTONS, {})) do
+            local registered = {}
+            local hekili = {
+                ButtonProviderAPI = 1,
+                IsForever = function()
+                    return true
+                end,
+                RegisterButtonProvider = function(_, name, impl)
+                    registered[#registered + 1] = { name = name, impl = impl }
+                    return true
+                end,
+                UnregisterButtonProvider = function() end,
+                ButtonsChanged = function() end,
+            }
+            local facade = {
+                GetBindingKey = function() end,
+                C_AddOns = {
+                    IsAddOnLoaded = function()
+                        return false
+                    end,
+                },
+            }
+            local env = { Hekili = hekili }
+            for _, k in ipairs({
+                "ipairs",
+                "pairs",
+                "type",
+                "select",
+                "rawget",
+                "setmetatable",
+                "math",
+                "string",
+                "table",
+            }) do
+                env[k] = _G[k]
+            end
+            env._G = env
+            local chunk = assert(loadfile(path))
+            setfenv(chunk, env)
+            chunk("Hekili", { Facade = facade, RegisterEvent = function() end })
+            assert.are.equal(1, #registered, path)
+            local p = registered[1].impl
+            assert.are.equal(1, p.api, path)
+            local added = 0
+            p.Scan(function()
+                added = added + 1
+            end)
+            assert.are.equal(0, added, path) -- no bars in the stub world
+        end
+    end)
+
+    it("keeps bar-addon names out of src/Hekili outside the providers", function()
+        assert.is_true(#providerLeaks("y.lua", "local b = rawget(_G, 'BT4Button1')") == 0) -- names are not leaks there
+        local found = {}
+        for _, path in
+            ipairs(
+                B.coreFiles(
+                    { "src/Hekili" },
+                    { "^src/Hekili/Libs/", "^src/Hekili/Locales/", "^src/Hekili/Integrations/Buttons/" }
+                )
+            )
+        do
+            if not NAMES_EXEMPT[path] then
+                for _, t in ipairs(B.tokens(B.read(path))) do
+                    for _, name in ipairs(ADDON_NAMES) do
+                        if t[2]:find(name, 1, true) then
+                            found[#found + 1] = ("%s:%d: %s"):format(path, t[3], t[2])
+                        end
+                    end
+                end
+            end
+        end
+        assert.are.same({}, found)
+    end)
+
+    it("fails on a bar-addon name in core code, and skips comments", function()
+        local hits = 0
+        for _, t in ipairs(B.tokens('-- BT4Button1 in a comment\nlocal b = _G["ElvUI_Bar1Button1"] or ConsolePort')) do
+            for _, name in ipairs(ADDON_NAMES) do
+                if t[2]:find(name, 1, true) then
+                    hits = hits + 1
+                end
+            end
+        end
+        assert.are.equal(2, hits)
+    end)
+end)
