@@ -1160,13 +1160,15 @@ M.FLICKER = {
     -- the rule with no Reverence (kit share 0) the spirit part does not run, so not L1975's spirit branch; suspected:
     -- the mp5 part's floor over its own truth (Resources.lua ema()'s invariant, its header). The kit seeds do not
     -- matter: the old seeds measure the same 200 / 25
+    -- WORLD-2 (L2173; seeds 1-20 local LuaJIT, default / shipped / bands): the world pays its log's 32.52 outside the
+    -- rule (18.12 spirit + 14.40 casting, was 32.52 + 14.40 = 46.92) and the seed the same: heldReady 200 -> 152, loOver
+    -- 25 -> 0 (agreement .975 -> .990, hi under 14.8% -> 15.7%); shipped / bands heldReady 84 -> 75
     ["Retribution"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 200,
-        loOver = 25,
-        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "untraced" },
+        heldReady = 152,
+        cause = { heldReady = "world-2@ef5d0e713" },
     }, -- 0.04 / 0.04 / 0.04, 0 (oracle 0.04 / 0.00 / 0.11)
     -- 0.5 -> 0.8 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.54 / 0.71 / 0.49, was 0.45 / 0.03 / 0.68; oracle 0.59 / 1.81 / 1.73):
     -- wowsims's logged regen (Prot 0 casting) runs the world at an empty mana pool; the oracle's flicker rose to 0.59-1.81;
@@ -1250,25 +1252,28 @@ M.FLICKER = {
     -- steady icons): its top pairs exorcism / seal_of_command both ways (81 / 69), wowsims's seal-refresh variable (Seal
     -- of Command at 10 s left while Consecration, Holy Shock and Holy Strike cool a GCD or more) against Exorcism's
     -- line; read from the line's top pairs only
+    -- WORLD-2 (L2173; seeds 1-20 local LuaJIT): the world pays its log's 32.52 outside the rule (12.68 + 19.84 casting,
+    -- was 32.52 + 19.84 = 52.36) and the seed the same: heldReady 47 (floor 88) -> 74, loOver 4 -> 0 (agreement .976 ->
+    -- .994, the oracle's flicker 4.17 -> 0.03, hi under 22.3% -> 22.2%); shipped / bands heldReady 51 -> 68, loOver 5 -> 0
     ["Holy Shock"] = {
-        loOver = 4,
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 88,
-        cause = { heldReady = "untraced", loOver = "untraced" },
+        heldReady = 74,
+        cause = { heldReady = "world-2@ef5d0e713" },
     },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
     -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's shape (lo
     -- 0.06-0.19 over the truth in the five-second rule, no Reverence: suspected the mp5 part's floor, untraced)
+    -- WORLD-2 (L2173; seeds 1-20 local LuaJIT): Retribution's world regen fix (32.52 outside, was 46.92): heldReady 247
+    -- -> 114, loOver 8 -> 0 (agreement .978 -> .995, hi under 21.4% -> 14.6%); shipped / bands heldReady 43 -> 33
     ["Retribution Seal of Fury"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 247,
-        loOver = 8,
-        cause = { heldReady = "rp-pal@ecadc2927 + rp-pal@a446173c2", loOver = "untraced" },
+        heldReady = 114,
+        cause = { heldReady = "world-2@ef5d0e713" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)
@@ -1835,8 +1840,8 @@ M.ARM_FLOORS = {
         ["Marksmanship Turret"] = { heldReady = 219, cause = { heldReady = "untraced" } },
         -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
-        -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen
-        ["Holy Shock"] = { loOver = 5, cause = { loOver = "untraced" } },
+        -- heldReady 51, agreement .967), the same untraced lo-over-truth shape at the world's a4bb regen; WORLD-2 (L2173,
+        -- the world's regen at its log's 32.52 outside, was 52.36): loOver 5 -> 0, heldReady 68, so the row is dropped
         -- then batch 5 (controller ruling, stage 3; seeds 1-20 on 9a8a95e23): flicker 0.30 -> 0.31, heldReady 400 -> 391.
         -- The Rows.lua gate (df3072694, L1810) keeps a cast's own-stamp MISS on the cast, and the frames-merge step
         -- (integ5 tracer C, seed 16 t166.0, the L1783 stale class: 17 -> 18 flips, 0.304/min) now shows in this arm too:
@@ -1923,13 +1928,6 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
-    {
-        "shipped",
-        "Holy Shock",
-        "loOver",
-        why = "re-pin a4bb3482df (RP-PAL): the gated shipped arm read 5; the record-only bands arm's line equals it "
-            .. "(heldReady 51, agreement .967) and asserts no loOver",
-    },
     {
         "shipped",
         "Combat",
