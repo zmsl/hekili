@@ -358,6 +358,10 @@ A resource with more than `ns.APL_POINT_CAP` (8, the library's points per source
 priority's editor warns on its Source tab. `Game/State/Sources/Bands.lua` resolves them at the belief's max and gives
 each power watch its set out of combat, at a new generation or max (never editing the stored lists); a point outside
 1..max is dropped and an unchanged set is not sent again (a new point primes the band again).
+The player's buff stack thresholds the priority reads (`buff.<key>.stack <op> N`, PackBands' second return) cross
+on the same channel and generation as `def.bandStacks` (`{ [aura key] = { edge, ... } }`, by the tracked aura's own key;
+the owner approved the channel's new fields 2026-11-28), and `Bands.lua` watches each one with an edge from 2 up as
+the library's aura kind.
 `spec:RegisterReaction(name, { who = "player"|"target", outcome = "dodge"|"parry"|"block"|"miss"|"deflect"|"evade"|"crit"|"swing"|"land"|"kill", hand = "main"|"off", now = fn })`
 crosses as `def.reactions`: a `now` function the belief runs at a settled outcome's row time
 (`Game/State/Families/Now.lua`; incoming from victim-side `UNIT_COMBAT`, ours from `Game/Events/Rows.lua`'s settled
