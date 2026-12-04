@@ -260,21 +260,23 @@ end
 local REVERENCE = { 0.15, 0.3 }
 
 -- The five-second rule (C3): spirit and mp5 regen per second, the declared starting point the out-of-combat read and
--- the in-combat calibration replace, as wowsims's a4bb3482df logs measure them at 60: Retribution 32.52 spirit + 14.40
--- casting = 46.92 outside (the buffs' mp5 in the casting part; no Reverence in its build since a4bb, was 11.9 + 5.1),
--- Protection 0 while casting and 16.5 outside. Forever's Spirit regen is `6.25 + Spirit/8` a second for every class
--- (wowsims mana.go:75-76), not Classic's formula. Holy Shock known (the Holy Shock build, a Retribution spec on its own
--- gear): its own a4bb3482df log, 5.236 a 0.1 s tick outside, 1.984 casting: 32.52 spirit + 19.84 casting (was 17.59 /
--- 7.54).
+-- the in-combat calibration replace, as wowsims's a4bb3482df logs measure them at 60. The spirit part is the
+-- not-casting rate less the casting one (outside the rule only the not-casting ticks run, each the whole gain):
+-- Retribution 32.52 outside = 18.12 spirit + 14.40 casting (the buffs' mp5 in the casting part; no Reverence in its
+-- build since a4bb), Protection 0 while casting and 16.5 outside. Forever's Spirit regen is `6.25 + Spirit/8` a second
+-- for every class (wowsims mana.go:75-76), not Classic's formula. Holy Shock known (the Holy Shock build, a Retribution
+-- spec on its own gear): its own a4bb3482df log, 3.252 a 0.1 s tick outside, 1.984 casting: 32.52 = 12.68 + 19.84
+-- casting (Reverence 2/2's 30% of the same 18.12 spirit regen in the casting part). Was 32.52 spirit for both (L2173:
+-- 46.92 / 52.36 outside).
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class). The core resolves them
 -- at the build, before its talent walk, so the Holy Shock build is told by the spellbook (knownRank), not talent.*.
 spec:RegisterResource(Enum.PowerType.Mana, nil, nil, {
     fsr = {
         spirit = function()
             if state.spec.retribution and knownRank(HOLY_SHOCK) > 0 then
-                return 32.52
+                return 12.68
             end
-            return state.spec.retribution and 32.52 or 16.5
+            return state.spec.retribution and 18.12 or 16.5
         end,
         mp5 = function()
             if state.spec.retribution and knownRank(HOLY_SHOCK) > 0 then
