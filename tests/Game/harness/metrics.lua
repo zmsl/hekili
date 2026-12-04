@@ -195,10 +195,12 @@ function M.score(m, c, s, W, step, after, keep)
         end
     end
     local HIT = { WOUND = true, BLOCK = true, DODGE = true, PARRY = true, MISS = true, HEAL = true }
+    -- the world's mobs swing at our corpse to the stop; a dead player takes no hits, so the onus counts end at our death
+    local diedAt = W and W.ents[1].diedAt or math.huge
     for i = 1, s.n do -- hits on us (harness design §4.3): credited to the right attacker, and every one staged
         if s.ev[i] == "UNIT_COMBAT" and s.a1[i] == "player" then
             m.hitsFed = m.hitsFed + (HIT[s.a2[i]] and 1 or 0)
-            if s.src[i] == 2 and s.a2[i] ~= "HEAL" then
+            if s.src[i] == 2 and s.a2[i] ~= "HEAL" and s.t[i] <= diedAt then
                 m.onusAll = m.onusAll + 1
                 if c.onus[i] ~= "" then
                     m.onusCredited = m.onusCredited + 1
