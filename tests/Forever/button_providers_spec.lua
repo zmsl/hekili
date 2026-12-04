@@ -34,14 +34,14 @@ local function id(H, name)
     return H.Hekili.Engine.Registry.Abilities()[name].id
 end
 
--- A provider whose Scan replays `entries` ({ button, kind, id, binding, page }), counting its calls.
+-- A provider whose Scan replays `entries` ({ button, kind, id, binding, page, class }), counting its calls.
 local function provider(entries, extra)
     local p = { api = 1, calls = 0 }
     function p.Scan(add)
         p.calls = p.calls + 1
         for i = 1, #entries do
             local e = entries[i]
-            add(e[1], e[2], e[3], e[4], e[5])
+            add(e[1], e[2], e[3], e[4], e[5], e[6])
         end
     end
     for k, v in pairs(extra or {}) do
@@ -77,7 +77,7 @@ describe("the button-provider registry", function()
         for _, name in ipairs(H.ns.Buttons.Providers()) do
             names[name] = true
         end
-        for _, name in ipairs({ "Blizzard", "Gamepad", "Bartender4", "Dominos", "ElvUI" }) do
+        for _, name in ipairs({ "Blizzard", "Gamepad", "Bartender4", "Dominos", "ElvUI", "ConsolePort" }) do
             assert.is_true(names[name], name)
         end
     end)
@@ -255,6 +255,88 @@ describe("the button-provider registry", function()
         local bytes = (collectgarbage("count") - before) * 1024
         collectgarbage("restart")
         assert.are.equal(0, bytes)
+    end)
+end)
+
+describe("a binding's key class (add's optional 6th argument)", function()
+    local H
+
+    before_each(function()
+        world = { actions = {}, keys = {} }
+        H = boot()
+    end)
+
+    it("draws a pad binding's key names as controller pictures, modifiers first, and stores no keyboard text", function()
+        world.actions[5] = { "spell", id(H, "mortal_strike") }
+        H.Hekili:RegisterButtonProvider("Pad", provider({ { nil, "action", 5, "PADLTRIGGER PAD1", 2, "pad" } }))
+        H.ns.Buttons.Rescan()
+        local info = H.Hekili.KeybindInfo.mortal_strike
+        assert.are.equal("LTA", info.pad[2]) -- no KEY_ABBR_* globals here: the readable names
+        assert.is_nil(info.upper[2])
+        H.env.KEY_ABBR_PAD1 = "|A:pad1:14:14|a"
+        H.ns.Buttons.Rescan()
+        assert.are.equal("LT|A:pad1:14:14|a", info.pad[2])
+    end)
+
+    it("stores a console binding as given, sized by the icon, and names its provider", function()
+        local conf = H.Hekili.DB.profile.displays.Primary
+        world.actions[5] = { "spell", id(H, "mortal_strike") }
+        world.keys.ACTIONBUTTON5 = "5"
+        assert.is_nil(H.ns.Buttons.consoleBy)
+        H.Hekili:RegisterButtonProvider("Pads", provider({ { nil, "action", 5, "|TIcons32:16:16:0:0|t", 1, "console" } }))
+        H.ns.Buttons.Rescan()
+        local info = H.Hekili.KeybindInfo.mortal_strike
+        assert.are.equal("|TIcons32:0:0:0:0|t", info.console[1])
+        assert.are.equal("5", info.upper[1]) -- the keyboard key of the same slot stays
+        assert.are.equal("Pads", H.ns.Buttons.consoleBy)
+        -- the zoom (0.6) trims 9 px a side of the 32 px texture
+        assert.are.equal("|TIcons32:0:0:0:0:32:32:9:23:9:23|t", H.Hekili:GetBindingForAction("mortal_strike", conf, 1))
+        conf.classic.keybindings.cPortOverride = false
+        assert.are.equal("5", H.Hekili:GetBindingForAction("mortal_strike", conf, 1))
+        conf.classic.keybindings.cPortOverride = true
+        H.Hekili:UnregisterButtonProvider("Pads")
+        H.ns.Buttons.Rescan()
+        assert.is_nil(H.ns.Buttons.consoleBy)
+        assert.are.equal("5", H.Hekili:GetBindingForAction("mortal_strike", conf, 1))
+    end)
+
+    it("lets pad and console bindings neither claim a slot nor lose it to a claim", function()
+        local ms, sl = id(H, "mortal_strike"), id(H, "slam")
+        world.actions[5], world.actions[6] = { "spell", ms }, { "spell", sl }
+        H.Hekili:RegisterButtonProvider(
+            "High",
+            provider({
+                { nil, "action", 5, "SHIFT-1", 1 },
+                { nil, "action", 6, "PAD2", 1, "pad" },
+                { nil, "action", 6, "|Tc6|t", 1, "console" },
+            }, { priority = 70 })
+        )
+        H.Hekili:RegisterButtonProvider(
+            "Low",
+            provider({
+                { nil, "action", 5, "PAD1", 1, "pad" },
+                { nil, "action", 5, "|Tc5|t", 1, "console" },
+                { nil, "action", 6, "CTRL-6", 1 },
+            }, { priority = 20 })
+        )
+        H.ns.Buttons.Rescan()
+        local info = H.Hekili.KeybindInfo
+        assert.are.equal("S1", info.mortal_strike.upper[1])
+        assert.are.equal("A", info.mortal_strike.pad[1])
+        assert.are.equal("|Tc5|t", info.mortal_strike.console[1])
+        assert.are.equal("C6", info.slam.upper[1])
+        assert.are.equal("B", info.slam.pad[1])
+        assert.are.equal("|Tc6|t", info.slam.console[1])
+    end)
+
+    it("ignores the binding of an unknown class and keeps its glow", function()
+        local b = {}
+        world.actions[5] = { "spell", id(H, "mortal_strike") }
+        H.Hekili:RegisterButtonProvider("Odd", provider({ { b, "action", 5, "SHIFT-1", 1, "voice" } }))
+        H.ns.Buttons.Rescan()
+        assert.are.same({ b }, glowList(H, "mortal_strike"))
+        local info = H.Hekili.KeybindInfo.mortal_strike
+        assert.is_true(info == nil or (next(info.upper) == nil and next(info.pad) == nil and next(info.console) == nil))
     end)
 end)
 

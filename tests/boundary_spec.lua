@@ -190,13 +190,8 @@ local function providerLeaks(path, src)
     return found
 end
 
--- Bar-addon names live in the providers only. shortcut: what lane EXT-2 has not moved into providers yet is exempt by
--- file, each with its reason; EXT-2 deletes these lines as it moves them.
+-- Bar-addon names live in the providers only.
 local ADDON_NAMES = { "BT4Button", "ElvUI_", "DominosFrame", "Bartender4", "BarSwap", "ConsolePort" }
-local NAMES_EXEMPT = {
-    ["src/Hekili/Engine/Sim/Events.lua"] = "the ConsolePort keybind reader and its icon sizing (EXT-2 phase 3)",
-    ["src/Hekili/Options/StyleOptions.lua"] = "the ConsolePort keybinding options (EXT-2 phase 3)",
-}
 
 describe("the button providers' boundary", function()
     it("flags private reads in a provider: ns internals, the engine, Hekili through _G", function()
@@ -223,7 +218,7 @@ describe("the button providers' boundary", function()
     it("keeps every provider file on the public API, the game facade and the event facade", function()
         local found = {}
         local files = B.coreFiles(BUTTONS, {})
-        assert.is_true(#files >= 5)
+        assert.is_true(#files >= 6)
         for _, path in ipairs(files) do
             for _, hit in ipairs(providerLeaks(path, B.read(path))) do
                 found[#found + 1] = hit
@@ -249,6 +244,7 @@ describe("the button providers' boundary", function()
             }
             local facade = {
                 GetBindingKey = function() end,
+                C_GamepadUI = { GetFirstGamepadActionStorageSlotIndex = function() end },
                 C_AddOns = {
                     IsAddOnLoaded = function()
                         return false
@@ -295,12 +291,10 @@ describe("the button providers' boundary", function()
                 )
             )
         do
-            if not NAMES_EXEMPT[path] then
-                for _, t in ipairs(B.tokens(B.read(path))) do
-                    for _, name in ipairs(ADDON_NAMES) do
-                        if t[2]:find(name, 1, true) then
-                            found[#found + 1] = ("%s:%d: %s"):format(path, t[3], t[2])
-                        end
+            for _, t in ipairs(B.tokens(B.read(path))) do
+                for _, name in ipairs(ADDON_NAMES) do
+                    if t[2]:find(name, 1, true) then
+                        found[#found + 1] = ("%s:%d: %s"):format(path, t[3], t[2])
                     end
                 end
             end
