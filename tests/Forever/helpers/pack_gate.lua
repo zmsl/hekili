@@ -798,8 +798,8 @@ M.FLICKER = {
         readyShort = 0,
         heldReady = 263,
         cause = {
-            flicker = "rp-dru@dc388431f + L2125",
-            heldReady = "rp-dru@dc388431f + L2125",
+            flicker = "untraced", -- the field stays untraced (L1504 rule, L1988); its move's causes are above
+            heldReady = "L1992 + rp-dru@dc388431f + L2125",
         },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
