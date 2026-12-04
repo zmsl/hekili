@@ -839,6 +839,18 @@ function SkeletonGen:EmbedSpellData( spellID, token, ability )
 end
 
 
+-- CONTENT_API 18: the core no longer guesses a resource's onTarget, points or rest from its key name (Content.lua)
+local resourceMeta = {
+    ComboPoints = "{ onTarget = true, points = true }",
+    Energy = '{ rest = "max" }',
+    Mana = '{ rest = "max" }',
+}
+
+function SkeletonGen.ResourceLine( k )
+    local meta = resourceMeta[ k ]
+    return "spec:RegisterResource( Enum.PowerType." .. k .. ( meta and ( ", nil, nil, " .. meta ) or "" ) .. " )"
+end
+
 function SkeletonGen:Generate()
     local playerClass = UnitClass( "player" ):gsub( " ", "" )
     local playerSpec = select( 2, GetSpecializationInfo( GetSpecialization() ) ):gsub( " ", "" )
@@ -896,7 +908,7 @@ function SkeletonGen:Generate()
 
     -- Resources
     for k in orderedPairs( self.resources ) do
-        self:Append( "spec:RegisterResource( Enum.PowerType." .. k .. " )" )
+        self:Append( SkeletonGen.ResourceLine( k ) )
     end
     self:Blank()
 
