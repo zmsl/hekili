@@ -880,7 +880,7 @@ end)
 
 describe("the replay's channels and hard casts (central fix 22, gap BC)", function()
     local LOG = table.concat({
-        "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+        "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 15 s target 63",
         "[0.00] [Tester (#1)] Casting {SpellID: 900060} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s)",
         "[0.00] [Tester (#1)] Completed cast {SpellID: 900060}",
         "[0.00] [Target 1] Aura gained: {SpellID: 900060}",
@@ -891,6 +891,10 @@ describe("the replay's channels and hard casts (central fix 22, gap BC)", functi
         "[4.50] [Tester (#1)] Completed cast {SpellID: 900061}",
         "[5.00] [Tester (#1)] Casting {SpellID: 900062} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s)",
         "[5.00] [Tester (#1)] Completed cast {SpellID: 900062}",
+        "[9.00] [Tester (#1)] Casting {SpellID: 900060} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s)",
+        "[9.00] [Tester (#1)] Completed cast {SpellID: 900060}",
+        "[9.00] [Target 1] Aura gained: {SpellID: 900060}",
+        "[14.00] [Target 1] Aura faded: {SpellID: 900060}",
     }, "\n")
     local HC = {
         Hekili = {
@@ -905,9 +909,11 @@ describe("the replay's channels and hard casts (central fix 22, gap BC)", functi
         },
     }
 
-    it("feeds a channel's start and its stop at the aura's fade (else its declared length), a cast's START", function()
+    -- L2142: the client's channel end is its full length (the beam's natural 5 s run at 9.00; UnitChannelInfo in game):
+    -- the clip at 2.50 only stops it early
+    it("feeds a channel's start (full length), its stop at the fade (else its length), a cast's START", function()
         local R = replay.new(LOG, HC)
-        local W = at(R.world(WO, 1), R.pull + 10)
+        local W = at(R.world(WO, 1), R.pull + 15)
         local s = require("Game.harness.observer").observe(W, require("Game.harness.observer").DEFAULTS)
         local function rel(ms)
             return ms and ("%.2f"):format(ms / 1000 - R.pull) or "nil"
@@ -923,7 +929,7 @@ describe("the replay's channels and hard casts (central fix 22, gap BC)", functi
             end
         end
         assert.are.same({
-            "0.00 @channel 0.00 2.50 900060",
+            "0.00 @channel 0.00 5.00 900060",
             "0.00 UNIT_SPELLCAST_CHANNEL_START 900060",
             "0.00 UNIT_SPELLCAST_SUCCEEDED 900060",
             "2.50 @channel nil nil nil",
@@ -938,6 +944,11 @@ describe("the replay's channels and hard casts (central fix 22, gap BC)", functi
             "5.00 UNIT_SPELLCAST_SUCCEEDED 900062",
             "8.00 @channel nil nil nil",
             "8.00 UNIT_SPELLCAST_CHANNEL_STOP 900062",
+            "9.00 @channel 9.00 14.00 900060",
+            "9.00 UNIT_SPELLCAST_CHANNEL_START 900060",
+            "9.00 UNIT_SPELLCAST_SUCCEEDED 900060",
+            "14.00 @channel nil nil nil",
+            "14.00 UNIT_SPELLCAST_CHANNEL_STOP 900060",
         }, out)
     end)
 end)
