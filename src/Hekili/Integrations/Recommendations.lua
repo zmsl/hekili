@@ -11,10 +11,14 @@ local NAMES = { "Interrupts", "Defensives", "Cooldowns", "Primary", "AOE" }
 local MAX = 16 -- listener slots
 local MAX_ACTIVE = 8 -- display listeners: each keeps its display computed while hidden (the player's CPU)
 local refusedNotice = false -- the player hears of a refused display listener once a session
-local IS_NAME = {}
-for i = 1, #NAMES do
-    IS_NAME[NAMES[i]] = true
-end
+-- Each display's name as the options show it (literal keys: tools/locales.py reads only those); a key is one of the five.
+local SHOWN = {
+    Interrupts = L["Interrupts"],
+    Defensives = L["Defensives"],
+    Cooldowns = L["Cooldowns"],
+    Primary = L["Primary"],
+    AOE = L["AOE"],
+}
 
 -- The listeners, `false` past `n` (sized once for 16; inside a callback a register after an unregister may append
 -- past 16 until the compaction). One unregistered mid-call is blanked and the list compacted after the loop, so no
@@ -153,10 +157,7 @@ end)
 ---@return boolean
 function Hekili:RegisterRecommendationListener(fn, display)
     assert(type(fn) == "function", "RegisterRecommendationListener: fn must be a function")
-    assert(
-        display == nil or IS_NAME[display],
-        "RegisterRecommendationListener: display must be one of the five displays"
-    )
+    assert(display == nil or SHOWN[display], "RegisterRecommendationListener: display must be one of the five displays")
     local f = display or false
     local n, live, active, at = listeners.n, 0, 0, nil
     for i = 1, n do
@@ -175,7 +176,7 @@ function Hekili:RegisterRecommendationListener(fn, display)
             refusedNotice = true
             self:Notify(
                 L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."]:format(
-                    L[display], -- the name the options show (all five are locale keys)
+                    SHOWN[display],
                     MAX_ACTIVE
                 )
             )
