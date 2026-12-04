@@ -598,7 +598,8 @@ function M.new(text, H, o)
     end
     -- a channel's end (an ability the kit declares `channeled`): its aura's next fade on either unit before its next
     -- cast (wowsims's channel is a dot whose aura fades at the end or at a clip), else its declared length (`cast`)
-    -- shortcut: a function `channeled` or `cast` reads as none; read the engine's answer if a kit declares one
+    -- shortcut: a function `channeled` or `cast` reads as none (a no-fade, missed channel ends at its declared `cast`, else 0); the engine's
+    -- own `cast` answer was tried and rejected (a missed channel reads 0 length and decisions got worse), so do not upgrade to it
     local chans, natural = {}, {} -- the channels that ran (a fade), and each spell's longest run in the log
     for i, e in ipairs(p.ev) do
         local key = e.kind == "completed" and e.id and keyFor(e)

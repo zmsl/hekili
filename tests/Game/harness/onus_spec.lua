@@ -12,11 +12,11 @@ end
 
 describe("hits on us (harness gates) #slow", function()
     it(
-        "two attackers of 2x different strength, the second joining at 15 s: precision >= 0.94, coverage >= 0.77",
+        "two attackers of 2x different strength, the second joining at 15 s: precision >= 0.94, coverage >= 0.78",
         function()
             local m = metrics.fights({ attackers = 2, joinAt = { [2] = 15 }, mobs = mobs({ 10, 14 }, { 20, 28 }) }, 100)
             local line = metrics.onusLine(m)
-            ab.check(m.onusRight >= 0.94 * m.onusCredited and m.onusCredited >= 0.77 * m.onusAll, "onus", line)
+            ab.check(m.onusRight >= 0.94 * m.onusCredited and m.onusCredited >= 0.78 * m.onusAll, "onus", line)
             assert.are.equal(m.hitsFed, m.hitsStaged)
         end
     )

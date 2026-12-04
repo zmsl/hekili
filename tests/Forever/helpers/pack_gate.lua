@@ -1729,7 +1729,7 @@ M.ARM_FLOORS = {
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Warrior Protection flicker 0.166 + 0.01 (HAR-1b: L1783 + L1791, as
         -- the shipped arm's); Fury 2H's 0.356 traced (HAR-1b: 13 of 18 flips L1783, the rest L1791 or oracle-identical).
         -- The one rule's rows (the arm worse than the default's new floor): Combat held 170 (L1797 / L1784, HAR-1b),
-        -- Guardian held 283 (L2125 re-timed) and loOver 5 (untraced), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
+        -- Guardian held 283 (L2125 re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         ["Warrior Protection"] = {
             flicker = 0.18,
             heldReady = 319,
@@ -1871,7 +1871,7 @@ M.ARM_FLOORS = {
         -- m1), the rest above the default 0.11 untraced (L1823)
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Combat held 168 traced (L1797 / L1784, HAR-1b); Marksmanship
         -- Turret's row dropped (199 in every arm, L1799, HAR-1b). The one rule's rows: Guardian held 285 (L2125
-        -- re-timed) and loOver 5 (untraced), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
+        -- re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
         ["Guardian"] = { loOver = 5, heldReady = 285, cause = { loOver = "untraced", heldReady = "L1814 + L2125" } },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
@@ -1895,11 +1895,11 @@ M.ARM_FLOORS = {
         -- flicker 0.20 -> 0.13 (8 flips, each a stale band read or a fact-less change), heldReady 422 -> 304 (under the
         -- default floor 318: no row)
         -- then re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, bands the same): the new pack (8bf7f4609, the talents
-        -- unchanged): flicker 0.13 -> 0.17 + 0.01, heldReady 304 -> 319 (default floor 295); the flips not traced by name
+        -- unchanged): flicker 0.13 -> 0.17 + 0.01, heldReady 304 -> 319 (default floor 295); the flips then not traced by name, since traced by HAR-1b (L1783 + L1791, as the bands row below)
         ["Warrior Protection"] = {
             flicker = 0.18,
             heldReady = 319,
-            cause = { flicker = "L2019 + rp-war@8bf7f4609", heldReady = "rp-war@8bf7f4609" },
+            cause = { flicker = "L1783 + L1791", heldReady = "rp-war@8bf7f4609" },
         },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
