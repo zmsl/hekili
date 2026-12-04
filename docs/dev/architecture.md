@@ -134,12 +134,19 @@ through `ns.Output.Subscribe`, the same call in their own slots: 8 per display, 
 so an outside caller of the port never takes the slot one of them needs. This is the one `ns.Output` call outside
 `Engine/`.
 
-**`Hekili:RegisterRecommendationListener(fn)`** / **`Hekili:UnregisterRecommendationListener(fn)`**
-(`Integrations/Recommendations.lua`): other addons' hook on each update. After every publish of the five displays (not
-`status`) the bridge calls `fn(display, payload)` inside pcall, in registration order, with the same `payload` as the
-WeakAuras event. 16 slots of its own (never an engine slot); a listener's first error goes to `geterrorhandler()`, later
-ones are dropped, and it stays registered. Allocation-free per publish
-(`tests/Forever/recommendation_listener_spec.lua`).
+**`Hekili:RegisterRecommendationListener(fn, display)`** / **`Hekili:UnregisterRecommendationListener(fn)`**
+(`Integrations/Recommendations.lua`): other addons' hook on each update, and the public outbound Hekili's own consumers
+use too (the action bar glow follows its display through it). After every publish of the five displays (not `status`)
+the bridge calls `fn(display, payload)` inside pcall, in registration order, with the same `payload` as the WeakAuras
+event. 16 slots of its own (never an engine slot); a listener's first error goes to `geterrorhandler()`, later ones are
+dropped, and it stays registered. With `display` (one of the five) the listener hears only that display and the bridge's
+subscription to it turns active, so the display is computed while hidden; at most 4 such listeners (the player's CPU).
+The payload is copied only for a display that has a listener (or for every display once WeakAuras is loaded).
+Allocation-free per publish (`tests/Forever/recommendation_listener_spec.lua`).
+
+**`Engine.Subscribe` is internal.** It stays callable (4 outside slots per display, above) but is not promoted to other
+addons: `Output.Publish` calls subscribers without pcall, so an outside subscriber's error would skip the later ones
+(the displays) for that publish. The documented outbound is the recommendation listener.
 
 **`Engine.Registry`**: read-only views of what content registered, each the engine's live table, never a copy:
 `Specs()`, `Abilities()`, `AbilityList()`, `ItemList()`, `Auras()`, `AuraList()`, `Potions()`, `PotionList()`, `Gear()`,
@@ -996,6 +1003,31 @@ display whose profile already names the style binds it.
 | `Perimeter(d)` | config mode | left, right, top, bottom frames for the mover backdrop, or nil |
 | `UpdateKeybindings(d)` | keybinding changes | |
 | `Options(id, conf)` | building the options | the style's tabs, new tables each call; they land in one group keyed by `name`, so their options resolve to `displays[id].<name>.<option>` (keys flat and unique within the style) |
+
+**Button providers** (`Integrations/Buttons.lua`, wiki Integration-Button-Providers). The inbound twin of the style door:
+`Hekili:RegisterButtonProvider(name, impl)` (`impl.api` = `Hekili.ButtonProviderAPI`, now 1; `impl.Scan(add)`; optional
+`priority`, default 50, and `replaces`, provider names skipped while it is registered), `Hekili:UnregisterButtonProvider`,
+`Hekili:ButtonsChanged()` (a flag; one scan 0.2 s later). The registry listens to PLAYER_ENTERING_WORLD, SPELLS_CHANGED and
+spec/trait changes; bar and binding events belong to the providers. One scan calls each provider's `Scan` under pcall
+(first error to `geterrorhandler()`, partial entries kept) with one shared `add(button, kind, id, binding, page)`:
+`kind, id` resolve through `ns.ResolveAction` (macro index or name: its spell, else its item) to an ability key, so
+the glow map (`Buttons.map[key] = { n, button... }`, `Buttons.version` bumps only when a list really changed) and
+the keybind table (`ns.hotkeys`, through `StoreKeybindInfo`) come from one walk. `binding` is the raw key (nil: glow
+only; false: claim the slot with no key); an `action` entry with a binding claims its slot, and a strictly lower
+priority's key for it is dropped (equal priorities both count). `page` nil = 0, "on screen now", which
+`GetBindingForAction` checks first (after the per-ability override and the gamepad pick). The keybind half runs only
+with a valid spec, and ends in `ns.FinishKeybindings` (Engine/Sim/Events.lua: the gamepad bars' and ConsolePort's keys,
+still read there, the `bind` aliases, pet-based target detection). `ns.ReadKeybindings` and `BarGlow.Rescan` run the
+scan synchronously. Zero allocation per rescan once the layout has been seen (`tests/Forever/button_providers_spec.lua`).
+
+**Dogfood rule.** Hekili's own bars are providers registered through the public call, each in its own file
+(`Integrations/Buttons/{Blizzard,Gamepad,Bartender4,Dominos,ElvUI}.lua`), written as an outside addon would: only the
+public members (`RegisterButtonProvider`, `UnregisterButtonProvider`, `ButtonsChanged`, `ButtonProviderAPI`,
+`IsForever`), `ns.Facade` for the game and `ns.RegisterEvent` for events. `tests/boundary_spec.lua` enforces it (with
+fixtures), loads each file against a stub `Hekili`, and keeps bar-addon names (`BT4Button`, `ElvUI_`, `DominosFrame`,
+`Bartender4`, `BarSwap`, `ConsolePort`) out of `src/Hekili` outside `Integrations/Buttons/` (exempt by file until their
+readers move: Events.lua's ConsolePort reader, StyleOptions' ConsolePort options). A built-in that needs more than the
+public contract forces a public addition. Hekili's own outbound consumers likewise use the public listener.
 
 **Timeline zones.** On each publish the press record is record 1. With `focusEnabled` (default on), a record is
 flagged when `focus` is a tier (N >= 1), and the focus record is, among the flagged records due within `focusHorizon`

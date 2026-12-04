@@ -15,6 +15,10 @@ The **integration reference** lists every function and event of Hekili Forever's
 | `Hekili:RegisterRecommendationListener` | Function | `src/Hekili/Integrations/Recommendations.lua` |
 | `Hekili:UnregisterRecommendationListener` | Function | `src/Hekili/Integrations/Recommendations.lua` |
 | `HEKILI_RECOMMENDATION_UPDATE` | WeakAuras event | `src/Hekili/Integrations/Recommendations.lua` |
+| `Hekili:RegisterButtonProvider` | Function | `src/Hekili/Integrations/Buttons.lua` |
+| `Hekili:UnregisterButtonProvider` | Function | `src/Hekili/Integrations/Buttons.lua` |
+| `Hekili:ButtonsChanged` | Function | `src/Hekili/Integrations/Buttons.lua` |
+| `Hekili.ButtonProviderAPI` | Number | `src/Hekili/Integrations/Buttons.lua` |
 | `Hekili:GetToggleState` | Function | `src/Hekili/Options/Options.lua` |
 | `HEKILI_TOGGLE` | WeakAuras event | `src/Hekili/Options/Options.lua` |
 | `Hekili.IsForever` | Function | `src/Hekili/Hekili.lua` |
@@ -24,6 +28,10 @@ The **integration reference** lists every function and event of Hekili Forever's
 ## Display styles
 
 `Hekili:RegisterDisplayStyle(name, impl)` registers a display style: the code that draws one display's recommendations. It returns `true` when the style is registered and `false` when it is refused. `Hekili.DisplayStyleAPI` is the interface version, 1 in this release. [Contributing display styles and integrations](Contributing-Display-Styles-And-Integrations#registerdisplaystyle) describes every member of `impl`, the button contract and the fields of a recommendation record.
+
+## Button providers
+
+`Hekili:RegisterButtonProvider(name, impl)` registers the action buttons an addon draws, so the action bar glow lights them and the keybind Hekili Forever shows is the key that presses them. `Hekili:UnregisterButtonProvider(name)` removes one, `Hekili:ButtonsChanged()` asks for a new scan and `Hekili.ButtonProviderAPI` is the interface version, 1 in this release. [Button providers](Integration-Button-Providers) has the example, every argument and the precedence rules.
 
 ## RegisterSnapshotListener
 
@@ -69,14 +77,15 @@ Hekili:UnregisterSnapshotListener(AddMyState)
 
 ## RegisterRecommendationListener
 
-`Hekili:RegisterRecommendationListener(fn)` adds `fn` to the functions called after every update of the `Primary`, `AOE`, `Cooldowns`, `Defensives` and `Interrupts` displays. It is the way for an addon that is not a WeakAura to follow the recommendations, without drawing a display.
+`Hekili:RegisterRecommendationListener(fn, display)` adds `fn` to the functions called after every update of the `Primary`, `AOE`, `Cooldowns`, `Defensives` and `Interrupts` displays. It is the way for an addon that is not a WeakAura to follow the recommendations, without drawing a display.
 
 | Part | Value |
 |---|---|
 | `fn` | A function. Anything else raises an error. |
-| Returns | `true` when `fn` is registered, also when it already was; `false` when 16 listeners are already registered |
-| Registering the same `fn` again | Has no effect |
-| Called | After every update of each of the five displays, in the order the listeners were registered |
+| `display` | Optional: one of the five display names. `fn` then hears only that display, and Hekili Forever keeps working it out while the player hides it. Any other value raises an error. |
+| Returns | `true` when `fn` is registered, also when it already was; `false` when 16 listeners are already registered, or when `display` is given and 4 listeners with a display are already registered (the action bar glow, while it is on, is one of them) |
+| Registering the same `fn` again | Has no effect with the same `display`; with another `display` (or none), `fn` follows that one from then on |
+| Called | After every update of each of the five displays (or of `display`), in the order the listeners were registered |
 
 The listener is called as `fn(display, payload)`:
 
@@ -85,7 +94,8 @@ The listener is called as `fn(display, payload)`:
 | `display` | The display's name, such as `Primary` |
 | `payload` | The display's recommendations: the same table as the payload of [`HEKILI_RECOMMENDATION_UPDATE`](#payload) |
 
-- A display is updated only while it is worked out: while it is shown, or while the action bar glow follows it. In combat that is several times a second. A hidden display sends nothing, so check `display` and expect long gaps.
+- A display is updated only while it is worked out: while it is shown, or while a listener registered for that display (such as the action bar glow) follows it. In combat that is several times a second. A hidden display sends nothing, so check `display` and expect long gaps.
+- A listener registered with `display` costs the player's computer the work of that display while it is hidden. Register for the one display you need, and unregister when your addon stops using it.
 - When the display has no recommendation, the listener is still called, with every entry of the payload empty.
 - The listener runs inside `pcall`. Its first error is passed to the game's error handler, so it shows like any other Lua error; its later errors are not shown. The listener stays registered and the other listeners and Hekili Forever's displays keep running.
 - The listener runs inside Hekili Forever's update. Keep it short: copy the values it needs and do the work elsewhere.

@@ -14,7 +14,8 @@ The recommendations come from Hekili Forever's own simulation of the next few se
 |---|---|---|
 | `Hekili:RegisterDisplayStyle(name, impl)` and `Hekili.DisplayStyleAPI` | Function, number | An addon that draws a display's recommendations in its own way |
 | The recommendation record | Table fields | Every reader of the recommendations |
-| `Hekili:RegisterRecommendationListener(fn)` and `Hekili:UnregisterRecommendationListener(fn)` | Functions | An addon that follows each update of the recommendations |
+| `Hekili:RegisterRecommendationListener(fn, display)` and `Hekili:UnregisterRecommendationListener(fn)` | Functions | An addon that follows each update of the recommendations, of every display or of one |
+| `Hekili:RegisterButtonProvider(name, impl)`, `Hekili:UnregisterButtonProvider(name)`, `Hekili:ButtonsChanged()` and `Hekili.ButtonProviderAPI` | Functions, number | An action bar addon whose buttons the action bar glow should light and whose keys Hekili Forever should show ([Button providers](Integration-Button-Providers)) |
 | `HEKILI_RECOMMENDATION_UPDATE` | WeakAuras event | A WeakAura that shows or reacts to recommendations |
 | `Hekili:GetToggleState(name)` and `HEKILI_TOGGLE` | Function, WeakAuras event | Reading the toggles and the display mode, and reacting when they change |
 | `Hekili.IsForever()` and `Hekili.Version` | Function, string | Telling Hekili Forever from retail Hekili, and which release is loaded ([Detecting Hekili Forever](#detecting-hekili-forever)) |
@@ -48,6 +49,7 @@ end
 |---|---|
 | `Hekili.IsForever()` | Always `true` in Hekili Forever. Retail Hekili has no such function, so the test above is false there. |
 | `Hekili.Version` | The version as a string: the release's tag, such as `v0.9.0`, or `Dev-` followed by the game build and a date for a copy run straight from the source. It does not tell Hekili Forever from retail Hekili. |
+| `Hekili.ButtonProviderAPI` | The version of the button provider interface, 1 in this release. `Hekili:RegisterButtonProvider` refuses a provider written for another version. |
 | `Hekili.DisplayStyleAPI` | The version of the display style interface and the recommendation record, 1 in this release. Comparing it with the version an addon was written for tells the addon that both are the ones it expects. `Hekili:RegisterDisplayStyle` itself refuses a style written for another version. |
 
 ## Load order
@@ -57,10 +59,11 @@ end
 | `Hekili:RegisterDisplayStyle` | Any time after Hekili Forever's files have loaded, including from the dependent addon's own files. A style registered after the displays exist is bound on the next rebuild, and its settings are added to every display. |
 | `Hekili:RegisterSnapshotListener` | Any time after Hekili Forever's files have loaded |
 | `Hekili:RegisterRecommendationListener` | Any time after Hekili Forever's files have loaded. The listener is called from the next update on. |
+| `Hekili:RegisterButtonProvider` | Any time after Hekili Forever's files have loaded, including from the dependent addon's own files. Its buttons are scanned 0.2 seconds later, or as the player enters the world. |
 | `Hekili:GetToggleState` | After Hekili Forever's saved settings have loaded; from `PLAYER_LOGIN` on it is always safe |
 | `HEKILI_RECOMMENDATION_UPDATE` | Sent only when WeakAuras is loaded as the player enters the world |
 
-The recommendations are worked out only for a display that is shown, or followed by the action bar glow. A display that is hidden publishes nothing new, so neither a style, a listener nor the WeakAuras event sees an update for it.
+The recommendations are worked out only for a display that is shown, or followed by a recommendation listener registered for that display (the action bar glow is one). A display that is hidden publishes nothing new, so neither a style, a listener nor the WeakAuras event sees an update for it.
 
 ## Hidden values
 
