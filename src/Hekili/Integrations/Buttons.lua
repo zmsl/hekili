@@ -1,7 +1,7 @@
 local _, ns = ...
 -- Integrations/Buttons.lua: the public button-provider registry (ext-api-design.md §4 B.1). Any addon that draws
 -- action buttons registers a provider: Hekili:RegisterButtonProvider( name, { api = 1, Scan = function( add ) ... end } ).
--- One debounced scan calls every provider's Scan under pcall with one shared `add( button, kind, id, binding, page )`
+-- One debounced scan calls each provider's Scan under pcall with one `add( button, kind, id, binding, page, class )`
 -- and builds both halves Hekili needs from it: the action bar glow's map (ability key -> buttons, UI/BarGlow.lua) and
 -- the keybind table (ns.hotkeys, read by Hekili:GetBindingForAction). Hekili's own bars (Integrations/Buttons/*.lua)
 -- register through the same call: no addon name lives here. Nothing runs on the recommendation path.
