@@ -56,7 +56,7 @@ end
 
 | Part | Value |
 |---|---|
-| `name` | A string that names the provider. Another provider can name it in `replaces`. Players see it: while the provider gives `"console"` keys, the display's Gamepad tab names its options after it (**Use *name* Buttons**). |
+| `name` | A string that names the provider. Another provider can name it in `replaces`. Players see it: while the provider gives `"console"` keys, the display's Gamepad tab names its options after it (**Use *name* Buttons**). Hekili Forever's own providers always hold `Blizzard`, `Gamepad`, `Bartender4`, `Dominos`, `ElvUI` and `ConsolePort`, loaded or not: an addon with one of those names registers under another, such as `Bartender4 Buttons`, with `replaces = { "Bartender4" }`. |
 | `impl.api` | Must be `Hekili.ButtonProviderAPI`. |
 | `impl.Scan` | `function(add)`, called on every scan; it calls `add` once for each button or key it owns. |
 | `impl.priority` | Optional number, 50 by default. A higher priority is scanned first. Blizzard's bars, the gamepad bars and ConsolePort are 0, Bartender4, Dominos and ElvUI 50. |
@@ -92,7 +92,7 @@ One entry need not give both a button and a key. Hekili Forever's own Blizzard p
 
 ### Load order and errors
 
-- With `## OptionalDeps: Hekili` (or `## Dependencies: Hekili`), the call exists when the addon's own files run. The first scan runs as the player enters the world; a provider registered later is scanned 0.2 seconds after it registers.
+- With `## OptionalDeps: Hekili` (or `## Dependencies: Hekili`), the call exists when the addon's own files run. `Scan` can run any time after the provider registers: at login, before the player enters the world, for a provider registered from its files; 0.2 seconds after a registration; on the events above; and at once when an item Hekili Forever tracks finishes loading. A button that does not exist yet is left out: `Scan` must not raise on it, since only its first error is shown.
 - `Scan` runs inside `pcall`. Its first error is passed to the game's error handler; later ones are not shown. The entries it added before the error still count, and the other providers are scanned.
 - A provider registered from inside a `Scan` is first scanned in the next scan. A provider removed from inside a `Scan` is gone when that scan ends, and is not scanned in it if its turn has not come yet.
 
@@ -101,7 +101,7 @@ One entry need not give both a button and a key. Hekili Forever's own Blizzard p
 - **Raw keys.** Pass the key itself (`SHIFT-1`), not text you formatted for your own button: Hekili Forever formats it to match its own settings, such as lower case. A gamepad key is passed as its names too (`"pad"`), never as a picture: the picture follows the player's controller style.
 - **Hidden buttons.** A button of a layout that is not shown should not be added, or it glows while it is hidden and its key is offered for an ability the player cannot press there.
 - **Which bars you cover.** `replaces = { "Blizzard" }` drops all eight of Blizzard's keyboard bars. The gamepad bars are a separate provider, `Gamepad`, which stays, and so is `ConsolePort`.
-- **Taint.** `Scan` runs from Hekili Forever's timer, never from a secure path, and only needs to read your buttons' fields. The glow is drawn by LibCustomGlow under Hekili Forever's own keys, in combat too.
+- **Taint.** `Scan` runs from Hekili Forever's own code (its timer, its login and its event handlers), never from a secure path, and only needs to read your buttons' fields. The glow is drawn by LibCustomGlow under Hekili Forever's own keys, in combat too.
 - **Retail Hekili** uses the same `Hekili` global without this call: test `Hekili.IsForever` and `Hekili.RegisterButtonProvider` before use, as the example does.
 
 ## See also

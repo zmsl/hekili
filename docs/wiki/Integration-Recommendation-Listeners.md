@@ -49,7 +49,7 @@ local function OnPrimary(display, payload)
 end
 
 if not Hekili:RegisterRecommendationListener(OnPrimary, "Primary") then
-    -- 8 listeners with a display are registered already: follow every display, which the player must show
+    -- 8 listeners with a display are registered already: follow every display that is worked out (shown, or followed by a display listener)
     Hekili:RegisterRecommendationListener(OnPrimary)
 end
 ```
@@ -131,7 +131,7 @@ The numbers are worked out by Hekili Forever's simulation, so they are plain Lua
 
 ## Gotchas
 
-- **Hidden displays.** Without `display`, a listener hears only the displays the player shows. With `display`, the display is worked out while it is hidden too.
+- **Hidden displays.** Without `display`, a listener hears only the displays that are worked out: the ones the player shows, and a hidden one that a listener registered for it (such as the action bar glow) follows. With `display`, the display is worked out while it is hidden too.
 - **The cost.** A listener registered with `display` costs the player's computer the work of that display while it is hidden. Register for the one display you need, and unregister when your addon stops using it.
 - **The limit of 8.** Only 8 listeners with a display can be registered, and the action bar glow takes one while it is on. Check the return value, as the glow example does.
 - **Keep it short.** The listener runs inside Hekili Forever's update: copy the values it needs and do the work elsewhere.

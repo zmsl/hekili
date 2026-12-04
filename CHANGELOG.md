@@ -68,7 +68,7 @@
 
 ### Fixed
 - With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
-- A Bartender4 binding on action slot 72 no longer hides the keybind of the first button of your first stance or form bar.
+- Action slot 72 used by Bartender4, Dominos or ElvUI no longer hides the keybind of the first button of your first stance or form bar.
 - The ConsolePort options on a display's Gamepad tab show only while ConsolePort gives Hekili its buttons; without ConsolePort they no longer sit there greyed out. With ConsolePort loaded but none of your actions bound through it, the icons show your keyboard keys instead of nothing.
 - A macro on an action bar now shows its keybind on Hekili's icons for the spell (or item) it casts, as the action bar glow already lit it; before, some macros showed no key.
 - Dual-wielding Warriors, mostly when the LibHiddenValues library is off or has no answer: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
