@@ -4,17 +4,17 @@
       "name": "LibHiddenValues",
       "repository": "https://github.com/zmsl/LibHiddenValues",
       "path": "src/LibHiddenValues",
-      "tag": "v0.12.0",
-      "sha": "230bfa9a8a477b569239b48ce166f6e6795ebc4c",
-      "digest": "sha256:9f4ade127f6f0a1c084e886d8065a46d0ec400c4ad15c21dd7e311dc521916b9"
+      "tag": "v1.0.0",
+      "sha": "7e2fa4774e13d2bfeb4cbb1a7cb805fd5edb3e26",
+      "digest": "sha256:05ecbe38ecf94ddc898a259dafe29e30eb9b3ec03dfe0ffc360d9da43f314f78"
     },
     {
       "name": "LibTimeToDie",
       "repository": "https://github.com/zmsl/LibTimeToDie",
       "path": "src/LibTimeToDie",
-      "tag": "v0.5.0",
-      "sha": "62285d06ee23196a48029790dec8d2875ece8761",
-      "digest": "sha256:d3958547eee4d0a567a32a2f0f875b950513b0c936c6c59f4a73de9feb9a3e85"
+      "tag": "v1.0.0",
+      "sha": "bbf54669bb564f97004ed61609b97b55a053a556",
+      "digest": "sha256:f26c0ebc16536bde2fb503984be24498424a58bc430b4e084def239013baed84"
     }
   ]
 }
