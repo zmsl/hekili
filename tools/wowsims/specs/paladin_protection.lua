@@ -115,7 +115,7 @@ return {
     guard = { stoneform = "!buff.divine_shield.up" },
     -- player-facing lines of the in-game description (L1839 (a): as Protection Warrior's and Guardian's)
     notes = {
-        "Divine Shield, Lay on Hands, Stoneform and Healthstone wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
+        "Divine Shield, Divine Protection, Lay on Hands, Stoneform, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
     },
     settings = {
         divine_shield_health = { default = 20, desc = "player health threshold, percent" },

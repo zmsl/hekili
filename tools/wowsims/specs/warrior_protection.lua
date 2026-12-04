@@ -77,7 +77,7 @@ return {
     -- player-facing lines of the in-game description (the user's audit rulings, 2026-10-21)
     notes = {
         "Cooldowns toggle hides: Retaliation, Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).",
-        "Last Stand, Shield Wall, Stoneform, Shatter Curse and Healthstone wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
+        "Last Stand, Shield Wall, Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
         "Demoralizing Shout is off unless you turn on Maintain Demoralizing Shout. To keep it (when on) and Thunder Clap for bosses, tick Boss Encounter Only on those abilities, or put them under the Custom 1 toggle.",
         "Rend is used on every target, boss or not.",
     },

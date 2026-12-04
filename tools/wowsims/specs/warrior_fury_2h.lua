@@ -34,7 +34,7 @@ return {
     -- player-facing lines of the in-game description (the user's audit rulings, 2026-10-21)
     notes = {
         "Cooldowns toggle hides: Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).",
-        "Stoneform, Shatter Curse and Healthstone wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
+        "Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.",
         "Rend is used on every target, boss or not.",
     },
     executePhase = "execute_phase",

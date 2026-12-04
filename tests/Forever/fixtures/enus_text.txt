@@ -20132,7 +20132,7 @@ options.packs.arcane.core.ice_barrier_defensive_health	desc	Recommend Spell 1142
 options.packs.arcane.core.ice_barrier_defensive_health	name	Spell 11426 Threshold
 options.packs.arcane.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.arcane.core.ice_block_health	name	Spell 11958 Threshold
-options.packs.arcane.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.arcane.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat. Only while you have 40% mana or more. Spell 1463 absorbs physical damage only.
 options.packs.arcane.core.mana_shield_health	name	Spell 1463 Threshold
 options.packs.arcane.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.arcane.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -25432,7 +25432,7 @@ options.packs.fire.core.ice_barrier_defensive_health	desc	Recommend Spell 11426 
 options.packs.fire.core.ice_barrier_defensive_health	name	Spell 11426 Threshold
 options.packs.fire.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.fire.core.ice_block_health	name	Spell 11958 Threshold
-options.packs.fire.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.fire.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat. Only while you have 40% mana or more. Spell 1463 absorbs physical damage only.
 options.packs.fire.core.mana_shield_health	name	Spell 1463 Threshold
 options.packs.fire.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.fire.core.package	desc	The addon will use the selected package when making its priority recommendations.
@@ -25818,7 +25818,7 @@ options.packs.frost.core.ice_barrier_defensive_health	desc	Recommend Spell 11426
 options.packs.frost.core.ice_barrier_defensive_health	name	Spell 11426 Threshold
 options.packs.frost.core.ice_block_health	desc	Recommend Spell 11958 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.frost.core.ice_block_health	name	Spell 11958 Threshold
-options.packs.frost.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
+options.packs.frost.core.mana_shield_health	desc	Recommend Spell 1463 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat. Only while you have 40% mana or more. Spell 1463 absorbs physical damage only.
 options.packs.frost.core.mana_shield_health	name	Spell 1463 Threshold
 options.packs.frost.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.frost.core.package	desc	The addon will use the selected package when making its priority recommendations.

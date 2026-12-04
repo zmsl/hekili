@@ -1434,7 +1434,14 @@ end)
 spec:RegisterSetting("ice_block_health", 15, spec:HealthOption("ice_block"))
 -- DEFX: Ice Barrier (its defensive key, 60%) and Mana Shield (35%, physical damage only, shown with 40% mana or more)
 spec:RegisterSetting("ice_barrier_defensive_health", 60, spec:HealthOption("ice_barrier_defensive"))
-spec:RegisterSetting("mana_shield_health", 35, spec:HealthOption("mana_shield"))
+local manaShield = spec:HealthOption("mana_shield")
+local manaShieldDesc = manaShield.desc
+manaShield.desc = function() -- the pack lines' mana floor and what the shield absorbs (L2170)
+    return manaShieldDesc()
+        .. " "
+        .. L["Only while you have 40% mana or more. {spell:1463} absorbs physical damage only."]
+end
+spec:RegisterSetting("mana_shield_health", 35, manaShield)
 -- (X4) Shatter Curse's threshold: every pack's low-health line (translator rule 13, Protection Warrior's 50%), every
 -- spec, shown to an Orc alone (L1839 (b), the race its `known` reads)
 local shatter = spec:HealthOption("shatter_curse")
