@@ -33,7 +33,7 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 
 ### Comparisons that wait
 
-When a comparison asks a resource to reach a value, as in `energy.lo>=60` or `60<=energy.lo`, Hekili Forever does not only test it now. It works out how long the resource takes to get there and shows the ability that far ahead in the queue, with its wait. This applies to `<resource>`, `.lo`, `.pct` and `.pct_lo`. A comparison in the other direction, such as `energy.lo<=57`, is tested at each step only.
+When a comparison asks a resource to reach a value, as in `energy.lo>=60` or `60<=energy.lo`, Hekili Forever does not only test it now. It works out how long the resource takes to get there and shows the ability that far ahead in the queue, with its wait. This applies to `<resource>`, `.lo`, `.hi`, `.pct`, `.pct_lo` and `.pct_hi`. A comparison in the other direction, such as `energy.hi<=57`, is tested at each step only.
 
 ## Time to die
 

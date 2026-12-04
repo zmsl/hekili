@@ -143,9 +143,11 @@ local methods = {
             times = {},
             values = {},
             -- the believed band's streams beside the estimate's (border batch 2): the floor the press gates read
-            -- (`lo`, `timeToLo`) and the ceiling, moved by the sim's deltas as `actual` is, each clamped on its own
+            -- (`lo`, `timeToLo`) and the ceiling (`hi`, `timeToHi`: X3's at-most reads), moved by the sim's deltas as
+            -- `actual` is, each clamped on its own
             times_lo = {},
             values_lo = {},
+            times_hi = {},
             values_hi = {},
 
             actual = 0,
@@ -171,6 +173,10 @@ local methods = {
 
             timeToLo = function( x )
                 return state:TimeToResource( r.state, x, true )
+            end,
+
+            timeToHi = function( x )
+                return state:TimeToResource( r.state, x, "hi" )
             end,
         }, mt_resource )
         r.state.regenModel = regen

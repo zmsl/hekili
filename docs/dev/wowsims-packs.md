@@ -344,6 +344,11 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
     smaller one (a v0.8.0 report: a level 20 Warlock with 1132 mana shown Life Tap at full mana from `mana.lo<1800`).
     Packs at the pins: Affliction 30 (6070), Demonology 41 (6466), Shadow Brand 42 (6259), Destruction 47 (5578),
     Feral 55 (2584), Shadow 42 (4846).
+29. "At most N" reads the ceiling (X3, owner D6 L1885): built, covers no pool. For a pool `M.CEILING` names, an "at
+    most" comparison of our pool's read (`<`, `<=`, the number first flipped, an odd number of `not`s flipping the
+    side) reads `.hi` / `.pct_hi` instead of `.lo` / `.pct_lo`, and rule 22's fold follows; "at least", `=`/`!=`, a
+    pool inside math, press gates and costs keep the floor. `M.CEILING` is empty in 1.0.0, so every pack reads the
+    floor as before (the per-pool A/B failed library-off floors; ledger L2171 holds the conditions to name a pool).
 
 The second translator lane (0.7): `spellIsChanneling` is `action.<key>.channeling` for a kit ability declared
 `channeled`, false for any other (CN14: Affliction's Siphon Life line); `frontOfTarget` and `targetIsMobType` fold to

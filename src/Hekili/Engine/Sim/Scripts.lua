@@ -606,6 +606,9 @@ do
         ["%.current"] = ""
     }
 
+    -- a band's bounds and their reach functions (Regen.lua): the floor's `lo`, the ceiling's `hi` (X3)
+    local bounds = { "lo", "timeToLo", "hi", "timeToHi" }
+
     local lessOrEqual = {
         -- ["<"] = true,
         ["<="] = true,
@@ -754,36 +757,40 @@ do
                     end
                 end
 
-                -- the floor's reads (border batch 2): `energy.lo>=N`, `mana.pct_lo<=N` reach on the floor's stream
-                if lhs == ( key .. ".lo" ) then
-                    if comp == ">" then
-                        return true, "0.01 + " .. key .. ".timeToLo( " .. rhs .. " ), " .. key .. ".timeToLo( 1 + ( " .. rhs .. " ) )"
-                    elseif moreOrEqual[ comp ] then
-                        return true, key .. ".timeToLo( " .. rhs .. " )"
+                -- the floor's reads (border batch 2): `energy.lo>=N`, `mana.pct_lo<=N` reach on the floor's stream; the
+                -- ceiling's (X3, translator rule 29: `rage.hi<=40` and its pool line's end `rage.hi>40`) on its own
+                for i = 1, #bounds, 2 do
+                    local b, at = bounds[ i ], key .. "." .. bounds[ i + 1 ]
+                    if lhs == ( key .. "." .. b ) then
+                        if comp == ">" then
+                            return true, "0.01 + " .. at .. "( " .. rhs .. " ), " .. at .. "( 1 + ( " .. rhs .. " ) )"
+                        elseif moreOrEqual[ comp ] then
+                            return true, at .. "( " .. rhs .. " )"
+                        end
                     end
-                end
 
-                if rhs == ( key .. ".lo" ) then
-                    if comp == "<" then
-                        return true, "0.01 + " .. key .. ".timeToLo( " .. lhs .. " ), " .. key .. ".timeToLo( 1 + ( " .. lhs .. " ) )"
-                    elseif lessOrEqual[ comp ] then
-                        return true, key .. ".timeToLo( " .. lhs .. " )"
+                    if rhs == ( key .. "." .. b ) then
+                        if comp == "<" then
+                            return true, "0.01 + " .. at .. "( " .. lhs .. " ), " .. at .. "( 1 + ( " .. lhs .. " ) )"
+                        elseif lessOrEqual[ comp ] then
+                            return true, at .. "( " .. lhs .. " )"
+                        end
                     end
-                end
 
-                if lhs == ( key .. ".pct_lo" ) then
-                    if comp == ">" then
-                        return true, "0.01 + " .. key .. ".timeToLo( " .. key .. ".max * ( " .. rhs .. " / 100 ) ), " .. key .. ".timeToLo( 1 + " .. key .. ".max * ( ( " .. rhs .. " ) / 100 ) )"
-                    elseif moreOrEqual[ comp ] then
-                        return true, key .. ".timeToLo( " .. key .. ".max * ( " .. rhs .. " / 100 ) ), " .. key .. ".timeToLo( 1 + " .. key .. ".max * ( ( " .. rhs .. " ) / 100 ) )"
+                    if lhs == ( key .. ".pct_" .. b ) then
+                        if comp == ">" then
+                            return true, "0.01 + " .. at .. "( " .. key .. ".max * ( " .. rhs .. " / 100 ) ), " .. at .. "( 1 + " .. key .. ".max * ( ( " .. rhs .. " ) / 100 ) )"
+                        elseif moreOrEqual[ comp ] then
+                            return true, at .. "( " .. key .. ".max * ( " .. rhs .. " / 100 ) ), " .. at .. "( 1 + " .. key .. ".max * ( ( " .. rhs .. " ) / 100 ) )"
+                        end
                     end
-                end
 
-                if rhs == ( key .. ".pct_lo" ) then
-                    if comp == "<" then
-                        return true, "0.01 + " .. key .. ".timeToLo( " .. key .. ".max * ( " .. lhs .. " / 100 ) ), " .. key .. ".timeToLo( 1 + " .. key .. ".max * ( ( " .. lhs .. " ) / 100 ) )"
-                    elseif lessOrEqual[ comp ] then
-                        return true, key .. ".timeToLo( " .. key .. ".max * ( " .. lhs .. " / 100 ) ), " .. key .. ".timeToLo( 1 + " .. key .. ".max * ( ( " .. lhs .. " ) / 100 ) )"
+                    if rhs == ( key .. ".pct_" .. b ) then
+                        if comp == "<" then
+                            return true, "0.01 + " .. at .. "( " .. key .. ".max * ( " .. lhs .. " / 100 ) ), " .. at .. "( 1 + " .. key .. ".max * ( ( " .. lhs .. " ) / 100 ) )"
+                        elseif lessOrEqual[ comp ] then
+                            return true, at .. "( " .. key .. ".max * ( " .. lhs .. " / 100 ) ), " .. at .. "( 1 + " .. key .. ".max * ( ( " .. lhs .. " ) / 100 ) )"
+                        end
                     end
                 end
 

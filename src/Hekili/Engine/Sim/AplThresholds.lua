@@ -22,8 +22,9 @@ local HEALTH = {
     ["target.health.percent"] = "target.health",
     ["target.health_pct"] = "target.health",
 }
--- `lo`, `pct_lo`: the band's floor, what the shipped priorities and press gates read (the bare token reads it too)
-local RES_KIND = { [""] = "points", current = "points", actual = "points", deficit = "deficit", pct = "pct", percent = "pct", lo = "points", pct_lo = "pct" }
+-- `lo`, `pct_lo`: the band's floor, what the shipped priorities and press gates read (the bare token reads it too);
+-- `hi`, `pct_hi`: the ceiling, what an "at most N" read reads (X3, translator rule 29), decided at the same points
+local RES_KIND = { [""] = "points", current = "points", actual = "points", deficit = "deficit", pct = "pct", percent = "pct", lo = "points", pct_lo = "pct", hi = "points", pct_hi = "pct" }
 
 local function add(out, key, kind, n)
     out[#out + 1] = { key = key, kind = kind, n = n }

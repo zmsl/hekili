@@ -269,10 +269,12 @@ M.FLICKER = {
     -- bloodthirst:credit/cost, the swing-forecast class of this header), readyShort 10 -> 5, heldReady 240 -> 180;
     -- flicker reads 0.15 and retracted 0.04: both floors + 0.01 (RP-WAR minors round), 0.16 / 0.05
     -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): a late off-hand row credited to the next swing nets the lift its
-    -- previous swing holds: loOver 309 -> 252 (the reading). Up, traced (controller's call: revert this commit to keep
-    -- 0.28 / 337): flicker 0.272 -> 0.315, ONE flip more (6 -> 7: fight 2 tick 158 heroic_strike > berserker_rage >
-    -- heroic_strike, no fact, about 31 s after that fight's presses re-timed at t 3.6); heldReady 337 -> 356 (+5 in
-    -- same-press segments: the honest floor holds a rage.lo>=c line a tick longer; +14 in re-timed fights)
+    -- previous swing holds: loOver 309 -> 252 (the reading). Up, traced, and kept by the Fable decision
+    -- (swing-lo-floor-decision.md, L2166; undoing the raise alone leaves the gate red at .315 / 356): flicker 0.272 ->
+    -- 0.315, ONE flip more (6 -> 7: fight 2 tick 158 heroic_strike > berserker_rage > heroic_strike, no fact, about 31 s
+    -- after that fight's presses re-timed at t 3.6; it sits at the top rung with lo 15-24 under the truth, L2165's
+    -- class); heldReady 337 -> 356 (+5 in same-press segments: the honest floor holds a rage.lo>=c line a tick longer;
+    -- +14 in re-timed fights)
     ["Fury L60"] = {
         loOver = 252,
         flicker = 0.32, -- reading 0.315 + 0.01 (oracle 0.495); was 0.28 (fury-weapons), 0.16 (fury-weapons fix round 2)
