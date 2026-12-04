@@ -56,7 +56,7 @@ Close the options and target an enemy. The display shows at its new place, in it
 
 ## Use with WeakAuras
 
-When WeakAuras is loaded, Hekili Forever sends it each recommendation of the **Primary**, **AOE**, **Cooldowns**, **Defensives** and **Interrupts** displays, so a WeakAura with a custom trigger can show them in its own way. A display that is hidden sends nothing new: Hekili Forever does not work out recommendations only for WeakAuras. [WeakAuras](Integration-WeakAuras) describes the event and its arguments, and builds an icon from it.
+When WeakAuras is loaded, Hekili Forever sends it each recommendation of the **Primary**, **AOE**, **Cooldowns**, **Defensives** and **Interrupts** displays, so a WeakAura with a custom trigger can show them in its own way. A display that is hidden sends nothing new: Hekili Forever does not work out recommendations only for WeakAuras (an addon that follows that display, such as the [action bar glow](Action-Bar-Glow), keeps it worked out, and WeakAuras then gets its updates too). [WeakAuras](Integration-WeakAuras) describes the event and its arguments, and builds an icon from it.
 
 ## See also
 

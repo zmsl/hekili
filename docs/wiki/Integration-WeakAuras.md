@@ -17,7 +17,7 @@ Use these events in a WeakAura. They are sent through WeakAuras, so only a WeakA
 ### Before you start
 
 - WeakAuras is installed and enabled.
-- The `Primary` display is shown. A hidden display is not updated, so it sends no event.
+- The `Primary` display is shown. A hidden display is not updated, so it sends no event, unless a recommendation listener registered for that display (such as the action bar glow) keeps it worked out.
 
 ### Steps
 
@@ -94,7 +94,7 @@ WeakAuras runs the trigger again on each `HEKILI_TOGGLE`, and it reads the state
 
 ### HEKILI_RECOMMENDATION_UPDATE
 
-`HEKILI_RECOMMENDATION_UPDATE` is sent when WeakAuras is loaded as the player enters the world, after every update of the `Primary`, `AOE`, `Cooldowns`, `Defensives` and `Interrupts` displays. In combat a shown display updates several times a second. A hidden display is not updated, so it sends nothing.
+`HEKILI_RECOMMENDATION_UPDATE` is sent when WeakAuras is loaded as the player enters the world, after every update of the `Primary`, `AOE`, `Cooldowns`, `Defensives` and `Interrupts` displays. In combat a shown display updates several times a second. A hidden display is not updated, so it sends nothing, unless a recommendation listener registered for that display (such as the action bar glow) keeps it worked out: then it updates as if shown.
 
 | Argument | Meaning |
 |---|---|
@@ -124,7 +124,7 @@ Both events are sent only when WeakAuras is loaded: `HEKILI_RECOMMENDATION_UPDAT
 
 ## Gotchas
 
-- **Hidden displays.** A display the player hides is not worked out only for WeakAuras, so it sends nothing.
+- **Hidden displays.** A display the player hides is not worked out only for WeakAuras, so it sends nothing, unless a recommendation listener registered for that display (such as the action bar glow) keeps it worked out.
 - **Every display's events.** The trigger hears the updates of all five displays: test the display's name, as both examples do.
 - **Copies.** The payload's tables change on the next update: copy the values into the state, as the trigger above does.
 

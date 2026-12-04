@@ -80,7 +80,7 @@ The listener is called as `fn(display, payload)`:
 | `display` | The display's name, such as `Primary` |
 | `payload` | The display's recommendations: the same table as the payload of the [WeakAuras event](Integration-WeakAuras#hekili_recommendation_update), described [below](#payload) |
 
-- A display is updated only while it is worked out: while it is shown, or while a listener registered for that display (such as the action bar glow) follows it. In combat that is several times a second. A hidden display sends nothing, so check `display` and expect long gaps.
+- A display is updated only while it is worked out: while it is shown, or while a listener registered for that display (such as the action bar glow) follows it. In combat that is several times a second. A hidden display that no such listener follows sends nothing, so check `display` and expect long gaps.
 - When the display has no recommendation, the listener is still called, with every entry of the payload empty.
 - The listener runs inside `pcall`. Its first error is passed to the game's error handler, so it shows like any other Lua error; its later errors are not shown. The listener stays registered and the other listeners and Hekili Forever's displays keep running.
 
