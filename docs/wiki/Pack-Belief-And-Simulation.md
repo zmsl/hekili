@@ -139,7 +139,7 @@ Each belief estimate of a hidden value is a band: a low end, a best guess and a 
 
 A write from `now` is a modelled sample at the cast's time. A later observation overrides it: if the client reports that an ability cannot be used for lack of rage, the rage must be below its cost, and the band moves to agree. A `now` that is slightly wrong therefore corrects itself at the next observation, while a missing `now` leaves the belief wrong until then.
 
-A resource exposes its band as `current` (the best guess), `lo` and `hi`, in both layers. The simulation carries the low end forward beside the estimate, and the check that a press is affordable reads the low end. A priority line that tests `energy.lo>=60` is therefore shown only when the energy is certain to be there ([APL expression reference](APL-Expression-Reference)).
+A resource exposes its band as `current` (the best guess), `lo` and `hi`, in both layers. The simulation carries the low end forward beside the estimate, and the check that a press is affordable reads the low end. A priority line that tests `energy.lo>=60` is therefore shown only once the low end reaches 60 ([APL expression reference](APL-Expression-Reference)).
 
 > [!NOTE]
 > **On Forever:** A resource the client reports plainly, such as combo points, has no band: all three parts read the same value.

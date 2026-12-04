@@ -459,7 +459,7 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   `action.incinerate.known|(action.shadow_bolt.known&debuff.immolate.remains<action.shadow_bolt.cast)`: without
   Incinerate Immolate shows only inside the filler's cast of falling off, as wowsims's own line uses Incinerate's; with
   Incinerate the lines are wowsims's.
-- Paladin Protection, Stoneform under Divine Shield (owner 2026-11-24, L1808): rule 13's low-health Stoneform must not
+- Paladins, Stoneform under Divine Shield (owner 2026-11-24, L1808): rule 13's low-health Stoneform must not
   show while Divine Shield is up, the term the Lay on Hands line has: `guard = { stoneform = "!buff.divine_shield.up" }`
   (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop
   number moves, and the gate's races cannot use Stoneform. Under the shield the engine forecasts its fall and queues
@@ -483,9 +483,11 @@ What players read in a pack's description (the recipe's `notes`), and why. Warri
   `barkskin_cat_health`; the owner: "barkskin is available in all forms", so no line is gated on a form). Each threshold is a
   per-spec setting; each line is on the Defensives toggle, so it shows in the Defensives display only.
   Stoneform (owner 2026-11-24): no aura gate (wowsims racials.go:18-48 has no dispel requirement; the game's usable
-  answer decides in game). Both tank packs show a Dwarf's Stoneform at or below 50%: Protection Warrior's from its
-  wowsims line (rule 23), Protection Paladin's from rule 13 (a tank's defensive racial, which wowsims autocasts on
-  cooldown: a `# Deviation:` line), each a Protection setting `stoneform_health`.
+  answer decides in game). Every pack of a class that can be a Dwarf shows Stoneform, and every pack of a class that
+  can be an Orc shows Shatter Curse, at or below 50% (X4, owner 2026-11-24): Protection Warrior's Stoneform from its
+  wowsims line (rule 23), a tank's other defensive racial from rule 13's automatic block (wowsims autocasts it on
+  cooldown: a `# Deviation:` line), every other pack's as rule 13's one line first of rule 25's. Each is a per-spec
+  setting (`stoneform_health`, `shatter_curse_health`) shown only to that race.
 - Protection's Demoralizing Shout (off unless Maintain Demoralizing Shout is on, rule 15) and Thunder Clap: a player
   keeps them for bosses with the per-ability Boss Encounter Only option or the Custom 1 toggle (no code change; the
   user approved the audit's proposal).

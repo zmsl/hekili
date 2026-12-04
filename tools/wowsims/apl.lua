@@ -405,9 +405,9 @@
 -- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983): a comparison of our pool's read (`rage.lo`,
 --    `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the number first flipped, an odd
 --    number of `not`s around it flipping the side) reads that pool's ceiling (`.hi`, `.pct_hi`) when M.CEILING names
---    the pool: "surely at most N". "At least N" reads keep the floor, as do `=`/`!=`, a pool inside math, the press
---    gates and costs (the engine's, not the APL's). Rule 22's fold follows: `(mana.hi<N&mana.pct_hi<P)`, its `not` on
---    the floor.
+--    the pool: the high end, the best upper bound (it can sit under the truth). "At least N" reads keep the floor, as
+--    do `=`/`!=`, a pool inside math, the press gates and costs (the engine's, not the APL's). Rule 22's fold follows:
+--    `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor. M.CEILING names no pool today, so no shipped line reads it.
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -1012,7 +1012,7 @@ end
 
 -- Rule 8's percent reads (0-100 in the engine, 0-1 in wowsims).
 -- Rule 29 (X3, owner D6 L1885): the pools whose "at most N" reads (`<`, `<=`, either side, a `not` flipping the side)
--- read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`): "surely at most N"; "at least N" keeps the floor.
+-- read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`, the best upper bound); "at least N" keeps the floor.
 M.CEILING = {}
 M.PERCENT = { currentManaPercent = true, currentHealthPercent = true }
 
