@@ -217,6 +217,39 @@ describe("the button-provider registry", function()
         assert.is_true(slam == nil or next(slam.upper) == nil) -- claimed with no key
     end)
 
+    it("takes a registration or removal made during a scan after it, scanning every other provider once", function()
+        local B = H.ns.Buttons
+        local late = provider({ { {}, "spell", id(H, "slam") } }, { priority = 100 })
+        local adds = { api = 1, calls = 0 }
+        function adds.Scan()
+            adds.calls = adds.calls + 1
+            H.Hekili:RegisterButtonProvider("Late", late) -- scanned first from the next scan on
+        end
+        local quits = { api = 1, calls = 0 }
+        function quits.Scan()
+            quits.calls = quits.calls + 1
+            H.Hekili:UnregisterButtonProvider("Quits")
+        end
+        local after = provider({ { {}, "spell", id(H, "mortal_strike") } }, { priority = 40 })
+        H.Hekili:RegisterButtonProvider("Adds", adds)
+        H.Hekili:RegisterButtonProvider("Quits", quits)
+        H.Hekili:RegisterButtonProvider("After", after)
+        assert.has_no.errors(function()
+            B.Rescan()
+        end)
+        assert.are.same({ 1, 1, 1, 0 }, { adds.calls, quits.calls, after.calls, late.calls })
+        local names = {}
+        for _, name in ipairs(B.Providers()) do
+            names[name] = true
+        end
+        assert.is_nil(names.Quits)
+        assert.is_true(names.Late)
+        assert.are.equal("Late", B.Providers()[1])
+        B.Rescan()
+        assert.are.same({ 2, 1, 2, 1 }, { adds.calls, quits.calls, after.calls, late.calls })
+        assert.are.equal(1, #glowList(H, "slam"))
+    end)
+
     it("bumps the glow version only when the map changed, also for the same slots on other frames", function()
         local B = H.ns.Buttons
         local b1, b2 = {}, {}

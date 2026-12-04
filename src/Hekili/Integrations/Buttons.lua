@@ -32,6 +32,56 @@ local current -- the provider scanning now
 local keybinds -- this scan writes keybinds (a valid spec)
 local dirty -- this scan changed the glow map
 
+local function rebuildSkipped()
+    wipe(skipped)
+    for i = 1, providers.n do
+        local r = providers[i].impl.replaces
+        if r then
+            for _, name in ipairs(r) do
+                skipped[name] = true
+            end
+        end
+    end
+end
+
+-- A provider registered or removed during a scan (from a Scan) takes effect after it: the scan walks the list.
+local scanning = false
+local queued = { n = 0 } -- registrations made during the scan
+local LISTS = { providers, queued }
+
+local function insert(name, impl, priority)
+    local at = providers.n + 1
+    while at > 1 and providers[at - 1].priority < priority do
+        providers[at] = providers[at - 1]
+        at = at - 1
+    end
+    providers[at] = { name = name, impl = impl, priority = priority }
+    providers.n = providers.n + 1
+end
+
+-- After a scan: drops the providers removed during it and adds the ones registered during it.
+local function applyQueued()
+    local changed = queued.n > 0
+    for i = providers.n, 1, -1 do
+        if providers[i].gone then
+            table.remove(providers, i)
+            providers.n = providers.n - 1
+            changed = true
+        end
+    end
+    for i = 1, queued.n do
+        local q = queued[i]
+        if not q.gone then
+            insert(q.name, q.impl, q.priority)
+        end
+        queued[i] = nil
+    end
+    queued.n = 0
+    if changed then
+        rebuildSkipped()
+    end
+end
+
 local function put(key, button)
     local list = map[key]
     if not list then
@@ -213,9 +263,10 @@ function Buttons.Rescan()
     wipe(claimed)
     dirty = false
 
+    scanning = true
     for i = 1, providers.n do
         local p = providers[i]
-        if not skipped[p.name] then
+        if not skipped[p.name] and not p.gone then
             current = p
             local ok, err = pcall(p.impl.Scan, add)
             if not ok and not p.reported then
@@ -225,6 +276,8 @@ function Buttons.Rescan()
         end
     end
     current = nil
+    scanning = false
+    applyQueued()
 
     for _, list in pairs(map) do
         local i = list.n + 1
@@ -272,18 +325,6 @@ function Hekili:ButtonsChanged()
     C_Timer.After(0.2, deferred)
 end
 
-local function rebuildSkipped()
-    wipe(skipped)
-    for i = 1, providers.n do
-        local r = providers[i].impl.replaces
-        if r then
-            for _, name in ipairs(r) do
-                skipped[name] = true
-            end
-        end
-    end
-end
-
 --- Public: registers button provider `impl` as `name` (ext-api-design §4 B.1; wiki Integration-Button-Providers).
 --- impl.api must be Hekili.ButtonProviderAPI and impl.Scan a function; impl.priority (default 50, higher scans first)
 --- and impl.replaces (provider names skipped while this one is registered) are optional. Returns true (also when the
@@ -315,40 +356,53 @@ function Hekili:RegisterButtonProvider(name, impl)
         error(("button provider '%s': replaces must be a table"):format(name), 2)
     end
 
-    for i = 1, providers.n do
-        if providers[i].name == name then
-            if providers[i].impl == impl then
-                return true
+    local live = 0
+    for _, list in ipairs(LISTS) do
+        for i = 1, list.n do
+            local p = list[i]
+            if not p.gone then
+                live = live + 1
+                if p.name == name then
+                    if p.impl == impl then
+                        return true
+                    end
+                    self:Notify(L["Button provider '%s' not registered: another provider has that name."]:format(name))
+                    return false
+                end
             end
-            self:Notify(L["Button provider '%s' not registered: another provider has that name."]:format(name))
-            return false
         end
     end
-    if providers.n == MAX then
+    if live == MAX then
         return false
     end
 
-    local at = providers.n + 1
-    while at > 1 and providers[at - 1].priority < priority do
-        providers[at] = providers[at - 1]
-        at = at - 1
+    if scanning then
+        queued.n = queued.n + 1
+        queued[queued.n] = { name = name, impl = impl, priority = priority }
+    else
+        insert(name, impl, priority)
+        rebuildSkipped()
     end
-    providers[at] = { name = name, impl = impl, priority = priority }
-    providers.n = providers.n + 1
-    rebuildSkipped()
     self:ButtonsChanged()
     return true
 end
 
 --- Public: removes the provider registered as `name`; an unknown name is ignored. A rescan follows (debounced).
 function Hekili:UnregisterButtonProvider(name)
-    for i = 1, providers.n do
-        if providers[i].name == name then
-            table.remove(providers, i)
-            providers.n = providers.n - 1
-            rebuildSkipped()
-            self:ButtonsChanged()
-            return
+    for _, list in ipairs(LISTS) do
+        for i = 1, list.n do
+            local p = list[i]
+            if p.name == name and not p.gone then
+                if scanning then
+                    p.gone = true
+                else
+                    table.remove(list, i)
+                    list.n = list.n - 1
+                    rebuildSkipped()
+                end
+                self:ButtonsChanged()
+                return
+            end
         end
     end
 end
