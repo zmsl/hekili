@@ -1756,11 +1756,11 @@ end)
 
 -- Tabs: a strip of tabs from data (SetTabs: { label, selected, marked, tooltip } each), left to right, wrapping onto
 -- more rows where they do not fit (every label whole, never "..."); the selected tab in the cards' colour, the others
--- in the band's; a marked one (the caller says what it means) has a green dot before its label; one line along the
+-- in the band's; a marked one (the caller says what it means) has a gold dot before its label; one line along the
 -- strip's bottom. A click fires OnTabSelected(index): the caller keeps the state and rebuilds (review L8).
 
 local TAB_X, TAB_Y = 10, 4
-local MARK = "|TInterface\\COMMON\\Indicator-Green:0|t "
+local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t "
 
 register("HekiliKitTab", function()
     local w = K.NewWidget("HekiliKitTab", {}, {
