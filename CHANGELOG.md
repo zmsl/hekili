@@ -65,6 +65,7 @@
 - Retribution and Holy Shock Paladins: the starting guess for how fast your mana regenerates outside the five-second rule, used until Hekili has measured your own, now follows the game: 32.52 mana per second, as wowsims.com's current builds regenerate, instead of 46.92 (Retribution) or 52.36 (Holy Shock). The rate while casting is unchanged.
 
 ### Fixed
+- When the game reports a cast's finish or a channel's tick a moment late (latency), Hekili now counts what it did (an Arcane Blast stack, a buff, a cooldown) from when it happened, not a moment in the future. Before, for that moment Hekili could believe the stack or buff was not there yet: Arcane Blast's cost was read as if you had no stacks.
 - Dual-wielding Warriors, mostly when the LibHiddenValues library is off or has no answer: Hekili's lowest guess of your rage could read a few points too high right after an off-hand swing, so a rage-gated ability could show ready a moment early. It no longer counts that swing's rage twice.
 - Mana potions, Demonic Runes, mana gems and Robe of the Archmage are no longer suggested when they would waste mana: each now waits until its largest possible restore fits under your maximum mana, as wowsims.com does.
 - Custom and imported priorities: a Warrior or Rogue priority that names a Major Mana Potion (or another mana refill) no longer causes a Lua error while the item is in your bags (an error shipped in v0.12.1).
