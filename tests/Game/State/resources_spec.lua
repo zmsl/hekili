@@ -2670,31 +2670,37 @@ describe("resources", function()
 
         -- (pin-low-decision, INFERRED) a flip measures while its short answer is at most usable.flip (0.15 s) before
         -- it, so its crossing may be that early, past band.stamp. Here 0.14 s: the pair reads 20 in 1.26 s (15.87/s)
-        it("keeps the floor's rate at or under the truth when a pair's start flip is heard its short answer's gap late", function()
-            bootRule()
-            for k = 1, 30 do
-                local t = 20 * k
-                start(t)
-                flip(t + 0.63, A, 0.14) -- 100 crossed at t + 0.5: heard 0.13 late, 0.14 after its short answer
-                flip(t + 1.89, B)
+        it(
+            "keeps the floor's rate at or under the truth when a pair's start flip is heard its short answer's gap late",
+            function()
+                bootRule()
+                for k = 1, 30 do
+                    local t = 20 * k
+                    start(t)
+                    flip(t + 0.63, A, 0.14) -- 100 crossed at t + 0.5: heard 0.13 late, 0.14 after its short answer
+                    flip(t + 1.89, B)
+                end
+                assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
+                assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
             end
-            assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
-            assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
-        end)
+        )
 
         -- a usable answer shows usable.shows after the value (I.GAIN_SHOWS): between two flips it cancels, but a pair
         -- that ends at an exact read carries it whole on its start
-        it("keeps the floor's rate at or under the truth over a flip -> read pair, the answer's lag included", function()
-            bootRule()
-            for k = 1, 30 do
-                local t = 20 * k
-                start(t)
-                flip(t + 0.5 + I.GAIN_SHOWS + 0.13, A, 0.14) -- shows usable.shows after the crossing, heard 0.13 on
-                read(t + 1.9, 92.8 + 14.4 * 1.9) -- exact: the pair reads 20.16 in 1.17 s (17.23/s)
+        it(
+            "keeps the floor's rate at or under the truth over a flip -> read pair, the answer's lag included",
+            function()
+                bootRule()
+                for k = 1, 30 do
+                    local t = 20 * k
+                    start(t)
+                    flip(t + 0.5 + I.GAIN_SHOWS + 0.13, A, 0.14) -- shows usable.shows after the crossing, heard 0.13 on
+                    read(t + 1.9, 92.8 + 14.4 * 1.9) -- exact: the pair reads 20.16 in 1.17 s (17.23/s)
+                end
+                assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
+                assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
             end
-            assert.is_true(I.res.regE[1] > 14.4, I.res.regE[1])
-            assert.is_true(I.res.regL[1] <= 14.4, I.res.regL[1])
-        end)
+        )
 
         -- an exact read is not heard late: a pair that starts at one prices no stamp (high 0)
         it("prices no stamp on a pair that starts at an exact read", function()
@@ -2704,6 +2710,36 @@ describe("resources", function()
             assert.is_true(I.res.regE[1] > 0, I.res.regE[1])
             assert.are.equal(0, I.res.regQ[1])
         end)
+
+        -- (pin-low-decision step 3) the plain-slot twin: a declared-rate energy slot (10/s) learns from the same flip
+        -- pairs; truth 35 at t + 10/s: 40 at t + 0.5, 54 at t + 1.9; the pair reads 14 in 1.31 s (10.69/s)
+        it(
+            "keeps a plain slot's floor rate at or under the truth over flip pin pairs each read a step short",
+            function()
+                boot({
+                    abilities = { { key = "a", spend = 40 }, { key = "b", spend = 54 } },
+                    abilityIds = { { 1001 }, { 1002 } },
+                    abilitySlot = { 1, 1 },
+                    resources = {
+                        { key = "energy", type = ENERGY, token = "ENERGY", max = 100, rest = true, regen = 10 },
+                    },
+                    auras = {},
+                    auraIds = {},
+                    talents = {},
+                    units = { "player", "target" },
+                })
+                for k = 1, 30 do
+                    local t = 20 * k
+                    I.Settle(t)
+                    I.ResourceShift(1, -65, t, Obs.CastSuccess)
+                    read(t, 35)
+                    flip(t + 0.59, A) -- 0.09 late
+                    flip(t + 1.9, B) -- on time
+                end
+                assert.is_true(I.res.regE[1] > 10, I.res.regE[1])
+                assert.is_true(I.res.regL[1] <= 10, I.res.regL[1])
+            end
+        )
 
         -- A `spirit` entry with `share = 1` (a regen-while-casting aura): its multiple of the spirit regen runs inside the
         -- window too while the aura is up, and its seconds weigh the spirit part's calibration.
@@ -3677,8 +3713,7 @@ describe("resources", function()
             obs(Obs.Read, 14, 1, v + 2 * 2 + 2 * 22, I.ReadOf.Resource) -- outside: the spirit part (48 - 2 x 2) / 2
             I.Fold(14, false)
             within(20 + I.ALPHA * 2, R.spE[1])
-            -- a pin pair: its ends up to band.stamp late (L2122), the spirit part's low end 22 - 48 x stamp / (2 + stamp) / 2
-            within(16 + I.ALPHA * (22 - 48 * I.BAND_STAMP / (2 + I.BAND_STAMP) / 2 - 16), R.spE[1] - R.spQ[1])
+            within(16 + I.ALPHA * (22 - 16), R.spE[1] - R.spQ[1]) -- a pin: its high 0
         end)
 
         it("takes S from the mp5 part when the share was all of it (shortcut: M 0)", function()

@@ -17,7 +17,8 @@ local Stats = I.Stats
 
 --- A flip pin measures regen only when the last short report was at most this long before it (TDF Belief.PIN_EXACT).
 I.PIN_EXACT = I.Lat.lag("usable.flip")
---- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing, pin).
+--- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing; a
+--- pin pair that starts at a flip, at least it).
 I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
@@ -137,6 +138,7 @@ local R = {
     pinDelta = {},
     pinValid = {},
     pinOwn = {},
+    pinLate = {}, -- the last pin's start allowance (pin's `late`): 0 but at an exact flip
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -743,6 +745,7 @@ for _, f in ipairs({
     { "gain", 0 },
     { "spends", 0 },
     { "pinOwn", false },
+    { "pinLate", 0 },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -1291,11 +1294,12 @@ end
 -- One measurement m of a continuous part of slot r (its declared rate ref, its EMA E/L/H and deviation D) into that
 -- part's EMA (TDF calibrate). False when m is noise (a missed spend, a cap) or the part has no declared rate. A part
 -- declared 0 with a `bound` (an `fsr` slot's mp5 part: the slot's declared total) learns any m in [0, bound x
--- REGEN_RATIO] instead of the ratio test. `high`: how far m may read over the truth (a pair's stamps: crossing, pin;
--- 0: none); Q, its EMA beside E's, makes E - Q the EMA of the samples' lower ends, and L = E - max(spread, Q) is at
--- most that. On a plain slot and an `fsr` mp5 part that is at or under the true rate (owner: the floor's rate never
--- above the true regen) while each stamp is at most band.stamp late and never early, the seed is at or under the truth
--- and the true rate holds over the EMA's memory; an `fsr` spirit part's sample prices the mp5 part at regE, so its low
+-- REGEN_RATIO] instead of the ratio test. `high`: how far m may read over the truth (a pair's stamps: crossing, a
+-- pin pair that starts at a flip; 0: none); Q, its EMA beside E's, makes E - Q the EMA of the samples' lower ends, and
+-- L = E - max(spread, Q) is at most that. On a plain slot and an `fsr` mp5 part that is at or under the true rate
+-- (owner: the floor's rate never above the true regen) while each stamp is at most its allowance late and never early,
+-- the seed is at or under the truth and the true rate holds over the EMA's memory; an `fsr` spirit part's sample prices
+-- the mp5 part at regE, so its low
 -- also needs regE at or over the mp5 truth (L1975).
 local function ema(r, m, ref, E, L, H, D, bound, Q, high)
     local scale = ref
@@ -1363,7 +1367,7 @@ end
 -- to one tick of it, and a multiplied spirit rate's first tick dwarfs the parts it would measure (a plain slot's
 -- whole-rate `mult` keeps its tick error small next to the interval's gain, and still measures). `a`, `b`: the
 -- interval's weights (pinA, pinB between two pins; spans between two band crossings), `from`: its start, `event`: what
--- measured it, `low`: the lowest m the interval allows (its ends' stamps, crossing and pin; nil: m).
+-- measured it, `low`: the lowest m the interval allows (its ends' stamps: crossing, a pin pair from a flip; nil: m).
 local function calibrate(r, m, t, a, b, from, event, low)
     local high = low and m - low or 0
     if R.shaped[r] then
@@ -1393,8 +1397,8 @@ end
 -- between them is a measurement. `origin` is "pinned" (a usability flip) or "observed" (an exact read). A wide flip
 -- is a bound: it clamps the estimate into the range, never moves one already inside it; a read takes the midpoint.
 -- `top` (optional): the top when above v + width, the ceiling only (the estimate, the midpoint and the floor's model keep
--- v + width).
-local function pin(r, v, width, t, origin, event, mid, top)
+-- v + width). `late` (an exact flip): how long before t its short answer was heard (pinLate, a pair's start allowance).
+local function pin(r, v, width, t, origin, event, mid, top, late)
     local exact = width <= 0
     local measures = exact or mid == true
     local vm = mid and v + width / 2 or v
@@ -1452,9 +1456,11 @@ local function pin(r, v, width, t, origin, event, mid, top)
         -- learning and keeps its last value (Assassination skips 25%); bound the skipped share if a pack declares one
         local gain = vm - R.pinV[r] - R.pinDelta[r]
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-        -- (L2122) each pin is stamped at the poll that heard it, up to a step late: the regen took up to dt + a step
-        local low = gain / (dt + I.BAND_STAMP)
-        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low * dt or low)
+        -- (L2122) a start flip may have crossed up to R.pinLate before it was heard, a whole usable.shows more when the
+        -- pair ends at an exact read (between two flips it cancels); an exact read is not heard late (low nil)
+        local late = R.pinLate[r] > 0 and R.pinLate[r] + (event == Obs.Usable and 0 or I.GAIN_SHOWS) or 0
+        local low = late > 0 and gain / (dt + late) or nil
+        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, low and R.shaped[r] and low * dt or low)
     end
     local was = R.lo0[r] + R.over[r]
     local est = v + width / 2
@@ -1465,6 +1471,8 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    -- a flip's start allowance: its short-to-yes gap, at least a step (band.stamp)
+    R.pinLate[r] = measures and late and (late > I.BAND_STAMP and late or I.BAND_STAMP) or 0
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
@@ -2057,7 +2065,8 @@ I.On(Obs.Usable, function(o, t, lag)
                 end
             else
                 -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
-                pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
+                local gap = t - shortT[a]
+                pin(r, c, gap <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width, gap)
             end
         end
     else
