@@ -72,7 +72,7 @@ A scan follows every registration and removal, 0.2 seconds later.
 
 | Argument | Meaning |
 |---|---|
-| `button` | The frame to glow, or nil for an entry that only gives a key. Anything else that is not a table drops the entry. |
+| `button` | The frame to glow, or nil for an entry that only gives a key. Anything else that is not a table drops the entry; a table that is not a frame is never glowed. |
 | `kind`, `id` | What the button casts: `"action"` and an action slot number, `"spell"` and a spell ID, `"item"` and an item ID, or `"macro"` and a macro index or name (Hekili Forever uses the macro's spell, else its item, else nothing; the number or name is never read as a spell). A button on an action slot goes in as `"action"` and its slot, not as what `GetActionInfo` answers for it. Any other kind, such as a mount, is ignored. |
 | `binding` | The raw key, as `GetBindingKey` returns it, such as `SHIFT-1`. Hekili Forever abbreviates it and draws gamepad keys as pictures, like every other key. nil: the entry only glows. `false`: the entry claims its action slot without a key. |
 | `page` | The bar page for the class page orders: a Druid's form pages and a Rogue's stealth page. 1 to 10 and 13 to 15 are shown; pages 11 and 12 are in no page order, so a key given there is stored but never shown. nil means 0, "on screen now". |

@@ -63,9 +63,11 @@ local function startRole( role, ability, c )
     local Glower = BarGlow.Glower
     for i = 1, list.n do
         local b = list[ i ]
-        Glower.ProcGlow_Start( b, role.opts )
-        role.n = role.n + 1
-        role.lit[ role.n ] = b
+        -- a provider's table that is not a frame raises in the library (outside any provider pcall): skip it
+        if pcall( Glower.ProcGlow_Start, b, role.opts ) then
+            role.n = role.n + 1
+            role.lit[ role.n ] = b
+        end
     end
 end
 

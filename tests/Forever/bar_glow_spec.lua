@@ -207,6 +207,33 @@ describe("action bar glow", function()
         assert.are.same({ 0, 1, 0, 1 }, (glow.on(e.ActionButton1)))
     end)
 
+    -- add takes any table; LibCustomGlow calls frame methods on it (SetParent), outside the provider's pcall.
+    it("skips a provider's button that is not a frame and still lights the buttons after it", function()
+        local bad = {}
+        H.Hekili:RegisterButtonProvider("Bad", {
+            api = 1,
+            priority = 60, -- scanned first: the bad table heads Mortal Strike's list
+            Scan = function(add)
+                add(bad, "spell", id(H, "mortal_strike"))
+            end,
+        })
+        local start = glow.ProcGlow_Start
+        glow.ProcGlow_Start = function(b, opts)
+            if b == bad then
+                error("attempt to call method 'SetParent' (a nil value)")
+            end
+            return start(b, opts)
+        end
+        local e = bars()
+        assert.are.equal(bad, H.ns.Buttons.map.mortal_strike[1])
+        put("mortal_strike")
+        assert.are.same(NOW, (glow.on(e.ActionButton1)))
+        assert.are.same(NOW, (glow.on(e.MultiBarBottomLeftButton1)))
+        cfg.colorNow = { 0, 1, 0, 1 }
+        assert.has_no.errors(BG.Apply) -- the scan's and the combat events' path: no listener pcall around it
+        assert.are.same({ 0, 1, 0, 1 }, (glow.on(e.ActionButton1)))
+    end)
+
     it("glows an item button and a macro button by the ability each casts", function()
         local e = H.env
         world.actions[1] = { "item", 5512 } -- a healthstone
