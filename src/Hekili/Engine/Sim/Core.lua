@@ -2255,11 +2255,10 @@ function Hekili.Update()
                         local t = event.time - state.now - state.offset
 
                         if t < 0 then
-                            -- overdue: handled at its own time, as state.advance does (upstream's `- t` ran it |t| in the future)
-                            state.offset = state.offset + t
+                            state.offset = state.offset - t
                             if debug then Hekili:Debug( 1, "Finishing queued event #%d ( %s of %s ) due at %.2f because the event should've already occurred.\n", n, event.type, event.action, t ) end
                             state:HandleEvent( event )
-                            state.offset = state.offset - t
+                            state.offset = state.offset + t
                             event = events[ 1 ]
                         else
                             --[[
