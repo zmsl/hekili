@@ -24,6 +24,40 @@ local function poolAtNow(st)
     return v
 end
 
+-- an Arcane Blast finish DUE s overdue (with `entry` as the pool's only regen-model entry when given): its spend moves
+-- the estimate, the floor and the ceiling at now by its cost, no more, no less
+local function overdueSpend(H, st, entry)
+    local now = H.ctl.now
+    local due = now - DUE
+    if entry then
+        rawset(st.mana, "regenModel", { probe = entry })
+    end
+    local spend, pre, post = H.ns.spendResources, nil, nil
+    H.ns.spendResources = function(key, ...)
+        if key == "arcane_blast" and not pre then
+            pre = poolAtNow(st)
+            pre.cost = st.action.arcane_blast.cost -- the price at the event (no charge yet)
+            spend(key, ...)
+            post = poolAtNow(st)
+            return
+        end
+        return spend(key, ...)
+    end
+    st:QueueEvent("arcane_blast", due - 1.5, due, "CAST_FINISH", nil, true)
+    assert(headless.cycle(H, now))
+    H.ns.spendResources = spend
+    assert.are.same({}, H.errors)
+    assert.is_table(post, "the overdue finish paid nothing")
+    assert.is_true(pre.cost > 0, "a free cast tests nothing")
+    for i = 1, 3 do
+        local moved = pre[i] - post[i]
+        assert.is_true(
+            math.abs(moved - pre.cost) < 1e-6,
+            ("stream %d moved %.3f, cost %.3f"):format(i, moved, pre.cost)
+        )
+    end
+end
+
 describe("an overdue event in the update's event loop", function()
     it("applies an in-flight cast's finish at its own time: its stack up at now, not |t| ahead", function()
         local H, st, ab = boot()
@@ -48,33 +82,37 @@ describe("an overdue event in the update's event loop", function()
     -- #pin: green on the base too (the future-handled spend anchored its forecast after now); handled at its own time
     -- it re-added the gap's regen until the forecast's anchor was held at now (State.lua forecastResources)
     it("pays its cost on now's pool: no regen re-added over the overdue gap #pin", function()
-        local H, st, ab = boot()
-        local now = H.ctl.now
-        local due = now - DUE
-        local spend, pre, post = H.ns.spendResources, nil, nil
-        H.ns.spendResources = function(key, ...)
-            if key == "arcane_blast" and not pre then
-                pre = poolAtNow(st)
-                pre.cost = st.action.arcane_blast.cost -- the price at the event (no charge yet)
-                spend(key, ...)
-                post = poolAtNow(st)
-                return
-            end
-            return spend(key, ...)
-        end
-        st:QueueEvent("arcane_blast", due - 1.5, due, "CAST_FINISH", nil, true)
-        assert(headless.cycle(H, now))
-        H.ns.spendResources = spend
-        assert.are.same({}, H.errors)
-        assert.is_table(post, "the overdue finish paid nothing")
-        assert.is_true(pre.cost > 0 and st.mana.regen > 0, "a free cast or no regen tests nothing")
-        for i = 1, 3 do -- the estimate, the floor and the ceiling each move by the cost, no more, no less
-            local moved = pre[i] - post[i]
-            assert.is_true(
-                math.abs(moved - pre.cost) < 1e-6,
-                ("stream %d moved %.3f, cost %.3f"):format(i, moved, pre.cost)
-            )
-        end
+        local H, st = boot()
+        assert.is_true(st.mana.regen > 0, "no regen tests nothing")
+        overdueSpend(H, st)
+    end)
+
+    -- a regen entry's tick that fell between the event's time and now is in now's pool already: the forecast books it
+    -- once (red before: each entry's last() read the negative offset, the tick came again on top of now's pool)
+    it("books a regen entry's tick inside the overdue gap once", function()
+        local H, st = boot()
+        local app = H.ctl.now - 0.05 - 10 -- applied 10 s before a tick 0.05 s ago (after the event's time)
+        overdueSpend(H, st, {
+            resource = "mana",
+            last = function()
+                return app + math.floor(st.query_time - app)
+            end,
+            interval = 1,
+            value = 100,
+        })
+    end)
+
+    -- the core taken entry's shape (Regen.lua: now + floor(offset)): any negative offset read a tick due at now
+    it("books no tick for an entry anchored at now + floor(offset) while the event is overdue", function()
+        local H, st = boot()
+        overdueSpend(H, st, {
+            resource = "mana",
+            last = function()
+                return st.now + math.floor(st.offset)
+            end,
+            interval = 1,
+            value = 100,
+        })
     end)
 
     -- the sibling path (state.advance handles every event at its own time) shares the pool's anchor

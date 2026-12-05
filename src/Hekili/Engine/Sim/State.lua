@@ -1418,8 +1418,11 @@ do
         wipe( remains )
 
         -- never before now: `actual` is the pool at now, so an overdue event handled at its own time (a negative offset)
-        -- spends on now's pool rather than re-adding the regen over its gap
-        local now = state.now + max( 0, state.offset )
+        -- spends on now's pool; the whole forecast reads time at now, or a regen entry's last() books a tick of the
+        -- overdue gap again on top of now's pool (restored at the end)
+        local heldOffset = state.offset
+        if heldOffset < 0 then state.offset = 0 end
+        local now = state.now + state.offset
         -- Forever E9: the horizon is the forecast window, not Core.lua's delayMax (a pass can shorten delayMax and the
         -- reset forecast would inherit that). E-D6: the longest a display in use walks (state.forecastHorizon), since a
         -- separate display reuses the last full reset's forecast; outside an update, the last update's horizon (the
@@ -1612,6 +1615,8 @@ do
                 r.fcount = idx
             end
         end
+
+        state.offset = heldOffset
     end
 
     ns.forecastResources = forecastResources
