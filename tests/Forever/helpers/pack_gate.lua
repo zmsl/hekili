@@ -1481,8 +1481,8 @@ M.FLICKER = {
     -- -> 121. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): as Fire (seed 3
     -- parts at the pre-pull: base's Evocation; fights 3-20 re-timed); dps A/B 0.981 -> 1.004
 
-    -- loOver 862 -> 1109 (RES-1, the same gate run, default arm): seeds 1-4 dumped: fights 1-2 identical, fight 3 (re-timed
-    -- by the L1828 pre-pull) adds plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): seeds 1-3
+    -- loOver 862 -> 1109 (RES-1, the same gate run, default arm): seeds 1-4 dumped: fights 1-2 identical, fights 3-4 (re-timed
+    -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): seeds 1-3
     -- sum 340 -> 523 (seed 4's rows are not told apart from Fire's in the tsv);
     -- the cause stays "untraced" (the base plateaus themselves are)
     ["Frostfire"] = {
