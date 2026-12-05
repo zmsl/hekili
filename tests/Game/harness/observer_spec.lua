@@ -433,6 +433,21 @@ describe("the observer", function()
         assert.are.equal("2.6-4.1", bar) -- the truth's bar times
     end)
 
+    -- a world without cast latency hears every cast at its own time, whatever its row order (hunter turret worlds emit
+    -- a cast row later than a following row); red before: the instant's time held the next START back to it
+    it("hears a cast at its own time in a world without cast latency, whatever the row order", function()
+        setup()
+        W.emit({ t = 3, kind = "cast", src = us, dst = mob, spell = "CAST" })
+        W.emit({ t = 2.9, kind = "castStart", src = us, spell = "CAST", ends = 4.4 })
+        local order = {}
+        for _, e in ipairs(events(observer.observe(W), 2)) do
+            if e[3] == "player" and e[2]:find("^UNIT_SPELLCAST_") and e[2] ~= "UNIT_SPELLCAST_SENT" then
+                order[#order + 1] = ("%s %s %g"):format(e[2]:sub(16), e[4], e[1])
+            end
+        end
+        assert.are.same({ "START Cast-2 2.9", "SUCCEEDED Cast-1 3" }, order)
+    end)
+
     it(
         "reads the weapon damage cache out of combat only: before the pull and at the stop, not at a form change",
         function()

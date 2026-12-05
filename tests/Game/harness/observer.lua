@@ -939,7 +939,9 @@ function M.new(W, k)
             end
             local guid, bar, id = "Cast-" .. castN, nil, spellID(ev.spell)
             local tc = math.max(t + (ev.jitter or 0), castHeard) -- cast-event latency (K10), recorded on the truth by the behaviour
-            castHeard = tc
+            if ev.jitter then -- only a late cast moves the next one (a world without latency: as before, whatever its row order)
+                castHeard = tc
+            end
             if ev.hard then -- the start's castGUID; UnitCastingInfo answers nothing from the success on
                 castN, guid, bar, castOpen = castN - 1, "Cast-" .. hardN, "Bar-" .. hardN, false
                 push(tc, "@casting", nil)
