@@ -45,8 +45,9 @@ M.REACT_P90_BY = {}
 -- the commit, 7+ hex, that set it), several joined by " + ", or "untraced" alone (the HAR-1 queue:
 -- tools/floors.lua untraced). A re-measure that only tightens names the re-measure (L1814 for batch 5), except a
 -- floor above 0 only because of an untraced baseline (L1504): it stays untraced, so the HAR-1 queue keeps it. A value
--- that rose with no traced cause is untraced. An arm row's cause explains its excess over this table. A re-floor changes a
--- value and its cause together; pack_gate_spec checks the format. A 0 field needs no cause.
+-- that rose with no traced cause is untraced; an untraced baseline that rises with a named part-cause stays untraced,
+-- and the row comment names the part (L1988, RES-1). An arm row's cause explains its excess over this table. A
+-- re-floor changes a value and its cause together; pack_gate_spec checks the format. A 0 field needs no cause.
 -- Guardian is reported (M.gate's bars and the oracle + K bar are not asserted) but floored: its row below is applied
 -- on the reported branch too (gap CH).
 -- Flicker re-floored on forever-gap-bd (2026-10-26): the loop's cast bar on each instance's clock (gap BD) made every
@@ -1481,7 +1482,8 @@ M.FLICKER = {
     -- parts at the pre-pull: base's Evocation; fights 3-20 re-timed); dps A/B 0.981 -> 1.004
 
     -- loOver 862 -> 1109 (RES-1, the same gate run, default arm): seeds 1-4 dumped: fights 1-2 identical, fights 3-4 (re-timed
-    -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): 340 -> 523;
+    -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): seeds 1-3
+    -- sum 340 -> 523 (seed 4's rows are not told apart from Fire's in the tsv);
     -- the cause stays "untraced" (the base plateaus themselves are)
     ["Frostfire"] = {
         loOver = 1109,

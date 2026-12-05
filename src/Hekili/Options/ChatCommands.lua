@@ -457,7 +457,10 @@ function Hekili:DisplayChatCommandList( list )
         -- Loop through specialization settings if they exist
         local settings = Registry.Settings( Status.specID ) or {}
         for i, setting in ipairs( settings ) do
-            if not setting.info.arg or setting.info.arg() then
+            -- as the settings page hides it (a race's racial, a slider outgrown): the option's own hidden, not the wrapper
+            -- the kit page puts on every old entry while it shows
+            local hidden = ns.SettingsPage.OwnHidden( setting.info, {} )
+            if not hidden and ( not setting.info.arg or setting.info.arg() ) then
                 if setting.info.type == "toggle" then
                     output = output .. format(
                         " - |cFFFFD100%s|r = %s|r (%s)\n",

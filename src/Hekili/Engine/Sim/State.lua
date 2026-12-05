@@ -3160,8 +3160,8 @@ do
                 return UnitExists( "pet" ) and UnitIsDead( "pet" )
 
             elseif k == "health_pct" or k == "health_percent" then
-                if t.alive then return 100 * UnitHealth( "pet" ) / UnitHealthMax( "pet" ) end
-                return 100
+                local max = t.alive and UnitHealthMax( "pet" ) or 0
+                return max > 0 and 100 * UnitHealth( "pet" ) / max or 100 -- the client raises on x/0
 
             elseif petPower[ k ] then
                 -- Forever: the pet's power (pet.mana; tools/wowsims/apl.lua's Pet resource reads); 0 for another type

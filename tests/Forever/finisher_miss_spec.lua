@@ -249,6 +249,9 @@ end)
 -- (L1832) The combo point fact: a builder that lands adds a point and an avoided one adds none (wowsims rake.go:26-30),
 -- and the points are plain in combat. Rake's `now` predicts its point, so the plain read after the cast confirms or
 -- refutes it whatever the rows' timing said. Rip's `now` spends its points (the spend fact, FERAL-SPEND, cases above).
+-- The wowsims sources the core's comments (Families/Now.lua) rest on, at a4bb3482df: a builder's point only on a landed
+-- hit, rake.go:26-30 and sinister_strike.go:23-27; a finisher spends its points and gives Relentless Strikes' energy
+-- only on a landing, rogue.go:107-114 (ApplyFinisher, under result.Landed()) and rupture.go:32-40.
 describe("Forever Feral: the combo point fact (lane cp-fact, L1832)", function()
     local function with(base, more)
         local c = {}

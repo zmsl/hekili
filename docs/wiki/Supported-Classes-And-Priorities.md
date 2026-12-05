@@ -19,6 +19,7 @@ Notes on the table:
 - "None: no priorities on Forever" marks a healing specialization. Hekili Forever recommends nothing while it is active, and its page under **Priorities** says so.
 - Some other built-in priorities are picked automatically from your talents; [Choosing a priority](Choosing-A-Priority) explains when. Any of them can be chosen by hand.
 - The Hunter Turret priorities stand and shoot, with no melee. Survival Melee fights in melee with two weapons. Survival (wowsims.com) weaves melee strikes in between shots.
+- Retribution Seal of Fury (wowsims.com) is the Retribution rotation with Unsealed Wrath that twists Seal of Righteousness and Seal of Fury instead of Seal of Command; it uses the same talents as Retribution (wowsims.com). It is never picked for you: choose it by hand.
 - Fury 2H (wowsims.com) is the Fury rotation for a two-handed weapon; Fury (wowsims.com) is the one for two one-handed weapons. Fury 2H is never picked for you: choose it by hand.
 
 ## See also

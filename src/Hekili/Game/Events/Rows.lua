@@ -358,8 +358,8 @@ S.On("PLAYER_SWING", nil, function(api, t, duration, swingType)
 end)
 
 -- U10 (owner ruling): auto-attack turns on at once, and the first PLAYER_SWING after entering combat is that first
--- swing; its row's lag is one sample (989 ms in the second Rogue capture), so it teaches nothing and its Due band is
--- its whole window. The client may send that swing first in the same ms (second Rogue capture: both at 628).
+-- swing; its row's lag is one sample (989 ms in the second capture), so it teaches nothing and its Due band is
+-- its whole window. The client may send that swing first in the same ms (the second capture: both at 628).
 local FIRST_SWING = I.Lat.lag("combat.first") -- "the same ms", with float room
 S.On("PLAYER_ENTER_COMBAT", nil, function(api, t)
     local marked = false
@@ -897,7 +897,7 @@ local function scoreTie()
     -- pass order (spec §3.4 step 4): against a ticket matched only past pass 1, an off hand landing at the main
     -- swing's lag (reference 3) runs from the main swing against L.med[3]. At pass 1 the tie keeps its old test:
     -- probe U15: at pass 1 an off-hand row scored at reference 3 is still tested against its own lag and
-    -- L.med[2]; the spec's pass (a) core band is reference 3's; the full fix broke the Fury L24 loop gate (refused
+    -- L.med[2]; the spec's pass (a) core band is reference 3's; the full fix broke a rage pack's loop gate (refused
     -- 3.0 -> 5.1)
     if sw and sref == 3 and pass > 1 then
         d, h = rT - T.ref[sw], 3

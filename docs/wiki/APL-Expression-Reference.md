@@ -19,7 +19,7 @@ The game hides resources ([What Hekili Forever can and cannot know](What-Hekili-
 
 ### Testing the low end
 
-A line that spends a resource should test `lo`, so that it is shown only when the cost is certain to be there. `pct_lo` does the same as a percentage of the maximum. From Feral (wowsims.com), shortened:
+A line that spends a resource should test `lo`, so that it is shown only once even the low end of Hekili's estimate covers the cost. `pct_lo` does the same as a percentage of the maximum. From Feral (wowsims.com), shortened:
 
 ```text
 actions+=/ferocious_bite,if=...combo_points.current>=5&(buff.clearcasting.up&energy.lo>=50)...

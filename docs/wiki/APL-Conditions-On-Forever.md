@@ -23,7 +23,7 @@ In the tables, "n/a" in the "Write this instead" column means the expression can
 
 | Written for retail Hekili | Write on Forever | Why |
 |---|---|---|
-| `mana.pct<30` | `mana.pct_lo<30` | The game hides mana; the low end is the amount certain to be there. |
+| `mana.pct<30` | `mana.pct_lo<30` | The game hides mana; the low end is Hekili's best lower bound. |
 | `energy.current>=50` | `energy.lo>=50` | The same for energy and rage |
 | `time_to_pct_20>5` | `target.time_to_pct_20>5` | Only the current target's time to a health percent is estimated (time to die is estimated for each counted enemy with a nameplate, up to four besides the target). |
 
@@ -40,7 +40,7 @@ actions+=/life_tap,if=(mana.pct_lo<30&fight_remains>60)
 | `combo_points.current` and its fields | Read | The game reports combo points; `lo`, `current` and `hi` are equal. | n/a |
 | `<resource>.max` | Read | The maximum, read from the game | n/a |
 | `<resource>.current`, `<resource>.pct` | Estimated | The best guess for mana, energy and rage, which the game hides | `<resource>.lo`, `<resource>.pct_lo` |
-| `<resource>.lo`, `<resource>.pct_lo` | Estimated | The low end of the estimate: the amount that is certain to be there | n/a |
+| `<resource>.lo`, `<resource>.pct_lo` | Estimated | The low end of the estimate: Hekili's best lower bound, which can sit over the true amount | n/a |
 | `<resource>.hi`, `<resource>.pct_hi` | Estimated | The high end of the estimate: Hekili's best upper bound, which can sit under the true amount | n/a |
 | `<resource>.deficit`, `<resource>.deficit_pct` | Estimated | Worked out from the best guess | `<resource>.hi>=<resource>.max-<N>` to act before the resource caps |
 | `<resource>.regen` | Estimated | The regeneration rate the class pack models | n/a |

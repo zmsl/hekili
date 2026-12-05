@@ -18,6 +18,7 @@ end
 L["Arcane"] = "奥术"
 L["Fire"] = "火焰"
 L["Frost"] = "冰霜"
+L["Only while you have 40% mana or more. {spell:1463} absorbs physical damage only."] = "仅在你的法力值不低于40%时。{spell:1463}只吸收物理伤害。"
 L["Arcane (wowsims.com)"] = "奥术（wowsims）"
 L["Fire (wowsims.com)"] = "火焰（wowsims）"
 L["Frostfire (wowsims.com)"] = "霜火（wowsims）"

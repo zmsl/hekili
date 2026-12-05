@@ -51,7 +51,7 @@ I.BAND_MARGIN = I.Lat.lag("band.margin")
 local MAJOR = "LibHiddenValues-1.0"
 local OWNER = "HekiliBelief" -- the border check keeps the bare addon name out of Game/ (design 2.1)
 local MANA = 0 -- Enum.PowerType.Mana: fed in every form (design 5.3)
-local IDLE = 2 -- seconds with no drain before every watch pauses (design 2.2)
+local IDLE = 2 -- seconds with no drain before the watches pause (design 2.2; the stack watches do not)
 local RETRY = 5 -- seconds after the first PLAYER_ENTERING_WORLD for the one self-test retry (design 5.2)
 local TARGET, PLAYER = -1, 0 -- the health channels; a resource slot r >= 1 is its power's
 local FUZZ = 1e-9 -- float slack on the one-cell margin
@@ -608,7 +608,8 @@ function VS.Known(kind, powerType)
     return false
 end
 
---- The event facade's frame update: after IDLE s with no drain every watch pauses (the next drain resumes them).
+--- The event facade's frame update: after IDLE s with no drain the health, power, boolean and cast watches pause (the
+--- next drain resumes them); the stack watches do not.
 --- Allocates nothing.
 function I.BandsIdle(now)
     if idle or not lastDrain or now - lastDrain <= IDLE then

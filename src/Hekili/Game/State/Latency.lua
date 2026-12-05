@@ -1,7 +1,9 @@
 -- Game/State/Latency.lua
 -- The latency table (refactor plan Pr-1, L1827; belief-purpose-taxonomy 3.1): one row per CHANNEL of the client, how
--- late (or early) it shows a change, with its unit, source, ledger row and purpose. The files that used a copy of a
--- value read its row by name, so a measurement changes one row. Loaded after VirtualState.lua, before the families.
+-- late (or early) it shows a change, with its unit, source, ledger row (or, where no row exists, the document or
+-- capture it comes from: the DM research, P log 2, capture G, the unit-registry spec, TDF) and purpose. The files
+-- that used a copy of a value read its row by name, so a measurement changes one row. Loaded after VirtualState.lua,
+-- before the families.
 -- Sources: measured (a capture or log), wowsims, ruling (owner or review), design (a margin chosen over a core value),
 -- unmeasured (guessed or carried over from TDF with no Forever measurement: the probe list). Purposes are the
 -- taxonomy's (ATT attribution, STALE-P an answer older than our change, STALE-A age, EXCL kept out of learning, HOLD,
@@ -16,7 +18,8 @@ I.Lat = Lat
 
 Lat.SOURCES = { measured = true, wowsims = true, ruling = true, design = true, unmeasured = true }
 
---- Adds channel `name`: its lag (seconds, or a list by hand or reference), unit, source, ledger row and purposes.
+--- Adds channel `name`: its lag (seconds, or a list by hand or reference), unit, source, ledger row or document, and
+--- purposes.
 --- Load time only.
 local function row(name, lag, unit, source, ledger, purpose)
     assert(not Lat.rows[name] and Lat.SOURCES[source], name)
