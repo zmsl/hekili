@@ -91,6 +91,8 @@ class.trinkets = {
 -- layers, and the item is not offered while it runs (L2159); a buff the belief cannot place reads down, so the item is
 -- offered as without the field. The other uses register no buff: no line reads one (State.lua's `trinket.*.buff`
 -- reads stay down), and every registered aura is tracked by the belief.
+-- An 8th field marks a defensive item (the Defensives display, not the main one): offered only at or below that
+-- health percent. wowsims Guardian's own threshold; a per-spec setting comes in 1.0.1 (L2193).
 -- Owner call pending: the Weakness Analyzer's cooldown is the pin's 360 s (90 s in wowsims e2842f0a78); a live
 -- measurement beats both (probe-trinkets-runsheet.md, probe 6).
 local ON_USE = {
@@ -100,7 +102,7 @@ local ON_USE = {
     { 274759, "everlook_pathcarver", 1295270, 300, 1141, 15 },
     { 13968, "eye_of_the_beast", 1287840, 300, 1141, 20 },
     { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 },
-    { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15 },
+    { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15, nil, 20 },
     -- the worn staff (main hand, Events.lua binds main_hand): no category, so its use locks nothing (lane gear-2)
     { 13937, "headmasters_charge", 18264, 600, nil, nil, 900 },
 }
@@ -132,6 +134,7 @@ end
 
 for _, u in ipairs(ON_USE) do
     local item, key, spell, cooldown, category, lock, buffTime = u[1], u[2], u[3], u[4], u[5], u[6], u[7]
+    local defensiveBelow = u[8]
     -- its own key, so the wowsims translator does not guard the use line with `!buff.<key>.up` (the usable already does)
     local auraKey = buffTime and key .. "_buff"
     if buffTime then
@@ -147,9 +150,12 @@ for _, u in ipairs(ON_USE) do
         categoryCooldown = lock,
 
         startsCombat = false,
-        toggle = "cooldowns",
+        toggle = defensiveBelow and "defensives" or "cooldowns",
 
         usable = function()
+            if defensiveBelow and health.pct > defensiveBelow then -- luacheck: ignore 113 (the state env's `health`)
+                return false, "health too high"
+            end
             local ok = C_Item.IsUsableItem(item)
             if auraKey and buff[auraKey].up then -- luacheck: ignore 113 (the state env's `buff`)
                 return false, "buff up"

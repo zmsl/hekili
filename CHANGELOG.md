@@ -69,6 +69,7 @@
 - When you change target, the recommendation for the new target shows at once; the icon no longer holds on to the old target's for a moment. (This came in v0.12.0 but was not listed there.)
 
 ### Fixed
+- Adaptive Combat Assistant is now suggested in the Defensives display at low health instead of the main display.
 - With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
 - Action slot 72 used by Bartender4, Dominos or ElvUI no longer hides the keybind of the first button of your first stance or form bar.
 - The ConsolePort options on a display's Gamepad tab show only while ConsolePort gives Hekili its buttons; without ConsolePort they no longer sit there greyed out. With ConsolePort loaded but none of your actions bound through it, the icons show your keyboard keys instead of nothing.
