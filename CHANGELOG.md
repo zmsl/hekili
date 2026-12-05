@@ -71,7 +71,7 @@
 ### Fixed
 - When the game reports a cast's finish or a channel's tick a moment late (latency), Hekili now counts what it did (an Arcane Blast stack, a buff, a cooldown) from when it happened, not a moment in the future. Before, for that moment Hekili could believe the stack or buff was not there yet: Arcane Blast's cost was read as if you had no stacks.
 - Priests, Mages and Warlocks no longer get a Lua error while interrupted, silenced, stunned or feared in combat.
-- Adaptive Combat Assistant is now suggested in the Defensives display instead of the main display.
+- Adaptive Combat Assistant (an absorb) is suggested in the Defensives display, not the main display: whenever it is ready, at any health for now, and only while Hekili can read your health in combat.
 - With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
 - Action slot 72 used by Bartender4, Dominos or ElvUI no longer hides the keybind of the first button of your first stance or form bar.
 - The ConsolePort options on a display's Gamepad tab show only while ConsolePort gives Hekili its buttons; without ConsolePort they no longer sit there greyed out. With ConsolePort loaded but none of your actions bound through it, the icons show your keyboard keys instead of nothing.
@@ -119,6 +119,7 @@
 - Hunters: with the Cooldown Manager on, a missed Serpent Sting is now noticed up to its travel time sooner (about half a second at 20 yards), so it is suggested again sooner.
 
 ### Known issues
+- Priests: Inner Focus can sometimes be suggested while it is still on cooldown. If you see this with another spell, please report it on GitHub with a debug snapshot.
 
 ### Upgrade notes
 - Discipline Priests no longer have a built-in priority: wowsims.com dropped its Smite rotation, so "Smite (wowsims.com)" is gone. If Smite was your Discipline priority, Hekili now shows nothing for Discipline, the same as Holy, and says so on the specialization's page. If you want damage suggestions as Discipline, type `/hekili spec shadow`: Hekili then follows the Shadow (wowsims.com) priority and skips the spells you do not have. It is not tuned or measured for Discipline talents. Priorities you copied or made yourself stay saved. Shadow Priests are not affected, unless you had picked Smite by hand while playing Shadow or Holy: Hekili then stays on Discipline and shows nothing until you type `/hekili spec shadow`.
