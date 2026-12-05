@@ -406,6 +406,48 @@ describe("the observer", function()
         }, got)
     end)
 
+    -- OVERDUE trace (viewer-lag arms): our next cast pressed at the last one's true end, inside that one's cast-event
+    -- latency, is heard after the last one's late success and stop (the client hears our casts in order), and its bar
+    -- stays up; red before: its START came first and the late `@casting` nil cleared its bar
+    it("hears our next hard cast after the last one's late success and stop, its bar kept", function()
+        setup()
+        W.emit({ t = 1, kind = "castStart", src = us, spell = "CAST", ends = 2.5, gcd = 1.5 })
+        W.emit({ t = 2.5, kind = "cast", src = us, dst = mob, spell = "CAST", hard = true, jitter = 0.2 })
+        W.emit({ t = 2.6, kind = "castStart", src = us, spell = "CAST", ends = 4.1, gcd = 1.5 })
+        W.emit({ t = 4.1, kind = "cast", src = us, dst = mob, spell = "CAST", hard = true })
+        local order, bar = {}, "none"
+        for _, e in ipairs(events(observer.observe(W), 2)) do
+            if e[3] == "player" and e[2]:find("^UNIT_SPELLCAST_") and e[2] ~= "UNIT_SPELLCAST_SENT" then
+                order[#order + 1] = ("%s %s %g"):format(e[2]:sub(16), e[4], e[1])
+            elseif e[2] == "@casting" and e[1] < 4 then
+                bar = e[3] and ("%g-%g"):format(e[3] / 1000, e[4] / 1000) or "none"
+            end
+        end
+        assert.are.same({
+            "SUCCEEDED Cast-1 2.7",
+            "STOP Cast-1 2.7",
+            "START Cast-2 2.7",
+            "SUCCEEDED Cast-2 4.1",
+            "STOP Cast-2 4.1",
+        }, order)
+        assert.are.equal("2.6-4.1", bar) -- the truth's bar times
+    end)
+
+    -- a world without cast latency hears every cast at its own time, whatever its row order (hunter turret worlds emit
+    -- a cast row later than a following row); red before: the instant's time held the next START back to it
+    it("hears a cast at its own time in a world without cast latency, whatever the row order", function()
+        setup()
+        W.emit({ t = 3, kind = "cast", src = us, dst = mob, spell = "CAST" })
+        W.emit({ t = 2.9, kind = "castStart", src = us, spell = "CAST", ends = 4.4 })
+        local order = {}
+        for _, e in ipairs(events(observer.observe(W), 2)) do
+            if e[3] == "player" and e[2]:find("^UNIT_SPELLCAST_") and e[2] ~= "UNIT_SPELLCAST_SENT" then
+                order[#order + 1] = ("%s %s %g"):format(e[2]:sub(16), e[4], e[1])
+            end
+        end
+        assert.are.same({ "START Cast-2 2.9", "SUCCEEDED Cast-1 3" }, order)
+    end)
+
     it(
         "reads the weapon damage cache out of combat only: before the pull and at the stop, not at a form change",
         function()
