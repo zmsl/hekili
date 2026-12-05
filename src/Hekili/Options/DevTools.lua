@@ -23,7 +23,8 @@ local orderedPairs = ns.orderedPairs
 local SkeletonGen = {}
 ns.SkeletonGen = SkeletonGen
 ns.SkeletonGen.listener = CreateFrame( "Frame" )
-local ResourceInfo = ns.ResourceInfo or {}
+local ResourceInfo = ns.GetResourceInfo() -- the core's resource keys (Engine/Sim/Constants.lua, loaded first)
+SkeletonGen.ResourceInfo = ResourceInfo
 -- Atlas/Textures
 local AtlasToString, GetAtlasFile, GetAtlasCoords = ns.AtlasToString, ns.GetAtlasFile, ns.GetAtlasCoords
 
@@ -841,14 +842,19 @@ end
 
 -- CONTENT_API 18: the core no longer guesses a resource's onTarget, points or rest from its key name (Content.lua)
 local resourceMeta = {
-    ComboPoints = "{ onTarget = true, points = true }",
-    Energy = '{ rest = "max" }',
-    Mana = '{ rest = "max" }',
+    combo_points = "{ onTarget = true, points = true }",
+    energy = '{ rest = "max" }',
+    mana = '{ rest = "max" }',
 }
 
+-- Resource key `k` (ResourceInfo's, such as combo_points) as the class file's line, its power type by Enum name.
 function SkeletonGen.ResourceLine( k )
+    local name = k
+    for n, v in pairs( Enum.PowerType ) do
+        if v == ResourceInfo[ k ] then name = n break end
+    end
     local meta = resourceMeta[ k ]
-    return "spec:RegisterResource( Enum.PowerType." .. k .. ( meta and ( ", nil, nil, " .. meta ) or "" ) .. " )"
+    return "spec:RegisterResource( Enum.PowerType." .. name .. ( meta and ( ", nil, nil, " .. meta ) or "" ) .. " )"
 end
 
 function SkeletonGen:Generate()
