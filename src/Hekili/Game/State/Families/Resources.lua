@@ -2,7 +2,7 @@
 -- The resources family (spec §6.1): the cost ladder (a usability report pins or bounds a resource at the ability's
 -- cost), exact reads, regen calibration between pins (an EMA), swing steps for a swing-paid resource (rage), our own
 -- casts' changes (Families/Now.lua, spec §5.3), periodic regen (Hekili's regen-model entries with `interval` and `value`:
--- with an `aura`, Bloodrage's rage over time; without one, in combat: Anger Management), the gain from a hit on the
+-- with an `aura`, the aura's gain over time; without one, a gain while in combat), the gain from a hit on the
 -- player (the paying entry's `taken`, tank design §1.2) and its learned rate, and the Power/Regen accessors.
 -- Ported from Taco Dog Forever, src/TacoDogForever/Model/Belief/Resources.lua (calibrate :117-136, pin :218-263,
 -- ladder :275-315, Applier Usable :327, Reader Resource :365-372) and the resource conf of
@@ -21,7 +21,7 @@ I.PIN_EXACT = I.Lat.lag("usable.flip")
 I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
---- same-frame press after Bloodrage), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
+--- same-frame press after a gain), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
 --- correct, so they do not count (both raised two rage packs' loop flicker: 3.35 -> 3.52, 1.77 -> 1.96).
 --- One row with the core's def.oracleMin (Latency.lua's usable.shows, re-read at the build).
 I.GAIN_SHOWS = I.Lat.lag("usable.shows")
@@ -222,7 +222,7 @@ R.slotOf, R.slotOfToken = {}, {}
 
 -- Periodic regen entries g of every slot (built from each resource's `auraRegen`): `value` every `interval` seconds
 -- from the aura's application while the player's aura j is believed up, or (no aura: j = 0) from the combat start
--- while in combat (Anger Management); an entry with a `talent` only while that talent has a rank. Credited only as
+-- while in combat; an entry with a `talent` only while that talent has a rank. Credited only as
 -- the clock moves on: an aura first seen after its application loses the ticks before that, and a removal seen late
 -- keeps the ticks already credited; both are bounded by the aura's duration and the next pin or rung corrects them.
 -- Whether each hand's last landed swing paid (no on-next-swing strike took it): its crit pays only then.
@@ -1163,7 +1163,7 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
--- No decay while a `pausesDecay` entry's player aura of slot r is up (Bloodrage: +1/s and no decay for 10 s, in game):
+-- No decay while a `pausesDecay` entry's player aura of slot r is up (a gain-over-time aura that stops decay, in game):
 -- false while one is up through `to`, else when in (from, to] the decay runs from (the latest expiry in it, or `from`).
 local function decayFrom(r, from, to)
     local start = from
