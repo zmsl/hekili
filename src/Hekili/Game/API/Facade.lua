@@ -1320,7 +1320,10 @@ local PASSTHROUGH = {
     { "C_Item.IsCurrentItem", "plain [W PR13]" },
     { "C_Item.IsEquippedItem", "plain [W PR13]" },
     { "C_Item.IsUsableItem", "plain [W PR13]" },
-    { "C_LossOfControl.GetActiveLossOfControlData", "plain [W PR18]" },
+    {
+        "C_LossOfControl.GetActiveLossOfControlData",
+        "plain [W PR18]; lockoutSchool secret in combat (live 2026-12-05)",
+    },
     { "C_LossOfControl.GetActiveLossOfControlDataCount", "plain [W PR18]" },
     { "C_PetBattles.IsInBattle", "plain [W sweep 2026-10-16]" },
     { "C_PlayerInfo.IsPlayerInTimerunningHeroicWorldTier", "plain [W sweep 2026-10-16]" },
