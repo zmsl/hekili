@@ -132,7 +132,7 @@ local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
 -- success, but the harness's assumed bands spend-first / gain-first arms show it up to a frame early), on this target;
 -- ptSwap the target serial. A plain read after the cast showing the slot above ptV0 proves the cast landed; one PT_AVOID
 -- or more after it showing no rise proves it avoided (wowsims: a builder's point comes only with a landed hit,
--- the builders' own code at the pin, L1832; live, an avoided builder sends no point event at all). The fact beats the rows'
+-- the builders' own code at the pin, L1832, cited in finisher_miss_spec; live, an avoided builder sends no point event at all). The fact beats the rows'
 -- timing: the cast's own avoid waits for it (held: hC its kind, hT its row's time). Silent, so the rows' verdict
 -- stands: at the slot's max, no read old enough, a read that fell (a spend), a secret read, a target swap or death since
 -- the cast, no plain read past PT_AVOID by the settle, the next cast. ptGo 1: landed (a later avoid of the cast is
@@ -1295,7 +1295,8 @@ local function undo(a, castT, c, rowT, t, late)
         lit = lit or I.LandedSince(I.AURA_UNIT + C.j[k], castT)
     end
     -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
-    -- the undo bookkeeping the light re-opens (Fury L24: a white swing's MISS row given to Rend showed Rend a publish)
+    -- the undo bookkeeping the light re-opens (a rage pack's loop: a white swing's MISS row given to a debuff
+    -- showed that debuff a publish)
     if not lit then
         I.Fact()
     end

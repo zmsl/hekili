@@ -897,7 +897,7 @@ local function scoreTie()
     -- pass order (spec §3.4 step 4): against a ticket matched only past pass 1, an off hand landing at the main
     -- swing's lag (reference 3) runs from the main swing against L.med[3]. At pass 1 the tie keeps its old test:
     -- probe U15: at pass 1 an off-hand row scored at reference 3 is still tested against its own lag and
-    -- L.med[2]; the spec's pass (a) core band is reference 3's; the full fix broke the Fury L24 loop gate (refused
+    -- L.med[2]; the spec's pass (a) core band is reference 3's; the full fix broke a rage pack's loop gate (refused
     -- 3.0 -> 5.1)
     if sw and sref == 3 and pass > 1 then
         d, h = rT - T.ref[sw], 3

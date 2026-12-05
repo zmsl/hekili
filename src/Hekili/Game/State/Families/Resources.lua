@@ -22,7 +22,7 @@ I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
 --- same-frame press after Bloodrage), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
---- correct, so they do not count (both raised the loops' flicker: Guardian 3.35 -> 3.52, Fury 1.77 -> 1.96).
+--- correct, so they do not count (both raised two rage packs' loop flicker: 3.35 -> 3.52, 1.77 -> 1.96).
 --- One row with the core's def.oracleMin (Latency.lua's usable.shows, re-read at the build).
 I.GAIN_SHOWS = I.Lat.lag("usable.shows")
 --- A swing-paid slot's scale is measured over at least this many model steps of its paying hand (GAP AC), booked
@@ -1976,7 +1976,7 @@ I.On(Obs.Usable, function(o, t, lag)
             -- each shown hand gave more than none (it landed), but only where the yes contradicts the estimate: one the
             -- estimate already reached may follow an avoided swing (lifting there put the floor above the truth).
             -- shortcut: est0 is no bound (truth may sit above it before a dodge); the sound test, c > hi0 + the other
-            -- hand's high step, never fires (hi0 sits at the top: Fury L60 0.91/min, 2026-11-03)
+            -- hand's high step, never fires (hi0 sits at the top: a rage pack's loop 0.91/min, 2026-11-03)
             if R.est0[r] < c then
                 lift = lo + (e1 and m or 0) + (e2 and f or 0)
             end
@@ -2587,7 +2587,7 @@ end)
 --- The game pays it at the swing (checkpoint R1); the floor takes it at the first usability answer that can show it
 --- (about ORACLE_MIN later: a rung, so a cost above the floor) or at its wound row's credit (a landing lag later).
 --- Hekili's swing forecast counts that swing as past meanwhile, so for a poll every rage-gated line ranked as
---- unaffordable (Arms flicker 4.1/min); Engine/Sim/State.lua forecasts its gain instead, one poll after the answers can
+--- unaffordable (flicker 4.1/min); Engine/Sim/State.lua forecasts its gain instead, one poll after the answers can
 --- show it (no press before). Not pending once an answer above the floor since that point ended it, per hand: a short
 --- one only within the floor + the visible pending swings' low steps (above, a paid swing answers short too); a yes
 --- only for the hand whose gain it could show (one the other hand's top step alone, a crit included, could not reach;
