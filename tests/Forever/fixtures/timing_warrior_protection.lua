@@ -6,7 +6,7 @@ return {
     { -4.000, "battle_stance", "prepull", "off", nil, nil, "scope", nil, nil },
     { -1.500, "retaliation", "prepull", "on", -2.000, -0.000, "scope", nil, nil },
     { -1.000, "defensive_stance", "prepull", "off", -0.300, -0.100, "scope", nil, nil },
-    { 0.000, "adaptive_combat_assistant", "gcd", "off", -1.300, -0.100, "early", nil, nil },
+    { 0.000, "adaptive_combat_assistant", "gcd", "off", nil, nil, "never", nil, nil },
     { 0.000, "blood_fury", "gcd", "off", -1.300, -0.000, "early", nil, nil },
     { 0.000, "shield_block", "cost", "off", 2.390, 2.390, "late", -0.500, -0.500 },
     { 0.030, "demoralizing_shout", "first", "on", 0.200, -0.030, "scope", nil, nil },

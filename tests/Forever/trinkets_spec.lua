@@ -90,21 +90,11 @@ describe("an on-use trinket", function()
         assert.is_nil(hc.category)
     end)
 
-    -- an absorb (wowsims Guardian's own 20% threshold): the Defensives display, offered at or below 20% health only
-    it("puts the Adaptive Combat Assistant in the Defensives display, offered at 20% health or less", function()
-        local H, t = boot(272437, nil, "adaptive_combat_assistant")
-        H.ctl.itemUsable[272437] = true
-        H.Hekili:FireToggle("defensives", "on")
-        assert.is_true(H.Hekili.Engine.Subscribe("Defensives", function() end))
-        assert.are.equal("defensives", H.Hekili.Class.abilities.adaptive_combat_assistant.toggle)
-        H.ctl.healthMax = 1000
-        for _, c in ipairs({ { 210, false }, { 200, true }, { 201, false }, { 900, false } }) do
-            H.ctl.health, H.ctl.unitHealth.player = c[1], c[1]
-            t = t + 1
-            assert(headless.cycle(H, t))
-            local recs = H.Hekili.Engine.Output.Defensives.recs
-            assert.are.equal(c[2], recs[1] ~= nil and recs[1].actionName == "adaptive_combat_assistant", c[1])
-        end
+    -- an absorb: the Defensives display (its health gate waits for the per-spec threshold, 1.0.1, L2193)
+    it("puts the Adaptive Combat Assistant in the Defensives display", function()
+        local class = boot().Hekili.Class
+        assert.are.equal("defensives", class.abilities.adaptive_combat_assistant.toggle)
+        assert.are.equal("cooldowns", class.abilities.weakness_analyzer.toggle)
     end)
 
     it("offers a worn Headmaster's Charge (main hand) and holds it 600 s, no trinket locked by it", function()

@@ -18591,7 +18591,7 @@ options.items.adaptive_combat_assistant.toggle	name	Require Toggle
 options.items.adaptive_combat_assistant.toggle	values.cooldowns	Cooldowns
 options.items.adaptive_combat_assistant.toggle	values.custom1	Custom 1
 options.items.adaptive_combat_assistant.toggle	values.custom2	Custom 2
-options.items.adaptive_combat_assistant.toggle	values.default	Default |cffffd100(Cooldowns)|r
+options.items.adaptive_combat_assistant.toggle	values.default	Default |cffffd100(Defensives)|r
 options.items.adaptive_combat_assistant.toggle	values.defensives	Defensives
 options.items.adaptive_combat_assistant.toggle	values.interrupts	Interrupts
 options.items.adaptive_combat_assistant.toggle	values.minor_cooldowns	Minor CDs
