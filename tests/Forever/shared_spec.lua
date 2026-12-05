@@ -71,6 +71,8 @@ local function registers(src, key)
     return src:find("%f[%w_]" .. key .. '"?%s*[=,]%s*{[^}]-%f[%w_]id%s*=') ~= nil
 end
 
+local SECRET = require("Game.State.helpers.fake_api").SECRET -- arithmetic and compares on it error like the client's
+
 describe("shared content", function()
     local all, ns, saved, debuffs, bags, controls
 
@@ -142,6 +144,9 @@ describe("shared content", function()
                 },
             },
         }
+        ns.Facade.issecretvalue = function(v)
+            return rawequal(v, SECRET)
+        end
         _G.Hekili.Client = ns.Facade
         _G.Hekili.SCHOOL = require("Game.State.helpers.load").school() -- Auras.lua reads it at load
         assert(loadfile("src/Hekili/Engine/Schema/Races.lua"))("Hekili", ns)
@@ -298,6 +303,19 @@ describe("shared content", function()
         )
         env.query_time = 14
         assert.is_false(locked("fire")) -- ended by the query time
+    end)
+
+    it("answers locked_out_<school> false for a lockout whose school, start or duration is secret", function()
+        load({ "Auras" })
+        local env = { query_time = 11 }
+        local function locked(school)
+            return setfenv(all.exprs["locked_out_" .. school], env)()
+        end
+        for _, field in ipairs({ "lockoutSchool", "startTime", "duration" }) do
+            controls[1] = { locType = "SCHOOL_INTERRUPT", lockoutSchool = 4, startTime = 10, duration = 4 }
+            controls[1][field] = SECRET
+            assert.is_false(locked("fire"), field)
+        end
     end)
 
     it("reads dispellable magic from the player's debuffs only, as a buff or a debuff", function()

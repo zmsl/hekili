@@ -70,6 +70,7 @@
 
 ### Fixed
 - When the game reports a cast's finish or a channel's tick a moment late (latency), Hekili now counts what it did (an Arcane Blast stack, a buff, a cooldown) from when it happened, not a moment in the future. Before, for that moment Hekili could believe the stack or buff was not there yet: Arcane Blast's cost was read as if you had no stacks.
+- Priests, Mages and Warlocks no longer get a Lua error while interrupted, silenced, stunned or feared in combat.
 - With two action bar addons loaded at once (for example Bartender4 and ElvUI), the keybinds of both are now read; before, only the first one's were.
 - Action slot 72 used by Bartender4, Dominos or ElvUI no longer hides the keybind of the first button of your first stance or form bar.
 - The ConsolePort options on a display's Gamepad tab show only while ConsolePort gives Hekili its buttons; without ConsolePort they no longer sit there greyed out. With ConsolePort loaded but none of your actions bound through it, the icons show your keyboard keys instead of nothing.

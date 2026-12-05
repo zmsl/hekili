@@ -20,9 +20,9 @@ end
 local shared = Hekili:NewShared()
 
 -- Per school, whether an interrupt has it locked out at the query time (C10): `locked_out_fire` and so on, from
--- C_LossOfControl (plain); a lockout's `lockoutSchool` is the mask of the schools it locks (0: no school).
+-- C_LossOfControl (plain; its `lockoutSchool` was seen secret in combat, live 2026-12-05, `startTime` and `duration` are guarded defensively); a lockout's `lockoutSchool` is the mask of the schools it locks (0: no school).
 local SCHOOLS = Hekili.SCHOOL
-local floor = math.floor
+local floor, issecretvalue = math.floor, Client.issecretvalue
 for school, mask in pairs(SCHOOLS) do
     -- shortcut: allocates a table per active lockout per read (C_LossOfControl.GetActiveLossOfControlData); upgrade before a caster APL reads locked_out_* in combat
     shared:RegisterStateExpr("locked_out_" .. school, function()
@@ -30,7 +30,15 @@ for school, mask in pairs(SCHOOLS) do
             local event = GetActiveLossOfControlData(i)
             local locks, start, duration =
                 event and event.lockoutSchool, event and event.startTime, event and event.duration
-            if locks and start and duration and floor(locks / mask) % 2 == 1 and start + duration > query_time then
+            -- a field secret in combat (live 2026-12-05) is unknown: no lockout, as before this read existed
+            if
+                not (issecretvalue(locks) or issecretvalue(start) or issecretvalue(duration))
+                and locks
+                and start
+                and duration
+                and floor(locks / mask) % 2 == 1
+                and start + duration > query_time
+            then
                 return true
             end
         end
