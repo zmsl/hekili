@@ -71,7 +71,7 @@ local function registers(src, key)
     return src:find("%f[%w_]" .. key .. '"?%s*[=,]%s*{[^}]-%f[%w_]id%s*=') ~= nil
 end
 
-local SECRET = {} -- a stand-in secret value: arithmetic on it errors like the client's
+local SECRET = require("Game.State.helpers.fake_api").SECRET -- arithmetic and compares on it error like the client's
 
 describe("shared content", function()
     local all, ns, saved, debuffs, bags, controls
@@ -145,7 +145,7 @@ describe("shared content", function()
             },
         }
         ns.Facade.issecretvalue = function(v)
-            return v == SECRET
+            return rawequal(v, SECRET)
         end
         _G.Hekili.Client = ns.Facade
         _G.Hekili.SCHOOL = require("Game.State.helpers.load").school() -- Auras.lua reads it at load
