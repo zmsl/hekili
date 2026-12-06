@@ -441,12 +441,20 @@ I.On(Obs.Cooldown, function(o, t)
     local a = o.a
     local was = A.flag[a]
     A.flag[a] = o.b == 1 and YES or o.b == 2 and HELD or NOT
-    if o.b == 0 and (was == HELD or was == YES and A.waitsFor[a] > 0) then
+    if
+        o.b == 0
+        and (
+            was == HELD
+            or was == YES and (A.waitsFor[a] > 0 or not A.ch[a] and A.ready0[a] <= o.t and I.CooldownOf(a, o.t) > 0)
+        )
+    then
         -- cooldown on event: the client starts it at the release, this edge (held -> running: a fact, any spell).
         -- Without the held flag (ready -> running) a declared one from our believed aura end (castT, Auras.lua) when
-        -- that came first (a ready flag read before this edge pulled it to now)
+        -- that came first (a ready flag read before this edge pulled it to now); any other with no running cooldown
+        -- believed (a flagless hold's release, a missed cast, a reset then a press) from this edge, not a probe pushed
+        -- 0.5 s each poll for the whole cooldown (L2190)
         local from = A.castT[a]
-        if was == HELD or not (from <= o.t and o.t - from < I.CooldownOf(a, o.t)) then
+        if was == HELD or A.waitsFor[a] == 0 or not (from <= o.t and o.t - from < I.CooldownOf(a, o.t)) then
             from = o.t
         end
         local w = A.waitsFor[a]

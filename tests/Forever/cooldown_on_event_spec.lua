@@ -408,6 +408,75 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- L2190 (owner snapshot 2026-12-05, build v0.12.1): a ready -> running edge the belief did not model (a flagless
+    -- hold's release, a cast it missed) is the cooldown's start, not a probe "ready in 0.5 s" pushed each poll
+    it("starts an unmodelled cooldown at the client's ready -> running edge", function()
+        local H, t = hunter()
+        local st = H.Hekili.State
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Fire("SPELL_UPDATE_COOLDOWN") -- read ready
+        t = t + 1
+        H.ctl.now = t
+        H.ctl.cooldown[FEIGN_DEATH] = RUNNING -- no cast heard
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert(headless.cycle(H, t + 0.2))
+        for k = 1, 40 do
+            H.ctl.now = t + 0.2 + k * 0.5
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+        end
+        st.reset("Primary", true)
+        assert.is_false(st.cooldown.feign_death.ready, "running")
+        near(30 - 20.2, st.cooldown.feign_death.remains)
+        assert.are.same({}, H.errors)
+    end)
+
+    -- L2190's numbers: a stale pin from a cooldown the belief missed, then Inner Focus pressed at 7721.62, spent by Mind
+    -- Blast 1.57 s later, read at 7784.91: running from the spend (~118 s left), with the client held or flagless
+    for _, shape in ipairs({ { "held", HELD }, { "flagless", { isActive = false, isOnGCD = false } } }) do
+        it("runs Inner Focus from its spend after an old pin (L2190, " .. shape[1] .. ")", function()
+            local C = require("Forever.helpers.priest_world").Shadow
+            local ch = C.character()
+            ch.known[#ch.known + 1] = 14751
+            ch.known[#ch.known + 1] = 8092
+            local H, t = boot({
+                character = function()
+                    return ch
+                end,
+                PACK = C.PACK,
+            })
+            local st, ab = H.Hekili.State, H.Hekili.Class.abilities
+            local IF = H.ns.VirtualState.KnownID(ab.inner_focus.id)
+            local function poll(to, step)
+                while H.ctl.now + step <= to do
+                    H.ctl.now = H.ctl.now + step
+                    H.Fire("SPELL_UPDATE_COOLDOWN")
+                    assert(headless.cycle(H, H.ctl.now))
+                end
+            end
+            H.ctl.now = t
+            H.ctl.cooldown[IF] = RUNNING -- an earlier press the belief missed
+            poll(t + 5, 0.5)
+            H.ctl.cooldown[IF] = nil -- ready again
+            poll(t + 6, 0.5)
+            local t0 = t + 7 -- 7721.62
+            H.ctl.now = t0
+            H.ctl.cooldown[IF] = shape[2]
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", ab.inner_focus.id)
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            poll(t0 + 1.5, 0.25)
+            H.ctl.now = t0 + 1.57 -- 7723.19: Mind Blast spends it
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", ab.mind_blast.id)
+            assert(headless.cycle(H, H.ctl.now))
+            H.ctl.cooldown[IF] = RUNNING -- the client's release
+            poll(t0 + 63.29, 0.25) -- 7784.91
+            st.reset("Primary", true)
+            assert.is_false(st.cooldown.inner_focus.ready, "running")
+            near(180 - (H.ctl.now - t0 - 1.57), st.cooldown.inner_focus.remains)
+            assert.are.same({}, H.errors)
+        end)
+    end
+
     -- the first item ability by name (a stable pick): its key, ability and the item ID its cooldown reads
     local function itemAbility(H)
         local key

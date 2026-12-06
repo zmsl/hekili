@@ -7,6 +7,7 @@
 ### Changed
 
 ### Fixed
+- Inner Focus, and any spell whose cooldown the game starts without Hekili seeing it begin, is no longer suggested again while that cooldown runs.
 
 ### Known issues
 
@@ -69,8 +70,6 @@ Hekili Forever 1.0.0 adds interrupt and trinket suggestions, redesigned Speciali
 - Recommendations now update at once when a buff changes, a cast misses or your target dies; icons waver less as you reach an ability's cost; buff stack checks (such as Heating Up) follow the Cooldown Manager's count; and debuffs it tracks (Rip, Insect Swarm, Sunder Armor) no longer get stuck after a miss.
 - Custom and imported priorities gain new pooling, target swap and resource options; the Warnings page now flags an old copy of a built-in priority whose lines may no longer fire.
 - Italian is now fully translated, and Hekili now comes with the first stable versions of LibHiddenValues and LibTimeToDie (1.0.0).
-### Known issues
-- Priests: Inner Focus can sometimes be suggested while it is still on cooldown.
 ### Upgrade notes
 - Discipline Priests no longer have a built-in priority (wowsims.com dropped its Smite rotation), so Hekili shows nothing for Discipline; to get damage suggestions from the Shadow priority instead, type `/hekili spec shadow`. Priorities you made or copied stay saved.
 - Your own copies of Beast Mastery Turret or Retribution may no longer show Summon Hawk or the opener; copy the new built-in priority again and redo your edits.
