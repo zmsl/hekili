@@ -7,7 +7,7 @@
 ### Changed
 
 ### Fixed
-- Inner Focus, and any spell whose cooldown the game starts without Hekili seeing it begin, is no longer suggested again while that cooldown runs.
+- Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
 
 ### Known issues
 

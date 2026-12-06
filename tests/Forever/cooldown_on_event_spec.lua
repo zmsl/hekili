@@ -431,10 +431,11 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
-    -- L2190's numbers: a stale pin from a cooldown the belief missed, then Inner Focus pressed at 7721.62, spent by Mind
-    -- Blast 1.57 s later, read at 7784.91: running from the spend (~118 s left), with the client held or flagless
+    -- L2190's numbers: a missed earlier press is a full modelled cooldown from its edge, pulled back by the ready read;
+    -- then Inner Focus pressed at 7721.62, spent by Mind Blast 1.57 s later, read at 7784.91: running from the spend
+    -- (~118 s left), with the client held or flagless
     for _, shape in ipairs({ { "held", HELD }, { "flagless", { isActive = false, isOnGCD = false } } }) do
-        it("runs Inner Focus from its spend after an old pin (L2190, " .. shape[1] .. ")", function()
+        it("runs Inner Focus from its spend after a missed press (L2190, " .. shape[1] .. ")", function()
             local C = require("Forever.helpers.priest_world").Shadow
             local ch = C.character()
             ch.known[#ch.known + 1] = 14751
