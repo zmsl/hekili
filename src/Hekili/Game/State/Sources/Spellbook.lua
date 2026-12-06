@@ -64,16 +64,15 @@ local function resolve(api)
 end
 
 -- Which item abilities are equippable and not worn (TRK-0): the cooldown poll skips them, a hundred items cost nothing
--- unworn. A potion has no equip location, a secret or missing answer reads as worn: both read as before. Out of the hot
+-- unworn. A potion is not equippable, a secret or missing answer reads as worn: both read as before. Out of the hot
 -- path: build, start, SPELLS_CHANGED, PLAYER_EQUIPMENT_CHANGED. Allocates nothing.
 local function refreshWorn(api)
     local A = I.ab
     for a = 1, A.n do
         local item, off = A.obj[a].item, false
         if type(item) == "number" then
-            local _, _, _, loc = api.C_Item.GetItemInfoInstant(item) -- secret: Plain next
-            loc = Plain(api, loc)
-            off = type(loc) == "string" and loc ~= "" and Plain(api, api.C_Item.IsEquippedItem(item)) == false
+            off = Plain(api, api.C_Item.IsEquippableItem(item)) == true
+                and Plain(api, api.C_Item.IsEquippedItem(item)) == false
         end
         unworn[a] = off
     end

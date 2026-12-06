@@ -351,5 +351,10 @@ describe("the belief's item cooldown reads", function()
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         a, e = count()
         assert.are.same({ 0, 0 }, { a, e })
+        -- the client's equip location for an item that is no equipment is this string, not "": it is still read
+        H.ctl.items[EYE] = { "e", "INVTYPE_NON_EQUIP_IGNORE" }
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        a, e = count()
+        assert.is_true(e > 0)
     end)
 end)
