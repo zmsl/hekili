@@ -74,7 +74,7 @@ end
 local SECRET = require("Game.State.helpers.fake_api").SECRET -- arithmetic and compares on it error like the client's
 
 describe("shared content", function()
-    local all, ns, saved, debuffs, bags, controls
+    local all, ns, saved, debuffs, bags, controls, usableAnswer
 
     -- Runs Engine/Schema/Races.lua, Engine/Schema/Shared.lua and the named shared files (default: every one Hekili_Shared.toc lists) against
     -- a stand-in `all` that registers as Engine/Schema/Spec/ RegisterAbility/RegisterAura (Abilities.lua, Auras.lua): under the key, its id and
@@ -108,7 +108,7 @@ describe("shared content", function()
                 end,
             })
         end
-        debuffs, bags, controls = {}, {}, {}
+        debuffs, bags, controls, usableAnswer = {}, {}, {}, true
         ns = {
             Facade = {
                 C_Item = {
@@ -116,7 +116,7 @@ describe("shared content", function()
                         return bags[id] or 0
                     end,
                     IsUsableItem = function()
-                        return true
+                        return usableAnswer
                     end,
                     GetItemInfo = function() end, -- no item cached: the shared content's own names
                 },
@@ -125,7 +125,7 @@ describe("shared content", function()
                         return controls[i]
                     end,
                     GetActiveLossOfControlDataCount = function()
-                        return #controls
+                        return controls.count or #controls
                     end,
                 },
                 -- the player's debuffs by index (name, count, dispel type, duration, expiration), unpacked in
@@ -316,6 +316,16 @@ describe("shared content", function()
             controls[1][field] = SECRET
             assert.is_false(locked("fire"), field)
         end
+    end)
+
+    it("answers locked_out_<school> false for a secret lockout count or a secret event", function()
+        load({ "Auras" })
+        local env = { query_time = 11 }
+        controls.count = SECRET
+        assert.is_false(setfenv(all.exprs.locked_out_fire, env)())
+        controls.count = nil
+        controls[1] = SECRET
+        assert.is_false(setfenv(all.exprs.locked_out_fire, env)())
     end)
 
     it("reads dispellable magic from the player's debuffs only, as a buff or a debuff", function()
@@ -541,6 +551,16 @@ describe("shared content", function()
         assert.is_true(usable())
         health.current = 100
         assert.are.same({ false, "must be damaged" }, { usable() })
+    end)
+
+    it("treats a secret IsUsableItem answer as not usable (Healthstone, healing potion)", function()
+        load({ "Consumables" })
+        usableAnswer = SECRET
+        setfenv(all.abilities.healthstone.usable, { health = { current = 50, max = 100 } })
+        setfenv(all.abilities.healing_potion.usable, { health = { current = 50, max = 100 } })
+        bags[19004], bags[929] = 1, 1
+        assert.are.same({ false, "healthstone on CD" }, { all.abilities.healthstone.usable() })
+        assert.are.same({ false, "not usable" }, { all.abilities.healing_potion.usable() })
     end)
 
     it("potion's item and consumable run under Hekili's setfenv without touching a global state", function()
