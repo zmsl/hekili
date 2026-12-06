@@ -268,6 +268,7 @@ M.scopes = {
     ["spellbook.build"] = {
         "last=-1",
         "lastItem=-1",
+        "unworn=false",
     },
     ["swing.build"] = {
         "anchorT=0",

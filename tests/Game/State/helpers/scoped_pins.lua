@@ -337,6 +337,9 @@ return {
         "last[1]=-1",
         "last[2]=-1",
         "last[3]=-1",
+        "unworn[1]=false",
+        "unworn[2]=false",
+        "unworn[3]=false",
     },
     ["swing build"] = {
         "anchorT[1]=0",

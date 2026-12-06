@@ -71,7 +71,7 @@ local function refreshWorn(api)
     for a = 1, A.n do
         local item, off = A.obj[a].item, false
         if type(item) == "number" then
-            local _, _, _, loc = api.C_Item.GetItemInfoInstant(item)
+            local _, _, _, loc = api.C_Item.GetItemInfoInstant(item) -- secret: Plain next
             loc = Plain(api, loc)
             off = type(loc) == "string" and loc ~= "" and Plain(api, api.C_Item.IsEquippedItem(item)) == false
         end
