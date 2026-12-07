@@ -9,7 +9,14 @@
 -- (below).
 
 local C_Item = Hekili.Client.C_Item
-local GetItemCount, IsUsableItem = C_Item.GetItemCount, C_Item.IsUsableItem
+local GetItemCount = C_Item.GetItemCount
+local issecretvalue = Hekili.Client.issecretvalue
+
+-- Whether the client says an item is usable now; a secret answer is not usable (as Items.lua reads it).
+local function IsUsableItem(item)
+    local ok = C_Item.IsUsableItem(item)
+    return not issecretvalue(ok) and ok == true
+end
 local L = Hekili:GetLocale("Hekili_Shared")
 
 -- An item's name as the player's client shows it (architecture section 9: names the client translates come from
@@ -239,7 +246,7 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
             end
             if not have then
                 return false, "none in the bags"
-            elseif IsUsableItem(item) ~= true then
+            elseif not IsUsableItem(item) then
                 return false, "not usable"
             end
             -- L2136: a refill only when it cannot waste (wowsims's rule): its top roll fits under the max, a potion's
