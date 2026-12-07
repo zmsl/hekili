@@ -34,7 +34,6 @@
 # Omitted: default #6: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #3: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #8: changeTarget Target: no main target in Hekili
-# Omitted: cooldowns #1: item 249469
 # Omitted: cooldowns #2: item 250937
 
 actions.precombat=headmasters_charge,use_off_gcd=1
@@ -75,7 +74,8 @@ actions.single_target_dot_logic=amplify_curse,use_off_gcd=1,if=(!(action.bane_of
 actions.single_target_dot_logic+=/bane_of_agony,focus=2,if=((!action.bane_of_doom.known|!debuff.bane_of_doom.up)&!debuff.bane_of_agony.up&target.time_to_die>debuff.bane_of_agony.duration)
 actions.single_target_dot_logic+=/immolate,focus=2,if=(!debuff.immolate.up&target.time_to_die>debuff.immolate.duration)
 actions.single_target_dot_logic+=/corruption,focus=2,if=(!debuff.corruption.up&target.time_to_die>debuff.corruption.duration)
-actions.cooldowns=eureka,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<8)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
+actions.cooldowns=frozen_heart_of_the_mountain,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
+actions.cooldowns+=/eureka,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<8)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/blood_fury,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/berserking,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/immolate,focus=2,if=((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)&active_enemies=1&(!action.incinerate.known|debuff.immolate.remains<action.incinerate.cast))&(action.incinerate.known|(action.shadow_bolt.known&debuff.immolate.remains<action.shadow_bolt.cast))

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Every on-use item wowsims.com models (about 100: trinkets, weapons, helmets, belts, cloaks and more) is now suggested through Use Items when you wear it, in any slot, and Trinket #1 / Trinket #2 work for each of these trinkets in your own priorities; the Warrior, Affliction, Destruction, Feral and Guardian priorities now also use the on-use items wowsims.com names in them.
 
 ### Changed
 

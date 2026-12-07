@@ -834,9 +834,14 @@ function M.new()
             end
             return 0, 0, 1
         end,
-        IsEquippableItem = function(id) -- a real equip location (the client's "INVTYPE_NON_EQUIP_IGNORE" is none)
+        -- a real equip location (the client's "INVTYPE_NON_EQUIP_IGNORE" is none); an item the world does not describe is
+        -- equipment, as every registered on-use item is (TRK-1: a hundred of them, none read while unworn, as in game)
+        IsEquippableItem = function(id)
             local i = ctl.items[id]
-            return i ~= nil and i[2] ~= nil and i[2] ~= "" and i[2] ~= "INVTYPE_NON_EQUIP_IGNORE"
+            if i == nil then
+                return true
+            end
+            return i[2] ~= nil and i[2] ~= "" and i[2] ~= "INVTYPE_NON_EQUIP_IGNORE"
         end,
         IsEquippedItem = function(id) -- any slot holds it (ctl.inventory); no item cache needed
             for _, v in pairs(ctl.inventory) do

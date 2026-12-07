@@ -80,33 +80,136 @@ class.trinkets = {
     },
 }
 
--- The on-use trinkets (and one worn staff), from the wowsims pin's db.json (a4bb3482df, the item's first itemEffect: buffId the use spell,
--- onUse cooldownMs, categoryId, categoryCooldownMs): { item, key, use spell, cooldown, category, category cooldown }.
--- Each is an off-GCD ability on its item (Events.lua binds a worn one to trinket1/trinket2 and `use_items`), its use
--- spell a `copy` so our cast of it is the ability's (the belief tracks it by that ID; the cast row resolves to it), on
--- its item's cooldown; a use holds every other member of its category for the category's cooldown, never shortening
--- a longer one (`lockCooldown`, in the simulation and the belief alike). Offered while the client calls the item usable
--- (plain [W PR13]; a secret answer is not usable). A 7th field declares the use's buff duration (the db's
--- effectDurationMs; its aura is the use spell, the db's buffId): that aura is registered, applied by the cast in both
--- layers, and the item is not offered while it runs (L2159); a buff the belief cannot place reads down, so the item is
--- offered as without the field. The other uses register no buff: no line reads one (State.lua's `trinket.*.buff`
--- reads stay down), and every registered aura is tracked by the belief.
--- An 8th field marks a defensive item (the Defensives display, not the main one). wowsims Guardian uses it at 20%
--- health or less, but `health` is not in the belief's context, so there is no gate yet: the per-spec threshold
--- comes in 1.0.1 (L2193).
+-- Every on-use item the wowsims pin models, in any equipment slot (TRK-1): the rows of tools/wowsims/onuse/onuse.tsv,
+-- the pin's own major cooldowns of a character wearing each item (the item's use spell, cooldown, category and
+-- category cooldown, and the kind wowsims gives it at run time). { item, key, use spell, cooldown, category, category
+-- cooldown, buff duration, defensive }. Items the pin does not model (or cannot type) are not here: left_out.tsv.
+-- Each is an off-GCD ability on its item (Events.lua binds a worn one to trinket1/trinket2/main_hand; a worn one in any
+-- slot joins `use_items`), its use spell a `copy` so our cast of it is the ability's (the belief tracks it by that ID;
+-- the cast row resolves to it), on its item's cooldown; a use holds every other member of its category for the
+-- category's cooldown, never shortening a longer one (`lockCooldown`, in the simulation and the belief alike). Offered
+-- while the client calls the item usable (plain [W PR13]; a secret answer is not usable). A 7th field declares the
+-- use's buff duration (its aura is the use spell): that aura is registered, applied by the cast in both layers, and
+-- the item is not offered while it runs (L2159); a buff the belief cannot place reads down, so the item is offered as
+-- without the field. The other uses register no buff: no line reads one (State.lua's `trinket.*.buff` reads stay
+-- down), and every registered aura is tracked by the belief.
+-- The 8th field marks a defensive item (wowsims's Survival kind: the Defensives display, not the main one); its
+-- health gate and per-spec threshold are TRK-3's (L2193). A faction twin sharing a lower item's use spell has none
+-- (nil): the cast row resolves to the lower item only (shortcut: a twin's cast is credited to its unworn twin, so a
+-- secret item cooldown read would answer from nothing; worn item cooldowns read plain live, 12-05).
 -- Owner call pending: the Weakness Analyzer's cooldown is the pin's 360 s (90 s in wowsims e2842f0a78); a live
 -- measurement beats both (probe-trinkets-runsheet.md, probe 6).
+-- GENERATED BEGIN on-use: tools/wowsims/onuse/gen.py (`make wowsims-onuse`) from onuse.tsv; do not edit.
 local ON_USE = {
-    { 272438, "weakness_analyzer", 1291101, 360, 1141, 20 },
-    { 18820, "talisman_of_ephemeral_power", 23271, 90, 1141, 15 },
-    { 19339, "mind_quickening_gem", 23723, 300, 1141, 20 },
-    { 274759, "everlook_pathcarver", 1295270, 300, 1141, 15 },
-    { 13968, "eye_of_the_beast", 1287840, 300, 1141, 20 },
-    { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 },
-    { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15, nil, true },
-    -- the worn staff (main hand, Events.lua binds main_hand): no category, so its use locks nothing (lane gear-2)
-    { 13937, "headmasters_charge", 18264, 600, nil, nil, 900 },
+    { 744, "thunderbrews_boot_flask", 12257, 300 }, -- Thunderbrew's Boot Flask (trinket)
+    { 833, "lifestone", 17712, 480, 2554, 20, nil, true }, -- Lifestone (trinket)
+    { 1447, "ring_of_saviors", 18826, 600, nil, nil, nil, true }, -- Ring of Saviors (finger)
+    { 1713, "ankh_of_life", 1317424, 300, 1153, 120, nil, true }, -- Ankh of Life (trinket)
+    { 2802, "blazing_emblem", 13744, 600, nil, nil, nil, true }, -- Blazing Emblem (trinket)
+    { 4264, "barbaric_belt", 9174, 300, 1141, 15 }, -- Barbaric Belt (waist)
+    { 4696, "lapidis_tankard_of_tidesippe", 1135, 600, 59, 1 }, -- Lapidis Tankard of Tidesippe (off_hand)
+    { 5079, "cold_basilisk_eye", 1139, 420 }, -- Cold Basilisk Eye (trinket)
+    { 7515, "celestial_orb", 9253, 1800 }, -- Celestial Orb (off_hand)
+    { 8346, "gauntlets_of_the_sea", 10577, 1800, nil, nil, nil, true }, -- Gauntlets of the Sea (hands)
+    { 8348, "helm_of_fire", 10578, 300, 1141, 10 }, -- Helm of Fire (head)
+    { 8367, "dragonscale_breastplate", 10618, 300, nil, nil, nil, true }, -- Dragonscale Breastplate (chest)
+    { 9449, "manual_crowd_pummeler", 13494, 180 }, -- Manual Crowd Pummeler (main_hand)
+    { 10030, "admirals_hat", 12022, 60, nil, nil, nil, true }, -- Admiral's Hat (head)
+    { 10418, "glimmering_mithril_insignia", 12733, 600, nil, nil, nil, true }, -- Glimmering Mithril Insignia (trinket)
+    { 10455, "chained_essence_of_eranikus", 12766, 600, 1141, 20 }, -- Chained Essence of Eranikus (trinket)
+    { 10543, "goblin_construction_helmet", 12561, 3600, nil, nil, nil, true }, -- Goblin Construction Helmet (head)
+    { 10721, "gnomish_harm_prevention_belt", 13234, 3600, nil, nil, nil, true }, -- Gnomish Harm Prevention Belt (waist)
+    { 10725, "gnomish_battle_chicken", 23133, 1800, 2267, 1800 }, -- Gnomish Battle Chicken (trinket)
+    { 11811, "smoking_heart_of_the_mountain", 1300752, 360, nil, nil, nil, true }, -- Smoking Heart of the Mountain (trinket)
+    { 11819, "second_wind", 15604, 900, 2554, 10 }, -- Second Wind (trinket)
+    { 11905, "linkens_boomerang", 15712, 180, 1141, 10 }, -- Linken's Boomerang (trinket)
+    { 12532, "spire_of_the_stoneshaper", 16470, 600, nil, nil, nil, true }, -- Spire of the Stoneshaper (main_hand)
+    { 13143, "mark_of_the_dragon_lord", 17252, 1800, nil, nil, nil, true }, -- Mark of the Dragon Lord (finger)
+    { 13164, "heart_of_the_scale", 17275, 1800, nil, nil, nil, true }, -- Heart of the Scale (trinket)
+    { 13171, "smokeys_lighter", 17283, 90, 1141, 10 }, -- Smokey's Lighter (trinket)
+    { 13353, "book_of_the_dead", 17490, 900, 94, 60 }, -- Book of the Dead (off_hand)
+    { 13937, "headmasters_charge", 18264, 600, nil, nil, 900 }, -- Headmaster's Charge (main_hand)
+    { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 }, -- Blackhand's Breadth (trinket)
+    { 13966, "mark_of_tyranny", 1287842, 300, 2554, 15, nil, true }, -- Mark of Tyranny (trinket)
+    { 13968, "eye_of_the_beast", 1287840, 300, 1141, 20 }, -- Eye of the Beast (trinket)
+    { 14134, "cloak_of_fire", 18364, 120 }, -- Cloak of Fire (back)
+    { 14554, "cloudkeeper_legplates", 18787, 900, 1141, 30 }, -- Cloudkeeper Legplates (legs)
+    { 15107, "orb_of_nohorahil", 18957, 1800, nil, nil, nil, true }, -- Orb of Noh'Orahil (off_hand)
+    { 15108, "orb_of_darorahil", nil, 1800, nil, nil, nil, true }, -- Orb of Dar'Orahil (off_hand)
+    { 15867, "prismcharm", 19638, 300, 2554, 30, nil, true }, -- Prismcharm (trinket)
+    { 15873, "ragged_johns_neverending_cup", 20587, 600, nil, nil, nil, true }, -- Ragged John's Neverending Cup (trinket)
+    { 16768, "furbolg_medicine_pouch", 20631, 1200, nil, nil, nil, true }, -- Furbolg Medicine Pouch (off_hand)
+    { 17759, "mark_of_resolution", 21956, 300, 2554, 10, nil, true }, -- Mark of Resolution (trinket)
+    { 18047, "flame_walkers", 1301625, 600, nil, nil, nil, true }, -- Flame Walkers (feet)
+    { 18340, "eidolon_talisman", 1302362, 360, 2554, 30, nil, true }, -- Eidolon Talisman (neck)
+    { 18370, "vigilance_charm", 1302264, 360, 2554, 20, nil, true }, -- Vigilance Charm (trinket)
+    { 18371, "mindtap_talisman", 1302205, 420, 2554, 10 }, -- Mindtap Talisman (trinket)
+    { 18637, "major_recombobulator", 23064, 300, 1153, 120, nil, true }, -- Major Recombobulator (trinket)
+    { 18820, "talisman_of_ephemeral_power", 23271, 90, 1141, 15 }, -- Talisman of Ephemeral Power (trinket)
+    { 19024, "arena_grand_master", 23506, 540, 2554, 20, nil, true }, -- Arena Grand Master (trinket)
+    { 19336, "arcane_infused_gem", 23721, 120, 1141, 10 }, -- Arcane Infused Gem (trinket)
+    { 19337, "the_black_book", 23720, 300, 1141, 30 }, -- The Black Book (trinket)
+    { 19339, "mind_quickening_gem", 23723, 300, 1141, 20 }, -- Mind Quickening Gem (trinket)
+    { 19340, "rune_of_metamorphosis", 23724, 300 }, -- Rune of Metamorphosis (trinket)
+    { 19341, "lifegiving_gem", 23725, 300, nil, nil, nil, true }, -- Lifegiving Gem (trinket)
+    { 19342, "venomous_totem", 23726, 300, 1141, 20 }, -- Venomous Totem (trinket)
+    { 19343, "scrolls_of_blinding_light", 23733, 300, 1141, 20 }, -- Scrolls of Blinding Light (trinket)
+    { 19344, "natural_alignment_crystal", 23734, 300, 1141, 20 }, -- Natural Alignment Crystal (trinket)
+    { 19345, "aegis_of_preservation", 23780, 300, nil, nil, nil, true }, -- Aegis of Preservation (trinket)
+    { 19948, "zandalarian_hero_badge", 24574, 120, nil, nil, nil, true }, -- Zandalarian Hero Badge (trinket)
+    { 19949, "zandalarian_hero_medallion", 24661, 120, 1141, 20 }, -- Zandalarian Hero Medallion (trinket)
+    { 19950, "zandalarian_hero_charm", 24658, 120, 1141, 20 }, -- Zandalarian Hero Charm (trinket)
+    { 19951, "grileks_charm_of_might", 24571, 180, 1141, 10 }, -- Gri'lek's Charm of Might (trinket)
+    { 19952, "grileks_charm_of_valor", 24498, 180, 1141, 20 }, -- Gri'lek's Charm of Valor (trinket)
+    { 19953, "renatakis_charm_of_beasts", 24531, 180, 1141, 10 }, -- Renataki's Charm of Beasts (trinket)
+    { 19954, "renatakis_charm_of_trickery", 24532, 180, 1141, 10 }, -- Renataki's Charm of Trickery (trinket)
+    { 19955, "wushoolays_charm_of_nature", 24542, 180 }, -- Wushoolay's Charm of Nature (trinket)
+    { 19956, "wushoolays_charm_of_spirits", 24499, 180, 1141, 20 }, -- Wushoolay's Charm of Spirits (trinket)
+    { 19957, "hazzarahs_charm_of_destruction", 24543, 180, 1141, 20 }, -- Hazza'rah's Charm of Destruction (trinket)
+    { 19958, "hazzarahs_charm_of_healing", 24546, 180 }, -- Hazza'rah's Charm of Healing (trinket)
+    { 19959, "hazzarahs_charm_of_magic", 24544, 180, 1141, 20 }, -- Hazza'rah's Charm of Magic (trinket)
+    { 19990, "blessed_prayer_beads", 24354, 300, nil, nil, nil, true }, -- Blessed Prayer Beads (trinket)
+    { 20071, "talisman_of_arathor", 23991, 180, 1155, 180, nil, true }, -- Talisman of Arathor (trinket)
+    { 20072, "defilers_talisman", nil, 180, 1155, 180, nil, true }, -- Defiler's Talisman (trinket)
+    { 20130, "diamond_flask", 363881, 360, 1153, 60, nil, true }, -- Diamond Flask (trinket)
+    { 20512, "sanctified_orb", 24865, 300 }, -- Sanctified Orb (trinket)
+    { 20525, "earthen_sigil", 24884, 180 }, -- Earthen Sigil (trinket)
+    { 21115, "defilers_talisman_21115", 25746, 180, 1155, 180, nil, true }, -- Defiler's Talisman (trinket)
+    { 21116, "defilers_talisman_21116", 25747, 180, 1155, 180, nil, true }, -- Defiler's Talisman (trinket)
+    { 21117, "talisman_of_arathor_21117", nil, 180, 1155, 180, nil, true }, -- Talisman of Arathor (trinket)
+    { 21118, "talisman_of_arathor_21118", nil, 180, 1155, 180, nil, true }, -- Talisman of Arathor (trinket)
+    { 21180, "earthstrike", 25891, 120, 1141, 20 }, -- Earthstrike (trinket)
+    { 21473, "eye_of_moam", 26166, 180, 1141, 30 }, -- Eye of Moam (trinket)
+    { 21488, "fetish_of_chitinous_spikes", 26168, 180, nil, nil, nil, true }, -- Fetish of Chitinous Spikes (trinket)
+    { 21670, "badge_of_the_swarmguard", 26480, 180 }, -- Badge of the Swarmguard (trinket)
+    { 21685, "petrified_scarab", 26463, 180, nil, nil, nil, true }, -- Petrified Scarab (trinket)
+    { 21891, "shard_of_the_fallen_star", 26789, 180 }, -- Shard of the Fallen Star (trinket)
+    { 22678, "talisman_of_ascendance", 28200, 60, 1141, 20 }, -- Talisman of Ascendance (trinket)
+    { 22954, "kiss_of_the_spider", 28866, 120, 1141, 15 }, -- Kiss of the Spider (trinket)
+    { 23027, "warmth_of_forgiveness", 28760, 180 }, -- Warmth of Forgiveness (trinket)
+    { 23040, "glyph_of_deflection", 28773, 120, nil, nil, nil, true }, -- Glyph of Deflection (trinket)
+    { 23041, "slayers_crest", 28777, 120, 1141, 20 }, -- Slayer's Crest (trinket)
+    { 23042, "loathebs_reflection", 28778, 120, nil, nil, nil, true }, -- Loatheb's Reflection (trinket)
+    { 23046, "the_restrained_essence_of_sapphiron", 28779, 120, 1141, 20 }, -- The Restrained Essence of Sapphiron (trinket)
+    { 23558, "the_burrowers_shell", 29506, 120, nil, nil, nil, true }, -- The Burrower's Shell (trinket)
+    { 23570, "jom_gabbar", 29602, 120, 1141, 20 }, -- Jom Gabbar (trinket)
+    { 249469, "frozen_heart_of_the_mountain", 1249110, 300, 1141, 15 }, -- Frozen Heart of the Mountain (trinket)
+    { 249470, "molten_heart_of_the_mountain", 1249113, 300, 1141, 15 }, -- Molten Heart of the Mountain (trinket)
+    { 270226, "golden_banana", 1287571, 300, 1141, 15 }, -- Golden Banana (trinket)
+    { 272437, "adaptive_combat_assistant", 1291097, 300, 1141, 15, nil, true }, -- Adaptive Combat Assistant (trinket)
+    { 272438, "weakness_analyzer", 1291101, 360, 1141, 20 }, -- Weakness Analyzer (trinket)
+    { 272439, "serenity_field", 1291103, 360, 1141, 15 }, -- Serenity Field (trinket)
+    { 272440, "defenders_grip_stabilizer", 1291105, 360, 1141, 15, nil, true }, -- Defender's Grip Stabilizer (trinket)
+    { 274386, "toy_soldier", 1293820, 300, 2554, 20, nil, true }, -- Toy Soldier (trinket)
+    { 274609, "serpentbane_crown", 1295039, 300, 1141, 10 }, -- Serpentbane Crown (head)
+    { 274759, "everlook_pathcarver", 1295270, 300, 1141, 15 }, -- Everlook Pathcarver (trinket)
+    { 274760, "everlook_delivery_bot", 1295271, 300, 1141, 20 }, -- Everlook Delivery Bot (trinket)
+    { 280060, "lucky_shovelnose_tuft", 1315844, 300, 2554, 15, nil, true }, -- Lucky Shovelnose Tuft (trinket)
+    { 280065, "behemoth_bones", 1315849, 300, 2554, 20, nil, true }, -- Behemoth Bones (trinket)
+    { 280071, "flamebreak_talisman", 1315878, 300, 1141, 30 }, -- Flamebreak Talisman (trinket)
+    { 282778, "mark_of_the_red_flight", 1314412, 300, 1153, 120, nil, true }, -- Mark of the Red Flight (trinket)
 }
+-- GENERATED END on-use
 
 local C_Item, issecretvalue = Hekili.Client.C_Item, Hekili.Client.issecretvalue
 

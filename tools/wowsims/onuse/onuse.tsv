@@ -1,0 +1,109 @@
+# item	slot	use spell	cooldown	category	category cooldown	buff	kind	type	worn by	name
+744	trinket	12257	300	-	-	5	offensive	DPS	Warrior	Thunderbrew's Boot Flask
+833	trinket	17712	480	2554	20	-	defensive	Survival	Warrior	Lifestone
+1447	finger	18826	600	-	-	20	defensive	Survival	Warrior	Ring of Saviors
+1713	trinket	1317424	300	1153	120	-	defensive	Survival	Warrior	Ankh of Life
+2802	trinket	13744	600	-	-	15	defensive	Survival	Warrior	Blazing Emblem
+4264	waist	9174	300	1141	15	-	offensive	DPS	Warrior	Barbaric Belt
+4696	off_hand	1135	600	59	1	30	offensive	Mana	Warrior	Lapidis Tankard of Tidesippe
+5079	trinket	1139	420	-	-	15	offensive	DPS	Warrior	Cold Basilisk Eye
+7515	off_hand	9253	1800	-	-	-	offensive	Mana	Mage	Celestial Orb
+8346	hands	10577	1800	-	-	-	defensive	Survival	Warrior	Gauntlets of the Sea
+8348	head	10578	300	1141	10	8	offensive	DPS	Warrior	Helm of Fire
+8367	chest	10618	300	-	-	120	defensive	Survival	Warrior	Dragonscale Breastplate
+9449	main_hand	13494	180	-	-	30	offensive	DPS	Warrior	Manual Crowd Pummeler
+10030	head	12022	60	-	-	600	defensive	Survival	Warrior	Admiral's Hat
+10418	trinket	12733	600	-	-	30	defensive	Survival	Warrior	Glimmering Mithril Insignia
+10455	trinket	12766	600	1141	20	20	offensive	DPS	Warrior	Chained Essence of Eranikus
+10543	head	12561	3600	-	-	60	defensive	Survival	Warrior	Goblin Construction Helmet
+10721	waist	13234	3600	-	-	600	defensive	Survival	Warrior	Gnomish Harm Prevention Belt
+10725	trinket	23133	1800	2267	1800	-	offensive	DPS	Warrior	Gnomish Battle Chicken
+11811	trinket	1300752	360	-	-	20	defensive	Survival	Warrior	Smoking Heart of the Mountain
+11819	trinket	15604	900	2554	10	10	offensive	Mana	Mage	Second Wind
+11905	trinket	15712	180	1141	10	-	offensive	DPS	Warrior	Linken's Boomerang
+12532	main_hand	16470	600	-	-	10	defensive	Survival	Warrior	Spire of the Stoneshaper
+13143	finger	17252	1800	-	-	1800	defensive	Survival	Warrior	Mark of the Dragon Lord
+13164	trinket	17275	1800	-	-	300	defensive	Survival	Warrior	Heart of the Scale
+13171	trinket	17283	90	1141	10	-	offensive	DPS	Warrior	Smokey's Lighter
+13353	off_hand	17490	900	94	60	60	offensive	DPS	Warrior	Book of the Dead
+13937	main_hand	18264	600	-	-	900	offensive	DPS	Warrior	Headmaster's Charge
+13965	trinket	1318944	300	1141	20	20	offensive	DPS	Warrior	Blackhand's Breadth
+13966	trinket	1287842	300	2554	15	15	defensive	Survival	Warrior	Mark of Tyranny
+13968	trinket	1287840	300	1141	20	20	offensive	DPS	Warrior	Eye of the Beast
+14134	back	18364	120	-	-	15	offensive	DPS	Warrior	Cloak of Fire
+14152	chest	18385	300	-	-	-	offensive	Mana	Mage	Robe of the Archmage
+14554	legs	18787	900	1141	30	30	offensive	DPS	Warrior	Cloudkeeper Legplates
+15107	off_hand	18957	1800	-	-	30	defensive	Survival	Warlock	Orb of Noh'Orahil
+15108	off_hand	18957	1800	-	-	30	defensive	Survival	Warlock	Orb of Dar'Orahil
+15867	trinket	19638	300	2554	30	30	defensive	Survival	Warrior	Prismcharm
+15873	trinket	20587	600	-	-	125	defensive	Survival	Warrior	Ragged John's Neverending Cup
+16768	off_hand	20631	1200	-	-	10	defensive	Survival	Warrior	Furbolg Medicine Pouch
+17759	trinket	21956	300	2554	10	10	defensive	Survival	Warrior	Mark of Resolution
+18047	feet	1301625	600	-	-	15	defensive	Survival	Warrior	Flame Walkers
+18340	neck	1302362	360	2554	30	30	defensive	Survival	Warrior	Eidolon Talisman
+18370	trinket	1302264	360	2554	20	20	defensive	Survival	Warrior	Vigilance Charm
+18371	trinket	1302205	420	2554	10	10	offensive	Mana	Mage	Mindtap Talisman
+18637	trinket	23064	300	1153	120	-	defensive	Survival	Warrior	Major Recombobulator
+18820	trinket	23271	90	1141	15	15	offensive	DPS	Warrior	Talisman of Ephemeral Power
+19024	trinket	23506	540	2554	20	20	defensive	Survival	Warrior	Arena Grand Master
+19336	trinket	23721	120	1141	10	10	offensive	DPS	Hunter	Arcane Infused Gem
+19337	trinket	23720	300	1141	30	30	offensive	DPS	Warlock	The Black Book
+19339	trinket	23723	300	1141	20	20	offensive	DPS	Mage	Mind Quickening Gem
+19340	trinket	23724	300	-	-	20	offensive	DPS	Druid	Rune of Metamorphosis
+19341	trinket	23725	300	-	-	-	defensive	Survival	Warrior	Lifegiving Gem
+19342	trinket	23726	300	1141	20	20	offensive	DPS	Rogue	Venomous Totem
+19343	trinket	23733	300	1141	20	20	offensive	DPS	Paladin	Scrolls of Blinding Light
+19344	trinket	23734	300	1141	20	20	offensive	DPS	Shaman	Natural Alignment Crystal
+19345	trinket	23780	300	-	-	20	defensive	Survival	Priest	Aegis of Preservation
+19948	trinket	24574	120	-	-	20	defensive	Survival	Warrior	Zandalarian Hero Badge
+19949	trinket	24661	120	1141	20	20	offensive	DPS	Warrior	Zandalarian Hero Medallion
+19950	trinket	24658	120	1141	20	20	offensive	DPS	Warrior	Zandalarian Hero Charm
+19951	trinket	24571	180	1141	10	-	offensive	DPS	Warrior	Gri'lek's Charm of Might
+19952	trinket	24498	180	1141	20	15	offensive	DPS	Paladin	Gri'lek's Charm of Valor
+19953	trinket	24531	180	1141	10	-	offensive	DPS	Hunter	Renataki's Charm of Beasts
+19954	trinket	24532	180	1141	10	-	offensive	DPS	Rogue	Renataki's Charm of Trickery
+19955	trinket	24542	180	-	-	15	offensive	DPS	Druid	Wushoolay's Charm of Nature
+19956	trinket	24499	180	1141	20	20	offensive	DPS	Shaman	Wushoolay's Charm of Spirits
+19957	trinket	24543	180	1141	20	20	offensive	DPS	Warlock	Hazza'rah's Charm of Destruction
+19958	trinket	24546	180	-	-	15	offensive	DPS	Priest	Hazza'rah's Charm of Healing
+19959	trinket	24544	180	1141	20	20	offensive	DPS	Mage	Hazza'rah's Charm of Magic
+19990	trinket	24354	300	-	-	-	defensive	Survival	Priest	Blessed Prayer Beads
+20071	trinket	23991	180	1155	180	15	defensive	Survival	Warrior	Talisman of Arathor
+20072	trinket	23991	180	1155	180	15	defensive	Survival	Warrior	Defiler's Talisman
+20130	trinket	363881	360	1153	60	5	defensive	Survival	Warrior	Diamond Flask
+20512	trinket	24865	300	-	-	-	offensive	Mana	Paladin	Sanctified Orb
+20525	trinket	24884	180	-	-	10	offensive	Mana	Mage	Earthen Sigil
+21115	trinket	25746	180	1155	180	15	defensive	Survival	Warrior	Defiler's Talisman
+21116	trinket	25747	180	1155	180	15	defensive	Survival	Warrior	Defiler's Talisman
+21117	trinket	25746	180	1155	180	15	defensive	Survival	Warrior	Talisman of Arathor
+21118	trinket	25747	180	1155	180	15	defensive	Survival	Warrior	Talisman of Arathor
+21180	trinket	25891	120	1141	20	20	offensive	DPS	Warrior	Earthstrike
+21473	trinket	26166	180	1141	30	30	offensive	DPS	Warrior	Eye of Moam
+21488	trinket	26168	180	-	-	30	defensive	Survival	Warrior	Fetish of Chitinous Spikes
+21670	trinket	26480	180	-	-	30	offensive	DPS	Warrior	Badge of the Swarmguard
+21685	trinket	26463	180	-	-	60	defensive	Survival	Warrior	Petrified Scarab
+21891	trinket	26789	180	-	-	-	offensive	DPS	Warrior	Shard of the Fallen Star
+22678	trinket	28200	60	1141	20	20	offensive	DPS	Warrior	Talisman of Ascendance
+22954	trinket	28866	120	1141	15	15	offensive	DPS	Warrior	Kiss of the Spider
+23027	trinket	28760	180	-	-	-	offensive	Mana	Mage	Warmth of Forgiveness
+23040	trinket	28773	120	-	-	20	defensive	Survival	Warrior	Glyph of Deflection
+23041	trinket	28777	120	1141	20	20	offensive	DPS	Warrior	Slayer's Crest
+23042	trinket	28778	120	-	-	20	defensive	Survival	Warrior	Loatheb's Reflection
+23046	trinket	28779	120	1141	20	20	offensive	DPS	Warrior	The Restrained Essence of Sapphiron
+23558	trinket	29506	120	-	-	20	defensive	Survival	Warrior	The Burrower's Shell
+23570	trinket	29602	120	1141	20	20	offensive	DPS	Warrior	Jom Gabbar
+249469	trinket	1249110	300	1141	15	15	offensive	DPS	Warrior	Frozen Heart of the Mountain
+249470	trinket	1249113	300	1141	15	15	offensive	DPS	Warrior	Molten Heart of the Mountain
+270226	trinket	1287571	300	1141	15	15	offensive	DPS	Warrior	Golden Banana
+272437	trinket	1291097	300	1141	15	15	defensive	Survival	Warrior	Adaptive Combat Assistant
+272438	trinket	1291101	360	1141	20	20	offensive	DPS	Warrior	Weakness Analyzer
+272439	trinket	1291103	360	1141	15	15	offensive	Mana	Warrior	Serenity Field
+272440	trinket	1291105	360	1141	15	15	defensive	Survival	Warrior	Defender's Grip Stabilizer
+274386	trinket	1293820	300	2554	20	20	defensive	Survival	Warrior	Toy Soldier
+274609	head	1295039	300	1141	10	10	offensive	DPS	Warrior	Serpentbane Crown
+274759	trinket	1295270	300	1141	15	-	offensive	DPS	Warrior	Everlook Pathcarver
+274760	trinket	1295271	300	1141	20	20	offensive	DPS	Warrior	Everlook Delivery Bot
+280060	trinket	1315844	300	2554	15	15	defensive	Survival	Warrior	Lucky Shovelnose Tuft
+280065	trinket	1315849	300	2554	20	-	defensive	Survival	Warrior	Behemoth Bones
+280071	trinket	1315878	300	1141	30	30	offensive	DPS	Warrior	Flamebreak Talisman
+282778	trinket	1314412	300	1153	120	10	defensive	Survival	Warrior	Mark of the Red Flight

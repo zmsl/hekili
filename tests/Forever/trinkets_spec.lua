@@ -358,3 +358,108 @@ describe("the belief's item cooldown reads", function()
         assert.is_true(e > 0)
     end)
 end)
+
+-- TRK-1: the generated table (Items.lua's GENERATED block from tools/wowsims/onuse/onuse.tsv, the pin's own major
+-- cooldowns of a character wearing each item): every on-use item wowsims models, in any slot.
+local KISS, KISS_SPELL = 22954, 28866 -- Kiss of the Spider: 120 s, category 1141 (15 s); no pack names it
+local HELM = 8348 -- Helm of Fire: a head (slot 1) on-use item, 300 s, category 1141 (10 s)
+
+local function export()
+    local out = {}
+    for line in io.lines("tools/wowsims/onuse/onuse.tsv") do
+        if line:sub(1, 1) ~= "#" then
+            local f = {}
+            for v in (line .. "\t"):gmatch("([^\t]*)\t") do
+                f[#f + 1] = v
+            end
+            out[#out + 1] = f
+        end
+    end
+    return out
+end
+
+describe("the generated on-use table", function()
+    it("registers every exported item as the export states it, its use spell's cast row resolving to it", function()
+        local class = boot().Hekili.Class
+        local rows, spells = export(), {}
+        assert.is_true(#rows >= 100)
+        local num = function(v)
+            return v ~= "-" and tonumber(v) or nil
+        end
+        for _, f in ipairs(rows) do
+            local item, spell = tonumber(f[1]), tonumber(f[3])
+            local key = class.itemMap[item]
+            local a = key and class.abilities[key]
+            assert.is_truthy(a, "item " .. item)
+            if item == 14152 then -- Robe of the Archmage: Consumables.lua's fuller model stands (gen.py ELSEWHERE)
+                assert.are.equal("robe_of_the_archmage", key)
+            else
+                assert.are.same({
+                    item,
+                    num(f[4]),
+                    num(f[5]),
+                    num(f[6]),
+                    f[8] == "defensive" and "defensives" or "cooldowns",
+                    "off",
+                }, { a.item, a.cooldown, a.category, a.categoryCooldown, a.toggle, a.gcd }, "item " .. item)
+            end
+            if not spells[spell] then -- a faction twin's shared use spell resolves to the lower item (Items.lua)
+                assert.are.equal(a, class.abilities[spell], "item " .. item .. "'s use spell " .. spell)
+            end
+            spells[spell] = true
+        end
+    end)
+
+    it("binds a worn generated trinket to trinket1 and offers it from use_items and from a trinket1 line", function()
+        for _, line in ipairs({ "use_items,use_off_gcd=1", "trinket1,use_off_gcd=1" }) do
+            local H, t = boot(KISS, nil, line)
+            H.ctl.itemUsable[KISS] = true
+            local st = H.Hekili.State
+            assert.are.same({ "kiss_of_the_spider" }, st.items)
+            assert.are.equal("kiss_of_the_spider", st.trinket.t1.__ability)
+            assert.are.equal(H.Hekili.Class.abilities.kiss_of_the_spider, H.Hekili.Class.abilities[KISS_SPELL])
+            assert(headless.cycle(H, t + 0.2))
+            assert.are.equal("kiss_of_the_spider", first(H), line)
+            assert.are.same({}, H.errors)
+        end
+    end)
+
+    it("offers a worn on-use item from any slot through use_items (a head)", function()
+        local H, t = boot()
+        H.ctl.itemUsable[HELM] = true
+        H.ctl.inventory[1] = HELM
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        t = t + 1.5
+        assert(headless.cycle(H, t))
+        assert.are.same({ "helm_of_fire" }, H.Hekili.State.items)
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.equal("helm_of_fire", first(H))
+        assert.are.same({}, H.errors)
+    end)
+
+    -- TRK-0's worn filter, kept through the category lock: a worn member's predicted use (the simulation's handler)
+    -- and its cast (the belief's `now`) never read an unworn member's item cooldown.
+    it("reads no unworn category member's cooldown through a worn member's predicted use or its cast", function()
+        local H, t = boot(EYE)
+        H.ctl.items[EYE], H.ctl.items[KISS] = { "e", "INVTYPE_TRINKET" }, { "k", "INVTYPE_TRINKET" }
+        H.ctl.itemUsable[KISS] = true
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        local reads = 0
+        setmetatable(H.ctl.itemCooldown, {
+            __index = function(_, id)
+                if id == KISS then
+                    reads = reads + 1
+                end
+            end,
+        })
+        for i = 1, 3 do
+            assert(headless.cycle(H, t + 0.2 * i))
+            assert.are.equal("eye_of_the_beast", first(H))
+        end
+        H.ctl.now = t + 0.7
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", EYE_SPELL)
+        assert(headless.cycle(H, t + 1))
+        assert.are.equal(0, reads)
+        assert.are.same({}, H.errors)
+    end)
+end)

@@ -558,21 +558,16 @@ describe("shared content", function()
 
     it("registers use_items, the slots Events.lua rebinds and the on-use trinkets", function()
         load({ "Items" })
-        assert.are.same({
-            "adaptive_combat_assistant", -- lane gear-2
-            "blackhands_breadth",
-            "everlook_pathcarver",
-            "eye_of_the_beast",
-            "headmasters_charge", -- lane gear-2
-            "main_hand",
-            "mind_quickening_gem",
-            "null_cooldown",
-            "talisman_of_ephemeral_power",
-            "trinket1",
-            "trinket2",
-            "use_items",
-            "weakness_analyzer",
-        }, keys("abilities"))
+        -- the verb and slots, then every generated on-use row's key (TRK-1: tools/wowsims/onuse/gen.py's block)
+        local want = { "main_hand", "null_cooldown", "trinket1", "trinket2", "use_items" }
+        local f = assert(io.open("src/Hekili_Shared/Shared/Items.lua"))
+        for key in f:read("*a"):gmatch('\n    { %d+, "([%w_]+)"') do
+            want[#want + 1] = key
+        end
+        f:close()
+        table.sort(want)
+        assert.is_true(#want > 100)
+        assert.are.same(want, keys("abilities"))
         local a = all.abilities
         assert.are.same(
             { a.trinket1, a.trinket2, a.main_hand },

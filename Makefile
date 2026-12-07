@@ -11,7 +11,7 @@ LUAC := $(LUA_ENV)/bin/luac
 LUA := $(if $(wildcard $(LUA_ENV)/bin/lua),$(LUA_ENV)/bin/lua,lua5.1)
 
 .PHONY: accuracy gate gate-ab gate-body gate-ab-body bootstrap lint fmt fmt-check typecheck test test-serial test-fast test-loop test-party test-druid test-rogue test-paladin test-shaman test-hunter test-mage test-priest test-warlock bench bench-ta spell-data-check cdv-coverage syntax api-check \
-	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
+	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-onuse wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
 
 bootstrap:
 	scripts/bootstrap.sh
@@ -163,6 +163,13 @@ wowsims-siml:
 
 shared-auras:
 	python3 -I tools/gen_shared_auras.py $(PIN)
+
+# wowsims-onuse WOWSIMS=<checkout at the pin>: the on-use item export (Go, tools/wowsims/onuse/main.go: every on-use item
+# the pin registers as a major cooldown, with its run-time kind) into tools/wowsims/onuse/onuse.tsv and left_out.tsv,
+# then Hekili_Shared Items.lua's generated ON_USE block from it (tests/tools/test_gen_on_use.py checks both).
+wowsims-onuse:
+	sh tools/wowsims/onuse/run.sh $(WOWSIMS)
+	python3 -I tools/wowsims/onuse/gen.py
 
 wowsims-learn:
 	$(LUA) tools/wowsims/export.lua learn $(CLASS)

@@ -632,8 +632,10 @@ state.setCooldown = setCooldown
 
 -- Hold `action` on cooldown for at least `duration` from now, never shortening a longer one: a shared cooldown
 -- category's window (an on-use trinket's lock on the others, Hekili_Shared Items.lua). The belief's `now` has the same
--- verb (Game/State/Families/Now.lua).
+-- verb (Game/State/Families/Now.lua). An item not worn is never offered, so it is not held: its cooldown is not read.
 local function lockCooldown( action, duration )
+    local ability = class.abilities[ action ]
+    if ability and ability.item and not ability.bagItem and not state.equipped[ ability.item ] then return end
     local cd = state.cooldown[ action ]
     if cd and cd.remains < duration then setCooldown( action, duration ) end
 end

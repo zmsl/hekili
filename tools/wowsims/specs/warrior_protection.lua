@@ -103,6 +103,9 @@ return {
     -- Adaptive Combat Assistant (272437, cast at 0.00 in the a4bb3482df log), as the trinket line (owner L2035 Q2: map
     -- on-use items)
     map = { [12723] = "sweeping_strikes", ["item:272437"] = "use_items" },
+    -- TRK-1: Defender's Grip Stabilizer (272440) is wowsims's Survival kind (the generated on-use table: Defensives);
+    -- a Defensives line needs its health threshold, which is TRK-3's
+    omitItems = { 272440 },
     -- the user's tiers (2026-10-21): Revenge 1 (its reactive window); Heroic Strike and Cleave always 2 (the owner's
     -- ruling, 2026-10-22); Victory Rush 1 on its extra line; Shield Slam, Bloodthirst, Mortal Strike and Sunder Armor rotational (untiered)
     focus = { revenge = 1, heroic_strike = 2, cleave = 2 },
