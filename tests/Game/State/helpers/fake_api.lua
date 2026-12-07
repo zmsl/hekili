@@ -834,6 +834,10 @@ function M.new()
             end
             return 0, 0, 1
         end,
+        IsEquippableItem = function(id) -- a real equip location (the client's "INVTYPE_NON_EQUIP_IGNORE" is none)
+            local i = ctl.items[id]
+            return i ~= nil and i[2] ~= nil and i[2] ~= "" and i[2] ~= "INVTYPE_NON_EQUIP_IGNORE"
+        end,
         IsEquippedItem = function(id) -- any slot holds it (ctl.inventory); no item cache needed
             for _, v in pairs(ctl.inventory) do
                 if v == id then

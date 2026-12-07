@@ -320,3 +320,41 @@ describe("an on-use trinket", function()
         assert.are.same({}, H.errors)
     end)
 end)
+
+-- TRK-0: the belief reads C_Item.GetItemCooldown only for an equippable item that is worn (or any item that is not
+-- equipment, a potion), rebuilt on PLAYER_EQUIPMENT_CHANGED.
+describe("the belief's item cooldown reads", function()
+    it("skip an unworn equippable item and follow equip and unequip", function()
+        local H = boot(ANALYZER)
+        local reads = {}
+        local real = H.api.C_Item.GetItemCooldown
+        H.api.C_Item.GetItemCooldown = function(id)
+            reads[id] = (reads[id] or 0) + 1
+            return real(id)
+        end
+        H.ctl.items[ANALYZER], H.ctl.items[EYE] = { "a", "INVTYPE_TRINKET" }, { "e", "INVTYPE_TRINKET" }
+        local function count()
+            reads = {}
+            H.ctl.now = H.ctl.now + 0.1
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            return reads[ANALYZER] or 0, reads[EYE] or 0
+        end
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        local a, e = count()
+        assert.is_true(a > 0)
+        assert.are.equal(0, e)
+        H.ctl.inventory[14] = EYE
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        a, e = count()
+        assert.is_true(a > 0 and e > 0)
+        H.ctl.inventory[13], H.ctl.inventory[14] = nil, nil
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        a, e = count()
+        assert.are.same({ 0, 0 }, { a, e })
+        -- the client's equip location for an item that is no equipment is this string, not "": it is still read
+        H.ctl.items[EYE] = { "e", "INVTYPE_NON_EQUIP_IGNORE" }
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        a, e = count()
+        assert.is_true(e > 0)
+    end)
+end)

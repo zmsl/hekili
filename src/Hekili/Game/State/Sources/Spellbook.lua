@@ -22,6 +22,8 @@ local last, gcdLast = {}, -1
 local lastItem = {} -- by ability index: the last plain item ready time staged (-1 none)
 I.Scope(last, -1, "spellbook.build") -- scoped state (refactor Pr-10)
 I.Scope(lastItem, -1, "spellbook.build")
+local unworn = {} -- by ability index: an equippable item (a trinket, a staff) not worn, so its cooldown is not read
+I.Scope(unworn, false, "spellbook.build")
 
 -- The highest known rank of each ability (rank order: its `id`, then its `copy` IDs) and, out of combat, its plain
 -- cost and whether it costs a second power type. Out of the hot path: build, SPELLS_CHANGED.
@@ -61,6 +63,21 @@ local function resolve(api)
     end
 end
 
+-- Which item abilities are equippable and not worn (TRK-0): the cooldown poll skips them, a hundred items cost nothing
+-- unworn. A potion is not equippable, a secret or missing answer reads as worn: both read as before. Out of the hot
+-- path: build, start, SPELLS_CHANGED, PLAYER_EQUIPMENT_CHANGED. Allocates nothing.
+local function refreshWorn(api)
+    local A = I.ab
+    for a = 1, A.n do
+        local item, off = A.obj[a].item, false
+        if type(item) == "number" then
+            off = Plain(api, api.C_Item.IsEquippableItem(item)) == true
+                and Plain(api, api.C_Item.IsEquippedItem(item)) == false
+        end
+        unworn[a] = off
+    end
+end
+
 I.OnBuild(function(def)
     I.GCD_SPELL = def.gcdSpell
     for a = 1, #def.abilities do
@@ -69,12 +86,20 @@ I.OnBuild(function(def)
     gcdLast = -1
     if I.api then
         resolve(I.api)
+        refreshWorn(I.api)
     end
 end)
 
 S.OnStart(function(api)
     if I.built then
         resolve(api)
+        refreshWorn(api)
+    end
+end)
+
+S.On("PLAYER_EQUIPMENT_CHANGED", nil, function(api)
+    if I.built then
+        refreshWorn(api)
     end
 end)
 
@@ -149,7 +174,7 @@ local function onCooldown(api, t)
         if item == nil then
             local _
             r, _, held = ready(api, A.qid[a])
-        elseif type(item) == "number" then
+        elseif type(item) == "number" and not unworn[a] then
             local at = itemReady(api, item)
             if at and at ~= lastItem[a] then
                 lastItem[a] = at
