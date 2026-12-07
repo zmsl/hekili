@@ -28,10 +28,12 @@ describe("casts and cooldowns", function()
         I.Settle(20)
         assert.are.equal(20, VS.Cooldown(fs.SPENDER_C, 20).est)
         assert.are.equal("pinned", VS.Cooldown(fs.SPENDER_C, 20).basis)
-        S.Direct(Obs.Cooldown, 21, REND, 0) -- and now it isn't, while the model thinks it is
+        -- and now it isn't, while the model thinks it is: the ready -> running edge is a cooldown's start, a full length
+        -- from it, not a probe pushed 0.5 s each poll (L2190; a not-ready flag with no edge still probes, gap CQ below)
+        S.Direct(Obs.Cooldown, 21, REND, 0)
         I.Fold(21, false)
         I.Settle(21)
-        assert.are.equal(21 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 21).est)
+        assert.are.equal(21 + 30, VS.Cooldown(fs.SPENDER_C, 21).est)
         assert.are.equal(VS.Cooldown(fs.SPENDER_C_R2, 21), VS.Cooldown(fs.SPENDER_C, 21)) -- every rank ID is the ability
         assert.is_nil(VS.Cooldown(424242, 21))
     end)
