@@ -351,8 +351,13 @@ describe("the belief's item cooldown reads", function()
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         a, e = count()
         assert.are.same({ 0, 0 }, { a, e })
-        -- the client's equip location for an item that is no equipment is this string, not "": it is still read
-        H.ctl.items[EYE] = { "e", "INVTYPE_NON_EQUIP_IGNORE" }
+        -- the belief's worn rule is the core's: slots 1-19 hold it. A bag item (a potion) is read unworn, even with a numeric item
+        local A = H.ns.VirtualStateInternal.ab -- the belief's own record (a plain copy taken at build)
+        for a = 1, A.n do
+            if A.key[a] == "eye_of_the_beast" then
+                A.obj[a].bagItem = true
+            end
+        end
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         a, e = count()
         assert.is_true(e > 0)
@@ -461,5 +466,40 @@ describe("the generated on-use table", function()
         assert(headless.cycle(H, t + 1))
         assert.are.equal(0, reads)
         assert.are.same({}, H.errors)
+    end)
+end)
+
+-- TRK-1 fix round 1: no C_Item.IsEquippableItem. Worn = one of slots 1-19 holds the item (the core's equipped rule).
+describe("the belief's worn filter without IsEquippableItem", function()
+    it("reads only the worn item with 107 registered, every IsEquippableItem answer nil, and drops nothing", function()
+        local H, t = boot(KISS)
+        H.api.C_Item.IsEquippableItem = function() end
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        local S = H.ns.VirtualStateInternal.Sources
+        local reads, d0 = 0, S.dropped
+        local real = H.api.C_Item.GetItemCooldown
+        H.api.C_Item.GetItemCooldown = function(id)
+            reads = reads + 1
+            return real(id)
+        end
+        H.ctl.now = t + 1
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.are.equal(1, reads)
+        assert.are.equal(d0, S.dropped)
+    end)
+
+    it("keeps an item reading unstaged on a full stage, counts the drop, and stages it at the next poll", function()
+        local H, t = boot(KISS)
+        local I = H.ns.VirtualStateInternal
+        local S = I.Sources
+        H.ctl.now = t + 1
+        S.stN = S.STAGE -- a frame already full
+        local d0 = S.dropped
+        H.ctl.itemCooldown[KISS] = { H.ctl.now, 120 }
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.is_true(S.dropped > d0)
+        S.stN = 0
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.is_true(S.stN >= 1)
     end)
 end)

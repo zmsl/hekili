@@ -63,18 +63,25 @@ local function resolve(api)
     end
 end
 
--- Which item abilities are equippable and not worn (TRK-0): the cooldown poll skips them, a hundred items cost nothing
--- unworn. A potion is not equippable, a secret or missing answer reads as worn: both read as before. Out of the hot
--- path: build, start, SPELLS_CHANGED, PLAYER_EQUIPMENT_CHANGED. Allocates nothing.
+-- Which item abilities are unworn (TRK-0, TRK-1): the cooldown poll skips them, a hundred items cost nothing unworn.
+-- Worn is the core's own rule (Engine/Sim/Events.lua:763-768): one of inventory slots 1-19 holds the item. A bag item
+-- (a potion) is read as before. A secret or missing slot read leaves the item unworn: the facade answers it plain.
+-- Out of the hot path: build, start, SPELLS_CHANGED, PLAYER_EQUIPMENT_CHANGED. Allocates nothing (wornIds is reused).
+local wornIds = {} -- [item ID] = true
 local function refreshWorn(api)
+    for k in pairs(wornIds) do
+        wornIds[k] = nil
+    end
+    for slot = 1, 19 do
+        local id = Plain(api, api.GetInventoryItemID("player", slot))
+        if id then
+            wornIds[id] = true
+        end
+    end
     local A = I.ab
     for a = 1, A.n do
-        local item, off = A.obj[a].item, false
-        if type(item) == "number" then
-            off = Plain(api, api.C_Item.IsEquippableItem(item)) == true
-                and Plain(api, api.C_Item.IsEquippedItem(item)) == false
-        end
-        unworn[a] = off
+        local o = A.obj[a]
+        unworn[a] = type(o.item) == "number" and not o.bagItem and not wornIds[o.item]
     end
 end
 
@@ -176,25 +183,22 @@ local function onCooldown(api, t)
             r, _, held = ready(api, A.qid[a])
         elseif type(item) == "number" and not unworn[a] then
             local at = itemReady(api, item)
-            if at and at ~= lastItem[a] then
-                lastItem[a] = at
-                edge = Stage(Obs.ItemCooldown, t, a, at) or edge
+            if at and at ~= lastItem[a] and Stage(Obs.ItemCooldown, t, a, at) then
+                lastItem[a], edge = at, true -- committed only once staged: a full stage retries at the next poll
             end
         end
         if r ~= nil then
             local v = held and 2 or r and 1 or 0
-            if v ~= last[a] then
-                last[a] = v
-                edge = Stage(Obs.Cooldown, t, a, v, 0) or edge
+            if v ~= last[a] and Stage(Obs.Cooldown, t, a, v, 0) then
+                last[a], edge = v, true
             end
         end
     end
     local _, active = ready(api, I.GCD_SPELL)
     if active ~= nil then
         local v = active and 1 or 0
-        if v ~= gcdLast then
-            gcdLast = v
-            edge = Stage(Obs.Cooldown, t, 0, v, 1) or edge
+        if v ~= gcdLast and Stage(Obs.Cooldown, t, 0, v, 1) then
+            gcdLast, edge = v, true
         end
     end
     if edge then
