@@ -5,7 +5,7 @@
 ### New
 
 ### Changed
-- Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Slice and Dice is suggested only if you have Improved Slice and Dice, so Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown.
+- Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Slice and Dice is suggested only if you have Improved Slice and Dice, so Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown; Vanish is followed by Garrote, no longer by Ambush.
 - Rogue: after Boot Knife grants its combo points, your next finisher costs 10 less energy, and Hekili now counts that.
 
 ### Fixed
