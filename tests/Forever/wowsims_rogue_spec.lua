@@ -173,11 +173,12 @@ describe("the Assassination and Combat wowsims.com packs without Improved Slice 
         end
         return out
     end
+    -- 180 s on a mob that outlives it: Blade Flurry's 120 s cooldown from its pre-pull cast ends in the fight
     local function pressed(spec, base, pack, race)
         local talents = without(spec, 14165)
         assert.is_true(#talents < #ws.header(spec).talents, spec .. " build holds Improved Slice and Dice")
         local L = loop.new(content(spec, base, pack, 60, { talents = talents, race = race }))
-        local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+        local run = loop.run(L, 1, { duration = 180, mobHealth = 1e9 }, { { H = L.us } })
         assert.are.equal(0, run.errors + run.raises, pack)
         return run.pressedBy
     end
@@ -201,7 +202,8 @@ describe("the Assassination and Combat wowsims.com packs without Improved Slice 
         local p = pressed("rogue_combat", W.Combat, "Combat (wowsims.com)", "Human")
         assert.is_true((p.slice_and_dice or 0) > 0, "slice_and_dice")
         assert.is_true((p.adrenaline_rush or 0) > 0, "adrenaline_rush")
-        assert.is_true((p.blade_flurry or 0) > 0, "blade_flurry")
+        -- the pre-pull cast (precombat) and the in-fight one (Combat's Blade Flurry line, which waits on Slice and Dice)
+        assert.is_true((p.blade_flurry or 0) >= 2, "blade_flurry")
     end)
 
     it("Assassination keeps Slice and Dice and Berserking (Troll)", function()
