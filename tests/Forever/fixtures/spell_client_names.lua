@@ -427,6 +427,14 @@ return {
         itIT = "Frenzied Regeneration",
         zhCN = "狂暴回复",
     },
+    [23881] = {
+        enUS = "Bloodthirst",
+        deDE = "Blutdurst",
+        esES = "Sed de sangre",
+        frFR = "Sanguinaire",
+        itIT = "Bloodthirst",
+        zhCN = "嗜血",
+    },
     [440892] = {
         enUS = "Curse of the Elements",
         deDE = "Fluch der Elemente",
