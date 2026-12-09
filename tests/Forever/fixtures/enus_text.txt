@@ -20557,7 +20557,7 @@ options.packs.arms.core.armsSection3	name	Rotation
 options.packs.arms.core.armsSection4	name	Rage
 options.packs.arms.core.armsSection6	name	Rotation
 options.packs.arms.core.armsSectionText3	name	Which abilities the priority recommends.
-options.packs.arms.core.armsSectionText4	name	The rage a rage spender needs.
+options.packs.arms.core.armsSectionText4	name	The rage at which Spell 78 and Spell 845 are queued.
 options.packs.arms.core.armsSectionText6	name	Which abilities the priority recommends.
 options.packs.arms.core.cleave_rage	desc	With more than one enemy, Spell 845 is queued once your rage is at or above this.
 options.packs.arms.core.cleave_rage	name	Spell 845 Threshold
@@ -26603,7 +26603,7 @@ options.packs.fury.core.furySection3	name	Rotation
 options.packs.fury.core.furySection5	name	Rage
 options.packs.fury.core.furySection8	name	Rotation
 options.packs.fury.core.furySectionText3	name	Which abilities the priority recommends.
-options.packs.fury.core.furySectionText5	name	The rage a rage spender needs.
+options.packs.fury.core.furySectionText5	name	The rage at which Spell 78 and Spell 845 are queued.
 options.packs.fury.core.furySectionText8	name	Which abilities the priority recommends.
 options.packs.fury.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.fury.core.healing_potion_health	name	Healing Potion Threshold
@@ -28168,7 +28168,7 @@ options.packs.protection.core.prefHeader	name	|W|T135893:0::::64:64:4:60:4:60|t 
 options.packs.protection.core.prefSpacer	name	\032
 options.packs.protection.core.protectionSection3	name	Rage
 options.packs.protection.core.protectionSection5	name	Rotation
-options.packs.protection.core.protectionSectionText3	name	The rage a rage spender needs.
+options.packs.protection.core.protectionSectionText3	name	The rage at which Spell 78 and Spell 845 are queued.
 options.packs.protection.core.protectionSectionText5	name	Which abilities the priority recommends.
 options.packs.protection.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.shatter_curse_health	name	Spell 1299026 Threshold

@@ -10,7 +10,7 @@
 return {
     sections = {
         rotation = { name = "Rotation", desc = "Which abilities the priority recommends." },
-        rage = { name = "Rage", desc = "The rage a rage spender needs." },
+        rage = { name = "Rage", desc = "The rage at which {spell:78} and {spell:845} are queued." },
     },
     settings = {
         {

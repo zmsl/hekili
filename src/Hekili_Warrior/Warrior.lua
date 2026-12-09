@@ -2320,7 +2320,7 @@ end)
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warrior.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
 local SETTINGS_SECTIONS = {
-    rage = { name = L["Rage"], desc = L["The rage a rage spender needs."] },
+    rage = { name = L["Rage"], desc = L["The rage at which {spell:78} and {spell:845} are queued."] },
     rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
 }
 spec:RegisterSetting("sunder_armor", "help", {
