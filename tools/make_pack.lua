@@ -4,8 +4,8 @@
 -- src/Hekili_<Class>/APLs/packs.lua ({ class, packs = { "<Pack>", ... } in block order,
 -- specs = { [<Pack>] = <spec key> } }) and one <Pack>.simc per pack beside it (dev-only: no TOC lists them): its
 -- leading `#` lines are the description, other `#` lines and blank lines are dropped, the rest is SimC-style text.
--- The manifest's optional `imports = { [<Pack>] = { from = <Pack>, as = <prefix>, aura = <key> } }` merges another
--- pack's lists in at every build (see import), so a re-generated source pack updates both.
+-- The manifest's optional `imports = { [<Pack>] = { from = <Pack>, as = <prefix>, aura = <key>, omit = { <list>, ... } } }` merges another
+-- pack's lists in at every build (see import; `omit` leaves those lists and their calls out), so a re-generated source pack updates both.
 -- A pack's version has one source, its class file's block.
 -- Run from the repository root (the class defaults to warrior):
 --   lua5.1 tools/make_pack.lua [class]          prints "<version> <string>" per pack, in order
@@ -291,6 +291,23 @@ local function import(lists, src, imp, clash)
         return list == "default" and imp.as or imp.as .. "_" .. list
     end
     local up = "buff." .. imp.aura .. ".up"
+    if imp.omit then -- drop the named lists and the lines that call them
+        local omit, kept = {}, {}
+        for _, name in ipairs(imp.omit) do
+            omit[name] = true
+        end
+        for name, entries in pairs(src) do
+            if not omit[name] then
+                kept[name] = {}
+                for _, e in ipairs(entries) do
+                    if not omit[e.list_name or ""] then
+                        kept[name][#kept[name] + 1] = e
+                    end
+                end
+            end
+        end
+        src = kept
+    end
     local out, vars, pure, reach = {}, {}, {}, reached(src)
     for name, entries in pairs(lists) do
         out[name] = entries

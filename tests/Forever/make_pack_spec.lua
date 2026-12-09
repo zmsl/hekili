@@ -201,6 +201,22 @@ describe("tools/make_pack.lua #puc", function()
             assert.are.equal("Host Imports Other as the o lists, entered while buff.o_form.up.", packs[1].desc)
         end)
 
+        it("leaves out an omitted list and the lines that call it", function()
+            local ok, packs = load((MANIFEST:gsub('aura = "o_form"', 'aura = "o_form", omit = { "sub" }', 1)))
+            assert.is_true(ok, packs)
+            assert.are.equal(
+                "actions=call_action_list,name=o,if=buff.o_form.up\n"
+                    .. "actions+=/b1,if=(x|y)&!buff.o_form.up\n"
+                    .. "actions+=/call_action_list,name=sub,if=!buff.o_form.up\n"
+                    .. "actions.o=d1,use_off_gcd=1,if=z\n"
+                    .. "actions.o_precombat=p1\n"
+                    .. "actions.precombat=call_action_list,name=o_precombat,if=buff.o_form.up\n"
+                    .. "actions.precombat+=/a1,if=!buff.o_form.up\n"
+                    .. "actions.sub=c1\n",
+                packs[1].simc
+            )
+        end)
+
         it("leaves a pack without an import as its file wrote it", function()
             local ok, packs = load(
                 'return { class = "ZZZ", packs = { "Host", "Other" }, specs = { Host = "h", Other = "o" },\n'

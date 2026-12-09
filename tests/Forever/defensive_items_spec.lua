@@ -122,6 +122,17 @@ describe("Guardian wearing Vigilance Charm", function()
     end)
 end)
 
+describe("Feral wearing Adaptive Combat Assistant", function()
+    it("is offered by the generic line in Cat Form (the Bear Form import does not name it)", function()
+        local H, lhv = boot(dlw.Feral, 272437, nil, { [KEY] = true })
+        assert.are.same({ "adaptive_combat_assistant" }, actions(H.Hekili.Class.itemPack.lists.defensives))
+        combat(H, lhv)
+        lhv:Push("health", "player", nil, 150, 1000, H.ctl.now)
+        assert.are.equal("adaptive_combat_assistant", frames(H, 3, "adaptive_combat_assistant"))
+        assert.are.same({}, H.errors)
+    end)
+end)
+
 describe("the Defensive Item Threshold", function()
     -- one world a class: a boot loads every priority of its class
     local CLASSES = {

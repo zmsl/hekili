@@ -18,7 +18,13 @@ return {
         ["Guardian (wowsims.com)"] = "guardian",
     },
     imports = {
-        ["Feral (wowsims.com)"] = { from = "Guardian (wowsims.com)", as = "bear", aura = "bear_form" },
+        ["Feral (wowsims.com)"] = {
+            from = "Guardian (wowsims.com)",
+            as = "bear",
+            aura = "bear_form",
+            -- wowsims's Feral has no bear model: the four Bear-only defensive items use the generic 50% line in both forms
+            omit = { "reactive_defensive_trinkets" },
+        },
         ["Guardian (wowsims.com)"] = { from = "Feral (wowsims.com)", as = "cat", aura = "cat_form" },
     },
 }
