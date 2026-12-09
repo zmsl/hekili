@@ -41,6 +41,21 @@
 -- Re-pin ab0f00e4fc -> a4bb3482df (RP-ROG): the shared APL rework (as rogue_assassination.lua); the talents and
 -- sinister.gear.json are a4bb's (presets.ts TALENTS_COMBAT_SS, SINISTER_GEAR "Slow Main Hand"); the gear no longer wears
 -- the Stormshroud set (no 23863 in the log), Darkmantle 27788 six times (was once).
+-- Re-pin a4bb3482df -> 2ba0dc8425 (ROGUE-REPIN, owner fast-track 2026-12-09; M.NEXT_PIN): upstream's Rogue APL commits
+-- ac91216c4f, f7fc553bef, da5bd57318, d2a4dd1b21 (Slice and Dice only with Improved Slice and Dice, talentIsKnown 14165;
+-- Rupture at 4 points with Death Mark; Eviscerate also under Cold Blood and with Flawless Execution; Preparation waits on
+-- Shank and on Rupture with Death Mark; Ghostly Strike only for Garrote; a third Vanish branch, Ghostly Strike missed;
+-- Berserking with Death Mark; Thistle Tea's Death Mark and fight-end terms). "Use Ambush when Vanishing" (false and
+-- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
+-- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
+-- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Owner deviation 2026-12-09 (ROGUE-REPIN fix round 1, review I2): wowsims's Slice and Dice line needs Improved Slice and
+-- Dice (talentIsKnown 14165), and Adrenaline Rush, the in-fight Blade Flurry, Berserking and the autocast cooldowns wait
+-- on Slice and Dice, so a Rogue without the talent (levelling) would lose them all. The owner: Assassination and Combat
+-- keep Slice and Dice without the talent; only Subtlety follows wowsims's no-Slice branch (the Death Mark build).
+-- `talentHeld` reads 14165 as held (its one read, the Slice and Dice line). The recipe build holds the talent, so no
+-- replay decision moves.
+-- Talents and sinister.gear.json unchanged upstream. Log: Darkmantle 27788 5.
 return {
     class = "ROGUE",
     pack = "Combat (wowsims.com)",
@@ -70,6 +85,10 @@ return {
     -- the target's death; Slice and Dice's read of the same variable (a buff of ours) stays the fight's
     targetBound = { eviscerate = "Fight About to End" },
     leveling = {},
+    -- owner deviation 2026-12-09 (header): Slice and Dice without Improved Slice and Dice
+    talentHeld = {
+        [14165] = "Improved Slice and Dice is read as held: Slice and Dice without the talent too (owner ruling 2026-12-09).",
+    },
     -- Riposte (owner ruling R70, 2026-11-06: "add it to the apl and make it focus=1"): not from wowsims, which never plays it
     -- (its fight has no parry on us; at 4b0030a44b the Combat SS build does not even take the talent). Off the global
     -- cooldown, so it leads the list (anchored on Garrote, the first line left once upstream dropped its Ambush opener:

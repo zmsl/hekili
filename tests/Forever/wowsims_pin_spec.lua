@@ -49,13 +49,14 @@ describe("check_wowsims_pin", function()
         end
     end)
 
-    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at the one pin, M.PIN.
-    it("pins every recipe, and only recipes, to the pin, with its oracle patch set", function()
+    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at M.PIN or, once its lane has flipped it, M.NEXT_PIN.
+    it("pins every recipe, and only recipes, to the pin or the next pin, each with its oracle patch set", function()
         assert.are.equal(40, #ex.PIN)
+        assert.are.equal(40, #ex.NEXT_PIN)
         local seen = {}
         for _, spec in ipairs(recipes()) do
             local pin = ex.SPEC_PIN[spec]
-            assert.are.equal(ex.PIN, pin, spec)
+            assert.is_true(pin == ex.PIN or pin == ex.NEXT_PIN, spec)
             assert.are.equal(pin, ex.pin(spec))
             seen[spec] = true
             local f = io.open("tools/wowsims/sim-pin/" .. pin:sub(1, 12) .. "/no-cast-end-pick.patch", "rb")

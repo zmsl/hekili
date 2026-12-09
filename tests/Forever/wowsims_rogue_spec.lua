@@ -105,3 +105,110 @@ describe("the Rogue wowsims.com packs #slow #wowsims", function()
         end
     end
 end)
+
+-- ROGUE-REPIN (2ba0dc8425, owner fast-track 12-09): one Subtlety pack serves wowsims's two Subtlety builds, "Death Mark
+-- with Slice" (the recipe's, replayed above) and "Death Mark no Slice" (presets.ts TALENTS_SUB_HEMO,
+-- 005320011-320003-025210231321101151: Improved Slice and Dice 3 traded for Improved Expose Armor 2 and Lethality 1). The
+-- APL's only Slice and Dice line needs Improved Slice and Dice (talentIsKnown 14165), and the oracle on the no-Slice
+-- talents casts no Slice and Dice in 180 s (scratch export, ROGUE-REPIN report). The pack keeps the talent term, so a
+-- no-Slice character is never offered Slice and Dice; the build with it is, the contrast.
+local NO_SLICE = { -- the no-Slice string decoded on the 2ba0dc8425 tree ({ spell, rank, tree })
+    { 14138, 5, 1 },
+    { 14156, 3, 1 },
+    { 14168, 2, 1 },
+    { 1329256, 1, 1 },
+    { 14128, 1, 1 },
+    { 14162, 3, 2 },
+    { 13732, 2, 2 },
+    { 13705, 3, 2 },
+    { 13958, 2, 3 },
+    { 14057, 5, 3 },
+    { 14082, 2, 3 },
+    { 13975, 1, 3 },
+    { 1224782, 2, 3 },
+    { 13976, 3, 3 },
+    { 14183, 1, 3 },
+    { 14171, 3, 3 },
+    { 13981, 2, 3 },
+    { 14278, 1, 3 },
+    { 1310728, 1, 3 },
+    { 14185, 1, 3 },
+    { 16511, 1, 3 },
+    { 1329286, 5, 3 },
+    { 1316709, 1, 3 },
+}
+
+describe("the Subtlety wowsims.com pack's two builds #slow #wowsims", function()
+    local loop = require("Game.harness.loop")
+    local pack = "Subtlety (wowsims.com)"
+    local function snd(talents)
+        local L = loop.new(content("rogue_subtlety", W.Subtlety, pack, 60, { talents = talents }))
+        local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+        assert.are.equal(0, run.errors + run.raises, pack)
+        assert.is_true(run.presses > 0, pack)
+        return run.pressedBy.slice_and_dice or 0
+    end
+
+    it("never offers Slice and Dice without Improved Slice and Dice (Death Mark no Slice)", function()
+        assert.are.equal(0, snd(NO_SLICE))
+    end)
+
+    it("keeps Slice and Dice up with it (Death Mark with Slice)", function()
+        assert.is_true(snd(ws.header("rogue_subtlety").talents) > 0)
+    end)
+end)
+
+-- ROGUE-REPIN fix round 1, OWNER DECISION 2026-12-09 (review I2): Assassination and Combat without Improved Slice and
+-- Dice (14165; levelling Rogues) keep Slice and Dice, so the cooldowns that wait on it (Adrenaline Rush, Blade Flurry,
+-- Berserking) still fire; only Subtlety follows wowsims's no-Slice branch (above). The recipes' `talentHeld` drops the
+-- talent term from those two packs' Slice and Dice line (tools/wowsims/specs/rogue_combat.lua header).
+describe("the Assassination and Combat wowsims.com packs without Improved Slice and Dice #slow #wowsims", function()
+    local loop = require("Game.harness.loop")
+    local function without(spec, id)
+        local out = {}
+        for _, t in ipairs(ws.header(spec).talents) do
+            if t[1] ~= id then
+                out[#out + 1] = t
+            end
+        end
+        return out
+    end
+    -- 180 s on a mob that outlives it: Blade Flurry's 120 s cooldown from its pre-pull cast ends in the fight
+    local function pressed(spec, base, pack, race)
+        local talents = without(spec, 14165)
+        assert.is_true(#talents < #ws.header(spec).talents, spec .. " build holds Improved Slice and Dice")
+        local L = loop.new(content(spec, base, pack, 60, { talents = talents, race = race }))
+        local run = loop.run(L, 1, { duration = 180, mobHealth = 1e9 }, { { H = L.us } })
+        assert.are.equal(0, run.errors + run.raises, pack)
+        return run.pressedBy
+    end
+
+    it("drops only the Slice and Dice line's talent term (one Deviation a pack; Subtlety keeps it)", function()
+        local function text(pack)
+            local f = assert(io.open("src/Hekili_Rogue/APLs/" .. pack .. " (wowsims.com).simc"))
+            local s = f:read("*a")
+            f:close()
+            local _, devs = s:gsub("\n# Deviation: [^\n]*Improved Slice and Dice is read as held", "")
+            local _, reads = s:gsub("talent%.improved_slice_and_dice", "")
+            return devs, reads
+        end
+        for _, pack in ipairs({ "Assassination", "Combat" }) do
+            assert.are.same({ 1, 0 }, { text(pack) }, pack)
+        end
+        assert.are.same({ 0, 1 }, { text("Subtlety") }, "Subtlety")
+    end)
+
+    it("Combat keeps Slice and Dice, Adrenaline Rush and Blade Flurry (Human: no Blood Fury)", function()
+        local p = pressed("rogue_combat", W.Combat, "Combat (wowsims.com)", "Human")
+        assert.is_true((p.slice_and_dice or 0) > 0, "slice_and_dice")
+        assert.is_true((p.adrenaline_rush or 0) > 0, "adrenaline_rush")
+        -- the pre-pull cast (precombat) and the in-fight one (Combat's Blade Flurry line, which waits on Slice and Dice)
+        assert.is_true((p.blade_flurry or 0) >= 2, "blade_flurry")
+    end)
+
+    it("Assassination keeps Slice and Dice and Berserking (Troll)", function()
+        local p = pressed("rogue_assassination", W.Assassination, "Assassination (wowsims.com)", "Troll")
+        assert.is_true((p.slice_and_dice or 0) > 0, "slice_and_dice")
+        assert.is_true((p.berserking or 0) > 0, "berserking")
+    end)
+end)

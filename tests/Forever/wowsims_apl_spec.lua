@@ -75,6 +75,11 @@ local trees = {
     AND(OR(ready, ready), E),
     OR(AND(OR(ready, ready), NOT(ready)), E),
     NOT(AND(OR(ready, NOT(ready)), OR(up, up))),
+    -- a group a constant identity folds to one term (the Rogue 2ba0dc8425 Ghostly Strike / Hemorrhage shapes): the
+    -- term keeps the folded group's reading while unlearned, wherever it lands
+    AND(OR(ready, const("false")), E),
+    OR(AND(ready, const("true")), E),
+    OR(NOT(OR(ready, const("false"))), E),
 }
 
 describe("the wowsims APL translator", function()
@@ -1371,7 +1376,8 @@ describe("the wowsims APL translator", function()
             assert.are.equal(
                 table.concat({
                     "actions=strike,focus=1,if=buff.proc.icd_ready",
-                    "actions+=/strike,focus=1,if=(!talent.cuts.enabled|buff.proc.icd_ready)",
+                    -- the constant folds the `and` to one term: guarded for either position (rule 6)
+                    "actions+=/strike,focus=1,if=(!talent.cuts.enabled|(talent.cuts.enabled&buff.proc.icd_ready))",
                     "actions+=/strike,focus=1,if=((talent.cuts.enabled&buff.proc.icd_ready)|buff.stance.up)",
                 }, "\n"),
                 text
@@ -1630,6 +1636,8 @@ describe("the wowsims APL translator", function()
                 return nil
             elseif k == "isExecutePhase" then
                 return w.E
+            elseif k == "const" then
+                return v.val == "true"
             elseif k == "not" then
                 local x = wowsims(v.val, w)
                 if x == nil then
@@ -2759,6 +2767,26 @@ describe("the wowsims APL translator's re-pin reads", function()
         local text, omitted = one(known(999, 1)) -- wowsims's constant false: the talent is not held
         assert.are.equal("", text)
         assert.are.same({ "default #1: never" }, omitted)
+    end)
+
+    -- ROGUE-REPIN fix round 1 (owner 12-09): a recipe's `talentHeld` reads one talent's talentIsKnown as held (the term
+    -- drops out of its and/or), with the recipe's reason as the line's Deviation; other talents are unchanged
+    it("talentHeld folds talentIsKnown of a listed talent to true, with the recipe's reason as a Deviation", function()
+        local function known(id)
+            return { talentIsKnown = { talentId = { spellId = id } } }
+        end
+        local rotation = {
+            priorityList = {
+                cast(100, AND(cmp("OpGe", { currentComboPoints = {} }, const("1")), known(950))),
+                cast(200, known(950)),
+                cast(300, known(999)),
+            },
+        }
+        local why = "owner ruling: every build maintains it"
+        local text, omitted, _, header = apl.translate(rotation, ctx({ focus = {}, talentHeld = { [950] = why } }))
+        assert.are.equal("actions=strike,if=combo_points.current>=1\nactions+=/big_hit", text)
+        assert.are.same({ "default #3: never" }, omitted)
+        assert.are.same({ "# Deviation: default #1: " .. why, "# Deviation: default #2: " .. why }, header)
     end)
 
     -- R52: wowsims's tree holds a talent the kit has as an ability (Feral's Shifting Power): the ability's known test

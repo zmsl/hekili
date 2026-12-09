@@ -43,6 +43,12 @@ against it: `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims
 `.siml` recipe path at the pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev
 with `WOWSIMS_NEW_CLI`.
 
+The Rogue specs (`rogue_assassination`, `rogue_combat`, `rogue_subtlety`) are ahead of `M.PIN`, at `M.NEXT_PIN`
+2ba0dc8425 (upstream master on 2026-12-09 12:28 +01:00, owner fast-track for Subtlety's "Death Mark no Slice" build):
+checkout `~/src/wowsims-pin-2ba0dc8425` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/2ba0dc842575/`.
+Every other spec stays at a4bb3482df; the Rogue recipes keep `reactionTimeMs` 100 (2ba0's site default is 150 to 350 ms,
+705ea7d876), which moves with `M.PIN` for every spec at once.
+
 A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` with its oracle patch
 set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, the flip and the new log in one commit
 (the pin spec checks each log against its line):
@@ -72,6 +78,10 @@ replays).
   new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
   `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
   the pick and stays unpatched.
+- At 2ba0dc8425 (`2ba0dc842575/no-cast-end-pick.patch`): the same code hunks, re-cut for moved context only (upstream
+  c7533d7fff and 2aaf92369b reworded the comments above `pickAtCastEnd`, `hardcastHoldsRotation` and
+  `manaAfterHardcast`; mana.go grew 51 lines). The cast-end call sites are the same files with the same counts as at
+  a4bb3482df. Re-verified only for the Rogue logs, which hold no hardcast; a caster flipping to this pin re-checks it.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 
@@ -193,6 +203,9 @@ Translation:
   `cancelAura` line is addressed as `cancel_buff`, and `condition = { cancel_buff = false }` omits that line (listed in
   the `# Omitted:` header as "the recipe's condition is false"; R69a, Feral's Ravage opener). The key `cancel_buff` is shared by every `cancelAura` line, so `condition = { cancel_buff = false }` omits all of them
   in a recipe that has several.
+- `talentHeld` (`{ [talent spell ID] = reason }`): reads wowsims's `talentIsKnown` of that talent as held (constant
+  true: the term drops out of its `and`/`or`) on every line, each line with a `# Deviation:` header of the reason. Only
+  on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below).
 - `notes` (`{ "<sentence>", ... }`): player-facing lines added to the pack's in-game description (what the toggles
   hide, what a player gates by hand).
 - `maintenance` (`{ [action] = setting key }`, rule 15): a raid debuff kept up (Protection's Demoralizing Shout, Arms's
@@ -397,6 +410,12 @@ mistranslating it.
 ## Deviations by ruling
 
 Each is the user's ruling, recorded with its reason; the recipe header names the replay decisions it moves.
+- Rogue Assassination and Combat, Slice and Dice without Improved Slice and Dice (2026-12-09, ROGUE-REPIN): wowsims
+  2ba0dc8425 casts Slice and Dice only with Improved Slice and Dice (talentIsKnown 14165), and Adrenaline Rush, the
+  in-fight Blade Flurry, Berserking and the autocast cooldowns wait on Slice and Dice; the owner: Assassination and
+  Combat without the talent (levelling Rogues) keep Slice and Dice and so their cooldowns; only Subtlety follows the
+  no-Slice branch (the Death Mark build). `talentHeld = { [14165] = ... }` in those two recipes; the recipe builds hold
+  the talent, so no replay decision moves.
 - Warrior Arms and Fury, Berserker Rage (2026-10-21): "should be guarded by a check on Improved Berserker Rage > 0
   ... only use precombat / combat if talented for the rage gain": `requires = { berserker_rage =
   "improved_berserker_rage" }`. The wowsims builds lack the talent, so wowsims's pre-pull Berserker Rage at -4.5 is a

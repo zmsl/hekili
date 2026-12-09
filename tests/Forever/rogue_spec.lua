@@ -170,7 +170,7 @@ describe("Forever Rogue", function()
                     { (#known == 2 and 25 or 15) + 15, "energy" },
                     { 2, "combo_points" },
                 }, env.gained, field)
-                assert.are.same({ "venom" }, env.applied, field)
+                assert.are.same({ "venom", "boot_knife" }, env.applied, field) -- Boot Knife's finisher discount at 5/5
             end
         end
         w.game.known = { [1329283] = true }
@@ -209,6 +209,46 @@ describe("Forever Rogue", function()
         end
     end)
 
+    -- Boot Knife's buff (1329285, build 71309 hotfix; wowsims 2ba0dc8425 shank.go, EV-0263): Shank's proc puts a 10 s,
+    -- one-charge -10 flat energy discount on the next finisher (mask {0: 0x3E0000, 2: 4}: Eviscerate, Slice and Dice,
+    -- Expose Armor, Rupture, Kidney Shot, Death Mark), the charge going with the finisher's cast, landed or not.
+    it("puts Boot Knife's one-charge -10 energy finisher discount up with Shank's points at 5/5", function()
+        assert.are.same({ 1329285, 10, 1 }, {
+            w.auras.boot_knife.id,
+            w.auras.boot_knife.duration,
+            w.auras.boot_knife.max_stack,
+        })
+        local m
+        for _, c in ipairs(w.costMods) do
+            m = c.aura == "boot_knife" and c or m
+        end
+        assert.is_truthy(m)
+        assert.are.same({ -10, 1 }, { m.flat, m.charges })
+        local scoped = {}
+        for _, id in ipairs(m.spells) do
+            scoped[id] = true
+        end
+        for _, key in ipairs({ "eviscerate", "slice_and_dice", "expose_armor", "rupture", "kidney_shot", "death_mark" }) do
+            assert.is_true(scoped[w.abilities[key].id] == true, key)
+        end
+        for _, key in ipairs({ "shank", "mutilate", "hemorrhage", "ghostly_strike", "garrote" }) do
+            assert.is_nil(scoped[w.abilities[key].id], key)
+        end
+        w.game.known = { [1329283] = true }
+        for _, field in ipairs({ "now", "handler" }) do
+            for n = 0, 5 do
+                local env = ld.env(w)
+                env.talent = rank(n)
+                ld.run(w.abilities.shank[field], env)
+                local up = false
+                for _, k in ipairs(env.applied) do
+                    up = up or k == "boot_knife"
+                end
+                assert.are.equal(n >= 5, up, field .. " at rank " .. n)
+            end
+        end
+    end)
+
     -- Remorseless (14143, the talent's triggered buff: 20 s, one charge; wowsims talents_assassination.go:52-75): the
     -- next strike crits. Observed only: nothing here hears the kill that opens it.
     it("registers Remorseless (14143: 20 s, one charge)", function()
@@ -218,7 +258,7 @@ describe("Forever Rogue", function()
 
     it("registers Poised (1328826) with a one-charge flat cost mod over the class-set mask", function()
         assert.are.same({ 1328826, 3600, 1 }, { w.auras.poised.id, w.auras.poised.duration, w.auras.poised.max_stack })
-        assert.are.equal(1, #w.costMods)
+        assert.are.equal(2, #w.costMods) -- Poised's and Boot Knife's (below)
         local m = w.costMods[1]
         assert.are.same({ "poised", -10, 1 }, { m.aura, m.flat, m.charges })
         -- every kit ability the mask covers is scoped by its rank-1 ID; Shank, Death Mark, Vanish are out of it
