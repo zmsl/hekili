@@ -10,7 +10,6 @@
 
 ### Fixed
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
-- A buff gained and used up at the same moment (such as Cold Blood and Eviscerate in one macro) no longer stays shown as active, so Assassination no longer suggests Eviscerate at 1 combo point right after Cold Blood was spent.
 
 ### Known issues
 
