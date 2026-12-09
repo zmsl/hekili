@@ -920,9 +920,14 @@ describe("Forever Druid", function()
         w.game.form, w.game.formSpell[2] = 2, 9634
         w.game.known[6807], w.game.current[6807] = true, true
         e.now, e.query_time = 10, 10
+        local forecast = {}
+        function e.forecastResources(r) -- the reset forecast ran before the hook: the queued Maul's swing (L2199)
+            forecast[#forecast + 1] = r
+        end
         ld.run(w.hooks.reset_precast, e)
         assert.are.same({ "maul" }, e.applied)
         assert.are.same({}, e.removed)
+        assert.are.same({ "rage" }, forecast)
     end)
 
     it(

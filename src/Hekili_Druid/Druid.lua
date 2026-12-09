@@ -297,6 +297,15 @@ spec:RegisterResource(
             value = function()
                 return BEAR_RAGE_RATE * BEAR_SWING
             end,
+            -- The sim's (the belief pays Maul at its swing's success): a queued Maul replaces the first main-hand swing
+            -- inside its aura (a swing from the press or the reset that read it; 5 ms: the forecast's 1 ms steps),
+            -- paying its cost instead of the swing's rage.
+            strike = function(now)
+                local b = state.buff.maul
+                if b.up and b.applied + 0.005 < now and now <= b.expires + 0.005 then
+                    return state.action.maul.cost
+                end
+            end,
             -- shortcut: at 1/2 the floor and the estimate book no proc (estimate 2.5 short until the next pin); add a crit
             -- width in core if L1852 (a) needs the mean (L1985)
             crit = function()
@@ -918,6 +927,7 @@ spec:RegisterHook("reset_precast", function()
     local maul = knownRank(MAUL)
     if maul > 0 and IsCurrentSpell(MAUL[maul]) then
         applyBuff("maul")
+        forecastResources("rage") -- the reset forecast ran before this hook: pay the queued Maul at its swing
     end
 end)
 
@@ -1666,9 +1676,10 @@ spec:RegisterAbilities({
         startsCombat = true,
         refundOnAvoid = true, -- wowsims maul.go; DB2 Discount Power On Miss
         onCrit = primalFuryOnCrit(),
-        -- The belief: paid at the main hand's next swing, which then brings no rage. Hekili's own simulation pays
-        -- at the press (the Warrior's Heroic Strike alike), so the two differ by up to one swing.
+        -- Paid at the main hand's next swing, which then brings no rage: the belief at the swing's success, the sim's
+        -- forecast at that swing (`spendAtSwing`; the mainhand entry's `strike`; HS-FORECAST, L2199).
         onNextSwing = true,
+        spendAtSwing = true,
         known = knows(MAUL),
         form = "bear_form",
 

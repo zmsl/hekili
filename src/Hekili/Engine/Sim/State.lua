@@ -1406,8 +1406,10 @@ do
     local events = {}
     local remains = {}
 
+    -- at a tie, a swing a queued strike may replace (`strike`) goes first: its cost is checked before that swing's
+    -- other gains
     local function resourceModelSort( a, b )
-        return b == nil or ( a.next < b.next )
+        return b == nil or a.next < b.next or a.next == b.next and a.strike ~= nil and b.strike == nil
     end
 
     forecastResources = function( resource )
@@ -1451,6 +1453,7 @@ do
         r.forecast[ 1 ].h = r.actual_hi
         r.forecast[ 1 ].e = "actual"
         r.fcount = 1
+        r.dips = false -- a forecast event lowered a stream (TimeToResource then reads past its wait)
 
         local models = r.regenModel
 
@@ -1470,7 +1473,7 @@ do
                     -- nothing is pressable on it before an answer confirms it (the swings after it keep their own
                     -- times: `resume`). `pending` records the pending swing time this forecast accepted (0: none), so
                     -- a pack's `value` reads it instead of repeating this test.
-                    v.resume, v.pending = nil, 0
+                    v.resume, v.pending, v.asked = nil, 0, false
                     if v.swing and i > 0 then
                         local p, a
                         if v.swing == "offhand" then
@@ -1556,11 +1559,31 @@ do
                     local w = e.width
                     w = type( w ) == "number" and w or type( w ) == "function" and w( now ) or 0
                     local v = max( 0, min( r.max, val + bonus ) )
-                    v = max( 0, min( r.max, v + gain ) )
                     local l = max( 0, min( r.max, vlo + bonus ) )
-                    l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
                     local h = max( 0, min( r.max, vhi + bonus ) )
-                    h = max( 0, min( r.max, h + gain + w ) )
+                    -- an on-next-swing strike paid at its swing (the ability's `spendAtSwing`): the hand's next swing
+                    -- the game has not paid (never a pending one) is asked until one answers a cost (once a forecast);
+                    -- `cost` (nil: a white swing) and its own gain `own` replace the swing's where a stream covers the
+                    -- cost, else the strike falls off (the game's white swing); a band straddling the cost holds both
+                    local cost, own
+                    if e.strike and not e.resume and not e.asked then
+                        cost, own = e.strike( now )
+                        e.asked = cost ~= nil
+                    end
+                    if cost then
+                        own = own or 0
+                        local lo, hi = l, h
+                        v = v >= cost and v - cost + own or v + gain
+                        l = lo >= cost and lo - cost + max( 0, own - w ) or ( hi >= cost and 0 or lo + max( 0, gain - w ) )
+                        h = hi < cost and hi + gain + w or
+                            max( hi - cost + own + w, lo >= cost and 0 or cost + gain + w ) -- just under the cost: white
+                        v, l, h = max( 0, min( r.max, v ) ), max( 0, min( r.max, l ) ), max( 0, min( r.max, h ) )
+                    else
+                        v = max( 0, min( r.max, v + gain ) )
+                        l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
+                        h = max( 0, min( r.max, h + gain + w ) )
+                    end
+                    if v < val or l < vlo or h < vhi then r.dips = true end
                     local idx
 
                     if r.forecast[ r.fcount ].t == now then
@@ -4004,8 +4027,9 @@ end
 
 -- The seconds until the pool reaches `amount`, on the estimate's stream, or on the floor's with `lo` true (border
 -- batch 2: the press gates' wait), or the ceiling's with `lo` "hi" (X3: an at-most read's end); each stream keeps its
--- own cache of reach times, keyed by amount.
-function state:TimeToResource( t, amount, lo )
+-- own cache of reach times, keyed by amount. A forecast that dips (a strike paid at its swing, a decay: `dips`) is read
+-- from `from` s on (default 0: the reach at or after then, never an earlier slice's) and not cached.
+function state:TimeToResource( t, amount, lo, from )
     -- Handle invalid or overflow cases.
     if not amount or amount > t.max then return 3600 end
     local field, times, current
@@ -4013,7 +4037,9 @@ function state:TimeToResource( t, amount, lo )
     if lo == "hi" and t.times_hi then field, times, current = "h", t.times_hi, t.hi
     elseif lo and t.times_lo then field, times, current = "l", t.times_lo, t.lo
     else field, times, current = "v", t.times, t.current end
-    if current >= amount then return 0 end
+    local dips = t.dips and t.forecast and t.fcount > 0
+    from = dips and from or 0
+    if current >= amount and from <= 0 then return 0 end
 
     local regen = t.regen
     local queryTime = state.query_time
@@ -4023,47 +4049,50 @@ function state:TimeToResource( t, amount, lo )
 
     -- Handle forecasted resources with slices (e.g., energy/focus models).
     if t.forecast and t.fcount > 0 then
-        if times[ amount ] then return times[ amount ] - queryTime end
-
-        if regen == 0 and not fsr then
-            for i = 1, t.fcount do
-                local v = t.forecast[ i ]
-                if v[ field ] >= amount then
-                    times[ amount ] = v.t
-                    return max( 0, times[ amount ] - queryTime )
-                end
+        local first, at = 1, nil
+        if dips then
+            local q = queryTime + from
+            for i = 2, t.fcount do
+                if t.forecast[ i ].t > q then break end
+                first = i
             end
-            times[ amount ] = queryTime + 3600
-            return max( 0, times[ amount ] - queryTime )
+            local slice = t.forecast[ first ]
+            local gap = max( 0, q - slice.t )
+            if slice[ field ] + ( fsr and fsrGain( t, slice.t, slice.t + gap ) or gap * regen ) >= amount then
+                return from
+            end
+        elseif times[ amount ] then
+            return times[ amount ] - queryTime
         end
 
-        for i = 1, t.fcount do
+        for i = first, t.fcount do
             local slice = t.forecast[ i ]
             -- the slices are reused between passes: one past fcount is a stale pass's (central fix 26)
             local after = i < t.fcount and t.forecast[ i + 1 ]
 
-            if slice[ field ] >= amount then
+            if slice[ field ] >= amount and not ( dips and i == first ) then -- a dip's first: short at `from`
                 -- a tick-paid pool reaches it at a tick (Forever: continuous regen arrives every tick_rate)
-                times[ amount ] = tickReach( t, slice.t, 0 )
-                return max( 0, times[ amount ] - queryTime )
+                at = ( regen == 0 and not fsr ) and slice.t or tickReach( t, slice.t, 0 )
+                break
 
-            elseif after and after[ field ] >= amount then
+            elseif after and after[ field ] >= amount and ( regen ~= 0 or fsr ) then
                 -- Check if regeneration fills the deficit before the next slice.
                 local time_diff = after.t - slice.t
                 local deficit = amount - slice[ field ]
                 local regen_time = fsr and fsrTime( t, slice.t, deficit ) or deficit / regen
 
                 if regen_time < time_diff then
-                    times[ amount ] = tickReach( t, slice.t, regen_time )
+                    at = tickReach( t, slice.t, regen_time )
                 else
-                    times[ amount ] = after.t
+                    at = after.t
                 end
-                return max( 0, times[ amount ] - queryTime )
+                break
             end
         end
 
-        times[ amount ] = queryTime + 3600
-        return max( 0, times[ amount ] - queryTime )
+        at = at or queryTime + 3600
+        if not dips then times[ amount ] = at end
+        return max( 0, at - queryTime )
     end
 
     -- Fallback for non-modeled resources.
@@ -6750,6 +6779,9 @@ function state:RunHandler( key, noStart )
         self.channelSpell( key, self.query_time, ability.cast, ability.id )
     elseif ability.handler then ability.handler() end
 
+    -- a strike paid at its swing: the handler queued it, so the forecast now pays it there
+    if ability.spendAtSwing then forecastResources( ability.spendType or class.primaryResource ) end
+
     -- cooldown on event (`cooldownAfter`): the press's cooldown waits for the aura it applied; removeBuff starts it
     local held = ability.cooldownAfter
     if held and self.buff[ held ].up then
@@ -7250,7 +7282,9 @@ ns.spendResources = function( ability )
         -- a charged cost modifier's buff loses a stack when the declared cost is above 0, even at a discounted 0 (Engine/Schema/Races.lua)
         ns.costMods.Spend( action.baseSpend, ability )
 
-        if cost ~= 0 then
+        -- an on-next-swing strike paid at its swing (`spendAtSwing`): the forecast pays it there (the swing entry's
+        -- `strike`), its press only queues it
+        if cost ~= 0 and not action.spendAtSwing then
             state.spend( cost, resource )
         end
     end
@@ -7907,7 +7941,8 @@ function state:TimeToReady( action, pool )
     z = resource and self[ resource ]
     if z then
         local amount = spendAmount( spend )
-        z = amount and self:TimeToResource( z, amount, true ) or 3600 -- the wait: the believed floor's reach (border batch 2)
+        -- the wait: the believed floor's reach (border batch 2), at or after the waits so far (a forecast that dips)
+        z = amount and self:TimeToResource( z, amount, true, wait ) or 3600
     end
     if spend and z and z > wait then
         wait = max( wait, ceil( z * 100 ) / 100 )

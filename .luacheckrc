@@ -118,6 +118,7 @@ local warriorEnv = {
     "mainhand_remains", "nextMH", "nextOH", "mainhand_speed", "offhand_speed", "weapon", "main_hand", "off_hand", "level",
     "removeStack", "addStack", -- the Reckless Swings reaction's and a strike's now and onAvoid
     "window", "openWindow", "closeWindow", -- the reactive spans' windows (L138)
+    "forecastResources", -- reset_precast re-forecasts a strike queued before the reset (L2199)
 }
 for _, k in ipairs(stateEnv) do
     warriorEnv[#warriorEnv + 1] = k
@@ -127,6 +128,7 @@ files["src/Hekili_Warrior/Warrior.lua"] = { globals = warriorEnv }
 local druidEnv = {
     "rage", "energy", "mana", "combo_points", "cooldown", "combat", "group", "swap_form", "addStack", "removeStack",
     "level", "interrupt", "cast_id",
+    "forecastResources", -- reset_precast re-forecasts a Maul queued before the reset (L2199)
 }
 for _, k in ipairs(stateEnv) do
     druidEnv[#druidEnv + 1] = k

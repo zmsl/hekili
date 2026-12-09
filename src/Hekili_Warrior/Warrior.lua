@@ -257,8 +257,8 @@ end
 
 -- Reckless Swings' charges in the sim's rage forecast (L872 (3); the belief pays them by the reckless_swings reaction
 -- and a strike's `now`): a forecast swing pays 5 while it is one of the stack's next swings of either hand in real-time
--- order. A queued Heroic Strike or Cleave spends one charge too (wowsims ab0f00e4fc, EV-0138), and the sim counts its
--- swing as a white one (it ignores onNextSwing, heroic_strike below), so the count holds for it. The sim keeps
+-- order. A queued Heroic Strike or Cleave spends one charge too (wowsims ab0f00e4fc, EV-0138), so its swing counts as a
+-- white one here (the mainhand entry's `strike` replaces only that swing's own rage). The sim keeps
 -- the stack as the reset read it, so the swings count from the reset (state.now); an unpaid pending swing (the reset's
 -- mh_pending / oh_pending, forecast by State.lua's GAP AK branch) still holds its charge (the reaction runs at its row)
 -- and is counted at its own time, before the forecast's own swings. Allocates nothing.
@@ -320,6 +320,19 @@ local function recklessRage(own, now)
     return before < stack and 5 or 0
 end
 
+-- The cost of the Heroic Strike or Cleave queued on the main hand's swing at `now` (nil: none, a white swing), for the
+-- sim's forecast (the mainhand entry's `strike`): the queue aura lasts a swing from the press or the reset that read
+-- it, so the hand's first swing after its application is the one it replaces (GRID: the forecast's 1 ms steps).
+local STRIKES = { "heroic_strike", "cleave" }
+local function queuedStrike(now)
+    for i = 1, #STRIKES do
+        local b = state.buff[STRIKES[i]]
+        if b.up and b.applied + GRID < now and now <= b.expires + GRID then
+            return state.action[STRIKES[i]].cost
+        end
+    end
+end
+
 spec:RegisterResource(
     Enum.PowerType.Rage,
     {
@@ -354,6 +367,14 @@ spec:RegisterResource(
             crit = function()
                 local speed = swingBase(1)
                 return (weapon.size == 2 and 4.5 or 3.46) * (speed > 0 and speed or mainhand_speed)
+            end,
+            -- The sim's (the belief pays a strike at its swing's success): a queued Heroic Strike or Cleave replaces
+            -- this swing, paying its cost and its own Unbridled Wrath roll (strikeNow's) instead of the swing's rage.
+            strike = function(now)
+                local cost = queuedStrike(now)
+                if cost then
+                    return cost, wrathRage(state.talent.unbridled_wrath.rank)
+                end
             end,
             -- The belief's rage from a hit on us (kind: "WOUND", "BLOCKED", "BLOCK", "DODGE", "PARRY", "MISS"): the
             -- expected gain and its half-width. Run in the belief's `now` context: `buff`, `talent` and `stat` read the belief
@@ -645,7 +666,8 @@ spec:RegisterAuras({
         max_stack = 1,
     },
     -- Cleave or Heroic Strike queued on the next swing (C_Spell.IsCurrentSpell, applied in reset_precast). A full
-    -- swing long, not the time to the swing, so it can outlast the real queue by up to one swing after a reset.
+    -- swing long, not the time to the swing, so it can outlast the real queue by up to one swing after a reset; the
+    -- sim pays it at the first main-hand swing inside it (queuedStrike).
     cleave = {
         duration = function()
             return state.mainhand_speed
@@ -1009,11 +1031,17 @@ spec:RegisterWindow("victory_rush", { evaluator = victorySeen, duration = 20, cl
 spec:RegisterHook("reset_precast", function()
     -- The stance comes from the belief's Forms source (Game/State/Sources/Forms.lua) through the aura walk.
     local hs, cl = knownRank(HEROIC_STRIKE), knownRank(CLEAVE)
+    local queued = false
     if hs > 0 and IsCurrentSpell(HEROIC_STRIKE[hs]) then
         applyBuff("heroic_strike")
+        queued = true
     end
     if cl > 0 and IsCurrentSpell(CLEAVE[cl]) then
         applyBuff("cleave")
+        queued = true
+    end
+    if queued then
+        forecastResources("rage") -- the reset forecast ran before this hook: pay the queued strike at its swing
     end
 
     if talent.weaponmaster.rank > 0 then
@@ -1350,7 +1378,8 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
-        onNextSwing = true, -- The belief: paid at the main hand's next swing, which then brings no rage
+        onNextSwing = true, -- paid at the main hand's next swing, which then brings no rage (Heroic Strike's)
+        spendAtSwing = true,
         known = knows(CLEAVE),
         now = strikeNow,
         onAvoid = strikeAvoid,
@@ -1584,11 +1613,10 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         refundOnAvoid = true, -- wowsims heroic_strike_cleave.go; DB2 Discount Power On Miss
-        -- The belief: paid at the main hand's next swing, which then brings no rage. Hekili's own simulation ignores
-        -- onNextSwing: it spends the cost at the press and still adds the replaced swing's rage, so its forward
-        -- projection is one swing of rage optimistic per queued strike until the belief's next drain corrects the
-        -- belief (checkpoint Q9). Cleave alike.
+        -- Paid at the main hand's next swing, which then brings no rage: the belief at the swing's success, the sim's
+        -- forecast at that swing (`spendAtSwing`; the mainhand entry's `strike`; HS-FORECAST, L2199). Cleave alike.
         onNextSwing = true,
+        spendAtSwing = true,
         known = knows(HEROIC_STRIKE),
         now = strikeNow,
         onAvoid = strikeAvoid,
