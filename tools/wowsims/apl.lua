@@ -1729,6 +1729,9 @@ local function bool(c, n)
             return kids[1][1], nil, kids[1][2]
         end
         local s = #parts == 1 and parts[1] or ("(" .. table.concat(parts, k == "and" and "&" or "|") .. ")")
+        if #parts == 1 then -- a constant identity folded the group to one term: guard it for both positions
+            s = emit(us[1], emit(us[1], kids[1][1], k ~= "and"), k == "and") -- (`(K&(!K|t))` reads as `(K&t)`)
+        end
         return s, nil, (not identity) and nilAnd(us)
     elseif k == "not" and v.val and v.val.variableRef and c.settingNot[v.val.variableRef.name] then
         return c.settingNot[v.val.variableRef.name], nil, false -- rule 27: the choice's other values

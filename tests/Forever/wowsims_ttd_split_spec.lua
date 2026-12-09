@@ -17,10 +17,11 @@ local PACKS = {
     -- fight_remains>=settings.mana_cooldown_min_fight_left` (was `fight_remains>=15`): F, fight-length
     ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 8, 14 },
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
-    -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up)
-    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 23 },
-    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 23 },
-    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 23 },
+    -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up); 23 -> 25 at 2ba0dc8425 (ROGUE-REPIN): Thistle
+    -- Tea's line gains wowsims's two `remainingTime<=20s` terms (`fight_remains<=20`; our energy consumable: fight-length)
+    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 25 },
+    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 25 },
+    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 25 },
     ["Hekili_Warlock/APLs/Affliction (wowsims.com).simc"] = { 9, 16 },
     ["Hekili_Warlock/APLs/Demonology (wowsims.com).simc"] = { 9, 2 },
     ["Hekili_Warlock/APLs/Destruction (wowsims.com).simc"] = { 12, 2 },
@@ -46,7 +47,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 176", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 182", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -71,7 +72,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 57, 176 }, { t, f })
+        assert.are.same({ 57, 182 }, { t, f })
     end)
 end)
 
