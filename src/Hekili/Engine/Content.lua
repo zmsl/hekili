@@ -80,8 +80,9 @@ local format = string.format
 --   and starts the cooldown at the press, as before.
 --   Also without a bump: the aura field `reapplies` (L451); an older core ignores it and strikes the light, as before.
 --   Also without a bump (TRK-3): the verb `use_defensive_items` (Hekili_Shared registers it), Shared:RegisterSetting's
---   `own` and `variantOf` on an item ability; an older core walks no defensive item list (the line offers nothing),
---   shows the shared setting on the Consumables card and lets the variant take its item's slots.
+--   `own` and `variantOf` on an item ability; an older core has no item list for the verb (its line is an unhandled
+--   internal action there: not checked what it shows), still offers defensive items through use_items, shows the
+--   shared setting on the Consumables card and lets the variant take its item's slots. The core and packs ship together.
 local CONTENT_API = 18
 
 local done, notice = false, nil

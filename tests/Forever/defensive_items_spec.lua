@@ -217,4 +217,28 @@ describe("Protection Warrior's offensive trinket list", function()
         assert.is_true(seen)
         assert.are.same({}, H.errors)
     end)
+
+    -- one item, two keys: under the threshold its defensive key is offered in Defensives too (the generic line); a use
+    -- (the item's cooldown, read plain) takes both away
+    it("drops both keys of the item once it is used", function()
+        local H, lhv = boot(ww.Protection, 272437, nil, { [KEY] = true }, nil, "Protection (wowsims.com)")
+        combat(H, lhv)
+        lhv:Push("health", "player", nil, 400, 1000, H.ctl.now)
+        local function primary()
+            local out = H.Hekili.Engine.Output.Primary
+            for i = 1, out.count do
+                if out.recs[i].actionName == "adaptive_combat_assistant_offensive" then
+                    return true
+                end
+            end
+            return false
+        end
+        assert.are.equal("adaptive_combat_assistant", frames(H, 3, "adaptive_combat_assistant"))
+        assert.is_true(primary())
+        H.ctl.itemCooldown[272437] = { H.ctl.now, 300 }
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 1291097)
+        assert.is_nil(frames(H, 3, "adaptive_combat_assistant"))
+        assert.is_false(primary())
+        assert.are.same({}, H.errors)
+    end)
 end)
