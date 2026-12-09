@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- Timeline: focus abilities take the Now circle only in the last 2 seconds before they are due, by default; the Focus Horizon setting still changes it.
 
 ### Fixed
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)

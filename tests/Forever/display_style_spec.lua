@@ -802,6 +802,7 @@ local function tlBoot(plain, setup, saved)
     conf.style, conf.numIcons = "timeline", 6
     local tl = conf.timeline
     tl.captions.enabled, tl.captions.queued = true, true
+    tl.focusHorizon = 10 -- the wide horizon the fixture's records (4 s, 8.3 s) were written for; the default's own tests set 2
     tl.glow.enabled, tl.delays.desaturate = true, true
     tl.laneEta.enabled = true
     tl.oocPinned = false -- the wall clock the fixture and the tests before Task 2c expect (status.combat is false)
@@ -1689,6 +1690,24 @@ describe("the timeline display style", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("lets a focus record due at 1.5 s take the now circle but not one due at 5 s", function()
+        local H, d, T = tlBoot(false, function(tl)
+            tl.focusHorizon = 2 -- the default, asserted above
+        end)
+        local function at(sec)
+            return function(s)
+                s[3].time, s[3].exact_time = sec, H.ctl.now + sec
+            end
+        end
+        tlPublish(H, 3, at(5))
+        tlFrame(H, d)
+        assert.are.same(TODAY, actions(T))
+        tlPublish(H, 3, at(1.5))
+        tlFrame(H, d)
+        assert.are.equal("slam", T.cells[1].Action)
+        assert.are.same({}, H.errors)
+    end)
+
     -- Fury plan Task 3b: focus=N is a tier, 1 highest. Among the flagged records within the focus horizon (record 1
     -- always within it) the lowest tier wins and, within a tier, the soonest (user rule 2026-10-21).
     it("picks the focus record by tier: lowest tier, then soonest, record 1 included", function()
@@ -2342,5 +2361,13 @@ describe("the timeline's out-of-combat timers", function()
         H.Hekili:EmbedDisplayOptions()
         local tabs = H.Hekili.Options.args.displays.plugins.Primary.Primary.args.timeline.args
         assert.is_table(tabs.tab_timeline.args.sec_lane.args.oocTimers)
+    end)
+end)
+
+describe("the timeline's focus horizon default", function()
+    it("is 2 s on a fresh profile, a saved value is kept, and a never-saved one follows the default", function()
+        assert.are.equal(2, boot().Hekili.DB.profile.displays.Primary.timeline.focusHorizon)
+        local saved = { profiles = { Default = { displays = { Primary = { timeline = { focusHorizon = 10 } } } } } }
+        assert.are.equal(10, boot(saved).Hekili.DB.profile.displays.Primary.timeline.focusHorizon)
     end)
 end)
