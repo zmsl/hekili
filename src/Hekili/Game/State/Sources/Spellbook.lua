@@ -22,7 +22,7 @@ local last, gcdLast = {}, -1
 local lastItem = {} -- by ability index: the last plain item ready time staged (-1 none)
 I.Scope(last, -1, "spellbook.build") -- scoped state (refactor Pr-10)
 I.Scope(lastItem, -1, "spellbook.build")
-local unworn = {} -- by ability index: an equippable item (a trinket, a staff) not worn, so its cooldown is not read
+local unworn = {} -- by ability index: an item (a trinket, a staff) not worn, so its cooldown is not read
 I.Scope(unworn, false, "spellbook.build")
 
 -- The highest known rank of each ability (rank order: its `id`, then its `copy` IDs) and, out of combat, its plain
@@ -73,7 +73,8 @@ local function refreshWorn(api)
         wornIds[k] = nil
     end
     for slot = 1, 19 do
-        local id = Plain(api, api.GetInventoryItemID("player", slot))
+        local ok, id = pcall(api.GetInventoryItemID, "player", slot) -- secret: Plain next; a raise: that slot holds nothing
+        id = ok and Plain(api, id)
         if id then
             wornIds[id] = true
         end

@@ -321,10 +321,9 @@ describe("an on-use trinket", function()
     end)
 end)
 
--- TRK-0: the belief reads C_Item.GetItemCooldown only for an equippable item that is worn (or any item that is not
--- equipment, a potion), rebuilt on PLAYER_EQUIPMENT_CHANGED.
+-- TRK-0: the belief reads C_Item.GetItemCooldown only for an item that is worn (slots 1-19) or a bag item (a potion), rebuilt on PLAYER_EQUIPMENT_CHANGED.
 describe("the belief's item cooldown reads", function()
-    it("skip an unworn equippable item and follow equip and unequip", function()
+    it("skip an unworn item and follow equip and unequip", function()
         local H = boot(ANALYZER)
         local reads = {}
         local real = H.api.C_Item.GetItemCooldown
@@ -332,7 +331,6 @@ describe("the belief's item cooldown reads", function()
             reads[id] = (reads[id] or 0) + 1
             return real(id)
         end
-        H.ctl.items[ANALYZER], H.ctl.items[EYE] = { "a", "INVTYPE_TRINKET" }, { "e", "INVTYPE_TRINKET" }
         local function count()
             reads = {}
             H.ctl.now = H.ctl.now + 0.1
@@ -446,7 +444,6 @@ describe("the generated on-use table", function()
     -- and its cast (the belief's `now`) never read an unworn member's item cooldown.
     it("reads no unworn category member's cooldown through a worn member's predicted use or its cast", function()
         local H, t = boot(EYE)
-        H.ctl.items[EYE], H.ctl.items[KISS] = { "e", "INVTYPE_TRINKET" }, { "k", "INVTYPE_TRINKET" }
         H.ctl.itemUsable[KISS] = true
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         local reads = 0
@@ -476,7 +473,7 @@ describe("the belief's worn filter without IsEquippableItem", function()
         H.api.C_Item.IsEquippableItem = function() end
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         local S = H.ns.VirtualStateInternal.Sources
-        local reads, d0 = 0, S.dropped
+        local reads = 0
         local real = H.api.C_Item.GetItemCooldown
         H.api.C_Item.GetItemCooldown = function(id)
             reads = reads + 1
@@ -485,7 +482,7 @@ describe("the belief's worn filter without IsEquippableItem", function()
         H.ctl.now = t + 1
         H.Fire("SPELL_UPDATE_COOLDOWN")
         assert.are.equal(1, reads)
-        assert.are.equal(d0, S.dropped)
+        assert.are.equal(0, S.dropped) -- absolute: the first-read flood would have happened during boot
     end)
 
     it("keeps an item reading unstaged on a full stage, counts the drop, and stages it at the next poll", function()
@@ -496,10 +493,12 @@ describe("the belief's worn filter without IsEquippableItem", function()
         S.stN = S.STAGE -- a frame already full
         local d0 = S.dropped
         H.ctl.itemCooldown[KISS] = { H.ctl.now, 120 }
+        H.ctl.cooldown[H.ns.GCD_SPELL] = { isActive = true, isOnGCD = false, startTime = H.ctl.now, duration = 1.5 }
         H.Fire("SPELL_UPDATE_COOLDOWN")
-        assert.is_true(S.dropped > d0)
+        local lost = S.dropped - d0
+        assert.is_true(lost >= 2) -- the item reading and the GCD's, both counted
         S.stN = 0
         H.Fire("SPELL_UPDATE_COOLDOWN")
-        assert.is_true(S.stN >= 1)
+        assert.are.equal(lost, S.stN) -- every dropped reading is staged again, none forgotten
     end)
 end)
