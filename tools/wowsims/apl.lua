@@ -77,7 +77,9 @@
 --    are nil; `and`/`or` drop a nil term and are nil when every term is; a nil condition is true (apl_action.go). So a
 --    term that may be nil is written `(!<known>|<term>)` in an `and` and as the condition, `(<known>&<term>)` in an
 --    `or`, with `<known>` its known test, `(kA|kB)` (each key once) for an `and`/`or` whose every term may be nil,
---    and one guard a test for a comparison of two reads. An empty value and another player's aura are nil always (dropped here). The
+--    and one guard a test for a comparison of two reads. A group a constant identity folds to one term (`and(t, true)`,
+--    `or(t, false)`) keeps the term's guard for either position, `(K&(!K|t))` / `(!K|(K&t))` (the single guard's truth
+--    table; the level check reads it in an `and` or an `or`): every class's re-pin gets this text (ROGUE-REPIN). An empty value and another player's aura are nil always (dropped here). The
 --    line's own action is never guarded (the engine skips an unknown action). `min` / `max` (newValueMin/Max: a nil
 --    term dropped, nil when every term is) are the engine's `min(...)` / `max(...)` (Engine/Sim/Utils.lua safeMin /
 --    safeMax skip a false argument) over the terms not dropped here, each that may be nil as `(<known>&<term>)`, one
@@ -109,6 +111,9 @@
 --    that action, in every list (before `requires` and `guard`; also where the APL's folds false, L11; an error when no
 --    line casts it): an owner-approved
 --    deviation from wowsims, with its reason in the recipe header.
+--    The recipe's `talentHeld` ({ [talent spell ID] = reason }) reads `talentIsKnown` of that talent as held (wowsims's
+--    constant true, so the term drops out of its `and`/`or`) on every line, each with a `# Deviation:` line of the
+--    reason: an owner deviation for builds wowsims never runs (ROGUE-REPIN: Slice and Dice without its talent).
 -- 8. Constants: `true`/`false`; a number; a Go duration ("1.5s", "300ms", "2m", "1m30s") in seconds; "N%" as N when
 --    it is a direct operand (a variable followed) of a comparison with a percent read (M.PERCENT: `mana.pct`,
 --    which runs 0-100 where wowsims's runs 0-1), else N/100 as wowsims reads it (inside `math`, or
@@ -709,6 +714,7 @@ function M.context(set, r, log, player, encounter, tank)
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
+        talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
         windowVars = r.windowVars or {}, -- rule 10: { [variable name] = window }, a time since read from the window
@@ -1901,6 +1907,11 @@ local function bool(c, n)
         end
         return test, nil, false
     elseif k == "talentIsKnown" then -- wowsims: a constant, the build holds the rank or a higher one
+        local held = c.talentHeld[v.talentId and v.talentId.spellId]
+        if held then -- rule 7: the recipe's talentHeld, an owner deviation (its reason the line's Deviation)
+            deviate(c, held)
+            return nil, true, false
+        end
         local t = talentOf(c, v.talentId)
         if not t then
             local x = spellLookup(c, v.talentId) -- R52: wowsims's talent the kit has only as an ability

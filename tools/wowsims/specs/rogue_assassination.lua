@@ -57,6 +57,12 @@
 -- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
 -- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
 -- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Owner deviation 2026-12-09 (ROGUE-REPIN fix round 1, review I2): wowsims's Slice and Dice line needs Improved Slice and
+-- Dice (talentIsKnown 14165), and Adrenaline Rush, the in-fight Blade Flurry, Berserking and the autocast cooldowns wait
+-- on Slice and Dice, so a Rogue without the talent (levelling) would lose them all. The owner: Assassination and Combat
+-- keep Slice and Dice without the talent; only Subtlety follows wowsims's no-Slice branch (the Death Mark build).
+-- `talentHeld` reads 14165 as held (its one read, the Slice and Dice line). The recipe build holds the talent, so no
+-- replay decision moves.
 -- Talents and muti.gear.json as at a4bb (two slots moved upstream). Log: Darkmantle 27788 6, Stormshroud 23863 7.
 return {
     class = "ROGUE",
@@ -87,6 +93,10 @@ return {
     -- the target's death; Slice and Dice's read of the same variable (a buff of ours) stays the fight's
     targetBound = { eviscerate = "Fight About to End" },
     leveling = {},
+    -- owner deviation 2026-12-09 (header): Slice and Dice without Improved Slice and Dice
+    talentHeld = {
+        [14165] = "Improved Slice and Dice is read as held: Slice and Dice without the talent too (owner ruling 2026-12-09).",
+    },
     -- extra (L1808, owner "Setting per line"; content outside wowsims's model, which never casts it): Evasion at or below
     -- 50%, each the def-int-beyond-wowsims review's default and a per-spec setting, shown in the Defensives display
     -- only while the player's health is read (rule 23). The Healthstone and healing potion lines come from the shared

@@ -157,3 +157,56 @@ describe("the Subtlety wowsims.com pack's two builds #slow #wowsims", function()
         assert.is_true(snd(ws.header("rogue_subtlety").talents) > 0)
     end)
 end)
+
+-- ROGUE-REPIN fix round 1, OWNER DECISION 2026-12-09 (review I2): Assassination and Combat without Improved Slice and
+-- Dice (14165; levelling Rogues) keep Slice and Dice, so the cooldowns that wait on it (Adrenaline Rush, Blade Flurry,
+-- Berserking) still fire; only Subtlety follows wowsims's no-Slice branch (above). The recipes' `talentHeld` drops the
+-- talent term from those two packs' Slice and Dice line (tools/wowsims/specs/rogue_combat.lua header).
+describe("the Assassination and Combat wowsims.com packs without Improved Slice and Dice #slow #wowsims", function()
+    local loop = require("Game.harness.loop")
+    local function without(spec, id)
+        local out = {}
+        for _, t in ipairs(ws.header(spec).talents) do
+            if t[1] ~= id then
+                out[#out + 1] = t
+            end
+        end
+        return out
+    end
+    local function pressed(spec, base, pack, race)
+        local talents = without(spec, 14165)
+        assert.is_true(#talents < #ws.header(spec).talents, spec .. " build holds Improved Slice and Dice")
+        local L = loop.new(content(spec, base, pack, 60, { talents = talents, race = race }))
+        local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+        assert.are.equal(0, run.errors + run.raises, pack)
+        return run.pressedBy
+    end
+
+    it("drops only the Slice and Dice line's talent term (one Deviation a pack; Subtlety keeps it)", function()
+        local function text(pack)
+            local f = assert(io.open("src/Hekili_Rogue/APLs/" .. pack .. " (wowsims.com).simc"))
+            local s = f:read("*a")
+            f:close()
+            local _, devs = s:gsub("\n# Deviation: [^\n]*Improved Slice and Dice is read as held", "")
+            local _, reads = s:gsub("talent%.improved_slice_and_dice", "")
+            return devs, reads
+        end
+        for _, pack in ipairs({ "Assassination", "Combat" }) do
+            assert.are.same({ 1, 0 }, { text(pack) }, pack)
+        end
+        assert.are.same({ 0, 1 }, { text("Subtlety") }, "Subtlety")
+    end)
+
+    it("Combat keeps Slice and Dice, Adrenaline Rush and Blade Flurry (Human: no Blood Fury)", function()
+        local p = pressed("rogue_combat", W.Combat, "Combat (wowsims.com)", "Human")
+        assert.is_true((p.slice_and_dice or 0) > 0, "slice_and_dice")
+        assert.is_true((p.adrenaline_rush or 0) > 0, "adrenaline_rush")
+        assert.is_true((p.blade_flurry or 0) > 0, "blade_flurry")
+    end)
+
+    it("Assassination keeps Slice and Dice and Berserking (Troll)", function()
+        local p = pressed("rogue_assassination", W.Assassination, "Assassination (wowsims.com)", "Troll")
+        assert.is_true((p.slice_and_dice or 0) > 0, "slice_and_dice")
+        assert.is_true((p.berserking or 0) > 0, "berserking")
+    end)
+end)

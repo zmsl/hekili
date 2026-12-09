@@ -18,9 +18,9 @@ L["Keeps {spell:8647} on the target and holds your other finishers while it need
 L["Start in {spell:1784}"] = true
 L["Recommends {spell:1784} before the pull."] = true
 L["Use {spell:8676} Opener"] = true
-L["Opens the fight with {spell:8676} when you start in {spell:1784}. While on, {spell:703} comes only after {spell:1856} for damage."] = true
+L["Opens the fight with {spell:8676} when you start in {spell:1784}. While on, {spell:703} is suggested only if Use {spell:1856} for Damage is on too."] = true
 L["Use {spell:1856} for Damage"] = true
-L["Recommends {spell:1856} during the fight, then {spell:703} from the {spell:1784} it gives, while {spell:703}'s effect is not on the target."] = true
+L["Recommends {spell:1856} during the fight, then {spell:703} from the {spell:1784} it gives, while {spell:703}'s effect is not on the target. Even when off, {spell:1856} follows a missed {spell:14278} if you have it."] = true
 L["Prioritise {spell:5171}"] = true
 L["Refreshes {spell:5171} before your damage finishers."] = true
 L["Combat (wowsims.com)"] = true

@@ -193,6 +193,7 @@ M.MAP = {
         end,
     },
     blade_flurry = selfAura("blade_flurry"),
+    berserking = selfAura("berserking"), -- the Troll racial (Hekili_Shared): its buff only; its haste is not modelled
     cold_blood = selfAura("cold_blood"),
     premeditation = {
         extra = function(p)

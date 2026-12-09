@@ -19,7 +19,7 @@ local PACKS = {
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up); 23 -> 25 at 2ba0dc8425 (ROGUE-REPIN): Thistle
     -- Tea's line gains wowsims's two `remainingTime<=20s` terms (`fight_remains<=20`; our energy consumable: fight-length,
-    -- the translator's classes, adjudication pending)
+    -- F by L1902, as the ROGUE-REPIN review M3 confirms)
     ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 25 },
     ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 25 },
     ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 25 },
