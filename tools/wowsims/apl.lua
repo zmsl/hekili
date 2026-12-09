@@ -113,7 +113,8 @@
 --    deviation from wowsims, with its reason in the recipe header.
 --    The recipe's `talentHeld` ({ [talent spell ID] = reason }) reads `talentIsKnown` of that talent as held (wowsims's
 --    constant true, so the term drops out of its `and`/`or`) on every line, each with a `# Deviation:` line of the
---    reason: an owner deviation for builds wowsims never runs (ROGUE-REPIN: Slice and Dice without its talent).
+--    reason: an owner deviation for builds wowsims never runs (ROGUE-REPIN: Slice and Dice without its talent). An entry
+--    `{ why = reason, unless = spell ID }` holds it only while that spell is not known (`!action.<key>.known`).
 -- 8. Constants: `true`/`false`; a number; a Go duration ("1.5s", "300ms", "2m", "1m30s") in seconds; "N%" as N when
 --    it is a direct operand (a variable followed) of a comparison with a percent read (M.PERCENT: `mana.pct`,
 --    which runs 0-100 where wowsims's runs 0-1), else N/100 as wowsims reads it (inside `math`, or
@@ -1909,6 +1910,13 @@ local function bool(c, n)
     elseif k == "talentIsKnown" then -- wowsims: a constant, the build holds the rank or a higher one
         local held = c.talentHeld[v.talentId and v.talentId.spellId]
         if held then -- rule 7: the recipe's talentHeld, an owner deviation (its reason the line's Deviation)
+            if type(held) == "table" then -- { why, unless = spell ID }: held only until that spell is known
+                deviate(c, held.why)
+                local u = spellLookup(c, { spellId = held.unless })
+                local t = talentOf(c, v.talentId)
+                local no = "!action." .. (u or unsupported("talentHeld unless " .. held.unless)) .. ".known"
+                return t and ("(talent." .. t .. ".enabled|" .. no .. ")") or no, nil, false
+            end
             deviate(c, held)
             return nil, true, false
         end

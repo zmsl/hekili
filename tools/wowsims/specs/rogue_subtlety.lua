@@ -50,6 +50,10 @@
 -- PRESET_BUILD_SUB_HEMO's at 2ba0 (TALENTS_SUB_HEMO is now "Death Mark no Slice", 005320011-320003-025210231321101151:
 -- the same pack, its Slice and Dice line false without Improved Slice and Dice; tests/Forever/wowsims_rogue_spec.lua).
 -- hemo.gear.json: two slots moved upstream. Log: Darkmantle 27788 7; Boot Knife's buff 1329285 19 (the kit's -10).
+-- Deviation (owner ruling 2026-12-09, review I4): a Subtlety Rogue without Improved Slice and Dice keeps Slice and Dice
+-- (so Berserking and the cooldowns that wait on it fire) until it learns Death Mark; once Death Mark is known the pack
+-- follows wowsims's no-Slice branch. `talentHeld` { unless = Death Mark }: the Slice and Dice line reads the talent OR
+-- Death Mark not known. The recipe build holds the talent, so no replay decision moves.
 return {
     class = "ROGUE",
     pack = "Subtlety (wowsims.com)",
@@ -79,6 +83,12 @@ return {
     -- the target's death; Slice and Dice's read of the same variable (a buff of ours) stays the fight's
     targetBound = { eviscerate = "Fight About to End" },
     leveling = {},
+    talentHeld = {
+        [14165] = {
+            why = "Improved Slice and Dice is read as held until Death Mark is known: a levelling Subtlety keeps Slice and Dice (owner ruling 2026-12-09).",
+            unless = 1316709,
+        },
+    },
     -- extra (L1808, owner "Setting per line"; content outside wowsims's model, which never casts it): Evasion at or below
     -- 50%, each the def-int-beyond-wowsims review's default and a per-spec setting, shown in the Defensives display
     -- only while the player's health is read (rule 23). The Healthstone and healing potion lines come from the shared

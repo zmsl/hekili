@@ -205,7 +205,8 @@ Translation:
   in a recipe that has several.
 - `talentHeld` (`{ [talent spell ID] = reason }`): reads wowsims's `talentIsKnown` of that talent as held (constant
   true: the term drops out of its `and`/`or`) on every line, each line with a `# Deviation:` header of the reason. Only
-  on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below).
+  on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below). An entry
+  `{ why = reason, unless = spell ID }` holds it only while that spell is not known (`talent|!action.<key>.known`).
 - `notes` (`{ "<sentence>", ... }`): player-facing lines added to the pack's in-game description (what the toggles
   hide, what a player gates by hand).
 - `maintenance` (`{ [action] = setting key }`, rule 15): a raid debuff kept up (Protection's Demoralizing Shout, Arms's
@@ -415,7 +416,8 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   in-fight Blade Flurry, Berserking and the autocast cooldowns wait on Slice and Dice; the owner: Assassination and
   Combat without the talent (levelling Rogues) keep Slice and Dice and so their cooldowns; only Subtlety follows the
   no-Slice branch (the Death Mark build). `talentHeld = { [14165] = ... }` in those two recipes; the recipe builds hold
-  the talent, so no replay decision moves.
+  the talent, so no replay decision moves. Subtlety (2026-12-09, review I4): a levelling Subtlety keeps Slice and Dice
+  until it learns Death Mark, then follows the no-Slice branch: `talentHeld = { [14165] = { why = ..., unless = 1316709 } }`.
 - Warrior Arms and Fury, Berserker Rage (2026-10-21): "should be guarded by a check on Improved Berserker Rage > 0
   ... only use precombat / combat if talented for the rage gain": `requires = { berserker_rage =
   "improved_berserker_rage" }`. The wowsims builds lack the talent, so wowsims's pre-pull Berserker Rage at -4.5 is a
