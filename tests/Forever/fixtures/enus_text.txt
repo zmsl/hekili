@@ -29870,13 +29870,11 @@ options.packs.feral.Feral (wowsims.com).lists.listName	desc	Select the action li
 options.packs.feral.Feral (wowsims.com).lists.listName	name	Action List
 options.packs.feral.Feral (wowsims.com).lists.listName	values.bear	bear
 options.packs.feral.Feral (wowsims.com).lists.listName	values.bear_precombat	bear_precombat
-options.packs.feral.Feral (wowsims.com).lists.listName	values.bear_reactive_defensive_trinkets	bear_reactive_defensive_trinkets
 options.packs.feral.Feral (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
 options.packs.feral.Feral (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
 options.packs.feral.Feral (wowsims.com).lists.list_name	name	Action List
 options.packs.feral.Feral (wowsims.com).lists.list_name	values.bear	bear
 options.packs.feral.Feral (wowsims.com).lists.list_name	values.bear_precombat	bear_precombat
-options.packs.feral.Feral (wowsims.com).lists.list_name	values.bear_reactive_defensive_trinkets	bear_reactive_defensive_trinkets
 options.packs.feral.Feral (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
 options.packs.feral.Feral (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
 options.packs.feral.Feral (wowsims.com).lists.max_energy	name	Max Energy
