@@ -18,6 +18,14 @@ return {
         itIT = "Backstab",
         zhCN = "背刺",
     },
+    [78] = {
+        enUS = "Heroic Strike",
+        deDE = "Heldenhafter Stoß",
+        esES = "Golpe heroico",
+        frFR = "Frappe héroïque",
+        itIT = "Heroic Strike",
+        zhCN = "英勇打击",
+    },
     [99] = {
         enUS = "Demoralizing Roar",
         deDE = "Demoralisierendes Gebrüll",
@@ -97,6 +105,14 @@ return {
         frFR = "Pourfendre",
         itIT = "Rend",
         zhCN = "撕裂",
+    },
+    [845] = {
+        enUS = "Cleave",
+        deDE = "Spalten",
+        esES = "Mellar",
+        frFR = "Enchaînement",
+        itIT = "Cleave",
+        zhCN = "顺劈斩",
     },
     [871] = {
         enUS = "Shield Wall",

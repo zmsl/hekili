@@ -505,6 +505,41 @@ describe("the wowsims APL translator", function()
         }, toggles)
     end)
 
+    -- rule 30 (HS-FORECAST part 2): a declared line threshold reads its setting in that action's line only, by its op;
+    -- one number a setting (a second raises)
+    it("reads a declared line threshold as its setting (rule 30)", function()
+        local th = { ["big_hit energy.lo>="] = "big_energy", ["big_hit energy.lo>"] = "big_energy_more" }
+        local text, _, toggles = apl.translate({
+            priorityList = {
+                cast(
+                    200,
+                    OR(
+                        cmp("OpGe", { currentEnergy = {} }, const("40")),
+                        cmp("OpGt", { currentEnergy = {} }, const("60"))
+                    )
+                ),
+                cast(100, cmp("OpGe", { currentEnergy = {} }, const("40"))),
+            },
+        }, ctx({ thresholds = th }))
+        assert.are.equal(
+            "actions=big_hit,if=(energy.lo>=settings.big_energy|energy.lo>settings.big_energy_more)\n"
+                .. "actions+=/strike,if=energy.lo>=40",
+            text
+        )
+        assert.are.same({
+            { "big_energy", 40, "line threshold" },
+            { "big_energy_more", 60, "line threshold" },
+        }, toggles)
+        assert.has_error(function()
+            apl.translate({
+                priorityList = {
+                    cast(200, cmp("OpGe", { currentEnergy = {} }, const("40"))),
+                    cast(200, cmp("OpGe", { currentEnergy = {} }, const("50"))),
+                },
+            }, ctx({ thresholds = th }))
+        end, "rule 30: big_energy stands for two numbers (40 and 50)")
+    end)
+
     -- rule 27 (lane SET-D2): wowsims's simple-rotation knobs (a group reference's hide, a constant, a group's cast)
     -- as a class choice setting; the request's value is the harness's, the declared default the game's
     it(

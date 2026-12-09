@@ -1,7 +1,7 @@
 -- tools/wowsims/settings.lua (lane SET-D): the wowsims settings generator. A class's declaration
 -- (tools/wowsims/settings/<class>.lua: { sections = { [id] = { name, desc } }, settings = { { key, var, name, desc,
--- section, spell, advanced, unit, min, max, step }, ... } }) plus its packs' `# Setting` headers (the translator's,
--- rule 26: the pin's value of each wowsims constant an emitted line reads) give the class file's registrations,
+-- section, spell, advanced, unit, min, max, step, threshold }, ... } }) plus its packs' `# Setting` headers (the translator's,
+-- rules 26 and 30: the pin's value of each wowsims constant an emitted line reads) give the class file's registrations,
 -- written between the markers below in src/Hekili_<Class>/<Class>.lua: outside the RegisterPack blocks, so writing
 -- them bumps no pack version. Per setting one RegisterSetting per group of specs with the same defaults: `default` is
 -- the spec's default priority's header value (its `package`; when that priority does not read it, the first that
@@ -38,6 +38,19 @@ function M.variables(class)
     for _, s in ipairs((M.declaration(class) or {}).settings or {}) do
         if s.var then
             out[s.var] = s.key
+        end
+    end
+    return out
+end
+
+--- { ["<action> <read><op>"] = setting key } of class `class`'s declaration (the translator's rule 30): each entry's
+--- `threshold = { action, read, op }`, the number that read is compared with in that action's line.
+function M.thresholds(class)
+    local out = {}
+    for _, s in ipairs((M.declaration(class) or {}).settings or {}) do
+        local t = s.threshold
+        if t then
+            out[t.action .. " " .. t.read .. t.op] = s.key
         end
     end
     return out

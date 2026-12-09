@@ -408,6 +408,11 @@
 --    the pool: the high end, the best upper bound (it can sit under the truth). "At least N" reads keep the floor, as
 --    do `=`/`!=`, a pool inside math, the press gates and costs (the engine's, not the APL's). Rule 22's fold follows:
 --    `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor. M.CEILING names no pool today, so no shipped line reads it.
+-- 30. A line threshold (HS-FORECAST part 2, owner 12-09, L2199): an inline number a cast line's own read is compared
+--    with, written read first (`<read><op>N`, after rule 29), becomes `<read><op>settings.<key>` where the class
+--    declaration (tools/wowsims/settings/<class>.lua) has an entry `threshold = { action, read, op }` for that line's
+--    action, read and op; its header row is `# Setting <key> (line threshold), default N.`, one number a setting in a
+--    priority (a second raises). A read inside a variable a line references counts as that line's.
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -706,6 +711,8 @@ function M.context(set, r, log, player, encounter, tank)
         -- declaration unless the recipe names its own (a test's), on every path that builds a context (render, drift)
         variables = r.variables or (r.class and require("tools.wowsims.settings").variables(r.class)) or {},
         choices = r.choices or (r.class and require("tools.wowsims.settings").choices(r.class)) or {},
+        -- rule 30: { ["<action> <read><op>"] = setting key }, the declaration's line thresholds
+        thresholds = r.thresholds or (r.class and require("tools.wowsims.settings").thresholds(r.class)) or {},
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
@@ -1039,6 +1046,18 @@ function M.healthSetting(c, n, action)
         error(("rule 23: %s reads two health thresholds (%s and %s)"):format(self, tostring(had), tostring(n)), 0)
     end
     c.healthSettings[key] = n
+    return key
+end
+
+-- Rule 30: setting `key` (a declared line threshold) stands for number `n`, recorded with its default for the header;
+-- one number a setting in a priority (a second, different one raises).
+function M.threshold(c, key, n)
+    c.thresholdSettings = c.thresholdSettings or {}
+    local had = c.thresholdSettings[key]
+    if had and had ~= n then
+        error(("rule 30: %s stands for two numbers (%s and %s)"):format(key, tostring(had), tostring(n)), 0)
+    end
+    c.thresholdSettings[key] = n
     return key
 end
 
@@ -1856,7 +1875,10 @@ local function bool(c, n)
         l, r = ceiling(c, l, v.op), ceiling(c, r, FLIP[v.op]) -- rule 29
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number
-        if l == "health.pct" and tonumber(r) then
+        local th = c.self and tonumber(r) and c.thresholds[c.self .. " " .. l .. op] -- rule 30
+        if th then
+            r = "settings." .. M.threshold(c, th, tonumber(r))
+        elseif l == "health.pct" and tonumber(r) then
             r = "settings." .. M.healthSetting(c, tonumber(r))
         elseif r == "health.pct" and tonumber(l) then
             unsupported("a number against the player's health (write the health first)")
@@ -4248,6 +4270,14 @@ function M.translate(rotation, c)
         if not c.settings[key] then
             toggles[#toggles + 1] = { key, c.healthSettings[key], "player health threshold, percent" }
         end
+    end
+    local ths = {} -- rule 30's line thresholds
+    for key in pairs(c.thresholdSettings or {}) do
+        ths[#ths + 1] = key
+    end
+    table.sort(ths)
+    for _, key in ipairs(ths) do
+        toggles[#toggles + 1] = { key, c.thresholdSettings[key], "line threshold" }
     end
     local read = {}
     for _, t in ipairs(toggles) do

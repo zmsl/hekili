@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Warrior: new advanced settings for the rage at which Heroic Strike and Cleave are queued (Heroic Strike Threshold, Cleave Threshold, and Fury's Heroic Strike Threshold (Cooldowns Away) for when Bloodthirst and Whirlwind are not ready soon), in every Warrior priority; each starts at the priority's own number, so nothing changes until you move it.
 
 ### Changed
 
