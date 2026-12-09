@@ -113,6 +113,7 @@ return {
     ["Game/State/Sources/Auras.lua: WALK"] = BASE,
     ["Game/State/Sources/Auras.lua: found"] = BASE,
     ["Game/State/Sources/Auras.lua: seen"] = BASE,
+    ["Game/State/Sources/Auras.lua: upD"] = "made at each build with found and seen; holds drain serials, a stale one never matches",
     ["Game/State/Sources/Bands.lua: chan"] = BASE,
     ["Game/State/Sources/Bands.lua: handle"] = BASE,
     ["Game/State/Sources/Bands.lua: paused"] = BASE,
