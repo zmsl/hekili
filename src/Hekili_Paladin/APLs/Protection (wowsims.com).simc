@@ -24,6 +24,7 @@ actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health&!buff.
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/templars_bulwark,use_off_gcd=1
+actions+=/use_items,use_off_gcd=1
 actions+=/judgement,use_off_gcd=1
 actions+=/swift_judgement,use_off_gcd=1,if=(!action.judgement.known|cooldown.judgement.remains<=(cooldown.judgement.duration-0))
 actions+=/seal_of_fury,focus=2,if=(buff.seal_of_fury.remains<mainhand_remains&!buff.seal_of_fury.up)

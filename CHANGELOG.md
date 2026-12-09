@@ -4,6 +4,7 @@
 
 ### New
 - Every on-use item wowsims.com models (about 100: trinkets, weapons, helmets, belts, cloaks and more) is now suggested through Use Items when you wear it, in any slot, and Trinket #1 / Trinket #2 work for each of these trinkets in your own priorities; the Warrior, Affliction, Destruction, Feral and Guardian priorities now also use the on-use items wowsims.com names in them.
+- Use Items now also runs in the wowsims.com priorities of Balance and Feral Druid, every Hunter spec, Rogue (all three), Holy and Protection Paladin and Arms, Fury and Fury 2H Warrior, at the place wowsims.com uses on-use items, so any on-use item you wear is suggested there, not only the one wowsims.com's sample gear wore; for Warriors it stands in for wowsims.com's stat-buff cooldowns and suggests any worn offensive on-use item.
 
 ### Changed
 

@@ -38,7 +38,7 @@
 # Deviation: default #23: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
 # Deviation: default #24: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
 # Deviation: default #25: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
-# Movement: default #4 reaches default: ravage, manual_crowd_pummeler, cat_form, ferocious_bite, blackhands_breadth, elunes_light, shifting_power, shred, rip, rake, claw, innervate
+# Movement: default #4 reaches default: ravage, manual_crowd_pummeler, cat_form, ferocious_bite, blackhands_breadth, use_items, elunes_light, shifting_power, shred, rip, rake, claw, innervate
 # Omitted: precombat #1: itemSwap
 # Omitted: precombat #3: itemSwap
 # Omitted: default #1: itemSwap
@@ -65,6 +65,7 @@ actions+=/manual_crowd_pummeler,use_off_gcd=1,if=action.manual_crowd_pummeler.kn
 actions+=/cat_form,if=!buff.cat_form.up&(toggle.movement&target.outside5|target.within5)
 actions+=/ferocious_bite,if=((!action.cat_form.known|buff.cat_form.up)&target.time_to_die<=1&combo_points.current>=2)&(toggle.movement&target.outside5|target.within5)
 actions+=/blackhands_breadth,use_off_gcd=1,if=(toggle.movement&target.outside5|target.within5)
+actions+=/use_items,use_off_gcd=1,if=(toggle.movement&target.outside5|target.within5)
 actions+=/elunes_light,use_off_gcd=1,if=action.elunes_light.known&(toggle.movement&target.outside5|target.within5)
 actions+=/ferocious_bite,if=variable.v_midfight_bite_is_worthwhile&(toggle.movement&target.outside5|target.within5)
 actions+=/ferocious_bite,if=((!action.cat_form.known|buff.cat_form.up)&settings.bleed_immune&combo_points.current>=settings.bleed_immune_bite_cp&energy.lo>=settings.bleed_immune_bite_energy)&(toggle.movement&target.outside5|target.within5)

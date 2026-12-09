@@ -689,6 +689,7 @@ function M.context(set, r, log, player, encounter, tank)
         itemKey = {},
         ability = {},
         offGcd = {},
+        usedItems = {},
         talent = {},
         talentOf = {},
         talentKey = {},
@@ -2283,6 +2284,19 @@ local function automatic(c, kind, v)
     end
     for i = placed and 0 or #block, 1, -1 do
         table.insert(keys, 1, block[i])
+    end
+    -- TRK-2: wowsims's autocast also casts any worn on-use item (a major cooldown of the gear, not only the sampled
+    -- one): `use_items` at that place, once a list (a castAllStatBuffCooldowns twice gives one line)
+    if not seen.use_items and not c.namedKeys.use_items and not c.usedItems[c.listName] then
+        c.usedItems[c.listName] = true
+        c.offGcd.use_items = true
+        keys[#keys + 1] = "use_items"
+        if kind == "castAllStatBuffCooldowns" then
+            deviate(
+                c,
+                "use_items: wowsims casts the worn on-use items whose buff raises the entry's stat types; here any worn offensive on-use item."
+            )
+        end
     end
     return keys
 end
