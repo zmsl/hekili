@@ -2,9 +2,8 @@
 -- Aura sources (spec §4.5): one C_UnitAuras.GetAuraDataByIndex walk per tracked unit per UNIT_AURA, helpful then
 -- harmful, each call pcall'd; the walk stops at the first error, secret or nil (in combat that is one call per
 -- filter). Entries whose spellId is tracked become `Read` observations straight to the log (remaining time, stacks).
--- After a complete walk, a believed-up aura it did not find (or one an earlier walk read up for the same fold) is
--- logged down, but in combat only once that aura was seen readable in combat (before that, a miss may be the client
--- hiding it). Combat's end queues one more walk (poll 10).
+-- After a complete walk, a believed-up aura it did not find is logged down, but in combat only once that aura was
+-- seen readable in combat (before that, a miss may be the client hiding it). Combat's end queues one more walk (poll 10).
 -- A player aura with `overlay = spellID` (C2) is also read from C_SpellActivationOverlay.IsSpellOverlayed (poll 11)
 -- while the player walk is secret or stopped: on is a `Read` with no expiry, off a `Read` down.
 -- Credits: the pcall-then-issecretvalue handling and the "seen readable in combat" rule follow Catnip's (Durts)
@@ -26,10 +25,8 @@ local FILTERS = { "HELPFUL", "HARMFUL" }
 -- them apart.
 local WALK = {}
 
--- By unit index and aura index: the walk serial that last found it, whether it was seen plain in combat, and the drain
--- serial its last up read folds in (upD: a later walk that misses it before that fold logs it down, the belief not up
--- yet: an aura gained and spent in one frame).
-local found, seen, upD = {}, {}, {}
+-- By unit index and aura index: the walk serial that last found it, and whether it was seen plain in combat.
+local found, seen = {}, {}
 local serial = 0
 -- Set when combat ends: the belief's in-combat down-states stand until a plain walk, and no UNIT_AURA comes while the
 -- buffs stay unchanged.
@@ -238,11 +235,11 @@ I.OnBuild(function(def)
     end
     for u = 1, U.n do
         WALK[u] = "aura walk " .. tostring(def.units[u])
-        local f, s, ud = {}, {}, {}
+        local f, s = {}, {}
         for j = 1, U.nAura do
-            f[j], s[j], ud[j] = 0, false, 0
+            f[j], s[j] = 0, false
         end
-        found[u], seen[u], upD[u] = f, s, ud
+        found[u], seen[u] = f, s
     end
     OVL_N = 0
     for j = 1, U.nAura do
@@ -361,7 +358,6 @@ local function walk(api, u, unit, t)
                         end
                     end
                     Direct(Obs.Read, t, k, remaining, ReadOf.Aura + stacks * I.AURA_STACK)
-                    upD[u][j] = d
                     if u == 1 then
                         U.sid[j] = id -- its rank, for a `stats` part by spell ID (Families/Player.lua)
                     end
@@ -389,8 +385,7 @@ local function walk(api, u, unit, t)
                 if u <= 2 then
                     flip((u - 1) * I.AURA_UNIT + j, false, d) -- (L451) gone, the record down or up
                 end
-                if e[j] > 0 or upD[u][j] == d then
-                    upD[u][j] = 0
+                if e[j] > 0 then
                     if count and exitFix[(u - 1) * I.AURA_UNIT + j] == 0 and e[j] > t then -- lapsed by time: no change
                         exitFix[(u - 1) * I.AURA_UNIT + j] = 1
                     end

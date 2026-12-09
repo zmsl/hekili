@@ -299,7 +299,7 @@ M.stays = {
     ["Families/Casts.lua: A.ch[a], A.chNext[a] = false, false"] = "the else of a charge ability's records: by def",
     ["Families/Casts.lua: sc[ab] = true"] = "a set built from the def, no none value",
     ["Families/Resources.lua: R.shaped[r] = true"] = "def-derived: a regen mult entry names the slot",
-    ["Sources/Auras.lua: f[j], s[j], ud[j] = 0, false, 0"] = "tables allocated by this build (found, seen, upD)",
+    ["Sources/Auras.lua: f[j], s[j] = 0, false"] = "tables allocated by this build (found, seen)",
     ['Sources/Target.lua: guid[s] = ""'] = "conditional on its own value (a plate-less slot keeps false)",
 }
 
