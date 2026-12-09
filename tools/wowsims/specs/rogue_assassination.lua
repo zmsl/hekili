@@ -49,6 +49,15 @@
 -- Eviscerate at 3+ points and Cold Blood at 4 with Mutilate, Preparation waits on every cooldown it resets. The talents and
 -- muti.gear.json are a4bb's (presets.ts TALENTS_MUTILATE_ASN, MUTI_GEAR). Relentless Strikes below 5 points is a chance
 -- (mayGain), so the 3-4 point finishers add unseen energy; Darkmantle 27788 (5, was 2) and Stormshroud 23863 (now +18).
+-- Re-pin a4bb3482df -> 2ba0dc8425 (ROGUE-REPIN, owner fast-track 2026-12-09; M.NEXT_PIN): upstream's Rogue APL commits
+-- ac91216c4f, f7fc553bef, da5bd57318, d2a4dd1b21 (Slice and Dice only with Improved Slice and Dice, talentIsKnown 14165;
+-- Rupture at 4 points with Death Mark; Eviscerate also under Cold Blood and with Flawless Execution; Preparation waits on
+-- Shank and on Rupture with Death Mark; Ghostly Strike only for Garrote; a third Vanish branch, Ghostly Strike missed;
+-- Berserking with Death Mark; Thistle Tea's Death Mark and fight-end terms). "Use Ambush when Vanishing" (false and
+-- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
+-- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
+-- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Talents and muti.gear.json as at a4bb (two slots moved upstream). Log: Darkmantle 27788 6, Stormshroud 23863 7.
 return {
     class = "ROGUE",
     pack = "Assassination (wowsims.com)",

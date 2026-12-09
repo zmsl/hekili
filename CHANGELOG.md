@@ -5,6 +5,8 @@
 ### New
 
 ### Changed
+- Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Slice and Dice is suggested only if you have Improved Slice and Dice, so Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown.
+- Rogue: after Boot Knife grants its combo points, your next finisher costs 10 less energy, and Hekili now counts that.
 
 ### Fixed
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)

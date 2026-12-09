@@ -26,8 +26,13 @@ local M = {}
 --- master on 2026-12-02, the 1.0.0 cut-off (ledger L1885 D8). Its oracle patch set is in tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "a4bb3482dff9ebdab523139459092800934b7d00"
 M.PIN = PIN
+--- The next pin (owner fast-track 2026-12-09, ROGUE-REPIN): 2ba0dc8425, upstream master on 2026-12-09 12:28 +01:00
+--- (Subtlety's "Death Mark no Slice" / "Death Mark with Slice" builds). Only the Rogue lines name it so far; when every
+--- line does, it becomes M.PIN and a4bb3482df with its patch set goes. Its oracle patch set is in sim-pin/2ba0dc842575/.
+local NEXT = "2ba0dc8425750c340668be5286dc71c37ed0b212"
+M.NEXT_PIN = NEXT
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN; a later re-pin moves specs one line at a time (one spec
+--- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
 --- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
     druid_balance = PIN,
@@ -64,11 +69,11 @@ M.SPEC_PIN = {
 
     priest_shadow = PIN,
 
-    rogue_assassination = PIN,
+    rogue_assassination = NEXT,
 
-    rogue_combat = PIN,
+    rogue_combat = NEXT,
 
-    rogue_subtlety = PIN,
+    rogue_subtlety = NEXT,
 
     shaman_elemental = PIN,
 

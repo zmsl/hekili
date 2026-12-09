@@ -105,3 +105,55 @@ describe("the Rogue wowsims.com packs #slow #wowsims", function()
         end
     end
 end)
+
+-- ROGUE-REPIN (2ba0dc8425, owner fast-track 12-09): one Subtlety pack serves wowsims's two Subtlety builds, "Death Mark
+-- with Slice" (the recipe's, replayed above) and "Death Mark no Slice" (presets.ts TALENTS_SUB_HEMO,
+-- 005320011-320003-025210231321101151: Improved Slice and Dice 3 traded for Improved Expose Armor 2 and Lethality 1). The
+-- APL's only Slice and Dice line needs Improved Slice and Dice (talentIsKnown 14165), and the oracle on the no-Slice
+-- talents casts no Slice and Dice in 180 s (scratch export, ROGUE-REPIN report). The pack keeps the talent term, so a
+-- no-Slice character is never offered Slice and Dice; the build with it is, the contrast.
+local NO_SLICE = { -- the no-Slice string decoded on the 2ba0dc8425 tree ({ spell, rank, tree })
+    { 14138, 5, 1 },
+    { 14156, 3, 1 },
+    { 14168, 2, 1 },
+    { 1329256, 1, 1 },
+    { 14128, 1, 1 },
+    { 14162, 3, 2 },
+    { 13732, 2, 2 },
+    { 13705, 3, 2 },
+    { 13958, 2, 3 },
+    { 14057, 5, 3 },
+    { 14082, 2, 3 },
+    { 13975, 1, 3 },
+    { 1224782, 2, 3 },
+    { 13976, 3, 3 },
+    { 14183, 1, 3 },
+    { 14171, 3, 3 },
+    { 13981, 2, 3 },
+    { 14278, 1, 3 },
+    { 1310728, 1, 3 },
+    { 14185, 1, 3 },
+    { 16511, 1, 3 },
+    { 1329286, 5, 3 },
+    { 1316709, 1, 3 },
+}
+
+describe("the Subtlety wowsims.com pack's two builds #slow #wowsims", function()
+    local loop = require("Game.harness.loop")
+    local pack = "Subtlety (wowsims.com)"
+    local function snd(talents)
+        local L = loop.new(content("rogue_subtlety", W.Subtlety, pack, 60, { talents = talents }))
+        local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+        assert.are.equal(0, run.errors + run.raises, pack)
+        assert.is_true(run.presses > 0, pack)
+        return run.pressedBy.slice_and_dice or 0
+    end
+
+    it("never offers Slice and Dice without Improved Slice and Dice (Death Mark no Slice)", function()
+        assert.are.equal(0, snd(NO_SLICE))
+    end)
+
+    it("keeps Slice and Dice up with it (Death Mark with Slice)", function()
+        assert.is_true(snd(ws.header("rogue_subtlety").talents) > 0)
+    end)
+end)

@@ -43,6 +43,12 @@ against it: `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims
 `.siml` recipe path at the pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev
 with `WOWSIMS_NEW_CLI`.
 
+The Rogue specs (`rogue_assassination`, `rogue_combat`, `rogue_subtlety`) are ahead of `M.PIN`, at `M.NEXT_PIN`
+2ba0dc8425 (upstream master on 2026-12-09 12:28 +01:00, owner fast-track for Subtlety's "Death Mark no Slice" build):
+checkout `~/src/wowsims-pin-2ba0dc8425` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/2ba0dc842575/`.
+Every other spec stays at a4bb3482df; the Rogue recipes keep `reactionTimeMs` 100 (2ba0's site default is 150 to 350 ms,
+705ea7d876), which moves with `M.PIN` for every spec at once.
+
 A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` with its oracle patch
 set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, the flip and the new log in one commit
 (the pin spec checks each log against its line):
@@ -72,6 +78,10 @@ replays).
   new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
   `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
   the pick and stays unpatched.
+- At 2ba0dc8425 (`2ba0dc842575/no-cast-end-pick.patch`): the same code hunks, re-cut for moved context only (upstream
+  c7533d7fff and 2aaf92369b reworded the comments above `pickAtCastEnd`, `hardcastHoldsRotation` and
+  `manaAfterHardcast`; mana.go grew 51 lines). The cast-end call sites are the same files with the same counts as at
+  a4bb3482df. Re-verified only for the Rogue logs, which hold no hardcast; a caster flipping to this pin re-checks it.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 

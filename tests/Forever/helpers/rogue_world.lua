@@ -77,6 +77,7 @@ local function finisher(effect)
     return {
         effect = function(W, e, _, X)
             local cp = W.res(e, POINTS)
+            drop(W, e, X, "boot_knife") -- its charge goes with the cast, landed or not (EV-0263); the press is priced
             effect(W, e, cp, X)
             -- an avoided finisher keeps its points and procs nothing (wowsims ApplyFinisher runs on a landed one only)
             -- the proc is chance x points (rank x 4% a point, one proc, wowsims rogue.go:107-114): the world rolls it
@@ -162,6 +163,7 @@ M.MAP = {
             W.emit({ kind = "gain", src = e, pt = ENERGY, rage = 25 + 3 * X.fos })
             if X.boot then
                 W.emit({ kind = "gain", src = e, pt = POINTS, rage = 2 })
+                aura(W, X, e, "boot_knife") -- the next finisher's -10 energy (build 71309)
             end
             if X.venom then
                 aura(W, X, e, "venom")
@@ -265,15 +267,15 @@ local PACKS = {
         talents = { [13732] = 2, [14165] = 3, [14179] = 5, [1310711] = 1, [1329328] = 1, [1329256] = 1 },
         uptime = { "rupture", "garrote" },
     },
-    -- Subtlety Hemo (TALENTS_SUB_HEMO at a4bb3482df: Setup 3 moved to Improved Ambush 3): Efficient Strikes 2, Improved
-    -- Slice and Dice 3, Improved Ambush 3, Dirty Deeds 2, Hemorrhage, Premeditation, Preparation, Ghostly Strike, Death Mark,
-    -- Blood Splatter, Boot Knife 5 (no Cold Blood, no Relentless Strikes).
+    -- Subtlety "Death Mark with Slice" (TALENTS_SUB_DM at 2ba0dc8425; a4bb's Improved Ambush 3 gone, Serrated Blades 3 in):
+    -- Efficient Strikes 2, Improved Slice and Dice 3, Serrated Blades 3, Dirty Deeds 2, Hemorrhage, Premeditation,
+    -- Preparation, Ghostly Strike, Death Mark, Blood Splatter, Boot Knife 5 (no Cold Blood, no Relentless Strikes).
     Subtlety = {
         kit = kit({ "hemorrhage", "premeditation", "preparation", "ghostly_strike", "death_mark" }),
         talents = {
             [13732] = 2,
             [14165] = 3,
-            [14079] = 3,
+            [14171] = 3,
             [14082] = 2,
             [16511] = 1,
             [14183] = 1,

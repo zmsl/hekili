@@ -38,6 +38,18 @@
 -- a4bb, the RP-0 recipe patch); the shared APL rework (as rogue_assassination.lua): with Improved Ambush, Vanish leads to
 -- Ambush (with Ghostly Strike talented, only while Garrote lasts over 7 s); Ghostly Strike / Hemorrhage gate on Garrote's and
 -- Hemorrhage's remains. No Stormshroud set in the a4bb hemo gear (no 23863).
+-- Re-pin a4bb3482df -> 2ba0dc8425 (ROGUE-REPIN, owner fast-track 2026-12-09; M.NEXT_PIN): upstream's Rogue APL commits
+-- ac91216c4f, f7fc553bef, da5bd57318, d2a4dd1b21 (Slice and Dice only with Improved Slice and Dice, talentIsKnown 14165;
+-- Rupture at 4 points with Death Mark; Eviscerate also under Cold Blood and with Flawless Execution; Preparation waits on
+-- Shank and on Rupture with Death Mark; Ghostly Strike only for Garrote; a third Vanish branch, Ghostly Strike missed;
+-- Berserking with Death Mark; Thistle Tea's Death Mark and fight-end terms). "Use Ambush when Vanishing" (false and
+-- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
+-- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
+-- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Talents 00530301-320003-025210231321101151: presets.ts TALENTS_SUB_DM "Death Mark with Slice", the build
+-- PRESET_BUILD_SUB_HEMO's at 2ba0 (TALENTS_SUB_HEMO is now "Death Mark no Slice", 005320011-320003-025210231321101151:
+-- the same pack, its Slice and Dice line false without Improved Slice and Dice; tests/Forever/wowsims_rogue_spec.lua).
+-- hemo.gear.json: two slots moved upstream. Log: Darkmantle 27788 7; Boot Knife's buff 1329285 19 (the kit's -10).
 return {
     class = "ROGUE",
     pack = "Subtlety (wowsims.com)",
@@ -49,7 +61,7 @@ return {
         race = "RaceHuman",
         class = "ClassRogue",
         gear = "ui/specs/rogue/dps/gear_sets/hemo.gear.json", -- renamed upstream at ab0f00e4fc (wowsims #1067)
-        talentsString = "00530301-320003-005233031321001151",
+        talentsString = "00530301-320003-025210231321101151",
         specKey = "rogue",
         options = { classOptions = setmetatable({}, { __jsontype = "object" }) }, -- an empty message (dkjson: {} is [])
         profession1 = "Engineering",
