@@ -559,7 +559,17 @@ describe("shared content", function()
     it("registers use_items, the slots Events.lua rebinds and the on-use trinkets", function()
         load({ "Items" })
         -- the verb and slots, then every generated on-use row's key (TRK-1: tools/wowsims/onuse/gen.py's block)
-        local want = { "main_hand", "null_cooldown", "trinket1", "trinket2", "use_items" }
+        -- TRK-3: use_defensive_items and the two offensive item variants (Items.lua OFFENSIVE_TOO)
+        local want = {
+            "adaptive_combat_assistant_offensive",
+            "defenders_grip_stabilizer_offensive",
+            "main_hand",
+            "null_cooldown",
+            "trinket1",
+            "trinket2",
+            "use_defensive_items",
+            "use_items",
+        }
         local f = assert(io.open("src/Hekili_Shared/Shared/Items.lua"))
         for key in f:read("*a"):gmatch('\n    { %d+, "([%w_]+)"') do
             want[#want + 1] = key

@@ -495,14 +495,17 @@ do
         return action1 > action2
     end
 
+    -- (TRK-3, L2193) an item whose own toggle has a list (Hekili.lua itemPack: the Defensives toggle's) never joins
+    -- `use_items`: it waits there for the verb on that toggle, whose pack line carries the health threshold (Core.lua)
     local function buildUseItemsList()
-        local itemList = class.itemPack.lists.items
-        wipe( itemList )
+        local lists = class.itemPack.lists
+        for _, list in pairs( lists ) do wipe( list ) end
 
         if #state.items > 0 then
             for i, item in ipairs( state.items ) do
                 if not Hekili:IsItemScripted( item ) then
-                    insert( itemList, {
+                    local ability = class.abilities[ item ]
+                    insert( ability and lists[ ability.toggle ] or lists.items, {
                         action = item,
                         enabled = true,
                         criteria = "( ! settings.boss || boss ) & " ..
@@ -513,7 +516,7 @@ do
             end
         end
 
-        sort( itemList, itemSorter )
+        for _, list in pairs( lists ) do sort( list, itemSorter ) end
 
         Hekili:LoadItemScripts()
     end

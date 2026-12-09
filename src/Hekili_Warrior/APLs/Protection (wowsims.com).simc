@@ -14,6 +14,7 @@
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting shield_wall_health (player health threshold, percent), default 35.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Setting maintain_demoralizing_shout (maintenance debuff: demoralizing_shout), default off in game, on in the harness.
 # Omitted: precombat #6: other OtherActionOffensivePotion
 # Omitted: default #1: hidden
@@ -37,7 +38,6 @@
 # Omitted: engineering #9: item 284868
 # Omitted: engineering #10: item 260814
 # Omitted: engineering #11: item 18588
-# Omitted: cd_offensive_trinkets #4: item 272440
 # Omitted: cd_offensive_trinkets #7: multipleCdUsages of itemId
 # Omitted: cd_shield_wall_dual_wield #1: the player's health against a number outside a cast line
 # Omitted: cd_shield_wall_dual_wield #2: itemSwap
@@ -50,12 +50,14 @@ actions.precombat+=/battle_stance,use_off_gcd=1,if=!buff.battle_stance.up&(!acti
 actions.precombat+=/retaliation
 actions.precombat+=/defensive_stance,use_off_gcd=1,if=!buff.defensive_stance.up
 actions=call_action_list,name=cd_offensive_trinkets
+actions+=/use_items,use_off_gcd=1
 actions+=/last_stand,use_off_gcd=1,if=health.known&(!(buff.last_stand.up|(action.shield_wall.known&buff.shield_wall.up))&health.pct<=settings.last_stand_health)
 actions+=/shield_wall,if=health.known&(health.pct<=settings.shield_wall_health&!((action.last_stand.known&buff.last_stand.up)|buff.shield_wall.up))
 actions+=/stoneform,if=health.known&((!(action.last_stand.known|action.shield_wall.known)|!((action.last_stand.known&buff.last_stand.up)|(action.shield_wall.known&buff.shield_wall.up)))&health.pct<=settings.stoneform_health)
 actions+=/shatter_curse,if=health.known&((!(action.last_stand.known|action.shield_wall.known)|!((action.last_stand.known&buff.last_stand.up)|(action.shield_wall.known&buff.shield_wall.up)))&health.pct<=settings.shatter_curse_health)
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/pummel,if=target.casting
 actions+=/shield_bash,if=target.casting
 actions+=/reckless_swings
@@ -84,7 +86,8 @@ actions+=/sunder_armor,if=(!(offhand_speed=0)|(action.shield_slam.known&cooldown
 actions.cd_offensive_trinkets=badge_of_the_swarmguard,use_off_gcd=1
 actions.cd_offensive_trinkets+=/kiss_of_the_spider,use_off_gcd=1
 actions.cd_offensive_trinkets+=/slayers_crest,use_off_gcd=1
-actions.cd_offensive_trinkets+=/use_items,use_off_gcd=1
+actions.cd_offensive_trinkets+=/defenders_grip_stabilizer_offensive,use_off_gcd=1
+actions.cd_offensive_trinkets+=/adaptive_combat_assistant_offensive,use_off_gcd=1
 actions.cd_offensive_trinkets+=/blackhands_breadth,use_off_gcd=1
 actions.cd_racials=blood_fury,use_off_gcd=1
 actions.cd_racials+=/berserking,use_off_gcd=1

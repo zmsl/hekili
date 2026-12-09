@@ -2436,6 +2436,73 @@ describe("the wowsims APL translator", function()
         assert.are.equal("actions=use_items,use_off_gcd=1", text)
     end)
 
+    -- trk2-review F5: the no-double guard. A log item the recipe maps to use_items gives exactly one line, an APL that
+    -- names use_items itself gets none appended, and a stat entry's header carries the Deviation.
+    it("never writes a second use_items line, and names the stat-buff deviation in the header", function()
+        local kit = { abilities = { big_hit = { key = "big_hit", id = 200, gcd = "spell" } }, auras = {} }
+        local auto = { action = { autocastOtherCooldowns = {} } }
+        local stat = { action = { castAllStatBuffCooldowns = { statType1 = 0, statType2 = -1, statType3 = -1 } } }
+        local mapped = apl.context(kit, { map = { ["item:777"] = "use_items" } }, LOG)
+        local text = apl.translate({ priorityList = { cast(200), auto } }, mapped)
+        local _, n = text:gsub("use_items", "")
+        assert.are.equal(1, n, text)
+        local named = apl.context(kit, { map = { ["item:555"] = "use_items" } }, LOG)
+        text = apl.translate(
+            { priorityList = { { action = { castSpell = { spellId = { itemId = 555 } } } }, auto } },
+            named
+        )
+        assert.are.equal("actions=use_items", text) -- the APL's own line (this kit has no off-GCD use_items), alone
+        local header
+        text, _, _, header = apl.translate({ priorityList = { stat } }, apl.context(kit, {}, LOG))
+        assert.are.equal("actions=use_items,use_off_gcd=1", text)
+        assert.is_truthy(table.concat(header, "\n"):find("# Deviation: default #1: use_items: wowsims casts", 1, true))
+    end)
+
+    -- TRK-3 (L2193): a defensive on-use item (the Defensives toggle) wowsims's autocast fired writes no line of its own:
+    -- the shared use_defensive_items line offers it under the spec's threshold (a note says so)
+    it("writes no autocast line for a defensive on-use item, noting the shared line", function()
+        local kit = {
+            abilities = {
+                big_hit = { key = "big_hit", id = 200, gcd = "spell" },
+                ward = { key = "ward", id = -3, item = 777, gcd = "off", toggle = "defensives" },
+            },
+            auras = {},
+        }
+        local text, omitted = apl.translate(
+            { priorityList = { cast(200), { action = { autocastOtherCooldowns = {} } } } },
+            apl.context(kit, {}, LOG)
+        )
+        assert.are.equal("actions=big_hit\nactions+=/use_items,use_off_gcd=1", text)
+        local said = table.concat(omitted, "\n")
+        assert.is_truthy(said:find("item 777 is ward, a defensive item: use_defensive_items", 1, true), said)
+    end)
+
+    -- TRK-3 (controller ruling: one Defensive Item Threshold a spec): a wowsims line naming a defensive on-use item
+    -- keeps wowsims's own health numbers (Guardian's Vigilance Charm: 40, and 30 with Barkskin up), no setting of its own
+    it("keeps a defensive item line's health numbers as wowsims wrote them", function()
+        local kit = {
+            abilities = { ward = { key = "ward", id = -3, item = 777, gcd = "off", toggle = "defensives" } },
+            auras = { dot = { id = 400 } },
+        }
+        local hp = { currentHealthPercent = {} }
+        local line = {
+            action = {
+                castSpell = { spellId = { itemId = 777 } },
+                condition = AND(
+                    cmp("OpLe", hp, const("40%")),
+                    OR(NOT({ auraIsActive = { auraId = { spellId = 400 } } }), cmp("OpLe", hp, const("30%")))
+                ),
+            },
+        }
+        local text, omitted, _, header = apl.translate({ priorityList = { line } }, apl.context(kit, {}, LOG))
+        assert.are.same({}, omitted)
+        assert.are.equal(
+            "actions=ward,use_off_gcd=1,if=health.known&(health.pct<=40&(!buff.dot.up|health.pct<=30))",
+            text
+        )
+        assert.is_nil(table.concat(header, "\n"):find("ward_health", 1, true))
+    end)
+
     -- Rule 13's racials: wowsims's autocast uses every racial major cooldown the class can have (sim/core/racials.go),
     -- not only the sampled race's; a defensive one waits for low health, a tank's or not (x4-racials: wowsims's is a
     -- tank's alone).

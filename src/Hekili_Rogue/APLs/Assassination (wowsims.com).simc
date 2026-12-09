@@ -13,6 +13,7 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: default #20: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #23: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #24: frontOfTarget is the request's in-front setting (behind the target); the client gives no facing.
@@ -30,6 +31,7 @@ actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/kick,if=target.casting
 actions+=/call_action_list,name=maintain_expose,if=settings.use_expose_armor
 actions+=/ambush,if=(((settings.start_in_stealth&settings.use_ambush_opener&time=0)|(settings.use_vanish_for_damage&talent.improved_ambush.enabled&(!talent.ghostly_strike.enabled|(action.garrote.known&debuff.garrote.remains>7))))&combo_points.current<5)

@@ -2083,6 +2083,8 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
             local f = assert(io.open("src/Hekili_Druid/APLs/" .. p .. ".simc"))
             local s = f:read("*a")
             f:close()
+            -- (TRK-3) Guardian's one call is wowsims's reactive defensive trinkets group, no enemy count
+            s = s:gsub("call_action_list,name=reactive_defensive_trinkets,", "")
             assert.is_nil(s:find("call_action_list", 1, true), p)
             assert.is_nil(s:find("active_enemies", 1, true), p)
         end

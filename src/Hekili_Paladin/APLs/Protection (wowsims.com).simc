@@ -9,9 +9,10 @@
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: default #1: stoneform: wowsims autocasts it on cooldown for a tank; here at or below settings.stoneform_health, under health.known
-# Omitted: default #1: autocastOtherCooldowns: unmapped item 19024
-# Omitted: default #1: autocastOtherCooldowns: unmapped item 272440
+# Omitted: default #1: autocastOtherCooldowns: item 19024 is arena_grand_master, a defensive item: use_defensive_items offers it under settings.use_defensive_items_health
+# Omitted: default #1: autocastOtherCooldowns: item 272440 is defenders_grip_stabilizer, a defensive item: use_defensive_items offers it under settings.use_defensive_items_health
 # Omitted: default #5: hidden
 
 actions.precombat=righteous_fury,if=!buff.righteous_fury.up
@@ -23,6 +24,7 @@ actions+=/lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&
 actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health&!buff.divine_shield.up
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/templars_bulwark,use_off_gcd=1
 actions+=/use_items,use_off_gcd=1
 actions+=/judgement,use_off_gcd=1

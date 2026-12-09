@@ -32,6 +32,7 @@
 # Setting bleed_immune (the target takes no bleeds, set by the player), default false.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: default #14: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
 # Deviation: default #21: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
 # Deviation: default #22: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
@@ -57,6 +58,7 @@ actions+=/variable,name=v_paid_builder_fits_the_energy_pool,pure=1,value=(!(sett
 actions+=/barkskin,if=health.known&health.pct<=settings.barkskin_cat_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
 actions+=/faerie_fire,if=(action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(!action.prowl.known|!buff.prowl.up)
 actions+=/manual_crowd_pummeler,use_off_gcd=1,if=action.manual_crowd_pummeler.known&(!action.prowl.known|!buff.prowl.up)&toggle.movement&target.outside5&(toggle.movement&target.outside5|target.within5)

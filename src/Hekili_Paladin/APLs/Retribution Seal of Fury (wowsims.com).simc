@@ -11,6 +11,7 @@
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Movement: move_to_melee #1 reaches move_to_melee: judgement; default: judgement, demonic_rune, use_items, major_mana_potion, hammer_of_wrath, holy_strike, seal_of_fury, seal_of_righteousness, consecration, exorcism
 # Movement: move_to_melee #2 reaches move_to_melee: judgement; default: judgement, demonic_rune, use_items, major_mana_potion, hammer_of_wrath, holy_strike, seal_of_fury, seal_of_righteousness, consecration, exorcism
@@ -27,6 +28,7 @@ actions+=/lay_on_hands,if=health.known&health.pct<=settings.lay_on_hands_health&
 actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health&!buff.divine_shield.up
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/close_window,name=move1,if=window.move1.up&!window.move1.done&!(window.before_first_swing.up)
 actions+=/close_window,name=move2,if=window.move2.up&!window.move2.done&!(window.before_first_swing.up)
 actions+=/call_action_list,name=move_to_melee,if=(!action.holy_strike.known|!action.holy_strike.in_range)

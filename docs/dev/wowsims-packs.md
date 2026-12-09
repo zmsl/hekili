@@ -312,8 +312,11 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
 13. `autocastOtherCooldowns` / `castAllStatBuffCooldowns`: one line per cooldown the log shows wowsims using (an
     off-GCD one shown as soon as ready: a documented deviation). `autocastOtherCooldowns` also takes every racial
     cooldown the class can have (not only the sampled race's; defensive ones for a tank only), each inert for another
-    race. Not modelled: explosives' after-GCD timing; trinkets and explosives of other gear (one sampled gear set); an
-    unmapped item is listed, not written.
+    race. Each ends in one `use_items` line a list (any worn offensive on-use item, not only the sampled gear's; for
+    `castAllStatBuffCooldowns` a named deviation); a defensive on-use item the log names gets no line: the shared
+    `use_defensive_items` line (rule 25, every pack) offers it under the spec's Defensive Item Threshold. Not modelled:
+    explosives' after-GCD timing; explosives of other gear (one sampled gear set); an unmapped item is listed, not
+    written.
 14. `strictSequence`: consecutive lines behind `prev.1`. Deviations: nothing else is held off between members, a later
     member re-reads the sequence's condition, an outside cast of a member opens the next. With the recipe's
     `sequences = true`: one `strict_sequence,name=<first>_<last>,start_on_first=1,hold_off_gcd=1,if=<condition>`

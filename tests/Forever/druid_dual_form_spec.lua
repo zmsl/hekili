@@ -179,6 +179,7 @@ describe("the form-following Druid packs", function()
                     -- Bear Form: the settings it reads only through Guardian's lines (SET-D review M3)
                     "range healthstone_health",
                     "range healing_potion_health",
+                    "range use_defensive_items_health",
                     "toggle behind",
                     "toggle bleed_immune", -- owner 2026-12-02: beside Always Behind
                     "range barkskin_cat_health",
@@ -239,6 +240,7 @@ describe("the form-following Druid packs", function()
             assert.are.same({ -- Guardian's own, then Cat Form: all it reads through Feral's lines
                 "range healthstone_health",
                 "range healing_potion_health",
+                "range use_defensive_items_health",
                 "toggle bleed_immune", -- its own Swipe line reads it too: with its own, not in the Cat Form card
                 "toggle maintain_demoralizing_roar",
                 "range barkskin_health",
@@ -280,10 +282,12 @@ describe("the form-following Druid packs", function()
         end)
 
         it("leaves Balance's page without a section (its own Barkskin, L1808)", function()
-            assert.are.same(
-                { "range healthstone_health", "range healing_potion_health", "range barkskin_health" }, -- no Balance line reads behind
-                page("balance")
-            )
+            assert.are.same({ -- no Balance line reads behind
+                "range healthstone_health",
+                "range healing_potion_health",
+                "range use_defensive_items_health",
+                "range barkskin_health",
+            }, page("balance"))
         end)
     end)
 end)

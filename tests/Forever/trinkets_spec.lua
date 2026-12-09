@@ -90,7 +90,7 @@ describe("an on-use trinket", function()
         assert.is_nil(hc.category)
     end)
 
-    -- an absorb: the Defensives display (its health gate waits for the per-spec threshold, 1.0.1, L2193)
+    -- an absorb: the Defensives display, under the spec's Defensive Item Threshold (defensive_items_spec, L2193)
     it("puts the Adaptive Combat Assistant in the Defensives display", function()
         local class = boot().Hekili.Class
         assert.are.equal("defensives", class.abilities.adaptive_combat_assistant.toggle)

@@ -77,11 +77,9 @@ return {
     },
     executePhase = "execute_phase",
     map = {},
-    -- the Adaptive Combat Assistant (272437, registered by lane gear-2) stays out of reactive_defensive_trinkets: a
-    -- defensive needs its own toggle key and threshold on Guardian's and Feral's pages (owner question, gear-2 report)
-    -- TRK-1: the other reactive defensive trinkets (Vigilance Charm 18370, Talisman of Arathor 20071, Defiler's
-    -- Talisman 20072) have keys now (the generated on-use table); their health-gated lines and thresholds are TRK-3's
-    omitItems = { 272437, 18370, 20071, 20072 },
+    -- TRK-3: the reactive defensive trinkets (Vigilance Charm 18370, Defiler's Talisman 20072, Talisman of Arathor
+    -- 20071, Adaptive Combat Assistant 272437) are translated with wowsims's own health numbers (rule 23: a defensive
+    -- item's line), on the Defensives toggle; any other worn defensive item is the shared use_defensive_items line's
     -- Faerie Fire's armor and Demoralizing Roar's attack power are exclusive effects (wowsims
     -- sim/core/debuffs_generated_test.go:326 with Curse of Recklessness, :446 with Demoralizing Shout): rule 10
     exclusive = { [9907] = true, [9898] = true },

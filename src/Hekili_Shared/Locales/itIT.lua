@@ -17,3 +17,7 @@ end
 -- Hekili_Shared/Shared/Consumables.lua
 L["Healthstone"] = "Pietra della salute"
 L["Healing Potion"] = "Pozione di Cura"
+
+-- Hekili_Shared/Shared/Items.lua
+L["Defensive Item Threshold"] = "Soglia degli oggetti difensivi"
+L["Recommend a defensive on-use item you wear (a trinket or other gear) in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat."] = "Consiglia un oggetto difensivo con effetto Usa che indossi (un monile o un altro pezzo d'equipaggiamento) nella visualizzazione Difese quando la tua salute scende sotto questa percentuale. Hekili legge la tua salute in percentuali intere, e solo finché il gioco la mostra in combattimento."

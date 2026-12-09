@@ -10,6 +10,10 @@ local SHARED = {
     healthstone_health = true,
     healing_potion_health = true,
     demonic_rune = true, -- Hekili_Shared/Shared/Consumables.lua (Balance's autocast cooldowns at a4bb3482df)
+    use_defensive_items = true, -- TRK-3: the defensive on-use items' line (rule 25) and its threshold
+    use_defensive_items_health = true,
+    adaptive_combat_assistant_offensive = true, -- TRK-3: Items.lua's OFFENSIVE_TOO keys (Protection Warrior)
+    defenders_grip_stabilizer_offensive = true,
 }
 local f = assert(io.open("src/Hekili_Shared/Shared/Items.lua"))
 for key in f:read("*a"):gmatch('\n    { %d+, "([%w_]+)"') do

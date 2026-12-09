@@ -8,3 +8,7 @@ local L = LibStub("AceLocale-3.0"):NewLocale("Hekili_Shared", "enUS", true, true
 -- Hekili_Shared/Shared/Consumables.lua
 L["Healthstone"] = true
 L["Healing Potion"] = true
+
+-- Hekili_Shared/Shared/Items.lua
+L["Defensive Item Threshold"] = true
+L["Recommend a defensive on-use item you wear (a trinket or other gear) in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat."] = true

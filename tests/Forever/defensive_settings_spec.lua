@@ -73,7 +73,11 @@ for label, P in pairs(PACKS) do
             local text = {}
             for _, entries in pairs(H.Hekili.DB.profile.packs[pack].lists) do
                 for _, e in ipairs(entries) do
-                    text[#text + 1] = e.criteria or ""
+                    -- (TRK-3, the controller's ruling: one Defensive Item Threshold a spec) a wowsims line naming one
+                    -- defensive on-use item keeps wowsims's numbers (Guardian's reactive trinkets): not a setting's line
+                    local a = H.Hekili.Class.abilities[e.action]
+                    local item = a and type(rawget(a, "item")) == "number" and a.toggle == "defensives"
+                    text[#text + 1] = not item and e.criteria or ""
                 end
             end
             text = table.concat(text, "\n")

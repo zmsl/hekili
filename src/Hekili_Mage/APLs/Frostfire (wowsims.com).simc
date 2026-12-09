@@ -8,6 +8,7 @@
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting shatter_curse_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
@@ -20,6 +21,7 @@ actions+=/mana_shield,if=health.known&health.pct<=settings.mana_shield_health&!b
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/counterspell,use_off_gcd=1,if=target.casting
 actions+=/call_action_list,name=evocation,if=(!action.pyroblast.known|mana.lo<action.pyroblast.cost)
 actions+=/scorch,focus=2,if=((debuff.fire_vulnerability.stack<5|debuff.fire_vulnerability.remains<5)&(debuff.fire_vulnerability.stack<4|!action.scorch.executing))

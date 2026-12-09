@@ -22,7 +22,8 @@ local GetSpellInfo = C_Spell.GetSpellInfo
 function ns.AbilityListLabel( a, texture )
     local label = "|T" .. texture .. ":0|t " .. a.name
     if rawget( a, "variantOf" ) then
-        label = format( "%s (%s)", label, a.toggle == "interrupts" and L["Interrupts"] or L["Defensives"] )
+        local t = a.toggle
+        label = format( "%s (%s)", label, t == "interrupts" and L["Interrupts"] or t == "cooldowns" and L["Cooldowns"] or L["Defensives"] )
     end
     return label
 end
@@ -243,7 +244,8 @@ local methods = {
         a.realCast = 0
 
         if item then
-            class.itemMap[ item ] = ability
+            -- (TRK-3) a variant's item stays its original's: the slots, the worn list and the belief map to that key
+            if not data.variantOf then class.itemMap[ item ] = ability end
 
             -- Register the item if it doesn't already exist.
             class.specs[0]:RegisterGear( ability, item )
@@ -273,6 +275,15 @@ local methods = {
                         if a.suffix then
                             a.actualName = name
                             a.name = a.name .. " " .. a.suffix
+                        end
+
+                        if data.variantOf then -- (TRK-3) the item's name and icon only: its names and IDs are the original's
+                            a.itemLoaded = GetTime()
+                            if not a.unlisted then
+                                class.abilityList[ ability ] = a.listName or ns.AbilityListLabel( a, a.texture or texture )
+                            end
+                            Hekili.OptionsReady = false
+                            return true
                         end
 
                         self.abilities[ ability ] = self.abilities[ ability ] or a
@@ -450,8 +461,9 @@ local methods = {
         self.abilities[ ability ] = a
         -- `variantOf` (L1808): another ability's spell under its own key (its own toggle and options), for a spell one
         -- line uses offensively and another as a defensive or a kick. The original keeps the spell's IDs, its name and
-        -- the belief's record (Tracked.lua); the pack shares the cooldown in both handlers.
-        if not data.variantOf then self.abilities[ a.id ] = a end
+        -- the belief's record (Tracked.lua); the pack shares the cooldown in both handlers. An item variant's id is its
+        -- own (the item counter's, TRK-3), so it maps it: IsKnown reads an ability through its id.
+        if not data.variantOf or item then self.abilities[ a.id ] = a end
         -- A bar holds the spell once, as its original (by ID): the variant takes the original's keybind and bar glow
         -- through the original's `bind` (Events.lua, BarGlow.lua), whichever of the two registers first.
         if data.variantOf then

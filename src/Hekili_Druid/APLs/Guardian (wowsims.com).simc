@@ -9,6 +9,7 @@
 # Setting frenzied_regeneration_health (player health threshold, percent), default 28.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Setting maintain_demoralizing_roar (maintenance debuff: demoralizing_roar), default off in game, on in the harness.
 # Deviation: default #18: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
 # Deviation: default #19: targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune); the client gives no immunity.
@@ -22,10 +23,6 @@
 # Omitted: default #10: other OtherActionOffensivePotion
 # Omitted: default #11: selectedConjured
 # Omitted: default #14: itemSwap
-# Omitted: reactive_defensive_trinkets #1: item 18370
-# Omitted: reactive_defensive_trinkets #2: item 20072
-# Omitted: reactive_defensive_trinkets #3: item 20071
-# Omitted: reactive_defensive_trinkets #4: item 272437
 # Omitted: optional_on_use_items #1: hidden
 # Omitted: optional_on_use_items #2: hidden
 # Omitted: optional_on_use_items #3: hidden
@@ -35,7 +32,6 @@
 # Omitted: optional_on_use_items #7: hidden
 # Omitted: optional_on_use_items #8: hidden
 # Omitted: optional_on_use_items #9: hidden
-# Omitted: default: empty group reactive_defensive_trinkets
 # Omitted: default: empty group optional_on_use_items
 
 actions.precombat=bear_form,if=!buff.bear_form.up
@@ -44,10 +40,12 @@ actions=bear_form,if=!buff.bear_form.up
 actions+=/feral_charge,use_off_gcd=1,if=target.outside5
 actions+=/manual_crowd_pummeler,use_off_gcd=1,if=action.manual_crowd_pummeler.known&(toggle.movement&target.outside5|target.within5)&(toggle.movement&target.outside5|target.within5)
 actions+=/barkskin,if=health.known&health.pct<=settings.barkskin_health&(toggle.movement&target.outside5|target.within5)
+actions+=/call_action_list,name=reactive_defensive_trinkets,if=(toggle.movement&target.outside5|target.within5)
 actions+=/elunes_light,use_off_gcd=1,if=action.elunes_light.known&(toggle.movement&target.outside5|target.within5)
 actions+=/frenzied_regeneration,if=health.known&health.pct<=settings.frenzied_regeneration_health&(toggle.movement&target.outside5|target.within5)
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
 actions+=/faerie_fire,if=(action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(toggle.movement&target.outside5|target.within5)
 actions+=/demoralizing_roar,focus=2,if=settings.maintain_demoralizing_roar&(!(!(debuff.demoralizing_roar.remains<=0))&(toggle.movement&target.outside5|target.within5))
@@ -55,3 +53,7 @@ actions+=/primal_bite,if=action.primal_bite.known&(toggle.movement&target.outsid
 actions+=/lacerate,focus=2,if=(action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5|target.within5)
 actions+=/swipe_bear,if=(!action.lacerate.known|(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5|target.within5)
 actions+=/maul,use_off_gcd=1,focus=2,if=(!action.primal_bite.known|(action.primal_bite.known&cooldown.primal_bite.remains>1.5)|(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5|target.within5)
+actions.reactive_defensive_trinkets=vigilance_charm,use_off_gcd=1,if=health.known&(action.vigilance_charm.known&health.pct<=40&((action.barkskin.known&!buff.barkskin.up)|health.pct<=30))
+actions.reactive_defensive_trinkets+=/defilers_talisman,use_off_gcd=1,if=health.known&(action.defilers_talisman.known&health.pct<=50&((action.barkskin.known&!buff.barkskin.up)|health.pct<=30))
+actions.reactive_defensive_trinkets+=/talisman_of_arathor,use_off_gcd=1,if=health.known&(action.talisman_of_arathor.known&health.pct<=50&((action.barkskin.known&!buff.barkskin.up)|health.pct<=30))
+actions.reactive_defensive_trinkets+=/adaptive_combat_assistant,use_off_gcd=1,if=health.known&(action.adaptive_combat_assistant.known&health.pct<=20)

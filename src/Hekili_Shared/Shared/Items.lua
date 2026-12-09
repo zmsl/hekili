@@ -2,10 +2,12 @@
 -- The equipped-item actions every class shares (shared-content spec §4.4), through Engine/Schema/Shared.lua into `all`:
 -- `use_items` (the APL verb Core.lua expands into the equipped trinkets) and the slots Events.lua rebinds on an equipment
 -- change (trinket1, trinket2, main_hand; null_cooldown while a slot has no on-use), the on-use trinkets (lane gear-1,
--- G6: one ability each, so a worn one joins `use_items`), and class.trinkets, State.lua's per-item map. Hekili's unused
+-- G6: one ability each, so a worn one joins `use_items`, a defensive one `use_defensive_items`), and class.trinkets,
+-- State.lua's per-item map. Hekili's unused
 -- item-settings helpers and its unlisted unusable-trinket stub were dropped.
 
 local class = Hekili.Class
+local L = Hekili:GetLocale("Hekili_Shared")
 
 local shared = Hekili:NewShared()
 
@@ -20,6 +22,30 @@ shared:RegisterAbility("use_items", {
     cooldown = 120,
     gcd = "off",
 })
+
+-- TRK-3 (L2193, owner 12-05: defensive on-use items in every spec's Defensives display, with a per-spec threshold):
+-- the verb Core.lua expands into the worn items on the Defensives toggle, which never join `use_items` (Events.lua).
+-- Its threshold is one setting a spec (the controller's ruling, default 50: the class defensives' Barkskin and
+-- Stoneform default); translator rule 25 puts `use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=
+-- settings.use_defensive_items_health` in every pack. A pack line naming one item keeps its own numbers (Guardian's).
+shared:RegisterAbility("use_defensive_items", {
+    name = "Use Defensive Items", -- l10n: verbatim
+    listName = "|T136243:0|t |cff00ccff[Use Defensive Items]|r",
+    cast = 0,
+    cooldown = 120,
+    gcd = "off",
+    toggle = "defensives", -- its lines count for the Defensives display (Core.lua packHasLine)
+})
+
+local itemOption = shared:HealthOption("use_defensive_items")
+itemOption.spell = nil -- no icon: it stands for every worn defensive item
+itemOption.name = function()
+    return L["Defensive Item Threshold"]
+end
+itemOption.desc = function()
+    return L["Recommend a defensive on-use item you wear (a trinket or other gear) in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat."]
+end
+shared:RegisterSetting("use_defensive_items_health", 50, itemOption, true)
 
 local items = {
     null_cooldown = {
@@ -93,8 +119,9 @@ class.trinkets = {
 -- the item is not offered while it runs (L2159); a buff the belief cannot place reads down, so the item is offered as
 -- without the field. The other uses register no buff: no line reads one (State.lua's `trinket.*.buff` reads stay
 -- down), and every registered aura is tracked by the belief.
--- The 8th field marks a defensive item (wowsims's Survival kind: the Defensives display, not the main one); its
--- health gate and per-spec threshold are TRK-3's (L2193). A faction twin sharing a lower item's use spell has none
+-- The 8th field marks a defensive item (wowsims's Survival kind: the Defensives display, not the main one); it walks
+-- with use_defensive_items under the spec's threshold, never with use_items (TRK-3, L2193). A faction twin sharing a
+-- lower item's use spell has none
 -- (nil): the cast row resolves to the lower item only (shortcut: a twin's cast is credited to its unworn twin, so a
 -- secret item cooldown read would answer from nothing; worn item cooldowns read plain live, 12-05).
 -- Owner call pending: the Weakness Analyzer's cooldown is the pin's 360 s (90 s in wowsims e2842f0a78); a live
@@ -215,12 +242,16 @@ local C_Item, issecretvalue = Hekili.Client.C_Item, Hekili.Client.issecretvalue
 
 -- A use's effect: its lock on the rest of its category and its buff. One closure per layer (the simulation's `handler`
 -- and the belief's `now` are each bound to their own context, so the verbs are called in the closure itself).
-local function locker(key, members, duration, buffed)
+-- `twin` (the simulation's only): the other key of the item (OFFENSIVE_TOO), given the item's cooldown `twinCd`.
+local function locker(key, members, duration, buffed, twin, twinCd)
     return function()
         for i = 1, members and #members or 0 do
             if members[i] ~= key then
                 lockCooldown(members[i], duration) -- luacheck: ignore 113 (the context's verb)
             end
+        end
+        if twin then
+            setCooldown(twin, twinCd) -- luacheck: ignore 113 (the simulation's verb)
         end
         if buffed then
             applyBuff(buffed) -- luacheck: ignore 113 (the context's verb)
@@ -236,14 +267,33 @@ for _, u in ipairs(ON_USE) do
     end
 end
 
+-- TRK-3 (L2193): a defensive item a shipped priority also casts as an offensive cooldown (Protection Warrior's wowsims
+-- "CD: Offensive Trinkets" group) gets a second key, `<key>_offensive`, on the Cooldowns toggle (`variantOf`: its
+-- item's slots, use lists and belief record stay the defensive key's). Each key's use sets the other's cooldown in the
+-- simulation. shortcut: another category member's use does not lock the variant in the simulation (the game's item
+-- cooldown read does, from the next update); add it to the members if a forecast shows it early.
+local OFFENSIVE_TOO = { [272437] = true, [272440] = true }
+
+local function usableItem(item, auraKey)
+    return function()
+        local ok = C_Item.IsUsableItem(item)
+        if auraKey and buff[auraKey].up then -- luacheck: ignore 113 (the state env's `buff`)
+            return false, "buff up"
+        end
+        return not issecretvalue(ok) and ok == true, "not usable"
+    end
+end
+
 for _, u in ipairs(ON_USE) do
     local item, key, spell, cooldown, category, lock, buffTime = u[1], u[2], u[3], u[4], u[5], u[6], u[7]
     local defensive = u[8]
+    local twin = OFFENSIVE_TOO[item] and key .. "_offensive"
     -- its own key, so the wowsims translator does not guard the use line with `!buff.<key>.up` (the usable already does)
     local auraKey = buffTime and key .. "_buff"
     if buffTime then
         shared:RegisterAura(auraKey, { id = spell, duration = buffTime, max_stack = 1 })
     end
+    local members = byCategory[category or 0]
     shared:RegisterAbility(key, {
         cast = 0,
         cooldown = cooldown,
@@ -256,18 +306,28 @@ for _, u in ipairs(ON_USE) do
         startsCombat = false,
         toggle = defensive and "defensives" or "cooldowns",
 
-        usable = function()
-            local ok = C_Item.IsUsableItem(item)
-            if auraKey and buff[auraKey].up then -- luacheck: ignore 113 (the state env's `buff`)
-                return false, "buff up"
-            end
-            return not issecretvalue(ok) and ok == true, "not usable"
-        end,
+        usable = usableItem(item, auraKey),
 
-        handler = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
-        now = (category or buffTime) and locker(key, byCategory[category or 0], lock, auraKey),
+        handler = (category or buffTime or twin) and locker(key, members, lock, auraKey, twin, cooldown),
+        now = (category or buffTime) and locker(key, members, lock, auraKey),
     })
     class.trinkets[item] = { ability = key }
+    if twin then
+        shared:RegisterAbility(twin, {
+            variantOf = key,
+            cast = 0,
+            cooldown = cooldown,
+            gcd = "off",
+            item = item,
+
+            startsCombat = false,
+            toggle = "cooldowns",
+
+            usable = usableItem(item, auraKey),
+
+            handler = locker(twin, members, lock, auraKey, key, cooldown),
+        })
+    end
 end
 
 setmetatable(class.trinkets, {

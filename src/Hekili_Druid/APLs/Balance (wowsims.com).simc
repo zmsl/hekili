@@ -5,6 +5,7 @@
 # Setting barkskin_health (player health threshold, percent), default 50.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #1: the pre-pull time uses the kit's unhasted GCD (1 s off the GCD, wowsims's floor); wowsims uses the hasted GCD.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
@@ -31,6 +32,7 @@ actions=moonkin_form,if=!buff.moonkin_form.up
 actions+=/barkskin,if=health.known&health.pct<=settings.barkskin_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
 actions+=/elunes_light,use_off_gcd=1
 actions+=/weakness_analyzer,use_off_gcd=1

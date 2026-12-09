@@ -203,9 +203,16 @@
 --    whose buff raises one of its stat types, out of the autocast list) is one line per instant cast (Effective Time 0s: off
 --    the GCD, as wowsims's EffectiveTime() == 0) in the log whose
 --    aura logged a "Gained {stats}" with one of those stats at the cast and that no "Major cooldown used" line or APL
---    cast (castSpell, channelSpell, castFriendlySpell) names, as a castSpell (rule 7's `use_off_gcd`). An ID nothing maps is listed, not written; none at all omits
---    the entry. Deterministic: the same log gives the same lines. Not modelled: wowsims's explosives, cast just after a
---    GCD rather than before one (the log does not type a cooldown; they read as any other).
+--    cast (castSpell, channelSpell, castFriendlySpell) names, as a castSpell (rule 7's `use_off_gcd`). An ID nothing maps is listed, not written.
+--    Both automatic actions end in `use_items,use_off_gcd=1` (TRK-2: wowsims's autocast casts every worn on-use item,
+--    not only the sampled gear's), once a list: not when the log already mapped an item to use_items there or the APL
+--    names use_items itself, so a castAllStatBuffCooldowns entry is never empty; for castAllStatBuffCooldowns it is a
+--    `# Deviation:` (wowsims casts the worn items whose buff raises the entry's stat types; here any worn offensive
+--    on-use item). A defensive on-use item the log names (an `item` ability on the Defensives toggle) writes no line of
+--    its own (TRK-3, noted): wowsims autocasts it for a tank alone, and rule 25's shared use_defensive_items line offers
+--    it in every pack under the spec's threshold. Deterministic: the same log gives the same lines. Not modelled:
+--    wowsims's explosives, cast just after a GCD rather than before one (the log does not type a cooldown; they read as
+--    any other).
 -- 14. `strictSequence` (sim/core/apl_actions_sequences.go: ready when the GCD is within the queue window and its first
 --    member is ready, its condition read once there; it then takes the rotation, each member cast as soon as it can
 --    be, nothing else between, and gives it back after the last or when the GCD is ready and the next member is not)
@@ -337,8 +344,9 @@
 --    player's health (`currentHealthPercent` `health.pct`, a percent read under rule 8; `currentHealth`
 --    `health.current`) is read, and the whole line's condition gets that kind's enablement term first (M.KNOWN:
 --    `health.known&(...)`, also through a variable; L1808, owner "Setting per line": a percent threshold becomes the
---    line's per-spec setting `settings.<action>_health`, default the number, one per action), so with the reads not
---    working (no band, the library missing,
+--    line's per-spec setting `settings.<action>_health`, default the number, one per action; except on a defensive
+--    on-use item's line, TRK-3: wowsims's numbers stay, the controller's ruling of one Defensive Item Threshold a spec,
+--    which is rule 25's use_defensive_items line's), so with the reads not working (no band, the library missing,
 --    refused, re-priming past the hold) the line is false, an inverted `>` read or an `|` branch included. A read outside
 --    a line's condition is unsupported (rule 2). Another unit's health read is unsupported as any other unit's (`... of
 --    <unit>`). Every emitted line, recipe lines included (`leveling`, `levelingFirst`, `extra`, `condition`, `guard`),
@@ -1041,6 +1049,14 @@ function M.healthSetting(c, n, action)
     end
     c.healthSettings[key] = n
     return key
+end
+
+-- TRK-3 (L2193): whether key `x` is a defensive on-use item (an `item` ability on the Defensives toggle). Rule 13
+-- writes no autocast line for one and rule 23 keeps its line's health numbers: the controller's ruling (one Defensive
+-- Item Threshold a spec, the shared use_defensive_items line's) leaves a wowsims line naming one item its own numbers.
+local function defensiveItem(c, x)
+    local a = x and c.set.abilities[x]
+    return a ~= nil and rawget(a, "item") ~= nil and rawget(a, "toggle") == "defensives"
 end
 
 -- Whether value node `n` is a percent read (variables followed).
@@ -1857,7 +1873,7 @@ local function bool(c, n)
         l, r = ceiling(c, l, v.op), ceiling(c, r, FLIP[v.op]) -- rule 29
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number
-        if l == "health.pct" and tonumber(r) then
+        if l == "health.pct" and tonumber(r) and not defensiveItem(c, c.self) then
             r = "settings." .. M.healthSetting(c, tonumber(r))
         elseif r == "health.pct" and tonumber(l) then
             unsupported("a number against the player's health (write the health first)")
@@ -2278,6 +2294,13 @@ local function automatic(c, kind, v)
             c.notes[#c.notes + 1] = kind .. ": unmapped " .. what
         elseif c.namedKeys[x] then -- another ID of a key the APL casts itself: its own line stands
             c.notes[#c.notes + 1] = kind .. ": " .. what .. " is " .. x .. ", which the APL casts itself"
+        elseif defensiveItem(c, x) then -- TRK-3: wowsims autocasts it for a tank alone; the shared line, every pack
+            c.notes[#c.notes + 1] = kind
+                .. ": "
+                .. what
+                .. " is "
+                .. x
+                .. ", a defensive item: use_defensive_items offers it under settings.use_defensive_items_health"
         elseif not seen[x] then
             keys[#keys + 1], seen[x] = x, true
         end
@@ -2294,7 +2317,7 @@ local function automatic(c, kind, v)
         if kind == "castAllStatBuffCooldowns" then
             deviate(
                 c,
-                "use_items: wowsims casts the worn on-use items whose buff raises the entry's stat types; here any worn offensive on-use item."
+                "use_items: wowsims casts the worn on-use items whose buff raises the entry's stat types; here any worn offensive on-use item, one whose own line is omitted included (a multipleCdUsages item: at its first chance)."
             )
         end
     end

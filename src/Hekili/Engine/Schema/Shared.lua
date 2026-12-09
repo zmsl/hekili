@@ -64,8 +64,8 @@ function Shared:RegisterTtdLines(def)
     end
 end
 
--- { key, default, option }: Shared:RegisterSetting's settings, registered on every spec of the class when its kit is
--- built (Spec/Kits.lua NewClass: the shared content loads before the class pack).
+-- { key, default, option, own }: Shared:RegisterSetting's settings, registered on every spec of the class when its kit
+-- is built (Spec/Kits.lua NewClass: the shared content loads before the class pack).
 ns.sharedSettings = {}
 -- [key] = true: a shared content setting, common to the spec's priorities (saved per spec, Engine/Settings.lua)
 ns.commonSettings = {}
@@ -77,10 +77,15 @@ ns.COMMON_OPTION = {}
 ns.shortNames = setmetatable({}, { __mode = "k" })
 
 --- (L1808) A spec setting every pack may read (a line the translator emits in every pack: the Healthstone's): kept
---- here and registered on each of the class's specs, as the kit's own RegisterSetting with no spec list.
-function Shared:RegisterSetting(key, value, option)
+--- here and registered on each of the class's specs, as the kit's own RegisterSetting with no spec list. The settings
+--- page puts it on the Consumables card; `own` true (TRK-3: a threshold that is no consumable's) on the spec's own card.
+function Shared:RegisterSetting(key, value, option, own)
     local s = ns.sharedSettings
-    s[#s + 1] = { key = key, default = value, option = option }
+    s[#s + 1] = { key = key, default = value, option = option, own = own }
+    -- a threshold whose content gave it its own name (TRK-3): that name is the card's short label too
+    if option and option[ns.COMMON_OPTION] and not ns.shortNames[option.name] then
+        ns.shortNames[option.name] = option.name
+    end
     ns.commonSettings[key] = true
 end
 

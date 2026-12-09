@@ -7,6 +7,7 @@
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Omitted: default #6: autocastOtherCooldowns: unmapped item 250937
 # Omitted: default #11: hidden
@@ -21,6 +22,7 @@ actions+=/desperate_prayer,if=health.known&health.pct<=settings.desperate_prayer
 actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/silence,if=target.casting
 actions+=/shadowform,if=!buff.shadowform.up
 actions+=/dark_sacrifice,if=(mana.lo<=2000&mana.pct_lo<=36)

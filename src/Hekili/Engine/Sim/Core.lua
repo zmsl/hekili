@@ -669,6 +669,14 @@ end
 
 
 local invalidActionWarnings = {}
+-- The item list an item verb walks (Events.lua buildUseItemsList: the worn, unscripted items): `use_items`'s, or, for an
+-- engine verb declaring its own toggle, the list of the items on that toggle (TRK-3, L2193: the Defensives toggle's,
+-- whose pack line carries the health threshold); nil for any other action.
+local function itemList( action, ability )
+    if action == "use_items" then return "items" end
+    local own = ability and ability.id > -100 and ability.id < 0 and rawget( ability, "toggle" )
+    return own and class.itemPack.lists[ own ] and own or nil
+end
 
 -- Forever: "in precombat" is a property of the walk, not of a list's name: true while the precombat list and every
 -- list it calls (at any depth) is walked, so a called list ("Pre-pull: Move" as `pre_pull_move`) is filtered in combat
@@ -1273,7 +1281,8 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                 if debug then self:Debug( "We are already in-combat and this pre-combat action is not essential.  Skipping." ) end
                             else
                                 Timer:Track("Post-TTR and Essential")
-                                if action == "call_action_list" or action == "run_action_list" or action == "use_items" then
+                                local items = itemList( action, ability )
+                                if action == "call_action_list" or action == "run_action_list" or items then
                                     -- We handle these here to avoid early forking between starkly different APLs.
                                     -- L1902 caveat (b): a cycle an unusable swap line left set is not this line's (its
                                     -- target.time_to_die and debuff reads are the target's)
@@ -1327,10 +1336,10 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                     end
 
                                     if aScriptPass then
-                                        if action == "use_items" then
-                                            self:AddToStack( scriptID, "items", caller )
+                                        if items then
+                                            self:AddToStack( scriptID, items, caller )
                                             state.itemsOffGCD = entry.use_off_gcd == 1 -- the line's flag holds for the items it walks (L1960)
-                                            rAction, rWait, rDepth = self:GetPredictionFromAPL( dispName, "UseItems", "items", slot, rAction, rWait, rDepth, scriptID )
+                                            rAction, rWait, rDepth = self:GetPredictionFromAPL( dispName, "UseItems", items, slot, rAction, rWait, rDepth, scriptID )
                                             state.itemsOffGCD = false
                                             if debug then self:Debug( "Returned from Use Items; current recommendation is %s (+%.2f).", rAction or "NO ACTION", rWait ) end
                                             self:PopStack()
@@ -1744,7 +1753,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                         end
                     end
 
-                    if debug and action ~= "call_action_list" and action ~= "run_action_list" and action ~= "use_items" then
+                    if debug and action ~= "call_action_list" and action ~= "run_action_list" and not itemList( action, ability ) then
                         self:Debug( "Time spent on this action:  %.2fms\nTimeData:%s-%s-%d:%s:x%d:%.2f%s", Timer:Total(), packName, listName, actID, action, #state.recheckTimes, Timer:Total(), Timer:Output() )
                     end
                 end
@@ -1978,7 +1987,10 @@ local function packHasLine( dispName, pack, spec, settings )
             local action = entry.enabled ~= false and entry.action -- (def-2 review Minor 7) a line switched off: none
             local ability = action and class.abilities[ action ]
             if ability and ability.id > -100 and ability.id < 0 then -- an engine verb (IsDisabled's "internal function")
-                if filter == "cooldowns" then return true end
+                -- a verb's own toggle (TRK-3: use_defensive_items's Defensives) counts for that display alone, its
+                -- health guard included; any other verb for Cooldowns
+                local own = rawget( ability, "toggle" )
+                if filter == ( own or "cooldowns" ) and ( not own or canPass( list, i ) ) then return true end
                 for _, o in pairs( items ) do
                     if o.toggle == filter then return true end
                 end

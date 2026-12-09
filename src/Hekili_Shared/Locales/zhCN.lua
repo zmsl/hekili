@@ -17,3 +17,7 @@ end
 -- Hekili_Shared/Shared/Consumables.lua
 L["Healthstone"] = "治疗石"
 L["Healing Potion"] = "治疗药水"
+
+-- Hekili_Shared/Shared/Items.lua
+L["Defensive Item Threshold"] = "防御物品阈值"
+L["Recommend a defensive on-use item you wear (a trinket or other gear) in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat."] = "当你的生命值低于此百分比时，在防御显示中推荐你装备的防御性使用效果物品（饰品或其他装备）。Hekili 以整数百分比读取你的生命值，且仅在游戏于战斗中显示它时读取。"
