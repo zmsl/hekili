@@ -133,6 +133,23 @@ describe("auras", function()
         assert.is_nil(VS.Aura("player", fs.SPENDER_A, 13))
     end)
 
+    -- an aura gained and taken in one frame (an until-used buff and the cast that spends it, one macro): the walk that
+    -- misses it runs before the fold that would believe it up, so its miss is logged against the read staged before it
+    it("an aura one walk saw up and the next missed, both before the fold, ends down (in and out of combat)", function()
+        local function gainAndLose(t)
+            ctl.now = t
+            ctl.auras.player.HELPFUL[1] = { spellId = fs.SPENDER_A, expirationTime = t + 120, applications = 0 }
+            ctl.Fire("UNIT_AURA", "player")
+            ctl.auras.player.HELPFUL[1] = nil
+            ctl.Fire("UNIT_AURA", "player")
+            fold(t)
+            return VS.Aura("player", fs.SPENDER_A, t)
+        end
+        assert.is_nil(gainAndLose(10))
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        assert.is_nil(gainAndLose(20)) -- the first walk saw it readable in combat: the miss is a fact
+    end)
+
     it("stops at a walk that raises or answers a secret, and logs nothing for it", function()
         ctl.now = 10
         I.AuraModel(2, REND, 10, 25, 1, 10, Obs.CastSuccess, true)
