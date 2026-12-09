@@ -8,7 +8,8 @@
 ### Changed
 
 ### Fixed
-- Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own (Guardian's Maul alike).
+- Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
+- Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
 
 ### Known issues

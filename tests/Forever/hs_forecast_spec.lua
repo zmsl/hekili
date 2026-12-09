@@ -170,11 +170,95 @@ describe("a swing-paid strike in the rage forecast (HS-FORECAST)", function()
         press("heroic_strike")
         near(14 + white + 5, (at(NEXT + 0.1)), "the strike falls off; the white swing pays the charge")
     end)
+
+    -- dual wield: only the main hand's swing carries the strike, an off-hand swing before it stays white
+    it("never pays the strike at an off-hand swing before the main hand's", function()
+        local OH = 1.8 -- the off hand's speed; its next swing half a second from now, before the main hand's
+        local function dual()
+            fight(40)
+            st.swings.oh_actual, st.swings.oh_speed, st.offhand_speed = st.now + 0.5 - OH, OH, OH
+            st:ForecastSwingbasedResources()
+        end
+        dual()
+        local o, m = at(0.6), at(NEXT + 0.1) -- unqueued: the off hand's swing, then the main hand's
+        assert.is_true(o > 40, "an off-hand swing pays rage")
+        local cost = st.action.heroic_strike.cost
+        dual()
+        press("heroic_strike")
+        near(o, (at(0.6)), "the off-hand swing: white")
+        near(m - (m - o) - cost, (at(NEXT + 0.1)), "the main hand's swing pays the strike, no white rage")
+    end)
 end)
 
 -- The Guardian's Maul declares the same: paid at the main hand's next swing in Bear Form, that swing white no more.
 describe("Maul in the rage forecast (HS-FORECAST)", function()
     local DW = require("Forever.helpers.druid_loop_world")
+
+    -- In Bear Form, 40 rage, the main hand's next swing 1 s from now, no queue; Clearcasting up if `cc`.
+    local function bear(cc)
+        local c = DW.Guardian.character()
+        c.form, c.power = DW.FORM.bear_form, { type = 1, token = "RAGE", max = 100, value = 40 }
+        local H = headless.new({ character = c, pack = "Guardian (wowsims.com)" })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local st = H.Hekili.State
+        st.reset("Primary", true)
+        assert.is_true(st.buff.bear_form.up, "in Bear Form")
+        local speed = 2.5
+        st.combat = st.now - 10
+        st.swings.mh_actual, st.swings.mh_speed, st.mainhand_speed = st.now + 1 - speed, speed, speed
+        st.swings.mh_pseudo, st.swings.mh_pending = nil, 0
+        st.swings.oh_actual, st.swings.oh_speed, st.offhand_speed, st.swings.oh_pending = 0, 0, 0, 0
+        st.removeBuff("maul")
+        st.removeBuff("clearcasting")
+        if cc then
+            st.applyBuff("clearcasting")
+        end
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = 40, 40, 40
+        st:ForecastSwingbasedResources()
+        local function at(dt)
+            local v
+            for i = 1, st.rage.fcount do
+                local f = st.rage.forecast[i]
+                if f.t <= st.now + dt + 1e-9 then
+                    v = f.v
+                end
+            end
+            return v
+        end
+        local function press(key)
+            H.ns.spendResources(key)
+            st:RunHandler(key)
+        end
+        return H, st, at, press
+    end
+
+    -- The game takes a cost modifier's charge at the swing that pays the strike (the belief prices it there too:
+    -- I.CastCost at the swing's success), so the press leaves it up and the strike reads the discounted cost
+    it("prices a Maul pressed under Clearcasting at its swing: nothing off, the charge taken at that swing", function()
+        local H, st, at, press = bear(true)
+        H.ns.costMods.shadow = true
+        assert.are.equal(0, st.action.maul.cost, "free under Clearcasting")
+        press("maul")
+        assert.are.equal(40, at(0.9), "before the swing")
+        assert.are.equal(40, at(1.1), "the swing pays the free Maul, no white rage")
+        assert.is_true(st.buff.clearcasting.up, "the press leaves the charge to the swing")
+        assert.is_true(st.buff.clearcasting.expires <= st.now + 1 + 1e-6, "the charge ends at the swing")
+        H.ns.costMods.shadow = false
+    end)
+
+    it("prices the Maul whole when a covered cast takes the charge before its swing", function()
+        local H, st, at, press = bear(true)
+        H.ns.costMods.shadow = true
+        press("maul")
+        press("demoralizing_roar") -- covered: free, the charge goes with it
+        assert.is_false(st.buff.clearcasting.up, "the covered cast took the charge")
+        local cost = st.action.maul.cost
+        assert.is_true(cost > 0, "the Maul's full cost")
+        assert.are.equal(40, at(0.9), "before the swing: the covered cast was free")
+        assert.are.equal(40 - cost, at(1.1), "the swing pays the Maul's full cost")
+        H.ns.costMods.shadow = false
+    end)
 
     it("pays an engine-pressed Maul at the next main-hand swing, which brings no rage", function()
         local c = DW.Guardian.character()

@@ -1454,6 +1454,7 @@ do
         r.forecast[ 1 ].e = "actual"
         r.fcount = 1
         r.dips = false -- a forecast event lowered a stream (TimeToResource then reads past its wait)
+        r.strikeAt = nil -- the swing whose strike the estimate pays (RunHandler takes its cost modifiers' charge there)
 
         local models = r.regenModel
 
@@ -1573,6 +1574,7 @@ do
                     if cost then
                         own = own or 0
                         local lo, hi = l, h
+                        if v >= cost then r.strikeAt = now end
                         v = v >= cost and v - cost + own or v + gain
                         l = lo >= cost and lo - cost + max( 0, own - w ) or ( hi >= cost and 0 or lo + max( 0, gain - w ) )
                         h = hi < cost and hi + gain + w or
@@ -6779,8 +6781,16 @@ function state:RunHandler( key, noStart )
         self.channelSpell( key, self.query_time, ability.cast, ability.id )
     elseif ability.handler then ability.handler() end
 
-    -- a strike paid at its swing: the handler queued it, so the forecast now pays it there
-    if ability.spendAtSwing then forecastResources( ability.spendType or class.primaryResource ) end
+    -- a strike paid at its swing: the handler queued it, so the forecast now pays it there, and its cost modifiers'
+    -- charge goes at that swing (the game's, and the belief's: priced at the swing's success)
+    -- shortcut: a strike the kit reads at the reset (reset_precast) keeps that charge past its swing, as before this
+    -- hook; upgrade with one core re-forecast after reset_precast that ends it too
+    if ability.spendAtSwing then
+        local resource = ability.spendType or class.primaryResource
+        forecastResources( resource )
+        local at = self[ resource ] and self[ resource ].strikeAt
+        if at then ns.costMods.Spend( ability.baseSpend, key, at ) end
+    end
 
     -- cooldown on event (`cooldownAfter`): the press's cooldown waits for the aura it applied; removeBuff starts it
     local held = ability.cooldownAfter
@@ -7279,13 +7289,18 @@ ns.spendResources = function( ability )
     if cost ~= nil then
         cost = ns.SpendPoints( cost, state[ resource ], action )
 
-        -- a charged cost modifier's buff loses a stack when the declared cost is above 0, even at a discounted 0 (Engine/Schema/Races.lua)
-        ns.costMods.Spend( action.baseSpend, ability )
+        -- a charged cost modifier's buff loses a stack when the declared cost is above 0, even at a discounted 0
+        -- (Engine/Schema/Races.lua); an on-next-swing strike paid at its swing (`spendAtSwing`) neither pays nor takes
+        -- a charge at its press: the forecast pays it there (the swing entry's `strike`), RunHandler takes the charge
+        local took = not action.spendAtSwing and ns.costMods.Spend( action.baseSpend, ability )
 
-        -- an on-next-swing strike paid at its swing (`spendAtSwing`): the forecast pays it there (the swing entry's
-        -- `strike`), its press only queues it
         if cost ~= 0 and not action.spendAtSwing then
             state.spend( cost, resource )
+        elseif took then
+            -- a free covered cast took a charge a queued strike's forecast priced: that strike now costs in full
+            for k in pairs( class.resources ) do
+                if state[ k ].strikeAt then forecastResources( k ) end
+            end
         end
     end
 end
