@@ -12,6 +12,7 @@
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
 
 ### Known issues
+- Right after a login or /reload, a spell that is already on cooldown can briefly show as ready.
 
 ### Upgrade notes
 

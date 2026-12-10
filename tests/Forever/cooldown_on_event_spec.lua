@@ -431,6 +431,27 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- M4 (1.0.1 stage-1 review): only the GCD running (isActive and isOnGCD) is no cooldown: it starts none in the belief
+    it("starts no cooldown from a read where only the GCD runs", function()
+        local H, t = hunter()
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.Fire("SPELL_UPDATE_COOLDOWN") -- read ready
+        t = t + 1
+        H.ctl.now = t
+        H.ctl.cooldown[FEIGN_DEATH] = { isActive = true, isOnGCD = true, startTime = SECRET, duration = SECRET }
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert(headless.cycle(H, t + 0.2))
+        for k = 1, 4 do
+            H.ctl.now = t + 0.2 + k * 0.5
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+        end
+        -- the belief's own record (the facade zeroes a GCD-only read, so st.cooldown would pass either way)
+        local rec = H.ns.VirtualState.Cooldown(H.ns.VirtualState.KnownID(FEIGN_DEATH), H.ctl.now)
+        assert.is_true(rec == nil or rec.est <= H.ctl.now, "no cooldown started")
+        assert.are.same({}, H.errors)
+    end)
+
     -- L2190's numbers: a missed earlier press is a full modelled cooldown from its edge, pulled back by the ready read;
     -- then Inner Focus pressed at 7721.62, spent by Mind Blast 1.57 s later, read at 7784.91: running from the spend
     -- (~118 s left), with the client held or flagless
