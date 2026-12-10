@@ -14,7 +14,7 @@
 ### Fixed
 - Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
 - Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
-- After a login, /reload, or specialization or talent change while a spell is on cooldown, Hekili no longer suggests that spell before its cooldown ends (spells with charges excepted): out of combat it now knows exactly when the spell is ready, and in combat it waits until the game shows the spell ready.
+- After a login, /reload, or specialization or talent change while a spell is on cooldown, Hekili no longer suggests that spell before its cooldown ends: out of combat it now knows exactly when the spell is ready, and in combat it waits until the game shows the spell ready.
 
 ### Known issues
 

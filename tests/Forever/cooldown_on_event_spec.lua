@@ -532,6 +532,51 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- L8: no shipped spell has charges, so Strider Kick is given two (an 8 s recharge) in Survival's world. Both spent,
+    -- the client's flag not ready: the engine's charges count up every poll to the true edge (never frozen at the 0.5 s
+    -- probe for the last polls), and the edge brings back one charge, not a phantom second one at the probe's end
+    it("counts a charged spell's last recharge down to its edge and credits one charge there (L8)", function()
+        local H, t = hunter()
+        local VS, st = H.ns.VirtualState, H.Hekili.State
+        local SK = H.Hekili.Class.abilities.strider_kick
+        SK.charges, SK.recharge = 2, 8
+        H.ns.BuildTracked()
+        local ID = VS.KnownID(SK.id)
+        assert.is_truthy(VS.Charges(ID, t), "the belief built it charged")
+        -- the client's answer in combat: a charge spell, its times secret (a plain nil is "no charges" to the facade)
+        H.ctl.charges[ID] =
+            { currentCharges = SECRET, maxCharges = 2, cooldownStartTime = SECRET, cooldownDuration = SECRET }
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t1 = t + 1
+        cast(H, t1, 1, ID)
+        H.ctl.cooldown[ID] = RUNNING -- the second press takes the last charge; the first's recharge ends at t1 + 8
+        cast(H, t1 + 1.5, 2, ID)
+        local last = -1
+        for k = 0, 9 do -- the last second: the engine's count climbs every poll
+            H.ctl.now = t1 + 7 + k * 0.1
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+            st.reset("Primary", true)
+            local f = st.cooldown.strider_kick.charges_fractional
+            assert(f > last, ("frozen at +%.1f: %.3f"):format(7 + k * 0.1, f))
+            last = f
+        end
+        H.ctl.cooldown[ID] = nil -- the edge: one charge back, the next recharge from here
+        for k = 0, 75 do
+            H.ctl.now = t1 + 8 + k * 0.1
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+            st.reset("Primary", true)
+            assert.are.equal(1, st.cooldown.strider_kick.charges, ("a phantom charge at +%.1f"):format(8 + k * 0.1))
+        end
+        H.ctl.now = t1 + 16.1
+        assert(headless.cycle(H, H.ctl.now))
+        st.reset("Primary", true)
+        assert.are.equal(2, st.cooldown.strider_kick.charges)
+        assert.are.same({}, H.errors)
+    end)
+
     -- L2190's numbers: a missed earlier press is a full modelled cooldown from its edge, pulled back by the ready read;
     -- then Inner Focus pressed at 7721.62, spent by Mind Blast 1.57 s later, read at 7784.91: running from the spend
     -- (~118 s left), with the client held or flagless

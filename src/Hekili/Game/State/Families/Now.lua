@@ -717,7 +717,11 @@ function NAMES.reduceCooldown(action, time)
     end
     if A.ch[a] then
         if A.next0[a] > 0 then
-            A.next0[a] = A.next0[a] - time
+            local old = A.next0[a]
+            A.next0[a] = old - time
+            if A.unseen[a] == old then
+                A.unseen[a] = A.next0[a] -- an unseen recharge's low end stays now (L8)
+            end
             I.Sample(A.chNext[a], "modelled", A.next0[a], T, CAST)
         end
     elseif A.ready0[a] > T then

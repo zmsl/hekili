@@ -195,16 +195,108 @@ describe("casts and cooldowns", function()
         assert.are.equal(18.2 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 18.2).est)
     end)
 
-    it("leaves a charged spell's first not-ready read to its charges (L2196)", function()
-        h.Class.abilities.spender_c.charges, h.Class.abilities.spender_c.recharge = 2, 30
-        I.Build(fs.def(h), 1)
-        S.Direct(Obs.Cooldown, 10, REND, 0)
-        I.Fold(10, false)
-        I.Settle(10)
-        local ch, nx = VS.Charges(fs.SPENDER_C, 10)
-        assert.are.equal(0, ch.est)
-        assert.are.equal(10 + I.CD_PROBE, nx.est)
-        assert.are.equal(0, I.ab.ready0[REND])
+    -- L8: a charged spell's flag is its last charge's (not ready: none left); its next charge takes the same rules as a
+    -- cooldown's ready time: a modelled one kept to its end (gap CQ), a first not-ready read since the build the high
+    -- end (L2196), a ready -> running edge with no recharge believed running a full recharge from it (L2190), and a
+    -- running -> ready edge brings back exactly one charge, the next recharge from that edge
+    describe("a charged spell (L8)", function()
+        local function charged()
+            h.Class.abilities.spender_c.charges, h.Class.abilities.spender_c.recharge = 2, 30
+            I.Build(fs.def(h), 1)
+        end
+        local function at(now)
+            I.Fold(now, false)
+            I.Settle(now)
+            local ch, nx = VS.Charges(fs.SPENDER_C, now)
+            return { ch.est, nx.est }
+        end
+
+        it("keeps a modelled next charge under a not-ready flag to its end; probes one past now - EPS", function()
+            charged()
+            I.ChargesModel(REND, 0, 40, 10, Obs.CastSuccess) -- the last charge spent, the next back at 40
+            S.Direct(Obs.Cooldown, 10.1, REND, 0)
+            for _, now in ipairs({ 20, 39.6, 39.8, 39.9, 39.98 }) do -- counts down, never frozen at CD_PROBE
+                assert.are.same({ 0, 40 }, at(now))
+            end
+            assert.are.same({ 0, 40.18 + I.CD_PROBE }, at(40.18)) -- the flag still no past it: the model is short
+            assert.are.same({ 0, 40.38 + I.CD_PROBE }, at(40.38)) -- a probe is re-pushed, frozen
+        end)
+
+        for _, case in ipairs({ { "on time", 40, 40 }, { "late", 45, 40 }, { "probed", 40, 40.3 } }) do
+            it(
+                "brings back one charge at the ready edge, the next a recharge from it (model " .. case[1] .. ")",
+                function()
+                    charged()
+                    local model, edge = case[2], case[3]
+                    I.ChargesModel(REND, 0, model, 10, Obs.CastSuccess)
+                    S.Direct(Obs.Cooldown, 10.1, REND, 0)
+                    at(20)
+                    if edge > 40.2 then
+                        at(40.2) -- past the model by more than EPS: probed until the edge
+                    end
+                    S.Direct(Obs.Cooldown, edge, REND, 1)
+                    assert.are.same({ 1, edge + 30 }, at(edge + 0.05))
+                    assert.are.same({ 1, edge + 30 }, at(model + 1)) -- never a second charge before its own recharge
+                    assert.are.same({ 2, 0 }, at(edge + 30.1))
+                end
+            )
+        end
+
+        it("takes a not-ready first read since the build as a full recharge, lo now (L2196)", function()
+            charged()
+            assert.are.equal(-1, I.ab.flag[REND]) -- no flag read since the build
+            S.Direct(Obs.Cooldown, 10, REND, 0)
+            assert.are.same({ 0, 40 }, at(10))
+            local _, nx = VS.Charges(fs.SPENDER_C, 10)
+            assert.are.same({ 40, 10, 40 }, { nx.est, nx.lo, nx.hi })
+            assert.are.same({ 0, 40 }, at(25)) -- counts down, not pushed again
+            _, nx = VS.Charges(fs.SPENDER_C, 25)
+            assert.are.same({ 40, 25, 40 }, { nx.est, nx.lo, nx.hi })
+            assert.are.equal(0, I.ab.ready0[REND]) -- a charged spell's cooldown stays its charges'
+            S.Direct(Obs.Cooldown, 26, REND, 1) -- the ready edge pulls it in
+            assert.are.same({ 1, 56 }, at(26))
+        end)
+
+        it("probes a first not-ready read past its full recharge: the model is proven short (L2196)", function()
+            charged()
+            S.Direct(Obs.Cooldown, 10, REND, 0)
+            at(10)
+            assert.are.same({ 0, 40.2 + I.CD_PROBE }, at(40.2))
+            assert.are.same({ 0, 40.4 + I.CD_PROBE }, at(40.4))
+        end)
+
+        it("credits no charge the client never gave after a reload below its maximum", function()
+            charged()
+            S.Direct(Obs.Cooldown, 10, REND, 1) -- ready: one or two charges; the truth has one, its recharge ends at 20
+            assert.are.same({ 2, 0 }, at(10))
+            local ch = VS.Charges(fs.SPENDER_C, 10)
+            assert.are.same({ 2, 1, 2 }, { ch.est, ch.lo, ch.hi }) -- the flag says one at least
+            I.ChargesModel(REND, 1, 40.5, 10.5, Obs.CastSuccess) -- our press: the model's 2 -> 1, the truth's 1 -> 0
+            S.Direct(Obs.Cooldown, 10.5, REND, 0)
+            assert.are.same({ 0, 40.5 }, at(11)) -- the model's recharge kept: the high end
+            S.Direct(Obs.Cooldown, 20, REND, 1) -- the truth's recharge ends
+            assert.are.same({ 1, 50 }, at(20.05))
+            assert.are.same({ 1, 50 }, at(41)) -- not the model's 40.5
+        end)
+
+        it("runs a full recharge from a ready -> running edge with none believed running (L2190)", function()
+            charged()
+            I.ChargesModel(REND, 1, 40, 10, Obs.CastSuccess) -- one spent, back at 40: full from then
+            S.Direct(Obs.Cooldown, 10.1, REND, 1)
+            assert.are.same({ 2, 0 }, at(50))
+            S.Direct(Obs.Cooldown, 50, REND, 0) -- both gone with no cast seen
+            assert.are.same({ 0, 80 }, at(50.1))
+            assert.are.same({ 0, 80 }, at(60)) -- a full recharge, not a probe pushed each poll
+        end)
+
+        it("keeps a recharge believed running at a ready -> running edge", function()
+            charged()
+            I.ChargesModel(REND, 1, 35, 5, Obs.CastSuccess) -- one spent at 5, back at 35
+            S.Direct(Obs.Cooldown, 5.1, REND, 1)
+            assert.are.same({ 1, 35 }, at(20))
+            S.Direct(Obs.Cooldown, 20, REND, 0) -- the other spent with no cast seen: its recharge already runs
+            assert.are.same({ 0, 35 }, at(20.1))
+        end)
     end)
 
     -- L2196 F1: out of combat a spell's cooldown times are plain, so a build there pins the exact ready time; the high
