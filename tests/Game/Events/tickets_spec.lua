@@ -1089,6 +1089,39 @@ describe("the ticket pool", function()
             )
         end)
 
+        -- (L1934 (2), pinned) a passive's `track_` extra opens no ticket (expects NONE: Tracked.lua builds it with no
+        -- field Expect.lua's default reads) and its success clears the latest ticket: the tie can never pay it, and an
+        -- avoid in its frame stays divergent (no SPELL_MISSED, no undo), as the belief's `now` skips it (A.extra)
+        for _, withExtra in ipairs({ false, true }) do
+            it(
+                "ties a same-frame dodge to the latest cast"
+                    .. (withExtra and " unless an extra succeeded after it" or ""),
+                function()
+                    local c = fs.new(9, nil, nil, true)
+                    c.Class.abilities.spender_c.expects = "debuff"
+                    local def = fs.def(c)
+                    def.abilities[#def.abilities + 1] = { key = "track_999001", id = 999001, cooldown = 0 }
+                    def.abilityIds[#def.abilities], def.abilitySlot[#def.abilities] = { 999001 }, 0
+                    I.Build(def, 1)
+                    local x = I.ab.bySpell[999001]
+                    assert.are.same({ true, X.NONE }, { I.ab.extra[x], I.ab.expKind[x] })
+                    ctl.now = 150
+                    ctl.Fire("PLAYER_REGEN_ENABLED")
+                    ctl.now = 163.54
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 163.55
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+                    if withExtra then
+                        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3", 999001)
+                    end
+                    local t0, d0 = T.ties, T.divergent
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    local n = withExtra and 0 or 1
+                    assert.are.same({ n, 1 - n, n }, { T.ties - t0, T.divergent - d0, count(VS.Obs.Avoided) })
+                end
+            )
+        end
+
         -- gap AS, the tie's wound (ledger L80, Rend): the cast's own-frame dodge went to the swing in flight by the
         -- MELEE tie; the swing's own wound 6 ms later falls in the cast's frame too, and the cast's open ticket took it
         it("gives the swing its own wound in the tied cast's frame, and the dodge back to the cast (L80)", function()
