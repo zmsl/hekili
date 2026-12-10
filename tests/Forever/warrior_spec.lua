@@ -1074,9 +1074,14 @@ describe("Forever Warrior", function()
         w.game.known[78], w.game.current[78] = true, true
         e.now, e.query_time = 10, 10
         e.window = setmetatable({ revenge = { up = true, remains = 5 } }, getmetatable(e.window)) -- the belief's (L138)
+        local forecast = {}
+        function e.forecastResources(r) -- the reset forecast ran before the hook: the queued strike's swing (L2199)
+            forecast[#forecast + 1] = r
+        end
         lw.run(w.hooks.reset_precast, e)
         assert.are.same({ "heroic_strike", "revenge_usable" }, e.applied)
         assert.are.same({}, e.removed)
+        assert.are.same({ "rage" }, forecast)
     end)
 
     -- Weaponmaster (1290261, wowsims talents_arms.go:276-383): one aura a branch, up while the talent is known and

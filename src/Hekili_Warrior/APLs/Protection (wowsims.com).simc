@@ -14,6 +14,8 @@
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting shield_wall_health (player health threshold, percent), default 35.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting cleave_rage (line threshold), default 40.
+# Setting heroic_strike_rage (line threshold), default 20.
 # Setting maintain_demoralizing_shout (maintenance debuff: demoralizing_shout), default off in game, on in the harness.
 # Omitted: precombat #6: other OtherActionOffensivePotion
 # Omitted: default #1: hidden
@@ -80,8 +82,8 @@ actions+=/demoralizing_shout,if=settings.maintain_demoralizing_shout&debuff.demo
 actions+=/battle_shout,if=buff.battle_shout.remains<=10
 actions+=/rend,if=(!debuff.rend.up&(!(offhand_speed=0)|(offhand_speed=0&(!action.shield_slam.known|cooldown.shield_slam.remains>=1.5))))
 actions+=/sunder_armor,if=(debuff.sunder_armor.stack<5|((!action.shield_slam.known|cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))
-actions+=/heroic_strike,use_off_gcd=1,focus=2,if=(active_enemies=1&rage.lo>=20)
-actions+=/cleave,use_off_gcd=1,focus=2,if=(active_enemies>1&rage.lo>=40)
+actions+=/heroic_strike,use_off_gcd=1,focus=2,if=(active_enemies=1&rage.lo>=settings.heroic_strike_rage)
+actions+=/cleave,use_off_gcd=1,focus=2,if=(active_enemies>1&rage.lo>=settings.cleave_rage)
 actions+=/bloodrage,use_off_gcd=1,if=rage.lo<90
 actions+=/sunder_armor,if=(!(offhand_speed=0)|(action.shield_slam.known&cooldown.shield_slam.remains>=1.5))
 actions.cd_offensive_trinkets=use_items,use_off_gcd=1

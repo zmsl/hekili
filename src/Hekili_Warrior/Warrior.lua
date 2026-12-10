@@ -257,8 +257,8 @@ end
 
 -- Reckless Swings' charges in the sim's rage forecast (L872 (3); the belief pays them by the reckless_swings reaction
 -- and a strike's `now`): a forecast swing pays 5 while it is one of the stack's next swings of either hand in real-time
--- order. A queued Heroic Strike or Cleave spends one charge too (wowsims ab0f00e4fc, EV-0138), and the sim counts its
--- swing as a white one (it ignores onNextSwing, heroic_strike below), so the count holds for it. The sim keeps
+-- order. A queued Heroic Strike or Cleave spends one charge too (wowsims ab0f00e4fc, EV-0138), so its swing counts as a
+-- white one here (the mainhand entry's `strike` replaces only that swing's own rage). The sim keeps
 -- the stack as the reset read it, so the swings count from the reset (state.now); an unpaid pending swing (the reset's
 -- mh_pending / oh_pending, forecast by State.lua's GAP AK branch) still holds its charge (the reaction runs at its row)
 -- and is counted at its own time, before the forecast's own swings. Allocates nothing.
@@ -320,6 +320,19 @@ local function recklessRage(own, now)
     return before < stack and 5 or 0
 end
 
+-- The cost of the Heroic Strike or Cleave queued on the main hand's swing at `now` (nil: none, a white swing), for the
+-- sim's forecast (the mainhand entry's `strike`): the queue aura lasts a swing from the press or the reset that read
+-- it, so the hand's first swing after its application is the one it replaces (GRID: the forecast's 1 ms steps).
+local STRIKES = { "heroic_strike", "cleave" }
+local function queuedStrike(now)
+    for i = 1, #STRIKES do
+        local b = state.buff[STRIKES[i]]
+        if b.up and b.applied + GRID < now and now <= b.expires + GRID then
+            return state.action[STRIKES[i]].cost
+        end
+    end
+end
+
 spec:RegisterResource(
     Enum.PowerType.Rage,
     {
@@ -354,6 +367,14 @@ spec:RegisterResource(
             crit = function()
                 local speed = swingBase(1)
                 return (weapon.size == 2 and 4.5 or 3.46) * (speed > 0 and speed or mainhand_speed)
+            end,
+            -- The sim's (the belief pays a strike at its swing's success): a queued Heroic Strike or Cleave replaces
+            -- this swing, paying its cost and its own Unbridled Wrath roll (strikeNow's) instead of the swing's rage.
+            strike = function(now)
+                local cost = queuedStrike(now)
+                if cost then
+                    return cost, wrathRage(state.talent.unbridled_wrath.rank)
+                end
             end,
             -- The belief's rage from a hit on us (kind: "WOUND", "BLOCKED", "BLOCK", "DODGE", "PARRY", "MISS"): the
             -- expected gain and its half-width. Run in the belief's `now` context: `buff`, `talent` and `stat` read the belief
@@ -645,7 +666,8 @@ spec:RegisterAuras({
         max_stack = 1,
     },
     -- Cleave or Heroic Strike queued on the next swing (C_Spell.IsCurrentSpell, applied in reset_precast). A full
-    -- swing long, not the time to the swing, so it can outlast the real queue by up to one swing after a reset.
+    -- swing long, not the time to the swing, so it can outlast the real queue by up to one swing after a reset; the
+    -- sim pays it at the first main-hand swing inside it (queuedStrike).
     cleave = {
         duration = function()
             return state.mainhand_speed
@@ -1009,11 +1031,17 @@ spec:RegisterWindow("victory_rush", { evaluator = victorySeen, duration = 20, cl
 spec:RegisterHook("reset_precast", function()
     -- The stance comes from the belief's Forms source (Game/State/Sources/Forms.lua) through the aura walk.
     local hs, cl = knownRank(HEROIC_STRIKE), knownRank(CLEAVE)
+    local queued = false
     if hs > 0 and IsCurrentSpell(HEROIC_STRIKE[hs]) then
         applyBuff("heroic_strike")
+        queued = true
     end
     if cl > 0 and IsCurrentSpell(CLEAVE[cl]) then
         applyBuff("cleave")
+        queued = true
+    end
+    if queued then
+        forecastResources("rage") -- the reset forecast ran before this hook: pay the queued strike at its swing
     end
 
     if talent.weaponmaster.rank > 0 then
@@ -1350,7 +1378,8 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
-        onNextSwing = true, -- The belief: paid at the main hand's next swing, which then brings no rage
+        onNextSwing = true, -- paid at the main hand's next swing, which then brings no rage (Heroic Strike's)
+        spendAtSwing = true,
         known = knows(CLEAVE),
         now = strikeNow,
         onAvoid = strikeAvoid,
@@ -1584,11 +1613,10 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         refundOnAvoid = true, -- wowsims heroic_strike_cleave.go; DB2 Discount Power On Miss
-        -- The belief: paid at the main hand's next swing, which then brings no rage. Hekili's own simulation ignores
-        -- onNextSwing: it spends the cost at the press and still adds the replaced swing's rage, so its forward
-        -- projection is one swing of rage optimistic per queued strike until the belief's next drain corrects the
-        -- belief (checkpoint Q9). Cleave alike.
+        -- Paid at the main hand's next swing, which then brings no rage: the belief at the swing's success, the sim's
+        -- forecast at that swing (`spendAtSwing`; the mainhand entry's `strike`; HS-FORECAST, L2199). Cleave alike.
         onNextSwing = true,
+        spendAtSwing = true,
         known = knows(HEROIC_STRIKE),
         now = strikeNow,
         onAvoid = strikeAvoid,
@@ -2292,6 +2320,7 @@ end)
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warrior.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
 local SETTINGS_SECTIONS = {
+    rage = { name = L["Rage"], desc = L["The rage at which {spell:78} and {spell:845} are queued."] },
     rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
 }
 spec:RegisterSetting("sunder_armor", "help", {
@@ -2311,6 +2340,87 @@ spec:RegisterSetting("overpower_weaving", true, {
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "overpower",
+}, "fury")
+spec:RegisterSetting("heroic_strike_rage", 20, {
+    type = "range",
+    name = L["{spell:78} Threshold"],
+    desc = L["{spell:78} is queued once your rage is at or above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "heroic_strike",
+    advanced = true,
+    unit = "rage",
+}, "protection")
+spec:RegisterSetting("heroic_strike_rage", 40, {
+    type = "range",
+    name = L["{spell:78} Threshold"],
+    desc = L["{spell:78} is queued once your rage is at or above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "heroic_strike",
+    advanced = true,
+    unit = "rage",
+    defaults = { ["warrior-fury-2h-wowsims"] = 70 },
+}, "fury")
+spec:RegisterSetting("heroic_strike_rage", 90, {
+    type = "range",
+    name = L["{spell:78} Threshold"],
+    desc = L["{spell:78} is queued once your rage is at or above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "heroic_strike",
+    advanced = true,
+    unit = "rage",
+}, "arms")
+spec:RegisterSetting("heroic_strike_rage_cooldowns", 60, {
+    type = "range",
+    name = L["{spell:78} Threshold (Cooldowns Away)"],
+    desc = L["While neither {spell:23881} nor {spell:1680} is ready within one GCD, {spell:78} is queued once your rage is above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "heroic_strike",
+    advanced = true,
+    unit = "rage",
+    defaults = { ["warrior-fury-2h-wowsims"] = 70 },
+}, "fury")
+spec:RegisterSetting("cleave_rage", 40, {
+    type = "range",
+    name = L["{spell:845} Threshold"],
+    desc = L["With more than one enemy, {spell:845} is queued once your rage is at or above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "cleave",
+    advanced = true,
+    unit = "rage",
+}, "protection", "arms")
+spec:RegisterSetting("cleave_rage", 25, {
+    type = "range",
+    name = L["{spell:845} Threshold"],
+    desc = L["With more than one enemy, {spell:845} is queued once your rage is at or above this."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rage,
+    spell = "cleave",
+    advanced = true,
+    unit = "rage",
+    defaults = { ["warrior-fury-2h-wowsims"] = 30 },
 }, "fury")
 -- END generated settings
 
@@ -2414,23 +2524,23 @@ end
 -- /hekili priority <name>.
 spec:RegisterPack(
     "Protection (wowsims.com)",
-    20261204000,
-    [[Hekili:DR12oUTnt4NL9MT2Ol8PSjnz76aKJijiNqCaYDsMwI2s)wwuGKAD3If(zVZqrlrjrklN)2lAVib2uZ8nh4WHZN86n177ElcjsQ3NNnz2tMoBY1tMmXBH8(mQ3ImsWwYg4dPKDW))votsdKXS0dlhSNTxeVtmkGTBik59jmsiI2Q84e57t9wzfyrgnWBXpEX3(27)Y3UjRerVfrXHH0c1OIGoS2nhwkJOhwQxB8AgNEhLFyziDnjprEy5l(6hpSew(WYAGKhpgnVy8EcNhZ4JRm)yswIySgGrWxg9)eS0HxbMItsfjqGecFMHMowCyjjmKL(lWh2sVxm6WYxtKKBS4sd(07)oasKuMjUz84nXYO8vyumUHOdbmbpNC9Qvp66NolC96NbW(kgljKTpvG2EZMeiQH0evaM6BujjjMGopyGxtjYOdl)rSi6k8zbBtOcrk8pWhijcWXxrJItHGiwcRH7ShwkOszC6gqd261Ge3xMdXiFXEkndEm8jjpElfdBeavYNtcIbCb0FzcJbR(2C(9GsVKYfu(2cuFtoNULGFijpLIPRpgVjsoeISpseseyar0urX0eaKFqssWVkzPuiXSt9iIuIPYxLdidl8okjrgjqr0oeUIYp)kRyNEpjwQlasy7HCMsfWQFpIcXOicxKLMaFEFumMvFhDBCs8HLbeqDoLaOEplNFuviRbRdBBRiYFhvIMIjsL8Pmj4v5cQkZSRingbogwwq3X4GZ9NfPXiwoOdw)OY35PjQniWsGU58u0PoS8tK4ujbnOf1XGGHLD0ScpyqHZafR6SX3JYtdvjSesMolSIjeubwnhJ77VKHM9nPbS8uvU9lQCbACzedJeYkiDiJv6GaKHoEr4Prxvf8QCyFawB6X6ZryXNQktOYjHfOIv4GbKe(gkMTwPCaeyi7ncAFWzRH9bVfe1PrXOmoTiBpFfwEXHUqxbW5d5n)nbHZNE4dTe9xNpg(Fzc1xGzQRIxp)Iv5RxpYC1r5zDRkurg0WwTrsjea1LdUOaRrW5gAQi(UYhUnfo3(qHATEyE2q7EbV6uTDbAcLlp1IjlbCEaCmZV4l(jXc5vy)95bHiqATGt8PBPqRIJkb2oboZQGlSTv1hXurnKvgOCIkfaZ)WaDQsOoS7VhCcT8kHnxgYpdVudzwG8256ovcdi9lE(qtp0aJ2oLv8m0qd4Lxm4ONA4)goATOA4dwD(Aovz3SwUeKOCyQhCLSg(Wz6FNzA3rEVmiSN2v9O9duTO)3CuAgi2I0OQlFoXzaR4BOUg9MGdI5NPUg7Nf)keSyIS8D7OQZgf9IhfaPr82L2hIwrGzj6uqUEmdFXE06MpkeNhXFpmoI5Qo77CCAclErclyB7uXa8gHrjSNp)6jpmOOLhohv6gQFUGSkPE3z9J0fDb6PQkxMt3b33kUD(0rpEyJdV6HGGsn1mqTDfuwOHjnLUdUV85tn1wwCxSFaCvSfzND6Kd9pOb5sA90UYRVAnlixmFQLKgmV6oZLVloqY437ZZHTulQPUJfgSLdZKzSmm8bCBKoYpJWQZuWGlcPQTl9dwdZnI7v1xvjE1(YtQVNuicHdoicPwvZLH(vWeU3(461KvttvnIq5zND6XU8Bl3rNR9tmCXAj0gZH0EmKQsUj13BHlxnZs4cfLYdGQoCSsFGddnC(eONxJvQQ3nQdAwZB(iTt8CDDFNj5bDKLFyW)xw(sBqBKGg2OfmNfhORkBCCSO2EMYFRxuoF6LLTmMnPgGbjuYD9hPNBG011rYXSQiiAvU9zt6mjBBx2vM9YtNznMY060DZr)mws3jCnDTv1uHkSZJoQWFfYxsg1bc627fZY7JN4pTWOnQ4s2hXPfSn7LOiFub0MfyJ6sbDN35AVa2MCnX9GYEiAs9(ADHlgjzxE8lzrebDyldyCrkYx3oGMs0da1FcXQMWh(G3cGkMaeVX7LbVXrOEzqfVaa4JFw9YHOP4TPHEV8i5mVfnVPQqB)IxsK1cgpjyUgOzKgrtvIE1GDayCO4Kht8w0d(fN7mG9LGb68pYrQWat3E7)qepSZ8a92RD5ThhI3TV2XS6DmS(5oT(5Uv1xsjyW)yNBvgZ2)FLeGn(kys4j98WMbHeNPKEYKbn7VDgMTINY5B5wCCqJ)uhB8fCEmnsDknOUpR7Z3ixOUby6ehi0GKKswxnwRynPeRzhZ(2)vFpNcJMnUCTJys3YmsRr06SzADsQwkFSz7kN(ydUyM(jkJ5mAkGD1kWKKrhGmtbsZJs9AxqFRRcGMhkQQmuPeVfQznXifL2vvSXmEk5CvXAY1Ro0ZCvIAq)tjNRYZA8bvs6QcTNj4c3Y1DRUa5NKbPYwoVz0yqCtB1bPhfEUQWAZu0e1)24CQ8bxfOM8nnTENKrvi6UIT(qz9IL6zrtThSf1DnM58GIJTYojW2jd2E4uNMcRYNBEO1W7QF0ObD1YdYZ66ovdEXQzwBEE3P1AqPTpwRG0SYmnBx4sLs2XMEsfVyfwUAO4Ct1AbNRDY(Wy2d7bUO8NCXZcpOthGwO7CQtLw)PQ8Sq9WP1n)TPCJCV)PR643UYRdogg)cwEwMg3L330mTdalosXE1X7ApNDQgC6RvsDoS57AN2KZE3gOd292QaoAGJbUb21uUi9ymq45KHkFvn2cXtKx1Ze33k3IxCJTIkNAy8(BkJslV2HZiGlFtyNv826TG5P9hsUmcBvD8pSGbVv)35H6XE)1]]
+    20261209000,
+    [[Hekili:DR1wVTnUs4Fl9LCSXjW36LTnBCaA6f0w0BiUa9njtlrBPJLffePI3SiW)23ziPLOKiLL3ZUpS7dTWMAMV5choC(KJ3uVF4TiKiOEFD2KzVy6SjVAYKjElepKr9wKrc2s2aFiLSd()VNZe0arml9WYb7z75X74Jcy7gIs(qcJeIOTQior8XuVvwbMNrd8w8ZxF3DF8B3DvwjIElIIddPk1O8GoS2vhwkIOhwQxB8Awo9EA(HLH01KIeXHLV(7F(Wsy5dlRbsr8y088X7j55XS8XvMFmjlHpwdWi4lJ(FCw6WlbtLts5jqGecFMHMoMFyjjmKL(FGpSL(aF0HLVLiixzXLg8Lp(daKiHiJF14XBIfrfRWOyCdrhcycEo5zRw90N9YzHRx)ka23WyjHS9PC02B2KarnKMOCWu3rfKKyc68GbElLiIoS8NX8OlXNfSnHY5PW)aFGKWbhFfnkofcIybSgUZEyjNkeXPBanyRxds8qzoeJ8f7P0m4XWNe5XBPyyJait(5KGyaxa9Btymy13xK)aO0T0ConFRc13vKt3sWpKuKsX01NJ3ejgcr2NjCbcmGiAQOyAcaYpjjj4xfSukKy2jFeriWu5BkaKHf(aLKiI4OiAhcxr6NFNP2P3tIf6cGe2EiNjvbS6pIOqmYJWfzPjWN3hfJz1pq3gNeFyzabupNsauFGvKFuviRbRdBBRiIFfvIMIjsP8Pmb4vfCQmZStLgJahdllO7y5GZ97Q0yeRa0bRFK57I0e5geyjq3I8u0PoS8lK4ubbnOf1XGGHLD0mLhmq5mqXQoB8JOI0qzclHKPZcRyCoLJvZX4((Tm0SVlnGvKkZTFtMlqJlIyyKqwbPdrSuheGm0XvHNgDzvWBkG9byTPhRphHfFYQmUmNeQqfRWbdii5BOy2AL0bqGHS3iO9roBnSp4TGipnYhLLtvz75RWYRCOl0LaC(qEZFtq48Ph(ulr)VZhd)ViH6ZXm1LXRN)KvfRxpYC1rfzDRkurg0WwTrskea1fdEIcRrW5gAkp((YhUnfo3(OsTwpSiBODViV6uTDbAcLlp1IjlbCEaCmZx9f)KyU4sS)(8GqeiTwWj(0TuOvXrLaBNaNzLWf22Q6JyYOgYkdKorLcG5FCGovXLh293doHwEPWMld5NHxOHmlqC9CDNkUbK(QNp00dnWOTtzfpdn0aEXtgC0tn8FdhTwun8rRoFnNQSBwlxcsuom1JUswdF8m9VZmT7iVxge2t7YE0(bYw0)tokndeBrAu1LpN4mGv8nuxJEtWbX8ZKxJ9Nf)keSyISID7OYZgQEXJcG0iE7s7drRiWSeDkyUEmdF(E06MpkeNhXFpmoI5Qo77CCAclErclyB7uXa8gHrjSBM)Sjpoq1YdNJkDd1VGtwLuV7S(r6IUa9uvLlNt3b33YVE(0rpFyJdV6HGGsn5mqTDfuwOHjnLUdUV8MPMAlu3f7haxfBr2zNo5q)nAqHGwpTl96lxZck4ZNAjPbZRUZC57JdeS8h8ZlGTulQjVJfgSnhMjZyzy4d42iDKFgHvNPGbpjKk3U0pynm3iUxvFvP4v7lVO(EIseso4GiKAvnxg6xbt4E9ZRxtwnnv1icLND2Ph7YVTChDU2pXWfRLqBmhs7XqQk5MuFVfUC1mlHlOkLhavD4yL(ahgA48jqpVgRuvVBuh0SM38rAN4gDDFNj5bDKLFCW)xw(cBqBKGg2OfColoqxv244OQ2EM0FRxuoF6fLTmmAxAaLp(8AwkiHsUV)M4gBMqHrBSDmwlcRgKRF1Ko3pSvq4At4ItVjymqQ1bbNJ(zSGUJ7AqCRQjdvOibDuU)kKALiQde03eOg73hBoCAHrBur7SpItvet7LOi1vo0rgiU6sbDt65AVa2MCnC(GYcdn)FFTUWDOKSlo(LSic3OE5ObmUZfP2Bhqtj6bG6pHyvt4dFYBbWAJdI34v4GxoXLV3i17ka(4xLVhjAkEXBO3Th5X5TO5LAkT9vVpjRfmEcWCnqZinIMQe9QzabWYHIZ8yI3IEqf5ChxSVCrqN)Posfgy62B)BIJIDskO3(mxE7X59D7RDmwFhZ1FUd2FUBv9L)cg8p35wLbnG)TKaSrTbtcVONh2m4U4mL0tspOz)LZWSvuAoFl3IoeA8x6yJxrpY0i1z)G6(QUpFJ0M6gGPtCGqd(uszD1yTIGLuSMDm7B)x99CsmA24Y1oIjZmZiTgNSZMu2jzLj9XMTRC6JnOTz6NOmMtTjb2vRat(iDaYmjinpk1RDb9TUsaAEOOQYqMs8wiN(eJuuAxvXgZ4jLZvfRjTW6qpZvjQbtrPCUkpRrDukPRk0EMGvULR7wDbYFsYMsB58MrJbXnTvh8JK45QcRnPstu)lJEQ0hCvGAsn106DYBvIO7k26dL1lcTNfJ2EqSu31yMZdko2k7KRBNKD7HtDA2UsFU5HwdVR(rJ(YST8e(SUUS1qn5WSnBe40noj73(yFL8sd3SZIlvkjsB6BvuOLy5Q3JZ9FR1MU207d5ApSD5IYFihpluMoDaAHz0PoaB9haZZclfNw38x8YnY9(heRJFrmVoOJy87I5zzWDxEFtZ0oaS4iQ9QJxlFo7unO)xRK6Ci(31oTj9(UnqhViaBvahnWXa3a7AkRspgZoEozOY3QJTq8e5v94Z9TYv9oESvu5udJx1tzuA5nuCgbC5ln7SI3wVWmpT)qkeryRQJ)5km496)6rKp27po]]
 )
 spec:RegisterPack(
     "Fury (wowsims.com)",
-    20261204000,
-    [[Hekili:TZXApUTnYFl7xCSrc8RD3Cn5IwGM2ROPOxUI4a0VzzAj6v6SSKaj16Uab(3(nK6fjfPSKxVgT7veKaTKdNxC4mCgoBwoB5xxUWhXWl)88PZF7S5tVz60PlxWEmfVCrkYBl6E4Jy0o4F)PmYJhwnCFYEA4o6yVKDJ4W8yucYNJN1zHrSpfVCTrustXElx87F)x(YN(pF59BaCTCrqOVpoFbyQNrk8(dRyb4dRkgBYMec(bm5WkF8guwe7WQV)3(1dRGHpSQy5zHt4eJozpIqctit8tPtqPrWIbagdFn()stIh9ga1eumncywF47eoPcPhwH89tIFf8Xw8J0Xhw9Jig69gyHH)7p9vajbmwk99tMCFiliBnNRNOb6iaNaNIUz96RV57M7VzZ7a0(djjr(j7JPCAF)9rGuckemfi1pIrSGdR(9qAaqGVG92gHP0y4VavrruGvxJdcJb2oKbJX3PoSIIzSW47HvKSzdaXJvAjUSUypgNctdFXiHBXCbLJaH6LG8cb8cy)Jrjj(56syrFetOyY2CS(VYi4Ti(hrzXyUc6xdVpGnAmhLjXyqA3XjuaIX46NFidwmmWpJrrSakhKcAYhrWk)wclmjg0TOqwXUyuYEqriwcG4VgGbXGgWhmjoc(EFqixv9Z4THrHhw5HGLtWiaRpMKrkxkOyGXH9I1i2)KViCmxxjGpoHbCvgfle(D5AQaGXgZ11cLkvmVpNMhwX3cbiyiY9y(kxNW3h48kGPXWzasYgGNwUa5XLg64ucoNYoRZ1FyIlboj9MWnomueoMnoChSQhW(UQqmghJwhbe(xAGRx7mznFVrGiG5CHnz3798DMzbyyxic7cQUmgNWxToBZMXYJool18sjfgCU09WUe1mqEOOi38jCJcPS3W9s4aq4MMbZSdKUQf6qRSpaoPyZDBmy8pO4hs9yFWPWaMoUcC3IDZseb0LMBE56jSU6g6KxIbuguBGQQz7g6LwUfKdG5Mkm1pv8xJbdKinB3oCuU1f3gDShIYxQQAlehbMBiWLsRaAEF1Z3f8AeVfZOhhyAwSpOUrKDjeoXgwVtinZvoVkguzVAaF9pGDXX4DHyQZSr9JcUe8gcoxSmtjNxTdfgZG)EsedK9s)JsW6Z9r7UpSGWB4UcbwHtj6hCeh2QbzSFgbXx53uG7UHEfbbmb7RhAdltMpAKcJtKcrOQhkcf5kdXaJCRmehNFncDbhBCobpRW00IisU08asnpBOUzD3m5vdXbirG)j)JbO5nvW9ejnzpyIShJEGhGdqtLwRXSk8DkgrQ5BH((Q8PR8VYqXE48d1FtXXB(ezPkAc8FG9Yycmv8PBAaIInkVkYweWE6oT2K4LrDMl4lDfZaruMOK7CMFRcl8qOhlH8OljdmOZXGIwue7bUFeHYu9Ursc9k1e25JH6N7gCLIKwZx3mD03go8QHLk0A6wOolMOsFKpSyrwxtLzR8uLg1ogwgibJguHqnAvJU6j0rw9mCunAuLa(2PQNcummmQbNzyNeuGMoJh7lmyX6A3kjHdsHqCLpU40kmeyqwVfmBQKSBYIUwDQmzL)KPvi7d89ZAKvDUQardZxP4UpUBXPSk9xnKEju2GkkwpEj1ecr9bw(DbFSCsDVKG3IgwLMLXbWnzEy8m1PaJSwuld(R8EeyHEPzFzY362up4cnkQqqLtDvx724bpHXr)9Pp4QHdThdzGrlvzM8w7NumEaaw)iWMSh6NEVlz(Eg6zgyp5KCvP6Tiu9glOw5TeQmkEhegq9wkZ)2qlYsXWL(ukqXRbUVYDsjiCNjJSTs9rZvWd2fgpKZc8uel5M3acO8pp6UPJL290nVuSA0Ndu5JSyCwM14lXaIDltyJXklZP9LOAPzA6vUS18HPNMv7zzzvOhuC8xEvqg4iVTF4wLu)RtS3XlGN)OHt693NPfsaYhKYgM4bxkOn60ZdA1uRoRohHkXLxDqduYuQs1l44jkza2I0KmmJAIDs8yTxbEQkDKlRwqh4YMWwYLnNPnUeNxKWUXH5aFCUtdUcotB0w5kEflPq6Fa(nznDcPllJYoibMGUuomnNw6Y9sCoI0uFfaP00lIa2m)D(fcuLQz3QPrUB27UvlyTZ1YP5OwngD)wDY)JPk(0SqtVaJhys7ymIWyPA05WRznWwBDtrSapeb(rBfnwAzIRXbkE(nBOUR53)Hf80pVmFQ25IRNnDKzgVRCWf3e)ADHamXVvwiACDFNUMz)LpLbZOTuuboS87ZzkM9KrRWXFokFqZ9gWuTAm19t7QStQQc)T9r72hClK)mRJohY4Pyh(0ujwL8d)YYfWquGB0EJFE11P8wbqoyf8ZFw0Nbfj0T8JLpuQgCl8iHWf(dr82bW6ncwYG)SqkIHj8l5RLpzf9meveW2NN3XL3mYKmtFcrfnfwKZqxFEyOtpi5tjkPPWK57AfDJqRweLV8RSGC8Niv)bJnTRwrc5xdUNKXWdj3N9lPxkUFeU5tmZj7n9GSHvpGC)PCO(JpZj(TwuV5pgTmruFRz(AFR1TMQhPUDe8pSGa936l3NKBEdmj70aWX3PHdthC627v3r6R4TdyG31tgO1NX(e4HY0O48YSPNOgTiPuboSDOU(fSveYU(K5NX3mxWM2Cmi7TRp(r7(JPFUFnDH40vNp6p3USiQAoD3mbI1DVuIOQuupkg09rudU97M0rtVMRJtqRowuFYE1W2fHbnDdwl1SuqlB(GkE9azAO8UfIfR78PPULdvlEi013kpS)YfI7bYJbA1CiV1bebkTD2xUNaQqPyNDUTJ6s1craN(znjjOFTeq79eG1I70A1Do3L35KQVJCFb0L9nLoUqOJ1Day1k5m8IUpLxKUN5d2sE)xGe)LS3TF9BzXqSvO7Yu3CVxvf4s3SbxY92NL2nOh9BGCuFEGSQZD8Dr7HT6dh2wRi0k51dIz18t79Tun3oHWApJTVqB9VWtUbgowhmi0Q2cxR1sdcy1JoBp)7I(xqv1FAD7qJ2DOJ97WtOHhE(74H2A5bHQw)konnUBQFFzErGo2peI6ny7gBY9nW)pOZu8J1OzjeQQ(w7XNHUOiV6xv)Yt0w9VSB23nZdtf(64EVmucRJzrz8xNetfLQf)S2kHuRj(P0Li5AwJf14ek78l1tjh7jKRSpLuS9OQ65nd05iN6UA5w1zqMjAFdfTS8nfklMvpe(6M45O12YuxdDgBBO(OaRBQNJZ1g6IOZyBezY3J1NVr0WphLJ17QOZqBfzYXMvUuQ5CuTppH6iAUlJo3TzKjNX9w8U8V2eVTJm13r5NNBwHqdhRLD(F5t9P7VH85m57(YQvi5VIvK5cwqM)2a6OgqpNTQXzrnDwKYA7XQ5vlFElvS9PPCSQcoglj8yIYyb8Bex(7w)WFQ4))cetV8)n]]
+    20261209000,
+    [[Hekili:TZXAVTnoYFl5lU2OfYpsYEB6ffGT7EfBxSxVf1fy)MLPLOJ0zzjbrQ4naf(3(nK6fjfPE44eSBUffTqHC48IdNHZWjD18vFD1spefV6ZlMT47MVy2nZMnB1s6Jj4vltqU7q3dFeH2d)7hZsF846XhIpqc2tSCJ3pHbZJHXipgE2Kfes)u0QnArjjb7UA5V)dF5lF6)8L3VfW1QL(bEE48fGjUAPW7pUM6JpUUySPBJtXpGtpU2dVfLfspU(h(TF94Ay4JRlwEwWugXitpGstdItN6LqMIscHfdaybFz9FjXrtEhG6uuejeywp47ygPcihxJ88IJEd8Xo8JeRJR)jef9EnSW4)9N(kGeFknH8(PtVpG6NTHX1tvaDcGtGtrxTzZLx99l82U9gaT)yCCOx8HicJ23FFiiLGcbtas9tye1)46FpG4de4ly3DHycjc(lqvuiby1ny)GiGTdOWySDQJRjykni6EyfXB3cq8yLwIjRlpGXjW0Wx00GDyMGYqax9MICda8cy)dHXXE56syrFaNsWP7YX6)klfVdX(imlcZuq)AW9(0jwmughHbPDpJq(ikLPF(XmyXWa)mgfs9jmqkOjBeoR8BX0G4iq3IcOf7IHXhafbFjaI)QpgedIpBW4Oq47d(bmv1pJ3fegCCTlcwEkgby9X4S0YLckgyCyVydI(pzlchX0vC4JIPaxLrWCHFFUMYhymlMUMRuj859y084A2wiabfLEpMTYnXS9bgVcyYcodKgVf4PvlrUmPHyLKIZPS9MC9ho1jfoj9UGT2uuioIAfShw1dyphziSWrOnHaH)Lg46T2t3W2B4icyohyt25Exp75gag2fcXoGQlJYi8fBY2U1sCuRSe9lnTWGZHCa2Li6bYffg6KpHtyaH(oMxcBacNKmyM9G0vTqBsL9bWjfBU7IaJ)rf)qIl9w7cdyIvf4of7MLicOlj38YXLBD1p0jUenO0V2avwZ2p0lSCdihaZjHBQFQ4VgdAirs2(94WCRlMnQLlIWwQSAlahcMBiWLsRaQFF11Zb8AeTdtjDdmjlYdu3O09XPmInUENqyMlSFteOYEZi26Fa7GJW7dWe75tggfCsXBtX5ILEkz)M9OGik83tIyGSx6FuawpMpANdbfeElZviWkmkrU1MFyRgelVSueBLFtcU7g7weeqhSVDSjSmDXKjsmEQqicz9qrOihrigPLBfHOB(vl0fCS2548SettkIi5qYdi18SH8M1DZfxnehine8p51fG63ub3tPjXhatKdy0dSaCaAQ0AnMvIVtWO0A(MRVViF6k)RuuKlo)q93KC8MprwIKMa)hy3mkhtfF6K4JiyTYRKSfcSNQtRTXUze7fC(svXmIhLjm(UAznhh8Wpsm1dbU040hDsZat8CCkPx5rJGBmLsOY(7sJdCl1nM5SXQNehDHKSRHtLqDod)TXJVyCPUVMHk08ftuP6YhMViJRPYcxCQs7FBnldeTjJQqOcTQrx9eQiREggQMmPsYBrWDkXlr(mLKzMwT)Cn2fGYxNhJipU5pwDNPsyzGuiNx4Hlo7ddbM31BFZNjOE0D(OwJlnzL3Pzvi7w7Rerw1P0cenoFL5kOD4eALkUgs3ycDuffRhVKACHO(4p7MLpwoPQpxW3tdlA9Y4i4ErpynxEkWoSf1YO)kVhbgXV0SVi5BDBAaCHcfLiO0PUQlXR9Gh34y4rigDX4XMJinsRLQitET5tkApaaRFcytoa9ZG3L0FRf18mmNQtUQu(ojYoS5uR8ohvgf3mBI8nzUDX3gBqwkgU0NsbkElW9vUtkbH5mzIPvQoAUcE0(GOXmwGLWzj38oqaf)5j3nZsy3t18sYQrDoqLpXGXzzoOVgJz2V8Q1gRSmd5xJQLMj9x5YwXhMAsBTNZMrHEuXXFXvb5ZJC3D71sfsOUmb2U(SSr1CsF4(mnqcq(GeaXPUWLcAJod8Gwn1QZr0MRsCy1AudL0L4v9c6oTlnWwK0LMzKttuGhR9kWs8PNCz1c6bx2e2sUS5mTXL48so2pomh4U5of4k4mLrBLRy1)Kajtc4xN10jK8Tik7HeOd6s5q3CkjFpiXPdPP(kacj9xebSz1ayxiqwQMFTIg5U53CTsWA7lNjY9s12r1VvV8)OR(rnlB1RW4b60oAJiyjuXpBwfWb2ANtcI67IsHF0ujOfwg)ACGINDZgIZg29FO(p9ZllMPCU4Y5ZMONX7lh8IBIFPQqaM4xlkenUUVDFZS)LpLb9OTuuboS87ZzkMdKrRWXFokFqZ9gWuTAm59tZQStQQc)T9r72hmlK)mRJohY4Pyh(0ujgL8J)YQLWqeGBu6yawT6jSglqmyf8ZFM31cfj0T6dLp7QcClDtdGl8hGynxGXBeSIc)zPqedD4xWxlBYk6PjQiGTpVONlVzKjrM(eIkQlSiJHU88WqNEqYNsusDHjZ31k6THwTikFhzrbP7hCv95N1TRwrcX3wEGKrZZspK9lH3DEyeU5dwZi7vdGSbvph9WPCG6tzZi(1guV5pTTirKF5A2A)oJBnvp5D7i4FyabQVCyUpjN82Hs0PbGJVxbh6o40Vx)UN0xYBhWa3mqgO1hf)e4HY0Oy8Y8zNOgTiPuoomDOU(9WLeY((a8NXxGNZMMCmi6TBi(r7)tZFUFBEU40xNpQpEVOikBoD3CoIvDVuIOQuu7edQ(iQb38Dt6PPxZ1XiOrhlYnaGCy7IWG6UbRHAwYPLjFqfVEGinKE3c(IvD(0u3YGQfpeQ67oAtGvl53mKfv0Obso88qNM8gi2HbvOKVxVW0HFHQJWHt90NGmDMAWG27WaJ1bQ1cbDURe0jvkOb2Lb9zpxcd89hv3jgT5odVp8t59Thy2LTufHxGYiiCwX8L5ffd(wHQdy1JkdQgdV0TUWl5E7ZsZlmGUxq8oeSWIvN7y7IMdcoeoSTgBOvYRgs0O5NYRLjBUDcbjFgBgI26gINC7q0v)qW1QMc(R0GeCyvJ1BoB(IUHqw1FA9orJMNONDpXtO9jE(7FI2AGcUQw9ctnnUBQFFDExHE2Df8Qxy62EIDHW)pOZK8J1O1l4QQHwjZNHEYiVwAv)ID0w10mB23pZdDLrRBVxAkiwxwuA)vDrxjUAXpRPcs1AAKs9CsUMvBjsoHIy)A9usxpiDL9PGIDa1OpV1IohzO3xl3Q(msprhAOOvLVqrzPXgGWx3sqDwPmD9G0zSjKgIcSUfH6MR10tsNXMssNVhJpgeV9H6KJv7rPZqtkPZXMrUuOvFKTppHQsQVNLo3nTKoNXdw8E5F7kwtmPRlMYpp3SEJAowl68)Lp1N()I0NZKVhkRwHK)kwrMxWcY83gqDAa9C24hNf10zrkRThRMxU07TuX2NMYXOkOlwI7XeLr9z3iU837)XFS4)Bf4tV6)n]]
 )
 spec:RegisterPack(
     "Arms (wowsims.com)",
-    20261204000,
-    [[Hekili:DV1EVTnos8pl5FCTr7j)ij7TjxuaA3El2EyVUlQlW(FsMwIosNLL0rsfFbOWF2VHuViPOKLCS3f7wGgOWhZJFCMHpMjoZD(QZsFed785fZw8DZxm7MzZM5SK9sk2zzkYBl6j4Jy0o4NVNSJEy149j7PH7OwEj7MWhZlrjiFoDwNfgX(uSZAJKKMI9Cw(BV)lF5t)YxUhb0YzzqOVpoFcyQNroC)HvSa8HvfTnDtcb)mMCyLpEdklIDy17)1F(WkOz4R8PNfoLZm609icjmHm1pLofLgb)agGf8L1)HMep5DaPjOyAeiS(W3jCwfcua57Ne)g4JT4xOwhw9redDVbry8)(tFfisaJLsVF60NczbzR5s9uTHobOjiPOBwV(6B((f(B2Chq2FijjYpzFmLZ7NEkc0saqWuGvFeJybhw9BH0aGbFb7TnctPXW)bUIIOGOUghegdIDidAJVsDyffZyHXpbZizZgyeVuHsCDD5Emof6g(Irc3I5kkNac4LG8cb6cu)drjjqR)yg5fysFatOyY2CQ(pZi4Ti(hrzXyoa9ZHpfWMyXjzsmg02DCgfGymo(8dzWKHg(jmkIfq5dPGN8weIYVMWctIbSffYkwfJs2daHykaH)AagudAaVXK4i479bHCO6NWBdJcpSYdbtNGravFjjJuovayG2H1I1i2)GpjCmhReJpoHbsvgflu(D5ivaiywCSwaQur)(CEEyfFjegbdrEcZN56e(6axwbkzb(aKKnGm5Se5X1gQvkbNZz7154hM4sapP3fUXMHIWXmRWDWSEg77QoclCmADeW4)vdA9w7PEOOi38oCJcPS3XDmTHr4MMb9qzOypS5PUMVSkKbqVCb7d3N88TN3YGHfWiSlG6zmUmF16SnBSKB1kl18ujf2QU09Wcm9K0JDaWunrBALPfijf2fBJb)Mrf)sQh7b7cBFQv1WDlmekjeWxAULPRNWWSFKtEkgizqTTTkY2pYln9wiomm3uHxYPs)AkyGfPz72HJYnm5M3wEikFQQWwiocSurq0OohO51vpFxiGt8wmJE8btZI9b4gIuNq4mBC9kHupxz)MyaYEZi(8Fg7IJX7cXu75tgghCj4neCUAzMt2VzhkmMb))KygO7LHwLgRpp8U7(WcgVHhffefoNOpylC2QhILFgbXN53ug3JJ9k2)W0yF742OY0ftMOi4uyXXJ5sX)3mme(ixURJkLhuXLiTh07G2imxqr3esOmWwmaKevtZX1WzXMHkKyuJEl4Jp)Ntgn(QCb0sxqYn2)wrej9oZsp(uRGTg9xTcmtIkYsTofu6RVZE84w7BKjlbLHvUko5B9Lks2jgPuHLIX(e2kW)UxhQudfDV8KLnTumAodgf9gEA1v5eHaf)LIZr5sZpgvZWYQXjEC(X92k2znxBHD)iPj7XKt0ptg0gDf()H9YyWoRbik(Ooh9XTswyB4tP0PKlXKrcsxPBU8JS9cqzZTxUYb6z53JeNpkk5r7BRfMQ5Pli1Dile3RiFAwX14(MeVmQTY6wJofGFxyIYzMQWrzA2Txv(QRMTK9IADhoimjcoLLVUUx3HambSVc6wCB53pyFZSrsWlGpJApQQSyxrEd262lKh5ZGPEc5fxsgStNbqf2FfooCHJKIxseANcaRmYc9TOl(yfhg5bJJfuXESDNIdibUdWFT89K2pQYCXhxe1lwYgqEyCKR2Yz(SU9EeGw(A8c19aQBpFjTnuP3(qJ6LOB2EQfM3h7RhTB1aBexg43GSAlh7QwOPyS)FB8S3oZ6ATDssXis9ojNJikTVaLtDJKy0vNNWmkIsbqZzRcMRCM5im6zD5u2wrtSMxBoEZSjQ3uIKe6vcKTtqT1)kYDhe8t)M5If(I7J)huC7MuP1q0AXYvfyZx(NlPL7gC3mthCR4w8cvs3e)b7QLJhUDMrZWY3py84oD0Qaa1oRCLA3TtdMFyr1XI1a5rgbzv6x3dN2LNyr5vpQv9tY8RdqO2u8ALvcwq(Lr9IqPCsuTJt51sDLhXOU4WvfHnLNG874WJiPD77UV8DxmRGxYZZcSv92(WTvm0s7LRSps4lZrVmqo(diz7fWFNctbbp9qSQSaamynat8WPSU4Za3UVMB1VEGTWf2Dd)vzBYjt3lQEch)wrggBXDIm0J6diijJ1rg5pxCpLYQj0dPS5ylLYM90LuIZFh7(jH5d(4sN24kKmTw7uQ4pQo1nItFtwtxG7olZYEOHMgDPEAQpT7opi19vQTD8(lx18Y(8ZuQQ1ZVvdXEC(D3(nnm86zYANYRgQhiTxHdn9YKnFq0)CUxQjaW4UPwspxSnpZlqeOTUPiwGhIa)AB5VqAAIt8ayl)0ku318dtXcU8UulMP56C98ztmRy9vcFLc453l4ADLe8cULRKolH1gkWmT0(YFkCkp7WsAp8RFwK55Idx78bNLs6oVZIuPbdPPfGdd4rpNEtugKesiSPDiYz5fWcWKjaxGV(8iWVs5TddIxJfHjtcqPzolnfsZ0YFP6lpEvfVZOEN1WE)Ug3lhMkstFNitzEnLHLJNaq90HAY5PIfY56CGSXqAshIzVuEqhgJBMavoBVzaSnSk9OdNZH6PwLZ8BBbEZt1QmtuZKkFUFxRlnvPGTBc83BHa6PNmpYSBEL9ihBgOX3Rrdj3WbMn2EYFfVEqaUBGcqNjP9eKHQivGSmF2jIOfh1vqJ2CQRZpRIs23ecFgZiSqm1dmWdKLSVqL6mLWxInPA5EZVMC)Egs(7Rm7VNR0)(7A(F57(GtRp3w1Hv0aXgbAl3SPCckMmID(KZQIi0mvjVlkrR1sDJWKvFdgJC6mAC27LO2DopXLbH623n20tsTmeOgH8rXQ0C9nTuD9nNF6JGRYi3qZf2PMmSELnmbTV0zI(yPIUvFkz5(OousRfI3zoFmNb)k9dIiFPPUWFZpG6Xe4ppx)ClTE)OgHCKTb1mT7kRlx00Lluj9JrvQcv8RdNs7fcsOFqOssiNyDvGCrBhxr5QpIr26nnIq7mUGB8Mxf91JSWlyA3hXOrA4)ZAigtjC)eY4(5jiroqwyLS4SeFyH((UYMldib)VQm83Hg(5f67u2U19akjGltnbiK32U1Owrc8QJeZ5LEW9wd2QAMjZzJuFyfsqxvsGqmB7USflyYcKYAOyYDCjwnzuTQcKmJAfxYRBbbB64QQNCTg0hrqjJZCj5A9a))HUdAtY07cxqOm995HRQSbzTOUMge0QTN7sRihuWbDFxTIDqq32U6HCfd48xH3WuXxVrDqiWc9OT1ADpR5HtZMVTGMYL4GSWC(REcHy06R21YRzFrkRI891R(ZSXPJ3sU2lu31PF)1jvDcJH(SyAf8Ha8gSNoR577EmxpJ)bmXjuBgq6XgyT)0S9tH51lItJuI01IuBgp9XeqINdixB5vmZz5eg9KJvLpJzMo0dUNR)sV96au(6kDX5ypfRPsR5mwBndbaRR8LJl1gk1MZyT2meF58QI5OsSEP3CgQ9gtbpAvkLQqfv7ZlWBiAUuCo31IJPqEdw9FLA)fih08AZXuX5OfpSytNHeuOTlaz((pc(bCeLXc4bTl)BuE8pw83bUOBN)p]]
+    20261209000,
+    [[Hekili:DV1EVTnos8pl5FCTr7j)in7TnxuaA3El2EyVUlQlW(FsMwIosNLL0jsfFbOWF2VHuViPiLLCu2f7wGgOWhZJFCMHpMjolD(QZAFef785vlw9DlxT4DlwSWzn9PuSZ6uK3E0dWhXOdWpFF2bYPntpMCKeEGy5LCygBmpfLG8z0zBEye9tXoB1sssk2Zz9V9(V8Lp9lF5weqlN1bH((4IjGjEA5WTN2qdWN2u228Djz4hXzN24J3HYJON28(F9NpTbAg(Qy65HZzmJm)ikllmjBUFkzoknc(bmal4lR)djjE2BasNHIjrGW6dFNWyviqbKVFs8RGp2JFIyDAZhru0TAeHP)7p9vGibuAk525ZFiKgKVLj1Zvg6mGMGKIE72Tx)2VFL)UDVdi7pKKe5NCmMW49dpebAjaiycWQpIr0GtB(TqsaWGVG92hHjKy4)axrrequ3IdcJbXoKcTXwPoTHGP0W4hGzKSBhmINQrjMUU(igNcDdFrZc3JzkkJaC4nd5fc0fO(hIssGw)X8SNGj9bCgbNTVGQ)Z8m8Ee7JO8ymdG(5WhcOZSyKmjgdA7bgJcqukdF(HCyYqd)egfrdiSHuYtwlCr5xtOHjXa2IcPLRIrjhbGGpfGWFnadQbjG1ysCe89XGqgu9t49HrHN24HGPNHravFkjpRAQaWaTdRfBr0)bBs4ygwXhFCcfKQCcMR8hkqQaqWSyynhuj8(9z880g2simckk7bmBMBtyRdmzfOKf4dKLSdKjN1ipM2qSsZWfC2EBb(HZCZapP3eUZMIIWXuRWdWSEe77kpclCmABeW4)vlA9A75EOOi3IoCJcj03WCmTHr4MMd9qOOypS(PULTSYLbqVCb7d3h88TxAyWWcye2fq9CktMVAB(UDwITALNQFQzL2QUKJWcm5I0JdaWuprBsTPfijL2f7Jb)MjL)sQh9o7sBFIv9WDlneQieWxsHLPRh3WSFKtCkAizqJTTmY2pYlmDdehgMBk3l5sPFdf0WI08dhWrfgMmZBlpeHnvzylehbwQiiAuNdu)6QNVleWjEpMso)Gj5X(aCdrQtYymBAZkHqpxz)QyaYE1e28Fe7IJXhcXe7LZgghCZW7YWfQLEoz)QdOWyk8)lIzGUxfAvyS(SW7Uhdlz8owuuquyCICNn3zRziw(5zi2m)M04UFQx5(h6g7RNAIkZxnBMKGtGfhpQlb)FZXq4Jc5UjQurqf3mH9GEd0wg1fu0DHzekylgasISP50g4SCZqjsmPvVL8XN9ZztMEvHaAPkifg7FRmIKAN5PNFQ1WwR(RxbwiqfrPwLcs913zpDQX(MOZsqAyvRIZ(wFPIGDIwkvAPOTpUTc8VBvHk5qr3kozrtljJMrWOO3WJrxLlecK8xkphLlP4yuTdllhN4(LN3BRCN1cTf29lln5io7c9ZebTjxH)FyVCkSZAaIGpRZrFCRef2w(usDk4smBcN016Ml7iBpbuwF7vRCGEw99e(5JIsU3(MgHPEEQcsthIcXTsYNIvCdUVlXlNylTU1Qto43fMiDMPACuKMD7vvS6QylzVQr3HdcNfbNYYxv3B6GdMa2xdDRUP677SF7IjcWlGptmhvvuSRjVgBD7vIJ8rWupj7j3SCyNonGkS)kCC4shjjVKi0bjawAKL6BzxSXYpmYDAhlOI9y7ojhWm4oa)1Y3ty)OAZfFCzuVybBaXHXqUglNLl627HdAfRXRK3dOP9ILutOsV9HM0lrxV9KbM3h7R7TnAGnHjdSBqwVLJDDlKum2)VnDXRxyDTYojPyuwZojJrefZlqfuxljMC14eMrsukbAgBLWCPZmhHrpQkNI2kkI1YgZXApVcAWV88m57oLLe6vbTMzHIfrBgirioFMCL6L452iLxD)pOq8TPIXO5kH9Lfy9VtatsR244Dl0DgVYl8ZvjvVH7SRx5U7MfATyREQHPt70NSgaK7S2RZShQcmF3Q6tqRaYt0cYY0VPhgTRoCJ0dK0O6lUe7YoaHgB0RLwjObf3B1lcLYirTfC1nyDfhXKU4WvLryfNG4t(WcEPCr9UVNExmRKxIZZcSv92F3n1m0s5rUSptKo9b60qo2Bnz7fWEsdDXlV8OXYSaamynaN5HtPDXNbEYGgU18qd2Cxy3DShWTnN0DfQMjC(lqPzSLxFstpYV1GGm2ezK9YY9ukRNqpKY2JTskB3txsjU4jV7Newm4ZlDkJRuYuATtPI9(7e3ig91zn9cCnBrw2dnu3OR0tD9PCn7bPUptTTJNQ5Q2Vla74NYA9YBuqS7x(UB(McgE9crTt6bgvdK2RWH6EeZ2VD6Fo3lvhaOD3ulHxw2MLKgic0E3uenWdLb)QPuDimn(jEaSLDAfI7w2HPObV8UuRwO46C9YfZ0Ry9vcFMc447fCTQscEb3WusN1WAdbyMsgIzVAoHLizbTh(1pZtsD5HRD(GZAbDN1zzw3GH02cWHc8ONtVnkdsswiSPDiYz9lGfGotaMaF94iWpt5TddINJfHotcqPPoR1fst3YFL6loEzfVZOEJAyVFxJ7vatLz0VtKPkfOIWY5ZvOAMt158uZcX0Ioq2OjJQdXSxiLPdJXTZ1kJTVDaSnSotQdNZHQzHLX8BmaVfzLvKjYjDLn3VZ4stD2A7Ma)DdeqntMfrMDlkciXyZan(EfAi4goWe32t(l51dcW7gOa0z(CVazOosfillxCHiA5rD50WKtDtQCLuY(M74rm5XCXunWalqwYXsvQZSh)sSjLH7n)Cst8iKN4NzIIhRmf)7AQIz7(GtBo3w9HvuaXwbAR2SPAcsMm8D(etadp0mrkfnsrRvYYd3KvDdgTCAeno79sKzNZlCzGRU9DJn18zlcbYriVNVkTuDtlzxF9PY(m4QiYn00MDP5nRxjoJt7x6KwFUSwB0NsuUpRdLWAb)DMlgZi4xPEqeXln1f(R)bupNa)5LQNBX49JAfYr0guX0URSU8IMzDUkPEmQkvOMFD4uAVItc1dcvrcXCWldKRmDCfPR(WhPXBAeHoODbx7nVk7RhjSNZ0UpIrRm2)N1qm6Yn)fKC(XjirbqwALSAuIpSsDFxrZLbulapRIbOdn8ZRu3P0S19aQEGxMYhGlVMU1Os9e8SJeZ4LAWDJbBLnZe5SwQpSAoORIoGlMMUlB5cMOajTgYNChxIvrgpxbiiyyzePkgpNXDC51XVSe6JSjruMiET6Ee)HUzBBY07ACGRm99LKRlccrTOP8h40Y0lJPupes4GQBUsDrWPRPBPiwCbo)v45oLcl0QKj4yHAG5gTUNLhXLzZBk(Qy1qikmJFHwWfdJpWNHh((fPcmkocq9F8ooD8SZnEHQUo97V5P6dJm0xqtP2q4G3G90PTFk4Z56P9plkgHmzaPgBGA(vC7NcZkTeNwzpPRfjtgp9XeqGNdiTCffxZOCyKEYX6kTrpth6z8l0FHNPDakFtrX4CUxTvxv4mILHZqaWMIK58sTMQYzellNH4lxuanNvIvRsNrOmD0f8WOukumlY2NVap3O(Q2zSlBhDH8gS6)m1(xG0vZkJhD1XJs8WYnDgsqbt3vs)vL48d4ikNgWcAx9x(80FS8VUCE3o))d]]
 )
 spec:RegisterPack(
     "Fury 2H (wowsims.com)",
-    20261204000,
-    [[Hekili:TZXApUTnYFl7xCSrwi)yZ20KlAbAAVGKIE5kIdq)MLPLOxPZYscIuRVfiW)27qQxKuK6HxV7LUxrrkK5J5fhodNhjRMV6RRw6HO4vFEXSf)W8fZE1SzZwTKEFcE1YeK7o0TWhrO9W))dzP3FC9IpEC94dXhib7jwUX7NWw39HXipgS2Kfes)u0QnAbljb7UA5F8tF5lF6F)L3UfG3QL(bEE48nGjUgXYBpUM6JpUUySPBJtX3HtpU2dVfLfspU(N(9F74Ay4JRfarwWugsjtpGstdItN6LqMIscbaalYzHVf8dR)djoAYLagsrrKqGU9GVJzymGCCnYZlo6fWh7W3tSoU(xqu0B1qjJ)xF6Raq8P0eYBNo92aQF2ggXpvzPtaycem6vB2C1R(XfEB3(gaS)CCCOx8Hicd33EBiWSGSbtau9lye1)46)iG4di4ly3DHycjc(dGvuibi1ny)GiGSdOWySdUJRjykni6wyhXB3cR4(kHfJxxEaJtGPHVOPb7WmgLbaUuof5gaWfG(7dJJ9YfPWMEpoLGt3Ld1)zwkEhI9ryweMjG(TGB9PtSyGmocdC7EgI8rukt(8ZzWMHb(igfs9jSLuGt2iCs53JPbXrGSffqlomdJpacc(waa)vFmWgeF2GXrHW3h8dyIQpI3fegCCTlc2Ekgbq9(4S0YTccgyC4SydI(pyBchXKv81hftbQkJG5m)(CjLpqywmznxOs4Z7XW5X1SJqyfuu6Ty2o3eZohy0kajl46qA8wGMwTe5Y4gIvskohZ2BYLF4uNu4I1LbBTPOqCe1kypSR7WEoYRWchH2eci(xBaRxApDd7SHdiG4CGdzNBD9SNByXWPqi2beDzugIVyt22TwIJALLOFRPfkCoKdWPer)ICrHHo5t4egqOxYmAydRWjjdMzpWDvB0MuPFausXH7Uiq5FuXpsCPVZUqbMyvTCNItZsab4LKRE54Y1U6h4e3Igq6xRGklz7h4f2UbGdlZjHRQFQWVgcAqrs2(94WCTlMoQLlIW2QSylahcQBiWKsRlu)5QRNdy1iAhMs6EXKSipqCJs3hNYq246tcHzUW(frGi7fJy7)oSdocVpatSNpzyyWjfVnfNZw6XK9l2JcIOWFojKb8EP9rH16XSr7CiOaXBzMcbsHHjY7S5x2QxILxwkITZVjTUBg7w4eq3AF5ytqz6IjtKi8ubxeYYHcxroIRyKwQvCfDtVAxDbfRDoonlr0KcpsoKChsnVBiFyDZCXDd(bsdb7tEDTq9hQG5P0K4dGkYbm6oMdoamvsTgZkr3jyuAnDZL3xKpDL9vkkYfNFP(BsgEZNilrssG)Vy3mkhsfF6K4JiyT8ReVfcKNQrRTXUze7fC6svWmI7Ljm(g7RMjrc3f4sJHxiLMbk05qqskY99aVpkLqLTULgh4wkjmthJvV3n6cjoTMUE9SjFB84lgxkqRXBH4SyIk5r(W8nzCpvQTItvQuBRzBahmzufavWvn4QNqfy1ZWa1KjvmiWFscEjfdTsW55sqnxPJ846NyvHzfHZwsbnFHhU4YjmeO)vlXNptGv1Paxl9KMSY8XSkG9oMAvnWQUgvaOX57K)uhND4eAL4QELUXe6OkmwpEj24mr99t2t)UVCsvJIGXHgkH65XrWdxUZAU8uGovlILr)f6ib0)EKPwrS16HWaOcfmkHqPRqvVHw7Ti(r)Wnqp6cbrwdhcJ0QhksKxB(EGw1By)tanUbiFg8PK(hnO(mFZrAKlkLFsGSPvo2kD5xPu8gWMU8tow8TXg4LIHlTyuaIxcuFLXIYLWmvmX0ovhnxapAFq0ygjWI3RKAUeyqXFp5MzwcNEQQxsAnQZbI8jguoldb85O3T(fwRwhFLbO(CuS0mM7kl0k2WuJzQ9qMmY0JkU(lUliCAK7U3DTuC81rPB76ZcguZn9HBZ0aka(dI)cN6cU8Bdpd8Iwn2QdrZMlsCyz7tdM0f3t9g6oQhnRTiMhnZihLManwBvGf3rpPYQn0dQS5AlPYMZ0gvIZZ4x)OW8f3n1PSUcktz0wPkw6hjqSCa81PnDcX(kcYEWb6wDjFOBoLyFhe70b3u)eaHyUl8a2myC2dcK5Q5xRirUz(BUwXzn)fK1uVuQvuTB1l7p6sFtZSg9m0FGoPJwpcwcjCZMLaAGS25KGO(UOu4NMYaSW24pJde8Sx2qC2WE)d1)HFFzXmL7fxnF2e9eEFPGNCv8Ruzcqf)ArMOXZ9ThEy6pvHmOhSLSkqHLFF(IO81ZgiHwbJVpsoqZZgqvTAm5ZtZIShyod(B9dD6hYzQ47pz05Ghpf9WhMiXiNF8xxTegIauJsT7zPkNWkXVOZk43FM3dbfb0T69Lv9uzDlDtdGh8hGyL534lcwrH)BPGhdDWxWwlBYk8PXRiaTpVONBVPNjrI(e8kQZTiJGU68qqNUtYhIxsDUjZp1kATGw1iklJRiJ0D9ovR(RUt1kuiwA3bIgnvfEiNxcL9DyiUz9IzO9vdaTbvvdE4yoqTsYmKFTbXBELLfrICHJz79hmE0uvX52bWRnaa1c3LBtYjV5KenAaW4hvGHUlo9R4Z9e)sw7ac4ndKaATM0NanuggfJwMp7eLOfbLYHHPl11LJwIj7B9VpJfaNtMMmmiATBi2r7FLXp3LgNZo914JATZfzrz1PBMZbSQ5LsavfIANqq1gr9Yn)2KEQ61CFmeA0WIC93LDBx4gu3lynKZsoUmzdQO6bI4qQUf8nRA8PPSLTQwSqOkVLQs)QL83bY8bAuDiVpa4oknD3xSa)vGKFYUW0vDHCHWxN6Dnboyy13V9c8Bm5oTMDNZD6DoP87iwK)(CUj1(eCzSQbarz8dS0GpK6npOW)AThaEcIZxq928RTfzdUKx1cPQ29GscqVZcW3)hLNJEhyanpGOlCMxPQlrSZiZ(Ggcf2wFf0k6v9izu5sPyvYktNGpQhXErOTMr4b3ncD1ocCPQjFVk9NaFTQUAnhmDrZiil6pTwxOrVl0ZMx4b09cp(TVqB9VaxuR(ELMk3nLVpp9Q3ZMBGN8atp)sSja()bzMKDSgD(axun0ej(i0se5PYQ6VwdTLmlZQ99t9qxwS626LM8r1LgL2)IEOldtTyN1u(GAnkoPw(ixYQndfNqoKFUElPR6bxPFkiyhqkYZ7SNZraY9vZTQnF0J0H6kAvzbckZm1ay(6oYPZevPRfGoJ9a0qeG1DOt3uTMwc6m2tq6S9ySwm8U3PtkwTfHod9iKodBgPsHoTrw)8eskO(wg6C3Zq6mgpy27PV0rSEisxteLFFUz6(0CTwBIpEYc9P)fe(8fRDBvuURsk)xW8T8)K0T83kqguGEm77IZIy6SWL16JvZlNl8ws)6dt4yue0fjXTyIYO(Sxex(369XFO4Fzb4tV6p)]]
+    20261209000,
+    [[Hekili:TZXApUTnYFl7xCSrcKFSzB7MB1c00Efjf9YvehG(nltlrVsNLLeePwFlqG)T3HuViPi1dVE3lDVIIuitoCEXHZWz4KSA(QVSAPhIIx9PfZw8DZxm76zZMTAj9He8QLji3DO7GpIq7H))VKL(WX1l(WX1JpeFGeSNy5gVFcdUhcJrEmCTjliK(XOvB0Iwsc2D1Y)4h)8N)4)(ZVBlGVvl9d88W5latCnsL3DCn1hFCDXyt3gNIVhNECThElklKEC9p(7)2X1WWhxlGISGPmIsMEaLMgeNo1lHmfLeciaaYzHVf8dR)djoAYBakKIIiHaF7bFhZOya54AKNxC0RGp2HFGyDC9pJOO3PHtg)V(4xaK4tPjK3nD6Dbu)SnmMFQcOtaCcmm6TB2C5B)HfEB3EnG2Fkoo0l(qeHr77Uleewq3GjaP(zmI6FC9Feq8bc8zS7UqmHeb)bOkkKaS6gSFqeW2buym2g3X1emLgeDhSI4TBbiEOszXK1LhW4eyA4lAAWomtqziGRLtrUbaEbS)(W4yVCvkSO3Jtj40D5y9FMLI3HyFeMfHzkOFl4oF6elgkJJWG0UNriFeLY0p)ugSyyGpGrHuFcdKcAYgHZk)Emnioc0TOaAXMzy8bqrWxcG4V4JbXG4Zgmoke((GFatv9b8UGWGJRDrWYtXiaRpeNLwUuqXaJd7fBq0)bBr4iMUIdFumf4QmcMl87Z1u(aJzX01CLkHpVhJMhxZ2cbiOO07WSvUjMTpW4vatwWXH04TapTAjYLjneRKuCoLT3KR)WPoPWbR3eS1MIcXruRG9WQUh75idHfocTjei8V2axV2E6g2EdhraZ5aBYo356zp3aWWUqi2buDzugHVyt22TwIJALLOFPPfgCoKdWUerpqUOWqN8jCcdi03WCAydq4KKbZShKUQfAtQSpaoPyZDxey8pQ4hjU0BSlmGjwvG7uSBwIiGUKCZlhxU1v)qN4s0Gs)AduznB)qVWYnGCamNeUP(PI)AmOHejz73JdZTUy2OwUicBPYQTaCiyUHaxkTcO(9vxphWRr0omL0nWKSipqDJs3hNYi246DcHzUW(vrGk7vJyR)ESdocVpatSNpzyuWjfVnfNlw6PK9R2JcIOWFojIbYEP)rby9y(ODoeuq4TmxHaRWOe5gB(HTAqS8YsrSv(vj4UDSBrqaDW(6XMWY0ftMiX4PcHiK1dfHICeHyKwUveIU5xTqxWXANJZZsmnPiIKdjpGuZZgYBw3oxC1qCG0qW)KxxaQFtfCpLMeFamroGr3ZcWbOPsR1ywj(obJsR5BU((I8PR8VsrrU48d1FvYXB(ezjsAc8)f7Mr5yQ4tNeFebRvELKTqG9uDATn2nJyVGZxQkMr8OmHX3wlR54Gh(rIPUpWLgd3zkndmXZXPKELhncUXukHk7VlnoWTu3yMZgREsC0fsYUgovc15m8xhp(IXL6(AgQqZxmrLQlFy(ImUMklCXPkT)T1Smq0MmQcHk0QgD1tOIS6zyOAYKkjVfb3PeVe5ZusMzA1(ZZ1(ACqe5XT2XQBevYgdKcX6cpCXrDyiWAUE3A(mbTHUJd1kyPjRCgnRcz3yFPiYQouwGOX5RmxFSdNqR0O1q6gtOJQOy94LuJle1N2zxK8HYjvDXcUAAyaRxghbxd6ER5YtbMDTOwg9xOTeWe9jMBfPwRBcdGluOOebLocvDJCTNI4B9d3D)OleuzncVmsRDOitEL5ZbAnVH1pbS4gG(zW7s6VcIAsdMZBjxvkFbdzVVCQvEbIkJIRNnr(Aj3S4RJnilfdx6XOafVg4(kNfLGWCvmX0kvhnxbpAFq0yglWYESKBEdiGI)EYTZSe29unVKSAuNdu5tmyCwMq5lXaG9ljzTb(kt39LOAPzg8vEOv8HPMbw7jGzuOhvC8xCvqY5i3D3CLuvbQZ5321NLAPMt6d3NPbsaYhKnho1fc53gDg4bTAQvNWNnxL4WQDOgkPllQ6f0DouAGTidknZiNZNapw7vGLftp5YQf0dUSjSLCzZzAJlX51pSFCyoWDZDkWvWzkJ2kxXkMjbYmeWVoRPtitAru2djqh0LYHU5uYKEqIthst9vaeYGVicyZu7zxiqwQMFLIg525xFLsWA(niR5EPc1O63Qx(F0vmOM1G6fy8aDAhTreSekFNnRC2aBTZjbr9DrPWpnvpzHLXVghO4z3SH4SHD)hQ)J)8YIzkNlUC(Sj6z8(Ybp7M4xQkeGj(vIcrJR7Bp800FUszqpAlfvGdl)(8Lr53pBGmAfo(2O4an3Bat1QXK3pnRYEK1m4VTp0zFixPIV90rNdz8uSdFCQeJs(XFD1syicWnkDcaRW7ewddigSc(9N4DKqrcDREF5BOQa3s30a4c)biwtdy8gbROW)TuiIHo8l4RLnzf90eveW2Nw0ZL3mYKitFcrf1fwKXqxEEyOtpi5JjkPUWK57AfnQqRweLpkSOG09RNQ(wY62vRiH4dfpqYO5nMhY(LWJipmc381NzK9TdGSbvVT8WPCG67sZi(vguV5VtTirKFgA2A)oJBnvVFD7i47nGa1Nbm3NKtERoj60aWXpOGdDhC63tz3t6l5TdyGRhid06lCFc8qzAumEz(StuJwKukhhMoux)42sczFFn9Z4ZPZzttoge92ne)O9)D2p3p0oxC6RZh1xIxueLnNUDohXQUxkruvkQDIbvFe1GB(Uj900R56ye0OJf5xZxoSDryqD3G1qnl50YKpOIxpqKgsVBbFXQoFAQBzq1Ihcv9DhV5)QL8BgYIkA0ajhEEOttEdeBxGkuY3Rxy6WVq1r4WPE6tqMotDlq7TlGX6a1AHGo3vc6Kkf0aBzG(SNlHb((JQ7eX9Nh5dn(yE96bLmzRDuWZqvdeoAy(U7IIbxZR6Vv9KXGkPqVRPW3(BLNJoryaTIG4fcyX4QoeX2JmhrBiCyBDPqRKxn(MrJlLN(s2y6eI49e2zdT1Adp6EBORMBGRvnfjxPBh4WQg42CQ5fT2GSQ)0AeIgDcrpBfIhrVq803meT1neCvT6TFAAC3u)(YmWFpBvcEPimD1nXwk4)h0zs(XA0hfCv1qll5tqdwKxySQ)kx0wPXmB23pZdD1eRBVxAQUvxwuA)lHIU6v1IFwtvxQ1CcLAGKCnR26DCcvK(L6PKUED5k7tbf7ak4EEFcDos3UVwUvnnKEIo0qrRkFUHY6CnaHVU)E6SSx6AOOZyhfnefyD)(0nxRPbJoJDyKoFpgFzhEVa1jhR2WrNHoosNJnJCPqF7iBFEcLyuFdiDU7ajDoJhS498)quSossxljLFEUzXd1CSwBHpE2s9P)pV85lx72EF6UEG6)cwVL)NuUL)2aYGb0tzxCCwutNfPS2ESAE56O3s5xFCkhJQGUyjUhtug1NDJ4Y)g5p(xk(x9a(0R(Zd]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

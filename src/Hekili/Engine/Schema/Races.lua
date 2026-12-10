@@ -245,17 +245,22 @@ local held = {} -- M.Spend's per-modifier `unless` answers, decided before any s
 --- Ability `key` was cast in the simulation with declared cost `base` (ns.spendResources, before any discount): when
 --- `base` is above 0, a stack of each charged modifier in scope whose buff is up (gone at the last), even when the
 --- discount brought the paid cost to 0; a modifier whose `unless` aura is up as the cast starts, or whose talent has
---- no rank, takes none.
-function M.Spend(base, key)
+--- no rank, takes none. With `at` (a strike paid at a later swing, State.lua RunHandler) the charge is taken at `at`
+--- instead: the buff ends there, so the strike reads the discount until then and a covered cast before it may take it.
+--- Returns true when a charge was taken now.
+--- shortcut: `at` ends the whole buff, exact for one charge of one stack (every charged modifier today), and a queue
+--- cancelled before its swing keeps the cut; upgrade to a timed stack removal when a multi-charge one is in scope.
+function M.Spend(base, key, at)
     local list = mods.costMods
     if #list == 0 or type(base) ~= "number" or base <= 0 then
-        return
+        return false
     end
     local state = Hekili.State
     local a = Hekili.Class.abilities[key]
     if not a then
-        return
+        return false
     end
+    local took = false
     for i = 1, #list do
         local u = list[i].unless
         held[i] = u ~= nil and state.buff[u].up or false
@@ -270,9 +275,16 @@ function M.Spend(base, key)
             and state.buff[m.aura].up
             and inScope(m, a)
         then
-            state.removeStack(m.aura)
+            if not at then
+                state.removeStack(m.aura)
+                took = true
+            elseif state.buff[m.aura].expires > at then
+                state.buff[m.aura].expires = at
+                state.changes = state.changes + 1
+            end
         end
     end
+    return took
 end
 
 --- Shadow check of the memoised cost (tests only; off in shipped code, where a memo hit costs this one boolean test and

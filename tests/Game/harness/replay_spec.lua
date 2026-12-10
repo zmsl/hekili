@@ -593,6 +593,59 @@ describe("the replay world", function()
         end
     )
 
+    -- a queued strike the rage no longer covers at its swing falls off (Fury's log, 132.86: its queue aura fades, a white
+    -- swing, no paid cast): IsCurrentSpell clears there, as wowsims's queue aura and the loop harness's fall-off do
+    it(
+        "unqueues a strike whose queue aura fades with no landing in its timestamp; a landing or re-queue keeps it",
+        function()
+            local function line(t, tag, cost)
+                local b = "{SpellID: 900060" .. (tag and ", Tag: 1}" or "}")
+                local c = "(Cost = " .. cost .. ".000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)"
+                return ("\n[%s] [Tester (#1)] Casting %s %s"):format(t, b, c)
+                    .. ("\n[%s] [Tester (#1)] Completed cast %s"):format(t, b)
+            end
+            local queued = "\n[%s] [Tester (#1)] Aura gained: {SpellID: 900060, Tag: 1}"
+            local faded = "\n[3.90] [Tester (#1)] Aura faded: {SpellID: 900060, Tag: 1}"
+            local log = text():gsub("(\n%[2%.00%][^\n]*)", "%1" .. line("2.00", true, 0) .. queued:format("2.05"), 1)
+            local function run(s)
+                local R = replay.new(s, H, O)
+                local W = R.world(setmetatable({ tag = "-u" }, { __index = WO }), 1)
+                local obs = observer.new(W, setmetatable({}, { __index = observer.DEFAULTS }))
+                at(W, R.pull + 4)
+                obs.step(R.pull + 4)
+                local got, current = {}, nil
+                for _, ev in ipairs(W.truth) do
+                    if ev.spell == 900060 then
+                        got[#got + 1] = { ev.kind, math.floor((ev.t - R.pull) * 100 + 0.5) }
+                    end
+                end
+                for i = 1, obs.s.n do
+                    if obs.s.ev[i] == "@current" and obs.s.a1[i] == 900060 then
+                        current = obs.s.a2[i]
+                    end
+                end
+                return got, current
+            end
+            -- the fade, then the white swing, nothing paid: unqueued at the fade
+            local fell = log:gsub("(\n%[3%.90%] [^\n]*Completed cast {OtherID: 3)", faded .. "%1", 1)
+            local got, current = run(fell)
+            assert.are.same({ { "queue", 200 }, { "unqueue", 390 } }, got)
+            assert.is_false(current)
+            -- a re-queue press later in the fade's timestamp keeps its queue
+            local requeue = line("3.90", true, 0) .. queued:format("3.95") -- after the 3.90 fade of 900020
+            local requeued = fell:gsub("(\n%[3%.90%][^\n]*Aura faded: {SpellID: 900020})", "%1" .. requeue, 1)
+            got, current = run(requeued)
+            assert.are.same({ { "queue", 200 }, { "unqueue", 390 }, { "queue", 390 } }, got)
+            assert.is_true(current)
+            -- the fade, its paid landing, a re-queue (Protection's log, 106.62): one unqueue (the landing's), still queued
+            local landed = log:gsub("(\n%[3%.90%][^\n]*Dodge)", "%1" .. faded .. line("3.90", false, 9), 1)
+                :gsub("(\n%[3%.90%][^\n]*Aura faded: {SpellID: 900020})", "%1" .. requeue, 1)
+            got, current = run(landed)
+            assert.are.same({ { "queue", 200 }, { "unqueue", 390 }, { "cast", 390 }, { "queue", 390 } }, got)
+            assert.is_true(current)
+        end
+    )
+
     it("replays a free cast followed only by another aura's fade in its timestamp as a queueing press", function()
         local b, c = "{SpellID: 900060}", "(Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)"
         local press = ("\n[3.90] [Tester (#1)] Casting %s %s\n[3.90] [Tester (#1)] Completed cast %s"):format(b, c, b)

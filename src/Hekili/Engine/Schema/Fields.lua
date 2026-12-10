@@ -530,6 +530,13 @@ row(
 )
 row("ability", "school", "enum", "any school", "the school of its direct damage", { enum = SCHOOLS })
 row("ability", "onNextSwing", "bool", false, "true: it replaces the next melee swing")
+row(
+    "ability",
+    "spendAtSwing",
+    "bool",
+    false,
+    "true: the simulation pays its cost at the swing it replaces (its swing entry's `strike`), not at the press"
+)
 row("ability", "rangedSwing", "bool", false, "true: the ranged auto-attack")
 row("ability", "startsAtLanding", "bool", false, "true: the belief starts its target auras when the projectile lands")
 row("ability", "missable", "bool|aura", nil, "a missed cast leaves this debuff (true: its own key) off the target")
@@ -638,6 +645,7 @@ row("regen", "width", "number|fn", nil, "a swing amount's half-width (a proc the
 row("regen", "critMay", "number|fn", nil, "a crit's possible extra beyond `crit` (a proc under 100%): the top only")
 row("regen", "taken", "fn", nil, "the gain from a hit on the player")
 row("regen", "forecastOnly", "bool", false, "true: the simulation's forecast only; the belief pays it another way")
+row("regen", "strike", "fn", nil, "the simulation's: a queued strike's cost and own gain at the hand's next swing")
 row("regen", "pausesDecay", "bool", false, "true: the out-of-combat loss pauses while its aura is up")
 row("regen", "mult", "number", nil, "the whole rate times this while the aura is up (0 stops it)", { min = 0 })
 row("regen", "spirit", "number|fn", nil, "the spirit regen times this while the aura is up")

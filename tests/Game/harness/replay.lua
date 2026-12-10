@@ -14,7 +14,8 @@
 -- the target's Hit, Parry, Dodge and Block of its swings on us (parry-haste spec §4, gap AH; a crit or crush is not), a
 -- plain "Hit for N" as a WOUND (amount N), a partial "Block for N" as the client's WOUND flagged BLOCK_REDUCED (amount N), a "Block for 0" as a full BLOCK, and
 -- an on-next-swing strike's Tag 1 cast as its queueing press (IsCurrentSpell; no cast event), its untagged cast as its
--- swing's landing (the cast, and no press for R.next's agreement).
+-- swing's landing (the cast, and no press for R.next's agreement), its queue aura's fade with no landing as its fall-off
+-- (no longer queued).
 -- Class-neutral: the content passes its forms, hidden auras, procs and totems; the casts map through the booted
 -- instance's own ability set (Hekili.Class, booted as the log's race). Credit: the log format is wowsims/forever's
 -- (MIT, https://github.com/wowsims/forever); no code copied.
@@ -554,6 +555,25 @@ function M.new(text, H, o)
             e.casting.landed = e.landed
         end
     end
+    -- a queue aura's fade (our aura on an on-next-swing strike's ID) with no landing of that strike in its timestamp
+    -- (a paid cast, or an R53 free landing): the rage no longer covered it at the swing and it fell off (`falloff`).
+    -- Assumption (no capture, ledger probe): the client clears IsCurrentSpell there, as wowsims's queue aura fades
+    -- and the loop harness unqueues (behaviours.lua)
+    for i, e in ipairs(p.ev) do
+        local key = e.kind == "aura" and e.unit == "player" and e.verb == "faded" and keyFor(e)
+        if key and class.abilities[key].onNextSwing then
+            local landed = false
+            for _, step in ipairs({ -1, 1 }) do
+                local j = i + step
+                while not landed and p.ev[j] and p.ev[j].t == e.t do
+                    local f = p.ev[j]
+                    landed = f.kind == "completed" and keyFor(f) == key and ((f.paid or 0) > 0 or f.landed)
+                    j = j + step
+                end
+            end
+            e.falloff = not landed and key or nil
+        end
+    end
     -- a free cast of an on-next-swing strike is read as its queueing press only if its queue aura (our aura gained on
     -- its ID) comes before its next cast: a free landing fails here instead of lowering the agreement
     for i, e in ipairs(p.ev) do
@@ -878,6 +898,9 @@ function M.new(text, H, o)
             -- the GCD likewise: else a GCD cast on a late line of its timestamp ends after the next cast's GCD rise (an
             -- earlier line of its own timestamp) and clears the client's GCD flag inside that GCD
             local gcdk = (e.gcd or 0) > 0 and e.gcd - (T - (R.pull + e.t)) or nil
+            if e.falloff then -- a strike fell off at its swing: no longer queued (the aura itself goes on below)
+                W.emit({ kind = "unqueue", src = us, spell = e.id, ids = rankIDs[e.falloff] })
+            end
             if key and not e.id then -- an item: its cooldown, and its use spell's success when the kit names one (L481)
                 if c > 0 then
                     us.cdUntil[key] = T + cdk

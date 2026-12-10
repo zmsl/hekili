@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Warrior: new advanced settings for the rage at which Heroic Strike and Cleave are queued (Heroic Strike Threshold, Cleave Threshold, and Fury's Heroic Strike Threshold (Cooldowns Away) for when Bloodthirst and Whirlwind are not ready soon), in every Warrior priority; each starts at the priority's own number, so nothing changes until you move it.
 
 ### Changed
 - Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it: Subtlety suggests Slice and Dice only if you have Improved Slice and Dice or have not yet learned Death Mark (so a levelling Subtlety Rogue keeps Slice and Dice and Berserking). Assassination and Combat keep Slice and Dice without the talent, so Adrenaline Rush, Blade Flurry and Berserking are still suggested while you level. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown and, with Death Mark, for Rupture; Vanish is followed by Garrote, no longer by Ambush, and with Ghostly Strike, Vanish is also suggested after a missed Ghostly Strike.
@@ -10,6 +11,8 @@
 - Timeline: focus abilities take the Now circle only in the last 2 seconds before they are due, by default; the Focus Horizon setting still changes it.
 
 ### Fixed
+- Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
+- Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
 
 ### Known issues

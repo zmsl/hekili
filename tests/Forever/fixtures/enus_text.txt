@@ -20300,8 +20300,8 @@ options.packs.arms.Arms (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 1310222 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 2457 - |cFFFFD100|cffffd100(!buff.battle_stance.up&!(active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready)))|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(!execute_phase&rage.lo>=90&!talent.improved_slam.enabled)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(!execute_phase&rage.lo>=settings.heroic_strike_rage&!talent.improved_slam.enabled)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 2458 - |cFFFFD100|cffffd100((active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready))&active_enemies>=2&!buff.berserker_stance.up&gcd.remains<=0)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 1329555 - |cFFFFD100|cffffd100(mainhand_remains<=1&rage.lo<50)|r|r
@@ -20554,7 +20554,13 @@ options.packs.arms.core.activate	desc	Recommend for Arms from now on. The choice
 options.packs.arms.core.activate	name	Activate Arms
 options.packs.arms.core.activeMarker	name	|cFFFFD100Active|r
 options.packs.arms.core.armsSection3	name	Rotation
+options.packs.arms.core.armsSection4	name	Rage
+options.packs.arms.core.armsSection6	name	Rotation
 options.packs.arms.core.armsSectionText3	name	Which abilities the priority recommends.
+options.packs.arms.core.armsSectionText4	name	The rage at which Spell 78 and Spell 845 are queued.
+options.packs.arms.core.armsSectionText6	name	Which abilities the priority recommends.
+options.packs.arms.core.cleave_rage	desc	With more than one enemy, Spell 845 is queued once your rage is at or above this.
+options.packs.arms.core.cleave_rage	name	Spell 845 Threshold
 options.packs.arms.core.disableSpacer	name	\032
 options.packs.arms.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.arms.core.enabled	name	Disable Arms
@@ -20562,6 +20568,8 @@ options.packs.arms.core.healing_potion_health	desc	Recommend Healing Potion in t
 options.packs.arms.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.arms.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.arms.core.healthstone_health	name	Healthstone Threshold
+options.packs.arms.core.heroic_strike_rage	desc	Spell 78 is queued once your rage is at or above this.
+options.packs.arms.core.heroic_strike_rage	name	Spell 78 Threshold
 options.packs.arms.core.maintain_thunder_clap	desc	Keep Spell 6343's slow on the target, recasting it only when it is missing (that includes the levels before Spell 12294). Off: the priority never shows Spell 6343.
 options.packs.arms.core.maintain_thunder_clap	name	Maintain Spell 6343
 options.packs.arms.core.openPackage	desc	Open and view this priority pack and its action lists.
@@ -25979,10 +25987,10 @@ options.packs.fury.Fury (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1310222 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1680
-options.packs.fury.Fury (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=25)|r|r
+options.packs.fury.Fury (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 402927
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 23881
-options.packs.fury.Fury (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=40)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>60))|r|r
+options.packs.fury.Fury (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=settings.heroic_strike_rage)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>settings.heroic_strike_rage_cooldowns))|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 2457 - |cFFFFD100|cffffd100(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=40)&(!action.overpower.known||(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 772 - |cFFFFD100|cffffd100((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=40)))&(active_enemies=1&(settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&rage.lo<=40)|r|r
 options.packs.fury.Fury (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 772 - |cFFFFD100|cffffd100(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)|r|r
@@ -26331,10 +26339,10 @@ options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0015	|cFFFFD10015
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1310222 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1680
-options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=30)|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 402927
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 23881
-options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=70)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>70))|r|r
+options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 78 - |cFFFFD100|cffffd100((active_enemies=1&!execute_phase&rage.lo>=settings.heroic_strike_rage)||((!(action.bloodthirst.known||action.whirlwind.known)||((!action.bloodthirst.known||cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known||cooldown.whirlwind.remains>=action.whirlwind.gcd)))&rage.lo>settings.heroic_strike_rage_cooldowns))|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 2457 - |cFFFFD100|cffffd100((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=30)&(!action.overpower.known||(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains))|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 772 - |cFFFFD100|cffffd100((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=30)))&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&rage.lo<=30)|r|r
 options.packs.fury.Fury 2H (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 772 - |cFFFFD100|cffffd100(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)|r|r
@@ -26588,15 +26596,25 @@ options.packs.fury.core	name	Specialization Settings
 options.packs.fury.core.activate	desc	Recommend for Fury from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.fury.core.activate	name	Activate Fury
 options.packs.fury.core.activeMarker	name	|cFFFFD100Active|r
+options.packs.fury.core.cleave_rage	desc	With more than one enemy, Spell 845 is queued once your rage is at or above this.
+options.packs.fury.core.cleave_rage	name	Spell 845 Threshold
 options.packs.fury.core.disableSpacer	name	\032
 options.packs.fury.core.enabled	desc	No recommendations while this specialization is active.
 options.packs.fury.core.enabled	name	Disable Fury
 options.packs.fury.core.furySection3	name	Rotation
+options.packs.fury.core.furySection5	name	Rage
+options.packs.fury.core.furySection8	name	Rotation
 options.packs.fury.core.furySectionText3	name	Which abilities the priority recommends.
+options.packs.fury.core.furySectionText5	name	The rage at which Spell 78 and Spell 845 are queued.
+options.packs.fury.core.furySectionText8	name	Which abilities the priority recommends.
 options.packs.fury.core.healing_potion_health	desc	Recommend Healing Potion in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.fury.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.fury.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.fury.core.healthstone_health	name	Healthstone Threshold
+options.packs.fury.core.heroic_strike_rage	desc	Spell 78 is queued once your rage is at or above this.
+options.packs.fury.core.heroic_strike_rage	name	Spell 78 Threshold
+options.packs.fury.core.heroic_strike_rage_cooldowns	desc	While neither Spell 23881 nor Spell 1680 is ready within one GCD, Spell 78 is queued once your rage is above this.
+options.packs.fury.core.heroic_strike_rage_cooldowns	name	Spell 78 Threshold (Cooldowns Away)
 options.packs.fury.core.openPackage	desc	Open and view this priority pack and its action lists.
 options.packs.fury.core.overpower_weaving	desc	Swaps to Spell 2457 for Spell 7384 when it becomes usable, then back to Spell 2458.
 options.packs.fury.core.overpower_weaving	name	Spell 7384 Weaving
@@ -27786,8 +27804,8 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0025	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 6673 - |cFFFFD100|cffffd100buff.battle_shout.remains<=10|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 772 - |cFFFFD100|cffffd100(!debuff.rend.up&(!(offhand_speed=0)||(offhand_speed=0&(!action.shield_slam.known||cooldown.shield_slam.remains>=1.5))))|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 7386 - |cFFFFD100|cffffd100(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(active_enemies=1&rage.lo>=20)|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=40)|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 78 - |cFFFFD100|cffffd100(active_enemies=1&rage.lo>=settings.heroic_strike_rage)|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 7386 - |cFFFFD100|cffffd100(!(offhand_speed=0)||(action.shield_slam.known&cooldown.shield_slam.remains>=1.5))|r|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
@@ -28117,6 +28135,8 @@ options.packs.protection.core	name	Specialization Settings
 options.packs.protection.core.activate	desc	Recommend for Protection from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
 options.packs.protection.core.activate	name	Activate Protection
 options.packs.protection.core.activeMarker	name	|cFFFFD100Active|r
+options.packs.protection.core.cleave_rage	desc	With more than one enemy, Spell 845 is queued once your rage is at or above this.
+options.packs.protection.core.cleave_rage	name	Spell 845 Threshold
 options.packs.protection.core.disableSpacer	name	\032
 options.packs.protection.core.divine_protection_health	desc	Recommend Spell 498 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.divine_protection_health	name	Spell 498 Threshold
@@ -28128,6 +28148,8 @@ options.packs.protection.core.healing_potion_health	desc	Recommend Healing Potio
 options.packs.protection.core.healing_potion_health	name	Healing Potion Threshold
 options.packs.protection.core.healthstone_health	desc	Recommend Healthstone in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.healthstone_health	name	Healthstone Threshold
+options.packs.protection.core.heroic_strike_rage	desc	Spell 78 is queued once your rage is at or above this.
+options.packs.protection.core.heroic_strike_rage	name	Spell 78 Threshold
 options.packs.protection.core.last_stand_health	desc	Recommend Spell 12975 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.last_stand_health	name	Spell 12975 Threshold
 options.packs.protection.core.lay_on_hands_health	desc	Recommend Spell 633 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
@@ -28146,8 +28168,10 @@ options.packs.protection.core.potion	values.default	|T967533:0|t |cFFFFD100Defau
 options.packs.protection.core.prefHeader	name	|W|T134952:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefHeader	name	|W|T135893:0::::64:64:4:60:4:60|t Protection|w Preferences
 options.packs.protection.core.prefSpacer	name	\032
-options.packs.protection.core.protectionSection3	name	Rotation
-options.packs.protection.core.protectionSectionText3	name	Which abilities the priority recommends.
+options.packs.protection.core.protectionSection3	name	Rage
+options.packs.protection.core.protectionSection5	name	Rotation
+options.packs.protection.core.protectionSectionText3	name	The rage at which Spell 78 and Spell 845 are queued.
+options.packs.protection.core.protectionSectionText5	name	Which abilities the priority recommends.
 options.packs.protection.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.protection.core.shatter_curse_health	name	Spell 1299026 Threshold
 options.packs.protection.core.shield_wall_health	desc	Recommend Spell 871 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
@@ -31496,7 +31520,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili help	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili help	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_barrier_defensive_health|r = |cFF00FF0060.00|r, min: 1.00, max: 100.00\n - |cFFFFD100mana_shield_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec mana_shield_health #|r ( 1-100)\n\n
-~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili help	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100heroic_strike_rage|r = |cFF00FF0090.00|r, min: 0.00, max: 100.00\n - |cFFFFD100cleave_rage|r = |cFF00FF0040.00|r, min: 0.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec cleave_rage #|r ( 0-100)\n\n
 ~message	/hekili help	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili help	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
@@ -31524,7 +31548,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set	Other available commands:\n - |cFFFFD100/hekili priority|r - View or change priority settings\n - |cFFFFD100/hekili profile|r - View or change profiles\n - |cFFFFD100/hekili move|r - Unlock or lock the UI for positioning\n - |cFFFFD100/hekili enable|r or |cFFFFD100/hekili disable|r - Enable or disable the addon\n
 ~message	/hekili set	Specialization Settings for Affliction:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100assigned_curse|r = |cFF00B4FFelements|r, one of: \n - |cFFFFD100death_coil_defensive_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100doom_tick|r = |cFF00FF0060.00|r, min: 1.00, max: 120.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec doom_tick #|r ( 1-120)\n\n
 ~message	/hekili set	Specialization Settings for Arcane:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_block_health|r = |cFF00FF0015.00|r, min: 1.00, max: 100.00\n - |cFFFFD100ice_barrier_defensive_health|r = |cFF00FF0060.00|r, min: 1.00, max: 100.00\n - |cFFFFD100mana_shield_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec mana_shield_health #|r ( 1-100)\n\n
-~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec healing_potion_health #|r ( 1-100)\n\n
+~message	/hekili set	Specialization Settings for Arms:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100sunder_armor|r = |cFF00B4FFhelp|r, one of: none, help, maintain\n - |cFFFFD100heroic_strike_rage|r = |cFF00FF0090.00|r, min: 0.00, max: 100.00\n - |cFFFFD100cleave_rage|r = |cFF00FF0040.00|r, min: 0.00, max: 100.00\n - |cFFFFD100wowsims_recklessness|r = |cFFFF0000OFF|r (Use Spell 1719)\n - |cFFFFD100wowsims_stance_dance|r = |cFF00FF00ON|r (Stance Dance)\n - |cFFFFD100maintain_thunder_clap|r = |cFFFF0000OFF|r (Maintain Spell 6343)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec maintain_thunder_clap|r\n - Enable: |cFFFFD100/hek set spec maintain_thunder_clap on|r\n - Disable: |cFFFFD100/hek set spec maintain_thunder_clap off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec cleave_rage #|r ( 0-100)\n\n
 ~message	/hekili set	Specialization Settings for Assassination:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100evasion_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_backstab|r = |cFFFF0000OFF|r (Use Spell 53)\n - |cFFFFD100use_expose_armor|r = |cFFFF0000OFF|r (Use Spell 8647)\n - |cFFFFD100start_in_stealth|r = |cFFFF0000OFF|r (Start in Spell 1784)\n - |cFFFFD100use_ambush_opener|r = |cFFFF0000OFF|r (Use Spell 8676 Opener)\n - |cFFFFD100use_vanish_for_damage|r = |cFF00FF00ON|r (Use Spell 1856 for Damage)\n - |cFFFFD100prio_slice_and_dice|r = |cFFFF0000OFF|r (Prioritise Spell 5171)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec prio_slice_and_dice|r\n - Enable: |cFFFFD100/hek set spec prio_slice_and_dice on|r\n - Disable: |cFFFFD100/hek set spec prio_slice_and_dice off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec evasion_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Balance:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100barkskin_health|r = |cFF00FF0050.00|r, min: 1.00, max: 100.00\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec barkskin_health #|r ( 1-100)\n\n
 ~message	/hekili set	Specialization Settings for Beast Mastery:\n - |cFFFFD100healthstone_health|r = |cFF00FF0030.00|r, min: 1.00, max: 100.00\n - |cFFFFD100healing_potion_health|r = |cFF00FF0025.00|r, min: 1.00, max: 100.00\n - |cFFFFD100deterrence_health|r = |cFF00FF0035.00|r, min: 1.00, max: 100.00\n - |cFFFFD100use_multi_shot|r = |cFFFF0000OFF|r (Use Spell 2643)\n - |cFFFFD100use_aimed_shot|r = |cFF00FF00ON|r (Use Spell 19434)\n - |cFFFFD100use_summon_hawk|r = |cFF00FF00ON|r (Use Spell 1293241)\n - |cFFFFD100use_arcane_shot|r = |cFF00FF00ON|r (Use Spell 3044)\n\nExample commands for toggling specialization settings:\n - Toggle On/Off: |cFFFFD100/hek set spec use_arcane_shot|r\n - Enable: |cFFFFD100/hek set spec use_arcane_shot on|r\n - Disable: |cFFFFD100/hek set spec use_arcane_shot off|r\n\nExample command for setting numeric values:\n - Set to a value within range: |cFFFFD100/hek set spec deterrence_health #|r ( 1-100)\n\n
@@ -31548,6 +31572,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec	Invalid spec setting specified.
 ~message	/hekili set spec assigned_curse	Invalid value for assigned_curse. Use one of: .
 ~message	/hekili set spec barkskin_health	Invalid value for barkskin_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec cleave_rage	Invalid value for cleave_rage. Must be between 0.00 and 100.00.
 ~message	/hekili set spec death_coil_defensive_health	Invalid value for death_coil_defensive_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec desperate_prayer_health	Invalid value for desperate_prayer_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec deterrence_health	Invalid value for deterrence_health. Must be between 1.00 and 100.00.
@@ -31557,6 +31582,7 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili set spec evasion_health	Invalid value for evasion_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec healing_potion_health	Invalid value for healing_potion_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec healthstone_health	Invalid value for healthstone_health. Must be between 1.00 and 100.00.
+~message	/hekili set spec heroic_strike_rage	Invalid value for heroic_strike_rage. Must be between 0.00 and 100.00.
 ~message	/hekili set spec ice_barrier_defensive_health	Invalid value for ice_barrier_defensive_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec ice_block_health	Invalid value for ice_block_health. Must be between 1.00 and 100.00.
 ~message	/hekili set spec lay_on_hands_health	Invalid value for lay_on_hands_health. Must be between 1.00 and 100.00.
