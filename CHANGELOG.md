@@ -9,19 +9,41 @@
 - Defensive on-use items you wear (Lifestone, Vigilance Charm, Adaptive Combat Assistant and the other defensive items wowsims.com models, in any slot) are now suggested in every spec, in the Defensives display only, at or below the new Defensive Item Threshold (50% health by default, one setting per spec) and only while Hekili can read your health in combat; Use Items no longer suggests them (a priority of your own with a Use Items line needs a use_defensive_items line added to get them). Guardian keeps wowsims.com's own thresholds for Vigilance Charm (40%), Defiler's Talisman and Talisman of Arathor (50%) and Adaptive Combat Assistant (20%), and Protection Warrior uses Adaptive Combat Assistant and Defender's Grip Stabilizer as offensive cooldowns, as wowsims.com does.
 
 ### Changed
-- Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it: Subtlety suggests Slice and Dice only if you have Improved Slice and Dice or have not yet learned Death Mark (so a levelling Subtlety Rogue keeps Slice and Dice and Berserking). Assassination and Combat keep Slice and Dice without the talent, so Adrenaline Rush, Blade Flurry and Berserking are still suggested while you level. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown and, with Death Mark, for Rupture; Vanish is followed by Garrote, no longer by Ambush, and with Ghostly Strike, Vanish is also suggested after a missed Ghostly Strike.
-- Rogue: with Boot Knife at 5 of 5, after it grants its combo points, your next finisher costs 10 less energy, and Hekili now counts that.
 - Timeline: focus abilities take the Now circle only in the last 2 seconds before they are due, by default; the Focus Horizon setting still changes it.
 
 ### Fixed
 - Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
 - Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
-- Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
 
 ### Known issues
-- After a login or /reload while a spell is on cooldown, that spell can still be suggested until that cooldown ends.
 
 ### Upgrade notes
+
+## v1.0.1
+
+_Released 2026-12-10_
+
+Hekili Forever v1.0.1 updates all three Rogue specializations to wowsims.com's newest priorities and stops suggesting spells that are already on cooldown.
+
+### Rogue
+- Assassination, Combat and Subtlety now follow wowsims.com's newest priorities.
+- Subtlety now supports the build without Slice and Dice ("Death Mark no Slice") as well as the build with it.
+- Subtlety suggests Slice and Dice only if you have Improved Slice and Dice or have not yet learned Death Mark, so a levelling Subtlety Rogue keeps Slice and Dice and Berserking.
+- Assassination and Combat keep Slice and Dice without Improved Slice and Dice, so Adrenaline Rush, Blade Flurry and Berserking are still suggested while you level.
+- With Death Mark, Rupture now waits for 4 combo points.
+- Eviscerate is now also suggested while Cold Blood is up.
+- Preparation now waits for Shank's cooldown and, with Death Mark, for Rupture.
+- Vanish is now followed by Garrote instead of Ambush.
+- With Ghostly Strike, Vanish is now also suggested after a missed Ghostly Strike.
+- With Boot Knife at 5 of 5, your next finisher costs 10 less energy after Boot Knife grants its combo points, and Hekili now counts that discount.
+- The tooltips for the Ambush Opener and Vanish for Damage options now describe the new behavior in every language.
+
+### Core and display
+- A spell that goes on cooldown without Hekili seeing the cast is no longer suggested again while that cooldown runs.
+- The Inner Focus problem listed as a known issue in 1.0.0 was already fixed in 1.0.0. That report came from an older version.
+
+### Known issues
+- After a login or /reload while a spell is on cooldown, Hekili can still suggest that spell until the cooldown ends.
 
 ## v1.0.0
 
