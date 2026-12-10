@@ -124,8 +124,10 @@ local vA, vT, vPaid, vSpends, vRaised = {}, {}, {}, {}, {}
 local vSer = {} -- and that record's application serial then (Families/Auras.lua U.ser): the verdict names it
 -- And the refund the verdict gave on that record (bR its slot, 0 none; bD the share; bE/bL/bH what est, lo and hi took;
 -- bP the slot's pin time then), until a strike takes it back (I.VerdictTakeBack) or another refund on the record
--- replaces it.
+-- replaces it. (L2188) bCE/bCL/bCH the slot's cut counters after it (Resources.lua R.cutE/cutL/cutH), bTT / bBA its top
+-- and band times.
 local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
+local bCE, bCL, bCH, bTT, bBA = {}, {}, {}, {}, {}
 -- (L1832) The point fact of the latest cast (the cast record's pt* fields): its `now` gained slot ptR, a counter the client answers plain in combat
 -- (its reads keep it, Resources.lua R.readable; no regen, swing pay or decay: a points slot); ptV0 the slot before the
 -- cast: its last plain read before the cast's frame (I.SAME_FRAME; live, a builder's point never came before its
@@ -137,8 +139,8 @@ local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
 -- stands: at the slot's max, no read old enough, a read that fell (a spend), a secret read, a target swap or death since
 -- the cast, no plain read past PT_AVOID by the settle, the next cast. ptGo 1: landed (a later avoid of the cast is
 -- another's). ptV, ptVT: the latest read at or after the cast (ptVT -1 none, -2 secret). rdV/rdT 1 and 2: by slot, its
--- last two plain reads (time -1e9 none). castE, castL, castSp, castPin: the cast's slot after its spend, its spend
--- serial and its pin time then.
+-- last two plain reads (time -1e9 none). castE, castL, castSp, castPin, castRaised: the cast's slot after its spend,
+-- its spend serial, its pin time and its raise serial (R.raised) then.
 -- PT_AVOID from the owner's two captures (probe-cp-lag-2026-11-25.txt): of 33 landed builders, 29 showed the point
 -- in the success's own frame and 4 later, at 0.102 / 0.103 / 0.105 / 0.119 s; none before the success. 0.3 s covers the
 -- tail with margin (n = 33: a longer tail is unseen); a crit's second point once came 0.089 s after the first.
@@ -194,6 +196,7 @@ local C = {
     castL = 0,
     castSp = 0,
     castPin = 0,
+    castRaised = 0,
     ptA = 0,
     ptT = -1,
     ptR = 0,
@@ -229,7 +232,7 @@ I.Scope(rdV2, 0, "now.build.resource")
 I.Scope(rdT2, -1e9, "now.build.resource")
 I.Scope(rfT, -1, "now.build.refund")
 I.Scope(rfOld, -1, "now.build.refund")
-for _, a in ipairs({ vA, vT, vPaid, vSer, vSpends, vRaised, bR, bD, bE, bL, bH, bP }) do
+for _, a in ipairs({ vA, vT, vPaid, vSer, vSpends, vRaised, bR, bD, bE, bL, bH, bP, bCE, bCL, bCH, bTT, bBA }) do
     I.Scope(a, 0, "now.build.aura")
 end
 -- How long after its success a cast's own avoid row may still come: its cast ticket's window (Events/Tickets.lua arm:
@@ -1131,6 +1134,7 @@ local function run(o, t)
         C.paid = keep -- automatic's `paid` is the latest avoidable cast's
     elseif cs > 0 then
         C.castE, C.castL, C.castSp, C.castPin = R.est0[cs], R.lo0[cs], R.spends[cs], R.pinT[cs]
+        C.castRaised = R.raised[cs]
         if C.paid > 0 and A.refund[a] > 0 or A.refundNow[a] then
             if rfT[cs] >= 0 and rfT[cs] + rowWindow() > rfOld[cs] then
                 rfOld[cs] = rfT[cs] + rowWindow() -- an earlier cast's row may still come for the server's refund
@@ -1368,7 +1372,11 @@ local function undo(a, castT, c, rowT, t, late)
         local g = I.RegenLo(r, castT, t - castT)
         I.Refund(r, d, t, false, nil, nil, C.castE + d + g, C.castL + d)
     elseif r > 0 and d > 0 then
-        I.Refund(r, d, t) -- at the fold; the answers since the cast's spend already saw it
+        -- at the fold; the answers since the cast's spend already saw it. (L2058) Past another spend since the cast (a
+        -- ticketless cast's: it reset the marks that say so), an answer since that raised the slot already held it
+        -- (the verdict's `held`, L1096)
+        local R = I.res
+        I.Refund(r, d, t, R.spends[r] ~= C.castSp and R.raised[r] ~= C.castRaised)
     end
     -- a pin since the cast already held the server's refund (at the success): the window after it would count it again
     if r > 0 and (d > 0 or C.nowH > 0 or C.gainH > 0) and I.res.pinT[r] ~= C.castPin then
@@ -1612,6 +1620,7 @@ function I.VerdictRefund(j, ser, t)
     local R, d = I.res, vPaid[j] * A.refund[a]
     bR[j], bD[j], bP[j] = r, d, R.pinT[r]
     bE[j], bL[j], bH[j] = I.Refund(r, d, t, R.spends[r] ~= vSpends[j] and R.raised[r] ~= vRaised[j])
+    bCE[j], bCL[j], bCH[j], bTT[j], bBA[j] = R.cutE[r], R.cutL[r], R.cutH[r], R.topT[r], R.bandAt[r]
     if d > 0 and R.pinT[r] > castT then -- a pin since the cast held the server's refund (the undo's rule above)
         R.pinValid[r] = false
     end
@@ -1644,7 +1653,22 @@ function I.VerdictTakeBack(j, t)
         return false
     end
     bR[j] = 0
-    I.Unrefund(r, bD[j], bE[j], bL[j], bH[j], t, bP[j])
+    -- (L2188) each side gives back what it still holds of the refund: a usable answer or a band since cut it by what
+    -- that side fell (it saw the pool without the refund), a pin since measured it (none). hi also keeps all of it
+    -- once a fact set the top since, a live band holds it or it sits at the max (topBack's rule: a cut this does not
+    -- count, a clamp or another refund's top, could otherwise take it under the truth); est and lo give back the rest
+    -- (low: the safe side).
+    local R = I.res
+    local dE, dL, dH = bE[j], bL[j], bH[j]
+    if R.pinT[r] ~= bP[j] then
+        dE, dL, dH = 0, 0, 0
+    end
+    dE, dL = dE - (R.cutE[r] - bCE[j]), dL - (R.cutL[r] - bCL[j])
+    dH = dH - (R.cutH[r] - bCH[j])
+    if R.topT[r] ~= bTT[j] or R.bandAt[r] ~= bBA[j] or R.bandOn[r] or R.hi0[r] >= R.max[r] then
+        dH = 0
+    end
+    I.Unrefund(r, bD[j], dE > 0 and dE or 0, dL > 0 and dL or 0, dH > 0 and dH or 0, t, bP[j])
     return true
 end
 

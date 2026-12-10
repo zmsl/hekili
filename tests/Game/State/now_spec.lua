@@ -1666,6 +1666,46 @@ describe("now handlers", function()
             assert.are.equal(0, I.avoidsRun)
         end)
 
+        -- L2058 (stage 4 Fable S4-2): the server refunds an avoided cast at its success, so a usable answer between the
+        -- cast and its late avoid row already saw the refund; a ticketless spend from the slot before the row must not
+        -- make the row's refund count it a second time (the floor over the truth by the share)
+        it(
+            "an avoided cast, an answer that saw its refund, a ticketless spend, then its late row: refunded once",
+            function()
+                h.Class.resources.rage.state.meta = { refundOnAvoid = 0.8 }
+                h.Class.abilities.spender_c.refundOnAvoid = true
+                h.Class.abilities.spender_b.spend = 35 -- the usable probe
+                start()
+                ctl.Fire("PLAYER_TARGET_CHANGED")
+                ctl.power[fs.RAGE] = 40
+                ctl.now = 4
+                ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+                VS.Drain(4)
+                ctl.power[fs.RAGE] = nil -- secret from here
+                ctl.Fire("PLAYER_REGEN_DISABLED")
+                VS.Drain(4.5)
+                assert.are.equal(40, VS.Power(fs.RAGE, 4.5).est)
+                cast(fs.SPENDER_C, 5) -- dodged: 10 paid, 8 back at the success (the truth 38)
+                ctl.usable[fs.SPENDER_B] = { true, false } -- the client shows 38: 35 usable
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                ctl.now = 5.1
+                VS.Drain(5.1)
+                ctl.usable[fs.SPENDER_B] = nil
+                assert.is_true(VS.Power(fs.RAGE, 5.1).lo >= 35)
+                cast(fs.SPENDER_A, 5.2) -- ticketless: 10 more (the truth 28)
+                ctl.now = 5.45
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the dodge's row, late
+                ctl.Tick(5.46)
+                VS.Drain(5.47)
+                assert.are.equal(1, I.avoidsRun)
+                local r = VS.Power(fs.RAGE, 5.5)
+                assert.is_true(
+                    r.lo <= 28 and 28 <= r.hi,
+                    ("lo %.2f est %.2f hi %.2f, truth 28"):format(r.lo, r.est, r.hi)
+                )
+            end
+        )
+
         -- (L1832) The point fact: a cast whose `now` gains a slot the client answers plain in combat landed when a plain
         -- read after it shows the slot risen, and was avoided when a read PT_AVOID (0.3 s) or more after it shows no rise; that
         -- read beats the rows' timing. Silent at the slot's max, on a secret read (the target-bound read's substituted 0),
@@ -3269,6 +3309,39 @@ describe("now handlers", function()
             assert.are.equal(28, rage(7.5).est)
         end)
 
+        -- (L2069 m2, pins today's VerdictRefund paths) the verdict on the latest cast takes its `now`'s gain back out with
+        -- the share (a miss gains nothing: the undo's rule), and consumes the cast's undo, so its own avoid row after
+        -- the verdict undoes and refunds nothing again
+        it("a verdict on a gaining cast: its `now` gain goes back out, the share comes in, once", function()
+            h.Class.abilities.spender_c.funcs.now = function()
+                applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+            end
+            begin(40)
+            cast(fs.SPENDER_C, 5) -- 10 paid, 5 gained: 35 if it landed
+            assert.are.equal(35, rage(5.1).est)
+            for t = 5.3, 6.9, 0.2 do
+                drain(t)
+            end
+            assert.are.equal(1, I.auraVerdict.refunds[k])
+            local r = rage(6.9)
+            assert.are.same({ 38, 38, 38 }, { r.lo, r.est, r.hi }) -- missed: 40 - 10 + 8, no gain
+        end)
+
+        it("a verdict, then the cast's own avoid row: no second undo, no second refund", function()
+            begin(40)
+            cast(fs.SPENDER_C, 5)
+            drain(5.3)
+            drain(5.5)
+            assert.are.same({ 1, 38 }, { I.auraVerdict.refunds[k], rage(5.5).est })
+            ctl.now = 5.55
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- its own row, late (inside the cast ticket's window)
+            for t = 5.6, 6.4, 0.2 do
+                drain(t)
+            end
+            assert.are.same({ 0, 38 }, { I.avoidsRun, rage(6.4).est })
+        end)
+
         it("an avoid refunded the cast first: the later verdict refunds nothing", function()
             begin(40)
             cast(fs.SPENDER_C, 5)
@@ -3622,6 +3695,74 @@ describe("now handlers", function()
                 rage(6.3).est,
                 I.PRESENCE.viewer.proven[502],
             })
+        end)
+
+        -- L2188 (VTRACE part 3, Guardian viewer-late): a short answer between the wrong verdict's refund and the light
+        -- already cut the refund out of the top (it saw the pool without it); the take-back gives back only what each of
+        -- est, lo and hi still holds of it, so hi stays over the truth (was: hi 15 - 8 = 7 under the truth 10)
+        it("a short answer clipped the wrong refund: the take-back leaves the range on the truth", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 10 from here
+            drain(5.3)
+            drain(5.5)
+            assert.are.same({ 1, 18 }, { I.auraVerdict.n[k], rage(5.5).est }) -- the verdict's wrong refund
+            ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short: the client shows the truth (10)
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.7)
+            ctl.usable[fs.SPENDER_B] = nil
+            assert.is_true(rage(5.7).hi < 15)
+            ctl.ViewerAura(ti, "target") -- it did land: the light, 0.6 s after the verdict
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 10 and 10 <= r.hi + 1e-9 and math.abs(r.est - 10) < 1e-6,
+                ("lo %.4f est %.4f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+            )
+        end)
+
+        it("a plain read measured the pool after the wrong refund: the take-back leaves the read alone", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 10
+            drain(5.3)
+            drain(5.5)
+            assert.are.equal(18, rage(5.5).est)
+            ctl.power[fs.RAGE] = 10 -- one plain read: the pin
+            ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+            drain(5.7)
+            ctl.power[fs.RAGE] = nil
+            ctl.ViewerAura(ti, "target")
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.are.same({ 10, 10, 10 }, { r.lo, r.est, r.hi })
+        end)
+
+        it("a usable answer under the refunded floor, then a short one: lo ends under the truth, hi over it", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- the truth 10
+            drain(5.3)
+            drain(5.5)
+            ctl.usable[fs.SPENDER_A] = { true, false } -- 10 usable: under the refunded floor (18), no rise
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.7)
+            ctl.usable[fs.SPENDER_A] = nil
+            ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.9)
+            drain(6.0)
+            ctl.usable[fs.SPENDER_B] = nil
+            ctl.ViewerAura(ti, "target")
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 10 and 10 <= r.hi + 1e-9 and r.est <= 10 + 1e-6,
+                ("lo %.4f est %.4f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+            )
         end)
 
         -- L451 (D): a plain target walk that saw the debuff gone after the verdict and then back spares the light's
