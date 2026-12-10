@@ -1745,8 +1745,10 @@ describe("resources", function()
 
             it("credits a late row in full to the next swing when the swing before it settled as avoided", function()
                 -- the branch test of the avoided-swing term: as above, but N's avoid row is heard (SwingSettled, a DODGE)
-                -- before the late WOUND, so the row is N + 1's own and its whole floor step counts, nothing netted (the
-                -- yes's lift to 12.15 read N's pending swing as landed: that is the yes rule's, not this path's)
+                -- before the late WOUND, so the row is N + 1's own and its whole floor step counts, nothing netted.
+                -- L2168: the yes at 5.0 lifted the floor to 12.15 by reading N's pending swing as landed; N's avoid
+                -- takes that lift back to the yes's own proof (10), so N + 1's step lands on 10: lo 14.05, under the
+                -- truth (13.5, or 14.5 with the yes honoured; base read 16.2)
                 local def = fs.def(fs.new(9))
                 def.resources[1].swingOff = 4.5
                 boot(def)
@@ -1756,14 +1758,64 @@ describe("resources", function()
                 obs(Obs.Swing, 4.8, 2, 1.3, 4)
                 obs(Obs.Usable, 5.0, 1, 1, 0)
                 I.Fold(5.0, false)
-                local lo0 = VS.Power(fs.RAGE, 5.0).lo
                 obs(Obs.Swing, 6.1, 2, 1.3, 4)
                 obs(Obs.SwingSettled, 6.2, 2, 4.8, I.HitKind.DODGE)
                 I.Fold(6.2, false)
+                local lo1 = VS.Power(fs.RAGE, 6.2).lo
+                assert.is_true(lo1 <= 10 + 1e-6, ("lo %.2f after N's avoid, the yes proved 10"):format(lo1))
                 I.Settle(6.6)
                 obs(Obs.Swing, 6.1, 2, 0, 1)
                 I.Fold(6.6, false)
-                within(lo0 + 4.5 * (1 - I.REGEN_SPREAD), VS.Power(fs.RAGE, 6.6).lo, 1e-3)
+                local r = VS.Power(fs.RAGE, 6.6)
+                within(lo1 + 4.5 * (1 - I.REGEN_SPREAD), r.lo, 1e-3)
+                assert.is_true(r.lo <= 14.5 + 1e-6, ("lo %.2f, truth 14.5"):format(r.lo))
+                assert.is_true(r.hi >= 14.5, ("hi %.2f, truth 14.5"):format(r.hi))
+            end)
+
+            it(
+                "takes back no lift a late row already netted when the swing it showed settles avoided after (L2168)",
+                function()
+                    -- the other order: N + 1's row (6.6) comes before N's avoid settles (6.7), so it is read as N's and nets
+                    -- the lift pool (lo stays 12.15); N's avoid then finds nothing left to take back: lo 12.15, under the
+                    -- truth (13.5, or 14.5 with the yes honoured), never the lift taken out twice (10)
+                    local def = fs.def(fs.new(9))
+                    def.resources[1].swingOff = 4.5
+                    boot(def)
+                    obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                    obs(Obs.Swing, 1.0, 1, 0, 1)
+                    I.Fold(1.47, false)
+                    obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                    obs(Obs.Usable, 5.0, 1, 1, 0)
+                    I.Fold(5.0, false)
+                    obs(Obs.Swing, 6.1, 2, 1.3, 4)
+                    I.Fold(6.1, false)
+                    I.Settle(6.6)
+                    obs(Obs.Swing, 6.1, 2, 0, 1)
+                    I.Fold(6.6, false)
+                    obs(Obs.SwingSettled, 6.7, 2, 4.8, I.HitKind.DODGE)
+                    I.Fold(6.7, false)
+                    local r = VS.Power(fs.RAGE, 6.7)
+                    within((9 + 4.5) * (1 - I.REGEN_SPREAD), r.lo, 1e-3) -- 12.15: the yes's floor with N's step
+                    assert.is_true(r.lo <= 13.5 + 1e-6, ("lo %.2f, truth 13.5"):format(r.lo))
+                end
+            )
+
+            it("keeps a read since the yes when the swing its lift showed settles as avoided (L2168)", function()
+                -- as above, but an exact read at 5.5 measures 14 after the lift: N's avoid takes nothing back from it
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                obs(Obs.Usable, 5.0, 1, 1, 0)
+                I.Fold(5.0, false)
+                obs(Obs.Read, 5.5, 1, 14, I.ReadOf.Resource)
+                I.Fold(5.5, false)
+                obs(Obs.SwingSettled, 6.2, 2, 4.8, I.HitKind.DODGE)
+                I.Fold(6.2, false)
+                within(14, VS.Power(fs.RAGE, 6.2).lo)
             end)
 
             it("takes a short answer in the frame of a modelled gain (an avoid's refund) as after the gain", function()
