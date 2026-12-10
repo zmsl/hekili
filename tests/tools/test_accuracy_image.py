@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from collections import Counter
 
+from PIL import Image
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 spec = importlib.util.spec_from_file_location("accuracy_image", os.path.join(ROOT, "tools", "wiki", "accuracy_image.py"))
 ai = importlib.util.module_from_spec(spec)
@@ -31,8 +33,10 @@ class AccuracyImage(unittest.TestCase):
 
     def test_png_width(self):
         with tempfile.TemporaryDirectory() as d:
-            w, _ = ai.render(DATA, os.path.join(d, "x", "a.png"))
-            self.assertEqual(w, 2400)
+            path = os.path.join(d, "x", "a.png")
+            ai.render(DATA, path)
+            with Image.open(path) as im:
+                self.assertEqual(im.size[0], 2400)
 
 
 if __name__ == "__main__":

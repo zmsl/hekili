@@ -28,5 +28,6 @@ jobs:
       - run: make syntax
       - run: make api-check
       - run: make packs-check
+      - run: pip install pillow==12.3.0 # tests/tools/test_accuracy_image.py draws the Accuracy image
       - run: make tools-test
       - run: make wiki-check

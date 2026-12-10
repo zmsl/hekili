@@ -90,7 +90,8 @@ The checks run in a Linux shell. On Windows, use WSL.
 
 The bootstrap installs the Lua toolchain (Lua 5.1, the game's version, with busted, luacheck and luacov) into
 `.lua/` inside the repository. mise installs the rest: StyLua, lua-language-server and Python. Their versions are
-pinned in `mise.toml`. Nothing is installed system-wide. A new git worktree has no `.lua/` of its own: run
+pinned in `mise.toml`. `make tools-test` and `make wiki-build` also need Pillow in that Python
+(`pip install pillow==12.3.0`, the version the CI workflows pin). Nothing else is installed system-wide. A new git worktree has no `.lua/` of its own: run
 `make bootstrap` in it.
 
 ### What the full check covers
