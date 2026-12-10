@@ -149,6 +149,10 @@ local bR, bD, bE, bL, bH, bP = {}, {}, {}, {}, {}, {}
 -- 0.134 s after, inside PT_AVOID). No fall decides nothing (no capture holds an avoided finisher keeping its points):
 -- silent, the rows' verdict stands at the settle.
 local PT_AVOID = I.Lat.lag("cp.avoid")
+local CAST_HEARD = I.Lat.lag("cast.heard")
+-- a bar's end this much under its success's time is a late success, not the same moment read twice (UnitCastingInfo's
+-- ms, a gated world's end / 1000): only then does the five-second window open at the bar's end
+local BAR_MS = 0.001
 local rdV1, rdT1, rdV2, rdT2 = {}, {}, {}, {}
 -- The cast record (refactor Pr-4, lane 10): the latest avoidable cast (one whose kind opens a ticket, L1848), what it
 -- did and what has been decided about it, in one place; its undo (Obs.Avoided) and refunds read it. a its ability (0:
@@ -1009,8 +1013,19 @@ local function automatic(a, t, kind, o)
         C.paid = c
         if c > 0 then
             -- at the cast's own time when its success folds late (staged, after a later direct observation): the
-            -- spend's five-second window opens at the cast, not at the fold (GAP W)
-            I.ResourceShift(r, -c, o.t < t and o.t or t, kind)
+            -- spend's five-second window opens at the cast, not at the fold (GAP W). The world stopped the spirit part
+            -- at the true spend (L2185): a hard cast's is its bar's end (UnitCastingInfo), heard up to a latency before
+            -- its success
+            local at = o.t < t and o.t or t
+            local s, e = A.castStartT[a], I.castEnd
+            -- (a bar that ended more than CAST_HEARD before is a stale one: a stop never heard)
+            local landed = kind == CAST
+                and s > 0
+                and not I.channel
+                and e > s
+                and e < at - BAR_MS
+                and e >= at - CAST_HEARD
+            I.ResourceShift(r, -c, at, kind, nil, landed and e or nil)
         end
         -- a charged cost modifier in scope loses a stack, even when its discount made the cast free (Modifiers.lua)
         if I.BaseCostOf(a) > 0 then

@@ -2466,6 +2466,51 @@ describe("resources", function()
             end
             within(lo(false), lo(true))
         end)
+
+        -- L2185 regen phase (T3 report, Protection seed 1 t 40.2): the world stops the spirit part at the TRUE spend, the
+        -- belief heard the success up to a cast latency later. Truth by hand: 1000 read at 10, 21.9/s until the spend of
+        -- 150 at 20, then 8.25/s to 25, then 21.9/s again.
+        local function truthAt(t)
+            if t <= 20 then
+                return 1000 + 21.9 * (t - 10)
+            end
+            return 1000 + 219 - 150 + 8.25 * (math.min(t, 25) - 20) + 21.9 * math.max(0, t - 25)
+        end
+        local function lateSpend(start)
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource) -- a plain pre-combat read: exact, far from the cap
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            if start then -- a hard cast's START, its bar's end the true landing (UnitCastingInfo)
+                obs(Obs.CastStart, start, SEAL, 20)
+                I.Fold(start, false)
+            end
+            S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1) -- spent at 20, its success heard 0.3 s later
+            I.Fold(20.3, false)
+        end
+
+        it("opens a late-heard hard cast's window at its bar's end: lo and est the truth (L2185)", function()
+            lateSpend(18.5)
+            assert.are.equal(25, I.res.fsrUntil[1])
+            for _, t in ipairs({ 20.4, 25.2, 30 }) do
+                within(truthAt(t), VS.Power(MANA, t).lo)
+                within(truthAt(t), VS.Power(MANA, t).est)
+            end
+        end)
+
+        it("opens no window at a stale bar's end (its stop never heard) (L2185)", function()
+            lateSpend(nil)
+            local instant = { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo }
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            obs(Obs.CastStart, 11, SEAL, 12) -- a bar that ended at 12, no success or stop heard for it
+            I.Fold(11, false)
+            S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1)
+            I.Fold(20.3, false)
+            assert.are.same(instant, { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo })
+        end)
     end)
 
     describe("the five-second rule (C3: mana's `fsr`, spirit 10/s and mp5 2/s declared)", function()

@@ -670,6 +670,12 @@ game's as read, so a combat start's re-read moves no part; a change our cast mak
 across it measures nothing. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
 game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
 
+**The window's start (L2185).** The game stops the spirit part at the true spend; the belief hears the success up to a
+cast latency later. A hard cast paid at its bar's end (UnitCastingInfo's end, more than 1 ms and at most `cast.heard`
+before the heard success; an older end is a stale bar whose stop was never heard): the window opens there for est, lo
+and hi alike (`Families/Now.lua` `automatic`, `I.ResourceShift`'s `at`). Any other spend opens its window at the heard
+success.
+
 **Addons and load order.** `Hekili` (core, the only addon the client loads by itself), `Hekili_Shared`
 (`## Dependencies: Hekili`, `## LoadOnDemand: 1`; Shared auras, consumables, items, and the race packs), then one pack
 per class: `Hekili_Warrior`, `Hekili_Druid`, `Hekili_Rogue`, `Hekili_Paladin`, `Hekili_Shaman`, `Hekili_Hunter`, `Hekili_Mage`, `Hekili_Priest`, `Hekili_Warlock` (`## Dependencies: Hekili, Hekili_Shared`,
