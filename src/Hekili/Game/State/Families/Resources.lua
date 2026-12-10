@@ -1870,7 +1870,8 @@ end)
 -- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). Allocates nothing.
 local function pendingStep(r, hand, t, proc)
     local p = VS.SwingPending(hand)
-    if p == 0 or t <= p + I.Log.ORACLE_MIN - 1e-6 then
+    -- (L2167) a strike's own swing (T.Swallows: pending with no ticket, for the forecast) paid no white rage: none here
+    if p == 0 or (hand == 1 and I.Tickets.lastSwing[1] == 0) or t <= p + I.Log.ORACLE_MIN - 1e-6 then
         return 0
     end
     if proc then
