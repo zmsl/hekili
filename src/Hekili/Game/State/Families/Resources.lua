@@ -521,8 +521,11 @@ local function apply(r, kind, e, l, h)
             R.hi0[r] = R.est0[r]
         end
     end
-    if R.back[r] ~= 0 and R.lo0[r] ~= l0 and not OWN[kind] then
-        R.back[r] = 0 -- a fact (or a ruling on one) moved lo: what was taken back is no longer known to be spare
+    -- a fact (or a ruling on one) moved lo: what was taken back is no longer known to be spare. A rise that stays under
+    -- the modelled floor (lo0 + over: the rest assumption) moves only the measured one, so lo stood still
+    local n, back = R.lo0[r], R.back[r] -- (nil at a build's first write)
+    if back and back ~= 0 and (n < l0 or n > l0 + R.over[r]) and not OWN[kind] then
+        R.back[r] = 0
     end
 end
 I.ResourceApply = apply

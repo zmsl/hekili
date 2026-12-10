@@ -2556,6 +2556,25 @@ describe("resources", function()
             assert.is_true(lo <= truth + 1e-6, ("lo %.3f truth %.3f"):format(lo, truth))
         end)
 
+        it(
+            "keeps the allowance through a usable answer that only raises the measured floor (L2185 fix round 1)",
+            function()
+                bootMana() -- never read: lo is the rest assumption's modelled floor, the measured one far under it
+                obs(Obs.CombatStart, 10, 0, 0, 0)
+                I.Fold(10, false)
+                S.Direct(Obs.CastSuccess, 10, BIG, 2000, 1) -- at the cap since the boot: nothing taken back
+                I.Fold(10, false)
+                I.Settle(16)
+                S.Direct(Obs.CastSuccess, 16, SEAL, 150, 1) -- out of the rule, on time: one allowance taken back
+                I.Fold(16, false)
+                obs(Obs.Usable, 17, BIG, 1, 0) -- a yes at 305: the measured floor rises, lo (the modelled one) does not
+                I.Fold(17, false)
+                I.Settle(30)
+                -- 3737 - 2000, 8.25/s to 15, 21.9/s to 16, - 150, 8.25/s to 21, 21.9/s to 30
+                within(1737 + 41.25 + 21.9 - 150 + 41.25 + 21.9 * 9, VS.Power(MANA, 30).lo)
+            end
+        )
+
         it("takes nothing back for a late-heard spend inside the rule (L2185)", function()
             bootMana()
             obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
