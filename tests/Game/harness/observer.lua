@@ -1198,13 +1198,16 @@ function M.new(W, k)
         view[pt], cur[pt] = v, v
     end
     obs.ahead = 0 -- how far the world had run past an answer's time when it was evaluated (its look-ahead, L1793)
-    local function answer(t)
+    -- `before`: the pool before this instant's heard deltas (default: now's)
+    local function answer(t, before)
         local inHold = false
         for _, h in ipairs(holds) do
             if t >= h[1] and t < h[2] then -- a late cast's results are in the world, not heard yet
-                -- only the heard pool's short flips are given inside it (every content answer prices `power`, which
-                -- already holds a heard spend: HARNESS-2, T3); a usable / unusable flip reads the world and waits
-                -- with the results, at most castJitter (split the answer's world read if a lag arm hinges on it)
+                -- Inside it only a short flip the heard pool caused is given (HARNESS-2, T3; review F1): the same answer
+                -- on the pool before the instant's heard deltas must not have been short, else the world's own
+                -- unheard result moved it and it waits with them (at most castJitter). shortcut: a heard spend that
+                -- crosses a cost the held cast has just raised still passes; the exact rule reads the world as of the
+                -- window's start (a snapshot: upgrade if a lag arm hinges on it).
                 inHold = true
             end
         end
@@ -1213,7 +1216,15 @@ function M.new(W, k)
         for _, u in ipairs(answers) do
             local ok, short = u[2](W, now, power, view)
             local st = ok and 1 or (short and 2 or 3)
-            if usable[u[1]] ~= st and (not inHold or st == 2) then
+            if inHold and st == 2 then
+                local ok0, short0 = u[2](W, now, before or power, view)
+                if short0 then -- short on the earlier pool too: not the heard pool's flip
+                    st = usable[u[1]]
+                end
+            elseif inHold then
+                st = usable[u[1]] -- usable / unusable wait
+            end
+            if usable[u[1]] ~= st then
                 usable[u[1]] = st
                 push(t, "@usable", u[1], st)
                 flipped = true
@@ -1283,8 +1294,12 @@ function M.new(W, k)
         if answers then
             table.sort(deltas, byTime)
             local keep = {}
+            local before = power
             for i, d in ipairs(deltas) do
                 if d[1] <= tEnd then
+                    if i > 1 and deltas[i - 1][1] ~= d[1] then
+                        before = power -- the pool before this instant's deltas
+                    end
                     -- unclamped below: a spend can land before a delayed gain
                     if d[3] == "form" then
                         now.form = d[2]
@@ -1295,7 +1310,7 @@ function M.new(W, k)
                     end
                     local nx = deltas[i + 1]
                     if not (nx and nx[1] == d[1]) then -- one answer per instant: a shift's form and its entry rule together
-                        answer(d[1])
+                        answer(d[1], before)
                     end
                 else
                     keep[#keep + 1] = d

@@ -597,6 +597,33 @@ describe("the observer", function()
             assert.are.same({ strike .. ":2@3.2" }, out)
         end)
 
+        -- Review F1: a short flip the window's own unheard result causes (a world-read cost rising on its proc) is not
+        -- told before its success, at a poll inside the window or later.
+        it("holds a short flip the window's own cast result causes until its success", function()
+            local function frame()
+                W.procUp = true -- the world's result of the cast (the answer's cost reads it)
+                return {}
+            end
+            local knobs = function()
+                return {
+                    usable = {
+                        {
+                            observer.SPELLS.STRIKE,
+                            function(W2, _, p)
+                                local cost = W2.procUp and 25 or 5
+                                return p >= cost, p < cost
+                            end,
+                        },
+                    },
+                }
+            end
+            local keep = { [SUCC] = true, ["@usable"] = true }
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 @usable:" .. observer.SPELLS.STRIKE .. "@3.2",
+                heard(0.2, frame, keep, knobs(), { 3.1, math.huge })
+            )
+        end)
+
         it("hears its damage on the target after the success", function()
             local function frame()
                 return { { kind = "spell", src = us, dst = mob, act = "WOUND", amount = 20, school = 1 } }

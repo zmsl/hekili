@@ -112,8 +112,8 @@ local FIRE = { fireball = true, frostfire_bolt = true, fire_blast = true, scorch
 -- The DoT a landed Fireball (10151) or Pyroblast (18809) leaves: { every, ticks, amount } (wowsims pin spelldata; the
 -- amounts the Fire log's ticks show)
 local DOT = { fireball = { 2, 4, 18 }, pyroblast = { 3, 4, 120 } }
--- The Frost spells Master of Elements covers (Ice Barrier is no hit)
-local FROST = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true, ice_lance = true, blizzard = true }
+-- The Frost spells Master of Elements covers (Ice Barrier is no hit; a Blizzard tick never refunds: wowsims costs it nothing)
+local FROST = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true, ice_lance = true }
 -- Permafrost's mask's (wowsims's chillFlags) the kit casts
 local CHILL = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true }
 -- DB2 11160 effect 0's mask

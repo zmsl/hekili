@@ -237,9 +237,10 @@ describe("the Mage loop worlds", function()
             return got
         end
         local g = gains(true, "scorch") -- 29074 rank 3, Scorch's 150 base cost
-        assert.are.same({ 1, true }, { #g, math.abs(g[1] - 45) < 1e-9 })
+        assert.are.same({ 1, true }, { #g, g[1] ~= nil and math.abs(g[1] - 45) < 1e-9 }) -- a failed assertion, never an error
+        assert.are.equal(1, #gains(true, "frostfire_bolt")) -- the Frost school too
         assert.are.same({}, gains(false, "scorch"))
-        assert.are.same({}, gains(true, "arcane_missiles")) -- arcane: none
+        assert.are.same({}, gains(true, "arcane_blast")) -- arcane: none (goes through spell(), so the school check decides)
     end)
 end)
 
