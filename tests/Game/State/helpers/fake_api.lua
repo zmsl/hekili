@@ -161,6 +161,7 @@ function M.new()
         costs = {}, -- [spellID] = GetSpellPowerCost's list (default: none)
         known = {}, -- [spellID] = true
         cooldown = {}, -- [spellID] = { isActive = bool, isOnGCD = bool, startTime = SECRET, duration = SECRET }
+        charges = {}, -- [spellID] = C_Spell.GetSpellCharges's answer (default nil: not a charge spell)
         current = {}, -- [spellID] = true while queued (IsCurrentSpell)
         auras = { player = { HELPFUL = {}, HARMFUL = {} }, target = { HELPFUL = {}, HARMFUL = {} } },
         auraError = {}, -- [unit] = true: GetAuraDataByIndex raises (target in combat)
@@ -1338,7 +1339,10 @@ function M.new()
     function C.GetSpellDescription()
         return ""
     end
-    C.GetSpellCharges, C.RequestLoadSpellData, C.IsSpellPassive, C.IsSpellHelpful = none, none, no, no
+    function C.GetSpellCharges(id)
+        return ctl.charges[id]
+    end
+    C.RequestLoadSpellData, C.IsSpellPassive, C.IsSpellHelpful = none, no, no
     C.GetSpellCooldownDuration = none -- MayReturnNothing: the fake client has no duration objects (display class)
     function C.IsSpellHarmful()
         return true

@@ -27,6 +27,7 @@ local A = {
     ready0 = {},
     cdLen = {},
     castT = {},
+    unseen = {}, -- the ready time (a charged spell's: its next charge) a not-ready first read since the build set (L2196)
     flag = {},
     charges0 = {},
     next0 = {},
@@ -57,6 +58,7 @@ for _, f in ipairs({
     { "ready0", 0 },
     { "cdLen", 0 },
     { "castT", 0 },
+    { "unseen", 0 },
     { "flag", UNKNOWN },
     { "next0", 0 },
     { "queued", false },
@@ -217,6 +219,11 @@ end
 local function maxCharges(a)
     local c = A.obj[a].charges
     return type(c) == "number" and c or 1
+end
+
+local function rechargeOf(a)
+    local r = A.obj[a].recharge
+    return type(r) == "number" and r or 0
 end
 
 -- By resource slot: the base power a cost between 0 and 1 is a fraction of, as the client prices a percent-of-base cost
@@ -473,6 +480,23 @@ I.On(Obs.Cooldown, function(o, t)
             A.cdLen[a] = len
         end
     end
+    -- L8, after the length above (ChargesModel moves castT): a charged spell's flag is its last charge's. Running ->
+    -- ready brings back exactly one, the next recharge from this edge (the old next kept credited that recharge twice);
+    -- ready -> running with no recharge believed running (a missed press) is a full recharge from it, not a probe
+    -- pushed each poll (L2190)
+    if A.ch[a] and o.b == 1 and was == NOT then
+        I.ChargesModel(a, 1, o.t + rechargeOf(a), t, Obs.Cooldown)
+    elseif
+        A.ch[a]
+        and o.b == 0
+        and was == YES
+        and A.waitsFor[a] == 0
+        and select(2, VS.Charges(A.id[a], o.t)).est <= o.t
+    then
+        local back = o.t + rechargeOf(a)
+        I.ChargesModel(a, 0, back, t, Obs.Cooldown)
+        A.unseen[a] = back -- the recharge began at an earlier missed spend: its high end, lo now
+    end
 end)
 
 -- An item's plain cooldown read (Sources/Spellbook.lua): its ready time as the client says it, our own use or not (an
@@ -482,6 +506,16 @@ I.On(Obs.ItemCooldown, function(o, t)
     I.Sample(A.cd[o.a], "pinned", o.b, t, Obs.ItemCooldown)
 end)
 
+-- A spell's plain out-of-combat ready time (Sources/Spellbook.lua; L2196): it pins only a cooldown that ran unseen since
+-- the build (nothing modelled, or the settle's high end still standing); a cast's model is ours to keep.
+I.On(Obs.SpellCooldown, function(o, t)
+    local a = o.a
+    if A.cd[a].last.modelled.t == 0 or A.ready0[a] == A.unseen[a] then
+        A.ready0[a] = o.b
+        I.Sample(A.cd[a], "observed", o.b, t, Obs.SpellCooldown)
+    end
+end)
+
 -- The standing flags at `now` (TDF constrain): ready pulls a later ready time back to now (and restores a charge);
 -- not ready keeps a modelled end not already past now by more than EPS, and pushes one that is to now + CD_PROBE
 -- (the model is provably short); a probe in force (ready0 is the pinned sample's value) is pushed again each poll,
@@ -489,7 +523,11 @@ end)
 -- alone: a model sampled at a pin's own t ties to "pinned" (I.Basis), and that end must still count down. Gap CQ: pushing an end the flag agrees
 -- with froze the wait at 0.5 for a cooldown's last polls, so a filler showed for a poll at each end, covered by the
 -- GCD or not (A1: an end just past the GCD's; A2: an end on the poll tick whose real end is a float ulp later). A
--- press within the client's spell queue window of a kept end is held to it, not refused.
+-- press within the client's spell queue window of a kept end is held to it, not refused. L2196: not ready with nothing
+-- written since the build (login, /reload, spec or talent change mid-cooldown; start unseen, truth in [now, now + len])
+-- takes the high end, now + the registered length, once: it counts down (lo now, VS.Cooldown) and the plain ready edge
+-- pulls it in. Only when that whole length has passed with the flag still no (the model proven short) does it probe.
+-- A plain out-of-combat read's exact ready time (Obs.SpellCooldown) takes its place, and once passed it probes too.
 I.OnSettle(function(now)
     for a = 1, A.n do
         local flag = A.flag[a]
@@ -514,17 +552,25 @@ I.OnSettle(function(now)
                 A.charges0[a] = 1
             end
         elseif flag == NOT then
-            local probe = now + I.CD_PROBE
+            -- a charged spell's flag is its last charge's: none left, and the same rules on its next charge (L8)
+            local v, rec = A.ready0, A.cd[a]
             if A.ch[a] then
                 A.charges0[a] = 0
-                if A.next0[a] < probe then
-                    A.next0[a] = probe
+                v, rec = A.next0, A.chNext[a]
+            end
+            if v[a] < now - I.EPS or (rec.basis == "pinned" and v[a] == rec.last.pinned.v) then
+                local last = rec.last
+                local len = last.modelled.t == 0
+                        and last.observed.t == 0
+                        and (A.ch[a] and rechargeOf(a) or I.CooldownOf(a, now))
+                    or 0
+                if len > 0 then
+                    v[a], A.unseen[a] = now + len, now + len
+                    I.Sample(rec, "modelled", now + len, now, Obs.Cooldown)
+                else
+                    v[a] = now + I.CD_PROBE
+                    I.Sample(rec, "pinned", v[a], now, Obs.Cooldown)
                 end
-            elseif
-                A.ready0[a] < now - I.EPS or (A.cd[a].basis == "pinned" and A.ready0[a] == A.cd[a].last.pinned.v)
-            then
-                A.ready0[a] = probe
-                I.Sample(A.cd[a], "pinned", probe, now, Obs.Cooldown)
             end
         end
     end
@@ -738,6 +784,9 @@ function VS.Cooldown(spellID, now)
     end
     local rec, ready = A.cd[a], A.ready0[a]
     rec.est, rec.lo, rec.hi = ready, ready, ready
+    if ready == A.unseen[a] and ready > now then
+        rec.lo = now -- L2196: started unseen before the build, ready at the latest a registered length after it
+    end
     ageConf(rec, now)
     return rec
 end
@@ -777,15 +826,20 @@ function VS.Charges(spellID, now)
     local ch, nx = A.ch[a], A.chNext[a]
     local c, nextAt = A.charges0[a], A.next0[a]
     local max = maxCharges(a)
-    local recharge = A.obj[a].recharge
-    recharge = type(recharge) == "number" and recharge or 0
+    local recharge = rechargeOf(a)
     -- recharges the model expects by now
     while c < max and nextAt > 0 and nextAt <= now do
         c = c + 1
         nextAt = c < max and nextAt + recharge or 0
     end
     ch.est, ch.lo, ch.hi = c, c, c
+    if c > 1 and ch.last.modelled.t == 0 then
+        ch.lo = A.flag[a] == YES and 1 or 0 -- nothing seen since the build: a ready flag says one at least (L8)
+    end
     nx.est, nx.lo, nx.hi = nextAt, nextAt, nextAt
+    if nextAt == A.unseen[a] and nextAt > now then
+        nx.lo = now -- L2196: its recharge started unseen before the build
+    end
     ageConf(ch, now)
     ageConf(nx, now)
     return ch, nx

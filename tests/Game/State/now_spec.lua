@@ -560,6 +560,58 @@ describe("now handlers", function()
         assert.are.equal(0, I.nowErrors)
     end)
 
+    -- L2196 F3: a cooldown running unseen since the build (truth in [now, high end]) keeps its low end at now when cut
+    it("keeps an unseen cooldown's low end at now when reduceCooldown cuts its high end (L2196)", function()
+        register("cd_long", { id = 6163, cooldown = 60 })
+        register("cd_cut", {
+            id = 6165,
+            now = function()
+                reduceCooldown("cd_long", 20)
+            end,
+        })
+        start()
+        ctl.combat = true
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        ctl.cooldown[6163] = { isActive = true, isOnGCD = false } -- running at the first read, its times secret
+        ctl.now = 10
+        ctl.Fire("SPELL_UPDATE_COOLDOWN")
+        ctl.Tick(10.01)
+        VS.Drain(10.02)
+        local hi = VS.Cooldown(6163, 10.1).est
+        assert.is_true(hi >= 70, "the high end, a full length out: " .. hi)
+        assert.are.equal(10.1, VS.Cooldown(6163, 10.1).lo)
+        cast(6165, 12)
+        local rec = VS.Cooldown(6163, 12.1)
+        assert.are.same({ hi - 20, 12.1 }, { rec.est, rec.lo })
+        assert.are.equal(0, I.nowErrors)
+    end)
+
+    it("keeps an unseen next charge's low end at now when reduceCooldown cuts its high end (L8)", function()
+        register("ch_long", { id = 6163, cooldown = 60, charges = 2, recharge = 60 })
+        register("cd_cut", {
+            id = 6165,
+            now = function()
+                reduceCooldown("ch_long", 20)
+            end,
+        })
+        start()
+        ctl.combat = true
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        ctl.cooldown[6163] = { isActive = true, isOnGCD = false } -- no charge at the first read, the times secret
+        ctl.now = 10
+        ctl.Fire("SPELL_UPDATE_COOLDOWN")
+        ctl.Tick(10.01)
+        VS.Drain(10.02)
+        local _, nx = VS.Charges(6163, 10.1)
+        local hi = nx.est
+        assert.is_true(hi >= 70, "the high end, a full recharge out: " .. hi)
+        assert.are.equal(10.1, nx.lo)
+        cast(6165, 12)
+        _, nx = VS.Charges(6163, 12.1)
+        assert.are.same({ hi - 20, 12.1 }, { nx.est, nx.lo })
+        assert.are.equal(0, I.nowErrors)
+    end)
+
     it("reads the player's level: UnitLevel at the start, then PLAYER_LEVEL_UP's new one", function()
         register("level_test", {
             id = 6166,

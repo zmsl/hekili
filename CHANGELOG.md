@@ -7,6 +7,7 @@
 ### Changed
 
 ### Fixed
+- After a login, /reload, or specialization or talent change while a spell is on cooldown, Hekili no longer suggests that spell before its cooldown ends: out of combat it now knows exactly when the spell is ready, and in combat it waits until the game shows the spell ready.
 
 ### Known issues
 

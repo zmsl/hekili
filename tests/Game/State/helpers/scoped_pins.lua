@@ -63,6 +63,9 @@ return {
         "A.slot[1]=1",
         "A.slot[2]=1",
         "A.slot[3]=1",
+        "A.unseen[1]=0",
+        "A.unseen[2]=0",
+        "A.unseen[3]=0",
     },
     ["now build"] = {
         "auraDur[1]=120",
@@ -331,6 +334,9 @@ return {
         "walkRank[1]=0",
     },
     ["spellbook build"] = {
+        "lastAt[1]=-1",
+        "lastAt[2]=-1",
+        "lastAt[3]=-1",
         "lastItem[1]=-1",
         "lastItem[2]=-1",
         "lastItem[3]=-1",

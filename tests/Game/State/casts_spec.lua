@@ -29,7 +29,7 @@ describe("casts and cooldowns", function()
         assert.are.equal(20, VS.Cooldown(fs.SPENDER_C, 20).est)
         assert.are.equal("pinned", VS.Cooldown(fs.SPENDER_C, 20).basis)
         -- and now it isn't, while the model thinks it is: the ready -> running edge is a cooldown's start, a full length
-        -- from it, not a probe pushed 0.5 s each poll (L2190; a not-ready flag with no edge still probes, gap CQ below)
+        -- from it, not a probe pushed 0.5 s each poll (L2190; a model the flag proves short still probes, gap CQ below)
         S.Direct(Obs.Cooldown, 21, REND, 0)
         I.Fold(21, false)
         I.Settle(21)
@@ -137,6 +137,272 @@ describe("casts and cooldowns", function()
         S.Direct(Obs.Cooldown, 154, REND, 1) -- a flag that also tracks a kill window: 144 s
         I.Fold(154, false)
         assert.are.equal(30, VS.CooldownLength(fs.SPENDER_C))
+    end)
+
+    -- L2196: a cooldown already running at the build (login, /reload, a spec or talent change) has no start the belief
+    -- saw: the truth is in [now, now + registered length]; it takes the high end, never the 0.5 s probe pushed each poll
+    it("takes a not-ready first read since the build as a full registered length, lo now (L2196)", function()
+        assert.are.equal(-1, I.ab.flag[REND]) -- no flag read since the build
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        local rec = VS.Cooldown(fs.SPENDER_C, 10)
+        assert.are.same({ 40, 10, 40 }, { rec.est, rec.lo, rec.hi })
+        I.Fold(25, false) -- counts down, not pushed again
+        I.Settle(25)
+        rec = VS.Cooldown(fs.SPENDER_C, 25)
+        assert.are.same({ 40, 25, 40 }, { rec.est, rec.lo, rec.hi })
+        assert.are.equal(30, VS.CooldownLength(fs.SPENDER_C))
+        -- the plain ready edge pulls it in at once, and teaches no length (the start was never seen)
+        S.Direct(Obs.Cooldown, 26, REND, 1)
+        I.Fold(26, false)
+        I.Settle(26)
+        rec = VS.Cooldown(fs.SPENDER_C, 26)
+        assert.are.same({ 26, 26, 26 }, { rec.est, rec.lo, rec.hi })
+        assert.are.equal(30, VS.CooldownLength(fs.SPENDER_C))
+    end)
+
+    it("probes a first not-ready read past its full registered length: the model is proven short (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        I.Fold(40.2, false) -- the whole registered length gone, the flag still no
+        I.Settle(40.2)
+        assert.are.equal(40.2 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 40.2).est)
+        I.Fold(40.4, false)
+        I.Settle(40.4)
+        assert.are.equal(40.4 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 40.4).est)
+    end)
+
+    it("keeps the probe for a first not-ready read with no registered length (L2196)", function()
+        I.ab.obj[REND].cooldown = 0
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        assert.are.equal(10 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 10).est)
+    end)
+
+    it("keeps a lock written since the build under a first not-ready read (L2196)", function()
+        I.ab.ready0[REND] = 18 -- a shared category's lock (lockCooldown: no cast time)
+        I.Sample(I.ab.cd[REND], "modelled", 18, 8, Obs.CastSuccess)
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        assert.are.equal(18, VS.Cooldown(fs.SPENDER_C, 10).est)
+        assert.are.equal(18, VS.Cooldown(fs.SPENDER_C, 10).lo)
+        I.Fold(18.2, false) -- the lock's end passed, the flag still no: the lock proven short probes, no full length
+        I.Settle(18.2)
+        assert.are.equal(18.2 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 18.2).est)
+    end)
+
+    -- L8: a charged spell's flag is its last charge's (not ready: none left); its next charge takes the same rules as a
+    -- cooldown's ready time: a modelled one kept to its end (gap CQ), a first not-ready read since the build the high
+    -- end (L2196), a ready -> running edge with no recharge believed running a full recharge from it (L2190), and a
+    -- running -> ready edge brings back exactly one charge, the next recharge from that edge
+    describe("a charged spell (L8)", function()
+        local function charged()
+            h.Class.abilities.spender_c.charges, h.Class.abilities.spender_c.recharge = 2, 30
+            I.Build(fs.def(h), 1)
+        end
+        local function at(now)
+            I.Fold(now, false)
+            I.Settle(now)
+            local ch, nx = VS.Charges(fs.SPENDER_C, now)
+            return { ch.est, nx.est }
+        end
+
+        it("keeps a modelled next charge under a not-ready flag to its end; probes one past now - EPS", function()
+            charged()
+            I.ChargesModel(REND, 0, 40, 10, Obs.CastSuccess) -- the last charge spent, the next back at 40
+            S.Direct(Obs.Cooldown, 10.1, REND, 0)
+            for _, now in ipairs({ 20, 39.6, 39.8, 39.9, 39.98 }) do -- counts down, never frozen at CD_PROBE
+                assert.are.same({ 0, 40 }, at(now))
+            end
+            assert.are.same({ 0, 40.18 + I.CD_PROBE }, at(40.18)) -- the flag still no past it: the model is short
+            assert.are.same({ 0, 40.38 + I.CD_PROBE }, at(40.38)) -- a probe is re-pushed, frozen
+        end)
+
+        for _, case in ipairs({ { "on time", 40, 40 }, { "late", 45, 40 }, { "probed", 40, 40.3 } }) do
+            it(
+                "brings back one charge at the ready edge, the next a recharge from it (model " .. case[1] .. ")",
+                function()
+                    charged()
+                    local model, edge = case[2], case[3]
+                    I.ChargesModel(REND, 0, model, 10, Obs.CastSuccess)
+                    S.Direct(Obs.Cooldown, 10.1, REND, 0)
+                    at(20)
+                    if edge > 40.2 then
+                        at(40.2) -- past the model by more than EPS: probed until the edge
+                    end
+                    S.Direct(Obs.Cooldown, edge, REND, 1)
+                    assert.are.same({ 1, edge + 30 }, at(edge + 0.05))
+                    assert.are.same({ 1, edge + 30 }, at(model + 1)) -- never a second charge before its own recharge
+                    assert.are.same({ 2, 0 }, at(edge + 30.1))
+                end
+            )
+        end
+
+        it("takes a not-ready first read since the build as a full recharge, lo now (L2196)", function()
+            charged()
+            assert.are.equal(-1, I.ab.flag[REND]) -- no flag read since the build
+            S.Direct(Obs.Cooldown, 10, REND, 0)
+            assert.are.same({ 0, 40 }, at(10))
+            local _, nx = VS.Charges(fs.SPENDER_C, 10)
+            assert.are.same({ 40, 10, 40 }, { nx.est, nx.lo, nx.hi })
+            assert.are.same({ 0, 40 }, at(25)) -- counts down, not pushed again
+            _, nx = VS.Charges(fs.SPENDER_C, 25)
+            assert.are.same({ 40, 25, 40 }, { nx.est, nx.lo, nx.hi })
+            assert.are.equal(0, I.ab.ready0[REND]) -- a charged spell's cooldown stays its charges'
+            S.Direct(Obs.Cooldown, 26, REND, 1) -- the ready edge pulls it in
+            assert.are.same({ 1, 56 }, at(26))
+        end)
+
+        it("probes a first not-ready read past its full recharge: the model is proven short (L2196)", function()
+            charged()
+            S.Direct(Obs.Cooldown, 10, REND, 0)
+            at(10)
+            assert.are.same({ 0, 40.2 + I.CD_PROBE }, at(40.2))
+            assert.are.same({ 0, 40.4 + I.CD_PROBE }, at(40.4))
+        end)
+
+        it("credits no charge the client never gave after a reload below its maximum", function()
+            charged()
+            S.Direct(Obs.Cooldown, 10, REND, 1) -- ready: one or two charges; the truth has one, its recharge ends at 20
+            assert.are.same({ 2, 0 }, at(10))
+            local ch = VS.Charges(fs.SPENDER_C, 10)
+            assert.are.same({ 2, 1, 2 }, { ch.est, ch.lo, ch.hi }) -- the flag says one at least
+            I.ChargesModel(REND, 1, 40.5, 10.5, Obs.CastSuccess) -- our press: the model's 2 -> 1, the truth's 1 -> 0
+            S.Direct(Obs.Cooldown, 10.5, REND, 0)
+            assert.are.same({ 0, 40.5 }, at(11)) -- the model's recharge kept: the high end
+            S.Direct(Obs.Cooldown, 20, REND, 1) -- the truth's recharge ends
+            assert.are.same({ 1, 50 }, at(20.05))
+            assert.are.same({ 1, 50 }, at(41)) -- not the model's 40.5
+        end)
+
+        it("runs a full recharge from a ready -> running edge with none believed running (L2190)", function()
+            charged()
+            I.ChargesModel(REND, 1, 40, 10, Obs.CastSuccess) -- one spent, back at 40: full from then
+            S.Direct(Obs.Cooldown, 10.1, REND, 1)
+            assert.are.same({ 2, 0 }, at(50))
+            S.Direct(Obs.Cooldown, 50, REND, 0) -- both gone with no cast seen
+            assert.are.same({ 0, 80 }, at(50.1))
+            local _, nx = VS.Charges(fs.SPENDER_C, 50.1)
+            assert.are.same({ 80, 50.1, 80 }, { nx.est, nx.lo, nx.hi }) -- the recharge began at an earlier missed spend
+            assert.are.same({ 0, 80 }, at(60)) -- a full recharge, not a probe pushed each poll
+        end)
+
+        it("keeps a recharge believed running at a ready -> running edge", function()
+            charged()
+            I.ChargesModel(REND, 1, 35, 5, Obs.CastSuccess) -- one spent at 5, back at 35
+            S.Direct(Obs.Cooldown, 5.1, REND, 1)
+            assert.are.same({ 1, 35 }, at(20))
+            S.Direct(Obs.Cooldown, 20, REND, 0) -- the other spent with no cast seen: its recharge already runs
+            assert.are.same({ 0, 35 }, at(20.1))
+        end)
+    end)
+
+    -- L2196 F1: out of combat a spell's cooldown times are plain, so a build there pins the exact ready time; the high
+    -- end stays for a build in combat
+    it("pins a plain out-of-combat read's ready time exactly under a first not-ready read (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        S.Direct(Obs.SpellCooldown, 10, REND, 25)
+        I.Fold(10, false)
+        I.Settle(10)
+        local rec = VS.Cooldown(fs.SPENDER_C, 10)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        I.Fold(20, false)
+        I.Settle(20)
+        rec = VS.Cooldown(fs.SPENDER_C, 20)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        S.Direct(Obs.Cooldown, 25, REND, 1) -- the ready edge
+        I.Fold(25, false)
+        I.Settle(25)
+        rec = VS.Cooldown(fs.SPENDER_C, 25)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        assert.are.equal(30, VS.CooldownLength(fs.SPENDER_C)) -- no length taught: the start was never cast
+    end)
+
+    it("probes a plain read's end passed with the flag still not ready, not a full length (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        S.Direct(Obs.SpellCooldown, 10, REND, 25)
+        I.Fold(10, false)
+        I.Settle(10)
+        I.Fold(25.2, false) -- one poll before the ready edge arrives
+        I.Settle(25.2)
+        assert.are.equal(25.2 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 25.2).est)
+        I.Fold(25.4, false)
+        I.Settle(25.4)
+        assert.are.equal(25.4 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 25.4).est)
+    end)
+
+    it("replaces an in-combat build's high end with a later plain read, and nothing a cast modelled (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        assert.are.equal(40, VS.Cooldown(fs.SPENDER_C, 10).est) -- the high end
+        S.Direct(Obs.SpellCooldown, 12, REND, 25) -- combat ended: the times read plain
+        I.Fold(12, false)
+        I.Settle(12)
+        local rec = VS.Cooldown(fs.SPENDER_C, 12)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        I.CooldownModel(REND, 60, 30, 30, Obs.CastSuccess) -- our cast models it from here on
+        S.Direct(Obs.SpellCooldown, 31, REND, 55)
+        I.Fold(31, false)
+        I.Settle(31)
+        assert.are.equal(60, VS.Cooldown(fs.SPENDER_C, 31).est)
+    end)
+
+    it("stages a spell's plain ready time out of combat only, once per value (L2196)", function()
+        local function staged()
+            local n, b = 0, nil
+            for i = 1, I.log.n do
+                local o = I.ObsLog.At(I.log, i)
+                if o.kind == Obs.SpellCooldown then
+                    n, b = n + 1, o.b
+                end
+            end
+            return n, b
+        end
+        local function read(now, info)
+            I.ObsLog.Clear(I.log)
+            ctl.cooldown[fs.SPENDER_C] = info
+            ctl.now = now
+            ctl.Fire("SPELL_UPDATE_COOLDOWN")
+            ctl.Tick(now)
+            return staged()
+        end
+        local dropped = I.Sources.dropped
+        assert.are.same({ 1, 35 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.same({ 0 }, { read(11, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.equal(dropped, I.Sources.dropped)
+        -- each differs from a staging read by one condition
+        I.Build(fs.def(h), 1)
+        assert.are.same(
+            { 0 },
+            { read(10, { isActive = true, isOnGCD = false, startTime = fake.SECRET, duration = 30 }) }
+        )
+        assert.are.same(
+            { 0 },
+            { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = fake.SECRET }) }
+        )
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = true, startTime = 5, duration = 30 }) })
+        assert.are.same(
+            { 0 },
+            { read(10, { isEnabled = false, isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }
+        )
+        assert.are.same({ 0 }, { read(10, { isActive = false, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 0 }) })
+        assert.are.same({ 0 }, { read(35, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }) -- end past
+        assert.are.same({ 0 }, { read(4, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }) -- a bad start
+        ctl.combat = true
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        ctl.combat = false
+        ctl.Fire("PLAYER_REGEN_ENABLED")
+        assert.are.same({ 1, 35 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        h.Class.abilities.spender_c.charges, h.Class.abilities.spender_c.recharge = 2, 30
+        I.Build(fs.def(h), 1)
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
     end)
 
     it("learns a GCD only from a falling edge within [1.0, 1.51) s", function()
