@@ -370,8 +370,12 @@ local recX0, recSw, recLook = {}, {}, {}
 -- Per record: the share of a step its assumption added (attribution-recovery decision 52; Obs.Swing c = 5), so its
 -- confirmation (c = 7) adds the rest.
 local recAsm = {}
+-- Per record (L2167): the slot's rung lift its landed step and crit netted (owe), and the lift's time then: a
+-- retraction gives it back to the pool, so the swing's next credit nets it again instead of adding its step on top.
+local recUE, recUL, recUH, recUT, recUS = {}, {}, {}, {}, {}
 for k = 1, RECORDS do
     recX0[k], recSw[k], recLook[k], recAsm[k] = 0, 0, false, 1
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     recR[k], recHand[k], recEst[k], recLo[k], recHi[k], recHit[k], recA[k] = 0, 0, 0, 0, 0, 0, 0
     recFirm[k], recSpends[k], recE0[k], recLo0[k], recHi0[k] = false, 0, 0, 0, 0
 end
@@ -1798,6 +1802,11 @@ end
 -- slot measured the pool. The verdict's own retraction (verdict) is unchanged: an answer is a measurement. Allocates
 -- nothing.
 local function retract(k, t)
+    local u = recUS[k]
+    if u > 0 and R.liftT[u] == recUT[k] then -- (L2167) the same lift still pools: what this credit netted is owed again
+        R.liftE[u], R.liftL[u], R.liftH[u] = R.liftE[u] + recUE[k], R.liftL[u] + recUL[k], R.liftH[u] + recUH[k]
+    end
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     local s = recR[k]
     if s == 0 or R.spends[s] ~= recSpends[k] then
         recA[k], recR[k] = 0, 0
@@ -2497,6 +2506,7 @@ I.On(Obs.Swing, function(o, t)
     local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
     if k > 0 and c == 1 then
         recA[k], recR[k], recGone[k] = 0, 0, false -- a fresh record: no stale prediction when its hand pays no slot
+        recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     end
     -- the swing's own time (rage is gained at the swing: its form or aura then decides): c = 1 is stamped at it, its
     -- crit (stamped at the wound) takes its record's
@@ -2538,6 +2548,11 @@ I.On(Obs.Swing, function(o, t)
             -- a swing stamped in the emptying cast's own frame is dropped whatever the real order was (the safe side)
             if at > R.emptyT[r] then -- else a cast since spent this swing's rage with the whole pool
                 swingStep(r, hand, c, t, owes, at, owesL)
+            end
+            local rk = o.b >= 1 and o.b <= RECORDS and o.b or 0 -- (k is cleared once the record's first slot is paid)
+            if rk > 0 and (owes or owesL) then
+                recUE[rk], recUL[rk] = recUE[rk] + pE - R.liftE[r], recUL[rk] + pL - R.liftL[r]
+                recUH[rk], recUT[rk], recUS[rk] = recUH[rk] + pH - R.liftH[r], R.liftT[r], r
             end
             ownCover(r, hand, at, pE, pL, pH)
             if k > 0 and c == 1 then
