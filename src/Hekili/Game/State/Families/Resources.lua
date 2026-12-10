@@ -2714,8 +2714,11 @@ I.On(Obs.CombatEnd, function(o, t)
 end)
 
 -- Slot r's window ends at `u` from t on: what the move changes of the spirit part credited since t (a success folded
--- late, GAP W) is taken back (the window grew) or credited (it shrank). Allocates nothing.
-local function window(r, t, u)
+-- late, GAP W) is taken back (the window grew) or credited (it shrank). `capE` / `capH` (an anchored spend's, L2185): est /
+-- hi sat at the cap before it, so the fold credited them no spirit since t: none to take back (shortcut: one that reached
+-- the cap inside (t, clock] keeps what it was credited before, only higher; split the span if a lag arm hinges on it).
+-- Allocates nothing.
+local function window(r, t, u, capE, capH)
     local late = I.clock - t
     late = late > 0 and late or 0
     local _, b0 = spans(r, t, late)
@@ -2723,7 +2726,8 @@ local function window(r, t, u)
     local _, b1 = spans(r, t, late)
     local d = b0 - b1
     if d ~= 0 then
-        apply(r, "window", -(R.spE[r] * d), -(R.spL[r] * d), -(R.spH[r] * d)) -- x + -(p) is x - p in doubles
+        local e, h = -(R.spE[r] * d), -(R.spH[r] * d) -- x + -(p) is x - p in doubles
+        apply(r, "window", not capE and e or nil, -(R.spL[r] * d), not capH and h or nil)
         R.pinB[r] = R.pinB[r] - d
         norm(r)
     end
@@ -2801,6 +2805,8 @@ function I.ResourceShift(r, delta, t, event, late, at)
         dl = 0
     end
     local lo = R.lo0[r]
+    -- (L2185) a spend dated at its bar's end from a pool at the cap: est / hi credited no spirit since (window)
+    local capE, capH = at ~= nil and R.est0[r] >= R.max[r], at ~= nil and R.hi0[r] >= R.max[r]
     apply(r, "shift", de, dl, dh)
     if delta < 0 and R.over[r] > 0 then -- the part the measured floor could not lose (at 0) comes off the model's
         local o = R.over[r] + delta - (R.lo0[r] - lo)
@@ -2839,7 +2845,7 @@ function I.ResourceShift(r, delta, t, event, late, at)
             local u = from + I.FSR
             local held = I.channel == true and abs(t - chanT) <= I.GAIN_SHOWS
             R.fsrFrom[r], R.fsrHeld[r] = from, held
-            window(r, from, held and I.castEnd > u and I.castEnd or u)
+            window(r, from, held and I.castEnd > u and I.castEnd or u, capE, capH)
         end
     end
     I.Sample(R.power[r], "modelled", R.est0[r], t, event)

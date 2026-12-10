@@ -2498,6 +2498,37 @@ describe("resources", function()
             end
         end)
 
+        it(
+            "takes back no spirit the cap never credited when a late-heard hard cast spends a full pool (L2185)",
+            function()
+                -- GCD-TRACE (Destruction viewer-lag1 seed 1 tick 8): the pool rests at its maximum until the success is
+                -- heard, so the fold credited no spirit after the bar's end and est / hi have none to give back. They
+                -- regenerate from the heard success (the mp5 part's 0.3 s before it is the cap's known lateness, L2185).
+                local MAX = 3737
+                local function truthCap(t)
+                    return MAX - 150 + 8.25 * (math.min(t, 25) - 20) + 21.9 * math.max(0, t - 25)
+                end
+                local function heardCap(t)
+                    return MAX - 150 + 8.25 * (math.min(t, 25) - 20.3) + 21.9 * math.max(0, t - 25)
+                end
+                bootMana()
+                obs(Obs.Read, 10, 1, MAX, I.ReadOf.Resource) -- a plain pre-combat read: exact, at the cap
+                obs(Obs.CombatStart, 10, 0, 0, 0)
+                I.Fold(10, false)
+                obs(Obs.CastStart, 18.5, SEAL, 20)
+                I.Fold(18.5, false)
+                S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1) -- spent at 20, its success heard 0.3 s later
+                I.Fold(20.3, false)
+                assert.are.equal(25, I.res.fsrUntil[1]) -- the window still opens at the bar's end
+                for _, t in ipairs({ 20.4, 25.2, 30 }) do
+                    local p = VS.Power(MANA, t)
+                    within(heardCap(t), p.est)
+                    within(heardCap(t), p.hi)
+                    assert.is_true(p.lo <= truthCap(t) + 1e-6, ("t %s lo %s truth %s"):format(t, p.lo, truthCap(t)))
+                end
+            end
+        )
+
         it("opens no window at a stale bar's end (its stop never heard) (L2185)", function()
             lateSpend(nil)
             local instant = { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo }

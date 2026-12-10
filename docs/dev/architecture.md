@@ -673,7 +673,8 @@ game lands the new rate on its tick grid, off by up to a tick of it (Evocation's
 **The window's start (L2185).** The game stops the spirit part at the true spend; the belief hears the success up to a
 cast latency later. A hard cast paid at its bar's end (UnitCastingInfo's end, more than 1 ms and at most `cast.heard`
 before the heard success; an older end is a stale bar whose stop was never heard): the window opens there for est, lo
-and hi alike (`Families/Now.lua` `automatic`, `I.ResourceShift`'s `at`). Any other spend opens its window at the heard
+and hi alike (`Families/Now.lua` `automatic`, `I.ResourceShift`'s `at`), and the spirit credited since is taken back,
+except from est or hi that sat at the cap (the cap credited them none). Any other spend opens its window at the heard
 success.
 
 **Addons and load order.** `Hekili` (core, the only addon the client loads by itself), `Hekili_Shared`
