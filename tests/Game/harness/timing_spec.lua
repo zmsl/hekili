@@ -125,13 +125,13 @@ end
 
 describe("timing.poll: the queue a decision reads", function()
     it("records a shown variant (variantOf) under its original's key, the log's one item or spell", function()
-        local ab = { trinket = { gcd = "off" }, trinket_offensive = { gcd = "off", variantOf = "trinket" }, slam = {} }
-        local recs = { { actionName = "trinket_offensive", time = 0 }, { actionName = "slam", time = 1.5 } }
+        local ab = { trinket = { gcd = "off" }, trinket_offensive = { gcd = "off", variantOf = "trinket" }, b = {} }
+        local recs = { { actionName = "trinket_offensive", time = 0 }, { actionName = "b", time = 1.5 } }
         local H =
             { Hekili = { Engine = { Output = { Primary = { count = 2, recs = recs } } }, Class = { abilities = ab } } }
         local T = { polls = {}, pools = {} }
         timing.poll(T, 1, H, { ents = { { res = {} } } })
-        assert.are.same({ "trinket", "slam" }, T.polls[1].name)
+        assert.are.same({ "trinket", "b" }, T.polls[1].name)
         assert.are.same({ true, false }, T.polls[1].off)
     end)
 end)
