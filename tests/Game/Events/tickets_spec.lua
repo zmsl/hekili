@@ -1054,6 +1054,41 @@ describe("the ticket pool", function()
             )
         end)
 
+        -- (L1934 (1), pinned) two casts of ours in one frame and a swing in flight: the swing holds the dodge by the
+        -- MELEE tie; its own wound gives it back with both casts as candidates (L1304 A: T.Release keeps them), so the
+        -- latest success takes it (L1917's tie), never the older cast
+        it("gives a held dodge back to the latest of two same-frame casts (L1934)", function()
+            rt.on(I)
+            local c = fs.new(9, nil, nil, true)
+            c.Class.abilities.spender_c.expects = "debuff" -- avoids only: the swing's wound is no cast's
+            I.Build(fs.def(c), 1)
+            ctl.now = 150
+            ctl.damage = { 25, 35, 10, 12 }
+            ctl.Fire("PLAYER_REGEN_ENABLED")
+            ctl.now = 163.13
+            ctl.Fire("PLAYER_SWING", 2.6, 0)
+            local sw = T.lastSwing[1]
+            ctl.now = 163.54
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+            ctl.now = 163.55
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            assert.are.same({ T.PROV, 0 }, { T.state[sw], count(VS.Obs.Avoided) }) -- MELEE wins the tie
+            local t0 = T.ties
+            ctl.now = 163.6
+            ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 30, 1)
+            local at = 0
+            for _, x in ipairs(staged) do
+                at = x[1] == VS.Obs.Avoided and x[2] or at
+            end
+            assert.are.same({ 1, 1, 163.55, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), at, T.ties - t0 })
+            assert.are.equal(
+                "cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1>swing_score>credit_swing>=swing1>give_back"
+                    .. ">latest_success_tie>=cast",
+                rt.chain("give_back")
+            )
+        end)
+
         -- gap AS, the tie's wound (ledger L80, Rend): the cast's own-frame dodge went to the swing in flight by the
         -- MELEE tie; the swing's own wound 6 ms later falls in the cast's frame too, and the cast's open ticket took it
         it("gives the swing its own wound in the tied cast's frame, and the dodge back to the cast (L80)", function()
