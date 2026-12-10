@@ -1199,11 +1199,13 @@ function M.new(W, k)
     end
     obs.ahead = 0 -- how far the world had run past an answer's time when it was evaluated (its look-ahead, L1793)
     local function answer(t)
+        local inHold = false
         for _, h in ipairs(holds) do
-            if t >= h[1] and t < h[2] then -- a late cast's results are in the world, not heard yet: none until its success
-                -- (shortcut: any other flip in that window waits with them, at most castJitter; split the answer's
-                -- world read if a lag arm's numbers hinge on it)
-                return
+            if t >= h[1] and t < h[2] then -- a late cast's results are in the world, not heard yet
+                -- only the heard pool's short flips are given inside it (every content answer prices `power`, which
+                -- already holds a heard spend: HARNESS-2, T3); a usable / unusable flip reads the world and waits
+                -- with the results, at most castJitter (split the answer's world read if a lag arm hinges on it)
+                inHold = true
             end
         end
         obs.ahead = math.max(obs.ahead, W.t - t)
@@ -1211,7 +1213,7 @@ function M.new(W, k)
         for _, u in ipairs(answers) do
             local ok, short = u[2](W, now, power, view)
             local st = ok and 1 or (short and 2 or 3)
-            if usable[u[1]] ~= st then
+            if usable[u[1]] ~= st and (not inHold or st == 2) then
                 usable[u[1]] = st
                 push(t, "@usable", u[1], st)
                 flipped = true

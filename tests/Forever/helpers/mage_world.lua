@@ -112,6 +112,8 @@ local FIRE = { fireball = true, frostfire_bolt = true, fire_blast = true, scorch
 -- The DoT a landed Fireball (10151) or Pyroblast (18809) leaves: { every, ticks, amount } (wowsims pin spelldata; the
 -- amounts the Fire log's ticks show)
 local DOT = { fireball = { 2, 4, 18 }, pyroblast = { 3, 4, 120 } }
+-- The Frost spells Master of Elements covers (Ice Barrier is no hit)
+local FROST = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true, ice_lance = true, blizzard = true }
 -- Permafrost's mask's (wowsims's chillFlags) the kit casts
 local CHILL = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true }
 -- DB2 11160 effect 0's mask
@@ -126,6 +128,7 @@ local FROST_CHANNELING = {
 
 -- The talents the world reads, by their DB2 (or wowsims's) rank-1 spells.
 local T = {
+    master_of_elements = 29074,
     missile_barrage = 400588,
     arcane_concentration = 11213,
     heating_up = 400624,
@@ -391,6 +394,23 @@ local function unstack(W, e, X, key) -- one stack of `key` off `e`, its expiry k
     end
 end
 
+-- The base cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first): before any aura
+-- or Frost Channeling.
+local function rankCost(key, ids, H)
+    local c = COST[key] or 0
+    if type(c) == "table" then
+        local rank = #c
+        for i = #ids, 1, -1 do
+            if H.ctl.known[ids[i]] then
+                rank = i
+                break
+            end
+        end
+        c = c[rank]
+    end
+    return c
+end
+
 -- The cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first), with our auras read
 -- by `up` and `stacks`: Arcane Blast's from its charges, Clearcasting's free cast, Arcane Power's +30% (the truth the
 -- cost modifiers are measured against).
@@ -400,17 +420,7 @@ local function costOf(key, ids, H, up, stacks)
         -- as the kit's spendBase: fraction x base to the nearest whole (wowsims e4ef929e54 rounds)
         c = math.floor(0.15 * (1 + stacks("arcane_blast")) * BASE + 0.5 + 1e-6)
     else
-        c = COST[key] or 0
-        if type(c) == "table" then
-            local rank = #c
-            for i = #ids, 1, -1 do
-                if H.ctl.known[ids[i]] then
-                    rank = i
-                    break
-                end
-            end
-            c = c[rank]
-        end
+        c = rankCost(key, ids, H)
         if FROST_CHANNELING[key] then
             c = c * (1 - 0.05 * talentRank(H, T.frost_channeling))
         end
@@ -481,6 +491,12 @@ local function spell(key, extra)
             end
             if landed and DOT[key] then -- a recast's replaces it; W.dot's ticks never crit
                 W.dot(e, e.target, DOT[key][1], DOT[key][2], DOT[key][3], 4, key)
+            end
+            -- Master of Elements (29074; wowsims talents_fire.go registerMasterOfElements): a Fire or Frost cast's crit
+            -- returns 10% a rank of the spell's base cost (before Clearcasting, Frost Channeling and Arcane Power)
+            local moe = talentRank(H, T.master_of_elements)
+            if crit and moe > 0 and (FIRE[key] or FROST[key]) then
+                W.gain(e, 0.1 * moe * rankCost(key, p.ids, H))
             end
             if extra then
                 extra(W, e, X, H, landed, instant)
@@ -772,7 +788,7 @@ local function content(name)
     --- The resolved press of `key` from instance `H` (the oracle's: its state is true): the highest known rank's ID
     --- and every known rank's, the cost, the cooldown, GCD and cast time on the true state, the mapping's effects. Raises
     --- "unmapped key".
-    function C.resolve(key, H)
+    function C.resolve(key, H, e)
         local m = M.MAP[key]
         if not m then
             error("unmapped key " .. tostring(key), 2)
@@ -789,6 +805,9 @@ local function content(name)
             end
         end
         local up, stacks = inBelief(H, X)
+        if e then -- the press is priced on the world's own auras (HARNESS-2, T3): the oracle's belief may lag them
+            up, stacks = onEntity(e, X)
+        end
         local p = {
             spell = VS.KnownID(a.id),
             ids = ids,

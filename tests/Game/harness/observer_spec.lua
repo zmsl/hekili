@@ -562,6 +562,41 @@ describe("the observer", function()
             )
         end)
 
+        -- HARNESS-2 (T3): a spend heard inside ANOTHER late cast's window still tells its short flips (every content
+        -- answer prices the heard pool); usable / unusable flips wait for the window's end. Red before: nothing was
+        -- told at 3.2, the belief read the stale usable answer through the window.
+        it("tells a heard spend's short flips inside another cast's window", function()
+            setup()
+            us.power, us.power0 = 20, 20
+            local strike = observer.SPELLS.STRIKE
+            local obs = observer.new(
+                W,
+                setmetatable({
+                    usable = {
+                        {
+                            strike,
+                            function(_, _, p)
+                                return p >= 15, p < 15
+                            end,
+                        },
+                    },
+                }, { __index = observer.DEFAULTS })
+            )
+            obs.step(2.9)
+            -- A at 3 (cost 10, heard 3.2); B pressed at 3.1 (heard 3.4: its window 3.1-3.4 holds A's heard spend)
+            W.emit({ t = 3, kind = "cast", src = us, dst = mob, spell = "CAST", cost = 10, gcd = 1.5, jitter = 0.2 })
+            W.emit({ t = 3.1, kind = "cast", src = us, dst = mob, spell = "CAST", cost = 0, jitter = 0.3 })
+            W.castJitter = 0.3
+            obs.step(math.huge)
+            local out = {}
+            for _, e in ipairs(events(obs.s, 1)) do
+                if e[2] == "@usable" then
+                    out[#out + 1] = ("%d:%d@%g"):format(e[3], e[4], e[1])
+                end
+            end
+            assert.are.same({ strike .. ":2@3.2" }, out)
+        end)
+
         it("hears its damage on the target after the success", function()
             local function frame()
                 return { { kind = "spell", src = us, dst = mob, act = "WOUND", amount = 20, school = 1 } }
