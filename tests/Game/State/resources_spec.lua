@@ -1661,6 +1661,29 @@ describe("resources", function()
                 assert.is_true(r.lo <= 18)
             end)
 
+            it(
+                "gives a taken-back credit's netted lift back to the swing's next credit (L2167 repeat credit)",
+                function()
+                    -- as above (truth 18, lo 16.2 after the yes), but the wound at 5.47 is another row credited to this
+                    -- swing (record 1, netting the lift), taken back (c = 6) when the swing's own row comes and credits
+                    -- it again (record 2): that credit nets the same lift, never adds its floor step on top (base 24.3)
+                    obs(Obs.Swing, 2.4, 1, 0, 1)
+                    obs(Obs.Swing, 5, 1, 2.6, 4)
+                    obs(Obs.Usable, 5.1, 1, 1, 0)
+                    I.Fold(5.1, false)
+                    I.Settle(5.47)
+                    obs(Obs.Swing, 5, 1, 1, 1)
+                    I.Fold(5.47, false)
+                    I.Settle(5.6)
+                    obs(Obs.Swing, 5.6, 1, 1, 6)
+                    obs(Obs.Swing, 5, 1, 2, 1)
+                    I.Fold(5.6, false)
+                    local r = VS.Power(fs.RAGE, 6)
+                    assert.is_true(r.lo <= 18 + 1e-6, ("lo %.2f, truth 18"):format(r.lo))
+                    assert.is_true(r.hi >= 18, ("hi %.2f, truth 18"):format(r.hi))
+                end
+            )
+
             it("keeps an off-hand swing's lift past a later main-hand wound (dual wield)", function()
                 -- truth: 5, the off hand's swing at 4.8 makes 10, spender_a pays it at 5 (0), the main hand's at 5.1
                 -- makes 9. Believed 0: the rung lifts 10; the main wound (5.57) owes nothing (after the rung), the
