@@ -8,7 +8,6 @@
 
 ### Fixed
 - Rage users with two weapons: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
-- Warriors: a swing that Heroic Strike or Cleave took gives no rage, and Hekili no longer counts rage from it when an ability turns usable right after, so it no longer suggests a rage spender a moment too early.
 
 ### Known issues
 
