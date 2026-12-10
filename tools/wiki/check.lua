@@ -71,6 +71,9 @@ end
 
 M.HOSTS = { ["github.com"] = true, ["wowsims.com"] = true, ["www.curseforge.com"] = true, ["curseforge.com"] = true }
 
+-- Images that `make wiki-build` draws into the output (tools/wiki/accuracy_image.py); they are not in docs/wiki/.
+M.GENERATED_IMAGES = { ["images/Accuracy-1.png"] = true }
+
 --- Dead page links and anchors, links to other sites, and (as warnings) images not yet in images/.
 --- `exists(path)` answers whether a file under docs/wiki/ exists.
 function M.links(pages, exists)
@@ -80,7 +83,7 @@ function M.links(pages, exists)
         for bang, target in text:gmatch("(!?)%[[^%]]*%]%(([^)%s]+)[^)]*%)") do
             local host = target:match("^https?://([^/]+)")
             if bang == "!" then
-                if not exists(target) then
+                if not exists(target) and not M.GENERATED_IMAGES[target] then
                     warnings[#warnings + 1] = ("%s: image %s is not in docs/wiki/ yet"):format(name, target)
                 end
             elseif host then

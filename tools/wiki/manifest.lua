@@ -153,23 +153,4 @@ return {
         note = "Offered by: the registration object (class: Hekili:NewClass; shared: Hekili:NewShared; race: "
             .. "Hekili:NewRace). n/a: no parameters, or no content addon calls it.",
     },
-
-    -- Accuracy
-    ["accuracy-meta"] = {
-        collector = "accuracy",
-        fn = "meta",
-        headers = { "Accuracy measurements", "" },
-    },
-    accuracy = {
-        collector = "accuracy",
-        fn = "rows",
-        headers = {
-            "Class",
-            "Specialization or priority",
-            "Matches wowsims",
-            "Hidden values, solo",
-            "Hidden values, crowded target",
-        },
-        note = "n/a: wowsims has no fight log for this case.",
-    },
 }

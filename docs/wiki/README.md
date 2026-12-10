@@ -61,17 +61,18 @@ here; to see how a page renders, run `make wiki-build` and read `build/wiki/`.
 | --- | --- |
 | `tools/wiki/gen.lua` | `build` (`make wiki-build`) and `check` (`make wiki-check`) |
 | `tools/wiki/manifest.lua` | Every table: its collector, the collector's arguments, the headers and the note under it |
-| `tools/wiki/collect/*.lua` | The collectors: options, commands, expressions, specs (priorities, settings, ranges), api, accuracy |
+| `tools/wiki/collect/*.lua` | The collectors: options, commands, expressions, specs (priorities, settings, ranges), api |
+| `tools/wiki/accuracy_image.py` | Draws the Accuracy page's image (`images/Accuracy-1.png`) from `data/accuracy.json`; `make wiki-build` writes it into the output, it is not kept in `docs/wiki/` |
 | `tools/wiki/boot.lua` | One headless boot of the addon per class (the test harness's fake client) |
 | `tools/wiki/check.lua` | The page checks |
 | `data/commands.lua` | The reviewed list of chat commands: public (published) or internal |
 | `data/expressions.lua` | What each expression means, written by hand |
-| `data/accuracy.json` | A copy of `.accuracy/report.json` from the last batch `make accuracy` run, plus a hand-set `version` and `wowsimsAsOf` (the Accuracy page's facts table is generated from them) |
+| `data/accuracy.json` | A copy of `.accuracy/report.json` from the last batch `make accuracy` run, plus a hand-set `version` and `wowsimsAsOf` (the Accuracy image is drawn from them) |
 
 The collectors read the addon the way a player's client builds it: each class addon is loaded headless and the options
 tree, the class kits and the command table are read from the running code. The expression keys are the exception:
 they are branches inside a function, so they come from a scan of `src/Hekili/Engine/Sim/State.lua`, with their
-meanings from `data/expressions.lua`. The accuracy table reads `data/accuracy.json`, because `make accuracy` takes the
+meanings from `data/expressions.lua`. The accuracy image reads `data/accuracy.json`, because `make accuracy` takes the
 gate lock for every loop and cannot run in CI: copy `.accuracy/report.json` there after a batch accuracy run, and
 set `version` and `wowsimsAsOf` in the file.
 
