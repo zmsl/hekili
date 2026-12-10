@@ -448,6 +448,292 @@ describe("the observer", function()
         assert.are.same({ "START Cast-2 2.9", "SUCCEEDED Cast-1 3" }, order)
     end)
 
+    -- HARNESS-ORDER (L2186): under castJitter (the viewer-lag arms) our cast's own results are heard no earlier than its
+    -- late success (live: a cast's results never before its success, memory forever-cp-event-timing); without latency
+    -- every row stays at its truth time. Red before: the results came at the truth time, up to 0.3 s before the success.
+    describe("under cast latency, our cast's own results", function()
+        -- An instant at t = 3 (cost 10, cooldown 8, the GCD 1.5; late by `jitter`) and the rows `frame()` gives its truth
+        -- frame, observed under `knobs` (stepped to 2.9 before them, as the loop does) and then to each of `steps`:
+        -- "event@t" for each event `keep` names.
+        local function heard(jitter, frame, keep, knobs, steps, castx)
+            setup()
+            us.power, us.power0 = 20, 20 -- the usability answers' first view: power0
+            local obs = observer.new(W, setmetatable(knobs or {}, { __index = observer.DEFAULTS }))
+            obs.step(2.9)
+            local cast = {
+                t = 3,
+                kind = "cast",
+                src = us,
+                dst = mob,
+                spell = "CAST",
+                cost = 10,
+                cd = 8,
+                gcd = 1.5,
+                jitter = jitter,
+            }
+            for key, v in pairs(castx or {}) do -- the cast's own variants: hard, chanEnds, held
+                cast[key] = v
+            end
+            W.emit(cast)
+            for _, r in ipairs(frame and frame() or {}) do
+                r.t = 3
+                W.emit(r)
+            end
+            -- the lag arms' world knob (loop.lua), set after the rows (its draw would replace the row's `jitter`)
+            W.castJitter = jitter and 0.3
+            for _, t in ipairs(steps or { math.huge }) do
+                obs.step(t)
+            end
+            local out = {}
+            for _, e in ipairs(events(obs.s, 1)) do
+                local name = e[2] .. (e[2]:sub(1, 1) == "@" and ":" .. tostring(e[3]) or "")
+                if keep[e[2]] and not (e[2]:find("^UNIT_SPELLCAST") and e[3] ~= "player") then
+                    out[#out + 1] = ("%s@%g"):format(name, e[1])
+                end
+            end
+            return table.concat(out, " ")
+        end
+        local SUCC = "UNIT_SPELLCAST_SUCCEEDED"
+
+        it("hears the proc aura it applies on us and its form after the success", function()
+            local function frame()
+                return {
+                    { kind = "aura", dst = us, aura = 777, stacks = 1, expires = 13, duration = 10 },
+                    { kind = "form", form = 1 },
+                }
+            end
+            local keep = { [SUCC] = true, UNIT_AURA = true, ["@aura"] = true, ["@form"] = true }
+            assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3 @aura:player@3 UNIT_AURA@3 @form:1@3", heard(nil, frame, keep))
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 @aura:player@3.2 UNIT_AURA@3.2 @form:1@3.2",
+                heard(0.2, frame, keep)
+            )
+        end)
+
+        it("shows its spend and gain after the success; the metrics' truth stays at the truth time", function()
+            local function frame()
+                return { { kind = "gain", src = us, rage = 4 } }
+            end
+            local keep = { [SUCC] = true, ["@power"] = true, ["@truth"] = true }
+            local knobs = function()
+                return { plainPower = { [1] = "always" } }
+            end
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3 @power:1@3 @truth:10@3 @power:1@3 @truth:14@3",
+                heard(nil, frame, keep, knobs())
+            )
+            assert.are.equal(
+                "@truth:10@3 @truth:14@3 UNIT_SPELLCAST_SUCCEEDED@3.2 @power:1@3.2 @power:1@3.2",
+                heard(0.2, frame, keep, knobs())
+            )
+        end)
+
+        it("flips the usable answers its spend and its proc move after the success, stepping too", function()
+            local function frame()
+                W.procUp = true -- the world's proc, in the cast's truth frame (the answer below reads the world)
+                return {}
+            end
+            local keep = { [SUCC] = true, ["@usable"] = true }
+            local knobs = function()
+                return {
+                    usable = {
+                        {
+                            observer.SPELLS.STRIKE,
+                            function(_, _, p)
+                                return p >= 15, p < 15
+                            end,
+                        },
+                        {
+                            observer.SPELLS.DOT,
+                            function(W2)
+                                return W2.procUp == true, false
+                            end,
+                        },
+                    },
+                }
+            end
+            local want = "UNIT_SPELLCAST_SUCCEEDED@%s @usable:%d@%s @usable:%d@%s"
+            local strike, dot = observer.SPELLS.STRIKE, observer.SPELLS.DOT
+            assert.are.equal(want:format(3, strike, 3, dot, 3), heard(nil, frame, keep, knobs()))
+            -- a poll inside the latency window answers nothing of the cast's yet; the next one, from the success on
+            assert.are.equal(
+                want:format(3.2, strike, 3.2, dot, 3.2),
+                heard(0.2, frame, keep, knobs(), { 3.1, math.huge })
+            )
+        end)
+
+        -- HARNESS-2 (T3): a spend heard inside ANOTHER late cast's window still tells its short flips (every content
+        -- answer prices the heard pool); usable / unusable flips wait for the window's end. Red before: nothing was
+        -- told at 3.2, the belief read the stale usable answer through the window.
+        it("tells a heard spend's short flips inside another cast's window", function()
+            setup()
+            us.power, us.power0 = 20, 20
+            local strike = observer.SPELLS.STRIKE
+            local obs = observer.new(
+                W,
+                setmetatable({
+                    usable = {
+                        {
+                            strike,
+                            function(_, _, p)
+                                return p >= 15, p < 15
+                            end,
+                        },
+                    },
+                }, { __index = observer.DEFAULTS })
+            )
+            obs.step(2.9)
+            -- A at 3 (cost 10, heard 3.2); B pressed at 3.1 (heard 3.4: its window 3.1-3.4 holds A's heard spend)
+            W.emit({ t = 3, kind = "cast", src = us, dst = mob, spell = "CAST", cost = 10, gcd = 1.5, jitter = 0.2 })
+            W.emit({ t = 3.1, kind = "cast", src = us, dst = mob, spell = "CAST", cost = 0, jitter = 0.3 })
+            W.castJitter = 0.3
+            obs.step(math.huge)
+            local out = {}
+            for _, e in ipairs(events(obs.s, 1)) do
+                if e[2] == "@usable" then
+                    out[#out + 1] = ("%d:%d@%g"):format(e[3], e[4], e[1])
+                end
+            end
+            assert.are.same({ strike .. ":2@3.2" }, out)
+        end)
+
+        -- Review F1: a short flip the window's own unheard result causes (a world-read cost rising on its proc) is not
+        -- told before its success, at a poll inside the window or later.
+        it("holds a short flip the window's own cast result causes until its success", function()
+            local function frame()
+                W.procUp = true -- the world's result of the cast (the answer's cost reads it)
+                return {}
+            end
+            local knobs = function()
+                return {
+                    usable = {
+                        {
+                            observer.SPELLS.STRIKE,
+                            function(W2, _, p)
+                                local cost = W2.procUp and 25 or 5
+                                return p >= cost, p < cost
+                            end,
+                        },
+                    },
+                }
+            end
+            local keep = { [SUCC] = true, ["@usable"] = true }
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 @usable:" .. observer.SPELLS.STRIKE .. "@3.2",
+                heard(0.2, frame, keep, knobs(), { 3.1, math.huge })
+            )
+        end)
+
+        it("hears its damage on the target after the success", function()
+            local function frame()
+                return { { kind = "spell", src = us, dst = mob, act = "WOUND", amount = 20, school = 1 } }
+            end
+            local keep = { [SUCC] = true, UNIT_COMBAT = true }
+            assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3 UNIT_COMBAT@3 UNIT_COMBAT@3", heard(nil, frame, keep))
+            assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3.2 UNIT_COMBAT@3.2 UNIT_COMBAT@3.2", heard(0.2, frame, keep))
+        end)
+
+        -- the row kinds a cast makes in its own frame beyond the first five (review I2): each heard at the success
+        for _, c in ipairs({
+            { "totem", "PLAYER_TOTEM_UPDATE", { kind = "totem", slot = 1, start = 3, duration = 6 } },
+            { "item", "@itemCount", { kind = "item", item = 5, count = 2 } },
+            { "pet", "UNIT_PET", { kind = "pet", up = true, pt = 0, petPower = 5 } },
+            { "petPower", "@petPower", { kind = "petPower", petPower = 4 } },
+            { "stealthed", "UPDATE_STEALTH", { kind = "stealthed", on = true } },
+        }) do
+            it("hears its " .. c[1] .. " row after the success", function()
+                local keep = { [SUCC] = true, [c[2]] = true }
+                local function frame()
+                    c[3].src = c[1] ~= "stealthed" and us or nil -- `us` is new in each run
+                    return { c[3] }
+                end
+                -- the row's time and the success's, whichever the stream lists first
+                local function times(jitter)
+                    local out = {}
+                    for tok in heard(jitter, frame, keep):gmatch("%S+") do
+                        local name, at = tok:match("^(.-)@([%d.]+)$")
+                        out[name:gsub(":.*", "")] = at
+                    end
+                    return out
+                end
+                assert.are.same({ [SUCC] = "3", [c[2]] = "3" }, times(nil))
+                assert.are.same({ [SUCC] = "3.2", [c[2]] = "3.2" }, times(0.2))
+            end)
+        end
+
+        -- review M3: the hard-cast, channel and held-cooldown branches (the success, its stop, the channel start, the
+        -- held read) all wait for the late success too
+        it("hears a hard cast's stop, a channel's start and a held cooldown's read at the late success", function()
+            local keep = {
+                UNIT_SPELLCAST_STOP = true,
+                UNIT_SPELLCAST_CHANNEL_START = true,
+                SPELL_UPDATE_COOLDOWN = true,
+                [SUCC] = true,
+            }
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 UNIT_SPELLCAST_STOP@3.2",
+                heard(0.2, nil, keep, nil, nil, { hard = true, cd = 0 })
+            )
+            assert.are.equal(
+                "UNIT_SPELLCAST_CHANNEL_START@3.2 UNIT_SPELLCAST_SUCCEEDED@3.2",
+                heard(0.2, nil, keep, nil, nil, { chanEnds = 6, cd = 0 })
+            )
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 SPELL_UPDATE_COOLDOWN@3.2",
+                heard(0.2, nil, keep, nil, nil, { held = 8, cd = 0 })
+            )
+            -- its release (the held cooldown starts: a cooldown row of ours in the frame)
+            local function release()
+                return { { kind = "cooldown", src = us, ids = { observer.SPELLS.CAST }, cd = 5 } }
+            end
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 @cooldown@3.2 @cooldown@8",
+                (heard(0.2, release, { [SUCC] = true, ["@cooldown"] = true }, nil, nil, { cd = 0 }):gsub(":%d+", ""))
+            )
+        end)
+
+        -- the L2190 lag flicker (lag-order-report.md): the cooldown's rise heard before the success left the belief
+        -- with the cooldown but not the spend for a poll; the GCD row stays the truth's (its end must not pass the next)
+        it("rises its cooldown at the success (start and end the truth's), the GCD at the truth", function()
+            local keep = { [SUCC] = true, ["@cooldown"] = true, SPELL_UPDATE_COOLDOWN = true }
+            local cast, gcd = observer.SPELLS.CAST, 61304
+            local function knobs()
+                return { gcdSpell = gcd }
+            end
+            -- no `order` on the cast: the GCD's rise follows the success
+            local want = "UNIT_SPELLCAST_SUCCEEDED@%s @cooldown:%d@%s SPELL_UPDATE_COOLDOWN@%s @cooldown:%d@3"
+                .. " SPELL_UPDATE_COOLDOWN@3 @cooldown:%d@4.5 @cooldown:%d@11 SPELL_UPDATE_COOLDOWN@11"
+            assert.are.equal(want:format(3, cast, 3, 3, gcd, gcd, cast), heard(nil, nil, keep, knobs()))
+            local got = heard(0.2, nil, keep, knobs())
+            -- sorted by time: the truth GCD at 3 before the late success
+            assert.are.equal(
+                (
+                    "@cooldown:%d@3 SPELL_UPDATE_COOLDOWN@3 UNIT_SPELLCAST_SUCCEEDED@3.2 @cooldown:%d@3.2"
+                    .. " SPELL_UPDATE_COOLDOWN@3.2 @cooldown:%d@4.5 @cooldown:%d@11 SPELL_UPDATE_COOLDOWN@11"
+                ):format(gcd, cast, gcd, cast),
+                got
+            )
+            -- never on the plain oracle (loop.lua's self-check: its believed power and debuffs the truth's at each tick)
+            local plain =
+                observer.new(W, setmetatable({ gcdSpell = gcd, plain = true }, { __index = observer.DEFAULTS }))
+            plain.step(math.huge)
+            local s, rise = plain.s, nil
+            for i = 1, s.n do
+                if s.ev[i] == "@cooldown" and s.a1[i] == cast and s.a3[i] == 8 then
+                    rise = { s.t[i], s.a2[i] }
+                end
+            end
+            assert.are.same({ 3, 3 }, rise)
+            -- a reset in its frame (a proc's: W.resetCooldown) is heard with it too, the rise and end it supersedes gone
+            local function reset()
+                return { { kind = "cdreset", src = us, ids = { cast } } }
+            end
+            keep = { [SUCC] = true, ["@cooldown"] = true }
+            assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3 @cooldown:1001@3", heard(nil, reset, keep))
+            assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3.2 @cooldown:1001@3.2", heard(0.2, reset, keep))
+        end)
+    end)
+
     it(
         "reads the weapon damage cache out of combat only: before the pull and at the stop, not at a form change",
         function()

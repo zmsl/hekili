@@ -199,6 +199,49 @@ describe("the Mage loop worlds", function()
         end
         assert.are.same({ press + 3.5, 395 }, paid)
     end)
+
+    -- A Fire instance and a world of its own (no observer: the belief is whatever the test leaves it).
+    local function fire()
+        local C = mw.Fire
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        local W = scenarios.world(setmetatable({ fsr = C.WORLD.fsr }, { __index = C.WORLD }), 1)
+        return C, H, W, W.ents[1]
+    end
+
+    -- HARNESS-2 (T3): a press is priced on the world's own auras (the `e` loop.lua passes), not the oracle's belief,
+    -- which may lag the world's Clearcasting (T3: Fire ready-while-short 1404 -> 8).
+    it("Fire: prices a press from the world's own Clearcasting, not the belief's", function()
+        local C, H, W, us = fire()
+        local free = H.Hekili.Class.auras.clearcasting
+        assert.is_true(C.resolve("fire_blast", H, us).cost > 0)
+        W.applyAura(us, free.id, 15, 1, free.max_stack) -- the world holds it; the belief has not heard it
+        assert.are.equal(0, C.resolve("fire_blast", H, us).cost)
+        assert.is_true(C.resolve("fire_blast", H).cost > 0) -- without `e`: the belief's, as before
+    end)
+
+    -- HARNESS-2 (T3): Master of Elements (29074; wowsims sim/mage/talents_fire.go registerMasterOfElements: a Fire or
+    -- Frost cast's crit returns 10% a rank of its base cost) is paid by the world (the class file's `mastered` credits it).
+    it("Fire: a crit of a Fire spell returns Master of Elements' share of the base cost", function()
+        local C, H, W, us = fire()
+        local function gains(crit, key)
+            W.hit = function()
+                return { act = "WOUND", flag = crit and "CRITICAL" or "" }
+            end
+            local from, got = #W.truth + 1, {}
+            C.resolve(key, H, us).effect(W, us)
+            for i = from, #W.truth do
+                if W.truth[i].kind == "gain" then
+                    got[#got + 1] = W.truth[i].rage
+                end
+            end
+            return got
+        end
+        local g = gains(true, "scorch") -- 29074 rank 3, Scorch's 150 base cost
+        assert.are.same({ 1, true }, { #g, g[1] ~= nil and math.abs(g[1] - 45) < 1e-9 }) -- a failed assertion, never an error
+        assert.are.equal(1, #gains(true, "frostfire_bolt")) -- the Frost school too
+        assert.are.same({}, gains(false, "scorch"))
+        assert.are.same({}, gains(true, "arcane_blast")) -- arcane: none (goes through spell(), so the school check decides)
+    end)
 end)
 
 describe("the headless Mage gates, 3 fights a pack #slow", function()
