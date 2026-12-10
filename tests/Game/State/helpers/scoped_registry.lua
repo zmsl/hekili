@@ -268,6 +268,7 @@ M.scopes = {
     },
     ["spellbook.build"] = {
         "last=-1",
+        "lastAt=-1",
         "lastItem=-1",
         "unworn=false",
     },

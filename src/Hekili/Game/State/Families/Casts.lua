@@ -484,6 +484,16 @@ I.On(Obs.ItemCooldown, function(o, t)
     I.Sample(A.cd[o.a], "pinned", o.b, t, Obs.ItemCooldown)
 end)
 
+-- A spell's plain out-of-combat ready time (Sources/Spellbook.lua; L2196): it pins only a cooldown that ran unseen since
+-- the build (nothing modelled, or the settle's high end still standing); a cast's model is ours to keep.
+I.On(Obs.SpellCooldown, function(o, t)
+    local a = o.a
+    if A.cd[a].last.modelled.t == 0 or A.ready0[a] == A.unseen[a] then
+        A.ready0[a] = o.b
+        I.Sample(A.cd[a], "observed", o.b, t, Obs.SpellCooldown)
+    end
+end)
+
 -- The standing flags at `now` (TDF constrain): ready pulls a later ready time back to now (and restores a charge);
 -- not ready keeps a modelled end not already past now by more than EPS, and pushes one that is to now + CD_PROBE
 -- (the model is provably short); a probe in force (ready0 is the pinned sample's value) is pushed again each poll,
@@ -495,6 +505,7 @@ end)
 -- written since the build (login, /reload, spec or talent change mid-cooldown; start unseen, truth in [now, now + len])
 -- takes the high end, now + the registered length, once: it counts down (lo now, VS.Cooldown) and the plain ready edge
 -- pulls it in. Only when that whole length has passed with the flag still no (the model proven short) does it probe.
+-- A plain out-of-combat read's exact ready time (Obs.SpellCooldown) takes its place, and once passed it probes too.
 I.OnSettle(function(now)
     for a = 1, A.n do
         local flag = A.flag[a]
@@ -528,7 +539,8 @@ I.OnSettle(function(now)
             elseif
                 A.ready0[a] < now - I.EPS or (A.cd[a].basis == "pinned" and A.ready0[a] == A.cd[a].last.pinned.v)
             then
-                local len = A.cd[a].last.modelled.t == 0 and I.CooldownOf(a, now) or 0
+                local last = A.cd[a].last
+                local len = last.modelled.t == 0 and last.observed.t == 0 and I.CooldownOf(a, now) or 0
                 if len > 0 then
                     A.ready0[a], A.unseen[a] = now + len, now + len
                     I.Sample(A.cd[a], "modelled", now + len, now, Obs.Cooldown)

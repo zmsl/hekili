@@ -3,7 +3,8 @@
 -- poll's bounds) and plain cost (out of combat: shown by Snapshot(), and a percent-of-base cost teaches its pool's base),
 -- and the cooldown flag edges: SPELL_UPDATE_COOLDOWN/SPELL_UPDATE_CHARGES read C_Spell.GetSpellCooldown
 -- per tracked spell and log a `Cooldown` per changed plain `isActive` flag (b: 1 ready / 0 not), and the GCD's edge
--- from the GCD spell's flag (a = 0, c = 1). Only the plain flags are used; the times are secret in combat.
+-- from the GCD spell's flag (a = 0, c = 1). The times are secret in combat; out of combat a running spell's plain ready
+-- time is staged as a `SpellCooldown` (L2196: it pins a cooldown that ran at the build).
 -- Credits: the field-by-field secrecy test after Catnip's (Durts) research.
 -- Ported from Taco Dog Forever, src/TacoDogForever/Sources/Spellbook.lua (ResolveRanks).
 
@@ -20,8 +21,10 @@ local Plain, Stage, Note = S.Plain, S.Stage, S.Note
 -- By ability index: the last ready flag reported (-1 none, 0 not ready, 1 ready); the GCD's (-1, 0 idle, 1 active).
 local last, gcdLast = {}, -1
 local lastItem = {} -- by ability index: the last plain item ready time staged (-1 none)
+local lastAt = {} -- by ability index: the last plain spell ready time staged (-1 none)
 I.Scope(last, -1, "spellbook.build") -- scoped state (refactor Pr-10)
 I.Scope(lastItem, -1, "spellbook.build")
+I.Scope(lastAt, -1, "spellbook.build")
 local unworn = {} -- by ability index: an item (a trinket, a staff) not worn, so its cooldown is not read
 I.Scope(unworn, false, "spellbook.build")
 
@@ -135,8 +138,10 @@ end)
 -- The plain ready flag of one spell: true ready, false on cooldown, nil when unreadable; then isActive, and whether
 -- the client holds it (isEnabled false with a duration not read as zero: cooldown on event, not ready, its times not a
 -- running cooldown; probe 2026-11-27; the flag off with no duration is no hold, stage-5 review I1). A spell on the GCD
--- only reads ready. Allocates nothing (the client allocates the info table).
-local function ready(api, spellID)
+-- only reads ready. Fourth: a running cooldown's plain ready time (start + duration; out of combat only, the times are
+-- secret in combat), when t is inside it: an end already past or a start after t (a bad start) gives nil. Allocates
+-- nothing (the client allocates the info table).
+local function ready(api, spellID, t)
     local raw = api.C_Spell.GetSpellCooldown(spellID) -- secret: Plain next, then each field
     local info = Plain(api, raw)
     if type(info) ~= "table" then
@@ -153,6 +158,12 @@ local function ready(api, spellID)
         return nil
     end
     Note("GetSpellCooldown flags", "readable")
+    if active == true and onGcd ~= true then
+        local s, d = Plain(api, info.startTime), Plain(api, info.duration)
+        if type(s) == "number" and type(d) == "number" and d > 0 and s <= t and t < s + d then
+            return false, active, nil, s + d
+        end
+    end
     return not active or onGcd == true, active
 end
 
@@ -178,10 +189,10 @@ local function onCooldown(api, t)
     local A, edge = I.ab, false
     for a = 1, A.n do
         -- an item's cooldown is the item's, not its use spell's (lane gear-1): no use spell's flag constrains it
-        local r, held, item = nil, nil, A.obj[a].item
+        local r, held, at, item = nil, nil, nil, A.obj[a].item
         if item == nil then
             local _
-            r, _, held = ready(api, A.qid[a])
+            r, _, held, at = ready(api, A.qid[a], t)
         elseif type(item) == "number" and not unworn[a] then
             local at = itemReady(api, item)
             if at and at ~= lastItem[a] and Stage(Obs.ItemCooldown, t, a, at) then
@@ -194,8 +205,12 @@ local function onCooldown(api, t)
                 last[a], edge = v, true
             end
         end
+        -- staged after the flag: the batch's last writer (L2196)
+        if at and not I.inCombat and not A.ch[a] and at ~= lastAt[a] and Stage(Obs.SpellCooldown, t, a, at) then
+            lastAt[a] = at -- committed only once staged
+        end
     end
-    local _, active = ready(api, I.GCD_SPELL)
+    local _, active = ready(api, I.GCD_SPELL, t)
     if active ~= nil then
         local v = active and 1 or 0
         if v ~= gcdLast and Stage(Obs.Cooldown, t, 0, v, 1) then

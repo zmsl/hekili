@@ -207,6 +207,110 @@ describe("casts and cooldowns", function()
         assert.are.equal(0, I.ab.ready0[REND])
     end)
 
+    -- L2196 F1: out of combat a spell's cooldown times are plain, so a build there pins the exact ready time; the high
+    -- end stays for a build in combat
+    it("pins a plain out-of-combat read's ready time exactly under a first not-ready read (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        S.Direct(Obs.SpellCooldown, 10, REND, 25)
+        I.Fold(10, false)
+        I.Settle(10)
+        local rec = VS.Cooldown(fs.SPENDER_C, 10)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        I.Fold(20, false)
+        I.Settle(20)
+        rec = VS.Cooldown(fs.SPENDER_C, 20)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        S.Direct(Obs.Cooldown, 25, REND, 1) -- the ready edge
+        I.Fold(25, false)
+        I.Settle(25)
+        rec = VS.Cooldown(fs.SPENDER_C, 25)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        assert.are.equal(30, VS.CooldownLength(fs.SPENDER_C)) -- no length taught: the start was never cast
+    end)
+
+    it("probes a plain read's end passed with the flag still not ready, not a full length (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        S.Direct(Obs.SpellCooldown, 10, REND, 25)
+        I.Fold(10, false)
+        I.Settle(10)
+        I.Fold(25.2, false) -- one poll before the ready edge arrives
+        I.Settle(25.2)
+        assert.are.equal(25.2 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 25.2).est)
+        I.Fold(25.4, false)
+        I.Settle(25.4)
+        assert.are.equal(25.4 + I.CD_PROBE, VS.Cooldown(fs.SPENDER_C, 25.4).est)
+    end)
+
+    it("replaces an in-combat build's high end with a later plain read, and nothing a cast modelled (L2196)", function()
+        S.Direct(Obs.Cooldown, 10, REND, 0)
+        I.Fold(10, false)
+        I.Settle(10)
+        assert.are.equal(40, VS.Cooldown(fs.SPENDER_C, 10).est) -- the high end
+        S.Direct(Obs.SpellCooldown, 12, REND, 25) -- combat ended: the times read plain
+        I.Fold(12, false)
+        I.Settle(12)
+        local rec = VS.Cooldown(fs.SPENDER_C, 12)
+        assert.are.same({ 25, 25, 25 }, { rec.est, rec.lo, rec.hi })
+        I.CooldownModel(REND, 60, 30, 30, Obs.CastSuccess) -- our cast models it from here on
+        S.Direct(Obs.SpellCooldown, 31, REND, 55)
+        I.Fold(31, false)
+        I.Settle(31)
+        assert.are.equal(60, VS.Cooldown(fs.SPENDER_C, 31).est)
+    end)
+
+    it("stages a spell's plain ready time out of combat only, once per value (L2196)", function()
+        local function staged()
+            local n, b = 0, nil
+            for i = 1, I.log.n do
+                local o = I.ObsLog.At(I.log, i)
+                if o.kind == Obs.SpellCooldown then
+                    n, b = n + 1, o.b
+                end
+            end
+            return n, b
+        end
+        local function read(now, info)
+            I.ObsLog.Clear(I.log)
+            ctl.cooldown[fs.SPENDER_C] = info
+            ctl.now = now
+            ctl.Fire("SPELL_UPDATE_COOLDOWN")
+            ctl.Tick(now)
+            return staged()
+        end
+        local dropped = I.Sources.dropped
+        assert.are.same({ 1, 35 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.same({ 0 }, { read(11, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.equal(dropped, I.Sources.dropped)
+        -- each differs from a staging read by one condition
+        I.Build(fs.def(h), 1)
+        assert.are.same(
+            { 0 },
+            { read(10, { isActive = true, isOnGCD = false, startTime = fake.SECRET, duration = 30 }) }
+        )
+        assert.are.same(
+            { 0 },
+            { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = fake.SECRET }) }
+        )
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = true, startTime = 5, duration = 30 }) })
+        assert.are.same(
+            { 0 },
+            { read(10, { isEnabled = false, isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }
+        )
+        assert.are.same({ 0 }, { read(10, { isActive = false, isOnGCD = false, startTime = 5, duration = 30 }) })
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 0 }) })
+        assert.are.same({ 0 }, { read(35, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }) -- end past
+        assert.are.same({ 0 }, { read(4, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) }) -- a bad start
+        ctl.combat = true
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        ctl.combat = false
+        ctl.Fire("PLAYER_REGEN_ENABLED")
+        assert.are.same({ 1, 35 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+        h.Class.abilities.spender_c.charges, h.Class.abilities.spender_c.recharge = 2, 30
+        I.Build(fs.def(h), 1)
+        assert.are.same({ 0 }, { read(10, { isActive = true, isOnGCD = false, startTime = 5, duration = 30 }) })
+    end)
+
     it("learns a GCD only from a falling edge within [1.0, 1.51) s", function()
         -- a spell-kind cast opens each one (an ownerless GCD teaches nothing), so the window alone rejects
         for _, e in ipairs({ { 100, 101.4 }, { 110, 114.38 }, { 120, 122 }, { 130, 131.85 } }) do -- chained GCDs merge into one edge

@@ -492,6 +492,46 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- L2196 F1: built out of combat, the cooldown's times read plain before the pull: the exact ready time, kept once
+    -- combat hides the times
+    it("keeps the exact ready time a plain read before the pull gave a cooldown running at the build", function()
+        local H, t = hunter()
+        local VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        local st, out = H.Hekili.State, H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        local RS = VS.KnownID(H.Hekili.Class.abilities.raptor_strike.id)
+        assert.are.equal(-1, I.ab.flag[I.ab.bySpell[RS]], "no flag read since the build")
+        local t0 = t + 0.5
+        H.ctl.now = t0
+        H.ctl.cooldown[RS] = { isActive = true, isOnGCD = false, startTime = t0 - 2, duration = 6 } -- 4 s left
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.is_false(I.inCombat, "read out of combat")
+        assert(headless.cycle(H, t0))
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.ctl.cooldown[RS] = RUNNING -- the times secret from here on
+        for k = 0, 7 do -- 3.5 s: inside the 4 s left
+            H.ctl.now = t0 + k * 0.5
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+            st.reset("Primary", true)
+            near(4 - k * 0.5, st.cooldown.raptor_strike.remains, 0.05)
+            for i = 1, out.count do
+                local r = out.recs[i]
+                local early = r.actionName == "raptor_strike" and r.time < 4 - k * 0.5 - 0.1
+                assert.is_false(early, ("slot %d at +%.1f in %.2f"):format(i, k * 0.5, r.time or -1))
+            end
+        end
+        -- the ready edge: available at once
+        H.ctl.now = t0 + 4
+        H.ctl.cooldown[RS] = nil
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert(headless.cycle(H, H.ctl.now))
+        st.reset("Primary", true)
+        assert.is_true(st.cooldown.raptor_strike.ready)
+        assert.are.same({}, H.errors)
+    end)
+
     -- L2190's numbers: a missed earlier press is a full modelled cooldown from its edge, pulled back by the ready read;
     -- then Inner Focus pressed at 7721.62, spent by Mind Blast 1.57 s later, read at 7784.91: running from the spend
     -- (~118 s left), with the client held or flagless

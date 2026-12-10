@@ -334,6 +334,9 @@ return {
         "walkRank[1]=0",
     },
     ["spellbook build"] = {
+        "lastAt[1]=-1",
+        "lastAt[2]=-1",
+        "lastAt[3]=-1",
         "lastItem[1]=-1",
         "lastItem[2]=-1",
         "lastItem[3]=-1",

@@ -721,8 +721,11 @@ function NAMES.reduceCooldown(action, time)
             I.Sample(A.chNext[a], "modelled", A.next0[a], T, CAST)
         end
     elseif A.ready0[a] > T then
-        local e = A.ready0[a] - time
+        local old, e = A.ready0[a], A.ready0[a] - time
         A.ready0[a] = e > T and e or T
+        if A.unseen[a] == old then
+            A.unseen[a] = A.ready0[a] -- an unseen start's low end stays now (L2196)
+        end
         I.Sample(A.cd[a], "modelled", A.ready0[a], T, CAST)
     end
 end

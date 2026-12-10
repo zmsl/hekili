@@ -78,6 +78,8 @@ VS.Obs = {
     -- high end (health in fractions 0-1, power in points; b > c unknown): a live hidden-value band, re-asserted every
     -- drain (Sources/Bands.lua, integration design 2.1-2.2); read by Families/Resources.lua (r >= 1), TargetHealth.lua
     -- (-1) and Player.lua (0)
+    SpellCooldown = 45, -- a: ability index (a spell, no charges); b: its plain ready time (start + duration), read out
+    -- of combat while it runs (Sources/Spellbook.lua); Families/Casts.lua pins a cooldown running unseen since the build
 }
 
 --- What a `PlayerHit` observation reports (its `a`), and each kind's name (the `taken` and `consumedBy` keys): a WOUND
