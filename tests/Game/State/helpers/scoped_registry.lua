@@ -102,6 +102,7 @@ M.scopes = {
         "A.rMax=0",
         "A.readCost=0",
         "A.ready0=0",
+        "A.unseen=0",
     },
     ["now.build.ability"] = {
         "usableAns=false",

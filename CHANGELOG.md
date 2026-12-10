@@ -14,6 +14,7 @@
 ### Fixed
 - Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
 - Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
+- After a login, /reload, or specialization or talent change while a spell is on cooldown, Hekili no longer suggests that spell before its cooldown ends (spells with charges excepted).
 
 ### Known issues
 
@@ -41,9 +42,6 @@ Hekili Forever v1.0.1 updates all three Rogue specializations to wowsims.com's n
 ### Core and display
 - A spell that goes on cooldown without Hekili seeing the cast is no longer suggested again while that cooldown runs.
 - The Inner Focus problem listed as a known issue in 1.0.0 was already fixed in 1.0.0. That report came from an older version.
-
-### Known issues
-- After a login or /reload while a spell is on cooldown, Hekili can still suggest that spell until the cooldown ends.
 
 ## v1.0.0
 

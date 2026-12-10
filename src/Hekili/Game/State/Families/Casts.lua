@@ -27,6 +27,7 @@ local A = {
     ready0 = {},
     cdLen = {},
     castT = {},
+    unseen = {}, -- the ready time a not-ready first read since the build set (L2196): its start unseen; 0 none
     flag = {},
     charges0 = {},
     next0 = {},
@@ -57,6 +58,7 @@ for _, f in ipairs({
     { "ready0", 0 },
     { "cdLen", 0 },
     { "castT", 0 },
+    { "unseen", 0 },
     { "flag", UNKNOWN },
     { "next0", 0 },
     { "queued", false },
@@ -489,7 +491,10 @@ end)
 -- alone: a model sampled at a pin's own t ties to "pinned" (I.Basis), and that end must still count down. Gap CQ: pushing an end the flag agrees
 -- with froze the wait at 0.5 for a cooldown's last polls, so a filler showed for a poll at each end, covered by the
 -- GCD or not (A1: an end just past the GCD's; A2: an end on the poll tick whose real end is a float ulp later). A
--- press within the client's spell queue window of a kept end is held to it, not refused.
+-- press within the client's spell queue window of a kept end is held to it, not refused. L2196: not ready with nothing
+-- written since the build (login, /reload, spec or talent change mid-cooldown; start unseen, truth in [now, now + len])
+-- takes the high end, now + the registered length, once: it counts down (lo now, VS.Cooldown) and the plain ready edge
+-- pulls it in. Only when that whole length has passed with the flag still no (the model proven short) does it probe.
 I.OnSettle(function(now)
     for a = 1, A.n do
         local flag = A.flag[a]
@@ -523,8 +528,14 @@ I.OnSettle(function(now)
             elseif
                 A.ready0[a] < now - I.EPS or (A.cd[a].basis == "pinned" and A.ready0[a] == A.cd[a].last.pinned.v)
             then
-                A.ready0[a] = probe
-                I.Sample(A.cd[a], "pinned", probe, now, Obs.Cooldown)
+                local len = A.cd[a].last.modelled.t == 0 and I.CooldownOf(a, now) or 0
+                if len > 0 then
+                    A.ready0[a], A.unseen[a] = now + len, now + len
+                    I.Sample(A.cd[a], "modelled", now + len, now, Obs.Cooldown)
+                else
+                    A.ready0[a] = probe
+                    I.Sample(A.cd[a], "pinned", probe, now, Obs.Cooldown)
+                end
             end
         end
     end
@@ -738,6 +749,9 @@ function VS.Cooldown(spellID, now)
     end
     local rec, ready = A.cd[a], A.ready0[a]
     rec.est, rec.lo, rec.hi = ready, ready, ready
+    if ready == A.unseen[a] and ready > now then
+        rec.lo = now -- L2196: started unseen before the build, ready at the latest a registered length after it
+    end
     ageConf(rec, now)
     return rec
 end

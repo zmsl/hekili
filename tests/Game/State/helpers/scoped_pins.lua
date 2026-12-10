@@ -63,6 +63,9 @@ return {
         "A.slot[1]=1",
         "A.slot[2]=1",
         "A.slot[3]=1",
+        "A.unseen[1]=0",
+        "A.unseen[2]=0",
+        "A.unseen[3]=0",
     },
     ["now build"] = {
         "auraDur[1]=120",

@@ -452,6 +452,46 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- L2196 (1.0.1 Known issue): a login or /reload in combat while a spell's cooldown runs; the only fact is "not ready,
+    -- start unknown". Raptor Strike (6 s, ranked high by the Survival list) is never suggested before its ready edge,
+    -- and is at that edge's cycle
+    it("never suggests a spell whose cooldown ran at the build before its ready edge, and does at the edge", function()
+        local H, t = hunter()
+        local VS, I = H.ns.VirtualState, H.ns.VirtualStateInternal
+        local st, out = H.Hekili.State, H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        local RS = VS.KnownID(H.Hekili.Class.abilities.raptor_strike.id)
+        assert.are.equal(-1, I.ab.flag[I.ab.bySpell[RS]], "no flag read since the build")
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.ctl.cooldown[RS] = RUNNING
+        local t0 = t + 0.5
+        for k = 0, 10 do -- 5 s: inside the registered 6 s
+            H.ctl.now = t0 + k * 0.5
+            H.Fire("SPELL_UPDATE_COOLDOWN")
+            assert(headless.cycle(H, H.ctl.now))
+            for i = 1, out.count do -- a later slot may forecast it, never before the full length's end
+                local r = out.recs[i]
+                local early = r.actionName == "raptor_strike" and r.time < 6 - k * 0.5 - 0.1
+                assert.is_false(early, ("slot %d at +%.1f in %.2f"):format(i, k * 0.5, r.time or -1))
+            end
+        end
+        st.reset("Primary", true)
+        near(6 - 5, st.cooldown.raptor_strike.remains)
+        -- the ready edge: available at once
+        H.ctl.now = t0 + 5.2
+        H.ctl.cooldown[RS] = nil
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert(headless.cycle(H, H.ctl.now))
+        st.reset("Primary", true)
+        assert.is_true(st.cooldown.raptor_strike.ready)
+        local seen = false
+        for i = 1, out.count do
+            seen = seen or out.recs[i].actionName == "raptor_strike"
+        end
+        assert.is_true(seen, "suggested at the ready edge")
+        assert.are.same({}, H.errors)
+    end)
+
     -- L2190's numbers: a missed earlier press is a full modelled cooldown from its edge, pulled back by the ready read;
     -- then Inner Focus pressed at 7721.62, spent by Mind Blast 1.57 s later, read at 7784.91: running from the spend
     -- (~118 s left), with the client held or flagless
