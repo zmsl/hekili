@@ -1,0 +1,39 @@
+"""Offline test for tools/wiki/accuracy_image.py: the tier counts of the committed v1.0.0 data, the label cases, the PNG width."""
+
+import importlib.util
+import json
+import os
+import tempfile
+import unittest
+from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+spec = importlib.util.spec_from_file_location("accuracy_image", os.path.join(ROOT, "tools", "wiki", "accuracy_image.py"))
+ai = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ai)
+
+with open(os.path.join(ROOT, "docs", "wiki", "data", "accuracy.json"), encoding="utf-8") as f:
+    DATA = json.load(f)
+
+
+class AccuracyImage(unittest.TestCase):
+    def test_tiers(self):
+        rows = ai.build_rows(DATA)
+        self.assertEqual(Counter(r["tier"][0] for r in rows), {"S": 10, "A": 7, "B": 4, "C": 7, "D": 2, "E": 2})
+        self.assertEqual({(r["cls"], r["name"]) for r in rows if r["tier"][0] == "D"}, {("Mage", "Fire"), ("Warrior", "Protection")})
+        self.assertEqual({r["name"] for r in rows if r["tier"][0] == "E"}, {"Arcane", "Enhancement"})
+
+    def test_labels(self):
+        rows = {(r["cls"], r["name"]): r for r in ai.build_rows(DATA)}
+        self.assertEqual(ai.label(rows[("Mage", "Arcane")]["cells"][0]), ("98%", "↓ 69%"))
+        self.assertIsNone(ai.label(rows[("Warrior", "Fury (level 24)")]["cells"][0]))
+        self.assertEqual(ai.label(rows[("Priest", "Shadow")]["cells"][0])[1], "")
+
+    def test_png_width(self):
+        with tempfile.TemporaryDirectory() as d:
+            w, _ = ai.render(DATA, os.path.join(d, "x", "a.png"))
+            self.assertEqual(w, 2400)
+
+
+if __name__ == "__main__":
+    unittest.main()
