@@ -64,6 +64,7 @@ describe("the latency table", function()
             "aura.read",
             "band.margin",
             "band.stamp",
+            "cast.heard",
             "channel.stop",
             "gcd.edge",
             "own.tick",

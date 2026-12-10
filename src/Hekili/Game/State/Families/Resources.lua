@@ -2780,9 +2780,15 @@ end)
 --- that hand's swing at t (one of its latest SWN: an off-hand row may settle after that hand's next swing) first covers
 --- the slot's rung lift (owe) up to what the rungs since that swing lifted, less what its own steps covered (ownCover),
 --- within I.LIFT_WINDOW: the rung already showed the pool with it (L1504). Never a lift an earlier swing owes (L1525
---- ruling (a)). Allocates nothing.
-function I.ResourceShift(r, delta, t, event, late)
+--- ruling (a)). A spend of an `fsr` slot (L2185): `at` (optional, <= t) the spend's own time when the client told it (a
+--- hard cast's bar end): its five-second window opens there; `lead` (optional) how long before t it may have been:
+--- lo takes back the spirit part credited out of the rule over (t - lead, t] (est and hi keep it). Allocates nothing.
+function I.ResourceShift(r, delta, t, event, late, at, lead)
     local de, dl, dh = delta, delta, delta
+    if lead and delta < 0 and R.fsr[r] then
+        local _, b = spans(r, t - lead, lead) -- before the window below moves fsrUntil
+        dl = dl - R.spL[r] * b
+    end
     local j = (late == 1 or late == 2) and delta > 0 and snap(late, t) or 0
     if j > 0 and I.clock - R.liftT[r] <= I.LIFT_WINDOW then
         local u
@@ -2802,7 +2808,7 @@ function I.ResourceShift(r, delta, t, event, late)
     local lo = R.lo0[r]
     apply(r, "shift", de, dl, dh)
     if delta < 0 and R.over[r] > 0 then -- the part the measured floor could not lose (at 0) comes off the model's
-        local o = R.over[r] + delta - (R.lo0[r] - lo)
+        local o = R.over[r] + dl - (R.lo0[r] - lo)
         R.over[r] = o > 0 and o or 0
     end
     norm(r)
@@ -2834,10 +2840,11 @@ function I.ResourceShift(r, delta, t, event, late)
         if R.fsr[r] then
             -- our own spend: the spirit part pauses (the five-second rule, C3), to the channel's end when it paid one;
             -- any other spend during a channel drops the hold (the known difference above)
-            local u = t + I.FSR
+            local from = at or t
+            local u = from + I.FSR
             local held = I.channel == true and abs(t - chanT) <= I.GAIN_SHOWS
-            R.fsrFrom[r], R.fsrHeld[r] = t, held
-            window(r, t, held and I.castEnd > u and I.castEnd or u)
+            R.fsrFrom[r], R.fsrHeld[r] = from, held
+            window(r, from, held and I.castEnd > u and I.castEnd or u)
         end
     end
     I.Sample(R.power[r], "modelled", R.est0[r], t, event)

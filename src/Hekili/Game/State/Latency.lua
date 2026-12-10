@@ -45,6 +45,9 @@ row("aura.read", 0.05, "s", "unmeasured", "L576 (carried over)", "STALE-P") -- I
 row("own.tick", 0.1, "s", "unmeasured", "TDF Belief.OWN_TICK (carried over)", "ATT") -- Families/Swing.lua
 row("gcd.edge", 0.1, "s", "unmeasured", "checkpoint G3", "ATT") -- Families/Casts.lua GCD_EDGE
 row("channel.stop", 0.05, "s", "unmeasured", "aura audit C11 (no probe)", "ATT") -- Families/Now.lua FINISH_TOL
+-- How long before its heard success our instant may have spent (the five-second rule stops there): the lag arms'
+-- castJitter bound; live, the success's server-to-client leg, uncaptured (GetNetStats in the L2211 session).
+row("cast.heard", 0.3, "s", "unmeasured", "L2185 (T3 regen phase), probe L2211", "CLAMP") -- Families/Now.lua
 -- A builder's combo point after its success: 29 of 33 in its frame, 4 at 0.102-0.119 s; 0.3 covers the tail.
 row("cp.avoid", 0.3, "s", "measured", "L1847 (n = 33), L1840", "ATT, DL") -- Families/Now.lua PT_AVOID
 

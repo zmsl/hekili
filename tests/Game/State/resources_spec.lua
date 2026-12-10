@@ -2378,7 +2378,9 @@ describe("resources", function()
                 bootMana()
                 obs(Obs.CombatStart, 10, 0, 0, 0)
                 I.Fold(10, false)
-                local truth, last = 3737, 10
+                -- the opening spend, out of the rule, may have been up to cast.heard before its success: lo takes that
+                -- spirit back (L2185), even at the cap, and nothing in this fight measures it back
+                local truth, last, allow = 3737, 10, 13.65 * 0.3
                 for k = 0, 9 do
                     local t = 10 + 3 * k
                     truth = math.min(3737, truth + 8.25 * (t - last)) -- inside the window since the last spend (3 s < 5)
@@ -2389,12 +2391,13 @@ describe("resources", function()
                     truth = truth - 150
                     local r = VS.Power(MANA, t)
                     assert.is_true(
-                        r.lo <= truth + 1e-6 and r.lo >= truth - 1e-6,
+                        r.lo <= truth - allow + 1e-6 and r.lo >= truth - allow - 1e-6,
                         ("lo %.1f truth %.1f"):format(r.lo, truth)
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                within(truth + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo) -- then the window closes at last + 5
+                -- then the window closes at last + 5
+                within(truth - allow + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo)
             end
         )
 
@@ -2465,6 +2468,60 @@ describe("resources", function()
                 return VS.Power(MANA, 30).lo -- after the window's end at 21
             end
             within(lo(false), lo(true))
+        end)
+
+        -- L2185 regen phase (T3 report, Protection seed 1 t 40.2): the world stops the spirit part at the TRUE spend, the
+        -- belief heard the success up to a cast latency later. Truth by hand: 1000 read at 10, 21.9/s until the spend of
+        -- 150 at 20, then 8.25/s to 25, then 21.9/s again.
+        local function truthAt(t)
+            if t <= 20 then
+                return 1000 + 21.9 * (t - 10)
+            end
+            return 1000 + 219 - 150 + 8.25 * (math.min(t, 25) - 20) + 21.9 * math.max(0, t - 25)
+        end
+        local function lateSpend(start)
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource) -- a plain pre-combat read: exact, far from the cap
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            if start then -- a hard cast's START, its bar's end the true landing (UnitCastingInfo)
+                obs(Obs.CastStart, start, SEAL, 20)
+                I.Fold(start, false)
+            end
+            S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1) -- spent at 20, its success heard 0.3 s later
+            I.Fold(20.3, false)
+        end
+
+        it("keeps lo at or under the truth after an instant's spend heard late, out of the rule (L2185)", function()
+            lateSpend(nil)
+            for _, t in ipairs({ 20.4, 22, 25, 25.2, 25.4, 30 }) do
+                local r, truth = VS.Power(MANA, t), truthAt(t)
+                assert.is_true(r.lo <= truth + 1e-6, ("t %s lo %.3f truth %.3f"):format(t, r.lo, truth))
+                assert.is_true(r.hi >= truth - 1e-6, ("t %s hi %.3f truth %.3f"):format(t, r.hi, truth))
+            end
+            within(truthAt(20.4), VS.Power(MANA, 20.4).lo) -- the whole allowance was late here: lo is the truth
+        end)
+
+        it("opens a late-heard hard cast's window at its bar's end: lo and est the truth (L2185)", function()
+            lateSpend(18.5)
+            assert.are.equal(25, I.res.fsrUntil[1])
+            for _, t in ipairs({ 20.4, 25.2, 30 }) do
+                within(truthAt(t), VS.Power(MANA, t).lo)
+                within(truthAt(t), VS.Power(MANA, t).est)
+            end
+        end)
+
+        it("takes nothing back for a late-heard spend inside the rule (L2185)", function()
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            S.Direct(Obs.CastSuccess, 20, SEAL, 150, 1) -- heard at its truth: the window to 25
+            I.Fold(20, false)
+            S.Direct(Obs.CastSuccess, 22.3, SEAL, 150, 1) -- spent at 22 (in the rule), heard 0.3 s later
+            I.Fold(22.3, false)
+            -- the first spend's allowance only (out of the rule: the belief cannot tell it was heard at its truth)
+            within(1000 + 219 - 300 + 8.25 * 2.4 - 13.65 * 0.3, VS.Power(MANA, 22.4).lo)
         end)
     end)
 
