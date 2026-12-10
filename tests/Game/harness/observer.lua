@@ -112,6 +112,18 @@ M.PUSHBACK = 0.5 -- s a hit on us adds to our hard cast's bar (DELAYED's moved @
 M.FRAME = 1e-4 -- seconds: one update's events (a replay's lines of one timestamp sit 1e-6 apart; a strike's 1 ms is the next)
 
 local SHOWN = { [0] = true, [1] = true, [3] = true } -- mana, rage, energy: the powers the bars show
+-- the truth rows a cast of ours makes in its own frame (W.press's land and effects): under castJitter they wait for
+-- its heard success; our swings, landings, ticks and other casts there are not its own
+M.RESULT = {
+    aura = true,
+    form = true,
+    gain = true,
+    combo = true,
+    spell = true,
+    proc = true,
+    cooldown = true,
+    cdreset = true,
+}
 
 --- Whether truth row i, a cast of `us`, gains a shown power in its own frame (the rows after it) other than its refund:
 --- what the bars can show ahead of its success.
@@ -343,6 +355,11 @@ function M.new(W, k)
         end
         return t
     end
+    -- (castJitter, the viewer-lag arms; L2186) `holds.from` / `holds.at`: our latest late cast's truth frame and its
+    -- heard success, whose results of ours wait for it (live: a cast's results never come before its success, memory
+    -- forever-cp-event-timing); its entries the windows { truth, heard } in which no usability answer is given (the
+    -- answers read the world, which has the results)
+    local holds = { from = -math.huge, at = 0 }
     local function castEv(t, onUs, name, g, id, a4, a5)
         push(t, name, "player", g, id, a4, a5)
         if onUs then
@@ -637,8 +654,10 @@ function M.new(W, k)
     end
     local gcdEnd -- the latest GCD's falling edge: its flag and its event (the list entries)
     -- on cooldown and the GCD (the client's GCD spell, `k.gcdSpell`) from `t`: the flags plain (probe W PR4), the times
-    -- secret but to a secret-free client
-    local function cooldown(t, id, d)
+    -- secret but to a secret-free client; `at` the rise's delivery (a late cast's heard success; never past the end),
+    -- its start and end the truth's
+    local function cooldown(t, id, d, at)
+        at = math.min(at or t, t + d)
         local gcdFlag = id == k.gcdSpell
         -- a GCD pressed on the last one's end: that end's float sum can land a ulp after this rise, or up to a log step
         -- in a replay (W.logStep: each cast's time printed rounded), so it moves back to it (its lower seq keeps it first).
@@ -651,14 +670,14 @@ function M.new(W, k)
             dropEnds(t, id)
         end
         if k.plain then
-            push(t, "@cooldown", id, t, d)
+            push(at, "@cooldown", id, t, d)
             push(t + d, "@cooldown", id, 0, 0)
         else
-            push(t, "@cooldown", id, fake.SECRET, fake.SECRET)
+            push(at, "@cooldown", id, fake.SECRET, fake.SECRET)
             push(t + d, "@cooldown", id)
         end
         local flag = list[#list]
-        push(t, "SPELL_UPDATE_COOLDOWN")
+        push(at, "SPELL_UPDATE_COOLDOWN")
         if gcdFlag then
             gcdEnd = { flag, flag } -- Forever sends no SPELL_UPDATE_COOLDOWN at a GCD's end
         else
@@ -708,6 +727,11 @@ function M.new(W, k)
         -- a cast's own aura and avoid rows arrive in its success frame (captures: about 2% of own target rows precede the success by 1-17 ms; aura order unmeasured, AX3; ledger L1779)
         if t - doneFrom < M.FRAME and (kind == "aura" or (ev.act and ev.src == us and ev.dst ~= us)) then
             t = doneAt
+        end
+        -- the metrics' truth time; `tp` the client's view of this row's power (a late cast's own spend: its success)
+        local tTruth, tp = t, nil
+        if math.abs(t - holds.from) < M.FRAME and M.RESULT[kind] and (ev.src == nil or ev.src == us) then
+            t = holds.at -- a late cast's own result
         end
         showSpends(t)
         if kind == "prepull" then -- 0.5 s before the pull: the cache, then the target 0.1 s later
@@ -942,6 +966,12 @@ function M.new(W, k)
             if ev.jitter then -- only a late cast moves the next one (a world without latency: as before, whatever its row order)
                 castHeard = tc
             end
+            -- the lag arms' world knob only (not detect's K10); never on the plain oracle (its self-check: the truth)
+            local heard = ev.jitter and W.castJitter and not k.plain and tc or nil
+            if heard then
+                holds.from, holds.at, tp = t, tc, tc
+                holds[#holds + 1] = { t, tc }
+            end
             if ev.hard then -- the start's castGUID; UnitCastingInfo answers nothing from the success on
                 castN, guid, bar, castOpen = castN - 1, "Cast-" .. hardN, "Bar-" .. hardN, false
                 push(tc, "@casting", nil)
@@ -956,7 +986,7 @@ function M.new(W, k)
             castEv(castDone(tc, ev), ev.onUs, "UNIT_SPELLCAST_SUCCEEDED", guid, id, bar)
             if (ev.cd or 0) > 0 then
                 for _, rid in ipairs(ev.ids or { id }) do
-                    cooldown(t, rid, ev.cd)
+                    cooldown(t, rid, ev.cd, heard)
                 end
             elseif ev.held then -- cooldown on event: held (isEnabled false, its length filled) until the release
                 -- (probe 2026-11-27: one read, out of combat). UNCAPTURED: SPELL_UPDATE_COOLDOWN at the hold's start,
@@ -964,9 +994,16 @@ function M.new(W, k)
                 -- /dump C_Spell.GetSpellCooldown(20216) and an event trace of SPELL_UPDATE_COOLDOWN at the press
                 for _, rid in ipairs(ev.ids or { id }) do
                     dropEnds(t, rid)
-                    push(t, "@cooldown", rid, k.plain and t or fake.SECRET, k.plain and ev.held or fake.SECRET, "held")
+                    push(
+                        heard or t,
+                        "@cooldown",
+                        rid,
+                        k.plain and t or fake.SECRET,
+                        k.plain and ev.held or fake.SECRET,
+                        "held"
+                    )
                 end
-                push(t, "SPELL_UPDATE_COOLDOWN")
+                push(heard or t, "SPELL_UPDATE_COOLDOWN")
             end
             if ev.gcd and k.gcdSpell and not gcdFirst then
                 cooldown(t, k.gcdSpell, ev.gcd)
@@ -976,7 +1013,7 @@ function M.new(W, k)
             end
         elseif kind == "cooldown" and ev.src == us then -- a held cooldown starts (cooldown on event, W.emit)
             for _, rid in ipairs(ev.ids) do
-                cooldown(t, rid, ev.cd)
+                cooldown(tTruth, rid, ev.cd, t)
             end
         elseif kind == "castStart" and ev.src == us then -- our hard cast: SENT, UnitCastingInfo, START, the GCD
             castN = castN + 1
@@ -1036,7 +1073,7 @@ function M.new(W, k)
             push(t + ev.cd, "SPELL_UPDATE_COOLDOWN")
         elseif kind == "cdreset" and ev.src == us then -- a cooldown finished early (W.resetCooldown): every rank ready
             for _, id in ipairs(ev.ids) do
-                dropEnds(t, id)
+                dropEnds(tTruth, id)
                 push(t, "@cooldown", id, k.plain and 0 or nil)
             end
             push(t, "SPELL_UPDATE_COOLDOWN")
@@ -1085,47 +1122,50 @@ function M.new(W, k)
             end
         end
         if ev.power or ev.resCur then
-            local pt = ev.resCur and ev.pt or us.pt
+            -- `tv` the client's view of the change (a late cast's own: its success), `tr` its truth time
+            -- shortcut: a plain power read between a late cast's truth and its success shows its spend early; only
+            -- combo points read plain in combat (no regen moves them there); hold `cur` too if a regen power reads plain
+            local pt, tv, tr = ev.resCur and ev.pt or us.pt, tp or t, tTruth
             cur[pt] = ev.resCur or ev.power
             if k.bands then
                 if kind == "regen" then
                     tick[pt] = ev.rage
                 elseif k.spendFirst < 0 and ev.cost and kind ~= "decay" then
-                    late[#late + 1] = { t - k.spendFirst, pt, ev.cost }
+                    late[#late + 1] = { tv - k.spendFirst, pt, ev.cost }
                 end
-                pushShown(t, pt)
+                pushShown(tv, pt)
             end
             if k.plain and ev.power then -- a secret-free client's power, and its event
-                push(t, "@power", k.powerType, ev.power)
-                push(t, "UNIT_POWER_FREQUENT", "player", k.powerToken)
+                push(tv, "@power", k.powerType, ev.power)
+                push(tv, "UNIT_POWER_FREQUENT", "player", k.powerToken)
             end
-            plainPower(t, pt)
+            plainPower(tv, pt)
             dseq = dseq + 1
             local d = (ev.rage or 0) - (ev.cost or 0)
             -- a gain in the frame of a spend reaches the answers with it, either order (UNMEASURED: one server update
             -- carries both, as an avoid's refund with its cost or a swing's rage with a press at its instant)
-            local when = t + k.usableDelay
+            local when = tv + k.usableDelay
             if ev.cost then
-                when, spentT = t, t
+                when, spentT = tv, tr
                 for _, x in ipairs(deltas) do
-                    if x[3] ~= "form" and x[1] > t and t - x[4] < M.FRAME then
-                        x[1] = t
+                    if x[3] ~= "form" and x[1] > tv and tr - x[4] < M.FRAME then
+                        x[1] = tv
                     end
                 end
-            elseif t - spentT < M.FRAME then
+            elseif tr - spentT < M.FRAME then
                 -- the frame's answers wait for this gain: the spend's (and what moved to it) at this gain's time, so
                 -- no answer shows a gain before it happened; a shift's form in the frame moves with its entry rule
                 -- (a form delta is { t, form, "form", seq }: x[1] >= spentT already puts it in the frame)
-                when = t
+                when = tv
                 for _, x in ipairs(deltas) do
-                    if x[1] >= spentT and x[1] < t and (x[3] == "form" or t - x[4] < M.FRAME) then
-                        x[1] = t
+                    if x[1] >= spentT and x[1] < tv and (x[3] == "form" or tr - x[4] < M.FRAME) then
+                        x[1] = tv
                     end
                 end
             end
-            deltas[#deltas + 1] = { when, d, pt, t, dseq }
+            deltas[#deltas + 1] = { when, d, pt, tr, dseq }
             if ev.power then
-                push(t, "@truth", ev.power) -- the metrics' truth (harness design §3.3), no client answer
+                push(tr, "@truth", ev.power) -- the metrics' truth (harness design §3.3), no client answer
             end
         end
     end
@@ -1149,6 +1189,13 @@ function M.new(W, k)
     end
     obs.ahead = 0 -- how far the world had run past an answer's time when it was evaluated (its look-ahead, L1793)
     local function answer(t)
+        for _, h in ipairs(holds) do
+            if t >= h[1] and t < h[2] then -- a late cast's results are in the world, not heard yet: none until its success
+                -- (shortcut: any other flip in that window waits with them, at most castJitter; split the answer's
+                -- world read if a lag arm's numbers hinge on it)
+                return
+            end
+        end
         obs.ahead = math.max(obs.ahead, W.t - t)
         local flipped = false
         for _, u in ipairs(answers) do
@@ -1245,6 +1292,11 @@ function M.new(W, k)
             deltas = keep
             if tEnd < math.huge then
                 answer(tEnd)
+            end
+        end
+        for i = #holds, 1, -1 do -- a later step answers no earlier time
+            if holds[i][2] <= tEnd then
+                table.remove(holds, i)
             end
         end
         table.sort(list, bySeq)
