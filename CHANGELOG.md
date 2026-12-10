@@ -8,6 +8,7 @@
 
 ### Fixed
 - After a login, /reload, or specialization or talent change while a spell is on cooldown, Hekili no longer suggests that spell before its cooldown ends: out of combat it now knows exactly when the spell is ready, and in combat it waits until the game shows the spell ready.
+- A buff you gain and use up in the same moment while out of combat (for example with a macro right before a pull) is no longer treated as still active.
 
 ### Known issues
 
