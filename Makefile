@@ -8,6 +8,7 @@ LUA_VM ?= luajit
 BUSTED := $(if $(filter puc,$(LUA_VM)),$(LUA_ENV)/bin/busted,scripts/busted_lj.sh)
 LUACHECK := $(LUA_ENV)/bin/luacheck
 LUAC := $(LUA_ENV)/bin/luac
+PYV := $(LUA_ENV)/venv/bin/python# the bootstrap venv: has the pinned Pillow
 LUA := $(if $(wildcard $(LUA_ENV)/bin/lua),$(LUA_ENV)/bin/lua,lua5.1)
 
 .PHONY: accuracy gate gate-ab gate-body gate-ab-body bootstrap lint fmt fmt-check typecheck test test-serial test-fast test-loop test-party test-druid test-rogue test-paladin test-shaman test-hunter test-mage test-priest test-warlock bench bench-ta spell-data-check cdv-coverage syntax api-check \
@@ -210,6 +211,7 @@ packs-check: wowsims-packs packs
 WIKI_OUT ?= build/wiki
 wiki-build:
 	$(LUA) tools/wiki/gen.lua build "$(WIKI_OUT)"
+	$(PYV) -I tools/wiki/accuracy_image.py docs/wiki/data/accuracy.json "$(WIKI_OUT)/images/Accuracy-1.png"
 
 wiki-tables: wiki-build
 
@@ -218,7 +220,7 @@ wiki-check:
 
 # Offline tests of the release tools (tools/release_notes.py, cf_upload.py, changelog_release.py): no network, no keys.
 tools-test:
-	python3 -m unittest discover -s tests/tools -t tests/tools
+	$(PYV) -m unittest discover -s tests/tools -t tests/tools
 
 # `make check` skips (one line) when every input matches the last green run (scripts/check_stamp.sh); FULL=1 runs it.
 # check-full: the four long checks at once (-Otarget keeps each one's output whole), then the short serial tail (Apple make 3.81 lacks -O, so there the output interleaves); one

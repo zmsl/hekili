@@ -155,6 +155,15 @@ describe("wiki-check", function()
         assert.are.same({ "P: image images/P-1.png is not in docs/wiki/ yet" }, warnings)
     end)
 
+    it("accepts the images wiki-build draws and still warns on another missing one", function()
+        local _, warnings = check.links({
+            P = "![a](images/Accuracy-1.png)\n![b](images/Accuracy-2.png)",
+        }, function()
+            return false
+        end)
+        assert.are.same({ "P: image images/Accuracy-2.png is not in docs/wiki/ yet" }, warnings)
+    end)
+
     it("fails on local paths, hidden switches and internal IDs", function()
         local errs = check.banned({ P = "see /home/x\nHekili.cdmOff\nper L123 and R41\nFury L60 and 0.958 are fine" })
         assert.are.same({
@@ -261,9 +270,9 @@ describe("make wiki-build", function()
         assert.are.equal(first, slurp(OUT .. "/Slash-Commands.md"))
     end)
 
-    it("fills the accuracy facts from the version in accuracy.json", function()
+    it("draws the Accuracy image into the output", function()
         assert.is_true(build())
-        assert.truthy(slurp(OUT .. "/Accuracy.md"):find("| Measured on | Hekili Forever v", 1, true))
+        assert.truthy(slurp(OUT .. "/images/Accuracy-1.png"))
     end)
 
     it("refuses an empty, root or docs output path and leaves the source alone", function()
