@@ -9,6 +9,7 @@
 ### Fixed
 - Rage users with two weapons: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+- Rage users: a swing replaced by a next-swing attack gives no rage, and Hekili no longer counts rage from it when an ability turns usable right after, so it no longer suggests a rage spender a moment too early.
 
 ### Known issues
 
