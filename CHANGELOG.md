@@ -3,21 +3,56 @@
 ## Unreleased
 
 ### New
-- Warrior: new advanced settings for the rage at which Heroic Strike and Cleave are queued (Heroic Strike Threshold, Cleave Threshold, and Fury's Heroic Strike Threshold (Cooldowns Away) for when Bloodthirst and Whirlwind are not ready soon), in every Warrior priority; each starts at the priority's own number, so nothing changes until you move it.
-- Every on-use item wowsims.com models (about 100: trinkets, weapons, helmets, belts, cloaks and more) is now suggested through Use Items (in priorities with a Use Items line) when you wear it, in any slot, and Trinket #1 / Trinket #2 work for each of these trinkets in your own priorities; the Warrior, Affliction, Destruction, Feral and Guardian priorities now also use the on-use items wowsims.com names in them.
-- Use Items now also runs in the wowsims.com priorities of Balance and Feral Druid, every Hunter spec, Rogue (all three), the Holy Shock Retribution priority, Protection Paladin, Guardian in Cat Form and Arms, Fury and Fury 2H Warrior, at the place wowsims.com uses on-use items, so any on-use item you wear is suggested there, not only the one wowsims.com's sample gear wore; for Warriors it stands in for wowsims.com's stat-buff cooldowns and suggests any worn offensive on-use item.
-- Defensive on-use items you wear (Lifestone, Vigilance Charm, Adaptive Combat Assistant and the other defensive items wowsims.com models, in any slot) are now suggested in every spec, in the Defensives display only, at or below the new Defensive Item Threshold (50% health by default, one setting per spec) and only while Hekili can read your health in combat; Use Items no longer suggests them (a priority of your own with a Use Items line needs a use_defensive_items line added to get them). Guardian suggests Vigilance Charm (40%), Defiler's Talisman and Talisman of Arathor (50%) and Adaptive Combat Assistant (20%) in Bear Form only, at wowsims.com's own thresholds, and Protection Warrior uses Adaptive Combat Assistant and Defender's Grip Stabilizer as offensive cooldowns, as wowsims.com does.
 
 ### Changed
-- Timeline: focus abilities take the Now circle only in the last 2 seconds before they are due, by default; the Focus Horizon setting still changes it.
 
 ### Fixed
-- Warrior: Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer assume rage you will not have: the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
-- Guardian: countdowns after Maul no longer assume rage you will not have: Maul's rage now comes off at your next main-hand swing, which brings no rage of its own, and a Maul queued under Clearcasting still counts as free.
 
 ### Known issues
 
 ### Upgrade notes
+
+## v1.0.2
+
+_Released 2026-12-10_
+
+Hekili Forever v1.0.2 suggests your worn on-use items in many more priorities, adds a Defensives display rule for defensive items, fixes rage countdowns after Heroic Strike, Cleave and Maul, and adds Warrior rage settings.
+
+### Druid
+- Guardian: countdowns after Maul no longer count rage you won't have, because Maul's rage now comes off at your next main-hand swing, which brings no rage of its own.
+- Guardian: a Maul queued under Clearcasting still counts as free.
+- Guardian: suggests Vigilance Charm (40% health), Defiler's Talisman and Talisman of Arathor (50%) and Adaptive Combat Assistant (20%) in the Defensives display, in Bear Form only.
+- Balance, Feral, and Guardian in Cat Form: Use Items now runs where wowsims.com uses on-use items, so any offensive on-use item you wear is suggested there.
+- Feral and Guardian: the priorities now also use the on-use items that wowsims.com names in them.
+
+### Hunter
+- All specs: Use Items now runs where wowsims.com uses on-use items, so any offensive on-use item you wear is suggested there.
+
+### Paladin
+- Holy Shock Retribution and Protection: Use Items now runs where wowsims.com uses on-use items, so any offensive on-use item you wear is suggested there.
+
+### Rogue
+- All three specs: Use Items now runs where wowsims.com uses on-use items, so any offensive on-use item you wear is suggested there.
+
+### Warlock
+- Affliction and Destruction: the priorities now also use the on-use items that wowsims.com names in them.
+
+### Warrior
+- New advanced settings in every Warrior priority set the rage at which Heroic Strike and Cleave are queued: Heroic Strike Threshold and Cleave Threshold.
+- Fury also gets Heroic Strike Threshold (Cooldowns Away), used when Bloodthirst and Whirlwind won't be ready soon.
+- Each new rage setting starts at its priority's own value, so nothing changes until you move it. The settings are translated, and the German and Spanish "Cooldowns Away" labels now read more clearly.
+- Bloodthirst and Whirlwind countdowns after Heroic Strike or Cleave no longer count rage you won't have, because the strike's rage now comes off at your next main-hand swing, which brings no rage of its own.
+- Arms, Fury and Fury 2H: Use Items now replaces wowsims.com's stat-buff cooldowns and suggests any offensive on-use item you wear.
+- All specs: the priorities now also use the on-use items that wowsims.com names in them.
+- Protection: Adaptive Combat Assistant and Defender's Grip Stabilizer are now used as offensive cooldowns, as wowsims.com does.
+
+### Core and display
+- About 100 on-use items that wowsims.com models are now suggested through Use Items when you wear them, in any slot. This covers trinkets, weapons, helmets, belts, cloaks and more, in any priority with a Use Items line.
+- Trinket #1 and Trinket #2 now work for each of these trinkets in your own priorities.
+- Defensive on-use items you wear are now suggested in the Defensives display for every spec. This covers Lifestone, Vigilance Charm, Adaptive Combat Assistant and the other defensive items wowsims.com models, in any slot.
+- A defensive item is suggested only when your health is at or below the new Defensive Item Threshold (50% by default, one setting per spec), and only while Hekili can read your health in combat.
+- Use Items no longer suggests defensive items. If you use your own priority with a Use Items line, add a `use_defensive_items` line to get them.
+- Timeline: by default, focus abilities now take the Now circle only in the last 2 seconds before they are due. The Focus Horizon setting still changes this.
 
 ## v1.0.1
 
