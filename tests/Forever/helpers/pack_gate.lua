@@ -921,12 +921,17 @@ M.FLICKER = {
     -- Mark paid a swing's avoid row, refunded into lo); the spend fact (49e354567) takes them to 0 and holds a finisher's
     -- own avoid row PT_AVOID for its points: flicker 0.03 -> 0.08 (floor 0.09), the two added flips (seeds 7 t 12.2, 13
     -- t 66.4) each a truly missed Rupture refunded one poll late (the builders' L1832 class); held, shipped, bands same
+    -- re-pin a4bb3482df -> 2ba0dc8425 (rogue-repin@e0694fb14; integ/rogue stage 1 Mac default 48397122614 / PUC
+    -- 48399823453, seeds 1-20, equal; stage 2 Fable ruling): heldReady 193 -> 201: the pre-existing pull energy floor
+    -- (L2200: energy secret, after the first contradiction the rest assumption is over, Subtlety's Shank line
+    -- energy.lo<=80 fires at full energy), exposed by the 2ba0 pack and Boot Knife 5/5; flicker 0.09 -> 0.04 (reads
+    -- 0.03, the one rule's + 0.01)
     ["Subtlety"] = {
         loOver = 0,
-        flicker = 0.09,
+        flicker = 0.04,
         retracted = 0,
-        heldReady = 193,
-        cause = { flicker = "rp-rog@316c16e6f + rp-rog@49e354567", heldReady = "L1814 + rp-rog@316c16e6f" },
+        heldReady = 201,
+        cause = { flicker = "rogue-repin@e0694fb14", heldReady = "L2200 + rogue-repin@e0694fb14" },
     }, -- 0.02 / 0 / 0, 0 (gap CE)
     -- 0.1 -> 0.2 (Task 5b, gap BV: the world takes the export's Resourcefulness 2/2, so wowsims's 60% cut makes the
     -- strikes cheap; seeds 1-20 / 21-40 / 41-60: 0.20 / 0.02 / 0.07, was 0.05 / 0 / 0; oracle 2.18 / 1.68 / 2.26, was 0):
@@ -1781,7 +1786,8 @@ M.ARM_FLOORS = {
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
         -- Fire's retracted .03 / readyShort 1 rows dropped (FLOOR-1 part 3, FABLE-FOR-OWNER item 1): both arms read 0 / 0 since stage 3 (RES-1)
         -- re-pin a4bb3482df (RP-ROG, Mac run 46924142485): 181 -> 202, the a4bb pack (the default row's A/B)
-        ["Subtlety"] = { heldReady = 202, cause = { heldReady = "rp-rog@316c16e6f" } },
+        -- Subtlety { heldReady = 202 } dropped (re-pin 2ba0dc8425, rogue-repin@e0694fb14; Mac bands 48398987267): reads
+        -- 181, under M.FLICKER's 201, judged on M.FLICKER (the shipped row's ONE_RULE_EXCEPTIONS entry)
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
@@ -1950,7 +1956,9 @@ M.ARM_FLOORS = {
         -- 0.04 / 107), Survival Melee held 274 (273; 295), Destruction held 1 (0; 1, merged into its loOver row)
         -- Fire's retracted .03 / readyShort 1 rows dropped (FLOOR-1 part 3, FABLE-FOR-OWNER item 1): both arms read 0 / 0 since stage 3 (RES-1)
         -- re-pin a4bb3482df (RP-ROG, Mac run 46923818514): 181 -> 197, the a4bb pack (the default row's A/B)
-        ["Subtlety"] = { heldReady = 197, cause = { heldReady = "rp-rog@316c16e6f" } },
+        -- re-pin 2ba0dc8425 (rogue-repin@e0694fb14; Mac shipped 48397952850, seeds 1-20): 197 -> 175, the reading; kept
+        -- under the default's 201 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 201)
+        ["Subtlety"] = { heldReady = 175, cause = { heldReady = "rogue-repin@e0694fb14" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
@@ -1980,6 +1988,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Feral",
         "heldReady",
         why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
+    },
+    {
+        "shipped",
+        "Subtlety",
+        "heldReady",
+        why = "rogue-repin: bands reads 181, under M.FLICKER's 201, and a bands row names only a worse reading",
     },
     {
         "FLICKER",
