@@ -2511,6 +2511,20 @@ describe("resources", function()
             end
         end)
 
+        it("opens no window at a stale bar's end (its stop never heard): the instant's allowance (L2185)", function()
+            lateSpend(nil)
+            local instant = { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo }
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            obs(Obs.CastStart, 11, SEAL, 12) -- a bar that ended at 12, no success or stop heard for it
+            I.Fold(11, false)
+            S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1)
+            I.Fold(20.3, false)
+            assert.are.same(instant, { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo })
+        end)
+
         it("takes nothing back for a late-heard spend inside the rule (L2185)", function()
             bootMana()
             obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)

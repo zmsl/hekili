@@ -1011,7 +1011,13 @@ local function automatic(a, t, kind, o)
             -- its success; an instant's (and a channel's) is anywhere in CAST_HEARD before it, which lo takes back
             local at = o.t < t and o.t or t
             local s, e = A.castStartT[a], I.castEnd
-            local landed = kind == CAST and s > 0 and not I.channel and e > s and e < at - BAR_MS
+            -- (a bar that ended more than CAST_HEARD before is a stale one: a stop never heard)
+            local landed = kind == CAST
+                and s > 0
+                and not I.channel
+                and e > s
+                and e < at - BAR_MS
+                and e >= at - CAST_HEARD
             I.ResourceShift(r, -c, at, kind, nil, landed and e or nil, not landed and CAST_HEARD or nil)
         end
         -- a charged cost modifier in scope loses a stack, even when its discount made the cast free (Modifiers.lua)
