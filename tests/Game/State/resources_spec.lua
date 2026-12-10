@@ -2378,9 +2378,8 @@ describe("resources", function()
                 bootMana()
                 obs(Obs.CombatStart, 10, 0, 0, 0)
                 I.Fold(10, false)
-                -- the opening spend, out of the rule, may have been up to cast.heard before its success: lo takes that
-                -- spirit back (L2185), even at the cap, and nothing in this fight measures it back
-                local truth, last, allow = 3737, 10, 13.65 * 0.3
+                -- the opening spend, out of the rule, at a pool full since long before: nothing to take back (L2185)
+                local truth, last = 3737, 10
                 for k = 0, 9 do
                     local t = 10 + 3 * k
                     truth = math.min(3737, truth + 8.25 * (t - last)) -- inside the window since the last spend (3 s < 5)
@@ -2391,13 +2390,12 @@ describe("resources", function()
                     truth = truth - 150
                     local r = VS.Power(MANA, t)
                     assert.is_true(
-                        r.lo <= truth - allow + 1e-6 and r.lo >= truth - allow - 1e-6,
+                        r.lo <= truth + 1e-6 and r.lo >= truth - 1e-6,
                         ("lo %.1f truth %.1f"):format(r.lo, truth)
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                -- then the window closes at last + 5
-                within(truth - allow + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo)
+                within(truth + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo) -- then the window closes at last + 5
             end
         )
 
@@ -2523,6 +2521,39 @@ describe("resources", function()
             S.Direct(Obs.CastSuccess, 20.3, SEAL, 150, 1)
             I.Fold(20.3, false)
             assert.are.same(instant, { I.res.fsrUntil[1], VS.Power(MANA, 20.4).lo })
+        end)
+
+        it("leaves lo no more than one allowance under the truth across on-time spends (L2185 fix round 1)", function()
+            -- two out-of-rule spends 10 s apart, each heard at its truth (a world without latency): each window's
+            -- allowance is given back at its end, so lo never sinks a second allowance (the review's 8.19 case)
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            local allow = 13.65 * 0.3
+            for _, t in ipairs({ 20, 30 }) do
+                S.Direct(Obs.CastSuccess, t, SEAL, 150, 1)
+                I.Fold(t, false)
+            end
+            I.Fold(32, false)
+            within(1000 + 219 - 150 + 41.25 + 109.5 - 150 + 16.5 - allow, VS.Power(MANA, 32).lo) -- inside the 2nd window
+            I.Fold(40, false)
+            within(1000 + 219 - 150 + 41.25 + 109.5 - 150 + 41.25 + 109.5, VS.Power(MANA, 40).lo) -- both windows over
+        end)
+
+        it("gives back no allowance once a fact moved lo inside the window (L2185 fix round 1)", function()
+            bootMana()
+            obs(Obs.Read, 10, 1, 1000, I.ReadOf.Resource)
+            obs(Obs.CombatStart, 10, 0, 0, 0)
+            I.Fold(10, false)
+            S.Direct(Obs.CastSuccess, 20, SEAL, 150, 1) -- on time: lo one allowance under the truth
+            I.Fold(20, false)
+            obs(Obs.Read, 22, 1, 1069 + 16.5, I.ReadOf.Resource) -- an exact read: lo is the truth again
+            I.Fold(22, false)
+            assert.are.equal(0, I.res.back[1]) -- the allowance is no longer known to be spare: none given back
+            I.Fold(30, false)
+            local lo, truth = VS.Power(MANA, 30).lo, 1069 + 41.25 + 109.5 -- not the truth plus a stale allowance
+            assert.is_true(lo <= truth + 1e-6, ("lo %.3f truth %.3f"):format(lo, truth))
         end)
 
         it("takes nothing back for a late-heard spend inside the rule (L2185)", function()

@@ -123,6 +123,7 @@ return {
     },
     ["resources build"] = {
         "R.assume[1]=false",
+        "R.back[1]=0",
         "R.bandAt[1]=-1000000000",
         "R.bandDone[1]=-1000000000",
         "R.bandHi[1]=0",
@@ -146,6 +147,7 @@ return {
         "R.fsrHeld[1]=false",
         "R.fsrUntil[1]=0",
         "R.fsr[1]=false",
+        "R.fullFrom[1]=inf",
         "R.gain[1]=0",
         "R.hi0[1]=100",
         "R.jumpT[1]=-1000000000",
