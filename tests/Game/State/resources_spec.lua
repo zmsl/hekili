@@ -1818,6 +1818,23 @@ describe("resources", function()
                 within(14, VS.Power(fs.RAGE, 6.2).lo)
             end)
 
+            it("lifts no floor for a strike's own swing: it paid no white rage (L2167)", function()
+                -- 9 believed (floor 8.1); the main hand's next swing at 3.6 is an on-next-swing strike's own (its
+                -- success came first: T.Swallows leaves it pending with no ticket); a yes at 3.8 (spender_a, 10) shows
+                -- the cost only, never that swing's rage (the truth is 10, say 9 and a gain of 1; base read 16.2)
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                S.Direct(Obs.Swing, 3.6, 1, 2.6, 4)
+                I.Tickets.lastSwing[1], I.Tickets.lastSwingT[1] = 0, 3.6
+                I.Fold(3.6, false)
+                assert.are.equal(3.6, VS.SwingPending(1)) -- still pending, as the forecast reads it
+                obs(Obs.Usable, 3.8, 1, 1, 0)
+                I.Fold(3.8, false)
+                local r = VS.Power(fs.RAGE, 3.8)
+                assert.is_true(r.lo <= 10 + 1e-6, ("lo %.2f, truth 10"):format(r.lo))
+            end)
+
             it("takes a short answer in the frame of a modelled gain (an avoid's refund) as after the gain", function()
                 -- 9 believed; spender_a (10) at 5 pays from a rung-lifted 10, then its avoid refunds 8 (the outcome's
                 -- modelled gain) and the client answers short in that frame: the answer bounds 8, not the 0 before
