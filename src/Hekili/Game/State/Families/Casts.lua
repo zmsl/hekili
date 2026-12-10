@@ -493,7 +493,9 @@ I.On(Obs.Cooldown, function(o, t)
         and A.waitsFor[a] == 0
         and select(2, VS.Charges(A.id[a], o.t)).est <= o.t
     then
-        I.ChargesModel(a, 0, o.t + rechargeOf(a), t, Obs.Cooldown)
+        local back = o.t + rechargeOf(a)
+        I.ChargesModel(a, 0, back, t, Obs.Cooldown)
+        A.unseen[a] = back -- the recharge began at an earlier missed spend: its high end, lo now
     end
 end)
 

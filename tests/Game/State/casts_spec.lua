@@ -286,6 +286,8 @@ describe("casts and cooldowns", function()
             assert.are.same({ 2, 0 }, at(50))
             S.Direct(Obs.Cooldown, 50, REND, 0) -- both gone with no cast seen
             assert.are.same({ 0, 80 }, at(50.1))
+            local _, nx = VS.Charges(fs.SPENDER_C, 50.1)
+            assert.are.same({ 80, 50.1, 80 }, { nx.est, nx.lo, nx.hi }) -- the recharge began at an earlier missed spend
             assert.are.same({ 0, 80 }, at(60)) -- a full recharge, not a probe pushed each poll
         end)
 
