@@ -123,6 +123,19 @@ local function poll(T, t, list, band)
     T.polls[#T.polls + 1] = p
 end
 
+describe("timing.poll: the queue a decision reads", function()
+    it("records a shown variant (variantOf) under its original's key, the log's one item or spell", function()
+        local ab = { trinket = { gcd = "off" }, trinket_offensive = { gcd = "off", variantOf = "trinket" }, slam = {} }
+        local recs = { { actionName = "trinket_offensive", time = 0 }, { actionName = "slam", time = 1.5 } }
+        local H =
+            { Hekili = { Engine = { Output = { Primary = { count = 2, recs = recs } } }, Class = { abilities = ab } } }
+        local T = { polls = {}, pools = {} }
+        timing.poll(T, 1, H, { ents = { { res = {} } } })
+        assert.are.same({ "trinket", "slam" }, T.polls[1].name)
+        assert.are.same({ true, false }, T.polls[1].off)
+    end)
+end)
+
 describe("timing.rows: the shown and predicted offsets at each decision", function()
     local P = { REACT = 0.05, EDGE = 1e-3, G7 = 0.1, HOLD = 0.1, TICK = 0.1, reaction = 0.1, queue = 0.25 }
     it("walks back to the first ready poll, reads a late wait at the decision, and leaves a miss unshown", function()

@@ -1,8 +1,9 @@
 -- tests/Forever/wowsims_warrior_spec.lua (wowsims packs plan, Tasks 5-6): the Warrior wowsims.com packs against
 -- wowsims/forever's own fights (tests/Forever/wowsims/*.log; wowsims/forever (MIT, https://github.com/wowsims/forever))
 -- and at three levels.
--- The Adaptive Combat Assistant (272437) is a Defensives toggle item, not a main-display use_items line (ledger L2193),
--- so Protection's timing fixture no longer offers it at 0.00; its decision 6 reads "never".
+-- The Adaptive Combat Assistant (272437) is a Defensives toggle item (ledger L2193); Protection casts it as
+-- adaptive_combat_assistant_offensive (TRK-3, its wowsims offensive-trinket group) on the Cooldowns toggle, which the
+-- timing rows read under the item's key (timing.poll: a variant is its original), so decision 6 is shown at 0.00.
 local ws = require("Forever.helpers.wowsims")
 local ww = require("Forever.helpers.warrior_world")
 local loop = require("Game.harness.loop")
