@@ -113,8 +113,16 @@ M.FRAME = 1e-4 -- seconds: one update's events (a replay's lines of one timestam
 
 local SHOWN = { [0] = true, [1] = true, [3] = true } -- mana, rage, energy: the powers the bars show
 -- the truth rows a cast of ours makes in its own frame (W.press's land and effects): under castJitter they wait for
--- its heard success; our swings, landings, ticks and other casts there are not its own
+-- its heard success; our swings, landings, ticks and other casts there are not its own. Shortcuts (review M1, M2, M6):
+-- `aura` and `form` rows carry no src, so every aura row in the frame waits (a mob's debuff on us, a natural expiry too:
+-- at most castJitter); only rows at the truth frame wait (a result the world schedules later is heard on time); our
+-- ranged auto shots are cast rows and open a hold like any cast. Split by src / delay if a lag arm's numbers hinge on it.
 M.RESULT = {
+    totem = true,
+    item = true,
+    pet = true,
+    petPower = true,
+    stealthed = true,
     aura = true,
     form = true,
     gain = true,
@@ -1125,6 +1133,8 @@ function M.new(W, k)
             -- `tv` the client's view of the change (a late cast's own: its success), `tr` its truth time
             -- shortcut: a plain power read between a late cast's truth and its success shows its spend early; only
             -- combo points read plain in combat (no regen moves them there); hold `cur` too if a regen power reads plain
+            -- (a regen row inside the window also sets `cur` to the spent pool, which a bands arm would show early; no
+            -- arm combines bands with castJitter, ab.lua: hold `cur` to the heard time before one does)
             local pt, tv, tr = ev.resCur and ev.pt or us.pt, tp or t, tTruth
             cur[pt] = ev.resCur or ev.power
             if k.bands then

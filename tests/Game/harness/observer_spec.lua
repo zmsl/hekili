@@ -455,12 +455,12 @@ describe("the observer", function()
         -- An instant at t = 3 (cost 10, cooldown 8, the GCD 1.5; late by `jitter`) and the rows `frame()` gives its truth
         -- frame, observed under `knobs` (stepped to 2.9 before them, as the loop does) and then to each of `steps`:
         -- "event@t" for each event `keep` names.
-        local function heard(jitter, frame, keep, knobs, steps)
+        local function heard(jitter, frame, keep, knobs, steps, castx)
             setup()
             us.power, us.power0 = 20, 20 -- the usability answers' first view: power0
             local obs = observer.new(W, setmetatable(knobs or {}, { __index = observer.DEFAULTS }))
             obs.step(2.9)
-            W.emit({
+            local cast = {
                 t = 3,
                 kind = "cast",
                 src = us,
@@ -470,7 +470,11 @@ describe("the observer", function()
                 cd = 8,
                 gcd = 1.5,
                 jitter = jitter,
-            })
+            }
+            for key, v in pairs(castx or {}) do -- the cast's own variants: hard, chanEnds, held
+                cast[key] = v
+            end
+            W.emit(cast)
             for _, r in ipairs(frame and frame() or {}) do
                 r.t = 3
                 W.emit(r)
@@ -565,6 +569,65 @@ describe("the observer", function()
             local keep = { [SUCC] = true, UNIT_COMBAT = true }
             assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3 UNIT_COMBAT@3 UNIT_COMBAT@3", heard(nil, frame, keep))
             assert.are.equal("UNIT_SPELLCAST_SUCCEEDED@3.2 UNIT_COMBAT@3.2 UNIT_COMBAT@3.2", heard(0.2, frame, keep))
+        end)
+
+        -- the row kinds a cast makes in its own frame beyond the first five (review I2): each heard at the success
+        for _, c in ipairs({
+            { "totem", "PLAYER_TOTEM_UPDATE", { kind = "totem", slot = 1, start = 3, duration = 6 } },
+            { "item", "@itemCount", { kind = "item", item = 5, count = 2 } },
+            { "pet", "UNIT_PET", { kind = "pet", up = true, pt = 0, petPower = 5 } },
+            { "petPower", "@petPower", { kind = "petPower", petPower = 4 } },
+            { "stealthed", "UPDATE_STEALTH", { kind = "stealthed", on = true } },
+        }) do
+            it("hears its " .. c[1] .. " row after the success", function()
+                local keep = { [SUCC] = true, [c[2]] = true }
+                local function frame()
+                    c[3].src = c[1] ~= "stealthed" and us or nil -- `us` is new in each run
+                    return { c[3] }
+                end
+                -- the row's time and the success's, whichever the stream lists first
+                local function times(jitter)
+                    local out = {}
+                    for tok in heard(jitter, frame, keep):gmatch("%S+") do
+                        local name, at = tok:match("^(.-)@([%d.]+)$")
+                        out[name:gsub(":.*", "")] = at
+                    end
+                    return out
+                end
+                assert.are.same({ [SUCC] = "3", [c[2]] = "3" }, times(nil))
+                assert.are.same({ [SUCC] = "3.2", [c[2]] = "3.2" }, times(0.2))
+            end)
+        end
+
+        -- review M3: the hard-cast, channel and held-cooldown branches (the success, its stop, the channel start, the
+        -- held read) all wait for the late success too
+        it("hears a hard cast's stop, a channel's start and a held cooldown's read at the late success", function()
+            local keep = {
+                UNIT_SPELLCAST_STOP = true,
+                UNIT_SPELLCAST_CHANNEL_START = true,
+                SPELL_UPDATE_COOLDOWN = true,
+                [SUCC] = true,
+            }
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 UNIT_SPELLCAST_STOP@3.2",
+                heard(0.2, nil, keep, nil, nil, { hard = true, cd = 0 })
+            )
+            assert.are.equal(
+                "UNIT_SPELLCAST_CHANNEL_START@3.2 UNIT_SPELLCAST_SUCCEEDED@3.2",
+                heard(0.2, nil, keep, nil, nil, { chanEnds = 6, cd = 0 })
+            )
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 SPELL_UPDATE_COOLDOWN@3.2",
+                heard(0.2, nil, keep, nil, nil, { held = 8, cd = 0 })
+            )
+            -- its release (the held cooldown starts: a cooldown row of ours in the frame)
+            local function release()
+                return { { kind = "cooldown", src = us, ids = { observer.SPELLS.CAST }, cd = 5 } }
+            end
+            assert.are.equal(
+                "UNIT_SPELLCAST_SUCCEEDED@3.2 @cooldown@3.2 @cooldown@8",
+                (heard(0.2, release, { [SUCC] = true, ["@cooldown"] = true }, nil, nil, { cd = 0 }):gsub(":%d+", ""))
+            )
         end)
 
         -- the L2190 lag flicker (lag-order-report.md): the cooldown's rise heard before the success left the belief
