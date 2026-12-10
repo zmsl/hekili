@@ -210,6 +210,7 @@ packs-check: wowsims-packs packs
 WIKI_OUT ?= build/wiki
 wiki-build:
 	$(LUA) tools/wiki/gen.lua build "$(WIKI_OUT)"
+	python3 -I tools/wiki/accuracy_image.py docs/wiki/data/accuracy.json "$(WIKI_OUT)/images/Accuracy-1.png"
 
 wiki-tables: wiki-build
 

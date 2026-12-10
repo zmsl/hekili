@@ -9,6 +9,12 @@ The **Accuracy** page reports, for each specialization and priority, how closely
 <!-- GENERATED:accuracy-meta -->
 <!-- /GENERATED -->
 
+## The board
+
+![The accuracy of every specialization: three measures with two bars each, and a letter rating](images/Accuracy-1.png)
+
+Each specialization has three measures. The top bar and the big number are with your own buffs and debuffs visible. The bottom bar and the small number on the right are with them secret, as on the live servers when the Cooldown Manager shows none of them. That is the worst case; real play usually lands between the two. The small number appears only when the drop is 2 points or more. The letter is the average of the six numbers: S is 98% and up, A 95%, B 92%, C 88%, D 80%, and E is below 80%. The table below holds the same numbers.
+
 ## Reading the table
 
 Each cell holds two numbers, **full information / live-like**.
