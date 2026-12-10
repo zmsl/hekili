@@ -131,7 +131,7 @@ do
     d.alts = { enabled = true, max = 2, size = 16, spacing = 2, zones = "both" }
     d.focusEnabled = true
     d.nowFallback = "empty" -- no focus record: the now circle stays empty (or "press": record 1 there, record 2 next)
-    d.focusHorizon = 10 -- clamped to the lane's horizon where it is used
+    d.focusHorizon = 2 -- clamped to the lane's horizon where it is used
     d.focusColor = { GOLD[ 1 ], GOLD[ 2 ], GOLD[ 3 ], 1 } -- the focus ability is the press (ready)
     d.focusPendingColor = { 1, 1, 1, 0.35 } -- the focus ability still counting down
     d.focusReadyStyle = "ring" -- a ready focus ability: the ring in focusColor, a glow in it ("glow") or the Gold Ring art ("gold")

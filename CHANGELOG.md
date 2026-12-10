@@ -7,6 +7,7 @@
 ### Changed
 - Rogue: Assassination, Combat and Subtlety follow wowsims.com's newest priorities. Subtlety now supports the build without Slice and Dice (wowsims.com's "Death Mark no Slice") as well as the one with it: Subtlety suggests Slice and Dice only if you have Improved Slice and Dice or have not yet learned Death Mark (so a levelling Subtlety Rogue keeps Slice and Dice and Berserking). Assassination and Combat keep Slice and Dice without the talent, so Adrenaline Rush, Blade Flurry and Berserking are still suggested while you level. With Death Mark, Rupture waits for 4 combo points; Eviscerate is also suggested while Cold Blood is up; Preparation waits for Shank's cooldown and, with Death Mark, for Rupture; Vanish is followed by Garrote, no longer by Ambush, and with Ghostly Strike, Vanish is also suggested after a missed Ghostly Strike.
 - Rogue: with Boot Knife at 5 of 5, after it grants its combo points, your next finisher costs 10 less energy, and Hekili now counts that.
+- Timeline: focus abilities take the Now circle only in the last 2 seconds before they are due, by default; the Focus Horizon setting still changes it.
 
 ### Fixed
 - Spells that go on cooldown without Hekili seeing the cast are no longer suggested again while that cooldown runs. (Inner Focus, listed as a known issue in 1.0.0, was already fixed in 1.0.0: that report came from an older version.)
