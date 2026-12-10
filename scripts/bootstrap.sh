@@ -32,3 +32,16 @@ fi
 # LuaJIT cannot load luarocks' manifest ("more than 65536 constants"): the PUC luarocks installs into the LuaJIT tree.
 [ -x "$LJ_DIR/bin/busted" ] || "$ENV_DIR/bin/luarocks" --lua-dir="$(pwd)/$LJ_DIR" --tree="$(pwd)/$LJ_DIR" install busted 2.3.0-1
 echo "bootstrap: LuaJIT toolchain ready in $LJ_DIR/"
+
+# Pillow for tools/wiki/accuracy_image.py (make wiki-build) and its test (make tools-test): the same git-ignored venv, so
+# no system pip (Homebrew's python refuses it, PEP 668) and no per-workflow pip step. The Makefile runs that python.
+PILLOW_PIN=12.3.0
+if [ ! -x "$ENV_DIR/venv/bin/python" ]; then
+    PY=$(command -v python3 || command -v python)
+    "$PY" -m venv "$ENV_DIR/venv"
+fi
+if [ "$("$ENV_DIR/venv/bin/python" -c 'import PIL; print(PIL.__version__)' 2>/dev/null || true)" != "$PILLOW_PIN" ]; then
+    "$ENV_DIR/venv/bin/pip" install --quiet "pillow==$PILLOW_PIN"
+fi
+"$ENV_DIR/venv/bin/python" -c 'import PIL' # fail loudly if the install did not leave a usable Pillow
+echo "bootstrap: Pillow $PILLOW_PIN ready in $ENV_DIR/venv/"

@@ -43,7 +43,6 @@ jobs:
             .lj
           key: lua-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh') }}
       - run: make bootstrap
-      - run: pip install pillow==12.3.0 # draws the Accuracy image (tools/wiki/accuracy_image.py)
       - run: make wiki-build
       - run: make wiki-check # a dead link, an unknown marker, a label or command that names nothing: stop here
       - name: Publish
