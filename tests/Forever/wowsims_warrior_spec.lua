@@ -409,7 +409,11 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (Pre-BiS Balanced gear, the trainer ranks: Revenge 11601's window read through `auras`) and pack (the
             -- execute group, Sunder Armor after Thunder Clap and as the filler); misses rend -> shield_slam,
             -- sunder_armor -> battle_shout, sunder_armor -> shield_slam (one each)
-            0.97,
+            -- 0.97 -> 0.96 (hs-forecast@9e7f86749, L2199; Fable 1.0.2 review ruling A): measured 0.962 (102 of 106), one
+            -- new miss shield_slam -> revenge: the queued Heroic Strike is now paid at its swing, so the belief's floor
+            -- (20.7 rage under the truth at the Shield Slam 103.74 cast, the old floor gap) no longer hides it; the
+            -- honest side under the accuracy and range rules
+            0.96,
             PROT_REPLAY
         )
     end)

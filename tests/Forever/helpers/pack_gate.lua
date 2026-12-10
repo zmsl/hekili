@@ -794,15 +794,19 @@ M.FLICKER = {
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): loOver 167 -> 0, cause L2125 (HAR-1a row 2c: our death now ends
     -- combat, so no pull carries the last fight's rage; A/B with it reverted reads s35's rows); flicker 0.27 -> 0.06 (the
     -- re-pin's 0.04 + L2125 0.04 -> 0.05), heldReady 488 -> 263 (the re-pin's 262 + L2125 262 -> 263)
+    -- 1.0.2 (seeds 1-20, Mac default arm 48458851778 = PUC 48460819641; Fable 1.0.2 review rulings C1 / C2): heldReady
+    -- 263 -> 261 and flicker 0.06 -> 0.04 (reading 0.03 + 0.01), part-cause hs-forecast@9e7f86749 (L2199: Maul paid at
+    -- its swing); both rest on the L2204 assumption (the client clears a queued strike's flag when its aura falls off).
+    -- Not a steadier Guardian: the same row's agreement fell 0.911 -> 0.907
     ["Guardian"] = {
         loOver = 0,
-        flicker = 0.06,
+        flicker = 0.04,
         retracted = 0,
         readyShort = 0,
-        heldReady = 263,
+        heldReady = 261,
         cause = {
             flicker = "untraced", -- the field stays untraced (L1504 rule, L1988); its move's causes are above
-            heldReady = "L1992 + rp-dru@dc388431f + L2125",
+            heldReady = "L1992 + rp-dru@dc388431f + L2125 + hs-forecast@9e7f86749",
         },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /

@@ -459,7 +459,11 @@ M.READY = {
     -- 2.50, cost class, the belief's rage 22.8 under the truth: the log's rage was 0.27 before a same-instant white
     -- swing's 22.5 (53.42, its Lacerate the same stamp), which the belief has not credited at the cast; the next swing
     -- (2.5 s) pays it (why that swing's rage never reaches the belief before the press: not traced)
-    druid_guardian = { 2.50, 1 }, -- was 0.540, 41 (was 40): the world's parry haste (decision 63) and the tie hand-back
+    -- { 2.50, 1 } -> { 0.00, 0 } (hs-forecast@9e7f86749, L2199; Fable 1.0.2 review ruling B3): the measurement; Maul is
+    -- paid at its swing and the replay unqueues a strike whose queue aura falls off (604e5d9df), so Maul is pressed and
+    -- Lacerate 53.42 is in cost. That row rests on the L2204 assumption (the client clears the queued flag at the
+    -- fall-off; no capture proves it): if the probe says the client keeps the flag, the row comes back
+    druid_guardian = { 0.00, 0 }, -- was 0.540, 41 (was 40): the world's parry haste (decision 63) and the tie hand-back
     -- re-pin 8b-2 (controller ruling, round 3): move-reached weave strikes show at the decision to walk (the Auto Shot that
     -- opens the weave window); wowsims logs the cast at arrival; the offset is the walk time, which Hekili does not model
     -- (owner rule: no movement in Hekili or the belief) and which is the lead a player needs to start walking. Every new
@@ -887,7 +891,10 @@ M.READY = {
     -- -> { 0.48, 7 } (re-pin ab0f00e4fc -> a4bb3482df, RP-WAR, R6): 266 decisions, 7 real, all late cost waits on a
     -- hit taken's rage inside the poll before wowsims's cast (Shield Slam 77.37 0.91, 91.74 / 103.74 0.48, 161.42 0.41;
     -- Sunder Armor 72.54 0.94; Revenge 89.34 0.48; Demoralizing Shout 166.22 0.41)
-    warrior_protection = { 0.48, 7 },
+    -- -> { 0.48, 6 } (hs-forecast@9e7f86749, L2199; Fable 1.0.2 review ruling B5): NOT a gain. The Shield Slam 103.74 row
+    -- went late 0.48 -> never (the queued Heroic Strike is now paid at its swing; the same row as the replay floor's
+    -- 0.97 -> 0.96), and a never row is not counted as real, so real 7 -> 6 and never 3 -> 4 by one missing icon
+    warrior_protection = { 0.48, 6 },
 }
 
 --- The ready-time check of replay `R` (timing.lua) on spec `spec` after its run: prints "<label> wowsims timing:
