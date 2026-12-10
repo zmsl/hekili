@@ -31,6 +31,17 @@ class AccuracyImage(unittest.TestCase):
         self.assertIsNone(ai.label(rows[("Warrior", "Fury (level 24)")]["cells"][0]))
         self.assertEqual(ai.label(rows[("Priest", "Shadow")]["cells"][0])[1], "")
 
+    def test_row_without_numbers_has_no_letter(self):
+        self.assertIsNone(ai.rating([None, None, None]))
+
+    def test_tiny_value_draws(self):
+        data = json.loads(json.dumps(DATA))
+        first = sorted(data["specs"], key=int)[0]
+        data["specs"][first]["liveLike"]["solo"] = 0.001  # under half a pixel of bar
+        data["specs"][first]["liveLike"]["replay"] = 0.001
+        with tempfile.TemporaryDirectory() as d:
+            ai.render(data, os.path.join(d, "a.png"))
+
     def test_png_width(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "x", "a.png")

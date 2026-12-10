@@ -74,7 +74,8 @@ tree, the class kits and the command table are read from the running code. The e
 they are branches inside a function, so they come from a scan of `src/Hekili/Engine/Sim/State.lua`, with their
 meanings from `data/expressions.lua`. The accuracy image reads `data/accuracy.json`, because `make accuracy` takes the
 gate lock for every loop and cannot run in CI: copy `.accuracy/report.json` there after a batch accuracy run, and
-set `version` and `wowsimsAsOf` in the file.
+set `version` and `wowsimsAsOf` in the file. Update the tier counts and labels pinned in
+`tests/tools/test_accuracy_image.py` in the same commit.
 
 To add a table: add an entry to the manifest (a collector and its arguments, headers, and a note for any "n/a" cell),
 put the empty marker pair in a page, and run `make wiki-build`.
