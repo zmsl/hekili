@@ -4,7 +4,7 @@ Type: Reference
 Audience: everyone
 Prerequisites: None.
 -->
-The **Accuracy** page reports, for most specializations and priorities, how closely Hekili Forever's recommendations follow the rotations from [wowsims.com](https://wowsims.com), and how much the values the game hides cost. All numbers come from test simulations run outside the game. None was measured in live play.
+The **Accuracy** page reports, for each specialization and priority, how closely Hekili Forever's recommendations follow the rotations from [wowsims.com](https://wowsims.com), and how much the values the game hides cost. All numbers come from test simulations run outside the game. None was measured in live play.
 
 <!-- GENERATED:accuracy-meta -->
 <!-- /GENERATED -->
@@ -29,8 +29,8 @@ The three measures are:
 
 ## Lowest values
 
-- **Matches wowsims, full information:** Beast Mastery Turret (0.796) and Shadow Brand (0.835) are the lowest. Every other priority is at 0.89 or above.
-- **Hidden values, full information:** the two tanks are the lowest: Warrior Protection (0.852 solo, 0.799 crowded target) and Guardian (0.907 solo, 0.829 crowded target). Both spend rage gained from hits they take, which the game hides.
+- **Matches wowsims, full information:** Beast Mastery Turret (0.796) and Shadow Brand (0.835) are the lowest. Every other priority with a wowsims fight log is at 0.89 or above.
+- **Hidden values, full information:** Warrior Protection is the lowest on both (0.852 solo, 0.799 crowded target). Next lowest solo are Frostfire (0.891), Fury (0.905) and Guardian (0.907); next lowest with a crowded target are Guardian (0.829) and Fury (0.846).
 - **Live-like:** the largest drops are for priorities that depend on the player's own buffs: Enhancement (0.173 solo), Arcane (0.549 solo, 0.688 matches wowsims), Fire (0.745 solo) and Affliction (0.809 solo). Priorities that test none of their own buffs do not change.
 
 ## What the numbers do not show
