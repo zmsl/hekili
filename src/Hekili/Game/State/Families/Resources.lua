@@ -1933,6 +1933,11 @@ local function crossed(r, c, t, est)
     -- shortcut: a swing-paid floor holds estimated swing steps `est` does not count, so lo is the cost there (gaps.md
     -- row BR); count those steps as estimated gain to keep the floor.
     local v = R.swing[r] > 0 and c or R.crossLo[r] - (est > 0 and est or 0)
+    -- (L2021) a dearer yes of this instant (a flip folded before this one) is a fact under the pool; not on a swing
+    -- slot, whose floor nets the crossing swing's lift (owe) and keeps the cost (L2048's revert)
+    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] > v then
+        v = R.yesC[r]
+    end
     if v < c then
         v = c
     elseif v > top then
