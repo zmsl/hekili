@@ -149,9 +149,31 @@ describe("the Subtlety wowsims.com pack's two builds #slow #wowsims", function()
         return run.pressedBy.slice_and_dice or 0
     end
 
-    it("never offers Slice and Dice without Improved Slice and Dice (Death Mark no Slice)", function()
-        assert.are.equal(0, snd(NO_SLICE))
-    end)
+    it(
+        "never offers Slice and Dice without Improved Slice and Dice once Death Mark is known (Death Mark no Slice)",
+        function()
+            assert.are.equal(0, snd(NO_SLICE))
+        end
+    )
+
+    -- ROGUE-FINAL, OWNER DECISION 2026-12-09 (review I4): a levelling Subtlety (no Improved Slice and Dice, no Death Mark
+    -- yet) keeps Slice and Dice, and Berserking (which waits on it) fires, until it learns Death Mark
+    it(
+        "keeps Slice and Dice and Berserking without Improved Slice and Dice before level 40 (Death Mark not known)",
+        function()
+            local talents = {}
+            for _, t in ipairs(NO_SLICE) do
+                if t[1] ~= 1316709 then
+                    talents[#talents + 1] = t
+                end
+            end
+            local L = loop.new(content("rogue_subtlety", W.Subtlety, pack, 39, { talents = talents, race = "Troll" })) -- Death Mark learns at 40
+            local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+            assert.are.equal(0, run.errors + run.raises, pack)
+            assert.is_true((run.pressedBy.slice_and_dice or 0) > 0, "slice_and_dice")
+            assert.is_true((run.pressedBy.berserking or 0) > 0, "berserking")
+        end
+    )
 
     it("keeps Slice and Dice up with it (Death Mark with Slice)", function()
         assert.is_true(snd(ws.header("rogue_subtlety").talents) > 0)
@@ -195,7 +217,8 @@ describe("the Assassination and Combat wowsims.com packs without Improved Slice 
         for _, pack in ipairs({ "Assassination", "Combat" }) do
             assert.are.same({ 1, 0 }, { text(pack) }, pack)
         end
-        assert.are.same({ 0, 1 }, { text("Subtlety") }, "Subtlety")
+        -- Subtlety: the talent term stays, with the Death Mark alternative (its Deviation names the talent too)
+        assert.are.same({ 1, 1 }, { text("Subtlety") }, "Subtlety")
     end)
 
     it("Combat keeps Slice and Dice, Adrenaline Rush and Blade Flurry (Human: no Blood Fury)", function()

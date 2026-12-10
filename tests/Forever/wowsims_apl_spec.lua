@@ -2789,6 +2789,22 @@ describe("the wowsims APL translator's re-pin reads", function()
         assert.are.same({ "# Deviation: default #1: " .. why, "# Deviation: default #2: " .. why }, header)
     end)
 
+    -- ROGUE-FINAL (owner 12-09, I4): a talentHeld entry { why, unless = <spell> } holds the talent only until that spell
+    -- is known (levelling: held, then wowsims's own read once the spell is learned)
+    it("talentHeld with an unless spell reads held only while the spell is not known", function()
+        local rotation = {
+            priorityList = {
+                cast(100, { talentIsKnown = { talentId = { spellId = 950 } } }),
+            },
+        }
+        local why = "owner ruling: held until the big hit"
+        local held = { [950] = { why = why, unless = 200 } }
+        local text, _, _, header =
+            apl.translate(rotation, ctx({ focus = {}, talentHeld = held, map = { [950] = "cuts" } }))
+        assert.are.equal("actions=strike,if=(talent.cuts.enabled|!action.big_hit.known)", text)
+        assert.are.same({ "# Deviation: default #1: " .. why }, header)
+    end)
+
     -- R52: wowsims's tree holds a talent the kit has as an ability (Feral's Shifting Power): the ability's known test
     it(
         "talentIsKnown of an ID that resolves to a kit ability is the ability's known test; an aura's is false",
