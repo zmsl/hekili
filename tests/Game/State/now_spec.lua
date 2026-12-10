@@ -3717,8 +3717,8 @@ describe("now handlers", function()
             assert.are.equal(1, I.auraVerdict.back[k])
             local r = rage(6.3)
             assert.is_true(
-                r.lo <= 10 and 10 <= r.hi + 1e-9 and math.abs(r.est - 10) < 1e-6,
-                ("lo %.4f est %.4f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+                r.lo <= 10 + 1e-9 and 10 <= r.hi + 1e-9 and math.abs(r.est - 10) < 1e-6,
+                ("lo %.12f est %.12f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
             )
         end)
 
@@ -3740,6 +3740,37 @@ describe("now handlers", function()
             assert.are.same({ 10, 10, 10 }, { r.lo, r.est, r.hi })
         end)
 
+        -- (L2188 fix round) a flip our declared gain explains is a bound (crossed(): lo kept from before the flip), not
+        -- a measurement, though it goes through the pin: the take-back still lowers lo by the refund lo holds (a
+        -- take-back of none there left lo over the truth)
+        it(
+            "a short answer, our declared gain, then a flip it explains: the take-back lowers lo to the truth",
+            function()
+                begin(20)
+                local s, b = I.res.slotOf[fs.RAGE], I.ab.bySpell[fs.SPENDER_B]
+                I.res.swing[s] = 0 -- a slot no swing pays (crossed() keeps lo from before the flip there)
+                cast(fs.SPENDER_C, 5) -- it landed: the truth 10
+                drain(5.3)
+                drain(5.5)
+                assert.are.equal(18, rage(5.5).est) -- the wrong refund
+                I.Sources.Direct(VS.Obs.Usable, 5.6, b, 0, 1) -- 15 short: 14.99
+                I.Fold(5.6, false)
+                I.ResourceShift(s, 10, 5.65, VS.Obs.CastSuccess) -- our cast's declared gain of 10: the truth 20
+                I.Sources.Direct(VS.Obs.Usable, 5.7, b, 1, 0) -- 15 usable: the gain explains the crossing
+                I.Fold(5.7, false)
+                assert.is_true(I.res.pinT[s] > 5) -- crossed()'s pin
+                ctl.ViewerAura(ti, "target")
+                drain(6.1)
+                drain(6.3)
+                assert.are.equal(1, I.auraVerdict.back[k])
+                local r = rage(6.3)
+                assert.is_true(
+                    r.lo <= 20 + 1e-6 and 20 <= r.hi + 1e-9,
+                    ("lo %.4f est %.4f hi %.4f, truth 20"):format(r.lo, r.est, r.hi)
+                )
+            end
+        )
+
         it("a usable answer under the refunded floor, then a short one: lo ends under the truth, hi over it", function()
             begin(20)
             cast(fs.SPENDER_C, 5) -- the truth 10
@@ -3760,8 +3791,8 @@ describe("now handlers", function()
             assert.are.equal(1, I.auraVerdict.back[k])
             local r = rage(6.3)
             assert.is_true(
-                r.lo <= 10 and 10 <= r.hi + 1e-9 and r.est <= 10 + 1e-6,
-                ("lo %.4f est %.4f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+                r.lo <= 10 + 1e-9 and 10 <= r.hi + 1e-9 and r.est <= 10 + 1e-6,
+                ("lo %.12f est %.12f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
             )
         end)
 

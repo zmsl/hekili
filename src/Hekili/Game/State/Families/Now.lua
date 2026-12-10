@@ -1653,19 +1653,17 @@ function I.VerdictTakeBack(j, t)
         return false
     end
     bR[j] = 0
-    -- (L2188) each side gives back what it still holds of the refund: a usable answer or a band since cut it by what
-    -- that side fell (it saw the pool without the refund), a pin since measured it (none). hi also keeps all of it
-    -- once a fact set the top since, a live band holds it or it sits at the max (topBack's rule: a cut this does not
-    -- count, a clamp or another refund's top, could otherwise take it under the truth); est and lo give back the rest
-    -- (low: the safe side).
+    -- (L2188) each side gives back what it still holds of the refund: a usable answer, a band or a measuring pin
+    -- since cut it by what that side fell (it saw the pool without the refund; Resources.lua cut()). hi also keeps
+    -- all of it once a fact set the top since (a pin, a short answer, a band), a live band holds it or it sits at the
+    -- max (topBack's rule). est and lo give back the rest (low: the safe side).
+    -- shortcut: a cut cut() does not count (a clamp at the max or a fall at a max change, the out-of-combat decay,
+    -- another refund's top: I.Refund's steps 5-7) leaves est and lo giving back more (low, safe) and hi under the
+    -- markers' guard only where no fact set the top; upgrade if a hi-under row traces to a take-back
     local R = I.res
-    local dE, dL, dH = bE[j], bL[j], bH[j]
-    if R.pinT[r] ~= bP[j] then
-        dE, dL, dH = 0, 0, 0
-    end
-    dE, dL = dE - (R.cutE[r] - bCE[j]), dL - (R.cutL[r] - bCL[j])
-    dH = dH - (R.cutH[r] - bCH[j])
-    if R.topT[r] ~= bTT[j] or R.bandAt[r] ~= bBA[j] or R.bandOn[r] or R.hi0[r] >= R.max[r] then
+    local dE, dL = bE[j] - (R.cutE[r] - bCE[j]), bL[j] - (R.cutL[r] - bCL[j])
+    local dH = bH[j] - (R.cutH[r] - bCH[j])
+    if R.topT[r] ~= bTT[j] or R.pinT[r] ~= bP[j] or R.bandAt[r] ~= bBA[j] or R.bandOn[r] or R.hi0[r] >= R.max[r] then
         dH = 0
     end
     I.Unrefund(r, bD[j], dE > 0 and dE or 0, dL > 0 and dL or 0, dH > 0 and dH or 0, t, bP[j])

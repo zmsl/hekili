@@ -1479,6 +1479,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
         est = R.est0[r] < v and v or (R.est0[r] > v + width and v + width or R.est0[r])
     end
     apply(r, "pin", est, v, top and top > v + width and top or v + width)
+    cut(r, 0, 0, 0, true) -- (L2188) a measurement: a refund given before it is gone from every side (crossed() aside)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
@@ -1944,7 +1945,9 @@ local function crossed(r, c, t, est)
         v = top
     end
     R.pinValid[r] = false
+    local cE, cL = R.cutE[r], R.cutL[r]
     pin(r, v, top - v, t, "pinned", Obs.Usable)
+    R.cutE[r], R.cutL[r] = cE, cL -- (L2188) a bound, not a measurement: est and lo keep what a refund gave them
     R.pinValid[r] = false
 end
 
