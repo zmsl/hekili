@@ -82,7 +82,7 @@ When one of these happens on its own (at a login, or when the game changes the l
 
 ## Effect on accuracy
 
-The more of a priority's own buffs are on the Cooldown Manager's bars, the closer its recommendations stay to what it would show with every value known. The [Accuracy](Accuracy) page reports two numbers per specialization. The "live-like" number assumes the Cooldown Manager shows none of the player's auras, so it is the lower bound.
+The more of a priority's own buffs are on the Cooldown Manager's bars, the closer its recommendations stay to what it would show with every value known. The [Accuracy](Accuracy) page shows two scores per specialization. The bottom one assumes the Cooldown Manager shows none of the player's own buffs and debuffs, the worst case; real play usually lands between the two.
 
 ## See also
 

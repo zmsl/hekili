@@ -15,7 +15,7 @@ How to read it:
 - **Matches wowsims:** how often the first suggestion was the spell wowsims.com cast next.
 - **Hidden values, alone:** how often the suggestion stays the same whether the game hides values or shows them.
 - **Hidden values, busy target:** the same, with 39 other players hitting your target.
-- **The letter:** the average of the numbers the specialization has (one has no wowsims fight log). S is 98% and up, A 95%, B 92%, C 88%, D 80%, E below 80%.
+- **The letter:** the average of the numbers the specialization has (fewer when there is no wowsims fight log). S is 98% and up, A 95%, B 92%, C 88%, D 80%, E below 80%.
 
 ## What the numbers do not show
 

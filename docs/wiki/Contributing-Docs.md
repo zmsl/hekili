@@ -48,7 +48,7 @@ A generated table is written from the running addon at publish time, so it canno
 
 Never write a table between the markers in `docs/wiki/`. The collectors boot each class addon headless, as the game client would load it, and read the options, the class content and the chat commands from the running code. The expression tables are the exception: their keys come from a scan of `src/Hekili/Engine/Sim/State.lua`, and their meanings from the hand-written `docs/wiki/data/expressions.lua`.
 
-The accuracy table reads `docs/wiki/data/accuracy.json`, a copy of the report of the last batch `make accuracy` run, because that run cannot happen in CI. After such a run, copy the report there and update the version the [Accuracy](Accuracy) page names.
+The [Accuracy](Accuracy) image is drawn by `make wiki-build` from `docs/wiki/data/accuracy.json`, a copy of the report of the last batch `make accuracy` run, because that run cannot happen in CI. After such a run, copy the report there and set its `version` and `wowsimsAsOf`, which the image footer shows.
 
 ## The check
 

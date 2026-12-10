@@ -44,7 +44,7 @@ Every page is exactly one type, named in the comment at the top of its file.
 | Spells and abilities | Plain text with the game's capitals. The ability key in code only where a line uses it. | Shred; the `shred` line |
 | Hidden values | Player pages say "hidden" and "estimated". "Secret value" and "belief" appear only on developer pages. | "The game hides target health." |
 | Commands | Code style, the full form first and the alias after | `/hekili snapshot` (alias `/hekili snap`) |
-| Numbers | With their unit. Yards spelled out in prose, "s" for seconds in tables. Accuracy to three decimals. | 10 yards, 3600 s, 0.975 |
+| Numbers | With their unit. Yards spelled out in prose, "s" for seconds in tables. Accuracy as a whole percent. | 10 yards, 3600 s, 97% |
 | Dates | ISO format | 2026-11-07 |
 
 A UI label and an options path, as written in a page's source:
