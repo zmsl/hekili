@@ -86,12 +86,15 @@ local MUTILATE_HANDS = { procs = { ["1241584:14"] = true, ["1241584:15"] = true 
 -- traced further). Live idle L10/40/60: Assassination 3.6/5.0/5.2, Combat 3.6/3.0/3.0, Subtlety 3.6/5.0/3.8 s.
 -- Re-pin a4bb3482df -> 2ba0dc8425 (rogue-repin@e0694fb14; integ/rogue stage 2, Fable ruling): replay floors Assassination
 -- 0.99 -> 0.95 (0.957 of 92: 31.40 Stormshroud 23863 +18 at 31.33 and 141.40 Darkmantle 27788 +20, unseen random gains,
--- L1397; 38.10 Slice and Dice inside EARLY_EXIT, L2148; 14.30 the harness's plain in-combat aura walk, L2202), Combat 0.98
+-- L1397; 38.10 Slice and Dice inside EARLY_EXIT, L2148; 14.30 the plain in-combat aura walk, L2202, fixed below), Combat 0.98
 -- -> 0.96 (0.963 of 107: 61.80 / 123.90 Slice and Dice and 116.90 Blade Flurry inside EARLY_EXIT, L2148; 178.90 Darkmantle
 -- 27788 at 178.88, L1397), Subtlety 0.99 -> 0.98 (0.982 of 113: 45.40 Darkmantle 27788 at 45.32, L1397; 48.00 Slice and
 -- Dice inside EARLY_EXIT, L2148).
+-- 1.0.3 stage 1 (aura-walk-gainfade@dfdd9e3f6, L2202): Assassination 0.95 -> 0.96 (0.967 of 92): the 14.30 Mutilate now
+-- matches (the belief's plain in-combat aura walk sees a gain and fade between two drains); the misses left are 31.40 and
+-- 141.40 (unseen random energy gains, L1397) and 38.10 (Slice and Dice inside EARLY_EXIT, L2148).
 local PACKS = {
-    { "Assassination (wowsims.com)", "rogue_assassination", W.Assassination, 0.95, 5.2, MUTILATE_HANDS },
+    { "Assassination (wowsims.com)", "rogue_assassination", W.Assassination, 0.96, 5.2, MUTILATE_HANDS },
     { "Combat (wowsims.com)", "rogue_combat", W.Combat, 0.96, 3.0 },
     { "Subtlety (wowsims.com)", "rogue_subtlety", W.Subtlety, 0.98, 3.6 },
 }
