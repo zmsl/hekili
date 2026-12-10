@@ -29,14 +29,15 @@ The three measures are:
 
 ## Lowest values
 
-- **Guardian, matches wowsims (0.632):** the game hides the rage gained from hits the player takes, and Hekili Forever does not estimate it from the hits. Where the game allows it, that rage shows in the 1% step of rage that Hekili Forever reads, but these tests run without that step. In them Lacerate, Maul and Primal Bite therefore appear only once the game reports enough rage to use them.
-- **Live-like, solo:** the largest drops are for priorities that depend on the player's own buffs: Enhancement (0.175), Arcane (0.581), Survival (0.700) and Fire (0.780). Priorities that test none of their own buffs do not change.
+- **Matches wowsims, full information:** Beast Mastery Turret (0.796) and Shadow Brand (0.835) are the lowest. Every other priority is at 0.89 or above.
+- **Hidden values, full information:** the two tanks are the lowest: Warrior Protection (0.852 solo, 0.799 crowded target) and Guardian (0.907 solo, 0.829 crowded target). Both spend rage gained from hits they take, which the game hides.
+- **Live-like:** the largest drops are for priorities that depend on the player's own buffs: Enhancement (0.173 solo), Arcane (0.549 solo, 0.688 matches wowsims), Fire (0.745 solo) and Affliction (0.809 solo). Priorities that test none of their own buffs do not change.
 
 ## What the numbers do not show
 
 - Live play. The tests have no boss mechanics, no movement and a single target.
 - Damage. The numbers count matching decisions, not damage done.
-- Priorities that are not in the table. The measurements come from the version named in the facts table above. The Hunter Turret priorities (the Hunter defaults), Frost, Holy Shock and Survival Melee have no rows. The Hunter rows measure the priorities that weave melee strikes in between shots.
+- Priorities that are not in the table. The measurements come from the version named in the facts table above; a priority added after it has no row until the next measurement.
 
 ## See also
 
