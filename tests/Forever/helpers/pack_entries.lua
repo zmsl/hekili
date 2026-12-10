@@ -2,24 +2,27 @@
 -- gives each entry and, right after a sequence line, its members (make_pack's `steps`, as Options.lua ParseActionList
 -- builds them), so a member is checked like any line. `LINE`: the engine's window-line actions, never an ability.
 -- `SHARED`: the shared content's lines every pack carries (translator rule 25, L1808) and the settings they read, which
--- a class-file-only registry lacks; and the on-use trinkets (Hekili_Shared/Shared/Items.lua ON_USE, lane gear-1), the
--- translator's direct lines for a mapped trinket cast.
+-- a class-file-only registry lacks; and every on-use item's key (Hekili_Shared/Shared/Items.lua's generated ON_USE,
+-- TRK-1), the translator's direct lines for a named item cast.
+local SHARED = {
+    healthstone = true,
+    healing_potion = true,
+    healthstone_health = true,
+    healing_potion_health = true,
+    demonic_rune = true, -- Hekili_Shared/Shared/Consumables.lua (Balance's autocast cooldowns at a4bb3482df)
+    use_defensive_items = true, -- TRK-3: the defensive on-use items' line (rule 25) and its threshold
+    use_defensive_items_health = true,
+    adaptive_combat_assistant_offensive = true, -- TRK-3: Items.lua's OFFENSIVE_TOO keys (Protection Warrior)
+    defenders_grip_stabilizer_offensive = true,
+}
+local f = assert(io.open("src/Hekili_Shared/Shared/Items.lua"))
+for key in f:read("*a"):gmatch('\n    { %d+, "([%w_]+)"') do
+    SHARED[key] = true
+end
+f:close()
+
 return {
-    SHARED = {
-        healthstone = true,
-        healing_potion = true,
-        healthstone_health = true,
-        healing_potion_health = true,
-        weakness_analyzer = true,
-        talisman_of_ephemeral_power = true,
-        mind_quickening_gem = true,
-        everlook_pathcarver = true,
-        eye_of_the_beast = true,
-        blackhands_breadth = true,
-        adaptive_combat_assistant = true, -- lane gear-2: the two worn on-use items the re-pin casts
-        headmasters_charge = true,
-        demonic_rune = true, -- Hekili_Shared/Shared/Consumables.lua (Balance's autocast cooldowns at a4bb3482df)
-    },
+    SHARED = SHARED,
     LINE = { sequence = true, strict_sequence = true, restart_sequence = true, open_window = true, close_window = true },
     flat = function(entries)
         local out = {}

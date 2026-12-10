@@ -90,7 +90,7 @@ describe("an on-use trinket", function()
         assert.is_nil(hc.category)
     end)
 
-    -- an absorb: the Defensives display (its health gate waits for the per-spec threshold, 1.0.1, L2193)
+    -- an absorb: the Defensives display, under the spec's Defensive Item Threshold (defensive_items_spec, L2193)
     it("puts the Adaptive Combat Assistant in the Defensives display", function()
         local class = boot().Hekili.Class
         assert.are.equal("defensives", class.abilities.adaptive_combat_assistant.toggle)
@@ -321,10 +321,9 @@ describe("an on-use trinket", function()
     end)
 end)
 
--- TRK-0: the belief reads C_Item.GetItemCooldown only for an equippable item that is worn (or any item that is not
--- equipment, a potion), rebuilt on PLAYER_EQUIPMENT_CHANGED.
+-- TRK-0: the belief reads C_Item.GetItemCooldown only for an item that is worn (slots 1-19) or a bag item (a potion), rebuilt on PLAYER_EQUIPMENT_CHANGED.
 describe("the belief's item cooldown reads", function()
-    it("skip an unworn equippable item and follow equip and unequip", function()
+    it("skip an unworn item and follow equip and unequip", function()
         local H = boot(ANALYZER)
         local reads = {}
         local real = H.api.C_Item.GetItemCooldown
@@ -332,7 +331,6 @@ describe("the belief's item cooldown reads", function()
             reads[id] = (reads[id] or 0) + 1
             return real(id)
         end
-        H.ctl.items[ANALYZER], H.ctl.items[EYE] = { "a", "INVTYPE_TRINKET" }, { "e", "INVTYPE_TRINKET" }
         local function count()
             reads = {}
             H.ctl.now = H.ctl.now + 0.1
@@ -351,10 +349,156 @@ describe("the belief's item cooldown reads", function()
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         a, e = count()
         assert.are.same({ 0, 0 }, { a, e })
-        -- the client's equip location for an item that is no equipment is this string, not "": it is still read
-        H.ctl.items[EYE] = { "e", "INVTYPE_NON_EQUIP_IGNORE" }
+        -- the belief's worn rule is the core's: slots 1-19 hold it. A bag item (a potion) is read unworn, even with a numeric item
+        local A = H.ns.VirtualStateInternal.ab -- the belief's own record (a plain copy taken at build)
+        for a = 1, A.n do
+            if A.key[a] == "eye_of_the_beast" then
+                A.obj[a].bagItem = true
+            end
+        end
         H.Fire("PLAYER_EQUIPMENT_CHANGED")
         a, e = count()
         assert.is_true(e > 0)
+    end)
+end)
+
+-- TRK-1: the generated table (Items.lua's GENERATED block from tools/wowsims/onuse/onuse.tsv, the pin's own major
+-- cooldowns of a character wearing each item): every on-use item wowsims models, in any slot.
+local KISS, KISS_SPELL = 22954, 28866 -- Kiss of the Spider: 120 s, category 1141 (15 s); no pack names it
+local HELM = 8348 -- Helm of Fire: a head (slot 1) on-use item, 300 s, category 1141 (10 s)
+
+local function export()
+    local out = {}
+    for line in io.lines("tools/wowsims/onuse/onuse.tsv") do
+        if line:sub(1, 1) ~= "#" then
+            local f = {}
+            for v in (line .. "\t"):gmatch("([^\t]*)\t") do
+                f[#f + 1] = v
+            end
+            out[#out + 1] = f
+        end
+    end
+    return out
+end
+
+describe("the generated on-use table", function()
+    it("registers every exported item as the export states it, its use spell's cast row resolving to it", function()
+        local class = boot().Hekili.Class
+        local rows, spells = export(), {}
+        assert.is_true(#rows >= 100)
+        local num = function(v)
+            return v ~= "-" and tonumber(v) or nil
+        end
+        for _, f in ipairs(rows) do
+            local item, spell = tonumber(f[1]), tonumber(f[3])
+            local key = class.itemMap[item]
+            local a = key and class.abilities[key]
+            assert.is_truthy(a, "item " .. item)
+            if item == 14152 then -- Robe of the Archmage: Consumables.lua's fuller model stands (gen.py ELSEWHERE)
+                assert.are.equal("robe_of_the_archmage", key)
+            else
+                assert.are.same({
+                    item,
+                    num(f[4]),
+                    num(f[5]),
+                    num(f[6]),
+                    f[8] == "defensive" and "defensives" or "cooldowns",
+                    "off",
+                }, { a.item, a.cooldown, a.category, a.categoryCooldown, a.toggle, a.gcd }, "item " .. item)
+            end
+            if not spells[spell] then -- a faction twin's shared use spell resolves to the lower item (Items.lua)
+                assert.are.equal(a, class.abilities[spell], "item " .. item .. "'s use spell " .. spell)
+            end
+            spells[spell] = true
+        end
+    end)
+
+    it("binds a worn generated trinket to trinket1 and offers it from use_items and from a trinket1 line", function()
+        for _, line in ipairs({ "use_items,use_off_gcd=1", "trinket1,use_off_gcd=1" }) do
+            local H, t = boot(KISS, nil, line)
+            H.ctl.itemUsable[KISS] = true
+            local st = H.Hekili.State
+            assert.are.same({ "kiss_of_the_spider" }, st.items)
+            assert.are.equal("kiss_of_the_spider", st.trinket.t1.__ability)
+            assert.are.equal(H.Hekili.Class.abilities.kiss_of_the_spider, H.Hekili.Class.abilities[KISS_SPELL])
+            assert(headless.cycle(H, t + 0.2))
+            assert.are.equal("kiss_of_the_spider", first(H), line)
+            assert.are.same({}, H.errors)
+        end
+    end)
+
+    it("offers a worn on-use item from any slot through use_items (a head)", function()
+        local H, t = boot()
+        H.ctl.itemUsable[HELM] = true
+        H.ctl.inventory[1] = HELM
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        t = t + 1.5
+        assert(headless.cycle(H, t))
+        assert.are.same({ "helm_of_fire" }, H.Hekili.State.items)
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.equal("helm_of_fire", first(H))
+        assert.are.same({}, H.errors)
+    end)
+
+    -- TRK-0's worn filter, kept through the category lock: a worn member's predicted use (the simulation's handler)
+    -- and its cast (the belief's `now`) never read an unworn member's item cooldown.
+    it("reads no unworn category member's cooldown through a worn member's predicted use or its cast", function()
+        local H, t = boot(EYE)
+        H.ctl.itemUsable[KISS] = true
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        local reads = 0
+        setmetatable(H.ctl.itemCooldown, {
+            __index = function(_, id)
+                if id == KISS then
+                    reads = reads + 1
+                end
+            end,
+        })
+        for i = 1, 3 do
+            assert(headless.cycle(H, t + 0.2 * i))
+            assert.are.equal("eye_of_the_beast", first(H))
+        end
+        H.ctl.now = t + 0.7
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", EYE_SPELL)
+        assert(headless.cycle(H, t + 1))
+        assert.are.equal(0, reads)
+        assert.are.same({}, H.errors)
+    end)
+end)
+
+-- TRK-1 fix round 1: no C_Item.IsEquippableItem. Worn = one of slots 1-19 holds the item (the core's equipped rule).
+describe("the belief's worn filter without IsEquippableItem", function()
+    it("reads only the worn item with 107 registered, every IsEquippableItem answer nil, and drops nothing", function()
+        local H, t = boot(KISS)
+        H.api.C_Item.IsEquippableItem = function() end
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
+        local S = H.ns.VirtualStateInternal.Sources
+        local reads = 0
+        local real = H.api.C_Item.GetItemCooldown
+        H.api.C_Item.GetItemCooldown = function(id)
+            reads = reads + 1
+            return real(id)
+        end
+        H.ctl.now = t + 1
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.are.equal(1, reads)
+        assert.are.equal(0, S.dropped) -- absolute: the first-read flood would have happened during boot
+    end)
+
+    it("keeps an item reading unstaged on a full stage, counts the drop, and stages it at the next poll", function()
+        local H, t = boot(KISS)
+        local I = H.ns.VirtualStateInternal
+        local S = I.Sources
+        H.ctl.now = t + 1
+        S.stN = S.STAGE -- a frame already full
+        local d0 = S.dropped
+        H.ctl.itemCooldown[KISS] = { H.ctl.now, 120 }
+        H.ctl.cooldown[H.ns.GCD_SPELL] = { isActive = true, isOnGCD = false, startTime = H.ctl.now, duration = 1.5 }
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        local lost = S.dropped - d0
+        assert.is_true(lost >= 2) -- the item reading and the GCD's, both counted
+        S.stN = 0
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.are.equal(lost, S.stN) -- every dropped reading is staged again, none forgotten
     end)
 end)

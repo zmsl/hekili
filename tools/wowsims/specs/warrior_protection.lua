@@ -99,10 +99,15 @@ return {
     -- the default list's `execute` group (isExecutePhase 20%) at a4bb3482df, as Arms and Fury read it
     executePhase = "execute_phase",
     exclusive = { [11556] = true }, -- Demoralizing Shout bids in wowsims's "Demoralizing" category (an exclusive effect)
-    -- Sweeping Strikes's effect id (wowdb; the kit's ability is 12292); the Pre-BiS Balanced gear's on-use trinket,
-    -- Adaptive Combat Assistant (272437, cast at 0.00 in the a4bb3482df log), as the trinket line (owner L2035 Q2: map
-    -- on-use items)
-    map = { [12723] = "sweeping_strikes", ["item:272437"] = "use_items" },
+    -- Sweeping Strikes's effect id (wowdb; the kit's ability is 12292). TRK-3: "CD: Offensive Trinkets" casts the
+    -- Adaptive Combat Assistant (272437, the Pre-BiS Balanced gear's, cast at 0.00 in the a4bb3482df log) and
+    -- Defender's Grip Stabilizer (272440), wowsims's Survival kind (Defensives), as offensive cooldowns: their Cooldowns
+    -- keys (Hekili_Shared Items.lua OFFENSIVE_TOO)
+    map = {
+        [12723] = "sweeping_strikes",
+        ["item:272437"] = "adaptive_combat_assistant_offensive",
+        ["item:272440"] = "defenders_grip_stabilizer_offensive",
+    },
     -- the user's tiers (2026-10-21): Revenge 1 (its reactive window); Heroic Strike and Cleave always 2 (the owner's
     -- ruling, 2026-10-22); Victory Rush 1 on its extra line; Shield Slam, Bloodthirst, Mortal Strike and Sunder Armor rotational (untiered)
     focus = { revenge = 1, heroic_strike = 2, cleave = 2 },
@@ -113,5 +118,10 @@ return {
     -- extra (content outside wowsims's model): Victory Rush; wowsims never goes mob to mob, so its kill window never
     -- opens there. The user's ruling (2026-10-21): "just above bloodthirst (since it's a mini bloodthirst)". The bare
     -- line: the kit's usable already refuses it outside Victorious.
-    extra = { { before = "bloodthirst", line = "victory_rush,focus=1" } },
+    -- TRK-3: the trinket line the 272437 map gave before (owner L2035 Q2, 12-05: shipped packs use use_items), so any
+    -- other worn offensive on-use item is still offered, right after the offensive trinkets' call
+    extra = {
+        { before = "bloodthirst", line = "victory_rush,focus=1" },
+        { before = "last_stand", line = "use_items,use_off_gcd=1" },
+    },
 }

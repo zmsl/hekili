@@ -1153,7 +1153,10 @@ describe("Forever Warlock priorities", function()
                     )
                     for kind, key in (e.criteria or ""):gmatch("(%a+)%.([%w_]+)") do
                         if kinds[kind] then
-                            assert.is_true(kinds[kind][key] ~= nil or shared[key], where .. ": " .. key)
+                            assert.is_true(
+                                kinds[kind][key] ~= nil or shared[key] or pe.SHARED[key],
+                                where .. ": " .. key
+                            )
                         end
                     end
                 end

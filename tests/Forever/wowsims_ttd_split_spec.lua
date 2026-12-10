@@ -23,7 +23,7 @@ local PACKS = {
     ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 25 },
     ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 25 },
     ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 25 },
-    ["Hekili_Warlock/APLs/Affliction (wowsims.com).simc"] = { 9, 16 },
+    ["Hekili_Warlock/APLs/Affliction (wowsims.com).simc"] = { 9, 23 }, -- TRK-1: + the Frozen Heart line (7)
     ["Hekili_Warlock/APLs/Demonology (wowsims.com).simc"] = { 9, 2 },
     ["Hekili_Warlock/APLs/Destruction (wowsims.com).simc"] = { 12, 2 },
     ["Hekili_Warlock/APLs/SM Ruin (wowsims.com).simc"] = { 1, 1 },
@@ -48,7 +48,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 182", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 189", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -73,7 +73,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 57, 182 }, { t, f })
+        assert.are.same({ 57, 189 }, { t, f })
     end)
 end)
 

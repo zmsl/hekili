@@ -5,6 +5,7 @@
 # Setting barkskin_health (player health threshold, percent), default 50.
 # Setting healing_potion_health (player health threshold, percent), default 25.
 # Setting healthstone_health (player health threshold, percent), default 30.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: precombat #1: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
 # Deviation: precombat #1: the pre-pull time uses the kit's unhasted GCD (1 s off the GCD, wowsims's floor); wowsims uses the hasted GCD.
 # Deviation: precombat #2: the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast.
@@ -31,11 +32,13 @@ actions=moonkin_form,if=!buff.moonkin_form.up
 actions+=/barkskin,if=health.known&health.pct<=settings.barkskin_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
 actions+=/elunes_light,use_off_gcd=1
 actions+=/weakness_analyzer,use_off_gcd=1
 actions+=/demonic_rune,use_off_gcd=1
 actions+=/eye_of_the_beast,use_off_gcd=1
+actions+=/use_items,use_off_gcd=1
 actions+=/innervate,if=(((fight_remains_known&fight_remains>=380)&((mana.regen*100)+mana.lo)<mana.max)|(mana.pct_lo<40&(fight_remains>30|mana.pct_lo<10)))
 actions+=/call_action_list,name=hurricane_on_several_targets
 actions+=/call_action_list,name=refresh_moonfire_and_insect_swarm

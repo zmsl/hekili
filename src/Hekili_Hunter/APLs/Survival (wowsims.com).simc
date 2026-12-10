@@ -12,13 +12,14 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
 # Dropped (movement): default #15: yards math
 # Dropped (movement): default #15: variable "Time to melee"
-# Movement: weave #4 reaches default: rapid_fire, elunes_light, blood_fury, berserking, blackhands_breadth, demonic_rune, major_mana_potion, serpent_sting, arcane_shot, multi_shot
+# Movement: weave #4 reaches default: rapid_fire, elunes_light, blood_fury, berserking, blackhands_breadth, demonic_rune, major_mana_potion, use_items, serpent_sting, arcane_shot, multi_shot
 # Movement: weave #5 reaches default: raptor_strike, strider_kick, mongoose_bite, immolation_trap, wing_clip
-# Movement: walk_in #1 reaches default: rapid_fire, elunes_light, blood_fury, berserking, blackhands_breadth, demonic_rune, major_mana_potion, serpent_sting, arcane_shot, multi_shot
+# Movement: walk_in #1 reaches default: rapid_fire, elunes_light, blood_fury, berserking, blackhands_breadth, demonic_rune, major_mana_potion, use_items, serpent_sting, arcane_shot, multi_shot
 # Omitted: precombat #4: move
 # Omitted: default #2: autocastOtherCooldowns: unmapped item 250943
 # Omitted: default #2: autocastOtherCooldowns: unmapped item 10646
@@ -52,6 +53,7 @@ actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/rapid_fire,use_off_gcd=1,if=target.outside5&(settings.rapid_fire_at_pull|time>=5)
 actions+=/elunes_light,use_off_gcd=1,if=time>=5&target.outside5
 actions+=/blood_fury,use_off_gcd=1,if=time>=5&target.outside5
@@ -59,6 +61,7 @@ actions+=/berserking,use_off_gcd=1,if=time>=5&target.outside5
 actions+=/blackhands_breadth,use_off_gcd=1,if=time>=5&target.outside5
 actions+=/demonic_rune,use_off_gcd=1,if=time>=5&target.outside5
 actions+=/major_mana_potion,use_off_gcd=1,if=time>=5&target.outside5
+actions+=/use_items,use_off_gcd=1,if=time>=5&target.outside5
 actions+=/hunters_mark,focus=2,if=!debuff.hunters_mark.up
 actions+=/raptor_strike,use_off_gcd=1,focus=1,if=target.within5
 actions+=/strider_kick,if=target.within5
@@ -79,6 +82,7 @@ actions+=/berserking,use_off_gcd=1,if=time>=5&toggle.movement&(mainhand_remains<
 actions+=/blackhands_breadth,use_off_gcd=1,if=time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
 actions+=/demonic_rune,use_off_gcd=1,if=time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
 actions+=/major_mana_potion,use_off_gcd=1,if=time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
+actions+=/use_items,use_off_gcd=1,if=time>=5&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
 actions+=/serpent_sting,focus=1,if=!debuff.serpent_sting.up&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
 actions+=/arcane_shot,if=window.hha.next.arcane_shot&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
 actions+=/arcane_shot,if=settings.use_arcane_shot&!settings.use_summon_hawk&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known|action.arcane_shot.in_range)&((ranged_remains<=0|ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))|ranged_remains>ranged_speed-0))))
@@ -90,6 +94,7 @@ actions+=/berserking,use_off_gcd=1,if=time>=5&toggle.movement&!(ranged_remains>=
 actions+=/blackhands_breadth,use_off_gcd=1,if=time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
 actions+=/demonic_rune,use_off_gcd=1,if=time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
 actions+=/major_mana_potion,use_off_gcd=1,if=time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
+actions+=/use_items,use_off_gcd=1,if=time>=5&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
 actions+=/serpent_sting,focus=1,if=!debuff.serpent_sting.up&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
 actions+=/arcane_shot,if=window.hha.next.arcane_shot&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))
 actions+=/arcane_shot,if=settings.use_arcane_shot&!settings.use_summon_hawk&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))

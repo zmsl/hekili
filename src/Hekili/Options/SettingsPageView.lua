@@ -144,7 +144,7 @@ function P.Context(id)
     end
     local common = {}
     for _, s in ipairs(ns.sharedSettings or {}) do
-        common[s.key] = true
+        common[s.key] = not s.own or nil -- the consumables (P.Collect); an `own` one is common through its entry
     end
     local keys = {}
     for _, e in ipairs(entries) do

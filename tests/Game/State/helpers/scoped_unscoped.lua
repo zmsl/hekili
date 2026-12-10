@@ -107,6 +107,7 @@ return {
     ["Game/State/Sources/Auras.lua: FAM"] = BASE,
     ["Game/State/Sources/Auras.lua: KEY"] = BASE,
     ["Game/State/Sources/Auras.lua: NO_BY"] = BASE,
+    ["Game/State/Sources/Spellbook.lua: wornIds"] = "scratch keyed by item ID, refilled by every refreshWorn (not per ability)",
     ["Game/State/Sources/Auras.lua: OVL_ID"] = BASE,
     ["Game/State/Sources/Auras.lua: OVL_J"] = BASE,
     ["Game/State/Sources/Auras.lua: TALENT_COPY"] = BASE,

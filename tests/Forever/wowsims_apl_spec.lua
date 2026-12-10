@@ -2378,6 +2378,7 @@ describe("the wowsims APL translator", function()
             table.concat({
                 "actions=big_hit,if=(time>=5|rage.lo>10)&rage.lo>50",
                 "actions+=/roar,use_off_gcd=1,if=(time>=5|rage.lo>10)&(rage.lo>50|time>9)",
+                "actions+=/use_items,use_off_gcd=1,if=(time>=5|rage.lo>10)", -- TRK-2
             }, "\n"),
             text
         )
@@ -2417,6 +2418,7 @@ describe("the wowsims APL translator", function()
                 "actions=big_hit",
                 "actions+=/roar,use_off_gcd=1,if=time>=5", -- off the GCD: flagged; dot (on it) is not
                 "actions+=/dot,if=time>=5",
+                "actions+=/use_items,use_off_gcd=1,if=time>=5", -- TRK-2: the autocast entry's worn on-use items
                 "actions+=/trinket,use_off_gcd=1",
                 "actions+=/strike,focus=1",
             }, "\n"),
@@ -2455,6 +2457,95 @@ describe("the wowsims APL translator", function()
         assert.are.same({ "default #1: autocastOtherCooldowns (no log)" }, none)
     end)
 
+    -- TRK-2: wowsims's autocast casts every worn on-use item, so each autocast entry ends in one `use_items` line (a
+    -- build with no autocast has none); castAllStatBuffCooldowns maps to it too, a named deviation, one a list.
+    it("writes use_items where wowsims autocasts the worn on-use items, once a list", function()
+        local kit = { abilities = { big_hit = { key = "big_hit", id = 200, gcd = "spell" } }, auras = {} }
+        local function lines(rotation)
+            return apl.translate(rotation, apl.context(kit, {}, LOG))
+        end
+        local auto = { action = { autocastOtherCooldowns = {} } }
+        local stat = { action = { castAllStatBuffCooldowns = { statType1 = 0, statType2 = -1, statType3 = -1 } } }
+        assert.are.equal(
+            "actions=big_hit\nactions+=/use_items,use_off_gcd=1",
+            lines({ priorityList = { cast(200), auto } })
+        )
+        assert.are.equal("actions=big_hit", lines({ priorityList = { cast(200) } }))
+        assert.are.equal(
+            "actions=big_hit\nactions+=/use_items,use_off_gcd=1",
+            lines({ priorityList = { cast(200), stat, stat, auto } })
+        )
+        local text = lines({ priorityList = { stat } })
+        assert.are.equal("actions=use_items,use_off_gcd=1", text)
+    end)
+
+    -- trk2-review F5: the no-double guard. A log item the recipe maps to use_items gives exactly one line, an APL that
+    -- names use_items itself gets none appended, and a stat entry's header carries the Deviation.
+    it("never writes a second use_items line, and names the stat-buff deviation in the header", function()
+        local kit = { abilities = { big_hit = { key = "big_hit", id = 200, gcd = "spell" } }, auras = {} }
+        local auto = { action = { autocastOtherCooldowns = {} } }
+        local stat = { action = { castAllStatBuffCooldowns = { statType1 = 0, statType2 = -1, statType3 = -1 } } }
+        local mapped = apl.context(kit, { map = { ["item:777"] = "use_items" } }, LOG)
+        local text = apl.translate({ priorityList = { cast(200), auto } }, mapped)
+        local _, n = text:gsub("use_items", "")
+        assert.are.equal(1, n, text)
+        local named = apl.context(kit, { map = { ["item:555"] = "use_items" } }, LOG)
+        text = apl.translate(
+            { priorityList = { { action = { castSpell = { spellId = { itemId = 555 } } } }, auto } },
+            named
+        )
+        assert.are.equal("actions=use_items", text) -- the APL's own line (this kit has no off-GCD use_items), alone
+        local header
+        text, _, _, header = apl.translate({ priorityList = { stat } }, apl.context(kit, {}, LOG))
+        assert.are.equal("actions=use_items,use_off_gcd=1", text)
+        assert.is_truthy(table.concat(header, "\n"):find("# Deviation: default #1: use_items: wowsims casts", 1, true))
+    end)
+
+    -- TRK-3 (L2193): a defensive on-use item (the Defensives toggle) wowsims's autocast fired writes no line of its own:
+    -- the shared use_defensive_items line offers it under the spec's threshold (a note says so)
+    it("writes no autocast line for a defensive on-use item, noting the shared line", function()
+        local kit = {
+            abilities = {
+                big_hit = { key = "big_hit", id = 200, gcd = "spell" },
+                ward = { key = "ward", id = -3, item = 777, gcd = "off", toggle = "defensives" },
+            },
+            auras = {},
+        }
+        local text, omitted = apl.translate(
+            { priorityList = { cast(200), { action = { autocastOtherCooldowns = {} } } } },
+            apl.context(kit, {}, LOG)
+        )
+        assert.are.equal("actions=big_hit\nactions+=/use_items,use_off_gcd=1", text)
+        local said = table.concat(omitted, "\n")
+        assert.is_truthy(said:find("item 777 is ward, a defensive item: use_defensive_items", 1, true), said)
+    end)
+
+    -- TRK-3 (controller ruling: one Defensive Item Threshold a spec): a wowsims line naming a defensive on-use item
+    -- keeps wowsims's own health numbers (Guardian's Vigilance Charm: 40, and 30 with Barkskin up), no setting of its own
+    it("keeps a defensive item line's health numbers as wowsims wrote them", function()
+        local kit = {
+            abilities = { ward = { key = "ward", id = -3, item = 777, gcd = "off", toggle = "defensives" } },
+            auras = { dot = { id = 400 } },
+        }
+        local hp = { currentHealthPercent = {} }
+        local line = {
+            action = {
+                castSpell = { spellId = { itemId = 777 } },
+                condition = AND(
+                    cmp("OpLe", hp, const("40%")),
+                    OR(NOT({ auraIsActive = { auraId = { spellId = 400 } } }), cmp("OpLe", hp, const("30%")))
+                ),
+            },
+        }
+        local text, omitted, _, header = apl.translate({ priorityList = { line } }, apl.context(kit, {}, LOG))
+        assert.are.same({}, omitted)
+        assert.are.equal(
+            "actions=ward,use_off_gcd=1,if=health.known&(health.pct<=40&(!buff.dot.up|health.pct<=30))",
+            text
+        )
+        assert.is_nil(table.concat(header, "\n"):find("ward_health", 1, true))
+    end)
+
     -- Rule 13's racials: wowsims's autocast uses every racial major cooldown the class can have (sim/core/racials.go),
     -- not only the sampled race's; a defensive one waits for low health, a tank's or not (x4-racials: wowsims's is a
     -- tank's alone).
@@ -2489,7 +2580,9 @@ describe("the wowsims APL translator", function()
         end
         local function want(...)
             local out = {}
-            for i, x in ipairs({ ... }) do
+            local list = { ... }
+            list[#list + 1] = "use_items,use_off_gcd=1" -- TRK-2: autocast ends with the worn on-use items
+            for i, x in ipairs(list) do
                 out[i] = (i == 1 and "actions=" or "actions+=/")
                     .. x
                     .. (x:find(",if=", 1, true) and "" or ",if=time>=5")
@@ -2596,6 +2689,7 @@ describe("the wowsims APL translator", function()
                 "actions+=/elunes_light,use_off_gcd=1,if=time>=5",
                 "actions+=/berserking,use_off_gcd=1,if=time>=5",
                 "actions+=/roar,use_off_gcd=1,if=time>=5",
+                "actions+=/use_items,use_off_gcd=1,if=time>=5", -- TRK-2
             }, "\n"),
             text
         )
@@ -2619,7 +2713,10 @@ describe("the wowsims APL translator", function()
         assert(loadfile("src/Hekili/Engine/Sim/AplThresholds.lua"))("Hekili", core)
         assert.is_true(core.HealthGuarded(want(low("stoneform")):match(",if=(.*)$")))
         -- a non-tank Paladin gets the same line and setting (x4-racials: was none), its deviation worded for a non-tank
-        assert.are.equal("actions=" .. hp("stoneform"), lines("ClassPaladin", log()))
+        assert.are.equal(
+            "actions=" .. hp("stoneform") .. "\nactions+=/use_items,use_off_gcd=1,if=time>=5",
+            lines("ClassPaladin", log())
+        )
         _, _, read, header =
             apl.translate({ priorityList = { auto } }, apl.context(kit, {}, log(), { class = "ClassPaladin" }))
         assert.are.same({ { "stoneform_health", 50, "player health threshold, percent" } }, read)
@@ -2647,7 +2744,7 @@ describe("the wowsims APL translator", function()
         end
         -- a non-tank's line takes the recipe guard too, inside the health term (X4: Retribution's Divine Shield wait)
         assert.are.equal(
-            "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health&(!action.roar.known|!buff.roar.up)",
+            "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health&(!action.roar.known|!buff.roar.up)\nactions+=/use_items,use_off_gcd=1,if=time>=5",
             (
                 apl.translate(
                     { priorityList = { auto } },
@@ -2674,7 +2771,7 @@ describe("the wowsims APL translator", function()
             )
         )
         assert.are.equal(
-            "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health&(time>=5&(!action.roar.known|!buff.roar.up))",
+            "actions=stoneform,if=health.known&health.pct<=settings.stoneform_health&(time>=5&(!action.roar.known|!buff.roar.up))\nactions+=/use_items,use_off_gcd=1,if=time>=5",
             shielded
         )
         assert.is_true(core.HealthGuarded(shielded:match(",if=(.*)$")))
@@ -2730,13 +2827,14 @@ describe("the wowsims APL translator", function()
         -- the Orc's sequence stands; for any other race the automatic line casts it, as wowsims's Human log does
         assert.are.equal(
             "actions+=/blade_flurry,if=(!action.roar.known|buff.roar.up)&!action.blood_fury.known",
-            text:match("[^\n]+$")
+            text:match("([^\n]+)\n[^\n]+$") -- TRK-2: use_items closes the entry
         )
         assert.are.same({}, omitted)
         -- the pre-pull cast alone does not take it out of the automatic set
         text = apl.translate({ prepullActions = { pre }, priorityList = { auto } }, apl.context(kit, {}, human))
         assert.are.equal(
-            "actions.precombat=blade_flurry\nactions=blade_flurry,if=(!action.roar.known|buff.roar.up)",
+            "actions.precombat=blade_flurry\nactions=blade_flurry,if=(!action.roar.known|buff.roar.up)\n"
+                .. "actions+=/use_items,use_off_gcd=1,if=(!action.roar.known|buff.roar.up)",
             text
         )
         -- a sequence no `spellIsKnown` gates is cast by the APL for every race: no automatic line, the note stays

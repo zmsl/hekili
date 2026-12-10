@@ -13,7 +13,8 @@ local PACKS = {
     {
         name = "Guardian (wowsims.com)",
         character = dlw.Guardian.character,
-        -- sorted; (L1808) with the Healthstone and healing potion lines and the imported cat lists' Barkskin
+        -- sorted; (L1808) with the Healthstone and healing potion lines and the imported cat lists' Barkskin; (TRK-3)
+        -- the defensive items' line, the wowsims reactive trinket lines left out (worn items: defensive_items_spec)
         want = {
             "barkskin",
             "barkskin",
@@ -22,6 +23,8 @@ local PACKS = {
             "healing_potion",
             "healthstone",
             "healthstone",
+            "use_defensive_items",
+            "use_defensive_items",
         },
     },
     { -- Feral imports Guardian's lists for Bear Form (APLs/packs.lua `imports`): the same lines
@@ -35,19 +38,37 @@ local PACKS = {
             "healing_potion",
             "healthstone",
             "healthstone",
+            "use_defensive_items",
+            "use_defensive_items",
         },
     },
     {
         name = "Protection (wowsims.com)",
         character = ww.Protection.character,
-        want = { "healing_potion", "healthstone", "last_stand", "shatter_curse", "shield_wall", "stoneform" },
+        want = {
+            "healing_potion",
+            "healthstone",
+            "last_stand",
+            "shatter_curse",
+            "shield_wall",
+            "stoneform",
+            "use_defensive_items",
+        },
     },
     { -- (owner 2026-11-24) rule 13's Stoneform waits for low health, as Protection Warrior's own line
         name = "Protection (wowsims.com)",
         character = require("Forever.helpers.paladin_world").Protection.character,
         label = ", Paladin",
         -- DEFX: + Divine Protection (the pre-34 line, silent with Divine Shield known)
-        want = { "divine_protection", "divine_shield", "healing_potion", "healthstone", "lay_on_hands", "stoneform" },
+        want = {
+            "divine_protection",
+            "divine_shield",
+            "healing_potion",
+            "healthstone",
+            "lay_on_hands",
+            "stoneform",
+            "use_defensive_items",
+        },
         low = 100, -- 10%: under Lay on Hands' 15
     },
 }
@@ -73,7 +94,10 @@ for _, P in ipairs(PACKS) do
             ids, keys = {}, {}
             for list, entries in pairs(H.Hekili.DB.profile.packs[P.name].lists) do
                 for i, e in ipairs(entries) do
-                    if (e.criteria or ""):find("health%.known") then
+                    -- (TRK-3) a line naming one worn on-use item (a numeric `item`) needs it worn: not here
+                    local a = H.Hekili.Class.abilities[e.action]
+                    local worn = a and type(rawget(a, "item")) == "number"
+                    if (e.criteria or ""):find("health%.known") and not worn then
                         ids[#ids + 1] = P.name .. ":" .. list .. ":" .. i
                         keys[#keys + 1] = e.action
                     end

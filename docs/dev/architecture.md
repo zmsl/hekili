@@ -738,12 +738,19 @@ a kick gets a second key: the ability field `variantOf = "<original key>"` regis
 and toggle; the original keeps the spell's IDs, its name and the belief's record (`Spec/Abilities.lua`,
 `Tracked.lua`), the options list shows the variant with its toggle's name, and the pack sets each key's cooldown in
 the other's handler (Warlock `death_coil_defensive`, Mage `ice_barrier_defensive`, Shaman `earth_shock_interrupt`).
-A bar holds the spell once, as the original, so the variant joins the original's `bind`: it shows the original's
+An item's variant (an `item` ability: Hekili_Shared's `<key>_offensive` for a defensive item Protection Warrior casts
+offensively) leaves its item's slots, worn list and names to the original (`class.itemMap`), only reading the item's
+name and icon. A bar holds the spell once, as the original, so the variant joins the original's `bind`: it shows the original's
 keybind and glows its button.
+On-use items (TRK-3, L2193): the worn, unscripted items are two lists (`Engine/Sim/Events.lua` buildUseItemsList):
+those whose ability's own toggle is `defensives` are walked by the verb `use_defensive_items` (Hekili_Shared, toggle
+`defensives`; translator rule 25 puts its line in every pack under `settings.use_defensive_items_health`), every
+other one by `use_items`, so a defensive item never shows without the health threshold.
 A separate display whose active priority has no line for it is not walked (`Engine/Sim/Core.lua` `packHasLine`, read
 every update: an entry, not switched off, whose ability's toggle, the player's per-ability choice first, is the
 display's filter and which the player has not disabled; the engine's internal verbs, `use_items` among them, count for
-Cooldowns and for a toggle a player gave an item), so the Interrupts display costs nothing until a priority has a kick;
+Cooldowns and for a toggle a player gave an item, a verb declaring its own toggle for that display alone, under the
+line's health guard), so the Interrupts display costs nothing until a priority has a kick;
 it publishes an empty set, as with its toggle off. A line `health.known` guards whole (`ns.HealthGuarded`, the
 detector's sense; the script's `NeedsHealth`) counts only while `state.health.known`: with no health reading the
 Defensives display is not walked either.

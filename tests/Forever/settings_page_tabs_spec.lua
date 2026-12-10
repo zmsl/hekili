@@ -73,7 +73,13 @@ describe("Survival's priority tabs", function()
         assert.is_table(strip)
         assert.is_true(strip.tabs[1].selected and strip.tabs[1].marked) -- the running priority's tab
         local above, below = keys(tree)
-        assert.are.same({ "deterrence_health", "healing_potion_health", "healthstone_health", "potion" }, above)
+        assert.are.same({
+            "deterrence_health",
+            "healing_potion_health",
+            "healthstone_health",
+            "potion",
+            "use_defensive_items_health",
+        }, above)
         assert.are.same(
             { "rapid_fire_at_pull", "use_aimed_shot", "use_arcane_shot", "use_multi_shot", "use_summon_hawk" },
             below

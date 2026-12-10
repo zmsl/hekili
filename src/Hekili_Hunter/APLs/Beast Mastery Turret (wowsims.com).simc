@@ -11,6 +11,7 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known
 # Omitted: precombat #4: move
@@ -39,6 +40,7 @@ actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/elunes_light,use_off_gcd=1,if=time>=5
 actions+=/blood_fury,use_off_gcd=1,if=time>=5
 actions+=/berserking,use_off_gcd=1,if=time>=5
@@ -47,6 +49,7 @@ actions+=/bestial_wrath,use_off_gcd=1,if=time>=5
 actions+=/rapid_fire,use_off_gcd=1,if=time>=5
 actions+=/demonic_rune,use_off_gcd=1,if=time>=5
 actions+=/major_mana_potion,use_off_gcd=1,if=time>=5
+actions+=/use_items,use_off_gcd=1,if=time>=5
 actions+=/hunters_mark,focus=2,if=!debuff.hunters_mark.up
 actions+=/serpent_sting,focus=1,if=!debuff.serpent_sting.up
 actions+=/restart_sequence,name=hha,if=((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)

@@ -3617,7 +3617,8 @@ found = true end
 
         for k, v in pairs( Registry.Abilities() ) do
             if k == "potion" or v.item and not abilities[ v.itemKey or v.key ] then
-                local name = Registry.ItemList()[ v.item ] or v.name
+                -- (TRK-3) an item's variant is its own entry, by its list label (its toggle named), not its item's
+                local name = rawget( v, "variantOf" ) and Registry.AbilityList()[ v.key ] or Registry.ItemList()[ v.item ] or v.name
                 if name then abilities[ name ] = v.itemKey or v.key end
             end
         end

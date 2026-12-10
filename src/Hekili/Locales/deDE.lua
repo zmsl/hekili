@@ -29,6 +29,7 @@ L["Hekili Forever is designed for level %s content.\nIt may not work as expected
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "Unterbrechungen"
+L["Cooldowns"] = "Abklingzeiten"
 L["Defensives"] = "Defensive"
 
 -- Hekili/Engine/Schema/Spec/Packs.lua
@@ -138,7 +139,6 @@ L["now"] = "Jetzt"
 L["next"] = "Nächstes"
 L["lane"] = "Spur"
 L["AOE"] = "AoE"
-L["Cooldowns"] = "Abklingzeiten"
 L["Class |A:WhiteCircle-RaidBlips:16:16:0:0:%d:%d:%d|a #%s"] = "Klasse |A:WhiteCircle-RaidBlips:16:16:0:0:%d:%d:%d|a #%s"
 L["%s Icon"] = "Symbol (%s)"
 L["Width"] = "Breite"

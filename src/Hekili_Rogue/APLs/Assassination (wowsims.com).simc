@@ -13,6 +13,7 @@
 # Setting healthstone_health (player health threshold, percent), default 30.
 # Setting shatter_curse_health (player health threshold, percent), default 50.
 # Setting stoneform_health (player health threshold, percent), default 50.
+# Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: default #20: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #21: Improved Slice and Dice is read as held: Slice and Dice without the talent too (owner ruling 2026-12-09).
 # Deviation: default #23: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
@@ -31,6 +32,7 @@ actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health
 actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health
 actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healthstone_health
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
+actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/kick,if=target.casting
 actions+=/call_action_list,name=maintain_expose,if=settings.use_expose_armor
 actions+=/ambush,if=((settings.start_in_stealth&settings.use_ambush_opener&time=0)&combo_points.current<5)
@@ -41,6 +43,7 @@ actions+=/blood_fury,use_off_gcd=1,if=(!action.blade_flurry.known|(action.blade_
 actions+=/blood_fury,use_off_gcd=1,if=((!action.blade_flurry.known|cooldown.blade_flurry.ready)&action.blood_fury.known)
 actions+=/blade_flurry,if=((action.blood_fury.known&prev.1.blood_fury)|(!action.blood_fury.known&((!action.blade_flurry.known|cooldown.blade_flurry.ready)&action.blood_fury.known)))&(!action.blade_flurry.known|cooldown.blade_flurry.ready)
 actions+=/berserking,use_off_gcd=1,if=(!(action.slice_and_dice.known|action.death_mark.known)|((action.slice_and_dice.known&buff.slice_and_dice.up)|(action.death_mark.known&debuff.death_mark.up)))
+actions+=/use_items,use_off_gcd=1,if=(!(action.slice_and_dice.known|action.death_mark.known)|((action.slice_and_dice.known&buff.slice_and_dice.up)|(action.death_mark.known&debuff.death_mark.up)))
 actions+=/shank,if=(((talent.boot_knife.rank>=5|talent.boot_knife.rank>=4|talent.boot_knife.rank>=3|talent.boot_knife.rank>=2|talent.boot_knife.enabled)&combo_points.current<=3&energy.lo<=80)|(!(talent.boot_knife.rank>=5|talent.boot_knife.rank>=4|talent.boot_knife.rank>=3|talent.boot_knife.rank>=2|talent.boot_knife.enabled)&energy.lo<=80))&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)
 actions+=/adrenaline_rush,if=(energy.lo<=50&(!action.slice_and_dice.known|buff.slice_and_dice.up)&!action.elunes_light.known&!action.blood_fury.known)&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)
 actions+=/blood_fury,use_off_gcd=1,if=((!action.adrenaline_rush.known|cooldown.adrenaline_rush.ready)&(action.blood_fury.known&(!action.blood_fury.known|cooldown.blood_fury.ready))&(action.elunes_light.known&(!action.elunes_light.known|cooldown.elunes_light.ready))&(!action.slice_and_dice.known|buff.slice_and_dice.up))&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)

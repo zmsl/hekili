@@ -733,6 +733,7 @@ describe("Forever Rogue priorities", function()
         -- the shared kit's (Hekili_Shared: an item and the races' racials), not the class file's
         local shared = { -- x4-racials: Stoneform and Shatter Curse in every pack
             thistle_tea = true,
+            use_items = true, -- TRK-2
             blood_fury = true,
             eureka = true,
             elunes_light = true,

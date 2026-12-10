@@ -509,6 +509,8 @@ describe("the client's held flag (isEnabled false)", function()
         end
         assert.is_string(key, "an item ability")
         local a = H.Hekili.Class.abilities[key]
+        H.ctl.inventory[13] = a.item -- worn: the belief reads no unworn item's cooldown (TRK-0)
+        H.Fire("PLAYER_EQUIPMENT_CHANGED")
         return key, a, a.itemCd or a.item
     end
 

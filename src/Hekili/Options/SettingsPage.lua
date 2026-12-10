@@ -135,8 +135,8 @@ function P.Collect(entries, ctx)
             apl = true, -- a registration: Engine.FillSettings gives it to `settings.<key>`
             advanced = e.advanced or nil,
             common = (e.common or ctx.common[e.name]) and true or nil, -- saved per spec (P.Scope)
-            -- shortcut: the shared content's settings are the consumables (Healthstone, Healing Potion); a shared
-            -- setting that is not one needs its own marker
+            -- the shared content's settings are the consumables (Healthstone, Healing Potion) but those it registers
+            -- `own` (Shared:RegisterSetting; SettingsPageView leaves them out of ctx.common): the spec's own card
             consumable = ctx.common[e.name] or nil, -- placed on the Consumables card (P.Group)
         }
     end

@@ -120,7 +120,8 @@ Hekili.Class = {
     itemMap = {},
     itemPack = {
         lists = {
-            items = {}
+            items = {},
+            defensives = {} -- (TRK-3) the worn items on the Defensives toggle: use_defensive_items's (Events.lua)
         }
     },
 

@@ -29,6 +29,7 @@ L["Hekili Forever is designed for level %s content.\nIt may not work as expected
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
 L["Interrupts"] = "打断"
+L["Cooldowns"] = "爆发"
 L["Defensives"] = "防御"
 
 -- Hekili/Engine/Schema/Spec/Packs.lua
@@ -138,7 +139,6 @@ L["now"] = "当前"
 L["next"] = "下一个"
 L["lane"] = "轨道"
 L["AOE"] = "AOE"
-L["Cooldowns"] = "爆发"
 L["Class |A:WhiteCircle-RaidBlips:16:16:0:0:%d:%d:%d|a #%s"] = "职业 |A:WhiteCircle-RaidBlips:16:16:0:0:%d:%d:%d|a #%s"
 L["%s Icon"] = "%s图标"
 L["Width"] = "宽度"

@@ -86,7 +86,15 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({
             { "feral/consumables", { "potion:choice", "healthstone_health:slider", "healing_potion_health:slider" } },
             -- owner 2026-12-02: the bleed-immune toggle beside Always Behind (no card of its own)
-            { "feral/preferences", { "behind:toggle", "bleed_immune:toggle", "barkskin_cat_health:slider" } },
+            {
+                "feral/preferences",
+                {
+                    "use_defensive_items_health:slider",
+                    "behind:toggle",
+                    "bleed_immune:toggle",
+                    "barkskin_cat_health:slider",
+                },
+            },
             {
                 "feral/section/rip_target_cp",
                 { "rip_target_cp:slider", "rip_preferred_cp:slider", "rip_min_fight_left:slider" },
@@ -149,7 +157,8 @@ describe("Feral's settings page (headless)", function()
         for i = 4, 11 do
             assert.is_true(tree.children[i].advancedOnly, tree.children[i].id)
         end
-        local bark = tree.children[3].children[3] -- after Always Behind and the bleed-immune toggle
+        -- after the Defensive Item Threshold (TRK-3), Always Behind and the bleed-immune toggle
+        local bark = tree.children[3].children[4]
         assert.are.equal("{spell:22812}", bark.label:sub(1, 13)) -- the spell's icon + name (the kit's token)
         assert.are.equal("|cffffd100Default:|r 50\nIn APL: settings.barkskin_cat_health", bark.footer)
         assert.are.equal("Feral Preferences", tree.children[3].title)
@@ -171,7 +180,7 @@ describe("Feral's settings page (headless)", function()
         end
         assert.are.same({
             { "Consumables", "potion healthstone_health healing_potion_health" },
-            { "Feral Preferences", "behind bleed_immune barkskin_cat_health" },
+            { "Feral Preferences", "use_defensive_items_health behind bleed_immune barkskin_cat_health" },
             { "{spell:1079}", "rip_target_cp rip_preferred_cp rip_min_fight_left" },
             { "{spell:1822}", "rake_min_fight_left" },
             {
@@ -639,7 +648,7 @@ describe("Feral's settings page (headless)", function()
         -- a hidden advanced change is not the card's to reset: Reset neither lights for it nor writes it
         local card
         for _, c in ipairs(page.cards) do
-            if c.node.id == own.kitId or c.node.children[1] and c.node.children[1].key == "behind" then
+            if c.node.id == own.kitId or c.node.children[2] and c.node.children[2].key == "behind" then
                 card = c
             end
         end
