@@ -154,7 +154,6 @@ M.scopes = {
         "fT=0",
     },
     ["resource.build"] = {
-        "R.back=0",
         "R.bandAt=-1000000000",
         "R.bandDone=-1000000000",
         "R.bandHi=0",
@@ -174,7 +173,6 @@ M.scopes = {
         "R.fsrFrom=-1000000000",
         "R.fsrHeld=false",
         "R.fsrUntil=0",
-        "R.fullFrom=inf",
         "R.gain=0",
         "R.jumpT=-1000000000",
         "R.liftCE=0",

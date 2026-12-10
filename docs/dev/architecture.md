@@ -673,13 +673,8 @@ game lands the new rate on its tick grid, off by up to a tick of it (Evocation's
 **The window's start (L2185).** The game stops the spirit part at the true spend; the belief hears the success up to a
 cast latency later. A hard cast paid at its bar's end (UnitCastingInfo's end, more than 1 ms and at most `cast.heard`
 before the heard success; an older end is a stale bar whose stop was never heard): the window opens there for est, lo
-and hi alike (`Families/Now.lua` `automatic`, `I.ResourceShift`'s `at`). Any other spend (an instant, a channel, a hard
-cast whose bar ends at its success) has no such time, so only lo takes back the spirit part it credited out of the rule
-over the `cast.heard` allowance before the success (Latency.lua, 0.3 s, unmeasured: probe L2211); est and hi keep it.
-None is taken back when lo stood at the maximum since before that allowance (the truth was full at the spend too). The
-allowance is given back when the window ends (`R.back`): the world's window ended no later, so lo is then where an
-on-time booking puts it; a fact that moves lo first drops it instead. With several spends in one window under latency
-the give-back can leave lo over the truth by the first spend's lateness less the last's, as before (shortcut).
+and hi alike (`Families/Now.lua` `automatic`, `I.ResourceShift`'s `at`). Any other spend opens its window at the heard
+success.
 
 **Addons and load order.** `Hekili` (core, the only addon the client loads by itself), `Hekili_Shared`
 (`## Dependencies: Hekili`, `## LoadOnDemand: 1`; Shared auras, consumables, items, and the race packs), then one pack

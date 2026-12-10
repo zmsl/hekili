@@ -119,13 +119,6 @@ local R = {
     fsrUntil = {},
     fsrFrom = {}, -- our last spend's time, and whether the channel in progress paid it (its end holds the window)
     fsrHeld = {},
-    -- L2185: what lo took back at our last out-of-rule spends (cast.heard), given back when their window ends (the
-    -- world's ended no later, so lo is then where an on-time booking puts it); 0 once a fact moves lo (apply).
-    -- shortcut: with several spends in one window under latency the give-back can leave lo over the truth by the first
-    -- spend's lateness less the last's (<= cast.heard x spirit, as before L2185); upgrade once L2211 measures the latency.
-    -- `fullFrom[r]`: since when lo has stood at the maximum (a fold step's start; math.huge: not full)
-    back = {},
-    fullFrom = {},
     share = {},
     shareDef = {}, -- the fsr share as declared (a number or a function)
     spE = {},
@@ -449,8 +442,6 @@ local OP = {
     spread = "put", -- I.ResourceGainSpread
     ["spread.keep"] = "set",
 }
--- The kinds that move lo by our own known changes and regen, not by a fact: they leave R.back (L2185).
-local OWN = { regen = true, tick = true, shift = true, window = true, max = true }
 local ORDER = {
     retract = "top",
     debt = "floor",
@@ -460,7 +451,7 @@ local ORDER = {
 }
 
 local function apply(r, kind, e, l, h)
-    local op, max, l0 = OP[kind], R.max[r], R.lo0[r]
+    local op, max = OP[kind], R.max[r]
     if op == "add" then
         if e then
             R.est0[r] = clamp(R.est0[r] + e, max)
@@ -520,12 +511,6 @@ local function apply(r, kind, e, l, h)
         if R.hi0[r] < R.est0[r] then
             R.hi0[r] = R.est0[r]
         end
-    end
-    -- a fact (or a ruling on one) moved lo: what was taken back is no longer known to be spare. A rise that stays under
-    -- the modelled floor (lo0 + over: the rest assumption) moves only the measured one, so lo stood still
-    local n, back = R.lo0[r], R.back[r] -- (nil at a build's first write)
-    if back and back ~= 0 and (n < l0 or n > l0 + R.over[r]) and not OWN[kind] then
-        R.back[r] = 0
     end
 end
 I.ResourceApply = apply
@@ -748,8 +733,6 @@ for _, f in ipairs({
     { "pinB", 0 },
     { "fsrFrom", NEG },
     { "fsrHeld", false },
-    { "back", 0 },
-    { "fullFrom", math.huge },
     { "spDev", 0 },
     { "scale", 1 },
     { "regQ", 0 },
@@ -1228,13 +1211,6 @@ I.OnAdvance(function(from, to)
     for r = 1, R.n do
         local learned = R.regH[r] ~= 0 or R.spH[r] ~= 0
         if R.swing[r] == 0 and (learned or R.shaped[r]) then
-            if R.fsr[r] then
-                if R.lo0[r] + R.over[r] < R.max[r] - I.EPS then
-                    R.fullFrom[r] = math.huge
-                elseif R.fullFrom[r] == math.huge then
-                    R.fullFrom[r] = from
-                end
-            end
             local a, b, k = spans(r, from, dt)
             if learned or k ~= 0 then -- a slot with no learned regen still gains an `mp5` entry's k (as VS.Power does)
                 apply(
@@ -1246,11 +1222,6 @@ I.OnAdvance(function(from, to)
                 )
                 R.pinA[r], R.pinB[r] = R.pinA[r] + a, R.pinB[r] + b
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
-                norm(r)
-            end
-            if R.back[r] > 0 and to >= R.fsrUntil[r] then -- the window is over: lo takes back its allowance (L2185)
-                apply(r, "window", nil, R.back[r], nil)
-                R.back[r] = 0
                 norm(r)
             end
         end
@@ -2810,20 +2781,9 @@ end)
 --- the slot's rung lift (owe) up to what the rungs since that swing lifted, less what its own steps covered (ownCover),
 --- within I.LIFT_WINDOW: the rung already showed the pool with it (L1504). Never a lift an earlier swing owes (L1525
 --- ruling (a)). A spend of an `fsr` slot (L2185): `at` (optional, <= t) the spend's own time when the client told it (a
---- hard cast's bar end): its five-second window opens there; `lead` (optional) how long before t it may have been:
---- lo takes back the spirit part credited out of the rule over (t - lead, t] (est and hi keep it; none at a pool full
---- since before t - lead), and gets it back when the window ends unless a fact moved lo first. Allocates nothing.
-function I.ResourceShift(r, delta, t, event, late, at, lead)
+--- hard cast's bar end): its five-second window opens there. Allocates nothing.
+function I.ResourceShift(r, delta, t, event, late, at)
     local de, dl, dh = delta, delta, delta
-    local lo1 = R.lo0[r] + R.over[r]
-    -- (none at a pool full since before the lead: the truth was full at the spend too)
-    if lead and delta < 0 and R.fsr[r] and not (lo1 >= R.max[r] - I.EPS and R.fullFrom[r] <= t - lead) then
-        local _, b = spans(r, t - lead, lead) -- before the window below moves fsrUntil
-        local back, room = R.spL[r] * b, lo1 + delta
-        back = back < room and back or (room > 0 and room or 0) -- what lo can lose, so the give-back returns no more
-        dl = dl - back
-        R.back[r] = R.back[r] + back
-    end
     local j = (late == 1 or late == 2) and delta > 0 and snap(late, t) or 0
     if j > 0 and I.clock - R.liftT[r] <= I.LIFT_WINDOW then
         local u
@@ -2843,7 +2803,7 @@ function I.ResourceShift(r, delta, t, event, late, at, lead)
     local lo = R.lo0[r]
     apply(r, "shift", de, dl, dh)
     if delta < 0 and R.over[r] > 0 then -- the part the measured floor could not lose (at 0) comes off the model's
-        local o = R.over[r] + dl - (R.lo0[r] - lo)
+        local o = R.over[r] + delta - (R.lo0[r] - lo)
         R.over[r] = o > 0 and o or 0
     end
     norm(r)
@@ -3086,8 +3046,7 @@ function VS.Power(powerType, now)
     local a, b, k = spans(r, I.clock, dt)
     gain = gain + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
-    local back = now >= R.fsrUntil[r] and R.back[r] or 0 -- a window over by `now` gives its allowance back (L2185)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain + back, max)
+    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
     local hi = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
