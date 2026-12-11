@@ -9,7 +9,6 @@
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage, energy or mana estimate could drop below what you really had, so Hekili held back an ability you could afford. It now goes back to the right amount.
 - After a dodged or parried attack, using an ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
-- After a big gain such as a mana potion, when several abilities become usable at once, Hekili no longer assumes you have only enough for the cheapest of them.
 
 ### Known issues
 
