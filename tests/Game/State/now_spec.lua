@@ -1912,6 +1912,47 @@ describe("now handlers", function()
                 readAt(5.5, 4)
                 assert.are.same({ false, 8, 1 }, landedState())
             end)
+            -- (L2053, L1848-R3) a landed builder whose point reads only after the ticketless +2 (live: 4 of 33 points
+            -- came 0.10-0.12 s late): the +2 raises the fact's base by 2 and the fact stays open, so the read 5 (2 + 1 +
+            -- 2) still proves the landing and a foreign late row is another's (was: the fact ended silently and that
+            -- row undid the landed builder, 80% of its cost refunded over the truth)
+            it("a ticketless cast gaining 2 points, then the landed builder's point late: still landed", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.05)
+                readAt(5.12, 5) -- the builder's late point with the +2
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 5)
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
+            -- the +2 at the slot's max leaves no room for the builder's point: silent, the rows' verdict stands
+            it("a ticketless cast gaining 2 points up to the max: silent, the late row's verdict stands", function()
+                pointsOffGcd()
+                beginPoints(3)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.05)
+                readAt(5.12, 5)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 5)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            -- (L2053 precondition, today's order) a +2 read folded before the ticketless cast's success already reads
+            -- as the builder's landing (raising the base at the success adds no new wrong case)
+            it("a +2 read folded before the ticketless cast's success reads as the builder's landing", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.12, 4) -- the +2 first (the builder avoided)
+                offGcd(5.13)
+                readAt(5.5, 4)
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
             -- (re-review R2) the fact ends after the ticketless cast's `now`, not inside its gain: the held row's undo
             -- runs the builder's onAvoid (Rogue Ghostly Strike's), whose nested call must not leave the rest of the
             -- cast's `now` inert or timed at the row

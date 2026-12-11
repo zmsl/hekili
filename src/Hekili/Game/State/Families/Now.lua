@@ -109,7 +109,8 @@ local onUs = false -- while a reaction to a hit on us runs: a live band holds wh
 local UNDO = 4 -- the cast record's undo journal holds at most this many target auras (below)
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
 local ticketless = false -- true while a cast with no ticket (expects none, L1848) runs its `now`
-local ptEnd = false -- that `now` gained the point fact's slot: run() ends the fact once the `now` returns
+local ptEnd = false -- that `now` gained the point fact's slot: run() settles the fact once the `now` returns
+local ptAdd = 0 -- and by how much (L2053)
 -- the slot run()'s emptied test reads and its top before the `now`: the ability's `spend` slot, else (0) the first slot
 -- its `now` spends (a stance swap's rage: no `spend`, review I1); -1 outside run's `now`
 local emptyR, emptyTop = -1, 0
@@ -504,10 +505,10 @@ local function shift(n, resource, spread)
         return
     end
     -- (review I2) a ticketless cast's own gain of the fact's slot (a cast that grants 2 points) is no rise of the
-    -- builder's: the fact ends silently once the `now` returns (run; an undo here would nest the builder's onAvoid
-    -- inside this `now`, re-review R2), and the rows' verdict stands
+    -- builder's: run() settles the fact once the `now` returns (an undo here would nest the builder's onAvoid inside
+    -- this `now`, re-review R2)
     if n > 0 and ticketless and C.ptA ~= 0 and C.ptGo == 0 and r == C.ptR then
-        ptEnd = true
+        ptEnd, ptAdd = true, ptAdd + n
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832); its
     -- own spend of one above 0, the spend fact
@@ -1179,9 +1180,17 @@ local function run(o, t)
         rawset(NAMES, "cast_start", 0)
         rawset(NAMES, "instant", false)
         rawset(NAMES, "cast_id", 0)
-        if ptEnd then -- (re-review R2) after the cast's effects, outside its `now`: the held row's undo (and onAvoid)
-            ptEnd = false
-            pointSilent(t)
+        if ptEnd then -- (re-review R2) after the cast's effects, outside its `now`
+            -- (L2053) a builder's fact stays open on its base raised by that gain while the builder's point still
+            -- has room under the max (a late point then still reads as its rise); else, or a finisher's fact, it ends
+            -- silently: the held row's undo (and onAvoid), the rows' verdict
+            local v0 = C.ptV0 + ptAdd
+            ptEnd, ptAdd = false, 0
+            if C.ptDir > 0 and v0 < I.res.max[C.ptR] then
+                C.ptV0 = v0
+            else
+                pointSilent(t)
+            end
         end
         I.ShareRead() -- the `now` may have moved what a regen share reads (Families/Resources.lua)
     end
