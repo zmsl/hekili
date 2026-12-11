@@ -1307,11 +1307,13 @@ local function undo(a, castT, c, rowT, t, late)
     end
     -- the avoid undo is a fact (lane R14, Pr-5: the cast's believed results change); lit, the avoid is another's and
     -- the undo bookkeeping the light re-opens (a rage pack's loop: a white swing's MISS row given to a debuff
-    -- showed that debuff a publish)
-    if not lit then
+    -- showed that debuff a publish). (L2061) A full resist that closes no record changes nothing here (its gain
+    -- take-back below counts its own)
+    local n = I.curSwapN == C.swap and C.n or 0 -- another target since the cast: its auras are not these
+    if not lit and (c ~= UNLANDED or n > 0) then
         I.Fact()
     end
-    for k = 1, I.curSwapN == C.swap and C.n or 0 do -- another target since the cast: its auras are not these
+    for k = 1, n do
         local j = C.j[k]
         local rec = VS.Aura("target", auraSpell[j], t)
         local was, back = rec and rec.est or 0, C.e[k] > t and C.e[k] or 0
@@ -1357,6 +1359,9 @@ local function undo(a, castT, c, rowT, t, late)
     if r > 0 and (C.gainE > 0 or C.gainL > 0 or C.gainH > 0) and A.refund[a] > 0 and not A.onAvoid[a] then
         I.Unrefund(r, C.gainE, C.gainE, C.gainL, un and 0 or topBack(r), t, C.gainPin)
         I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
+        if un and n == 0 then
+            I.Fact()
+        end
     end
     if un then
         return

@@ -1492,6 +1492,25 @@ describe("now handlers", function()
             assert.are.equal(0, I.nowErrors)
         end)
 
+        -- (L2061, the twin of lane R14's reopen rule) a full resist's undo is a fact only when it changes a believed
+        -- value: a record it closes (or a landing-only gain it takes back, L1845); a cast whose `now` wrote nothing
+        -- changes nothing, so it counts none
+        for _, aura in ipairs({ true, false }) do
+            it(("a full resist of a cast that wrote %s counts %s"):format(
+                aura and "a target aura" or "nothing",
+                aura and "one fact" or "none"
+            ), function()
+                if not aura then
+                    h.Class.abilities.spender_c.funcs.now = function() end
+                end
+                begin()
+                local n = ns.Facade.FactCount()
+                castOutcome(fs.SPENDER_C, 5, "RESIST")
+                assert.are.equal(1, I.avoidsRun)
+                assert.are.equal(n + (aura and 1 or 0), ns.Facade.FactCount())
+            end)
+        end
+
         -- (L1917, fable-tr1-decision.md D2) an avoid two of our casts could own in their own frames, one the latest
         -- success: the latest's, as a full resist (target undo only): its debuff down, no refund, no onAvoid, its
         -- SPELL_MISSED; the payment is final at once (pass 1: never held, so no later stage can refund either)
