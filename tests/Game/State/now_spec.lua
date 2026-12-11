@@ -1706,6 +1706,60 @@ describe("now handlers", function()
             end
         )
 
+        -- REFUND-B (L2058 trace, Fury L24 viewer-recast seed 6): the avoided cast's own onAvoid spends back its `now` gain,
+        -- the only spend since the cast; an answer since raised lo by less than the refund, so it may not hold it: the
+        -- slot after the cast plus the share, less what the onAvoid took, is a floor (the late branch's). An answer that
+        -- did see the refund (over the pool without it) keeps lo there: the share is not counted again.
+        local function strikeAvoided(probe)
+            h.Class.resources.rage.state.meta = { refundOnAvoid = 0.8 }
+            h.Class.abilities.spender_c.refundOnAvoid = true
+            h.Class.abilities.spender_a.funcs.now = function()
+                gain(10, "rage", 10) -- luacheck: ignore 113 (the `now` context's verb; floor none, est 10, top 20)
+            end
+            h.Class.abilities.spender_c.funcs.now = function()
+                gain(2, "rage", 2) -- luacheck: ignore 113 (a landing's proc: est 2, top 4)
+            end
+            h.Class.abilities.spender_c.funcs.onAvoid = function()
+                spend(2, "rage") -- luacheck: ignore 113 (its avoid takes that gain back)
+            end
+            h.Class.abilities.spender_b.spend = probe -- the usable probe
+            start()
+            ctl.Fire("PLAYER_TARGET_CHANGED")
+            ctl.power[fs.RAGE] = 40
+            ctl.now = 4
+            ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+            VS.Drain(4)
+            ctl.power[fs.RAGE] = nil -- secret from here
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            VS.Drain(4.5)
+            cast(fs.SPENDER_A, 4.6) -- 10 paid, its roll 10 +- 10 (the truth its average 40): lo 30 est 40 hi 50
+            cast(fs.SPENDER_C, 5) -- dodged: 10 paid, 8 back at the success, no proc: the truth 38 (30 without the refund)
+            ctl.usable[fs.SPENDER_B] = { true, false }
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            ctl.now = 5.1
+            VS.Drain(5.1)
+            ctl.usable[fs.SPENDER_B] = nil
+            assert.is_true(VS.Power(fs.RAGE, 5.1).lo >= probe)
+            ctl.now = 5.45
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the dodge's row, late
+            ctl.Tick(5.46)
+            VS.Drain(5.47)
+            assert.are.equal(1, I.avoidsRun)
+            return VS.Power(fs.RAGE, 5.5)
+        end
+
+        it("an avoided cast's onAvoid spend, an answer under the refund: the refund's floor still holds", function()
+            local r = strikeAvoided(25) -- the pool without the refund (30) answers 25 too
+            assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
+            assert.is_true(r.lo >= 26 - 1e-9, ("lo %.2f: 20 after the spend + 8, less the onAvoid's 2"):format(r.lo))
+            assert.is_true(r.est >= 38 - 1e-9, ("est %.2f: 30 after the spend + 2 + 8 - 2"):format(r.est))
+        end)
+
+        it("an avoided cast's onAvoid spend, an answer over the pool without it: the refund once", function()
+            local r = strikeAvoided(35) -- only the refunded pool answers 35
+            assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
+        end)
+
         -- (L1832) The point fact: a cast whose `now` gains a slot the client answers plain in combat landed when a plain
         -- read after it shows the slot risen, and was avoided when a read PT_AVOID (0.3 s) or more after it shows no rise; that
         -- read beats the rows' timing. Silent at the slot's max, on a secret read (the target-bound read's substituted 0),

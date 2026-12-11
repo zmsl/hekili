@@ -1327,12 +1327,20 @@ local function undo(a, castT, c, rowT, t, late)
     end
     -- onAvoid runs before the give-back check (L1295): a spend from the slot here counts as a spend since the cast and
     -- cuts the refund to the share (est low, the safe side); an onAvoid that spends back its own `now` gain does that
+    -- (REFUND-B) what it took off the cost's slot's est and lo, when no spend came between the cast and it (oSp)
+    local r, oE, oL, oSp = A.slot[a], 0, 0, -1
     if A.onAvoid[a] then
+        local R = I.res
+        if r > 0 then
+            oE, oL, oSp = R.est0[r], R.lo0[r], R.spends[r]
+        end
         journal = false
         call(A.onAvoid[a], a, rowT)
         journal = true
+        if r > 0 then
+            oE, oL = oE - R.est0[r], oL - R.lo0[r]
+        end
     end
-    local r = A.slot[a]
     -- a measurement of the slot since the cast, folded before this settle (a plain read; a 1% band, its time
     -- R.bandAt), already holds the refund: none on top of it
     if late and r > 0 and (I.res.plainT[r] >= castT or (I.res.bandOn[r] and I.res.bandAt[r] >= castT)) then
@@ -1376,7 +1384,16 @@ local function undo(a, castT, c, rowT, t, late)
         -- ticketless cast's: it reset the marks that say so), an answer since that raised the slot already held it
         -- (the verdict's `held`, L1096)
         local R = I.res
-        I.Refund(r, d, t, R.spends[r] ~= C.castSp and R.raised[r] ~= C.castRaised)
+        local held = R.spends[r] ~= C.castSp and R.raised[r] ~= C.castRaised
+        if held and oSp == C.castSp then
+            -- (REFUND-B) the only spend since is the cast's own onAvoid's (its `now` gain taken back): the answer's
+            -- raise may be under the refund (a usable floor the pool without it meets too), so the slot after the
+            -- cast's spend plus the share is a floor (the late branch's fE, fL), est with its `now` gain and lo
+            -- without it, each less what the onAvoid took
+            I.Refund(r, d, t, true, nil, nil, C.castE + C.gainE + d - oE, C.castL + d - oL)
+        else
+            I.Refund(r, d, t, held)
+        end
     end
     -- a pin since the cast already held the server's refund (at the success): the window after it would count it again
     if r > 0 and (d > 0 or C.nowH > 0 or C.gainH > 0) and I.res.pinT[r] ~= C.castPin then
