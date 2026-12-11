@@ -1492,6 +1492,28 @@ describe("now handlers", function()
             assert.are.equal(0, I.nowErrors)
         end)
 
+        -- (L2061, the twin of lane R14's reopen rule) a full resist's undo is a fact only when it changes a believed
+        -- value: a record it closes (or a landing-only gain it takes back, L1845); a cast whose `now` wrote nothing
+        -- changes nothing, so it counts none
+        for _, aura in ipairs({ true, false }) do
+            it(
+                ("a full resist of a cast that wrote %s counts %s"):format(
+                    aura and "a target aura" or "nothing",
+                    aura and "one fact" or "none"
+                ),
+                function()
+                    if not aura then
+                        h.Class.abilities.spender_c.funcs.now = function() end
+                    end
+                    begin()
+                    local n = ns.Facade.FactCount()
+                    castOutcome(fs.SPENDER_C, 5, "RESIST")
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.are.equal(n + (aura and 1 or 0), ns.Facade.FactCount())
+                end
+            )
+        end
+
         -- (L1917, fable-tr1-decision.md D2) an avoid two of our casts could own in their own frames, one the latest
         -- success: the latest's, as a full resist (target undo only): its debuff down, no refund, no onAvoid, its
         -- SPELL_MISSED; the payment is final at once (pass 1: never held, so no later stage can refund either)
@@ -1946,6 +1968,47 @@ describe("now handlers", function()
                 ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
                 readAt(5.5, 4)
                 assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            -- (L2053, L1848-R3) a landed builder whose point reads only after the ticketless +2 (live: 4 of 33 points
+            -- came 0.10-0.12 s late): the +2 raises the fact's base by 2 and the fact stays open, so the read 5 (2 + 1 +
+            -- 2) still proves the landing and a foreign late row is another's (was: the fact ended silently and that
+            -- row undid the landed builder, 80% of its cost refunded over the truth)
+            it("a ticketless cast gaining 2 points, then the landed builder's point late: still landed", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.05)
+                readAt(5.12, 5) -- the builder's late point with the +2
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 5)
+                assert.are.same({ 20, 0, 0 }, landedState())
+            end)
+            -- the +2 at the slot's max leaves no room for the builder's point: silent, the rows' verdict stands
+            it("a ticketless cast gaining 2 points up to the max: silent, the late row's verdict stands", function()
+                pointsOffGcd()
+                beginPoints(3)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                offGcd(5.05)
+                readAt(5.12, 5)
+                ctl.now = 5.47
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                readAt(5.5, 5)
+                assert.are.same({ false, 8, 1 }, landedState())
+            end)
+            -- (L2053 precondition, today's order) a +2 read folded before the ticketless cast's success already reads
+            -- as the builder's landing (raising the base at the success adds no new wrong case)
+            it("a +2 read folded before the ticketless cast's success reads as the builder's landing", function()
+                pointsOffGcd()
+                beginPoints(2)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.12, 4) -- the +2 first (the builder avoided)
+                offGcd(5.13)
+                readAt(5.5, 4)
+                assert.are.same({ 20, 0, 0 }, landedState())
             end)
             -- (re-review R2) the fact ends after the ticketless cast's `now`, not inside its gain: the held row's undo
             -- runs the builder's onAvoid (Rogue Ghostly Strike's), whose nested call must not leave the rest of the
@@ -2483,10 +2546,10 @@ describe("now handlers", function()
             )
             -- N2b: a free gaining finisher with its top at the max: the gain raised lo (gainL 5) but not hi (gainH 0).
             -- Held, y counts the gain: lo 95, wide over the landed 100 and the avoided [95, 100]. Avoided, the undo takes
-            -- the gain back only when gainH > 0, so lo stays 100: over an avoided truth that may be 95 (no pack has a free
-            -- gaining refundable cast: ROWS-2 deferral candidate, the undo's `C.gainH > 0` test)
+            -- the gain back from est and lo though hi took none (L2163: it once needed gainH > 0, leaving lo 100 over an
+            -- avoided truth that may be 95)
             it(
-                "corner N2b: a free gaining finisher with its top at the max: y counts the gain, the undo keeps it",
+                "corner N2b: a free gaining finisher with its top at the max: y counts the gain, the undo takes it back",
                 function()
                     local c, probe = h.Class.abilities.spender_c, h.Class.abilities.spender_a
                     probe.spendType, probe.spend, c.spend = "rage", 95, 0
@@ -2499,21 +2562,25 @@ describe("now handlers", function()
                     assert.are.same({ 100, 95, 100 }, rage(5.02))
                     drainAt(5.4, 3)
                     assert.are.equal(1, I.avoidsRun)
-                    assert.are.same({ 100, 100, 100 }, rage(5.4))
+                    assert.are.same({ 95, 95, 100 }, rage(5.4))
                 end
             )
-            -- N2c, the PIN of L1845 (the file's standing shortcut, ROWS-2 part C flips it): a full resist or immunity
-            -- (I.UNLANDED) lifts nothing, and its undo is the target's only, so the cast's landing-only gain (12) stays:
-            -- lo 12 over the unlanded truth [0, 1) (the cost paid, no refund, no gain)
-            it("corner N2c (L1845): a full resist lowers nothing and its undo keeps the gain", function()
-                tight(gaining, 3)
-                castRow("RESIST")
-                assert.are.same({ 12, 12, 12.99 }, rage(5.02))
-                drainAt(5.4, 3)
-                assert.are.equal(1, I.avoidsRun)
-                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
-                assert.are.same({ 12, 12, 12.99 }, rage(5.4))
-            end)
+            -- N2c (L1845): a full resist or immunity (I.UNLANDED) lifts no top (its undo refunds nothing), but its
+            -- landing-only gain (12) is no fact while held: lo leaves it out. Unlanded, the undo takes the gain off est
+            -- and lo (the unlanded truth [0, 1): the cost paid, no refund, no gain); hi keeps it (the outcome is
+            -- unmeasured). Once, lo stayed 12 over that truth.
+            it(
+                "corner N2c (L1845): a full resist lowers lo by the gain while held, its undo takes the gain back",
+                function()
+                    tight(gaining, 3)
+                    castRow("RESIST")
+                    assert.are.same({ 12, 0, 12.99 }, rage(5.02))
+                    drainAt(5.4, 3)
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
+                    assert.are.same({ 0, 0, 12.99 }, rage(5.4))
+                end
+            )
             local function thousand(gainRage, may)
                 beginSpend(3, gainRage, may)
                 function h:ForceUpdate() end
@@ -4083,6 +4150,28 @@ describe("now handlers", function()
                 assert.are.equal(1, I.avoidsRun)
                 assert.are.same({ 30, 30, 30 }, { r.est, r.lo, r.hi })
                 assert.are.same({ "modelled", VS.Obs.Avoided }, { r.basis, r.last.modelled.event })
+            end)
+
+            -- (L2064) the avoid gives the pool back, so its cast's own emptied mark goes; a newer mark (a ticketless
+            -- cost-free cast that emptied the pool again before the late row: cd03c421f) is that cast's and stays
+            it("a late avoid row keeps a newer cast's emptied mark", function()
+                register("swap_test", {
+                    id = 2691,
+                    startsCombat = false,
+                    now = function()
+                        gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                        spend(5, "rage") -- luacheck: ignore 113
+                    end,
+                })
+                rest(true, false)
+                local s = I.res.slotOf[fs.RAGE]
+                cast(fs.SPENDER_C, 5)
+                assert.are.equal(5, I.res.emptyT[s])
+                cast(2691, 5.1)
+                assert.are.equal(5.1, I.res.emptyT[s])
+                outcome(5.3, "DODGE")
+                assert.are.equal(1, I.avoidsRun)
+                assert.are.equal(5.1, I.res.emptyT[s])
             end)
 
             it("a landed cast, or one with no row, keeps nothing back: 0", function()
