@@ -4,18 +4,20 @@ Type: Reference
 Audience: everyone
 Prerequisites: None.
 -->
-The picture below shows, for every specialization and priority, how often Hekili Forever suggests the same spell as the [wowsims.com](https://wowsims.com) rotation, and whether the values the game hides change its suggestion. The numbers come from test fights run outside the game, not from live play.
+The **Accuracy** image shows, for every specialization and priority, how often Hekili Forever suggests the same spell as the [wowsims.com](https://wowsims.com) rotation, and whether the values the game hides change its suggestion. The numbers come from test fights run outside the game, not from live play.
 
 ![The accuracy of every specialization: three measures with two bars each, and a letter rating](images/Accuracy-1.png)
 
 How to read it:
 
-- **Big number and top bar:** the score when your own buffs and debuffs are visible.
-- **Bottom bar and the small number on the right:** the score when they are secret, as on the live servers. This is the worst case; real play usually lands between the two. The small number shows only when the two scores differ by 2 points or more.
+- **Big number and top bar:** the score when the player's own buffs and debuffs are visible.
+- **Bottom bar and the small number on the right:** the score when the game hides them too, as on the live servers. This is the case with the least to go on; real play usually lands between the two. The small number shows only when the two scores differ by 2 points or more.
 - **Matches wowsims:** how often the first suggestion was the spell wowsims.com cast next.
 - **Hidden values, alone:** how often the suggestion stays the same whether the game hides values or shows them.
-- **Hidden values, busy target:** the same, with 39 other players hitting your target.
+- **Hidden values, busy target:** the same, with 39 other players hitting the target.
 - **The letter:** the average of the numbers the specialization has (fewer when there is no wowsims fight log). S is 98% and up, A 95%, B 92%, C 88%, D 80%, E below 80%.
+
+Class icons © Blizzard Entertainment.
 
 ## What the numbers do not show
 

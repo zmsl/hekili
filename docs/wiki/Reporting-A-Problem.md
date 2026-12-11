@@ -49,4 +49,4 @@ One issue per problem makes each one easier to follow.
 
 ## See also
 
-- [Accuracy](Accuracy): known differences from the wowsims.com rotations
+- [Accuracy](Accuracy): how closely each priority follows the wowsims.com rotations

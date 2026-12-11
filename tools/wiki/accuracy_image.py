@@ -125,12 +125,14 @@ def pair(full, live):
 
 def rating(pairs):
     nums = [v for p in pairs if p for v in p]
+    if not nums:  # a row with no numbers has nothing to rate
+        return None
     avg = 100 * sum(nums) / len(nums)
     return next(t for t in TIERS if avg >= t[1])
 
 
 def build_rows(data):
-    """[{cls, name, cells: [(full, live) | None] x3, tier}] in the wiki table's order (spec id), names as the table prints them."""
+    """[{cls, name, cells: [(full, live) | None] x3, tier | None}] in spec id order, with the class and specialization names the image prints."""
     specs = data["specs"]
     rows, seen = [], []
     for id_ in sorted(specs, key=int):
@@ -218,7 +220,7 @@ def render(data, out):
     px = lambda v: int(round(v * S))
 
     def rect(x, y, w, h, fill, r=0):
-        d.rounded_rectangle([px(x), px(y), px(x + w) - 1, px(y + h) - 1], radius=px(r), fill=fill)
+        d.rounded_rectangle([px(x), px(y), max(px(x + w) - 1, px(x)), px(y + h) - 1], radius=px(r), fill=fill)  # a tiny value still draws one pixel
 
     def text(x, y, s, f, fill, anchor="lm", spacing=0.0):
         if spacing:
@@ -277,9 +279,9 @@ def render(data, out):
                     rect(bx, top, bw * min(v, 1), h, col, h / 2)
             if lab[1]:
                 text(bx + bw + 10, y + 18, lab[1], F["mono13"], T["fg"])
-        _, _, tc = r["tier"]
-        rect(tilex + 40 - 32, y + 4, 32, 28, tc, 4)
-        text(tilex + 40 - 16, y + 18, r["tier"][0], F["semi17"], "#1a1a1a", "mm")
+        if r["tier"]:
+            rect(tilex + 40 - 32, y + 4, 32, 28, r["tier"][2], 4)
+            text(tilex + 40 - 16, y + 18, r["tier"][0], F["semi17"], "#1a1a1a", "mm")
         y += 36
 
     y += 28

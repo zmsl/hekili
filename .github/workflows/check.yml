@@ -20,7 +20,7 @@ jobs:
           path: |
             .lua
             .lj
-          key: lua-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh') }}
+          key: lua-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh', 'mise.toml') }}
       - run: make bootstrap
       - run: make lint
       - run: make fmt-check

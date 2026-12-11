@@ -41,7 +41,7 @@ jobs:
           path: |
             .lua
             .lj
-          key: lua-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh') }}
+          key: lua-${{ runner.os }}-${{ hashFiles('scripts/bootstrap.sh', 'mise.toml') }}
       - run: make bootstrap
       - run: make wiki-build
       - run: make wiki-check # a dead link, an unknown marker, a label or command that names nothing: stop here
@@ -72,7 +72,8 @@ jobs:
             fi
           done < docs/wiki/data/retired-pages.txt
           rsync -a --exclude .git build/wiki/ "$WIKI/"
-          sed -i "s/{{VERSION}}/${TAG}/" "$WIKI/_Footer.md"
+          # literal replace via awk/ENVIRON: any ref text (/, |, &, \) is safe, unlike a sed replacement
+          awk '{ while ((i = index($0, "{{VERSION}}")) > 0) $0 = substr($0, 1, i - 1) ENVIRON["TAG"] substr($0, i + 11); print }' "$WIKI/_Footer.md" > "$WIKI/_Footer.tmp" && mv "$WIKI/_Footer.tmp" "$WIKI/_Footer.md"
           cd "$WIKI"
           git add -A
           if git diff --cached --quiet; then

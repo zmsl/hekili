@@ -10,10 +10,18 @@ ENV_DIR=.lua
 LJ_DIR=.lj
 LJ_PIN=96f7b297326e9fd454b7186c6858b2773f94a0dc
 
-if [ ! -x "$ENV_DIR/bin/luarocks" ]; then
+# One venv holds hererocks and Pillow. A venv whose python no longer runs (dangling interpreter link after a mise or
+# Python change, or a restored CI cache) is removed and rebuilt; if that fails, set -e stops the run.
+if ! "$ENV_DIR/venv/bin/python" -c 'import sys' >/dev/null 2>&1; then
     PY=$(command -v python3 || command -v python) # macOS has no `python`
+    # tools/wiki/accuracy_image.py uses math.cbrt (3.11+).
+    "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' ||
+        { echo "bootstrap: Python 3.11 or newer is required, found: $("$PY" -V 2>&1) at $PY (mise.toml pins 3.13)" >&2; exit 1; }
+    rm -rf "$ENV_DIR/venv"
     "$PY" -m venv "$ENV_DIR/venv"
     "$ENV_DIR/venv/bin/pip" install --quiet hererocks==0.25.1
+fi
+if [ ! -x "$ENV_DIR/bin/luarocks" ]; then
     # --no-readline: WSL and CI images lack the readline headers; the REPL isn't needed.
     "$ENV_DIR/venv/bin/hererocks" "$ENV_DIR" --lua 5.1 --luarocks 3.8.0 --no-readline
 fi
@@ -36,10 +44,6 @@ echo "bootstrap: LuaJIT toolchain ready in $LJ_DIR/"
 # Pillow for tools/wiki/accuracy_image.py (make wiki-build) and its test (make tools-test): the same git-ignored venv, so
 # no system pip (Homebrew's python refuses it, PEP 668) and no per-workflow pip step. The Makefile runs that python.
 PILLOW_PIN=12.3.0
-if [ ! -x "$ENV_DIR/venv/bin/python" ]; then
-    PY=$(command -v python3 || command -v python)
-    "$PY" -m venv "$ENV_DIR/venv"
-fi
 if [ "$("$ENV_DIR/venv/bin/python" -c 'import PIL; print(PIL.__version__)' 2>/dev/null || true)" != "$PILLOW_PIN" ]; then
     "$ENV_DIR/venv/bin/pip" install --quiet "pillow==$PILLOW_PIN"
 fi
