@@ -137,6 +137,7 @@ local R = {
     pinDelta = {},
     pinValid = {},
     pinOwn = {},
+    pinCross = {}, -- the cost a swing crossed at the latest pin (its `mid`; NEG: none): its bracket's low end (L2220)
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -755,6 +756,7 @@ for _, f in ipairs({
     { "gain", 0 },
     { "spends", 0 },
     { "pinOwn", false },
+    { "pinCross", NEG },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -1432,7 +1434,9 @@ local function pin(r, v, width, t, origin, event, mid, top)
                 -- the instant keeps that verdict for its re-estimates
                 -- shortcut: a possible gain (I.ResourceMayGain) is not held out of the swing scale's window: no pack
                 -- declares one on a swing-paid slot; add `R.mayT[r] >= R.pinT[r] - 1e-6` here and below if one does
-                local own = R.pinOwn[r] or I.RefundPending(r, t)
+                -- (L2220) nor does one between two swing crossings of one cost: both ends sit on the same bracket,
+                -- so its gain reads our spends alone, whatever the swings paid (10 for a true 25.6, Fury L24)
+                local own = R.pinOwn[r] or I.RefundPending(r, t) or (mid == true and R.pinCross[r] == v)
                 R.pinSkip[r] = own
                 if own then
                     R.skipFrom[r], R.skipTo[r] = R.pinT[r], t
@@ -1477,6 +1481,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     R.swOpenV[r] = 0
+    R.pinCross[r] = mid == true and v or NEG
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
     I.Sample(R.power[r], origin, R.est0[r], t, event)

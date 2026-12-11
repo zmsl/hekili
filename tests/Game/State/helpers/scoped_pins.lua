@@ -176,6 +176,7 @@ return {
         "R.paidT[1]=-1000000000",
         "R.pinA[1]=0",
         "R.pinB[1]=0",
+        "R.pinCross[1]=-1000000000",
         "R.pinDelta[1]=0",
         "R.pinErr[1]=0",
         "R.pinN[1]=0",
