@@ -1858,6 +1858,25 @@ describe("resources", function()
                 assert.is_true(r.lo <= 10 + 1e-6, ("lo %.2f, truth 10"):format(r.lo))
             end)
 
+            -- the known limit (L2167 (b), swing first; ROWS-B): the swing at 3.6 opens its ticket, a yes at 3.75 (spender_a,
+            -- 10) shows it pending (ORACLE_MIN after it), then the strike's success at 3.78 closes it "replaced"
+            -- (Events/Rows.lua, STRIKE_WINDOW 0.2): that swing paid no white rage, yet its lift stays (lo 16.2, truth 10).
+            -- Unreached: the success comes in its swing's frame live (Melee.lua: log 1) and in the gated worlds
+            -- (observer.lua's strike frame; no yes can show the swing in between). Pinned, not fixed.
+            it("known limit: keeps the lift for a swing its strike replaced after a yes showed it (L2167)", function()
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                obs(Obs.Swing, 3.6, 1, 2.6, 4)
+                I.Fold(3.6, false)
+                obs(Obs.Usable, 3.75, 1, 1, 0)
+                I.Fold(3.75, false)
+                I.Tickets.Close(I.Tickets.lastSwing[1], 3.78, "replaced")
+                I.Fold(3.8, false)
+                assert.are.equal(0, VS.SwingPending(1))
+                within(16.2, VS.Power(fs.RAGE, 3.8).lo, 1e-3) -- over the truth (10): the limit
+            end)
+
             it("takes a short answer in the frame of a modelled gain (an avoid's refund) as after the gain", function()
                 -- 9 believed; spender_a (10) at 5 pays from a rung-lifted 10, then its avoid refunds 8 (the outcome's
                 -- modelled gain) and the client answers short in that frame: the answer bounds 8, not the 0 before
