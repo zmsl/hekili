@@ -1336,7 +1336,8 @@ local function undo(a, castT, c, rowT, t, late)
     if lit then
         return
     end
-    -- a full resist or immunity (UNLANDED): no onAvoid, no refund; only the landing-only gain below goes back (L1845)
+    -- UNLANDED (a full resist or immunity, or a same-frame tie): no onAvoid, no refund; only the landing-only gain
+    -- below goes back (L1845)
     local un = c == UNLANDED
     -- onAvoid runs before the give-back check (L1295): a spend from the slot here counts as a spend since the cast and
     -- cuts the refund to the share (est low, the safe side); an onAvoid that spends back its own `now` gain does that
@@ -1356,9 +1357,9 @@ local function undo(a, castT, c, rowT, t, late)
     -- First, so a short answer's top since the cast clamps the refund against the pool without it. Its pin since the
     -- cast took it whole (pinDelta). Only an ability whose avoid refunds (`refundOnAvoid`: what it does needs the
     -- landing) loses it; one with no refund keeps its gain (one whose gain the cast itself gives, not its landing). An ability with
-    -- an `onAvoid` takes back its own (a next-swing ability's own proc gains), not again here. A full resist or
-    -- immunity (UNLANDED, L1845) gives no landing either: est and lo lose the gain; hi keeps it (the kind is unmeasured
-    -- in game, so the top holds both outcomes). Each side's gain counts alone (L2163: a gain clamped at the max took
+    -- an `onAvoid` takes back its own (a next-swing ability's own proc gains), not again here. UNLANDED (L1845): a
+    -- full resist or immunity gives no landing either, and a same-frame tie's avoid (Events/Rows.lua `avoided`, staged
+    -- UNLANDED) leaves the landing unknown: est and lo lose the gain, hi keeps it (holds both outcomes). Each side's gain counts alone (L2163: a gain clamped at the max took
     -- none of hi, est and lo still took it).
     -- shortcut (review M6): "refundOnAvoid" stands for "its `now` gain needs the landing", a proxy true of every pack
     -- today, not a declaration; upgrade with the pack field registry lane (pack-declares-specifics)
