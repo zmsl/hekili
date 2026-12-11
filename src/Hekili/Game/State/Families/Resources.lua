@@ -1435,7 +1435,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
                 -- shortcut: a possible gain (I.ResourceMayGain) is not held out of the swing scale's window: no pack
                 -- declares one on a swing-paid slot; add `R.mayT[r] >= R.pinT[r] - 1e-6` here and below if one does
                 -- (L2220) nor does one between two swing crossings of one cost: both ends sit on the same bracket,
-                -- so its gain reads our spends alone, whatever the swings paid (10 for a true 25.6, Fury L24)
+                -- so its gain reads our spends alone, whatever the swings paid (10 for a true 25.6 in a gate trace)
                 local own = R.pinOwn[r] or I.RefundPending(r, t) or (mid == true and R.pinCross[r] == v)
                 R.pinSkip[r] = own
                 if own then

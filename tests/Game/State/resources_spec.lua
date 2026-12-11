@@ -1289,7 +1289,7 @@ describe("resources", function()
                 within(1 + I.ALPHA * (6 * 10.8 / 54 - 1), R.scale[1]) -- six booked steps of 9, the truth's 10.8 each
             end)
 
-            -- (L2220, ROWS-B Fury L24 seed 1 t 51.8 -> 53.4) two swing crossings of one cost pin the same bracket, so
+            -- (L2220, a ROWS-B gate trace) two swing crossings of one cost pin the same bracket, so
             -- the gain between them reads exactly our spend (+10 here) whatever the swings paid (the trace: 10 for a
             -- true 25.6, ratio 0.625, scale 1 -> 0.89): the interval adds nothing to the window, and a row heard after
             -- the second pin for a swing inside it stays out too
@@ -1886,9 +1886,9 @@ describe("resources", function()
                 assert.is_true(r.lo <= 10 + 1e-6, ("lo %.2f, truth 10"):format(r.lo))
             end)
 
-            -- (L2221, ROWS-B Warrior Protection seed 9 t 111.2) a short answer the strike's own swing would have reached
+            -- (L2221, a ROWS-B gate trace) a short answer the strike's own swing would have reached
             -- (10 <= 8.1 + its low step) ends its pending state as it did before L2167 (b): kept pending, the forecast
-            -- counts white rage the game never paid (Shield Slam shown while short)
+            -- counts white rage the game never paid (a spender shown while short)
             it("ends a strike's own swing's pending state at a short answer within its reach (L2221)", function()
                 obs(Obs.Swing, 1.0, 1, 2.6, 4)
                 obs(Obs.Swing, 1.0, 1, 0, 1)
