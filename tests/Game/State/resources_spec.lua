@@ -1289,6 +1289,34 @@ describe("resources", function()
                 within(1 + I.ALPHA * (6 * 10.8 / 54 - 1), R.scale[1]) -- six booked steps of 9, the truth's 10.8 each
             end)
 
+            -- (L2220, ROWS-B Fury L24 seed 1 t 51.8 -> 53.4) two swing crossings of one cost pin the same bracket, so
+            -- the gain between them reads exactly our spend (+10 here) whatever the swings paid (the trace: 10 for a
+            -- true 25.6, ratio 0.625, scale 1 -> 0.89): the interval adds nothing to the window, and a row heard after
+            -- the second pin for a swing inside it stays out too
+            it("adds nothing to the swing-scale window between two crossings of one cost (L2220)", function()
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                obs(Obs.Read, 10, 1, 5, I.ReadOf.Resource) -- a measuring pin at the truth, 5
+                obs(Obs.Usable, 10.1, A, 0, 1) -- short of 10
+                obs(Obs.Swing, 10.5, 1, 2.6, 4)
+                obs(Obs.Usable, 10.6, A, 1, 0) -- a swing crossed 10 (truth 14): the bracket's middle
+                I.Fold(10.6, false)
+                obs(Obs.Swing, 10.5, 1, 0, 1) -- its row, after the pin
+                I.Fold(10.9, false)
+                local vm, g, v, d = R.pinV[1], R.swAccG[1], R.swAccV[1], R.swAccT[1]
+                within(10 + 0.5 * 9 * (1 + R.spread[1]) - 5, g) -- the first interval's: the middle less the read
+                within(0.6, d) -- its length
+                assert.are.equal(9, v) -- its landed step, booked late
+                obs(Obs.CastSuccess, 11, A, 10, 1) -- 10 spent: truth 4
+                obs(Obs.Usable, 11.1, A, 0, 1)
+                obs(Obs.Swing, 13.1, 1, 2.6, 4) -- truth 13
+                obs(Obs.Usable, 13.2, A, 1, 0) -- crossed 10 again: the same bracket
+                I.Fold(13.2, false)
+                assert.are.equal(vm, R.pinV[1])
+                obs(Obs.Swing, 13.1, 1, 0, 1) -- its row, after the pin
+                I.Fold(13.5, false)
+                assert.are.same({ g, v, d, true }, { R.swAccG[1], R.swAccV[1], R.swAccT[1], R.pinSkip[1] })
+            end)
+
             it("drops the window and holds the open interval out when a credit is taken back", function()
                 local R = I.res
                 obs(Obs.Read, 10, 1, 0, I.ReadOf.Resource)

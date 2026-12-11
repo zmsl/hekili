@@ -195,6 +195,7 @@ M.scopes = {
         "R.paidT=-1000000000",
         "R.pinA=0",
         "R.pinB=0",
+        "R.pinCross=-1000000000",
         "R.pinDelta=0",
         "R.pinErr=0",
         "R.pinN=0",
