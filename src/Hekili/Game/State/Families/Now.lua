@@ -1410,10 +1410,12 @@ local function undo(a, castT, c, rowT, t, late)
 end
 
 -- (SPEND-HI, L2127, owner belief-range-is-a-range) While the point fact holds the latest cast's own avoid row, its
--- outcome is unknown: hi carries what that avoid's undo would give the cost's slot (the share, plus the `now`'s take
--- with refundNowOnAvoid, less the `now`'s gain the undo takes back), est and lo nothing (no fact yet). lift() at the
--- hold, drop() before every exit of it, so each decision then runs on the slot as before. hi only, through the
--- bounded writer: "shift" adds to hi alone, "unrefund" takes it off and keeps hi at est or above. Allocates nothing.
+-- outcome is unknown: hi carries what that avoid's undo would give the cost's slot at most (the share, plus the
+-- `now`'s take with refundNowOnAvoid, less the `now`'s gain the undo takes back: the gross; a pin, read, band or short
+-- top since the cast makes the undo give less, so the lift is wide then, L2152 M3), est and lo nothing (no fact yet).
+-- lift() at the hold, drop() before every exit of it, so each decision then runs on the slot as before. hi only,
+-- through the bounded writer: "shift" adds to hi alone, "unrefund" takes it off and keeps hi at est or above.
+-- Allocates nothing.
 -- (SPEND-LO, L2153) The floor's mirror: a `now` gain the undo takes back past what it gives (a finisher's
 -- gain of 25 against its avoided spend's refund of 20) is no fact either, so lo leaves out that excess while held (the gain's
 -- floor less the share and the `now`'s floor take).

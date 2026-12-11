@@ -9,6 +9,8 @@
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage, energy or mana estimate could drop below what you really had, so Hekili held back an ability you could afford. It now goes back to the right amount.
 - After a dodged or parried attack, using an ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
+- When a finisher that gives back energy or rage on a hit is fully resisted, or the target is immune, Hekili no longer counts that resource as gained and no longer suggests an ability you can't afford.
+- Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 
 ### Known issues
 

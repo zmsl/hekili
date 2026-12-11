@@ -1496,19 +1496,22 @@ describe("now handlers", function()
         -- value: a record it closes (or a landing-only gain it takes back, L1845); a cast whose `now` wrote nothing
         -- changes nothing, so it counts none
         for _, aura in ipairs({ true, false }) do
-            it(("a full resist of a cast that wrote %s counts %s"):format(
-                aura and "a target aura" or "nothing",
-                aura and "one fact" or "none"
-            ), function()
-                if not aura then
-                    h.Class.abilities.spender_c.funcs.now = function() end
+            it(
+                ("a full resist of a cast that wrote %s counts %s"):format(
+                    aura and "a target aura" or "nothing",
+                    aura and "one fact" or "none"
+                ),
+                function()
+                    if not aura then
+                        h.Class.abilities.spender_c.funcs.now = function() end
+                    end
+                    begin()
+                    local n = ns.Facade.FactCount()
+                    castOutcome(fs.SPENDER_C, 5, "RESIST")
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.are.equal(n + (aura and 1 or 0), ns.Facade.FactCount())
                 end
-                begin()
-                local n = ns.Facade.FactCount()
-                castOutcome(fs.SPENDER_C, 5, "RESIST")
-                assert.are.equal(1, I.avoidsRun)
-                assert.are.equal(n + (aura and 1 or 0), ns.Facade.FactCount())
-            end)
+            )
         end
 
         -- (L1917, fable-tr1-decision.md D2) an avoid two of our casts could own in their own frames, one the latest
@@ -2512,15 +2515,18 @@ describe("now handlers", function()
             -- landing-only gain (12) is no fact while held: lo leaves it out. Unlanded, the undo takes the gain off est
             -- and lo (the unlanded truth [0, 1): the cost paid, no refund, no gain); hi keeps it (the outcome is
             -- unmeasured). Once, lo stayed 12 over that truth.
-            it("corner N2c (L1845): a full resist lowers lo by the gain while held, its undo takes the gain back", function()
-                tight(gaining, 3)
-                castRow("RESIST")
-                assert.are.same({ 12, 0, 12.99 }, rage(5.02))
-                drainAt(5.4, 3)
-                assert.are.equal(1, I.avoidsRun)
-                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
-                assert.are.same({ 0, 0, 12.99 }, rage(5.4))
-            end)
+            it(
+                "corner N2c (L1845): a full resist lowers lo by the gain while held, its undo takes the gain back",
+                function()
+                    tight(gaining, 3)
+                    castRow("RESIST")
+                    assert.are.same({ 12, 0, 12.99 }, rage(5.02))
+                    drainAt(5.4, 3)
+                    assert.are.equal(1, I.avoidsRun)
+                    assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
+                    assert.are.same({ 0, 0, 12.99 }, rage(5.4))
+                end
+            )
             local function thousand(gainRage, may)
                 beginSpend(3, gainRage, may)
                 function h:ForceUpdate() end
