@@ -2441,6 +2441,7 @@ I.On(Obs.Swing, function(o, t)
         local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
         if k > 0 and c == 5 then
             recA[k], recR[k], recGone[k], recSw[k], recLook[k] = 0, 0, false, o.t, false -- a fresh record
+            recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0 -- (L2167) a reused id nets no lift
         elseif c == 5 then
             -- a lost close (no record, so no c = 7 follows): the hit rate takes the expected share it credits, else
             -- every lost row counts as an avoid, the scale inflates to make up the rate and each landed step (lo

@@ -861,6 +861,32 @@ describe("the ticket pool", function()
                 assert.are.same({ T.OPEN, T.OPEN }, { T.state[mh], T.state[oh] })
             end)
 
+            -- the known limit (L2167 (c), ROWS 1.0.4; Fury L24 2614.8): an avoid row in our swing event's own ms that is
+            -- nobody's (the harness's sameMs, P log 2) inside a debuff instant's own frame is paid to the cast (pass 1):
+            -- its effect undone and its rage refunded though nothing avoided it, and the swing's own wound credits on
+            -- top. Pinned, not fixed: the fix is a core pairing rule for own-frame avoid rows (the live check, L507).
+            it(
+                "known limit: an avoid row in our swing's own ms inside a cast's frame is paid to the cast (L2167 c)",
+                function()
+                    ctl.now = 50
+                    ctl.damage = { 40, 50, 10, 12 } -- 45 is the main hand's (exact)
+                    ctl.Fire("PLAYER_REGEN_ENABLED")
+                    local c = fs.new(9, nil, nil, true)
+                    c.Class.abilities.spender_c.expects = "debuff"
+                    I.Build(fs.def(c), 1)
+                    ctl.now = 60.4
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 60.423
+                    ctl.Fire("PLAYER_SWING", 2.6, 0)
+                    mh = T.lastSwing[1]
+                    ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1) -- the same ms as the swing event
+                    assert.are.same({ 1, T.OPEN }, { count(VS.Obs.Avoided), T.state[mh] })
+                    ctl.now = 60.9 -- the swing's own wound: it landed, the cast keeps its refund
+                    ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1)
+                    assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+                end
+            )
+
             it("is the cast's past its frame when no swing from before the cast owes a row", function()
                 local c = fs.new(9, nil, nil, true)
                 c.Class.abilities.spender_c.expects = "debuff"

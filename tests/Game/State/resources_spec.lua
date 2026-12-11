@@ -1684,6 +1684,27 @@ describe("resources", function()
                 end
             )
 
+            it("gives no lift back for a record id an assumed credit reused (L2167 repeat credit)", function()
+                -- record 1 credits the swing at 5 (netting the yes's lift); an assumed credit (c = 5) of a later swing
+                -- reuses record 1 and is taken back (c = 6): the previous owner's netted lift stays netted
+                obs(Obs.Swing, 2.4, 1, 0, 1)
+                obs(Obs.Swing, 5, 1, 2.6, 4)
+                obs(Obs.Usable, 5.1, 1, 1, 0)
+                I.Fold(5.1, false)
+                local R = I.res
+                local before = R.liftL[1]
+                I.Settle(5.47)
+                obs(Obs.Swing, 5, 1, 1, 1)
+                I.Fold(5.47, false)
+                local e, l, h = R.liftE[1], R.liftL[1], R.liftH[1]
+                assert.is_true(l < before, ("the credit netted no lift (%.2f -> %.2f)"):format(before, l))
+                I.Settle(5.6)
+                obs(Obs.Swing, 5.3, 1, 1, 5)
+                obs(Obs.Swing, 5.6, 1, 1, 6)
+                I.Fold(5.6, false)
+                assert.are.same({ e, l, h }, { R.liftE[1], R.liftL[1], R.liftH[1] })
+            end)
+
             it("keeps an off-hand swing's lift past a later main-hand wound (dual wield)", function()
                 -- truth: 5, the off hand's swing at 4.8 makes 10, spender_a pays it at 5 (0), the main hand's at 5.1
                 -- makes 9. Believed 0: the rung lifts 10; the main wound (5.57) owes nothing (after the rung), the
