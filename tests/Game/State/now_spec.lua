@@ -2429,10 +2429,10 @@ describe("now handlers", function()
             )
             -- N2b: a free gaining finisher with its top at the max: the gain raised lo (gainL 5) but not hi (gainH 0).
             -- Held, y counts the gain: lo 95, wide over the landed 100 and the avoided [95, 100]. Avoided, the undo takes
-            -- the gain back only when gainH > 0, so lo stays 100: over an avoided truth that may be 95 (no pack has a free
-            -- gaining refundable cast: ROWS-2 deferral candidate, the undo's `C.gainH > 0` test)
+            -- the gain back from est and lo though hi took none (L2163: it once needed gainH > 0, leaving lo 100 over an
+            -- avoided truth that may be 95)
             it(
-                "corner N2b: a free gaining finisher with its top at the max: y counts the gain, the undo keeps it",
+                "corner N2b: a free gaining finisher with its top at the max: y counts the gain, the undo takes it back",
                 function()
                     local c, probe = h.Class.abilities.spender_c, h.Class.abilities.spender_a
                     probe.spendType, probe.spend, c.spend = "rage", 95, 0
@@ -2445,20 +2445,21 @@ describe("now handlers", function()
                     assert.are.same({ 100, 95, 100 }, rage(5.02))
                     drainAt(5.4, 3)
                     assert.are.equal(1, I.avoidsRun)
-                    assert.are.same({ 100, 100, 100 }, rage(5.4))
+                    assert.are.same({ 95, 95, 100 }, rage(5.4))
                 end
             )
-            -- N2c, the PIN of L1845 (the file's standing shortcut, ROWS-2 part C flips it): a full resist or immunity
-            -- (I.UNLANDED) lifts nothing, and its undo is the target's only, so the cast's landing-only gain (12) stays:
-            -- lo 12 over the unlanded truth [0, 1) (the cost paid, no refund, no gain)
-            it("corner N2c (L1845): a full resist lowers nothing and its undo keeps the gain", function()
+            -- N2c (L1845): a full resist or immunity (I.UNLANDED) lifts no top (its undo refunds nothing), but its
+            -- landing-only gain (12) is no fact while held: lo leaves it out. Unlanded, the undo takes the gain off est
+            -- and lo (the unlanded truth [0, 1): the cost paid, no refund, no gain); hi keeps it (the outcome is
+            -- unmeasured). Once, lo stayed 12 over that truth.
+            it("corner N2c (L1845): a full resist lowers lo by the gain while held, its undo takes the gain back", function()
                 tight(gaining, 3)
                 castRow("RESIST")
-                assert.are.same({ 12, 12, 12.99 }, rage(5.02))
+                assert.are.same({ 12, 0, 12.99 }, rage(5.02))
                 drainAt(5.4, 3)
                 assert.are.equal(1, I.avoidsRun)
                 assert.is_nil(VS.Aura("target", fs.SPENDER_C, 5.4)) -- the target undo ran
-                assert.are.same({ 12, 12, 12.99 }, rage(5.4))
+                assert.are.same({ 0, 0, 12.99 }, rage(5.4))
             end)
             local function thousand(gainRage, may)
                 beginSpend(3, gainRage, may)

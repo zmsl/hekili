@@ -1322,12 +1322,14 @@ local function undo(a, castT, c, rowT, t, late)
         I.Log.Aura(2, j, auraSpell[j], was, back, t)
     end
     I.avoidsRun = I.avoidsRun + 1
-    if c == UNLANDED or lit then
+    if lit then
         return
     end
+    -- a full resist or immunity (UNLANDED): no onAvoid, no refund; only the landing-only gain below goes back (L1845)
+    local un = c == UNLANDED
     -- onAvoid runs before the give-back check (L1295): a spend from the slot here counts as a spend since the cast and
     -- cuts the refund to the share (est low, the safe side); an onAvoid that spends back its own `now` gain does that
-    if A.onAvoid[a] then
+    if A.onAvoid[a] and not un then
         journal = false
         call(A.onAvoid[a], a, rowT)
         journal = true
@@ -1343,17 +1345,21 @@ local function undo(a, castT, c, rowT, t, late)
     -- First, so a short answer's top since the cast clamps the refund against the pool without it. Its pin since the
     -- cast took it whole (pinDelta). Only an ability whose avoid refunds (`refundOnAvoid`: what it does needs the
     -- landing) loses it; one with no refund keeps its gain (one whose gain the cast itself gives, not its landing). An ability with
-    -- an `onAvoid` takes back its own (a next-swing ability's own proc gains), not again here.
-    -- shortcut: a full resist or immunity (UNLANDED, returned above) keeps the gain, unmeasured as its refund is;
-    -- upgrade if such a gain shows over the truth
+    -- an `onAvoid` takes back its own (a next-swing ability's own proc gains), not again here. A full resist or
+    -- immunity (UNLANDED, L1845) gives no landing either: est and lo lose the gain; hi keeps it (the kind is unmeasured
+    -- in game, so the top holds both outcomes). Each side's gain counts alone (L2163: a gain clamped at the max took
+    -- none of hi, est and lo still took it).
     -- shortcut (review M6): "refundOnAvoid" stands for "its `now` gain needs the landing", a proxy true of every pack
     -- today, not a declaration; upgrade with the pack field registry lane (pack-declares-specifics)
     -- shortcut (review M3, ledger L1844): an exact pin between the cast and a late row already holds the pool without
     -- the gain, and this takes it off again: est low by the gain until the next answer (rare: a sure finisher gain, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
-    if r > 0 and C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-        I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin)
+    if r > 0 and (C.gainE > 0 or C.gainL > 0 or C.gainH > 0) and A.refund[a] > 0 and not A.onAvoid[a] then
+        I.Unrefund(r, C.gainE, C.gainE, C.gainL, un and 0 or topBack(r), t, C.gainPin)
         I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
+    end
+    if un then
+        return
     end
     local d = r > 0 and C.paid * A.refund[a] or 0
     -- the `now`'s take comes back unless a pin since the cast (a plain read, a crossing) already measured the pool;
@@ -1395,19 +1401,20 @@ end
 -- (SPEND-LO, L2153) The floor's mirror: a `now` gain the undo takes back past what it gives (a finisher's
 -- gain of 25 against its avoided spend's refund of 20) is no fact either, so lo leaves out that excess while held (the gain's
 -- floor less the share and the `now`'s floor take).
--- shortcut: a full resist or immunity (UNLANDED) lifts nothing (its undo refunds nothing); the cast -> row window
--- with no row yet keeps every refundable cast's old ceiling gap (the server refunds at the success) and its floor
--- gap (a landing-only gain in lo); upgrade if the hi-under or lo-over rows trace there
+-- A full resist or immunity (UNLANDED, L1845) lifts no top (its undo refunds nothing) and lowers lo by the gain alone.
+-- shortcut: the cast -> row window with no row yet keeps every refundable cast's old ceiling gap (the server refunds
+-- at the success) and its floor gap (a landing-only gain in lo); upgrade if the hi-under or lo-over rows trace there
 local function lift()
     local a = C.a
     local r = a > 0 and A.slot[a] or 0
-    if r == 0 or C.hC == UNLANDED then
+    if r == 0 then
         return
     end
+    local un = C.hC == UNLANDED
     local back = A.refund[a] > 0 and not A.onAvoid[a] -- the undo takes the `now`'s gain back
-    local d = C.paid * A.refund[a]
-    local x = d + C.nowH - (back and C.gainH or 0)
-    local y = (back and C.gainL or 0) - d - C.nowL
+    local d = un and 0 or C.paid * A.refund[a]
+    local x = un and 0 or d + C.nowH - (back and C.gainH or 0)
+    local y = (back and C.gainL or 0) - d - (un and 0 or C.nowL)
     local R = I.res
     C.liftTop, C.liftPin, C.liftBand, C.liftRaised = R.topT[r], R.pinT[r], R.bandAt[r], R.raised[r]
     if x > 0 then
