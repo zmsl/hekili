@@ -255,6 +255,7 @@ M.scopes = {
         "usable=-1",
     },
     ["resource.build.hand"] = {
+        "backR=0",
         "hitRate=1",
         "smpLand=false",
         "smpR=0",
@@ -263,6 +264,11 @@ M.scopes = {
         "recA=0",
         "recGone=false",
         "recR=0",
+        "recUE=0",
+        "recUH=0",
+        "recUL=0",
+        "recUS=0",
+        "recUT=-1",
     },
     ["resource.combat"] = {
         "R.pinValid=false",

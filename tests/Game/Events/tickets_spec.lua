@@ -861,6 +861,32 @@ describe("the ticket pool", function()
                 assert.are.same({ T.OPEN, T.OPEN }, { T.state[mh], T.state[oh] })
             end)
 
+            -- the known limit (L2167 (c), ROWS 1.0.4; Fury L24 2614.8): an avoid row in our swing event's own ms that is
+            -- nobody's (the harness's sameMs, P log 2) inside a debuff instant's own frame is paid to the cast (pass 1):
+            -- its effect undone and its rage refunded though nothing avoided it, and the swing's own wound credits on
+            -- top. Pinned, not fixed: the fix is a core pairing rule for own-frame avoid rows (the live check, L507).
+            it(
+                "known limit: an avoid row in our swing's own ms inside a cast's frame is paid to the cast (L2167 c)",
+                function()
+                    ctl.now = 50
+                    ctl.damage = { 40, 50, 10, 12 } -- 45 is the main hand's (exact)
+                    ctl.Fire("PLAYER_REGEN_ENABLED")
+                    local c = fs.new(9, nil, nil, true)
+                    c.Class.abilities.spender_c.expects = "debuff"
+                    I.Build(fs.def(c), 1)
+                    ctl.now = 60.4
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 60.423
+                    ctl.Fire("PLAYER_SWING", 2.6, 0)
+                    mh = T.lastSwing[1]
+                    ctl.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1) -- the same ms as the swing event
+                    assert.are.same({ 1, T.OPEN }, { count(VS.Obs.Avoided), T.state[mh] })
+                    ctl.now = 60.9 -- the swing's own wound: it landed, the cast keeps its refund
+                    ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1)
+                    assert.are.same({ 1, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided) })
+                end
+            )
+
             it("is the cast's past its frame when no swing from before the cast owes a row", function()
                 local c = fs.new(9, nil, nil, true)
                 c.Class.abilities.spender_c.expects = "debuff"
@@ -1053,6 +1079,74 @@ describe("the ticket pool", function()
                 rt.chain("tie_holder_wound")
             )
         end)
+
+        -- (L1934 (1), pinned) two casts of ours in one frame and a swing in flight: the swing holds the dodge by the
+        -- MELEE tie; its own wound gives it back with both casts as candidates (L1304 A: T.Release keeps them), so the
+        -- latest success takes it (L1917's tie), never the older cast
+        it("gives a held dodge back to the latest of two same-frame casts (L1934)", function()
+            rt.on(I)
+            local c = fs.new(9, nil, nil, true)
+            c.Class.abilities.spender_c.expects = "debuff" -- avoids only: the swing's wound is no cast's
+            I.Build(fs.def(c), 1)
+            ctl.now = 150
+            ctl.damage = { 25, 35, 10, 12 }
+            ctl.Fire("PLAYER_REGEN_ENABLED")
+            ctl.now = 163.13
+            ctl.Fire("PLAYER_SWING", 2.6, 0)
+            local sw = T.lastSwing[1]
+            ctl.now = 163.54
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+            ctl.now = 163.55
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+            assert.are.same({ T.PROV, 0 }, { T.state[sw], count(VS.Obs.Avoided) }) -- MELEE wins the tie
+            local t0 = T.ties
+            ctl.now = 163.6
+            ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 30, 1)
+            local at = 0
+            for _, x in ipairs(staged) do
+                at = x[1] == VS.Obs.Avoided and x[2] or at
+            end
+            assert.are.same({ 1, 1, 163.55, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), at, T.ties - t0 })
+            assert.are.equal(
+                "cast_narrow>swing_wins_tie>swing_score>credit_swing>=swing1>swing_score>credit_swing>=swing1>give_back"
+                    .. ">latest_success_tie>=cast",
+                rt.chain("give_back")
+            )
+        end)
+
+        -- (L1934 (2), pinned) a passive's `track_` extra opens no ticket (expects NONE: Tracked.lua builds it with no
+        -- field Expect.lua's default reads) and its success clears the latest ticket: the tie can never pay it, and an
+        -- avoid in its frame stays divergent (no SPELL_MISSED, no undo), as the belief's `now` skips it (A.extra)
+        for _, withExtra in ipairs({ false, true }) do
+            it(
+                "ties a same-frame dodge to the latest cast"
+                    .. (withExtra and " unless an extra succeeded after it" or ""),
+                function()
+                    local c = fs.new(9, nil, nil, true)
+                    c.Class.abilities.spender_c.expects = "debuff"
+                    local def = fs.def(c)
+                    def.abilities[#def.abilities + 1] = { key = "track_999001", id = 999001, cooldown = 0 }
+                    def.abilityIds[#def.abilities], def.abilitySlot[#def.abilities] = { 999001 }, 0
+                    I.Build(def, 1)
+                    local x = I.ab.bySpell[999001]
+                    assert.are.same({ true, X.NONE }, { I.ab.extra[x], I.ab.expKind[x] })
+                    ctl.now = 150
+                    ctl.Fire("PLAYER_REGEN_ENABLED")
+                    ctl.now = 163.54
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                    ctl.now = 163.55
+                    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_C)
+                    if withExtra then
+                        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3", 999001)
+                    end
+                    local t0, d0 = T.ties, T.divergent
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+                    local n = withExtra and 0 or 1
+                    assert.are.same({ n, 1 - n, n }, { T.ties - t0, T.divergent - d0, count(VS.Obs.Avoided) })
+                end
+            )
+        end
 
         -- gap AS, the tie's wound (ledger L80, Rend): the cast's own-frame dodge went to the swing in flight by the
         -- MELEE tie; the swing's own wound 6 ms later falls in the cast's frame too, and the cast's open ticket took it

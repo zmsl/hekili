@@ -329,6 +329,12 @@ local swPrev, swDone = { -1, -1 }, { -1, -1 }
 local lowT = { -1, -1 }
 -- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
 local avT = { -1, -1 }
+-- Per hand (L2168), what a yes's lift (liftTo) put into slot backR[h]'s floor and estimate (backL, backE) for the hand's
+-- pending swing at backAt[h], above what the yes showed without that hand, at backT[h]; 0: none. That swing settling
+-- as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's shown low steps, of the
+-- pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
+local backR, backAt, backT, backL, backE = { 0, 0 }, { -1, -1 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
+local shownM, shownF, shownAtM, shownAtF = 0, 0, -1, -1
 
 -- Whether every swing of either hand at or before t (a window's end) has its outcome. Allocates nothing.
 local function settled(t)
@@ -369,8 +375,12 @@ local recX0, recSw, recLook = {}, {}, {}
 -- Per record: the share of a step its assumption added (attribution-recovery decision 52; Obs.Swing c = 5), so its
 -- confirmation (c = 7) adds the rest.
 local recAsm = {}
+-- Per record (L2167): the slot's rung lift its landed step and crit netted (owe), and the lift's time then: a
+-- retraction gives it back to the pool, so the swing's next credit nets it again instead of adding its step on top.
+local recUE, recUL, recUH, recUT, recUS = {}, {}, {}, {}, {}
 for k = 1, RECORDS do
     recX0[k], recSw[k], recLook[k], recAsm[k] = 0, 0, false, 1
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     recR[k], recHand[k], recEst[k], recLo[k], recHi[k], recHit[k], recA[k] = 0, 0, 0, 0, 0, 0, 0
     recFirm[k], recSpends[k], recE0[k], recLo0[k], recHi0[k] = false, 0, 0, 0, 0
 end
@@ -424,6 +434,7 @@ local OP = {
     retract = "put",
     debt = "set",
     lift = "set", -- a yes that showed a pending swing (liftTo)
+    ["lift.back"] = "add", -- that swing settled as avoided: the lift its pending credit gave comes back out (L2168)
     band = "set", -- a live band (bound's BAND)
     assumed = "add", -- Obs.Swing c = 5
     confirmed = "add", -- Obs.Swing c = 7
@@ -448,6 +459,7 @@ local OP = {
     ["spread.keep"] = "set",
 }
 local ORDER = {
+    ["lift.back"] = "floor",
     retract = "top",
     debt = "floor",
     ["refund.est_over_lo"] = "floor",
@@ -835,6 +847,7 @@ I.Scope(estDebt, 0, "resource.build", "resource.combat")
 I.Scope(smpR, 0, "resource.build.hand")
 I.Scope(smpLand, false, "resource.build.hand")
 I.Scope(hitRate, 1, "resource.build.hand")
+I.Scope(backR, 0, "resource.build.hand") -- (L2168) a rebuilt slot list owes no take-back
 I.Scope(usable, UNKNOWN, "resource.build.ability")
 I.Scope(ansT, -1, "resource.build.ability")
 for _, a in ipairs({ shortCost, shortT, shortGain, shortCast, shortEst }) do
@@ -843,6 +856,11 @@ end
 I.Scope(recA, 0, "resource.build.record")
 I.Scope(recR, 0, "resource.build.record")
 I.Scope(recGone, false, "resource.build.record")
+-- (L2167) a credit's netted lift names a slot (recUS) and that slot's lift time (recUT): a rebuilt slot list owes none
+for _, a in ipairs({ recUE, recUL, recUH, recUS }) do
+    I.Scope(a, 0, "resource.build.record")
+end
+I.Scope(recUT, -1, "resource.build.record")
 
 I.OnBuild(function(def, now)
     I.FSR = def.fsr
@@ -1813,6 +1831,11 @@ end
 -- slot measured the pool. The verdict's own retraction (verdict) is unchanged: an answer is a measurement. Allocates
 -- nothing.
 local function retract(k, t)
+    local u = recUS[k]
+    if u > 0 and R.liftT[u] == recUT[k] then -- (L2167) the same lift still pools: what this credit netted is owed again
+        R.liftE[u], R.liftL[u], R.liftH[u] = R.liftE[u] + recUE[k], R.liftL[u] + recUL[k], R.liftH[u] + recUH[k]
+    end
+    recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     local s = recR[k]
     if s == 0 or R.spends[s] ~= recSpends[k] then
         recA[k], recR[k] = 0, 0
@@ -1901,6 +1924,27 @@ local function liftTo(r, v)
     if v > R.lo0[r] then
         v = v < R.hi0[r] and v or R.hi0[r]
         apply(r, "lift", R.est0[r] < v and v or nil, v)
+    end
+end
+
+-- What liftTo (slot r at t, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
+-- the yes's floor without that hand (backR). A second lift for the same swing adds to it. Allocates nothing.
+local function lent(r, lift, l1, e1, t)
+    for h = 1, 2 do
+        local s = h == 1 and shownM or shownF
+        if s > 0 then
+            local base = lift - s
+            local dl = R.lo0[r] - (l1 > base and l1 or base)
+            local de = R.est0[r] - (e1 > base and e1 or base)
+            dl, de = dl > 0 and dl or 0, de > 0 and de or 0
+            local p = h == 1 and shownAtM or shownAtF
+            if dl > 0 or de > 0 then
+                if backR[h] ~= r or abs(backAt[h] - p) > 1e-6 then
+                    backR[h], backAt[h], backL[h], backE[h] = r, p, 0, 0
+                end
+                backT[h], backL[h], backE[h] = t, backL[h] + dl, backE[h] + de
+            end
+        end
     end
 end
 
@@ -1995,6 +2039,7 @@ I.On(Obs.Usable, function(o, t, lag)
     -- where the pending swings' low steps would have reached it (above, a paid swing answers short too); a yes shows a
     -- hand's gain only where the other hand's alone could not reach it (neither: the earlier swing's)
     local lift = 0 -- a yes's floor: the shown hands' landed low steps over the floor before it
+    shownM, shownF = 0, 0
     if rung and c > 0 and c > R.lo0[r] then
         local lo, m, f = R.lo0[r], pendingStep(r, 1, o.t), pendingStep(r, 2, o.t)
         if now == SHORT then
@@ -2009,7 +2054,9 @@ I.On(Obs.Usable, function(o, t, lag)
             -- shortcut: est0 is no bound (truth may sit above it before a dodge); the sound test, c > hi0 + the other
             -- hand's high step, never fires (hi0 sits at the top: a rage pack's loop 0.91/min, 2026-11-03)
             if R.est0[r] < c then
-                lift = lo + (e1 and m or 0) + (e2 and f or 0)
+                shownM, shownF = e1 and m or 0, e2 and f or 0
+                shownAtM, shownAtF = VS.SwingPending(1), VS.SwingPending(2)
+                lift = lo + shownM + shownF
             end
             if not e1 and not e2 then
                 e1 = VS.SwingPending(1) <= VS.SwingPending(2)
@@ -2095,7 +2142,9 @@ I.On(Obs.Usable, function(o, t, lag)
         if ladder(r, c, now == YES, t, lag) then
             I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
         end
+        local l1, e1 = R.lo0[r], R.est0[r]
         liftTo(r, lift)
+        lent(r, lift, l1, e1, o.t)
         owe(r, e, lo, hi, o.t)
     end
     if now == SHORT then
@@ -2299,6 +2348,19 @@ I.On(Obs.SwingSettled, function(o)
     end
     if (h == 1 or h == 2) and o.c ~= I.HitKind.WOUND and o.c ~= -1 and o.b > avT[h] then
         avT[h] = o.b
+        local r = backR[h]
+        -- (L2168) a yes lifted the floor for this swing as landed: it was not; a measurement since placed the slot anew
+        if r > 0 and abs(backAt[h] - o.b) < 1e-6 then
+            backR[h] = 0
+            if R.pinT[r] <= backT[h] then
+                -- at most what is left in the lift pool: a row read as this swing's may have netted it already
+                local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
+                local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
+                R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
+                apply(r, "lift.back", -uE, -uL)
+                I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
+            end
+        end
     end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then
         if o.c == I.HitKind.WOUND then
@@ -2417,6 +2479,7 @@ I.On(Obs.Swing, function(o, t)
         local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
         if k > 0 and c == 5 then
             recA[k], recR[k], recGone[k], recSw[k], recLook[k] = 0, 0, false, o.t, false -- a fresh record
+            recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0 -- (L2167) a reused id nets no lift
         elseif c == 5 then
             -- a lost close (no record, so no c = 7 follows): the hit rate takes the expected share it credits, else
             -- every lost row counts as an avoid, the scale inflates to make up the rate and each landed step (lo
@@ -2486,6 +2549,7 @@ I.On(Obs.Swing, function(o, t)
     local k = o.b >= 1 and o.b <= RECORDS and o.b or 0
     if k > 0 and c == 1 then
         recA[k], recR[k], recGone[k] = 0, 0, false -- a fresh record: no stale prediction when its hand pays no slot
+        recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     end
     -- the swing's own time (rage is gained at the swing: its form or aura then decides): c = 1 is stamped at it, its
     -- crit (stamped at the wound) takes its record's
@@ -2527,6 +2591,11 @@ I.On(Obs.Swing, function(o, t)
             -- a swing stamped in the emptying cast's own frame is dropped whatever the real order was (the safe side)
             if at > R.emptyT[r] then -- else a cast since spent this swing's rage with the whole pool
                 swingStep(r, hand, c, t, owes, at, owesL)
+            end
+            local rk = o.b >= 1 and o.b <= RECORDS and o.b or 0 -- (k is cleared once the record's first slot is paid)
+            if rk > 0 and (owes or owesL) then
+                recUE[rk], recUL[rk] = recUE[rk] + pE - R.liftE[r], recUL[rk] + pL - R.liftL[r]
+                recUH[rk], recUT[rk], recUS[rk] = recUH[rk] + pH - R.liftH[r], R.liftT[r], r
             end
             ownCover(r, hand, at, pE, pL, pH)
             if k > 0 and c == 1 then
