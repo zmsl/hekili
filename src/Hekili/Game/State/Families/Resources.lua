@@ -1884,8 +1884,7 @@ end)
 -- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). Allocates nothing.
 local function pendingStep(r, hand, t, proc)
     local p = VS.SwingPending(hand)
-    -- (L2167) a strike's own swing (T.Swallows: pending with no ticket, for the forecast) paid no white rage: none here
-    if p == 0 or (hand == 1 and I.Tickets.lastSwing[1] == 0) or t <= p + I.Log.ORACLE_MIN - 1e-6 then
+    if p == 0 or t <= p + I.Log.ORACLE_MIN - 1e-6 then
         return 0
     end
     if proc then
@@ -2024,7 +2023,9 @@ I.On(Obs.Usable, function(o, t, lag)
             -- shortcut: est0 is no bound (truth may sit above it before a dodge); the sound test, c > hi0 + the other
             -- hand's high step, never fires (hi0 sits at the top: a rage pack's loop 0.91/min, 2026-11-03)
             if R.est0[r] < c then
-                shownM, shownF = e1 and m or 0, e2 and f or 0
+                -- (L2167) a strike's own swing (T.Swallows: pending with no ticket, for the forecast) paid no white
+                -- rage: shown or not, it lifts nothing
+                shownM, shownF = (e1 and I.Tickets.lastSwing[1] ~= 0) and m or 0, e2 and f or 0
                 shownAtM, shownAtF = VS.SwingPending(1), VS.SwingPending(2)
                 lift = lo + shownM + shownF
             end

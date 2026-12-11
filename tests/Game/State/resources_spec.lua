@@ -1886,6 +1886,32 @@ describe("resources", function()
                 assert.is_true(r.lo <= 10 + 1e-6, ("lo %.2f, truth 10"):format(r.lo))
             end)
 
+            -- (L2221, ROWS-B Warrior Protection seed 9 t 111.2) a short answer the strike's own swing would have reached
+            -- (10 <= 8.1 + its low step) ends its pending state as it did before L2167 (b): kept pending, the forecast
+            -- counts white rage the game never paid (Shield Slam shown while short)
+            it("ends a strike's own swing's pending state at a short answer within its reach (L2221)", function()
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                S.Direct(Obs.Swing, 3.6, 1, 2.6, 4)
+                I.Tickets.lastSwing[1], I.Tickets.lastSwingT[1] = 0, 3.6
+                I.Fold(3.6, false)
+                obs(Obs.Usable, 3.8, 1, 0, 1) -- spender_a (10) short
+                I.Fold(3.8, false)
+                I.clock = 3.8
+                assert.are.equal(0, VS.SwingPending(1))
+            end)
+
+            -- 6cc69d18a's purpose: a real swing (its ticket open) stays pending past a short answer it could not reach
+            it("keeps a ticketed swing pending past a short answer out of its reach (L2221)", function()
+                obs(Obs.Swing, 3.6, 1, 2.6, 4)
+                I.Fold(3.6, false)
+                obs(Obs.Usable, 3.8, 1, 0, 1) -- 10 > 0 + its low step 8.1
+                I.Fold(3.8, false)
+                I.clock = 3.8
+                assert.are.equal(3.6, VS.SwingPending(1))
+            end)
+
             -- the known limit (L2167 (b), swing first; ROWS-B): the swing at 3.6 opens its ticket, a yes at 3.75 (spender_a,
             -- 10) shows it pending (ORACLE_MIN after it), then the strike's success at 3.78 closes it "replaced"
             -- (Events/Rows.lua, STRIKE_WINDOW 0.2): that swing paid no white rage, yet its lift stays (lo 16.2, truth 10).
