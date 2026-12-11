@@ -1393,8 +1393,10 @@ local function undo(a, castT, c, rowT, t, late)
     if r > 0 and (d > 0 or C.nowH > 0 or C.gainH > 0) and I.res.pinT[r] ~= C.castPin then
         I.res.pinValid[r] = false
     end
-    if r > 0 and C.nowH > 0 then
-        I.Emptied(r, -1e9) -- the pool its `now` spent came back: a swing before the cast pays again
+    -- the pool its `now` spent came back: a swing before the cast pays again; a newer mark (a ticketless cast's that
+    -- emptied the pool again since, L2064) is that cast's and stays
+    if r > 0 and C.nowH > 0 and I.res.emptyT[r] <= castT then
+        I.Emptied(r, -1e9)
     end
 end
 

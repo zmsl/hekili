@@ -3981,6 +3981,28 @@ describe("now handlers", function()
                 assert.are.same({ "modelled", VS.Obs.Avoided }, { r.basis, r.last.modelled.event })
             end)
 
+            -- (L2064) the avoid gives the pool back, so its cast's own emptied mark goes; a newer mark (a ticketless
+            -- cost-free cast that emptied the pool again before the late row: cd03c421f) is that cast's and stays
+            it("a late avoid row keeps a newer cast's emptied mark", function()
+                register("swap_test", {
+                    id = 2691,
+                    startsCombat = false,
+                    now = function()
+                        gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                        spend(5, "rage") -- luacheck: ignore 113
+                    end,
+                })
+                rest(true, false)
+                local s = I.res.slotOf[fs.RAGE]
+                cast(fs.SPENDER_C, 5)
+                assert.are.equal(5, I.res.emptyT[s])
+                cast(2691, 5.1)
+                assert.are.equal(5.1, I.res.emptyT[s])
+                outcome(5.3, "DODGE")
+                assert.are.equal(1, I.avoidsRun)
+                assert.are.equal(5.1, I.res.emptyT[s])
+            end)
+
             it("a landed cast, or one with no row, keeps nothing back: 0", function()
                 rest(true, false)
                 cast(fs.SPENDER_C, 5)
