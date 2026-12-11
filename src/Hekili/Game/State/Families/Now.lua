@@ -1273,7 +1273,8 @@ end)
 -- no longer the latest's to undo). The cooldown,
 -- the GCD and the player auras stay (an avoided ability still triggers them), except what the ability's `onAvoid`
 -- takes back (a buff only its landing gives), run after the undo. A full resist or immunity (I.UNLANDED: the ability
--- did not apply) gets the target undo only: no `onAvoid`, no refund (unmeasured in game). Allocates nothing.
+-- did not apply; a same-frame tie too) gets the target undo and loses its landing-only `now` gain (L1845): no
+-- `onAvoid`, no refund (unmeasured in game). Allocates nothing.
 local DEFLECT, EVADE, UNLANDED = I.HitKind.DEFLECT, I.HitKind.EVADE, I.UNLANDED
 -- Forgets the CDM verdict's refund memory of the cast of ability a at castT on every target record it wrote (L1029):
 -- refunded, avoided with no refund, or proven landed. Allocates nothing.
