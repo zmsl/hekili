@@ -1671,7 +1671,8 @@ function I.VerdictTakeBack(j, t)
     end
     bR[j] = 0
     -- (L2188) each side gives back what it still holds of the refund: a usable answer, a band or a measuring pin
-    -- since cut it by what that side fell (it saw the pool without the refund; Resources.lua cut()). hi also keeps
+    -- since cut it by what that side fell (it saw the pool without the refund; Resources.lua cut(); a swing-paid
+    -- slot's rise the swing's wound nets out cuts nothing, L2216). hi also keeps
     -- all of it once a fact set the top since (a pin, a short answer, a band), a live band holds it or it sits at the
     -- max (topBack's rule). est and lo give back the rest (low: the safe side).
     -- shortcut: a cut cut() does not count (a clamp at the max or a fall at a max change, the out-of-combat decay,

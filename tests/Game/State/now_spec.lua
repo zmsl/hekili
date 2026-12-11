@@ -3850,6 +3850,76 @@ describe("now handlers", function()
             )
         end)
 
+        -- (L2216) on the swing-paid slot, a yes between our swing and its wound lifts lo from the wrongly refunded floor
+        -- and owes the wound only that lift: the take-back must still give back the whole refund on est and lo, or the
+        -- wound's credit (its step less the owed lift) leaves lo over the truth (was: lo 22, truth 15)
+        local function swingThenLight(short, woundFirst, band)
+            local function wound()
+                ctl.now = 6.07
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's wound: its credit
+                drain(6.07)
+            end
+            begin(16)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 6
+            drain(5.3)
+            drain(5.5)
+            assert.are.equal(14, rage(5.5).lo) -- the verdict's wrong refund
+            if short then
+                ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short (the truth 6)
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                drain(5.55)
+            end
+            ctl.now = 5.6
+            ctl.Fire("PLAYER_SWING", 3.6, 0) -- the truth 6 + 9 = 15
+            drain(5.6)
+            if band then -- a live band a point wide [15, 16): an exact read, pinned
+                local s = I.res.slotOf[fs.RAGE]
+                I.bandT[s], I.bandShows[s] = 5.7, 1 / 6
+                I.Sources.Direct(VS.Obs.Band, 5.7, s, 15, 16)
+                drain(5.7)
+            else
+                ctl.usable[fs.SPENDER_B] = { true, false } -- 15 usable: lo 14 -> 15 (a rung, or after `short` the pin)
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                drain(5.7)
+                ctl.usable[fs.SPENDER_B] = nil
+            end
+            assert.is_true(rage(5.7).lo >= 15)
+            if woundFirst then
+                wound()
+            end
+            ctl.ViewerAura(ti, "target") -- the light: the verdict was wrong
+            drain(6.1)
+            drain(6.2)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            if not woundFirst then
+                wound()
+            end
+            drain(6.3)
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 15 + 1e-9 and 15 <= r.hi + 1e-9,
+                ("lo %.4f est %.4f hi %.4f, truth 15"):format(r.lo, r.est, r.hi)
+            )
+        end
+
+        it("a swing, a yes before its wound, then the light: the wound's credit leaves lo under the truth", function()
+            swingThenLight(false)
+        end)
+
+        it("a swing, the crossing pin before its wound, then the light: lo stays under the truth", function()
+            swingThenLight(true)
+            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
+        end)
+
+        it("a swing, a yes, its wound, then the light: the take-back still lowers lo under the truth", function()
+            swingThenLight(false, true)
+        end)
+
+        it("a swing, an exact band before its wound, then the light: lo stays under the truth", function()
+            swingThenLight(false, false, true)
+            assert.is_true(I.res.banded[I.res.slotOf[fs.RAGE]]) -- the band's pin ran
+        end)
+
         -- L451 (D): a plain target walk that saw the debuff gone after the verdict and then back spares the light's
         -- strike, never the take-back: here the "back" is our own cast landing late, and the refund it kept would put
         -- the floor above the truth (30)

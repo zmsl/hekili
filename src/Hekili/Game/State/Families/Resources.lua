@@ -657,11 +657,14 @@ end
 -- (L2188) A ruling on slot r (a usable answer's rung, a band; `reset`: a value set outright) moved est, lo and hi from
 -- e0, l0 and h0. Each side's counter (R.cutE / cutL / cutH) adds what it fell by: a refund given before it, if wrong,
 -- holds that much less there (the ruling was the client's, on the pool without it). A rise, or a reset, adds the max:
--- the side now stands on the ruling, the refund is gone from it. Allocates nothing.
+-- the side now stands on the ruling, the refund is gone from it. On a swing-paid slot a rise of est or lo adds nothing
+-- (L2216): owe() books it as the swing's lift, which that swing's wound nets out again, so the refund stays in them.
+-- Allocates nothing.
 local function cut(r, e0, l0, h0, reset)
     local e, l, h, m = R.est0[r], R.lo0[r], R.hi0[r], R.max[r]
-    R.cutE[r] = R.cutE[r] + ((reset or e > e0) and m or e < e0 and e0 - e or 0)
-    R.cutL[r] = R.cutL[r] + ((reset or l > l0) and m or l < l0 and l0 - l or 0)
+    local up = R.swing[r] > 0 and 0 or m
+    R.cutE[r] = R.cutE[r] + (reset and m or e > e0 and up or e < e0 and e0 - e or 0)
+    R.cutL[r] = R.cutL[r] + (reset and m or l > l0 and up or l < l0 and l0 - l or 0)
     R.cutH[r] = R.cutH[r] + ((reset or h > h0) and m or h < h0 and h0 - h or 0)
 end
 
@@ -2061,8 +2064,9 @@ I.On(Obs.Usable, function(o, t, lag)
                 local _, fh = stepFactors(r)
                 local step = (v > off and v or off) * fh
                 local top, topOff = topSwing(r, 1, fh), R.swingOff[r] ~= 0 and topSwing(r, 2, fh) or 0
-                local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
+                local e, lo, hi, cE, cL = R.est0[r], R.lo0[r], R.hi0[r], R.cutE[r], R.cutL[r]
                 pin(r, c, step, t, "pinned", Obs.Usable, true, c + (top > topOff and top or topOff))
+                R.cutE[r], R.cutL[r] = cE, cL -- (L2216) its lift is owed: est and lo keep what a refund gave them (cut())
                 owe(r, e, lo, hi, o.t) -- that swing's wound, if still in flight, must not pay it again
             end
         else
@@ -2237,8 +2241,13 @@ local function applyBand(r, lo, hi, bt, t)
     estDebt[r] = 0 -- measured
     R.pinValid[r] = false
     if R.banded[r] then
+        local cE, cL = R.cutE[r], R.cutL[r]
         pin(r, lo, 0, t, "observed", Obs.Band)
         R.pinValid[r], R.exactT[r] = false, bt
+        if R.swing[r] > 0 and bt ~= R.bandDone[r] then -- (L2216) its rise is owed below: a rung's count (cut())
+            R.cutE[r], R.cutL[r] = cE, cL
+            cut(r, e, l, h)
+        end
     else
         local est, floor0, ceil0 = bound(e, l, h, "band", nil, true, lo, top, false, R.max[r])
         apply(r, "band", est, floor0, ceil0)
