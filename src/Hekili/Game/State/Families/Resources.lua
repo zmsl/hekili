@@ -834,6 +834,11 @@ end
 I.Scope(recA, 0, "resource.build.record")
 I.Scope(recR, 0, "resource.build.record")
 I.Scope(recGone, false, "resource.build.record")
+-- (L2167) a credit's netted lift names a slot (recUS) and that slot's lift time (recUT): a rebuilt slot list owes none
+for _, a in ipairs({ recUE, recUL, recUH, recUS }) do
+    I.Scope(a, 0, "resource.build.record")
+end
+I.Scope(recUT, -1, "resource.build.record")
 
 I.OnBuild(function(def, now)
     I.FSR = def.fsr
