@@ -266,6 +266,22 @@ describe("resources", function()
             within(before - 5, VS.Power(ENERGY, 10.7).lo) -- not before - 10
         end)
 
+        -- L2021: flips of one instant an estimated gain explains (a burst gain, a fresh fight's answers): the dearer
+        -- one's yes is a fact, so a cheaper flip folded after it keeps that floor (was: the last flip's cost, 25)
+        it("keeps the dearest same-instant flip's floor when a cheaper one folds after it (L2021)", function()
+            obs(Obs.Usable, 10, FINISHER, 0, 1)
+            obs(Obs.Usable, 10, BUILDER, 0, 1)
+            I.Fold(10, false)
+            I.Settle(10.5)
+            I.ResourceShift(1, 60, 10.5, Obs.PlayerHit) -- estimated: it explains both crossings
+            I.Fold(10.7, false)
+            obs(Obs.Usable, 10.7, BUILDER, 1, 0) -- the dearer flip first
+            obs(Obs.Usable, 10.7, FINISHER, 1, 0)
+            I.Fold(10.7, false)
+            local e = VS.Power(ENERGY, 10.7)
+            assert.are.equal(40, e.lo)
+        end)
+
         it("bounds a flip an estimated gain explains at max(cost, floor - that gain)", function()
             obs(Obs.Usable, 10, FINISHER, 0, 1)
             I.Fold(10, false)

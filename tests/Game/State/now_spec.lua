@@ -1666,6 +1666,100 @@ describe("now handlers", function()
             assert.are.equal(0, I.avoidsRun)
         end)
 
+        -- L2058 (stage 4 Fable S4-2): the server refunds an avoided cast at its success, so a usable answer between the
+        -- cast and its late avoid row already saw the refund; a ticketless spend from the slot before the row must not
+        -- make the row's refund count it a second time (the floor over the truth by the share)
+        it(
+            "an avoided cast, an answer that saw its refund, a ticketless spend, then its late row: refunded once",
+            function()
+                h.Class.resources.rage.state.meta = { refundOnAvoid = 0.8 }
+                h.Class.abilities.spender_c.refundOnAvoid = true
+                h.Class.abilities.spender_b.spend = 35 -- the usable probe
+                start()
+                ctl.Fire("PLAYER_TARGET_CHANGED")
+                ctl.power[fs.RAGE] = 40
+                ctl.now = 4
+                ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+                VS.Drain(4)
+                ctl.power[fs.RAGE] = nil -- secret from here
+                ctl.Fire("PLAYER_REGEN_DISABLED")
+                VS.Drain(4.5)
+                assert.are.equal(40, VS.Power(fs.RAGE, 4.5).est)
+                cast(fs.SPENDER_C, 5) -- dodged: 10 paid, 8 back at the success (the truth 38)
+                ctl.usable[fs.SPENDER_B] = { true, false } -- the client shows 38: 35 usable
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                ctl.now = 5.1
+                VS.Drain(5.1)
+                ctl.usable[fs.SPENDER_B] = nil
+                assert.is_true(VS.Power(fs.RAGE, 5.1).lo >= 35)
+                cast(fs.SPENDER_A, 5.2) -- ticketless: 10 more (the truth 28)
+                ctl.now = 5.45
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the dodge's row, late
+                ctl.Tick(5.46)
+                VS.Drain(5.47)
+                assert.are.equal(1, I.avoidsRun)
+                local r = VS.Power(fs.RAGE, 5.5)
+                assert.is_true(
+                    r.lo <= 28 and 28 <= r.hi,
+                    ("lo %.2f est %.2f hi %.2f, truth 28"):format(r.lo, r.est, r.hi)
+                )
+            end
+        )
+
+        -- REFUND-B (L2058 trace, Fury L24 viewer-recast seed 6): the avoided cast's own onAvoid spends back its `now` gain,
+        -- the only spend since the cast; an answer since raised lo by less than the refund, so it may not hold it: the
+        -- slot after the cast plus the share, less what the onAvoid took, is a floor (the late branch's). An answer that
+        -- did see the refund (over the pool without it) keeps lo there: the share is not counted again.
+        local function strikeAvoided(probe)
+            h.Class.resources.rage.state.meta = { refundOnAvoid = 0.8 }
+            h.Class.abilities.spender_c.refundOnAvoid = true
+            h.Class.abilities.spender_a.funcs.now = function()
+                gain(10, "rage", 10) -- luacheck: ignore 113 (the `now` context's verb; floor none, est 10, top 20)
+            end
+            h.Class.abilities.spender_c.funcs.now = function()
+                gain(2, "rage", 2) -- luacheck: ignore 113 (a landing's proc: est 2, top 4)
+            end
+            h.Class.abilities.spender_c.funcs.onAvoid = function()
+                spend(2, "rage") -- luacheck: ignore 113 (its avoid takes that gain back)
+            end
+            h.Class.abilities.spender_b.spend = probe -- the usable probe
+            start()
+            ctl.Fire("PLAYER_TARGET_CHANGED")
+            ctl.power[fs.RAGE] = 40
+            ctl.now = 4
+            ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+            VS.Drain(4)
+            ctl.power[fs.RAGE] = nil -- secret from here
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            VS.Drain(4.5)
+            cast(fs.SPENDER_A, 4.6) -- 10 paid, its roll 10 +- 10 (the truth its average 40): lo 30 est 40 hi 50
+            cast(fs.SPENDER_C, 5) -- dodged: 10 paid, 8 back at the success, no proc: the truth 38 (30 without the refund)
+            ctl.usable[fs.SPENDER_B] = { true, false }
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            ctl.now = 5.1
+            VS.Drain(5.1)
+            ctl.usable[fs.SPENDER_B] = nil
+            assert.is_true(VS.Power(fs.RAGE, 5.1).lo >= probe)
+            ctl.now = 5.45
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the dodge's row, late
+            ctl.Tick(5.46)
+            VS.Drain(5.47)
+            assert.are.equal(1, I.avoidsRun)
+            return VS.Power(fs.RAGE, 5.5)
+        end
+
+        it("an avoided cast's onAvoid spend, an answer under the refund: the refund's floor still holds", function()
+            local r = strikeAvoided(25) -- the pool without the refund (30) answers 25 too
+            assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
+            assert.is_true(r.lo >= 26 - 1e-9, ("lo %.2f: 20 after the spend + 8, less the onAvoid's 2"):format(r.lo))
+            assert.is_true(r.est >= 38 - 1e-9, ("est %.2f: 30 after the spend + 2 + 8 - 2"):format(r.est))
+        end)
+
+        it("an avoided cast's onAvoid spend, an answer over the pool without it: the refund once", function()
+            local r = strikeAvoided(35) -- only the refunded pool answers 35
+            assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
+        end)
+
         -- (L1832) The point fact: a cast whose `now` gains a slot the client answers plain in combat landed when a plain
         -- read after it shows the slot risen, and was avoided when a read PT_AVOID (0.3 s) or more after it shows no rise; that
         -- read beats the rows' timing. Silent at the slot's max, on a secret read (the target-bound read's substituted 0),
@@ -3269,6 +3363,39 @@ describe("now handlers", function()
             assert.are.equal(28, rage(7.5).est)
         end)
 
+        -- (L2069 m2, pins today's VerdictRefund paths) the verdict on the latest cast takes its `now`'s gain back out with
+        -- the share (a miss gains nothing: the undo's rule), and consumes the cast's undo, so its own avoid row after
+        -- the verdict undoes and refunds nothing again
+        it("a verdict on a gaining cast: its `now` gain goes back out, the share comes in, once", function()
+            h.Class.abilities.spender_c.funcs.now = function()
+                applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+            end
+            begin(40)
+            cast(fs.SPENDER_C, 5) -- 10 paid, 5 gained: 35 if it landed
+            assert.are.equal(35, rage(5.1).est)
+            for t = 5.3, 6.9, 0.2 do
+                drain(t)
+            end
+            assert.are.equal(1, I.auraVerdict.refunds[k])
+            local r = rage(6.9)
+            assert.are.same({ 38, 38, 38 }, { r.lo, r.est, r.hi }) -- missed: 40 - 10 + 8, no gain
+        end)
+
+        it("a verdict, then the cast's own avoid row: no second undo, no second refund", function()
+            begin(40)
+            cast(fs.SPENDER_C, 5)
+            drain(5.3)
+            drain(5.5)
+            assert.are.same({ 1, 38 }, { I.auraVerdict.refunds[k], rage(5.5).est })
+            ctl.now = 5.55
+            ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- its own row, late (inside the cast ticket's window)
+            for t = 5.6, 6.4, 0.2 do
+                drain(t)
+            end
+            assert.are.same({ 0, 38 }, { I.avoidsRun, rage(6.4).est })
+        end)
+
         it("an avoid refunded the cast first: the later verdict refunds nothing", function()
             begin(40)
             cast(fs.SPENDER_C, 5)
@@ -3622,6 +3749,175 @@ describe("now handlers", function()
                 rage(6.3).est,
                 I.PRESENCE.viewer.proven[502],
             })
+        end)
+
+        -- L2188 (VTRACE part 3, Guardian viewer-late): a short answer between the wrong verdict's refund and the light
+        -- already cut the refund out of the top (it saw the pool without it); the take-back gives back only what each of
+        -- est, lo and hi still holds of it, so hi stays over the truth (was: hi 15 - 8 = 7 under the truth 10)
+        it("a short answer clipped the wrong refund: the take-back leaves the range on the truth", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 10 from here
+            drain(5.3)
+            drain(5.5)
+            assert.are.same({ 1, 18 }, { I.auraVerdict.n[k], rage(5.5).est }) -- the verdict's wrong refund
+            ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short: the client shows the truth (10)
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.7)
+            ctl.usable[fs.SPENDER_B] = nil
+            assert.is_true(rage(5.7).hi < 15)
+            ctl.ViewerAura(ti, "target") -- it did land: the light, 0.6 s after the verdict
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 10 + 1e-9 and 10 <= r.hi + 1e-9 and math.abs(r.est - 10) < 1e-6,
+                ("lo %.12f est %.12f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+            )
+        end)
+
+        it("a plain read measured the pool after the wrong refund: the take-back leaves the read alone", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 10
+            drain(5.3)
+            drain(5.5)
+            assert.are.equal(18, rage(5.5).est)
+            ctl.power[fs.RAGE] = 10 -- one plain read: the pin
+            ctl.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+            drain(5.7)
+            ctl.power[fs.RAGE] = nil
+            ctl.ViewerAura(ti, "target")
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.are.same({ 10, 10, 10 }, { r.lo, r.est, r.hi })
+        end)
+
+        -- (L2188 fix round) a flip our declared gain explains is a bound (crossed(): lo kept from before the flip), not
+        -- a measurement, though it goes through the pin: the take-back still lowers lo by the refund lo holds (a
+        -- take-back of none there left lo over the truth)
+        it(
+            "a short answer, our declared gain, then a flip it explains: the take-back lowers lo to the truth",
+            function()
+                begin(20)
+                local s, b = I.res.slotOf[fs.RAGE], I.ab.bySpell[fs.SPENDER_B]
+                I.res.swing[s] = 0 -- a slot no swing pays (crossed() keeps lo from before the flip there)
+                cast(fs.SPENDER_C, 5) -- it landed: the truth 10
+                drain(5.3)
+                drain(5.5)
+                assert.are.equal(18, rage(5.5).est) -- the wrong refund
+                I.Sources.Direct(VS.Obs.Usable, 5.6, b, 0, 1) -- 15 short: 14.99
+                I.Fold(5.6, false)
+                I.ResourceShift(s, 10, 5.65, VS.Obs.CastSuccess) -- our cast's declared gain of 10: the truth 20
+                I.Sources.Direct(VS.Obs.Usable, 5.7, b, 1, 0) -- 15 usable: the gain explains the crossing
+                I.Fold(5.7, false)
+                assert.is_true(I.res.pinT[s] > 5) -- crossed()'s pin
+                ctl.ViewerAura(ti, "target")
+                drain(6.1)
+                drain(6.3)
+                assert.are.equal(1, I.auraVerdict.back[k])
+                local r = rage(6.3)
+                assert.is_true(
+                    r.lo <= 20 + 1e-6 and 20 <= r.hi + 1e-9,
+                    ("lo %.4f est %.4f hi %.4f, truth 20"):format(r.lo, r.est, r.hi)
+                )
+            end
+        )
+
+        it("a usable answer under the refunded floor, then a short one: lo ends under the truth, hi over it", function()
+            begin(20)
+            cast(fs.SPENDER_C, 5) -- the truth 10
+            drain(5.3)
+            drain(5.5)
+            ctl.usable[fs.SPENDER_A] = { true, false } -- 10 usable: under the refunded floor (18), no rise
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.7)
+            ctl.usable[fs.SPENDER_A] = nil
+            ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short
+            ctl.Fire("SPELL_UPDATE_USABLE")
+            drain(5.9)
+            drain(6.0)
+            ctl.usable[fs.SPENDER_B] = nil
+            ctl.ViewerAura(ti, "target")
+            drain(6.1)
+            drain(6.3)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 10 + 1e-9 and 10 <= r.hi + 1e-9 and r.est <= 10 + 1e-6,
+                ("lo %.12f est %.12f hi %.4f, truth 10"):format(r.lo, r.est, r.hi)
+            )
+        end)
+
+        -- (L2216) on the swing-paid slot, a yes between our swing and its wound lifts lo from the wrongly refunded floor
+        -- and owes the wound only that lift: the take-back must still give back the whole refund on est and lo, or the
+        -- wound's credit (its step less the owed lift) leaves lo over the truth (was: lo 22, truth 15)
+        local function swingThenLight(short, woundFirst, band)
+            local function wound()
+                ctl.now = 6.07
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's wound: its credit
+                drain(6.07)
+            end
+            begin(16)
+            cast(fs.SPENDER_C, 5) -- it landed: the truth 6
+            drain(5.3)
+            drain(5.5)
+            assert.are.equal(14, rage(5.5).lo) -- the verdict's wrong refund
+            if short then
+                ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short (the truth 6)
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                drain(5.55)
+            end
+            ctl.now = 5.6
+            ctl.Fire("PLAYER_SWING", 3.6, 0) -- the truth 6 + 9 = 15
+            drain(5.6)
+            if band then -- a live band a point wide [15, 16): an exact read, pinned
+                local s = I.res.slotOf[fs.RAGE]
+                I.bandT[s], I.bandShows[s] = 5.7, 1 / 6
+                I.Sources.Direct(VS.Obs.Band, 5.7, s, 15, 16)
+                drain(5.7)
+            else
+                ctl.usable[fs.SPENDER_B] = { true, false } -- 15 usable: lo 14 -> 15 (a rung, or after `short` the pin)
+                ctl.Fire("SPELL_UPDATE_USABLE")
+                drain(5.7)
+                ctl.usable[fs.SPENDER_B] = nil
+            end
+            assert.is_true(rage(5.7).lo >= 15)
+            if woundFirst then
+                wound()
+            end
+            ctl.ViewerAura(ti, "target") -- the light: the verdict was wrong
+            drain(6.1)
+            drain(6.2)
+            assert.are.equal(1, I.auraVerdict.back[k])
+            if not woundFirst then
+                wound()
+            end
+            drain(6.3)
+            local r = rage(6.3)
+            assert.is_true(
+                r.lo <= 15 + 1e-9 and 15 <= r.hi + 1e-9,
+                ("lo %.4f est %.4f hi %.4f, truth 15"):format(r.lo, r.est, r.hi)
+            )
+        end
+
+        it("a swing, a yes before its wound, then the light: the wound's credit leaves lo under the truth", function()
+            swingThenLight(false)
+        end)
+
+        it("a swing, the crossing pin before its wound, then the light: lo stays under the truth", function()
+            swingThenLight(true)
+            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
+        end)
+
+        it("a swing, a yes, its wound, then the light: the take-back still lowers lo under the truth", function()
+            swingThenLight(false, true)
+        end)
+
+        it("a swing, an exact band before its wound, then the light: lo stays under the truth", function()
+            swingThenLight(false, false, true)
+            assert.is_true(I.res.banded[I.res.slotOf[fs.RAGE]]) -- the band's pin ran
         end)
 
         -- L451 (D): a plain target walk that saw the debuff gone after the verdict and then back spares the light's
