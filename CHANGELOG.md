@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- Warlock: the wowsims.com priorities follow the latest wowsims. Affliction has a new cooldown group (Amplify Curse, Blood Fury, trinket) and keeps Bane of Agony up from 6 seconds, Life Tap only below 6% mana. Shadow Brand no longer casts Immolate on one target, and its trinket is used with the other cooldowns.
 
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.
