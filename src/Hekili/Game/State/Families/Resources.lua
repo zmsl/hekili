@@ -144,6 +144,14 @@ local R = {
     skipFrom = {},
     skipTo = {},
     pinSkip = {},
+    -- (L2220) the window's latest interval when a crossing pin (`mid`) closed it (ivTo NEG: none): its ends and its G, V
+    -- and T shares; critT: the latest crit row heard before its pin (its swing's time)
+    ivFrom = {},
+    ivTo = {},
+    ivG = {},
+    ivV = {},
+    ivT = {},
+    critT = {},
     swAccG = {},
     swAccT = {},
     swAccV = {}, -- the window's booked landed steps (model value, unscaled; L1992), and the open interval's (since the pin)
@@ -759,6 +767,12 @@ for _, f in ipairs({
     { "swFrom", 0 },
     { "skipFrom", 0 },
     { "skipTo", 0 },
+    { "ivFrom", 0 },
+    { "ivTo", NEG },
+    { "ivG", 0 },
+    { "ivV", 0 },
+    { "ivT", 0 },
+    { "critT", NEG },
     { "mayT", NEG },
     { "swAccG", 0 },
     { "swAccT", 0 },
@@ -1438,23 +1452,31 @@ local function pin(r, v, width, t, origin, event, mid, top)
                 -- shortcut: a possible gain (I.ResourceMayGain) is not held out of the swing scale's window: no pack
                 -- declares one on a swing-paid slot; add `R.mayT[r] >= R.pinT[r] - 1e-6` here and below if one does
                 local own = R.pinOwn[r] or I.RefundPending(r, t)
-                R.pinSkip[r] = own
+                R.pinSkip[r], R.ivTo[r] = own, NEG
                 if own then
                     R.skipFrom[r], R.skipTo[r] = R.pinT[r], t
                 else
                     if R.swAccT[r] == 0 then
                         R.swFrom[r] = R.pinT[r]
                     end
-                    R.swAccG[r], R.swAccT[r] = R.swAccG[r] + vm - R.pinV[r] - R.pinDelta[r], R.swAccT[r] + dt
+                    local g = vm - R.pinV[r] - R.pinDelta[r]
+                    R.swAccG[r], R.swAccT[r] = R.swAccG[r] + g, R.swAccT[r] + dt
                     R.swAccV[r] = R.swAccV[r] + R.swOpenV[r]
+                    if mid == true and not exact then -- (L2220) a crossing's middle: a crit row after it holds it out
+                        R.ivFrom[r], R.ivTo[r], R.ivG[r], R.ivV[r], R.ivT[r] = R.pinT[r], t, g, R.swOpenV[r], dt
+                    end
                 end
             elseif R.pinOwn[r] or I.RefundPending(r, t) then
                 R.pinSkip[r] = true -- a known gain between pins of one instant: its re-estimate is none of the window's
             elseif R.swAccT[r] > 0 and not R.pinSkip[r] then
-                R.swAccG[r] = R.swAccG[r] + vm - R.pinV[r] - R.pinDelta[r]
+                local g = vm - R.pinV[r] - R.pinDelta[r]
+                R.swAccG[r], R.ivG[r] = R.swAccG[r] + g, R.ivG[r] + g
+                if exact then
+                    R.ivTo[r] = NEG -- (L2220) an exact read ends the instant: its interval holds the crit's extra
+                end
             end
         else
-            R.swAccG[r], R.swAccT[r], R.swAccV[r], R.pinSkip[r] = 0, 0, 0, false
+            R.swAccG[r], R.swAccT[r], R.swAccV[r], R.pinSkip[r], R.ivTo[r] = 0, 0, 0, false, NEG
         end
     elseif
         measures
@@ -1481,6 +1503,11 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    -- (L2220) a crossing pin closing an interval held out for its crit (the row heard first): the interval after it starts
+    -- at the middle, which missed the extra, so it reads high by it and stays out too (as swingStep's late row)
+    if mid == true and not exact and abs(R.skipTo[r] - t) <= 1e-6 and R.critT[r] > R.skipFrom[r] then
+        R.pinOwn[r] = R.critT[r] <= t
+    end
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
@@ -1678,6 +1705,9 @@ local function booked(r, v, at)
         R.swOpenV[r] = R.swOpenV[r] + v
     elseif R.swAccT[r] > 0 and at > R.swFrom[r] and not (at > R.skipFrom[r] and at <= R.skipTo[r]) then
         R.swAccV[r] = R.swAccV[r] + v
+        if at > R.ivFrom[r] and at <= R.ivTo[r] then
+            R.ivV[r] = R.ivV[r] + v -- (L2220) the latest crossing interval's share
+        end
     end
 end
 
@@ -1713,7 +1743,19 @@ local function swingStep(r, hand, c, t, owed, at, owedL)
             -- adds nothing to the window, or, already in it (after the window's start, outside an excluded interval),
             -- comes back out
             if at > R.pinT[r] then
-                R.pinOwn[r] = true
+                R.pinOwn[r], R.critT[r] = true, at
+            elseif at > R.ivFrom[r] and at <= R.ivTo[r] then
+                -- (L2220, FABLE-FOR-OWNER 2026-12-11) heard after the crossing pin that closed its interval: that pin's
+                -- middle never held the extra, so the interval leaves the window as if the row came first (its own G, V
+                -- and T shares back out, its later rows kept out), and the interval after the middle with it (pin)
+                local g, d = R.swAccG[r] - R.ivG[r], R.swAccT[r] - R.ivT[r]
+                if d < 1e-6 then
+                    R.swAccG[r], R.swAccV[r], R.swAccT[r] = 0, 0, 0 -- it was the window's only interval
+                else
+                    R.swAccG[r], R.swAccV[r], R.swAccT[r] = g, R.swAccV[r] - R.ivV[r], d
+                end
+                R.skipFrom[r], R.skipTo[r], R.ivTo[r], R.pinSkip[r], R.pinOwn[r] =
+                    R.ivFrom[r], R.ivTo[r], NEG, true, true
             elseif R.swAccT[r] > 0 and at > R.swFrom[r] and not (at > R.skipFrom[r] and at <= R.skipTo[r]) then
                 R.swAccG[r] = R.swAccG[r] - v
             end

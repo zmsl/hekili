@@ -1289,6 +1289,81 @@ describe("resources", function()
                 within(1 + I.ALPHA * (6 * 10.8 / 54 - 1), R.scale[1]) -- six booked steps of 9, the truth's 10.8 each
             end)
 
+            -- (L2220, FABLE-FOR-OWNER 2026-12-11) a swing that crosses a cost pins its bracket's middle, which never holds
+            -- a crit's extra: a gate trace's crit crossed 30 (truth 49.24, middle 35.66), its row came after the pin and
+            -- its extra came out of the window too (ratio 0.625, scale 1 -> 0.89). The interval that crossing pin closed
+            -- is held out whichever comes first, the crit row or the pin, and so is the one after it (it starts at the
+            -- middle: it reads high by what the middle missed). An exact read keeps the subtraction.
+            local function critCross(critFirst, exact)
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingCrit = 7
+                boot(def)
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                obs(Obs.Read, 10, 1, 0, I.ReadOf.Resource)
+                obs(Obs.Swing, 10.5, 1, 2.6, 4)
+                obs(Obs.Swing, 10.5, 1, 0, 1)
+                obs(Obs.Read, 11, 1, 10.8, I.ReadOf.Resource) -- the window's first interval: one landed step
+                I.Fold(11, false)
+                obs(Obs.CastSuccess, 11.5, A, 10, 1) -- 10 spent: truth 0.8
+                obs(Obs.Usable, 11.6, A, 0, 1) -- short of 10
+                I.Fold(11.6, false)
+                local before = { R.swAccG[1], R.swAccV[1], R.swAccT[1] }
+                local function rows()
+                    obs(Obs.Swing, 13.1, 1, 0, 1)
+                    obs(Obs.Swing, 13.1, 1, 0, 3) -- a crit: 10.8 + 7, truth 18.6
+                end
+                obs(Obs.Swing, 13.1, 1, 2.6, 4)
+                if critFirst then
+                    rows()
+                end
+                if exact then
+                    obs(Obs.Read, 13.2, 1, 18.6, I.ReadOf.Resource)
+                else
+                    obs(Obs.Usable, 13.2, A, 1, 0) -- it crossed 10: the bracket's middle
+                end
+                I.Fold(13.2, false)
+                if not critFirst then
+                    rows()
+                    I.Fold(13.5, false)
+                end
+                return before, { R.swAccG[1], R.swAccV[1], R.swAccT[1], R.skipFrom[1], R.skipTo[1], R.pinSkip[1] }
+            end
+
+            it(
+                "holds a crossing pin's interval out of the swing-scale window when its crit row comes after it (L2220)",
+                function()
+                    local before, after = critCross(false, false)
+                    assert.are.same({ before[1], before[2], before[3], 11, 13.2, true }, after)
+                    assert.is_true(I.res.pinOwn[1]) -- the interval after it too
+                end
+            )
+
+            it("leaves the same window whichever comes first, a crossing's crit row or its pin (L2220)", function()
+                local _, late = critCross(false, false)
+                local _, early = critCross(true, false)
+                assert.are.same(late, early)
+                assert.is_true(I.res.pinOwn[1])
+            end)
+
+            it("still takes a crit's extra back out of the window after an exact read (L2220)", function()
+                local before, after = critCross(false, true)
+                within(before[1] + 18.6 - 10.8 + 10 - 7, after[1]) -- the read's gain, our spend back, less the extra
+                assert.are.same({ before[2] + 9, false }, { after[2], after[6] })
+                within(before[3] + 2.2, after[3])
+                assert.is_false(I.res.pinOwn[1])
+            end)
+
+            it("adds nothing to the window from the interval after a crit's crossing pin (L2220)", function()
+                local before = critCross(false, false)
+                local R = I.res
+                obs(Obs.Read, 14, 1, 18.6, I.ReadOf.Resource)
+                I.Fold(14, false)
+                assert.are.same(
+                    { before[1], before[2], before[3], 13.2, 14 },
+                    { R.swAccG[1], R.swAccV[1], R.swAccT[1], R.skipFrom[1], R.skipTo[1] }
+                )
+            end)
+
             it("drops the window and holds the open interval out when a credit is taken back", function()
                 local R = I.res
                 obs(Obs.Read, 10, 1, 0, I.ReadOf.Resource)
