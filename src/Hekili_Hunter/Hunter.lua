@@ -155,9 +155,24 @@ local function knows(ids)
     end
 end
 
+-- A per-rank price at the highest known rank, else the first rank's (nothing known yet); `id`, a cast's own spell ID
+-- (the belief's `cast_id` while its success is priced, 0 elsewhere), picks that rank when it is one of the list's: a
+-- lower rank cast on purpose pays its own cost (docs/wiki/Pack-Abilities-Reference.md, the Druid's byRank).
+local function byRank(costs, ids, id)
+    if id and id > 0 then
+        for k = 1, #ids do
+            if ids[k] == id then
+                return costs[k]
+            end
+        end
+    end
+    return costs[knownRank(ids)] or costs[1]
+end
+
+-- A spend reading `cast_id` itself: only the function a layer is handed runs in its environment.
 local function cost(costs, ids)
     return function()
-        return costs[knownRank(ids)] or costs[1]
+        return byRank(costs, ids, cast_id)
     end
 end
 
@@ -222,11 +237,11 @@ spec:RegisterCostMod({
 })
 
 -- Aimed Shot's and Multi-Shot's price with the Cryptstalker 8-piece's flat 20 off (before the talents' percents: wowsims
--- adds a flat cut to the base first, spell.go ApplyCostModifiers).
-local function crypt8(price, flat)
-    local priced = type(price) == "function" -- decided here: the returned function runs in the state's environment
+-- adds a flat cut to the base first, spell.go ApplyCostModifiers). `price`: a cost, or per-rank costs with their `ids`
+-- (priced as `cost` does; `cast_id` read here, in the function a layer runs in its environment).
+local function crypt8(price, flat, ids)
     return function()
-        local c = priced and price() or price
+        local c = ids and byRank(price, ids, cast_id) or price
         if set_bonus.cryptstalker_8pc > 0 then
             c = c - flat
         end
@@ -427,6 +442,12 @@ local function petOut()
     return UnitExists("pet") == true and not UnitIsDead("pet")
 end
 spec:RegisterStateExpr("pet_out", petOut)
+
+-- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
+-- forecast casts the top known rank (`cost`).
+spec:RegisterStateExpr("cast_id", function()
+    return 0
+end)
 
 -- The Beast Within (1223758, Forever; L1058): while the pet is under our Bestial Wrath we rage too, +10% damage (no
 -- read: the addon models no damage) and every mana cost -50% (DB2: A_DUMMY 10 and -50 on the caster, no class mask;
@@ -822,7 +843,7 @@ spec:RegisterAbilities({
         cooldown = 6,
         gcd = "spell",
 
-        spend = crypt8(cost(AIMED_SHOT_COST, AIMED_SHOT), 20),
+        spend = crypt8(AIMED_SHOT_COST, 20, AIMED_SHOT),
         spendType = "mana",
 
         startsCombat = true,
@@ -1269,7 +1290,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return (MEND_PET_COST[knownRank(MEND_PET)] or MEND_PET_COST[1]) * (1 - 0.1 * talent.improved_mend_pet.rank)
+            return byRank(MEND_PET_COST, MEND_PET, cast_id) * (1 - 0.1 * talent.improved_mend_pet.rank)
         end,
         spendType = "mana",
 

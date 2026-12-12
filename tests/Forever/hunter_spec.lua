@@ -159,6 +159,29 @@ describe("Forever Hunter", function()
         assert.are.equal("cooldowns", w.abilities.bestial_wrath.toggle)
     end)
 
+    -- a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast): wowsims's turrets cast
+    -- Aimed Shot rank 1 (19434, 75) and Serpent Sting rank 4 (13551, 80) on purpose; the top known rank's otherwise
+    it("prices a lower rank's cast at that rank's cost (the belief's cast_id), the top known rank's else", function()
+        for _, id in ipairs({ 20904, 13555, 13544 }) do
+            w.game.known[id] = true
+        end
+        local e = ld.env(w)
+        local paid = {}
+        for i, c in ipairs({
+            { "aimed_shot", 19434 },
+            { "aimed_shot", 20904 },
+            { "aimed_shot", 0 },
+            { "serpent_sting", 13551 },
+            { "serpent_sting", 0 },
+            { "mend_pet", 136 },
+            { "mend_pet", 0 },
+        }) do
+            e.cast_id = c[2]
+            paid[i] = ld.run(w.abilities[c[1]].spend, e)
+        end
+        assert.are.same({ 75, 310, 310, 80, 230, 50, 480 }, paid)
+    end)
+
     it("places every talent in a tree (Forever's)", function()
         local n = { [0] = 0, 0, 0, 0 }
         for _, t in pairs(w.talents) do
@@ -1098,6 +1121,31 @@ describe("Forever Hunter through the engine", function()
         assert.is_true(math.abs(S.swing.ranged.remains - (next - S.now)) < 1e-9)
         assert.are.same({}, H.errors)
     end)
+
+    -- The belief prices a cast success with its own spell ID (I.CostAtCast): an observed rank 1 Aimed Shot or rank 4
+    -- Serpent Sting pays that rank's mana, not the top known rank's (310 / 250), through the Cryptstalker wrapper too;
+    -- the simulation, with no cast, the top known rank's.
+    it(
+        "prices an observed lower-rank cast at its own rank's cost in the belief, the top rank in the simulation",
+        function()
+            local I, S = H.ns.VirtualStateInternal, H.Hekili.State
+            local aimed, sting = I.ab.bySpell[19434], I.ab.bySpell[13551]
+            assert.are.same(
+                { 75, 310, 310, 80, 230, 250 }, -- this character knows the book's rank 9 (25295, 250)
+                {
+                    I.CostAtCast(aimed, 19434),
+                    I.CostAtCast(aimed, 20904),
+                    I.CostOf(aimed),
+                    I.CostAtCast(sting, 13551),
+                    I.CostAtCast(sting, 13555),
+                    I.CostOf(sting),
+                }
+            )
+            S.reset("Primary", true)
+            assert.are.same({ 310, 250 }, { S.action.aimed_shot.cost, S.action.serpent_sting.cost })
+            assert.are.same({}, H.errors)
+        end
+    )
 
     -- Review Focus 6 (R6). How `mainhand_remains<x` reaches script.Recheck (verified by printing BuildRecheck's
     -- output): scripts:BuildRecheck runs EmulateSyntax first, which wraps a term whose state value is not a number at
