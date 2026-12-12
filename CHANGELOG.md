@@ -3,10 +3,11 @@
 ## Unreleased
 
 ### New
+- Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
-- Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
+- Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.
 
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.

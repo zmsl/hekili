@@ -214,8 +214,9 @@ shared:RegisterSetting("healing_potion_health", 25, potionOption)
 -- unseen, so it credits the average (owner L969): the `now` puts the estimate at the midpoint and the floor and top at
 -- the ends, the `handler` gains the midpoint. `worn`: an equipped item (offered only while worn, the core's `equipped`
 -- test), also under Potions (owner L1235). `regenSeconds`: the seconds of casting regen the no-waste gate allows beside the top roll (wowsims `fits`: the potion and the rune, 5).
--- A use's shared cooldown category: the potions' category 4 (the healing potion's, above); the runes' on-use category
--- 1153 (wowsims 09ff1b358c db.json, TR-A L2234)
+-- A use's shared cooldown: the potions' category 4 (the healing potion's, above); the two runes (TR-A L2234). In the
+-- wowsims 09ff1b358c db.json every conjured item (runes, healthstones, mana gems, Thistle Tea) is on-use category 1153;
+-- only the rune pair is modelled here.
 local SHARES = { major_mana_potion = "healing_potion", demonic_rune = "dark_rune", dark_rune = "demonic_rune" }
 
 local function consume(key, items, cooldown, name, spells, mids, spreads, worn, regenSeconds)
