@@ -254,6 +254,18 @@ M.MAP = {
     },
 }
 
+local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
+    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
+    f:read("*l")
+    local line = f:read("*l")
+    f:close()
+    local out = {}
+    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
+        out[tonumber(spell)] = tonumber(rank)
+    end
+    return out
+end
+
 -- The packs' worlds: `pack` the wowsims.com pack it runs, `kit` the abilities the character knows (every rank; with
 -- what the pack recommends), `weapon` the main hand, `ranged` the ranged hand (shooting from the pull), `aspect` the
 -- one the character keeps up, `uptime` the debuffs reported, `distance` our yards from the mob (none: every check in
@@ -269,7 +281,6 @@ local PACKS = {
             "hunters_mark",
             "raptor_strike",
             "mongoose_bite",
-            "strider_kick",
             "summon_hawk",
             "wing_clip",
             "aspect_of_the_hawk",
@@ -279,15 +290,19 @@ local PACKS = {
         },
         weapon = { 180, 260, 3.8 }, -- prebis_weave's Arcanite Reaper (wowsims db: 3.8 s)
         aspect = "aspect_of_the_hawk", -- the pack's (its precombat Aspect of the Hawk)
-        talents = { [440529] = 2 }, -- the export's Resourcefulness 2/2 (hunter_survival.json)
-        -- its log (Pre-BiS weave gear, a4bb3482df: 3465 mana, was 3975 at ab0f00e4fc): 1.200 a tick casting (mp5 part 12.00
-        -- a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75), 2.038 casting under Resourcefulness (12.00 + 0.5 x
-        -- 16.75 = 20.375; ab0f00e4fc: 2.950 outside, 2.075)
+        talents = header("hunter_survival"), -- the export's build (as the turret worlds'; Resourcefulness 2/2)
+        -- its log (Pre-BiS weave gear, 09ff1b358c and a4bb3482df alike: 3465 mana, was 3975 at ab0f00e4fc): 1.200 a tick
+        -- casting (mp5 part 12.00 a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75), 2.038 casting under
+        -- Resourcefulness (12.00 + 0.5 x 16.75 = 20.375; ab0f00e4fc: 2.950 outside, 2.075)
         fsr = { 16.75, 12, auras = { [RESOURCEFULNESS] = { share = 0.5 } } },
         max = 3465,
         uptime = { "hunters_mark" },
     },
 }
+-- Strider Kick is a talent (1317257): known only with it (the 09ff1b358c weave build dropped it for Survivalist's Discipline)
+if PACKS.Survival.talents[1317257] then
+    table.insert(PACKS.Survival.kit, 6, "strider_kick")
+end
 -- Survival at the weave's range (11 yd) with a ranged weapon (R63): its live bars only. At melee the shots sit
 -- inside their 8-35 band and Raptor Strike is off the GCD, so the GCD-idle metric never ends a streak; the loop and
 -- replay worlds stay M.Survival.
@@ -302,17 +317,6 @@ PACKS.SurvivalRanged = setmetatable({ distance = 11, ranged = { 140, 200, 3.3 } 
 -- Known gap: Quick Strikes (aura 1299448, melee haste) is not modelled. wowsims procs it off our white melee hits under
 -- Aspect of the Beast with Deadly Aspects 5/5 (sim/hunter/aspects.go:103-111; 17 gains in hunter_survival_melee.log at e4ef929e54), so
 -- the Survival Melee world swings at its base speed where the log's character is hasted for those windows.
-local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
-    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
-    f:read("*l")
-    local line = f:read("*l")
-    f:close()
-    local out = {}
-    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
-        out[tonumber(spell)] = tonumber(rank)
-    end
-    return out
-end
 -- The turret builds' logs (one gear set, 3765 mana at a4bb3482df, was 3750 at ab0f00e4fc and 3330 before): 1.500 a tick
 -- casting with no share (mp5 part 15.00 a second), 3.250 outside (spirit part 32.50 - 15.00 = 17.50), 2.375 casting under a
 -- 50% share (15.00 + 0.5 x 17.50 = 23.75).

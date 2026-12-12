@@ -46,9 +46,9 @@ M.SPEC_PIN = {
 
     hunter_marksmanship_turret = PIN,
 
-    hunter_survival = PIN,
+    hunter_survival = NEXT,
 
-    hunter_survival_melee = PIN,
+    hunter_survival_melee = NEXT,
 
     hunter_survival_turret = PIN,
 

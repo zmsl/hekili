@@ -42,6 +42,23 @@ describe("the Hunter loop worlds", function()
         end)
     end
 
+    -- Each melee world's build is its log's, as the turret worlds' (F1 HUN H1): the header's talents, and Strider Kick
+    -- known only with its talent (1317257: the 09ff1b358c weave build dropped it, Survival Melee keeps it)
+    it("Survival and Survival Melee: the log header's talents, Strider Kick only with its talent", function()
+        local ws = require("Forever.helpers.wowsims")
+        local out = {}
+        for _, pk in ipairs({ { "Survival", "hunter_survival" }, { "SurvivalMelee", "hunter_survival_melee" } }) do
+            local want = {}
+            for _, t in ipairs(ws.header(pk[2]).talents) do
+                want[t[1]] = t[2]
+            end
+            local c = hw[pk[1]].character()
+            assert.are.same(want, c.talents, pk[1])
+            out[pk[1]] = hw[pk[1]].IDS.strider_kick ~= nil
+        end
+        assert.are.same({ Survival = false, SurvivalMelee = true }, out)
+    end)
+
     -- Gap BV: the Survival weave export carries Resourcefulness (440529) 2/2; wowsims cuts the strikes' cost 60% under
     -- it (its log's 40-mana Raptor Strike). World and belief agree.
     it("price Raptor Strike under the builds' Resourcefulness and Efficiency, the world and the pack alike", function()
@@ -151,16 +168,18 @@ describe("the Hunter loop worlds", function()
         assert.is_true((by[id](W, setmetatable({}, { __index = e }), 100)))
     end)
 
+    -- 120 -> 180 s (HUN H1, the 09ff1b358c build: no Strider Kick, so Wing Clip takes those GCDs and the rolls move):
+    -- seed 1's first 120 s hold no dodge of the mob's swing (0 of 61); its 180 s fight has one, and its bite
     it("presses Mongoose Bite through the client: the dodge reaches IsSpellUsable, the APL's line fires", function()
         local L = loop.new(hw.Survival)
         local presses = 0
-        local run = loop.run(L, 1, { duration = 120 }, { { H = L.us } })
+        local run = loop.run(L, 1, { duration = 180 }, { { H = L.us } })
         for _, k in pairs(run.pressed) do
             if k == "mongoose_bite" then
                 presses = presses + 1
             end
         end
-        assert.is_true(presses > 0, "Mongoose Bite presses in 120 s at seed 1: " .. presses)
+        assert.is_true(presses > 0, "Mongoose Bite presses in 180 s at seed 1: " .. presses)
     end)
 end)
 
@@ -222,7 +241,9 @@ describe("the Hunter at range, then in melee", function()
                     -- Strider Kick condition before the term)
                     gated = gated + (("&" .. e.criteria):match("&target%.within5$") and 1 or 0)
                 end
-                assert.are.equal(5, gated) -- Raptor Strike, Mongoose Bite, Strider Kick, Immolation Trap, Wing Clip
+                -- Explosive Trap, Raptor Strike, Strider Kick, Mongoose Bite, Immolation Trap, Wing Clip (09ff1b358c's weave
+                -- gained Explosive Trap; the pack keeps the Strider Kick line though this build lacks the talent)
+                assert.are.equal(6, gated)
                 local MELEE = { mongoose_bite = true, strider_kick = true, immolation_trap = true, wing_clip = true }
                 local seen = { far = {}, near = {}, secret = {}, aged = {} }
                 local run = loop.run(L, 1, {

@@ -1,6 +1,7 @@
 {
   "encounter":{
     "executeProportion35":0.35,
+    "zoneId":16597,
     "duration":180,
     "targets":[{
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
@@ -72,15 +73,15 @@
               "explosiveId":18588,
               "flaskId":274274,
               "offensivePotId":250943,
-              "extraIds":[10646,10310,12460,12217,8412],
+              "extraIds":[10646,12460,12217,8412],
               "foodId":250072,
               "resourcePotId":13444,
-              "elixirIds":[13452,250341],
-              "mhImbueId":18262
+              "elixirIds":[13452,9206,250341],
+              "mhImbueId":12404
             },
             "reactionTimeMaxMs":350,
             "name":"Survival",
-            "talentsString":"-00530501114-500230230050220151",
+            "talentsString":"-00530501114-500230230050221051",
             "profession2":"Blacksmithing",
             "buffs":{
               "greaterBlessingOfWisdom":2,
@@ -513,41 +514,24 @@
                       }
                     }
                   },
-                  "notes":"Rapid Fire at range: from the pull, or like the other cooldowns after the first 5 s."
+                  "notes":"Rapid Fire at range: from the pull, or after the first 5 s. The other cooldowns go out at range from the pull."
                 },{
                   "action":{
                     "condition":{
-                      "and":{
-                        "vals":[{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"5s"
-                                }
-                              },
-                              "lhs":{
-                                "currentTime":{
-                                }
-                              }
+                      "cmp":{
+                        "op":"OpGt",
+                        "rhs":{
+                          "const":{
+                            "val":"5"
+                          }
+                        },
+                        "lhs":{
+                          "unitDistance":{
+                            "sourceUnit":{
+                              "type":"Self"
                             }
-                          },{
-                            "cmp":{
-                              "op":"OpGt",
-                              "rhs":{
-                                "const":{
-                                  "val":"5"
-                                }
-                              },
-                              "lhs":{
-                                "unitDistance":{
-                                  "sourceUnit":{
-                                    "type":"Self"
-                                  }
-                                }
-                              }
-                            }
-                          }]
+                          }
+                        }
                       }
                     },
                     "autocastOtherCooldowns":{
@@ -576,6 +560,74 @@
                       }
                     }
                   }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "cmp":{
+                              "op":"OpGe",
+                              "rhs":{
+                                "const":{
+                                  "val":"2"
+                                }
+                              },
+                              "lhs":{
+                                "numberTargets":{
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"5"
+                                }
+                              },
+                              "lhs":{
+                                "unitDistance":{
+                                  "sourceUnit":{
+                                    "type":"Self"
+                                  }
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":14317,
+                        "rank":3
+                      }
+                    }
+                  },
+                  "notes":"Two or more targets and I'm in melee: Explosive Trap at my feet."
+                },{
+                  "action":{
+                    "condition":{
+                      "cmp":{
+                        "op":"OpGe",
+                        "rhs":{
+                          "const":{
+                            "val":"5"
+                          }
+                        },
+                        "lhs":{
+                          "numberTargets":{
+                          }
+                        }
+                      }
+                    },
+                    "channelSpell":{
+                      "spellId":{
+                        "spellId":14295,
+                        "rank":3
+                      }
+                    }
+                  },
+                  "notes":"Five or more targets: Volley."
                 },{
                   "action":{
                     "castSpell":{
@@ -674,6 +726,29 @@
                 },{
                   "action":{
                     "condition":{
+                      "cmp":{
+                        "op":"OpGe",
+                        "rhs":{
+                          "const":{
+                            "val":"2"
+                          }
+                        },
+                        "lhs":{
+                          "numberTargets":{
+                          }
+                        }
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":2643
+                      }
+                    }
+                  },
+                  "notes":"Two or more targets: Multi-Shot first."
+                },{
+                  "action":{
+                    "condition":{
                       "not":{
                         "val":{
                           "dotIsActive":{
@@ -692,6 +767,36 @@
                       }
                     }
                   }
+                },{
+                  "action":{
+                    "condition":{
+                      "cmp":{
+                        "op":"OpGt",
+                        "rhs":{
+                          "const":{
+                            "val":"50%"
+                          }
+                        },
+                        "lhs":{
+                          "currentManaPercent":{
+                          }
+                        }
+                      }
+                    },
+                    "multidot":{
+                      "maxDots":3,
+                      "spellId":{
+                        "spellId":13555,
+                        "rank":8
+                      },
+                      "maxOverlap":{
+                        "const":{
+                          "val":"0ms"
+                        }
+                      }
+                    }
+                  },
+                  "notes":"Serpent Sting on up to three targets while I have mana to spare."
                 },{
                   "action":{
                     "condition":{
@@ -815,8 +920,19 @@
                 },{
                   "action":{
                     "condition":{
-                      "variableRef":{
-                        "name":"Use Multi-Shot"
+                      "and":{
+                        "vals":[{
+                            "variableRef":{
+                              "name":"Use Multi-Shot"
+                            }
+                          },{
+                            "spellIsReady":{
+                              "spellId":{
+                                "spellId":14266,
+                                "rank":8
+                              }
+                            }
+                          }]
                       }
                     },
                     "castSpell":{
@@ -824,61 +940,32 @@
                         "spellId":2643
                       }
                     }
-                  }
+                  },
+                  "notes":"Raptor Strike ready: the instant Multi-Shot, so the walk in waits for nothing. Otherwise Aimed Shot, which shares its cooldown."
                 },{
                   "action":{
                     "condition":{
-                      "and":{
-                        "vals":[{
-                            "variableRef":{
-                              "name":"Use Aimed Shot"
-                            }
-                          },{
-                            "or":{
-                              "vals":[{
-                                  "cmp":{
-                                    "op":"OpLe",
-                                    "rhs":{
-                                      "autoTimeToNext":{
-                                        "autoType":"MainHandAuto"
-                                      }
-                                    },
-                                    "lhs":{
-                                      "math":{
-                                        "op":"OpAdd",
-                                        "rhs":{
-                                          "variableRef":{
-                                            "name":"Time to melee"
-                                          }
-                                        },
-                                        "lhs":{
-                                          "spellCastTime":{
-                                            "spellId":{
-                                              "spellId":20904,
-                                              "rank":6
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                },{
-                                  "not":{
-                                    "val":{
-                                      "variableRef":{
-                                        "name":"Melee weave"
-                                      }
-                                    }
-                                  }
-                                }]
-                            }
-                          }]
+                      "variableRef":{
+                        "name":"Use Aimed Shot"
                       }
                     },
                     "castSpell":{
                       "spellId":{
                         "spellId":20904,
                         "rank":6
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Use Multi-Shot"
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":2643
                       }
                     }
                   }
@@ -996,7 +1083,7 @@
                   "name":"Use Aimed Shot",
                   "value":{
                     "const":{
-                      "val":"false"
+                      "val":"true"
                     }
                   }
                 },{
@@ -1032,47 +1119,6 @@
                   "value":{
                     "const":{
                       "val":"true"
-                    }
-                  }
-                },{
-                  "name":"Time to melee",
-                  "value":{
-                    "math":{
-                      "op":"OpMul",
-                      "rhs":{
-                        "math":{
-                          "op":"OpDiv",
-                          "rhs":{
-                            "unitMovementSpeed":{
-                              "sourceUnit":{
-                                "type":"Self"
-                              }
-                            }
-                          },
-                          "lhs":{
-                            "math":{
-                              "op":"OpSub",
-                              "rhs":{
-                                "variableRef":{
-                                  "name":"Melee spot"
-                                }
-                              },
-                              "lhs":{
-                                "unitDistance":{
-                                  "sourceUnit":{
-                                    "type":"Self"
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "lhs":{
-                        "const":{
-                          "val":"1s"
-                        }
-                      }
                     }
                   }
                 },{
