@@ -29,6 +29,8 @@ return {
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/holy_shock.apl.siml",
     siml = "ui/specs/paladin/retribution/builds/holy_shock.siml", -- talents, gear, race, professions, reaction time, distance, consumables, buffs
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100 },
     -- 25902: Holy Shock rank 3's damage row (DB2: 20930 is a dummy the server turns into 25902 or the heal 25903), the
     -- ID wowsims casts and logs; the kit's holy_shock (its ranks 1311606, 20473, 20929, 20930)
     map = { [25902] = "holy_shock" },

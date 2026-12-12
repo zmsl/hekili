@@ -23,6 +23,8 @@ return {
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/uw_sor_sof.apl.siml",
     siml = "ui/specs/paladin/retribution/builds/unsealed_wrath.siml", -- talents, gear, race, professions, reaction time, distance, consumables, buffs
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100 },
     -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac) is `use_items`
     map = { ["item:284868"] = "use_items" },
     -- by role (docs/dev/wowsims-packs.md): Hammer of Wrath's execute window and the twisted seals 1, Consecration 2

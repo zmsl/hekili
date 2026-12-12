@@ -65,6 +65,8 @@ return {
     -- under the cooldowns, single-target Chain Lightning on Clearcasting, in-combat Water Shield hidden; Headmaster's Charge
     -- 13937 worn, cast before the pull (unmapped: Shared Items.lua registers it, the line names it; lane gear-2).
     siml = "ui/specs/shaman/elemental/defaults.siml",
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100 },
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
     map = {

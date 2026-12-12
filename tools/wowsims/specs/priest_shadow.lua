@@ -44,6 +44,8 @@ return {
     name = "Shadow",
     talentTree = "priest",
     siml = "ui/specs/priest/dps/defaults.siml",
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100, channelClipDelayMs = 100 },
     map = { ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast in the pre-pull at -3: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },

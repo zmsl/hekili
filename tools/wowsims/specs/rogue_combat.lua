@@ -49,6 +49,8 @@
 -- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
 -- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
 -- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Re-pin 2ba0dc8425 -> 09ff1b358c (1.1.0 RP-0, M.NEXT_PIN, owner L2234): the request and the log's body are unchanged
+-- (only the header's pin); the pack moves only its pin line. Reaction time stays 100 (Q2: today's request values).
 -- Owner deviation 2026-12-09 (ROGUE-REPIN fix round 1, review I2): wowsims's Slice and Dice line needs Improved Slice and
 -- Dice (talentIsKnown 14165), and Adrenaline Rush, the in-fight Blade Flurry, Berserking and the autocast cooldowns wait
 -- on Slice and Dice, so a Rogue without the talent (levelling) would lose them all. The owner: Assassination and Combat

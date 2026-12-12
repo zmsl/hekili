@@ -43,11 +43,15 @@ against it: `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims
 `.siml` recipe path at the pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev
 with `WOWSIMS_NEW_CLI`.
 
-The Rogue specs (`rogue_assassination`, `rogue_combat`, `rogue_subtlety`) are ahead of `M.PIN`, at `M.NEXT_PIN`
-2ba0dc8425 (upstream master on 2026-12-09 12:28 +01:00, owner fast-track for Subtlety's "Death Mark no Slice" build):
-checkout `~/src/wowsims-pin-2ba0dc8425` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/2ba0dc842575/`.
-Every other spec stays at a4bb3482df; the Rogue recipes keep `reactionTimeMs` 100 (2ba0's site default is 150 to 350 ms,
-705ea7d876), which moves with `M.PIN` for every spec at once.
+`M.NEXT_PIN` is 09ff1b358c (upstream master on 2026-12-12 15:53 +01:00, frozen for all of 1.1.0, owner L2234):
+checkout `~/src/wowsims-pin-09ff1b358c` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/09ff1b358ce5/`.
+The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
+spec stays at a4bb3482df until its 1.1.0 class lane flips it. Request settings at 09ff1b358c (owner L2234 Q2): every
+recipe keeps the reaction and channel clip values its a4bb request sends; the siml builds that now carry upstream's
+150-350 ms reaction and 100-250 ms clip ranges (Balance, Shadow, Elemental and the three Paladin builds) keep them with
+the recipe key `timing` (exactly those keys sent; one left out is not sent, i.e. flat). The five Hunter recipes send
+`zoneId` 16597 (Hyjal Summit) on their request's encounter: their Flask of Natural Aggression gives its bonus only in its
+zones at 09ff1b358c. Every recipe keeps its healing model and the 2601 target.
 
 A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` with its oracle patch
 set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, the flip and the new log in one commit
@@ -78,10 +82,11 @@ replays).
   new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
   `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
   the pick and stays unpatched.
-- At 2ba0dc8425 (`2ba0dc842575/no-cast-end-pick.patch`): the same code hunks, re-cut for moved context only (upstream
-  c7533d7fff and 2aaf92369b reworded the comments above `pickAtCastEnd`, `hardcastHoldsRotation` and
-  `manaAfterHardcast`; mana.go grew 51 lines). The cast-end call sites are the same files with the same counts as at
-  a4bb3482df. Re-verified only for the Rogue logs, which hold no hardcast; a caster flipping to this pin re-checks it.
+- At 09ff1b358c (`09ff1b358ce5/no-cast-end-pick.patch`): a copy of the 2ba0dc8425 set (the a4bb3482df code hunks,
+  re-cut there for moved comments), which applies at 09ff1b358c (mana.go's hunk at offset +4). `pickAtCastEnd`,
+  `hardcastHoldsRotation` and `manaAfterHardcast` keep their bodies and gain no caller (upstream 5938d024 "the rotation
+  looks at the GCD's end" did not touch them), so the patch still does its job; a caster flipping to this pin re-checks
+  its own logs.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 
@@ -141,6 +146,10 @@ Request (export):
 - `tank = true` and `healingModel = { hps, cadenceSeconds, ... }` for a tank spec: the player becomes the raid's tank
   and gets the preset's incoming healing, as wowsims's UI does (apply_defaults.ts). Without them the target swings at
   no one (GAP AE: the first Protection and Guardian floors were set on fights with no incoming melee).
+- `timing` (`{ reactionTimeMs = 100, channelClipDelayMs = 100 }`): exactly these of the player's `reactionTimeMs`,
+  `reactionTimeMaxMs`, `channelClipDelayMs`, `channelClipDelayMaxMs`, over a build's (a key left out is not sent: a
+  flat value). `zoneId`: the request's encounter zone (AreaTable id), on that request's own copy of `M.ENCOUNTER`.
+  Both from the 1.1.0 re-pin ("The pin").
 - `vars` (`{ [variable name] = "<const>" }`): the APL `valueVariables` a build's simple rotation writes over the raw
   APL (upstream's `simpleRotation`, e.g. the Rogues' `'Use Backstab': String(simple.useBackstab)`, spec.ts:195;
   ruling R29). The request carries them, so the pack follows. Only the named variables change; a name the APL lacks raises.

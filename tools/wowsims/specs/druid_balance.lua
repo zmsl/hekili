@@ -68,6 +68,8 @@ return {
     name = "Balance",
     talentTree = "druid",
     siml = "ui/specs/druid/balance/defaults.siml",
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100, channelClipDelayMs = 100 },
     executePhase = "execute_phase",
     -- Headmaster's Charge (13937, the build's worn staff) needs no map: Shared Items.lua registers it, so the pre-pull
     -- line names it (lane gear-2; a pre-pull `use_items` offered the longest-cooldown trinket instead). 250937 (Major

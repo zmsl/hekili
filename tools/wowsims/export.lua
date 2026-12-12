@@ -26,10 +26,11 @@ local M = {}
 --- master on 2026-12-02, the 1.0.0 cut-off (ledger L1885 D8). Its oracle patch set is in tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "a4bb3482dff9ebdab523139459092800934b7d00"
 M.PIN = PIN
---- The next pin (owner fast-track 2026-12-09, ROGUE-REPIN): 2ba0dc8425, upstream master on 2026-12-09 12:28 +01:00
---- (Subtlety's "Death Mark no Slice" / "Death Mark with Slice" builds). Only the Rogue lines name it so far; when every
---- line does, it becomes M.PIN and a4bb3482df with its patch set goes. Its oracle patch set is in sim-pin/2ba0dc842575/.
-local NEXT = "2ba0dc8425750c340668be5286dc71c37ed0b212"
+--- The next pin (1.1.0 re-pin, RP-0, owner L2234 Q1): 09ff1b358c, upstream master on 2026-12-12 15:53 +01:00, frozen for
+--- all of 1.1.0. The Rogue lines (at 2ba0dc8425 since 1.0.1) moved with it; the class lanes flip theirs one at a time; when
+--- every line names it, it becomes M.PIN and a4bb3482df with its patch set goes. Its oracle patch set is in
+--- sim-pin/09ff1b358ce5/.
+local NEXT = "09ff1b358ce507215275f1a429d74ef9694b6c68"
 M.NEXT_PIN = NEXT
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
 --- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
@@ -287,11 +288,26 @@ function M.request(r, root, spec, cli)
             p.buffs[k] = 2
         end
     end
+    -- `timing` (1.1.0 re-pin, owner L2234 Q2): exactly these reaction and channel clip keys, over a build's (the siml
+    -- builds at 09ff1b358c carry upstream's 150-350 / 100-250 ms ranges); a key it leaves out is not sent (flat)
+    if r.timing then
+        for _, k in ipairs({ "reactionTimeMs", "reactionTimeMaxMs", "channelClipDelayMs", "channelClipDelayMaxMs" }) do
+            p[k] = r.timing[k]
+        end
+    end
     p.name = r.name
     p.healingModel = r.healingModel
+    -- `zoneId` (Q2: the Hunters' Natural flask works only in its zones): on this request's own copy of the encounter
+    local encounter = M.ENCOUNTER
+    if r.zoneId then
+        encounter = { zoneId = r.zoneId }
+        for k, v in pairs(M.ENCOUNTER) do
+            encounter[k] = v
+        end
+    end
     return {
         raid = { parties = { { players = { p } } }, tanks = r.tank and { { type = "Player", index = 0 } } or nil },
-        encounter = M.ENCOUNTER,
+        encounter = encounter,
         simOptions = { iterations = 1, randomSeed = tostring(M.SEED), debug = true },
         type = "SimTypeIndividual",
     }

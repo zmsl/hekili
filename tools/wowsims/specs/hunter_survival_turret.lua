@@ -22,6 +22,8 @@ return {
     siml = "ui/specs/hunter/dps/builds/sv.siml",
     -- the spec defaults the build is layered over (race Orc, professions, consumables, player buffs: siml.LoadBuild)
     defaults = "ui/specs/hunter/dps/defaults.siml",
+    -- Hyjal Summit: at 09ff1b358c the build's Flask of Natural Aggression (274274) works only in its zones (owner L2234 Q2)
+    zoneId = 16597,
     map = {},
     -- by role (docs/dev/wowsims-packs.md): the upkeep Mark at 2, Serpent Sting at 1, as the weave packs
     focus = { hunters_mark = 2, serpent_sting = 1 },

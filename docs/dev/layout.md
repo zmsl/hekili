@@ -603,7 +603,7 @@ the author's guide, the user's binding rules and the translator's rules: `docs/d
   checkout needed, so `packs-check` runs it) -> `make packs` (the RegisterPack blocks). `make wowsims-learn
   CLASS=<TOKEN>` writes the class's learn levels (`tests/Forever/wowsims/learn_<class>.lua`, from wowdb).
 - **The pin.** Per spec: `M.SPEC_PIN` in `tools/wowsims/export.lua` (`M.pin(spec)`) names the wowsims/forever
-  commit each spec's recipe, request and log come from (Rogue at `M.NEXT_PIN`, 2ba0dc8425, the other specs at `M.PIN`, a4bb3482df;
+  commit each spec's recipe, request and log come from (specs a lane has flipped at `M.NEXT_PIN`, 09ff1b358c, the 1.1.0 pin; the rest at `M.PIN`, a4bb3482df;
   `tests/Forever/wowsims_pin_spec.lua`); the export refuses a checkout at another commit. To move a spec: the
   flip procedure in `docs/dev/wowsims-packs.md` ("The pin"), then `make wowsims-packs && make packs` and
   re-measure its floors and LIVE60 (each move named in the floor's comment).

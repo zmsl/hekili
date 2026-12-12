@@ -46,6 +46,8 @@
 -- Improved Ambush) and the new "Use Ambush with Ghostly" (false) are inlined, as RP-ROG inlined the first. Deviation:
 -- reactionTimeMs stays 100; the 2ba0 site's default is 150 to 350 ms for every spec (705ea7d876), which the other
 -- specs' pin (a4bb3482df) predates: it moves with M.PIN for every spec at once, not per class.
+-- Re-pin 2ba0dc8425 -> 09ff1b358c (1.1.0 RP-0, M.NEXT_PIN, owner L2234): the request and the log's body are unchanged
+-- (only the header's pin); the pack moves only its pin line. Reaction time stays 100 (Q2: today's request values).
 -- Talents 00530301-320003-025210231321101151: presets.ts TALENTS_SUB_DM "Death Mark with Slice", the build
 -- PRESET_BUILD_SUB_HEMO's at 2ba0 (TALENTS_SUB_HEMO is now "Death Mark no Slice", 005320011-320003-025210231321101151:
 -- the same pack, its Slice and Dice line false without Improved Slice and Dice; tests/Forever/wowsims_rogue_spec.lua).

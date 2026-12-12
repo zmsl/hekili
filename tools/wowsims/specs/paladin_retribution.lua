@@ -34,6 +34,8 @@ return {
     talentTree = "paladin",
     apl = "ui/specs/paladin/retribution/apls/default.apl.siml",
     siml = "ui/specs/paladin/retribution/builds/unsealed_wrath.siml", -- talents, gear, race, professions, reaction time, distance, consumables, buffs
+    -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
+    timing = { reactionTimeMs = 100 },
     -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac, the build's explosive, a 1 s
     -- cast) is `use_items`; the Everlook Pathcarver (274759) left the gear at a4bb3482df
     map = { ["item:284868"] = "use_items" },

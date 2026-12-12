@@ -275,6 +275,82 @@ describe("check_wowsims_pin", function()
         assert.matches("Use Gone", tostring(err), 1, true)
     end)
 
+    -- 1.1.0 re-pin (owner L2234 Q2): the siml builds at 09ff1b358c carry upstream's reaction (150-350 ms) and channel clip
+    -- (100-250 ms) ranges; a recipe's `timing` keeps today's request values over them (absent keys are not sent: flat).
+    it("sends exactly a recipe's timing over its build's reaction and clip ranges", function()
+        local build = tmp(
+            '{"player":{"equipment":{"items":[]},"reactionTimeMs":150,"reactionTimeMaxMs":350,'
+                .. '"channelClipDelayMs":100,"channelClipDelayMaxMs":250}}'
+        )
+        local p = ex.request(
+            { name = "T", build = build, timing = { reactionTimeMs = 100, channelClipDelayMs = 100 } },
+            ""
+        ).raid.parties[1].players[1]
+        local q = ex.request({ name = "T", build = build }, "").raid.parties[1].players[1]
+        os.remove(build)
+        assert.are.same(
+            { 100, nil, 100, nil },
+            { p.reactionTimeMs, p.reactionTimeMaxMs, p.channelClipDelayMs, p.channelClipDelayMaxMs }
+        )
+        assert.are.same(
+            { 150, 350, 100, 250 },
+            { q.reactionTimeMs, q.reactionTimeMaxMs, q.channelClipDelayMs, q.channelClipDelayMaxMs }
+        )
+    end)
+
+    it("keeps every recipe timing at its checked-in request's values", function()
+        local keys = { "reactionTimeMs", "reactionTimeMaxMs", "channelClipDelayMs", "channelClipDelayMaxMs" }
+        local with = {}
+        for _, spec in ipairs(recipes()) do
+            local r = ex.recipe(spec)
+            if r.timing then
+                with[#with + 1] = spec
+                local f = assert(io.open(ex.OUT .. spec .. ".json", "rb"))
+                local p = require("dkjson").decode(f:read("*a")).raid.parties[1].players[1]
+                f:close()
+                for _, k in ipairs(keys) do
+                    assert.are.equal(p[k], r.timing[k], spec .. " " .. k)
+                end
+            end
+        end
+        assert.are.same({
+            "druid_balance",
+            "paladin_holy_shock",
+            "paladin_retribution",
+            "paladin_retribution_sof",
+            "priest_shadow",
+            "shaman_elemental",
+        }, with)
+    end)
+
+    -- Q2's one carve-out: the Hunter builds send Flask of Natural Aggression, which gives its bonus only in its zones at
+    -- 09ff1b358c (sim/core/consumables_natural_flasks.go), so the five Hunter recipes send Hyjal Summit's zone (16597).
+    it("sends a recipe's zoneId on that request's own encounter (the shared encounter stays zoneless)", function()
+        local gear = tmp('{"items":[]}')
+        local r = { name = "Z", player = { gear = gear, specKey = "hunter" } }
+        local plain = ex.request(r, "")
+        r.zoneId = 16597
+        local zoned = ex.request(r, "")
+        local after = ex.request({ name = "Z", player = { gear = gear, specKey = "hunter" } }, "")
+        os.remove(gear)
+        assert.are.equal(16597, zoned.encounter.zoneId)
+        assert.are.same(ex.ENCOUNTER.targets, zoned.encounter.targets)
+        assert.is_nil(plain.encounter.zoneId)
+        assert.is_nil(after.encounter.zoneId)
+        assert.is_nil(ex.ENCOUNTER.zoneId)
+        local zones = {}
+        for _, spec in ipairs(recipes()) do
+            zones[#zones + 1] = ex.recipe(spec).zoneId and spec .. "=" .. ex.recipe(spec).zoneId or nil
+        end
+        assert.are.same({
+            "hunter_beast_mastery_turret=16597",
+            "hunter_marksmanship_turret=16597",
+            "hunter_survival=16597",
+            "hunter_survival_melee=16597",
+            "hunter_survival_turret=16597",
+        }, zones)
+    end)
+
     it("makes a tank recipe's player the raid's tank, healed by its healing model (the UI's tank defaults)", function()
         local gear = tmp('{"items":[]}')
         local model = { hps = 2200, cadenceSeconds = 0.4 }
