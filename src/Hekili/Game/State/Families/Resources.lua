@@ -330,11 +330,11 @@ local lowT = { -1, -1 }
 -- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
 local avT = { -1, -1 }
 -- Per hand (L2168), what a yes's lift (liftTo) put into slot backR[h]'s floor and estimate (backL, backE) for the hand's
--- pending swing at backAt[h], above what the yes showed without that hand, at backT[h] (the fold's clock, as R.pinT's:
--- the take-back compares the two); 0: none. That swing settling as avoided takes it back (the yes read it as landed).
--- `shownM` / `shownF`: the Usable apply's shown low steps, of the pending swings at `shownAtM` / `shownAtF` (read
--- before the answer marks them heard).
-local backR, backAt, backT, backL, backE = { 0, 0 }, { -1, -1 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
+-- pending swing at backAt[h], above what the yes showed without that hand; 0: none, and a pin of the slot since (a
+-- measurement placed it anew; pin() clears it in fold order, so a late yes and a pin folded with it keep their order).
+-- That swing settling as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's
+-- shown low steps, of the pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
+local backR, backAt, backL, backE = { 0, 0 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
 local shownM, shownF, shownAtM, shownAtF = 0, 0, -1, -1
 
 -- Whether every swing of either hand at or before t (a window's end) has its outcome. Allocates nothing.
@@ -1505,6 +1505,11 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    for h = 1, 2 do -- (L2168) a yes's lift folded before this pin is placed anew: none to take back
+        if backR[h] == r then
+            backR[h] = 0
+        end
+    end
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
@@ -1932,9 +1937,9 @@ local function liftTo(r, v)
     end
 end
 
--- What liftTo (slot r at t, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
+-- What liftTo (slot r, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
 -- the yes's floor without that hand (backR). A second lift for the same swing adds to it. Allocates nothing.
-local function lent(r, lift, l1, e1, t)
+local function lent(r, lift, l1, e1)
     for h = 1, 2 do
         local s = h == 1 and shownM or shownF
         if s > 0 then
@@ -1947,7 +1952,7 @@ local function lent(r, lift, l1, e1, t)
                 if backR[h] ~= r or abs(backAt[h] - p) > 1e-6 then
                     backR[h], backAt[h], backL[h], backE[h] = r, p, 0, 0
                 end
-                backT[h], backL[h], backE[h] = t, backL[h] + dl, backE[h] + de
+                backL[h], backE[h] = backL[h] + dl, backE[h] + de
             end
         end
     end
@@ -2149,7 +2154,7 @@ I.On(Obs.Usable, function(o, t, lag)
         end
         local l1, e1 = R.lo0[r], R.est0[r]
         liftTo(r, lift)
-        lent(r, lift, l1, e1, t)
+        lent(r, lift, l1, e1)
         owe(r, e, lo, hi, o.t)
     end
     if now == SHORT then
@@ -2354,17 +2359,15 @@ I.On(Obs.SwingSettled, function(o)
     if (h == 1 or h == 2) and o.c ~= I.HitKind.WOUND and o.c ~= -1 and o.b > avT[h] then
         avT[h] = o.b
         local r = backR[h]
-        -- (L2168) a yes lifted the floor for this swing as landed: it was not; a measurement since placed the slot anew
+        -- (L2168) a yes lifted the floor for this swing as landed: it was not (a pin since cleared backR)
         if r > 0 and abs(backAt[h] - o.b) < 1e-6 then
             backR[h] = 0
-            if R.pinT[r] <= backT[h] then
-                -- at most what is left in the lift pool: a row read as this swing's may have netted it already
-                local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
-                local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
-                R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
-                apply(r, "lift.back", -uE, -uL)
-                I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
-            end
+            -- at most what is left in the lift pool: a row read as this swing's may have netted it already
+            local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
+            local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
+            R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
+            apply(r, "lift.back", -uE, -uL)
+            I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
         end
     end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then

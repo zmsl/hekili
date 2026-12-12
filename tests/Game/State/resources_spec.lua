@@ -1953,6 +1953,29 @@ describe("resources", function()
                 within(14, VS.Power(fs.RAGE, 6.2).lo)
             end)
 
+            it(
+                "keeps a read after a lagged yes in the same late fold when its swing settles avoided (L2168)",
+                function()
+                    -- the yes (5.0) and an exact read of 14 after it (5.1) both fold at 5.2: one clock for both stamps, so
+                    -- the take-back must still see the read as a measurement since the yes
+                    local def = fs.def(fs.new(9))
+                    def.resources[1].swingOff = 4.5
+                    boot(def)
+                    obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                    obs(Obs.Swing, 1.0, 1, 0, 1)
+                    I.Fold(1.47, false)
+                    obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                    I.Fold(4.8, false)
+                    I.Settle(5.2)
+                    obs(Obs.Usable, 5.0, 1, 1, 0)
+                    obs(Obs.Read, 5.1, 1, 14, I.ReadOf.Resource)
+                    I.Fold(5.2, false)
+                    obs(Obs.SwingSettled, 6.2, 2, 4.8, I.HitKind.DODGE)
+                    I.Fold(6.2, false)
+                    within(14, VS.Power(fs.RAGE, 6.2).lo)
+                end
+            )
+
             it("takes a short answer in the frame of a modelled gain (an avoid's refund) as after the gain", function()
                 -- 9 believed; spender_a (10) at 5 pays from a rung-lifted 10, then its avoid refunds 8 (the outcome's
                 -- modelled gain) and the client answers short in that frame: the answer bounds 8, not the 0 before
