@@ -812,7 +812,7 @@ describe("fake_lhv's observer rules", function()
             end
         end, 1000)
         assert.are.equal(0, bytes)
-        assert.are.equal(1201, live) -- every call: the warm-up's 200, the absorbing 1 and the measured 1000
+        assert.are.equal(1200, live) -- every call: the warm-up's 200 and the measured 1000
     end)
 end)
 

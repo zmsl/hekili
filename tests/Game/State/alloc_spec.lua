@@ -559,4 +559,22 @@ describe("zero allocation", function()
             assert.is_true(I.curSlot > 0, "plate keys in use")
         end
     )
+
+    -- (L2233) the measurer itself: a full collection halves the Lua stack, and a path deeper than the first
+    -- iteration's regrows it once after the collection (a cost per GC cycle, not per call). How far the stack shrinks
+    -- depends on what ran before in the process, so a combined spec run read 3648 bytes where the file alone read 0.
+    it("counts no stack a deeper iteration regrows after the collection (L2233)", function()
+        local function deep(n)
+            if n > 0 then
+                return 1 + deep(n - 1)
+            end
+            return 0
+        end
+        local bytes = alloc.bytes(function(i)
+            if i % 10 == 0 then -- every 10th iteration a far deeper path than the first's
+                deep(1000)
+            end
+        end, 100)
+        assert.are.equal(0, bytes)
+    end)
 end)
