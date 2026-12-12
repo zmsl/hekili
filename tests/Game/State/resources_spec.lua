@@ -305,6 +305,35 @@ describe("resources", function()
             )
         end
 
+        -- rage-110 review 1: the spend lowers only the floor's fact; the jump test still reads the dearer yes's pre-spend
+        -- cost, so a cheaper flip no gain explains stays a rung, not the exact pin [25, 25 + width] under the truth
+        it("keeps a cheaper unexplained flip a rung after a same-instant spend under a dearer yes (L2021)", function()
+            boot({ -- the review's repro: a builder of 35, so a spend of 10 >= 35 - 25
+                abilities = { { key = "finisher", spend = 25 }, { key = "builder", spend = 35 } },
+                abilityIds = { { 1001 }, { 1002 } },
+                abilitySlot = { 1, 1 },
+                resources = { { key = "energy", type = ENERGY, token = "ENERGY", max = 100, rest = true, regen = 10 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            obs(Obs.Read, 9.5, 1, 0, I.ReadOf.Resource)
+            I.Fold(9.5, false)
+            I.ResourceMayGain(1, 19, 9.6)
+            obs(Obs.Usable, 10, FINISHER, 0, 1)
+            I.Fold(10, false)
+            I.ResourceShift(1, 15, 10.05, Obs.PlayerHit)
+            I.Fold(10.05, false)
+            obs(Obs.Usable, 10.12, BUILDER, 1, 0) -- the dearer yes: the pool held 35 (truth 38.71)
+            I.Fold(10.12, false)
+            I.ResourceShift(1, -10, 10.12, Obs.CastSuccess) -- our spend: the truth 28.71
+            obs(Obs.Usable, 10.12, FINISHER, 1, 0)
+            I.Fold(10.12, false)
+            local e = VS.Power(ENERGY, 10.12)
+            assert.is_true(e.hi >= 28.71, ("lo %.2f hi %.2f under the truth 28.71"):format(e.lo, e.hi)) -- head before: 26.32
+        end)
+
         it("bounds a flip an estimated gain explains at max(cost, floor - that gain)", function()
             obs(Obs.Usable, 10, FINISHER, 0, 1)
             I.Fold(10, false)
@@ -1735,6 +1764,8 @@ describe("resources", function()
                     h.Class.abilities.spender_c.spend = 21
                     boot(fs.def(h))
                     obs(Obs.Swing, 2.4, 1, 0, 1)
+                    obs(Obs.Usable, 2.5, 3, 0, 1) -- short of 21 (truth 9): a finite top, so the yes is a flip
+                    I.Fold(2.5, false)
                     obs(Obs.Swing, 5, 1, 2.6, 4)
                     obs(Obs.Usable, 5.1, 3, 1, 0)
                     I.Fold(5.1, false)
@@ -1749,6 +1780,8 @@ describe("resources", function()
                     local r = VS.Power(fs.RAGE, 6)
                     assert.is_true(r.lo <= 23 + 1e-6, ("lo %.2f, truth 23"):format(r.lo))
                     assert.is_true(r.hi >= 23, ("hi %.2f, truth 23"):format(r.hi))
+                    local R = I.res -- the reaction's gain covered the whole lift, the top's part too (snCH)
+                    assert.are.same({ 0, 0, 0 }, { R.liftE[1], R.liftL[1], R.liftH[1] })
                 end
             )
 

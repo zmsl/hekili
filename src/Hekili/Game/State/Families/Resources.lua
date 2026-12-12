@@ -167,11 +167,12 @@ local R = {
     crossLo = {},
     -- (L1828) when a short answer or a pin last set the top (a fact under it), the instant a usable answer last
     -- jumped it (a gain the belief has not booked: no short answer before it bounds the slot), and the instant of the
-    -- latest yes with the dearest cost it proved there
+    -- latest yes with the dearest cost it proved there (yesS: our spend since it, which only the floor reads, L2021)
     topT = {},
     jumpT = {},
     yesT = {},
     yesC = {},
+    yesS = {},
     taken = {},
     takenBin = {},
     takenSec = {},
@@ -793,6 +794,7 @@ for _, f in ipairs({
     { "jumpT", NEG },
     { "yesT", NEG },
     { "yesC", 0 },
+    { "yesS", 0 },
     { "liftE", 0 },
     { "liftL", 0 },
     { "liftH", 0 },
@@ -1993,8 +1995,8 @@ local function crossed(r, c, t, est)
     local v = R.swing[r] > 0 and c or R.crossLo[r] - (est > 0 and est or 0)
     -- (L2021) a dearer yes of this instant (a flip folded before this one) is a fact under the pool; not on a swing
     -- slot, whose floor nets the crossing swing's lift (owe) and keeps the cost (L2048's revert)
-    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] > v then
-        v = R.yesC[r]
+    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] - R.yesS[r] > v then
+        v = R.yesC[r] - R.yesS[r] -- less our spend since it (L2021)
     end
     if v < c then
         v = c
@@ -2171,7 +2173,7 @@ I.On(Obs.Usable, function(o, t, lag)
         end
     else
         if R.yesT[r] ~= t or c > R.yesC[r] then
-            R.yesT[r], R.yesC[r] = t, c
+            R.yesT[r], R.yesC[r], R.yesS[r] = t, c, 0
         end
         R.sinceYes[r] = R.sinceYes[r] or R.lo0[r] > lo1
         R.sinceSnap[r] = R.sinceSnap[r] or R.est0[r] > e1
@@ -2946,7 +2948,8 @@ function I.ResourceShift(r, delta, t, event, late)
     elseif delta < 0 then
         R.spends[r] = R.spends[r] + 1 -- a spend between a credit and its verdict voids the verdict (the oracle)
         R.sinceShort[r], R.sinceYes[r], R.sinceSnap[r], R.capT[r] = math.huge, false, false, -1e9
-        R.yesC[r] = R.yesC[r] + delta -- (L2021) a yes of this instant proved the pool before the spend: less it now
+        -- (L2021) a yes of this instant proved the pool before the spend: the floor reads it less this, the jump test not
+        R.yesS[r] = R.yesS[r] - delta
         if R.fsr[r] then
             -- our own spend: the spirit part pauses (the five-second rule, C3), to the channel's end when it paid one;
             -- any other spend during a channel drops the hold (the known difference above)
