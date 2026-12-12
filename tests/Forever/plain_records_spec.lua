@@ -175,6 +175,7 @@ local SHADOWMELD = { "shadowmeld.usable reads boss", "shadowmeld.usable reads mo
 -- Hekili_Shared Shared/Consumables.lua (ITEMS-1, L2145 m5): the mana refills' gate reads the simulation's `has_mana`
 -- state expression (no mana pool: no refill, no unknown-key log); nil in the belief, which keeps reading `mana` as before.
 local HAS_MANA = {
+    "dark_rune.usable reads has_mana",
     "demonic_rune.usable reads has_mana",
     "major_mana_potion.usable reads has_mana",
     "mana_gem.usable reads has_mana",
@@ -202,6 +203,7 @@ end
 -- Hekili_Shared Shared/Consumables.lua (L2136): a mana refill's no-waste gate reads `mana`, which a pack with no mana pool
 -- lacks in the belief; nil there, the gate is skipped (the bags and IsUsableItem still decide). Not a deferral.
 local NO_MANA = {
+    "dark_rune.usable reads mana",
     "demonic_rune.usable reads mana",
     "major_mana_potion.usable reads mana",
     "mana_gem.usable reads mana",

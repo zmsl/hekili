@@ -38,7 +38,7 @@
 --    gives no guard and a header note.
 -- 2. Omitted, and listed in the file's second comment block: `hide: true` entries; entries whose condition folds to
 --    false; entries whose action or condition uses a node the fork lacks (`schedule`, `itemSwap`, `wait`,
---    `selectedConjured`), an action other than a cast aimed at another target (`target` Target
+--    `selectedConjured` of an item no key maps), an action other than a cast aimed at another target (`target` Target
 --    with an index above 0: wowsims's second target; aura audit C7, never on the current one; a cast is rule 21), a
 --    `changeTarget` rule 20 does not absorb, or whose own action is an unmapped spell, item or other ID (an unmapped
 --    read drops only its branch: rule 12); a call of a group whose every entry was omitted. Also listed: rule 12's
@@ -141,6 +141,8 @@
 --    a span the kit registers, `RegisterWindow`): its comparison on a time since is `window.<w>.up&window.<w>.elapsed
 --    <op> x` (the hunters' "Just shot" from the `weave` window). A `windowVars`, `guard` or `requires` key that names no
 --    variable or APL entry (an action, a group, a move entry; emitted or omitted) is an error (CN12).
+--    `selectedConjured` (gap 3), the build's chosen conjured item, is true where its item maps to a key (the line's
+--    own action decides: in game, what the bags hold), else unsupported (rule 2).
 --    `remainingTime` is `fight_remains`: on Forever the target's estimated time to die, "unknown" (3600 s) with several
 --    enemies or no estimate: an API-forced deviation (the replay world answers the log's time to its end: R42,
 --    tests/Game/harness/loop.lua). L1902 (the owner's rule; Fable rulings, fable-ttd-unclear-decision.md): a
@@ -1911,6 +1913,12 @@ local function bool(c, n)
             unsupported("a number against the player's health (write the health first)")
         end
         return l .. op .. r, nil, u
+    elseif k == "selectedConjured" then -- rule 2 (TR-A, L2234): the build's choice; in game, what the bags hold
+        local id = v.conjuredId and v.conjuredId.itemId
+        if not (id and spellLookup(c, { itemId = id })) then
+            unsupported("selectedConjured of item " .. tostring(id))
+        end
+        return nil, true, false
     elseif k == "auraIsActive" then
         if v.auraId.tag == -1 then
             return nil, nil, true -- rule 4: another player's aura, never registered

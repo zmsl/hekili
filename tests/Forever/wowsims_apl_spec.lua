@@ -5727,3 +5727,36 @@ describe("L1902: target-bound remaining time", function()
         )
     end)
 end)
+
+-- TR-A (1.1.0, L2234; Fable F1 ruling, rp0-110-f1-review.md section 2): gaps 3 and 4, a build's selected conjured
+-- item and Dark Rune.
+describe("TR-A: selectedConjured and Dark Rune", function()
+    local function conjured(id)
+        return { selectedConjured = { conjuredId = { itemId = id } } }
+    end
+
+    it("folds selectedConjured true where its item maps to a key, so the line's own action decides", function()
+        local text, omitted = apl.translate({
+            priorityList = {
+                cast(100, conjured(556)), -- the kit's stone (items 556, 557)
+                cast(200, OR(conjured(557), ready)), -- true absorbs the or
+                cast(400, conjured(9001)), -- the recipe's map of the item
+                cast(300, conjured(999)), -- an item nothing maps: omitted, as before
+                cast(300, conjured(555)), -- the recipe's omitItems: omitted
+            },
+        }, ctx({ map = { ["item:9001"] = "dot" }, omitItems = { 555 } }))
+        assert.are.equal("actions=strike\nactions+=/big_hit\nactions+=/dot", text)
+        assert.are.same(
+            { "default #4: selectedConjured of item 999", "default #5: selectedConjured of item 555" },
+            omitted
+        )
+    end)
+
+    it("maps Dark Rune (item 20520) to the shared dark_rune key, beside Demonic Rune", function()
+        local set = require("Forever.helpers.engine").abilitySet("DRUID")
+        set.sharedSettings, set.kicks = nil, nil
+        local c = apl.context(set, {})
+        assert.are.equal("dark_rune", c.itemKey[20520])
+        assert.are.equal("demonic_rune", c.itemKey[12662])
+    end)
+end)
