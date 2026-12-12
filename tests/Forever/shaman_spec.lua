@@ -997,6 +997,7 @@ describe("Forever Shaman priorities", function()
         local shared = {
             major_mana_potion = true,
             demonic_rune = true,
+            dark_rune = true, -- TR-A (L2234): Elemental's line at 09ff1b358c
             use_items = true,
             call_action_list = true,
             blood_fury = true,
