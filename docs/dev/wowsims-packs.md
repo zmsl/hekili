@@ -322,7 +322,7 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
    `min(...)` / `max(...)` with each term that may be nil as `(<known>&<term>)` (false, which they skip).
 8. Constants: Go durations in seconds; `"N%"` as N against a percent read (`mana.pct` runs 0-100), N/100
    anywhere else (in `math`, against any other read), as wowsims reads it; a percent read inside `math`, `min` or
-   `max` is unsupported (its 0-100 scale would leak).
+   `max` is unsupported (its 0-100 scale would leak); a `math` compared with a percent read is written times 100.
 7. `focus`, `use_off_gcd=1` for an off-GCD ability, `leveling` and `extra` lines, `prepullSkip`, `requires`, `guard`,
    `condition`; an `and`/`or` writes a repeated term once.
 9. `auraIcdIsReady`: `buff.<key>.icd_ready` for an aura declaring `icd`; else unsupported.
@@ -331,7 +331,10 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
     no estimate; the replay world answers the log's time to its end, R42, a replay-world assumption: loops keep the
     unknown); `multipleCdUsages` without a base spell
     as wowsims's test on it (`alignCdEnd`: `fight_remains<=D|fight_remains>CD+D/2`, D the spell's buff), else true.
-    `selectedConjured` (TR-A, L2234) as true where its item has a key (the line's own usability decides), else omitted.
+    `remainingTimePercent` (TR-A, L2234) as `fight_remains/(time+fight_remains)`, each comparison of it behind
+    `fight_remains_known` with a `# Deviation:` line, so an unknown fight length reads false (the Hunter turrets'
+    "mana behind the boss" reads not behind: the top rank, as before); `selectedConjured` as true where its item has a
+    key (the line's own usability decides), else omitted.
 11. `unitDistance` against a whole number as `target.within<N>`/`outside<N>` (API-forced: a bracket from range
     checks, never yards; unknown never blocks).
 12. An unresolvable read drops only its branch (a deviation when wowsims has the aura or spell and the fork does not;
