@@ -343,8 +343,8 @@ describe("the unit registry", function()
             combat("target", "WOUND", 10 + i % 7, 1)
         end, 2000)
         assert.are.equal(0, bytes)
-        -- alloc.bytes runs 200 warm-up calls and the 2000 measured: one row and one target dup each
-        assert.are.same({ 2200, 2200 }, { muted, U.dup })
+        -- alloc.bytes runs 200 warm-up calls, 1 regrow call and the 2000 measured: one row and one target dup each
+        assert.are.same({ 2201, 2201 }, { muted, U.dup })
     end)
 
     it("drops a target row whose old slot was evicted and reused by another mob", function()
@@ -384,7 +384,7 @@ describe("the unit registry", function()
             combat("nameplate2", "WOUND", 10 + i % 7, 1)
         end, 2000)
         assert.are.equal(0, bytes)
-        assert.are.same({ 0, 2200 }, { muted, U.unresolved - before })
+        assert.are.same({ 0, 2201 }, { muted, U.unresolved - before })
     end)
 
     it("is the only file that reads UnitGUID", function()

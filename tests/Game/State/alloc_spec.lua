@@ -577,4 +577,14 @@ describe("zero allocation", function()
         end, 100)
         assert.are.equal(0, bytes)
     end)
+
+    it(
+        "still counts strings a loop builds again after the collection (the L2233 fix absorbs only the stack)",
+        function()
+            local t = {}
+            assert.is_true(alloc.bytes(function(i)
+                t[1] = "k" .. i % 7
+            end, 100) > 0)
+        end
+    )
 end)
