@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
 
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.

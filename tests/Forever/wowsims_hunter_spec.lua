@@ -48,8 +48,13 @@ local REPLAY_EXTRA = {
         end,
     },
 }
--- Expose Prey in the truth only: the kit opens Mongoose Bite from its usability read, never from the player aura walk
-local REPLAY = { hidden = { [1310726] = true } }
+-- Expose Prey in the truth only: the kit opens Mongoose Bite from its usability read, never from the player aura walk.
+-- `procs`: a trap's trigger, the free Tag 1 cast of its ID wowsims logs since 09ff1b358c, is the trap's effect (the
+-- test "the Hunter replay's trap trigger" below); every Immolation and Explosive Trap rank (Hunter.lua's lists)
+local REPLAY = { hidden = { [1310726] = true }, procs = {} }
+for _, id in ipairs({ 13795, 14302, 14303, 14304, 14305, 13813, 14316, 14317 }) do
+    REPLAY.procs[id .. ":1"] = true
+end
 
 -- recipe, world content, pack, the replay floor, the live limit per bracket, the ON flicker ceiling, the live world
 -- (default: the replay's). History (old pin): LIVE60, the pack's own worst
@@ -108,7 +113,14 @@ local PACKS = {
         -- its landing (startsAtLanding, L1103) and flicker-085 and the timing merges are in (L1037); 3 misses remain.
         -- 0.97 -> 0.96 (0.964 of 83; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): multi_shot ->
         -- serpent_sting 2, arcane_shot -> serpent_sting 1, the Serpent Sting near-tie class of the Turret rows (below)
-        0.96,
+        -- 0.96 -> 0.98 (0.988 of 83, agreement 0.541; HUN H2, re-pin a4bb3482df -> 09ff1b358c, a fresh floor on the rewritten
+        -- weave: no Strider Kick, Aimed Shot on, Explosive Trap and Volley lines; same-VM base 0.964 (83), RP-0's first 09ff
+        -- reading 0.361). Fixed on the way, each a harness defect: the world granted Strider Kick the build dropped (H1),
+        -- knew no Aimed Shot (aimed_shot -> multi_shot 8: our engine skipped the unknown line), and read the trap's Tag 1
+        -- trigger as a cast (REPLAY.procs; 4 gone with it: immolation_trap -> wing_clip 2, the trap's cooldown restarted at
+        -- the trigger, and aimed_shot -> multi_shot / -> serpent_sting 1 each, believed mana short). The 1 left: wing_clip
+        -- -> immolation_trap at log 87.82, wowsims 97.05 mana under the trap's 98, ours the trap ready in < 0.2 s (gap DB)
+        0.98,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
         -- live L40 10.0 -> 13.8, the re-pin's L40 cause (above, traced): Arcane Shot 12 x 189
@@ -234,7 +246,10 @@ local PACKS = {
         "hunter_survival_melee",
         "SurvivalMelee",
         "Survival Melee (wowsims.com)",
-        1.0, -- 0.94 -> 1.00 (1.000 of 81; re-pin ab0f00e4fc, set to the measurement)
+        -- 0.94 -> 1.00 (1.000 of 81; re-pin ab0f00e4fc, set to the measurement); holds at 09ff1b358c (1.000 of 78, HUN
+        -- H2; same-VM base 1.000 (74), RP-0's first 09ff reading 0.949: its 3 immolation_trap misses were the trap's Tag 1
+        -- trigger read as a cast, REPLAY.procs)
+        1.0,
         -- in melee 116.8 / 7.2 / 8.6: the live bars run W.SurvivalMeleeRanged (R63, hunter_world.lua): 4.4 / 10.0 / 15.4
         -- live L40 10.2 -> 12.0, the re-pin's L40 cause (above, traced): Arcane Shot 10 x 189
         -- and Multi-Shot 8 x 239 are 3802 of 5552 mana; the streak (t 69.8-81.6) runs the pool 2.0 -> 135.4 waiting on
@@ -341,6 +356,33 @@ describe("the Hunter replay at 20 yd #slow #wowsims", function()
             end,
         })
         assert.are.same({ true, false }, seen)
+        assert.are.same({}, H.errors)
+    end)
+end)
+
+-- HUN H2 (09ff1b358c): wowsims logs a trap's trigger (the mob steps in) as a free Tag 1 cast of the trap's ID, its
+-- debuff on the target under the same tag (hunter_survival.log 5.32 the cast, 6.35 the trigger). The trigger is the
+-- trap's effect, not our cast: REPLAY.procs, or the belief restarts the trap's cooldown there (the 1-s-late trap rows).
+describe("the Hunter replay's trap trigger #slow #wowsims", function()
+    it("is no cast of ours: Immolation Trap's cooldown runs from its cast", function()
+        local loop = require("Game.harness.loop")
+        local replay = require("Game.harness.replay")
+        local spec, pack = "hunter_survival", "Survival (wowsims.com)"
+        local C = ws.logged(content(spec, W.Survival, pack, 60, REPLAY_EXTRA), spec)
+        local L = loop.new(C)
+        local R = replay.new(ws.log(spec), L.oracle, ws.replayOptions(C, spec, REPLAY))
+        local H, left = L.us, nil
+        loop.replay(L, R, {
+            duration = 8,
+            on = function(_, _, t)
+                if not left and t >= R.pull + 6.35 + 0.3 then
+                    local VS = H.ns.VirtualState
+                    local rec = VS.Cooldown(VS.KnownID(H.Hekili.Class.abilities.immolation_trap.id), H.ctl.now)
+                    left = rec.est - H.ctl.now - (5.32 + 24 - (t - R.pull)) -- 24 s: Survivalist's Discipline 1/2
+                end
+            end,
+        })
+        assert.is_true(math.abs(left) < 0.05, "the trap's believed cooldown end, off by " .. tostring(left))
         assert.are.same({}, H.errors)
     end)
 end)

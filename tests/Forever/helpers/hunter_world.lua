@@ -287,6 +287,7 @@ local PACKS = {
             "serpent_sting",
             "arcane_shot",
             "multi_shot",
+            "aimed_shot", -- on in the 09ff1b358c weave (`$use_aimed_shot = true`; its log casts rank 6)
         },
         weapon = { 180, 260, 3.8 }, -- prebis_weave's Arcanite Reaper (wowsims db: 3.8 s)
         aspect = "aspect_of_the_hawk", -- the pack's (its precombat Aspect of the Hawk)

@@ -490,7 +490,11 @@ M.READY = {
     -- { 0.41, 23 } -> { 0.54, 22 } re-pin e4ef929e54 -> ab0f00e4fc (R6; the flipped log: +elixir 9179, the new gear): the
     -- same walk classes re-timed, all early (strider_kick 11 max 0.67, mongoose_bite 6 max 2.64, wing_clip 3 max 1.17;
     -- aura 13 + slack 22): the walk the replay cannot forecast and the omitted weave waits (CN19); the median rose
-    hunter_survival = { 0.54, 22 },
+    -- { 0.54, 22 } -> { 0.96, 27 } re-pin a4bb3482df -> 09ff1b358c (HUN H2, upstream rotation: the weave build dropped
+    -- Strider Kick, so Wing Clip fills every melee GCD): the same walk class, all early, now on Wing Clip (17: aura 9,
+    -- slack 8; strider_kick 5 -> 0): the move arm shows the strike when the weave fits, wowsims walks after its Auto Shot
+    -- (log 109.12-111.73: stands at 13.19 yd, shoots 110.00-110.44, walks 110.61, Wing Clip at 111.73; ours 2.53 s early)
+    hunter_survival = { 0.96, 27 },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): first measurement (fixtures recorded once). Turrets:
     -- Serpent Sting early (the cast-anchored dot) and Arcane Shot cost rows; Survival Melee: wing_clip 2 (max 3.10),
     -- strider_kick 1

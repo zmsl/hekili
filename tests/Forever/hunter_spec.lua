@@ -53,7 +53,9 @@ local KIT = {
     flare = { { 1543 }, 50, 15, "spell" },
     distracting_shot = { { 20736, 14274, 15629, 15630, 15631, 15632 }, 110, 8, "spell" },
     tranquilizing_shot = { { 19801 }, 270, 20, "spell" },
-    volley = { { 1510, 14294, 14295 }, 490, 0, "spell" },
+    -- 30 s: every rank's one category cooldown (Category 2521, CategoryCooldownMs 30000 at wowsims 09ff1b358c, its
+    -- d8470553 hotfixes of 2026-12-04)
+    volley = { { 1510, 14294, 14295 }, 490, 30, "spell" },
     scare_beast = { { 1513, 14326, 14327 }, 75, 30, "spell" },
     trueshot_aura = { { 1299346, 1299348, 19506, 20905, 20906 }, 525, 0, "spell" },
     mend_pet = { { 136, 3111, 3661, 3662, 13542, 13543, 13544 }, 480, 0, "spell" },
@@ -372,6 +374,19 @@ describe("Forever Hunter", function()
                 assert.is_true(have[id] == true, aura .. " " .. id)
             end
         end
+    end)
+
+    -- wowsims 09ff1b358c volley.go (its EV-0265): Auto Shot winds up no shot while Volley channels; the ranged clock keeps
+    -- running, so the shot that came due goes off at the channel's end. The forecast's clock (swings.ranged_projected)
+    -- is due there; no clock (no shot yet) stays none.
+    it("holds Auto Shot through Volley's channel: the forecast's shot is due at its end", function()
+        local e = ld.env(w)
+        e.query_time, e.swings = 20, { ranged_projected = 15.5 }
+        ld.run(w.abilities.volley.finish, e)
+        assert.are.equal(20, e.swings.ranged_projected)
+        e.swings.ranged_projected = 0
+        ld.run(w.abilities.volley.finish, e)
+        assert.are.equal(0, e.swings.ranged_projected)
     end)
 
     it("anchors the ranged clock on Auto Shot, off the GCD", function()

@@ -59,6 +59,16 @@ describe("the Hunter loop worlds", function()
         assert.are.same({ Survival = false, SurvivalMelee = true }, out)
     end)
 
+    -- HUN H2: the 09ff1b358c weave turns Aimed Shot on (`$use_aimed_shot = true`) and its log casts rank 6 (20904); the
+    -- Survival character knows it (it was unknown to the replay's engine, so wowsims's Aimed Shot read as our Multi-Shot)
+    it("Survival: knows Aimed Shot, which its log casts", function()
+        local C = hw.Survival
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        local log = require("Forever.helpers.wowsims").log("hunter_survival")
+        assert.is_truthy(log:find("Casting {SpellID: 20904}", 1, true), "the log casts Aimed Shot rank 6")
+        assert.is_truthy(H.ctl.known[20904], "Aimed Shot rank 6 unknown")
+    end)
+
     -- Gap BV: the Survival weave export carries Resourcefulness (440529) 2/2; wowsims cuts the strikes' cost 60% under
     -- it (its log's 40-mana Raptor Strike). World and belief agree.
     it("price Raptor Strike under the builds' Resourcefulness and Efficiency, the world and the pack alike", function()

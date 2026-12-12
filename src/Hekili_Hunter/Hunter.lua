@@ -1199,14 +1199,14 @@ spec:RegisterAbilities({
         known = knows({ 19801 }),
     },
 
-    -- A 6 s channel, a tick a second.
+    -- A 6 s channel, a tick a second; every rank on one 30 s category cooldown (Category 2521, wowsims 09ff1b358c).
     volley = {
         id = 1510,
         copy = rest(VOLLEY),
         cast = 6,
         channeled = true,
         tick_time = 1,
-        cooldown = 0,
+        cooldown = 30,
         gcd = "spell",
 
         spend = cost(VOLLEY_COST, VOLLEY),
@@ -1214,6 +1214,16 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(VOLLEY),
+
+        -- Auto Shot winds up no shot while it channels and its clock keeps running, so the shot that came due goes off
+        -- at the end (wowsims volley.go, EV-0265): the forecast's shot is due there. The belief needs nothing: the real
+        -- shot re-anchors the clock. shortcut: the melee swings' same pause is not modelled, add it if a pack reads
+        -- mainhand_remains after a Volley.
+        finish = function()
+            if swings.ranged_projected > 0 then
+                swings.ranged_projected = query_time
+            end
+        end,
     },
 
     scare_beast = {
