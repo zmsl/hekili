@@ -228,8 +228,8 @@ s2 #227 2.8667 2.8667 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0
 s2 #228 5.0000 5 SPELL_CAST_SUCCESS false Player-1 "" 1297 0 Creature-1 "" 2632 0 1001 "" 1 via=UNIT_SPELLCAST_SUCCEEDED
 s2 #229 4.6986 4.6986 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0 47 0 1 0 0 0 false false false false via=UNIT_COMBAT
 s2 #230 6.1574 6.1574 SWING_DAMAGE false Creature-1 "" 2632 0 Player-1 "" 1297 0 11 0 1 0 0 0 false false false false via=UNIT_COMBAT
-s2 #231 7.0000 7 SPELL_CAST_SUCCESS false Player-1 "" 1297 0 Creature-1 "" 2632 0 1001 "" 1 via=UNIT_SPELLCAST_SUCCEEDED
-s2 #232 5.3667 5.3667 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0 0 0 1 0 0 0 false false false true via=tick
+s2 #231 5.3667 5.3667 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0 27 0 1 0 0 0 false false false true via=UNIT_COMBAT
+s2 #232 7.0000 7 SPELL_CAST_SUCCESS false Player-1 "" 1297 0 Creature-1 "" 2632 0 1001 "" 1 via=UNIT_SPELLCAST_SUCCEEDED
 s2 #233 8.1574 8.1574 SWING_DAMAGE false Creature-1 "" 2632 0 Player-1 "" 1297 0 10 0 1 0 0 0 false false false false via=UNIT_COMBAT
 s2 #234 6.8986 6.8986 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0 0 0 1 0 0 0 false false false false via=tick
 s2 #235 7.8667 7.8667 SWING_DAMAGE false Player-1 "" 1297 0 Creature-1 "" 2632 0 26 0 1 0 0 0 false false false true via=UNIT_COMBAT
