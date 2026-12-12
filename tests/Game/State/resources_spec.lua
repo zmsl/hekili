@@ -282,6 +282,29 @@ describe("resources", function()
             assert.are.equal(40, e.lo)
         end)
 
+        -- Fable 1.0.4 minor 3: our spend between the two flips of that instant takes its cost off the dearer yes's
+        -- fact (at least 40 before it: at least 40 - spend after), so the cheaper flip's floor is never the pre-spend 40
+        for _, case in ipairs({ { 30, 25 }, { 10, 30 } }) do
+            local spend, lo = case[1], case[2]
+            it(
+                ("keeps only what the dearer yes proves after a same-instant spend of %d (L2021)"):format(spend),
+                function()
+                    obs(Obs.Usable, 10, FINISHER, 0, 1)
+                    obs(Obs.Usable, 10, BUILDER, 0, 1)
+                    I.Fold(10, false)
+                    I.Settle(10.5)
+                    I.ResourceShift(1, 60, 10.5, Obs.PlayerHit)
+                    I.Fold(10.7, false)
+                    obs(Obs.Usable, 10.7, BUILDER, 1, 0)
+                    I.Fold(10.7, false)
+                    I.ResourceShift(1, -spend, 10.7, Obs.CastSuccess) -- our cast, folded between the two flips
+                    obs(Obs.Usable, 10.7, FINISHER, 1, 0)
+                    I.Fold(10.7, false)
+                    assert.are.equal(lo, VS.Power(ENERGY, 10.7).lo) -- the truth may be 25 (40 - 30 < 25) or 30 (40 - 10)
+                end
+            )
+        end
+
         it("bounds a flip an estimated gain explains at max(cost, floor - that gain)", function()
             obs(Obs.Usable, 10, FINISHER, 0, 1)
             I.Fold(10, false)
@@ -1700,6 +1723,35 @@ describe("resources", function()
                 end
             )
 
+            it(
+                "undoes a taken-back credit's own cover, so its swing's reaction gain covers the lift (L2222)",
+                function()
+                    -- truth: 9, the swing at 5 lands 9 and its reaction gains 5: 23. A yes of a 21 cost at 5.1 lifts lo
+                    -- past the swing's step (the pool showed the reaction's gain too). Record 1 (another row) credits the
+                    -- swing, netting the lift, and is taken back; record 2 (the swing's own row) credits it again. The
+                    -- reaction's gain, folded at the row, covers what the swing's step left of the lift: the swing's
+                    -- own cover counts that step once, not once per credit
+                    local h = fs.new(9)
+                    h.Class.abilities.spender_c.spend = 21
+                    boot(fs.def(h))
+                    obs(Obs.Swing, 2.4, 1, 0, 1)
+                    obs(Obs.Swing, 5, 1, 2.6, 4)
+                    obs(Obs.Usable, 5.1, 3, 1, 0)
+                    I.Fold(5.1, false)
+                    I.Settle(5.47)
+                    obs(Obs.Swing, 5, 1, 1, 1)
+                    I.Fold(5.47, false)
+                    I.Settle(5.6)
+                    obs(Obs.Swing, 5.6, 1, 1, 6)
+                    obs(Obs.Swing, 5, 1, 2, 1)
+                    I.Fold(5.6, false)
+                    I.ResourceShift(1, 5, 5, Obs.CastSuccess, 1) -- the reaction's gain at its row (Families/Now.lua)
+                    local r = VS.Power(fs.RAGE, 6)
+                    assert.is_true(r.lo <= 23 + 1e-6, ("lo %.2f, truth 23"):format(r.lo))
+                    assert.is_true(r.hi >= 23, ("hi %.2f, truth 23"):format(r.hi))
+                end
+            )
+
             it("gives no lift back for a record id an assumed credit reused (L2167 repeat credit)", function()
                 -- record 1 credits the swing at 5 (netting the yes's lift); an assumed credit (c = 5) of a later swing
                 -- reuses record 1 and is taken back (c = 6): the previous owner's netted lift stays netted
@@ -1830,6 +1882,29 @@ describe("resources", function()
                 within(lo1 + 4.5 * (1 - I.REGEN_SPREAD), r.lo, 1e-3)
                 assert.is_true(r.lo <= 14.5 + 1e-6, ("lo %.2f, truth 14.5"):format(r.lo))
                 assert.is_true(r.hi >= 14.5, ("hi %.2f, truth 14.5"):format(r.hi))
+            end)
+
+            it("takes a lagged yes's lift back too when the swing it showed settles as avoided (L2168)", function()
+                -- as above, but an exact read at 4.9 (9, before the yes) and the yes at 5.0 both fold late, at 5.2:
+                -- the read's pin is stamped at the fold, so the lift's time must be the same clock, or the take-back
+                -- reads that pin as a measurement since the yes and keeps the lift (base: lo 13.05)
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                obs(Obs.Swing, 1.0, 1, 2.6, 4)
+                obs(Obs.Swing, 1.0, 1, 0, 1)
+                I.Fold(1.47, false)
+                obs(Obs.Swing, 4.8, 2, 1.3, 4)
+                I.Fold(4.8, false)
+                I.Settle(5.2)
+                obs(Obs.Read, 4.9, 1, 9, I.ReadOf.Resource)
+                obs(Obs.Usable, 5.0, 1, 1, 0)
+                I.Fold(5.2, false)
+                obs(Obs.Swing, 6.1, 2, 1.3, 4)
+                obs(Obs.SwingSettled, 6.2, 2, 4.8, I.HitKind.DODGE)
+                I.Fold(6.2, false)
+                local r = VS.Power(fs.RAGE, 6.2)
+                assert.is_true(r.lo <= 10 + 1e-6, ("lo %.2f after N's avoid, the yes proved 10"):format(r.lo))
             end)
 
             it(

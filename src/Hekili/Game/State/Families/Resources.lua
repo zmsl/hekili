@@ -330,9 +330,10 @@ local lowT = { -1, -1 }
 -- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
 local avT = { -1, -1 }
 -- Per hand (L2168), what a yes's lift (liftTo) put into slot backR[h]'s floor and estimate (backL, backE) for the hand's
--- pending swing at backAt[h], above what the yes showed without that hand, at backT[h]; 0: none. That swing settling
--- as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's shown low steps, of the
--- pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
+-- pending swing at backAt[h], above what the yes showed without that hand, at backT[h] (the fold's clock, as R.pinT's:
+-- the take-back compares the two); 0: none. That swing settling as avoided takes it back (the yes read it as landed).
+-- `shownM` / `shownF`: the Usable apply's shown low steps, of the pending swings at `shownAtM` / `shownAtF` (read
+-- before the answer marks them heard).
 local backR, backAt, backT, backL, backE = { 0, 0 }, { -1, -1 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
 local shownM, shownF, shownAtM, shownAtF = 0, 0, -1, -1
 
@@ -1834,6 +1835,10 @@ local function retract(k, t)
     local u = recUS[k]
     if u > 0 and R.liftT[u] == recUT[k] then -- (L2167) the same lift still pools: what this credit netted is owed again
         R.liftE[u], R.liftL[u], R.liftH[u] = R.liftE[u] + recUE[k], R.liftL[u] + recUL[k], R.liftH[u] + recUH[k]
+        local j = snap(recHand[k], recSw[k]) -- (L2222) and its swing's own steps covered that much less
+        if j > 0 then
+            snCE[j], snCL[j], snCH[j] = snCE[j] - recUE[k], snCL[j] - recUL[k], snCH[j] - recUH[k]
+        end
     end
     recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     local s = recR[k]
@@ -2144,7 +2149,7 @@ I.On(Obs.Usable, function(o, t, lag)
         end
         local l1, e1 = R.lo0[r], R.est0[r]
         liftTo(r, lift)
-        lent(r, lift, l1, e1, o.t)
+        lent(r, lift, l1, e1, t)
         owe(r, e, lo, hi, o.t)
     end
     if now == SHORT then
@@ -2938,6 +2943,7 @@ function I.ResourceShift(r, delta, t, event, late)
     elseif delta < 0 then
         R.spends[r] = R.spends[r] + 1 -- a spend between a credit and its verdict voids the verdict (the oracle)
         R.sinceShort[r], R.sinceYes[r], R.sinceSnap[r], R.capT[r] = math.huge, false, false, -1e9
+        R.yesC[r] = R.yesC[r] + delta -- (L2021) a yes of this instant proved the pool before the spend: less it now
         if R.fsr[r] then
             -- our own spend: the spirit part pauses (the five-second rule, C3), to the channel's end when it paid one;
             -- any other spend during a channel drops the hold (the known difference above)

@@ -13,6 +13,9 @@
 - Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 - Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+- Rage users with extra rage on each hit (such as Reckless Swings): when a swing's hit is first matched wrongly and then corrected, Hekili no longer counts that extra rage on top of what the game already showed, so it no longer suggests a rage spender a moment too early.
+- Rage users: when the game's answer that an ability is usable arrives late and the swing it counted on is then dodged, parried or missed, Hekili now takes that swing's rage back too.
+- When you spend rage or energy at the same moment the game shows a more expensive ability as usable, Hekili no longer assumes you still have that much afterwards.
 
 ### Known issues
 
