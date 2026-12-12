@@ -288,6 +288,7 @@ function M.content(base, o)
         end)
         return out
     end
+    C.WORLD.character = C.character -- the world's pull script reads the build (scenarios.lua o.script)
     return C
 end
 
