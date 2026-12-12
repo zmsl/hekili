@@ -452,12 +452,13 @@ local function talentRank(H, spell)
     return 0
 end
 
--- The cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first), under its talents.
-local function costOf(key, ids, H)
+-- The cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first; `upto`: none above
+-- that place, a rank's own price), under its talents.
+local function costOf(key, ids, H, upto)
     local c = COST[key]
     if type(c) == "table" then
-        local rank = #c
-        for i = #ids, 1, -1 do
+        local rank = upto or #c
+        for i = upto or #ids, 1, -1 do
             if H.ctl.known[ids[i]] then
                 rank = i
                 break
@@ -704,22 +705,24 @@ local function content(name)
     end
 
     --- The client's usability answers for every known rank of every mapped kit ability: unusable (not for power)
-    --- when the mapping's requirement fails in the true world, else usable when mana covers the cost, short when not.
+    --- when the mapping's requirement fails in the true world, else usable when mana covers that rank's own cost (the
+    --- client answers by spell ID: a lower rank is cheaper), short when not.
     function C.usable(H)
         local out = {}
         local X = classData(H)
         for key, m in pairs(M.MAP) do
             if H.Hekili.Class.abilities[key] and C.IDS[key] then
-                local cost = costOf(key, C.IDS[key], H)
-                local function answer(W, e, power)
-                    if m.requires and not m.requires(W, e, X) then
-                        return false, false
+                local function answer(cost)
+                    return function(W, e, power)
+                        if m.requires and not m.requires(W, e, X) then
+                            return false, false
+                        end
+                        local c = beastWithin(cost, e, W.t)
+                        return power >= c, power < c
                     end
-                    local c = beastWithin(cost, e, W.t)
-                    return power >= c, power < c
                 end
-                for _, id in ipairs(C.IDS[key]) do
-                    out[#out + 1] = { id, answer }
+                for i, id in ipairs(C.IDS[key]) do
+                    out[#out + 1] = { id, answer(costOf(key, C.IDS[key], H, i)) }
                 end
             end
         end

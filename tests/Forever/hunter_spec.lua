@@ -28,6 +28,9 @@ local KIT = {
     arcane_shot = { { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287 }, 0.11, 6, "spell" },
     summon_hawk = { { 1293241, 1293525, 1293526, 1293527 }, 0.11, 6, "spell" },
     aimed_shot = { { 19434, 20900, 20901, 20902, 20903, 20904 }, 310, 6, "spell" },
+    -- the rank keys (owner L2234): one rank each, its own cost (Aimed Shot rank 1, Serpent Sting rank 4)
+    aimed_shot_rank1 = { { 19434 }, 75, 6, "spell" },
+    serpent_sting_rank4 = { { 13551 }, 80, 0, "spell" },
     multi_shot = { { 2643 }, 0.139, 6, "spell" },
     sniper_shot = { { 1310687, 1310785, 1310786 }, 365, 15, "spell" },
     raptor_strike = { { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, 100, 6, "off" },
@@ -152,7 +155,7 @@ describe("Forever Hunter", function()
             )
             assert.are.equal("function", type(a.known), key)
         end
-        assert.are.equal(43, n)
+        assert.are.equal(45, n)
         assert.are.equal("HUNTER", w.class)
         assert.is_nil(w.options)
         assert.are.equal("cooldowns", w.abilities.rapid_fire.toggle)
@@ -181,6 +184,63 @@ describe("Forever Hunter", function()
         end
         assert.are.same({ 75, 310, 310, 80, 230, 50, 480 }, paid)
     end)
+
+    -- Owner L2234: Hekili recommends wowsims's lower ranks (Forever's spellbook shows every rank). Each rank key is a
+    -- variant of its original (the casts and the belief's record stay the original's) naming its rank, known only
+    -- while a higher rank is (at its top the original is that rank), and in the original's category: each cast of the
+    -- three Aimed Shot / Multi-Shot keys sets the other two's cooldown in the simulation.
+    it(
+        "registers the rank keys: variants of their original, own rank, known only above it, its category shared",
+        function()
+            local function known(top)
+                for _, id in ipairs(KIT.aimed_shot[1]) do
+                    w.game.known[id] = false
+                end
+                for _, id in ipairs(KIT.serpent_sting[1]) do
+                    w.game.known[id] = false
+                end
+                w.game.known[top[1]], w.game.known[top[2]] = true, true
+                local e = ld.env(w)
+                return {
+                    ld.run(w.abilities.aimed_shot_rank1.known, e),
+                    ld.run(w.abilities.serpent_sting_rank4.known, e),
+                    ld.run(w.abilities.aimed_shot.known, e),
+                    ld.run(w.abilities.serpent_sting.known, e),
+                }
+            end
+            assert.are.same({ false, false, true, true }, known({ 19434, 13551 }))
+            assert.are.same({ true, true, true, true }, known({ 20900, 13552 }))
+            local A = w.abilities
+            assert.are.same({ "aimed_shot", 1, 19434, "serpent_sting", 4, 13551 }, {
+                A.aimed_shot_rank1.variantOf,
+                A.aimed_shot_rank1.rank,
+                A.aimed_shot_rank1.id,
+                A.serpent_sting_rank4.variantOf,
+                A.serpent_sting_rank4.rank,
+                A.serpent_sting_rank4.id,
+            })
+            local set = {}
+            for _, key in ipairs({ "aimed_shot", "aimed_shot_rank1", "multi_shot" }) do
+                local e = ld.env(w)
+                ld.run(A[key].handler, e)
+                local got = {}
+                for _, c in ipairs(e.cooldowns) do
+                    got[#got + 1] = c[1] .. "=" .. c[2]
+                end
+                table.sort(got)
+                set[key] = got
+            end
+            assert.are.same({
+                aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6" },
+                aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6" },
+                multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6" },
+            }, set)
+            -- the rank's sting is the original's debuff (and Rapid Recuperation with the talent)
+            local e = ld.env(w)
+            ld.run(A.serpent_sting_rank4.handler, e)
+            assert.are.same({ "serpent_sting" }, e.applied)
+        end
+    )
 
     it("places every talent in a tree (Forever's)", function()
         local n = { [0] = 0, 0, 0, 0 }
@@ -446,7 +506,11 @@ describe("Forever Hunter", function()
                     cds[#cds + 1] = { k, v }
                 end
                 ld.run(w.abilities[case[1]][field], e)
-                assert.are.same({ { case[2], 6 } }, cds, case[1] .. " " .. field)
+                local want = { { case[2], 6 } }
+                if field == "handler" and case[2] ~= "summon_hawk" then -- the sim's: Aimed Shot's rank key too (L2234)
+                    want[2] = { "aimed_shot_rank1", 6 }
+                end
+                assert.are.same(want, cds, case[1] .. " " .. field)
             end
         end
         -- Improved Arcane Shot shortens the category recovery Arcane Shot puts on Summon Hawk too (wowsims's
@@ -724,7 +788,7 @@ describe("Forever Hunter", function()
         assert.are.same({
             { "improved_revive_pet", false, { -0.2, -0.4 }, 1 },
             { "resourcefulness", false, { -0.3, -0.6 }, 9 },
-            { "efficiency", false, { -0.03, -0.06, -0.09, -0.12, -0.15 }, 18 },
+            { "efficiency", false, { -0.03, -0.06, -0.09, -0.12, -0.15 }, 19 }, -- with Serpent Sting rank 4's rank key
         }, mods)
         assert.are.same({ 100, 0.11 }, { ld.run(w.abilities.raptor_strike.spend, e), w.abilities.arcane_shot.spend })
     end)
@@ -1120,6 +1184,25 @@ describe("Forever Hunter through the engine", function()
         assert.are.equal(next, S.swings.ranged_projected)
         assert.is_true(math.abs(S.swing.ranged.remains - (next - S.now)) < 1e-9)
         assert.are.same({}, H.errors)
+    end)
+
+    -- The simulation's IsKnown caches by what was asked: aimed_shot_rank1 shares aimed_shot's spell ID (19434), so a
+    -- character at Aimed Shot rank 1 knows the original and not the rank key, whichever is asked first.
+    it("knows a rank key only above its rank, whichever key of the shared spell ID is asked first", function()
+        local c = character()
+        c.known = { 19434, 1978, 13549, 13550, 13551 }
+        for _, order in ipairs({ { "aimed_shot", "aimed_shot_rank1" }, { "aimed_shot_rank1", "aimed_shot" } }) do
+            local H2 = headless.new({ character = c, pack = "Beast Mastery Turret (wowsims.com)" })
+            local S = H2.Hekili.State
+            S.reset("Primary", true)
+            local got = {}
+            for _, k in ipairs(order) do
+                got[k] = (S:IsKnown(k))
+            end
+            assert.are.same({ aimed_shot = true, aimed_shot_rank1 = false }, got)
+            assert.are.same({ true, false }, { (S:IsKnown("serpent_sting")), (S:IsKnown("serpent_sting_rank4")) })
+            assert.are.same({}, H2.errors)
+        end
     end)
 
     -- The belief prices a cast success with its own spell ID (I.CostAtCast): an observed rank 1 Aimed Shot or rank 4

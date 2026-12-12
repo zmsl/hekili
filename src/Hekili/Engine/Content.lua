@@ -83,6 +83,9 @@ local format = string.format
 --   `own` and `variantOf` on an item ability; an older core has no item list for the verb (its line is an unhandled
 --   internal action there: not checked what it shows), still offers defensive items through use_items, shows the
 --   shared setting on the Consumables card and lets the variant take its item's slots. The core and packs ship together.
+--   Also without a bump: the ability field `rank` (L2234: a `variantOf` key that casts a lower rank); an older core
+--   lists it as unknown (V1) and shows the key as its original, and caches IsKnown by spell ID, so a rank key sharing
+--   its original's ID answers the original's `known` there.
 local CONTENT_API = 18
 
 local done, notice = false, nil

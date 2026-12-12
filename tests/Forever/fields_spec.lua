@@ -230,7 +230,8 @@ describe("the pack field registry", function()
         local ok, err = pcall(kit.RegisterAura, kit, "short_di", { id = 990504, di = 1 })
         assert(ok, tostring(err))
         assert.are.equal("DRUID aura short_di: di (V1)", F.findings[#F.findings])
-        for k, close in pairs({ rank = "ranks", buffs = "buff", spends = "spend", toggles = "toggle", cas = "cast" }) do
+        -- (`rank` is a field since L2234: `copys` stands for the plural slip)
+        for k, close in pairs({ copys = "copy", buffs = "buff", spends = "spend", toggles = "toggle", cas = "cast" }) do
             ok, err = pcall(kit.RegisterAbility, kit, "slip_" .. k, { id = 990510, [k] = 1 })
             assert.is_false(ok, k)
             assert.is_truthy(

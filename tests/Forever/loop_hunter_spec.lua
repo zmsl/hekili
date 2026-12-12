@@ -160,6 +160,23 @@ describe("the Hunter loop worlds", function()
         assert.is_false((by[id](W, e, 100)))
     end)
 
+    -- The client answers IsSpellUsable by spell ID, each rank at its own cost (owner L2234: a lower rank is cast on
+    -- purpose, cheaper): Aimed Shot rank 1 is usable on 75 mana while rank 6 (310) is short; Serpent Sting rank 4 on 80.
+    it("answers each rank's usability at that rank's own cost", function()
+        local C = hw.BeastMasteryTurret -- no Efficiency in its build: whole prices
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        local by = {}
+        for _, u in ipairs(C.usable(H)) do
+            by[u[1]] = u[2]
+        end
+        local W, e = { t = 10, truth = {} }, { guid = "Player-1", auras = {} }
+        local function ok(id, power)
+            return (by[id](W, e, power))
+        end
+        assert.are.same({ true, false, true, false }, { ok(19434, 80), ok(20904, 80), ok(13551, 80), ok(13555, 80) })
+        assert.are.same({ false, true }, { ok(19434, 74), ok(20904, 310) })
+    end)
+
     -- The observer hands the usability answers a proxy of us (its own view of our form), never the entity itself, so
     -- a window that tests the swing's target by identity never opens for the client.
     it("answers Mongoose Bite's window through the observer's proxy of us: our dodge within 5 s", function()

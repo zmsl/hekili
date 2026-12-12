@@ -742,6 +742,12 @@ An item's variant (an `item` ability: Hekili_Shared's `<key>_offensive` for a de
 offensively) leaves its item's slots, worn list and names to the original (`class.itemMap`), only reading the item's
 name and icon. A bar holds the spell once, as the original, so the variant joins the original's `bind`: it shows the original's
 keybind and glows its button.
+A variant may also name a lower rank (owner L2234: Hekili recommends a lower rank where wowsims casts one on purpose;
+Forever's spellbook offers every rank): the ability field `rank = n` says the key casts that rank, its `id` that rank's
+spell (Hunter `aimed_shot_rank1`, `serpent_sting_rank4`). The belief still records the cast as the original's and
+prices it by its own spell ID (`cast_id`); the simulation's IsKnown caches by the key asked, so a rank key known only
+above its rank answers apart from an original with the same `id`; the wowsims replay scores a logged cast of that ID as
+the rank key. The icon's rank cue, keybind and options label are pending (HUN-B design).
 On-use items (TRK-3, L2193): the worn, unscripted items are two lists (`Engine/Sim/Events.lua` buildUseItemsList):
 those whose ability's own toggle is `defensives` are walked by the verb `use_defensive_items` (Hekili_Shared, toggle
 `defensives`; translator rule 25 puts its line in every pack under `settings.use_defensive_items_health`), every

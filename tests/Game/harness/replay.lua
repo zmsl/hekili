@@ -647,12 +647,21 @@ function M.new(text, H, o)
     for _, e in ipairs(chans) do
         e.chanFull = math.max(e.chanEnd, e.wt + natural[e.id])
     end
+    -- a rank key (an ability's `rank`, L2234: a variant that casts one lower rank) scores a logged cast of its own `id`
+    -- as itself; the world's effects (cooldowns, the client's answers) stay its original's (keyOf)
+    local own = {}
+    for _, key in ipairs(keys) do
+        local a = class.abilities[key]
+        if rawget(a, "rank") and type(a.id) == "number" then
+            own[a.id] = key
+        end
+    end
     -- wowsims's casts (procs out): the decisions just before their Casting lines, sorted
     R.decisions, R.casts = {}, {}
     local presses = {} -- R.casts less the strikes' landings (R.next)
     for _, e in ipairs(p.ev) do
         if e.kind == "casting" and keyFor(e) then
-            local d = { t = e.wt - M.EPS / 2, key = keyFor(e), gcd = e.cast > 0 or e.gcd > 0 }
+            local d = { t = e.wt - M.EPS / 2, key = own[e.id] or keyFor(e), gcd = e.cast > 0 or e.gcd > 0 }
             R.casts[#R.casts + 1] = d
             -- a move-only cast (the kit's `movesOnly`: a move step Hekili never recommends) is the world's cast only
             local a = class.abilities[d.key]

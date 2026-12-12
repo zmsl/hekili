@@ -155,6 +155,13 @@ local function knows(ids)
     end
 end
 
+-- A rank key's `known`: a higher rank of `ids` than rank `r` is known (at the top rank the original is that rank).
+local function above(ids, r)
+    return function()
+        return knownRank(ids) > r
+    end
+end
+
 -- A per-rank price at the highest known rank, else the first rank's (nothing known yet); `id`, a cast's own spell ID
 -- (the belief's `cast_id` while its success is priced, 0 elsewhere), picks that rank when it is one of the list's: a
 -- lower rank cast on purpose pays its own cost (docs/wiki/Pack-Abilities-Reference.md, the Druid's byRank).
@@ -216,6 +223,7 @@ spec:RegisterCostMod({
     pct = { -0.03, -0.06, -0.09, -0.12, -0.15 },
     spells = {
         SERPENT_STING[1],
+        SERPENT_STING[4], -- its rank key's own ID (serpent_sting_rank4 lists no ranks)
         ARCANE_SHOT[1],
         SUMMON_HAWK[1],
         AIMED_SHOT[1],
@@ -301,10 +309,16 @@ end
 -- category 2; 6 s each): each sets the other's. `hawk`: the cast also summons a hawk for 18 s. `improved`: Improved
 -- Arcane Shot's -0.3 s a rank shortens the recovery the cast puts on its partner too (wowsims's
 -- hunter_beast_mastery_turret.log, 2/5: Summon Hawk 5.4 s after an Arcane Shot at the earliest, 8 pairs; Arcane Shot
--- 6.0 s after a Summon Hawk). (A new closure for each of `now` and `handler`: each runs in its own environment.)
+-- 6.0 s after a Summon Hawk). `other`: a key, or a list of keys (a rank key shares its original's category: the
+-- simulation's handlers set every member; the belief tracks no variant, so a `now` names the original alone). (A new
+-- closure for each of `now` and `handler`: each runs in its own environment.)
 local function shares(other, hawk, improved)
+    local list = type(other) == "table" and other or { other } -- decided here: the returned function runs in a layer's
     return function()
-        setCooldown(other, improved and 6 - 0.3 * talent.improved_arcane_shot.rank or 6)
+        local cd = improved and 6 - 0.3 * talent.improved_arcane_shot.rank or 6
+        for i = 1, #list do
+            setCooldown(list[i], cd)
+        end
         if hawk then
             summonPet("hawk", 18)
         end
@@ -789,6 +803,30 @@ spec:RegisterAbilities({
         handler = stings(),
     },
 
+    -- Rank keys (owner L2234, 2026-12-12: Hekili recommends a lower rank; Forever's spellbook shows every rank, CVar
+    -- ShowAllSpellRanks): wowsims's turret lines cast Serpent Sting rank 4 and Aimed Shot rank 1 on purpose (cheaper).
+    -- `variantOf`: the casts, the belief's record, the cooldown and the debuff stay the original's (the belief prices
+    -- such a cast by its own ID: `cost`); `rank`: its `id` is that rank's spell. Known only above that rank.
+    serpent_sting_rank4 = {
+        id = SERPENT_STING[4],
+        variantOf = "serpent_sting",
+        rank = 4,
+        -- shortcut: kept out of the options list (AbilityListLabel names a toggle-less variant "(Defensives)") until the
+        -- rank cue design (HUN-B: label, keybind, icon) is ruled
+        unlisted = true,
+        cast = 0,
+        cooldown = 0,
+        gcd = "spell",
+
+        spend = SERPENT_STING_COST[4],
+        spendType = "mana",
+
+        startsCombat = true,
+        known = above(SERPENT_STING, 4),
+
+        handler = stings(),
+    },
+
     arcane_shot = {
         id = 3044,
         onCrit = resourceful, -- Resourcefulness at 2/2
@@ -850,7 +888,28 @@ spec:RegisterAbilities({
         known = knows(AIMED_SHOT),
 
         now = shares("multi_shot"),
-        handler = shares("multi_shot"),
+        handler = shares({ "multi_shot", "aimed_shot_rank1" }),
+    },
+
+    -- Aimed Shot rank 1: a rank key (serpent_sting_rank4's note)
+    aimed_shot_rank1 = {
+        id = AIMED_SHOT[1],
+        variantOf = "aimed_shot",
+        rank = 1,
+        -- shortcut: kept out of the options list (AbilityListLabel names a toggle-less variant "(Defensives)") until the
+        -- rank cue design (HUN-B: label, keybind, icon) is ruled
+        unlisted = true,
+        cast = rangedCast(2),
+        cooldown = 6,
+        gcd = "spell",
+
+        spend = crypt8(AIMED_SHOT_COST[1], 20),
+        spendType = "mana",
+
+        startsCombat = true,
+        known = above(AIMED_SHOT, 1),
+
+        handler = shares({ "aimed_shot", "multi_shot" }),
     },
 
     -- 13.9% of base mana (DB2 PowerCostPct): a fraction of the mana meta's `base`.
@@ -871,7 +930,7 @@ spec:RegisterAbilities({
         known = knows({ 2643 }),
 
         now = shares("aimed_shot"),
-        handler = shares("aimed_shot"),
+        handler = shares({ "aimed_shot", "aimed_shot_rank1" }),
     },
 
     sniper_shot = {
