@@ -213,5 +213,22 @@ describe(
             assert.are.same({}, run(c))
             assert.are.equal(C.character, C.WORLD.character) -- the loop's world options reach the build (ws.content)
         end)
+
+        -- L2232: out of combat the world's rage decays as the class file's meta (1.25 a second, 30% less a rank of Anger
+        -- Management) by the build's own rank: Fury L24 and Warrior Protection lack the talent, so theirs is 1.25
+        it("decays rage out of combat at 1.25 a second, 30% less with Anger Management", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local c = C.character()
+            local function decay()
+                return ww.WORLD.decay({
+                    character = function()
+                        return c
+                    end,
+                })
+            end
+            assert.are.same({ pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 }, decay())
+            c.talents[12296] = nil
+            assert.are.same({ pt = 1, rate = 1.25, interval = 1 }, decay())
+        end)
     end
 )

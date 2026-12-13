@@ -1762,9 +1762,13 @@ function M.run(L, seed, o, drivers)
     end
     if not R then
         local past = tEnd - W.t -- the instances' clocks ran to tEnd: the next base is that + M.GAP
-        local c = { power = M.rest(W, us, us.pt, us.power, wo.decay, us.powerMax, past), res = {} }
+        local decay = wo.decay -- scenarios.world's: a table or fn(world options) returning one
+        if type(decay) == "function" then
+            decay = decay(wo)
+        end
+        local c = { power = M.rest(W, us, us.pt, us.power, decay, us.powerMax, past), res = {} }
         for pt, r in pairs(us.res) do
-            c.res[pt] = M.rest(W, us, pt, r.cur, wo.decay, r.max, past)
+            c.res[pt] = M.rest(W, us, pt, r.cur, decay, r.max, past)
         end
         L.carry = L.carry or {}
         L.carry[drivers[1].H] = c

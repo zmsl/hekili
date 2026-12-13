@@ -102,15 +102,19 @@ end
 -- The world the loop fights in (scenarios.world's knobs): level 60 against a level 60 mob in melee range, the
 -- two-hander's damage (Arcanite Reaper's range, rounded), rage capped at 100, a mob of 15000 health (killed in about
 -- 3 minutes by this build: measured 13700-17700 damage in 3 minutes over seeds 1-3). Out of combat rage decays as the
--- class file's meta says: 1.25 a second, 30% less with this build's Anger Management, stepped each second and
--- front-loaded (between fights too: loop.rest).
+-- class file's meta says: 1.25 a second, 30% less a rank of Anger Management by the build's own rank (Fury L24 and
+-- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest).
 local ANGER_MANAGEMENT = 12296
+local DECAY = { [0] = { pt = 1, rate = 1.25, interval = 1 }, [1] = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 } }
 M.WORLD = {
     level = 60,
     weapons = { { 150, 230, 3.6 } },
     max = 100,
     mobHealth = 15000,
-    decay = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 },
+    decay = function(o)
+        local c = o.character and o.character()
+        return DECAY[c and c.talents and c.talents[ANGER_MANAGEMENT] or 0]
+    end,
     -- at each world's pull (scenarios.lua's o.script): Reckless Swings' charges left by another world (a fight or run that
     -- ended inside the aura) are dropped; a precombat cast in this world keeps its own
     script = function(W, us, o)
