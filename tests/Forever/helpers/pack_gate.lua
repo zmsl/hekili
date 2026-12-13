@@ -1072,12 +1072,22 @@ M.FLICKER = {
     -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 272 -> 262, the reading; the fall landed at stage 24 (RP-SMALL's world
     -- refresh d69c3586d; all 262 polls are seed 1; lo over 272 / regE 24.150 at s1-s23, 262 / 23.750 from s24); cause stays
     -- untraced (the shape is the shelved regen-step fix's class, L2124)
+    -- hun-110 (L2234, re-pin 09ff1b358c; seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281; HUN-E per-tick
+    -- class probe): heldReady 259 -> 301, the near-cost edge class (298 of 301 at truth within 5 mana of the cost, shown
+    -- under 0.3 s late; the base's 259 of 259 the same) moved onto the 09ff list's rank lines (aimed_shot_rank1 98,
+    -- serpent_sting_rank4 92; summon_hawk 166 -> 69, arcane_shot 76 -> 31); the flip d3a6dc6c6 read 325, The Beast
+    -- Within's removal and the loop world's rank keys (5e924e86a) 301; the other 3 are rapid_fire (seeds 5 / 8 / 11,
+    -- 0.96-1.56 s at truth 100.9-102.2 against its 100; their times not read). Flicker 0 -> 0.02, one flip: seed 12
+    -- t 182.8 aimed_shot_rank1 > summon_hawk > aimed_shot_rank1 after our Aimed Shot R1 press (182.738, -75, the
+    -- world's truth 59.1 until its next 0.1 s step): the poll holds a 60-mana short answer older than that step (lo =
+    -- est = hi = 59.99, truth 62.27: L1783's stale answer), Aimed Shot R1's mana wait reads 6.1 s past Summon Hawk's
+    -- cooldown 5.56 for one tick and the return follows no fact; the 09ff list's Aimed Shot R1 line is new
     ["Beast Mastery Turret"] = {
         loOver = 262,
-        flicker = 0,
+        flicker = 0.02,
         retracted = 0,
-        heldReady = 259,
-        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+        heldReady = 301,
+        cause = { loOver = "untraced", flicker = "L1783 + hun-110@5e924e86a", heldReady = "hun-110@5e924e86a" },
     }, -- heldReady 234 -> 259 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3750 -> 3765 and
     -- casting regen 15.4 -> 15.0 mp5 part from the new log (A/B: the old world on the new log reads exactly 234). 125 / 128 / 118; after L667 121 / 111 / 127
     -- Marksmanship Turret, 0.8.5 close (ledger L1132, measured on integ/0.8.5-w2 fa22dc2ad; seeds 1-20 / 21-40 / 41-60
@@ -1108,12 +1118,16 @@ M.FLICKER = {
     -- one poll), untraced and ledgered
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): loOver 196 -> 0 (L1889 item 7, HAR-1a row 3c: all three arms
     -- read 0, the arms' 15 gone), heldReady 218 -> 199 (L1799, HAR-1b: 199 in every arm; the shipped row dropped)
+    -- hun-110 (L2234, re-pin 09ff1b358c; seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281; HUN-E per-tick
+    -- class probe): heldReady 199 -> 234, the near-cost edge class (234 of 234 at truth within 5 mana of the cost, 233
+    -- shown under 0.3 s late; the base's 199 the same, all arcane_shot) spread over the 09ff list's rank lines
+    -- (arcane_shot 112, aimed_shot_rank1 75, serpent_sting_rank4 44, hunters_mark 3)
     ["Marksmanship Turret"] = {
         loOver = 0,
         flicker = 0,
         retracted = 0,
-        heldReady = 199,
-        cause = { heldReady = "L1799" },
+        heldReady = 234,
+        cause = { heldReady = "hun-110@5e924e86a" },
     }, -- heldReady 101 / 116 / 104; after L667 118 / 102 / 101 (116 -> 118, cause harness)
     -- heldReady 117 -> 236 (re-pin e5a9cd2a2d -> e4ef929e54, repin-hunter-09 fix round 1: the world's pool and regen
     -- from its log, 3330 mana, 12.40 mp5 + 17.50 spirit, Resourcefulness's 50% share while casting (was 5000 and
@@ -1129,8 +1143,12 @@ M.FLICKER = {
     -- loOver 164 (L1504 gate, baseline 2026-11-20, 1b824d9fc: 164 / 0 / 1): untraced -> per-cell follow-up lane
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 260
     -- -> 224
+    -- hun-110 (L2234, seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281): loOver 164 -> 168, seed 1's 164 as
+    -- before; the part named (HUN-E apply trace): seed 11 t 105.6 (1 poll) and seed 20 t 97.0-97.4 (3), each the five-
+    -- second rule ending between two of the world's 0.1 s steps (the belief at its continuous end, the world's step at
+    -- the in-rule rate: L2124's class) on fights the 09ff lists re-time
     ["Survival Turret"] = {
-        loOver = 164,
+        loOver = 168,
         flicker = 0,
         retracted = 0,
         heldReady = 222,
