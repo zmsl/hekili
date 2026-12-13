@@ -81,7 +81,9 @@ describe("Shadow's use_vampiric_embrace and inner_focus_starshards options", fun
         local when = "settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known"
         local focus = assert(
             text:find(
-                "actions+=/inner_focus,use_off_gcd=1,focus=1,if=!(" .. when .. ")|cooldown.starshards.ready",
+                "actions+=/inner_focus,use_off_gcd=1,focus=1,if=!("
+                    .. when
+                    .. ")|(!action.starshards.known|cooldown.starshards.ready)",
                 1,
                 true
             )

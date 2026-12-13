@@ -94,12 +94,14 @@ return {
             -- Inner Focus is off the GCD, so the engine shows it while a GCD runs, ahead of the on-GCD lines above Starshards
             -- (a free Shadow Word: Pain instead): on, it waits until Starshards is the next pick, i.e. it is ready, both DoTs
             -- are up and neither Mind Blast nor Shadow Word: Death is ready by the GCD's end
-            first = "cooldown.starshards.ready&debuff.shadow_word_pain.up"
+            -- (each read guarded, rule 6: tools/check_pack_levels.lua reads the recipe's text as written)
+            first = "(!action.starshards.known|cooldown.starshards.ready)"
+                .. "&(!action.shadow_word_pain.known|debuff.shadow_word_pain.up)"
                 .. "&(!action.devouring_plague.known|debuff.devouring_plague.up)"
                 .. "&(!action.mind_blast.known|cooldown.mind_blast.remains>gcd.remains)"
                 .. "&(!action.shadow_word_death.known|cooldown.shadow_word_death.remains>gcd.remains)"
                 -- and the Vampiric Embrace line above it has nothing to cast (it is one of Inner Focus's free spells)
-                .. "&(!settings.use_vampiric_embrace|!action.vampiric_embrace.known|debuff.vampiric_embrace.up)",
+                .. "&(!action.vampiric_embrace.known|(!settings.use_vampiric_embrace|debuff.vampiric_embrace.up))",
         },
     },
     settings = {
