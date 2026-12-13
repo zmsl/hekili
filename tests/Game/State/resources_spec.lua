@@ -560,6 +560,26 @@ describe("resources", function()
             within(10, VS.Regen(ENERGY, T0 + 3).est)
         end)
 
+        -- (WLK-T, L2234) the plain slot's branch: a pair whose first yes comes late after its crossing reads the rate
+        -- high; the floor's rate stays at or under the truth (10)
+        it("keeps the floor rate at or under the truth over flip pairs whose first yes is late", function()
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Fold(t, false)
+                I.ResourceShift(1, -85, t, Obs.CastSuccess) -- 100 (the pool at its cap) to 15
+                obs(Obs.Usable, t + 0.95, KICK, 0, 1) -- 25 at t + 1
+                I.Fold(t + 0.95, false)
+                obs(Obs.Usable, t + 1.09, KICK, 1, 0) -- the pair's first end, late
+                I.Fold(t + 1.09, false)
+                obs(Obs.Usable, t + 2.45, SS, 0, 1) -- 40 at t + 2.5
+                I.Fold(t + 2.45, false)
+                obs(Obs.Usable, t + 2.5, SS, 1, 0) -- its second, on time
+                I.Fold(t + 2.5, false)
+            end
+            assert.is_true(I.res.regE[1] > 10, I.res.regE[1])
+            assert.is_true(I.res.regL[1] <= 10, I.res.regL[1])
+        end)
+
         it("still pins a lone regen crossing at its cost (the short and the yes a frame apart) #pin", function()
             I.Fold(T0, false)
             I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20
@@ -3287,6 +3307,62 @@ describe("resources", function()
                 assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
             end
         )
+
+        -- (WLK-T, L2234: a 20-fight loop's floor over the truth) a usable flip pins at the cost, but its yes may come up to
+        -- the answers' lag (usable.shows) plus a regen step (band.stamp) after the value's own crossing: a pair whose
+        -- first yes is that late reads the rate high, and its floor side reads with that lateness (as a band pair's)
+        local CHEAP, DEAR = 1, 2
+        local function costed(fsr, cheap, dear)
+            boot({
+                abilities = { { key = "cheap", spend = cheap }, { key = "dear", spend = dear } },
+                abilityIds = { { 1001 }, { 1002 } },
+                abilitySlot = { 1, 1 },
+                resources = { { key = "mana", type = MANA, token = "MANA", max = 1000, rest = true, fsr = fsr } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+        end
+        local function flip(a, cross, late) -- the short answer a frame before the crossing, the yes `late` after it
+            obs(Obs.Usable, cross - 0.05, a, 0, 1)
+            I.Fold(cross - 0.05, false)
+            obs(Obs.Usable, cross + late, a, 1, 0)
+            I.Fold(cross + late, false)
+        end
+
+        it(
+            "keeps the mp5 part's floor rate at or under the truth over in-window flip pairs whose first yes is late",
+            function()
+                costed({ spirit = 10, mp5 = 12 }, 200, 215)
+                read(10, 500)
+                local v = 500 + 22 * 10 -- the truth at 20, no window
+                for k = 1, 6 do
+                    local t = 20 * k
+                    I.Settle(t)
+                    I.ResourceShift(1, 194 - v, t, Obs.CastSuccess) -- 194, the window to t + 5: 12 a second
+                    flip(CHEAP, t + 0.5, 0.09) -- the pair's first end, late
+                    flip(DEAR, t + 1.75, 0) -- its second, on time
+                    v = 194 + 12 * 5 + 22 * 15
+                end
+                assert.is_true(I.res.regE[1] > 12, I.res.regE[1])
+                assert.is_true(I.res.regL[1] <= 12, I.res.regL[1])
+            end
+        )
+
+        it("keeps the spirit part's floor rate at or under the truth over flip pairs outside the window", function()
+            costed({ spirit = 10, mp5 = 12 }, 200, 230)
+            for k = 1, 6 do
+                local t = 20 * k
+                read(t, 194) -- an exact read: its pin is no flip
+                flip(CHEAP, t + 6 / 22, 0.09) -- 22 a second: the first end, late
+                flip(DEAR, t + 36 / 22, 0)
+            end
+            assert.are.equal(12, I.res.regE[1])
+            assert.is_true(I.res.spE[1] > 10, I.res.spE[1])
+            assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
+        end)
 
         -- (band-edge review finding 4) a read is a fact: it clears each part's read-high (Q) with its EMA
         it("clears each part's read-high at an out-of-combat regen read", function()

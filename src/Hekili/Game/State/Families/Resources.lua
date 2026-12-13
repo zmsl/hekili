@@ -137,6 +137,7 @@ local R = {
     pinDelta = {},
     pinValid = {},
     pinOwn = {},
+    pinLate = {}, -- how late the last pin's stamp may be against the value's own crossing (a flip's; a read's 0)
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -774,6 +775,7 @@ for _, f in ipairs({
     { "gain", 0 },
     { "spends", 0 },
     { "pinOwn", false },
+    { "pinLate", 0 },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -1492,7 +1494,10 @@ local function pin(r, v, width, t, origin, event, mid, top)
         -- learning and keeps its last value (one pack's loop skips 25%); bound the skipped share if a pack declares one
         local gain = vm - R.pinV[r] - R.pinDelta[r]
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable)
+        -- (L2234) a flip's yes may come up to pinLate after the value crossed its cost: the window may have taken up
+        -- to dt + that, so its floor side reads with it (as a band pair's, crossing)
+        local low = gain * dt / (dt + R.pinLate[r]) -- nonzero: dt >= PIN_GAP (1 s)
+        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
     end
     local was = R.lo0[r] + R.over[r]
     local est = v + width / 2
@@ -1504,6 +1509,8 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    -- a usability answer lags the value by up to usable.shows, and the value moves in regen steps (band.stamp)
+    R.pinLate[r] = origin == "pinned" and I.GAIN_SHOWS + I.BAND_STAMP or 0
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
