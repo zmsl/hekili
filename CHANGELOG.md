@@ -23,6 +23,7 @@
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
 - Hunter (Rapid Recuperation): when your Serpent Sting misses, Hekili no longer counts the faster mana regeneration that only a landed sting gives, so it no longer suggests a shot a moment before you have the mana.
 - Hunter: when you cast a lower rank of a spell on purpose (Aimed Shot rank 1, a lower Serpent Sting, Mend Pet), Hekili's mana estimate now takes that rank's mana, not the highest rank's.
+- Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and a Raptor Strike that falls off for lack of mana costs nothing and starts no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
 - Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
 
 ### Known issues

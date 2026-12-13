@@ -739,8 +739,13 @@ describe("Forever Hunter", function()
         w.game.current[14266] = true
         e = ld.env(w)
         e.now, e.query_time = 0, 1 -- not the present: no usability read
+        local forecast = {}
+        function e.forecastResources(r) -- the reset forecast ran before the hook: the queued strike's swing (HUN-F)
+            forecast[#forecast + 1] = r
+        end
         ld.run(w.hooks.reset_precast, e)
         assert.are.same({ "raptor_strike" }, e.applied)
+        assert.are.same({ "mana" }, forecast)
     end)
 
     -- Resourcefulness (440529: 30% / 60% at ranks 1 / 2) and Efficiency (19416: 3% a rank) on each ability's top-rank

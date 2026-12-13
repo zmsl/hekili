@@ -405,6 +405,37 @@ local function resourceful()
     end
 end
 
+-- Raptor Strike on the next main-hand swing (HUN-F, owner-approved 2026-12-13; wowsims raptor_strike.go, the loop
+-- world's behaviours.lua): paid at the swing that takes it, its 6 s cooldown from that swing, and short of mana there it
+-- falls off (a white swing: no cost, no cooldown). Unprobed on Forever (the client's own swing): the loop world's model.
+local RAPTOR_STRIKE_CD = 6
+
+-- The queued strike's cost at the main-hand swing at `now` (nil: none, a white swing), for the sim's forecast (the
+-- mana entry's `strike`): the queue aura ends at the swing that takes it, so that swing is the first inside it (5 ms:
+-- the forecast's 1 ms steps).
+local function queuedStrike(now)
+    local b = state.buff.raptor_strike
+    if b.up and now <= b.expires + 0.005 then
+        return state.action.raptor_strike.cost
+    end
+end
+
+-- The swing a queued strike lands at by the forecast (mana.strikeAt, the estimate's decision; 0: none, or it falls off
+-- short), set after each forecast that can move it (a press, a spend, the reset's read); past the swing it stays. The
+-- cooldown table stays ready while the strike is queued, as the client's (GetSpellCooldown 0) and wowsims's (its
+-- Multi-Shot line reads cooldown.raptor_strike.ready then): the press's cooldown is taken back, and the wait from the
+-- landing swing is the ability's `readyTime`.
+-- shortcut: past the landing swing the forecast's cooldown.raptor_strike still reads ready (the next reset reads the
+-- game's); upgrade with a cooldown event at the swing if a line after it reads that cooldown
+-- (run from the hooks with their `state` names)
+local strikeLands = 0
+local function strikeLanding(buff, mana, cooldown)
+    if buff.raptor_strike.up then
+        strikeLands = mana.strikeAt or 0
+        cooldown.raptor_strike.expires = 0
+    end
+end
+
 -- Bestial Discipline (19590): 25/50% of the spirit regen while casting by rank (its effect 2, wowsims's curve).
 local BESTIAL_DISCIPLINE = { 0.25, 0.5 }
 
@@ -430,6 +461,31 @@ spec:RegisterResource(
             share = function()
                 return 0.25 * talent.rapid_recuperation.rank
             end,
+        },
+        -- Raptor Strike paid at the main-hand swing that takes it (its `spendAtSwing`), for the sim's forecast only
+        -- (`forecastOnly`: the belief pays it at the strike's success): a beat on each main-hand swing that brings no
+        -- mana, where the queued strike pays its cost, or falls off short of it (the core's `strike`); no beat while
+        -- none is queued (interval 0). No `swing` field: that marks a swing-paid pool (no near-cost hold, State.lua
+        -- TimeToReady), which mana is not.
+        -- shortcut: the strike's spend does not restart the five-second rule in the forecast (the belief's pin does);
+        -- upgrade if a forecast outside the rule matters
+        raptor_swing = {
+            forecastOnly = true,
+            value = 0,
+            last = function()
+                local swing, speed = state.swings.mainhand, state.mainhand_speed
+                if speed == 0 then
+                    return 0
+                end
+                return swing + math.floor((state.query_time - swing) / speed) * speed
+            end,
+            interval = function()
+                return state.buff.raptor_strike.up and state.mainhand_speed or 0
+            end,
+            stop = function()
+                return state.swings.mainhand == 0
+            end,
+            strike = queuedStrike,
         },
     },
     nil,
@@ -590,8 +646,11 @@ end)
 
 spec:RegisterHook("reset_precast", function()
     local r = knownRank(RAPTOR_STRIKE)
+    strikeLands = 0 -- a landed strike's cooldown is the game's from here (the reset's read)
     if r > 0 and IsCurrentSpell(RAPTOR_STRIKE[r]) then
         applyBuff("raptor_strike")
+        forecastResources("mana") -- the reset forecast ran before this hook: pay the queued strike at its swing
+        strikeLanding(buff, mana, cooldown)
     end
     if now == query_time and biteUsable() then
         if biteAt > 0 and now - biteAt < 5 then
@@ -600,6 +659,17 @@ spec:RegisterHook("reset_precast", function()
             applyBuff("defensive_state")
         end
     end
+end)
+
+-- A queued strike's landing after each forecast that can move it: a press (the strike's own forecast runs in
+-- RunHandler before this hook) and a spend (a channel spends after its handler). Both hooks pass their arguments on.
+spec:RegisterHook("runHandler", function(...)
+    strikeLanding(buff, mana, cooldown)
+    return ...
+end)
+spec:RegisterHook("spend", function(...)
+    strikeLanding(buff, mana, cooldown)
+    return ...
 end)
 
 -- The time to the next main-hand swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): wowsims's Melee
@@ -953,17 +1023,19 @@ spec:RegisterAbilities({
         known = knows(SNIPER_SHOT),
     },
 
-    -- On the next main-hand swing (wowsims raptor_strike.go), paid there; its 6 s category cooldown.
+    -- On the next main-hand swing (wowsims raptor_strike.go), paid there (`spendAtSwing`: the mana entry's `strike`);
+    -- its 6 s category cooldown from that swing (`readyTime`), none when it falls off short (strikeLanding).
     raptor_strike = {
         id = 2973,
         onCrit = resourceful, -- Resourcefulness at 2/2
         copy = rest(RAPTOR_STRIKE),
         cast = 0,
-        cooldown = 6,
+        cooldown = RAPTOR_STRIKE_CD,
         gcd = "off",
 
         spend = cost(RAPTOR_STRIKE_COST, RAPTOR_STRIKE),
         spendType = "mana",
+        spendAtSwing = true,
 
         startsCombat = true,
         onNextSwing = true,
@@ -971,6 +1043,9 @@ spec:RegisterAbilities({
 
         usable = function()
             return not buff.raptor_strike.up, "a strike is already queued"
+        end,
+        readyTime = function()
+            return strikeLands > 0 and strikeLands + RAPTOR_STRIKE_CD - query_time or 0
         end,
 
         -- the weave's strike ends its window: in the belief at the real cast, in the forecast at the simulated one
