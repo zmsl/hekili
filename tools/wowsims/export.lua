@@ -80,15 +80,15 @@ M.SPEC_PIN = {
 
     shaman_enhancement = PIN,
 
-    warlock_affliction = PIN,
+    warlock_affliction = NEXT,
 
-    warlock_demonology = PIN,
+    warlock_demonology = NEXT,
 
-    warlock_destruction = PIN,
+    warlock_destruction = NEXT,
 
-    warlock_shadow_brand = PIN,
+    warlock_shadow_brand = NEXT,
 
-    warlock_sm_ruin = PIN,
+    warlock_sm_ruin = NEXT,
 
     warrior_arms = PIN,
 

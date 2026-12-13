@@ -8,6 +8,7 @@
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed
+- Warlock: the wowsims.com priorities follow the latest wowsims. Affliction has a new cooldown group (Amplify Curse, Blood Fury, trinket) and keeps Bane of Agony up from 6 seconds, Life Tap only below 6% mana. Shadow Brand no longer casts Immolate on one target, and its trinket is used with the other cooldowns.
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
 - Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.
 
@@ -18,6 +19,7 @@
 - Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 - Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+- Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
 
 ### Known issues
 
