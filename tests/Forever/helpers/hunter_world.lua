@@ -332,8 +332,6 @@ PACKS.SurvivalRanged = setmetatable({ distance = 11, ranged = { 140, 200, 3.3 } 
 -- 1.400 a tick casting with no share (mp5 part 14.00 a second; 15.00 at a4bb3482df), 3.150 outside (spirit part 31.50 -
 -- 14.00 = 17.50), 2.275 casting under a 50% share (14.00 + 0.5 x 17.50 = 22.75).
 local TURRET_FSR = { 17.5, 14.0 }
--- shortcut: the turret logs still at a4bb3482df (mp5 part 15.00); goes when the last turret flips to 09ff1b358c
-local TURRET_FSR_A4BB = { 17.5, 15.0 }
 local function turret(pack, spec, extra, fsr, uptime)
     local kit = {
         "auto_shot",
@@ -381,7 +379,7 @@ PACKS.SurvivalTurret = turret(
     "Survival Turret (wowsims.com)",
     "hunter_survival_turret",
     {},
-    { TURRET_FSR_A4BB[1], TURRET_FSR_A4BB[2], auras = { [RESOURCEFULNESS] = { share = 0.5 } } } -- Resourcefulness 2/2
+    { TURRET_FSR[1], TURRET_FSR[2], auras = { [RESOURCEFULNESS] = { share = 0.5 } } } -- Resourcefulness 2/2
 )
 PACKS.SurvivalMelee = {
     pack = "Survival Melee (wowsims.com)",

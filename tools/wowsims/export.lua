@@ -50,7 +50,7 @@ M.SPEC_PIN = {
 
     hunter_survival_melee = NEXT,
 
-    hunter_survival_turret = PIN,
+    hunter_survival_turret = NEXT,
 
     mage_arcane = PIN,
 

@@ -246,7 +246,16 @@ local PACKS = {
         "hunter_survival_turret",
         "SurvivalTurret",
         "Survival Turret (wowsims.com)",
-        1.0, -- 0.96 -> 1.00 (1.000 of 55; re-pin ab0f00e4fc, set to the measurement)
+        -- 0.96 -> 1.00 (1.000 of 55; re-pin ab0f00e4fc, set to the measurement)
+        -- 1.00 -> 0.94 (0.940 of 67; HUN-C, re-pin a4bb3482df -> 09ff1b358c: the rank lines; each miss traced with the
+        -- belief's mana at the decision): aimed_shot -> aimed_shot_rank1 2 (log 34.42, 42.16: the Demonic Rune at 20.34
+        -- gave 1261.6 of its 900-1500 roll, which the secret pool never shows, so the floor sits 361 under the truth and
+        -- the "mana behind" line's `mana.pct_lo` reads behind, -1.6% / -5.9%, where the truth is not, +8.0% / +3.7%;
+        -- rule 29 reads a pool's ceiling for an "at most" read only where M.CEILING names it, none today);
+        -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
+        -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
+        -- separate-dot class of Marksmanship Turret's)
+        0.94,
         -- live L40 6 -> 10.2, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 189 are
         -- 2646 of 5661 mana; the streak (t 110.0-120.0) runs the pool 33.4 -> 112.8 waiting on Hunter's Mark 60 to the
         -- fight's end.
