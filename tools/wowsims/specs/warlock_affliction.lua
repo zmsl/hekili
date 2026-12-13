@@ -6,19 +6,11 @@
 -- rotation) and presets.ts (AFF_WRACK_APL, the Builds list) at the pin. The build's own gear (#1048,
 -- owner L1397; was preraid.gear.json, central fix 27). Spec binding: 35 Affliction points to 11 Demonology and 5 Destruction:
 -- Affliction's default.
--- Re-pin e5a9cd2a2d -> e4ef929e54 (0.9; owner ruling L1154 (2): follow wowsims): the new Wrack APL (202831a0a0).
--- Bane of Doom only on 2+ targets (one target never casts it); the Cooldowns call always on one target; Amplify Curse
--- and Bane of Agony no longer wait on Doom; Eureka! and Blood Fury wait on the Amp Agony variables (Agony up with
--- Amplify Curse used within its duration + 1.5 s, or waiting would cost a use over the fight left); the Cooldowns
--- Wrack line is gone (Life Tap moves up). In game `fight_remains` reads 3600 (API-forced), so every "Waiting Costs"
--- term is false there and the racials fire on Amp Agony Up (or 2+ targets); the replay answers it from the log.
--- (At ab0f00e4fc the Major Mana Potion line is back, from the log's autocast of item 13444.) The e4ef929e54 APL drank
--- Major Spellblasting Potion 250937 (cooldowns #2, at 4.41 and 124.41) on the shared potion cooldown, and
--- 250937 has no key in our data (the pack omits its line); the
--- Weakness Analyzer's cooldown is 6 min (was 90 s: one use, was two). Wrack (6de4dee7b9 and on) no longer raises the
--- damage the other DoTs deal: while it channels, Corruption, Siphon Life and Bane of Agony tick on their half
--- points too (the loop world models it; the kit reads no tick). wowsims's expected tick now counts its crits
--- (2e9186a04a): no Affliction line reads it (log only).
+-- Rotation (09ff1b358c, the "Cooldowns (Aff)" rewrite below): Bane of Doom only on 2+ targets (one target never casts
+-- it). In game `fight_remains` reads 3600 (API-forced); the replay answers it from the log. The Major Mana Potion line
+-- is the log's autocast of item 13444. Wrack (6de4dee7b9 and on) no longer raises the damage the other DoTs deal: while
+-- it channels, Corruption, Siphon Life and Bane of Agony tick on their half points too (the loop world models it; the
+-- kit reads no tick). wowsims's expected tick counts its crits (2e9186a04a): no Affliction line reads it (log only).
 -- Disagreements (P7; floor 0.87 on fix 31, was 0.72), decisions on-GCD 0.877 (81) top [shadow_bolt -> corruption 2;
 -- shadow_bolt -> wrack 2; immolate -> corruption 1] (log times):
 --   shadow_bolt / immolate / siphon_life / wrack -> corruption (87.5-101 s): central (G6, deferred to central fix 32):
@@ -42,10 +34,9 @@
 -- 0.728 -> 0.877.
 -- Worked (P6): Corruption's `now` passes its rank's duration (the belief wrote nothing for a function duration);
 -- Shadow Bolt's `onCrit` Shadow Vulnerability (kit and world).
--- Deviations: the Boosts group's Major Spellblasting Potion (item 250937) has no key (no shared content): omitted
--- (rule 2); the Ez-Thro Dynamite II (18588, rule 13) is unmapped (no shared key), listed; Berserking (Troll) and
--- Eureka! are other races' racials, never known to the Orc. The Weakness Analyzer trinket (272438) is `use_items` (rule
--- 13).
+-- Deviations: the potion (`OtherActionOffensivePotion`, once all three DoTs are up) has no key (no shared content, ledger
+-- L2238): omitted (rule 2); Berserking (Troll) is another race's racial, never known to the Orc. The Weakness Analyzer
+-- trinket (272438) is `use_items` (rule 13), in the Cooldowns (Aff) group.
 -- Filler (owner 2026-11-12, a player's report: "after putting my dots, Hekili wants me to spam Life Tap, even with full
 -- mana"; owner: "Life tap is not a good filler"): wowsims's list ends `wrack` then an unconditional Life Tap, so a
 -- Warlock without Wrack (the talent) was shown Life Tap at full mana. An `extra` Shadow Bolt (known at 1) goes before
@@ -58,6 +49,15 @@
 -- (Affliction already was Orc; Succubus summoned, Major Spellblasting Potion 250937 added) (Blood Fury is the race's racial; the Human's logs are gone), so the request loses the Human
 -- gear and Elixir of Firepower, and the Orc's Life Tap / regen are the world's seeds (Spirit 170, 1.2 a 0.1 s tick inside
 -- the rule; warlock_world.lua).
+-- Re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): upstream rewrote the rotation (e94215c5, 2bbc8c24, 356b3c2e). A new
+-- first group "Cooldowns (Aff)": Amplify Curse while Bane of Agony is down and more than 12 s remain; Blood Fury, the
+-- Weakness Analyzer (272438, `use_items`) and the potion once all three DoTs are up. The old "Cooldowns" group is
+-- hidden (ignored: Frozen Heart, Eureka!, the Doom-gated lines, Life Tap at 1800 mana are gone). DoTs: Corruption,
+-- Bane of Agony (more than 6 s, was 12), Siphon Life; Life Tap under 6% mana with more than 15 s left (was under 30% and
+-- 60 s); one Shadow Bolt line on Shadow Trance. The Boosts group's potion is now `OtherActionOffensivePotion` (still
+-- unmapped, omitted: ledger L2238). Replay 0.897 (68) -> 0.969 (64), a fresh floor: the 2 misses are near ties, log
+-- 102.36 Siphon Life over our Bane of Agony (Bane faded 0.18 s after the GCD: the walk stops at a pick ready within
+-- EARLY_EXIT) and 144.60 Wrack over our Corruption refresh (remains 1.59 s against the line's 1.5 s).
 return {
     class = "WARLOCK",
     pack = "Affliction (wowsims.com)",
