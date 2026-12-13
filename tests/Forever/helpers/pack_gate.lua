@@ -1603,7 +1603,17 @@ M.FLICKER = {
     -- 0.9 re-pin e5a9cd2a2d -> e4ef929e54 (R6; the new Wrack APL, the world's Wrack half points, then the world on
     -- wowsims's 35/11/5 build: instant Corruption, the Imp sacrificed, pool 6277): every cell 0 / 0 / 0 on all three
     -- sets, agreement .995 / .996 / .994; nothing moves
-    ["Affliction"] = { flicker = 0, retracted = 0, heldReady = 0 }, -- 0 / 0 / 0, 0
+    -- re-pin a4bb3482df -> 09ff1b358c (wlk-110, L2234 controller ruling; seeds 1-20 default 2, shipped 1, bands 1):
+    -- heldReady 0 -> 2, cause: client usable-answer lag (G7/gap BT): seed 15 poll 581, seed 16 poll 526. Life Tap now
+    -- waits for 6% mana, so the fight regens across Corruption's cost; at the crossing poll the client's usable answer
+    -- is still short (the harness's usableDelay), the belief takes it as a fact and the icon waits one poll (the a4bb
+    -- pack on the same belief code: 0)
+    ["Affliction"] = {
+        flicker = 0,
+        retracted = 0,
+        heldReady = 2,
+        cause = { heldReady = "L2234" },
+    }, -- 0 / 0 / 0, 0
     -- heldReady 7 -> 0 (lane harness-frames, measured 0 over 20 fights, agreement 0.997): the harness models a full
     -- client frame per event time (L1793), so a channel-cutting Corruption press is stamped at the press
     -- heldReady 0 -> 7 (batch 3, the 20-fight case, measured 7): the harness feeds a poll's events in one frame, so a
