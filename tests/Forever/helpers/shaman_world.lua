@@ -51,6 +51,17 @@ local TOTEM = {
     windfury_totem = { 4, 300 },
 }
 
+-- The mana consumables the player drinks unprompted (sha-110 I1: both logs drink Major Mana Potions and Demonic Runes,
+-- Elemental's 4428 mana in 180 s; the pack's own lines sit under the Potions toggle, off by default, so the shipped
+-- display never shows them): the key, the item, its use spell and the restore mid +- spread (Consumables.lua's,
+-- wowsims's spelldata; a uniform roll), each with its own 120 s item cooldown (the shared partners, healing potions and
+-- Dark Rune, are never in the bags). A pack's `drinks` give the share of the pool under which its log's player drinks
+-- each (the wowsims APL's mana.pct lines), five of each in the bags.
+local DRINKS = {
+    { "major_mana_potion", 13444, 17531, 1800, 450 },
+    { "demonic_rune", 12662, 16666, 1200, 300 },
+}
+
 -- Each rank's mana cost (DB2, rank order; where wowsims/forever's spell data differs, its value), the world's truth the class file's costs are measured against; Shamanistic
 -- Focus (1223030, DB2 aura 108 misc 14) takes 45% off the shocks' and Lightning Shield's.
 local COST = {
@@ -265,7 +276,7 @@ M.MAP = {
     stormstrike = {
         effect = function(W, e, _, X)
             -- rank 2: every cast, rank 1: half of them (the talent's 50% roll), 15 s
-            if X.ssChance == nil or W.rng.chance(X.ssChance) then
+            if X.ssChance == 1 or (X.ssChance > 0 and W.rng.chance(X.ssChance)) then
                 aura(W, X, e, "improved_stormstrike")
             end
             if W.hit(e, e.target, AMOUNT.stormstrike, 1).act == "WOUND" then
@@ -363,6 +374,7 @@ local PACKS = {
         -- Totem, 10494, up while the totem stands); Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the
         -- spirit part while casting (3.021 a tick: 21.62 a second)
         mana = 6130,
+        drinks = { major_mana_potion = 0.75, demonic_rune = 0.7 }, -- the APL's mana.pct<75 / <70 (DRINKS)
         fsr = { 21.62, 14.4, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
@@ -409,6 +421,7 @@ local PACKS = {
         -- 28.23 without the totem's 5, 2.823 a tick before it stands) and 47.85 outside the five-second rule (Tag 2,
         -- 4.785 a tick), so the spirit part 47.85 - 33.23 = 14.62
         mana = 6145,
+        drinks = { major_mana_potion = 0.8, demonic_rune = 0.7 }, -- the APL's mana.pct<80 / <70 (DRINKS)
         fsr = { 14.62, 28.23, share = 0.5, auras = { [10494] = { mp5 = 5, energize = true } } }, -- Mindfulness 3/3: 50% (wowsims's curve)
         distance = 20, -- the build's distanceFromTarget: the shocks reach 20 yd
         uptime = { "flame_shock" },
@@ -443,7 +456,8 @@ local function classData(H, C)
     X.maelstromRank = T.maelstrom_weapon.rank
     X.overload = T.lightning_overload.rank
     X.windfury = windfuryIds()
-    X.ssChance = T.improved_stormstrike.rank == 1 and 0.5 or nil -- rank 1: a 50% roll (wowsims 09ff1b358c); rank 2 always
+    -- rank 1: a 50% roll (wowsims 09ff1b358c); rank 2 always (no roll); none: no aura
+    X.ssChance = ({ 0.5, 1 })[T.improved_stormstrike.rank] or 0
     return X
 end
 
@@ -480,8 +494,43 @@ local function content(name)
 
     -- The class's world hooks on us, from the class file's aura IDs: our landed swing stacks Maelstrom Weapon; a hit
     -- that lands on us spends a Lightning Shield charge.
-    local function hooks(_, us)
+    local function hooks(W, us)
         us.health, us.healthMax = 1e9, 1e9 -- never killed: see C.WORLD
+        if P.drinks then -- in combat, each drink once the pool is under its share (checked every 0.1 s, between casts)
+            local presses = {}
+            for i, d in ipairs(DRINKS) do
+                presses[i] = { -- off the GCD, free, its item spent at the use (W.press's reagent)
+                    spell = d[3],
+                    ids = { d[3] },
+                    cost = 0,
+                    pt = MANA,
+                    offGcd = true,
+                    reagent = { d[2], 1 },
+                    effect = function()
+                        us.cdUntil[d[1]] = W.t + 120
+                        W.emit({ kind = "itemCooldown", src = us, item = d[2], cd = 120 })
+                        W.gain(us, d[4] + (2 * W.rng.next() - 1) * d[5])
+                    end,
+                }
+            end
+            local function sip()
+                if W.combat then
+                    for i, d in ipairs(DRINKS) do
+                        local share = P.drinks[d[1]]
+                        if
+                            share
+                            and us.power < share * us.powerMax
+                            and W.t >= (us.cdUntil[d[1]] or 0)
+                            and W.items(us, d[2]) > 0
+                        then
+                            W.press(us, d[1], presses[i])
+                        end
+                    end
+                end
+                W.at(W.t + 0.1, sip)
+            end
+            W.at(W.t, sip)
+        end
         local A = class().auras
         local X = { aura = {} }
         for _, key in ipairs({ "maelstrom_weapon", "lightning_shield" }) do
@@ -535,6 +584,7 @@ local function content(name)
         mobHealth = 1e9,
         distance = P.distance,
         canParry = P.parry == true, -- only with Spirit Weapons (wowsims's talents_enhancement.go)
+        bags = P.drinks and { [DRINKS[1][2]] = 5, [DRINKS[2][2]] = 5 },
         script = hooks,
     }
 

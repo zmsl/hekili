@@ -1408,6 +1408,82 @@ describe("Forever Shaman through the engine", function()
     end)
 end)
 
+-- The Shield setting at run time (sha-110 I3, owner 2026-12-12): Elemental in combat with full mana, its four totems
+-- standing, a character who knows every rank of the kit (Water Shield 408510 and Lightning Shield 324 among them). The
+-- base queue is the one with Shield None and no shield up; the shield line sits after Mana Tide Totem (silent at full
+-- mana), so a missing shield leads the queue.
+describe("Forever Shaman Shield setting through the engine", function()
+    local PACK, SPEC = "Elemental (wowsims.com)", 100071
+
+    local function queue(shield, up)
+        local w = ld.load(nil, FILE, "SHAMAN")
+        local known = {}
+        for _, a in pairs(w.abilities) do
+            for _, id in ipairs(idsOf(a)) do
+                known[#known + 1] = id
+            end
+        end
+        local H = headless.new({
+            character = {
+                class = "SHAMAN",
+                classID = 7,
+                specID = 1489,
+                level = 60,
+                known = known,
+                talents = {},
+                power = { type = 0, token = "MANA", max = 6000, value = 6000 },
+                speed = { 2.9 },
+            },
+            pack = PACK,
+        })
+        assert.are.same({}, H.loadErrors)
+        local hk = H.Hekili
+        local sp = rawget(hk.DB.profile.specs, SPEC)
+        assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, "shield")), H.ns.PackID(PACK), shield))
+        hk:SettingsChanged()
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        if up then
+            H.ctl.auras.player.HELPFUL[1] =
+                { spellId = hk.Class.auras[up].id, expirationTime = H.ctl.now + 600, applications = 3 }
+            H.Fire("UNIT_AURA", "player")
+        end
+        local A = hk.Class.abilities
+        for slot, key in ipairs({ "searing_totem", "strength_of_earth_totem", "mana_spring_totem", "windfury_totem" }) do
+            H.ctl.totems[slot] = { name = "", start = H.ctl.now, duration = 120, icon = 0, spell = A[key].id }
+            H.Fire("PLAYER_TOTEM_UPDATE", slot)
+        end
+        H.Fire("PLAYER_TARGET_CHANGED")
+        assert.is_true(hk.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now
+        for _ = 1, 2 do
+            t = t + 0.2
+            assert(headless.cycle(H, t))
+        end
+        assert.are.same({}, H.errors)
+        local out, names = hk.Engine.Output.Primary, {}
+        for i = 1, out.count do
+            names[i] = out.recs[i].actionName
+        end
+        return names
+    end
+
+    it("keeps up the shield the setting names, and nothing more", function()
+        local base = queue("none")
+        assert.is_true(#base > 0)
+        for _, k in ipairs(base) do
+            assert.is_falsy(k == "water_shield" or k == "lightning_shield", table.concat(base, " "))
+        end
+        local water = queue("water")
+        assert.are.equal("water_shield", water[1], table.concat(water, " "))
+        assert.are.equal(base[1], water[2], table.concat(water, " "))
+        assert.are.same(base, queue("water", "water_shield"))
+        local lightning = queue("lightning")
+        assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
+        assert.are.same(base, queue("lightning", "lightning_shield"))
+    end)
+end)
+
 describe("Forever Shaman manual-press kit", function()
     local w
 

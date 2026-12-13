@@ -417,12 +417,6 @@
 --    sequence's line as it skipped its steps. A member rule 19 copies to another position (a move arm) stays there
 --    as a reader line, `<member>,if=window.<w>.next.<member>&...`: the members are carried as such lines through
 --    rule 19 and joined into their sequence's line at output.
--- 31. A recipe's `chosen` ({ setting, what, default, order = { value, ... }, candidates = { [value] = action key }, replace =
---    action, after = action }): a player's pick (a Shield, owner 2026-12-12) of which one cast the pack uses. The
---    pre-pull line of `replace` becomes one line per candidate, `<key>,if=settings.<setting>='<value>'&!buff.<key>.up`,
---    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line. The header
---    lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
---    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- 28. The kicks (INT-1, owner 2026-12-01; L1808 "Real kicks only"): each kick of the ability set (its `kicks`: an
 --    ability whose own `toggle` is "interrupts", tests/Forever/helpers/engine.lua abilitySet) is the line
 --    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
@@ -439,6 +433,12 @@
 --    declaration (tools/wowsims/settings/<class>.lua) has an entry `threshold = { action, read, op }` for that line's
 --    action, read and op; its header row is `# Setting <key> (line threshold), default N.`, one number a setting in a
 --    priority (a second raises). A read inside a variable a line references counts as that line's.
+-- 31. A recipe's `chosen` ({ setting, what, default, order = { value, ... }, candidates = { [value] = action key }, replace =
+--    action, after = action }): a player's pick (a Shield, owner 2026-12-12) of which one cast the pack uses. The
+--    pre-pull line of `replace` becomes one line per candidate, `<key>,if=settings.<setting>='<value>'&!buff.<key>.up`,
+--    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line. The header
+--    lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
+--    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -4106,7 +4106,7 @@ function M.translate(rotation, c)
         end
         local function find(list, key)
             for i, body in ipairs(list) do
-                if body:match("^" .. key .. "[,$]") or body == key then
+                if body:match("^" .. key .. ",") or body == key then
                     return i
                 end
             end

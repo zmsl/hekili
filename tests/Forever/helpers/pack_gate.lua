@@ -1388,7 +1388,8 @@ M.FLICKER = {
     -- Focus alone 186, whole table 200 (those A/B runs before the Improved Stormstrike roll was wired; wired: 202). The 200 held polls of one seed set all sit 0-7 mana over the pressed spell's cost
     -- with a wait of 0.06-0.14 s (under one regen tick): the same cost crossing as before, at more crossings because the
     -- character now lives nearer its shocks' price; no readyShort, no lo-over-truth. The weapon (3.6 s), 6130 mana and
-    -- Improved Stormstrike's 50% rolls move it by 2 (200 -> 202), the weapon (3.6 s) by -3 and 6130 mana by -60. The shipped and bands arms are not measured here.
+    -- Improved Stormstrike's 50% rolls, wired, move it by 2 (200 -> 202); on the always-aura world (before the wiring) the A/B
+    -- of one constant back at a time read old weapon 197 (the 3.6 s weapon +3) and old mana and regen 260 (6130 mana -60).
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,

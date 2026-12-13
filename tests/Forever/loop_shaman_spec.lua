@@ -33,7 +33,7 @@ describe("the Shaman loop worlds", function()
         "Enhancement: a landed main-hand swing rolls Maelstrom Weapon by rank and our Windfury Totem's strike",
         function()
             local us = { weapons = { { 180, 260, 3.6 } }, auras = {} }
-            local W = { t = 10, rolls = {}, hits = 0, slot = nil }
+            local W = { t = 10, rolls = {}, hits = 0, slot = nil, at = function() end } -- `at`: the drinks' check, unrun
             W.rng = {
                 chance = function(p)
                     W.rolls[#W.rolls + 1] = p
@@ -135,6 +135,46 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 1238931 }, applied)
     end)
 
+    -- sha-110 M6: rank 1's other half, the cooldown reset on a dodge or parry taken (wowsims talents_enhancement.go,
+    -- chance EffectN(2) = 50%); a wound never rolls. Rank 0 (no talent): no aura, no roll (shaman_world classData).
+    it("Enhancement: Improved Stormstrike rank 1 resets Stormstrike on half the dodges and parries taken", function()
+        local C = sw.Enhancement
+        local us = { auras = {} }
+        local rolled, resets = {}, {}
+        local W = {
+            at = function() end, -- the drinks' check, unrun
+            rng = {
+                chance = function(p)
+                    rolled[#rolled + 1] = p
+                    return #rolled == 2 -- the parry's roll lands
+                end,
+            },
+            resetCooldown = function(_, key)
+                resets[#resets + 1] = key
+            end,
+        }
+        C.WORLD.script(W, us)
+        us.took(W, nil, "DODGE")
+        us.took(W, nil, "PARRY")
+        us.took(W, nil, "WOUND")
+        assert.are.same({ { 0.5, 0.5 }, { "stormstrike" } }, { rolled, resets })
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        H.Hekili.State.talent.improved_stormstrike.rank = 0
+        local applied = {}
+        local eff = C.resolve("stormstrike", H).effect
+        eff({
+            t = 0,
+            hit = function()
+                return { act = "MISS" }
+            end,
+            rng = { chance = error },
+            applyAura = function(_, id)
+                applied[#applied + 1] = id
+            end,
+        }, { cdUntil = {}, target = {}, auras = {} })
+        assert.are.same({}, applied)
+    end)
+
     -- A shock's press sends both shocks' ranks (the shared category) but is priced by its own rank: at level 30 the
     -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2; 88 under the build's Shamanistic Focus -45%), not the top
     -- rank's 410.
@@ -155,6 +195,33 @@ describe("the Shaman loop worlds", function()
         local H = headless.new({ character = C.character(), pack = C.PACK })
         assert.are.equal(99, C.resolve("lightning_bolt", H).cost)
         assert.are.equal(222.75, C.resolve("chain_lightning", H).cost)
+    end)
+
+    -- sha-110 I1: the 09ff1b358c log refills from two Major Mana Potions (16.67 s, 137.15 s) and a Demonic Rune (84.32 s),
+    -- 4428 mana in 180 s, and never drops under ~4200; a world without them runs dry by ~145 s (5603 -> 76), where only
+    -- Lightning Bolt (99 under Call of Thunder) is ever affordable, so Flame Shock starves. The world's player drinks them
+    -- as the log's does (under 80% / 70% mana, each off its own 120 s cooldown), unprompted: the pack's lines are under the
+    -- Potions toggle, off by default. Each drink is its use spell's success, the client's item count and cooldown.
+    it("Elemental: the world's player drinks the log's mana potions and runes, and the pool stays up", function()
+        local loop = require("Game.harness.loop")
+        local L = loop.new(sw.Elemental)
+        local low = math.huge
+        local run = loop.run(L, 1, {
+            on = function(r)
+                low = math.min(low, r.us.power)
+            end,
+        }, { { H = L.oracle, plain = true } })
+        local drunk = {}
+        for _, ev in ipairs(run.W.truth) do
+            if ev.kind == "cast" and (ev.spell == 17531 or ev.spell == 16666) then
+                drunk[#drunk + 1] = ev.spell
+            elseif ev.kind == "item" then
+                drunk[#drunk + 1] = ev.item .. "=" .. ev.count
+            end
+        end
+        assert.are.same({ 17531, "13444=4", 16666, "12662=4", 17531, "13444=3" }, drunk)
+        assert.is_true(low > 3000, "the pool ran down to " .. low)
+        assert.is_nil(run.pressedBy.major_mana_potion) -- the pack's line is under the Potions toggle (off)
     end)
 
     -- A press is priced by the world's us the loop passes (L1233): its auras even once its stop has run (the fight's
