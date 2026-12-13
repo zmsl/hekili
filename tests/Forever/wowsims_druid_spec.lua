@@ -169,7 +169,13 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- queued the Lacerate 0.25-0.33 s earlier, with Roar still up: same-instant order); 65.92 lacerate ->
             -- demoralizing_roar and 85.92 lacerate -> primal_bite (the belief's rage 0..10 against the truth 17.8 / 15.8:
             -- the log's rage from hits taken, OtherID 9, which the belief cannot see: CN7, L1319)
-            0.96
+            -- 0.96 -> 0.99 (0.990, 101/102; base 0.973 (113) on the same VM) re-pin a4bb3482df -> 09ff1b358c (DRU-B):
+            -- upstream's pre-pull Maul line (scope, never scored: our engine refuses a queued strike beyond melee and the
+            -- sim pulls from 25 yd) and the new log's fight; the base's three Roar-fade rows are gone. The one miss:
+            -- 83.42 lacerate -> primal_bite (wowsims's Lacerate is paid by a white swing landing in the same instant,
+            -- 1.47 -> 23.97 rage; at our last poll, 83.30, the truth is 1.47, so Primal Bite's 0.87 s cooldown comes
+            -- first: same-instant order)
+            0.99
         )
     end)
     -- wowsims's sim starts in Dire Bear Form, so its list never shifts; the recipe's `bear_form` line does (a
@@ -186,6 +192,30 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
         assert.are.same({}, H.errors)
         local out = H.Hekili.Engine.Output.Primary
         assert.are.equal("bear_form", out.recs[1] and out.recs[1].actionName)
+    end)
+    -- re-pin 09ff1b358c: upstream's pre-pull Maul (adaptive.apl.siml:26) puts Maul ahead of Faerie Fire before the
+    -- pull (at a4bb the default list's Maul came after it); never beyond melee (a queued strike's reach is the target's
+    -- range bracket, L476)
+    it("Guardian (wowsims.com) queues Maul before Faerie Fire before the pull, in melee range", function()
+        local function queue(yd)
+            local c = W.Guardian.character()
+            c.power.value = 30
+            local H = headless.new({ character = c, pack = "Guardian (wowsims.com)" })
+            assert.are.same({}, H.loadErrors)
+            H.ctl.level.target, H.ctl.distance.target = 60, yd
+            H.Fire("PLAYER_TARGET_CHANGED")
+            assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+            assert.is_true(headless.cycle(H, H.ctl.now + 0.2))
+            assert.are.same({}, H.errors)
+            local at = {}
+            for i, r in ipairs(H.Hekili.Engine.Output.Primary.recs) do
+                at[r.actionName or i] = at[r.actionName or i] or i
+            end
+            return at
+        end
+        local near, far = queue(3), queue(25)
+        assert.is_true((near.maul or math.huge) < (near.faerie_fire or 0), "maul before faerie_fire")
+        assert.is_nil(far.maul)
     end)
     -- wowsims's Demoralizing Roar line (re-pin: "Attack-power reduction is covered") is behind the
     -- maintenance setting `maintain_demoralizing_roar` (rule 15; user, 2026-10-21; off in game, on in the harness): off,

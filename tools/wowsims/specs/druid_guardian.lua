@@ -42,6 +42,11 @@
 -- bleed-immune Swipe rage on a bleed-immune target (`bleed_immune`). Replay 0.965 (109/113), floor 0.96 (two
 -- same-instant Roar fades, two hits-taken rage reads: CN7); live L60 re-floored 6.0 -> 6.9 (owner (A): Maul spends
 -- each swing's rage off the GCD in a world with no hits-taken rage; with a 20 rage floor back, 4.3).
+-- Re-pin a4bb3482df -> 09ff1b358c (DRU-B, L2234): talents unchanged; the gear file moved six slots (back 18413, waist
+-- 226802, legs 226797, the two rings swapped, trinket 272437 Adaptive Combat Assistant, one of the reactive trinkets
+-- below); the main hand (18531) is unchanged. The APL gains a pre-pull Maul (adaptive.apl.siml:26, `-0.15s cast maul`):
+-- the pack's precombat `maul` line puts Maul ahead of Faerie Fire before the pull, in melee range once the rage is there
+-- (the sim queues it at 25 yd; our engine refuses a queued strike beyond melee). Replay 0.990 (101/102), floor 0.96 -> 0.99.
 return {
     class = "DRUID",
     pack = "Guardian (wowsims.com)",

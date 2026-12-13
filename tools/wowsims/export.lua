@@ -40,7 +40,7 @@ M.SPEC_PIN = {
 
     druid_feral = NEXT,
 
-    druid_guardian = PIN,
+    druid_guardian = NEXT,
 
     hunter_beast_mastery_turret = PIN,
 
