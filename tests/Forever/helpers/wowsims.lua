@@ -798,6 +798,8 @@ M.READY = {
     -- { 0.43, 1 } -> { 0.00, 0 } L2142 (HAR-1b; FLOOR-1b): the replay client's Wrack channel ended at wowsims's
     -- 2nd-tick clip (155.43), so channel_remains read 0.43 at the GCD end and the interrupt_if opened early; with the
     -- full 6 s channel 155.43 is in grain (-0.03); 66 decisions, 59 timed, real 0; fixture re-recorded
+    -- fixture re-recorded re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): upstream's Affliction rewrite (the Cooldowns (Aff)
+    -- group, Life Tap under 6% mana); 76 -> 72 on-GCD decisions, real 0 as before; floor unchanged
     warlock_affliction = { 0.00, 0 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and
@@ -825,12 +827,16 @@ M.READY = {
     -- { 0.20, 1 } -> { 0.23, 1 } re-pin a4bb3482df (rp-wlk, R6): the one real row is now 143.63 shadow_bolt early 0.23
     -- (was late 0.20): the log queues item 250937, the Major Spellblasting Potion the pack omits (L2120), at 143.26 for
     -- 143.63, so wowsims's Shadow Bolt waits for it and ours does not
+    -- fixture re-recorded re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): the Immolate line is hidden upstream, the
+    -- trinket 272438 now rides in the cooldowns group; 103 -> 98 on-GCD decisions; floor unchanged (it holds)
     warlock_shadow_brand = { 0.23, 1 },
     -- 0.900, 18: Shadow Bolt's, likewise; 14 -> 18 on fix 31 (never 37 -> 28). -> { 0.20, 8 } re-pin e2842f0a78 (Task
     -- 16, R6, L82 M5; R49's stand-in DoT lines): 93 decisions, 8 real all early (shadow_bolt 4 max 0.30, life_tap 2,
     -- immolate 1), never 20
     -- { 0.20, 8 } -> { 0.00, 0 } (re-pin e4ef929e54, R6): 93 decisions, real 0; the 8 early rows were the replay GCD
     -- edge (a GCD end a log step past the next rise), fixed by harness-gcd-edge-09 5654d9dad; fixture re-recorded
+    -- fixture re-recorded re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): the potion line's text only (the offensive
+    -- potion is a shared action now, omitted as before); 103 -> 102 on-GCD decisions; floor unchanged
     warlock_sm_ruin = { 0.00, 0 },
     -- 0.880, 5 (was 0.80, 6): the world's parry haste (decision 63); the tie hand-back moves 177.88 sunder late -> never
     -- 0.680, 6 (fix 40): a short answer read before our own gain shows is no rung, so 177.88 sunder never -> early 0.68

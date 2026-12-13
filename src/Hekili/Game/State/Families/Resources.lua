@@ -112,7 +112,7 @@ local R = {
     regE = {},
     regL = {},
     regH = {},
-    regQ = {}, -- a part's stamp share: the EMA of its samples' read-high by I.BAND_STAMP (ema); spQ the spirit part's
+    regQ = {}, -- a part's read-high: the EMA of how far its samples may read over the truth (ema); spQ the spirit part's
     decl = {},
     dev = {},
     fsr = {},
@@ -137,6 +137,7 @@ local R = {
     pinDelta = {},
     pinValid = {},
     pinOwn = {},
+    pinOver = {}, -- how far the truth may sit over the last pin's value (an exact flip's late yes; else 0)
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -776,6 +777,7 @@ for _, f in ipairs({
     { "gain", 0 },
     { "spends", 0 },
     { "pinOwn", false },
+    { "pinOver", 0 },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -1335,12 +1337,15 @@ end
 -- part's EMA (TDF calibrate). False when m is noise (a missed spend, a cap) or the part has no declared rate. A part
 -- declared 0 with a `bound` (an `fsr` slot's mp5 part: the slot's declared total) learns any m in [0, bound x
 -- REGEN_RATIO] instead of the ratio test. `high`: how far m may read over the truth (a band pair's stamps, crossing;
--- 0: none); Q, its EMA beside E's, makes E - Q the EMA of the samples' lower ends, and L = E - max(spread, Q) is at
--- most that. On a plain slot and an `fsr` mp5 part that is at or under the true rate (owner: the floor's rate never
+-- a flip pair's late first yes, pin; 0: none); Q, its EMA beside E's, makes E - Q the EMA of the samples' lower ends,
+-- and L = E - max(spread, Q) is at most that. `capped` (a flip pair's): the sample's lower end is m - high only where
+-- that is over E - Q; a sample under it is its own (L2234: most flips come on time, so the worst-case high on every
+-- pair took up to 17% off the floor rate and the icon waited at costs), so E - Q still averages ends at or under the
+-- truth. On a plain slot and an `fsr` mp5 part that is at or under the true rate (owner: the floor's rate never
 -- above the true regen) while each stamp is at most band.stamp late and never early, the seed is at or under the truth
 -- and the true rate holds over the EMA's memory; an `fsr` spirit part's sample prices the mp5 part at regE, so its low
 -- also needs regE at or over the mp5 truth (L1975).
-local function ema(r, m, ref, E, L, H, D, bound, Q, high)
+local function ema(r, m, ref, E, L, H, D, bound, Q, high, capped)
     local scale = ref
     if ref == 0 then
         scale = bound or 0
@@ -1354,6 +1359,10 @@ local function ema(r, m, ref, E, L, H, D, bound, Q, high)
         end
     end
     -- the spread floor is REGEN_SPREAD_MIN times the reference m is measured against (calibrate's ratio: x 1)
+    if capped then
+        local over = m - (E[r] - Q[r])
+        high = over < 0 and 0 or (over < high and over or high)
+    end
     local est, dev, spread = Stats.Ema(E[r], D[r], m, I.ALPHA, abs(scale) * I.REGEN_SPREAD_MIN)
     local q = Q[r] + I.ALPHA * (high - Q[r])
     D[r], Q[r] = dev, q
@@ -1406,9 +1415,10 @@ end
 -- to one tick of it, and a multiplied spirit rate's first tick dwarfs the parts it would measure (a plain slot's
 -- whole-rate `mult` keeps its tick error small next to the interval's gain, and still measures). `a`, `b`: the
 -- interval's weights (pinA, pinB between two pins; spans between two band crossings), `from`: its start, `event`: what
--- measured it, `low`: the lowest m the interval allows (a band pair's, crossing; nil: m).
+-- measured it (Obs.Usable: a flip pair, its high capped in ema), `low`: the lowest m the interval allows (a band
+-- pair's, crossing; a flip pair's, pin; nil: m).
 local function calibrate(r, m, t, a, b, from, event, low)
-    local high = low and m - low or 0
+    local high, flip = low and m - low or 0, event == Obs.Usable
     if R.shaped[r] then
         local ok
         -- spans reads the latest window: an entry edge after the interval (a band pair folded after its stamp) hides
@@ -1418,16 +1428,16 @@ local function calibrate(r, m, t, a, b, from, event, low)
             return -- the game's ticks put the new rate on a grid the belief does not see: off by up to a tick of it
         elseif b <= 0 and a > 0 then
             local bound = R.fsr[r] and R.decl[r] + R.spDecl[r] or nil
-            ok = ema(r, m / a, R.decl[r], R.regE, R.regL, R.regH, R.dev, bound, R.regQ, high / a) -- a > 0 checked
+            ok = ema(r, m / a, R.decl[r], R.regE, R.regL, R.regH, R.dev, bound, R.regQ, high / a, flip) -- a > 0 checked
         elseif b >= I.PIN_GAP then
-            ok = ema(r, (m - R.regE[r] * a) / b, R.spDecl[r], R.spE, R.spL, R.spH, R.spDev, nil, R.spQ, high / b) -- b >= 1
+            ok = ema(r, (m - R.regE[r] * a) / b, R.spDecl[r], R.spE, R.spL, R.spH, R.spDev, nil, R.spQ, high / b, flip) -- b >= 1
         end
         if ok then
             I.Sample(R.regen[r], "modelled", R.regE[r] + R.spE[r], t, event)
         end
         return
     end
-    if ema(r, m, R.decl[r], R.regE, R.regL, R.regH, R.dev, nil, R.regQ, high) then
+    if ema(r, m, R.decl[r], R.regE, R.regL, R.regH, R.dev, nil, R.regQ, high, flip) then
         I.Sample(R.regen[r], "modelled", R.regE[r], t, event)
     end
 end
@@ -1495,7 +1505,9 @@ local function pin(r, v, width, t, origin, event, mid, top)
         -- learning and keeps its last value (one pack's loop skips 25%); bound the skipped share if a pack declares one
         local gain = vm - R.pinV[r] - R.pinDelta[r]
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable)
+        -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
+        local low = gain - R.pinOver[r]
+        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
     end
     local was = R.lo0[r] + R.over[r]
     local est = v + width / 2
@@ -1507,6 +1519,16 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    -- (L2234) an exact flip's yes lags the value's crossing by up to usable.shows, and the value moves in regen steps
+    -- (band.stamp; both rows unmeasured in game): the truth may sit the most regen over that (by the window's spans, as
+    -- the flip's width) above its cost
+    local over = 0
+    if origin == "pinned" and exact then
+        local late = I.GAIN_SHOWS + I.BAND_STAMP
+        local a, b, k = spans(r, t - late, late)
+        over = R.regH[r] * a + R.spH[r] * b + k
+    end
+    R.pinOver[r] = over
     for h = 1, 2 do -- (L2168) a yes's lift folded before this pin is placed anew: none to take back
         if backR[h] == r then
             backR[h] = 0
