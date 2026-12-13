@@ -1390,12 +1390,17 @@ M.FLICKER = {
     -- character now lives nearer its shocks' price; no readyShort, no lo-over-truth. The weapon (3.6 s), 6130 mana and
     -- Improved Stormstrike's 50% rolls, wired, move it by 2 (200 -> 202); on the always-aura world (before the wiring) the A/B
     -- of one constant back at a time read old weapon 197 (the 3.6 s weapon +3) and old mana and regen 260 (6130 mana -60).
+    -- then the world's player drinks the log's potions and runes (sha-110 SHA-B, L2234; the log: 13444 at 4.50 / 124.50 s,
+    -- 12662 at 31.57 / 152.00, under the APL's mana.pct 75 / 70; local LuaJIT default, seeds 1-20 / 21-40 / 41-60:
+    -- heldReady 115 / 124 / 99, flicker 0 / 0 / 0, retracted 0 / 0 / 0, readyShort 0 / 0 / 0, agreement .978 x3;
+    -- shipped and bands seeds 1-20 95, under it): heldReady 204 -> 115, the seeds 1-20 reading. The same cost-crossing
+    -- class at fewer crossings: the pool spends less time near the shocks' price
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 204,
+        heldReady = 115,
         readyShort = 0,
-        cause = { heldReady = "world-1@381c0ebdc + L2234" },
+        cause = { heldReady = "sha-110@f559239e1" },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
@@ -1597,12 +1602,17 @@ M.FLICKER = {
     -- the Elemental flip 5bc79fb51 299, the world's a4bb build 8cef245ee 303; flicker 0, retracted 0, readyShort 0,
     -- loOver 0, agreement .995 -> .996): heldReady 288 -> 303, the same cost-crossing class as above (lo under the truth
     -- at the threshold); the commits' share by A/B, the per-tick cause not traced
+    -- re-pin 09ff1b358c (lane sha-110, L2234): Call of Thunder halves Lightning Bolt (99) under Flame Shock (202.95) in a
+    -- world that ran dry (fights 2-20 started at 900-1050 mana; the log never drops under ~4200, refilled by two Major Mana
+    -- Potions and a Demonic Rune): heldReady 564, flame_shock 0.32 (A/B without Call of Thunder 306 / 0.89). The world's
+    -- player now drinks them (sha-110 SHA-B; local LuaJIT default, seeds 1-20 / 21-40 / 41-60: heldReady 0 / 0 / 0,
+    -- flicker 0, retracted 0, readyShort 0, agreement 1.000 x3, flame_shock 0.93 / 0.90 / 0.92; shipped and bands seeds 1-20
+    -- 0): heldReady 303 -> 0, no cost crossing left (the pool stays over 3000)
     ["Elemental"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 303,
+        heldReady = 0,
         readyShort = 0,
-        cause = { heldReady = "rp-sha@5bc79fb51 + rp-sha@8cef245ee" },
     },
     -- 0.4 -> 0 (Task 10, a paid channel holds the five-second rule's casting rate to its end; seeds 1-20 / 21-40 / 41-60:
     -- 0 / 0 / 0, was 0 / 0.32 / 0.02): Wrack's 6 s paid channel no longer resumes the spirit part 5 s in, so the mana
