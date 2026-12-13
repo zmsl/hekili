@@ -201,7 +201,25 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- (54.43 dodge, 57.58 and 61.14 miss: the harness's own avoid rates) stretched the wait. L40 and L60 6.4 (t 26.6-32.8): Retribution's shape (the swap waits for
     -- the next Judgement, in phase with Consecration). wowsims's seed 101 log idles 5.5 s at most (from 78.52); the same
     -- request at seeds 1-20 idles 6.5-6.6 s at its longest in all 20
-    local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
+    -- 0.95 -> 0.90 re-pin 09ff1b358c (PAL, L2234): 0.939 (66) before the Sanctified Judgement fix below, 0.909 (66) after it, top [consecration -> holy_strike 2, -> hammer_of_wrath 1, -> seal_of_fury 1],
+    -- no pack change (the APL, recipe and request are the a4bb ones; the Data header line is the only text moved): the
+    -- oracle's moved log lands four casts where an engine rule or a modelled reaction decides, traced in the log
+    -- (log times): 137.9 Judgement and Consecration at one stamp, the list's Judge realism protection
+    -- (`time_to_ready <= full_cooldown - input_delay`, input_delay 0.1 s) bars Holy Strike for the delay, and our pack's
+    -- input_delay is 0 by design (tools/wowsims/apl.lua inputDelay): a scratch export with 0.1 drops this row; 105.9 the
+    -- same stamp with Holy Strike 0.11 s from ready, so the engine's own rule (Core.lua EARLY_EXIT 0.2 s: a pick ready
+    -- within it ends the list) shows Holy Strike while the oracle casts Consecration; 154.3 Seal of Fury with Echo of
+    -- Righteousness's third stack refreshed 0.07 s before (154.23), the oracle's include_reaction_time hides it (gap 5);
+    -- 162.3 Hammer of Wrath 1.0 s from ready inside the running global cooldown (Core.lua: ready within the active GCD ends
+    -- the list), the oracle presses Consecration and Hammer at 163.8. Each is the engine's own rule or the oracle's modelled
+    -- reaction, not a helper, kit or translator defect (game accuracy over wowsims). Tick agreement 0.888 -> 0.773 is
+    -- the same rows' ticks (judgement/seal_of_righteousness -> holy_strike and consecration), not scored.
+    -- 0.939 -> 0.909: the kit's Sanctified Judgement refund now pays the seal's current cost (09ff1b358c: 108 = 180 x 0.6, as
+    -- the log; it paid 132 = 200 x 1.1 x 0.6, 24 over the truth), so the belief's mana lower bound no longer carries the 24: at
+    -- 113.9 and 146.3 (truth 655 and 978 after the refund) Consecration's `mana.pct_lo>=10` reads lo under 423 (the line's
+    -- own at-cost lo-truth reaches -239) and Holy Strike shows first; the oracle reads its exact mana. The old number was the
+    -- over-credit's luck, not a pass
+    local SOF_FLOOR, SOF_LIVE = 0.90, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60)
         local r, line =

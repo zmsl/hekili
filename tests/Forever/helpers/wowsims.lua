@@ -611,7 +611,11 @@ M.READY = {
     -- base's seed band sat 0.7 under truth
     -- { 0.27, 1 } -> { 0.08, 1 } re-pin a4bb3482df (RP-PAL: the Seal of Command build, its new log): one row,
     -- holy_shock 116.40 late 0.08 (slack)
-    paladin_holy_shock = { 0.08, 1 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
+    -- { 0.08, 1 } -> { 0.14, 3 } re-pin 09ff1b358c (PAL, L2234): the oracle's new log (every cast re-timed by the pin's sim
+    -- changes), fixture re-recorded: three on-GCD rows late, all with the oracle's own timing ahead of ours by one or two
+    -- grains: holy_shock 102.80 late 0.11 (slack class), holy_strike 107.00 late 0.14 (cooldown class: predicted exact, shown a
+    -- grain late), consecration late 0.20 (cost class)
+    paladin_holy_shock = { 0.14, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike
     -- late 0.43 s, cost class: lo under the truth at the cost (-208 mana, the unmodelled Shieldsworn return, gaps.md CU)
