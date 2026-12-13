@@ -126,6 +126,52 @@ describe("resource modifiers", function()
         assert.are.equal(15, I.CostOf(spender_b))
     end)
 
+    -- DRU-C (L2234): two covered successes staged before one fold are both priced on that fold's belief, where the one
+    -- charge is still up; the first takes it, so the second is priced at its own fold, from the reads before it: in
+    -- full when the charge went down (a pack loop's event: a free GCD cast, then a queued strike's swing 7 ms later
+    -- paying in full), free when a read raised the aura again first (the first cast's own proc).
+    describe("one charge, two successes staged before a fold", function()
+        local B, C = 15, 10 -- spender_b (a queued strike, paid at its swing) and spender_c's declared costs
+        local function stagePair(first, second, reproc)
+            ns.raceMods.costMods =
+                { { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } } }
+            ns.BuildTracked()
+            VS.Drain(1.5)
+            local j = I.auras.bySpell[MOD_AURA]
+            I.AuraModel(1, j, 5, 20, 1, 5, VS.Obs.CastSuccess, false)
+            I.Sources.Direct(VS.Obs.Read, 5, 1, 50, I.ReadOf.Resource)
+            VS.Drain(5.01)
+            ctl.now = 6
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", first)
+            I.Sources.Direct(VS.Obs.Read, 6, j, 0, I.ReadOf.Aura) -- the client: the charge went down
+            if reproc then
+                I.Sources.Direct(VS.Obs.Read, 6, j, -1, I.ReadOf.Aura + I.AURA_STACK) -- and up again: a new proc
+            end
+            ctl.Tick(6.005) -- the next client frame, no drain between
+            ctl.now = 6.007
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", second)
+            ctl.Tick(6.01)
+            VS.Drain(6.02)
+            return VS.Power(fs.RAGE, 6.02)
+        end
+        for _, case in ipairs({
+            { "a free cast, then a queued strike's swing", fs.SPENDER_C, fs.SPENDER_B, 50 - B },
+            { "a queued strike's swing, then a free cast", fs.SPENDER_B, fs.SPENDER_C, 50 - C },
+        }) do
+            it("prices the second in full: " .. case[1], function()
+                local p = stagePair(case[2], case[3])
+                assert.is_true(p.lo <= case[4] and case[4] <= p.hi, ("%s..%s"):format(p.lo, p.hi))
+                assert.are.equal(case[4], p.est)
+                assert.is_nil(VS.Aura("player", MOD_AURA, 6.02))
+            end)
+        end
+        it("prices the second free when a read raised the aura again before it, and it takes that charge", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, true)
+            assert.are.same({ 50, 50, 50 }, { p.lo, p.est, p.hi })
+            assert.is_nil(VS.Aura("player", MOD_AURA, 6.02))
+        end)
+    end)
+
     -- lane 6 (L1827 row 3): a point resource is the pack's declaration (meta `points`), never its key name: focus is in
     -- none of the core's old name tables
     it("never raises the maximum of a resource whose meta declares it points", function()

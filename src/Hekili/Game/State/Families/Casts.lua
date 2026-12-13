@@ -608,10 +608,16 @@ function I.GcdModel(expires, t, event)
     I.Sample(gcd, "modelled", expires, t, event)
 end
 
+I.PRICE_AT_FOLD = -1 -- a staged success's price: contested at staging, priced at its fold (I.ClaimCostCharges)
+
 --- What our cast success `o` of ability a paid: the cost priced when it was heard (Sources/Casts.lua: `o.b`, with
---- `o.c` the cast ID's place, 1 or more), else I.CostOf(a) now. Allocates nothing.
+--- `o.c` the cast ID's place, 1 or more), else I.CostOf(a) now. One contested when heard (I.PRICE_AT_FOLD) is priced
+--- now, at its fold, once: the record keeps it for every family reading it. Allocates nothing.
 function I.CastCost(o, a)
     if o.c >= 1 then
+        if o.b == I.PRICE_AT_FOLD then
+            o.b = I.CostAtCast(a, A.ids[a][o.c] or A.id[a])
+        end
         return o.b
     end
     return I.CostOf(a)

@@ -20,7 +20,16 @@
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
 
-local M = { costMods = {}, modAura = {}, modSpell = {}, modScope = {}, modUnless = {}, modHeld = {}, modTalent = {} }
+local M = {
+    costMods = {},
+    modAura = {},
+    modSpell = {},
+    modScope = {},
+    modUnless = {},
+    modHeld = {},
+    modTalent = {},
+    claims = {}, -- by slot and modifier: the charges successes staged since the last fold took (I.ClaimCostCharges)
+}
 I.mods = M
 
 I.OnBuild(function(def)
@@ -39,9 +48,11 @@ I.OnBuild(function(def)
         if mods then
             local ja, js, sc = M.modAura[r] or {}, M.modSpell[r] or {}, M.modScope[r] or {}
             local ju, held, jt = M.modUnless[r] or {}, M.modHeld[r] or {}, M.modTalent[r] or {}
+            local cl = M.claims[r] or {}
             M.modAura[r], M.modSpell[r], M.modScope[r] = ja, js, sc
-            M.modUnless[r], M.modHeld[r], M.modTalent[r] = ju, held, jt
+            M.modUnless[r], M.modHeld[r], M.modTalent[r], M.claims[r] = ju, held, jt, cl
             for k = 1, #mods do
+                cl[k] = 0
                 local j = auraByKey[mods[k].aura]
                 ja[k], js[k] = j or 0, j and def.auraIds[j][1] or 0
                 -- the talent's spell ID (VS.Talent), 0 without `talent`, -1 for a key the class did not register
@@ -149,6 +160,41 @@ function I.PassiveCostFactor(a, r, now)
     end
     return m > 0 and m or 0
 end
+
+--- (DRU-C, L2234) A cast success of ability a on slot r, staged at the clock and priced there on the last fold's belief
+--- (I.CostAtCast): it takes one believed stack of each charged modifier pricing it, and is contested (true) when one
+--- such modifier's believed stacks are all taken by successes staged before it since that fold. A contested success is
+--- priced at its own fold instead (I.CastCost), on the reads folded before it: one charge never prices two casts (a
+--- free cast, then a queued strike's swing a frame later), yet a read raising the aura again first (the first cast's
+--- own proc) still prices it free. The fold's settle clears the claims. The caller checks the declared cost is above 0
+--- (as I.SpendCostCharges's). Allocates nothing.
+function I.ClaimCostCharges(a, r)
+    local mods = r and M.costMods[r]
+    if not mods then
+        return false
+    end
+    local js, cl, now, contested = M.modSpell[r], M.claims[r], I.clock, false
+    for k = 1, #mods do
+        if mods[k].charges and js[k] > 0 and prices(r, k, mods[k], js[k], a, rankOf(r, k), now) then
+            local _, n = VS.Aura("player", js[k], now)
+            if cl[k] >= (n and n > 0 and n or 1) then
+                contested = true
+            else
+                cl[k] = cl[k] + 1
+            end
+        end
+    end
+    return contested
+end
+
+I.OnSettle(function()
+    for r, cl in pairs(M.claims) do
+        local mods = M.costMods[r]
+        for k = 1, mods and #mods or 0 do
+            cl[k] = 0
+        end
+    end
+end)
 
 --- A paid cast of ability a at t on slot r spends one believed stack of each charged modifier in its scope whose aura
 --- is up and whose talent (if any) has a rank, but none of a modifier its `unless` aura holds as the cast starts
