@@ -32,7 +32,7 @@ local KIT = {
     frostbrand_weapon = { { 8033, 8038, 10456, 16355, 16356 }, 160, 0, "spell" },
     rage_of_the_farseer = { { 425336 }, 0, 180, "off" }, -- a Forever talent: no cost, off the GCD
     chain_lightning = { { 421, 930, 2860, 10605 }, 495, 6, "spell" }, -- wowsims's (DB2 485)
-    elemental_mastery = { { 16166 }, 0, 180, "off" },
+    elemental_mastery = { { 16166 }, 0, 120, "off" },
     magma_totem = { { 8190, 10585, 10586, 10587 }, 650, 0, "totem" },
     windfury_totem = { { 8512, 10613, 10614 }, 250, 0, "totem" },
     mana_tide_totem = { { 16190, 17354, 17359, 1325256 }, 60, 300, "totem" },
@@ -180,16 +180,19 @@ describe("Forever Shaman", function()
         assert.are.same({ 2, 425336, 1 }, w.talents.rage_of_the_farseer)
     end)
 
-    it("declares no settings but the racial thresholds (the hand-built list's are retired with it)", function()
-        assert.are.same({ 0 }, w.order)
-        local keys = {}
-        for key, s in pairs(w.settings or {}) do
-            keys[#keys + 1] = key .. " " .. s.default
+    it(
+        "declares no settings but the racial thresholds and the Shield choice (the hand-built list's are retired with it)",
+        function()
+            assert.are.same({ 0 }, w.order)
+            local keys = {}
+            for key, s in pairs(w.settings or {}) do
+                keys[#keys + 1] = key .. " " .. s.default
+            end
+            table.sort(keys)
+            -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
+            assert.are.same({ "shatter_curse_health 50", "shield water", "stoneform_health 50" }, keys) -- sha-110: Shield
         end
-        table.sort(keys)
-        -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
-        assert.are.same({ "shatter_curse_health 50", "stoneform_health 50" }, keys)
-    end)
+    )
 
     it("declares mana as wowsims's logs measure it per spec, and Improved Stormstrike's casting share", function()
         local r, e = w.resources[0], ld.env(w)
@@ -807,6 +810,52 @@ describe("Forever Shaman", function()
         })
     end)
 
+    -- Call of Thunder (16120, effect 1377281: aura 108 misc 14, -50% on mask 3: Lightning Bolt and Chain Lightning; the
+    -- sha-110 re-pin, wowsims 09ff1b358c). Its log: Lightning Bolt rank 10 at Convection 5/5 costs 99 (198 at a4bb3482df),
+    -- Chain Lightning 222.75.
+    it("halves Lightning Bolt and Chain Lightning's cost with Call of Thunder, nothing else", function()
+        for _, key in ipairs({ "lightning_bolt", "chain_lightning", "earth_shock" }) do
+            w.game.known[KIT[key][1][#KIT[key][1]]] = true
+        end
+        local e = ld.env(w)
+        e.talent.convection = { rank = 5, enabled = true }
+        e.talent.call_of_thunder = { rank = 1, enabled = true }
+        assert.are.same({ 99, 222.75, 450 * 0.9 }, {
+            ld.run(w.abilities.lightning_bolt.spend, e),
+            ld.run(w.abilities.chain_lightning.spend, e),
+            ld.run(w.abilities.earth_shock.spend, e),
+        })
+    end)
+
+    -- The Shield setting (sha-110, owner 2026-12-12): one pre-pull line and one in-combat line a shield, each under its own
+    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield).
+    it("Elemental's priority casts and keeps up the shield its Shield setting names", function()
+        local f = assert(io.open("src/Hekili_Shaman/APLs/Elemental (wowsims.com).simc", "rb"))
+        local text = f:read("*a")
+        f:close()
+        -- Water's line needs the cast known; Lightning's also fires for Water while it is not (owner 2026-12-13)
+        local lines = {
+            "water_shield,if=settings.shield='water'&action.water_shield.known&!buff.water_shield.up",
+            "lightning_shield,if=(settings.shield='lightning'|settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up",
+        }
+        for _, v in ipairs({ { "water", lines[1] }, { "lightning", lines[2] } }) do
+            local line = v[2]
+            assert.is_truthy(text:find("actions.precombat+=/" .. line, 1, true), v[1] .. " pre-pull")
+            assert.is_truthy(text:find("actions+=/" .. line, 1, true), v[1] .. " in combat")
+        end
+        assert.is_truthy(
+            text:find("# Setting shield (choice of shield: water, lightning, none), default water", 1, true)
+        )
+        assert.is_falsy(text:find("settings.shield='none'", 1, true)) -- None has no line
+        assert.is_truthy(text:find("mana_tide_totem,if=mana.pct_lo<50\nactions+=/water_shield", 1, true))
+        assert.are.equal("water", w.settings.shield and w.settings.shield.default)
+    end)
+
+    -- Lightning Mastery (16166): 120 s since build 71309 (CooldownMs 180000 -> 120000; wowsims 09ff1b358c)
+    it("gives Lightning Mastery a 120 s cooldown", function()
+        assert.are.equal(120, w.abilities.elemental_mastery.cooldown)
+    end)
+
     -- wowsims 4b0030a44b's spell data (spells_auto_gen.go Powers), every rank; the DB2's ladders (Chain Lightning 225..485,
     -- Mana Tide Totem 10/30/60/60) are wrong (owner rule 2026-11-06: wowsims over the DB2).
     it("costs every rank of Chain Lightning and Mana Tide Totem as wowsims's spell data", function()
@@ -1361,6 +1410,103 @@ describe("Forever Shaman through the engine", function()
         assert.is_not_nil(VS.Aura("target", id, t + 2)) -- Chain Lightning right after the bolt still sees it
         assert.is_nil(VS.Aura("target", id, t + 4))
         assert.are.same({}, H.errors)
+    end)
+end)
+
+-- The Shield setting at run time (sha-110 I3, owner 2026-12-12): Elemental in combat with full mana, its four totems
+-- standing, a character who knows every rank of the kit (Water Shield 408510 and Lightning Shield 324 among them). The
+-- base queue is the one with Shield None and no shield up; the shield line sits after Mana Tide Totem (silent at full
+-- mana), so a missing shield leads the queue.
+describe("Forever Shaman Shield setting through the engine", function()
+    local PACK, SPEC = "Elemental (wowsims.com)", 100071
+
+    local function queue(shield, up, mana, noWater)
+        local w = ld.load(nil, FILE, "SHAMAN")
+        local known = {}
+        for _, a in pairs(w.abilities) do
+            for _, id in ipairs(idsOf(a)) do
+                if not (noWater and id == 408510) then -- Water Shield is a Restoration talent (owner 2026-12-13)
+                    known[#known + 1] = id
+                end
+            end
+        end
+        local H = headless.new({
+            character = {
+                class = "SHAMAN",
+                classID = 7,
+                specID = 1489,
+                level = 60,
+                known = known,
+                talents = {},
+                power = { type = 0, token = "MANA", max = 6000, value = mana or 6000 },
+                speed = { 2.9 },
+            },
+            pack = PACK,
+        })
+        assert.are.same({}, H.loadErrors)
+        local hk = H.Hekili
+        local sp = rawget(hk.DB.profile.specs, SPEC)
+        assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, "shield")), H.ns.PackID(PACK), shield))
+        hk:SettingsChanged()
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        if up then
+            H.ctl.auras.player.HELPFUL[1] =
+                { spellId = hk.Class.auras[up].id, expirationTime = H.ctl.now + 600, applications = 3 }
+            H.Fire("UNIT_AURA", "player")
+        end
+        local A = hk.Class.abilities
+        for slot, key in ipairs({ "searing_totem", "strength_of_earth_totem", "mana_spring_totem", "windfury_totem" }) do
+            H.ctl.totems[slot] = { name = "", start = H.ctl.now, duration = 120, icon = 0, spell = A[key].id }
+            H.Fire("PLAYER_TOTEM_UPDATE", slot)
+        end
+        H.Fire("PLAYER_TARGET_CHANGED")
+        assert.is_true(hk.Engine.Subscribe("Primary", function() end))
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now
+        for _ = 1, 2 do
+            t = t + 0.2
+            assert(headless.cycle(H, t))
+        end
+        assert.are.same({}, H.errors)
+        local out, names = hk.Engine.Output.Primary, {}
+        for i = 1, out.count do
+            names[i] = out.recs[i].actionName
+        end
+        return names
+    end
+
+    it("keeps up the shield the setting names, and nothing more", function()
+        local base = queue("none")
+        assert.is_true(#base > 0)
+        for _, k in ipairs(base) do
+            assert.is_falsy(k == "water_shield" or k == "lightning_shield", table.concat(base, " "))
+        end
+        local water = queue("water")
+        assert.are.equal("water_shield", water[1], table.concat(water, " "))
+        assert.are.equal(base[1], water[2], table.concat(water, " "))
+        assert.are.same(base, queue("water", "water_shield"))
+        local lightning = queue("lightning")
+        assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
+        assert.are.same(base, queue("lightning", "lightning_shield"))
+        -- under half mana Mana Tide Totem leads, the shield right after it
+        local low = queue("water", nil, 2000)
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+    end)
+
+    -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls
+    -- back to Lightning Shield while Water Shield is not known. Lightning and None behave as before.
+    it("falls back to Lightning Shield when the default's Water Shield is not known", function()
+        local base = queue("none", nil, nil, true)
+        local fall = queue("water", nil, nil, true)
+        assert.are.equal("lightning_shield", fall[1], table.concat(fall, " "))
+        assert.are.equal(base[1], fall[2], table.concat(fall, " "))
+        assert.are.same(base, queue("water", "lightning_shield", nil, true))
+        assert.are.equal("lightning_shield", queue("lightning", nil, nil, true)[1])
+        assert.are.same(base, queue("none", nil, nil, true))
+        assert.are.equal("water_shield", queue("water")[1]) -- known: the Water line, not Lightning
+        for _, k in ipairs(queue("water")) do
+            assert.are_not.equal("lightning_shield", k)
+        end
     end)
 end)
 

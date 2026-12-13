@@ -49,6 +49,10 @@
 -- min in the item db: one use a fight, the ~91 s one gone). The shaman world's Elemental mana and regen follow this
 -- log (5950; 26.31 a second casting without Mana Spring Totem's buff, 31.31 with it, 45.62 outside the five-second
 -- rule; the kit's seeds likewise, spirit 14.31 and mp5 26.31): no replay decision moved.
+-- Re-pin 1.1.0 (09ff1b358c, lane sha-110, L2234): single-target Chain Lightning whenever Lightning Mastery is down (no
+-- Clearcasting term), the Revelation Earth Shock line gone (the `focus` row for it is moot), a Dark Rune line beside
+-- the Demonic Rune (TR-A). Kit: Lightning Mastery 120 s, Call of Thunder -50% mana on Lightning Bolt / Chain Lightning
+-- (the log prices rank 10 at 99, Chain Lightning 222.75). The Shield setting (owner 2026-12-12): `chosen`, rule 31.
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",
@@ -65,6 +69,23 @@ return {
     -- under the cooldowns, single-target Chain Lightning on Clearcasting, in-combat Water Shield hidden; Headmaster's Charge
     -- 13937 worn, cast before the pull (unmapped: Shared Items.lua registers it, the line names it; lane gear-2).
     siml = "ui/specs/shaman/elemental/defaults.siml",
+    -- the Shield setting (owner 2026-12-12; the translator's rule 31): the pre-pull Water Shield becomes the chosen shield's
+    -- line (Water by default: the build's), and the same lines keep it up in combat, after Mana Tide Totem
+    chosen = {
+        setting = "shield",
+        what = "shield",
+        default = "water",
+        order = { "water", "lightning" },
+        candidates = { water = "water_shield", lightning = "lightning_shield" },
+        -- Water Shield is a Restoration talent on Forever, Lightning Shield baseline (owner 2026-12-13): Water, else Lightning
+        fallback = {
+            from = "water",
+            to = "lightning",
+            note = "lightning_shield: stands in for water_shield while Water Shield is not known (a talent on Forever); wowsims has no such fallback.",
+        },
+        replace = "water_shield",
+        after = "mana_tide_totem",
+    },
     -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
     timing = { reactionTimeMs = 100 },
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as

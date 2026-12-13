@@ -18,7 +18,8 @@ describe("the Shaman loop worlds", function()
             local f = Wd.fsr[0]
             local log = assert(io.open("tests/Forever/wowsims/shaman_" .. key:lower() .. ".log")):read("*a")
             local spirit, mp5, totem = f[1], f[2], f.auras[10494].mp5
-            assert.are.equal(Wd.max, tonumber(log:match("of (%d+) total")))
+            -- the first mana row, not 09ff1b358c's health row at -30
+            assert.are.equal(Wd.max, tonumber(log:match("mana from [^\n]*of (%d+) total")))
             for _, t in ipairs({ { 1, mp5 }, { 1, mp5 + totem }, { 2, spirit + mp5 + totem } }) do
                 local row = ("Gained %.3f mana from {OtherID: 2, Tag: %d}"):format(t[2] / 10, t[1])
                 assert.is_truthy(log:find(row, 1, true), row)
@@ -32,7 +33,7 @@ describe("the Shaman loop worlds", function()
         "Enhancement: a landed main-hand swing rolls Maelstrom Weapon by rank and our Windfury Totem's strike",
         function()
             local us = { weapons = { { 180, 260, 3.6 } }, auras = {} }
-            local W = { t = 10, rolls = {}, hits = 0, slot = nil }
+            local W = { t = 10, rolls = {}, hits = 0, slot = nil, at = function() end } -- `at`: the drinks' check, unrun
             W.rng = {
                 chance = function(p)
                     W.rolls[#W.rolls + 1] = p
@@ -101,15 +102,173 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 7 }, dots)
     end)
 
+    -- sha-110 (L2234): the Enhancement build is the pin 09ff1b358c's (talents from the log header, Improved Stormstrike 1/2,
+    -- Shamanistic Focus, The Unstoppable Force 3.6 s, 6130 mana): Improved Stormstrike's regen is a 50% roll a cast at
+    -- rank 1 (rank 2: every cast), and the shocks cost the log's 247.5 / 225.5
+    it("Enhancement: the world follows the 09ff1b358c build and Improved Stormstrike rank 1 rolls its regen", function()
+        local C = sw.Enhancement
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.equal(1, H.Hekili.State.talent.improved_stormstrike.rank)
+        assert.are.equal(1, H.Hekili.State.talent.shamanistic_focus.rank)
+        assert.are.equal(6130, C.character().power.max)
+        local rolled, applied = {}, {}
+        local W = {
+            t = 0,
+            hit = function()
+                return { act = "MISS" }
+            end,
+            rng = {
+                chance = function(p)
+                    rolled[#rolled + 1] = p
+                    return #rolled == 2 -- the second cast's roll lands
+                end,
+            },
+            applyAura = function(_, id)
+                applied[#applied + 1] = id
+            end,
+        }
+        local e = { cdUntil = {}, target = {}, auras = {} }
+        local eff = C.resolve("stormstrike", H).effect
+        eff(W, e)
+        eff(W, e)
+        assert.are.same({ 0.5, 0.5 }, rolled)
+        assert.are.same({ 1238931 }, applied)
+    end)
+
+    -- sha-110 M6: rank 1's other half, the cooldown reset on a dodge or parry taken (wowsims talents_enhancement.go,
+    -- chance EffectN(2) = 50%); a wound never rolls. Rank 0 (no talent): no aura, no roll (shaman_world classData).
+    it("Enhancement: Improved Stormstrike rank 1 resets Stormstrike on half the dodges and parries taken", function()
+        local C = sw.Enhancement
+        local us = { auras = {} }
+        local rolled, resets = {}, {}
+        local W = {
+            at = function() end, -- the drinks' check, unrun
+            rng = {
+                chance = function(p)
+                    rolled[#rolled + 1] = p
+                    return #rolled == 2 -- the parry's roll lands
+                end,
+            },
+            resetCooldown = function(_, key)
+                resets[#resets + 1] = key
+            end,
+        }
+        C.WORLD.script(W, us)
+        us.took(W, nil, "DODGE")
+        us.took(W, nil, "PARRY")
+        us.took(W, nil, "WOUND")
+        assert.are.same({ { 0.5, 0.5 }, { "stormstrike" } }, { rolled, resets })
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        H.Hekili.State.talent.improved_stormstrike.rank = 0
+        local applied = {}
+        local eff = C.resolve("stormstrike", H).effect
+        eff({
+            t = 0,
+            hit = function()
+                return { act = "MISS" }
+            end,
+            rng = { chance = error },
+            applyAura = function(_, id)
+                applied[#applied + 1] = id
+            end,
+        }, { cdUntil = {}, target = {}, auras = {} })
+        assert.are.same({}, applied)
+    end)
+
     -- A shock's press sends both shocks' ranks (the shared category) but is priced by its own rank: at level 30 the
-    -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2), not the top rank's 410.
+    -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2; 88 under the build's Shamanistic Focus -45%), not the top
+    -- rank's 410.
     it("prices a shock by its own known rank", function()
         local ws = require("Forever.helpers.wowsims")
         local C = ws.content(sw.Enhancement, { level = 30, learn = ws.learn("SHAMAN") })
         local H = headless.new({ character = C.character(), pack = C.PACK })
         local p = C.resolve("flame_shock", H)
-        assert.are.same({ 8053, 160 }, { p.spell, p.cost })
+        assert.are.same({ 8053, 88 }, { p.spell, p.cost })
         assert.are.equal(13, #p.ids) -- Earth Shock's 7 ranks and Flame Shock's 6
+    end)
+
+    -- sha-110: Call of Thunder (-50% on Lightning Bolt and Chain Lightning, wowsims 09ff1b358c; its log prices rank 10 at
+    -- 99 and Chain Lightning at 222.75 with Convection 5/5)
+    it("Elemental: the world prices Lightning Bolt and Chain Lightning under Call of Thunder", function()
+        local ws = require("Forever.helpers.wowsims")
+        local C = ws.content(sw.Elemental, { learn = ws.learn("SHAMAN"), level = 60 })
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.equal(99, C.resolve("lightning_bolt", H).cost)
+        assert.are.equal(222.75, C.resolve("chain_lightning", H).cost)
+    end)
+
+    -- sha-110 I1: the 09ff1b358c log refills from two Major Mana Potions (16.67 s, 137.15 s) and a Demonic Rune (84.32 s),
+    -- 4428 mana in 180 s, and never drops under ~4200; a world without them runs dry by ~145 s (5603 -> 76), where only
+    -- Lightning Bolt (99 under Call of Thunder) is ever affordable, so Flame Shock starves. The world's player drinks them
+    -- as the log's does (under 80% / 70% mana, each off its own 120 s cooldown), unprompted: the pack's lines are under the
+    -- Potions toggle, off by default. Each drink is its use spell's success, the client's item count and cooldown.
+    it("Elemental: the world's player drinks the log's mana potions and runes, and the pool stays up", function()
+        local loop = require("Game.harness.loop")
+        local L = loop.new(sw.Elemental)
+        local low = math.huge
+        local run = loop.run(L, 1, {
+            on = function(r)
+                low = math.min(low, r.us.power)
+            end,
+        }, { { H = L.oracle, plain = true } })
+        local drunk = {}
+        for _, ev in ipairs(run.W.truth) do
+            if ev.kind == "cast" and (ev.spell == 17531 or ev.spell == 16666) then
+                drunk[#drunk + 1] = ev.spell
+            elseif ev.kind == "item" then
+                drunk[#drunk + 1] = ev.item .. "=" .. ev.count
+            end
+        end
+        assert.are.same({ 17531, "13444=4", 16666, "12662=4", 17531, "13444=3" }, drunk)
+        assert.is_true(low > 3000, "the pool ran down to " .. low)
+        assert.is_nil(run.pressedBy.major_mana_potion) -- the pack's line is under the Potions toggle (off)
+    end)
+
+    -- The Enhancement log drinks as well (Major Mana Potion at 4.50 s and 124.50, Demonic Rune at 31.57 and 152.00, under
+    -- its APL's 75% / 70%), still near empty between them (177 mana at 124.5): its world's player drinks the same two each
+    -- twice, the first potion within the opening seconds.
+    it("Enhancement: the world's player drinks the log's potions and runes twice each, the potion first", function()
+        local loop = require("Game.harness.loop")
+        local L = loop.new(sw.Enhancement)
+        local run = loop.run(L, 1, {}, { { H = L.oracle, plain = true } })
+        local drunk, first = {}, nil
+        for _, ev in ipairs(run.W.truth) do
+            if ev.kind == "cast" and (ev.spell == 17531 or ev.spell == 16666) then
+                drunk[ev.spell] = (drunk[ev.spell] or 0) + 1
+                first = first or { ev.spell, ev.t - loop.PULL < 10 }
+            end
+        end
+        assert.are.same({ [17531] = 2, [16666] = 2 }, drunk)
+        assert.are.same({ 17531, true }, first)
+    end)
+
+    -- sha-110c (L2234): the drink script checks each item's required level (ItemSparse build 71139: Major Mana Potion 49, Demonic
+    -- Rune none), so the leveling gates (L10, L40) never drink the potion (49); a level 60 player drinks both.
+    it("Elemental: the world's player drinks an item only at or above its required level", function()
+        local function drinks(level)
+            local pressed, at = {}, nil
+            local W = {
+                t = 10,
+                combat = true,
+                at = function(_, fn)
+                    at = at or fn
+                end,
+                items = function()
+                    return 5
+                end,
+                press = function(_, key)
+                    pressed[#pressed + 1] = key
+                end,
+            }
+            local us = { level = level, power = 1, powerMax = 1000, cdUntil = {}, auras = {} }
+            sw.Elemental.WORLD.script(W, us)
+            at()
+            return pressed
+        end
+        assert.are.same({ "demonic_rune" }, drinks(10)) -- the rune has no required level
+        assert.are.same({ "demonic_rune" }, drinks(48))
+        assert.are.same({ "major_mana_potion", "demonic_rune" }, drinks(49))
+        assert.are.same({ "major_mana_potion", "demonic_rune" }, drinks(60))
     end)
 
     -- A press is priced by the world's us the loop passes (L1233): its auras even once its stop has run (the fight's
@@ -145,7 +304,7 @@ describe("the Shaman loop worlds", function()
                 paid = { ev.t, ev.cost }
             end
         end
-        assert.are.same({ 3, 220 * 0.9 }, paid)
+        assert.are.same({ 3, 220 * 0.9 * 0.5 }, paid) -- Call of Thunder halves it
     end)
 
     -- Elemental's world without a pack (its pack's gates below): the build boots on its spec, every ability the
@@ -180,8 +339,8 @@ describe("the Shaman loop worlds", function()
             got[#got + 1] = { p.spell, p.cost, p.cast, p.cooldown }
         end
         assert.are.same({
-            { 15208, 220 * 0.9, 2, 0 },
-            { 10605, 495 * 0.9, 1.5, 6 },
+            { 15208, 220 * 0.9 * 0.5, 2, 0 }, -- Call of Thunder 1/1: half the mana
+            { 10605, 495 * 0.9 * 0.5, 1.5, 6 },
         }, got)
         assert.is_true(#C.usable(H) > 0)
         assert.are.same({}, H.errors)

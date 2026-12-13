@@ -263,6 +263,10 @@ Translation:
   off, or a hand-written defensive line's health threshold (a number: `<action>_health`, L1808). A wowsims line's
   health threshold needs no entry: rule 23 makes it `settings.<action>_health`, its default the APL's number. (Guardian's leveling Demoralizing Roar had `demoralizing_roar_filler`; it is now governed by rule 15's
   `maintain_demoralizing_roar`, below. Faerie Fire, free, has none.)
+- `chosen` (`{ setting, what, default, order, candidates = { [value] = action key }, replace, after }`, translator rule 31): a player's
+  pick of which one cast a line is (Elemental's Shield): the pre-pull `replace` line becomes one line per candidate under
+  `settings.<setting>='<value>'` and the same lines follow the first default-list `after` line; the class declaration registers the
+  select (`tools/wowsims/settings/shaman.lua`), the header lists it.
 - `prepullSkip` (`{ "<action>", ... }`): omits that action's `actions.precombat` lines, each listed in the header
   (the translator errors when there is none). Only under an owner ruling against a wowsims pre-pull cast, named in the
   recipe comment: Retribution's "the pre-pull must not twist; one starter seal, Seal of the Crusader" (2026-10-21)

@@ -34,6 +34,14 @@ return {
         itIT = "Demoralizing Roar",
         zhCN = "挫志咆哮",
     },
+    [324] = {
+        enUS = "Lightning Shield",
+        deDE = "Blitzschlagschild",
+        esES = "Escudo de relámpagos",
+        frFR = "Bouclier de foudre",
+        itIT = "Lightning Shield",
+        zhCN = "闪电之盾",
+    },
     [465] = {
         enUS = "Devotion Aura",
         deDE = "Aura der Hingabe",
@@ -434,6 +442,14 @@ return {
         frFR = "Sanguinaire",
         itIT = "Bloodthirst",
         zhCN = "嗜血",
+    },
+    [408510] = {
+        enUS = "Water Shield",
+        deDE = "Wasserschild",
+        esES = "Escudo de agua",
+        frFR = "Bouclier d’eau",
+        itIT = "Water Shield",
+        zhCN = "水之护盾",
     },
     [440892] = {
         enUS = "Curse of the Elements",

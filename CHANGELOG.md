@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat. Water Shield is a Restoration talent on Forever, so until you know it the default suggests Lightning Shield instead.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 - Hunter: when Hekili recommends a lower rank of a spell (Aimed Shot rank 1, Serpent Sting rank 4), its icon shows "R1" or "R4" and the keybind of the bar slot holding that rank (show all spell ranks in your spellbook to place it there). The options list each such rank on its own.
 
@@ -10,6 +11,8 @@
 - Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
 - Hunter: the Beast Mastery Turret, Marksmanship Turret and Survival Turret priorities follow wowsims's latest turret rotation. When the target has no Serpent Sting and the top rank is out of reach, it suggests Serpent Sting rank 4; when your mana is falling behind the fight's remaining length, it suggests Aimed Shot rank 1 instead of the top rank. It also uses Multi-Shot against two or more enemies and Volley against four or more.
 - Hunter: Hekili no longer halves your mana costs during Bestial Wrath (The Beast Within). wowsims charges full price there, so Hekili now does too, which keeps its choice between Aimed Shot ranks in step with wowsims.
+- Elemental Shaman: Lightning Mastery now has a 2 minute cooldown (was 3), and with Call of Thunder Lightning Bolt and Chain Lightning cost half the mana, as the newest game data says. The Elemental (wowsims.com) priority follows the newest wowsims rotation: Chain Lightning whenever Lightning Mastery is not up, and no Earth Shock on Revelation.
+- The Enhancement Shaman (wowsims.com) priority follows the newest wowsims rotation: the mana potion at 75% mana, a Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock, and the Manual Crowd Pummeler as its own line.
 - Warlock: the wowsims.com priorities follow the latest wowsims. Affliction has a new cooldown group (Amplify Curse, Blood Fury, trinket) and keeps Bane of Agony up from 6 seconds, Life Tap only below 6% mana. Shadow Brand no longer casts Immolate on one target, and its trinket is used with the other cooldowns.
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
 - Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.

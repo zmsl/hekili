@@ -637,6 +637,111 @@ describe("the wowsims APL translator", function()
         end
     )
 
+    -- rule 31 (lane sha-110, owner 2026-12-12): a recipe's `chosen` swaps one pre-pull cast for a line per candidate,
+    -- under the setting's term, and keeps the same lines up in combat after the `after` line
+    it(
+        "turns a pre-pull cast into one line a candidate, before the pull and after a line of the list (rule 31)",
+        function()
+            local r = {
+                executePhase = "execute_phase",
+                chosen = {
+                    setting = "pick",
+                    what = "pick",
+                    default = "a",
+                    order = { "a", "b" },
+                    candidates = { a = "big_hit", b = "dot" },
+                    replace = "big_hit",
+                    after = "strike",
+                },
+            }
+            local text, _, _, header = apl.translate({
+                prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                priorityList = { cast(100), cast(400) },
+            }, ctx(r))
+            assert.are.equal(
+                table.concat({
+                    "actions.precombat=big_hit,if=settings.pick='a'&!buff.big_hit.up",
+                    "actions.precombat+=/dot,if=settings.pick='b'&!buff.dot.up",
+                    "actions=strike",
+                    "actions+=/big_hit,if=settings.pick='a'&!buff.big_hit.up",
+                    "actions+=/dot,if=settings.pick='b'&!buff.dot.up",
+                    "actions+=/dot",
+                }, "\n"),
+                text
+            )
+            assert.are.same(
+                "# Setting pick (choice of pick: a, b, none), default a in game and in the harness.",
+                header[1]
+            )
+            assert.has_error(function()
+                r.chosen.after = "roar"
+                apl.translate({
+                    prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                    priorityList = { cast(100) },
+                }, ctx(r))
+            end, "chosen: no roar line")
+        end
+    )
+
+    -- rule 31's `fallback` (L2234, owner 2026-12-13): the `from` value's line needs its cast known, and the `to` value's
+    -- line also takes that value's place while the cast is unknown
+    it("falls a chosen value back to another while its cast is unknown (rule 31 fallback)", function()
+        local r = {
+            executePhase = "execute_phase",
+            chosen = {
+                setting = "pick",
+                what = "pick",
+                default = "a",
+                order = { "a", "b" },
+                candidates = { a = "big_hit", b = "dot" },
+                fallback = { from = "a", to = "b" },
+                replace = "big_hit",
+                after = "strike",
+            },
+        }
+        local text = apl.translate({
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))
+        assert.is_truthy(
+            text:find(
+                "actions.precombat=big_hit,if=settings.pick='a'&action.big_hit.known&!buff.big_hit.up\n"
+                    .. "actions.precombat+=/dot,if=(settings.pick='b'|settings.pick='a'&!action.big_hit.known)&!buff.dot.up\n",
+                1,
+                true
+            ),
+            text
+        )
+    end)
+
+    it("refuses a chosen fallback naming a value outside the order (a typo fails the export)", function()
+        local function run(fallback)
+            return pcall(
+                apl.translate,
+                {
+                    prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                    priorityList = { cast(100), cast(400) },
+                },
+                ctx({
+                    executePhase = "execute_phase",
+                    chosen = {
+                        setting = "pick",
+                        what = "pick",
+                        default = "a",
+                        order = { "a", "b" },
+                        candidates = { a = "big_hit", b = "dot" },
+                        fallback = fallback,
+                        replace = "big_hit",
+                        after = "strike",
+                    },
+                })
+            )
+        end
+        assert.is_false((run({ from = "a", to = "c" })))
+        assert.is_false((run({ from = "x", to = "b" })))
+        assert.is_true((run({ from = "a", to = "b" })))
+    end)
+
     it("refuses a choice the request does not pin to one value, or finds only in part (rule 27)", function()
         local function run(choice, hide)
             return pcall(apl.translate, {

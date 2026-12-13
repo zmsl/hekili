@@ -51,6 +51,17 @@ local TOTEM = {
     windfury_totem = { 4, 300 },
 }
 
+-- The mana consumables the player drinks unprompted (sha-110 I1: both logs drink Major Mana Potions and Demonic Runes,
+-- Elemental's 4428 mana in 180 s; the pack's own lines sit under the Potions toggle, off by default, so the shipped
+-- display never shows them): the key, the item, its use spell and the restore mid +- spread (Consumables.lua's,
+-- wowsims's spelldata; a uniform roll), each with its own 120 s item cooldown (the shared partners, healing potions and
+-- Dark Rune, are never in the bags). A pack's `drinks` give the share of the pool under which its log's player drinks
+-- each (the wowsims APL's mana.pct lines), five of each in the bags.
+local DRINKS = {
+    { "major_mana_potion", 13444, 17531, 1800, 450, 49 },
+    { "demonic_rune", 12662, 16666, 1200, 300, 0 }, -- the last: the item's required level (ItemSparse build 71139)
+}
+
 -- Each rank's mana cost (DB2, rank order; where wowsims/forever's spell data differs, its value), the world's truth the class file's costs are measured against; Shamanistic
 -- Focus (1223030, DB2 aura 108 misc 14) takes 45% off the shocks' and Lightning Shield's.
 local COST = {
@@ -166,8 +177,9 @@ local function elemental(W, e, X)
 end
 
 -- The cost of `key`'s rank `rank` with Clearcasting (`cc`: up) making an elemental spell free, Shamanistic Focus
--- (`sf`: taken), each of `mw` Maelstrom Weapon stacks taking 20% off Lightning Bolt's, and `conv` ranks of Convection.
-local function costOf(key, rank, cc, mw, sf, conv)
+-- (`sf`: taken), each of `mw` Maelstrom Weapon stacks taking 20% off Lightning Bolt's, `conv` ranks of Convection and
+-- `thunder` ranks of Call of Thunder.
+local function costOf(key, rank, cc, mw, sf, conv, thunder)
     if ELEMENTAL[key] and cc then
         return 0
     end
@@ -183,6 +195,9 @@ local function costOf(key, rank, cc, mw, sf, conv)
     end
     if CONVECTION[key] then
         c = c * (1 - 0.02 * conv)
+    end
+    if thunder and (key == "lightning_bolt" or key == "chain_lightning") then
+        c = c * (1 - 0.5 * thunder) -- Call of Thunder (wowsims 09ff1b358c)
     end
     return c
 end
@@ -260,7 +275,10 @@ M.MAP = {
     },
     stormstrike = {
         effect = function(W, e, _, X)
-            aura(W, X, e, "improved_stormstrike") -- every cast: rank 2's 100%, 15 s
+            -- rank 2: every cast, rank 1: half of them (the talent's 50% roll), 15 s
+            if X.ssChance == 1 or (X.ssChance > 0 and W.rng.chance(X.ssChance)) then
+                aura(W, X, e, "improved_stormstrike")
+            end
             if W.hit(e, e.target, AMOUNT.stormstrike, 1).act == "WOUND" then
                 maelstrom(W, e, X)
                 windfuryStrike(W, e, X)
@@ -309,6 +327,19 @@ M.MAP = {
 -- (L1808) the kick key casts the same spell
 M.MAP.earth_shock_interrupt = M.MAP.earth_shock
 
+-- A build's talents from its export's log header: { [rank-1 spell] = rank } (as hunter_world.lua's).
+local function header(spec)
+    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
+    f:read("*l")
+    local line = f:read("*l")
+    f:close()
+    local out = {}
+    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
+        out[tonumber(spell)] = tonumber(rank)
+    end
+    return out
+end
+
 -- The packs' worlds: `pack` the priority, `spec` its spec id, `kit` the abilities the character knows (every rank),
 -- `talents` the build's ({ [rank-1 spell] = rank }; none: no points), `weapon` the main hand, `distance` ours from the
 -- mob (nil: melee), `parry` (true: the build parries, Spirit Weapons), `mana` and `fsr` the pool and regen parts (nil:
@@ -332,19 +363,19 @@ local PACKS = {
             "rage_of_the_farseer", -- the build's talent (wowsims's)
         },
         spec = 100072,
-        weapon = { 159, 239, 4.0 }, -- The Blackrock Slicer (13285), a 4.0 s two-hander (was 3.6 at ab0f00e4fc)
+        weapon = { 152, 255, 3.6 }, -- The Unstoppable Force (19323; wowsims db at 09ff1b358c; was The Blackrock Slicer, 4.0 s)
         parry = true, -- the build's Spirit Weapons (wowsims's applySpiritWeapons: CanParry)
-        -- Improved Stormstrike 2/2 (rank 2: always; wowsims talents_enhancement.go:188-210); Maelstrom Weapon 5/5 (the
-        -- build's 408498=5@2: the world stacks it on every landed swing, and the pack's Lightning Bolt line reads the talent
-        -- since central-talents registered it)
-        -- Call of Flame 3/3 (the build's 053303102-..., a4bb3482df: Flame Shock lasts 21 s, the log's; world-1, L2144)
-        talents = { [1223031] = 2, [408498] = 5, [16038] = 3 },
-        -- wowsims's log (shaman_enhancement.log, re-pin a4bb3482df: Dwarf, new default gear; 6250 / 25.75 / 12.0 at
-        -- ab0f00e4fc, 6565 / 17.8 / 49.05 at e2842f0a78): 4690 mana, 19.0 a second while casting, 39.38 outside;
-        -- Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the spirit part while casting (29.19: the log's
-        -- 2.919 a tick); the 19.0 is 14.0 without Mana Spring Totem's buff (10494: 5 a second, up while the totem stands)
-        mana = 4690,
-        fsr = { 20.38, 14.0, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
+        -- the log header's talents (09ff1b358c: Improved Stormstrike 1/2, so its regen and its cooldown reset are 50%
+        -- rolls, not rank 2's always), Maelstrom Weapon 5/5 (the world stacks it on every landed swing, and the pack's
+        -- Lightning Bolt line reads the talent), Call of Flame 3/3 (Flame Shock lasts 21 s, the log's; world-1, L2144)
+        talents = header("shaman_enhancement"),
+        -- wowsims's log (shaman_enhancement.log, 09ff1b358c: Dwarf, 6130 mana; 4690 at a4bb3482df): 1.940 a tick casting
+        -- (14.4 a second of the build's own parts, the 8 a second of its other regen buff included, + 5 from Mana Spring
+        -- Totem, 10494, up while the totem stands); Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the
+        -- spirit part while casting (3.021 a tick: 21.62 a second)
+        mana = 6130,
+        drinks = { major_mana_potion = 0.75, demonic_rune = 0.7 }, -- the APL's mana.pct<75 / <70 (DRINKS)
+        fsr = { 21.62, 14.4, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
     -- wowsims/forever's Elemental build (defaults.siml at a4bb3482df; shaman_elemental.build.json, talents 5500331023001351-05500001-053): the casts,
@@ -374,7 +405,7 @@ local PACKS = {
             [16164] = 1, -- Elemental Focus
             [16086] = 2, -- Improved Fire Nova (wowsims's Trial by Fire)
             [29062] = 3, -- Eye of the Storm
-            [16120] = 1, -- Call of Thunder (took Lava Burst's slot at 4fe09d45b7; unmodelled)
+            [16120] = 1, -- Call of Thunder (took Lava Burst's slot at 4fe09d45b7; its crit is unmodelled, its -50% cost is not)
             [408438] = 3, -- Lightning Overload (the same)
             [16089] = 1, -- Elemental Fury (wowsims 5; the DB2's 1)
             [16166] = 1, -- Elemental Mastery
@@ -390,6 +421,7 @@ local PACKS = {
         -- 28.23 without the totem's 5, 2.823 a tick before it stands) and 47.85 outside the five-second rule (Tag 2,
         -- 4.785 a tick), so the spirit part 47.85 - 33.23 = 14.62
         mana = 6145,
+        drinks = { major_mana_potion = 0.8, demonic_rune = 0.7 }, -- the APL's mana.pct<80 / <70 (DRINKS)
         fsr = { 14.62, 28.23, share = 0.5, auras = { [10494] = { mp5 = 5, energize = true } } }, -- Mindfulness 3/3: 50% (wowsims's curve)
         distance = 20, -- the build's distanceFromTarget: the shocks reach 20 yd
         uptime = { "flame_shock" },
@@ -419,10 +451,13 @@ local function classData(H, C)
     X.flameShock = 12 + 3 * T.call_of_flame.rank
     X.magma = TOTEM.magma_totem[2] + 10 * T.improved_fire_nova.rank -- Trial by Fire: +10 s a rank (wowsims spell data)
     X.convection = T.convection.rank
+    X.thunder = T.call_of_thunder.rank
     X.alacrity = ALACRITY[T.elemental_alacrity.rank] or 0
     X.maelstromRank = T.maelstrom_weapon.rank
     X.overload = T.lightning_overload.rank
     X.windfury = windfuryIds()
+    -- rank 1: a 50% roll (wowsims 09ff1b358c); rank 2 always (no roll); none: no aura
+    X.ssChance = ({ 0.5, 1 })[T.improved_stormstrike.rank] or 0
     return X
 end
 
@@ -459,8 +494,44 @@ local function content(name)
 
     -- The class's world hooks on us, from the class file's aura IDs: our landed swing stacks Maelstrom Weapon; a hit
     -- that lands on us spends a Lightning Shield charge.
-    local function hooks(_, us)
+    local function hooks(W, us)
         us.health, us.healthMax = 1e9, 1e9 -- never killed: see C.WORLD
+        if P.drinks then -- in combat, each drink once the pool is under its share (checked every 0.1 s, between casts)
+            local presses = {}
+            for i, d in ipairs(DRINKS) do
+                presses[i] = { -- off the GCD, free, its item spent at the use (W.press's reagent)
+                    spell = d[3],
+                    ids = { d[3] },
+                    cost = 0,
+                    pt = MANA,
+                    offGcd = true,
+                    reagent = { d[2], 1 },
+                    effect = function()
+                        us.cdUntil[d[1]] = W.t + 120
+                        W.emit({ kind = "itemCooldown", src = us, item = d[2], cd = 120 })
+                        W.gain(us, d[4] + (2 * W.rng.next() - 1) * d[5])
+                    end,
+                }
+            end
+            local function sip()
+                if W.combat then
+                    for i, d in ipairs(DRINKS) do
+                        local share = P.drinks[d[1]]
+                        if
+                            share
+                            and (us.level or 60) >= d[6]
+                            and us.power < share * us.powerMax
+                            and W.t >= (us.cdUntil[d[1]] or 0)
+                            and W.items(us, d[2]) > 0
+                        then
+                            W.press(us, d[1], presses[i])
+                        end
+                    end
+                end
+                W.at(W.t + 0.1, sip)
+            end
+            W.at(W.t, sip)
+        end
         local A = class().auras
         local X = { aura = {} }
         for _, key in ipairs({ "maelstrom_weapon", "lightning_shield" }) do
@@ -468,6 +539,7 @@ local function content(name)
         end
         X.maelstromRank, X.windfury = (P.talents or {})[408498], windfuryIds()
         local ls = A.lightning_shield.id
+        local iss = (P.talents or {})[1223031]
         us.landed = function(W, act, hand)
             if act == "WOUND" then
                 maelstrom(W, us, X)
@@ -477,10 +549,9 @@ local function content(name)
             end
         end
         -- Improved Stormstrike's rank effect 2 (wowsims talents_enhancement.go:218-231): at 2/2 a dodge or parry of an
-        -- attack on us resets Stormstrike's cooldown
-        local resets = (P.talents or {})[1223031] == 2
+        -- attack on us resets Stormstrike's cooldown (rank 1: a 50% roll)
         us.took = function(W, _, act)
-            if resets and (act == "DODGE" or act == "PARRY") then
+            if iss and (act == "DODGE" or act == "PARRY") and (iss == 2 or W.rng.chance(0.5)) then
                 W.resetCooldown(us, "stormstrike", { A.stormstrike.id })
             end
             local a = us.auras[ls]
@@ -514,6 +585,7 @@ local function content(name)
         mobHealth = 1e9,
         distance = P.distance,
         canParry = P.parry == true, -- only with Spirit Weapons (wowsims's talents_enhancement.go)
+        bags = P.drinks and { [DRINKS[1][2]] = 5, [DRINKS[2][2]] = 5 },
         script = hooks,
     }
 
@@ -569,7 +641,7 @@ local function content(name)
         local p = {
             spell = spellID,
             ids = ids,
-            cost = costOf(key, rank, cc ~= nil, mw or 0, S.talent.shamanistic_focus.rank > 0, X.convection),
+            cost = costOf(key, rank, cc ~= nil, mw or 0, S.talent.shamanistic_focus.rank > 0, X.convection, X.thunder),
             pt = MANA,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
             gcd = GCD[a.gcd or "spell"],
@@ -583,7 +655,7 @@ local function content(name)
             p.price = function(_, w)
                 local stacks = w.auras[X.aura.maelstrom_weapon.id]
                 local free = w.auras[X.aura.clearcasting.id] ~= nil
-                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection)
+                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection, X.thunder)
             end
         end
         p.requires = function(W, e)
@@ -617,7 +689,7 @@ local function content(name)
                             end
                             local mw = e.auras[X.aura.maelstrom_weapon.id]
                             local cc = e.auras[X.aura.clearcasting.id] ~= nil
-                            local c = costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection)
+                            local c = costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection, X.thunder)
                             return power >= c, power < c
                         end,
                     }

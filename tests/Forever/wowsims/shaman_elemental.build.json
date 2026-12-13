@@ -7,10 +7,11 @@
     "moonkinAura": true
   },
   "debuffs": {
-    "judgementOfWisdom": true,
     "curseOfElements": true
   },
-  "partyBuffs": {},
+  "partyBuffs": {
+    "darkInspiration": 1
+  },
   "player": {
     "name": "Player",
     "race": "RaceWindshaperSkyborne",
@@ -29,8 +30,7 @@
           "id": 227003
         },
         {
-          "id": 272411,
-          "enchant": 2621
+          "id": 272411
         },
         {
           "id": 280057,
@@ -87,6 +87,7 @@
       ],
       "elixirIds": [
         250343,
+        6373,
         13454,
         250338,
         250341,
@@ -273,16 +274,64 @@
         {
           "action": {
             "condition": {
-              "cmp": {
-                "op": "OpLt",
-                "lhs": {
-                  "currentManaPercent": {}
-                },
-                "rhs": {
-                  "const": {
-                    "val": "70%"
+              "and": {
+                "vals": [
+                  {
+                    "selectedConjured": {
+                      "conjuredId": {
+                        "itemId": 20520
+                      }
+                    }
+                  },
+                  {
+                    "cmp": {
+                      "op": "OpLt",
+                      "lhs": {
+                        "currentManaPercent": {}
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "70%"
+                        }
+                      }
+                    }
                   }
-                }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "itemId": 20520
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "selectedConjured": {
+                      "conjuredId": {
+                        "itemId": 12662
+                      }
+                    }
+                  },
+                  {
+                    "cmp": {
+                      "op": "OpLt",
+                      "lhs": {
+                        "currentManaPercent": {}
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "70%"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             },
             "castSpell": {
@@ -402,29 +451,15 @@
                     }
                   },
                   {
-                    "and": {
-                      "vals": [
-                        {
-                          "auraIsActive": {
-                            "auraId": {
-                              "spellId": 16246
-                            },
-                            "includeReactionTime": true
-                          }
-                        },
-                        {
-                          "not": {
-                            "val": {
-                              "auraIsActive": {
-                                "auraId": {
-                                  "spellId": 16166
-                                },
-                                "includeReactionTime": true
-                              }
-                            }
-                          }
+                    "not": {
+                      "val": {
+                        "auraIsActive": {
+                          "auraId": {
+                            "spellId": 16166
+                          },
+                          "includeReactionTime": true
                         }
-                      ]
+                      }
                     }
                   }
                 ]
@@ -465,42 +500,6 @@
                 "const": {
                   "val": "0ms"
                 }
-              }
-            }
-          }
-        },
-        {
-          "action": {
-            "condition": {
-              "and": {
-                "vals": [
-                  {
-                    "variableRef": {
-                      "name": "Single Target"
-                    }
-                  },
-                  {
-                    "auraIsKnown": {
-                      "auraId": {
-                        "spellId": 1323418
-                      }
-                    }
-                  },
-                  {
-                    "auraIsActive": {
-                      "auraId": {
-                        "spellId": 1323418
-                      },
-                      "includeReactionTime": true
-                    }
-                  }
-                ]
-              }
-            },
-            "castSpell": {
-              "spellId": {
-                "spellId": 10414,
-                "rank": 7
               }
             }
           }
@@ -751,7 +750,8 @@
         }
       ]
     },
-    "reactionTimeMs": 100,
+    "reactionTimeMs": 150,
+    "reactionTimeMaxMs": 350,
     "distanceFromTarget": 20,
     "healingModel": {}
   },
@@ -813,6 +813,14 @@
         "parryHaste": true,
         "canCrush": true
       }
-    ]
+    ],
+    "areaTypes": [
+      "AreaTypeForestGrassland",
+      "AreaTypeMountainous"
+    ],
+    "zoneId": 16597
+  },
+  "healingSettings": {
+    "groupSize": 10
   }
 }

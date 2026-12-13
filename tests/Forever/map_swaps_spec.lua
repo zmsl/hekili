@@ -59,10 +59,13 @@ end
 
 describe("a dungeon pull through the token plate count (T1)", function()
     it("Elemental: 3 plates count 3 and the AoE totem line fires; 1 plate: the single-target one", function()
-        local H = mw.new("C", {
-            character = character("src/Hekili_Shaman/Shaman.lua", "SHAMAN", 7, 1489),
-            pack = "Elemental (wowsims.com)",
-        })
+        local char = character("src/Hekili_Shaman/Shaman.lua", "SHAMAN", 7, 1489)
+        local pack = "Elemental (wowsims.com)"
+        local H = mw.new("C", { character = char, pack = pack })
+        -- Shield None: the Shield setting's in-combat line would lead the queue (its own run-time check: shaman_spec)
+        local sp = rawget(H.Hekili.DB.profile.specs, 100071)
+        assert(H.Hekili.Engine.SetSetting(sp, assert(H.ns.SettingEntry(100071, "shield")), H.ns.PackID(pack), "none"))
+        H.Hekili:SettingsChanged()
         assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
         for k = 1, 3 do
             mw.plate(H, k)

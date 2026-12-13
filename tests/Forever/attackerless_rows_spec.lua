@@ -71,7 +71,21 @@ for _, on in ipairs({ { "plain", "player" }, { "secret", mw.SECRET } }) do
 
         for _, act in ipairs({ "DODGE", "PARRY" }) do
             it("resets Stormstrike at rank 2 on a " .. act, function()
-                local H = dungeon(sw.Enhancement, on[2])
+                -- the rank-2 build: the 09ff1b358c export has rank 1 (a 50% roll the kit leaves unmodelled)
+                local rank2 = {
+                    PACK = sw.Enhancement.PACK,
+                    character = function()
+                        local c = sw.Enhancement.character()
+                        local t = {}
+                        for k, v in pairs(c.talents) do
+                            t[k] = v
+                        end
+                        t[1223031] = 2
+                        c.talents = t
+                        return c
+                    end,
+                }
+                local H = dungeon(rank2, on[2])
                 H.ctl.cooldown[STORMSTRIKE] =
                     { isActive = true, isOnGCD = false, startTime = mw.SECRET, duration = mw.SECRET }
                 H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", STORMSTRIKE)

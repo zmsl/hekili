@@ -433,6 +433,14 @@
 --    declaration (tools/wowsims/settings/<class>.lua) has an entry `threshold = { action, read, op }` for that line's
 --    action, read and op; its header row is `# Setting <key> (line threshold), default N.`, one number a setting in a
 --    priority (a second raises). A read inside a variable a line references counts as that line's.
+-- 31. A recipe's `chosen` ({ setting, what, default, order = { value, ... }, candidates = { [value] = action key }, replace =
+--    action, after = action }): a player's pick (a Shield, owner 2026-12-12) of which one cast the pack uses. The
+--    pre-pull line of `replace` becomes one line per candidate, `<key>,if=settings.<setting>='<value>'&!buff.<key>.up`,
+--    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line.
+--    `fallback = { from, to }` (owner 2026-12-13): the `from` value's line also needs `action.<key>.known`, and the `to`
+--    value's line also fires for `from` while that cast is unknown.
+--    The header lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
+--    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
 --    resolves to a talent (a kit talent's spell, or a recipe `map` to a talent's key, as rule 4) is
@@ -727,6 +735,7 @@ function M.context(set, r, log, player, encounter, tank)
         leveling = r.leveling or {},
         levelingFirst = r.levelingFirst or {},
         extra = r.extra or {},
+        chosen = r.chosen,
         settings = r.settings or {},
         -- rule 26: { [wowsims constant's name] = setting key }; rule 27: the declaration's choice settings. The class's
         -- declaration unless the recipe names its own (a test's), on every path that builds a context (render, drift)
@@ -4088,6 +4097,68 @@ function M.translate(rotation, c)
             table.insert(origin.precombat, i, false)
         end
     end
+    -- rule 31: the recipe's `chosen`: one line a candidate (under the choice setting's term) replaces the pre-pull line
+    -- of `replace` and follows the first `after` line of the default list
+    local ch = c.chosen
+    if ch then
+        local lines = {}
+        if ch.fallback then -- a typo must fail the export, not ship a default without its shield
+            for _, k in ipairs({ "from", "to" }) do
+                local v = ch.fallback[k]
+                assert(v and ch.candidates[v], "chosen: fallback " .. k .. " is not a candidate: " .. tostring(v))
+                local listed = false
+                for _, o in ipairs(ch.order) do
+                    listed = listed or o == v
+                end
+                assert(listed, "chosen: fallback " .. k .. " is not in the order: " .. v)
+            end
+        end
+        for _, v in ipairs(ch.order) do
+            local key = assert(ch.candidates[v], "chosen: no candidate " .. v)
+            local fb = ch.fallback -- `from`'s line needs its cast known; `to`'s line also takes its place while unknown
+            if fb and v == fb.from then
+                lines[#lines + 1] = ("%s,if=settings.%s='%s'&action.%s.known&!buff.%s.up"):format(
+                    key,
+                    ch.setting,
+                    v,
+                    key,
+                    key
+                )
+            elseif fb and v == fb.to then
+                lines[#lines + 1] = ("%s,if=(settings.%s='%s'|settings.%s='%s'&!action.%s.known)&!buff.%s.up"):format(
+                    key,
+                    ch.setting,
+                    v,
+                    ch.setting,
+                    fb.from,
+                    ch.candidates[fb.from],
+                    key
+                )
+            else
+                lines[#lines + 1] = ("%s,if=settings.%s='%s'&!buff.%s.up"):format(key, ch.setting, v, key)
+            end
+        end
+        local function find(list, key)
+            for i, body in ipairs(list) do
+                if body:match("^" .. key .. ",") or body == key then
+                    return i
+                end
+            end
+            error(("chosen: no %s line"):format(key), 0)
+        end
+        local at = find(byName.precombat, ch.replace)
+        table.remove(byName.precombat, at)
+        table.remove(origin.precombat, at)
+        for k, line in ipairs(lines) do
+            table.insert(byName.precombat, at + k - 1, line)
+            table.insert(origin.precombat, at + k - 1, false)
+        end
+        at = find(byName.default, ch.after)
+        for k, line in ipairs(lines) do
+            table.insert(byName.default, at + k, line)
+            table.insert(origin.default, at + k, false)
+        end
+    end
     -- the `first` extras so far: each goes after the ones before it, all after the levelingFirst lines (they lead: a
     -- form the sim starts in, the Hunters' pet calls, L1059)
     local firsts = #c.levelingFirst
@@ -4421,6 +4492,22 @@ function M.translate(rotation, c)
             table.concat(names, ", "),
             M.snake(sel.choice)
         )
+    end
+    if c.chosen then
+        header[#header + 1] = ("# Setting %s (choice of %s: %s), default %s in game and in the harness."):format(
+            c.chosen.setting,
+            c.chosen.what,
+            table.concat(c.chosen.order, ", ") .. ", none",
+            c.chosen.default
+        )
+        header[#header + 1] = ("# Deviation: %s: wowsims casts it once before the pull (its in-combat line is commented out); here the %s setting also keeps it up in combat."):format(
+            c.chosen.replace,
+            c.chosen.setting
+        )
+        local fb = c.chosen.fallback
+        if fb and fb.note then
+            header[#header + 1] = "# Deviation: " .. fb.note
+        end
     end
     for _, d in ipairs(c.deviated) do
         header[#header + 1] = d
