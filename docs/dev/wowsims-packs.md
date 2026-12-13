@@ -216,8 +216,11 @@ Translation:
   in a recipe that has several.
 - `seqSwap` (`{ [first member's key] = { member = n, to = key, when = expression, first = expression } }`, MP-110): swaps
   member `n` of the strictSequence that opens with that key for ability `to` while `when` holds (a player setting; apl.lua
-  rule 14). The swapped-in line goes before the member's own, which gains `!(when)&`; the first member gains
-  `!(when)|first` (default `cooldown.<to>.ready`). Shadow's Inner Focus option uses it.
+  rule 14). The swapped-in line (under the member's gate and the sequence's condition) goes before the member's own,
+  which gains `!(when)&`; the first member gains `!(when)|first` (default `cooldown.<to>.ready`); a later member opens
+  after `to` while `when` holds. `to` is written bare (no focus, requires or condition of its own). A key no
+  strictSequence opens with, a member out of 2..n, or a seqSwap in a recipe with `sequences = true` is an error.
+  Shadow's Inner Focus option uses it.
 - `talentHeld` (`{ [talent spell ID] = reason }`): reads wowsims's `talentIsKnown` of that talent as held (constant
   true: the term drops out of its `and`/`or`) on every line, each line with a `# Deviation:` header of the reason. Only
   on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below). An entry
@@ -491,7 +494,9 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   carries both as comments (`# cast vampiric_embrace` after Shadow Word: Death, `# strict_sequence(cast inner_focus, cast
   starshards)` beside the live (Inner Focus, Mind Flay), defaults.siml:106 and :110). Two class settings, both off by
   default so the default pack, its replay and its floors are wowsims's as before (identical: the 09ff flip reading
-  against the same recipe with the lines): `use_vampiric_embrace` (an `extra` line before the Inner Focus line,
+  against the same recipe with the lines; for Inner Focus on Starshards that replay is vacuous, its Human build knows no
+  Starshards, so its identity rests on the `when` expression being false and the Night Elf loop test in
+  priest_shadow_options_spec): `use_vampiric_embrace` (an `extra` line before the Inner Focus line,
   `vampiric_embrace,if=settings.use_vampiric_embrace&!debuff.vampiric_embrace.up`) and `inner_focus_starshards` (`seqSwap`:
   Inner Focus only when Starshards is ready, both DoTs are up and neither Mind Blast nor Shadow Word: Death is ready by
   the GCD's end, as it is off the GCD and would otherwise be cast, and spent on Shadow Word: Pain, ahead of the lines

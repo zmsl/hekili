@@ -33,6 +33,8 @@
 -- Re-pin 09ff1b358c (1.1.0 MP): flip only; the replay and floors are identical (same log casts). Upstream's
 -- `# cast vampiric_embrace` and `# strict_sequence(cast inner_focus, cast starshards)` are comments there: the
 -- `use_vampiric_embrace` and `inner_focus_starshards` settings (off by default) generate them (extra, seqSwap below).
+-- The replay's Human build knows no Starshards, so its identity is vacuous for `inner_focus_starshards`: there it rests
+-- on the seqSwap's `when` being false at the default and on priest_shadow_options_spec's Night Elf run.
 -- Omitted (a4bb: hidden entries #10 Vampiric Embrace, #12 the Inner Focus -> Starshards sequence) and #11 (Starshards on
 -- its expected damage: spellExpectedDpet, unsupported since the re-pin un-hid it); the Major Spellblasting Potion (item 250937, rule 13: no such consumable in Hekili_Shared; a
 -- potion under Potions, off). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's

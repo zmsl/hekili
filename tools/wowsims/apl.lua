@@ -244,9 +244,12 @@
 --    stop it; a cast of a member outside the sequence also opens its next; the members must be casts (else rule 2).
 --    The recipe's `seqSwap` ({ [first member's key] = { member = n, to = key, when = expression, first = expression } },
 --    MP-110) swaps member `n` of the strictSequence opening with that key for ability `to` while `when` holds (a player
---    setting): the swapped-in line `to,if=(when)&<member n's sequence gate>` goes before the member's own line, which
---    gains `!(when)&`, and the first member gains `!(when)|first` (default `cooldown.<to>.ready`), so it is cast only
---    when the swapped-in ability is its next. With `when` false every line is the default's plus those false terms.
+--    setting): the swapped-in line `to,if=(when)&<member n's sequence gate>&<the sequence's condition>` goes before the
+--    member's own line, which gains `!(when)&`, and the first member gains `!(when)|first` (default `cooldown.<to>.ready`),
+--    so it is cast only when the swapped-in ability is its next; a later member opens after `to` while `when` holds, after
+--    member n otherwise. With `when` false every line is the default's plus those false terms. `to` is written bare (no
+--    focus, requires or recipe condition of its own). A key no strictSequence opens with, a member out of 2..n, or a
+--    seqSwap with `sequences = true` (below) is an error.
 --    With the recipe's `sequences = true` (windows design v6 §10.1, ruling 14): one line at the entry's position,
 --    `strict_sequence,name=<first member>_<last member>,start_on_first=1,hold_off_gcd=1[,if=<condition>]:<member>:...`,
 --    each member its own line's text (rules 5-7), the condition's reads all guarded; a repeated name is an error. The
@@ -743,6 +746,7 @@ function M.context(set, r, log, player, encounter, tank)
         exclusive = r.exclusive or {},
         requires = r.requires or {},
         seqSwap = r.seqSwap or {}, -- rule 14: { [first member's key] = { member, to, when, first } }, a member swapped under `when`
+        swapUsed = {}, -- [first member's key] = true once a strictSequence opening with it read its seqSwap
         talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
@@ -2613,19 +2617,33 @@ local function sequence(c, members, cond, node)
         parts[#parts + 1] = own and paren(own) or nil
         if i == 1 then
             swap = c.seqSwap[x]
+            if swap and (swap.member < 2 or swap.member > #members) then
+                error(("seqSwap: %s's sequence has no member %d to swap"):format(x, swap.member), 0)
+            end
+            c.swapUsed[x] = c.swapUsed[x] or swap ~= nil
         end
         if swap and i == 1 then -- cast only when the swapped-in ability is ready (or the swap is off)
             local ready = "!(" .. swap.when .. ")|" .. (swap.first or ("cooldown." .. swap.to .. ".ready"))
             parts[#parts + 1] = #parts > 0 and ("(" .. ready .. ")") or ready
-        elseif swap and i == swap.member then -- the swapped-in ability's line, then the member's own under `not when`
-            out[#out + 1] = swap.to .. ",if=(" .. swap.when .. ")" .. (at and ("&" .. paren(at)) or "")
+        elseif swap and i == swap.member then -- the swapped-in ability's line (the member's gate), then the member's own
+            local gate = { "(" .. swap.when .. ")" }
+            gate[2] = at and paren(at) or nil
+            gate[#gate + 1] = rest and paren(rest) or nil
+            out[#out + 1] = swap.to .. ",if=" .. table.concat(gate, "&")
             table.insert(parts, 1, "!(" .. swap.when .. ")")
         end
         out[#out + 1] = #parts > 0 and ((base or body) .. ",if=" .. table.concat(parts, "&")) or body
         before[x] = true
-        local k = knownTest(c, x)
-        local last = "prev.1." .. x
-        at = k and ("(" .. k .. "&" .. last .. ")|(!" .. k .. (at and ("&" .. paren(at)) or "") .. ")") or last
+        local function after(y) -- the condition that the sequence is at the next member once `y` is cast
+            local k = knownTest(c, y)
+            local last = "prev.1." .. y
+            return k and ("(" .. k .. "&" .. last .. ")|(!" .. k .. (at and ("&" .. paren(at)) or "") .. ")") or last
+        end
+        if swap and i == swap.member then -- a later member opens after the swapped-in ability while `when` holds
+            at = "((" .. swap.when .. ")&(" .. after(swap.to) .. "))|(!(" .. swap.when .. ")&(" .. after(x) .. "))"
+        else
+            at = after(x)
+        end
     end
     return out
 end
@@ -2668,6 +2686,9 @@ local function strictLine(c, members, cond)
         bodies[i], keys[i] = body, c.self
     end
     c.self = nil
+    if keys[1] and c.seqSwap[keys[1]] then
+        error(("seqSwap: %s's sequence is a strict_sequence line (recipe `sequences`), not supported"):format(keys[1]), 0)
+    end
     if #keys == 0 then
         unsupported("strictSequence casts nothing")
     end
@@ -4227,6 +4248,11 @@ function M.translate(rotation, c)
     for x in pairs(c.condition) do -- after the groups: a condition may name an action cast only in one (review M1)
         if not c.conditioned[x] then
             error("condition: no " .. x .. " cast line", 0)
+        end
+    end
+    for x in pairs(c.seqSwap) do -- rule 14: a swap that matches nothing (a re-pin renamed the sequence) is an error
+        if not c.swapUsed[x] then
+            error("seqSwap: no strictSequence opens with " .. x, 0)
         end
     end
     for x, var in pairs(c.targetBound) do -- L1902: an override that matches nothing (a re-pin renamed it) is an error

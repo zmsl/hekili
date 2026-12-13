@@ -315,6 +315,22 @@ return {
         itIT = "Improved Ambush",
         zhCN = "强化伏击",
     },
+    [14751] = {
+        enUS = "Inner Focus",
+        deDE = "Innerer Fokus",
+        esES = "Enfoque interno",
+        frFR = "Focalisation améliorée",
+        itIT = "Inner Focus",
+        zhCN = "心灵专注",
+    },
+    [15286] = {
+        enUS = "Vampiric Embrace",
+        deDE = "Vampirumarmung",
+        esES = "Unirse a vampírica",
+        frFR = "Etreinte vampirique",
+        itIT = "Vampiric Embrace",
+        zhCN = "吸血鬼的拥抱",
+    },
     [19263] = {
         enUS = "Deterrence",
         deDE = "Abschreckung",

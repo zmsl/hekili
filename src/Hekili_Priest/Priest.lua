@@ -1097,17 +1097,16 @@ spec:RegisterTalents({
 -- Shadow's Starshards (the Night Elf racial): wowsims casts it when its expected damage per cast beats Mind Flay's, which
 -- this addon cannot compute (the translator has no spellExpectedDpet), so the player says it (owner 2026-11-07); the pack's
 -- `extra` line reads it. Off by default: the pack is wowsims's without that line.
-local SETTINGS_SECTIONS = {
-    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
-}
 spec:RegisterSetting("prefer_starshards", false, {
     type = "toggle",
     name = L["Prefer {spell:10797}"],
     spell = "starshards",
     desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial). When enabled, the priority shows {spell:10797} before {spell:15407} whenever {spell:8092} is 4 seconds or more from ready. Off: the priority never shows {spell:10797}."],
     width = "full",
-    section = SETTINGS_SECTIONS.rotation,
 }, "shadow")
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
+}
 -- (owner 2026-12-12, MP) wowsims's rotation has both lines commented out (`# cast vampiric_embrace`, `# strict_sequence(cast
 -- inner_focus, cast starshards)`), so the pack's `extra` and `seqSwap` lines read these; off by default
 spec:RegisterSetting("use_vampiric_embrace", false, {
