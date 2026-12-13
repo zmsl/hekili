@@ -1785,11 +1785,13 @@ M.ARM_FLOORS = {
         ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
         -- UNTRACED on this arm (no bands-arm A/B): by analogy only with the default and shipped arms' one-tree A/B, where
-        -- the 09ff pack's pre-pull Maul re-paths every fight (DRU-D, review minor 4)
+        -- the 09ff pack's pre-pull Maul re-paths every fight (DRU-D, review minor 4). loOver 5 -> 6 (Mac bands 49148041250
+        -- on ffa6585b1, the reading; base 49060821333 5): the shipped arm's polls, the same seeds 2, 6, 8, 10, 13, 14, one
+        -- each (per-seed tsv), so the same fight-end class, L2257 (see the shipped row; controller ruling L2257)
         ["Guardian"] = {
-            loOver = 5,
+            loOver = 6,
             heldReady = 293,
-            cause = { loOver = "untraced", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            cause = { loOver = "L2257", heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
@@ -1928,13 +1930,20 @@ M.ARM_FLOORS = {
         -- re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, a4bb / 09ff Guardian .simc):
-        -- heldReady 285 -> 293. loOver reads 6 against this 5, NOT raised (the class untraced; RED by 1, ruling
-        -- asked): every counted poll on both packs is a fight's last (the world's stop, 183.0 s), the band read exact
-        -- (lo = est = hi, a whole point) 0.5-1.5 over the truth: a4bb seeds 2, 5, 8, 9, 20, 09ff 2, 6, 8, 10, 13, 14
+        -- heldReady 285 -> 293. loOver 5 -> 6 (the reading; Mac shipped 49147485339 on ffa6585b1; controller ruling
+        -- L2257): every counted poll on both packs is a fight's last (the world's stop, 183.0 s), pre-existing (a4bb seeds
+        -- 2, 5, 8, 9, 20: 5). Printed at all six 09ff polls (DRU-E, PUC fold prints, seed = seed0 + f): the CombatEnd
+        -- beat takes the out-of-combat decay off the pool, then a rage band stamped BEFORE the stop puts the pre-decay
+        -- value back (beat() starts no band hold), lo over the truth: seed 2 band 12-13 @ 182.075 (truth 10.75), 6 6-7 @
+        -- 178.600 (4.75), 8 23-24 @ 182.724 (22.25), 10 13-14 @ 182.107 (11.75), 13 12-13 @ 181.182 (11.25), 14 12-13 @
+        -- 180.874 (11.25). Shared belief (Warrior's rage decay takes the same beat): ledger L2257, fix with the 1.1.1
+        -- belief work. Seed 8's poll before the stop (182.800, hi 14.99 under the truth 23.5) is L2243's class
+        -- (printed, DRU-F reading DRU-E's print): Lacerate's short answer read 0.076 s after a white swing's +11.5,
+        -- before the gain shows to the usable check, pins the pool under its cost over the live band's 23
         ["Guardian"] = {
-            loOver = 5,
+            loOver = 6,
             heldReady = 293,
-            cause = { loOver = "untraced", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            cause = { loOver = "L2257", heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
         -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
