@@ -872,7 +872,7 @@
                         },
                         "castSpell":{
                           "spellId":{
-                            "itemId":250937
+                            "otherId":"OtherActionOffensivePotion"
                           }
                         }
                       }
@@ -1856,8 +1856,7 @@
                 },{
                   "id":18681
                 },{
-                  "id":272411,
-                  "enchant":2621
+                  "id":272411
                 },{
                   "id":14153,
                   "enchant":8492

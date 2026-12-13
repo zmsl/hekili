@@ -1,5 +1,5 @@
 # Demonology (wowsims.com): the wowsims/forever default APL for Demonology (ui/specs/warlock/dps/builds/demo_fire_brand.build.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at a4bb3482dff9.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358ce5.
 # Below level 18 (before Searing Pain) this priority fills with Shadow Bolt.
 # Before the Demonic Brand talent, Searing Pain leads the list (its brand is never up), as wowsims's own list would.
 
@@ -33,7 +33,7 @@
 # Omitted: default #3: move
 # Omitted: multi_target_dot_logic #2: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #7: changeTarget Target: no main target in Hekili
-# Omitted: cooldowns #2: item 250937
+# Omitted: cooldowns #2: other OtherActionOffensivePotion
 
 actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time

@@ -122,11 +122,38 @@ end
 --   potion's 1849.9 over their 900 / 1350 floors), and 2 Immolate refreshes at the edge (115.40, 163.90: Immolate's
 --   2.00 s left equals Incinerate's 2.00 s cast; ours reads remains < cast at +0.00 and +0.01, wowsims's is false and
 --   it casts Incinerate). Traced rp-wlk r2 (DECMISS dumps).
+-- Re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234, R6, DECISIONS on-GCD; replay flicker 0.00/min in all five, oracle 0.00;
+-- each base reading is the a4bb log on this tree, PUC, same VM; each new one the 09ff log):
+--   Affliction 0.89 -> 0.96 (0.969, 64; base 0.897, 68; cause: upstream rewrote the rotation, e94215c5 / 2bbc8c24 /
+--   356b3c2e: the Cooldowns (Aff) group, Life Tap under 6% mana, Bane of Agony at 6 s): 2 misses, both near
+--   ties: 102.36 Siphon Life over our Bane of Agony (Bane faded 0.18 s after the GCD; the walk stops at a pick ready within
+--   EARLY_EXIT) and 144.60 Wrack over our Corruption refresh (remains 1.59 s against the line's 1.5 s); top
+--   [siphon_life -> bane_of_agony 1; wrack -> corruption 1], a fresh floor with each disagreement classified; timing fixture
+--   re-recorded (76 -> 72 decisions; the off-GCD rows of the new group).
+--   SM Ruin 0.89 -> 0.90 (0.904, 94; base 0.894): one Shadow Bolt -> corruption row fewer, nothing in the pack moved but the
+--   potion line's text; fixture re-recorded (103 -> 102 decisions).
+--   Demonology 0.99 (0.991, 117) and Destruction 0.96 (0.964, 110): identical to base (flip only).
+--   Shadow Brand 0.83 -> 0.82 (0.827, 98; base 0.835, 103; LOWERED, traced): 17 misses at both (log casts: Immolate 10 -> 0, Shadow
+--   Bolt 31 -> 38, Searing Pain 29 -> 32, Life Tap 20 -> 15; the single-target Immolate line is hidden upstream, so 5 fewer
+--   on-GCD decisions and the misses share a smaller whole). By class, base / new: `searing_pain -> X` (oracle's second Searing
+--   Pain at a brand landing) 11 / 12, the rest 6 / 5. Traced first divergence, log 5.88 (decision 6): the Searing Pain landing
+--   at 5.88 puts the brand up (1293696, 6 charges, `Aura gained`) and wowsims casts Searing Pain again in the same instant,
+--   because the "Searing Pain for Brand" variable reads the brand with `auraIsActive includeReactionTime` (a4bb the same;
+--   the request's reaction floor 10 ms): checked by rerunning the request at the pin with that flag removed, whose first
+--   second cast is gone (4.41, then 15.69) while the rest of the log is still the oracle's. The client shows the aura on
+--   landing (owner: game accuracy over wowsims; the gap-5 class, not a kit, translator or helper defect: o.reacted
+--   (M.reacted) carries only our own auras' reads and a window under the 0.02 s grain here). All 12 rows (5.88, 18.63,
+--   30.49, 43.24, 75.79, 88.05, 100.40, 114.13, 126.00, 137.76, 158.94, 171.67) have `Aura gained` at the same stamp as the
+--   second Searing Pain's Casting line. The other 5 (Shadow Bolt -> Searing Pain 14.71, 39.32, 60.00; Shadow Bolt -> Life
+--   Tap 46.28; Life Tap -> Searing Pain 72.85) are the a4bb classes, the same kinds in the same counts at base; the
+--   three Searing Pain rows are the brand's remains 2.64 / 2.64 / 2.65 s at wowsims's Shadow Bolt against the line's 2.5 s
+--   (the belief's brand carries the oracle's own 7.35 refresh, so not traced further: a near tie). Not a regression of this
+--   pin.
 local PACKS = {
-    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.89, 0.2, 0 },
-    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.89, 0.2, 0 },
+    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.96, 0.2, 0 },
+    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.90, 0.2, 0 },
     { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.99, 0.2, 0 },
-    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.83, 0.2, 0 },
+    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0 },
     { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.96, 0.2, 0 },
 }
 

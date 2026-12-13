@@ -66,7 +66,7 @@ end
 describe("a wowsims pack's absolute mana threshold on a small pool (rule 22)", function()
     -- Warlock: the cooldowns list's Life Tap, Shadow Bolt after it (any line below a quiet Life Tap)
     for _, p in ipairs({
-        { "Affliction", 6070, 1800 }, -- the kit's pool: tests/Forever/wowsims/warlock_affliction.log
+        -- Affliction has no absolute threshold since 09ff1b358c: its Life Tap reads mana.pct_lo<6 (the rewrite)
         { "Destruction", 5578, 2600 }, -- warlock_destruction.log
         { "Demonology", 6466, 2600 }, -- warlock_demonology.log
         { "ShadowBrand", 6259, 2600 }, -- warlock_shadow_brand.log

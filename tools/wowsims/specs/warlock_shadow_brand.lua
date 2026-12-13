@@ -41,6 +41,13 @@
 -- and every build is Orc (Blood Fury is the race's racial; the Human's logs are gone), so the request loses the Human
 -- gear and Elixir of Firepower, and the Orc's Life Tap / regen are the world's seeds (Spirit 170, 1.2 a 0.1 s tick inside
 -- the rule; warlock_world.lua).
+-- Re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): upstream (25beeb89) removed the pre-pull Headmaster's Charge,
+-- swapped the trinket 18820 -> 272438 (the Weakness Analyzer, a `use_items` line in the cooldowns group, as `map` says),
+-- and hid the single-target Immolate line (no Immolate on one target; the pack says `Omitted: ... hidden`). The
+-- potion line is `OtherActionOffensivePotion` (unmapped, omitted: ledger L2238). Replay 0.835 (103) -> 0.827 (98),
+-- floor 0.83 -> 0.82, traced: 17 misses at both, 5 fewer on-GCD decisions (the Immolate casts are gone from the log); 12 misses
+-- are the oracle's second Searing Pain in the instant the first one's brand lands (the line reads the brand with
+-- `includeReactionTime`, the gap-5 class: our client shows the aura on landing); rows and evidence in the replay spec header.
 return {
     class = "WARLOCK",
     pack = "Shadow Brand (wowsims.com)",
