@@ -430,7 +430,8 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- above (sim artifact: wowsims reads remains 1.5 at its GCD end, our engine evaluates 0.27 ms later, past the
             -- `cooldown.shield_slam.remains>=1.5` edge; the 0.27 ms is the belief's 2^-10 s GCD grid, Families/Casts.lua
             -- quantise (WAR-B trace; a 2^-20 grid reads 0.945 and flips two other ties the other way: the log's 10 ms
-            -- stamps cannot decide an exact tie); PROVISIONAL pending the controller's ruling): rend -> shield_slam x2, sunder_armor -> shield_slam x3,
+            -- stamps cannot decide an exact tie); controller ruling L2234 keeps 0.90 on this cause, ledger L2262):
+            -- rend -> shield_slam x2, sunder_armor -> shield_slam x3,
             -- -> revenge, -> demoralizing_shout (7, base 1); Battle Shout at <= 10 s vs wowsims's own <= 3 s recast gate
             -- (battle_shout.go ShoutExpirationThreshold; rend / sunder_armor -> battle_shout); shield_slam -> revenge
             -- 160.33 (swing rage 0.01 s before the decision, the old class)
