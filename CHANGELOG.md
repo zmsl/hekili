@@ -6,7 +6,8 @@
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed
-- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
+- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Dark Rune or Demonic Rune when you are short on mana, as wowsims does.
+- Balance (wowsims.com) follows wowsims.com's new priority: Dark Rune or Demonic Rune under 70% mana, Innervate under 40% mana, Hurricane only on five or more enemies (four once both damage over time effects are up), Moonfire and Insect Swarm kept up, Starfire while Eclipse is up, otherwise Wrath. Starfire is shown the moment Eclipse starts, where wowsims waits a moment for your reaction.
 - Guardian (wowsims.com), and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
 
 ### Fixed
