@@ -374,8 +374,8 @@ PACKS.MarksmanshipTurret = turret(
     "hunter_marksmanship_turret",
     { "sniper_shot" },
     -- no Resourcefulness in this build; its Rapid Recuperation 2/2 (the log header's 1223987=2): half the spirit regen
-    -- while casting for 15 s after each landed Serpent Sting (the log's 2.415 a tick casting under it, 1.540 without)
-    { TURRET_FSR_A4BB[1], TURRET_FSR_A4BB[2], auras = { [1242512] = { share = 0.5 } } }
+    -- while casting for 15 s after each landed Serpent Sting (the 09ff1b358c log's 2.275 a tick casting under it, 1.400 without)
+    { TURRET_FSR[1], TURRET_FSR[2], auras = { [1242512] = { share = 0.5 } } }
 )
 PACKS.SurvivalTurret = turret(
     "Survival Turret (wowsims.com)",

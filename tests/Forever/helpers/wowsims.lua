@@ -520,7 +520,8 @@ M.READY = {
     -- 0.16; early 2, late 3, median 0.161)
     -- { 0.00, 0 } -> { 0.12, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight,
     -- the cost crossings: untraced per row): arcane_shot 2 late (max 0.20), cost class (cost 7 rows, lo -4.3 under)
-    hunter_marksmanship_turret = { 0.12, 2 },
+    -- { 0.12, 2 } -> { 0.00, 0 } (HUN-C, re-pin a4bb3482df -> 09ff1b358c, R6, set to the measurement): real 0
+    hunter_marksmanship_turret = { 0.00, 0 },
     hunter_survival_turret = { 0.27, 2 },
     -- { 0.17, 5 } -> { 0.22, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log; untraced per row): real 2
     -- (early 1 late 1) median 0.22, hunters_mark max 0.35 and mongoose_bite max 0.22; fewer rows, a larger median

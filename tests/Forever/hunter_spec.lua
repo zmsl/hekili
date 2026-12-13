@@ -1814,11 +1814,12 @@ end)
 -- once (RestoreDefaults' retired notice); the next login says nothing.
 -- Efficiency (19416) as a talent-gated cost modifier (mana-09's RegisterCostMod `talent`): the cut lands on the whole
 -- price, unrounded, as wowsims e4ef929e54 (mana.go rounds 11% of 1720 to 189, spell.go then multiplies): the MM Turret
--- build's 4/5 pays 189 x 0.88 = 166.32 for Arcane Shot in its log, and the belief and the simulation both price it so.
+-- build's 5/5 (4/5 before 09ff1b358c) pays 189 x 0.85 = 160.65 for Arcane Shot in its log, and the belief and the
+-- simulation both price it so.
 describe("the Hunter talent cost cuts through the engine", function()
     local hw = require("Forever.helpers.hunter_world")
 
-    it("prices Efficiency's cut on the whole cost in both layers (MM Turret Arcane Shot 166.32)", function()
+    it("prices Efficiency's cut on the whole cost in both layers (MM Turret Arcane Shot 160.65)", function()
         local H =
             headless.new({ character = hw.MarksmanshipTurret.character(), pack = "Marksmanship Turret (wowsims.com)" })
         local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
@@ -1829,7 +1830,7 @@ describe("the Hunter talent cost cuts through the engine", function()
         local function r(x)
             return math.floor(x * 1000 + 0.5) / 1000
         end
-        assert.are.same({ 4, 166.32, 166.32 }, {
+        assert.are.same({ 5, 160.65, 160.65 }, {
             S.talent.efficiency.rank,
             r(I.CostOf(I.ab.bySpell[3044])),
             r(S.action.arcane_shot.cost),

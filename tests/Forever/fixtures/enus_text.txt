@@ -34105,14 +34105,17 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	valu
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 13444] - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=5|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1130 - |cFFFFD100|cffffd100!debuff.hunters_mark.up|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1978 - |cFFFFD100|cffffd100!debuff.serpent_sting.up|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0019	|cFFFF000019.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0020	|cFFFF000020.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 19434 - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 2643 - |cFFFFD100|cffffd100settings.use_multi_shot|r|r
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1510 - |cFFFFD100|cffffd100active_enemies>=4|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2643 - |cFFFFD100|cffffd100(active_enemies>=2||(settings.use_multi_shot&!settings.use_aimed_shot))|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1978 - |cFFFFD100|cffffd100debuff.serpent_sting.remains<=0|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 13551 (R4) - |cFFFFD100|cffffd100(!action.serpent_sting.known||!debuff.serpent_sting.up)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0022	|cFFFF000022.|r restart_sequence - |cFFFFD100|cffffd100((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0023	|cFFFF000023.|r sequence - |cFFFFD100|cffffd100(settings.use_summon_hawk&settings.use_arcane_shot)&time>0|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 1293241 - |cFFFFD100|cffffd100(settings.use_summon_hawk&!settings.use_arcane_shot)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 3044 - |cFFFFD100|cffffd100(settings.use_arcane_shot&!settings.use_summon_hawk)|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 19434 - |cFFFFD100|cffffd100(settings.use_aimed_shot&!(fight_remains_known&mana.pct_lo<(((fight_remains/(time+fight_remains))-0.2)*100)))|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 19434 (R1) - |cFFFFD100|cffffd100settings.use_aimed_shot|r|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 1310687 - |cFFFFD100|cffffd100settings.use_sniper_shot|r|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	name	Action Name
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]

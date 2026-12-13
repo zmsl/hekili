@@ -89,7 +89,7 @@ describe("the Hunter loop worlds", function()
     end)
 
     -- Trainer-taught, as wowsims's character (its APL names resolve to the trainer rank, book_ranks.go): every Hunter
-    -- log casts Serpent Sting rank 8 (13555) for 230 (Marksmanship's Efficiency 4/5: 202.4) and Aspect of the Hawk
+    -- log casts Serpent Sting rank 8 (13555) for 230 (Marksmanship's Efficiency 5/5 since 09ff1b358c: 195.5) and Aspect of the Hawk
     -- rank 6 (14322), never the Guide books' 25295 / 25296
     it("know no book rank: Serpent Sting is rank 8's price, the world and the pack alike", function()
         local out = {}
@@ -103,7 +103,7 @@ describe("the Hunter loop worlds", function()
                 H.ctl.known[25296] or false,
             }
         end
-        local rank8, mm = { "230.00", "230.00", false, false }, { "202.40", "202.40", false, false }
+        local rank8, mm = { "230.00", "230.00", false, false }, { "195.50", "195.50", false, false }
         assert.are.same({
             Survival = rank8,
             BeastMasteryTurret = rank8,

@@ -214,7 +214,13 @@ local PACKS = {
         -- 0.95 -> 0.98 (0.983 of 60; re-pin ab0f00e4fc; 0.982 (56) before). The one miss, located per decision (fix
         -- round): 155.96, wowsims casts Arcane Shot at its GCD end with the sting fading 0.03 s later (155.99); our
         -- sting ends 156.00, so serpent_sting 0.04 s off outranks it (the Turret rows' Serpent Sting near-tie class)
-        1.0, -- 0.98 -> 1.00 (1.000 of 58; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, set to the measurement)
+        -- 0.98 -> 1.00 (1.000 of 58; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, set to the measurement)
+        -- 1.00 -> 0.97 (0.972 of 72; HUN-C, re-pin a4bb3482df -> 09ff1b358c: the rank lines; each miss traced on the log):
+        -- arcane_shot -> serpent_sting at log 48.20 (wowsims's sting faded at 48.02, its Arcane Shot was picked before
+        -- the fade: the Serpent Sting near-tie class); serpent_sting -> arcane_shot at log 126.54 (wowsims keeps each
+        -- rank a separate dot, so its rank 8 multidot casts over the rank 4 sting's last 0.98 s; ours reads the one
+        -- shared debuff, as the game shows one Serpent Sting per caster: rule 5's aura map)
+        0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
         -- Shot 140.8.
@@ -311,8 +317,8 @@ describe("the replay gate's APL window checks #slow #wowsims", function()
 end)
 
 -- The replay and live characters learn the kit's ranks by level (ws.content's learn levels), so the book ranks wowsims's
--- character never casts (hunter_world.lua BOOK) must stay unlearned there too: Serpent Sting at rank 8's 230 (202.4
--- under Marksmanship's Efficiency 4/5), as every log pays.
+-- character never casts (hunter_world.lua BOOK) must stay unlearned there too: Serpent Sting at rank 8's 230 (195.5
+-- under Marksmanship's Efficiency 5/5), as every log pays.
 describe("the Hunter replay characters", function()
     it("know no book rank at 60: Serpent Sting is rank 8's price", function()
         local headless = require("Game.harness.headless")
@@ -330,7 +336,7 @@ describe("the Hunter replay characters", function()
         assert.are.same({
             hunter_survival = rank8,
             hunter_beast_mastery_turret = rank8,
-            hunter_marksmanship_turret = { "202.40", false, false },
+            hunter_marksmanship_turret = { "195.50", false, false },
             hunter_survival_turret = rank8,
             hunter_survival_melee = rank8,
         }, out)
