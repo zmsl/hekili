@@ -59,7 +59,7 @@ local TOTEM = {
 -- each (the wowsims APL's mana.pct lines), five of each in the bags.
 local DRINKS = {
     { "major_mana_potion", 13444, 17531, 1800, 450, 49 },
-    { "demonic_rune", 12662, 16666, 1200, 300, 0 }, -- the last: the item's required level (ItemSparse 70707)
+    { "demonic_rune", 12662, 16666, 1200, 300, 0 }, -- the last: the item's required level (ItemSparse build 71139)
 }
 
 -- Each rank's mana cost (DB2, rank order; where wowsims/forever's spell data differs, its value), the world's truth the class file's costs are measured against; Shamanistic

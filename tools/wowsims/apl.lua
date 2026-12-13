@@ -4102,6 +4102,17 @@ function M.translate(rotation, c)
     local ch = c.chosen
     if ch then
         local lines = {}
+        if ch.fallback then -- a typo must fail the export, not ship a default without its shield
+            for _, k in ipairs({ "from", "to" }) do
+                local v = ch.fallback[k]
+                assert(v and ch.candidates[v], "chosen: fallback " .. k .. " is not a candidate: " .. tostring(v))
+                local listed = false
+                for _, o in ipairs(ch.order) do
+                    listed = listed or o == v
+                end
+                assert(listed, "chosen: fallback " .. k .. " is not in the order: " .. v)
+            end
+        end
         for _, v in ipairs(ch.order) do
             local key = assert(ch.candidates[v], "chosen: no candidate " .. v)
             local fb = ch.fallback -- `from`'s line needs its cast known; `to`'s line also takes its place while unknown
@@ -4493,6 +4504,10 @@ function M.translate(rotation, c)
             c.chosen.replace,
             c.chosen.setting
         )
+        local fb = c.chosen.fallback
+        if fb and fb.note then
+            header[#header + 1] = "# Deviation: " .. fb.note
+        end
     end
     for _, d in ipairs(c.deviated) do
         header[#header + 1] = d

@@ -242,7 +242,7 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 17531, true }, first)
     end)
 
-    -- sha-110c (L2234): the drink script checks each item's required level (ItemSparse 70707: Major Mana Potion 49, Demonic
+    -- sha-110c (L2234): the drink script checks each item's required level (ItemSparse build 71139: Major Mana Potion 49, Demonic
     -- Rune none), so the leveling gates (L10, L40) never drink the potion (49); a level 60 player drinks both.
     it("Elemental: the world's player drinks an item only at or above its required level", function()
         local function drinks(level)

@@ -9,6 +9,7 @@
 # Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Setting shield (choice of shield: water, lightning, none), default water in game and in the harness.
 # Deviation: water_shield: wowsims casts it once before the pull (its in-combat line is commented out); here the shield setting also keeps it up in combat.
+# Deviation: lightning_shield: stands in for water_shield while Water Shield is not known (a talent on Forever); wowsims has no such fallback.
 # Deviation: default #13: multidot keeps the DoT on the first 3 targets in wowsims; here on up to 3, the current one first, with Recommend Target Swaps on.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
 # Deviation: shatter_curse: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.shatter_curse_health, under health.known

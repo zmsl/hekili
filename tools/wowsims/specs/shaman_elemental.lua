@@ -78,7 +78,11 @@ return {
         order = { "water", "lightning" },
         candidates = { water = "water_shield", lightning = "lightning_shield" },
         -- Water Shield is a Restoration talent on Forever, Lightning Shield baseline (owner 2026-12-13): Water, else Lightning
-        fallback = { from = "water", to = "lightning" },
+        fallback = {
+            from = "water",
+            to = "lightning",
+            note = "lightning_shield: stands in for water_shield while Water Shield is not known (a talent on Forever); wowsims has no such fallback.",
+        },
         replace = "water_shield",
         after = "mana_tide_totem",
     },

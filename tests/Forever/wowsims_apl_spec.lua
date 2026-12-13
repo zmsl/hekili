@@ -714,6 +714,34 @@ describe("the wowsims APL translator", function()
         )
     end)
 
+    it("refuses a chosen fallback naming a value outside the order (a typo fails the export)", function()
+        local function run(fallback)
+            return pcall(
+                apl.translate,
+                {
+                    prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                    priorityList = { cast(100), cast(400) },
+                },
+                ctx({
+                    executePhase = "execute_phase",
+                    chosen = {
+                        setting = "pick",
+                        what = "pick",
+                        default = "a",
+                        order = { "a", "b" },
+                        candidates = { a = "big_hit", b = "dot" },
+                        fallback = fallback,
+                        replace = "big_hit",
+                        after = "strike",
+                    },
+                })
+            )
+        end
+        assert.is_false((run({ from = "a", to = "c" })))
+        assert.is_false((run({ from = "x", to = "b" })))
+        assert.is_true((run({ from = "a", to = "b" })))
+    end)
+
     it("refuses a choice the request does not pin to one value, or finds only in part (rule 27)", function()
         local function run(choice, hide)
             return pcall(apl.translate, {
