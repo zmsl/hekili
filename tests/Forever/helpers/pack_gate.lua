@@ -808,15 +808,24 @@ M.FLICKER = {
     -- 263 -> 261 and flicker 0.06 -> 0.04 (reading 0.03 + 0.01), part-cause hs-forecast@9e7f86749 (L2199: Maul paid at
     -- its swing); both rest on the L2204 assumption (the client clears a queued strike's flag when its aura falls off).
     -- Not a steadier Guardian: the same row's agreement fell 0.911 -> 0.907
+    -- re-pin a4bb3482df -> 09ff1b358c (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Guardian
+    -- .simc against the 09ff one, whose only new line is the pre-pull Maul: 261 / 0.03 -> 268 / 0.07, agreement 0.907
+    -- -> 0.901; loOver 0 in both, after 82f5f533c, which took the 09ff pack's 12 (seed 10: one Clearcasting charge
+    -- priced two staged casts)): heldReady 261 -> 268, flicker 0.04 -> 0.08 (the reading + 0.01). The pre-pull Maul
+    -- re-paths every fight. Held: the same classes on both packs (one icon, ours waiting under 0.3 s or Primal Bite a
+    -- swing out at a truth of 15-19 over its 15 cost, the floor under the truth at a cost crossing); the latter 28 -> 42
+    -- spread over 19 seeds. Flips 2 -> 4: three lacerate -> maul -> lacerate (press, then no fact; the a4bb's class),
+    -- one seed 1 t 7.20 primal_bite -> lacerate -> primal_bite: Lacerate shown one poll before a queued Maul's swing,
+    -- our forecast crediting that swing's rage (the swing-paid rage class above; why at 7.20 and not 7.00 untraced)
     ["Guardian"] = {
         loOver = 0,
-        flicker = 0.04,
+        flicker = 0.08,
         retracted = 0,
         readyShort = 0,
-        heldReady = 261,
+        heldReady = 268,
         cause = {
             flicker = "untraced", -- the field stays untraced (L1504 rule, L1988); its move's causes are above
-            heldReady = "L1992 + rp-dru@dc388431f + L2125 + hs-forecast@9e7f86749",
+            heldReady = "L1992 + rp-dru@dc388431f + L2125 + hs-forecast@9e7f86749 + dru-110@464520db5",
         },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
@@ -1758,7 +1767,13 @@ M.ARM_FLOORS = {
         },
         ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
         ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
-        ["Guardian"] = { loOver = 5, heldReady = 283, cause = { loOver = "untraced", heldReady = "L1814 + L2125" } },
+        -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
+        -- the pre-pull Maul's re-path (the default arm's A/B)
+        ["Guardian"] = {
+            loOver = 5,
+            heldReady = 293,
+            cause = { loOver = "untraced", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+        },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
@@ -1895,7 +1910,27 @@ M.ARM_FLOORS = {
         -- Turret's row dropped (199 in every arm, L1799, HAR-1b). The one rule's rows: Guardian held 285 (L2125
         -- re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
-        ["Guardian"] = { loOver = 5, heldReady = 285, cause = { loOver = "untraced", heldReady = "L1814 + L2125" } },
+        -- re-pin 09ff1b358c (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, a4bb / 09ff Guardian .simc):
+        -- heldReady 285 -> 293, loOver 5 -> 6. Every counted poll on both packs is a fight's last (the world's stop,
+        -- 183.0 s): the band read exact (lo = est = hi, a whole point) 0.5-1.5 over the truth: a4bb seeds 2, 5, 8, 9,
+        -- 20, 09ff seeds 2, 6, 8, 10, 13, 14 (the pre-pull Maul's re-path); the class itself untraced
+        ["Guardian"] = {
+            loOver = 6,
+            heldReady = 293,
+            cause = { loOver = "untraced", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+        },
+        -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
+        -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
+        -- at a truth 0.4-2.1 over its 120 cost: the regen-step cost crossing of the default row), flicker 0 -> 0.07 (the
+        -- reading 0.06 + 0.01, the oracle's own 0.06): two flips at a Moonfire's fall, seed 1 t 92.60 moonfire > wrath
+        -- > moonfire (the DoT 0.20 s from its end, ours Wrath for one poll) and seed 20 t 79.00 wrath > moonfire > wrath
+        -- (Moonfire shown 0.20 s before the DoT's end, then Wrath pressed): the 09ff list's Moonfire-when-down line
+        -- against a poll at the DoT's last 0.2 s, no fact at either change
+        ["Balance"] = {
+            flicker = 0.07,
+            heldReady = 55,
+            cause = { flicker = "dru-110@1f0f3ba10", heldReady = "L1814 + dru-110@1f0f3ba10" },
+        },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
@@ -1991,6 +2026,18 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
+    {
+        "shipped",
+        "Balance",
+        "flicker",
+        why = "DRU-C: bands reads 0 (Mac 49075960858), M.FLICKER's 0; only the shipped arm's fights read 0.06",
+    },
+    {
+        "shipped",
+        "Balance",
+        "heldReady",
+        why = "DRU-C: bands reads 54 (Mac 49075960858), M.FLICKER's 54; only the shipped arm's fights read 55",
+    },
     {
         "shipped",
         "Feral",
