@@ -178,5 +178,40 @@ describe(
             assert.are_not.equal(B.krng.next(), B.rng.next())
             ww.wrng = nil
         end)
+
+        -- L2232: Anger Management (12296) pays 1.5 rage every 5 s in combat from the pull, as wowsims/forever's log
+        -- does ("[5.00] Gained 1.500 rage from {SpellID: 12296}") and the class file's combat entry models; the world
+        -- paid none, so every belief tick read as rage the world never paid
+        it("pays Anger Management's 1.5 every 5 s from the pull while in combat, none without the talent", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local world = require("Game.harness.world")
+            local function run(c, stopAt)
+                local A, got = world.new(7), {}
+                function A.gain(_, n)
+                    got[#got + 1] = { A.t, n }
+                end
+                A.combat = true
+                ww.WORLD.script(A, {}, {
+                    character = function()
+                        return c
+                    end,
+                })
+                if stopAt then
+                    A.at(stopAt, function()
+                        A.combat = false
+                    end)
+                end
+                A.run(16)
+                ww.wrng = nil
+                return got
+            end
+            local c = C.character()
+            assert.are.equal(1, c.talents[12296]) -- the Fury build takes it
+            assert.are.same({ { 5, 1.5 }, { 10, 1.5 }, { 15, 1.5 } }, run(c))
+            assert.are.same({ { 5, 1.5 }, { 10, 1.5 } }, run(c, 12)) -- combat ended at 12
+            c.talents[12296] = nil
+            assert.are.same({}, run(c))
+            assert.are.equal(C.character, C.WORLD.character) -- the loop's world options reach the build (ws.content)
+        end)
     end
 )
