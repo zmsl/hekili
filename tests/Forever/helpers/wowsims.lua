@@ -443,7 +443,14 @@ M.READY = {
     -- { 0.38, 6 } -> { 0.38, 5 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, so its mana
     -- follows Innervate): shifting_power 36.00 late 1.00 -> in:grain and the 44.00 never row in grain; real 5 (early
     -- 2, late 3), median 0.380
-    druid_feral = { 0.38, 5 },
+    -- { 0.38, 5 } -> { 0.80, 6 } re-pin a4bb3482df -> 09ff1b358c (DRU-110, the new log's fight; the pack moves only by
+    -- the off-GCD Dark Rune line): real 6 (early 1, late 5), median 0.800: rake 2.00 early 1.00 (as before); shred
+    -- 17.75 late 0.09 and 52.75 late 0.10 (cost edges a poll late); shifting_power 68.25 late 1.45 and 135.50 late 0.82
+    -- (wowsims casts at 685.8 / 684 mana, regen 23.6 a second outside the five-second rule: the belief's lo 34.8 / 17.7
+    -- under the truth pays the 684 later, the belief's mana near cost, shared, the old 36.00 / 75.64 rows' class); rip
+    -- 152.00 late 0.80 (energy 9.1 under the truth: two 4-energy ticks of the Wildheart proc 27784 from 149.40, not
+    -- modelled, owner L1397, the old 78.14 row's class)
+    druid_feral = { 0.80, 6 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone
