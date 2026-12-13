@@ -611,10 +611,12 @@ M.READY = {
     -- base's seed band sat 0.7 under truth
     -- { 0.27, 1 } -> { 0.08, 1 } re-pin a4bb3482df (RP-PAL: the Seal of Command build, its new log): one row,
     -- holy_shock 116.40 late 0.08 (slack)
-    -- { 0.08, 1 } -> { 0.14, 3 } re-pin 09ff1b358c (PAL, L2234): the oracle's new log (every cast re-timed by the pin's sim
-    -- changes), fixture re-recorded: three on-GCD rows late, all with the oracle's own timing ahead of ours by one or two
-    -- grains: holy_shock 102.80 late 0.11 (slack class), holy_strike 107.00 late 0.14 (cooldown class: predicted exact, shown a
-    -- grain late), consecration late 0.20 (cost class)
+    -- { 0.08, 1 } -> { 0.14, 3 } re-pin 09ff1b358c (PAL, L2234; traced PAL-B by per-poll queue and mana prints), the oracle's
+    -- new log, fixture re-recorded; three on-GCD rows: holy_shock 102.80 late 0.11: Holy Shock (292.5) waits on the belief's
+    -- mana, est = lo 290.4 vs truth 292.8 (the oracle's 102.80 regen tick, +1.984, shares the cast's stamp; the belief's tick
+    -- phase at a near tie); holy_strike 107.00 late 0.14: Judgement (81.9) believed 0.14 s from its cost (est 79.6, truth
+    -- 83.7) stays first under Core.lua's nearCost rule (gaps.md BT), so the first on-GCD icon, Holy Strike, comes after it;
+    -- consecration 123.90 early 0.20: the replay flip row (HS_FLICKER's cause, tests/Forever/wowsims_paladin_spec.lua)
     paladin_holy_shock = { 0.14, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike
@@ -649,7 +651,13 @@ M.READY = {
     -- and hi are 75 under and 225 over. The class seeds' a4bb refresh moves no row
     paladin_retribution = { 1.50, 1 }, -- 1.500, 1
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement): consecration 111.02 late 0.15 (cooldown)
-    paladin_retribution_sof = { 0.16, 1 }, -- 0.154, 1
+    -- { 0.16, 1 } -> { 0.40, 2 } re-pin 09ff1b358c (PAL-B, L2234): both rows early, shown while the oracle holds its rotation
+    -- for Judgement in its 400 ms spell queue (the log's "Queueing up {SpellID: 20271}" lines; wowsims spell_queueing.go):
+    -- holy_strike 66.01 early 0.51 (ours from 65.50 with Judgement 0.40 s off; the oracle queues it 65.50-65.80, casts it
+    -- 65.90, then Holy Strike after the 0.1 s input delay of the Judge realism protection; the reaction-off rerun's log is
+    -- the same up to 90.81, so not includeReactionTime) and consecration 97.90 early 0.40 (ours from 97.50; the oracle
+    -- re-queues Judgement at 97.51 over the Consecration it had queued, and casts both at 97.90)
+    paladin_retribution_sof = { 0.40, 2 }, -- 0.400 (median), 2
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the
