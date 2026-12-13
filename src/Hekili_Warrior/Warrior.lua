@@ -2298,6 +2298,11 @@ spec:RegisterStateExpr("mainhand_remains", function()
         local real = mh - now
         return real > 0 and real or 0
     end
+    if mh == 0 then
+        -- in combat before the fight's first swing row: the clock the forecast's swings run on (the combat-start
+        -- pseudo swing), not one phased from 0 (Hunter.lua's mainhand_remains, eca0d6a86)
+        mh = swings.mainhand
+    end
     if query_time <= mh then
         return mh - query_time
     end
@@ -2317,6 +2322,9 @@ spec:RegisterStateExpr("offhand_remains", function()
     if now == query_time then
         local real = oh - now
         return real > 0 and real or 0
+    end
+    if oh == 0 then
+        oh = swings.offhand -- before the fight's first off-hand row, as mainhand_remains
     end
     if query_time <= oh then
         return oh - query_time

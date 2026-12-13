@@ -1373,6 +1373,19 @@ describe("Forever Warrior", function()
         e.query_time = 200
         assert.are.equal(0, lw.run(w.exprs.mainhand_remains, e))
     end)
+    -- WAR-B (HUN-G's eca0d6a86 on Warrior): in combat before the fight's first swing row (nextMH/nextOH 0) a forecast
+    -- ahead of now reads the swing clock the forecast's swings run on (swings.mainhand/offhand: the combat-start pseudo
+    -- swings), not a phase from clock 0
+    it("times a forecast before the fight's first swing row off the forecast's swing clock", function()
+        local e = lw.env(w)
+        e.combat, e.nextMH, e.nextOH, e.mainhand_speed, e.offhand_speed = 50, 0, 0, 3, 2
+        e.swings = { mainhand = 50, offhand = 51 }
+        e.now, e.query_time = 50.2, 50.4
+        assert.is_true(math.abs(lw.run(w.exprs.mainhand_remains, e) - 2.6) < 1e-9, "main hand: 53 - 50.4")
+        assert.is_true(math.abs(lw.run(w.exprs.offhand_remains, e) - 0.6) < 1e-9, "off hand: 51 - 50.4")
+        e.query_time = 50.2 -- the reset's own read is unchanged: nothing due before the first row
+        assert.are.equal(0, lw.run(w.exprs.mainhand_remains, e))
+    end)
     it(
         "state.reset clears the pseudo-swing anchors before it rebuilds the resource forecasts (core edit E3)",
         function()
