@@ -1380,12 +1380,21 @@ M.FLICKER = {
     -- (default only): a metric artifact (world-1 review), not a lo-over-truth break. The field is the signed median / p90 of
     -- |lo - truth| against the truth after the press; every gap over 50 (631 -> 637 polls, seeds 1-20 trace) is a press
     -- tick within the pressed spell's cost, unpressed polls over the truth 0, loOver 0 in every fight
+    -- re-pin 09ff1b358c (lane sha-110, L2234; local PUC default arm, seeds 1-20 / 21-40 / 41-60: flicker 0 / 0 / 0, retracted
+    -- 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 202 / 204 / 194, agreement .964 / .972 / .972): heldReady 126 -> 204, the worst
+    -- of three. Traced: the loop world took the build's whole talent table (the log header's, was three entries), so the
+    -- shocks cost the log's 247.5 / 225.5 (Shamanistic Focus -45%; the oracle's Earth Shock Cost 247.500 on every cast; the
+    -- old world charged 450 / 410). A/B on one tree, new pack + new constants: old three-entry table 118, + Shamanistic
+    -- Focus alone 186, whole table 200 (those A/B runs before the Improved Stormstrike roll was wired; wired: 202). The 200 held polls of one seed set all sit 0-7 mana over the pressed spell's cost
+    -- with a wait of 0.06-0.14 s (under one regen tick): the same cost crossing as before, at more crossings because the
+    -- character now lives nearer its shocks' price; no readyShort, no lo-over-truth. The weapon (3.6 s), 6130 mana and
+    -- Improved Stormstrike's 50% rolls move it by 2 (200 -> 202), the weapon (3.6 s) by -3 and 6130 mana by -60. The shipped and bands arms are not measured here.
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 126,
+        heldReady = 204,
         readyShort = 0,
-        cause = { heldReady = "world-1@381c0ebdc" },
+        cause = { heldReady = "world-1@381c0ebdc + L2234" },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):

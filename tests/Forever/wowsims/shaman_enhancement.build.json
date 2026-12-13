@@ -1,0 +1,911 @@
+{
+  "raidBuffs": {
+    "arcaneIntellect": true,
+    "prayerOfSpirit": true,
+    "markOfTheWild": true,
+    "powerWordFortitude": true,
+    "strengthOfEarthTotem": 1,
+    "graceOfAirTotem": 1,
+    "windfuryTotem": true,
+    "battleShout": 1,
+    "leaderOfThePack": true,
+    "moonkinAura": true
+  },
+  "debuffs": {
+    "huntersMark": true,
+    "judgementOfWisdom": true,
+    "curseOfElements": true,
+    "curseOfRecklessness": true,
+    "faerieFire": true,
+    "exposeArmor": true,
+    "sunderArmor": true,
+    "giftOfArthas": true
+  },
+  "partyBuffs": {},
+  "player": {
+    "name": "Player",
+    "race": "RaceDwarf",
+    "class": "ClassShaman",
+    "equipment": {
+      "items": [
+        {
+          "id": 252605,
+          "enchant": 2543
+        },
+        {
+          "id": 22403,
+          "enchant": 856
+        },
+        {
+          "id": 227019
+        },
+        {
+          "id": 272411,
+          "enchant": 7667
+        },
+        {
+          "id": 227024,
+          "enchant": 1891
+        },
+        {
+          "id": 227017,
+          "enchant": 7665
+        },
+        {
+          "id": 227006,
+          "enchant": 2563
+        },
+        {
+          "id": 227018
+        },
+        {
+          "id": 252486,
+          "enchant": 2543
+        },
+        {
+          "id": 227023,
+          "enchant": 8737
+        },
+        {
+          "id": 272406
+        },
+        {
+          "id": 19325
+        },
+        {
+          "id": 22321
+        },
+        {
+          "id": 13965
+        },
+        {
+          "id": 19323,
+          "enchant": 7662
+        },
+        {},
+        {
+          "id": 272432
+        }
+      ]
+    },
+    "consumables": {
+      "flaskId": 13512,
+      "foodId": 250067,
+      "conjuredId": 12662,
+      "explosiveId": 260814,
+      "mhImbueId": 3824,
+      "potions": [
+        1072,
+        2455,
+        2456,
+        3087,
+        3385,
+        3827,
+        6048,
+        6049,
+        6050,
+        6051,
+        6052,
+        6149,
+        9144,
+        9224,
+        13443,
+        13444,
+        13456,
+        13457,
+        13458,
+        13459,
+        13460,
+        13461,
+        14894,
+        17351,
+        17352,
+        18253,
+        18841,
+        250932,
+        250933,
+        250934,
+        250935,
+        250936,
+        250937,
+        250938,
+        250939,
+        250940,
+        250941,
+        250942,
+        250943,
+        250951,
+        250953,
+        250954,
+        250955,
+        255663,
+        274935,
+        282013
+      ],
+      "conjuredItems": [
+        11952,
+        12662,
+        15723,
+        17747,
+        20520
+      ],
+      "extraIds": [
+        10646,
+        12217,
+        12460,
+        8410,
+        12451
+      ],
+      "elixirIds": [
+        250341,
+        250343,
+        13454,
+        9264,
+        13452,
+        9088,
+        250329,
+        6373
+      ],
+      "swapMhImbueId": 3829,
+      "resourcePotId": 13444
+    },
+    "bonusStats": {},
+    "enableItemSwap": true,
+    "itemSwap": {
+      "items": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "id": 9449,
+          "enchant": 1900
+        },
+        {},
+        {}
+      ],
+      "prepullBonusStats": {}
+    },
+    "buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfMight": 1,
+      "greaterBlessingOfWisdom": 1
+    },
+    "enhancementShaman": {
+      "options": {
+        "classOptions": {
+          "imbueMh": "WindfuryWeapon",
+          "imbueMhSwap": "WindfuryWeapon"
+        }
+      }
+    },
+    "talentsString": "053303102-055030110051212151-01",
+    "profession1": "Engineering",
+    "profession2": "Leatherworking",
+    "cooldowns": {},
+    "rotation": {
+      "type": "TypeAPL",
+      "prepullActions": [
+        {
+          "action": {
+            "condition": {
+              "variableRef": {
+                "name": "Using MCP"
+              }
+            },
+            "itemSwap": {
+              "swapSet": "Swap1"
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-30s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 408510
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-5.5s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10614,
+                "rank": 3
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-4s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10497,
+                "rank": 4
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-3s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10442,
+                "rank": 4
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-2s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 10587,
+                "rank": 4
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-1s"
+            }
+          }
+        },
+        {
+          "action": {
+            "castSpell": {
+              "spellId": {
+                "spellId": 16362,
+                "rank": 4
+              }
+            }
+          },
+          "doAtValue": {
+            "const": {
+              "val": "-10s"
+            }
+          },
+          "hide": true
+        }
+      ],
+      "priorityList": [
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLt",
+                "lhs": {
+                  "currentManaPercent": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "75%"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "otherId": "OtherActionResourcePotion"
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLt",
+                "lhs": {
+                  "currentManaPercent": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "70%"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "itemId": 12662
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "not": {
+                "val": {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 408510
+                    },
+                    "includeReactionTime": true
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 408510
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLe",
+                "lhs": {
+                  "totemRemainingTime": {
+                    "totemType": "Air"
+                  }
+                },
+                "rhs": {
+                  "const": {
+                    "val": "2s"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 10614,
+                "rank": 3
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLe",
+                "lhs": {
+                  "totemRemainingTime": {
+                    "totemType": "Earth"
+                  }
+                },
+                "rhs": {
+                  "const": {
+                    "val": "2s"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 10442,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLe",
+                "lhs": {
+                  "totemRemainingTime": {
+                    "totemType": "Water"
+                  }
+                },
+                "rhs": {
+                  "const": {
+                    "val": "2s"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 10497,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpLe",
+                "lhs": {
+                  "totemRemainingTime": {
+                    "totemType": "Fire"
+                  }
+                },
+                "rhs": {
+                  "const": {
+                    "val": "2s"
+                  }
+                }
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "spellId": 10587,
+                "rank": 4
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "autocastOtherCooldowns": {}
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "variableRef": {
+                      "name": "Using MCP"
+                    }
+                  },
+                  {
+                    "not": {
+                      "val": {
+                        "spellIsReady": {
+                          "spellId": {
+                            "itemId": 9449
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "val": {
+                        "auraIsActive": {
+                          "auraId": {
+                            "spellId": 13494
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "itemSwap": {
+              "swapSet": "Main"
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpEq",
+                "lhs": {
+                  "numberTargets": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "1"
+                  }
+                }
+              }
+            },
+            "groupReference": {
+              "groupName": "Single Target Rotation"
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "cmp": {
+                "op": "OpGt",
+                "lhs": {
+                  "numberTargets": {}
+                },
+                "rhs": {
+                  "const": {
+                    "val": "1"
+                  }
+                }
+              }
+            },
+            "groupReference": {
+              "groupName": "AOE Rotation"
+            }
+          }
+        }
+      ],
+      "groups": [
+        {
+          "name": "Single Target Rotation",
+          "actions": [
+            {
+              "action": {
+                "multidot": {
+                  "spellId": {
+                    "spellId": 10448,
+                    "rank": 5
+                  },
+                  "maxDots": 1,
+                  "maxOverlap": {
+                    "const": {
+                      "val": "0ms"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 17364
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "condition": {
+                  "and": {
+                    "vals": [
+                      {
+                        "auraIsKnown": {
+                          "auraId": {
+                            "spellId": 408505
+                          }
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpEq",
+                          "lhs": {
+                            "auraNumStacks": {
+                              "auraId": {
+                                "spellId": 408505
+                              },
+                              "includeReactionTime": true
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "5"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 15208,
+                    "rank": 10
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 10414,
+                    "rank": 7
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 408345,
+                    "rank": 5
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "AOE Rotation",
+          "actions": [
+            {
+              "action": {
+                "condition": {
+                  "and": {
+                    "vals": [
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "talentRank": {
+                              "talentId": {
+                                "spellId": 16578
+                              }
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "3"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "auraIsActive": {
+                          "sourceUnit": {
+                            "type": "CurrentTarget"
+                          },
+                          "auraId": {
+                            "spellId": 17364
+                          },
+                          "includeReactionTime": true
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGt",
+                          "lhs": {
+                            "autoTimeToNext": {
+                              "autoType": "AnyAuto"
+                            }
+                          },
+                          "rhs": {
+                            "spellCastTime": {
+                              "spellId": {
+                                "spellId": 10605,
+                                "rank": 4
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 10605,
+                    "rank": 4
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 408345,
+                    "rank": 5
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "multidot": {
+                  "spellId": {
+                    "spellId": 10448,
+                    "rank": 5
+                  },
+                  "maxDots": 3,
+                  "maxOverlap": {
+                    "const": {
+                      "val": "0ms"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 17364
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 10414,
+                    "rank": 7
+                  }
+                }
+              }
+            },
+            {
+              "action": {
+                "condition": {
+                  "and": {
+                    "vals": [
+                      {
+                        "auraIsKnown": {
+                          "auraId": {
+                            "spellId": 408505
+                          }
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpEq",
+                          "lhs": {
+                            "auraNumStacks": {
+                              "auraId": {
+                                "spellId": 408505
+                              },
+                              "includeReactionTime": true
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "5"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 15208,
+                    "rank": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "valueVariables": [
+        {
+          "name": "Using MCP",
+          "value": {
+            "spellIsKnown": {
+              "spellId": {
+                "itemId": 9449
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reactionTimeMs": 100,
+    "distanceFromTarget": 5,
+    "healingModel": {}
+  },
+  "encounter": {
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "mobType": "MobTypeMechanical",
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 2601,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ],
+    "areaTypes": [
+      "AreaTypeForestGrassland",
+      "AreaTypeMountainous"
+    ],
+    "zoneId": 16597
+  },
+  "healingSettings": {
+    "groupSize": 10
+  }
+}

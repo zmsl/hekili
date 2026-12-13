@@ -260,7 +260,10 @@ M.MAP = {
     },
     stormstrike = {
         effect = function(W, e, _, X)
-            aura(W, X, e, "improved_stormstrike") -- every cast: rank 2's 100%, 15 s
+            -- rank 2: every cast, rank 1: half of them (the talent's 50% roll), 15 s
+            if X.ssChance == nil or W.rng.chance(X.ssChance) then
+                aura(W, X, e, "improved_stormstrike")
+            end
             if W.hit(e, e.target, AMOUNT.stormstrike, 1).act == "WOUND" then
                 maelstrom(W, e, X)
                 windfuryStrike(W, e, X)
@@ -309,6 +312,19 @@ M.MAP = {
 -- (L1808) the kick key casts the same spell
 M.MAP.earth_shock_interrupt = M.MAP.earth_shock
 
+-- A build's talents from its export's log header: { [rank-1 spell] = rank } (as hunter_world.lua's).
+local function header(spec)
+    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
+    f:read("*l")
+    local line = f:read("*l")
+    f:close()
+    local out = {}
+    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
+        out[tonumber(spell)] = tonumber(rank)
+    end
+    return out
+end
+
 -- The packs' worlds: `pack` the priority, `spec` its spec id, `kit` the abilities the character knows (every rank),
 -- `talents` the build's ({ [rank-1 spell] = rank }; none: no points), `weapon` the main hand, `distance` ours from the
 -- mob (nil: melee), `parry` (true: the build parries, Spirit Weapons), `mana` and `fsr` the pool and regen parts (nil:
@@ -332,19 +348,18 @@ local PACKS = {
             "rage_of_the_farseer", -- the build's talent (wowsims's)
         },
         spec = 100072,
-        weapon = { 159, 239, 4.0 }, -- The Blackrock Slicer (13285), a 4.0 s two-hander (was 3.6 at ab0f00e4fc)
+        weapon = { 152, 255, 3.6 }, -- The Unstoppable Force (19323; wowsims db at 09ff1b358c; was The Blackrock Slicer, 4.0 s)
         parry = true, -- the build's Spirit Weapons (wowsims's applySpiritWeapons: CanParry)
-        -- Improved Stormstrike 2/2 (rank 2: always; wowsims talents_enhancement.go:188-210); Maelstrom Weapon 5/5 (the
-        -- build's 408498=5@2: the world stacks it on every landed swing, and the pack's Lightning Bolt line reads the talent
-        -- since central-talents registered it)
-        -- Call of Flame 3/3 (the build's 053303102-..., a4bb3482df: Flame Shock lasts 21 s, the log's; world-1, L2144)
-        talents = { [1223031] = 2, [408498] = 5, [16038] = 3 },
-        -- wowsims's log (shaman_enhancement.log, re-pin a4bb3482df: Dwarf, new default gear; 6250 / 25.75 / 12.0 at
-        -- ab0f00e4fc, 6565 / 17.8 / 49.05 at e2842f0a78): 4690 mana, 19.0 a second while casting, 39.38 outside;
-        -- Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the spirit part while casting (29.19: the log's
-        -- 2.919 a tick); the 19.0 is 14.0 without Mana Spring Totem's buff (10494: 5 a second, up while the totem stands)
-        mana = 4690,
-        fsr = { 20.38, 14.0, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
+        -- the log header's talents (09ff1b358c: Improved Stormstrike 1/2, so its regen and its cooldown reset are 50%
+        -- rolls, not rank 2's always), Maelstrom Weapon 5/5 (the world stacks it on every landed swing, and the pack's
+        -- Lightning Bolt line reads the talent), Call of Flame 3/3 (Flame Shock lasts 21 s, the log's; world-1, L2144)
+        talents = header("shaman_enhancement"),
+        -- wowsims's log (shaman_enhancement.log, 09ff1b358c: Dwarf, 6130 mana; 4690 at a4bb3482df): 1.940 a tick casting
+        -- (14.4 a second of the build's own parts, the 8 a second of its other regen buff included, + 5 from Mana Spring
+        -- Totem, 10494, up while the totem stands); Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the
+        -- spirit part while casting (3.021 a tick: 21.62 a second)
+        mana = 6130,
+        fsr = { 21.62, 14.4, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
     -- wowsims/forever's Elemental build (defaults.siml at a4bb3482df; shaman_elemental.build.json, talents 5500331023001351-05500001-053): the casts,
@@ -423,6 +438,7 @@ local function classData(H, C)
     X.maelstromRank = T.maelstrom_weapon.rank
     X.overload = T.lightning_overload.rank
     X.windfury = windfuryIds()
+    X.ssChance = T.improved_stormstrike.rank == 1 and 0.5 or nil -- rank 1: a 50% roll (wowsims 09ff1b358c); rank 2 always
     return X
 end
 
@@ -468,6 +484,7 @@ local function content(name)
         end
         X.maelstromRank, X.windfury = (P.talents or {})[408498], windfuryIds()
         local ls = A.lightning_shield.id
+        local iss = (P.talents or {})[1223031]
         us.landed = function(W, act, hand)
             if act == "WOUND" then
                 maelstrom(W, us, X)
@@ -477,10 +494,9 @@ local function content(name)
             end
         end
         -- Improved Stormstrike's rank effect 2 (wowsims talents_enhancement.go:218-231): at 2/2 a dodge or parry of an
-        -- attack on us resets Stormstrike's cooldown
-        local resets = (P.talents or {})[1223031] == 2
+        -- attack on us resets Stormstrike's cooldown (rank 1: a 50% roll)
         us.took = function(W, _, act)
-            if resets and (act == "DODGE" or act == "PARRY") then
+            if iss and (act == "DODGE" or act == "PARRY") and (iss == 2 or W.rng.chance(0.5)) then
                 W.resetCooldown(us, "stormstrike", { A.stormstrike.id })
             end
             local a = us.auras[ls]

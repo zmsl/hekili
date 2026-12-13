@@ -16,10 +16,8 @@
   "raid":{
     "parties":[{
         "players":[{
+            "enableItemSwap":true,
             "bonusStats":{
-              "apiVersion":2,
-              "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-              "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
             },
             "class":"ClassShaman",
             "itemSwap":{
@@ -38,42 +36,40 @@
                 },{
                 },{
                 },{
-                  "id":19323,
+                  "id":9449,
                   "enchant":1900
                 },{
                 },{
                 }],
               "prepullBonusStats":{
-                "apiVersion":2,
-                "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-                "pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
               }
             },
             "consumables":{
               "potions":[1072,2455,2456,3087,3385,3827,6048,6049,6050,6051,6052,6149,9144,9224,13443,13444,13456,13457,13458,13459,13460,13461,14894,17351,17352,18253,18841,250932,250933,250934,250935,250936,250937,250938,250939,250940,250941,250942,250943,250951,250953,250954,250955,255663,274935,282013],
-              "conjuredItems":[11952,12662,15723,17747],
-              "flaskId":13512,
-              "mhImbueId":12404,
+              "swapMhImbueId":3829,
+              "conjuredItems":[11952,12662,15723,17747,20520],
               "conjuredId":12662,
-              "foodId":20452,
+              "flaskId":13512,
+              "mhImbueId":3824,
+              "extraIds":[10646,12217,12460,8410,12451],
+              "foodId":250067,
               "resourcePotId":13444,
-              "elixirIds":[250343,13454,250351,250341,12820,9187],
-              "extraIds":[12217,8410]
+              "elixirIds":[250341,250343,13454,9264,13452,9088,250329,6373],
+              "explosiveId":260814
             },
             "race":"RaceDwarf",
-            "apiVersion":2,
             "profession1":"Engineering",
             "reactionTimeMs":100,
             "distanceFromTarget":5,
             "equipment":{
               "items":[{
-                  "id":227021,
+                  "id":252605,
                   "enchant":2543
                 },{
-                  "id":15411,
+                  "id":22403,
                   "enchant":856
                 },{
-                  "id":227003
+                  "id":227019
                 },{
                   "id":272411,
                   "enchant":7667
@@ -82,43 +78,33 @@
                   "enchant":1891
                 },{
                   "id":227017,
-                  "enchant":1885
+                  "enchant":7665
                 },{
-                  "id":227022,
-                  "enchant":931
+                  "id":227006,
+                  "enchant":2563
                 },{
                   "id":227018
                 },{
-                  "id":252606,
+                  "id":252486,
                   "enchant":2543
                 },{
-                  "id":273336,
-                  "enchant":1887
-                },{
-                  "id":19325
+                  "id":227023,
+                  "enchant":8737
                 },{
                   "id":272406
+                },{
+                  "id":19325
                 },{
                   "id":22321
                 },{
                   "id":13965
                 },{
-                  "id":13285,
-                  "enchant":1900
+                  "id":19323,
+                  "enchant":7662
                 },{
                 },{
-                  "id":22395
+                  "id":272432
                 }]
-            },
-            "cooldowns":{
-            },
-            "name":"Enhancement",
-            "talentsString":"053303102-053030310051012251-02",
-            "profession2":"Leatherworking",
-            "buffs":{
-              "greaterBlessingOfWisdom":2,
-              "greaterBlessingOfMight":2,
-              "greaterBlessingOfKings":true
             },
             "rotation":{
               "type":"TypeAPL",
@@ -144,15 +130,6 @@
                         "castSpell":{
                           "spellId":{
                             "spellId":17364
-                          }
-                        }
-                      }
-                    },{
-                      "action":{
-                        "castSpell":{
-                          "spellId":{
-                            "spellId":10414,
-                            "rank":7
                           }
                         }
                       }
@@ -197,7 +174,17 @@
                       "action":{
                         "castSpell":{
                           "spellId":{
-                            "spellId":408345
+                            "spellId":10414,
+                            "rank":7
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":408345,
+                            "rank":5
                           }
                         }
                       }
@@ -209,10 +196,19 @@
                         "condition":{
                           "and":{
                             "vals":[{
-                                "talentIsKnown":{
-                                  "talentId":{
-                                    "spellId":16578,
-                                    "rank":3
+                                "cmp":{
+                                  "op":"OpGe",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"3"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "talentRank":{
+                                      "talentId":{
+                                        "spellId":16578
+                                      }
+                                    }
                                   }
                                 }
                               },{
@@ -256,7 +252,8 @@
                       "action":{
                         "castSpell":{
                           "spellId":{
-                            "spellId":408345
+                            "spellId":408345,
+                            "rank":5
                           }
                         }
                       }
@@ -280,6 +277,15 @@
                         "castSpell":{
                           "spellId":{
                             "spellId":17364
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":10414,
+                            "rank":7
                           }
                         }
                       }
@@ -320,15 +326,6 @@
                           }
                         }
                       }
-                    },{
-                      "action":{
-                        "castSpell":{
-                          "spellId":{
-                            "spellId":10414,
-                            "rank":7
-                          }
-                        }
-                      }
                     }]
                 }],
               "priorityList":[{
@@ -338,7 +335,7 @@
                         "op":"OpLt",
                         "rhs":{
                           "const":{
-                            "val":"60%"
+                            "val":"75%"
                           }
                         },
                         "lhs":{
@@ -414,7 +411,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":10614
+                        "spellId":10614,
+                        "rank":3
                       }
                     }
                   }
@@ -461,7 +459,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":10497
+                        "spellId":10497,
+                        "rank":4
                       }
                     }
                   }
@@ -484,7 +483,8 @@
                     },
                     "castSpell":{
                       "spellId":{
-                        "spellId":10587
+                        "spellId":10587,
+                        "rank":4
                       }
                     }
                   }
@@ -498,10 +498,8 @@
                     "condition":{
                       "and":{
                         "vals":[{
-                            "spellIsKnown":{
-                              "spellId":{
-                                "itemId":9449
-                              }
+                            "variableRef":{
+                              "name":"Using MCP"
                             }
                           },{
                             "not":{
@@ -527,7 +525,7 @@
                       }
                     },
                     "itemSwap":{
-                      "swapSet":"Swap1"
+                      "swapSet":"Main"
                     }
                   }
                 },{
@@ -573,6 +571,22 @@
                 }],
               "prepullActions":[{
                   "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Using MCP"
+                      }
+                    },
+                    "itemSwap":{
+                      "swapSet":"Swap1"
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-30s"
+                    }
+                  }
+                },{
+                  "action":{
                     "castSpell":{
                       "spellId":{
                         "spellId":408510
@@ -588,7 +602,8 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":10614
+                        "spellId":10614,
+                        "rank":3
                       }
                     }
                   },
@@ -601,7 +616,8 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":10497
+                        "spellId":10497,
+                        "rank":4
                       }
                     }
                   },
@@ -628,13 +644,29 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":10587
+                        "spellId":10587,
+                        "rank":4
                       }
                     }
                   },
                   "doAtValue":{
                     "const":{
                       "val":"-1s"
+                    }
+                  }
+                },{
+                  "hide":true,
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":16362,
+                        "rank":4
+                      }
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-10s"
                     }
                   }
                 }],
@@ -649,12 +681,23 @@
                   }
                 }]
             },
+            "name":"Enhancement",
+            "talentsString":"053303102-055030110051212151-01",
+            "profession2":"Leatherworking",
+            "buffs":{
+              "greaterBlessingOfWisdom":2,
+              "greaterBlessingOfMight":2,
+              "greaterBlessingOfKings":true
+            },
             "enhancementShaman":{
               "options":{
                 "classOptions":{
-                  "imbueMh":"WindfuryWeapon"
+                  "imbueMh":"WindfuryWeapon",
+                  "imbueMhSwap":"WindfuryWeapon"
                 }
               }
+            },
+            "cooldowns":{
             }
           }]
       }]

@@ -18,7 +18,8 @@ describe("the Shaman loop worlds", function()
             local f = Wd.fsr[0]
             local log = assert(io.open("tests/Forever/wowsims/shaman_" .. key:lower() .. ".log")):read("*a")
             local spirit, mp5, totem = f[1], f[2], f.auras[10494].mp5
-            assert.are.equal(Wd.max, tonumber(log:match("of (%d+) total")))
+            -- the first mana row, not 09ff1b358c's health row at -30
+            assert.are.equal(Wd.max, tonumber(log:match("mana from [^\n]*of (%d+) total")))
             for _, t in ipairs({ { 1, mp5 }, { 1, mp5 + totem }, { 2, spirit + mp5 + totem } }) do
                 local row = ("Gained %.3f mana from {OtherID: 2, Tag: %d}"):format(t[2] / 10, t[1])
                 assert.is_truthy(log:find(row, 1, true), row)
@@ -101,14 +102,48 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 7 }, dots)
     end)
 
+    -- sha-110 (L2234): the Enhancement build is the pin 09ff1b358c's (talents from the log header, Improved Stormstrike 1/2,
+    -- Shamanistic Focus, The Unstoppable Force 3.6 s, 6130 mana): Improved Stormstrike's regen is a 50% roll a cast at
+    -- rank 1 (rank 2: every cast), and the shocks cost the log's 247.5 / 225.5
+    it("Enhancement: the world follows the 09ff1b358c build and Improved Stormstrike rank 1 rolls its regen", function()
+        local C = sw.Enhancement
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.equal(1, H.Hekili.State.talent.improved_stormstrike.rank)
+        assert.are.equal(1, H.Hekili.State.talent.shamanistic_focus.rank)
+        assert.are.equal(6130, C.character().power.max)
+        local rolled, applied = {}, {}
+        local W = {
+            t = 0,
+            hit = function()
+                return { act = "MISS" }
+            end,
+            rng = {
+                chance = function(p)
+                    rolled[#rolled + 1] = p
+                    return #rolled == 2 -- the second cast's roll lands
+                end,
+            },
+            applyAura = function(_, id)
+                applied[#applied + 1] = id
+            end,
+        }
+        local e = { cdUntil = {}, target = {}, auras = {} }
+        local eff = C.resolve("stormstrike", H).effect
+        eff(W, e)
+        eff(W, e)
+        assert.are.same({ 0.5, 0.5 }, rolled)
+        assert.are.same({ 1238931 }, applied)
+    end)
+
     -- A shock's press sends both shocks' ranks (the shared category) but is priced by its own rank: at level 30 the
-    -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2), not the top rank's 410.
+    -- highest Flame Shock is rank 3 (8053, 160 mana in the DB2; 88 under the build's Shamanistic Focus -45%), not the top
+    -- rank's 410.
     it("prices a shock by its own known rank", function()
         local ws = require("Forever.helpers.wowsims")
         local C = ws.content(sw.Enhancement, { level = 30, learn = ws.learn("SHAMAN") })
         local H = headless.new({ character = C.character(), pack = C.PACK })
         local p = C.resolve("flame_shock", H)
-        assert.are.same({ 8053, 160 }, { p.spell, p.cost })
+        assert.are.same({ 8053, 88 }, { p.spell, p.cost })
         assert.are.equal(13, #p.ids) -- Earth Shock's 7 ranks and Flame Shock's 6
     end)
 

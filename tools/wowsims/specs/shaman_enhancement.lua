@@ -47,13 +47,19 @@
 -- none of them), Stormstrike costs 122 (upstream rounds percent costs, 18a464037f; ours, 121, moves with lane mana-09).
 -- The kit follows the pin: Stormstrike 8 s (hotfix push 113722), Maelstrom
 -- Weapon -20% a stack at every rank, Windfury Totem's proc a weapon strike (no aura), Totemic Recall registered.
+-- Re-pin 1.1.0 (09ff1b358c, lane sha-110): the build is now upstream's defaults.siml (owner L2234 Q2: Enhancement takes
+-- upstream's defaults; builds/default.build.json is gone). The list: the resource potion at 75% (was 60%), Earth Shock
+-- after the full-stack Lightning Bolt, the Manual Crowd Pummeler as a use line (the main-hand swap itself, itemSwap, stays
+-- omitted: the fork has no swap), the Goblin Sapper Charge 10646 and SAF-T dynamite 260814 autocasts unmapped and omitted
+-- (precedent: the Warlock, Balance and Survival recipes; gap 7). Talents 053303102-055030110051212151-01 (Improved
+-- Stormstrike 1/2), weapon The Unstoppable Force (19323), Dwarf, 6130 mana: the world helper follows (shaman_world.lua).
 return {
     class = "SHAMAN",
     pack = "Enhancement (wowsims.com)",
     spec = "enhancement",
     name = "Enhancement",
     talentTree = "shaman",
-    build = "ui/specs/shaman/enhancement/builds/default.build.json",
+    siml = "ui/specs/shaman/enhancement/defaults.siml",
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Elemental maps it; the Eye of the Beast 13968 and Blackhand's Breadth 13965 too (lane gear-1: the on-use trinkets
     -- the head's gear may wear, so a re-pin keeps the line)

@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- The Enhancement Shaman (wowsims.com) priority follows the newest wowsims rotation: the mana potion at 75% mana, a Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock, and the Manual Crowd Pummeler as its own line.
 
 ### Fixed
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.

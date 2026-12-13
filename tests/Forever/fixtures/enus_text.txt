@@ -28997,7 +28997,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0005	|
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 8042 (Interrupts) - |cFFFFD100|cffffd100target.casting|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444] - |cFFFFD100|cffffd100mana.pct_lo<60|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444] - |cFFFFD100|cffffd100mana.pct_lo<75|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 408510 - |cFFFFD100|cffffd100!buff.water_shield.up|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 8512 - |cFFFFD100|cffffd100totem.air.remains<=2|r|r
@@ -29008,9 +29008,10 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0016	|
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20554
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r |cff00ccff[Use Items]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 425336
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_rotation|r, if |cffffd100active_enemies=1|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffaoe_rotation|r, if |cffffd100active_enemies>1|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 403 - |cFFFFD100|cffffd100!action.stormstrike.known|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r [Item 9449]
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_rotation|r, if |cffffd100active_enemies=1|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffaoe_rotation|r, if |cffffd100active_enemies>1|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 403 - |cFFFFD100|cffffd100!action.stormstrike.known|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	name	Action Name
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
