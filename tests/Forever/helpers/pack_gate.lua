@@ -1778,7 +1778,8 @@ M.ARM_FLOORS = {
         ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
         ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
-        -- the pre-pull Maul's re-path (the default arm's A/B)
+        -- UNTRACED on this arm (no bands-arm A/B): by analogy only with the default and shipped arms' one-tree A/B, where
+        -- the 09ff pack's pre-pull Maul re-paths every fight (DRU-D, review minor 4)
         ["Guardian"] = {
             loOver = 5,
             heldReady = 293,
@@ -1935,7 +1936,8 @@ M.ARM_FLOORS = {
         -- reading 0.06 + 0.01, the oracle's own 0.06): two flips at a Moonfire's fall, seed 1 t 92.60 moonfire > wrath
         -- > moonfire (the DoT 0.20 s from its end, ours Wrath for one poll) and seed 20 t 79.00 wrath > moonfire > wrath
         -- (Moonfire shown 0.20 s before the DoT's end, then Wrath pressed): the 09ff list's Moonfire-when-down line
-        -- against a poll at the DoT's last 0.2 s, no fact at either change
+        -- against a poll at the DoT's last 0.2 s, no fact at either change; the list edge is traced, the mechanism inside
+        -- the poll that shows the other icon for one poll is untraced, no defect shown (DRU-D, review minor 5)
         ["Balance"] = {
             flicker = 0.07,
             heldReady = 55,

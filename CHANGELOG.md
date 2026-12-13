@@ -20,7 +20,7 @@
 - Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 - Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
-- When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do.
+- When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do. If the effect comes back between the two, the second one is still counted as free.
 - Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
 
 ### Known issues
