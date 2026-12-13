@@ -33,6 +33,8 @@ local M = {
 -- claimed (claimJ[1..claimN]) and each one's last claiming call (claimSer: one claim per aura a cast); the applied
 -- stamp of the application they took (claimAp: advanced when a contested success takes a newer one, I.CostBefore) and
 -- the call that took a charge last (claimBy); a contested success's newer application while its fold prices it (took)
+-- shortcut: claimBy keeps one claimant an aura, so on a multi-charge aura an earlier claimant reads unclaimed at a
+-- contested fold; every shipped charged modifier has charges = 1. Upgrade to a claimant list if one ships with more.
 local claimOf, claimJ, claimSeen, claimN, claimSer = {}, {}, {}, 0, 0
 local claimAp, claimBy, took = {}, {}, {}
 I.claimOf, I.claimSeen, I.claimAp, I.claimBy, I.claimTook = claimOf, claimSeen, claimAp, claimBy, took -- by these
