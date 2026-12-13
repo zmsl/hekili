@@ -5865,8 +5865,10 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         -- a rage class: the share against a number (the percent read's form is the 0-100 test's above)
         local share = cmp("OpGt", { remainingTimePercent = {} }, const("40%"))
         local text = apl.translate({ priorityList = { cast(100, NOT(share)) } }, ctx({}))
+        local criteria = text:match(",if=(.*)$")
+        assert(criteria, text) -- (TR-A review minor 1) the line must carry the share, not be omitted
         H.Hekili.DB.profile.packs[ww.PACK].lists = {
-            default = { { enabled = true, action = "berserker_stance", criteria = text:match(",if=(.*)$") } },
+            default = { { enabled = true, action = "berserker_stance", criteria = criteria } },
         }
         H.Hekili:LoadScripts()
         local out = H.Hekili.Engine.Output.Primary
@@ -5874,6 +5876,37 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         assert(headless.cycle(H, t + 0.2))
         assert.are.same({}, H.errors)
         assert.are.equal("berserker_stance", out.recs[1] and out.recs[1].actionName)
+        -- a known fight length (the replay's answer, loop.lua R42): out of combat (time 0) all of a 100 s fight is
+        -- left, a share of 1 > 40%, so the negated line reads false and hides
+        H.Hekili.GetGreatestTTD = function()
+            return 100
+        end
+        assert(headless.cycle(H, t + 0.4))
+        assert.are.same({}, H.errors)
+        assert.is_nil(out.recs[1] and out.recs[1].actionName)
+    end)
+
+    -- (TR-A review minor 2) rule 18 drops a walk-time addend alone; what is left of the sum is still wowsims's 0-1
+    -- against the percent read, so it is written times 100 too (either side of the sum)
+    it("scales a sum that lost its walk-time addend against a percent read", function()
+        local walk = { math = { op = "OpDiv", lhs = { unitDistance = {} }, rhs = const("7") } }
+        local text = apl.translate({
+            priorityList = {
+                cast(100, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = const("20%"), rhs = walk } })),
+                cast(200, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = walk, rhs = const("20%") } })),
+                cast(400, cmp("OpLt", pctRead, { math = { op = "OpSub", lhs = const("20%"), rhs = walk } })),
+            },
+        }, ctx({}))
+        assert.are.equal(
+            table.concat({
+                "actions=strike,if=mana.pct_lo<(0.2*100)",
+                "actions+=/big_hit,if=mana.pct_lo<(0.2*100)",
+                "actions+=/dot,if=mana.pct_lo<(0.2*100)",
+            }, "\n"),
+            text
+        )
+        assert.is_true(eval(text:match("^actions=strike,if=(.-)\n"), world(15, true)))
+        assert.is_false(eval(text:match("^actions=strike,if=(.-)\n"), world(25, true)))
     end)
 
     it("reads remainingTimePercent as a 0-1 share against a number, as wowsims does", function()

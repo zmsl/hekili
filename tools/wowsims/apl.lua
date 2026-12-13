@@ -1609,10 +1609,11 @@ local function value(c, n, pct)
         local op = M.MATH[v.op] or unsupported("math " .. tostring(v.op))
         -- rule 18 (R17 refined): a movement addend drops alone, the rest of the sum stays (`cast + walk` is `cast`);
         -- as a factor or divisor, or a difference's left side, it takes the whole term with it
+        -- (the side left keeps rule 8's times 100 below)
         if ru == true and lu ~= true and (c.movedN or 0) > n1 and (v.op == "OpAdd" or v.op == "OpSub") then
-            return l, lu
+            return pct and ("(" .. l .. "*100)") or l, lu
         elseif lu == true and ru ~= true and n1 > n0 and v.op == "OpAdd" then
-            return r, ru
+            return pct and ("(" .. r .. "*100)") or r, ru
         end
         local u = nilOr(lu, ru)
         if u == true then
