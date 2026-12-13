@@ -101,10 +101,10 @@ end
 
 --- loop.run's per-poll hook: instance `H`'s queue just after its cycle at world time `t` (names, waits, off-GCD
 --- flags) and, for each pool a decision spends, the belief's lo and est minus world `W`'s truth. A poll earlier than the
---- last starts a new run.
+--- last (by more than the decision step's microsecond) starts a new run.
 function M.poll(T, t, H, W)
     local last = T.polls[#T.polls]
-    if last and t < last.t then
+    if last and t < last.t - 1e-4 then
         T.polls = {}
     end
     local out, ab = H.Hekili.Engine.Output.Primary, H.Hekili.Class.abilities

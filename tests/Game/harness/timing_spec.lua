@@ -146,6 +146,32 @@ describe("timing.poll: the queue a decision reads", function()
     end)
 end)
 
+describe("timing.poll: a run restarts only on an earlier poll", function()
+    local function H()
+        local ab = { a = { gcd = "spell" } }
+        local recs = { { actionName = "a", time = 0 } }
+        return {
+            Hekili = { Engine = { Output = { Primary = { count = 1, recs = recs } } }, Class = { abilities = ab } },
+        }
+    end
+    local W = { ents = { { res = {} } } }
+    it(
+        "keeps the polls when a poll reads a microsecond under the last (a decision stepped to the log time, a tick a hair behind)",
+        function()
+            local T = { polls = {}, pools = {} }
+            timing.poll(T, 20.5, H(), W)
+            timing.poll(T, 20.5 - 1e-6, H(), W)
+            assert.are.equal(2, #T.polls)
+        end
+    )
+    it("starts a new run on a poll a tick earlier", function()
+        local T = { polls = {}, pools = {} }
+        timing.poll(T, 20.5, H(), W)
+        timing.poll(T, 0.2, H(), W)
+        assert.are.equal(1, #T.polls)
+    end)
+end)
+
 describe("timing.rows: the shown and predicted offsets at each decision", function()
     local P = { REACT = 0.05, EDGE = 1e-3, G7 = 0.1, HOLD = 0.1, TICK = 0.1, reaction = 0.1, queue = 0.25 }
     it("walks back to the first ready poll, reads a late wait at the decision, and leaves a miss unshown", function()
