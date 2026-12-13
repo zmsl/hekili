@@ -229,7 +229,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- the same six decisions as a4bb; the execute phase is re-timed (upstream's Execute rework, EV-0272) and its
             -- first divergence is log 151.04: Sunder Armor fades at that timestamp, and the Sunder group's stack read
             -- (auraNumStacks includeReactionTime) still sees 5, so wowsims casts Death Wish; our client shows the fade
-            -- (death_wish -> sunder_armor). Then sunder_armor -> execute 154.04 (a swing's rage 0.03 s before the
+            -- (death_wish -> sunder_armor). Decisive rerun (WAR-B: the checked-in request with only that flag removed, on
+            -- the pin's wowsimcli-sim-pin; the unchanged request reproduces the log byte for byte): wowsims casts Sunder
+            -- Armor at 151.04. Then sunder_armor -> execute 154.04 (a swing's rage 0.03 s before the
             -- decision, rage 10.3 vs 17.5) and overpower -> execute 158.54 (no belief Overpower window)
             0.91,
             FURY_REPLAY
@@ -426,7 +428,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- only, no helper/kit/translator defect: the new log (prebis_balanced enchant 1886, healing 985: seq diff
             -- 221) runs a strict 6 s Shield Slam cycle whose decisions land exactly 4.5 s after it, the exact-1.5 s tie
             -- above (sim artifact: wowsims reads remains 1.5 at its GCD end, our engine evaluates 0.27 ms later, past the
-            -- `cooldown.shield_slam.remains>=1.5` edge): rend -> shield_slam x2, sunder_armor -> shield_slam x3,
+            -- `cooldown.shield_slam.remains>=1.5` edge; the 0.27 ms is the belief's 2^-10 s GCD grid, Families/Casts.lua
+            -- quantise (WAR-B trace; a 2^-20 grid reads 0.945 and flips two other ties the other way: the log's 10 ms
+            -- stamps cannot decide an exact tie); PROVISIONAL pending the controller's ruling): rend -> shield_slam x2, sunder_armor -> shield_slam x3,
             -- -> revenge, -> demoralizing_shout (7, base 1); Battle Shout at <= 10 s vs wowsims's own <= 3 s recast gate
             -- (battle_shout.go ShoutExpirationThreshold; rend / sunder_armor -> battle_shout); shield_slam -> revenge
             -- 160.33 (swing rage 0.01 s before the decision, the old class)
