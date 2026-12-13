@@ -1,4 +1,4 @@
-# wowsims a4bb3482dff9ebdab523139459092800934b7d00 warrior_fury_2h seed 101 180 s target 63
+# wowsims 09ff1b358ce507215275f1a429d74ef9694b6c68 warrior_fury_2h seed 101 180 s target 63
 # talents 12282=3@1 12286=3@1 12295=3@1 12290=2@1 12296=1@1 12834=3@1 12163=3@1 16493=2@1 12320=5@2 12322=5@2 16487=3@2 12317=5@2 1329555=1@2 20502=2@2 20500=2@2 12328=1@2 1323967=1@2 1310315=2@2 12319=3@2 23881=1@2
 [0.00] [Fury 2H (#1)] Aura gained: {SpellID: 460230}
 [0.00] [Fury 2H (#1)] Aura gained: {SpellID: 2458}
@@ -954,7 +954,7 @@
 [93.61] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
 [93.61] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
 [95.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (5.100 --> 6.600) of 100 total.
-[95.10] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m35.102365374s.
+[95.10] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m35.102365373s.
 [95.10] [Fury 2H (#1)] Casting {SpellID: 1329555} (Cost = 0.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s) APL: priority 28
 [95.10] [Fury 2H (#1)] Completed cast {SpellID: 1329555}
 [95.10] [Fury 2H (#1)] Spent 422.250 health from {SpellID: 1329555} (2252.313 --> 1830.063) of 4544 total.
@@ -1001,10 +1001,10 @@
 [98.88] [Fury 2H (#1)] {SpellID: 1329555} stacks: 3 --> 2
 [98.97] [Target 1] Aura faded: {SpellID: 11574}
 [98.97] [Fury 2H (#1)] [Target 1] {SpellID: 11574} tick Crit for 139.339 damage (SpellSchool: 1). (Threat: 111.471)
-[99.27] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365374s.
-[99.37] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365374s.
-[99.47] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365374s.
-[99.57] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365374s.
+[99.27] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365373s.
+[99.37] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365373s.
+[99.47] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365373s.
+[99.57] [Fury 2H (#1)] Queueing up {SpellID: 23894} to cast at 1m39.602365373s.
 [99.60] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 72.750 damage (SpellSchool: 1). (Threat: 58.200)
 [99.60] [Fury 2H (#1)] Casting {SpellID: 23894} (Cost = 30.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 20
 [99.60] [Fury 2H (#1)] Completed cast {SpellID: 23894}
@@ -1033,7 +1033,7 @@
 [102.40] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.500 --> 22.700) of 100 total.
 [102.40] [Fury 2H (#1)] Casting {SpellID: 2457} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 22 > step 1
 [102.40] [Fury 2H (#1)] Completed cast {SpellID: 2457}
-[102.40] [Fury 2H (#1)] Queueing up {SpellID: 11574} to cast at 1m42.602365375s.
+[102.40] [Fury 2H (#1)] Queueing up {SpellID: 11574} to cast at 1m42.602365374s.
 [102.40] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [102.40] [Fury 2H (#1)] Completed cast {SpellID: 27655}
 [102.40] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Crit for 240.454 damage (SpellSchool: 4). (Threat: 192.363)
@@ -1048,7 +1048,7 @@
 [102.41] [Fury 2H (#1)] {SpellID: 1329555} stacks: 2 --> 1
 [102.41] [Fury 2H (#1)] Aura faded: {SpellID: 2458}
 [102.41] [Fury 2H (#1)] Aura gained: {SpellID: 2457}
-[102.50] [Fury 2H (#1)] Queueing up {SpellID: 11574} to cast at 1m42.602365375s.
+[102.50] [Fury 2H (#1)] Queueing up {SpellID: 11574} to cast at 1m42.602365374s.
 [102.60] [Target 1] Aura faded: {SpellID: 412609}
 [102.60] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 72.750 damage (SpellSchool: 1). (Threat: 58.200)
 [102.60] [Fury 2H (#1)] Casting {SpellID: 11574} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 22 > step 2
@@ -1091,9 +1091,9 @@
 [109.47] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (2044.398 --> 2067.118) of 4544 total.
 [109.47] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
 [109.47] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
-[109.76] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365375s.
-[109.86] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365375s.
-[109.96] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365375s.
+[109.76] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365373s.
+[109.86] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365373s.
+[109.96] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 1m50.102365373s.
 [110.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (23.600 --> 25.100) of 100 total.
 [110.06] [Fury 2H (#1)] Casting {SpellID: 1680, Tag: 14} (Cost = 25.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
 [110.06] [Fury 2H (#1)] Completed cast {SpellID: 1680, Tag: 14}
@@ -1439,8 +1439,15 @@
 [144.23] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
 [144.23] [Fury 2H (#1)] Completed cast {SpellID: 20662}
 [144.23] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (10.800 --> 0.800) of 100 total.
+[144.23] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
 [144.23] [Fury 2H (#1)] Spent 0.800 rage from {SpellID: 20662} (0.800 --> 0.000) of 100 total.
-[144.23] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 511.096 damage (SpellSchool: 1). (Threat: 511.096)
+[144.23] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 1124.411 damage (SpellSchool: 1). (Threat: 1124.411)
+[144.23] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[144.23] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[144.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[144.23] [Target 1] Aura gained: {SpellID: 412609}
+[144.23] [Fury 2H (#1)] Aura gained: {SpellID: 12966}
+[144.23] [Fury 2H (#1)] {SpellID: 12966} stacks: 0 --> 3
 [144.24] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [144.24] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
 [144.24] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (1180.178 --> 1202.898) of 4544 total.
@@ -1449,29 +1456,24 @@
 [144.24] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
 [145.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
 [145.06] [Fury 2H (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.612 damage (SpellSchool: 1). (Threat: 46.090)
-[146.25] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[146.25] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[146.25] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 720.259 damage (SpellSchool: 1). (Threat: 576.207)
-[146.25] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (1.500 --> 33.900) of 100 total.
-[146.25] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[146.25] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[146.25] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (33.900 --> 23.900) of 100 total.
-[146.25] [Fury 2H (#1)] Spent 23.900 rage from {SpellID: 20662} (23.900 --> 0.000) of 100 total.
-[146.25] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 800.466 damage (SpellSchool: 1). (Threat: 800.466)
-[146.25] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[146.25] [Fury 2H (#1)] Completed cast {SpellID: 27655}
-[146.25] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 143.730 damage (SpellSchool: 4). (Threat: 114.984)
-[146.25] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[146.25] [Fury 2H (#1)] Completed cast {SpellID: 412609}
-[146.25] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[146.25] [Target 1] Aura gained: {SpellID: 412609}
-[146.25] [Fury 2H (#1)] Aura gained: {SpellID: 12966}
-[146.25] [Fury 2H (#1)] {SpellID: 12966} stacks: 0 --> 3
-[147.75] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
-[147.85] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
-[147.95] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
+[145.79] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[145.79] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[145.79] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 257.950 damage (SpellSchool: 1). (Threat: 206.360)
+[145.79] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.500 --> 17.700) of 100 total.
+[145.79] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[145.79] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[145.79] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (17.700 --> 7.700) of 100 total.
+[145.79] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[145.79] [Fury 2H (#1)] Spent 7.700 rage from {SpellID: 20662} (7.700 --> 0.000) of 100 total.
+[145.79] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 597.531 damage (SpellSchool: 1). (Threat: 597.531)
+[145.79] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
+[145.80] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (0.000 --> 1.000) of 100 total.
+[147.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
+[147.69] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
+[147.79] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
+[147.89] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
 [147.98] [Fury 2H (#1)] Aura faded: {SpellID: 18499}
-[148.05] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
+[147.99] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m28.055200306s.
 [148.06] [Fury 2H (#1)] [Target 1] {SpellID: 11574} tick Hit for 57.612 damage (SpellSchool: 1). (Threat: 46.090)
 [148.06] [Fury 2H (#1)] Casting {SpellID: 1329555} (Cost = 0.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s) APL: priority 28
 [148.06] [Fury 2H (#1)] Completed cast {SpellID: 1329555}
@@ -1480,331 +1482,336 @@
 [148.06] [Fury 2H (#1)] {SpellID: 1329555} stacks: 0 --> 4
 [148.07] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
 [148.07] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
-[148.97] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[148.97] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[148.97] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 233.749 damage (SpellSchool: 1). (Threat: 186.999)
-[148.97] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
-[148.97] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m29.055200307s.
-[148.97] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
-[148.98] [Fury 2H (#1)] Aura gained: {SpellID: 20007, Tag: 14}
-[148.98] [Fury 2H (#1)] Gained {"Strength": 100.000,} from {SpellID: 20007, Tag: 14}.
-[148.98] [Fury 2H (#1)] Gained 103.726 health from {SpellID: 20007} (780.648 --> 884.374) of 4544 total.
-[148.98] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (16.200 --> 21.200) of 100 total.
-[148.98] [Fury 2H (#1)] {SpellID: 1329555} stacks: 4 --> 3
-[148.98] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[148.98] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[148.98] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (884.374 --> 907.094) of 4544 total.
-[148.98] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[148.98] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
+[148.50] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.50] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[148.50] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 251.691 damage (SpellSchool: 1). (Threat: 201.353)
+[148.50] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.000 --> 17.200) of 100 total.
+[148.50] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 1
+[148.51] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (17.200 --> 18.200) of 100 total.
+[148.51] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (18.200 --> 23.200) of 100 total.
+[148.51] [Fury 2H (#1)] {SpellID: 1329555} stacks: 4 --> 3
+[148.51] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.51] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[148.51] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (780.648 --> 803.368) of 4544 total.
+[148.51] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[148.51] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
 [149.06] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
 [149.06] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[149.06] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (21.200 --> 11.200) of 100 total.
-[149.06] [Fury 2H (#1)] Spent 11.200 rage from {SpellID: 20662} (11.200 --> 0.000) of 100 total.
-[149.06] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 1411.025 damage (SpellSchool: 1). (Threat: 1411.025)
+[149.06] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (23.200 --> 13.200) of 100 total.
+[149.06] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[149.06] [Fury 2H (#1)] Spent 13.200 rage from {SpellID: 20662} (13.200 --> 0.000) of 100 total.
+[149.06] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 1466.144 damage (SpellSchool: 1). (Threat: 1466.144)
+[149.06] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[149.06] [Fury 2H (#1)] Completed cast {SpellID: 27655}
+[149.06] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 153.145 damage (SpellSchool: 4). (Threat: 122.516)
 [149.06] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [149.06] [Fury 2H (#1)] Completed cast {SpellID: 412609}
 [149.06] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
 [149.06] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
-[149.06] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 3
+[149.06] [Fury 2H (#1)] {SpellID: 12966} stacks: 1 --> 3
+[149.07] [Fury 2H (#1)] Aura gained: {SpellID: 17152}
+[149.07] [Fury 2H (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
 [149.07] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [149.07] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[149.07] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (907.094 --> 929.814) of 4544 total.
+[149.07] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (803.368 --> 826.088) of 4544 total.
 [149.07] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
 [149.07] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 1
-[149.25] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 58.200 damage (SpellSchool: 1). (Threat: 46.560)
 [150.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
+[150.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
 [151.06] [Target 1] Aura faded: {SpellID: 11574}
-[151.06] [Fury 2H (#1)] [Target 1] {SpellID: 11574} tick Hit for 63.336 damage (SpellSchool: 1). (Threat: 50.669)
-[151.68] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[151.68] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[151.68] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 404.927 damage (SpellSchool: 1). (Threat: 323.942)
-[151.68] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.500 --> 17.700) of 100 total.
-[151.68] [Fury 2H (#1)] Casting {SpellID: 12328} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
-[151.68] [Fury 2H (#1)] Completed cast {SpellID: 12328}
-[151.68] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 12328} (17.700 --> 7.700) of 100 total.
-[151.68] [Fury 2H (#1)] Aura gained: {SpellID: 12328}
-[151.68] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
-[151.69] [Fury 2H (#1)] Aura refreshed: {SpellID: 1323969}
-[151.69] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 3
-[151.69] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (7.700 --> 8.700) of 100 total.
-[151.69] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (8.700 --> 13.700) of 100 total.
-[151.69] [Fury 2H (#1)] {SpellID: 1329555} stacks: 3 --> 2
-[151.69] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[151.69] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[151.69] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (929.814 --> 952.534) of 4544 total.
-[151.69] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[151.69] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
-[152.25] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 58.200 damage (SpellSchool: 1). (Threat: 46.560)
-[153.18] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[153.18] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[153.18] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (13.700 --> 3.700) of 100 total.
-[153.18] [Fury 2H (#1)] Spent 3.700 rage from {SpellID: 20662} (3.700 --> 0.000) of 100 total.
-[153.18] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 656.908 damage (SpellSchool: 1). (Threat: 656.908)
-[153.18] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[153.18] [Fury 2H (#1)] Completed cast {SpellID: 27655}
-[153.18] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 124.983 damage (SpellSchool: 4). (Threat: 99.986)
-[153.19] [Fury 2H (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
-[153.19] [Fury 2H (#1)] Gained 92.858 health from {SpellID: 20007} (952.534 --> 1045.393) of 4544 total.
-[153.19] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[153.19] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[153.19] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (1045.393 --> 1068.113) of 4544 total.
-[153.19] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[153.19] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 1
-[154.40] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[154.40] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[154.40] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 457.514 damage (SpellSchool: 1). (Threat: 366.011)
-[154.40] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
-[154.40] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m34.68347812s.
-[154.40] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 1
-[154.41] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (16.200 --> 17.200) of 100 total.
-[154.41] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (17.200 --> 22.200) of 100 total.
-[154.41] [Fury 2H (#1)] {SpellID: 1329555} stacks: 2 --> 1
-[154.41] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[154.41] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[154.41] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (1068.113 --> 1090.833) of 4544 total.
-[154.41] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[154.41] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 0
-[154.41] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
-[154.50] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m34.68347812s.
-[154.68] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[154.68] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[154.68] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (22.200 --> 12.200) of 100 total.
-[154.68] [Fury 2H (#1)] Spent 12.200 rage from {SpellID: 20662} (12.200 --> 0.000) of 100 total.
-[154.68] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 784.682 damage (SpellSchool: 1). (Threat: 784.682)
-[154.68] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[154.68] [Fury 2H (#1)] Completed cast {SpellID: 27655}
-[154.68] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 130.497 damage (SpellSchool: 4). (Threat: 104.398)
+[151.06] [Fury 2H (#1)] [Target 1] {SpellID: 11574} tick Hit for 69.060 damage (SpellSchool: 1). (Threat: 55.248)
+[151.22] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[151.22] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[151.22] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 300.902 damage (SpellSchool: 1). (Threat: 240.721)
+[151.22] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.500 --> 17.700) of 100 total.
+[151.22] [Fury 2H (#1)] Casting {SpellID: 12328} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[151.22] [Fury 2H (#1)] Completed cast {SpellID: 12328}
+[151.22] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 12328} (17.700 --> 7.700) of 100 total.
+[151.22] [Fury 2H (#1)] Aura gained: {SpellID: 12328}
+[151.22] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
+[151.23] [Fury 2H (#1)] Aura refreshed: {SpellID: 1323969}
+[151.23] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 3
+[151.23] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (7.700 --> 12.700) of 100 total.
+[151.23] [Fury 2H (#1)] {SpellID: 1329555} stacks: 3 --> 2
+[151.23] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[151.23] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[151.23] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (826.088 --> 848.808) of 4544 total.
+[151.23] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[151.23] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
+[152.72] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[152.72] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[152.72] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (12.700 --> 2.700) of 100 total.
+[152.72] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[152.72] [Fury 2H (#1)] Spent 2.700 rage from {SpellID: 20662} (2.700 --> 0.000) of 100 total.
+[152.72] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 641.876 damage (SpellSchool: 1). (Threat: 641.876)
+[152.73] [Fury 2H (#1)] Aura gained: {SpellID: 20007, Tag: 14}
+[152.73] [Fury 2H (#1)] Gained {"Strength": 100.000,} from {SpellID: 20007, Tag: 14}.
+[152.73] [Fury 2H (#1)] Gained 86.592 health from {SpellID: 20007} (848.808 --> 935.400) of 4544 total.
+[152.73] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[152.73] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[152.73] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (935.400 --> 958.120) of 4544 total.
+[152.73] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[152.73] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 1
+[153.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
+[153.93] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[153.93] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[153.93] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 1149.043 damage (SpellSchool: 1). (Threat: 919.235)
+[153.93] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (0.000 --> 32.400) of 100 total.
+[153.93] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m34.215232171s.
+[153.93] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[153.93] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[153.93] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[153.93] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
+[153.93] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 3
+[153.94] [Fury 2H (#1)] Aura refreshed: {SpellID: 17152}
+[153.94] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (32.400 --> 33.400) of 100 total.
+[153.94] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (33.400 --> 38.400) of 100 total.
+[153.94] [Fury 2H (#1)] {SpellID: 1329555} stacks: 2 --> 1
+[153.94] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[153.94] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[153.94] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (958.120 --> 980.840) of 4544 total.
+[153.94] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[153.94] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 0
+[153.94] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
+[154.03] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m34.215232171s.
+[154.22] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[154.22] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[154.22] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (38.400 --> 28.400) of 100 total.
+[154.22] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[154.22] [Fury 2H (#1)] Spent 28.400 rage from {SpellID: 20662} (28.400 --> 0.000) of 100 total.
+[154.22] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 2262.050 damage (SpellSchool: 1). (Threat: 2262.050)
+[154.22] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[154.22] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[154.22] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[154.22] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
 [155.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
-[155.25] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 58.200 damage (SpellSchool: 1). (Threat: 46.560)
 [156.06] [Fury 2H (#1)] Aura faded: {SpellID: 1329555}
-[156.18] [Fury 2H (#1)] {SpellID: 1329555} stacks: 1 --> 0
-[157.11] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[157.11] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[157.11] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
-[157.11] [Fury 2H (#1)] {SpellID: 12966} stacks: 1 --> 0
-[157.11] [Fury 2H (#1)] Aura faded: {SpellID: 12966}
-[157.11] [Fury 2H (#1)] Aura gained: {SpellID: 1282733}
-[158.25] [Target 1] Aura faded: {SpellID: 412609}
-[158.25] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 58.200 damage (SpellSchool: 1). (Threat: 46.560)
+[156.12] [Fury 2H (#1)] {SpellID: 1329555} stacks: 1 --> 0
+[156.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 83.662 damage (SpellSchool: 1). (Threat: 66.930)
+[156.64] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[156.64] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[156.64] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 1198.512 damage (SpellSchool: 1). (Threat: 958.810)
+[156.64] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (1.500 --> 33.900) of 100 total.
+[156.64] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[156.64] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[156.64] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (33.900 --> 23.900) of 100 total.
+[156.64] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[156.64] [Fury 2H (#1)] Spent 23.900 rage from {SpellID: 20662} (23.900 --> 0.000) of 100 total.
+[156.64] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 2113.231 damage (SpellSchool: 1). (Threat: 2113.231)
+[156.64] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[156.64] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[156.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[156.64] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
+[156.64] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[156.64] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[156.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[156.64] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
+[156.65] [Fury 2H (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[156.65] [Fury 2H (#1)] Gained 104.239 health from {SpellID: 20007} (980.840 --> 1085.078) of 4544 total.
+[156.65] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (0.000 --> 1.000) of 100 total.
 [158.56] [Target 1] Aura faded: {SpellID: 11597}
-[158.61] [Target 1] {SpellID: 11597} stacks: 5 --> 0
-[160.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (1.500 --> 3.000) of 100 total.
-[160.64] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[160.64] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[160.64] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 745.703 damage (SpellSchool: 1). (Threat: 596.562)
-[160.64] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (3.000 --> 35.400) of 100 total.
-[160.64] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
-[160.64] [Fury 2H (#1)] Completed cast {SpellID: 11597}
-[160.64] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (35.400 --> 20.400) of 100 total.
-[160.64] [Target 1] Aura gained: {SpellID: 11597}
-[160.64] [Target 1] {SpellID: 11597} stacks: 0 --> 1
-[160.64] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 211.320)
-[160.64] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[160.64] [Fury 2H (#1)] Completed cast {SpellID: 412609}
-[160.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[160.64] [Target 1] Aura gained: {SpellID: 412609}
-[160.64] [Fury 2H (#1)] Aura gained: {SpellID: 12966}
-[160.64] [Fury 2H (#1)] {SpellID: 12966} stacks: 0 --> 3
-[160.65] [Fury 2H (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
-[160.65] [Fury 2H (#1)] Gained 119.306 health from {SpellID: 20007} (1090.833 --> 1210.139) of 4544 total.
-[160.65] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (20.400 --> 21.400) of 100 total.
-[162.11] [Fury 2H (#1)] Aura faded: {SpellID: 1282733}
-[162.14] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
-[162.14] [Fury 2H (#1)] Completed cast {SpellID: 11597}
-[162.14] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (21.400 --> 6.400) of 100 total.
-[162.14] [Target 1] Aura refreshed: {SpellID: 11597}
-[162.14] [Target 1] {SpellID: 11597} stacks: 1 --> 2
-[162.14] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 211.320)
-[163.36] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[163.36] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[163.36] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 252.327 damage (SpellSchool: 1). (Threat: 201.861)
-[163.36] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.400 --> 22.600) of 100 total.
-[163.36] [Fury 2H (#1)] Queueing up {SpellID: 11597} to cast at 2m43.64187586s.
-[163.36] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
-[163.37] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (22.600 --> 23.600) of 100 total.
-[163.46] [Fury 2H (#1)] Queueing up {SpellID: 11597} to cast at 2m43.64187586s.
-[163.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 29.100 damage (SpellSchool: 1). (Threat: 23.280)
-[163.64] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
-[163.64] [Fury 2H (#1)] Completed cast {SpellID: 11597}
-[163.64] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (23.600 --> 8.600) of 100 total.
-[163.64] [Target 1] Aura refreshed: {SpellID: 11597}
-[163.64] [Target 1] {SpellID: 11597} stacks: 2 --> 3
-[163.64] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 211.320)
-[165.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (8.600 --> 10.100) of 100 total.
-[165.10] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m45.14187586s.
-[165.14] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[165.14] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[165.14] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (10.100 --> 0.100) of 100 total.
-[165.14] [Fury 2H (#1)] Spent 0.100 rage from {SpellID: 20662} (0.100 --> 0.000) of 100 total.
-[165.14] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 533.954 damage (SpellSchool: 1). (Threat: 533.954)
-[166.07] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[166.07] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[166.07] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 870.731 damage (SpellSchool: 1). (Threat: 696.585)
-[166.07] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (0.000 --> 32.400) of 100 total.
-[166.07] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[166.07] [Fury 2H (#1)] Completed cast {SpellID: 412609}
-[166.07] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[166.07] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
-[166.07] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 3
-[166.08] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (32.400 --> 33.400) of 100 total.
-[166.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 50.925 damage (SpellSchool: 1). (Threat: 40.740)
-[166.64] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
-[166.64] [Fury 2H (#1)] Completed cast {SpellID: 11597}
-[166.64] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (33.400 --> 18.400) of 100 total.
-[166.64] [Target 1] Aura refreshed: {SpellID: 11597}
-[166.64] [Target 1] {SpellID: 11597} stacks: 3 --> 4
-[166.64] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 211.320)
-[168.14] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
-[168.14] [Fury 2H (#1)] Completed cast {SpellID: 11597}
-[168.14] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (18.400 --> 3.400) of 100 total.
-[168.14] [Target 1] Aura refreshed: {SpellID: 11597}
-[168.14] [Target 1] {SpellID: 11597} stacks: 4 --> 5
-[168.14] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 211.320)
-[168.79] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[168.79] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[168.79] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 938.906 damage (SpellSchool: 1). (Threat: 751.125)
-[168.79] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (3.400 --> 35.800) of 100 total.
-[168.79] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[168.79] [Fury 2H (#1)] Completed cast {SpellID: 27655}
-[168.79] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 116.842 damage (SpellSchool: 4). (Threat: 93.474)
-[168.79] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[168.79] [Fury 2H (#1)] Completed cast {SpellID: 412609}
-[168.79] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[168.79] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
-[168.80] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (35.800 --> 36.800) of 100 total.
-[169.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 67.294 damage (SpellSchool: 1). (Threat: 53.835)
-[169.64] [Fury 2H (#1)] Casting {SpellID: 20572} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 9 > group 6.1
-[169.64] [Fury 2H (#1)] Completed cast {SpellID: 20572}
-[169.64] [Fury 2H (#1)] Aura gained: {SpellID: 20572}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 116.300,}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 15.400,}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (ArcaneDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (FireDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (FrostDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (HolyDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (NatureDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (ShadowDamage *= 1.10): {}
-[169.64] [Fury 2H (#1)] Dynamic dep enabled (HealingPower *= 1.10): {}
-[169.64] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[169.64] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[169.64] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (36.800 --> 26.800) of 100 total.
-[169.64] [Fury 2H (#1)] Spent 26.800 rage from {SpellID: 20662} (26.800 --> 0.000) of 100 total.
-[169.64] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 1004.153 damage (SpellSchool: 1). (Threat: 1004.153)
-[170.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
-[171.14] [Fury 2H (#1)] Casting {SpellID: 1329555} (Cost = 0.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s) APL: priority 28
-[171.14] [Fury 2H (#1)] Completed cast {SpellID: 1329555}
-[171.14] [Fury 2H (#1)] Spent 422.250 health from {SpellID: 1329555} (1210.139 --> 787.889) of 4544 total.
-[171.14] [Fury 2H (#1)] Aura gained: {SpellID: 1329555}
-[171.14] [Fury 2H (#1)] {SpellID: 1329555} stacks: 0 --> 4
-[171.15] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
-[171.15] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
-[171.50] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[171.50] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[171.50] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
-[171.50] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
-[171.50] [Fury 2H (#1)] Aura gained: {SpellID: 1282733}
-[172.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 67.294 damage (SpellSchool: 1). (Threat: 53.835)
-[174.22] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[174.22] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[174.22] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 1056.067 damage (SpellSchool: 1). (Threat: 844.854)
-[174.22] [Fury 2H (#1)] Gained 32.400 rage from {OtherID: 3, Tag: 14} (1.500 --> 33.900) of 100 total.
-[174.22] [Fury 2H (#1)] Casting {SpellID: 2457} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 14 > group 10.1 > step 1
-[174.22] [Fury 2H (#1)] Completed cast {SpellID: 2457}
-[174.22] [Fury 2H (#1)] Spent 8.900 rage from {SpellID: 2457} (33.900 --> 25.000) of 100 total.
-[174.22] [Fury 2H (#1)] Casting {SpellID: 11585} (Cost = 5.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 14 > group 10.1 > step 2
-[174.22] [Fury 2H (#1)] Completed cast {SpellID: 11585}
-[174.22] [Fury 2H (#1)] Spent 5.000 rage from {SpellID: 11585} (25.000 --> 20.000) of 100 total.
-[174.22] [Fury 2H (#1)] [Target 1] {SpellID: 11585} Hit for 550.579 damage (SpellSchool: 1). (Threat: 330.347)
-[174.22] [Fury 2H (#1)] Aura faded: {SpellID: 1282733}
-[174.22] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[174.22] [Fury 2H (#1)] Completed cast {SpellID: 412609}
-[174.22] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
-[174.22] [Fury 2H (#1)] Aura refreshed: {SpellID: 12966}
-[174.22] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 3
-[174.23] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[174.23] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[174.23] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (787.889 --> 810.609) of 4544 total.
-[174.23] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[174.23] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
-[174.23] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (20.000 --> 25.000) of 100 total.
-[174.23] [Fury 2H (#1)] {SpellID: 1329555} stacks: 4 --> 3
-[174.23] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[174.23] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[174.23] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (810.609 --> 833.329) of 4544 total.
-[174.23] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[174.23] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 1
-[174.23] [Fury 2H (#1)] Aura faded: {SpellID: 2458}
-[174.23] [Fury 2H (#1)] Aura gained: {SpellID: 2457}
-[175.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (25.000 --> 26.500) of 100 total.
-[175.10] [Fury 2H (#1)] Queueing up {SpellID: 2458} to cast at 2m55.21520577s.
-[175.22] [Fury 2H (#1)] Casting {SpellID: 2458} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 24
-[175.22] [Fury 2H (#1)] Completed cast {SpellID: 2458}
-[175.22] [Fury 2H (#1)] Spent 1.500 rage from {SpellID: 2458} (26.500 --> 25.000) of 100 total.
-[175.23] [Fury 2H (#1)] Aura faded: {SpellID: 2457}
-[175.23] [Fury 2H (#1)] Aura gained: {SpellID: 2458}
-[175.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 62.747 damage (SpellSchool: 1). (Threat: 50.197)
-[175.65] [Fury 2H (#1)] Aura faded: {SpellID: 20007, Tag: 14}
-[175.72] [Fury 2H (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
-[175.72] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[175.72] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[175.72] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (25.000 --> 15.000) of 100 total.
-[175.72] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 20662} (15.000 --> 0.000) of 100 total.
-[175.72] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 826.773 damage (SpellSchool: 1). (Threat: 826.773)
-[175.73] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[175.73] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[175.73] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (833.329 --> 856.049) of 4544 total.
-[175.73] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[175.73] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 0
-[175.73] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
-[176.93] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[176.93] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[176.93] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 300.610 damage (SpellSchool: 1). (Threat: 240.488)
-[176.93] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
-[176.93] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m57.21520577s.
-[176.93] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
-[176.94] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (16.200 --> 21.200) of 100 total.
-[176.94] [Fury 2H (#1)] {SpellID: 1329555} stacks: 3 --> 2
+[158.64] [Target 1] {SpellID: 11597} stacks: 5 --> 0
+[159.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 120.947 damage (SpellSchool: 1). (Threat: 96.757)
+[159.36] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[159.36] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[159.36] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 255.012 damage (SpellSchool: 1). (Threat: 204.010)
+[159.36] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.000 --> 17.200) of 100 total.
+[159.36] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
+[159.36] [Fury 2H (#1)] Completed cast {SpellID: 11597}
+[159.36] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (17.200 --> 2.200) of 100 total.
+[159.36] [Target 1] Aura gained: {SpellID: 11597}
+[159.36] [Target 1] {SpellID: 11597} stacks: 0 --> 1
+[159.36] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 227.320)
+[159.36] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
+[159.37] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (2.200 --> 3.200) of 100 total.
+[160.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (3.200 --> 4.700) of 100 total.
+[162.07] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[162.07] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[162.07] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 295.068 damage (SpellSchool: 1). (Threat: 236.055)
+[162.07] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (4.700 --> 20.900) of 100 total.
+[162.07] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
+[162.07] [Fury 2H (#1)] Completed cast {SpellID: 11597}
+[162.07] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (20.900 --> 5.900) of 100 total.
+[162.07] [Target 1] Aura refreshed: {SpellID: 11597}
+[162.07] [Target 1] {SpellID: 11597} stacks: 1 --> 2
+[162.07] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 227.320)
+[162.07] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 1
+[162.08] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (5.900 --> 6.900) of 100 total.
+[162.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 120.947 damage (SpellSchool: 1). (Threat: 96.757)
+[163.57] [Fury 2H (#1)] Casting {SpellID: 1329555} (Cost = 0.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s) APL: priority 28
+[163.57] [Fury 2H (#1)] Completed cast {SpellID: 1329555}
+[163.57] [Fury 2H (#1)] Spent 422.250 health from {SpellID: 1329555} (1085.078 --> 662.828) of 4544 total.
+[163.57] [Fury 2H (#1)] Aura gained: {SpellID: 1329555}
+[163.57] [Fury 2H (#1)] {SpellID: 1329555} stacks: 0 --> 4
+[163.58] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
+[163.58] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
+[164.79] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[164.79] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[164.79] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 308.347 damage (SpellSchool: 1). (Threat: 246.678)
+[164.79] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (6.900 --> 23.100) of 100 total.
+[164.79] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
+[164.79] [Fury 2H (#1)] Completed cast {SpellID: 11597}
+[164.79] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (23.100 --> 8.100) of 100 total.
+[164.79] [Target 1] Aura refreshed: {SpellID: 11597}
+[164.79] [Target 1] {SpellID: 11597} stacks: 2 --> 3
+[164.79] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 227.320)
+[164.79] [Fury 2H (#1)] {SpellID: 12966} stacks: 1 --> 0
+[164.79] [Fury 2H (#1)] Aura faded: {SpellID: 12966}
+[164.80] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (8.100 --> 13.100) of 100 total.
+[164.80] [Fury 2H (#1)] {SpellID: 1329555} stacks: 4 --> 3
+[164.80] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[164.80] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[164.80] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (662.828 --> 685.548) of 4544 total.
+[164.80] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[164.80] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
+[165.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (13.100 --> 14.600) of 100 total.
+[165.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 120.947 damage (SpellSchool: 1). (Threat: 96.757)
+[165.94] [Fury 2H (#1)] Aura faded: {SpellID: 17152}
+[166.29] [Fury 2H (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[166.29] [Fury 2H (#1)] Casting {SpellID: 20572} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 9 > group 6.1
+[166.29] [Fury 2H (#1)] Completed cast {SpellID: 20572}
+[166.29] [Fury 2H (#1)] Aura gained: {SpellID: 20572}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (AttackPower *= 1.10): {"AttackPower": 116.300,}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (RangedAttackPower *= 1.10): {"RangedAttackPower": 15.400,}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (SpellDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (ArcaneDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (FireDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (FrostDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (HolyDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (NatureDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (ShadowDamage *= 1.10): {}
+[166.29] [Fury 2H (#1)] Dynamic dep enabled (HealingPower *= 1.10): {}
+[166.29] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[166.29] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[166.29] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (14.600 --> 4.600) of 100 total.
+[166.29] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[166.29] [Fury 2H (#1)] Spent 4.600 rage from {SpellID: 20662} (4.600 --> 0.000) of 100 total.
+[166.29] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Crit for 1306.524 damage (SpellSchool: 1). (Threat: 1306.524)
+[166.29] [Fury 2H (#1)] Casting {SpellID: 412609} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[166.29] [Fury 2H (#1)] Completed cast {SpellID: 412609}
+[166.29] [Fury 2H (#1)] [Target 1] {SpellID: 412609} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[166.29] [Fury 2H (#1)] Aura gained: {SpellID: 12966}
+[166.29] [Fury 2H (#1)] {SpellID: 12966} stacks: 0 --> 3
+[166.30] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[166.30] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[166.30] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (685.548 --> 708.268) of 4544 total.
+[166.30] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[166.30] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 1
+[167.85] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[167.85] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[167.85] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 310.453 damage (SpellSchool: 1). (Threat: 248.362)
+[167.85] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
+[167.85] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
+[167.85] [Fury 2H (#1)] Completed cast {SpellID: 11597}
+[167.85] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (16.200 --> 1.200) of 100 total.
+[167.85] [Target 1] Aura refreshed: {SpellID: 11597}
+[167.85] [Target 1] {SpellID: 11597} stacks: 3 --> 4
+[167.85] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 215.972)
+[167.85] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[167.85] [Fury 2H (#1)] Completed cast {SpellID: 27655}
+[167.85] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 116.842 damage (SpellSchool: 4). (Threat: 93.474)
+[167.85] [Fury 2H (#1)] {SpellID: 12966} stacks: 3 --> 2
+[167.86] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (1.200 --> 2.200) of 100 total.
+[167.86] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (2.200 --> 7.200) of 100 total.
+[167.86] [Fury 2H (#1)] {SpellID: 1329555} stacks: 3 --> 2
+[167.86] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[167.86] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[167.86] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (708.268 --> 730.988) of 4544 total.
+[167.86] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[167.86] [Fury 2H (#1)] {SpellID: 1323969} stacks: 1 --> 0
+[167.86] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
+[168.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 59.337 damage (SpellSchool: 1). (Threat: 47.469)
+[170.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (7.200 --> 8.700) of 100 total.
+[170.56] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[170.56] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[170.56] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 460.333 damage (SpellSchool: 1). (Threat: 368.266)
+[170.56] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (8.700 --> 24.900) of 100 total.
+[170.56] [Fury 2H (#1)] Casting {SpellID: 11597} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > group 7.1
+[170.56] [Fury 2H (#1)] Completed cast {SpellID: 11597}
+[170.56] [Fury 2H (#1)] Spent 15.000 rage from {SpellID: 11597} (24.900 --> 9.900) of 100 total.
+[170.56] [Target 1] Aura refreshed: {SpellID: 11597}
+[170.56] [Target 1] {SpellID: 11597} stacks: 4 --> 5
+[170.56] [Fury 2H (#1)] [Target 1] {SpellID: 11597} Hit for 0.000 damage (SpellSchool: 1). (Threat: 215.972)
+[170.56] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 1
+[170.57] [Fury 2H (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[170.57] [Fury 2H (#1)] Gained 102.807 health from {SpellID: 20007} (730.988 --> 833.795) of 4544 total.
+[170.57] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (9.900 --> 10.900) of 100 total.
+[170.57] [Fury 2H (#1)] Gained 5.000 rage from {SpellID: 1329554} (10.900 --> 15.900) of 100 total.
+[170.57] [Fury 2H (#1)] {SpellID: 1329555} stacks: 2 --> 1
+[171.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 59.337 damage (SpellSchool: 1). (Threat: 47.469)
+[171.57] [Fury 2H (#1)] Aura faded: {SpellID: 1329555}
+[172.06] [Fury 2H (#1)] {SpellID: 1329555} stacks: 1 --> 0
+[172.06] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[172.06] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[172.06] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (15.900 --> 5.900) of 100 total.
+[172.06] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[172.06] [Fury 2H (#1)] Spent 5.900 rage from {SpellID: 20662} (5.900 --> 0.000) of 100 total.
+[172.06] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 689.979 damage (SpellSchool: 1). (Threat: 689.979)
+[173.28] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[173.28] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[173.28] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 516.423 damage (SpellSchool: 1). (Threat: 413.138)
+[173.28] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
+[173.28] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m53.56404789s.
+[173.28] [Fury 2H (#1)] {SpellID: 12966} stacks: 1 --> 0
+[173.28] [Fury 2H (#1)] Aura faded: {SpellID: 12966}
+[173.29] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (16.200 --> 17.200) of 100 total.
+[173.38] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m53.56404789s.
+[173.56] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[173.56] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[173.56] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (17.200 --> 7.200) of 100 total.
+[173.56] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[173.56] [Fury 2H (#1)] Spent 7.200 rage from {SpellID: 20662} (7.200 --> 0.000) of 100 total.
+[173.56] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 709.521 damage (SpellSchool: 1). (Threat: 709.521)
+[174.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 59.337 damage (SpellSchool: 1). (Threat: 47.469)
+[175.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
+[176.81] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[176.81] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
+[176.81] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 336.890 damage (SpellSchool: 1). (Threat: 269.512)
+[176.81] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (1.500 --> 17.700) of 100 total.
+[176.81] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[176.81] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[176.81] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (17.700 --> 7.700) of 100 total.
+[176.81] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[176.81] [Fury 2H (#1)] Spent 7.700 rage from {SpellID: 20662} (7.700 --> 0.000) of 100 total.
+[176.81] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 717.037 damage (SpellSchool: 1). (Threat: 717.037)
+[176.82] [Fury 2H (#1)] Aura gained: {SpellID: 17152}
+[176.82] [Fury 2H (#1)] Gained {"Strength": 200.000,} from {SpellID: 17152}.
+[176.82] [Fury 2H (#1)] Aura refreshed: {SpellID: 20007, Tag: 14}
+[176.82] [Fury 2H (#1)] Gained 95.606 health from {SpellID: 20007} (833.795 --> 929.401) of 4544 total.
+[176.82] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (0.000 --> 1.000) of 100 total.
+[177.23] [Target 1] Aura faded: {SpellID: 412609}
+[177.23] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 59.337 damage (SpellSchool: 1). (Threat: 47.469)
 [177.00] [Fury 2H (#1)] Aura faded: {SpellID: 11551}
-[177.03] [Fury 2H (#1)] Queueing up {SpellID: 20662} to cast at 2m57.21520577s.
-[177.22] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[177.22] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[177.22] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (21.200 --> 11.200) of 100 total.
-[177.22] [Fury 2H (#1)] Spent 11.200 rage from {SpellID: 20662} (11.200 --> 0.000) of 100 total.
-[177.22] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 769.650 damage (SpellSchool: 1). (Threat: 769.650)
-[177.22] [Fury 2H (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[177.22] [Fury 2H (#1)] Completed cast {SpellID: 27655}
-[177.22] [Fury 2H (#1)] [Target 1] {SpellID: 27655} Hit for 114.910 damage (SpellSchool: 4). (Threat: 91.928)
-[178.64] [Fury 2H (#1)] [Target 1] {SpellID: 412609} tick Hit for 62.747 damage (SpellSchool: 1). (Threat: 50.197)
-[178.72] [Fury 2H (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 29
-[178.72] [Fury 2H (#1)] Completed cast {SpellID: 2687}
-[178.72] [Fury 2H (#1)] Gained 10.000 rage from {SpellID: 2687} (0.000 --> 10.000) of 100 total.
-[178.72] [Fury 2H (#1)] Spent 337.800 health from {SpellID: 2687} (856.049 --> 518.249) of 4544 total.
-[178.72] [Fury 2H (#1)] Aura gained: {SpellID: 29131}
-[178.72] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
-[178.72] [Fury 2H (#1)] Completed cast {SpellID: 20662}
-[178.72] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (10.000 --> 0.000) of 100 total.
-[178.72] [Fury 2H (#1)] Spent 0.000 rage from {SpellID: 20662} (0.000 --> 0.000) of 100 total.
-[178.72] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 601.289 damage (SpellSchool: 1). (Threat: 601.289)
-[178.73] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
-[178.73] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
-[179.14] [Fury 2H (#1)] Aura faded: {SpellID: 1329555}
-[179.64] [Fury 2H (#1)] {SpellID: 1329555} stacks: 2 --> 0
-[179.64] [Fury 2H (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[179.64] [Fury 2H (#1)] Completed cast {OtherID: 3, Tag: 14}
-[179.64] [Fury 2H (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 434.748 damage (SpellSchool: 1). (Threat: 347.798)
-[179.64] [Fury 2H (#1)] Gained 16.200 rage from {OtherID: 3, Tag: 14} (0.000 --> 16.200) of 100 total.
-[179.64] [Fury 2H (#1)] {SpellID: 12966} stacks: 2 --> 1
-[179.65] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 12964} (16.200 --> 17.200) of 100 total.
-[179.65] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[179.65] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
-[179.65] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (518.249 --> 540.969) of 4544 total.
-[179.65] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
-[179.65] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
-[179.72] [Fury 2H (#1)] Gained 1.000 rage from {SpellID: 29131} (17.200 --> 18.200) of 100 total.
-[180.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (18.200 --> 19.700) of 100 total.
+[178.31] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m58.573896099s.
+[178.41] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m58.573896099s.
+[178.51] [Fury 2H (#1)] Queueing up {SpellID: 1329555} to cast at 2m58.573896099s.
+[178.57] [Fury 2H (#1)] Casting {SpellID: 1329555} (Cost = 0.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s) APL: priority 28
+[178.57] [Fury 2H (#1)] Completed cast {SpellID: 1329555}
+[178.57] [Fury 2H (#1)] Spent 422.250 health from {SpellID: 1329555} (929.401 --> 507.151) of 4544 total.
+[178.57] [Fury 2H (#1)] Aura gained: {SpellID: 1329555}
+[178.57] [Fury 2H (#1)] {SpellID: 1329555} stacks: 0 --> 4
+[178.58] [Fury 2H (#1)] Aura gained: {SpellID: 1323969}
+[178.58] [Fury 2H (#1)] {SpellID: 1323969} stacks: 0 --> 3
+[179.57] [Fury 2H (#1)] Casting {SpellID: 2687} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 29
+[179.57] [Fury 2H (#1)] Completed cast {SpellID: 2687}
+[179.57] [Fury 2H (#1)] Gained 10.000 rage from {SpellID: 2687} (1.000 --> 11.000) of 100 total.
+[179.57] [Fury 2H (#1)] Spent 337.800 health from {SpellID: 2687} (507.151 --> 169.351) of 4544 total.
+[179.57] [Fury 2H (#1)] Aura gained: {SpellID: 29131}
+[179.57] [Fury 2H (#1)] Casting {SpellID: 20662} (Cost = 10.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 17
+[179.57] [Fury 2H (#1)] Completed cast {SpellID: 20662}
+[179.57] [Fury 2H (#1)] Spent 10.000 rage from {SpellID: 20662} (11.000 --> 1.000) of 100 total.
+[179.57] [Fury 2H (#1)] [Target 1] {SpellID: 20662, Tag: 1} Hit for 0.000 damage (SpellSchool: 1). (Threat: 0.000)
+[179.57] [Fury 2H (#1)] Spent 1.000 rage from {SpellID: 20662} (1.000 --> 0.000) of 100 total.
+[179.57] [Fury 2H (#1)] [Target 1] {SpellID: 20662} Hit for 616.321 damage (SpellSchool: 1). (Threat: 616.321)
+[179.58] [Fury 2H (#1)] Aura refreshed: {SpellID: 1323969}
+[179.58] [Fury 2H (#1)] Casting {SpellID: 1323968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[179.58] [Fury 2H (#1)] Completed cast {SpellID: 1323968}
+[179.58] [Fury 2H (#1)] Gained 22.720 health from {SpellID: 1323968} (169.351 --> 192.071) of 4544 total.
+[179.58] [Fury 2H (#1)] [Fury 2H (#1)] {SpellID: 1323968} Hit for 22.720 healing. (Threat: 9.088)
+[179.58] [Fury 2H (#1)] {SpellID: 1323969} stacks: 3 --> 2
+[180.00] [Fury 2H (#1)] Gained 1.500 rage from {SpellID: 12296} (0.000 --> 1.500) of 100 total.
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 20572}
-[180.00] [Fury 2H (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -84.800,}
+[180.00] [Fury 2H (#1)] Dynamic dep disabled (AttackPower *= 1.10): {"AttackPower": -144.800,}
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (RangedAttackPower *= 1.10): {"RangedAttackPower": -15.400,}
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (SpellDamage *= 1.10): {}
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (ArcaneDamage *= 1.10): {}
@@ -1814,14 +1821,17 @@
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (NatureDamage *= 1.10): {}
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (ShadowDamage *= 1.10): {}
 [180.00] [Fury 2H (#1)] Dynamic dep disabled (HealingPower *= 1.10): {}
+[180.00] [Fury 2H (#1)] Aura faded: {SpellID: 17152}
+[180.00] [Fury 2H (#1)] Lost {"Strength": 200.000,} from fading {SpellID: 17152}.
+[180.00] [Fury 2H (#1)] Aura faded: {SpellID: 20007, Tag: 14}
+[180.00] [Fury 2H (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 460230}
+[180.00] [Fury 2H (#1)] Aura faded: {SpellID: 1329555}
+[180.00] [Fury 2H (#1)] {SpellID: 1329555} stacks: 4 --> 0
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 12328}
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 1323969}
 [180.00] [Fury 2H (#1)] {SpellID: 1323969} stacks: 2 --> 0
-[180.00] [Fury 2H (#1)] Aura faded: {SpellID: 12966}
-[180.00] [Fury 2H (#1)] {SpellID: 12966} stacks: 1 --> 0
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 29131}
 [180.00] [Fury 2H (#1)] Aura faded: {SpellID: 2458}
-[180.00] [Target 1] Aura faded: {SpellID: 412609}
 [180.00] [Target 1] Aura faded: {SpellID: 11597}
 [180.00] [Target 1] {SpellID: 11597} stacks: 5 --> 0

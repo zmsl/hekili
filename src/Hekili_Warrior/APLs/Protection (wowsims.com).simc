@@ -1,5 +1,5 @@
 # Protection (wowsims.com): the wowsims/forever default APL for Protection (ui/specs/warrior/protection/apls/default.apl.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at a4bb3482dff9.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358ce5.
 # Cooldowns toggle hides: Retaliation, Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).
 # Last Stand, Shield Wall, Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.
 # Demoralizing Shout is off unless you turn on Maintain Demoralizing Shout. To keep it (when on) and Thunder Clap for bosses, tick Boss Encounter Only on those abilities, or put them under the Custom 1 toggle.
@@ -76,11 +76,11 @@ actions+=/bloodthirst
 actions+=/mortal_strike
 actions+=/thunder_clap,if=active_enemies>1
 actions+=/thunder_clap,if=(!debuff.thunderfury.up&debuff.thunder_clap.remains<=6)
-actions+=/sunder_armor,if=debuff.sunder_armor.stack<5
+actions+=/sunder_armor,if=!(debuff.sunder_armor.stack>=5|debuff.expose_armor.up)
 actions+=/demoralizing_shout,if=settings.maintain_demoralizing_shout&debuff.demoralizing_shout.remains<=6
 actions+=/battle_shout,if=buff.battle_shout.remains<=10
 actions+=/rend,if=(!debuff.rend.up&(!(offhand_speed=0)|(offhand_speed=0&(!action.shield_slam.known|cooldown.shield_slam.remains>=1.5))))
-actions+=/sunder_armor,if=(debuff.sunder_armor.stack<5|((!action.shield_slam.known|cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))
+actions+=/sunder_armor,if=!(!(debuff.sunder_armor.stack<5|((!action.shield_slam.known|cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))|debuff.expose_armor.up)
 actions+=/heroic_strike,use_off_gcd=1,focus=2,if=(active_enemies=1&rage.lo>=settings.heroic_strike_rage)
 actions+=/cleave,use_off_gcd=1,focus=2,if=(active_enemies>1&rage.lo>=settings.cleave_rage)
 actions+=/bloodrage,use_off_gcd=1,if=rage.lo<90
