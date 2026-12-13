@@ -28,8 +28,16 @@ local M = {
     modUnless = {},
     modHeld = {},
     modTalent = {},
-    claims = {}, -- by slot and modifier: the charges successes staged since the last fold took (I.ClaimCostCharges)
 }
+-- (I.ClaimCostCharges) by player aura index: the charges successes staged since the last fold took, the indices
+-- claimed (claimJ[1..claimN]) and each one's last claiming call (claimSer: one claim per aura a cast)
+local claimOf, claimJ, claimSeen, claimN, claimSer = {}, {}, {}, 0, 0
+I.claimOf, I.claimSeen = claimOf, claimSeen -- by these names in the scope matrix (scoped_spec)
+I.Scope(claimOf, 0, "now.build.aura")
+I.Scope(claimSeen, 0, "now.build.aura")
+-- (I.CostBefore) a contested success's time while its fold prices it: a charged modifier's aura counts only when
+-- applied before it (one applied at it is that cast's own proc, not there when it went off); false otherwise
+local before = false
 I.mods = M
 
 I.OnBuild(function(def)
@@ -48,11 +56,9 @@ I.OnBuild(function(def)
         if mods then
             local ja, js, sc = M.modAura[r] or {}, M.modSpell[r] or {}, M.modScope[r] or {}
             local ju, held, jt = M.modUnless[r] or {}, M.modHeld[r] or {}, M.modTalent[r] or {}
-            local cl = M.claims[r] or {}
             M.modAura[r], M.modSpell[r], M.modScope[r] = ja, js, sc
-            M.modUnless[r], M.modHeld[r], M.modTalent[r], M.claims[r] = ju, held, jt, cl
+            M.modUnless[r], M.modHeld[r], M.modTalent[r] = ju, held, jt
             for k = 1, #mods do
-                cl[k] = 0
                 local j = auraByKey[mods[k].aura]
                 ja[k], js[k] = j or 0, j and def.auraIds[j][1] or 0
                 -- the talent's spell ID (VS.Talent), 0 without `talent`, -1 for a key the class did not register
@@ -99,12 +105,23 @@ local function rankOf(r, k)
 end
 
 -- Whether modifier k of slot r (`mod`, its aura's spell ID `js`), at its talent rank `rank`, prices ability a at `now`:
--- a rank, its aura believed up on the player or a talent with no aura, a in its scope, not held by its `unless` aura.
+-- a rank, its aura believed up on the player or a talent with no aura, a in its scope, not held by its `unless` aura;
+-- while a contested success is priced (`before`), a charged one's aura applied before that success.
 local function prices(r, k, mod, js, a, rank, now)
-    return rank > 0
-        and (js > 0 and VS.Aura("player", js, now) or mod.aura == nil and mod.talent ~= nil)
-        and inScope(r, k, a)
-        and not held(r, k, now)
+    if
+        not (
+            rank > 0
+            and (js > 0 and VS.Aura("player", js, now) or mod.aura == nil and mod.talent ~= nil)
+            and inScope(r, k, a)
+            and not held(r, k, now)
+        )
+    then
+        return false
+    elseif before and mod.charges and js > 0 then
+        local _, _, applied = VS.Aura("player", js, now)
+        return applied ~= nil and applied < before
+    end
+    return true
 end
 
 --- Ability a's cost `c` on slot r after the cost modifiers in its scope whose aura is believed up on the player at
@@ -173,28 +190,48 @@ function I.ClaimCostCharges(a, r)
     if not mods then
         return false
     end
-    local js, cl, now, contested = M.modSpell[r], M.claims[r], I.clock, false
+    local ja, js, now, contested = M.modAura[r], M.modSpell[r], I.clock, false
+    claimSer = claimSer + 1
     for k = 1, #mods do
-        if mods[k].charges and js[k] > 0 and prices(r, k, mods[k], js[k], a, rankOf(r, k), now) then
+        local j = ja[k]
+        if
+            mods[k].charges
+            and j > 0
+            and claimSeen[j] ~= claimSer
+            and prices(r, k, mods[k], js[k], a, rankOf(r, k), now)
+        then
+            claimSeen[j] = claimSer -- the aura's, across modifiers and slots: one charge a cast
             local _, n = VS.Aura("player", js[k], now)
-            if cl[k] >= (n and n > 0 and n or 1) then
+            local c = claimOf[j] or 0
+            if c >= (n and n > 0 and n or 1) then
                 contested = true
             else
-                cl[k] = cl[k] + 1
+                if c == 0 then
+                    claimN = claimN + 1
+                    claimJ[claimN] = j
+                end
+                claimOf[j] = c + 1
             end
         end
     end
     return contested
 end
 
-I.OnSettle(function()
-    for r, cl in pairs(M.claims) do
-        local mods = M.costMods[r]
-        for k = 1, mods and #mods or 0 do
-            cl[k] = 0
-        end
+--- (DRU-C) While a contested success is priced at its fold (I.CastCost), `t` its time: a charged modifier prices it
+--- only from an aura applied before t (I.ClaimCostCharges); false ends it. Allocates nothing.
+function I.CostBefore(t)
+    before = t
+end
+
+-- the claims end with the fold that applies their successes, and with a rebuild (the aura indices move)
+local function clearClaims()
+    for i = 1, claimN do
+        claimOf[claimJ[i]] = 0
     end
-end)
+    claimN = 0
+end
+I.OnSettle(clearClaims)
+I.OnBuild(clearClaims)
 
 --- A paid cast of ability a at t on slot r spends one believed stack of each charged modifier in its scope whose aura
 --- is up and whose talent (if any) has a rank, but none of a modifier its `unless` aura holds as the cast starts

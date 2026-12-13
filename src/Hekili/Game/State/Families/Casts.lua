@@ -616,7 +616,9 @@ I.PRICE_AT_FOLD = -1 -- a staged success's price: contested at staging, priced a
 function I.CastCost(o, a)
     if o.c >= 1 then
         if o.b == I.PRICE_AT_FOLD then
+            I.CostBefore(o.t)
             o.b = I.CostAtCast(a, A.ids[a][o.c] or A.id[a])
+            I.CostBefore(false)
         end
         return o.b
     end

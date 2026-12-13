@@ -132,9 +132,9 @@ describe("resource modifiers", function()
     -- paying in full), free when a read raised the aura again first (the first cast's own proc).
     describe("one charge, two successes staged before a fold", function()
         local B, C = 15, 10 -- spender_b (a queued strike, paid at its swing) and spender_c's declared costs
-        local function stagePair(first, second, reproc)
-            ns.raceMods.costMods =
-                { { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } } }
+        local function stagePair(first, second, reproc, ownProc, mods)
+            ns.raceMods.costMods = mods
+                or { { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } } }
             ns.BuildTracked()
             VS.Drain(1.5)
             local j = I.auras.bySpell[MOD_AURA]
@@ -149,6 +149,9 @@ describe("resource modifiers", function()
             end
             ctl.Tick(6.005) -- the next client frame, no drain between
             ctl.now = 6.007
+            if ownProc then -- the second cast's own proc, read at its stamp: not there when it was priced
+                I.Sources.Direct(VS.Obs.Read, 6.007, j, -1, I.ReadOf.Aura + I.AURA_STACK)
+            end
             ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", second)
             ctl.Tick(6.01)
             VS.Drain(6.02)
@@ -165,6 +168,19 @@ describe("resource modifiers", function()
                 assert.is_nil(VS.Aura("player", MOD_AURA, 6.02))
             end)
         end
+        it("prices the second in full when the aura's only new read is at its own time (its own proc)", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, false, true)
+            assert.is_true(p.lo <= 50 - B and 50 - B <= p.hi, ("%s..%s"):format(p.lo, p.hi))
+            assert.are.equal(50 - B, p.est)
+            assert.is_not_nil(VS.Aura("player", MOD_AURA, 6.02)) -- its proc stays up
+        end)
+        it("claims the aura's charge once across two modifiers of that aura", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, false, false, {
+                { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_C } },
+                { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B } },
+            })
+            assert.are.equal(50 - B, p.est)
+        end)
         it("prices the second free when a read raised the aura again before it, and it takes that charge", function()
             local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, true)
             assert.are.same({ 50, 50, 50 }, { p.lo, p.est, p.hi })
