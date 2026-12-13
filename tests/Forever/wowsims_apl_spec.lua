@@ -637,6 +637,52 @@ describe("the wowsims APL translator", function()
         end
     )
 
+    -- rule 31 (lane sha-110, owner 2026-12-12): a recipe's `chosen` swaps one pre-pull cast for a line per candidate,
+    -- under the setting's term, and keeps the same lines up in combat after the `after` line
+    it(
+        "turns a pre-pull cast into one line a candidate, before the pull and after a line of the list (rule 31)",
+        function()
+            local r = {
+                executePhase = "execute_phase",
+                chosen = {
+                    setting = "pick",
+                    what = "pick",
+                    default = "a",
+                    order = { "a", "b" },
+                    candidates = { a = "big_hit", b = "dot" },
+                    replace = "big_hit",
+                    after = "strike",
+                },
+            }
+            local text, _, _, header = apl.translate({
+                prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                priorityList = { cast(100), cast(400) },
+            }, ctx(r))
+            assert.are.equal(
+                table.concat({
+                    "actions.precombat=big_hit,if=settings.pick='a'&!buff.big_hit.up",
+                    "actions.precombat+=/dot,if=settings.pick='b'&!buff.dot.up",
+                    "actions=strike",
+                    "actions+=/big_hit,if=settings.pick='a'&!buff.big_hit.up",
+                    "actions+=/dot,if=settings.pick='b'&!buff.dot.up",
+                    "actions+=/dot",
+                }, "\n"),
+                text
+            )
+            assert.are.same(
+                "# Setting pick (choice of pick: a, b, none), default a in game and in the harness.",
+                header[1]
+            )
+            assert.has_error(function()
+                r.chosen.after = "roar"
+                apl.translate({
+                    prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+                    priorityList = { cast(100) },
+                }, ctx(r))
+            end, "chosen: no roar line")
+        end
+    )
+
     it("refuses a choice the request does not pin to one value, or finds only in part (rule 27)", function()
         local function run(choice, hide)
             return pcall(apl.translate, {

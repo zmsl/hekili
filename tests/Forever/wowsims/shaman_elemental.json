@@ -47,7 +47,7 @@
               "mhImbueId":20750,
               "foodId":13935,
               "resourcePotId":13444,
-              "elixirIds":[250343,13454,250338,250341,250335],
+              "elixirIds":[250343,6373,13454,250338,250341,250335],
               "extraIds":[8423]
             },
             "race":"RaceWindshaperSkyborne",
@@ -59,6 +59,7 @@
             },
             "profession1":"Leatherworking",
             "reactionTimeMs":100,
+            "distanceFromTarget":20,
             "equipment":{
               "items":[{
                   "id":227002,
@@ -69,8 +70,7 @@
                 },{
                   "id":227003
                 },{
-                  "id":272411,
-                  "enchant":2621
+                  "id":272411
                 },{
                   "id":280057,
                   "enchant":8492
@@ -104,7 +104,6 @@
                   "id":23199
                 }]
             },
-            "distanceFromTarget":20,
             "name":"Elemental",
             "talentsString":"5500331023001351-05500001-053",
             "cooldowns":{
@@ -285,17 +284,59 @@
                 },{
                   "action":{
                     "condition":{
-                      "cmp":{
-                        "op":"OpLt",
-                        "rhs":{
-                          "const":{
-                            "val":"70%"
-                          }
-                        },
-                        "lhs":{
-                          "currentManaPercent":{
-                          }
-                        }
+                      "and":{
+                        "vals":[{
+                            "selectedConjured":{
+                              "conjuredId":{
+                                "itemId":20520
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLt",
+                              "rhs":{
+                                "const":{
+                                  "val":"70%"
+                                }
+                              },
+                              "lhs":{
+                                "currentManaPercent":{
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "itemId":20520
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "selectedConjured":{
+                              "conjuredId":{
+                                "itemId":12662
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLt",
+                              "rhs":{
+                                "const":{
+                                  "val":"70%"
+                                }
+                              },
+                              "lhs":{
+                                "currentManaPercent":{
+                                }
+                              }
+                            }
+                          }]
                       }
                     },
                     "castSpell":{
@@ -407,26 +448,15 @@
                               "name":"Multi Target"
                             }
                           },{
-                            "and":{
-                              "vals":[{
-                                  "auraIsActive":{
-                                    "includeReactionTime":true,
-                                    "auraId":{
-                                      "spellId":16246
-                                    }
+                            "not":{
+                              "val":{
+                                "auraIsActive":{
+                                  "includeReactionTime":true,
+                                  "auraId":{
+                                    "spellId":16166
                                   }
-                                },{
-                                  "not":{
-                                    "val":{
-                                      "auraIsActive":{
-                                        "includeReactionTime":true,
-                                        "auraId":{
-                                          "spellId":16166
-                                        }
-                                      }
-                                    }
-                                  }
-                                }]
+                                }
+                              }
                             }
                           }]
                       }
@@ -464,37 +494,6 @@
                         "const":{
                           "val":"0ms"
                         }
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "condition":{
-                      "and":{
-                        "vals":[{
-                            "variableRef":{
-                              "name":"Single Target"
-                            }
-                          },{
-                            "auraIsKnown":{
-                              "auraId":{
-                                "spellId":1323418
-                              }
-                            }
-                          },{
-                            "auraIsActive":{
-                              "includeReactionTime":true,
-                              "auraId":{
-                                "spellId":1323418
-                              }
-                            }
-                          }]
-                      }
-                    },
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":10414,
-                        "rank":7
                       }
                     }
                   }

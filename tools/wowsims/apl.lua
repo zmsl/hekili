@@ -417,6 +417,12 @@
 --    sequence's line as it skipped its steps. A member rule 19 copies to another position (a move arm) stays there
 --    as a reader line, `<member>,if=window.<w>.next.<member>&...`: the members are carried as such lines through
 --    rule 19 and joined into their sequence's line at output.
+-- 31. A recipe's `chosen` ({ setting, what, default, order = { value, ... }, candidates = { [value] = action key }, replace =
+--    action, after = action }): a player's pick (a Shield, owner 2026-12-12) of which one cast the pack uses. The
+--    pre-pull line of `replace` becomes one line per candidate, `<key>,if=settings.<setting>='<value>'&!buff.<key>.up`,
+--    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line. The header
+--    lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
+--    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- 28. The kicks (INT-1, owner 2026-12-01; L1808 "Real kicks only"): each kick of the ability set (its `kicks`: an
 --    ability whose own `toggle` is "interrupts", tests/Forever/helpers/engine.lua abilitySet) is the line
 --    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
@@ -727,6 +733,7 @@ function M.context(set, r, log, player, encounter, tank)
         leveling = r.leveling or {},
         levelingFirst = r.levelingFirst or {},
         extra = r.extra or {},
+        chosen = r.chosen,
         settings = r.settings or {},
         -- rule 26: { [wowsims constant's name] = setting key }; rule 27: the declaration's choice settings. The class's
         -- declaration unless the recipe names its own (a test's), on every path that builds a context (render, drift)
@@ -4088,6 +4095,36 @@ function M.translate(rotation, c)
             table.insert(origin.precombat, i, false)
         end
     end
+    -- rule 31: the recipe's `chosen`: one line a candidate (under the choice setting's term) replaces the pre-pull line
+    -- of `replace` and follows the first `after` line of the default list
+    local ch = c.chosen
+    if ch then
+        local lines = {}
+        for _, v in ipairs(ch.order) do
+            local key = assert(ch.candidates[v], "chosen: no candidate " .. v)
+            lines[#lines + 1] = ("%s,if=settings.%s='%s'&!buff.%s.up"):format(key, ch.setting, v, key)
+        end
+        local function find(list, key)
+            for i, body in ipairs(list) do
+                if body:match("^" .. key .. "[,$]") or body == key then
+                    return i
+                end
+            end
+            error(("chosen: no %s line"):format(key), 0)
+        end
+        local at = find(byName.precombat, ch.replace)
+        table.remove(byName.precombat, at)
+        table.remove(origin.precombat, at)
+        for k, line in ipairs(lines) do
+            table.insert(byName.precombat, at + k - 1, line)
+            table.insert(origin.precombat, at + k - 1, false)
+        end
+        at = find(byName.default, ch.after)
+        for k, line in ipairs(lines) do
+            table.insert(byName.default, at + k, line)
+            table.insert(origin.default, at + k, false)
+        end
+    end
     -- the `first` extras so far: each goes after the ones before it, all after the levelingFirst lines (they lead: a
     -- form the sim starts in, the Hunters' pet calls, L1059)
     local firsts = #c.levelingFirst
@@ -4420,6 +4457,18 @@ function M.translate(rotation, c)
             sel.x.option,
             table.concat(names, ", "),
             M.snake(sel.choice)
+        )
+    end
+    if c.chosen then
+        header[#header + 1] = ("# Setting %s (choice of %s: %s), default %s in game and in the harness."):format(
+            c.chosen.setting,
+            c.chosen.what,
+            table.concat(c.chosen.order, ", ") .. ", none",
+            c.chosen.default
+        )
+        header[#header + 1] = ("# Deviation: %s: wowsims casts it once before the pull (its in-combat line is commented out); here the %s setting also keeps it up in combat."):format(
+            c.chosen.replace,
+            c.chosen.setting
         )
     end
     for _, d in ipairs(c.deviated) do

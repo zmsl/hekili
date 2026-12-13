@@ -147,6 +147,16 @@ describe("the Shaman loop worlds", function()
         assert.are.equal(13, #p.ids) -- Earth Shock's 7 ranks and Flame Shock's 6
     end)
 
+    -- sha-110: Call of Thunder (-50% on Lightning Bolt and Chain Lightning, wowsims 09ff1b358c; its log prices rank 10 at
+    -- 99 and Chain Lightning at 222.75 with Convection 5/5)
+    it("Elemental: the world prices Lightning Bolt and Chain Lightning under Call of Thunder", function()
+        local ws = require("Forever.helpers.wowsims")
+        local C = ws.content(sw.Elemental, { learn = ws.learn("SHAMAN"), level = 60 })
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.equal(99, C.resolve("lightning_bolt", H).cost)
+        assert.are.equal(222.75, C.resolve("chain_lightning", H).cost)
+    end)
+
     -- A press is priced by the world's us the loop passes (L1233): its auras even once its stop has run (the fight's
     -- last tick); a resolve with no world reads no aura.
     it("Enhancement: prices Lightning Bolt from the passed world's Maelstrom Weapon, stopped or not", function()
@@ -180,7 +190,7 @@ describe("the Shaman loop worlds", function()
                 paid = { ev.t, ev.cost }
             end
         end
-        assert.are.same({ 3, 220 * 0.9 }, paid)
+        assert.are.same({ 3, 220 * 0.9 * 0.5 }, paid) -- Call of Thunder halves it
     end)
 
     -- Elemental's world without a pack (its pack's gates below): the build boots on its spec, every ability the
@@ -215,8 +225,8 @@ describe("the Shaman loop worlds", function()
             got[#got + 1] = { p.spell, p.cost, p.cast, p.cooldown }
         end
         assert.are.same({
-            { 15208, 220 * 0.9, 2, 0 },
-            { 10605, 495 * 0.9, 1.5, 6 },
+            { 15208, 220 * 0.9 * 0.5, 2, 0 }, -- Call of Thunder 1/1: half the mana
+            { 10605, 495 * 0.9 * 0.5, 1.5, 6 },
         }, got)
         assert.is_true(#C.usable(H) > 0)
         assert.are.same({}, H.errors)

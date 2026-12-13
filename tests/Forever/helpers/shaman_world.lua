@@ -166,8 +166,9 @@ local function elemental(W, e, X)
 end
 
 -- The cost of `key`'s rank `rank` with Clearcasting (`cc`: up) making an elemental spell free, Shamanistic Focus
--- (`sf`: taken), each of `mw` Maelstrom Weapon stacks taking 20% off Lightning Bolt's, and `conv` ranks of Convection.
-local function costOf(key, rank, cc, mw, sf, conv)
+-- (`sf`: taken), each of `mw` Maelstrom Weapon stacks taking 20% off Lightning Bolt's, `conv` ranks of Convection and
+-- `thunder` ranks of Call of Thunder.
+local function costOf(key, rank, cc, mw, sf, conv, thunder)
     if ELEMENTAL[key] and cc then
         return 0
     end
@@ -183,6 +184,9 @@ local function costOf(key, rank, cc, mw, sf, conv)
     end
     if CONVECTION[key] then
         c = c * (1 - 0.02 * conv)
+    end
+    if thunder and (key == "lightning_bolt" or key == "chain_lightning") then
+        c = c * (1 - 0.5 * thunder) -- Call of Thunder (wowsims 09ff1b358c)
     end
     return c
 end
@@ -389,7 +393,7 @@ local PACKS = {
             [16164] = 1, -- Elemental Focus
             [16086] = 2, -- Improved Fire Nova (wowsims's Trial by Fire)
             [29062] = 3, -- Eye of the Storm
-            [16120] = 1, -- Call of Thunder (took Lava Burst's slot at 4fe09d45b7; unmodelled)
+            [16120] = 1, -- Call of Thunder (took Lava Burst's slot at 4fe09d45b7; its crit is unmodelled, its -50% cost is not)
             [408438] = 3, -- Lightning Overload (the same)
             [16089] = 1, -- Elemental Fury (wowsims 5; the DB2's 1)
             [16166] = 1, -- Elemental Mastery
@@ -434,6 +438,7 @@ local function classData(H, C)
     X.flameShock = 12 + 3 * T.call_of_flame.rank
     X.magma = TOTEM.magma_totem[2] + 10 * T.improved_fire_nova.rank -- Trial by Fire: +10 s a rank (wowsims spell data)
     X.convection = T.convection.rank
+    X.thunder = T.call_of_thunder.rank
     X.alacrity = ALACRITY[T.elemental_alacrity.rank] or 0
     X.maelstromRank = T.maelstrom_weapon.rank
     X.overload = T.lightning_overload.rank
@@ -585,7 +590,7 @@ local function content(name)
         local p = {
             spell = spellID,
             ids = ids,
-            cost = costOf(key, rank, cc ~= nil, mw or 0, S.talent.shamanistic_focus.rank > 0, X.convection),
+            cost = costOf(key, rank, cc ~= nil, mw or 0, S.talent.shamanistic_focus.rank > 0, X.convection, X.thunder),
             pt = MANA,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
             gcd = GCD[a.gcd or "spell"],
@@ -599,7 +604,7 @@ local function content(name)
             p.price = function(_, w)
                 local stacks = w.auras[X.aura.maelstrom_weapon.id]
                 local free = w.auras[X.aura.clearcasting.id] ~= nil
-                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection)
+                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection, X.thunder)
             end
         end
         p.requires = function(W, e)
@@ -633,7 +638,7 @@ local function content(name)
                             end
                             local mw = e.auras[X.aura.maelstrom_weapon.id]
                             local cc = e.auras[X.aura.clearcasting.id] ~= nil
-                            local c = costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection)
+                            local c = costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection, X.thunder)
                             return power >= c, power < c
                         end,
                     }

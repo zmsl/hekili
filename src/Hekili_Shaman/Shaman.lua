@@ -447,7 +447,7 @@ end
 -- A rank's cost with Convection (16039, aura 108 misc 14: -2% a rank on mask 0x90100003: Lightning
 -- Bolt, Chain Lightning, the shocks) when `convection`, and Shamanistic Focus (1223030, aura 108 misc 14:
 -- -45% on mask 0x90100400: the shocks and Lightning Shield) when `focus`, multiplied (wowsims's PowerCost_Pct rows).
-local function costed(costs, ids, convection, focus)
+local function costed(costs, ids, convection, focus, thunder)
     return function()
         local c = byRank(costs, ids)
         if convection then
@@ -455,6 +455,9 @@ local function costed(costs, ids, convection, focus)
         end
         if focus then
             c = c * (1 - 0.45 * talent.shamanistic_focus.rank)
+        end
+        if thunder then -- Call of Thunder: -50% on Lightning Bolt and Chain Lightning (wowsims 09ff1b358c)
+            c = c * (1 - 0.5 * talent.call_of_thunder.rank)
         end
         return c
     end
@@ -811,6 +814,7 @@ spec:RegisterAbilities({
             return byRank(LIGHTNING_BOLT_COST, LIGHTNING_BOLT)
                 * max(0, 1 - 0.2 * buff.maelstrom_weapon.stack)
                 * (1 - 0.02 * talent.convection.rank)
+                * (1 - 0.5 * talent.call_of_thunder.rank)
         end,
         spendType = "mana",
 
@@ -860,7 +864,7 @@ spec:RegisterAbilities({
         end,
         gcd = "spell",
 
-        spend = costed(CHAIN_LIGHTNING_COST, CHAIN_LIGHTNING, true),
+        spend = costed(CHAIN_LIGHTNING_COST, CHAIN_LIGHTNING, true, false, true),
         spendType = "mana",
 
         startsCombat = true,
@@ -890,11 +894,12 @@ spec:RegisterAbilities({
         end,
     },
 
-    -- 3 minutes, off the GCD (wowsims's data: no GCD), under the Cooldowns toggle.
+    -- 2 minutes since build 71309 (CooldownMs 120000; wowsims 09ff1b358c), off the GCD (wowsims's data: no GCD), under the
+    -- Cooldowns toggle.
     elemental_mastery = {
         id = 16166,
         cast = 0,
-        cooldown = 180,
+        cooldown = 120,
         gcd = "off",
 
         startsCombat = false,
@@ -1383,12 +1388,29 @@ for _, r in ipairs({ { "stoneform", "dwarf" }, { "shatter_curse", "orc" } }) do
     spec:RegisterSetting(r[1] .. "_health", 50, option)
 end
 
+-- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/shaman.lua
+-- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
+}
+spec:RegisterSetting("shield", "water", {
+    type = "select",
+    name = L["Shield"],
+    desc = L["The shield you keep up, before the pull and in combat. None: the priority never recommends a shield."],
+    values = { water = "{spell:408510}", lightning = "{spell:324}", none = L["None"] },
+    sorting = { "water", "lightning", "none" },
+    spells = { water = "water_shield", lightning = "lightning_shield" },
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "elemental")
+-- END generated settings
+
 -- The priority, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit those and run
 -- it, never this block (tests/Forever/shaman_spec.lua checks it matches).
 spec:RegisterPack(
     "Elemental (wowsims.com)",
-    20261209000,
-    [[Hekili:9IvxVTkoq0Fl9LUjAJsstBV9d18qxT7QBxT3Qvk3NXXbmbVbWiBt7gPk(TVJnuWa2usLU3xIiGNZmEoEM5i7DH3392eGLeVNxTC1xUy1Y7wUCP3g5XmI3MmS)b8E4HuCc87FetsiPsCCX2jVYEvqteZ9zjtvl8ymdhOaBxonw(uQ3oR4kYi(EB281h)2JpFp5D882erdciLgre(UD19fBLrKITvVBriJtEHWl2gqcX5XYITp(p)DXw41fBnXiNUq5AXcreobNUO21lQmumhWlE6maFoovedHEa8mt5pQOyloiGL(lWdhihfZl2(7yj(ElXXKV903bqIKYmX9lwSNkJY3Pc9fDw6uatiCXxTB3LxD7QGWW7MdjsolKgd5ASVKYsfZZ4eW4Dy56icoiblKeUa5hH57jZYfeelmeT3py9ff)vpB(11lEf2iCKiIsIdMrdxF2U8WW5MVDEEMDtfsojDVmcCbIG5WdsMKKOrr)0C9BDA)R00GWC(XEMHPCNgbKdgjY40099Sth1UdxiASzviLtaJoxzZleejLKqjcx5Re8(eStmoBsxuMwdZAHKLsa2vBiWwXqU5qk710ZR(tMV8H1cIucHjCE79LJk)CnqQ9sewQyi)CUGms4mnXcKLVr702NBgh8gM7aCvUpJPEZNf)geS4cfMqTkjvOY)uGveFg)ybgloR84UiI5FartH0kpptQCGuv3jN7d1HaCMMKG)xghPp(6klO(OkCqXShUDPPXbKewk1hXZTXoM2DZY2ofCNKgqAoXAU4RBTyFCCmQ8VOyQqot1vFnC2h2mL2l6MWTKMBLMEVlkQSX0X(X(elLmVnPeI5HXqeuMMR4SaIU)K5hYZMo10P7IzSaKQXYpfVbTBj8daz)ZWBqFDQIC2hjtvU0Pt0i5hdNtRokQ6on5SkF3JxkJG3kB(3)RQWOvCO63HszVG19ahOPNATn7Nz(hHycvwKaRBwc()qTF3LZcz(5I1RuiBjJWjjqkq8W6LoQhRSVKa6gyNRXtnFfgGRYeWoZeN6mlAhlw2TCz1s3RTzArRcM1dmK0Cgz12Yyx1ghBZV6V7mggvd4u3i2zwMTtsNoKwgpBoDEeB0(6cAKfyyU3gqLKaqOJesvRlHsPzlCHx8SwmljfVlMe49BVRHceDANJ824ZHgCCkg07AJR8KGRDHPjBzI0iznf2x6aBdERfYJM)uGFLtW7WG9tdDysfAx7aT2CzFOAXPaqsLaFTG7HjSkPrMa(XZ27QOAq(ZuU0j6glkTSrNgZluB1AxBiL60CCFny2i6HCBJcRt3Z9uNz7CHlNBr21PfbU1TPcJV4GLTQJR1P0w65uqDZi3r907zcBBLEkyVDKWAQe0fI3Or8UHkWB0e6cKR1GCXshO0vSyzFxu5fb0UZRcMUvYdDoGwBv3Itxw1tXYh1w8TtxgMoGgBjCJg0FurYyRQB0N(JksC16VJw1r4(pNO1HvTQdrxL)1YyndolXMgKUf(1G0KuaymfZQjIEsCvdc2OfPQM(y44bv7QdHUnjgsvHfLUw77vhlxODHRUgTv76QPXQsnrUAA0be94(6lxX2a)bMv15UUgAwU5Tz1IPTDxxdj8Aecf7CZxdP0YT2Ow3d2qYRguSwNBfBO5GovR(b3rMTbInXMvvQF8nM5vDYaNlJyCVnFLCGgtl2o5pRUzu9N9()]]
+    20261212001,
+    [[Hekili:9I53VnkoqC8)w6lTj6IYV61TDRAEONU7u3t3wDszFgIdyc(IbJSnnxKwXF73ytcXa2es129Lkk45Zm2J9mFJ9M59nVLHij2715tN)PzZNnF60zElL7ZWElZqbBrBGhsrjWF)dkobNkr0Ivd2X2jijIXbSKHQbUNYqHkyRZju5xs9wBLRidh4TC5lp)1NF9r8rEElJjHH4sJWIa3U6XIvYyCXQdVBseJJFdZlwfIJq5uzXQN)N)Uyf86IvMmYjtuUwmreJsqPtQC9Kdgkgd8Odhb85Oubfc9q4zMYFerXkuyil9g4HT49IXfR(DKe9OL4yWx)Y3aiXszM4Xjt2qKX5RvH(KgdDiWec3PFokA26BV7Ha8DJHfsolIqH1AuGKWsfJZ4yW41i5IymkmbjKyUWpigX3GhLlW(SOi)nbHlMv8xTS5xwmzhmr4(IycMgoIeTqGLss6gy6QF1IB0d4MRVADEu0yZrpopZoskztSmfG0f2QbDeDtRCIxi540nYyyM5JrC4bjtItuE5k9tJ1V1P97iPHr589Tmdr4onc2tG8fzCv810o9II7WfIgBwfr4yWORv28g2hNItiyHR0ucAtcYjJRg0KYWkmleswkg2uPne2KqH1MTPSDPxF4FYcKpzKGooC)YpxbsnxIrs1gGGCUa3tCMMybz5B0oT(21(H3WChWvR9zm1BEV8prWIlumHse4uHA9NazfX7XpwWyXzLB3fXSGT(KuyzLNNjvoqQoUlhhah)bCMMKG(xg3xV911QG6JQWXNYE6HPMghI4B9552snMgDFDJWjSusWfBNogLKq8PT5Md(UAd(htzRpKIva0aeL6x(V(uIqos1FCbCCgYpLZorZ9qw25ulZFSFKFzj(9TxzhyPkW3huIyCefIGYDoh2ggI1ZeZpKNnCOPtxtzSqFvTYFkEdACH5BHf1FgEd6qsujNd5XZ6KwjGdUQC)q7V20FQs1(PS3q6Y3DuVwn2tX9OG9bu4eH(8nmUrjO)ZV(7UDuelixSyUISLzohNatvXtlMAFF)Agv28W28og7Pgu12qVOJ(YMTLpeogrtDo2Az2A56AJ(Fvah6MyJ2N2Y0xoslkcmfe0JjABPiNuIyyU3sqpOai0qSSQ0IqPPUgx4fVQLTJtrRP4qVF7OArqET9CK3YaouaItqGYEB5kpj4AxmnZwMK6zwtX(whSnYB1i378Nc(V6eEJmy7LHgzsfT7CqREUSnQA5uaKu9tz0)0IUtyhuJzc88YjAkIRZ8NPcTl0nwe3zlDAupxnvRCTH6TlZXTL9zlr3LBpjQ7Y9ClbH22x4Y5wu6DzrGBPIQW4toYYwLowBxAnjKku33ZzuljMMyRlUuH9HEITs8PlC3RX95(IZqwA3eNnTRcgNuO6IYDLuCDK2umQjIlscR2dUor3uDANEPpAB1EZvn6MIDl7l5xELq17mPW03dPvII1w13txTeIDU2gF)YLrQdOMNZCfqN0q)rfj99y6j91FursZt2v7qQR1U)U)9i6whjnlkCmsQuHBgdwcbD)sxLbmM7agtT4617wk0v9dxQ1ORAcB44ofRRdbx1qQRi3vHO5LqoFzcneTKKQ7CYMOKo6N24Mh7sVXpS6FUki9Hu(ZLiYEOOUXTs((erw7ok7QrFNQABCJL26YxnXCjR)m3FPTw8NInRY5p)Tz6Dy7jkxgZ4ElFbVLqjfRg8NhUSC9N9()p]]
 )
 spec:RegisterPack(
     "Enhancement (wowsims.com)",

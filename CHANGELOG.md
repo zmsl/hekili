@@ -3,9 +3,11 @@
 ## Unreleased
 
 ### New
+- Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed
+- Elemental Shaman: Lightning Mastery now has a 2 minute cooldown (was 3), and with Call of Thunder Lightning Bolt and Chain Lightning cost half the mana, as the newest game data says. The Elemental (wowsims.com) priority follows the newest wowsims rotation: Chain Lightning whenever Lightning Mastery is not up, and no Earth Shock on Revelation.
 - The Enhancement Shaman (wowsims.com) priority follows the newest wowsims rotation: the mana potion at 75% mana, a Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock, and the Manual Crowd Pummeler as its own line.
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
 - Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.

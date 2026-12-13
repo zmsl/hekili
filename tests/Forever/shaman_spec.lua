@@ -32,7 +32,7 @@ local KIT = {
     frostbrand_weapon = { { 8033, 8038, 10456, 16355, 16356 }, 160, 0, "spell" },
     rage_of_the_farseer = { { 425336 }, 0, 180, "off" }, -- a Forever talent: no cost, off the GCD
     chain_lightning = { { 421, 930, 2860, 10605 }, 495, 6, "spell" }, -- wowsims's (DB2 485)
-    elemental_mastery = { { 16166 }, 0, 180, "off" },
+    elemental_mastery = { { 16166 }, 0, 120, "off" },
     magma_totem = { { 8190, 10585, 10586, 10587 }, 650, 0, "totem" },
     windfury_totem = { { 8512, 10613, 10614 }, 250, 0, "totem" },
     mana_tide_totem = { { 16190, 17354, 17359, 1325256 }, 60, 300, "totem" },
@@ -180,16 +180,19 @@ describe("Forever Shaman", function()
         assert.are.same({ 2, 425336, 1 }, w.talents.rage_of_the_farseer)
     end)
 
-    it("declares no settings but the racial thresholds (the hand-built list's are retired with it)", function()
-        assert.are.same({ 0 }, w.order)
-        local keys = {}
-        for key, s in pairs(w.settings or {}) do
-            keys[#keys + 1] = key .. " " .. s.default
+    it(
+        "declares no settings but the racial thresholds and the Shield choice (the hand-built list's are retired with it)",
+        function()
+            assert.are.same({ 0 }, w.order)
+            local keys = {}
+            for key, s in pairs(w.settings or {}) do
+                keys[#keys + 1] = key .. " " .. s.default
+            end
+            table.sort(keys)
+            -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
+            assert.are.same({ "shatter_curse_health 50", "shield water", "stoneform_health 50" }, keys) -- sha-110: Shield
         end
-        table.sort(keys)
-        -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
-        assert.are.same({ "shatter_curse_health 50", "stoneform_health 50" }, keys)
-    end)
+    )
 
     it("declares mana as wowsims's logs measure it per spec, and Improved Stormstrike's casting share", function()
         local r, e = w.resources[0], ld.env(w)
@@ -805,6 +808,47 @@ describe("Forever Shaman", function()
             ld.run(w.abilities.flame_shock.spend, e),
             ld.run(w.abilities.lightning_shield.spend, e),
         })
+    end)
+
+    -- Call of Thunder (16120, effect 1377281: aura 108 misc 14, -50% on mask 3: Lightning Bolt and Chain Lightning; the
+    -- sha-110 re-pin, wowsims 09ff1b358c). Its log: Lightning Bolt rank 10 at Convection 5/5 costs 99 (198 at a4bb3482df),
+    -- Chain Lightning 222.75.
+    it("halves Lightning Bolt and Chain Lightning's cost with Call of Thunder, nothing else", function()
+        for _, key in ipairs({ "lightning_bolt", "chain_lightning", "earth_shock" }) do
+            w.game.known[KIT[key][1][#KIT[key][1]]] = true
+        end
+        local e = ld.env(w)
+        e.talent.convection = { rank = 5, enabled = true }
+        e.talent.call_of_thunder = { rank = 1, enabled = true }
+        assert.are.same({ 99, 222.75, 450 * 0.9 }, {
+            ld.run(w.abilities.lightning_bolt.spend, e),
+            ld.run(w.abilities.chain_lightning.spend, e),
+            ld.run(w.abilities.earth_shock.spend, e),
+        })
+    end)
+
+    -- The Shield setting (sha-110, owner 2026-12-12): one pre-pull line and one in-combat line a shield, each under its own
+    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield).
+    it("Elemental's priority casts and keeps up the shield its Shield setting names", function()
+        local f = assert(io.open("src/Hekili_Shaman/APLs/Elemental (wowsims.com).simc", "rb"))
+        local text = f:read("*a")
+        f:close()
+        for _, v in ipairs({ { "water", "water_shield" }, { "lightning", "lightning_shield" } }) do
+            local line = ("%s,if=settings.shield='%s'&!buff.%s.up"):format(v[2], v[1], v[2])
+            assert.is_truthy(text:find("actions.precombat+=/" .. line, 1, true), v[1] .. " pre-pull")
+            assert.is_truthy(text:find("actions+=/" .. line, 1, true), v[1] .. " in combat")
+        end
+        assert.is_truthy(
+            text:find("# Setting shield (choice of shield: water, lightning, none), default water", 1, true)
+        )
+        assert.is_falsy(text:find("settings.shield='none'", 1, true)) -- None has no line
+        assert.is_truthy(text:find("mana_tide_totem,if=mana.pct_lo<50\nactions+=/water_shield", 1, true))
+        assert.are.equal("water", w.settings.shield and w.settings.shield.default)
+    end)
+
+    -- Lightning Mastery (16166): 120 s since build 71309 (CooldownMs 180000 -> 120000; wowsims 09ff1b358c)
+    it("gives Lightning Mastery a 120 s cooldown", function()
+        assert.are.equal(120, w.abilities.elemental_mastery.cooldown)
     end)
 
     -- wowsims 4b0030a44b's spell data (spells_auto_gen.go Powers), every rank; the DB2's ladders (Chain Lightning 225..485,

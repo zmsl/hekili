@@ -76,7 +76,7 @@ M.SPEC_PIN = {
 
     rogue_subtlety = NEXT,
 
-    shaman_elemental = PIN,
+    shaman_elemental = NEXT,
 
     shaman_enhancement = NEXT,
 
