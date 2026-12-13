@@ -682,6 +682,11 @@ spec:RegisterStateExpr("mainhand_remains", function()
         local real = mh - now
         return real > 0 and real or 0
     end
+    if mh == 0 then
+        -- in combat before the fight's first swing row: the clock the forecast's swings run on (the combat-start
+        -- pseudo swing), not one phased from 0 (a queued Raptor Strike's aura ends at the swing that takes it)
+        mh = swings.mainhand
+    end
     if query_time <= mh then
         return mh - query_time
     end

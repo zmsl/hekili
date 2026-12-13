@@ -161,6 +161,24 @@ describe("Raptor Strike paid at its swing in the mana forecast (HUN-F)", functio
         near(6 - 0.1, landing(), "still from the swing")
     end)
 
+    -- HUN-G: before the fight's first swing row (nextMH 0) a press the engine forecasts later than now reads the queue
+    -- aura's end off the swing clock the forecast's swings run on, so the strike lands at the swing that takes it
+    it("lands a strike pressed ahead of now before the fight's first swing row", function()
+        local q = st.now + 0.3
+        local zero = q + SPEED - q % SPEED -- the swing a clock phased from 0 would name
+        local next = zero - st.now + 0.5
+        if next - 0.3 >= SPEED then
+            next = next - SPEED
+        end
+        fight(300, nil, nil, next)
+        st.nextMH = 0 -- no swing row this fight yet
+        assert.is_true(st.target.within5, "in melee")
+        st.advance(0.3)
+        press("raptor_strike")
+        near(next - 0.3, st.buff.raptor_strike.remains, "queued until the swing that takes it")
+        near(next + 6 - 0.3, landing(), "landed at its swing")
+    end)
+
     -- a regen entry's `swing` marks a swing-paid pool (no near-cost hold, State.lua TimeToReady): mana is not one
     it("leaves mana a regenerating pool, not a swing-paid one", function()
         assert.is_false(st.mana.swingGen)
