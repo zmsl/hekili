@@ -4,6 +4,8 @@
 
 ### New
 - Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat. Water Shield is a Restoration talent on Forever, so until you know it the default suggests Lightning Shield instead.
+- Shadow has a new Use Vampiric Embrace option, off by default. When on, the Shadow (wowsims.com) priority recommends Vampiric Embrace after Shadow Word: Death while it is not on the target.
+- Shadow has a new Inner Focus on Starshards option, off by default and only useful if you know Starshards. When on, the Shadow (wowsims.com) priority recommends Inner Focus when Starshards is ready and your damage over time effects are up, and then Starshards, instead of pairing Inner Focus with Mind Flay.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed

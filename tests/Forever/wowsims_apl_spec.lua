@@ -2379,6 +2379,91 @@ describe("the wowsims APL translator", function()
         assert.is_truthy(DOWN and DOWN:find("!buff.dot.up", 1, true), dot) -- its own sequence's: dot down
     end)
 
+    -- MP-110 scope C: the recipe's `seqSwap` ({ [first member's key] = { member, to, when, first } }) swaps one member of a
+    -- strictSequence for another ability while `when` holds (a setting), the first member then cast only when `first`
+    -- (default: the swapped-in ability is ready); with `when` false every line is the default's, plus the false terms
+    it("swaps a strictSequence's member for another ability under the recipe's seqSwap (rule 14)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known))"
+        assert.are.equal("actions=roar,use_off_gcd=1\nactions+=/strike,focus=1,if=" .. AT, (apl.translate(rot, ctx())))
+        local W = "settings.swap&action.dot.known"
+        local text = apl.translate(
+            rot,
+            ctx({ focus = { strike = 1 }, seqSwap = { roar = { member = 2, to = "dot", when = W } } })
+        )
+        assert.are.equal(
+            table.concat({
+                "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready",
+                "actions+=/dot,if=(" .. W .. ")&" .. AT,
+                "actions+=/strike,focus=1,if=!(" .. W .. ")&" .. AT,
+            }, "\n"),
+            text
+        )
+        local first = apl.translate(
+            rot,
+            ctx({ seqSwap = { roar = { member = 2, to = "dot", when = W, first = "cooldown.dot.ready&!buff.dot.up" } } })
+        )
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up",
+            first:match("^[^\n]*")
+        )
+    end)
+
+    -- MP-B (review minor 3): the swapped-in line keeps the sequence's condition (`rest`) as the member's own line does,
+    -- and a later member opens after either the member or its swap
+    it(
+        "keeps the sequence's condition on the swapped-in line and opens a later member after either (seqSwap)",
+        function()
+            local function member(id)
+                return { castSpell = { spellId = { spellId = id } } }
+            end
+            local rot = {
+                priorityList = {
+                    {
+                        action = {
+                            condition = up,
+                            strictSequence = { actions = { member(300), member(100), member(400) } },
+                        },
+                    },
+                },
+            }
+            local W = "settings.swap&action.big_hit.known"
+            local text = apl.translate(rot, ctx({ seqSwap = { roar = { member = 2, to = "big_hit", when = W } } }))
+            local swapped = text:match("/big_hit,if=%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            local own = text:match("/strike,if=!%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            assert.is_truthy(own and own:find("buff.dot.up", 1, true), text) -- the sequence's condition, on the member
+            assert.are.equal(own, swapped)
+            local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known&(!action.dot.known|buff.dot.up)))"
+            local function after(x)
+                return "(action." .. x .. ".known&prev.1." .. x .. ")|(!action." .. x .. ".known&" .. AT .. ")"
+            end
+            assert.are.equal(
+                "((" .. W .. ")&(" .. after("big_hit") .. "))|(!(" .. W .. ")&(" .. after("strike") .. "))",
+                text:match("/dot,if=%((.*)%)&%(!action%.dot%.known|buff%.dot%.up%)$")
+            )
+        end
+    )
+
+    it("errors on a seqSwap that matches no sequence or member, or under the recipe's `sequences`", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local swap = { member = 2, to = "dot", when = "settings.swap" }
+        assert.has_error(function()
+            apl.translate(rot, ctx({ seqSwap = { strike = swap } }))
+        end, "seqSwap: no strictSequence opens with strike")
+        assert.has_error(function()
+            apl.translate(rot, ctx({ seqSwap = { roar = { member = 3, to = "dot", when = "settings.swap" } } }))
+        end, "seqSwap: roar's sequence has no member 3 to swap")
+        assert.has_error(function()
+            apl.translate(rot, ctx({ sequences = true, seqSwap = { roar = swap } }))
+        end, "seqSwap: roar's sequence is a strict_sequence line (recipe `sequences`), not supported")
+    end)
+
     it(
         "reads an aura keyed by an ability's spell ID through the recipe's aura-only map, casts through `map`",
         function()
@@ -5218,6 +5303,7 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 recipe = function(spec)
                     local r = ex.recipe(spec)
                     r.sequences = true
+                    r.seqSwap = nil -- Shadow's (MP-110): the line path errors on a seqSwap (rule 14); none ships with both
                     return r
                 end,
             }, { __index = ex })

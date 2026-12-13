@@ -293,6 +293,8 @@ local PACKS = {
             "fireball",
             "evocation",
             "counterspell",
+            -- (1.1.0 MP-B) a level-60 Mage knows it: its usable answer at 340 is a mana fact (log 60.55 at 09ff)
+            "fire_blast",
         },
         talents = {
             [6057] = 2, -- Wand Specialization
