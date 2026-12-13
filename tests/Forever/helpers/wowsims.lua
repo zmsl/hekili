@@ -502,7 +502,9 @@ M.READY = {
     -- 189 spends at the cost crossing (summon_hawk 1, arcane_shot 2: lo 5.8-7.7 under the truth, gap BQ), Serpent Sting 2
     -- { 0.24, 5 } -> { 0.25, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log; untraced per row): real 1,
     -- serpent_sting early 0.25 (the cast-anchored dot class above); the cost-class rows are now in grain
-    hunter_beast_mastery_turret = { 0.25, 1 },
+    -- { 0.25, 1 } -> { 0.07, 1 } (HUN-C, re-pin a4bb3482df -> 09ff1b358c, R6, set to the measurement on the new log):
+    -- real 1, late 0.07 (the rank keys' list re-times the fight)
+    hunter_beast_mastery_turret = { 0.07, 1 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430
     -- re-pin e5a9cd2a2d -> e4ef929e54 (R6, re-set to the measurement on the flipped logs, Pre-BiS gear): Marksmanship

@@ -100,13 +100,18 @@ local RANGE = {
 -- The cast times (DB2) the ranged haste shortens: Rapid Fire +40%, Quick Shots +30% (aura 140).
 local CAST = { aimed_shot = 2, multi_shot = 0.5, sniper_shot = 4 }
 
--- The category cooldowns two abilities share (6 s each).
+-- The category cooldowns abilities share (6 s each): a partner key or keys (Aimed Shot's rank 1 key is its category's).
 local SHARED = {
     arcane_shot = "summon_hawk",
     summon_hawk = "arcane_shot",
-    aimed_shot = "multi_shot",
-    multi_shot = "aimed_shot",
+    aimed_shot = { "multi_shot", "aimed_shot_rank1" },
+    aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
+    multi_shot = { "aimed_shot", "aimed_shot_rank1" },
 }
+local function partners(key)
+    local p = SHARED[key]
+    return type(p) == "table" and p or { p }
+end
 
 local W0
 local function class()
@@ -148,16 +153,18 @@ local function dodged(W, e)
     return false
 end
 
-local function shot(key, crits)
+-- `base`: a rank key's original (its hit's amount).
+local function shot(key, crits, base)
+    local amount = AMOUNT[base or key]
     return {
         crits = crits, -- a landed hit may give Resourcefulness (C.resolve)
         effect = function(W, e, p, X)
-            local other = SHARED[key]
-            if other then -- the pressed ability's own recovery (Arcane Shot's under Improved Arcane Shot: wowsims's log)
+            for _, other in ipairs(partners(key)) do -- the pressed ability's own recovery (Arcane Shot's under
+                -- Improved Arcane Shot: wowsims's log)
                 e.cdUntil[other] = W.t + p.cooldown
             end
-            if AMOUNT[key] then
-                W.hit(e, e.target, AMOUNT[key], key == "arcane_shot" and 64 or 1) -- the rest physical (DB2)
+            if amount then
+                W.hit(e, e.target, amount, key == "arcane_shot" and 64 or 1) -- the rest physical (DB2)
             end
         end,
     }
@@ -222,6 +229,7 @@ M.MAP = {
     arcane_shot = shot("arcane_shot", true),
     summon_hawk = shot("summon_hawk"),
     aimed_shot = shot("aimed_shot", true),
+    aimed_shot_rank1 = shot("aimed_shot_rank1", true, "aimed_shot"), -- a rank key: its original's shot
     multi_shot = shot("multi_shot", true),
     sniper_shot = shot("sniper_shot", true),
     strider_kick = shot("strider_kick", true),
@@ -253,6 +261,8 @@ M.MAP = {
         end,
     },
 }
+
+M.MAP.serpent_sting_rank4 = M.MAP.serpent_sting -- a rank key (Hunter.lua `rank`): its original's sting
 
 local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
     local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
@@ -318,10 +328,12 @@ PACKS.SurvivalRanged = setmetatable({ distance = 11, ranged = { 140, 200, 3.3 } 
 -- Known gap: Quick Strikes (aura 1299448, melee haste) is not modelled. wowsims procs it off our white melee hits under
 -- Aspect of the Beast with Deadly Aspects 5/5 (sim/hunter/aspects.go:103-111; 17 gains in hunter_survival_melee.log at e4ef929e54), so
 -- the Survival Melee world swings at its base speed where the log's character is hasted for those windows.
--- The turret builds' logs (one gear set, 3765 mana at a4bb3482df, was 3750 at ab0f00e4fc and 3330 before): 1.500 a tick
--- casting with no share (mp5 part 15.00 a second), 3.250 outside (spirit part 32.50 - 15.00 = 17.50), 2.375 casting under a
--- 50% share (15.00 + 0.5 x 17.50 = 23.75).
-local TURRET_FSR = { 17.5, 15.0 }
+-- The turret builds' logs (one gear set, 3765 mana at 09ff1b358c and a4bb3482df, was 3750 at ab0f00e4fc and 3330 before):
+-- 1.400 a tick casting with no share (mp5 part 14.00 a second; 15.00 at a4bb3482df), 3.150 outside (spirit part 31.50 -
+-- 14.00 = 17.50), 2.275 casting under a 50% share (14.00 + 0.5 x 17.50 = 22.75).
+local TURRET_FSR = { 17.5, 14.0 }
+-- shortcut: the turret logs still at a4bb3482df (mp5 part 15.00); goes when the last turret flips to 09ff1b358c
+local TURRET_FSR_A4BB = { 17.5, 15.0 }
 local function turret(pack, spec, extra, fsr, uptime)
     local kit = {
         "auto_shot",
@@ -352,9 +364,9 @@ PACKS.BeastMasteryTurret = turret(
     "Beast Mastery Turret (wowsims.com)",
     "hunter_beast_mastery_turret",
     { "bestial_wrath", "summon_hawk" }, -- the hawk list (e4ef929e54)
-    -- Bestial Discipline 2/2 (19590=2): a static 50% share, so the casting rate 24.15 (the log's 2.415 a tick) and the
-    -- spirit part outside it (1 - 0.5) x 17.50 = 8.75 (outside 32.90: 3.290); derived from TURRET_FSR so a re-pin moves
-    -- one number (15.4 + 0.5 x 17.5 is exactly the double 24.15)
+    -- Bestial Discipline 2/2 (19590=2): a static 50% share, so the casting rate 22.75 (the 09ff1b358c log's 2.275 a tick)
+    -- and the spirit part outside it (1 - 0.5) x 17.50 = 8.75 (outside 31.50: 3.150); derived from TURRET_FSR so a re-pin
+    -- moves one number
     { TURRET_FSR[1] * 0.5, TURRET_FSR[2] + 0.5 * TURRET_FSR[1], share = 0.5 }
 )
 PACKS.MarksmanshipTurret = turret(
@@ -363,13 +375,13 @@ PACKS.MarksmanshipTurret = turret(
     { "sniper_shot" },
     -- no Resourcefulness in this build; its Rapid Recuperation 2/2 (the log header's 1223987=2): half the spirit regen
     -- while casting for 15 s after each landed Serpent Sting (the log's 2.415 a tick casting under it, 1.540 without)
-    { TURRET_FSR[1], TURRET_FSR[2], auras = { [1242512] = { share = 0.5 } } }
+    { TURRET_FSR_A4BB[1], TURRET_FSR_A4BB[2], auras = { [1242512] = { share = 0.5 } } }
 )
 PACKS.SurvivalTurret = turret(
     "Survival Turret (wowsims.com)",
     "hunter_survival_turret",
     {},
-    { TURRET_FSR[1], TURRET_FSR[2], auras = { [RESOURCEFULNESS] = { share = 0.5 } } } -- Resourcefulness 2/2
+    { TURRET_FSR_A4BB[1], TURRET_FSR_A4BB[2], auras = { [RESOURCEFULNESS] = { share = 0.5 } } } -- Resourcefulness 2/2
 )
 PACKS.SurvivalMelee = {
     pack = "Survival Melee (wowsims.com)",
@@ -609,8 +621,9 @@ local function content(name)
 
     --- The resolved press of `key` from instance `H` (the oracle's: its state is true): the highest known rank's ID
     --- and every known rank's (with the cooldown partner's: the client answers the shared cooldown on both), the cost,
-    --- the cooldown, GCD and cast time (hasted by the oracle's ranged haste), on-next-swing, the mapping's effects. Raises
-    --- "unmapped key".
+    --- the cooldown, GCD and cast time (hasted by the oracle's ranged haste), on-next-swing, the mapping's effects. A
+    --- rank key (the class's `rank` on a `variantOf`) presses its own ID at its rank's price, the rest its original's.
+    --- Raises "unmapped key".
     function C.resolve(key, H)
         local m = M.MAP[key]
         if not m then
@@ -632,18 +645,24 @@ local function content(name)
             end
             return out
         end
-        local ids = idsOf(key)
-        if SHARED[key] and C.IDS[SHARED[key]] then
+        local base = a.rank and a.variantOf or key -- a rank key's original
+        local ids = idsOf(base)
+        if SHARED[key] then
             ids = {}
-            for _, k in ipairs({ key, SHARED[key] }) do
-                for _, id in ipairs(idsOf(k)) do
-                    ids[#ids + 1] = id
+            for _, id in ipairs(idsOf(base)) do
+                ids[#ids + 1] = id
+            end
+            for _, k in ipairs(partners(key)) do
+                if C.IDS[k] and k ~= base then
+                    for _, id in ipairs(C.IDS[k]) do
+                        ids[#ids + 1] = id
+                    end
                 end
             end
         end
-        local full = costOf(key, idsOf(key), H)
+        local full = costOf(base, idsOf(base), H, a.rank)
         local p = {
-            spell = VS.KnownID(a.id),
+            spell = a.rank and a.id or VS.KnownID(a.id),
             ids = ids,
             -- the press checked at the oracle's (true) belief of The Beast Within, the charge at the world's (`price`)
             cost = VS.Aura("player", X.aura.bestial_wrath.id, now) and full * 0.5 or full,
@@ -689,7 +708,7 @@ local function content(name)
             end
             -- Rapid Recuperation (1223987, a build that has it: wowsims talents_marksmanship.go): a landed Serpent
             -- Sting gives its 15 s buff (the fsr's aura entry: 25% a rank of the spirit regen while casting)
-            if key == "serpent_sting" and recup and e.lastHit and e.lastHit.act == "WOUND" then
+            if base == "serpent_sting" and recup and e.lastHit and e.lastHit.act == "WOUND" then
                 aura(W, X, e, "rapid_recuperation")
             end
             -- Strider Kick's speed (1317257, 3 s) on us with every kick, hit or miss; Lacerating Strikes (1310533, a

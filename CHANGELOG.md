@@ -8,6 +8,7 @@
 
 ### Changed
 - Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
+- Hunter: the Beast Mastery Turret priority follows wowsims's latest turret rotation. When the target has no Serpent Sting and the top rank is out of reach, it suggests Serpent Sting rank 4; when your mana is falling behind the fight's remaining length, it suggests Aimed Shot rank 1 instead of the top rank. It also uses Multi-Shot against two or more enemies and Volley against four or more.
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
 - Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.
 

@@ -186,7 +186,15 @@ local PACKS = {
         -- 0.98 -> 0.96 (0.963 of 54; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): summon_hawk ->
         -- serpent_sting 2: the Serpent Sting against Summon Hawk near-tie of the 84.41 note above (our sting comes due
         -- just after the decision tick and outranks the hawk), 2 of 54 now (was 1 of 51); not traced per tick
-        0.96,
+        -- 0.96 -> 0.87 (0.875 of 64; HUN-C, re-pin a4bb3482df -> 09ff1b358c, traced per miss with the belief's mana at each
+        -- decision): the new list's "mana behind" Aimed Shot rank 1 line (`mana.pct_lo` against the fight's remaining
+        -- share - 20%) reads the kit's The Beast Within (owner L1105: every mana cost -50% under Bestial Wrath), which
+        -- wowsims omits, so its log pays full and runs up to 525 mana lower through the window: aimed_shot_rank1 ->
+        -- aimed_shot 6 (ours keeps rank 6 on the higher pool; with the cost mod switched off for the trace those 6 go and
+        -- one aimed_shot -> aimed_shot_rank1 comes, a 48-mana margin under the floor's gap). The other 2: summon_hawk ->
+        -- serpent_sting 1 (the Serpent Sting near-tie above) and aimed_shot_rank1 -> hunters_mark 1 (our Mark ends 1.7 s
+        -- before wowsims's recast: the aura-end near-tie)
+        0.87,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.

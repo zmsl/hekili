@@ -1,6 +1,10 @@
 -- tools/wowsims/specs/hunter_beast_mastery_turret.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661): Beast
 -- Mastery Turret (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc (re-pin e4ef929e54 -> ab0f00e4fc): the request is the
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- 1.1.0: the turret list's multi-target lines (Volley at 4+, Multi-Shot at 2+, Serpent Sting on 3 targets), Serpent
+-- Sting rank 4 when not stung, Aimed Shot rank 6 unless mana is behind the fight (remainingTimePercent, TR-A) and rank 1
+-- otherwise, Sniper Shot as the filler and opener (silent: no talent); 1.400 mana a tick casting, was 1.500; talents and
+-- gear unchanged): the request is the
 -- SIML build ui/specs/hunter/dps/builds/bm.siml (wowsims's "BM" build: talents :3, gear
 -- ../gear_sets/prebis_turret.gear.siml :4 (Pre-BiS), rotation ../apls/turret_hawk.apl.siml :5, settings :7-14;
 -- pet_type raptor (:12): the Raptor, whose casts are not scored), layered over the spec's defaults.siml as wowsims's
@@ -32,7 +36,11 @@ return {
     defaults = "ui/specs/hunter/dps/defaults.siml",
     -- Hyjal Summit: at 09ff1b358c the build's Flask of Natural Aggression (274274) works only in its zones (owner L2234 Q2)
     zoneId = 16597,
-    map = {},
+    -- 09ff1b358c's turret list casts two lower ranks on purpose (owner L2234: Hekili recommends a lower rank): Serpent
+    -- Sting rank 4 when the target is not stung, Aimed Shot rank 1 when mana is behind; each rank's own ID maps to its
+    -- rank key (Hunter.lua), and a read of the rank 4 Sting's debuff stays the one shared debuff (rule 5)
+    map = { [19434] = "aimed_shot_rank1", [13551] = "serpent_sting_rank4" },
+    auras = { [13551] = "serpent_sting" },
     -- by role (docs/dev/wowsims-packs.md): the upkeep Mark at 2, Serpent Sting at 1, as the weave packs
     focus = { hunters_mark = 2, serpent_sting = 1 },
     -- rule 19 (R4): the DB2's ranges (Hunter Range 8-35) of the shots the APL gives no bracket

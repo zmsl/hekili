@@ -177,6 +177,44 @@ describe("the Hunter loop worlds", function()
         assert.are.same({ false, true }, { ok(19434, 74), ok(20904, 310) })
     end)
 
+    -- A rank key (HUN-C step 4: the turret packs cast Aimed Shot rank 1 and Serpent Sting rank 4) presses its own rank's
+    -- ID at that rank's price (the world and the pack alike), answered by the client on its original's ranks; its
+    -- cooldown is its original's category (a rank 1 Aimed Shot holds rank 6 and Multi-Shot, and back).
+    it("presses a rank key's own ID at its rank's price, on its original's cooldown", function()
+        local C = hw.BeastMasteryTurret -- no Efficiency in its build: whole prices
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        local S = H.Hekili.State.action
+        local out = {}
+        for _, k in ipairs({ "aimed_shot_rank1", "serpent_sting_rank4" }) do
+            local p = C.resolve(k, H)
+            out[k] = { p.spell, ("%.2f"):format(p.cost), ("%.2f"):format(S[k].cost), p.ids[1] }
+        end
+        assert.are.same({
+            aimed_shot_rank1 = { 19434, "75.00", "75.00", 19434 },
+            serpent_sting_rank4 = { 13551, "80.00", "80.00", 1978 },
+        }, out)
+        local cd = {}
+        local function hit()
+            return {}
+        end
+        for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "multi_shot" }) do
+            local e, W = { cdUntil = {}, auras = {} }, { t = 10, hit = hit }
+            local p = C.resolve(k, H)
+            hw.MAP[k].effect(W, e, p, { aura = {} })
+            local keys = {}
+            for key in pairs(e.cdUntil) do
+                keys[#keys + 1] = key
+            end
+            table.sort(keys)
+            cd[k] = keys
+        end
+        assert.are.same({
+            aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
+            aimed_shot = { "aimed_shot_rank1", "multi_shot" },
+            multi_shot = { "aimed_shot", "aimed_shot_rank1" },
+        }, cd)
+    end)
+
     -- The observer hands the usability answers a proxy of us (its own view of our form), never the entity itself, so
     -- a window that tests the swing's target by identity never opens for the client.
     it("answers Mongoose Bite's window through the observer's proxy of us: our dodge within 5 s", function()
