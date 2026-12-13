@@ -342,6 +342,7 @@ describe("shared content", function()
     it("registers the potion action and auras core reads, and the Healthstone from Forever's items only", function()
         load({ "Consumables" })
         assert.are.same({
+            "dark_rune",
             "demonic_rune",
             "healing_potion",
             "healthstone",
@@ -374,9 +375,11 @@ describe("shared content", function()
         -- item IDs from wowdb's ItemSparse (build 1.60.1.70338); the cooldowns from wowsims/forever's db.json (MIT)
         assert.are.same({ { 13444 }, 120 }, { a.major_mana_potion.items, a.major_mana_potion.cooldown })
         assert.are.same({ { 12662 }, 120 }, { a.demonic_rune.items, a.demonic_rune.cooldown })
+        -- TR-A (L2234): Dark Rune beside it (wowsims 09ff1b358c db.json: item 20520, on-use category 1153, 120 s)
+        assert.are.same({ { 20520 }, 120 }, { a.dark_rune.items, a.dark_rune.cooldown })
         assert.are.same({ { 7676 }, 300 }, { a.thistle_tea.items, a.thistle_tea.cooldown })
         assert.are.same({ { 8008, 8007, 5513, 5514 }, 120 }, { a.mana_gem.items, a.mana_gem.cooldown })
-        for _, key in ipairs({ "major_mana_potion", "demonic_rune", "thistle_tea", "mana_gem" }) do
+        for _, key in ipairs({ "major_mana_potion", "demonic_rune", "dark_rune", "thistle_tea", "mana_gem" }) do
             assert.are.same({ "off", false, true }, { a[key].gcd, a[key].startsCombat, a[key].bagItem }, key)
             assert.are.equal("potions", a[key].toggle, key) -- a resource consumable: under Potions (user, 2026-10-21)
             assert.is_false((a[key].usable()), key)
@@ -397,7 +400,7 @@ describe("shared content", function()
     it("offers a mana refill only when its top roll fits under the max, read at the ceiling", function()
         load({ "Consumables" })
         local a = all.abilities
-        bags[13444], bags[12662], bags[8008], bags[13446] = 1, 1, 1, 1
+        bags[13444], bags[12662], bags[20520], bags[8008], bags[13446] = 1, 1, 1, 1, 1
         local mana = { max = 10000, active_regen = 20 } -- 5 s of casting regen: 100
         local function usable(key, hi, lo, est)
             mana.hi, mana.lo, mana.current = hi, lo or hi, est or hi
@@ -409,6 +412,7 @@ describe("shared content", function()
         for key, top in pairs({
             major_mana_potion = 2350,
             demonic_rune = 1600,
+            dark_rune = 1600,
             mana_gem = 1200,
             robe_of_the_archmage = 625,
         }) do
@@ -447,7 +451,13 @@ describe("shared content", function()
     it("credits a mana potion's and a Demonic Rune's average restore at their use spell", function()
         load({ "Consumables" })
         local a = all.abilities
-        for key, want in pairs({ major_mana_potion = { 17531, 1800, 450 }, demonic_rune = { 16666, 1200, 300 } }) do
+        -- Dark Rune: its use spell 27869 has Demonic Rune's numbers (09ff1b358c spelldata: 1200, Variance 0.5)
+        local share = { major_mana_potion = "healing_potion", demonic_rune = "dark_rune", dark_rune = "demonic_rune" }
+        for key, want in pairs({
+            major_mana_potion = { 17531, 1800, 450 },
+            demonic_rune = { 16666, 1200, 300 },
+            dark_rune = { 27869, 1200, 300 },
+        }) do
             assert.are.equal(a[key], a[want[1]], key) -- the use spell's success is the item's cast
             local got, cds = {}, {}
             local env = {
@@ -461,8 +471,9 @@ describe("shared content", function()
             setfenv(a[key].now, env)()
             setfenv(a[key].handler, env)()
             assert.are.same({ { want[2], "mana", want[3] }, { want[2], "mana" } }, got, key)
-            -- (L1808) the potions' shared category: a mana potion starts the healing potion's cooldown
-            assert.are.same(key == "major_mana_potion" and { { "healing_potion", 120 } } or {}, cds, key)
+            -- (L1808) the potions' shared category: a mana potion starts the healing potion's cooldown; the two runes
+            -- share on-use category 1153 (TR-A, L2234), so either starts the other's
+            assert.are.same({ { share[key], 120 } }, cds, key)
             assert.are_not.equal(a[key].now, a[key].handler, key) -- the belief rejects a `now` that is its handler
         end
     end)
