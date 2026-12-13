@@ -38,7 +38,7 @@
 --    gives no guard and a header note.
 -- 2. Omitted, and listed in the file's second comment block: `hide: true` entries; entries whose condition folds to
 --    false; entries whose action or condition uses a node the fork lacks (`schedule`, `itemSwap`, `wait`,
---    `selectedConjured`), an action other than a cast aimed at another target (`target` Target
+--    `selectedConjured` of an item no key maps), an action other than a cast aimed at another target (`target` Target
 --    with an index above 0: wowsims's second target; aura audit C7, never on the current one; a cast is rule 21), a
 --    `changeTarget` rule 20 does not absorb, or whose own action is an unmapped spell, item or other ID (an unmapped
 --    read drops only its branch: rule 12); a call of a group whose every entry was omitted. Also listed: rule 12's
@@ -119,7 +119,8 @@
 --    it is a direct operand (a variable followed) of a comparison with a percent read (M.PERCENT: `mana.pct`,
 --    which runs 0-100 where wowsims's runs 0-1), else N/100 as wowsims reads it (inside `math`, or
 --    compared with anything else: Demonology's "Execute at" 35% scales a time). A percent read inside `math`, `min`
---    or `max` is unsupported (rule 2): its scale would leak into the result.
+--    or `max` is unsupported (rule 2): its scale would leak into the result. A `math` compared with a percent read is
+--    wowsims's 0-1 there, so it is written times 100 (`((...)*100)`), the read left bare.
 -- 9. `auraIcdIsReady` (wowsims: the proc aura's internal cooldown is ready): the aura declaring `icd` (RegisterAura,
 --    seconds from its last application) by its ID or its `icdSpell` (the proc trigger wowsims names the ICD by) is
 --    `buff.<key>.icd_ready`, guarded by the talent when that ID is a talent's spell (rule 6); an aura declaring none is
@@ -141,6 +142,11 @@
 --    a span the kit registers, `RegisterWindow`): its comparison on a time since is `window.<w>.up&window.<w>.elapsed
 --    <op> x` (the hunters' "Just shot" from the `weave` window). A `windowVars`, `guard` or `requires` key that names no
 --    variable or APL entry (an action, a group, a move entry; emitted or omitted) is an error (CN12).
+--    `remainingTimePercent` (TR-A gap 2, L2234) is `(fight_remains/(time+fight_remains))`, the share of the fight
+--    left (times 100 against a percent read, rule 8); every comparison reading it is `(fight_remains_known&<cmp>)`
+--    with a `# Deviation:` line, so an unknown fight length reads false (the turrets' "mana behind" reads not behind).
+--    `selectedConjured` (gap 3), the build's chosen conjured item, is true where its item maps to a key (the line's
+--    own action decides: in game, what the bags hold), else unsupported (rule 2).
 --    `remainingTime` is `fight_remains`: on Forever the target's estimated time to die, "unknown" (3600 s) with several
 --    enemies or no estimate: an API-forced deviation (the replay world answers the log's time to its end: R42,
 --    tests/Game/harness/loop.lua). L1902 (the owner's rule; Fable rulings, fable-ttd-unclear-decision.md): a
@@ -1253,6 +1259,25 @@ local function deref(c, n)
     return n
 end
 
+-- Rule 10 (TR-A gap 2): whether value node `n` reads remainingTimePercent (variables followed)
+local function shareRead(c, n)
+    local k, v = next(n or {})
+    if k == "variableRef" then
+        return shareRead(c, c.vars[v.name])
+    elseif k == "math" then
+        return shareRead(c, v.lhs) or shareRead(c, v.rhs)
+    elseif k == "min" or k == "max" then
+        for _, x in ipairs(v.vals or {}) do
+            if shareRead(c, x) then
+                return true
+            end
+        end
+    end
+    return k == "remainingTimePercent"
+end
+local FIGHT_SHARE = "remainingTimePercent is fight_remains/(time+fight_remains), compared only with a real estimate"
+    .. " (fight_remains_known; unknown, the comparison reads false): wowsims knows its fight length, Forever estimates it."
+
 -- X2: whether value node `n` is a time-to-die read (variables followed)
 local function ttdRead(c, n)
     n = deref(c, n)
@@ -1554,6 +1579,9 @@ local function value(c, n, pct)
             c.known[M.KNOWN[k]] = true
         end
         return k == "remainingTime" and remaining(c) or M.VALUES[k], false
+    elseif k == "remainingTimePercent" then -- rule 10 (TR-A gap 2): wowsims's 0-1 share; fight_remains is at least 1
+        local s = "(fight_remains/(time+fight_remains))"
+        return pct and ("(" .. s .. "*100)") or s, false
     elseif k == "variableRef" and c.settingVars[v.name] then -- rules 26, 27
         return c.settingVars[v.name], false
     elseif k == "variableRef" then
@@ -1588,6 +1616,9 @@ local function value(c, n, pct)
             return nil, true
         end
         l, r = marked(l, r), marked(r, l)
+        if pct then -- rule 8: wowsims's 0-1 against a percent read, so on the read's 0-100 (the math on this side)
+            return "((" .. l .. op .. r .. ")*100)", u
+        end
         return "(" .. l .. op .. r .. ")", u
     elseif k == "min" or k == "max" then -- wowsims's newValueMin/Max: a nil term dropped, nil when every term is
         local parts, us = {}, {}
@@ -1849,6 +1880,16 @@ local function bool(c, n)
             x = "(" .. x .. ")"
         end
         return h .. "_remains" .. op .. h .. "_speed-" .. x, nil, u
+    elseif k == "cmp" and c.shareCmp ~= v and (shareRead(c, v.lhs) or shareRead(c, v.rhs)) then -- rule 10, gap 2
+        local outer = c.shareCmp
+        c.shareCmp = v
+        local ok, s, b, u = pcall(bool, c, n)
+        c.shareCmp = outer
+        if not ok then
+            error(s, 0)
+        end
+        deviate(c, FIGHT_SHARE)
+        return s and ("(fight_remains_known&" .. s .. ")"), b, u
     elseif k == "cmp" then
         local l, lu = value(c, v.lhs, percentRead(c, v.rhs))
         local r, ru = value(c, v.rhs, percentRead(c, v.lhs))
@@ -1911,6 +1952,12 @@ local function bool(c, n)
             unsupported("a number against the player's health (write the health first)")
         end
         return l .. op .. r, nil, u
+    elseif k == "selectedConjured" then -- rule 2 (TR-A, L2234): the build's choice; in game, what the bags hold
+        local id = v.conjuredId and v.conjuredId.itemId
+        if not (id and spellLookup(c, { itemId = id })) then
+            unsupported("selectedConjured of item " .. tostring(id))
+        end
+        return nil, true, false
     elseif k == "auraIsActive" then
         if v.auraId.tag == -1 then
             return nil, nil, true -- rule 4: another player's aura, never registered

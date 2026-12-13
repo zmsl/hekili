@@ -168,11 +168,12 @@ local R = {
     crossLo = {},
     -- (L1828) when a short answer or a pin last set the top (a fact under it), the instant a usable answer last
     -- jumped it (a gain the belief has not booked: no short answer before it bounds the slot), and the instant of the
-    -- latest yes with the dearest cost it proved there
+    -- latest yes with the dearest cost it proved there (yesS: our spend since it, which only the floor reads, L2021)
     topT = {},
     jumpT = {},
     yesT = {},
     yesC = {},
+    yesS = {},
     taken = {},
     takenBin = {},
     takenSec = {},
@@ -331,10 +332,11 @@ local lowT = { -1, -1 }
 -- Per hand, the latest swing settled as avoided (its avoid row heard: Obs.SwingSettled): a later row is not its.
 local avT = { -1, -1 }
 -- Per hand (L2168), what a yes's lift (liftTo) put into slot backR[h]'s floor and estimate (backL, backE) for the hand's
--- pending swing at backAt[h], above what the yes showed without that hand, at backT[h]; 0: none. That swing settling
--- as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's shown low steps, of the
--- pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
-local backR, backAt, backT, backL, backE = { 0, 0 }, { -1, -1 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
+-- pending swing at backAt[h], above what the yes showed without that hand; 0: none, and a pin of the slot since (a
+-- measurement placed it anew; pin() clears it in fold order, so a late yes and a pin folded with it keep their order).
+-- That swing settling as avoided takes it back (the yes read it as landed). `shownM` / `shownF`: the Usable apply's
+-- shown low steps, of the pending swings at `shownAtM` / `shownAtF` (read before the answer marks them heard).
+local backR, backAt, backL, backE = { 0, 0 }, { -1, -1 }, { 0, 0 }, { 0, 0 }
 local shownM, shownF, shownAtM, shownAtF = 0, 0, -1, -1
 
 -- Whether every swing of either hand at or before t (a window's end) has its outcome. Allocates nothing.
@@ -794,6 +796,7 @@ for _, f in ipairs({
     { "jumpT", NEG },
     { "yesT", NEG },
     { "yesC", 0 },
+    { "yesS", 0 },
     { "liftE", 0 },
     { "liftL", 0 },
     { "liftH", 0 },
@@ -1511,6 +1514,11 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     -- a usability answer lags the value by up to usable.shows, and the value moves in regen steps (band.stamp)
     R.pinLate[r] = origin == "pinned" and I.GAIN_SHOWS + I.BAND_STAMP or 0
+    for h = 1, 2 do -- (L2168) a yes's lift folded before this pin is placed anew: none to take back
+        if backR[h] == r then
+            backR[h] = 0
+        end
+    end
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
@@ -1841,6 +1849,10 @@ local function retract(k, t)
     local u = recUS[k]
     if u > 0 and R.liftT[u] == recUT[k] then -- (L2167) the same lift still pools: what this credit netted is owed again
         R.liftE[u], R.liftL[u], R.liftH[u] = R.liftE[u] + recUE[k], R.liftL[u] + recUL[k], R.liftH[u] + recUH[k]
+        local j = snap(recHand[k], recSw[k]) -- (L2222) and its swing's own steps covered that much less
+        if j > 0 then
+            snCE[j], snCL[j], snCH[j] = snCE[j] - recUE[k], snCL[j] - recUL[k], snCH[j] - recUH[k]
+        end
     end
     recUE[k], recUL[k], recUH[k], recUT[k], recUS[k] = 0, 0, 0, -1, 0
     local s = recR[k]
@@ -1934,9 +1946,9 @@ local function liftTo(r, v)
     end
 end
 
--- What liftTo (slot r at t, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
+-- What liftTo (slot r, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
 -- the yes's floor without that hand (backR). A second lift for the same swing adds to it. Allocates nothing.
-local function lent(r, lift, l1, e1, t)
+local function lent(r, lift, l1, e1)
     for h = 1, 2 do
         local s = h == 1 and shownM or shownF
         if s > 0 then
@@ -1949,7 +1961,7 @@ local function lent(r, lift, l1, e1, t)
                 if backR[h] ~= r or abs(backAt[h] - p) > 1e-6 then
                     backR[h], backAt[h], backL[h], backE[h] = r, p, 0, 0
                 end
-                backT[h], backL[h], backE[h] = t, backL[h] + dl, backE[h] + de
+                backL[h], backE[h] = backL[h] + dl, backE[h] + de
             end
         end
     end
@@ -1990,8 +2002,8 @@ local function crossed(r, c, t, est)
     local v = R.swing[r] > 0 and c or R.crossLo[r] - (est > 0 and est or 0)
     -- (L2021) a dearer yes of this instant (a flip folded before this one) is a fact under the pool; not on a swing
     -- slot, whose floor nets the crossing swing's lift (owe) and keeps the cost (L2048's revert)
-    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] > v then
-        v = R.yesC[r]
+    if R.swing[r] == 0 and R.yesT[r] == t and R.yesC[r] - R.yesS[r] > v then
+        v = R.yesC[r] - R.yesS[r] -- less our spend since it (L2021)
     end
     if v < c then
         v = c
@@ -2151,7 +2163,7 @@ I.On(Obs.Usable, function(o, t, lag)
         end
         local l1, e1 = R.lo0[r], R.est0[r]
         liftTo(r, lift)
-        lent(r, lift, l1, e1, o.t)
+        lent(r, lift, l1, e1)
         owe(r, e, lo, hi, o.t)
     end
     if now == SHORT then
@@ -2168,7 +2180,7 @@ I.On(Obs.Usable, function(o, t, lag)
         end
     else
         if R.yesT[r] ~= t or c > R.yesC[r] then
-            R.yesT[r], R.yesC[r] = t, c
+            R.yesT[r], R.yesC[r], R.yesS[r] = t, c, 0
         end
         R.sinceYes[r] = R.sinceYes[r] or R.lo0[r] > lo1
         R.sinceSnap[r] = R.sinceSnap[r] or R.est0[r] > e1
@@ -2356,17 +2368,15 @@ I.On(Obs.SwingSettled, function(o)
     if (h == 1 or h == 2) and o.c ~= I.HitKind.WOUND and o.c ~= -1 and o.b > avT[h] then
         avT[h] = o.b
         local r = backR[h]
-        -- (L2168) a yes lifted the floor for this swing as landed: it was not; a measurement since placed the slot anew
+        -- (L2168) a yes lifted the floor for this swing as landed: it was not (a pin since cleared backR)
         if r > 0 and abs(backAt[h] - o.b) < 1e-6 then
             backR[h] = 0
-            if R.pinT[r] <= backT[h] then
-                -- at most what is left in the lift pool: a row read as this swing's may have netted it already
-                local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
-                local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
-                R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
-                apply(r, "lift.back", -uE, -uL)
-                I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
-            end
+            -- at most what is left in the lift pool: a row read as this swing's may have netted it already
+            local uL = R.liftL[r] < backL[h] and R.liftL[r] or backL[h]
+            local uE = R.liftE[r] < backE[h] and R.liftE[r] or backE[h]
+            R.liftL[r], R.liftE[r] = R.liftL[r] - uL, R.liftE[r] - uE
+            apply(r, "lift.back", -uE, -uL)
+            I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
         end
     end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then
@@ -2945,6 +2955,8 @@ function I.ResourceShift(r, delta, t, event, late)
     elseif delta < 0 then
         R.spends[r] = R.spends[r] + 1 -- a spend between a credit and its verdict voids the verdict (the oracle)
         R.sinceShort[r], R.sinceYes[r], R.sinceSnap[r], R.capT[r] = math.huge, false, false, -1e9
+        -- (L2021) a yes of this instant proved the pool before the spend: the floor reads it less this, the jump test not
+        R.yesS[r] = R.yesS[r] - delta
         if R.fsr[r] then
             -- our own spend: the spirit part pauses (the five-second rule, C3), to the channel's end when it paid one;
             -- any other spend during a channel drops the hold (the known difference above)

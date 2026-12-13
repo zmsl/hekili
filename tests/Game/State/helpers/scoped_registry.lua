@@ -243,6 +243,7 @@ M.scopes = {
         "R.winN=0",
         "R.winT=0",
         "R.yesC=0",
+        "R.yesS=0",
         "R.yesT=-1000000000",
         "estDebt=0",
     },

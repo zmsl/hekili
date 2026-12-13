@@ -114,9 +114,11 @@ replays).
   The kits put the abilities a player may not want under Hekili's native Cooldowns or Defensives toggle
   (`toggle = ...` on the ability: Sweeping Strikes and Vanish under Cooldowns, Healthstone under Defensives); a
   toggle off skips the line and the list falls through. Buff and resource consumables (Major Mana Potion, Demonic
-  Rune, Thistle Tea, Mana Gem; Rogue's poisons) go under the Potions toggle, health ones under Defensives (user, 2026-10-21). The
+  Rune, Dark Rune, Thistle Tea, Mana Gem; Rogue's poisons) go under the Potions toggle, health ones under Defensives (user, 2026-10-21). The
   harness runs a fresh profile: Cooldowns and Defensives on, Potions off (Hekili's default); no harness world puts a
-  consumable in the bags, so no gated line moves.
+  consumable in the bags, so no gated line moves. A build's selected conjured item (`selectedConjured`) is read as
+  true wherever its item has a key (rule 10), so a pack offers each rune or tea line it has and the bags decide; the
+  replay world owns none of them (nothing beyond the request's own choice may be in its bags).
 
 ## The recipe
 
@@ -299,7 +301,8 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
    exclusive group's first line (seals: each handler removes the other's aura) by every member's aura. A handler that
    raises gives no guard and a header note.
 2. Omitted (and listed in the `# Omitted:` header): hidden entries, conditions folding to false, nodes the fork
-   lacks (`sequence`, `resetSequence`, `schedule`, `itemSwap`, `move`, `wait`, `sequenceIsComplete`, ...), an entry
+   lacks (`sequence`, `resetSequence`, `schedule`, `itemSwap`, `move`, `wait`, `sequenceIsComplete`, a
+   `selectedConjured` of an item no key maps, ...), an entry
    whose own action is unmapped, a call of an empty group, a non-cast action aimed at another target (`target`
    Target with an index above 0, never read as the current one; aura audit C7; a cast there is rule 21), a
    `changeTarget` rule 20 does not absorb.
@@ -319,7 +322,7 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
    `min(...)` / `max(...)` with each term that may be nil as `(<known>&<term>)` (false, which they skip).
 8. Constants: Go durations in seconds; `"N%"` as N against a percent read (`mana.pct` runs 0-100), N/100
    anywhere else (in `math`, against any other read), as wowsims reads it; a percent read inside `math`, `min` or
-   `max` is unsupported (its 0-100 scale would leak).
+   `max` is unsupported (its 0-100 scale would leak); a `math` compared with a percent read is written times 100.
 7. `focus`, `use_off_gcd=1` for an off-GCD ability, `leveling` and `extra` lines, `prepullSkip`, `requires`, `guard`,
    `condition`; an `and`/`or` writes a repeated term once.
 9. `auraIcdIsReady`: `buff.<key>.icd_ready` for an aura declaring `icd`; else unsupported.
@@ -328,6 +331,10 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
     no estimate; the replay world answers the log's time to its end, R42, a replay-world assumption: loops keep the
     unknown); `multipleCdUsages` without a base spell
     as wowsims's test on it (`alignCdEnd`: `fight_remains<=D|fight_remains>CD+D/2`, D the spell's buff), else true.
+    `remainingTimePercent` (TR-A, L2234) as `fight_remains/(time+fight_remains)`, each comparison of it behind
+    `fight_remains_known` with a `# Deviation:` line, so an unknown fight length reads false (the Hunter turrets'
+    "mana behind the boss" reads not behind: the top rank, as before); `selectedConjured` as true where its item has a
+    key (the line's own usability decides), else omitted.
 11. `unitDistance` against a whole number as `target.within<N>`/`outside<N>` (API-forced: a bracket from range
     checks, never yards; unknown never blocks).
 12. An unresolvable read drops only its branch (a deviation when wowsims has the aura or spell and the fork does not;
