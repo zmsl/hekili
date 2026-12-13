@@ -59,10 +59,13 @@ end
 
 describe("a dungeon pull through the token plate count (T1)", function()
     it("Elemental: 3 plates count 3 and the AoE totem line fires; 1 plate: the single-target one", function()
-        local H = mw.new("C", {
-            character = character("src/Hekili_Shaman/Shaman.lua", "SHAMAN", 7, 1489),
-            pack = "Elemental (wowsims.com)",
-        })
+        local char = character("src/Hekili_Shaman/Shaman.lua", "SHAMAN", 7, 1489)
+        for i = #char.known, 1, -1 do -- no Water Shield: its in-combat line (the Shield setting) would lead the queue
+            if char.known[i] == 408510 then
+                table.remove(char.known, i)
+            end
+        end
+        local H = mw.new("C", { character = char, pack = "Elemental (wowsims.com)" })
         assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
         for k = 1, 3 do
             mw.plate(H, k)
