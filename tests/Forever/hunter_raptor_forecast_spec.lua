@@ -146,6 +146,21 @@ describe("Raptor Strike paid at its swing in the mana forecast (HUN-F)", functio
         near(6 - 0.1, landing(), "still from the swing")
     end)
 
+    -- HUN-G: with the swing overdue (mainhand_remains 0: out of melee) the queue aura lasts a whole swing, so it can
+    -- outlive the swing that took the strike; a spend after that swing must not re-decide the landing
+    it("keeps a landed strike's cooldown while its queue aura outlives the swing that took it", function()
+        fight(300)
+        st.nextMH = 0 -- no swing row this fight: mainhand_remains 0, the aura a whole swing
+        press("raptor_strike")
+        near(SPEED, st.buff.raptor_strike.remains, "a whole-swing queue aura")
+        near(NEXT + 6, landing(), "landed at the swing")
+        st.advance(NEXT + 0.1)
+        assert.is_true(st.buff.raptor_strike.up, "the aura outlives the swing")
+        st.setCooldown("global_cooldown", 0)
+        press("arcane_shot")
+        near(6 - 0.1, landing(), "still from the swing")
+    end)
+
     -- a regen entry's `swing` marks a swing-paid pool (no near-cost hold, State.lua TimeToReady): mana is not one
     it("leaves mana a regenerating pool, not a swing-paid one", function()
         assert.is_false(st.mana.swingGen)

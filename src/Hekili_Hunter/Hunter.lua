@@ -430,7 +430,8 @@ end
 -- (run from the hooks with their `state` names)
 local strikeLands = 0
 local function strikeLanding(buff, mana, cooldown)
-    if buff.raptor_strike.up then
+    -- a whole-swing queue aura (mainhand_remains 0) outlives the swing that took the strike: past it, the landing stands
+    if buff.raptor_strike.up and not (strikeLands > 0 and state.query_time >= strikeLands) then
         strikeLands = mana.strikeAt or 0
         cooldown.raptor_strike.expires = 0
     end
