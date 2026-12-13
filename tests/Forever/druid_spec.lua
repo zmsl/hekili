@@ -1952,7 +1952,10 @@ describe("Forever Druid Movement (R8)", function()
         local far, near = at(11), at(3)
         assert.is_nil(far(false))
         assert.are.equal("maul", near(false))
-        -- ON at range shows no Maul here either (as at the old pin; not traced: a melee swing queue out of range)
+        -- ON at range shows no Maul either (L476, traced): the toggle opens the line's range term, but an on-next-swing
+        -- strike's own range check answers yes at any distance (probe W PR7), so the engine reads the target's range
+        -- bracket and refuses the strike beyond melee ("target beyond melee range", Engine/Sim/State.lua beyondMelee)
+        assert.is_nil(far(true))
     end)
 end)
 
