@@ -37,9 +37,9 @@ return {
     [324] = {
         enUS = "Lightning Shield",
         deDE = "Blitzschlagschild",
-        esES = "Escudo de rayos",
+        esES = "Escudo de relámpagos",
         frFR = "Bouclier de foudre",
-        itIT = "Scudo di Fulmini",
+        itIT = "Lightning Shield",
         zhCN = "闪电之盾",
     },
     [465] = {
@@ -447,8 +447,8 @@ return {
         enUS = "Water Shield",
         deDE = "Wasserschild",
         esES = "Escudo de agua",
-        frFR = "Bouclier d'eau",
-        itIT = "Scudo d'Acqua",
+        frFR = "Bouclier d’eau",
+        itIT = "Water Shield",
         zhCN = "水之护盾",
     },
     [440892] = {

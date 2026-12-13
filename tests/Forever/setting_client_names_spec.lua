@@ -39,7 +39,7 @@ local function pairsOf(src)
 end
 
 describe("setting labels that name an ability", function()
-    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Priest", "Rogue", "Warlock", "Warrior" }) do
+    for _, C in ipairs({ "Druid", "Hunter", "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior" }) do
         it("carry the client's name of it in every locale (" .. C .. ")", function()
             local abilities = require("Forever.helpers.engine").abilitySet(C:upper()).abilities
             local list = pairsOf(slurp("src/Hekili_" .. C .. "/" .. C .. ".lua"))
