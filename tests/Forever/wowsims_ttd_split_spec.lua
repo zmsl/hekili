@@ -9,7 +9,9 @@ local PACKS = {
     -- three DoT refresh lines (Moonfire at <=2.5 s, Moonfire and Insect Swarm at >8 s) apply a target aura: T;
     -- Hurricane's `active_enemies>=3&fight_remains<14` (no target aura): F, and it never fires while the fight's length is
     -- unknown (fight_remains reads 3600 with several enemies and no time-to-die estimate)
-    ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 3, 4 },
+    -- re-pin 09ff1b358c (DRU-110): upstream's new list drops Innervate's 380 s branch and the fight_remains<14
+    -- Hurricane line; the three DoT lines stay T
+    ["Hekili_Druid/APLs/Balance (wowsims.com).simc"] = { 3, 0 },
     -- lane FMT: its 3 swap lines read target.time_to_die; re-pin a4bb3482df (RP-DRU dc388431f, b1f74bce3; the
     -- translator's classes, adjudication pending): Rake's line reads the target's
     -- (`target.time_to_die>settings.rake_min_fight_left`, as wowsims's timeUntilTargetDies; T stays 8), the short-fight term `(time+fight_remains)` is inlined 12 times (was 8: the new
@@ -48,7 +50,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 167", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 163", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -73,7 +75,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 57, 167 }, { t, f })
+        assert.are.same({ 57, 163 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110)
     end)
 end)
 

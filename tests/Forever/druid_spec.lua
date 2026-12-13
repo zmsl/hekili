@@ -1952,7 +1952,10 @@ describe("Forever Druid Movement (R8)", function()
         local far, near = at(11), at(3)
         assert.is_nil(far(false))
         assert.are.equal("maul", near(false))
-        -- ON at range shows no Maul here either (as at the old pin; not traced: a melee swing queue out of range)
+        -- ON at range shows no Maul either (L476, traced): the toggle opens the line's range term, but an on-next-swing
+        -- strike's own range check answers yes at any distance (probe W PR7), so the engine reads the target's range
+        -- bracket and refuses the strike beyond melee ("target beyond melee range", Engine/Sim/State.lua beyondMelee)
+        assert.is_nil(far(true))
     end)
 end)
 
@@ -2089,7 +2092,7 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
             local s = f:read("*a")
             f:close()
             -- (TRK-3) Guardian's one call is wowsims's reactive defensive trinkets group, no enemy count
-            s = s:gsub("call_action_list,name=reactive_defensive_trinkets,", "")
+            s = s:gsub("call_action_list,name=reactive_defensive_trinkets", "")
             assert.is_nil(s:find("call_action_list", 1, true), p)
             assert.is_nil(s:find("active_enemies", 1, true), p)
         end

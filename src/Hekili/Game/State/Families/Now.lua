@@ -87,11 +87,18 @@ I.nowCtx = ctx
 I.nowErrors, I.nowError, I.nowRuns, I.castsRun = 0, nil, 0, 0
 
 --- Ability a's cost at its own cast success of spell `id` (Sources/Casts.lua): I.CostOf with `cast_id` the cast's ID,
---- so a ranked `spend` can price the rank cast (a cheaper rank cast on purpose). Allocates nothing.
-function I.CostAtCast(a, id)
+--- so a ranked `spend` can price the rank cast (a cheaper rank cast on purpose). `staged` (the success's staging): a
+--- charged modifier's charge another staged success already took prices nothing, I.PRICE_AT_FOLD less its claiming
+--- call's serial instead (I.ClaimCostCharges). Allocates nothing.
+function I.CostAtCast(a, id, staged)
     rawset(NAMES, "cast_id", id)
-    local c = I.CostOf(a)
+    local b = I.BaseCostOf(a) -- I.CostOf's two steps: the pack's `spend` runs once
+    local c = I.CostMod and I.CostMod(a, A.slot[a], b, I.clock) or b
     rawset(NAMES, "cast_id", 0)
+    local ser = staged and b > 0 and I.ClaimCostCharges(a, A.slot[a])
+    if ser then
+        return I.PRICE_AT_FOLD - ser
+    end
     return c
 end
 

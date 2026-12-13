@@ -441,6 +441,11 @@ mistranslating it.
 ## Deviations by ruling
 
 Each is the user's ruling, recorded with its reason; the recipe header names the replay decisions it moves.
+- Balance, Eclipse without the reaction time (2026-12-12, Fable F1 under the standing Fable-decides rule; ledger L2237):
+  wowsims 09ff1b358c's Starfire line reads `aura(eclipse).is_active(include_reaction_time=true)`, a modelled 100 ms
+  human delay, so it casts one more Wrath at each Eclipse gain; the translator ignores `includeReactionTime` (rules 5, 9),
+  so the pack shows Starfire the moment Eclipse is up (game accuracy over wowsims). 10 wrath -> starfire replay rows
+  (druid_balance.lua header, wowsims_druid_spec.lua floor comment). Honouring it is an owner option in L2237.
 - Rogue Assassination and Combat, Slice and Dice without Improved Slice and Dice (2026-12-09, ROGUE-REPIN): wowsims
   2ba0dc8425 casts Slice and Dice only with Improved Slice and Dice (talentIsKnown 14165), and Adrenaline Rush, the
   in-fight Blade Flurry, Berserking and the autocast cooldowns wait on Slice and Dice; the owner: Assassination and

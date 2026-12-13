@@ -20,7 +20,32 @@
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
 
-local M = { costMods = {}, modAura = {}, modSpell = {}, modScope = {}, modUnless = {}, modHeld = {}, modTalent = {} }
+local M = {
+    costMods = {},
+    modAura = {},
+    modSpell = {},
+    modScope = {},
+    modUnless = {},
+    modHeld = {},
+    modTalent = {},
+}
+-- (I.ClaimCostCharges) by player aura index: the charges successes staged since the last fold took, the indices
+-- claimed (claimJ[1..claimN]) and each one's last claiming call (claimSer: one claim per aura a cast); the applied
+-- stamp of the application they took (claimAp: advanced when a contested success takes a newer one, I.CostBefore) and
+-- the call that took a charge last (claimBy); a contested success's newer application while its fold prices it (took)
+-- shortcut: claimBy keeps one claimant an aura, so on a multi-charge aura an earlier claimant reads unclaimed at a
+-- contested fold; every shipped charged modifier has charges = 1. Upgrade to a claimant list if one ships with more.
+local claimOf, claimJ, claimSeen, claimN, claimSer = {}, {}, {}, 0, 0
+local claimAp, claimBy, took = {}, {}, {}
+I.claimOf, I.claimSeen, I.claimAp, I.claimBy, I.claimTook = claimOf, claimSeen, claimAp, claimBy, took -- by these
+-- names in the scope matrix (scoped_spec)
+I.Scope(claimOf, 0, "now.build.aura")
+I.Scope(claimSeen, 0, "now.build.aura")
+I.Scope(claimAp, 0, "now.build.aura")
+I.Scope(claimBy, 0, "now.build.aura")
+I.Scope(took, 0, "now.build.aura")
+-- (I.CostBefore) while a contested success's fold prices it: its time and its claiming call; false otherwise
+local before, bySer = false, 0
 I.mods = M
 
 I.OnBuild(function(def)
@@ -87,13 +112,44 @@ local function rankOf(r, k)
     return t > 0 and VS.Talent(t) or t == 0 and 1 or 0
 end
 
+-- While a contested success (time `before`, claiming call bySer) is priced at its fold: whether charged aura j prices
+-- it, by the aura's application stamps, never its state at the fold (the success's own consuming read folds first).
+-- It took j's charge when heard (claimBy), or an application newer than the one taken (claimAp) was raised before it
+-- and was up just before it: up now, or the last fallen one, fallen at or after it. A read raising it at `before`
+-- itself is that cast's own proc under the client's frame-constant time, so a re-proc in the cast's own frame is
+-- priced in full: it errs to the lower pool. The newer stamp is kept for I.CostBefore(false) (a third success pays).
+-- shortcut: a re-proc the client shows only as a later expiry (no down read between) keeps its applied time (the
+-- aura Read's same application) and is priced in full; upgrade with the expiry if a trace shows one.
+local function fromStamps(j)
+    if claimBy[j] == bySer then
+        return true
+    elseif (claimOf[j] or 0) == 0 then
+        return false -- down when it was heard: unpriced, as an uncontested success's staged price
+    end
+    local U = I.auras
+    local ap = U.applied[1][j]
+    if not (ap > claimAp[j] and ap < before and U.exp0[1][j] >= before) then
+        ap = U.fellFrom[1][j]
+        if not (ap > claimAp[j] and ap < before and U.fellAt[1][j] >= before) then
+            return false
+        end
+    end
+    took[j] = ap
+    return true
+end
+
 -- Whether modifier k of slot r (`mod`, its aura's spell ID `js`), at its talent rank `rank`, prices ability a at `now`:
--- a rank, its aura believed up on the player or a talent with no aura, a in its scope, not held by its `unless` aura.
+-- a rank, its aura believed up on the player or a talent with no aura, a in its scope, not held by its `unless` aura;
+-- while a contested success is priced (`before`), a charged one's aura by its stamps (fromStamps).
 local function prices(r, k, mod, js, a, rank, now)
     return rank > 0
-        and (js > 0 and VS.Aura("player", js, now) or mod.aura == nil and mod.talent ~= nil)
         and inScope(r, k, a)
         and not held(r, k, now)
+        and (
+            before and mod.charges and js > 0 and fromStamps(M.modAura[r][k])
+            or not (before and mod.charges) and js > 0 and VS.Aura("player", js, now)
+            or mod.aura == nil and mod.talent ~= nil
+        )
 end
 
 --- Ability a's cost `c` on slot r after the cost modifiers in its scope whose aura is believed up on the player at
@@ -149,6 +205,73 @@ function I.PassiveCostFactor(a, r, now)
     end
     return m > 0 and m or 0
 end
+
+--- (DRU-C, L2234) A cast success of ability a on slot r, staged at the clock and priced there on the last fold's belief
+--- (I.CostAtCast): it takes one believed stack of each charged modifier pricing it, and is contested (its claiming
+--- call's serial, else false) when one such modifier's believed stacks are all taken by successes staged before it
+--- since that fold. A contested success is priced at its own fold instead (I.CastCost), from the aura's application
+--- stamps (fromStamps): one charge never prices two casts (a free cast, then a queued strike's swing a frame later),
+--- yet an application raised after the one taken and before it (the first cast's own proc) still prices it free, as
+--- does a charge it took itself, though its own consuming read folds before it (DRU-D). The fold's settle clears the
+--- claims. The caller checks the declared cost is above 0 (as I.SpendCostCharges's). Allocates nothing.
+function I.ClaimCostCharges(a, r)
+    local mods = r and M.costMods[r]
+    if not mods then
+        return false
+    end
+    local ja, js, now, contested = M.modAura[r], M.modSpell[r], I.clock, false
+    claimSer = claimSer + 1
+    for k = 1, #mods do
+        local j = ja[k]
+        if
+            mods[k].charges
+            and j > 0
+            and claimSeen[j] ~= claimSer
+            and prices(r, k, mods[k], js[k], a, rankOf(r, k), now)
+        then
+            claimSeen[j] = claimSer -- the aura's, across modifiers and slots: one charge a cast
+            local _, n, ap = VS.Aura("player", js[k], now)
+            local c = claimOf[j] or 0
+            if c >= (n and n > 0 and n or 1) then
+                contested = claimSer
+            else
+                if c == 0 then
+                    claimN = claimN + 1
+                    claimJ[claimN] = j
+                    claimAp[j] = ap or 0
+                end
+                claimOf[j], claimBy[j] = c + 1, claimSer
+            end
+        end
+    end
+    return contested
+end
+
+--- (DRU-C) While a contested success is priced at its fold (I.CastCost), `t` its time and `ser` its claiming call: a
+--- charged modifier prices it from the aura's application stamps (fromStamps); false ends it and keeps each newer
+--- application it was priced from as taken, so a later contested success needs a newer one still. Allocates nothing.
+function I.CostBefore(t, ser)
+    before, bySer = t, ser or 0
+    if not t then
+        for i = 1, claimN do
+            local j = claimJ[i]
+            if took[j] > claimAp[j] then
+                claimAp[j] = took[j]
+            end
+            took[j] = 0
+        end
+    end
+end
+
+-- the claims end with the fold that applies their successes, and with a rebuild (the aura indices move)
+local function clearClaims()
+    for i = 1, claimN do
+        claimOf[claimJ[i]] = 0
+    end
+    claimN = 0
+end
+I.OnSettle(clearClaims)
+I.OnBuild(clearClaims)
 
 --- A paid cast of ability a at t on slot r spends one believed stack of each charged modifier in its scope whose aura
 --- is up and whose talent (if any) has a rank, but none of a modifier its `unless` aura holds as the cast starts
