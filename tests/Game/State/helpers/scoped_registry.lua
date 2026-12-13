@@ -108,6 +108,11 @@ M.scopes = {
         "usableAns=false",
     },
     ["now.build.aura"] = {
+        "I.claimAp=0",
+        "I.claimBy=0",
+        "I.claimOf=0",
+        "I.claimSeen=0",
+        "I.claimTook=0",
         "bBA=0",
         "bCE=0",
         "bCH=0",

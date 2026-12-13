@@ -242,6 +242,14 @@
 --    one before it is cast (wowsims holds the rotation for it, so nothing else is recommended between); a later member
 --    re-reads its sequence's remaining terms, which wowsims reads once at the start, so a change between the casts can
 --    stop it; a cast of a member outside the sequence also opens its next; the members must be casts (else rule 2).
+--    The recipe's `seqSwap` ({ [first member's key] = { member = n, to = key, when = expression, first = expression } },
+--    MP-110) swaps member `n` of the strictSequence opening with that key for ability `to` while `when` holds (a player
+--    setting): the swapped-in line `to,if=(when)&<member n's sequence gate>&<the sequence's condition>` goes before the
+--    member's own line, which gains `!(when)&`, and the first member gains `!(when)|first` (default `cooldown.<to>.ready`),
+--    so it is cast only when the swapped-in ability is its next; a later member opens after `to` while `when` holds, after
+--    member n otherwise. With `when` false every line is the default's plus those false terms. `to` is written bare (no
+--    focus, requires or recipe condition of its own). A key no strictSequence opens with, a member out of 2..n, or a
+--    seqSwap with `sequences = true` (below) is an error.
 --    With the recipe's `sequences = true` (windows design v6 §10.1, ruling 14): one line at the entry's position,
 --    `strict_sequence,name=<first member>_<last member>,start_on_first=1,hold_off_gcd=1[,if=<condition>]:<member>:...`,
 --    each member its own line's text (rules 5-7), the condition's reads all guarded; a repeated name is an error. The
@@ -303,6 +311,9 @@
 --    whose condition is unsupported says so and reaches nothing). A waitUntil's condition is held: carried, as one
 --    `&` term, onto every later APL line of its list, or, when none follows (it ends its group or sequence), onto the
 --    later lines of each calling list (one level; its own entry condition and a group call's are not carried).
+--    A range gate (held or a move's new term) skips a self-use line on the Defensives toggle (the kit's `toggle`
+--    "defensives" with no `startsCombat`: Healthstone, Barkskin) and a call of a list of only such lines: a self-cast
+--    needs no range (TR-A review finding 3, ruling (a), DRU-110; game accuracy over wowsims, which walks first).
 --    A strictSequence of one waitUntil (any condition: the Rogues' Gnome pooling, L4) holds the rotation the same
 --    way, its gate `(!<entry condition>|<inert>|<wait>)`, `<inert>` one `(action.<x>.known&action.<x>.disabled)` term
 --    for each ability the entry condition tests ready, so any one of them disabled releases the hold (the cast it
@@ -746,6 +757,8 @@ function M.context(set, r, log, player, encounter, tank)
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
+        seqSwap = r.seqSwap or {}, -- rule 14: { [first member's key] = { member, to, when, first } }, a member swapped under `when`
+        swapUsed = {}, -- [first member's key] = true once a strictSequence opening with it read its seqSwap
         talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
@@ -1615,10 +1628,11 @@ local function value(c, n, pct)
         local op = M.MATH[v.op] or unsupported("math " .. tostring(v.op))
         -- rule 18 (R17 refined): a movement addend drops alone, the rest of the sum stays (`cast + walk` is `cast`);
         -- as a factor or divisor, or a difference's left side, it takes the whole term with it
+        -- (the side left keeps rule 8's times 100 below)
         if ru == true and lu ~= true and (c.movedN or 0) > n1 and (v.op == "OpAdd" or v.op == "OpSub") then
-            return l, lu
+            return pct and ("(" .. l .. "*100)") or l, lu
         elseif lu == true and ru ~= true and n1 > n0 and v.op == "OpAdd" then
-            return r, ru
+            return pct and ("(" .. r .. "*100)") or r, ru
         end
         local u = nilOr(lu, ru)
         if u == true then
@@ -2575,6 +2589,7 @@ end
 local function sequence(c, members, cond, node)
     local out, at = {}, cond -- at: the condition that the sequence is at the next member (nil: always)
     local before = {} -- the keys of the members already cast
+    local swap -- the recipe's seqSwap of this sequence (its first member's key)
     for i, m in ipairs(members) do
         local mk
         for k in pairs(m) do
@@ -2613,11 +2628,35 @@ local function sequence(c, members, cond, node)
         parts[#parts + 1] = at and paren(at) or nil
         parts[#parts + 1] = rest and paren(rest) or nil
         parts[#parts + 1] = own and paren(own) or nil
-        out[i] = #parts > 0 and ((base or body) .. ",if=" .. table.concat(parts, "&")) or body
+        if i == 1 then
+            swap = c.seqSwap[x]
+            if swap and (swap.member < 2 or swap.member > #members) then
+                error(("seqSwap: %s's sequence has no member %d to swap"):format(x, swap.member), 0)
+            end
+            c.swapUsed[x] = c.swapUsed[x] or swap ~= nil
+        end
+        if swap and i == 1 then -- cast only when the swapped-in ability is ready (or the swap is off)
+            local ready = "!(" .. swap.when .. ")|" .. (swap.first or ("cooldown." .. swap.to .. ".ready"))
+            parts[#parts + 1] = #parts > 0 and ("(" .. ready .. ")") or ready
+        elseif swap and i == swap.member then -- the swapped-in ability's line (the member's gate), then the member's own
+            local gate = { "(" .. swap.when .. ")" }
+            gate[2] = at and paren(at) or nil
+            gate[#gate + 1] = rest and paren(rest) or nil
+            out[#out + 1] = swap.to .. ",if=" .. table.concat(gate, "&")
+            table.insert(parts, 1, "!(" .. swap.when .. ")")
+        end
+        out[#out + 1] = #parts > 0 and ((base or body) .. ",if=" .. table.concat(parts, "&")) or body
         before[x] = true
-        local k = knownTest(c, x)
-        local last = "prev.1." .. x
-        at = k and ("(" .. k .. "&" .. last .. ")|(!" .. k .. (at and ("&" .. paren(at)) or "") .. ")") or last
+        local function after(y) -- the condition that the sequence is at the next member once `y` is cast
+            local k = knownTest(c, y)
+            local last = "prev.1." .. y
+            return k and ("(" .. k .. "&" .. last .. ")|(!" .. k .. (at and ("&" .. paren(at)) or "") .. ")") or last
+        end
+        if swap and i == swap.member then -- a later member opens after the swapped-in ability while `when` holds
+            at = "((" .. swap.when .. ")&(" .. after(swap.to) .. "))|(!(" .. swap.when .. ")&(" .. after(x) .. "))"
+        else
+            at = after(x)
+        end
     end
     return out
 end
@@ -2660,6 +2699,12 @@ local function strictLine(c, members, cond)
         bodies[i], keys[i] = body, c.self
     end
     c.self = nil
+    if keys[1] and c.seqSwap[keys[1]] then
+        error(
+            ("seqSwap: %s's sequence is a strict_sequence line (recipe `sequences`), not supported"):format(keys[1]),
+            0
+        )
+    end
     if #keys == 0 then
         unsupported("strictSequence casts nothing")
     end
@@ -3350,6 +3395,22 @@ local function moveTerm(conds)
     return "&" .. (#parts == 1 and parts[1] or ("(" .. table.concat(parts, "|") .. ")"))
 end
 
+-- Rule 19: whether line `b` needs no range (TR-A review finding 3, ruling (a)): its ability is a self-use one on the
+-- Defensives toggle (no `startsCombat`: Healthstone, Barkskin), or it calls a list of only such lines.
+local function selfDefensive(c, byName, b)
+    local x = b:match("^call_action_list,name=([%w_]+)")
+    if x then
+        for _, l in ipairs(byName[x] or {}) do
+            if l:find("^call_action_list,") or not selfDefensive(c, byName, l) then
+                return false
+            end
+        end
+        return byName[x] ~= nil and #byName[x] > 0
+    end
+    local a = c.set.abilities[b:match("^([%w_]+)") or ""]
+    return a ~= nil and rawget(a, "toggle") == "defensives" and not rawget(a, "startsCombat")
+end
+
 -- Rule 19 over the translated lists (`lists`, `byName`; `origin`: each line's APL entry, false for a recipe line;
 -- `pre`: the pre-pull lists, which no move reaches): lines reading a window no sequence made are dropped, the held
 -- gates carried, each move's reached lines rewritten. Returns the header's window and movement lines.
@@ -3468,9 +3529,11 @@ local function rewrite(c, lists, byName, origin, pre, omitted)
         end
         for _, t in ipairs(targets) do
             local b = byName[t[1]][t[2]]
-            byName[t[1]][t[2]] = b:find(",if=", 1, true) and (b .. "&" .. g) or (b .. ",if=" .. g)
-            for _, mv in ipairs(m.movers) do
-                add(mv, t[1], b)
+            if m.hold or not selfDefensive(c, byName, b) then -- a range gate skips a self-use defensive (ruling (a))
+                byName[t[1]][t[2]] = b:find(",if=", 1, true) and (b .. "&" .. g) or (b .. ",if=" .. g)
+                for _, mv in ipairs(m.movers) do
+                    add(mv, t[1], b)
+                end
             end
         end
     end
@@ -3533,7 +3596,10 @@ local function rewrite(c, lists, byName, origin, pre, omitted)
                             or (r and out(r[1]) and mv.D <= r[2])
                         hit = hit or ((t == "target.within" .. N or (r and r[2] == N) or away) and t)
                     end
-                    local r = origin[L][j] and not gated and c.ranges[b:match("^([%w_]+)")]
+                    local r = origin[L][j]
+                        and not gated
+                        and not selfDefensive(c, byName, b)
+                        and c.ranges[b:match("^([%w_]+)")]
                     hit = hit
                         or (r and r[1] == 0 and r[2] == N and ("target.within" .. N))
                         or (r and out(r[1]) and mv.D <= r[2] and ("target.outside" .. r[1]))
@@ -4281,6 +4347,11 @@ function M.translate(rotation, c)
     for x in pairs(c.condition) do -- after the groups: a condition may name an action cast only in one (review M1)
         if not c.conditioned[x] then
             error("condition: no " .. x .. " cast line", 0)
+        end
+    end
+    for x in pairs(c.seqSwap) do -- rule 14: a swap that matches nothing (a re-pin renamed the sequence) is an error
+        if not c.swapUsed[x] then
+            error("seqSwap: no strictSequence opens with " .. x, 0)
         end
     end
     for x, var in pairs(c.targetBound) do -- L1902: an override that matches nothing (a re-pin renamed it) is an error

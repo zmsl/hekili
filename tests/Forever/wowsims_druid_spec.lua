@@ -116,17 +116,24 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- bounds hold the truth; the replay's counter scores the return as "on none": FABLE-FOR-OWNER, L1847). Before L2172 that dip never moved the top (mana est 282, Shifting Power past the first three); with the
     -- boosted ticks mana is 647 and Shifting Power's 684 is 2.07 s away (wowsims casts it at 67.89), so it shows.
     -- Left: 31.00 innervate -> cat_form (the powershift tie)
+    -- 0.98 -> 0.96 (0.966, 85/88) and the flicker ceiling 0.34 -> 0 (0.00/min, oracle 0.00) re-pin a4bb3482df ->
+    -- 09ff1b358c (DRU-110; the pack moves only by the Dark Rune line, off-GCD, no world holds one; base 0.989 (91) on
+    -- the same VM): the new log's fight. The 3 misses (log times): 32.25 innervate -> cat_form (the powershift tie,
+    -- as before); 31.25 shred -> rake (Rake fades at 31.25, the instant wowsims Shreds: same-instant order, as the old
+    -- 23.25 / 76.64 rows); 169.25 shifting_power -> rake (mana 686.22 -> 687.40 against the 684 cost in the 0.05 s
+    -- before the cast: the belief's mana near cost, shared, as the old 111.89 / 150.13 rows). No kit, helper or
+    -- translator cause.
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
             content("druid_feral", W.Feral, "Feral (wowsims.com)", 60),
             "druid_feral",
-            0.98,
+            0.96,
             -- wowsims's Feral stands behind its target (no inFrontOfTarget in the request): the client says the mob
             -- targets someone else, so the pack's Shred lines run as wowsims's (L602)
             { notTargeted = true }
         )
-        assert.is_true(r.flicker <= 0.34, line)
+        assert.is_true(r.flicker <= 0, line)
     end)
     -- the pack's own worst idle at 60 (wowsims's energy pooling), seconds: 4.0 on central fix 22 round 1 (the live
     -- world's presses resolve from the driving instance, not the never-stepped oracle; L20 4.0 -> 3.0, L40 3.8 -> 3.4,
@@ -162,7 +169,13 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- queued the Lacerate 0.25-0.33 s earlier, with Roar still up: same-instant order); 65.92 lacerate ->
             -- demoralizing_roar and 85.92 lacerate -> primal_bite (the belief's rage 0..10 against the truth 17.8 / 15.8:
             -- the log's rage from hits taken, OtherID 9, which the belief cannot see: CN7, L1319)
-            0.96
+            -- 0.96 -> 0.99 (0.990, 101/102; base 0.973 (113) on the same VM) re-pin a4bb3482df -> 09ff1b358c (DRU-B):
+            -- upstream's pre-pull Maul line (scope, never scored: our engine refuses a queued strike beyond melee and the
+            -- sim pulls from 25 yd) and the new log's fight; the base's three Roar-fade rows are gone. The one miss:
+            -- 83.42 lacerate -> primal_bite (wowsims's Lacerate is paid by a white swing landing in the same instant,
+            -- 1.47 -> 23.97 rage; at our last poll, 83.30, the truth is 1.47, so Primal Bite's 0.87 s cooldown comes
+            -- first: same-instant order)
+            0.99
         )
     end)
     -- wowsims's sim starts in Dire Bear Form, so its list never shifts; the recipe's `bear_form` line does (a
@@ -179,6 +192,30 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
         assert.are.same({}, H.errors)
         local out = H.Hekili.Engine.Output.Primary
         assert.are.equal("bear_form", out.recs[1] and out.recs[1].actionName)
+    end)
+    -- re-pin 09ff1b358c: upstream's pre-pull Maul (adaptive.apl.siml:26) puts Maul ahead of Faerie Fire before the
+    -- pull (at a4bb the default list's Maul came after it); never beyond melee (a queued strike's reach is the target's
+    -- range bracket, L476)
+    it("Guardian (wowsims.com) queues Maul before Faerie Fire before the pull, in melee range", function()
+        local function queue(yd)
+            local c = W.Guardian.character()
+            c.power.value = 30
+            local H = headless.new({ character = c, pack = "Guardian (wowsims.com)" })
+            assert.are.same({}, H.loadErrors)
+            H.ctl.level.target, H.ctl.distance.target = 60, yd
+            H.Fire("PLAYER_TARGET_CHANGED")
+            assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+            assert.is_true(headless.cycle(H, H.ctl.now + 0.2))
+            assert.are.same({}, H.errors)
+            local at = {}
+            for i, r in ipairs(H.Hekili.Engine.Output.Primary.recs) do
+                at[r.actionName or i] = at[r.actionName or i] or i
+            end
+            return at
+        end
+        local near, far = queue(3), queue(25)
+        assert.is_true((near.maul or math.huge) < (near.faerie_fire or 0), "maul before faerie_fire")
+        assert.is_nil(far.maul)
     end)
     -- wowsims's Demoralizing Roar line (re-pin: "Attack-power reduction is covered") is behind the
     -- maintenance setting `maintain_demoralizing_roar` (rule 15; user, 2026-10-21; off in game, on in the harness): off,
@@ -321,7 +358,18 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- the DoT still runs, 0.00 / 0.03 s before it falls: same-instant order, the 0.2 s early exit); 13.98
             -- starfire -> wrath (Eclipse at the Wrath's end: the log's Wrath is 1.471 s, 2% hasted, the kit's 1.5, so
             -- the belief's Wrath ends 0.03 s after the decision; the haste's source not traced)
-            0.91
+            -- 0.91 -> 0.84 (0.845, 82/97; base 0.918 (98) on the same VM) re-pin a4bb3482df -> 09ff1b358c (DRU-110): upstream's
+            -- rewritten list, a fresh floor. Recorded deviation (Fable F1, L2237): wowsims's Starfire line reads
+            -- `aura(eclipse).is_active(include_reaction_time=true)`, so at each Eclipse gain its modelled 100 ms human
+            -- reaction makes it cast one more Wrath; the client shows Starfire the moment Eclipse is up (owner rule:
+            -- game accuracy over wowsims). The 10 rows, wrath -> starfire at the gains (log s): 13.98, 29.67, 44.86,
+            -- 60.06, 75.75, 92.19, 114.57, 135.58, 150.42, 165.44 (without them about 0.948). The other 5: 80.65,
+            -- 82.88, 85.33 starfire -> innervate (wowsims at 87.78 at 37.7%: our mana lo sits under the truth by the
+            -- Wildheart 5-piece's random 200-mana proc 27782 at 70.37, not modelled (L1397), and the Demonic Rune's
+            -- floor against its 1284 roll at 28.20; lo <= truth, as before); 15.45 and 157.82 starfire -> moonfire
+            -- (wowsims decides while Moonfire runs 0.07 / 0.12 s more: the DoT falls inside our forecast's wait,
+            -- same-instant order, as the old 31.40 row)
+            0.84
         )
     end)
     -- wowsims's sim starts in Moonkin Form (its list never casts it); the recipe's `moonkin_form` line does, once

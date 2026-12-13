@@ -126,6 +126,180 @@ describe("resource modifiers", function()
         assert.are.equal(15, I.CostOf(spender_b))
     end)
 
+    -- DRU-C (L2234): two covered successes staged before one fold are both priced on that fold's belief, where the one
+    -- charge is still up; the first takes it, so the second is priced at its own fold, from the aura's application
+    -- stamps: in full when no application newer than the one the first took was up just before it (a pack loop's
+    -- event: a free GCD cast, then a queued strike's swing 7 ms later paying in full), free when one was (the first
+    -- cast's own proc), even though the second's own consuming read, in the client's order, folds first (DRU-D).
+    describe("one charge, two successes staged before a fold", function()
+        local B, C = 15, 10 -- spender_b (a queued strike, paid at its swing) and spender_c's declared costs
+        local function stagePair(first, second, reproc, ownProc, mods)
+            ns.raceMods.costMods = mods
+                or { { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } } }
+            ns.BuildTracked()
+            VS.Drain(1.5)
+            local j = I.auras.bySpell[MOD_AURA]
+            I.AuraModel(1, j, 5, 20, 1, 5, VS.Obs.CastSuccess, false)
+            I.Sources.Direct(VS.Obs.Read, 5, 1, 50, I.ReadOf.Resource)
+            VS.Drain(5.01)
+            ctl.now = 6
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", first)
+            I.Sources.Direct(VS.Obs.Read, 6, j, 0, I.ReadOf.Aura) -- the client: the charge went down
+            if reproc then
+                I.Sources.Direct(VS.Obs.Read, 6, j, -1, I.ReadOf.Aura + I.AURA_STACK) -- and up again: a new proc
+            end
+            ctl.Tick(6.005) -- the next client frame, no drain between
+            ctl.now = 6.007
+            if reproc then -- the second takes the new charge: its consuming read, at its stamp, is logged before it
+                I.Sources.Direct(VS.Obs.Read, 6.007, j, 0, I.ReadOf.Aura)
+            end
+            if ownProc then -- the second cast's own proc, read at its stamp: not there when it was priced
+                I.Sources.Direct(VS.Obs.Read, 6.007, j, -1, I.ReadOf.Aura + I.AURA_STACK)
+            end
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", second)
+            ctl.Tick(6.01)
+            VS.Drain(6.02)
+            return VS.Power(fs.RAGE, 6.02)
+        end
+        for _, case in ipairs({
+            { "a free cast, then a queued strike's swing", fs.SPENDER_C, fs.SPENDER_B, 50 - B },
+            { "a queued strike's swing, then a free cast", fs.SPENDER_B, fs.SPENDER_C, 50 - C },
+        }) do
+            it("prices the second in full: " .. case[1], function()
+                local p = stagePair(case[2], case[3])
+                assert.is_true(p.lo <= case[4] and case[4] <= p.hi, ("%s..%s"):format(p.lo, p.hi))
+                assert.are.equal(case[4], p.est)
+                assert.is_nil(VS.Aura("player", MOD_AURA, 6.02))
+            end)
+        end
+        it("prices the second in full when the aura's only new read is at its own time (its own proc)", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, false, true)
+            assert.is_true(p.lo <= 50 - B and 50 - B <= p.hi, ("%s..%s"):format(p.lo, p.hi))
+            assert.are.equal(50 - B, p.est)
+            assert.is_not_nil(VS.Aura("player", MOD_AURA, 6.02)) -- its proc stays up
+        end)
+        it("claims the aura's charge once across two modifiers of that aura", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, false, false, {
+                { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_C } },
+                { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B } },
+            })
+            assert.are.equal(50 - B, p.est)
+        end)
+        it("prices the second free when a read raised the aura again before it, and it takes that charge", function()
+            local p = stagePair(fs.SPENDER_C, fs.SPENDER_B, true)
+            assert.are.same({ 50, 50, 50 }, { p.lo, p.est, p.hi })
+            assert.is_nil(VS.Aura("player", MOD_AURA, 6.02))
+        end)
+        it(
+            "prices the second in full when no read moved the aura before the fold (the first's spend closes it)",
+            function()
+                ns.raceMods.costMods = {
+                    { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } },
+                }
+                ns.BuildTracked()
+                VS.Drain(1.5)
+                I.AuraModel(1, I.auras.bySpell[MOD_AURA], 5, 20, 1, 5, VS.Obs.CastSuccess, false)
+                I.Sources.Direct(VS.Obs.Read, 5, 1, 50, I.ReadOf.Resource)
+                VS.Drain(5.01)
+                ctl.now = 6
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Tick(6.005)
+                ctl.now = 6.007
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_B)
+                ctl.Tick(6.01)
+                VS.Drain(6.02)
+                local p = VS.Power(fs.RAGE, 6.02)
+                assert.are.same({ 35, 35, 35 }, { p.lo, p.est, p.hi })
+            end
+        )
+        it("lends a re-proc to one later success only: a third in the same frame pays", function()
+            stagePair(fs.SPENDER_C, fs.SPENDER_C, true) -- the pair above, the second free on the re-proc
+            ctl.now = 7
+            local j = I.auras.bySpell[MOD_AURA]
+            I.AuraModel(1, j, 6.5, 21.5, 1, 6.5, VS.Obs.CastSuccess, false) -- applied before the cast, not at it
+            VS.Drain(6.6)
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-4", fs.SPENDER_C) -- takes the charge
+            I.Sources.Direct(VS.Obs.Read, 7, j, 0, I.ReadOf.Aura)
+            I.Sources.Direct(VS.Obs.Read, 7, j, -1, I.ReadOf.Aura + I.AURA_STACK) -- its own proc
+            ctl.Tick(7.005)
+            ctl.now = 7.007
+            I.Sources.Direct(VS.Obs.Read, 7.007, j, 0, I.ReadOf.Aura) -- one of the next two takes it
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-5", fs.SPENDER_C)
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-6", fs.SPENDER_B)
+            ctl.Tick(7.01)
+            VS.Drain(7.02)
+            local p = VS.Power(fs.RAGE, 7.02)
+            assert.are.same({ 35, 35, 35 }, { p.lo, p.est, p.hi }) -- 50, then 0 + 0 + 15
+        end)
+        it(
+            "keeps a second aura's discount the contested second took when it was heard (its read folded first)",
+            function()
+                h.Class.auras.mod_aura_b = { key = "mod_aura_b", id = 1032, duration = 30 }
+                ns.raceMods.costMods = {
+                    { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } },
+                    { aura = "mod_aura_b", flat = -5, charges = 1, spells = { fs.SPENDER_B } },
+                }
+                ns.BuildTracked()
+                VS.Drain(1.5)
+                local ja, jb = I.auras.bySpell[MOD_AURA], I.auras.bySpell[1032]
+                I.AuraModel(1, ja, 5, 20, 1, 5, VS.Obs.CastSuccess, false)
+                I.AuraModel(1, jb, 5, 35, 1, 5, VS.Obs.CastSuccess, false)
+                I.Sources.Direct(VS.Obs.Read, 5, 1, 50, I.ReadOf.Resource)
+                VS.Drain(5.01)
+                ctl.now = 6
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- takes mod_aura_a's one charge
+                I.Sources.Direct(VS.Obs.Read, 6, ja, 0, I.ReadOf.Aura)
+                ctl.Tick(6.005)
+                ctl.now = 6.007
+                I.Sources.Direct(VS.Obs.Read, 6.007, jb, 0, I.ReadOf.Aura) -- the second takes mod_aura_b's: its read first
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_B)
+                ctl.Tick(6.01)
+                VS.Drain(6.02)
+                local p = VS.Power(fs.RAGE, 6.02)
+                assert.are.same({ 40, 40, 40 }, { p.lo, p.est, p.hi }) -- 50 - 0 - (15 - 5)
+            end
+        )
+        it("allocates nothing over 1000 contested pairs, the second priced at its fold", function()
+            ns.raceMods.costMods = {
+                { aura = "mod_aura_a", pct = -1, charges = 1, spells = { fs.SPENDER_B, fs.SPENDER_C } },
+            }
+            ns.BuildTracked()
+            VS.Drain(1.5)
+            local j = I.auras.bySpell[MOD_AURA]
+            local t, contested, price = 10, 0, I.CastCost
+            I.CastCost = function(o, a) -- counts the contested successes, so the loop is shown to reach the path
+                if o.b < I.PRICE_AT_FOLD then
+                    contested = contested + 1
+                end
+                return price(o, a)
+            end
+            local bytes = alloc.bytes(function(i)
+                t = t + 1
+                I.AuraModel(1, j, t, t + 15, 1, t, VS.Obs.CastSuccess, false)
+                I.Sources.Direct(VS.Obs.Read, t, 1, 50, I.ReadOf.Resource)
+                VS.Drain(t + 0.01)
+                ctl.now = t + 0.1
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                I.Sources.Direct(VS.Obs.Read, t + 0.1, j, 0, I.ReadOf.Aura)
+                local reproc = i % 2 == 0 -- every other pair, a re-proc the second takes
+                if reproc then
+                    I.Sources.Direct(VS.Obs.Read, t + 0.1, j, -1, I.ReadOf.Aura + I.AURA_STACK)
+                end
+                ctl.Tick(t + 0.105)
+                ctl.now = t + 0.107
+                if reproc then
+                    I.Sources.Direct(VS.Obs.Read, t + 0.107, j, 0, I.ReadOf.Aura)
+                end
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", fs.SPENDER_B)
+                ctl.Tick(t + 0.11)
+                VS.Drain(t + 0.12)
+            end, 1000)
+            I.CastCost = price
+            assert.are.equal(0, bytes)
+            assert.is_true(contested >= 1200, tostring(contested)) -- 200 warm-up + 1000 pairs, each contested
+        end)
+    end)
+
     -- lane 6 (L1827 row 3): a point resource is the pack's declaration (meta `points`), never its key name: focus is in
     -- none of the core's old name tables
     it("never raises the maximum of a resource whose meta declares it points", function()

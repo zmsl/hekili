@@ -60,7 +60,8 @@
                   "id":22383,
                   "enchant":8217
                 },{
-                  "id":19315
+                  "id":19315,
+                  "enchant":7661
                 },{
                   "id":13938
                 }]
@@ -321,26 +322,36 @@
                   },
                   "doAtValue":{
                     "math":{
-                      "op":"OpMul",
+                      "op":"OpAdd",
                       "rhs":{
                         "const":{
-                          "val":"-1"
+                          "val":"0.05s"
                         }
                       },
                       "lhs":{
                         "math":{
-                          "op":"OpAdd",
+                          "op":"OpMul",
                           "rhs":{
-                            "spellTravelTime":{
-                              "spellId":{
-                                "spellId":10181
-                              }
+                            "const":{
+                              "val":"-1"
                             }
                           },
                           "lhs":{
-                            "spellCastTime":{
-                              "spellId":{
-                                "spellId":10181
+                            "math":{
+                              "op":"OpAdd",
+                              "rhs":{
+                                "spellTravelTime":{
+                                  "spellId":{
+                                    "spellId":10181
+                                  }
+                                }
+                              },
+                              "lhs":{
+                                "spellCastTime":{
+                                  "spellId":{
+                                    "spellId":10181
+                                  }
+                                }
                               }
                             }
                           }

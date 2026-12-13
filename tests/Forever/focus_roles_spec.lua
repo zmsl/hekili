@@ -104,7 +104,7 @@ local PACKS = {
     },
     -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the DoT refresh list (Moonfire on a dying target, then Moonfire and Insect
     -- Swarm cycled: upkeep 2), Starfire under Revelation and on Eclipse (windowed: 1)
-    ["Druid/APLs/Balance"] = { "moonfire=2", "moonfire=2", "insect_swarm=2", "starfire=1", "starfire=1" },
+    ["Druid/APLs/Balance"] = { "moonfire=2", "moonfire=2", "insect_swarm=2", "starfire=1" }, -- 09ff: one Starfire line
     -- re-pin e2842f0a78 (R66): the adaptive list's order; Claw's one line is wowsims's "Claw can replace Shred" fallback
     -- re-pin ab0f00e4fc (wowsims #1087): one flat list; its two Claw lines share the fallback's condition (the recipe's
     -- `(A)|(B)`), both 1

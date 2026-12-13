@@ -2379,6 +2379,91 @@ describe("the wowsims APL translator", function()
         assert.is_truthy(DOWN and DOWN:find("!buff.dot.up", 1, true), dot) -- its own sequence's: dot down
     end)
 
+    -- MP-110 scope C: the recipe's `seqSwap` ({ [first member's key] = { member, to, when, first } }) swaps one member of a
+    -- strictSequence for another ability while `when` holds (a setting), the first member then cast only when `first`
+    -- (default: the swapped-in ability is ready); with `when` false every line is the default's, plus the false terms
+    it("swaps a strictSequence's member for another ability under the recipe's seqSwap (rule 14)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known))"
+        assert.are.equal("actions=roar,use_off_gcd=1\nactions+=/strike,focus=1,if=" .. AT, (apl.translate(rot, ctx())))
+        local W = "settings.swap&action.dot.known"
+        local text = apl.translate(
+            rot,
+            ctx({ focus = { strike = 1 }, seqSwap = { roar = { member = 2, to = "dot", when = W } } })
+        )
+        assert.are.equal(
+            table.concat({
+                "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready",
+                "actions+=/dot,if=(" .. W .. ")&" .. AT,
+                "actions+=/strike,focus=1,if=!(" .. W .. ")&" .. AT,
+            }, "\n"),
+            text
+        )
+        local first = apl.translate(
+            rot,
+            ctx({ seqSwap = { roar = { member = 2, to = "dot", when = W, first = "cooldown.dot.ready&!buff.dot.up" } } })
+        )
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up",
+            first:match("^[^\n]*")
+        )
+    end)
+
+    -- MP-B (review minor 3): the swapped-in line keeps the sequence's condition (`rest`) as the member's own line does,
+    -- and a later member opens after either the member or its swap
+    it(
+        "keeps the sequence's condition on the swapped-in line and opens a later member after either (seqSwap)",
+        function()
+            local function member(id)
+                return { castSpell = { spellId = { spellId = id } } }
+            end
+            local rot = {
+                priorityList = {
+                    {
+                        action = {
+                            condition = up,
+                            strictSequence = { actions = { member(300), member(100), member(400) } },
+                        },
+                    },
+                },
+            }
+            local W = "settings.swap&action.big_hit.known"
+            local text = apl.translate(rot, ctx({ seqSwap = { roar = { member = 2, to = "big_hit", when = W } } }))
+            local swapped = text:match("/big_hit,if=%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            local own = text:match("/strike,if=!%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            assert.is_truthy(own and own:find("buff.dot.up", 1, true), text) -- the sequence's condition, on the member
+            assert.are.equal(own, swapped)
+            local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known&(!action.dot.known|buff.dot.up)))"
+            local function after(x)
+                return "(action." .. x .. ".known&prev.1." .. x .. ")|(!action." .. x .. ".known&" .. AT .. ")"
+            end
+            assert.are.equal(
+                "((" .. W .. ")&(" .. after("big_hit") .. "))|(!(" .. W .. ")&(" .. after("strike") .. "))",
+                text:match("/dot,if=%((.*)%)&%(!action%.dot%.known|buff%.dot%.up%)$")
+            )
+        end
+    )
+
+    it("errors on a seqSwap that matches no sequence or member, or under the recipe's `sequences`", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local swap = { member = 2, to = "dot", when = "settings.swap" }
+        assert.has_error(function()
+            apl.translate(rot, ctx({ seqSwap = { strike = swap } }))
+        end, "seqSwap: no strictSequence opens with strike")
+        assert.has_error(function()
+            apl.translate(rot, ctx({ seqSwap = { roar = { member = 3, to = "dot", when = "settings.swap" } } }))
+        end, "seqSwap: roar's sequence has no member 3 to swap")
+        assert.has_error(function()
+            apl.translate(rot, ctx({ sequences = true, seqSwap = { roar = swap } }))
+        end, "seqSwap: roar's sequence is a strict_sequence line (recipe `sequences`), not supported")
+    end)
+
     it(
         "reads an aura keyed by an ability's spell ID through the recipe's aura-only map, casts through `map`",
         function()
@@ -3686,6 +3771,64 @@ describe("the wowsims APL translator's move rewrite and sequences as windows", f
         assert.are.equal("actions=strike,if=buff.stance.up&(toggle.movement&target.outside5|target.within5)", text)
         assert.are.same({ "default #1: move", "default #2: waitUntil" }, omitted)
         assert.are.same({ "# Movement: default #1 reaches default: strike" }, header)
+    end)
+
+    -- TR-A review finding 3, ruling (a) (DRU-110, L2234): a self-use line on the Defensives toggle (no startsCombat:
+    -- Healthstone, Barkskin) needs no melee range, so a held range gate is not carried onto it, nor onto the call of a
+    -- list of only such lines; a targeted defensive, a self-use line on another toggle and the rotation keep it.
+    it("a held range gate skips self-use Defensives lines (Healthstone, Barkskin) and a call of only those", function()
+        local kit = {
+            abilities = {
+                strike = { key = "strike", id = 100, gcd = "spell" },
+                shell = { key = "shell", id = 1000, gcd = "spell", toggle = "defensives", startsCombat = false },
+                taunt = { key = "taunt", id = 1100, gcd = "spell", toggle = "defensives", startsCombat = true },
+                stone = { key = "stone", id = -2, item = 556, gcd = "off", toggle = "defensives", startsCombat = false },
+                charm = { key = "charm", id = -3, item = 558, gcd = "off", toggle = "defensives", startsCombat = false },
+                tea = { key = "tea", id = -4, item = 559, gcd = "off", startsCombat = false },
+            },
+            auras = {},
+            talents = {},
+        }
+        local function item(id)
+            return { action = { castSpell = { spellId = { itemId = id } } } }
+        end
+        local function group(name)
+            return { action = { groupReference = { groupName = name } } }
+        end
+        local text, _, _, header = apl.translate({
+            priorityList = {
+                move("5", cmp("OpGt", d, const("5"))),
+                waitUntil(NOT(cmp("OpGt", d, const("5"))), cmp("OpGt", d, const("5"))),
+                cast(1000),
+                item(556),
+                group("Trinkets"),
+                group("Mixed"),
+                cast(1100),
+                item(559),
+                cast(100),
+            },
+            groups = {
+                { name = "Trinkets", actions = { item(558) } },
+                { name = "Mixed", actions = { item(558), cast(100) } },
+            },
+        }, apl.context(kit, {}))
+        local g = "(toggle.movement&target.outside5|target.within5)"
+        assert.are.equal(
+            lines({
+                "actions=shell",
+                "actions+=/stone,use_off_gcd=1",
+                "actions+=/call_action_list,name=trinkets",
+                "actions+=/call_action_list,name=mixed,if=" .. g,
+                "actions+=/taunt,if=" .. g,
+                "actions+=/tea,use_off_gcd=1,if=" .. g,
+                "actions+=/strike,if=" .. g,
+                "actions.trinkets=charm,use_off_gcd=1",
+                "actions.mixed=charm,use_off_gcd=1",
+                "actions.mixed+=/strike",
+            }),
+            text
+        )
+        assert.are.same({ "# Movement: default #1 reaches default: mixed, taunt, tea, strike" }, header)
     end)
 
     -- L4 (Rogue x3, Gnome): "Energy Pooling Checks" is `if Should Cast: strictSequence[waitUntil(energy >= 90)]`;
@@ -5218,6 +5361,7 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 recipe = function(spec)
                     local r = ex.recipe(spec)
                     r.sequences = true
+                    r.seqSwap = nil -- Shadow's (MP-110): the line path errors on a seqSwap (rule 14); none ships with both
                     return r
                 end,
             }, { __index = ex })
@@ -5912,8 +6056,10 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         -- a rage class: the share against a number (the percent read's form is the 0-100 test's above)
         local share = cmp("OpGt", { remainingTimePercent = {} }, const("40%"))
         local text = apl.translate({ priorityList = { cast(100, NOT(share)) } }, ctx({}))
+        local criteria = text:match(",if=(.*)$")
+        assert(criteria, text) -- (TR-A review minor 1) the line must carry the share, not be omitted
         H.Hekili.DB.profile.packs[ww.PACK].lists = {
-            default = { { enabled = true, action = "berserker_stance", criteria = text:match(",if=(.*)$") } },
+            default = { { enabled = true, action = "berserker_stance", criteria = criteria } },
         }
         H.Hekili:LoadScripts()
         local out = H.Hekili.Engine.Output.Primary
@@ -5921,6 +6067,37 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         assert(headless.cycle(H, t + 0.2))
         assert.are.same({}, H.errors)
         assert.are.equal("berserker_stance", out.recs[1] and out.recs[1].actionName)
+        -- a known fight length (the replay's answer, loop.lua R42): out of combat (time 0) all of a 100 s fight is
+        -- left, a share of 1 > 40%, so the negated line reads false and hides
+        H.Hekili.GetGreatestTTD = function()
+            return 100
+        end
+        assert(headless.cycle(H, t + 0.4))
+        assert.are.same({}, H.errors)
+        assert.is_nil(out.recs[1] and out.recs[1].actionName)
+    end)
+
+    -- (TR-A review minor 2) rule 18 drops a walk-time addend alone; what is left of the sum is still wowsims's 0-1
+    -- against the percent read, so it is written times 100 too (either side of the sum)
+    it("scales a sum that lost its walk-time addend against a percent read", function()
+        local walk = { math = { op = "OpDiv", lhs = { unitDistance = {} }, rhs = const("7") } }
+        local text = apl.translate({
+            priorityList = {
+                cast(100, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = const("20%"), rhs = walk } })),
+                cast(200, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = walk, rhs = const("20%") } })),
+                cast(400, cmp("OpLt", pctRead, { math = { op = "OpSub", lhs = const("20%"), rhs = walk } })),
+            },
+        }, ctx({}))
+        assert.are.equal(
+            table.concat({
+                "actions=strike,if=mana.pct_lo<(0.2*100)",
+                "actions+=/big_hit,if=mana.pct_lo<(0.2*100)",
+                "actions+=/dot,if=mana.pct_lo<(0.2*100)",
+            }, "\n"),
+            text
+        )
+        assert.is_true(eval(text:match("^actions=strike,if=(.-)\n"), world(15, true)))
+        assert.is_false(eval(text:match("^actions=strike,if=(.-)\n"), world(25, true)))
     end)
 
     it("reads remainingTimePercent as a 0-1 share against a number, as wowsims does", function()
