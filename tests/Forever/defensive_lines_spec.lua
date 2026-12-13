@@ -91,13 +91,19 @@ for _, P in ipairs(PACKS) do
             H.Hekili:ProvidersChanged()
             H.ctl.guid.target = "Creature-1"
             H.ctl.health, H.ctl.healthMax = 1000, 1000
+            -- (TR-A) a Healthstone in the bags: Guardian's own line (bear APL #11) reads action.healthstone.known,
+            -- which is IsUsableItem of the one held (State.lua computeKnown)
+            H.ctl.itemCount[5509], H.ctl.itemUsable[5509] = 1, true
             ids, keys = {}, {}
             for list, entries in pairs(H.Hekili.DB.profile.packs[P.name].lists) do
                 for i, e in ipairs(entries) do
                     -- (TRK-3) a line naming one worn on-use item (a numeric `item`) needs it worn: not here
                     local a = H.Hekili.Class.abilities[e.action]
                     local worn = a and type(rawget(a, "item")) == "number"
-                    if (e.criteria or ""):find("health%.known") and not worn then
+                    -- (TR-A) a resource consumable reading health as its cost (Demonic Rune: health > 2000), not a
+                    -- defensive line
+                    local refill = a and a.toggle == "potions"
+                    if (e.criteria or ""):find("health%.known") and not worn and not refill then
                         ids[#ids + 1] = P.name .. ":" .. list .. ":" .. i
                         keys[#keys + 1] = e.action
                     end

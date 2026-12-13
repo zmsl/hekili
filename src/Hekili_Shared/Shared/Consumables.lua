@@ -214,6 +214,11 @@ shared:RegisterSetting("healing_potion_health", 25, potionOption)
 -- unseen, so it credits the average (owner L969): the `now` puts the estimate at the midpoint and the floor and top at
 -- the ends, the `handler` gains the midpoint. `worn`: an equipped item (offered only while worn, the core's `equipped`
 -- test), also under Potions (owner L1235). `regenSeconds`: the seconds of casting regen the no-waste gate allows beside the top roll (wowsims `fits`: the potion and the rune, 5).
+-- A use's shared cooldown: the potions' category 4 (the healing potion's, above); the two runes (TR-A L2234). In the
+-- wowsims 09ff1b358c db.json every conjured item (runes, healthstones, mana gems, Thistle Tea) is on-use category 1153;
+-- only the rune pair is modelled here.
+local SHARES = { major_mana_potion = "healing_potion", demonic_rune = "dark_rune", dark_rune = "demonic_rune" }
+
 local function consume(key, items, cooldown, name, spells, mids, spreads, worn, regenSeconds)
     local function best()
         return inBags(items)
@@ -274,8 +279,8 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
         handler = spells and function()
             local r = byItem[(best())] or 1
             gain(mids[r], "mana")
-            if key == "major_mana_potion" then -- the potions' shared category 4 (the healing potion's, above)
-                setCooldown("healing_potion", cooldown)
+            if SHARES[key] then
+                setCooldown(SHARES[key], cooldown)
             end
         end or nil,
     })
@@ -288,6 +293,8 @@ end
 -- the Archmage's 18385 500 +- 125, its item's on-use 300 s (db.json).
 consume("major_mana_potion", { 13444 }, 120, nil, 17531, 1800, 450, nil, 5)
 consume("demonic_rune", { 12662 }, 120, nil, 16666, 1200, 300, nil, 5)
+-- Dark Rune (TR-A, L2234): Demonic Rune's numbers at 09ff1b358c (use spell 27869 1200 +- 300; item 20520, 120 s)
+consume("dark_rune", { 20520 }, 120, nil, 27869, 1200, 300, nil, 5)
 consume("thistle_tea", { 7676 }, 300)
 consume( -- Ruby, Citrine, Jade, Agate
     "mana_gem",

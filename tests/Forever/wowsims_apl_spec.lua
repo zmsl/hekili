@@ -1571,7 +1571,8 @@ describe("the wowsims APL translator", function()
                 "actions=strike,if=20<=mana.pct_lo",
                 "actions+=/strike,if=mana.pct_lo<35",
                 "actions+=/strike,if=(fight_remains-((time+fight_remains)*0.35))<=0",
-                "actions+=/strike,if=mana.pct_lo>(0.1+5)",
+                -- TR-A (L2234): the math against the percent read is wowsims's 0-1, written times 100 on its side
+                "actions+=/strike,if=mana.pct_lo>((0.1+5)*100)",
                 "actions+=/strike,if=rage.lo<0.5",
             }, "\n"),
             text
@@ -5725,5 +5726,106 @@ describe("L1902: target-bound remaining time", function()
             }, "\n"),
             text
         )
+    end)
+end)
+
+-- TR-A (1.1.0, L2234; Fable F1 ruling, rp0-110-f1-review.md section 2): gap 3, a build's selected conjured item, and
+-- the gap 2 value node, the fight's remaining time as a share of its length.
+describe("TR-A: selectedConjured and remainingTimePercent", function()
+    local function conjured(id)
+        return { selectedConjured = { conjuredId = { itemId = id } } }
+    end
+
+    it("folds selectedConjured true where its item maps to a key, so the line's own action decides", function()
+        local text, omitted = apl.translate({
+            priorityList = {
+                cast(100, conjured(556)), -- the kit's stone (items 556, 557)
+                cast(200, OR(conjured(557), ready)), -- true absorbs the or
+                cast(400, conjured(9001)), -- the recipe's map of the item
+                cast(300, conjured(999)), -- an item nothing maps: omitted, as before
+                cast(300, conjured(555)), -- the recipe's omitItems: omitted
+            },
+        }, ctx({ map = { ["item:9001"] = "dot" }, omitItems = { 555 } }))
+        assert.are.equal("actions=strike\nactions+=/big_hit\nactions+=/dot", text)
+        assert.are.same(
+            { "default #4: selectedConjured of item 999", "default #5: selectedConjured of item 555" },
+            omitted
+        )
+    end)
+
+    it("maps Dark Rune (item 20520) to the shared dark_rune key, beside Demonic Rune", function()
+        local set = require("Forever.helpers.engine").abilitySet("DRUID")
+        set.sharedSettings, set.kicks = nil, nil
+        local c = apl.context(set, {})
+        assert.are.equal("dark_rune", c.itemKey[20520])
+        assert.are.equal("demonic_rune", c.itemKey[12662])
+    end)
+
+    -- the turret APL's Aimed Shot line at 09ff1b358c: `not (currentManaPercent < remainingTimePercent - 20%)`
+    local pctRead = { currentManaPercent = {} }
+    local behind =
+        cmp("OpLt", pctRead, { math = { op = "OpSub", lhs = { remainingTimePercent = {} }, rhs = const("20%") } })
+    -- the engine's reading of a translated condition: SimC operators as Lua's, dotted reads from `env`
+    local function eval(s, env)
+        local f = assert(loadstring("return " .. s:gsub("&", " and "):gsub("|", " or "):gsub("!", " not ")))
+        return setfenv(f, env)()
+    end
+    local function world(pct, known)
+        return { mana = { pct_lo = pct }, time = 100, fight_remains = 100, fight_remains_known = known }
+    end
+
+    it("reads remainingTimePercent from fight_remains and time, on the percent read's 0-100 scale", function()
+        local text, omitted, _, header =
+            apl.translate({ priorityList = { cast(100, behind), cast(200, NOT(behind)) } }, ctx({}))
+        assert.are.same({}, omitted)
+        local a = text:match("^actions=strike,if=(.-)\n")
+        local b = text:match("\nactions%+=/big_hit,if=(.*)$")
+        assert.is_truthy(a and b, text)
+        -- 100 s into a 200 s fight: half of it left, so mana under 30% is more than 20% behind
+        assert.is_true(eval(a, world(25, true)))
+        assert.is_false(eval(a, world(35, true)))
+        assert.is_false(eval(b, world(25, true)))
+        assert.is_true(eval(b, world(35, true)))
+        -- an unknown fight length reads "not behind" either way (the top rank, today's reading)
+        assert.is_false(eval(a, world(5, false)))
+        assert.is_true(eval(b, world(5, false)))
+        assert.is_truthy(
+            table.concat(header, "\n"):find("# Deviation: default #1: remainingTimePercent", 1, true),
+            table.concat(header, "\n")
+        )
+    end)
+
+    it("runs through the engine: with no estimate of the fight, a share comparison reads false", function()
+        local headless = require("Game.harness.headless")
+        local ww = require("Forever.helpers.warrior_world")
+        local H = headless.new({ character = ww.character(), pack = ww.PACK })
+        assert.are.same({}, H.loadErrors)
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        local t = H.ctl.now + 0.2
+        assert(headless.cycle(H, t))
+        -- a rage class: the share against a number (the percent read's form is the 0-100 test's above)
+        local share = cmp("OpGt", { remainingTimePercent = {} }, const("40%"))
+        local text = apl.translate({ priorityList = { cast(100, NOT(share)) } }, ctx({}))
+        H.Hekili.DB.profile.packs[ww.PACK].lists = {
+            default = { { enabled = true, action = "berserker_stance", criteria = text:match(",if=(.*)$") } },
+        }
+        H.Hekili:LoadScripts()
+        local out = H.Hekili.Engine.Output.Primary
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        assert(headless.cycle(H, t + 0.2))
+        assert.are.same({}, H.errors)
+        assert.are.equal("berserker_stance", out.recs[1] and out.recs[1].actionName)
+    end)
+
+    it("reads remainingTimePercent as a 0-1 share against a number, as wowsims does", function()
+        local text = apl.translate(
+            { priorityList = { cast(100, cmp("OpGt", { remainingTimePercent = {} }, const("40%"))) } },
+            ctx({})
+        )
+        local a = text:match("^actions=strike,if=(.*)$")
+        assert.is_true(eval(a, { time = 100, fight_remains = 100, fight_remains_known = true }))
+        assert.is_false(eval(a, { time = 150, fight_remains = 50, fight_remains_known = true }))
+        assert.is_false(eval(a, { time = 0, fight_remains = 3600, fight_remains_known = false }))
     end)
 end)

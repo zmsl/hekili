@@ -51,7 +51,8 @@ local function load(rawDir)
                 spec(class, f[1]).replayFloor = tonumber(f[3])
                 spec(class, f[1]).preset = f[2]
             elseif what == "replay" then
-                spec(class, f[1]).replay = parse.replay(f[2])
+                local s = spec(class, f[1]) -- the first line wins: a later self-test line (stubbed world) must not overwrite it
+                s.replay = s.replay or parse.replay(f[2])
             elseif what == "ready-floor" then
                 spec(class, f[1]).readyFloor = { median = tonumber(f[3]), count = tonumber(f[4]) }
             elseif what == "timing" then
