@@ -632,6 +632,24 @@ describe("resources", function()
             assert.is_true(I.res.regL[1] <= 10, I.res.regL[1])
         end)
 
+        -- (WLK-U, L2234 review finding 1) a pair whose ends both come on time reads the rate it measures: its floor
+        -- rate is E - spread (9.8), not lowered by a lateness its ends never had
+        it("keeps the floor rate of on-time flip pairs at the estimate less its spread", function()
+            for k = 1, 8 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, -85, t, Obs.CastSuccess) -- 100 to 15
+                for _, x in ipairs({ { KICK, t + 1 }, { SS, t + 2.5 } }) do -- 25 at t + 1, 40 at t + 2.5
+                    obs(Obs.Usable, x[2] - 0.05, x[1], 0, 1)
+                    I.Fold(x[2] - 0.05, false)
+                    obs(Obs.Usable, x[2], x[1], 1, 0) -- on time
+                    I.Fold(x[2], false)
+                end
+            end
+            within(10, I.res.regE[1])
+            within(10 - 10 * I.REGEN_SPREAD_MIN, I.res.regL[1], 1e-9)
+        end)
+
         it("still pins a lone regen crossing at its cost (the short and the yes a frame apart) #pin", function()
             I.Fold(T0, false)
             I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20
@@ -3478,9 +3496,55 @@ describe("resources", function()
                     v = 194 + 12 * 5 + 22 * 15
                 end
                 assert.is_true(I.res.regE[1] > 12, I.res.regE[1])
-                assert.is_true(I.res.regL[1] <= 12, I.res.regL[1])
+                assert.is_true(I.res.regL[1] <= 12 + 1e-9, I.res.regL[1]) -- at the truth at most (a float's noise)
             end
         )
+
+        it("keeps the mp5 part's floor rate of on-time in-window flip pairs at the estimate less its spread", function()
+            costed({ spirit = 10, mp5 = 12 }, 200, 215)
+            read(10, 500)
+            local v = 500 + 22 * 10
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, 194 - v, t, Obs.CastSuccess) -- 194, the window to t + 5: 12 a second
+                flip(CHEAP, t + 0.5, 0) -- both ends on time
+                flip(DEAR, t + 1.75, 0)
+                v = 194 + 12 * 5 + 22 * 15
+            end
+            within(12, I.res.regE[1], 1e-9)
+            within(12 - 12 * I.REGEN_SPREAD_MIN, I.res.regL[1], 1e-9)
+        end)
+
+        -- (WLK-U, L2234 review finding 3) the first end's lateness accrued outside the window (the full rate) while the
+        -- pair's interval holds window time: its overshoot is the full rate over that lateness, more than the
+        -- interval's average rate covers; the spirit part's floor rate stays at or under the truth (10)
+        for _, late in ipairs({ 0.1, 0.15, 0.2 }) do
+            it(
+                "keeps the spirit part's floor rate at or under the truth over a mixed window, yes "
+                    .. late
+                    .. " s late",
+                function()
+                    costed({ spirit = 10, mp5 = 2 }, 200, 300)
+                    for k = 1, 8 do
+                        local t = 30 * k
+                        I.Settle(t)
+                        read(t, 100) -- out of the window: 12 a second
+                        local cross = t + 100 / 12
+                        local yes = cross + late
+                        obs(Obs.Usable, yes - 0.14, CHEAP, 0, 1) -- a stale short (after the crossing at 0.15 and 0.2)
+                        I.Fold(yes - 0.14, false)
+                        obs(Obs.Usable, yes, CHEAP, 1, 0) -- the first end, late
+                        I.Fold(yes, false)
+                        local s = yes + 0.5 -- a spend 0.5 s later: the window to s + 5, the pool 12 under the cost at its end
+                        I.Settle(s)
+                        I.ResourceShift(1, -(200 + 12 * late + 6 - 178), s, Obs.CastSuccess)
+                        flip(CHEAP, s + 6, 0) -- the second end, on time, 1 s after the window
+                    end
+                    assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
+                end
+            )
+        end
 
         it("keeps the spirit part's floor rate at or under the truth over flip pairs outside the window", function()
             costed({ spirit = 10, mp5 = 12 }, 200, 230)
