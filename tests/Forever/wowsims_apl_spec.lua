@@ -2309,30 +2309,38 @@ describe("the wowsims APL translator", function()
 
     -- MP-B (review minor 3): the swapped-in line keeps the sequence's condition (`rest`) as the member's own line does,
     -- and a later member opens after either the member or its swap
-    it("keeps the sequence's condition on the swapped-in line and opens a later member after either (seqSwap)", function()
-        local function member(id)
-            return { castSpell = { spellId = { spellId = id } } }
+    it(
+        "keeps the sequence's condition on the swapped-in line and opens a later member after either (seqSwap)",
+        function()
+            local function member(id)
+                return { castSpell = { spellId = { spellId = id } } }
+            end
+            local rot = {
+                priorityList = {
+                    {
+                        action = {
+                            condition = up,
+                            strictSequence = { actions = { member(300), member(100), member(400) } },
+                        },
+                    },
+                },
+            }
+            local W = "settings.swap&action.big_hit.known"
+            local text = apl.translate(rot, ctx({ seqSwap = { roar = { member = 2, to = "big_hit", when = W } } }))
+            local swapped = text:match("/big_hit,if=%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            local own = text:match("/strike,if=!%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
+            assert.is_truthy(own and own:find("buff.dot.up", 1, true), text) -- the sequence's condition, on the member
+            assert.are.equal(own, swapped)
+            local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known&(!action.dot.known|buff.dot.up)))"
+            local function after(x)
+                return "(action." .. x .. ".known&prev.1." .. x .. ")|(!action." .. x .. ".known&" .. AT .. ")"
+            end
+            assert.are.equal(
+                "((" .. W .. ")&(" .. after("big_hit") .. "))|(!(" .. W .. ")&(" .. after("strike") .. "))",
+                text:match("/dot,if=%((.*)%)&%(!action%.dot%.known|buff%.dot%.up%)$")
+            )
         end
-        local rot = {
-            priorityList = {
-                { action = { condition = up, strictSequence = { actions = { member(300), member(100), member(400) } } } },
-            },
-        }
-        local W = "settings.swap&action.big_hit.known"
-        local text = apl.translate(rot, ctx({ seqSwap = { roar = { member = 2, to = "big_hit", when = W } } }))
-        local swapped = text:match("/big_hit,if=%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
-        local own = text:match("/strike,if=!%(" .. W:gsub("%p", "%%%0") .. "%)&([^\n]*)")
-        assert.is_truthy(own and own:find("buff.dot.up", 1, true), text) -- the sequence's condition, on the member
-        assert.are.equal(own, swapped)
-        local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known&(!action.dot.known|buff.dot.up)))"
-        local function after(x)
-            return "(action." .. x .. ".known&prev.1." .. x .. ")|(!action." .. x .. ".known&" .. AT .. ")"
-        end
-        assert.are.equal(
-            "((" .. W .. ")&(" .. after("big_hit") .. "))|(!(" .. W .. ")&(" .. after("strike") .. "))",
-            text:match("/dot,if=%((.*)%)&%(!action%.dot%.known|buff%.dot%.up%)$")
-        )
-    end)
+    )
 
     it("errors on a seqSwap that matches no sequence or member, or under the recipe's `sequences`", function()
         local function member(id)

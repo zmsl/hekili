@@ -155,15 +155,17 @@ local REPLAY = {
 -- 0.946 -> 0.894, Frost 0.941 -> 0.927. The packs' text is unchanged but its data line (the APL, talents and gear are the same
 -- at both pins; the logs' pools 6018 -> 6108 and 6513 -> 6618 and the regen tick are the pin's). Arcane 0.98, Fire 0.96 and
 -- Frostfire 1.00 kept.
--- Frost 0.98 -> 0.96 (0.964, 54 of 56): frostbolt -> cone_of_cold at log 13.05 (the old class, an impact-time Winter's Chill
--- stack: 43.5 and 86.0 are gone) and frostbolt -> evocation at log 60.55, new. wowsims casts its Evocation (`mana.pct_lo<=5`
--- in the mana_tools list) at 63.05 now, one Frostbolt later than at a4bb (60.50): its mana at 60.55 is 354.5 (5.8% of 6108),
--- 5% = 305.4. Ours reads lo = est 269.3, hi 310.1 at that decision (a replay mana belief, the truth above its hi): 85.2 under,
--- where the line is 49.1 away. The belief was 69.3 under from log 15.55 (the two restores are credited at their mids, Ruby
--- 1100 and the Robe 500; the log rolled 1156.2 and 513.8: +70) and 269.4 under from log 41.06 (Sudden Insight's 200, 450554,
--- unmodelled per owner L1396, the same at a4bb) until the Cone of Cold at log 59.05, after which it read 85.2 under (the belief
--- rose 184.2 against the truth across that cast; not traced). The restore mids alone are past the 49.1: a recorded deviation
--- (the restore credit is a mid by design, L1396 for the proc), no helper, kit or translator defect found; one row is 0.018 of 56.
+-- Frost 0.98 kept (0.982, 55 of 56: frostbolt -> cone_of_cold at log 13.05, the old class, an impact-time Winter's Chill
+-- stack; 43.5 and 86.0 are gone). The flip first read 0.964 (54 of 56) with a new frostbolt -> evocation at log 60.55
+-- (wowsims casts its Evocation, `mana.pct_lo<=5`, at 63.05 now, one Frostbolt later than at a4bb; its mana at 60.55 is 354.5,
+-- 5.8% of 6108, the line 305.4). Traced (MP-B, per poll): the pack reads lo, and lo was the dearest yes's cost, Frostbolt's
+-- 247.0 after the Cone of Cold at 59.05 (+ regen: 269.3), because the Frost world knew no mana ability costing 305.4-354.5.
+-- Cause helper (mage_world.lua's Frost kit lacked Fire Blast, which a level-60 Mage knows and the Arcane, Fire and Frostfire
+-- kits list): with it the client answers Fire Blast's 340 usable at log 59.9 (truth 343.7), lo pins to 343.1 and the line
+-- agrees. Before that lo stood 294.3 under the truth from the restores at log 15.55 (the Ruby's and the Robe's floors,
+-- mid - spread, against rolls 69.3 over the mids) and a range rule miss on the other side remains: hi 43.6 under the truth
+-- from Sudden Insight's +200 at log 41.06 (450554, unmodelled per owner L1396 / L1397; the same at a4bb, 43.5) until the
+-- Fire Blast pin; no decision here reads hi (MP-B report: proposed ledger line).
 -- Frostfire's fixture row at log 47.5 (frostfire_bolt) now carries a forecast offset 11.621 (and the fire_blast at 50.0 8.392), no
 -- on-GCD miss: the belief there is 123.8 under (est 659.0, truth 782.8) = the Robe's 594.8 against its 500 and the Ruby's
 -- 1128.9 against its 1100 (+94.8 +28.9). Inferred from that equality: the forecast crosses the Evocation line one cast early.
@@ -185,7 +187,7 @@ local PACKS = {
     -- cost), Evocation cooling (424 s left) and Cold Snap spent, as Fire's Scorch wait. Arcane L10/L40 0.4 -> 0.2 s
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
-    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.96, 6.0, 0 },
+    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.98, 6.0, 0 },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()

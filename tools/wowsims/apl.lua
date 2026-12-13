@@ -2687,7 +2687,10 @@ local function strictLine(c, members, cond)
     end
     c.self = nil
     if keys[1] and c.seqSwap[keys[1]] then
-        error(("seqSwap: %s's sequence is a strict_sequence line (recipe `sequences`), not supported"):format(keys[1]), 0)
+        error(
+            ("seqSwap: %s's sequence is a strict_sequence line (recipe `sequences`), not supported"):format(keys[1]),
+            0
+        )
     end
     if #keys == 0 then
         unsupported("strictSequence casts nothing")
