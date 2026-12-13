@@ -1104,6 +1104,27 @@ spec:RegisterSetting("prefer_starshards", false, {
     desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial). When enabled, the priority shows {spell:10797} before {spell:15407} whenever {spell:8092} is 4 seconds or more from ready. Off: the priority never shows {spell:10797}."],
     width = "full",
 }, "shadow")
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
+}
+-- (owner 2026-12-12, MP) wowsims's rotation has both lines commented out (`# cast vampiric_embrace`, `# strict_sequence(cast
+-- inner_focus, cast starshards)`), so the pack's `extra` and `seqSwap` lines read these; off by default
+spec:RegisterSetting("use_vampiric_embrace", false, {
+    type = "toggle",
+    name = L["Use {spell:15286}"],
+    spell = "vampiric_embrace",
+    desc = L["Recommends {spell:15286} in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "shadow")
+spec:RegisterSetting("inner_focus_starshards", false, {
+    type = "toggle",
+    name = L["{spell:14751} on {spell:10797}"],
+    spell = "inner_focus",
+    desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial) and {spell:14751}. When enabled, the priority recommends {spell:14751} when {spell:10797} is ready and then {spell:10797}, instead of {spell:14751} with {spell:15407}. Off: {spell:14751} goes with {spell:15407}."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "shadow")
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Power Word: Shield (50%) lines (the recipes'
 -- `extra`, the def-int-beyond-wowsims review's defaults): a 1-100 slider on every spec
@@ -1126,8 +1147,8 @@ spec:RegisterSetting("stoneform_health", 50, stoneform)
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/priest_*.lua).
 spec:RegisterPack(
     "Shadow (wowsims.com)",
-    20261209000,
-    [[Hekili:9IzBVrQnqC8pl5nP72lL9P00nrHk1Q2QMQENo1nVgwdywCxaJSnz1kDIp7DSHfmgilBYD9oPOfBp)NHXJh)t4SW5zNnbib25tlNV8UflNF)85ZD2ioMHD2KH83J2b)ifLa)DtekGEOy7Kd0dCsc3YNMmvUQJXuuGujVCsS4PuhVEfLNH9D285)5PFFZZpWvI5SjIeeGlTaZ9hWjpuSveHl2wn2Sqkd)cMvSnahIYJffB)Lp)3fBHHl2wlqozM0J8zzmcMlMfKXNvTEUfit80BazzOuEmeRbWVPs3q4fBrbb00Vd(XE8rUvX2Fdjqp0J7N8XNEgejsiY4pmB2oIik3tgXZmw6uqtikr365T621ldcdV3cYCmAijgYSiFbHMYTYyyWypKWocJcsqCbMXD9JqSD4BY5yxAyO7o)a7ff)vhB(G9SYK6UCel4gsO9vE5HHwAdALNDDPDTgDFk9qA)kMqsdC9IHiPEE7m6bmZ9aLf4YJi4yLVGaowevk11vpK5lE0MJfcs6oqwtZClxwTWG7GAGmmd2oCZyOJy24u20QEeMlOPyyZizCkwV8EKQCe1kAVNmoP1mFaXHL5MrLJ8w1VrHECHut4CaoLtEb7se4e(BXp9itF5DO(o1hlLuiRIfw(qTeiqRfPQfpT7Ox1khdkABvIGy7D5iFgjKuk8KeukYkM(O9sOpZ1QNGy1voYQ7MQBmoopfZDJj7IeDFPNuD2qFvvPGjWISy4eejL)O98RNCvRZrLL1zWSLR)lbyT3cTzRK4NTxmFAJib4xO5m1UwmAxoUsKjtE15VUYjDMv3jF5mA4tPXqi2Z81QSEQ8FTsJ5m8E0RKavZ)Tk1T()Hm36VnjoFuCSB5Jq5fxCJ8Mv7tsX1xQh06hZ2d6oqNFv7YeAkX3LLB2lsFvjO)LYCLhl6TTs3tInj9BcP(5C7LQZLdTXyC(0iD0NeDszTLONlDmITamQDFgsAk03x5kJYYs33(TeAfbQXc4YGQ5ckg0oJ52mBtzwtevvGvV7Rnt9((Tt782egJoQoHCQQslGRkOa3)I1c9jGAWRgA5thYhPaZalpt4cElmMsztw9dR(EGHaui2TkgNP)EjTt1w(dZTMVyQ9Qw5QeO1UAVRJjgyd1vX2YnGEUxPNLk7LCuUexGVZ1ddbHPnoBa(joyMbnP84dxcDwlg8WNuaT4uKxmoW5xD2OjMCYksRYXvHOJa0DKgzgQoY)VPIPSpVFYWoOpquZa3ZiiGa(Sx1oe5uFX(jxAYeDzECaIkPdxnGdRrMUmpzsAjDXTJC)qdL6YCAxgmPB)XlWTnewxUN7qNjD(DJ059GDDzrWWCBYW4NgA3TKJt3vT55KgVEiJRz50TVhopPi3pubDlUpDHod)Nu0fZhz6vh9RLpQ6(9van88aoJHn89J4iHd)Qb5OsYJT5BjEyVP33d445tSJGC89Nxx)1oToulEtyYY7eDl)ynn3kkLWSP9q7mnqNkZgBJyDouLHJTvAh0uL1M9c16zmmdQz7MMjD2O4MK3vkv3Sfxx17bpv)DT9KgQpupWgor1YgQlxhix1D8JT7LgLyDyTqPWqKjnWU6jI3es85yIvXXq1Y1uLT6kCzWYVkTSY7Mhd0HLHe2BJwUVxcPZmp8uNYLe1Tk76iVkMlPlR)yCxcDBuNVE4RHkQ9Pah6(5Z(1dFnYWwL(QxkuUiIciP)jEpjMuSDYFu9zsvt78Fd]]
+    20261213000,
+    [[Hekili:9Mv4okUnq4NL9puO32aSC7wUvxQuRAR6v1E6uz)DcMehWLK4iBNDfsR4zVJDcjooXqGLT3jDc8mZ3mEMXJ93H3uVN8weIeyVVE3K7Ey6DtNnzYeVfIDzyVfzOGTO1WhsrjW)UydkK(Y(LdFH(cNKWDcOjJKATlMIcLiTkNel(sQ3QobLNHd8w8T)5l)2INEKRaZBXgsyiUWcmpWItEC)sXg8(LLRnoIYWpJz7xgIJq5XI9l)5V9x7xclVFzfa5KXspYhNXiyUyCygFCP(ChaM4r3cWYqP8yiwdHptLUHW3Vefgst)o4dBX74o7x(Rib6XoC)W)(lpbGSriY4poE8AIyt(kzep2q1raMquo5trrtxn7(5b47DGmhJgrIHmlkqqOPCNmggmEfs4UbJctqCbMX9d2GyRX3MZX(0Oi)1bHUt3)NTS5dUJlsQRZrSWBjrU3SkpkYrBrN8Sbf21y1TP0xs7gXesAO)QyisQK7MrFbZ8FHYc95Bi4yLVGaowSPaQbLFjlq8zxowiiPRbynnZVqTkGb3b9azyguo8ZyODyw)q20QoaMlOPyOyK0peRuVdOkwrPrZAs)GwZClGdQ5NrLRCP4xJqhUqIjCoaNYjpJ9jcCc)s8thW0vEh6VtdWsifYUyHta0lba0qjvV4HQJExRCnOPTrlcIT1NJcyKisbWdtqPiNy6NDVdMZmq9niw9LRm7Hr6gJJZtXC)yY6nI2B6HLNn01QmfmeuYHHtqKu(NDNmy4nnohv0wNbsl0)1qS2UqtAje)K70jJQbje)mnNPQAXO154sqgo8OYhu6Kws1DYRNaJakngcXoKxHY8rY)0inMZWBrhjbQK)EL6M))qMB(7tIlafh7x8vO9IlUvEZQ7bO46QUcg9JzBbCTm5xnUmHMsc8z5MZI01kb9VuMV8yrNJvAFsSoPFBeniN7EN6CPTcJX5tJ0rxq0kL1eIoU0Xi2cXOMZzEgLKryqQaNSIHkMl0yuLPcdoelMcmIfsAkCHIApy0VxSVu993mSYxA67ZHrEquZc5v36wTszxu56AwviaA)UXInVw15PjHbVxy3Ol(SvE2PptzV2PzBDPZmy1KC4aI2GblHUQo3AB3sHJdyRkC5mIBoAdYR27pAEMUUkOgbE17egunmRLSbWt1E2zQUaTgN2qDK4U(zAm4sDMEeFzfx3poQ1z6Oy0U3PZlVxzjT4ofEnolpt4d7GOykLnC2pm77HxNdie7xUVhRNRK2PEWZhM4mz6i3znY)jWJMuzJwMOIJ6hKxD)GRSrTJxS1HQYBP3jvXhyo5VcdbHPnElaMjCWmdEAYlM4s6CvGbF5RkQI4u0QyCO3V4TqdmPWsomfRRcrpbGBpnYmu9K)DrjBTU8(bdBrQaIAg4EgbbClp5JyTXjPRy)GlnzBCEE0cxfPdNzXHvKroppzYHr6Ip2Z6HgjLZZPTz3iD79NHBR5UC(EUfVhPZFONoVdcnNxeyNrKmm(rBv3cgs6UQjtjPXZTzCfljD77GbLeKpzRHUbJkDGobZkjOtN0Z0RoPQg(OC63vG01PPo0hwxVDYdsAxxn6dQKCFh(wq8QZ07BHs2PtS9Gt2BpVo)ANwTnI3KMwXDI(f)3GwFROecZH22Qm105uM13bX6m8ug23rPTi9PS2CwO2md7udmh3ul0BH6DtY7kLOBoIRn6DqEqFV2uOb62Mbw)2tLA2MY1I1G6oEZPxh028v)6BMlMxPYJMhL1ssx)xf)6rOr(w4r(MisEHmjVIujV6CjpjzYJYMSQrFQ9ZZA1wvBKTrx11Yg3cC17Sox(whLWLAhz)5VDTJUi(QNIWQkomhn3yoJKE278z2RFM18odDMSqV3LrLTReJ0zMxXuvgL0DBK6AbVkMlO(v9BqDoup306hn7y8441)cy2E88j)rZogTTg3lP2uOCXgkWx8pWBjXK9lh(7L)6GkXE)3p]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

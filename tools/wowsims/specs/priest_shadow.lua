@@ -30,7 +30,12 @@
 -- pool; the line is for an Undead build (Dark Sacrifice is the Undead's), never this Human one. The replay's mana belief
 -- runs about 1000 under the truth after the Demonic Rune and Major Mana Potion (rule 13 lines; the replay emits no cast
 -- for an item's use: the Mage lane's shared gap); no decision reads it here.
--- Omitted: the hidden entries (#10 Vampiric Embrace, #12 the Inner Focus -> Starshards sequence) and #11 (Starshards on
+-- Re-pin 09ff1b358c (1.1.0 MP): flip only; the replay and floors are identical (same log casts). Upstream's
+-- `# cast vampiric_embrace` and `# strict_sequence(cast inner_focus, cast starshards)` are comments there: the
+-- `use_vampiric_embrace` and `inner_focus_starshards` settings (off by default) generate them (extra, seqSwap below).
+-- The replay's Human build knows no Starshards, so its identity is vacuous for `inner_focus_starshards`: there it rests
+-- on the seqSwap's `when` being false at the default and on priest_shadow_options_spec's Night Elf run.
+-- Omitted (a4bb: hidden entries #10 Vampiric Embrace, #12 the Inner Focus -> Starshards sequence) and #11 (Starshards on
 -- its expected damage: spellExpectedDpet, unsupported since the re-pin un-hid it); the Major Spellblasting Potion (item 250937, rule 13: no such consumable in Hekili_Shared; a
 -- potion under Potions, off). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's
 -- Elune's Light and the Gnome's Eureka! (wowsims's variables: at the old pin `time=3|time>=N|known`, now the GCD and the DoTs' time left, see Re-pin 4b0030a44b), the Undead's Dark Sacrifice: each
@@ -68,8 +73,41 @@ return {
             before = "mind_flay",
             line = "starshards,if=settings.prefer_starshards&(!action.mind_blast.known|cooldown.mind_blast.remains>=4)",
         },
+        -- owner 2026-12-12 (L2234, MP): upstream's commented `# cast vampiric_embrace` between Shadow Word: Death and
+        -- Starshards (defaults.siml:106 at 09ff1b358c), behind the player's `use_vampiric_embrace` (off by default, so the
+        -- default pack shows none); before the Inner Focus line, which leads the sequence that follows it in wowsims, so
+        -- after Shadow Word: Death and before every Starshards
+        {
+            before = "inner_focus",
+            line = "vampiric_embrace,if=settings.use_vampiric_embrace&!debuff.vampiric_embrace.up",
+        },
+    },
+    -- owner 2026-12-12 (L2234, MP): upstream's commented `strict_sequence(cast inner_focus, cast starshards)` (defaults.siml:110
+    -- at 09ff1b358c) in place of the live (Inner Focus, Mind Flay), behind the player's `inner_focus_starshards` (off by
+    -- default: the pack is wowsims's live line) and only with Starshards (the Night Elf racial) and Inner Focus known. On:
+    -- Inner Focus is cast only when Starshards is ready, Starshards follows it, and Mind Flay needs no Inner Focus.
+    seqSwap = {
+        inner_focus = {
+            member = 2,
+            to = "starshards",
+            when = "settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known",
+            -- Inner Focus is off the GCD, so the engine shows it while a GCD runs, ahead of the on-GCD lines above Starshards
+            -- (a free Shadow Word: Pain instead): on, it waits until Starshards is the next pick, i.e. it is ready, both DoTs
+            -- are up and neither Mind Blast nor Shadow Word: Death is ready by the GCD's end
+            -- (each read guarded, rule 6: tools/check_pack_levels.lua reads the recipe's text as written)
+            first = "(!action.starshards.known|cooldown.starshards.ready)"
+                .. "&(!action.shadow_word_pain.known|debuff.shadow_word_pain.up)"
+                .. "&(!action.devouring_plague.known|debuff.devouring_plague.up)"
+                .. "&(!action.mind_blast.known|cooldown.mind_blast.remains>gcd.remains)"
+                .. "&(!action.shadow_word_death.known|cooldown.shadow_word_death.remains>gcd.remains)"
+                -- and the Vampiric Embrace line above it has nothing to cast (it is one of Inner Focus's free spells)
+                .. "&(!action.vampiric_embrace.known|(!settings.use_vampiric_embrace|debuff.vampiric_embrace.up))",
+        },
     },
     settings = {
+        -- owner 2026-12-12 (L2234, MP): registered by hand in Priest.lua, off by default (the extra and seqSwap lines read them)
+        use_vampiric_embrace = { default = false, desc = "Shadow recommends Vampiric Embrace, set by the player" },
+        inner_focus_starshards = { default = false, desc = "Inner Focus goes with Starshards, set by the player" },
         power_word_shield_health = { default = 50, desc = "player health threshold, percent" },
         desperate_prayer_health = { default = 40, desc = "player health threshold, percent" },
     },

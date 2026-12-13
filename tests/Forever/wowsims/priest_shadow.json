@@ -16,11 +16,6 @@
   "raid":{
     "parties":[{
         "players":[{
-            "channelClipDelayMs":100,
-            "profession1":"Enchanting",
-            "distanceFromTarget":20,
-            "reactionTimeMs":100,
-            "class":"ClassPriest",
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
@@ -594,6 +589,11 @@
                   }
                 }]
             },
+            "channelClipDelayMs":100,
+            "profession1":"Enchanting",
+            "distanceFromTarget":20,
+            "reactionTimeMs":100,
+            "class":"ClassPriest",
             "equipment":{
               "items":[{
                   "id":22267,

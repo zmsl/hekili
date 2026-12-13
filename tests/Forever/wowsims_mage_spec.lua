@@ -148,6 +148,29 @@ local REPLAY = {
 -- 0.96 (0.963, 78 of 81: the fire_blast -> arcane_missiles miss in the Evocation window, log 64.00-70, is gone); Arcane
 -- 0.984, Frostfire 1.000, Frost 0.982 unchanged (tick agreement Arcane 0.762 -> 0.796, Fire 0.832 -> 0.861, Frostfire
 -- 0.890 -> 0.946: records, no floor). Flicker 0 on all four.
+-- Re-pin a4bb3482df -> 09ff1b358c (1.1.0, lane MP). Same-VM readings (PUC, decisions on-GCD; the a4bb logs on
+-- origin/integ/1.1.0, then the new): Arcane 0.984 (64) -> 0.985 (65; arcane_wrath -> fire_blast 1), Fire 0.963 (81) -> 0.961
+-- (77; fireball -> scorch 2, fireball -> arcane_blast 1: the equality-tie class above), Frostfire 1.000 (55) -> 1.000 (55),
+-- Frost 0.982 (56) -> 0.964 (56). Tick agreement (records, no floor): Arcane 0.796 -> 0.847, Fire 0.861 -> 0.882, Frostfire
+-- 0.946 -> 0.894, Frost 0.941 -> 0.927. The packs' text is unchanged but its data line (the APL, talents and gear are the same
+-- at both pins; the logs' pools 6018 -> 6108 and 6513 -> 6618 and the regen tick are the pin's). Arcane 0.98, Fire 0.96 and
+-- Frostfire 1.00 kept.
+-- Frost 0.98 kept (0.982, 55 of 56: frostbolt -> cone_of_cold at log 13.05, the old class, an impact-time Winter's Chill
+-- stack; 43.5 and 86.0 are gone). The flip first read 0.964 (54 of 56) with a new frostbolt -> evocation at log 60.55
+-- (wowsims casts its Evocation, `mana.pct_lo<=5`, at 63.05 now, one Frostbolt later than at a4bb; its mana at 60.55 is 354.5,
+-- 5.8% of 6108, the line 305.4). Traced (MP-B, per poll): the pack reads lo, and lo was the dearest yes's cost, Frostbolt's
+-- 247.0 after the Cone of Cold at 59.05 (+ regen: 269.3), because the Frost world knew no mana ability costing 305.4-354.5.
+-- Cause helper (mage_world.lua's Frost kit lacked Fire Blast, which a level-60 Mage knows and the Arcane, Fire and Frostfire
+-- kits list): with it the client answers Fire Blast's 340 usable at log 59.9 (truth 343.7), lo pins to 343.1 and the line
+-- agrees. Before that lo stood 294.3 under the truth from the restores at log 15.55 (the Ruby's and the Robe's floors,
+-- mid - spread, against rolls 69.3 over the mids) and a range rule miss on the other side remains: hi 43.6 under the truth
+-- from Sudden Insight's +200 at log 41.06 (450554, unmodelled per owner L1396 / L1397; the same at a4bb, 43.5) until the
+-- Fire Blast pin; no decision here reads hi (MP-B report: proposed ledger line).
+-- Frostfire's fixture row at log 47.5 (frostfire_bolt) now carries a forecast offset 11.621 (and the fire_blast at 50.0 8.392), no
+-- on-GCD miss: the belief there is 123.8 under (est 659.0, truth 782.8) = the Robe's 594.8 against its 500 and the Ruby's
+-- 1128.9 against its 1100 (+94.8 +28.9). Inferred from that equality: the forecast crosses the Evocation line one cast early.
+-- Not traced inside the forecast. timing.lua's poll now restarts a run only on a poll a tick earlier (the new Arcane log hit
+-- two microsecond inversions that dropped every row before them: Fire Blast 8.570 late, never 45).
 local PACKS = {
     { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 0.98, 10.0, 0 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
