@@ -716,12 +716,14 @@ spec:RegisterAuras({
         max_stack = 1,
         reapplies = true, -- L451: wowsims ab0f00e4fc talents_fury.go registerEnrage: a roll on damage taken
     },
-    -- A rogue's armor debuff; the Sunder Armor condition skips a target that has it.
+    -- A rogue's armor debuff; the Sunder Armor condition skips a target that has it, and no Sunder stack lands under it
+    -- (wowsims 7780b14f). Read from the target, whoever cast it (a warrior never does).
     expose_armor = {
         id = 8647,
         copy = { 8649, 8650, 11197, 11198 },
         duration = 30,
         max_stack = 1,
+        shared = "target",
     },
     flurry = {
         id = 12966,
@@ -2141,13 +2143,18 @@ spec:RegisterAbilities({
         refundOnAvoid = true, -- wowsims sunder_armor.go; DB2 Discount Power On Miss
         known = knows(SUNDER_ARMOR),
 
-        -- what the cast did to the now-state, in the belief's context (spec §12a)
+        -- what the cast did to the now-state, in the belief's context (spec §12a); no stack lands while Expose Armor is
+        -- on the target (wowsims 09ff1b358c 7780b14f, EV-0256), the cast still pays
         now = function()
-            applyDebuff("target", "sunder_armor", nil, min(5, debuff.sunder_armor.stack + 1))
+            if not debuff.expose_armor.up then
+                applyDebuff("target", "sunder_armor", nil, min(5, debuff.sunder_armor.stack + 1))
+            end
         end,
 
         handler = function()
-            applyDebuff("target", "sunder_armor", nil, min(5, debuff.sunder_armor.stack + 1))
+            if not debuff.expose_armor.up then
+                applyDebuff("target", "sunder_armor", nil, min(5, debuff.sunder_armor.stack + 1))
+            end
         end,
     },
 
