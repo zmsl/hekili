@@ -497,37 +497,79 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "and":{
+                          "or":{
                             "vals":[{
-                                "not":{
-                                  "val":{
-                                    "dotIsActive":{
-                                      "spellId":{
-                                        "spellId":11713,
-                                        "rank":6
+                                "and":{
+                                  "vals":[{
+                                      "not":{
+                                        "val":{
+                                          "dotIsActive":{
+                                            "spellId":{
+                                              "spellId":11672,
+                                              "rank":6
+                                            }
+                                          }
+                                        }
                                       }
-                                    }
-                                  }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpGt",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"6"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "remainingTime":{
+                                          }
+                                        }
+                                      }
+                                    }]
                                 }
                               },{
-                                "cmp":{
-                                  "op":"OpGt",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"12"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "remainingTime":{
-                                    }
-                                  }
+                                "and":{
+                                  "vals":[{
+                                      "cmp":{
+                                        "op":"OpLt",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"1.5"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "dotRemainingTime":{
+                                            "spellId":{
+                                              "spellId":11672,
+                                              "rank":6
+                                            },
+                                            "targetUnit":{
+                                              "type":"Target"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },{
+                                      "cmp":{
+                                        "op":"OpGt",
+                                        "rhs":{
+                                          "const":{
+                                            "val":"8"
+                                          }
+                                        },
+                                        "lhs":{
+                                          "remainingTime":{
+                                          }
+                                        }
+                                      }
+                                    }]
                                 }
                               }]
                           }
                         },
                         "castSpell":{
                           "spellId":{
-                            "spellId":18288
+                            "spellId":11672,
+                            "rank":6
                           }
                         }
                       }
@@ -551,7 +593,7 @@
                                   "op":"OpGt",
                                   "rhs":{
                                     "const":{
-                                      "val":"12"
+                                      "val":"6"
                                     }
                                   },
                                   "lhs":{
@@ -574,115 +616,84 @@
                         "condition":{
                           "and":{
                             "vals":[{
-                                "not":{
-                                  "val":{
-                                    "dotIsActive":{
-                                      "spellId":{
-                                        "spellId":11672,
-                                        "rank":6
+                                "or":{
+                                  "vals":[{
+                                      "and":{
+                                        "vals":[{
+                                            "not":{
+                                              "val":{
+                                                "dotIsActive":{
+                                                  "spellId":{
+                                                    "spellId":18881
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },{
+                                            "cmp":{
+                                              "op":"OpGt",
+                                              "rhs":{
+                                                "const":{
+                                                  "val":"10"
+                                                }
+                                              },
+                                              "lhs":{
+                                                "remainingTime":{
+                                                }
+                                              }
+                                            }
+                                          }]
                                       }
-                                    }
-                                  }
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpGt",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"9"
-                                    }
-                                  },
-                                  "lhs":{
-                                    "remainingTime":{
-                                    }
-                                  }
+                                    },{
+                                      "and":{
+                                        "vals":[{
+                                            "cmp":{
+                                              "op":"OpLt",
+                                              "rhs":{
+                                                "const":{
+                                                  "val":"3"
+                                                }
+                                              },
+                                              "lhs":{
+                                                "dotRemainingTime":{
+                                                  "spellId":{
+                                                    "spellId":18881
+                                                  },
+                                                  "targetUnit":{
+                                                    "type":"Target"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },{
+                                            "cmp":{
+                                              "op":"OpGt",
+                                              "rhs":{
+                                                "const":{
+                                                  "val":"10"
+                                                }
+                                              },
+                                              "lhs":{
+                                                "remainingTime":{
+                                                }
+                                              }
+                                            }
+                                          }]
+                                      }
+                                    }]
                                 }
                               }]
                           }
                         },
                         "castSpell":{
                           "spellId":{
-                            "spellId":11672,
-                            "rank":6
-                          }
-                        }
-                      }
-                    },{
-                      "action":{
-                        "condition":{
-                          "and":{
-                            "vals":[{
-                                "not":{
-                                  "val":{
-                                    "dotIsActive":{
-                                      "spellId":{
-                                        "spellId":18881,
-                                        "rank":4
-                                      }
-                                    }
-                                  }
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpGt",
-                                  "rhs":{
-                                    "dotBaseDuration":{
-                                      "spellId":{
-                                        "spellId":18881,
-                                        "rank":4
-                                      }
-                                    }
-                                  },
-                                  "lhs":{
-                                    "remainingTime":{
-                                    }
-                                  }
-                                }
-                              },{
-                                "auraIsInactive":{
-                                  "includeReactionTime":true,
-                                  "sourceUnit":{
-                                    "type":"Target"
-                                  },
-                                  "auraId":{
-                                    "spellId":17794
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "auraIsActive":{
-                                      "includeReactionTime":true,
-                                      "auraId":{
-                                        "spellId":20572
-                                      }
-                                    }
-                                  }
-                                }
-                              },{
-                                "not":{
-                                  "val":{
-                                    "spellIsChanneling":{
-                                      "spellId":{
-                                        "spellId":1316697,
-                                        "rank":1
-                                      }
-                                    }
-                                  }
-                                }
-                              }]
-                          }
-                        },
-                        "castSpell":{
-                          "spellId":{
-                            "spellId":18881,
-                            "rank":4
+                            "spellId":18881
                           }
                         }
                       }
                     }]
                 },{
-                  "name":"Cooldowns",
+                  "name":"Cooldowns (Non-aff)",
                   "actions":[{
                       "action":{
                         "condition":{
@@ -877,7 +888,7 @@
                         },
                         "castSpell":{
                           "spellId":{
-                            "itemId":250937
+                            "otherId":"OtherActionOffensivePotion"
                           }
                         }
                       }
@@ -1160,8 +1171,177 @@
                         }
                       }
                     }]
+                },{
+                  "name":"Cooldowns (Aff)",
+                  "actions":[{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "not":{
+                                  "val":{
+                                    "dotIsActive":{
+                                      "spellId":{
+                                        "spellId":11713,
+                                        "rank":6
+                                      }
+                                    }
+                                  }
+                                }
+                              },{
+                                "cmp":{
+                                  "op":"OpGt",
+                                  "rhs":{
+                                    "const":{
+                                      "val":"12"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "remainingTime":{
+                                    }
+                                  }
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":18288
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11713
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11672,
+                                    "rank":6
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":18881
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "spellId":20572
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11713
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11672,
+                                    "rank":6
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":18881
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "itemId":272438
+                          }
+                        }
+                      }
+                    },{
+                      "action":{
+                        "condition":{
+                          "and":{
+                            "vals":[{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11713
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":11672,
+                                    "rank":6
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              },{
+                                "dotIsActive":{
+                                  "spellId":{
+                                    "spellId":18881
+                                  },
+                                  "targetUnit":{
+                                    "type":"Target"
+                                  }
+                                }
+                              }]
+                          }
+                        },
+                        "castSpell":{
+                          "spellId":{
+                            "otherId":"OtherActionOffensivePotion"
+                          }
+                        }
+                      }
+                    }]
                 }],
               "priorityList":[{
+                  "action":{
+                    "groupReference":{
+                      "groupName":"Cooldowns (Aff)"
+                    }
+                  }
+                },{
                   "action":{
                     "autocastOtherCooldowns":{
                     }
@@ -1210,7 +1390,7 @@
                         "spellId":603
                       },
                       "target":{
-                        "type":"Target"
+                        "type":"NextTarget"
                       }
                     }
                   }
@@ -1259,97 +1439,6 @@
                     "condition":{
                       "or":{
                         "vals":[{
-                            "auraIsActive":{
-                              "includeReactionTime":true,
-                              "auraId":{
-                                "spellId":17941
-                              }
-                            }
-                          },{
-                            "and":{
-                              "vals":[{
-                                  "variableRef":{
-                                    "name":"Improved Shadow Bolt Known"
-                                  }
-                                },{
-                                  "auraIsKnown":{
-                                    "auraId":{
-                                      "spellId":1323392
-                                    }
-                                  }
-                                },{
-                                  "auraIsActive":{
-                                    "includeReactionTime":true,
-                                    "auraId":{
-                                      "spellId":1323392
-                                    }
-                                  }
-                                },{
-                                  "or":{
-                                    "vals":[{
-                                        "auraIsInactive":{
-                                          "includeReactionTime":true,
-                                          "sourceUnit":{
-                                            "type":"CurrentTarget"
-                                          },
-                                          "auraId":{
-                                            "spellId":17794
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLt",
-                                          "rhs":{
-                                            "math":{
-                                              "op":"OpAdd",
-                                              "rhs":{
-                                                "spellTravelTime":{
-                                                  "spellId":{
-                                                    "spellId":11661,
-                                                    "rank":9
-                                                  }
-                                                }
-                                              },
-                                              "lhs":{
-                                                "spellCastTime":{
-                                                  "spellId":{
-                                                    "spellId":11661,
-                                                    "rank":9
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "lhs":{
-                                            "auraRemainingTime":{
-                                              "sourceUnit":{
-                                                "type":"CurrentTarget"
-                                              },
-                                              "auraId":{
-                                                "spellId":17794
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }]
-                                  }
-                                }]
-                            }
-                          }]
-                      }
-                    },
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":11661,
-                        "rank":9
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "condition":{
-                      "or":{
-                        "vals":[{
                             "and":{
                               "vals":[{
                                   "auraIsActive":{
@@ -1358,75 +1447,11 @@
                                       "spellId":17941
                                     }
                                   }
-                                }]
-                            }
-                          },{
-                            "and":{
-                              "vals":[{
-                                  "variableRef":{
-                                    "name":"Improved Shadow Bolt Known"
-                                  }
                                 },{
                                   "auraIsKnown":{
                                     "auraId":{
-                                      "spellId":1323392
+                                      "spellId":17941
                                     }
-                                  }
-                                },{
-                                  "auraIsActive":{
-                                    "includeReactionTime":true,
-                                    "auraId":{
-                                      "spellId":1323392
-                                    }
-                                  }
-                                },{
-                                  "or":{
-                                    "vals":[{
-                                        "auraIsInactive":{
-                                          "includeReactionTime":true,
-                                          "sourceUnit":{
-                                            "type":"CurrentTarget"
-                                          },
-                                          "auraId":{
-                                            "spellId":17794
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLt",
-                                          "rhs":{
-                                            "math":{
-                                              "op":"OpAdd",
-                                              "rhs":{
-                                                "spellTravelTime":{
-                                                  "spellId":{
-                                                    "spellId":11661,
-                                                    "rank":9
-                                                  }
-                                                }
-                                              },
-                                              "lhs":{
-                                                "spellCastTime":{
-                                                  "spellId":{
-                                                    "spellId":11661,
-                                                    "rank":9
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "lhs":{
-                                            "auraRemainingTime":{
-                                              "sourceUnit":{
-                                                "type":"CurrentTarget"
-                                              },
-                                              "auraId":{
-                                                "spellId":17794
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }]
                                   }
                                 }]
                             }
@@ -1501,9 +1526,10 @@
                       }
                     },
                     "groupReference":{
-                      "groupName":"Cooldowns"
+                      "groupName":"Cooldowns (Non-aff)"
                     }
-                  }
+                  },
+                  "hide":true
                 },{
                   "action":{
                     "condition":{
@@ -1552,7 +1578,7 @@
                               "op":"OpLt",
                               "rhs":{
                                 "const":{
-                                  "val":"30%"
+                                  "val":"6%"
                                 }
                               },
                               "lhs":{
@@ -1565,7 +1591,7 @@
                               "op":"OpGt",
                               "rhs":{
                                 "const":{
-                                  "val":"60s"
+                                  "val":"15s"
                                 }
                               },
                               "lhs":{
@@ -1652,77 +1678,6 @@
                                         "spellId":11713
                                       }
                                     }
-                                  },{
-                                    "auraIsInactive":{
-                                      "includeReactionTime":true,
-                                      "sourceUnit":{
-                                        "type":"Target"
-                                      },
-                                      "auraId":{
-                                        "spellId":603
-                                      }
-                                    }
-                                  }]
-                              }
-                            },{
-                              "and":{
-                                "vals":[{
-                                    "cmp":{
-                                      "op":"OpGe",
-                                      "rhs":{
-                                        "const":{
-                                          "val":"2"
-                                        }
-                                      },
-                                      "lhs":{
-                                        "spellChanneledTicks":{
-                                          "spellId":{
-                                            "spellId":1316697,
-                                            "rank":1
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },{
-                                    "variableRef":{
-                                      "name":"Blood Fury Ready"
-                                    }
-                                  },{
-                                    "or":{
-                                      "vals":[{
-                                          "cmp":{
-                                            "op":"OpEq",
-                                            "rhs":{
-                                              "const":{
-                                                "val":"1"
-                                              }
-                                            },
-                                            "lhs":{
-                                              "numberTargets":{
-                                              }
-                                            }
-                                          }
-                                        },{
-                                          "cmp":{
-                                            "op":"OpLe",
-                                            "rhs":{
-                                              "const":{
-                                                "val":"15"
-                                              }
-                                            },
-                                            "lhs":{
-                                              "dotRemainingTime":{
-                                                "spellId":{
-                                                  "spellId":603
-                                                },
-                                                "targetUnit":{
-                                                  "type":"Target"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }]
-                                    }
                                   }]
                               }
                             }]
@@ -1744,7 +1699,8 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "itemId":13937
+                        "spellId":11661,
+                        "rank":9
                       }
                     }
                   },
@@ -1783,8 +1739,7 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":11661,
-                        "rank":9
+                        "itemId":13937
                       }
                     }
                   },
@@ -2325,7 +2280,7 @@
                                   "rhs":{
                                     "spellFullCooldown":{
                                       "spellId":{
-                                        "itemId":250937
+                                        "otherId":"OtherActionOffensivePotion"
                                       }
                                     }
                                   },
@@ -2340,7 +2295,7 @@
                                   "rhs":{
                                     "spellFullCooldown":{
                                       "spellId":{
-                                        "itemId":250937
+                                        "otherId":"OtherActionOffensivePotion"
                                       }
                                     }
                                   },
@@ -2372,7 +2327,7 @@
                                       "rhs":{
                                         "spellFullCooldown":{
                                           "spellId":{
-                                            "itemId":250937
+                                            "otherId":"OtherActionOffensivePotion"
                                           }
                                         }
                                       },
@@ -2397,7 +2352,7 @@
                                       "rhs":{
                                         "spellFullCooldown":{
                                           "spellId":{
-                                            "itemId":250937
+                                            "otherId":"OtherActionOffensivePotion"
                                           }
                                         }
                                       },
@@ -2436,7 +2391,7 @@
                                       "rhs":{
                                         "spellFullCooldown":{
                                           "spellId":{
-                                            "itemId":250937
+                                            "otherId":"OtherActionOffensivePotion"
                                           }
                                         }
                                       },
@@ -2461,7 +2416,7 @@
                                       "rhs":{
                                         "spellFullCooldown":{
                                           "spellId":{
-                                            "itemId":250937
+                                            "otherId":"OtherActionOffensivePotion"
                                           }
                                         }
                                       },
@@ -2918,8 +2873,7 @@
                 },{
                   "id":18681
                 },{
-                  "id":272411,
-                  "enchant":2621
+                  "id":272411
                 },{
                   "id":14153,
                   "enchant":8492

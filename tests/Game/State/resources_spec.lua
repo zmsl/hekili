@@ -612,6 +612,44 @@ describe("resources", function()
             within(10, VS.Regen(ENERGY, T0 + 3).est)
         end)
 
+        -- (WLK-T, L2234) the plain slot's branch: a pair whose first yes comes late after its crossing reads the rate
+        -- high; the floor's rate stays at or under the truth (10)
+        it("keeps the floor rate at or under the truth over flip pairs whose first yes is late", function()
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Fold(t, false)
+                I.ResourceShift(1, -85, t, Obs.CastSuccess) -- 100 (the pool at its cap) to 15
+                obs(Obs.Usable, t + 0.95, KICK, 0, 1) -- 25 at t + 1
+                I.Fold(t + 0.95, false)
+                obs(Obs.Usable, t + 1.09, KICK, 1, 0) -- the pair's first end, late
+                I.Fold(t + 1.09, false)
+                obs(Obs.Usable, t + 2.45, SS, 0, 1) -- 40 at t + 2.5
+                I.Fold(t + 2.45, false)
+                obs(Obs.Usable, t + 2.5, SS, 1, 0) -- its second, on time
+                I.Fold(t + 2.5, false)
+            end
+            assert.is_true(I.res.regE[1] > 10, I.res.regE[1])
+            assert.is_true(I.res.regL[1] <= 10, I.res.regL[1])
+        end)
+
+        -- (WLK-U, L2234 review finding 1) a pair whose ends both come on time reads the rate it measures: its floor
+        -- rate is E - spread (9.8), not lowered by a lateness its ends never had
+        it("keeps the floor rate of on-time flip pairs at the estimate less its spread", function()
+            for k = 1, 8 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, -85, t, Obs.CastSuccess) -- 100 to 15
+                for _, x in ipairs({ { KICK, t + 1 }, { SS, t + 2.5 } }) do -- 25 at t + 1, 40 at t + 2.5
+                    obs(Obs.Usable, x[2] - 0.05, x[1], 0, 1)
+                    I.Fold(x[2] - 0.05, false)
+                    obs(Obs.Usable, x[2], x[1], 1, 0) -- on time
+                    I.Fold(x[2], false)
+                end
+            end
+            within(10, I.res.regE[1])
+            within(10 - 10 * I.REGEN_SPREAD_MIN, I.res.regL[1], 1e-9)
+        end)
+
         it("still pins a lone regen crossing at its cost (the short and the yes a frame apart) #pin", function()
             I.Fold(T0, false)
             I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20
@@ -3418,6 +3456,108 @@ describe("resources", function()
                 assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
             end
         )
+
+        -- (WLK-T, L2234: a 20-fight loop's floor over the truth) a usable flip pins at the cost, but its yes may come up to
+        -- the answers' lag (usable.shows) plus a regen step (band.stamp) after the value's own crossing: a pair whose
+        -- first yes is that late reads the rate high, and its floor side reads with that lateness (as a band pair's)
+        local CHEAP, DEAR = 1, 2
+        local function costed(fsr, cheap, dear)
+            boot({
+                abilities = { { key = "cheap", spend = cheap }, { key = "dear", spend = dear } },
+                abilityIds = { { 1001 }, { 1002 } },
+                abilitySlot = { 1, 1 },
+                resources = { { key = "mana", type = MANA, token = "MANA", max = 1000, rest = true, fsr = fsr } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+        end
+        local function flip(a, cross, late) -- the short answer a frame before the crossing, the yes `late` after it
+            obs(Obs.Usable, cross - 0.05, a, 0, 1)
+            I.Fold(cross - 0.05, false)
+            obs(Obs.Usable, cross + late, a, 1, 0)
+            I.Fold(cross + late, false)
+        end
+
+        it(
+            "keeps the mp5 part's floor rate at or under the truth over in-window flip pairs whose first yes is late",
+            function()
+                costed({ spirit = 10, mp5 = 12 }, 200, 215)
+                read(10, 500)
+                local v = 500 + 22 * 10 -- the truth at 20, no window
+                for k = 1, 6 do
+                    local t = 20 * k
+                    I.Settle(t)
+                    I.ResourceShift(1, 194 - v, t, Obs.CastSuccess) -- 194, the window to t + 5: 12 a second
+                    flip(CHEAP, t + 0.5, 0.09) -- the pair's first end, late
+                    flip(DEAR, t + 1.75, 0) -- its second, on time
+                    v = 194 + 12 * 5 + 22 * 15
+                end
+                assert.is_true(I.res.regE[1] > 12, I.res.regE[1])
+                assert.is_true(I.res.regL[1] <= 12 + 1e-9, I.res.regL[1]) -- at the truth at most (a float's noise)
+            end
+        )
+
+        it("keeps the mp5 part's floor rate of on-time in-window flip pairs at the estimate less its spread", function()
+            costed({ spirit = 10, mp5 = 12 }, 200, 215)
+            read(10, 500)
+            local v = 500 + 22 * 10
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, 194 - v, t, Obs.CastSuccess) -- 194, the window to t + 5: 12 a second
+                flip(CHEAP, t + 0.5, 0) -- both ends on time
+                flip(DEAR, t + 1.75, 0)
+                v = 194 + 12 * 5 + 22 * 15
+            end
+            within(12, I.res.regE[1], 1e-9)
+            within(12 - 12 * I.REGEN_SPREAD_MIN, I.res.regL[1], 1e-9)
+        end)
+
+        -- (WLK-U, L2234 review finding 3) the first end's lateness accrued outside the window (the full rate) while the
+        -- pair's interval holds window time: its overshoot is the full rate over that lateness, more than the
+        -- interval's average rate covers; the spirit part's floor rate stays at or under the truth (10)
+        for _, late in ipairs({ 0.1, 0.15, 0.2 }) do
+            it(
+                "keeps the spirit part's floor rate at or under the truth over a mixed window, yes "
+                    .. late
+                    .. " s late",
+                function()
+                    costed({ spirit = 10, mp5 = 2 }, 200, 300)
+                    for k = 1, 8 do
+                        local t = 30 * k
+                        I.Settle(t)
+                        read(t, 100) -- out of the window: 12 a second
+                        local cross = t + 100 / 12
+                        local yes = cross + late
+                        obs(Obs.Usable, yes - 0.14, CHEAP, 0, 1) -- a stale short (after the crossing at 0.15 and 0.2)
+                        I.Fold(yes - 0.14, false)
+                        obs(Obs.Usable, yes, CHEAP, 1, 0) -- the first end, late
+                        I.Fold(yes, false)
+                        local s = yes + 0.5 -- a spend 0.5 s later: the window to s + 5, the pool 12 under the cost at its end
+                        I.Settle(s)
+                        I.ResourceShift(1, -(200 + 12 * late + 6 - 178), s, Obs.CastSuccess)
+                        flip(CHEAP, s + 6, 0) -- the second end, on time, 1 s after the window
+                    end
+                    assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
+                end
+            )
+        end
+
+        it("keeps the spirit part's floor rate at or under the truth over flip pairs outside the window", function()
+            costed({ spirit = 10, mp5 = 12 }, 200, 230)
+            for k = 1, 6 do
+                local t = 20 * k
+                read(t, 194) -- an exact read: its pin is no flip
+                flip(CHEAP, t + 6 / 22, 0.09) -- 22 a second: the first end, late
+                flip(DEAR, t + 36 / 22, 0)
+            end
+            assert.are.equal(12, I.res.regE[1])
+            assert.is_true(I.res.spE[1] > 10, I.res.spE[1])
+            assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
+        end)
 
         -- (band-edge review finding 4) a read is a fact: it clears each part's read-high (Q) with its EMA
         it("clears each part's read-high at an out-of-combat regen read", function()
