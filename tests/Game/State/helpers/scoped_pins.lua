@@ -191,6 +191,7 @@ return {
         "R.pinB[1]=0",
         "R.pinDelta[1]=0",
         "R.pinErr[1]=0",
+        "R.pinLate[1]=0",
         "R.pinN[1]=0",
         "R.pinOwn[1]=false",
         "R.pinSkip[1]=false",

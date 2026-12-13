@@ -205,6 +205,7 @@ M.scopes = {
         "R.pinB=0",
         "R.pinDelta=0",
         "R.pinErr=0",
+        "R.pinLate=0",
         "R.pinN=0",
         "R.pinOwn=false",
         "R.pinSkip=false",
