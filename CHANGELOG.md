@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### New
+- Shadow has a new Use Vampiric Embrace option, off by default. When on, the Shadow (wowsims.com) priority recommends Vampiric Embrace after Shadow Word: Death while it is not on the target.
+- Shadow has a new Inner Focus on Starshards option, off by default and only useful if you know Starshards. When on, the Shadow (wowsims.com) priority recommends Inner Focus when Starshards is ready and your damage over time effects are up, and then Starshards, instead of pairing Inner Focus with Mind Flay.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed

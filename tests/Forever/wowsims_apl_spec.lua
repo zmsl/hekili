@@ -2274,6 +2274,39 @@ describe("the wowsims APL translator", function()
         assert.is_truthy(DOWN and DOWN:find("!buff.dot.up", 1, true), dot) -- its own sequence's: dot down
     end)
 
+    -- MP-110 scope C: the recipe's `seqSwap` ({ [first member's key] = { member, to, when, first } }) swaps one member of a
+    -- strictSequence for another ability while `when` holds (a setting), the first member then cast only when `first`
+    -- (default: the swapped-in ability is ready); with `when` false every line is the default's, plus the false terms
+    it("swaps a strictSequence's member for another ability under the recipe's seqSwap (rule 14)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known))"
+        assert.are.equal("actions=roar,use_off_gcd=1\nactions+=/strike,focus=1,if=" .. AT, (apl.translate(rot, ctx())))
+        local W = "settings.swap&action.dot.known"
+        local text = apl.translate(
+            rot,
+            ctx({ focus = { strike = 1 }, seqSwap = { roar = { member = 2, to = "dot", when = W } } })
+        )
+        assert.are.equal(
+            table.concat({
+                "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready",
+                "actions+=/dot,if=(" .. W .. ")&" .. AT,
+                "actions+=/strike,focus=1,if=!(" .. W .. ")&" .. AT,
+            }, "\n"),
+            text
+        )
+        local first = apl.translate(
+            rot,
+            ctx({ seqSwap = { roar = { member = 2, to = "dot", when = W, first = "cooldown.dot.ready&!buff.dot.up" } } })
+        )
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up",
+            first:match("^[^\n]*")
+        )
+    end)
+
     it(
         "reads an aura keyed by an ability's spell ID through the recipe's aura-only map, casts through `map`",
         function()

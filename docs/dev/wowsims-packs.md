@@ -45,7 +45,7 @@ with `WOWSIMS_NEW_CLI`.
 
 `M.NEXT_PIN` is 09ff1b358c (upstream master on 2026-12-12 15:53 +01:00, frozen for all of 1.1.0, owner L2234):
 checkout `~/src/wowsims-pin-09ff1b358c` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/09ff1b358ce5/`.
-The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
+The four Mage specs and Priest Shadow moved to it at MP (1.1.0; packs' text unchanged but for the data line). The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
 spec stays at a4bb3482df until its 1.1.0 class lane flips it. Request settings at 09ff1b358c (owner L2234 Q2): every
 recipe keeps the reaction and channel clip values its a4bb request sends; the siml builds that now carry upstream's
 150-350 ms reaction and 100-250 ms clip ranges (Balance, Shadow, Elemental and the three Paladin builds) keep them with
@@ -214,6 +214,10 @@ Translation:
   `cancelAura` line is addressed as `cancel_buff`, and `condition = { cancel_buff = false }` omits that line (listed in
   the `# Omitted:` header as "the recipe's condition is false"; R69a, Feral's Ravage opener). The key `cancel_buff` is shared by every `cancelAura` line, so `condition = { cancel_buff = false }` omits all of them
   in a recipe that has several.
+- `seqSwap` (`{ [first member's key] = { member = n, to = key, when = expression, first = expression } }`, MP-110): swaps
+  member `n` of the strictSequence that opens with that key for ability `to` while `when` holds (a player setting; apl.lua
+  rule 14). The swapped-in line goes before the member's own, which gains `!(when)&`; the first member gains
+  `!(when)|first` (default `cooldown.<to>.ready`). Shadow's Inner Focus option uses it.
 - `talentHeld` (`{ [talent spell ID] = reason }`): reads wowsims's `talentIsKnown` of that talent as held (constant
   true: the term drops out of its `and`/`or`) on every line, each line with a `# Deviation:` header of the reason. Only
   on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below). An entry
@@ -483,6 +487,16 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   `starshards,if=settings.prefer_starshards&(!action.mind_blast.known|cooldown.mind_blast.remains>=4)`, with the class setting `prefer_starshards` (off by
   default, no `sim` default, so the default pack and every number are as before). Only matters when Starshards is known (the
   Night Elf racial). The Human replay and loops never cast it. Not checked in game.
+- Priest Shadow, Vampiric Embrace and Inner Focus on Starshards (owner 2026-12-12, L2234 MP): upstream's 09ff1b358c rotation
+  carries both as comments (`# cast vampiric_embrace` after Shadow Word: Death, `# strict_sequence(cast inner_focus, cast
+  starshards)` beside the live (Inner Focus, Mind Flay), defaults.siml:106 and :110). Two class settings, both off by
+  default so the default pack, its replay and its floors are wowsims's as before (identical: the 09ff flip reading
+  against the same recipe with the lines): `use_vampiric_embrace` (an `extra` line before the Inner Focus line,
+  `vampiric_embrace,if=settings.use_vampiric_embrace&!debuff.vampiric_embrace.up`) and `inner_focus_starshards` (`seqSwap`:
+  Inner Focus only when Starshards is ready, both DoTs are up and neither Mind Blast nor Shadow Word: Death is ready by
+  the GCD's end, as it is off the GCD and would otherwise be cast, and spent on Shadow Word: Pain, ahead of the lines
+  above Starshards; Starshards after it; Mind Flay needs no Inner Focus), only with Starshards (the Night Elf racial) and
+  Inner Focus known. Registered by hand in Priest.lua (not wowsims variables), Rotation section. Not checked in game.
 - Warlock, the Life Tap fallback (owner 2026-11-12, on a player's report "after putting my dots, Hekili wants me to
   spam Life Tap, even with full mana": "Life tap is not a good filler"). Every wowsims Warlock list ends in its filler
   (Affliction Wrack, Destruction Incinerate, Demonology Searing Pain, SM Ruin and Shadow Brand Shadow Bolt) then an

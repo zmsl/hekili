@@ -1097,12 +1097,34 @@ spec:RegisterTalents({
 -- Shadow's Starshards (the Night Elf racial): wowsims casts it when its expected damage per cast beats Mind Flay's, which
 -- this addon cannot compute (the translator has no spellExpectedDpet), so the player says it (owner 2026-11-07); the pack's
 -- `extra` line reads it. Off by default: the pack is wowsims's without that line.
+local SETTINGS_SECTIONS = {
+    rotation = { name = L["Rotation"], desc = L["Which abilities the priority recommends."] },
+}
 spec:RegisterSetting("prefer_starshards", false, {
     type = "toggle",
     name = L["Prefer {spell:10797}"],
     spell = "starshards",
     desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial). When enabled, the priority shows {spell:10797} before {spell:15407} whenever {spell:8092} is 4 seconds or more from ready. Off: the priority never shows {spell:10797}."],
     width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "shadow")
+-- (owner 2026-12-12, MP) wowsims's rotation has both lines commented out (`# cast vampiric_embrace`, `# strict_sequence(cast
+-- inner_focus, cast starshards)`), so the pack's `extra` and `seqSwap` lines read these; off by default
+spec:RegisterSetting("use_vampiric_embrace", false, {
+    type = "toggle",
+    name = L["Use {spell:15286}"],
+    spell = "vampiric_embrace",
+    desc = L["Recommends {spell:15286} in the rotation."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+}, "shadow")
+spec:RegisterSetting("inner_focus_starshards", false, {
+    type = "toggle",
+    name = L["{spell:14751} on {spell:10797}"],
+    spell = "inner_focus",
+    desc = L["Shadow only, and only when you know {spell:10797} (the Night Elf racial) and {spell:14751}. When enabled, the priority recommends {spell:14751} when {spell:10797} is ready and then {spell:10797}, instead of {spell:14751} with {spell:15407}. Off: {spell:14751} goes with {spell:15407}."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
 }, "shadow")
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Power Word: Shield (50%) lines (the recipes'
@@ -1126,8 +1148,8 @@ spec:RegisterSetting("stoneform_health", 50, stoneform)
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/priest_*.lua).
 spec:RegisterPack(
     "Shadow (wowsims.com)",
-    20261209000,
-    [[Hekili:9IzBVrQnqC8pl5nP72lL9P00nrHk1Q2QMQENo1nVgwdywCxaJSnz1kDIp7DSHfmgilBYD9oPOfBp)NHXJh)t4SW5zNnbib25tlNV8UflNF)85ZD2ioMHD2KH83J2b)ifLa)DtekGEOy7Kd0dCsc3YNMmvUQJXuuGujVCsS4PuhVEfLNH9D285)5PFFZZpWvI5SjIeeGlTaZ9hWjpuSveHl2wn2Sqkd)cMvSnahIYJffB)Lp)3fBHHl2wlqozM0J8zzmcMlMfKXNvTEUfit80BazzOuEmeRbWVPs3q4fBrbb00Vd(XE8rUvX2Fdjqp0J7N8XNEgejsiY4pmB2oIik3tgXZmw6uqtikr365T621ldcdV3cYCmAijgYSiFbHMYTYyyWypKWocJcsqCbMXD9JqSD4BY5yxAyO7o)a7ff)vhB(G9SYK6UCel4gsO9vE5HHwAdALNDDPDTgDFk9qA)kMqsdC9IHiPEE7m6bmZ9aLf4YJi4yLVGaowevk11vpK5lE0MJfcs6oqwtZClxwTWG7GAGmmd2oCZyOJy24u20QEeMlOPyyZizCkwV8EKQCe1kAVNmoP1mFaXHL5MrLJ8w1VrHECHut4CaoLtEb7se4e(BXp9itF5DO(o1hlLuiRIfw(qTeiqRfPQfpT7Ox1khdkABvIGy7D5iFgjKuk8KeukYkM(O9sOpZ1QNGy1voYQ7MQBmoopfZDJj7IeDFPNuD2qFvvPGjWISy4eejL)O98RNCvRZrLL1zWSLR)lbyT3cTzRK4NTxmFAJib4xO5m1UwmAxoUsKjtE15VUYjDMv3jF5mA4tPXqi2Z81QSEQ8FTsJ5m8E0RKavZ)Tk1T()Hm36VnjoFuCSB5Jq5fxCJ8Mv7tsX1xQh06hZ2d6oqNFv7YeAkX3LLB2lsFvjO)LYCLhl6TTs3tInj9BcP(5C7LQZLdTXyC(0iD0NeDszTLONlDmITamQDFgsAk03x5kJYYs33(TeAfbQXc4YGQ5ckg0oJ52mBtzwtevvGvV7Rnt9((Tt782egJoQoHCQQslGRkOa3)I1c9jGAWRgA5thYhPaZalpt4cElmMsztw9dR(EGHaui2TkgNP)EjTt1w(dZTMVyQ9Qw5QeO1UAVRJjgyd1vX2YnGEUxPNLk7LCuUexGVZ1ddbHPnoBa(joyMbnP84dxcDwlg8WNuaT4uKxmoW5xD2OjMCYksRYXvHOJa0DKgzgQoY)VPIPSpVFYWoOpquZa3ZiiGa(Sx1oe5uFX(jxAYeDzECaIkPdxnGdRrMUmpzsAjDXTJC)qdL6YCAxgmPB)XlWTnewxUN7qNjD(DJ059GDDzrWWCBYW4NgA3TKJt3vT55KgVEiJRz50TVhopPi3pubDlUpDHod)Nu0fZhz6vh9RLpQ6(9van88aoJHn89J4iHd)Qb5OsYJT5BjEyVP33d445tSJGC89Nxx)1oToulEtyYY7eDl)ynn3kkLWSP9q7mnqNkZgBJyDouLHJTvAh0uL1M9c16zmmdQz7MMjD2O4MK3vkv3Sfxx17bpv)DT9KgQpupWgor1YgQlxhix1D8JT7LgLyDyTqPWqKjnWU6jI3es85yIvXXq1Y1uLT6kCzWYVkTSY7Mhd0HLHe2BJwUVxcPZmp8uNYLe1Tk76iVkMlPlR)yCxcDBuNVE4RHkQ9Pah6(5Z(1dFnYWwL(QxkuUiIciP)jEpjMuSDYFu9zsvt78Fd]]
+    20261212001,
+    [[Hekili:9Mv4okUnq4NL9puO32aSC729wTPsTQTQBv7PtL93jysCiUKehz7SiKwXZEh7esCCsGal07Kob2Z8nJhpZ457WzQZRoZ9rcSZxVBYDpm9UP3nzYuN5ITPyN5PiV1OvWhsqXW)ope5t3SBXWn0nCsm3YJgpsk12ikYxI0YmsK4LeNLTckpf75m)B)Zl)28xFIRaZzEiX3hNRbM71HrEA3criE3II1ghqz43WSDl8XbOSiXUf)83(RDlGL3TOeGmYyPf5Jtzemxm2pLpUqEUfat0OBbyzOeEe4R(WNPsZq47wG89PjFh8H14TCRDl(vKa9ulMF4F)YRaiHcrk)PXJxreHzlLE8ydrhbycE5KVeemD5S7F0dFVfe5y0aseezrEccnHBLYWGYlrc7qmYpgXfyg31leXwHVnJJDPbbUR88TNU7pBOZNShNhuxLHy(3scSVzzwqGL2IwzPdY1R2QRtOBsAhXysIV7YiWtk33oLUbZC3qz(U8qcoszlWHJeH5qnO4lPEINT5yHGKScG1un3CXkbgmhKdKIzW1HBkdTfZ6hYMA1cWCbnbdxgX9dXsXBbQ8vusu)oPFqRPEhGdI5MsLRCU4xHqlMqIjuhGt4K3WUeboMFo2PfyAlUd53jEyjKczwSWYdYLaaQjKkxC)TJEwRCniPTwkcIT2LJ8yKasoWdJrjiRi6Z2qFMjduFd8vx5kZEyKUY4OSem3nISku08qpSO2qxQIqWqqilgogrs4pBpzWWBQvhLNwNc7Ml)7(yTtH2Ufq8t2tNmQceF8B0mM6wlcTkdxaYWHhC)bfgPXU6g59JGHhLgbUyl7xIYJJK)PwymJHxJoqauT)1k094)drUhVobopuuKB(xH0lU4w5lR27HIRl6sO1pMTgWTJo)Q2LX0eINllZSxKUuXO)LYCLLfT2wPzLyvq)2aQxg3(ovDzxxmg1NgHJ2GOriRoeT8OJHV5Jr17Z8gkoLWGqboEjdL3xOwRktbgS3xm3WWxijjWdkQZGr(E(5sL3FZWsBPjVlhA5bEnZNx(QB5kfzrfRRPv(gJEVm)sthgmvW2bDFpC06IUJ)A1uvH)cTkDfTD2NKRvCpQ9sB1DLjsnfOnaR)c((WGQtZfpGpOSNrJ9gate9M1u9nG2d30juhWVRMgIbVDY094Zl(B)5rnkDcIqBVsPLxROKMFNad9YYsfUWjiiIszdN9dZ(EyiyaHi3IZ9y9yLup1CfFAI1KPJSNvl(hdZMOIgnuXyU3Y2W2Yc9wgmQfrLpgUvkIlqqXDjgCctDCMdea4GAg0HK9)5swtLGbF5Rkgz4e0YiSVZV4mxdm5MfufYxx5Ioca3EQKPR6i)78csrTz99k2y2DWRzG5zeeqH7OZk21O)T577nP5q9NMf7GsG0GZ6WGLZ8FAwYKQG0eFUN3hACbonJ2KeH0S3FcMTIIWPB5g0lKg)HEA8w4nCAEq3epKUXp21TBoreDtvNqIu5h7s5sYi663crfjiFPRe6Aex0b6ieyKGoDspdV6CxQzJIUFxaUnhFc9(qU5JpJUKDZfBkDvqUVnFZ530A49JW854b2Eq95JhxF8shw7QfVjBO83eDZ)FBS6vrjeMnT76MPI1KsT(2iwNiLsX(2kTb3kL2M9c16z09W7MTBQ20zUAUj5BLs0nBX1e9wMVx)SwFtd07Qhy1SNkX6QlxJb7vVXB29AV0MKV0pmNn9nLfnlL1csx(PIF)6Ww7mPRDb5RDQe2kZLM2DjJw4tDt1v3HQizTgTx8lVtLsZb50OorDpHzBNOZIs4X4eQ8dZUF1kLLmGUYLfx(iRzBzDYIqU35XwSTaJ0yMDXlVgLmkRf6AaVYNZzxv(RPCkS7cB8Z)CiQs8QFlNUMp9O)8phIzuTw)Qdfktesbkz)bEnjISBXWFV435sTTZ)b]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

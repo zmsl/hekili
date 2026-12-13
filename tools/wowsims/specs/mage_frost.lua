@@ -27,6 +27,10 @@
 -- the Beast 13968 for the Weakness Analyzer 272438, main hand 22383, off hand 19315, Sorcerer's Regalia 3 -> 6
 -- pieces (crown 226935, mantle 226936, sandals 226931 for 22267, 19050, 22231: set 1671's 4-piece Sudden Insight,
 -- 200 mana at random on a cast (450554), unmodelled per owner L1396), enchants); APL and talents unchanged.
+-- Re-pin a4bb3482df -> 09ff1b358c (1.1.0 MP): the APL, talents and gear are the same; the log's pool 6018 -> 6108 and its
+-- regen tick moved. frostbolt -> cone_of_cold 1 (13.05; 43.5 and 86.0 gone) and a new frostbolt -> evocation at 60.55: floor
+-- 0.98 -> 0.96 (0.964, 54 of 56), the cause in tests/Forever/wowsims_mage_spec.lua's re-pin note (the belief 269 mana under
+-- the truth from the unmodelled Sudden Insight and the restore rolls above their credited mids).
 return {
     class = "MAGE",
     pack = "Frost (wowsims.com)",

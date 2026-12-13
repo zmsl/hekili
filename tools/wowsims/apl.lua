@@ -242,6 +242,11 @@
 --    one before it is cast (wowsims holds the rotation for it, so nothing else is recommended between); a later member
 --    re-reads its sequence's remaining terms, which wowsims reads once at the start, so a change between the casts can
 --    stop it; a cast of a member outside the sequence also opens its next; the members must be casts (else rule 2).
+--    The recipe's `seqSwap` ({ [first member's key] = { member = n, to = key, when = expression, first = expression } },
+--    MP-110) swaps member `n` of the strictSequence opening with that key for ability `to` while `when` holds (a player
+--    setting): the swapped-in line `to,if=(when)&<member n's sequence gate>` goes before the member's own line, which
+--    gains `!(when)&`, and the first member gains `!(when)|first` (default `cooldown.<to>.ready`), so it is cast only
+--    when the swapped-in ability is its next. With `when` false every line is the default's plus those false terms.
 --    With the recipe's `sequences = true` (windows design v6 §10.1, ruling 14): one line at the entry's position,
 --    `strict_sequence,name=<first member>_<last member>,start_on_first=1,hold_off_gcd=1[,if=<condition>]:<member>:...`,
 --    each member its own line's text (rules 5-7), the condition's reads all guarded; a repeated name is an error. The
@@ -737,6 +742,7 @@ function M.context(set, r, log, player, encounter, tank)
         prepullSkip = r.prepullSkip or {},
         exclusive = r.exclusive or {},
         requires = r.requires or {},
+        seqSwap = r.seqSwap or {}, -- rule 14: { [first member's key] = { member, to, when, first } }, a member swapped under `when`
         talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
@@ -2566,6 +2572,7 @@ end
 local function sequence(c, members, cond, node)
     local out, at = {}, cond -- at: the condition that the sequence is at the next member (nil: always)
     local before = {} -- the keys of the members already cast
+    local swap -- the recipe's seqSwap of this sequence (its first member's key)
     for i, m in ipairs(members) do
         local mk
         for k in pairs(m) do
@@ -2604,7 +2611,17 @@ local function sequence(c, members, cond, node)
         parts[#parts + 1] = at and paren(at) or nil
         parts[#parts + 1] = rest and paren(rest) or nil
         parts[#parts + 1] = own and paren(own) or nil
-        out[i] = #parts > 0 and ((base or body) .. ",if=" .. table.concat(parts, "&")) or body
+        if i == 1 then
+            swap = c.seqSwap[x]
+        end
+        if swap and i == 1 then -- cast only when the swapped-in ability is ready (or the swap is off)
+            local ready = "!(" .. swap.when .. ")|" .. (swap.first or ("cooldown." .. swap.to .. ".ready"))
+            parts[#parts + 1] = #parts > 0 and ("(" .. ready .. ")") or ready
+        elseif swap and i == swap.member then -- the swapped-in ability's line, then the member's own under `not when`
+            out[#out + 1] = swap.to .. ",if=(" .. swap.when .. ")" .. (at and ("&" .. paren(at)) or "")
+            table.insert(parts, 1, "!(" .. swap.when .. ")")
+        end
+        out[#out + 1] = #parts > 0 and ((base or body) .. ",if=" .. table.concat(parts, "&")) or body
         before[x] = true
         local k = knownTest(c, x)
         local last = "prev.1." .. x

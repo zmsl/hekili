@@ -52,13 +52,13 @@ M.SPEC_PIN = {
 
     hunter_survival_turret = PIN,
 
-    mage_arcane = PIN,
+    mage_arcane = NEXT,
 
-    mage_fire = PIN,
+    mage_fire = NEXT,
 
-    mage_frost = PIN,
+    mage_frost = NEXT,
 
-    mage_frostfire = PIN,
+    mage_frostfire = NEXT,
 
     paladin_holy_shock = PIN,
 
@@ -68,7 +68,7 @@ M.SPEC_PIN = {
 
     paladin_retribution_sof = PIN,
 
-    priest_shadow = PIN,
+    priest_shadow = NEXT,
 
     rogue_assassination = NEXT,
 
