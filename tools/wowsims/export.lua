@@ -90,7 +90,7 @@ M.SPEC_PIN = {
 
     warlock_sm_ruin = NEXT,
 
-    warrior_arms = PIN,
+    warrior_arms = NEXT,
 
     warrior_fury = PIN,
 
