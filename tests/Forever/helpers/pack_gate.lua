@@ -1911,11 +1911,11 @@ M.ARM_FLOORS = {
         -- re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, a4bb / 09ff Guardian .simc):
-        -- heldReady 285 -> 293, loOver 5 -> 6. Every counted poll on both packs is a fight's last (the world's stop,
-        -- 183.0 s): the band read exact (lo = est = hi, a whole point) 0.5-1.5 over the truth: a4bb seeds 2, 5, 8, 9,
-        -- 20, 09ff seeds 2, 6, 8, 10, 13, 14 (the pre-pull Maul's re-path); the class itself untraced
+        -- heldReady 285 -> 293. loOver reads 6 against this 5, NOT raised (the class untraced; RED by 1, ruling
+        -- asked): every counted poll on both packs is a fight's last (the world's stop, 183.0 s), the band read exact
+        -- (lo = est = hi, a whole point) 0.5-1.5 over the truth: a4bb seeds 2, 5, 8, 9, 20, 09ff 2, 6, 8, 10, 13, 14
         ["Guardian"] = {
-            loOver = 6,
+            loOver = 5,
             heldReady = 293,
             cause = { loOver = "untraced", heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
