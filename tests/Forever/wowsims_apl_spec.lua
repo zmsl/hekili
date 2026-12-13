@@ -683,6 +683,37 @@ describe("the wowsims APL translator", function()
         end
     )
 
+    -- rule 31's `fallback` (L2234, owner 2026-12-13): the `from` value's line needs its cast known, and the `to` value's
+    -- line also takes that value's place while the cast is unknown
+    it("falls a chosen value back to another while its cast is unknown (rule 31 fallback)", function()
+        local r = {
+            executePhase = "execute_phase",
+            chosen = {
+                setting = "pick",
+                what = "pick",
+                default = "a",
+                order = { "a", "b" },
+                candidates = { a = "big_hit", b = "dot" },
+                fallback = { from = "a", to = "b" },
+                replace = "big_hit",
+                after = "strike",
+            },
+        }
+        local text = apl.translate({
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))
+        assert.is_truthy(
+            text:find(
+                "actions.precombat=big_hit,if=settings.pick='a'&action.big_hit.known&!buff.big_hit.up\n"
+                    .. "actions.precombat+=/dot,if=(settings.pick='b'|settings.pick='a'&!action.big_hit.known)&!buff.dot.up\n",
+                1,
+                true
+            ),
+            text
+        )
+    end)
+
     it("refuses a choice the request does not pin to one value, or finds only in part (rule 27)", function()
         local function run(choice, hide)
             return pcall(apl.translate, {

@@ -14,7 +14,7 @@ return {
             spells = { water = "water_shield", lightning = "lightning_shield" },
             section = "rotation",
             name = "Shield",
-            desc = "The shield you keep up, before the pull and in combat. None: the priority never recommends a shield.",
+            desc = "The shield you keep up, before the pull and in combat. {spell:408510} falls back to {spell:324} while it is not known. None: the priority never recommends a shield.",
         },
     },
 }

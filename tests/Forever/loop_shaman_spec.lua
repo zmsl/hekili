@@ -242,6 +242,35 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 17531, true }, first)
     end)
 
+    -- sha-110c (L2234): the drink script checks each item's required level (ItemSparse 70707: Major Mana Potion 49, Demonic
+    -- Rune none), so the leveling gates (L10, L40) never drink the potion (49); a level 60 player drinks both.
+    it("Elemental: the world's player drinks an item only at or above its required level", function()
+        local function drinks(level)
+            local pressed, at = {}, nil
+            local W = {
+                t = 10,
+                combat = true,
+                at = function(_, fn)
+                    at = at or fn
+                end,
+                items = function()
+                    return 5
+                end,
+                press = function(_, key)
+                    pressed[#pressed + 1] = key
+                end,
+            }
+            local us = { level = level, power = 1, powerMax = 1000, cdUntil = {}, auras = {} }
+            sw.Elemental.WORLD.script(W, us)
+            at()
+            return pressed
+        end
+        assert.are.same({ "demonic_rune" }, drinks(10)) -- the rune has no required level
+        assert.are.same({ "demonic_rune" }, drinks(48))
+        assert.are.same({ "major_mana_potion", "demonic_rune" }, drinks(49))
+        assert.are.same({ "major_mana_potion", "demonic_rune" }, drinks(60))
+    end)
+
     -- A press is priced by the world's us the loop passes (L1233): its auras even once its stop has run (the fight's
     -- last tick); a resolve with no world reads no aura.
     it("Enhancement: prices Lightning Bolt from the passed world's Maelstrom Weapon, stopped or not", function()

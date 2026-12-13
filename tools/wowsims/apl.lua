@@ -436,8 +436,10 @@
 -- 31. A recipe's `chosen` ({ setting, what, default, order = { value, ... }, candidates = { [value] = action key }, replace =
 --    action, after = action }): a player's pick (a Shield, owner 2026-12-12) of which one cast the pack uses. The
 --    pre-pull line of `replace` becomes one line per candidate, `<key>,if=settings.<setting>='<value>'&!buff.<key>.up`,
---    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line. The header
---    lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
+--    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line.
+--    `fallback = { from, to }` (owner 2026-12-13): the `from` value's line also needs `action.<key>.known`, and the `to`
+--    value's line also fires for `from` while that cast is unknown.
+--    The header lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
 --    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
 --    apl_values_*.go): `talentIsKnown` (wowsims's constant: the build holds that rank or a higher one) of an ID that
@@ -4102,7 +4104,28 @@ function M.translate(rotation, c)
         local lines = {}
         for _, v in ipairs(ch.order) do
             local key = assert(ch.candidates[v], "chosen: no candidate " .. v)
-            lines[#lines + 1] = ("%s,if=settings.%s='%s'&!buff.%s.up"):format(key, ch.setting, v, key)
+            local fb = ch.fallback -- `from`'s line needs its cast known; `to`'s line also takes its place while unknown
+            if fb and v == fb.from then
+                lines[#lines + 1] = ("%s,if=settings.%s='%s'&action.%s.known&!buff.%s.up"):format(
+                    key,
+                    ch.setting,
+                    v,
+                    key,
+                    key
+                )
+            elseif fb and v == fb.to then
+                lines[#lines + 1] = ("%s,if=(settings.%s='%s'|settings.%s='%s'&!action.%s.known)&!buff.%s.up"):format(
+                    key,
+                    ch.setting,
+                    v,
+                    ch.setting,
+                    fb.from,
+                    ch.candidates[fb.from],
+                    key
+                )
+            else
+                lines[#lines + 1] = ("%s,if=settings.%s='%s'&!buff.%s.up"):format(key, ch.setting, v, key)
+            end
         end
         local function find(list, key)
             for i, body in ipairs(list) do

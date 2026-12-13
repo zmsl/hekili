@@ -833,8 +833,13 @@ describe("Forever Shaman", function()
         local f = assert(io.open("src/Hekili_Shaman/APLs/Elemental (wowsims.com).simc", "rb"))
         local text = f:read("*a")
         f:close()
-        for _, v in ipairs({ { "water", "water_shield" }, { "lightning", "lightning_shield" } }) do
-            local line = ("%s,if=settings.shield='%s'&!buff.%s.up"):format(v[2], v[1], v[2])
+        -- Water's line needs the cast known; Lightning's also fires for Water while it is not (owner 2026-12-13)
+        local lines = {
+            "water_shield,if=settings.shield='water'&action.water_shield.known&!buff.water_shield.up",
+            "lightning_shield,if=(settings.shield='lightning'|settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up",
+        }
+        for _, v in ipairs({ { "water", lines[1] }, { "lightning", lines[2] } }) do
+            local line = v[2]
             assert.is_truthy(text:find("actions.precombat+=/" .. line, 1, true), v[1] .. " pre-pull")
             assert.is_truthy(text:find("actions+=/" .. line, 1, true), v[1] .. " in combat")
         end
@@ -1415,12 +1420,14 @@ end)
 describe("Forever Shaman Shield setting through the engine", function()
     local PACK, SPEC = "Elemental (wowsims.com)", 100071
 
-    local function queue(shield, up, mana)
+    local function queue(shield, up, mana, noWater)
         local w = ld.load(nil, FILE, "SHAMAN")
         local known = {}
         for _, a in pairs(w.abilities) do
             for _, id in ipairs(idsOf(a)) do
-                known[#known + 1] = id
+                if not (noWater and id == 408510) then -- Water Shield is a Restoration talent (owner 2026-12-13)
+                    known[#known + 1] = id
+                end
             end
         end
         local H = headless.new({
@@ -1484,6 +1491,22 @@ describe("Forever Shaman Shield setting through the engine", function()
         -- under half mana Mana Tide Totem leads, the shield right after it
         local low = queue("water", nil, 2000)
         assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+    end)
+
+    -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls
+    -- back to Lightning Shield while Water Shield is not known. Lightning and None behave as before.
+    it("falls back to Lightning Shield when the default's Water Shield is not known", function()
+        local base = queue("none", nil, nil, true)
+        local fall = queue("water", nil, nil, true)
+        assert.are.equal("lightning_shield", fall[1], table.concat(fall, " "))
+        assert.are.equal(base[1], fall[2], table.concat(fall, " "))
+        assert.are.same(base, queue("water", "lightning_shield", nil, true))
+        assert.are.equal("lightning_shield", queue("lightning", nil, nil, true)[1])
+        assert.are.same(base, queue("none", nil, nil, true))
+        assert.are.equal("water_shield", queue("water")[1]) -- known: the Water line, not Lightning
+        for _, k in ipairs(queue("water")) do
+            assert.are_not.equal("lightning_shield", k)
+        end
     end)
 end)
 

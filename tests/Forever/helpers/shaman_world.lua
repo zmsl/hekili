@@ -58,8 +58,8 @@ local TOTEM = {
 -- Dark Rune, are never in the bags). A pack's `drinks` give the share of the pool under which its log's player drinks
 -- each (the wowsims APL's mana.pct lines), five of each in the bags.
 local DRINKS = {
-    { "major_mana_potion", 13444, 17531, 1800, 450 },
-    { "demonic_rune", 12662, 16666, 1200, 300 },
+    { "major_mana_potion", 13444, 17531, 1800, 450, 49 },
+    { "demonic_rune", 12662, 16666, 1200, 300, 0 }, -- the last: the item's required level (ItemSparse 70707)
 }
 
 -- Each rank's mana cost (DB2, rank order; where wowsims/forever's spell data differs, its value), the world's truth the class file's costs are measured against; Shamanistic
@@ -519,6 +519,7 @@ local function content(name)
                         local share = P.drinks[d[1]]
                         if
                             share
+                            and (us.level or 60) >= d[6]
                             and us.power < share * us.powerMax
                             and W.t >= (us.cdUntil[d[1]] or 0)
                             and W.items(us, d[2]) > 0

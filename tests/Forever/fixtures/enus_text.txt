@@ -28448,8 +28448,8 @@ options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0007	|cFFF
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 20520] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 16190 - |cFFFFD100|cffffd100mana.pct_lo<50|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 408510 - |cFFFFD100|cffffd100settings.shield='water'&!buff.water_shield.up|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 324 - |cFFFFD100|cffffd100settings.shield='lightning'&!buff.lightning_shield.up|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 408510 - |cFFFFD100|cffffd100settings.shield='water'&action.water_shield.known&!buff.water_shield.up|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 324 - |cFFFFD100|cffffd100(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffrecast_totems|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Use Items]|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 16166 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
@@ -28803,7 +28803,7 @@ options.packs.elemental.core.prefHeader	name	|W|T136048:0::::64:64:4:60:4:60|t E
 options.packs.elemental.core.prefSpacer	name	\032
 options.packs.elemental.core.shatter_curse_health	desc	Recommend Spell 1299026 in the Defensives display when your health falls below this percent. Hekili reads your health in whole percents, and only while the game shows it in combat.
 options.packs.elemental.core.shatter_curse_health	name	Spell 1299026 Threshold
-options.packs.elemental.core.shield	desc	The shield you keep up, before the pull and in combat. None: the priority never recommends a shield.
+options.packs.elemental.core.shield	desc	The shield you keep up, before the pull and in combat. Spell 408510 falls back to Spell 324 while it is not known. None: the priority never recommends a shield.
 options.packs.elemental.core.shield	name	Shield
 options.packs.elemental.core.shield	values.lightning	Spell 324
 options.packs.elemental.core.shield	values.none	None

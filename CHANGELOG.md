@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### New
-- Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat.
+- Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat. Water Shield is a Restoration talent on Forever, so until you know it the default suggests Lightning Shield instead.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
 
 ### Changed
