@@ -2043,7 +2043,10 @@ local function ResolveAction( aType, id )
             end
         end
     else
-        ability = class.abilities[ id ]
+        -- a rank variant's own spell (L2234: ShowAllSpellRanks puts lower ranks on bars) while that key is known (a
+        -- higher rank is), else the spell's original
+        ability = class.rankKeys[ id ]
+        if not ( ability and state:IsKnown( ability.key ) ) then ability = class.abilities[ id ] end
         action = ability and ability.key
     end
 

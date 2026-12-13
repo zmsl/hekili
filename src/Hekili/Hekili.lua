@@ -118,6 +118,7 @@ Hekili.Class = {
     abilityList = {},
     itemList = {},
     itemMap = {},
+    rankKeys = {}, -- a rank variant's own spell ID -> its ability (Spec/Abilities.lua, L2234)
     itemPack = {
         lists = {
             items = {},

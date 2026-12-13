@@ -1603,6 +1603,55 @@ describe("Forever Hunter through the engine", function()
         assert.are.same({ true }, { S:IsUsable("raptor_strike") })
         assert.are.same({}, H.errors)
     end)
+
+    -- L2234 (owner 2026-12-12): a rank key's cue is its caption "R<rank>" (drawn by both styles whatever the captions
+    -- toggle), its options label ends "(R<rank>)", it keeps out of its original's `bind`, and the belief knows its own
+    -- ID (no Cooldown Manager verdict for a cast of it).
+    it("cues, lists and binds a rank key as its own spell", function()
+        local A = H.Hekili.Class.abilities
+        assert.are.same({ "R1", "R4" }, { A.aimed_shot_rank1.caption, A.serpent_sting_rank4.caption })
+        local list = H.Hekili.Class.abilityList
+        assert.is_truthy((list.aimed_shot_rank1 or ""):find(" %(R1%)$"), list.aimed_shot_rank1)
+        assert.is_truthy((list.serpent_sting_rank4 or ""):find(" %(R4%)$"), list.serpent_sting_rank4)
+        assert.are.same({ nil, nil }, { rawget(A.aimed_shot, "bind"), rawget(A.serpent_sting, "bind") })
+        local I = H.ns.VirtualStateInternal
+        assert.are.same({ true, true }, { I.ab.rankId[19434], I.ab.rankId[13551] })
+        assert.is_nil(I.ab.rankId[20904])
+        assert.are.same({}, H.errors)
+    end)
+
+    it(
+        "gives a bar slot holding a rank's own ID that rank key's keybind, the top rank's slot its original's",
+        function()
+            local fake = require("Game.State.helpers.fake_api")
+            local SLOTS, KEYS = { 19434, 20904, 13551 }, { "1", "2", "3" }
+            local fakeNew = fake.new
+            fake.new = function(...)
+                local api, ctl = fakeNew(...)
+                api.GetActionInfo = function(slot)
+                    if SLOTS[slot] then
+                        return "spell", SLOTS[slot]
+                    end
+                end
+                api.GetBindingKey = function(command)
+                    return KEYS[tonumber(command:match("^ACTIONBUTTON(%d+)$") or 0)]
+                end
+                return api, ctl
+            end
+            local ok, h = pcall(headless.new, { character = character(), pack = "Beast Mastery Turret (wowsims.com)" })
+            fake.new = fakeNew
+            assert(ok, h)
+            assert(headless.cycle(h, h.ctl.now + 0.2))
+            h.ns.ReadKeybindings()
+            local conf = h.Hekili.DB.profile.displays.Primary
+            local got = {}
+            for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "serpent_sting_rank4" }) do
+                got[#got + 1] = h.Hekili:GetBindingForAction(k, conf, 1)
+            end
+            assert.are.same(KEYS, got)
+            assert.are.same({}, h.errors)
+        end
+    )
 end)
 
 -- R8 (re-pin plan Task 19 Step 2): the weave's moves reach the strikes (weave #6, to melee) and the shots (weave #7,

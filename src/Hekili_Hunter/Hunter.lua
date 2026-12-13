@@ -811,9 +811,6 @@ spec:RegisterAbilities({
         id = SERPENT_STING[4],
         variantOf = "serpent_sting",
         rank = 4,
-        -- shortcut: kept out of the options list (AbilityListLabel names a toggle-less variant "(Defensives)") until the
-        -- rank cue design (HUN-B: label, keybind, icon) is ruled
-        unlisted = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -896,9 +893,6 @@ spec:RegisterAbilities({
         id = AIMED_SHOT[1],
         variantOf = "aimed_shot",
         rank = 1,
-        -- shortcut: kept out of the options list (AbilityListLabel names a toggle-less variant "(Defensives)") until the
-        -- rank cue design (HUN-B: label, keybind, icon) is ruled
-        unlisted = true,
         cast = rangedCast(2),
         cooldown = 6,
         gcd = "spell",

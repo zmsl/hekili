@@ -4,6 +4,7 @@
 
 ### New
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
+- Hunter: when Hekili recommends a lower rank of a spell (Aimed Shot rank 1, Serpent Sting rank 4), its icon shows "R1" or "R4" and the keybind of the bar slot holding that rank (show all spell ranks in your spellbook to place it there). The options list each such rank on its own.
 
 ### Changed
 - Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.

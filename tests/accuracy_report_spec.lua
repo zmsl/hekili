@@ -81,7 +81,9 @@ describe("tools/accuracy/report.lua", function()
         sh(("rm -f %s && mkdir -p %s/raw"):format(d2, d2))
         raw(d2 .. "/raw", 0.9, 0.8, "0.900")
         local f = assert(io.open(d2 .. "/raw/loop.loop_warrior_fury.txt", "a"))
-        f:write("Fury (wowsims.com) wowsims: fights=1 agreement 0.5 (9 ticks); decisions on-GCD 0.300 (150) top [a 1]\n")
+        f:write(
+            "Fury (wowsims.com) wowsims: fights=1 agreement 0.5 (9 ticks); decisions on-GCD 0.300 (150) top [a 1]\n"
+        )
         f:close()
         sh((".lua/bin/lua tools/accuracy/report.lua %s"):format(d2))
         f = assert(io.open(d2 .. "/report.json"))

@@ -218,6 +218,7 @@ function M.load(classToken, race)
         "abilityList",
         "itemList",
         "itemMap",
+        "rankKeys",
         "packs",
         "retiredPacks",
         "pets",

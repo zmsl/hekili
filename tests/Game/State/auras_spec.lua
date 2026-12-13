@@ -1947,6 +1947,23 @@ describe("auras", function()
                 assert.are.same({ 1, 11.5 }, { I.auraVerdict.n[kT()], I.auraVerdict.at[kT()] })
             end)
 
+            -- L2234 (owner 2026-12-12): a cast of a rank variant's own spell ID (I.AuraOurs's `rank`) is no verdict: the
+            -- item may not follow that rank; the record runs to its modelled end. The next plain cast is judged again.
+            it("a cast of a rank variant's own ID gets no verdict; the next plain cast does", function()
+                prove()
+                I.AuraModel(2, REND, 11, 26, 1, 11, Obs.CastSuccess, true)
+                I.AuraOurs(2, REND, 0, true)
+                for t = 11.5, 14, 0.5 do
+                    poll(t)
+                    assert.are.equal(26, est("target", fs.SPENDER_C, t), t)
+                end
+                assert.are.equal(0, I.auraVerdict.n[kT()])
+                cast(2, REND, 15, 15)
+                poll(15.5)
+                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 15.5))
+                assert.are.equal(1, I.auraVerdict.n[kT()])
+            end)
+
             it("an item never lit (unproven) gives no verdict", function()
                 cast(2, REND, 11, 15)
                 for t = 11.5, 14, 0.5 do
