@@ -1830,14 +1830,9 @@ M.ARM_FLOORS = {
         -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
         -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
         -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
-        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 + 0.01: one flip, seed 4 t 13.8 arcane_shot >
-        -- aimed_shot_rank1 > arcane_shot: a band floor 6.4 under the truth puts mana.pct_lo under the 09ff list's Aimed
-        -- Shot "mana behind" threshold for one tick (the change a band, the return regen only); the oracle 0.02 too
-        ["Marksmanship Turret"] = {
-            loOver = 8,
-            flicker = 0.03,
-            cause = { loOver = "L2124", flicker = "hun-110@0a1ecab22" },
-        },
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 (seed 4 t 13.8 arcane_shot > aimed_shot_rank1 >
+        -- arcane_shot) not floored: its cause is untraced (HUN-F report)
+        ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,
@@ -2013,14 +2008,9 @@ M.ARM_FLOORS = {
         -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
         -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
         -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
-        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 + 0.01: one flip, seed 4 t 13.8 arcane_shot >
-        -- aimed_shot_rank1 > arcane_shot: a band floor 6.4 under the truth puts mana.pct_lo under the 09ff list's Aimed
-        -- Shot "mana behind" threshold for one tick (the change a band, the return regen only); the oracle 0.02 too
-        ["Marksmanship Turret"] = {
-            loOver = 8,
-            flicker = 0.03,
-            cause = { loOver = "L2124", flicker = "hun-110@0a1ecab22" },
-        },
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 (seed 4 t 13.8 arcane_shot > aimed_shot_rank1 >
+        -- arcane_shot) not floored: its cause is untraced (HUN-F report)
+        ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,
