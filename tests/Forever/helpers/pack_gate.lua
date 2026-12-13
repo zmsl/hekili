@@ -690,12 +690,22 @@ M.FLICKER = {
     -- steps mana regen is unmeasured (L1800). FLOOR-1 part 3 (FABLE-FOR-OWNER, floor-open-decision.md item 1): heldReady
     -- 183 -> 51, the reading; the fall landed at stage 23 (the A/B above: base 183, the flip 178, the 4c world 5efff2b80 51;
     -- Mac rows 183 at s1-s22, 51 from s23)
+    -- re-pin a4bb3482df -> 09ff1b358c (DRU-110: upstream's rewritten Balance list; seeds 1-20, LuaJIT, A/B on one tree,
+    -- the tip with the a4bb Balance .simc against the 09ff one, nothing else moved): loOver 597 -> 707 and heldReady
+    -- 51 -> 54. loOver: the same regen-step class (polls over by whole step quanta: a4bb 1.06 x 1 / 2 / 3 / 4 at
+    -- seeds 2 + 3 (152 + 445; one 1.44), 09ff 0.455 x 1 / 2 at seeds 1 + 2 (257 + 450)); the new list's casting moves which
+    -- seeds stand on a stepped window end and the rate change a step carries. heldReady: all 54 (as all 51) are Wrath
+    -- shown with a wait of at most 0.5 s while the oracle's Wrath is ready (the cost crossing a poll late, the class
+    -- above), now on 16 seeds (was 11)
     ["Balance"] = {
-        loOver = 597,
+        loOver = 707,
         flicker = 0,
         retracted = 0,
-        heldReady = 51,
-        cause = { loOver = "rp-dru@5efff2b80 + L2124 + L1800", heldReady = "L1814 + rp-dru@5efff2b80" },
+        heldReady = 54,
+        cause = {
+            loOver = "rp-dru@5efff2b80 + L2124 + L1800 + dru-110@1f0f3ba10",
+            heldReady = "L1814 + rp-dru@5efff2b80 + dru-110@1f0f3ba10",
+        },
     }, -- 0.03 / 0.05 / 0.07, 0
     -- none -> floored (gap CH, 2026-10-31, measured on d7b972d76 at seeds 1-20 / 21-40 / 41-60; oracle flicker 0.30 /
     -- 0.37 / 0.21): the swing-paid rage class (a forecast swing's gain shows Lacerate or Primal Bite ready; retracted
