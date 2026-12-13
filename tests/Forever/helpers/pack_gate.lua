@@ -1826,6 +1826,18 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        -- hun-110 (HUN-F, L2234; seeds 1-20 LuaJIT on hun-110 727bb12dd, bands and shipped the same): loOver 8 = one
+        -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
+        -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
+        -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 + 0.01: one flip, seed 4 t 13.8 arcane_shot >
+        -- aimed_shot_rank1 > arcane_shot: a band floor 6.4 under the truth puts mana.pct_lo under the 09ff list's Aimed
+        -- Shot "mana behind" threshold for one tick (the change a band, the return regen only); the oracle 0.02 too
+        ["Marksmanship Turret"] = {
+            loOver = 8,
+            flicker = 0.03,
+            cause = { loOver = "L2124", flicker = "hun-110@0a1ecab22" },
+        },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,
@@ -1997,6 +2009,18 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        -- hun-110 (HUN-F, L2234; seeds 1-20 LuaJIT on hun-110 727bb12dd, bands and shipped the same): loOver 8 = one
+        -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
+        -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
+        -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 + 0.01: one flip, seed 4 t 13.8 arcane_shot >
+        -- aimed_shot_rank1 > arcane_shot: a band floor 6.4 under the truth puts mana.pct_lo under the 09ff list's Aimed
+        -- Shot "mana behind" threshold for one tick (the change a band, the return regen only); the oracle 0.02 too
+        ["Marksmanship Turret"] = {
+            loOver = 8,
+            flicker = 0.03,
+            cause = { loOver = "L2124", flicker = "hun-110@0a1ecab22" },
+        },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,
