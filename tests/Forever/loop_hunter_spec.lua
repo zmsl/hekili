@@ -136,9 +136,10 @@ describe("the Hunter loop worlds", function()
         end)
     end
 
-    -- The Beast Within (owner L1105): every mana cost -50% for Bestial Wrath's 18 s, its own cast at full price. The
-    -- world's truth: the charge (`price`) and the client's answer; the BM Turret build has no Efficiency (189 whole).
-    it("halves every cost during The Beast Within: the world's charge and the client's answer", function()
+    -- No cost cut under Bestial Wrath (L2234: The Beast Within, DB2 -50%, is not modelled; wowsims omits it, wowsims
+    -- over DB2 on conflicting costs). The world's truth: the charge (the press's whole cost: no `price`) and the
+    -- client's answer; the BM Turret build has no Efficiency (189 whole).
+    it("keeps every cost whole under Bestial Wrath: the world's charge and the client's answer", function()
         local C = hw.BeastMasteryTurret
         local H = headless.new({ character = C.character(), pack = C.PACK })
         local by = {}
@@ -147,17 +148,12 @@ describe("the Hunter loop worlds", function()
         end
         local id = H.Hekili.Class.abilities.arcane_shot.id
         local W, e = { t = 10, truth = {} }, { guid = "Player-1", auras = {} }
-        local shot = C.resolve("arcane_shot", H)
-        assert.are.same({ 189, 189 }, { shot.cost, shot.price(W, e) })
-        assert.is_false((by[id](W, e, 100)))
-        local bw = C.resolve("bestial_wrath", H)
-        assert.are.equal(206, bw.price(W, e)) -- its own cast before its window
+        local shot, bw = C.resolve("arcane_shot", H), C.resolve("bestial_wrath", H)
         bw.effect(W, e)
-        assert.are.same({ 94.5, 206 * 0.5 }, { shot.price(W, e), bw.price(W, e) })
-        assert.is_true((by[id](W, setmetatable({}, { __index = e }), 100)))
-        W.t = 28.01
-        assert.are.equal(189, shot.price(W, e))
-        assert.is_false((by[id](W, e, 100)))
+        local after = C.resolve("arcane_shot", H)
+        assert.are.same({ 189, 206, 189 }, { shot.cost, bw.cost, after.cost })
+        assert.are.same({ false, false, false }, { shot.price ~= nil, bw.price ~= nil, after.price ~= nil })
+        assert.are.same({ false, true }, { (by[id](W, e, 188)), (by[id](W, e, 189)) })
     end)
 
     -- The client answers IsSpellUsable by spell ID, each rank at its own cost (owner L2234: a lower rank is cast on
@@ -193,6 +189,15 @@ describe("the Hunter loop worlds", function()
             aimed_shot_rank1 = { 19434, "75.00", "75.00", 19434 },
             serpent_sting_rank4 = { 13551, "80.00", "80.00", 1978 },
         }, out)
+        -- the rest is its original's: the cast time, the range bracket and the avoid table (a ranged sting is missed
+        -- only, never dodged)
+        local same = {}
+        for k, o in pairs({ aimed_shot_rank1 = "aimed_shot", serpent_sting_rank4 = "serpent_sting" }) do
+            local p, q = C.resolve(k, H), C.resolve(o, H)
+            same[k] = { p.cast, p.range, p.outcomes }
+            assert.are.same({ q.cast, q.range, q.outcomes }, same[k], k)
+        end
+        assert.are.same({ 2, { 8, 35 }, "miss" }, same.aimed_shot_rank1)
         local cd = {}
         local function hit()
             return {}

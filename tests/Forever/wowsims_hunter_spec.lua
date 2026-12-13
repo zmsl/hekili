@@ -194,7 +194,13 @@ local PACKS = {
         -- one aimed_shot -> aimed_shot_rank1 comes, a 48-mana margin under the floor's gap). The other 2: summon_hawk ->
         -- serpent_sting 1 (the Serpent Sting near-tie above) and aimed_shot_rank1 -> hunters_mark 1 (our Mark ends 1.7 s
         -- before wowsims's recast: the aura-end near-tie)
-        0.87,
+        -- 0.87 -> 0.95 (0.953 of 64; HUN-D, L2234 ruling: The Beast Within removed from the kit and the loop world,
+        -- wowsims over DB2 on conflicting costs; traced per miss): the 6 aimed_shot_rank1 -> aimed_shot go. Three left:
+        -- aimed_shot -> aimed_shot_rank1 1 (log 49.53: the belief's floor 1922.9 is 101 under the truth 2023.9 after an
+        -- unseen consumable roll (est 2222.9, hi 2522.9), so `mana.pct_lo` 51.1% reads behind the 52.5% line while the
+        -- truth's 53.8% is ahead; an "at least" read, so rule 29's ceiling would keep the floor too: recorded
+        -- deviation, the honest floor), summon_hawk -> serpent_sting 1 and aimed_shot_rank1 -> hunters_mark 1 (above)
+        0.95,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.

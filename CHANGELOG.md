@@ -9,6 +9,7 @@
 ### Changed
 - Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
 - Hunter: the Beast Mastery Turret, Marksmanship Turret and Survival Turret priorities follow wowsims's latest turret rotation. When the target has no Serpent Sting and the top rank is out of reach, it suggests Serpent Sting rank 4; when your mana is falling behind the fight's remaining length, it suggests Aimed Shot rank 1 instead of the top rank. It also uses Multi-Shot against two or more enemies and Volley against four or more.
+- Hunter: Hekili no longer halves your mana costs during Bestial Wrath (The Beast Within). wowsims charges full price there, so Hekili now does too, which keeps its choice between Aimed Shot ranks in step with wowsims.
 - Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
 - Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.
 
@@ -19,6 +20,7 @@
 - Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 - Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+- Hunter (Rapid Recuperation): when your Serpent Sting misses, Hekili no longer counts the faster mana regeneration that only a landed sting gives, so it no longer suggests a shot a moment before you have the mana.
 - Hunter: when you cast a lower rank of a spell on purpose (Aimed Shot rank 1, a lower Serpent Sting, Mend Pet), Hekili's mana estimate now takes that rank's mana, not the highest rank's.
 
 ### Known issues

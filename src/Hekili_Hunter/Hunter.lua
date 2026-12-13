@@ -360,17 +360,26 @@ local function trapCast(me)
     end
 end
 -- Serpent Sting's dot, and Rapid Recuperation's buff when talented (wowsims grants it on a landed sting; no damage
--- needed). shortcut: no landed signal reaches a sting on live, and an avoid undoes only target auras
--- (Families/Now.lua),
--- so a missed sting keeps the buff in the belief: 15 s of +50% spirit regen while casting the game did not give, ready
--- while short; the player aura read where plain (not under the Map restriction) corrects it, upgrade with a landed
--- signal for a sting. A new function each call: an ability's `now` must not be its handler (Families/Now.lua).
-local function stings()
+-- needed). The belief opens the buff at the cast and the sting's `onAvoid` takes it back on our own dodged, parried or
+-- missed sting when that cast opened it (L1239's verb; a buff up before the cast stays). shortcut: an avoided sting
+-- that refreshed a running buff keeps the refresh (a second target's sting inside the first's 15 s); upgrade with the
+-- buff's prior expiry if a multi-target build needs it. A new function each call: an ability's `now` must not be its
+-- handler (Families/Now.lua).
+local recupOpened = false -- the belief's latest sting cast opened the buff (the sim's handler never writes it)
+local function stings(belief)
     return function()
+        if belief then
+            recupOpened = talent.rapid_recuperation.rank > 0 and not buff.rapid_recuperation.up
+        end
         applyDebuff("target", "serpent_sting")
         if talent.rapid_recuperation.rank > 0 then
             applyBuff("rapid_recuperation")
         end
+    end
+end
+local function stingAvoided()
+    if recupOpened then
+        removeBuff("rapid_recuperation")
     end
 end
 
@@ -408,7 +417,7 @@ local BESTIAL_DISCIPLINE = { 0.25, 0.5 }
 -- Resourcefulness (1242688, DB2 aura 134): +50% of Spirit regen while casting, opened by a melee or ranged ability's
 -- crit at 2/2 (the abilities' `onCrit`, below).
 -- Rapid Recuperation (1242512): 25/50% by rank, opened at a Serpent Sting's cast (wowsims
--- talents_marksmanship.go:183-230; the sting's `shortcut:` above names the missed-sting over-count).
+-- talents_marksmanship.go:183-230; an avoided sting takes it back: the sting's `onAvoid` above).
 -- shortcut: wowsims also grants it at 50/100% when Rapid Killing (a kill proc the belief does not open) is spent, one aura ID for both; that source is unmodelled (the sting's share holds);
 -- upgrade with Rapid Killing's kill reaction and a second share if a build relies on it.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
@@ -463,11 +472,9 @@ spec:RegisterStateExpr("cast_id", function()
     return 0
 end)
 
--- The Beast Within (1223758, Forever; L1058): while the pet is under our Bestial Wrath we rage too, +10% damage (no
--- read: the addon models no damage) and every mana cost -50% (DB2: A_DUMMY 10 and -50 on the caster, no class mask;
--- the pin has no row, wowsims omits it). A passive with no skill line nor tree node: taken as Bestial Wrath's own
--- (unprobed: IsPlayerSpell(1223758) on a Bestial Wrath Hunter, and a shot's cost under it).
-spec:RegisterCostMod({ aura = "bestial_wrath", pct = -0.5 })
+-- The Beast Within (1223758, Forever; L1058) is not modelled: the DB2's -50% mana cost under Bestial Wrath (A_DUMMY 10
+-- and -50 on the caster, no class mask) has no pin row and wowsims omits it, so its logs pay full (L2234: wowsims over
+-- DB2 on conflicting costs; unprobed in game).
 
 spec:RegisterGear("cryptstalker", unpack(CRYPTSTALKER))
 spec:RegisterSetBonus("cryptstalker_2pc", 28755)
@@ -760,7 +767,7 @@ spec:RegisterAbilities({
     },
 
     -- the Beast Mastery talent (2 min, off the GCD; 12% of base mana: the pin's row CostPct 12, wowsims's SpellConfig
-    -- charges it, the DB2 had it free); its 18 s rage is the pet's, The Beast Within's on us (the cost mod above); only
+    -- charges it, the DB2 had it free); its 18 s rage is the pet's (The Beast Within unmodelled, above); only
     -- with the pet out (wowsims talents_beast_mastery.go:136-138)
     bestial_wrath = {
         id = 19574,
@@ -799,7 +806,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(SERPENT_STING),
 
-        now = stings(),
+        now = stings(true),
+        onAvoid = stingAvoided,
         handler = stings(),
     },
 

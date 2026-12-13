@@ -235,13 +235,8 @@ M.MAP = {
     strider_kick = shot("strider_kick", true),
     wing_clip = shot("wing_clip", true), -- a main-hand special that crits (wowsims wing_clip.go): Resourcefulness
     immolation_trap = {}, -- the trap's burn is unmodelled (no read of it)
-    -- the BM talent: its rage is the pet's; The Beast Within's window on us (owner L1105: every cost -50%, costOf's
-    -- callers), opened after its own full-price spend
-    bestial_wrath = {
-        effect = function(W, e, _, X)
-            e.beastWithin = W.t + X.aura.bestial_wrath.duration
-        end,
-    },
+    -- the BM talent: its rage is the pet's; no cost cut on us (L2234: The Beast Within unmodelled, wowsims omits it)
+    bestial_wrath = {},
     -- the Orc racial (Hekili_Shared, the wowsims build's race): its buff on us; the attack power it adds is unmodelled
     blood_fury = {
         effect = function(W, e, _, X)
@@ -481,12 +476,6 @@ local function costOf(key, ids, H, upto)
     return c * (1 - res) * (1 - (EFFICIENT[key] and 0.03 * talentRank(H, 19416) or 0))
 end
 
--- The Beast Within (1223758, owner L1105): every mana cost x 0.5 while `e`'s window is open at `t`, unrounded (the
--- kit's cost mod; wowsims omits it, so its logs pay full).
-local function beastWithin(cost, e, t)
-    return (e.beastWithin or 0) > t and cost * 0.5 or cost
-end
-
 -- The ranged haste on us at `now` in belief `VS`: Rapid Fire's 1.4 times Quick Shots' 1.3.
 local function haste(VS, now, X)
     local rf, qs = VS.Aura("player", X.aura.rapid_fire.id, now), VS.Aura("player", X.aura.quick_shots.id, now)
@@ -662,11 +651,7 @@ local function content(name)
         local p = {
             spell = a.rank and a.id or VS.KnownID(a.id),
             ids = ids,
-            -- the press checked at the oracle's (true) belief of The Beast Within, the charge at the world's (`price`)
-            cost = VS.Aura("player", X.aura.bestial_wrath.id, now) and full * 0.5 or full,
-            price = function(W, e)
-                return beastWithin(full, e, W.t)
-            end,
+            cost = full,
             pt = MANA,
             -- Improved Arcane Shot (19454): -0.3 s a rank, as the kit
             -- Survivalist's Discipline (1310496): -20% a rank on the trap (the world's truth, restated from the pin's curve)
@@ -678,11 +663,11 @@ local function content(name)
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             onNextSwing = a.onNextSwing,
-            range = RANGE[key] and RANGE[key][2] > 0 and RANGE[key] or nil,
+            range = RANGE[base] and RANGE[base][2] > 0 and RANGE[base] or nil, -- a rank key: its original's (as below)
             -- the ranged haste from the oracle's (true) belief, as shaman_world's Maelstrom Weapon
-            cast = CAST[key] and CAST[key] / haste(VS, now, X) or 0,
+            cast = CAST[base] and CAST[base] / haste(VS, now, X) or 0,
             refund = world.refundOf(H.Hekili.Class, key), -- an avoid gives back the kit's share (W.hit)
-            outcomes = M.OUTCOMES[key], -- nil: the special melee tables
+            outcomes = M.OUTCOMES[base], -- nil: the special melee tables
             crits = m.queued and m.crits or nil, -- a queued strike's crit shows at its swing (behaviours)
         }
         if m.bonus then
@@ -734,8 +719,7 @@ local function content(name)
                         if m.requires and not m.requires(W, e, X) then
                             return false, false
                         end
-                        local c = beastWithin(cost, e, W.t)
-                        return power >= c, power < c
+                        return power >= cost, power < cost
                     end
                 end
                 for i, id in ipairs(C.IDS[key]) do

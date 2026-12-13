@@ -288,14 +288,21 @@ describe("Forever Hunter", function()
         assert.are.same({ { 0, 1 }, { 0.25, 2 }, { 0.5, 2 } }, got) -- the sting's dot, and the buff once talented
     end)
 
-    -- shortcut (Hunter.lua stings()): a missed sting keeps the buff, as no landed signal reaches it on live; a landed
-    -- signal that fixes this changes this expectation on purpose
-    it("keeps Rapid Recuperation in the belief on a missed Serpent Sting (the named over-count)", function()
-        local e = ld.env(w)
-        e.talent.rapid_recuperation = { rank = 2 }
-        ld.run(w.abilities.serpent_sting.now, e) -- the cast; no landed signal follows on a miss
-        assert.are.same(2, #e.applied)
-        assert.are.same(0.5, ld.run(w.resources[0].models.rapid_recuperation.share, e))
+    -- The buff is the landing's: the sting's `onAvoid` (our own dodged, parried or missed sting, L1239) takes back the
+    -- buff its cast opened; one already up before the cast (a second target's sting inside the first's 15 s) stays.
+    it("takes Rapid Recuperation back on an avoided Serpent Sting that opened it", function()
+        local function avoided(rank, up)
+            local e = ld.env(w)
+            e.talent.rapid_recuperation = { rank = rank }
+            e.buff.rapid_recuperation = { up = up, remains = up and 5 or 0, stack = up and 1 or 0 }
+            ld.run(w.abilities.serpent_sting.now, e)
+            ld.run(w.abilities.serpent_sting.onAvoid, e)
+            return e.removed
+        end
+        assert.are.same(
+            { { "rapid_recuperation" }, {}, {} },
+            { avoided(2, false), avoided(2, true), avoided(0, false) }
+        )
     end)
 
     -- Resourcefulness (440529 2/2, wowsims talents_survival.go): a melee or ranged ability's crit (proc flags 0x110: not a
@@ -566,11 +573,11 @@ describe("Forever Hunter", function()
         })
     end)
 
-    -- L1058: The Beast Within (1223758; DB2 effects A_DUMMY 10 and -50 on the caster, no mask; the pin has no row):
-    -- our Bestial Wrath's 18 s on us, every mana cost -50%. Bestial Wrath only with the pet out alive (wowsims's
-    -- ExtraCastCondition pet.IsEnabled, talents_beast_mastery.go:136-138).
+    -- L1058: our Bestial Wrath's 18 s on us. No cost cut under it: The Beast Within (1223758; DB2 -50% mana cost,
+    -- unprobed) is not modelled, wowsims omits it (L2234: wowsims over DB2 on conflicting costs). Bestial Wrath only
+    -- with the pet out alive (wowsims's ExtraCastCondition pet.IsEnabled, talents_beast_mastery.go:136-138).
     it(
-        "puts Bestial Wrath's 18 s on us at the cast, halving every mana cost, and casts it only with the pet out",
+        "puts Bestial Wrath's 18 s on us at the cast, cuts no cost under it, and casts it only with the pet out",
         function()
             for _, field in ipairs({ "now", "handler" }) do
                 local e = ld.env(w)
@@ -584,7 +591,7 @@ describe("Forever Hunter", function()
                     mods[#mods + 1] = { m.pct, m.charges or false, m.spells or false }
                 end
             end
-            assert.are.same({ { -0.5, false, false } }, mods)
+            assert.are.same({}, mods)
             local function usable(exists, dead)
                 w.game.exists.pet, w.game.dead.pet = exists, dead
                 return (ld.run(w.abilities.bestial_wrath.usable, ld.env(w)))
@@ -1097,49 +1104,55 @@ describe("Forever Hunter through the engine", function()
     end)
 
     -- L1058: pet_out is the pet unit (UnitExists / UnitIsDead of "pet", plain), not the simulation's pet.up, which a
-    -- hawk's summon also makes true; The Beast Within's -50% holds Bestial Wrath's 18 s in both layers, through an
-    -- in-combat walk of our auras (the buff is the pet's: never on us).
-    it("gates Bestial Wrath on the pet out alive, and halves the shots' cost for its 18 s in both layers", function()
-        local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
-        local arcane = I.ab.bySpell[3044]
-        local function at(t)
-            assert.is_true(headless.cycle(H, t))
-            VS.Drain(t)
-            S.reset("Primary", true)
-        end
-        local t = H.ctl.now + 1
-        H.ctl.exists.pet = nil
-        at(t + 0.1)
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        S.summonPet("hawk", 18) -- the forecast's dive (Summon Hawk's handler): pet.up, but no pet out
-        assert.are.same({ true, false }, { S.pet.up, S.pet_out })
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        H.ctl.exists.pet, H.ctl.dead.pet = true, true
-        at(t + 0.2)
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        H.ctl.dead.pet = nil
-        at(t + 0.3)
-        assert.is_true((S:IsUsable("bestial_wrath")))
-        local full = I.CostOf(arcane)
-        assert.are.same({ false, full }, { S.buff.bestial_wrath.up, S.action.arcane_shot.cost })
+    -- hawk's summon also makes true; Bestial Wrath's 18 s on us through an in-combat walk of our auras (the buff is
+    -- the pet's: never on us) leaves every cost whole in both layers (L2234: The Beast Within is not modelled).
+    it(
+        "gates Bestial Wrath on the pet out alive, and keeps the shots' cost whole for its 18 s in both layers",
+        function()
+            local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
+            local arcane = I.ab.bySpell[3044]
+            local function at(t)
+                assert.is_true(headless.cycle(H, t))
+                VS.Drain(t)
+                S.reset("Primary", true)
+            end
+            local t = H.ctl.now + 1
+            H.ctl.exists.pet = nil
+            at(t + 0.1)
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            S.summonPet("hawk", 18) -- the forecast's dive (Summon Hawk's handler): pet.up, but no pet out
+            assert.are.same({ true, false }, { S.pet.up, S.pet_out })
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            H.ctl.exists.pet, H.ctl.dead.pet = true, true
+            at(t + 0.2)
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            H.ctl.dead.pet = nil
+            at(t + 0.3)
+            assert.is_true((S:IsUsable("bestial_wrath")))
+            local full = I.CostOf(arcane)
+            assert.are.same({ false, full }, { S.buff.bestial_wrath.up, S.action.arcane_shot.cost })
 
-        H.ctl.combat = true
-        H.Fire("PLAYER_REGEN_DISABLED")
-        t = t + 1
-        H.ctl.now = t
-        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-BW", 19574)
-        at(t + 0.1)
-        H.Fire("UNIT_AURA", "player")
-        at(t + 0.2)
-        assert.is_true(full > 0)
-        assert.are.same(
-            { true, full / 2, full / 2 },
-            { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
-        )
-        at(t + 18.1)
-        assert.are.same({ false, full, full }, { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost })
-        assert.are.same({}, H.errors)
-    end)
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            t = t + 1
+            H.ctl.now = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-BW", 19574)
+            at(t + 0.1)
+            H.Fire("UNIT_AURA", "player")
+            at(t + 0.2)
+            assert.is_true(full > 0)
+            assert.are.same(
+                { true, full, full },
+                { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
+            )
+            at(t + 18.1)
+            assert.are.same(
+                { false, full, full },
+                { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
+            )
+            assert.are.same({}, H.errors)
+        end
+    )
 
     -- L1059: the pack's first pick with no pet out (Call Pet), the pet dead (Revive Pet), the pet out alive (neither),
     -- and neither while the client calls the spell unusable (no tamed pet, no corpse).
