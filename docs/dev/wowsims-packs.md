@@ -45,7 +45,7 @@ with `WOWSIMS_NEW_CLI`.
 
 `M.NEXT_PIN` is 09ff1b358c (upstream master on 2026-12-12 15:53 +01:00, frozen for all of 1.1.0, owner L2234):
 checkout `~/src/wowsims-pin-09ff1b358c` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/09ff1b358ce5/`.
-The four Mage specs and Priest Shadow moved to it at MP (1.1.0; packs' text unchanged but for the data line). The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
+The four Mage specs and Priest Shadow moved to it at MP (1.1.0; the Mage packs' text unchanged but for the data line; Shadow's gains the two option lines). The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
 spec stays at a4bb3482df until its 1.1.0 class lane flips it. Request settings at 09ff1b358c (owner L2234 Q2): every
 recipe keeps the reaction and channel clip values its a4bb request sends; the siml builds that now carry upstream's
 150-350 ms reaction and 100-250 ms clip ranges (Balance, Shadow, Elemental and the three Paladin builds) keep them with

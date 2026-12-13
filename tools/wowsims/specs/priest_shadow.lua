@@ -95,10 +95,15 @@ return {
             first = "cooldown.starshards.ready&debuff.shadow_word_pain.up"
                 .. "&(!action.devouring_plague.known|debuff.devouring_plague.up)"
                 .. "&(!action.mind_blast.known|cooldown.mind_blast.remains>gcd.remains)"
-                .. "&(!action.shadow_word_death.known|cooldown.shadow_word_death.remains>gcd.remains)",
+                .. "&(!action.shadow_word_death.known|cooldown.shadow_word_death.remains>gcd.remains)"
+                -- and the Vampiric Embrace line above it has nothing to cast (it is one of Inner Focus's free spells)
+                .. "&(!settings.use_vampiric_embrace|!action.vampiric_embrace.known|debuff.vampiric_embrace.up)",
         },
     },
     settings = {
+        -- owner 2026-12-12 (L2234, MP): registered by hand in Priest.lua, off by default (the extra and seqSwap lines read them)
+        use_vampiric_embrace = { default = false, desc = "Shadow recommends Vampiric Embrace, set by the player" },
+        inner_focus_starshards = { default = false, desc = "Inner Focus goes with Starshards, set by the player" },
         power_word_shield_health = { default = 50, desc = "player health threshold, percent" },
         desperate_prayer_health = { default = 40, desc = "player health threshold, percent" },
     },

@@ -130,4 +130,16 @@ describe("Shadow's use_vampiric_embrace and inner_focus_starshards options", fun
             assert.are.same(shown("Human", 60, {}), human)
         end
     )
+
+    it("#slow with both on, Inner Focus waits for Vampiric Embrace and then goes with Starshards", function()
+        local both = shown("NightElf", 60, { use_vampiric_embrace = true, inner_focus_starshards = true })
+        for i = 2, #both do -- Inner Focus is never followed by Vampiric Embrace, which it would make free
+            assert.is_false(both[i - 1] == "inner_focus" and both[i] == "vampiric_embrace", table.concat(both, " "))
+        end
+        local n = 0
+        for i = 2, #both do
+            n = n + ((both[i - 1] == "inner_focus" and both[i] == "starshards") and 1 or 0)
+        end
+        assert.is_true(n >= 1, table.concat(both, " "))
+    end)
 end)
