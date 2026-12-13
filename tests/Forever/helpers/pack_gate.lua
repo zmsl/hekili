@@ -815,8 +815,14 @@ M.FLICKER = {
     -- re-paths every fight. Held: the same classes on both packs (one icon, ours waiting under 0.3 s or Primal Bite a
     -- swing out at a truth of 15-19 over its 15 cost, the floor under the truth at a cost crossing); the latter 28 -> 42
     -- spread over 19 seeds. Flips 2 -> 4: three lacerate -> maul -> lacerate (press, then no fact; the a4bb's class),
-    -- one seed 1 t 7.20 primal_bite -> lacerate -> primal_bite: Lacerate shown one poll before a queued Maul's swing,
-    -- our forecast crediting that swing's rage (the swing-paid rage class above; why at 7.20 and not 7.00 untraced)
+    -- one seed 1 t 7.20 primal_bite -> lacerate -> primal_bite: Lacerate shown one poll before a queued Maul's swing.
+    -- Traced (DRU-E, a fold print at 078816ab4, seed 1 = seed0 0 + f 1): the belief books Enrage's +2 tick at 7.200
+    -- (lo / est / hi 6 / 7.75 / 11.99), then Demoralizing Roar's short answer read at that same instant, before the
+    -- gain can show to the client's usable check (usable.shows), caps hi at 9.99 under the truth 10.25 (printed). With
+    -- the whole band under Maul's 10, State.lua's strike rule books no Maul at its swing and credits that swing's rage
+    -- (read from the code, DRU-D; not printed at this poll). A stale short answer across a periodic gain: ledger
+    -- L2243's class (shared belief, goes with the 1.1.1 belief work; controller ruling L2234), so the flip stays in the
+    -- 0.08 floor
     ["Guardian"] = {
         loOver = 0,
         flicker = 0.08,
