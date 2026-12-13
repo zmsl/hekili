@@ -224,6 +224,24 @@ describe("the Shaman loop worlds", function()
         assert.is_nil(run.pressedBy.major_mana_potion) -- the pack's line is under the Potions toggle (off)
     end)
 
+    -- The Enhancement log drinks as well (Major Mana Potion at 4.50 s and 124.50, Demonic Rune at 31.57 and 152.00, under
+    -- its APL's 75% / 70%), still near empty between them (177 mana at 124.5): its world's player drinks the same two each
+    -- twice, the first potion within the opening seconds.
+    it("Enhancement: the world's player drinks the log's potions and runes twice each, the potion first", function()
+        local loop = require("Game.harness.loop")
+        local L = loop.new(sw.Enhancement)
+        local run = loop.run(L, 1, {}, { { H = L.oracle, plain = true } })
+        local drunk, first = {}, nil
+        for _, ev in ipairs(run.W.truth) do
+            if ev.kind == "cast" and (ev.spell == 17531 or ev.spell == 16666) then
+                drunk[ev.spell] = (drunk[ev.spell] or 0) + 1
+                first = first or { ev.spell, ev.t - loop.PULL < 10 }
+            end
+        end
+        assert.are.same({ [17531] = 2, [16666] = 2 }, drunk)
+        assert.are.same({ 17531, true }, first)
+    end)
+
     -- A press is priced by the world's us the loop passes (L1233): its auras even once its stop has run (the fight's
     -- last tick); a resolve with no world reads no aura.
     it("Enhancement: prices Lightning Bolt from the passed world's Maelstrom Weapon, stopped or not", function()

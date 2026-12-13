@@ -1415,7 +1415,7 @@ end)
 describe("Forever Shaman Shield setting through the engine", function()
     local PACK, SPEC = "Elemental (wowsims.com)", 100071
 
-    local function queue(shield, up)
+    local function queue(shield, up, mana)
         local w = ld.load(nil, FILE, "SHAMAN")
         local known = {}
         for _, a in pairs(w.abilities) do
@@ -1431,7 +1431,7 @@ describe("Forever Shaman Shield setting through the engine", function()
                 level = 60,
                 known = known,
                 talents = {},
-                power = { type = 0, token = "MANA", max = 6000, value = 6000 },
+                power = { type = 0, token = "MANA", max = 6000, value = mana or 6000 },
                 speed = { 2.9 },
             },
             pack = PACK,
@@ -1481,6 +1481,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         local lightning = queue("lightning")
         assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
         assert.are.same(base, queue("lightning", "lightning_shield"))
+        -- under half mana Mana Tide Totem leads, the shield right after it
+        local low = queue("water", nil, 2000)
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
     end)
 end)
 
