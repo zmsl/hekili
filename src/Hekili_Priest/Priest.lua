@@ -862,6 +862,8 @@ spec:RegisterAbilities({
     -- The wand (5019, off the GCD, free): wowsims's Shoot is a channel that blocks the rotation until its one shot, a
     -- wand speed later (its core/wand.go; the former Smite log's target aura 5019 from the cast to the shot).
     -- UNMEASURED: what the client shows for an auto-repeat Shoot (a channel, a success per shot).
+    -- No `rangedSwing` (L2261, L2291): each shot is a Shoot press of wowsims's and the list's, so its success is our own
+    -- action; declaring it would also anchor the ranged swing clock on a channel's end. Revisit with the UNMEASURED above.
     shoot = {
         id = 5019,
         expects = "travel",
