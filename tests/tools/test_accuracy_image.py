@@ -21,7 +21,7 @@ with open(os.path.join(ROOT, "docs", "wiki", "data", "accuracy.json"), encoding=
 class AccuracyImage(unittest.TestCase):
     def test_tiers(self):
         rows = ai.build_rows(DATA)
-        self.assertEqual(Counter(r["tier"][0] for r in rows), {"S": 10, "A": 7, "B": 4, "C": 7, "D": 2, "E": 2})
+        self.assertEqual(Counter(r["tier"][0] for r in rows), {"S": 10, "A": 8, "B": 5, "C": 5, "D": 2, "E": 2})
         self.assertEqual({(r["cls"], r["name"]) for r in rows if r["tier"][0] == "D"}, {("Mage", "Fire"), ("Warrior", "Protection")})
         self.assertEqual({r["name"] for r in rows if r["tier"][0] == "E"}, {"Arcane", "Enhancement"})
 
