@@ -3,6 +3,7 @@
 -- minor 5) over the fake bands (ttd_rig.lua), through the core's fight_remains, target.time_to_die and time to a
 -- percent. vendor-libs removed B8's forget at the pull and its 0.5 s keep; a seed still reads unknown (the fight runs).
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local fake_lhv = require("Game.harness.fake_lhv")
 local ttd_rig = require("Game.harness.ttd_rig")
 local ww = require("Forever.helpers.warrior_world")
@@ -545,15 +546,13 @@ describe("ttd-chain-pull: the next mob does not take the last one's kill time (l
         w.none()
         local hk = w.H.Hekili
         hk:GetGreatestTTD()
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 1000 do
-            hk:GetTTD("target")
-            hk:GetGreatestTTD()
-        end
-        local after = collectgarbage("count")
-        collectgarbage("restart")
-        assert.are.equal(before, after)
+        assert.are.equal(
+            0,
+            alloc.bytes(function()
+                hk:GetTTD("target")
+                hk:GetGreatestTTD()
+            end, 1000)
+        )
         assert.are.equal(1, w.tracks)
     end)
 end)

@@ -4,6 +4,7 @@
 -- the usability edge and the proc mark (R2, R3, §3.2). The client's overlay answer and GetSpellCooldownDuration are
 -- faked per instance (boot wraps fake.new only while it builds the instance, so other specs' wrappers stay theirs).
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -275,14 +276,9 @@ describe("the button contract (spec §5.1)", function()
             for _ = 1, 3 do
                 frame(H, d, 0.2)
             end
-            collectgarbage("collect")
-            collectgarbage("stop")
-            local before = collectgarbage("count")
-            for _ = 1, 1000 do
+            local bytes = alloc.bytes(function()
                 d.__scripts.OnUpdate(d, 0.01)
-            end
-            local bytes = (collectgarbage("count") - before) * 1024
-            collectgarbage("restart")
+            end, 1000)
             assert.are.equal(0, bytes, style)
         end
     end)
@@ -349,14 +345,9 @@ describe("the Modern toggle (spec §5.1, §7)", function()
             for _ = 1, 3 do
                 frame(H, d, 0.2)
             end
-            collectgarbage("collect")
-            collectgarbage("stop")
-            local before = collectgarbage("count")
-            for _ = 1, 1000 do
+            local bytes = alloc.bytes(function()
                 d.__scripts.OnUpdate(d, 0.01)
-            end
-            local bytes = (collectgarbage("count") - before) * 1024
-            collectgarbage("restart")
+            end, 1000)
             assert.are.same({}, H.errors)
             assert.are.equal(0, bytes)
         end)
@@ -1042,14 +1033,9 @@ describe("Modern's proc mark (R3, M11)", function()
             assert.are_not.equal(press, dimmed)
             assert.is_true(ov[dimmed].dimShown)
             assert.is_true(ov[dimmed].veil.__shown)
-            collectgarbage("collect")
-            collectgarbage("stop")
-            local before = collectgarbage("count")
-            for _ = 1, 1000 do
+            local bytes = alloc.bytes(function()
                 d.__scripts.OnUpdate(d, 0.01)
-            end
-            local bytes = (collectgarbage("count") - before) * 1024
-            collectgarbage("restart")
+            end, 1000)
             assert.are.same({}, H.errors)
             assert.are.equal(0, bytes)
         end)

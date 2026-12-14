@@ -4,6 +4,7 @@
 -- over 12 s, read at many times for the 1 s / 5 s / 10 s windows and between them; the overflow; 0 B per hit.
 -- luacheck: ignore 211 (locals of the verbatim copy)
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 
 describe("the incoming damage and healing ring buffers", function()
     local H, ns, old, timers
@@ -213,15 +214,11 @@ end
         end
         assert.are.equal(kept, ns.damageInLast(10, true))
         assert.are.equal(0, ns.damageInLast(10, false))
-        collectgarbage("stop")
-        local b = collectgarbage("count")
-        for i = 1, 1000 do
+        local bytes = alloc.bytes(function(i)
             H.ctl.now = H.ctl.now + 0.01
             ns.storeDamage(nil, i, i % 2 == 0)
             ns.storeHealing(nil, i)
-        end
-        local bytes = (collectgarbage("count") - b) * 1024
-        collectgarbage("restart")
+        end, 1000)
         assert.are.equal(0, bytes)
     end)
 end)

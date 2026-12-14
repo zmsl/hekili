@@ -1,6 +1,7 @@
 -- tests/Forever/creature_type_spec.lua: the target's creature type (`target.creature_type`, UnitCreatureType's ID as a
 -- key) and an ability's `usable_on`, through the real engine; the harness world's mob carries the type to the client.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local loop = require("Game.harness.loop")
 local ww = require("Forever.helpers.warrior_world")
 local SECRET = require("Game.State.helpers.fake_api").SECRET
@@ -51,14 +52,9 @@ describe("the target's creature type", function()
             { st.target.creature_type, st.target.is_undead, st.target.is_demon }
         )
         assert.are.equal(calls, H.ctl.creatureCalls)
-        collectgarbage("collect")
-        collectgarbage("stop")
-        local b = collectgarbage("count")
-        for _ = 1, 50 do
+        local d = alloc.bytes(function()
             local _ = st.target.creature_type, st.target.is_undead, st.target.is_demon
-        end
-        local d = (collectgarbage("count") - b) * 1024
-        collectgarbage("restart")
+        end, 50)
         assert.are.equal(0, d)
         H.ctl.guid.target = "Creature-1"
         assert.are.equal("undead", st.target.creature_type)
@@ -286,25 +282,17 @@ describe("the target's creature type", function()
                 range(c[2])
                 local st = cycle(c[1])
                 st:IsUsable("hamstring")
-                collectgarbage("collect")
-                collectgarbage("stop")
-                local b = collectgarbage("count")
-                for _ = 1, 50 do
+                local d = alloc.bytes(function()
                     st:IsUsable("hamstring")
-                end
-                local d = (collectgarbage("count") - b) * 1024
-                collectgarbage("restart")
+                end, 50)
                 assert.are.equal(0, d, "case " .. i)
             end
             H.ctl.exists.target = false
             local st = cycle("unknown")
             st:IsUsable("hamstring")
-            collectgarbage("collect")
-            collectgarbage("stop")
-            local b = collectgarbage("count")
-            st:IsUsable("hamstring")
-            local d = (collectgarbage("count") - b) * 1024
-            collectgarbage("restart")
+            local d = alloc.bytes(function()
+                st:IsUsable("hamstring")
+            end, 1)
             assert.are.equal(0, d, "no target")
         end)
     end)

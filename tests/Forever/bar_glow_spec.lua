@@ -3,6 +3,7 @@
 -- keys. The buttons come from walking the bar frames (Blizzard's keyboard bars, Forever's gamepad bars, ElvUI) and
 -- reading each one's current action slot; the ability behind a slot is the keybind reader's own lookup.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -311,14 +312,9 @@ describe("action bar glow", function()
         put("mortal_strike", "overpower")
         local p = H.Hekili.Engine.Output.Primary.payload -- the listener's argument (EXT-1 step 6)
         BG.OnPublish("Primary", p)
-        collectgarbage("collect")
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 1000 do
+        local bytes = alloc.bytes(function()
             BG.OnPublish("Primary", p)
-        end
-        local bytes = (collectgarbage("count") - before) * 1024
-        collectgarbage("restart")
+        end, 1000)
         assert.are.equal(0, bytes)
     end)
 
