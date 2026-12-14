@@ -7,7 +7,7 @@
 - Shadow has a new Use Vampiric Embrace option, off by default. When on, the Shadow (wowsims.com) priority recommends Vampiric Embrace after Shadow Word: Death while it is not on the target.
 - Shadow has a new Inner Focus on Starshards option, off by default and only useful if you know Starshards. When on, the Shadow (wowsims.com) priority recommends Inner Focus when Starshards is ready and your damage over time effects are up, and then Starshards, instead of pairing Inner Focus with Mind Flay.
 - Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
-- Hunter: when Hekili recommends a lower rank of a spell (Aimed Shot rank 1, Serpent Sting rank 4), its icon shows "R1" or "R4" and the keybind of the bar slot holding that rank (show all spell ranks in your spellbook to place it there). The options list each such rank on its own.
+- Hunter: when Hekili recommends a lower rank of a spell (Aimed Shot rank 1, Serpent Sting rank 4), its icon shows "R1" or "R4", and the keybind of the bar slot holding that rank when the game reports it (show all spell ranks in your spellbook to place it there). The options list each such rank on its own.
 
 ### Changed
 - Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
@@ -28,9 +28,9 @@
 - Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.
 - Hunter (Rapid Recuperation): when your Serpent Sting misses, Hekili no longer counts the faster mana regeneration that only a landed sting gives, so it no longer suggests a shot a moment before you have the mana.
 - Hunter: when you cast a lower rank of a spell on purpose (Aimed Shot rank 1, a lower Serpent Sting, Mend Pet), Hekili's mana estimate now takes that rank's mana, not the highest rank's.
-- Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and a Raptor Strike that falls off for lack of mana costs nothing and starts no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
+- Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and Hekili treats a Raptor Strike that falls off for lack of mana as costing nothing and starting no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
 - When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do. If the effect comes back between the two, the second one is still counted as free.
-- Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
+- Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now no longer counts that mana or energy twice, so its estimate reads lower in that case.
 - Hunter: Hekili no longer treats each Auto Shot as an ability you pressed, which could make a suggestion flicker away and back right after an Auto Shot.
 
 ### Known issues
