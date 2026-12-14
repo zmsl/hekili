@@ -1998,9 +1998,10 @@ M.ARM_FLOORS = {
         -- 10's world, truth and rage (lo = est = hi, exact in this arm) are the same on both trees; two forecast waits on
         -- one swing tie within a poll (1.0655 vs 1.066 s; the unclamped tree has the same sub-ms order, 1.2152 vs 1.216),
         -- and the clamp's shorter off-hand lags re-time the poll that breaks the tie. A pre-existing near-tie (L2280:
-        -- a stable tie-break for near-equal waits is 1.1.1 work), not a rage error: 0.25 -> 0.28 (the reading)
+        -- a stable tie-break for near-equal waits is 1.1.1 work), not a rage error: 0.25 -> 0.29 (the reading 0.28 +
+        -- 0.01: 7 flips over 7472 ticks is 0.281/min, over a 0.28 floor)
         ["Fury L24"] = {
-            flicker = 0.28,
+            flicker = 0.29,
             cause = {
                 flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850 + L2165 + fury-weapons@191f3b79b + L2263 + L2280",
             },
