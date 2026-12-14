@@ -26,12 +26,6 @@
 ### Fixed
 - Rage: when a refund or other gain of yours seems to explain an ability becoming usable while one of your swings is still landing, Hekili no longer counts that swing's rage twice and so no longer suggests an ability you can't afford yet.
 - Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.
-- When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.
-- After a dodged or parried attack, using an ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
-- When a finisher that gives back energy on a hit is fully resisted, or the target is immune, Hekili no longer counts that resource as gained and no longer suggests an ability you can't afford.
-- Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
-- Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
-- Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
 - Hunter (Rapid Recuperation): when your Serpent Sting misses, Hekili no longer counts the faster mana regeneration that only a landed sting gives, so it no longer suggests a shot a moment before you have the mana.
 - Hunter: when you cast a lower rank of a spell on purpose (Aimed Shot rank 1, a lower Serpent Sting, Mend Pet), Hekili's mana estimate now takes that rank's mana, not the highest rank's.
 - Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and a Raptor Strike that falls off for lack of mana costs nothing and starts no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
@@ -42,6 +36,24 @@
 ### Known issues
 
 ### Upgrade notes
+
+## v1.0.4
+
+_Released 2026-12-12_
+
+v1.0.4 fixes several cases where Hekili misjudged your rage or energy after misses, dodges, parries and resists, so it suggests abilities at the right moment more often.
+
+### Rogue
+- Using Premeditation right after a combo point builder whose point appears a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
+
+### Warrior
+- When dual-wielding, if a hit is first matched to the wrong weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+
+### Core and display
+- If the Cooldown Manager wrongly shows one of your debuffs as missed and then sees it land, Hekili no longer underestimates your rage or energy and holds back an ability you can afford.
+- After a dodged or parried attack, using another ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
+- When a finisher that gives back energy on a hit is fully resisted, or the target is immune, Hekili no longer counts that energy as gained and no longer suggests an ability you can't afford.
+- For rage users, if an ability becomes usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early.
 
 ## v1.0.3
 
