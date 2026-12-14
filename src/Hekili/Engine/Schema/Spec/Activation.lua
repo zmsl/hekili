@@ -244,6 +244,7 @@ function Hekili:SpecializationChanged()
 
             for k, v in pairs( spec.abilities ) do
                 if not class.abilities[ k ] then class.abilities[ k ] = v end
+                if rawget( v, "rank" ) then class.rankKeys[ v.id ] = v end -- the index the wipe above cleared (Abilities.lua)
             end
 
             for k, v in pairs( spec.gear ) do
