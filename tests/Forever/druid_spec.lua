@@ -1909,7 +1909,7 @@ describe("Forever Druid Movement (R8)", function()
         H.Hekili:LoadScripts()
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState
-        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
         VS.Power = function(pt, now)
             return pt == ptype and full or power(pt, now)
         end
@@ -1985,7 +1985,7 @@ describe("Forever Druid Ravage opener (R69)", function()
         H.Fire("UNIT_AURA", "player")
         H.Fire("PLAYER_TARGET_CHANGED")
         local VS = H.ns.VirtualState
-        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 3 and full or power(pt, now)
         end
@@ -2069,7 +2069,7 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
             return n, n
         end
         local VS = H.ns.VirtualState
-        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 3 and full or power(pt, now)
         end
@@ -2157,7 +2157,7 @@ describe("Forever Druid Claw vs Shred (L602)", function()
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState
         local e = o.energy or 100
-        local power, fixed = VS.Power, { est = e, lo = e, hi = e, conf = 1 }
+        local power, fixed = VS.Power, { est = e, lo = e, hi = e, top = e, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 3 and fixed or power(pt, now)
         end

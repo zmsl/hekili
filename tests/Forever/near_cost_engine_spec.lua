@@ -21,7 +21,7 @@ local function first(gap, frac, before, list, under)
     assert.are.same({}, H.loadErrors)
     local cost = H.Hekili.State.action.fireball.cost
     local lo = frac and math.floor(cost) - under + frac or cost - under
-    local power = { est = lo + gap, lo = lo, hi = lo + gap, conf = 1 }
+    local power = { est = lo + gap, lo = lo, hi = lo + gap, top = lo + gap, conf = 1 }
     local regen = { est = REGEN, lo = REGEN, hi = REGEN, conf = 1 }
     local VS = H.ns.VirtualState
     VS.Power = function()

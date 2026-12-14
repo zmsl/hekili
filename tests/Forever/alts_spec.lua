@@ -23,7 +23,7 @@ describe("alternatives (headless Arms, a scripted belief band)", function()
     -- bound. The reader is the first frame above the facade's own.
     local function script()
         local VS = H.ns.VirtualState
-        local power, fake = VS.Power, { est = 0, lo = 0, hi = 0, conf = 1 }
+        local power, fake = VS.Power, { est = 0, lo = 0, hi = 0, top = 0, conf = 1 }
         VS.Power = function(pt, now)
             local r = power(pt, now)
             if pt ~= 1 then
@@ -40,7 +40,7 @@ describe("alternatives (headless Arms, a scripted belief band)", function()
                     break
                 end
             end
-            fake.est, fake.lo, fake.hi = band.est, core and band.lo or band.est, band.hi
+            fake.est, fake.lo, fake.hi, fake.top = band.est, core and band.lo or band.est, band.hi, band.hi
             return fake
         end
     end

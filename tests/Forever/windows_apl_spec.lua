@@ -3143,7 +3143,7 @@ end)
 describe("the alternatives probe sends nothing (windows design v6 §5.1; review M4)", function()
     it("M4: an open_window and a sequence line true only at the probe's high bound send no operation", function()
         boot()
-        local power, fake = VS.Power, { est = 15, lo = 5, hi = 40, conf = 1 }
+        local power, fake = VS.Power, { est = 15, lo = 5, hi = 40, top = 40, conf = 1 }
         VS.Power = function(pt, now)
             local r = power(pt, now)
             if pt ~= 1 then

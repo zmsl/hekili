@@ -5631,6 +5631,21 @@ describe("resource bands (lane B4)", function()
             assert.is_true(lo <= 723 and hi >= 723 and hi - lo >= 200, lo .. " " .. hi)
         end)
 
+        -- (L2243, review minor 8) a short answer's lag rides on the published top only up to the top before it; a yes that
+        -- opens the top (to a live band's, L1675) ends as much of it, so the published top stays the band's ceiling
+        it("a yes opening the top to a live band's ends a short answer's lag there (L2243)", function()
+            at(10)
+            band(10, NRG, 30, 70)
+            I.Fold(10)
+            answer(10.05, STAB, false) -- short at 40: the published top 40 - EPS plus the regen the answer may lag
+            I.Fold(10.05)
+            assert.is_true(VS.Power(NRG, 10.05).hi > 40, VS.Power(NRG, 10.05).hi)
+            answer(10.06, SMASH, true) -- a yes at 60 over that top: it opens to the band's 70 - EPS
+            I.Fold(10.06)
+            assert.is_true(R.hi0[NRG] >= 70 - EPS - 1e-9, R.hi0[NRG])
+            assert.is_true(VS.Power(NRG, 10.06).hi <= 70 - EPS + 1e-9, VS.Power(NRG, 10.06).hi)
+        end)
+
         it("a rise smaller than the gain is another's: the gain still steps forward", function()
             at(10)
             band(10, NRG, 5, 6)
