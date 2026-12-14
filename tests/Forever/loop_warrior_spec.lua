@@ -397,8 +397,10 @@ describe("the Sunder Armor and Overpower Weaving settings", function()
     -- 30 rage), so the refresh never comes due and Sunder lapses at 49.8 s, as wowsims would. So the test reads six
     -- fights and asserts what the condition implies: a refresh due with the rage for it gets a Sunder pressed on the
     -- full stack before it runs out. WAR-D (L2234) reading, seeds 1-6: 2 lapses (seed 1 starved; seed 6's refresh
-    -- dodged at 50.2 s: pressed, so not missed), 7 full-stack presses, 0 missed; with the Maintain refresh line taken
-    -- out of the pack: 6 lapses, 0 full-stack presses, 3 missed
+    -- dodged at 50.2 s: pressed, so not missed), 7 full-stack presses, 0 missed (default, shipped and bands alike);
+    -- with the Maintain refresh line taken out of the pack: 6 lapses, 0 full-stack presses, 3 missed (seeds 2, 3, 6).
+    -- shortcut: `due` is the window's first due tick only, so a window that opens short of rage and turns affordable
+    -- later (seed 4: due at 2.4 rage, refreshed at 46.4 s) is outside the check; upgrade if such a lapse is ever missed
     it("Arms: None never Sunders; Help stacks it to 5; Maintain also refreshes it when due and affordable", function()
         local none = fight(ww, { sunder_armor = "none" })
         local help, h = fight(ww, {})
