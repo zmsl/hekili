@@ -12,17 +12,21 @@
 - Elemental Shaman: Lightning Mastery now has a 2 minute cooldown (was 3), and with Call of Thunder Lightning Bolt and Chain Lightning cost half the mana, as the newest game data says. The Elemental (wowsims.com) priority follows the newest wowsims rotation: Chain Lightning whenever Lightning Mastery is not up, and no Earth Shock on Revelation.
 - The Enhancement Shaman (wowsims.com) priority follows the newest wowsims rotation: the mana potion at 75% mana, a Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock, and the Manual Crowd Pummeler as its own line.
 - Warlock: the wowsims.com priorities follow the latest wowsims. Affliction has a new cooldown group (Amplify Curse, Blood Fury, trinket) and keeps Bane of Agony up from 6 seconds, Life Tap only below 6% mana. Shadow Brand no longer casts Immolate on one target, and its trinket is used with the other cooldowns.
-- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Demonic Rune when you are short on mana, as wowsims does.
-- Guardian (wowsims.com): at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order. Like Barkskin, it is now shown only in melee range unless the Movement toggle is on.
+- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Dark Rune or Demonic Rune when you are short on mana, as wowsims does.
+- Balance (wowsims.com) follows wowsims.com's new priority: Dark Rune or Demonic Rune under 70% mana, Innervate under 40% mana, Hurricane only on five or more enemies (four once both damage over time effects are up), Moonfire and Insect Swarm kept up, Starfire while Eclipse is up, otherwise Wrath. Starfire is shown the moment Eclipse starts, where wowsims waits a moment for your reaction.
+- Guardian (wowsims.com), and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
+- Guardian (wowsims.com): before the pull, Maul (once you have the rage, in melee range) now comes right after Enrage and ahead of Faerie Fire, as wowsims queues it.
 - Paladin: Sanctified Judgement now returns its mana from the seal's current cost, after Benediction's cut, as the game does (it was counted from the base cost with the cut added back). The four Paladin wowsims.com priorities follow the latest wowsims data; the priorities themselves are unchanged.
 
 ### Fixed
+- Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.
 - After a dodged or parried attack, using an ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
 - When a finisher that gives back energy on a hit is fully resisted, or the target is immune, Hekili no longer counts that resource as gained and no longer suggests an ability you can't afford.
 - Rogue: pressing Premeditation right after a combo point builder whose point shows up a moment late no longer makes Hekili treat the builder as missed and count energy you don't have.
 - Rage users: when an ability turns usable just before a pending swing is dodged, parried or missed, Hekili no longer keeps counting that swing's rage, so it no longer suggests a rage spender a moment too early afterwards.
 - Rage users with two weapons: when one weapon's hit is first matched to the other weapon's swing and then corrected, Hekili no longer counts that swing's rage twice.
+- When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do. If the effect comes back between the two, the second one is still counted as free.
 - Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
 
 ### Known issues

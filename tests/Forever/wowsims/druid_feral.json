@@ -725,6 +725,12 @@
                                     "itemId":12662
                                   }
                                 }
+                              },{
+                                "selectedConjured":{
+                                  "conjuredId":{
+                                    "itemId":20520
+                                  }
+                                }
                               }]
                           }
                         },{
@@ -748,18 +754,6 @@
                   "value":{
                     "and":{
                       "vals":[{
-                          "spellIsKnown":{
-                            "spellId":{
-                              "itemId":12662
-                            }
-                          }
-                        },{
-                          "selectedConjured":{
-                            "conjuredId":{
-                              "itemId":12662
-                            }
-                          }
-                        },{
                           "cmp":{
                             "op":"OpGt",
                             "rhs":{
@@ -809,6 +803,52 @@
                               "currentHealth":{
                               }
                             }
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Demonic Rune can restore mana after Tea",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "spellIsKnown":{
+                            "spellId":{
+                              "itemId":12662
+                            }
+                          }
+                        },{
+                          "selectedConjured":{
+                            "conjuredId":{
+                              "itemId":12662
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Rune can restore mana after Tea"
+                          }
+                        }]
+                    }
+                  }
+                },{
+                  "name":"Dark Rune can restore mana after Tea",
+                  "value":{
+                    "and":{
+                      "vals":[{
+                          "spellIsKnown":{
+                            "spellId":{
+                              "itemId":20520
+                            }
+                          }
+                        },{
+                          "selectedConjured":{
+                            "conjuredId":{
+                              "itemId":20520
+                            }
+                          }
+                        },{
+                          "variableRef":{
+                            "name":"Rune can restore mana after Tea"
                           }
                         }]
                     }
@@ -2473,7 +2513,7 @@
                   "action":{
                     "condition":{
                       "variableRef":{
-                        "name":"Rune can restore mana after Tea"
+                        "name":"Demonic Rune can restore mana after Tea"
                       }
                     },
                     "castSpell":{
@@ -2483,6 +2523,20 @@
                     }
                   },
                   "notes":"Use Demonic Rune after Tea when missing 1500 mana"
+                },{
+                  "action":{
+                    "condition":{
+                      "variableRef":{
+                        "name":"Dark Rune can restore mana after Tea"
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "itemId":20520
+                      }
+                    }
+                  },
+                  "notes":"Use Dark Rune after Tea when missing 1500 mana"
                 },{
                   "action":{
                     "condition":{

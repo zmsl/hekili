@@ -34,25 +34,24 @@
                   "enchant":1507
                 },{
                   "id":275736,
-                  "enchant":856
+                  "enchant":925
                 },{
                   "id":226798,
                   "enchant":2488
                 },{
-                  "id":272415,
+                  "id":18413,
                   "enchant":1889
                 },{
                   "id":226804,
                   "enchant":8490
                 },{
                   "id":226796,
-                  "enchant":1886
+                  "enchant":8214
                 },{
-                  "id":13258,
-                  "randomSuffix":13015,
+                  "id":226802,
                   "enchant":8490
                 },{
-                  "id":287040
+                  "id":226797
                 },{
                   "id":226799,
                   "enchant":8490
@@ -60,13 +59,13 @@
                   "id":226803,
                   "enchant":911
                 },{
-                  "id":15855
-                },{
                   "id":260216
+                },{
+                  "id":15855
                 },{
                   "id":10418
                 },{
-                  "id":14557
+                  "id":272437
                 },{
                   "id":18531,
                   "enchant":8721
@@ -1010,6 +1009,19 @@
                   "doAtValue":{
                     "const":{
                       "val":"-33s"
+                    }
+                  }
+                },{
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":9881
+                      }
+                    }
+                  },
+                  "doAtValue":{
+                    "const":{
+                      "val":"-0.15s"
                     }
                   }
                 },{

@@ -161,6 +161,22 @@ for _, P in ipairs(PACKS) do
             assert.are.same(all(false), frames(1))
             assert.are.same({}, H.errors)
         end)
+
+        -- (DRU-110, ruling (a) on TR-A review finding 3) a self-cast needs no melee range: with the Movement toggle
+        -- off and the target 20 yd away, every restored line still fires on a low band (Guardian's Barkskin and
+        -- Healthstone carried the bear APL's melee gate before)
+        it("fires out of melee range with the Movement toggle off", function()
+            H.ctl.level.target, H.ctl.distance.target = 60, 20
+            H.Fire("PLAYER_TARGET_CHANGED")
+            H.Hekili:FireToggle("movement", "off")
+            push(1000)
+            frames(14)
+            H.ctl.combat = true
+            H.ctl.Fire("PLAYER_REGEN_DISABLED")
+            push(P.low or 200)
+            assert.are.same(all(true), frames(3))
+            assert.are.same({}, H.errors)
+        end)
     end)
 end
 

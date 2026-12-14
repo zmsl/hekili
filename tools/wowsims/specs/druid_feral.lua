@@ -52,6 +52,10 @@
 -- cooldown cutoff stays the literal 8 (FABLE-FOR-OWNER D3: it only tells the idol's 7.5 s from 8 s)
 -- (tools/wowsims/settings/druid.lua). `condition.claw` re-derived. Replay 0.978 (89/91), floor 0.97; timing real 6
 -- (rip 78.14: the Wildheart set's random energy proc 27784, not modelled, owner L1397).
+-- Re-pin a4bb3482df -> 09ff1b358c (DRU-110, 1.1.0): upstream adds Dark Rune (20520, the shared dark_rune key, TR-A gap 4)
+-- beside Demonic Rune; nothing else in the list moved. Replay 0.966 (85/88), floor 0.96: the new log's fight; misses
+-- 32.25 innervate -> cat_form (the powershift tie), 31.25 shred -> rake (same-instant Rake fade), 169.25 shifting_power
+-- -> rake (mana at the 684 cost: the belief's mana near cost, shared).
 return {
     class = "DRUID",
     pack = "Feral (wowsims.com)",

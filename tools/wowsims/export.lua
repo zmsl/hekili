@@ -36,11 +36,11 @@ M.NEXT_PIN = NEXT
 --- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
 --- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = PIN,
+    druid_balance = NEXT,
 
-    druid_feral = PIN,
+    druid_feral = NEXT,
 
-    druid_guardian = PIN,
+    druid_guardian = NEXT,
 
     hunter_beast_mastery_turret = PIN,
 

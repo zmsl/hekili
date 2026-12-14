@@ -3773,6 +3773,64 @@ describe("the wowsims APL translator's move rewrite and sequences as windows", f
         assert.are.same({ "# Movement: default #1 reaches default: strike" }, header)
     end)
 
+    -- TR-A review finding 3, ruling (a) (DRU-110, L2234): a self-use line on the Defensives toggle (no startsCombat:
+    -- Healthstone, Barkskin) needs no melee range, so a held range gate is not carried onto it, nor onto the call of a
+    -- list of only such lines; a targeted defensive, a self-use line on another toggle and the rotation keep it.
+    it("a held range gate skips self-use Defensives lines (Healthstone, Barkskin) and a call of only those", function()
+        local kit = {
+            abilities = {
+                strike = { key = "strike", id = 100, gcd = "spell" },
+                shell = { key = "shell", id = 1000, gcd = "spell", toggle = "defensives", startsCombat = false },
+                taunt = { key = "taunt", id = 1100, gcd = "spell", toggle = "defensives", startsCombat = true },
+                stone = { key = "stone", id = -2, item = 556, gcd = "off", toggle = "defensives", startsCombat = false },
+                charm = { key = "charm", id = -3, item = 558, gcd = "off", toggle = "defensives", startsCombat = false },
+                tea = { key = "tea", id = -4, item = 559, gcd = "off", startsCombat = false },
+            },
+            auras = {},
+            talents = {},
+        }
+        local function item(id)
+            return { action = { castSpell = { spellId = { itemId = id } } } }
+        end
+        local function group(name)
+            return { action = { groupReference = { groupName = name } } }
+        end
+        local text, _, _, header = apl.translate({
+            priorityList = {
+                move("5", cmp("OpGt", d, const("5"))),
+                waitUntil(NOT(cmp("OpGt", d, const("5"))), cmp("OpGt", d, const("5"))),
+                cast(1000),
+                item(556),
+                group("Trinkets"),
+                group("Mixed"),
+                cast(1100),
+                item(559),
+                cast(100),
+            },
+            groups = {
+                { name = "Trinkets", actions = { item(558) } },
+                { name = "Mixed", actions = { item(558), cast(100) } },
+            },
+        }, apl.context(kit, {}))
+        local g = "(toggle.movement&target.outside5|target.within5)"
+        assert.are.equal(
+            lines({
+                "actions=shell",
+                "actions+=/stone,use_off_gcd=1",
+                "actions+=/call_action_list,name=trinkets",
+                "actions+=/call_action_list,name=mixed,if=" .. g,
+                "actions+=/taunt,if=" .. g,
+                "actions+=/tea,use_off_gcd=1,if=" .. g,
+                "actions+=/strike,if=" .. g,
+                "actions.trinkets=charm,use_off_gcd=1",
+                "actions.mixed=charm,use_off_gcd=1",
+                "actions.mixed+=/strike",
+            }),
+            text
+        )
+        assert.are.same({ "# Movement: default #1 reaches default: mixed, taunt, tea, strike" }, header)
+    end)
+
     -- L4 (Rogue x3, Gnome): "Energy Pooling Checks" is `if Should Cast: strictSequence[waitUntil(energy >= 90)]`;
     -- wowsims holds the whole rotation there until 90 energy (apl_actions_timing.go WaitUntil, a controlling action).
     -- The hold is carried onto every later line, the calling list's too: `(!<condition>|<inert>|<wait>)`, inert while
@@ -5998,8 +6056,10 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         -- a rage class: the share against a number (the percent read's form is the 0-100 test's above)
         local share = cmp("OpGt", { remainingTimePercent = {} }, const("40%"))
         local text = apl.translate({ priorityList = { cast(100, NOT(share)) } }, ctx({}))
+        local criteria = text:match(",if=(.*)$")
+        assert(criteria, text) -- (TR-A review minor 1) the line must carry the share, not be omitted
         H.Hekili.DB.profile.packs[ww.PACK].lists = {
-            default = { { enabled = true, action = "berserker_stance", criteria = text:match(",if=(.*)$") } },
+            default = { { enabled = true, action = "berserker_stance", criteria = criteria } },
         }
         H.Hekili:LoadScripts()
         local out = H.Hekili.Engine.Output.Primary
@@ -6007,6 +6067,37 @@ describe("TR-A: selectedConjured and remainingTimePercent", function()
         assert(headless.cycle(H, t + 0.2))
         assert.are.same({}, H.errors)
         assert.are.equal("berserker_stance", out.recs[1] and out.recs[1].actionName)
+        -- a known fight length (the replay's answer, loop.lua R42): out of combat (time 0) all of a 100 s fight is
+        -- left, a share of 1 > 40%, so the negated line reads false and hides
+        H.Hekili.GetGreatestTTD = function()
+            return 100
+        end
+        assert(headless.cycle(H, t + 0.4))
+        assert.are.same({}, H.errors)
+        assert.is_nil(out.recs[1] and out.recs[1].actionName)
+    end)
+
+    -- (TR-A review minor 2) rule 18 drops a walk-time addend alone; what is left of the sum is still wowsims's 0-1
+    -- against the percent read, so it is written times 100 too (either side of the sum)
+    it("scales a sum that lost its walk-time addend against a percent read", function()
+        local walk = { math = { op = "OpDiv", lhs = { unitDistance = {} }, rhs = const("7") } }
+        local text = apl.translate({
+            priorityList = {
+                cast(100, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = const("20%"), rhs = walk } })),
+                cast(200, cmp("OpLt", pctRead, { math = { op = "OpAdd", lhs = walk, rhs = const("20%") } })),
+                cast(400, cmp("OpLt", pctRead, { math = { op = "OpSub", lhs = const("20%"), rhs = walk } })),
+            },
+        }, ctx({}))
+        assert.are.equal(
+            table.concat({
+                "actions=strike,if=mana.pct_lo<(0.2*100)",
+                "actions+=/big_hit,if=mana.pct_lo<(0.2*100)",
+                "actions+=/dot,if=mana.pct_lo<(0.2*100)",
+            }, "\n"),
+            text
+        )
+        assert.is_true(eval(text:match("^actions=strike,if=(.-)\n"), world(15, true)))
+        assert.is_false(eval(text:match("^actions=strike,if=(.-)\n"), world(25, true)))
     end)
 
     it("reads remainingTimePercent as a 0-1 share against a number, as wowsims does", function()
