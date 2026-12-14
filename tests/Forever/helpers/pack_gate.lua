@@ -486,17 +486,23 @@ M.FLICKER = {
     -- at tick 365 the same landed row lifts lo to 39.52 (Heroic Strike's rage.lo>=40 wait counts down, no flip) against
     -- 37.93 clamped (truth 53.16): the forecast swing no longer reaches 40 in time, Rend 0.10 takes slot 1 for one poll.
     -- The false credits masked the estimate's own under-read (K14f's, L2279; 1.1.1 belief work): flicker 0.17 -> 0.21.
-    -- The same fix moves loOver 19 -> 28 (lo over the truth; fight 11 t 49.8-53.0 on a re-timed fight, lo +2.12 for 17
-    -- polls): untraced, NOT floored, the row stays red on it for the controller (core-110-report.md, CORE-C)
+    -- The same fix moved loOver 18 -> 28 (over its floor 19; LuaJIT seeds 1-20), traced (CORE-D): every added poll is L2166's named path,
+    -- an own-gain flip (crossed(): the gain test counts no spend since the short answer) that lifts the floor while a
+    -- swing is in flight, whose row then pays it again (fight 11 t 49.2: lo 8 -> 15 with both hands' rage in the truth,
+    -- lo 18.62 vs 16.50 for 17 polls); the base had 10 of its 18 polls in it, the clamp re-timed fights into 20.
+    -- core-110 CORE-D fix (c9e43d480: crossed() records its lift, owe()): loOver 28 -> 8 (the reading; agreement .941,
+    -- flicker, readyShort and heldReady unchanged). The 8 left are the yes-liftTo class (a yes shows a pending swing that
+    -- is not there: seed 1 t 40.8-42.6, seed 16 t 65.4). Seed 11's range now reads lo = est = hi = 15 under the truth
+    -- 16.50 (crossed()'s top holds no swing in flight: hi under truth 9.4% -> 9.6%)
     ["Fury L24"] = {
-        loOver = 19,
+        loOver = 8,
         flicker = 0.21, -- reading 0.20 + 0.01 (oracle 0.39); was 0.17 (swing-lo), 0.21 (fury-weapons)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
         heldReady = 1067,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
             flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + L2279",
             flickerK = "forever-repin@dd94c1854",
             heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
