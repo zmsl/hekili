@@ -471,17 +471,27 @@ M.FLICKER = {
     -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): loOver 77 -> 19, flicker 0.195 -> 0.16 (+ 0.01), heldReady 1339
     -- -> 1222 (the readings; hi under truth 9.7% -> 9.8%, est error 7.23 -> 5.34)
     -- core-110 fix 2 (L2263, 51fbc93fa; Mac default 49218669492 -> 49218767636, seeds 1-20 LuaJIT, the four viewer arms
-    -- the same): heldReady 1222 -> 1067 (the reading)
+    -- the same): heldReady 1222 -> 1067 (the reading). Flicker 0.16 -> 0.20 (oracle .35 -> .39), traced (CORE-C, L2279's
+    -- class): 4 -> 5 counted flips, the four the same on both trees (fight 13 t 4 / t 95, fight 15 t 6 / t 40); new: fight 18
+    -- tick 366 (t 76.0) heroic_strike > rend > heroic_strike, no fact either side. Fight 18's world (swings, outcomes, truth)
+    -- is identical on both trees; only 9 of its off-hand rows (lag 1.24-1.62 s >= the 1.13 s period) land at the own lag.
+    -- Without the clamp those late rows' credits had raised the belief's learned rage scale to 1.050 (0.946 with it), so
+    -- every later credit was larger and est ran over the truth (t 74.6: est +9.34, lo -7.46; clamped est -0.12, lo -8.77);
+    -- at tick 365 the same landed row lifts lo to 39.52 (Heroic Strike's rage.lo>=40 wait counts down, no flip) against
+    -- 37.93 clamped (truth 53.16): the forecast swing no longer reaches 40 in time, Rend 0.10 takes slot 1 for one poll.
+    -- The false credits masked the estimate's own under-read (K14f's, L2279; 1.1.1 belief work): flicker 0.17 -> 0.21
+    -- The same fix moves loOver 19 -> 28 (lo over the truth; fight 11 t 49.8-53.0 on a re-timed fight, lo +2.12 for 17
+    -- polls): untraced, NOT floored, the row stays red on it for the controller (core-110-report.md, CORE-C)
     ["Fury L24"] = {
         loOver = 19,
-        flicker = 0.17, -- reading 0.16 + 0.01 (oracle 0.35); was 0.21 (fury-weapons), 0.13 (fury-weapons fix round 2)
+        flicker = 0.21, -- reading 0.20 + 0.01 (oracle 0.39); was 0.17 (swing-lo), 0.21 (fury-weapons)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
         heldReady = 1067,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + L2279",
             flickerK = "forever-repin@dd94c1854",
             heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
         },
