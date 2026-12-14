@@ -314,9 +314,12 @@ M.FLICKER = {
     -- L2232 (WAR-C re-measure on war-110 60dcaca19, seeds 1-20, LuaJIT; Anger Management paid, a part-cause): loOver
     -- 3058 -> 161, heldReady 228 -> 187 (tightenings; untraced baselines stay untraced, L1504); shipped / bands read
     -- loOver 0 / 0, heldReady 165 / 158
+    -- FLOORS 1.1.1 slack table (L2290: untraced, slack over twice the reading): flicker 0.09 -> 0.03, the default reading
+    -- 0.02 + 0.01 (the one rule: the line rounds to two decimals; Mac 49310955831 LuaJIT on e941a9a0e, PUC 49363602331
+    -- the same line); the shipped and bands arms keep their own rows. Cause stays untraced
     ["Fury 2H L60"] = {
         loOver = 161,
-        flicker = 0.09,
+        flicker = 0.03,
         retracted = 0,
         readyShort = 0,
         heldReady = 187,
@@ -1626,12 +1629,15 @@ M.FLICKER = {
     -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): seeds 1-3
     -- sum 340 -> 523 (seed 4's rows are not told apart from Fire's in the tsv);
     -- the cause stays "untraced" (the base plateaus themselves are)
+    -- FLOORS 1.1.1 slack table (L2290: untraced, slack over twice the reading): loOver 1109 -> 0, the reading on every
+    -- arm (Mac 49310955831 default, 49310999437 shipped / bands, LuaJIT on e941a9a0e; default PUC 49363602331 the same
+    -- rows), margin 0: the loop is seeded and both VMs read the same rows. A 0 takes no cause
     ["Frostfire"] = {
-        loOver = 1109,
+        loOver = 0,
         flicker = 0,
         retracted = 0,
         heldReady = 121,
-        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
+        cause = { heldReady = "L1814 + L1828" },
     }, -- 0 / 0.02 / 0, 0 (oracle 0.05 / 0.03 / 0.68)
     -- new pack 2026-11-12 (R6 first measurement; seeds 1-20 / 21-40 / 41-60 flicker 0.00 / 0.00 / 0.00 (oracle 0 / 0 /
     -- 0), retracted 0, readyShort 0 / 0 / 0, heldReady 113 / 113 / 109, agreement .999 / .998 / .997): flicker 0.01 (the
@@ -1971,12 +1977,12 @@ M.ARM_FLOORS = {
         -- within its 8): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac bands 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
-        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's
+        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
+        -- 0.03 (untraced) dropped, reads 0.00 on both arms: judged on M.FLICKER's 0.02 (L2258; an arm row sits above it)
         ["Survival"] = {
             loOver = 32,
-            flicker = 0.03,
             heldReady = 121,
-            cause = { loOver = "untraced", flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+            cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (a4bb3482df, Mac bands 47001402642; own A/B in rp-small-r2: the old world on this arm reads 94, the refreshed 121, the shipped arm's reading too; Survival Melee 273 -> 285 default reads above both arms: the row is gone)
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -2200,12 +2206,12 @@ M.ARM_FLOORS = {
         -- 49222582943 read 0.00 / 177): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac shipped 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
-        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's
+        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
+        -- 0.03 (untraced) dropped, reads 0.00 on both arms: judged on M.FLICKER's 0.02 (L2258; an arm row sits above it)
         ["Survival"] = {
             loOver = 32,
-            flicker = 0.03,
             heldReady = 121,
-            cause = { loOver = "untraced", flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+            cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 47001312476, seeds 1-20): the refreshed world (default arm 92 -> 107); own A/B in rp-small-r2: the old world on this arm reads 94
     },
 }
