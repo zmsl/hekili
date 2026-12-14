@@ -1,6 +1,7 @@
 {
   "encounter":{
     "executeProportion35":0.35,
+    "zoneId":16597,
     "duration":180,
     "targets":[{
         "stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,0,0,0,0,0,0,0,0,0,0,0,0,3731],
@@ -55,6 +56,36 @@
                         }
                       },
                       "notes":"Instants on the way in."
+                    },{
+                      "action":{
+                        "condition":{
+                          "cmp":{
+                            "op":"OpGt",
+                            "rhs":{
+                              "const":{
+                                "val":"50%"
+                              }
+                            },
+                            "lhs":{
+                              "currentManaPercent":{
+                              }
+                            }
+                          }
+                        },
+                        "multidot":{
+                          "maxDots":3,
+                          "spellId":{
+                            "spellId":13555,
+                            "rank":8
+                          },
+                          "maxOverlap":{
+                            "const":{
+                              "val":"0ms"
+                            }
+                          }
+                        }
+                      },
+                      "notes":"Serpent Sting on up to three targets while I have mana to spare."
                     },{
                       "action":{
                         "castSpell":{
@@ -202,6 +233,74 @@
                     "autocastOtherCooldowns":{
                     }
                   }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "cmp":{
+                              "op":"OpGe",
+                              "rhs":{
+                                "const":{
+                                  "val":"2"
+                                }
+                              },
+                              "lhs":{
+                                "numberTargets":{
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"5"
+                                }
+                              },
+                              "lhs":{
+                                "unitDistance":{
+                                  "sourceUnit":{
+                                    "type":"Self"
+                                  }
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":14317,
+                        "rank":3
+                      }
+                    }
+                  },
+                  "notes":"Two or more targets and I'm in melee: Explosive Trap at my feet."
+                },{
+                  "action":{
+                    "condition":{
+                      "cmp":{
+                        "op":"OpGe",
+                        "rhs":{
+                          "const":{
+                            "val":"5"
+                          }
+                        },
+                        "lhs":{
+                          "numberTargets":{
+                          }
+                        }
+                      }
+                    },
+                    "channelSpell":{
+                      "spellId":{
+                        "spellId":14295,
+                        "rank":3
+                      }
+                    }
+                  },
+                  "notes":"Five or more targets: Volley."
                 },{
                   "action":{
                     "castSpell":{
@@ -504,12 +603,12 @@
               "conjuredId":12662,
               "ohImbueId":12404,
               "explosiveId":18588,
-              "flaskId":274274,
-              "mhImbueId":18262,
-              "extraIds":[10646,10310,12460,12217,8412],
+              "flaskId":274275,
+              "mhImbueId":12404,
+              "extraIds":[10646,12460,12217,8412],
               "foodId":250072,
               "resourcePotId":13444,
-              "elixirIds":[13452,250341],
+              "elixirIds":[13452,9206,250341],
               "offensivePotId":250943
             },
             "equipment":{

@@ -48,6 +48,7 @@ I.cdAfter = {} -- by aura index: the ability whose cooldown waits for it (Famili
 A.bySpell = {}
 A.idPos = {} -- by spell ID: its place among its ability's IDs (A.ids), the rank a cast of it was (Obs.CastSuccess `c`)
 A.byItem = {} -- by item ID: the ability whose `item` (a number) or `items` names it (VS.ItemCooldown)
+A.rankId = {} -- by spell ID: true for a rank variant's own ID (def.rankIds, L2234): its casts below the known top rank get no CDM verdict
 
 -- Unknown, not ready, ready (the plain isActive flag as last reported).
 local UNKNOWN, NOT, YES, HELD = -1, 0, 1, 2 -- HELD: the client's isEnabled false (cooldown on event)
@@ -245,6 +246,12 @@ I.OnBuild(function(def, now)
     end
     for k in pairs(A.byItem) do
         A.byItem[k] = nil
+    end
+    for k in pairs(A.rankId) do
+        A.rankId[k] = nil
+    end
+    for _, id in ipairs(def.rankIds or {}) do -- a hand-built def may carry none
+        A.rankId[id] = true
     end
     for r = 1, #def.resources do
         local b = def.resources[r].base

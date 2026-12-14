@@ -117,6 +117,7 @@ local function newState(class, race)
         energy = resource,
         combo_points = resource,
         gcd = strict({ remains = 0 }, "gcd"),
+        swings = strict({ ranged_projected = 0 }, "swings"), -- State.lua's swing clocks: no ranged clock headless
         combat = 0,
         time = 0,
         now = 0,
@@ -217,6 +218,7 @@ function M.load(classToken, race)
         "abilityList",
         "itemList",
         "itemMap",
+        "rankKeys",
         "packs",
         "retiredPacks",
         "pets",

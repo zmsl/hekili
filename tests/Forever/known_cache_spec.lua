@@ -13,17 +13,14 @@ local function shadow(H)
     local tally = { known = 0, disabled = 0, mismatches = {} }
     local isKnown, isDisabled = st.IsKnown, st.IsDisabled
     st.IsKnown = function(self, sID)
-        local id = sID
-        if type(id) ~= "number" then
-            id = abilities[id] and abilities[id].id
-        end
-        if id == nil or c.known[id] == nil then
+        -- the memo is keyed by what was asked, an ability key or a numeric ID (State.lua IsKnown, L2234 rank keys)
+        if sID == nil or c.known[sID] == nil then
             return isKnown(self, sID)
         end
         local k, r = isKnown(self, sID)
-        c.known[id] = nil
+        c.known[sID] = nil
         local k2, r2 = isKnown(self, sID)
-        c.known[id], c.knownReason[id] = k, r
+        c.known[sID], c.knownReason[sID] = k, r
         tally.known = tally.known + 1
         if k ~= k2 or r ~= r2 then
             tally.mismatches[#tally.mismatches + 1] = ("IsKnown %s: %s/%s vs %s/%s"):format(

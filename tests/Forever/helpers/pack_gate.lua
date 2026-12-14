@@ -1035,6 +1035,9 @@ M.FLICKER = {
     -- -> 92. Traced (first_divergence 950cb85dd..cb3e43359, the move is that commit's alone): seeds 1-9
     -- identical, seed 10 parts at the pre-pull: base's flips cut the top under the truth (856 < 886) and showed Raptor
     -- Strike first, head keeps [239, 1063] and shows Hunter's Mark; fights 10-20 re-timed; dps A/B 0.992 -> 1.003
+    -- hun-110 (L2234): flicker reads 0.02 (seed 17 t 151.8 raptor_strike > wing_clip > raptor_strike), left red for
+    -- the CORE lane (L2258, fix A): the core's straddle floor (Engine/Sim/State.lua ~1580) moves Raptor Strike's wait
+    -- past Wing Clip's for one tick; the floor stays 0 (owner rule)
 
     ["Survival"] = {
         -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 5711 -> 4490, the reading; by stage (not A/B'd on the count): seeds 1-5
@@ -1097,12 +1100,34 @@ M.FLICKER = {
     -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 272 -> 262, the reading; the fall landed at stage 24 (RP-SMALL's world
     -- refresh d69c3586d; all 262 polls are seed 1; lo over 272 / regE 24.150 at s1-s23, 262 / 23.750 from s24); cause stays
     -- untraced (the shape is the shelved regen-step fix's class, L2124)
+    -- hun-110 (L2234, re-pin 09ff1b358c; seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281; HUN-E per-tick
+    -- class probe): heldReady 259 -> 301, the near-cost edge class (298 of 301 at truth within 5 mana of the cost, shown
+    -- under 0.3 s late; the base's 259 of 259 the same) moved onto the 09ff list's rank lines (aimed_shot_rank1 98,
+    -- serpent_sting_rank4 92; summon_hawk 166 -> 69, arcane_shot 76 -> 31); the flip d3a6dc6c6 read 325, The Beast
+    -- Within's removal and the loop world's rank keys (5e924e86a) 301; the other 3 are rapid_fire (seeds 5 / 8 / 11,
+    -- 0.96-1.56 s at truth 100.9-102.2 against its 100; their times not read). Flicker read 0.02, one flip: seed 12
+    -- t 182.8 aimed_shot_rank1 > summon_hawk > aimed_shot_rank1 after our Aimed Shot R1 press (182.738, -75, the
+    -- world's truth 59.1 until its next 0.1 s step): the poll holds a 60-mana short answer older than that step (lo =
+    -- est = hi = 59.99, truth 62.27), Aimed Shot R1's mana wait reads 6.1 s past Summon Hawk's cooldown 5.56 for one
+    -- tick; the return (tick 901) is the poll at the world's stop, after combat ended (HUN-H, below), not a stale answer
+    -- hun-110 HUN-H / HUN-I (L2234; seeds 1-20 default LuaJIT on e2ed6e96c, Mac 49154103932 at eca0d6a86; A/B with
+    -- the 8d9ba58ef tree: flicker 0.02 / held 301 there, 0.03 / 306 at the integ merge d8ba553eb alone): flicker reads
+    -- 0.03 (two flips / 60.07 min = 0.033), left red for the CORE lane (L2264, harness stop poll); the floor stays 0
+    -- (controller, L2264: no part of the reading rests on a pack or belief cause). Both flips (seed 12, and seed 20,
+    -- seed 12's shape re-timed by the merge: Summon Hawk first at tick 900 after our Aimed Shot R1 lands, in ours and
+    -- the oracle alike) return at tick 901, the poll at the world's stop (183.0): combat is over in both instances
+    -- (time 0, the sequence line's time>0 false), so the return is no jitter. Scratch A/B not counting that poll
+    -- (loop.lua inCombat also t < stopAt): flicker 0.00, held 305. heldReady 301 -> 305: the near-cost edge class
+    -- (truth within 5 mana of the cost), counted without the stop poll; the 306th tick the gate reads is one held
+    -- aimed_shot_rank1 at that stop poll, left red with the flicker for the CORE lane. Held per key against 8d9ba58ef,
+    -- every tick the edge class: serpent_sting_rank4 92 -> 99, aimed_shot_rank1 98 (99 with the stop poll), summon_hawk
+    -- 69 -> 68, arcane_shot 31, hunters_mark 8 -> 5, rapid_fire 3 -> 4
     ["Beast Mastery Turret"] = {
         loOver = 262,
         flicker = 0,
         retracted = 0,
-        heldReady = 259,
-        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+        heldReady = 305,
+        cause = { loOver = "untraced", heldReady = "hun-110@5e924e86a + hun-110@d8ba553eb" },
     }, -- heldReady 234 -> 259 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3750 -> 3765 and
     -- casting regen 15.4 -> 15.0 mp5 part from the new log (A/B: the old world on the new log reads exactly 234). 125 / 128 / 118; after L667 121 / 111 / 127
     -- Marksmanship Turret, 0.8.5 close (ledger L1132, measured on integ/0.8.5-w2 fa22dc2ad; seeds 1-20 / 21-40 / 41-60
@@ -1133,12 +1158,16 @@ M.FLICKER = {
     -- one poll), untraced and ledgered
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): loOver 196 -> 0 (L1889 item 7, HAR-1a row 3c: all three arms
     -- read 0, the arms' 15 gone), heldReady 218 -> 199 (L1799, HAR-1b: 199 in every arm; the shipped row dropped)
+    -- hun-110 (L2234, re-pin 09ff1b358c; seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281; HUN-E per-tick
+    -- class probe): heldReady 199 -> 234, the near-cost edge class (234 of 234 at truth within 5 mana of the cost, 233
+    -- shown under 0.3 s late; the base's 199 the same, all arcane_shot) spread over the 09ff list's rank lines
+    -- (arcane_shot 112, aimed_shot_rank1 75, serpent_sting_rank4 44, hunters_mark 3)
     ["Marksmanship Turret"] = {
         loOver = 0,
         flicker = 0,
         retracted = 0,
-        heldReady = 199,
-        cause = { heldReady = "L1799" },
+        heldReady = 234,
+        cause = { heldReady = "hun-110@5e924e86a" },
     }, -- heldReady 101 / 116 / 104; after L667 118 / 102 / 101 (116 -> 118, cause harness)
     -- heldReady 117 -> 236 (re-pin e5a9cd2a2d -> e4ef929e54, repin-hunter-09 fix round 1: the world's pool and regen
     -- from its log, 3330 mana, 12.40 mp5 + 17.50 spirit, Resourcefulness's 50% share while casting (was 5000 and
@@ -1154,8 +1183,12 @@ M.FLICKER = {
     -- loOver 164 (L1504 gate, baseline 2026-11-20, 1b824d9fc: 164 / 0 / 1): untraced -> per-cell follow-up lane
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 260
     -- -> 224
+    -- hun-110 (L2234, seeds 1-20 default LuaJIT on 5e924e86a, Mac 49073429281): loOver 164 -> 168, seed 1's 164 as
+    -- before; the part named (HUN-E apply trace): seed 11 t 105.6 (1 poll) and seed 20 t 97.0-97.4 (3), each the five-
+    -- second rule ending between two of the world's 0.1 s steps (the belief at its continuous end, the world's step at
+    -- the in-rule rate: L2124's class) on fights the 09ff lists re-time
     ["Survival Turret"] = {
-        loOver = 164,
+        loOver = 168,
         flicker = 0,
         retracted = 0,
         heldReady = 222,
@@ -1862,6 +1895,15 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        -- hun-110 (HUN-F, L2234; seeds 1-20 LuaJIT on hun-110 727bb12dd, bands and shipped the same): loOver 8 = one
+        -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
+        -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
+        -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 (seed 4 t 13.8 arcane_shot > aimed_shot_rank1 >
+        -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
+        -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
+        -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
+        ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,
@@ -2061,6 +2103,15 @@ M.ARM_FLOORS = {
         -- then RES-1 (L1828; first_divergence 950cb85dd..43a312a01, seeds 1-20, shipped and bands per fight the same):
         -- fights 1-9 identical, fight 10 parts at its pre-pull (the dearest flip's floor kept after the 30 s gap), fights
         -- 10-20 re-timed: heldReady 85 -> 94 (default floor 92)
+        -- hun-110 (HUN-F, L2234; seeds 1-20 LuaJIT on hun-110 727bb12dd, bands and shipped the same): loOver 8 = one
+        -- episode, seed 11 t 49.2-50.6, lo 0.388 over the truth: the belief's five-second rule ends at 49.1385, between the
+        -- world's 0.1 s steps, and the world pays its 49.1-49.2 step at the in-rule rate (belief 22.75 x 0.1385 + 31.50 x
+        -- 0.0615 = 5.0885 vs the world's 2 x 2.275 = 4.55; the belief was 0.150 under at 49.0: 0.388 over, held by equal
+        -- slopes until the 50.8 band) = L2124's class. Flicker 0.02 (seed 4 t 13.8 arcane_shot > aimed_shot_rank1 >
+        -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
+        -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
+        -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
+        ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
             heldReady = 121,

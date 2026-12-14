@@ -25,9 +25,14 @@ local ROGUE = { "garrote=1", "rupture=1", "slice_and_dice=1" } -- Slice and Dice
 -- (R51: each move arm is its own line where its move is called, at its source line's tier: the re-pin's Hunter's Mark
 -- leads, Raptor Strike's and Serpent Sting's in-range lines, then the arms: Survival walks in (walk_in #1 reaches
 -- Serpent Sting) before the weave (#6: Raptor Strike; #7, the move back: Serpent Sting))
+-- (HUN H1, wowsims 09ff1b358c) each Serpent Sting line gained its multi-dot cycle twin (`cycle_targets=1`, the same
+-- tier): the opener's, the weave's and the move back's
 local HUNTER = {
     "hunters_mark=2",
     "raptor_strike=1",
+    "serpent_sting=1",
+    "serpent_sting=1",
+    "serpent_sting=1",
     "serpent_sting=1",
     "serpent_sting=1",
     "serpent_sting=1",
@@ -77,7 +82,14 @@ local PACKS = {
     ["Hunter/APLs/Beast Mastery Turret"] = { "hunters_mark=2", "serpent_sting=1" },
     ["Hunter/APLs/Marksmanship Turret"] = { "hunters_mark=2", "serpent_sting=1" },
     ["Hunter/APLs/Survival Turret"] = { "hunters_mark=2", "serpent_sting=1" },
-    ["Hunter/APLs/Survival Melee"] = { "raptor_strike=1", "hunters_mark=2", "raptor_strike=1", "serpent_sting=1" },
+    -- (HUN H1, 09ff1b358c) the walk in's Serpent Sting with its cycle twin
+    ["Hunter/APLs/Survival Melee"] = {
+        "raptor_strike=1",
+        "hunters_mark=2",
+        "raptor_strike=1",
+        "serpent_sting=1",
+        "serpent_sting=1",
+    },
     ["Paladin/APLs/Protection"] = { "seal_of_fury=2", "holy_shield=2" }, -- R41: the leveling refresh (R28) is gone
     -- the Twist of Light seals (1): open
     ["Paladin/APLs/Retribution"] = {

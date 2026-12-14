@@ -48,8 +48,13 @@ local REPLAY_EXTRA = {
         end,
     },
 }
--- Expose Prey in the truth only: the kit opens Mongoose Bite from its usability read, never from the player aura walk
-local REPLAY = { hidden = { [1310726] = true } }
+-- Expose Prey in the truth only: the kit opens Mongoose Bite from its usability read, never from the player aura walk.
+-- `procs`: a trap's trigger, the free Tag 1 cast of its ID wowsims logs since 09ff1b358c, is the trap's effect (the
+-- test "the Hunter replay's trap trigger" below); every Immolation and Explosive Trap rank (Hunter.lua's lists)
+local REPLAY = { hidden = { [1310726] = true }, procs = {} }
+for _, id in ipairs({ 13795, 14302, 14303, 14304, 14305, 13813, 14316, 14317 }) do
+    REPLAY.procs[id .. ":1"] = true
+end
 
 -- recipe, world content, pack, the replay floor, the live limit per bracket, the ON flicker ceiling, the live world
 -- (default: the replay's). History (old pin): LIVE60, the pack's own worst
@@ -108,7 +113,14 @@ local PACKS = {
         -- its landing (startsAtLanding, L1103) and flicker-085 and the timing merges are in (L1037); 3 misses remain.
         -- 0.97 -> 0.96 (0.964 of 83; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): multi_shot ->
         -- serpent_sting 2, arcane_shot -> serpent_sting 1, the Serpent Sting near-tie class of the Turret rows (below)
-        0.96,
+        -- 0.96 -> 0.98 (0.988 of 83, agreement 0.541; HUN H2, re-pin a4bb3482df -> 09ff1b358c, a fresh floor on the rewritten
+        -- weave: no Strider Kick, Aimed Shot on, Explosive Trap and Volley lines; same-VM base 0.964 (83), RP-0's first 09ff
+        -- reading 0.361). Fixed on the way, each a harness defect: the world granted Strider Kick the build dropped (H1),
+        -- knew no Aimed Shot (aimed_shot -> multi_shot 8: our engine skipped the unknown line), and read the trap's Tag 1
+        -- trigger as a cast (REPLAY.procs; 4 gone with it: immolation_trap -> wing_clip 2, the trap's cooldown restarted at
+        -- the trigger, and aimed_shot -> multi_shot / -> serpent_sting 1 each, believed mana short). The 1 left: wing_clip
+        -- -> immolation_trap at log 87.82, wowsims 97.05 mana under the trap's 98, ours the trap ready in < 0.2 s (gap DB)
+        0.98,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
         -- live L40 10.0 -> 13.8, the re-pin's L40 cause (above, traced): Arcane Shot 12 x 189
@@ -174,7 +186,21 @@ local PACKS = {
         -- 0.98 -> 0.96 (0.963 of 54; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log): summon_hawk ->
         -- serpent_sting 2: the Serpent Sting against Summon Hawk near-tie of the 84.41 note above (our sting comes due
         -- just after the decision tick and outranks the hawk), 2 of 54 now (was 1 of 51); not traced per tick
-        0.96,
+        -- 0.96 -> 0.87 (0.875 of 64; HUN-C, re-pin a4bb3482df -> 09ff1b358c, traced per miss with the belief's mana at each
+        -- decision): the new list's "mana behind" Aimed Shot rank 1 line (`mana.pct_lo` against the fight's remaining
+        -- share - 20%) reads the kit's The Beast Within (owner L1105: every mana cost -50% under Bestial Wrath), which
+        -- wowsims omits, so its log pays full and runs up to 525 mana lower through the window: aimed_shot_rank1 ->
+        -- aimed_shot 6 (ours keeps rank 6 on the higher pool; with the cost mod switched off for the trace those 6 go and
+        -- one aimed_shot -> aimed_shot_rank1 comes, a 48-mana margin under the floor's gap). The other 2: summon_hawk ->
+        -- serpent_sting 1 (the Serpent Sting near-tie above) and aimed_shot_rank1 -> hunters_mark 1 (our Mark ends 1.7 s
+        -- before wowsims's recast: the aura-end near-tie)
+        -- 0.87 -> 0.95 (0.953 of 64; HUN-D, L2234 ruling: The Beast Within removed from the kit and the loop world,
+        -- wowsims over DB2 on conflicting costs; traced per miss): the 6 aimed_shot_rank1 -> aimed_shot go. Three left:
+        -- aimed_shot -> aimed_shot_rank1 1 (log 49.53: the belief's floor 1922.9 is 101 under the truth 2023.9 after an
+        -- unseen consumable roll (est 2222.9, hi 2522.9), so `mana.pct_lo` 51.1% reads behind the 52.5% line while the
+        -- truth's 53.8% is ahead; an "at least" read, so rule 29's ceiling would keep the floor too: recorded
+        -- deviation, the honest floor), summon_hawk -> serpent_sting 1 and aimed_shot_rank1 -> hunters_mark 1 (above)
+        0.95,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.
@@ -194,7 +220,14 @@ local PACKS = {
         -- 0.95 -> 0.98 (0.983 of 60; re-pin ab0f00e4fc; 0.982 (56) before). The one miss, located per decision (fix
         -- round): 155.96, wowsims casts Arcane Shot at its GCD end with the sting fading 0.03 s later (155.99); our
         -- sting ends 156.00, so serpent_sting 0.04 s off outranks it (the Turret rows' Serpent Sting near-tie class)
-        1.0, -- 0.98 -> 1.00 (1.000 of 58; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, set to the measurement)
+        -- 0.98 -> 1.00 (1.000 of 58; re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, set to the measurement)
+        -- 1.00 -> 0.97 (0.972 of 72; HUN-C, re-pin a4bb3482df -> 09ff1b358c: the rank lines; each miss traced on the log):
+        -- arcane_shot -> serpent_sting at log 48.20 (wowsims's sting faded at 48.02, its Arcane Shot was picked before
+        -- the fade: the Serpent Sting near-tie class); serpent_sting -> arcane_shot at log 126.54 (wowsims keeps each
+        -- rank a separate dot, so its rank 8 multidot casts over the rank 4 sting's last 0.98 s; ours reads the one
+        -- shared debuff, as the game shows one Serpent Sting per caster: rule 5's aura map): recorded deviation (L2234
+        -- ruling)
+        0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
         -- Shot 140.8.
@@ -220,7 +253,16 @@ local PACKS = {
         "hunter_survival_turret",
         "SurvivalTurret",
         "Survival Turret (wowsims.com)",
-        1.0, -- 0.96 -> 1.00 (1.000 of 55; re-pin ab0f00e4fc, set to the measurement)
+        -- 0.96 -> 1.00 (1.000 of 55; re-pin ab0f00e4fc, set to the measurement)
+        -- 1.00 -> 0.94 (0.940 of 67; HUN-C, re-pin a4bb3482df -> 09ff1b358c: the rank lines; each miss traced with the
+        -- belief's mana at the decision): aimed_shot -> aimed_shot_rank1 2 (log 34.42, 42.16: the Demonic Rune at 20.34
+        -- gave 1261.6 of its 900-1500 roll, which the secret pool never shows, so the floor sits 361 under the truth and
+        -- the "mana behind" line's `mana.pct_lo` reads behind, -1.6% / -5.9%, where the truth is not, +8.0% / +3.7%;
+        -- rule 29 reads a pool's ceiling for an "at most" read only where M.CEILING names it, none today);
+        -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
+        -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
+        -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)
+        0.94,
         -- live L40 6 -> 10.2, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 189 are
         -- 2646 of 5661 mana; the streak (t 110.0-120.0) runs the pool 33.4 -> 112.8 waiting on Hunter's Mark 60 to the
         -- fight's end.
@@ -234,7 +276,10 @@ local PACKS = {
         "hunter_survival_melee",
         "SurvivalMelee",
         "Survival Melee (wowsims.com)",
-        1.0, -- 0.94 -> 1.00 (1.000 of 81; re-pin ab0f00e4fc, set to the measurement)
+        -- 0.94 -> 1.00 (1.000 of 81; re-pin ab0f00e4fc, set to the measurement); holds at 09ff1b358c (1.000 of 78, HUN
+        -- H2; same-VM base 1.000 (74), RP-0's first 09ff reading 0.949: its 3 immolation_trap misses were the trap's Tag 1
+        -- trigger read as a cast, REPLAY.procs)
+        1.0,
         -- in melee 116.8 / 7.2 / 8.6: the live bars run W.SurvivalMeleeRanged (R63, hunter_world.lua): 4.4 / 10.0 / 15.4
         -- live L40 10.2 -> 12.0, the re-pin's L40 cause (above, traced): Arcane Shot 10 x 189
         -- and Multi-Shot 8 x 239 are 3802 of 5552 mana; the streak (t 69.8-81.6) runs the pool 2.0 -> 135.4 waiting on
@@ -288,8 +333,8 @@ describe("the replay gate's APL window checks #slow #wowsims", function()
 end)
 
 -- The replay and live characters learn the kit's ranks by level (ws.content's learn levels), so the book ranks wowsims's
--- character never casts (hunter_world.lua BOOK) must stay unlearned there too: Serpent Sting at rank 8's 230 (202.4
--- under Marksmanship's Efficiency 4/5), as every log pays.
+-- character never casts (hunter_world.lua BOOK) must stay unlearned there too: Serpent Sting at rank 8's 230 (195.5
+-- under Marksmanship's Efficiency 5/5), as every log pays.
 describe("the Hunter replay characters", function()
     it("know no book rank at 60: Serpent Sting is rank 8's price", function()
         local headless = require("Game.harness.headless")
@@ -307,7 +352,7 @@ describe("the Hunter replay characters", function()
         assert.are.same({
             hunter_survival = rank8,
             hunter_beast_mastery_turret = rank8,
-            hunter_marksmanship_turret = { "202.40", false, false },
+            hunter_marksmanship_turret = { "195.50", false, false },
             hunter_survival_turret = rank8,
             hunter_survival_melee = rank8,
         }, out)
@@ -341,6 +386,33 @@ describe("the Hunter replay at 20 yd #slow #wowsims", function()
             end,
         })
         assert.are.same({ true, false }, seen)
+        assert.are.same({}, H.errors)
+    end)
+end)
+
+-- HUN H2 (09ff1b358c): wowsims logs a trap's trigger (the mob steps in) as a free Tag 1 cast of the trap's ID, its
+-- debuff on the target under the same tag (hunter_survival.log 5.32 the cast, 6.35 the trigger). The trigger is the
+-- trap's effect, not our cast: REPLAY.procs, or the belief restarts the trap's cooldown there (the 1-s-late trap rows).
+describe("the Hunter replay's trap trigger #slow #wowsims", function()
+    it("is no cast of ours: Immolation Trap's cooldown runs from its cast", function()
+        local loop = require("Game.harness.loop")
+        local replay = require("Game.harness.replay")
+        local spec, pack = "hunter_survival", "Survival (wowsims.com)"
+        local C = ws.logged(content(spec, W.Survival, pack, 60, REPLAY_EXTRA), spec)
+        local L = loop.new(C)
+        local R = replay.new(ws.log(spec), L.oracle, ws.replayOptions(C, spec, REPLAY))
+        local H, left = L.us, nil
+        loop.replay(L, R, {
+            duration = 8,
+            on = function(_, _, t)
+                if not left and t >= R.pull + 6.35 + 0.3 then
+                    local VS = H.ns.VirtualState
+                    local rec = VS.Cooldown(VS.KnownID(H.Hekili.Class.abilities.immolation_trap.id), H.ctl.now)
+                    left = rec.est - H.ctl.now - (5.32 + 24 - (t - R.pull)) -- 24 s: Survivalist's Discipline 1/2
+                end
+            end,
+        })
+        assert.is_true(math.abs(left) < 0.05, "the trap's believed cooldown end, off by " .. tostring(left))
         assert.are.same({}, H.errors)
     end)
 end)

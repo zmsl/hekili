@@ -155,9 +155,31 @@ local function knows(ids)
     end
 end
 
+-- A rank key's `known`: a higher rank of `ids` than rank `r` is known (at the top rank the original is that rank).
+local function above(ids, r)
+    return function()
+        return knownRank(ids) > r
+    end
+end
+
+-- A per-rank price at the highest known rank, else the first rank's (nothing known yet); `id`, a cast's own spell ID
+-- (the belief's `cast_id` while its success is priced, 0 elsewhere), picks that rank when it is one of the list's: a
+-- lower rank cast on purpose pays its own cost (docs/wiki/Pack-Abilities-Reference.md, the Druid's byRank).
+local function byRank(costs, ids, id)
+    if id and id > 0 then
+        for k = 1, #ids do
+            if ids[k] == id then
+                return costs[k]
+            end
+        end
+    end
+    return costs[knownRank(ids)] or costs[1]
+end
+
+-- A spend reading `cast_id` itself: only the function a layer is handed runs in its environment.
 local function cost(costs, ids)
     return function()
-        return costs[knownRank(ids)] or costs[1]
+        return byRank(costs, ids, cast_id)
     end
 end
 
@@ -201,6 +223,7 @@ spec:RegisterCostMod({
     pct = { -0.03, -0.06, -0.09, -0.12, -0.15 },
     spells = {
         SERPENT_STING[1],
+        SERPENT_STING[4], -- its rank key's own ID (serpent_sting_rank4 lists no ranks)
         ARCANE_SHOT[1],
         SUMMON_HAWK[1],
         AIMED_SHOT[1],
@@ -222,11 +245,11 @@ spec:RegisterCostMod({
 })
 
 -- Aimed Shot's and Multi-Shot's price with the Cryptstalker 8-piece's flat 20 off (before the talents' percents: wowsims
--- adds a flat cut to the base first, spell.go ApplyCostModifiers).
-local function crypt8(price, flat)
-    local priced = type(price) == "function" -- decided here: the returned function runs in the state's environment
+-- adds a flat cut to the base first, spell.go ApplyCostModifiers). `price`: a cost, or per-rank costs with their `ids`
+-- (priced as `cost` does; `cast_id` read here, in the function a layer runs in its environment).
+local function crypt8(price, flat, ids)
     return function()
-        local c = priced and price() or price
+        local c = ids and byRank(price, ids, cast_id) or price
         if set_bonus.cryptstalker_8pc > 0 then
             c = c - flat
         end
@@ -286,10 +309,16 @@ end
 -- category 2; 6 s each): each sets the other's. `hawk`: the cast also summons a hawk for 18 s. `improved`: Improved
 -- Arcane Shot's -0.3 s a rank shortens the recovery the cast puts on its partner too (wowsims's
 -- hunter_beast_mastery_turret.log, 2/5: Summon Hawk 5.4 s after an Arcane Shot at the earliest, 8 pairs; Arcane Shot
--- 6.0 s after a Summon Hawk). (A new closure for each of `now` and `handler`: each runs in its own environment.)
+-- 6.0 s after a Summon Hawk). `other`: a key, or a list of keys (a rank key shares its original's category: the
+-- simulation's handlers set every member; the belief tracks no variant, so a `now` names the original alone). (A new
+-- closure for each of `now` and `handler`: each runs in its own environment.)
 local function shares(other, hawk, improved)
+    local list = type(other) == "table" and other or { other } -- decided here: the returned function runs in a layer's
     return function()
-        setCooldown(other, improved and 6 - 0.3 * talent.improved_arcane_shot.rank or 6)
+        local cd = improved and 6 - 0.3 * talent.improved_arcane_shot.rank or 6
+        for i = 1, #list do
+            setCooldown(list[i], cd)
+        end
         if hawk then
             summonPet("hawk", 18)
         end
@@ -331,17 +360,27 @@ local function trapCast(me)
     end
 end
 -- Serpent Sting's dot, and Rapid Recuperation's buff when talented (wowsims grants it on a landed sting; no damage
--- needed). shortcut: no landed signal reaches a sting on live, and an avoid undoes only target auras
--- (Families/Now.lua),
--- so a missed sting keeps the buff in the belief: 15 s of +50% spirit regen while casting the game did not give, ready
--- while short; the player aura read where plain (not under the Map restriction) corrects it, upgrade with a landed
--- signal for a sting. A new function each call: an ability's `now` must not be its handler (Families/Now.lua).
-local function stings()
+-- needed). The belief opens the buff at the cast and the sting's `onAvoid` takes it back on our own dodged, parried or
+-- missed sting when that cast opened it (L1239's verb; a buff up before the cast stays). shortcut: an avoided sting
+-- that refreshed a running buff keeps the refresh (a second target's sting inside the first's 15 s), and the flag is
+-- the latest sting cast's, so an avoid arriving after a later sting's cast reads that cast's flag; upgrade with the
+-- buff's prior expiry per cast if a multi-target build needs it. A new function each call: an ability's `now` must not be its
+-- handler (Families/Now.lua).
+local recupOpened = false -- the belief's latest sting cast opened the buff (the sim's handler never writes it)
+local function stings(belief)
     return function()
+        if belief then
+            recupOpened = talent.rapid_recuperation.rank > 0 and not buff.rapid_recuperation.up
+        end
         applyDebuff("target", "serpent_sting")
         if talent.rapid_recuperation.rank > 0 then
             applyBuff("rapid_recuperation")
         end
+    end
+end
+local function stingAvoided()
+    if recupOpened then
+        removeBuff("rapid_recuperation")
     end
 end
 
@@ -367,6 +406,41 @@ local function resourceful()
     end
 end
 
+-- Raptor Strike on the next main-hand swing (HUN-F, owner-approved 2026-12-13; wowsims raptor_strike.go, the loop
+-- world's behaviours.lua): paid at the swing that takes it, its 6 s cooldown from that swing, and short of mana there it
+-- falls off (a white swing: no cost, no cooldown). Unprobed on Forever (the client's own swing): the loop world's model.
+local RAPTOR_STRIKE_CD = 6
+
+-- The queued strike's cost at the main-hand swing at `now` (nil: none, a white swing), for the sim's forecast (the
+-- mana entry's `strike`): the queue aura ends at the swing that takes it, so that swing is the first inside it (5 ms:
+-- the forecast's 1 ms steps).
+local function queuedStrike(now)
+    local b = state.buff.raptor_strike
+    if b.up and now <= b.expires + 0.005 then
+        return state.action.raptor_strike.cost
+    end
+end
+
+-- The swing a queued strike lands at by the forecast (mana.strikeAt, the estimate's decision; 0: none, or it falls off
+-- short), set after each forecast that can move it (a press, a spend, the reset's read); past the swing it stays. The
+-- cooldown table stays ready while the strike is queued, as the client's (GetSpellCooldown 0) and wowsims's (its
+-- Multi-Shot line reads cooldown.raptor_strike.ready then): the press's cooldown is taken back, and the wait from the
+-- landing swing is the ability's `readyTime`.
+-- shortcut: past the landing swing the forecast's cooldown.raptor_strike still reads ready (the next reset reads the
+-- game's), so a later slot's Multi-Shot line reading it (Survival (wowsims.com).simc:79, :95, :110) can pick Multi-Shot
+-- where wowsims reads the strike on cooldown. Measured cost none so far: the replay 0.988 (its one miss unrelated) and
+-- no Multi-Shot or Raptor Strike cooldown pair among the Survival loop's first-slot dips (HUN-I, default and shipped).
+-- Upgrade with a cooldown event at the swing once a replay miss or a loop flip traces to one of those lines
+-- (run from the hooks with their `state` names)
+local strikeLands = 0
+local function strikeLanding(buff, mana, cooldown)
+    -- a whole-swing queue aura (mainhand_remains 0) outlives the swing that took the strike: past it, the landing stands
+    if buff.raptor_strike.up and not (strikeLands > 0 and state.query_time >= strikeLands) then
+        strikeLands = mana.strikeAt or 0
+        cooldown.raptor_strike.expires = 0
+    end
+end
+
 -- Bestial Discipline (19590): 25/50% of the spirit regen while casting by rank (its effect 2, wowsims's curve).
 local BESTIAL_DISCIPLINE = { 0.25, 0.5 }
 
@@ -379,7 +453,7 @@ local BESTIAL_DISCIPLINE = { 0.25, 0.5 }
 -- Resourcefulness (1242688, DB2 aura 134): +50% of Spirit regen while casting, opened by a melee or ranged ability's
 -- crit at 2/2 (the abilities' `onCrit`, below).
 -- Rapid Recuperation (1242512): 25/50% by rank, opened at a Serpent Sting's cast (wowsims
--- talents_marksmanship.go:183-230; the sting's `shortcut:` above names the missed-sting over-count).
+-- talents_marksmanship.go:183-230; an avoided sting takes it back: the sting's `onAvoid` above).
 -- shortcut: wowsims also grants it at 50/100% when Rapid Killing (a kill proc the belief does not open) is spent, one aura ID for both; that source is unmodelled (the sting's share holds);
 -- upgrade with Rapid Killing's kill reaction and a second share if a build relies on it.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
@@ -392,6 +466,31 @@ spec:RegisterResource(
             share = function()
                 return 0.25 * talent.rapid_recuperation.rank
             end,
+        },
+        -- Raptor Strike paid at the main-hand swing that takes it (its `spendAtSwing`), for the sim's forecast only
+        -- (`forecastOnly`: the belief pays it at the strike's success): a beat on each main-hand swing that brings no
+        -- mana, where the queued strike pays its cost, or falls off short of it (the core's `strike`); no beat while
+        -- none is queued (interval 0). No `swing` field: that marks a swing-paid pool (no near-cost hold, State.lua
+        -- TimeToReady), which mana is not.
+        -- shortcut: the strike's spend does not restart the five-second rule in the forecast (the belief's pin does);
+        -- upgrade if a forecast outside the rule matters
+        raptor_swing = {
+            forecastOnly = true,
+            value = 0,
+            last = function()
+                local swing, speed = state.swings.mainhand, state.mainhand_speed
+                if speed == 0 then
+                    return 0
+                end
+                return swing + math.floor((state.query_time - swing) / speed) * speed
+            end,
+            interval = function()
+                return state.buff.raptor_strike.up and state.mainhand_speed or 0
+            end,
+            stop = function()
+                return state.swings.mainhand == 0
+            end,
+            strike = queuedStrike,
         },
     },
     nil,
@@ -428,11 +527,15 @@ local function petOut()
 end
 spec:RegisterStateExpr("pet_out", petOut)
 
--- The Beast Within (1223758, Forever; L1058): while the pet is under our Bestial Wrath we rage too, +10% damage (no
--- read: the addon models no damage) and every mana cost -50% (DB2: A_DUMMY 10 and -50 on the caster, no class mask;
--- the pin has no row, wowsims omits it). A passive with no skill line nor tree node: taken as Bestial Wrath's own
--- (unprobed: IsPlayerSpell(1223758) on a Bestial Wrath Hunter, and a shot's cost under it).
-spec:RegisterCostMod({ aura = "bestial_wrath", pct = -0.5 })
+-- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
+-- forecast casts the top known rank (`cost`).
+spec:RegisterStateExpr("cast_id", function()
+    return 0
+end)
+
+-- The Beast Within (1223758, Forever; L1058) is not modelled: the DB2's -50% mana cost under Bestial Wrath (A_DUMMY 10
+-- and -50 on the caster, no class mask) has no pin row and wowsims omits it, so its logs pay full (L2234: wowsims over
+-- DB2 on conflicting costs; unprobed in game).
 
 spec:RegisterGear("cryptstalker", unpack(CRYPTSTALKER))
 spec:RegisterSetBonus("cryptstalker_2pc", 28755)
@@ -548,8 +651,11 @@ end)
 
 spec:RegisterHook("reset_precast", function()
     local r = knownRank(RAPTOR_STRIKE)
+    strikeLands = 0 -- a landed strike's cooldown is the game's from here (the reset's read)
     if r > 0 and IsCurrentSpell(RAPTOR_STRIKE[r]) then
         applyBuff("raptor_strike")
+        forecastResources("mana") -- the reset forecast ran before this hook: pay the queued strike at its swing
+        strikeLanding(buff, mana, cooldown)
     end
     if now == query_time and biteUsable() then
         if biteAt > 0 and now - biteAt < 5 then
@@ -560,6 +666,17 @@ spec:RegisterHook("reset_precast", function()
     end
 end)
 
+-- A queued strike's landing after each forecast that can move it: a press (the strike's own forecast runs in
+-- RunHandler before this hook) and a spend (a channel spends after its handler). Both hooks pass their arguments on.
+spec:RegisterHook("runHandler", function(...)
+    strikeLanding(buff, mana, cooldown)
+    return ...
+end)
+spec:RegisterHook("spend", function(...)
+    strikeLanding(buff, mana, cooldown)
+    return ...
+end)
+
 -- The time to the next main-hand swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): wowsims's Melee
 -- Weave casts Multi-Shot only when it ends before the walk in to that swing.
 spec:RegisterStateExpr("mainhand_remains", function()
@@ -568,6 +685,11 @@ spec:RegisterStateExpr("mainhand_remains", function()
     if now == query_time then
         local real = mh - now
         return real > 0 and real or 0
+    end
+    if mh == 0 then
+        -- in combat before the fight's first swing row: the clock the forecast's swings run on (the combat-start
+        -- pseudo swing), not one phased from 0 (a queued Raptor Strike's aura ends at the swing that takes it)
+        mh = swings.mainhand
     end
     if query_time <= mh then
         return mh - query_time
@@ -725,7 +847,7 @@ spec:RegisterAbilities({
     },
 
     -- the Beast Mastery talent (2 min, off the GCD; 12% of base mana: the pin's row CostPct 12, wowsims's SpellConfig
-    -- charges it, the DB2 had it free); its 18 s rage is the pet's, The Beast Within's on us (the cost mod above); only
+    -- charges it, the DB2 had it free); its 18 s rage is the pet's (The Beast Within unmodelled, above); only
     -- with the pet out (wowsims talents_beast_mastery.go:136-138)
     bestial_wrath = {
         id = 19574,
@@ -764,7 +886,29 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(SERPENT_STING),
 
-        now = stings(),
+        now = stings(true),
+        onAvoid = stingAvoided,
+        handler = stings(),
+    },
+
+    -- Rank keys (owner L2234, 2026-12-12: Hekili recommends a lower rank; Forever's spellbook shows every rank, CVar
+    -- ShowAllSpellRanks): wowsims's turret lines cast Serpent Sting rank 4 and Aimed Shot rank 1 on purpose (cheaper).
+    -- `variantOf`: the casts, the belief's record, the cooldown and the debuff stay the original's (the belief prices
+    -- such a cast by its own ID: `cost`); `rank`: its `id` is that rank's spell. Known only above that rank.
+    serpent_sting_rank4 = {
+        id = SERPENT_STING[4],
+        variantOf = "serpent_sting",
+        rank = 4,
+        cast = 0,
+        cooldown = 0,
+        gcd = "spell",
+
+        spend = SERPENT_STING_COST[4],
+        spendType = "mana",
+
+        startsCombat = true,
+        known = above(SERPENT_STING, 4),
+
         handler = stings(),
     },
 
@@ -822,14 +966,32 @@ spec:RegisterAbilities({
         cooldown = 6,
         gcd = "spell",
 
-        spend = crypt8(cost(AIMED_SHOT_COST, AIMED_SHOT), 20),
+        spend = crypt8(AIMED_SHOT_COST, 20, AIMED_SHOT),
         spendType = "mana",
 
         startsCombat = true,
         known = knows(AIMED_SHOT),
 
         now = shares("multi_shot"),
-        handler = shares("multi_shot"),
+        handler = shares({ "multi_shot", "aimed_shot_rank1" }),
+    },
+
+    -- Aimed Shot rank 1: a rank key (serpent_sting_rank4's note)
+    aimed_shot_rank1 = {
+        id = AIMED_SHOT[1],
+        variantOf = "aimed_shot",
+        rank = 1,
+        cast = rangedCast(2),
+        cooldown = 6,
+        gcd = "spell",
+
+        spend = crypt8(AIMED_SHOT_COST[1], 20),
+        spendType = "mana",
+
+        startsCombat = true,
+        known = above(AIMED_SHOT, 1),
+
+        handler = shares({ "aimed_shot", "multi_shot" }),
     },
 
     -- 13.9% of base mana (DB2 PowerCostPct): a fraction of the mana meta's `base`.
@@ -850,7 +1012,7 @@ spec:RegisterAbilities({
         known = knows({ 2643 }),
 
         now = shares("aimed_shot"),
-        handler = shares("aimed_shot"),
+        handler = shares({ "aimed_shot", "aimed_shot_rank1" }),
     },
 
     sniper_shot = {
@@ -871,17 +1033,19 @@ spec:RegisterAbilities({
         known = knows(SNIPER_SHOT),
     },
 
-    -- On the next main-hand swing (wowsims raptor_strike.go), paid there; its 6 s category cooldown.
+    -- On the next main-hand swing (wowsims raptor_strike.go), paid there (`spendAtSwing`: the mana entry's `strike`);
+    -- its 6 s category cooldown from that swing (`readyTime`), none when it falls off short (strikeLanding).
     raptor_strike = {
         id = 2973,
         onCrit = resourceful, -- Resourcefulness at 2/2
         copy = rest(RAPTOR_STRIKE),
         cast = 0,
-        cooldown = 6,
+        cooldown = RAPTOR_STRIKE_CD,
         gcd = "off",
 
         spend = cost(RAPTOR_STRIKE_COST, RAPTOR_STRIKE),
         spendType = "mana",
+        spendAtSwing = true,
 
         startsCombat = true,
         onNextSwing = true,
@@ -889,6 +1053,9 @@ spec:RegisterAbilities({
 
         usable = function()
             return not buff.raptor_strike.up, "a strike is already queued"
+        end,
+        readyTime = function()
+            return strikeLands > 0 and strikeLands + RAPTOR_STRIKE_CD - query_time or 0
         end,
 
         -- the weave's strike ends its window: in the belief at the real cast, in the forecast at the simulated one
@@ -1199,14 +1366,14 @@ spec:RegisterAbilities({
         known = knows({ 19801 }),
     },
 
-    -- A 6 s channel, a tick a second.
+    -- A 6 s channel, a tick a second; every rank on one 30 s category cooldown (Category 2521, wowsims 09ff1b358c).
     volley = {
         id = 1510,
         copy = rest(VOLLEY),
         cast = 6,
         channeled = true,
         tick_time = 1,
-        cooldown = 0,
+        cooldown = 30,
         gcd = "spell",
 
         spend = cost(VOLLEY_COST, VOLLEY),
@@ -1214,6 +1381,16 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(VOLLEY),
+
+        -- Auto Shot winds up no shot while it channels and its clock keeps running, so the shot that came due goes off
+        -- at the end (wowsims volley.go, EV-0265): the forecast's shot is due there. The belief needs nothing: the real
+        -- shot re-anchors the clock. shortcut: the melee swings' same pause is not modelled, add it if a pack reads
+        -- mainhand_remains after a Volley.
+        finish = function()
+            if swings.ranged_projected > 0 then
+                swings.ranged_projected = query_time
+            end
+        end,
     },
 
     scare_beast = {
@@ -1259,7 +1436,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return (MEND_PET_COST[knownRank(MEND_PET)] or MEND_PET_COST[1]) * (1 - 0.1 * talent.improved_mend_pet.rank)
+            return byRank(MEND_PET_COST, MEND_PET, cast_id) * (1 - 0.1 * talent.improved_mend_pet.rank)
         end,
         spendType = "mana",
 
@@ -1420,16 +1597,7 @@ spec:RegisterSetting("use_aimed_shot", true, {
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "aimed_shot",
-    defaults = { ["hunter-survival-wowsims"] = false },
-}, "survival")
-spec:RegisterSetting("use_aimed_shot", true, {
-    type = "toggle",
-    name = L["Use {spell:19434}"],
-    desc = L["Recommends {spell:19434} in the rotation."],
-    width = "full",
-    section = SETTINGS_SECTIONS.rotation,
-    spell = "aimed_shot",
-}, "beast_mastery", "marksmanship")
+}, "survival", "beast_mastery", "marksmanship")
 spec:RegisterSetting("use_sniper_shot", true, {
     type = "toggle",
     name = L["Use {spell:1310687}"],
@@ -1437,7 +1605,7 @@ spec:RegisterSetting("use_sniper_shot", true, {
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     spell = "sniper_shot",
-}, "marksmanship", "survival")
+}, "beast_mastery", "marksmanship", "survival")
 spec:RegisterSetting("use_summon_hawk", false, {
     type = "toggle",
     name = L["Use {spell:1293241}"],
@@ -1486,28 +1654,28 @@ spec:RegisterSetting("rapid_fire_at_pull", false, {
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/hunter_*.lua).
 spec:RegisterPack(
     "Survival (wowsims.com)",
-    20261209000,
-    [[Hekili:LZ12oUTnq0VL9fxB0uzVxCAYI4a0I2IKI2ff1PVkzAjAlwRBvKYUlqG)27qzBjkkrzQlBaA0ljALipZHJi5Cgne28wZpzU0bXWMpD3S7E9T3n7TZMnZCj75iS5YiK9o0w4IaKp8VltI3t2J8oUA8HWduIp1Wo0FcVDp7fIC4yToH4X(yG56kHLgHTnx(H)6Pp9Z)5J0ZWzU0L44Gp1hm1wPHE84kMl(4QZ3B6MWy8EC8Xvo4nOep2Xv)WF8Bhxb3(4kbisit52Lo1njGHJN6erNYPPdDkDV1bmAp2aWZBYRa8JrbupG4oW1HC7rOhxHCCcd(g4ID4NPghx9tig6Xk4X4F)JFcaXLXIOpoD6wcZnznN6tLA6eatGUOhwV((hEZDoB28wdWnghUH4boAKnJegqnIIXqNxJylSrEEwry2RiBwCd8)wHjSr8lmCWiNr3WqE4aMHxya26qO3gdCaAThmk(1sy9TlMcCGShFbVlOuDBp50Ow(O4DPw3bVozZgdX7BKevDNrChpq2nwWlolx0HtqKcq5Njct3hXxFCcTWbddIyCGn(vjumqMnwBTDwClV9UyKhZ1yxq4HGrN)JiB27wqXmgjyl1iV3wNEUi0ugqn49TVEyL18QGYfXalzzNetXAcNyxQaYt3j1OTzKl0DfGdnZkkKFN2IFocvycoMWYECaL)gMWW(02yNkGPcJfJIiowBiXv4RyO4TWely2jL4GNpACg259YcXSIs88(mJ4JF)I5tebh7LeGPwEKTUSkG)upgjzgraw7fgc2jj(521DyvmoEhq521DpiiHlkWHATogwDXCBfmoy)WaITvCsvti1aaF0Fhgd7gfGuoTtdu49rXKjn6DH9k3eANqxCNo7zEAkgd4pLft2j7aoHK4STdqKfsW8IB3ed0j2AhXEx9TeC0BddblSggP13uIVFienKVeeImgvFJpWxWA7rsB24Bo9adrEDAL4NhR8rJSdd9CGlk(SySpIeqF)TgZNmzun(aCCeeua8I8zZcUTlVak0a4nG0lZ3um4bfEk0w8)KKgGGlcAHRlkD4nUWwi0eWrfKgeBuHhGITrWwKu3q2KrGdcgBgaegGEc8KIux2k(Ho4f2HbayjPVMAJjtN0o7rHgx4AH2wEVScEdHEvpxUrjzeHtYWQ6JeAI2PgU6dAbjvJD(JQdae41CYaO4yn)zJopno)og2ikeDHpzLVJO155Tt0ows42TEyd)W9yFyA6OXYi9USBaINWoFh)17OX3moB1MGV78ITkEajWcK5Ufpz04XPxKJ)IzFU4DE)Iln5Kfl(xfB7KjtK7DHwpdAWKxSaKdaFxJJ6p08j6iLzO5tAI(SbMVrtrNdmVstuspWCn6KEWaZL0cn3dmpKKwxHSacW)ltKZdDxtBsdyG5X0m3MbMxPjjvDZyzIvKxsEgzp3xUmy6mr7A6c9lbAH28(LaDqiCVsK2P6SxPqhK41R8Of6P6v73DXl9kD6GsHxsE0dHL7v61UyG9kf09Z1lXHUXGcZCL)C)VywQC5cEXmvvLB4fZyFXkxrppcmxUhcLces6Sv4rOmA6X540PHaU8P0J3X5cJB(JxoybMlVuCD4Qy4TAmbzUSjfz3Kbgxb25fDxe9lyY759s9uy5dNYziLxEDrKUErDlvwEUrFqbDZQ7EZSHC565MyUktiwl(gAMkkJp3uVwtxOqD6BMHlxGFUz)(gywsw57BULjYL(NB83OPX53xQM(nJbvaGanERM0ip3arR3OJlqwYeC7E7mnnSy2gfmnPYcyNIT8gfQWopncDrwEBcLiNLFGUiR72iLf(RRfK3Zq9gv5k61fB5nluHDjP66AaD3IitdUUalVjGqiKQpNdc7li8aZLPcL4bs4OkV6U0sMZ17pRB3w7sVC1zPOlVOnF3)8421ytE4o5LFzVGe1hDfmufpws4ZvqrvK3mfnI9VoLnDwAtzUjVOS8KJRDgmeE5i2sH37C7iV08uUswNoOQqgtI6rkEook4CAZzQq(yCKYh5LZL5JGvBHrtxqYpbTmCentAxMNkhJmPzkE29IptWeQds9gOBm(8ChUV78bsr8T0z)k3WYB6ufj0YtO(yKKAh59GUYaQnzWwYh80DY7rLTfqwwNknQ6dEskYQ2Fk)SLO2T1MtKs6mbDfuOqjZlW3yU5FK5o(vMV(NzUbk0UxxvuxvH2WW1M6Z0wFy9kphqEmT19wVI6bKhtxD8AMPWaYZPBwkxndObKpt3eV0lZUbKJt3VUu9zSoGCyQZzw76x91Q7rNKiVxPQ7QZIOj1J7Rv)k42Eq1xcPht(Aa5nv9nHAysLdipMUPmOxERDUUWnidXh0v7EtZqSZdIu2PVo5MKlw)WnDvI2SSE6hUPRIV2LFr)WrDfx1uL89d70T2ETsZC)qrDR7xJuN2luBUCa5wOdS7erhfxZvfSRhuC19raNGQQTYlN2M(H3Ybw6hve9d3KdROowC3SwRkn4CLNAdvLgSF5mNcQQAI6sl2)CqvfvQR0K9pluvHLV8L2SVhBm(VVlN)LrX8)nhnRl9SyH7lhFrUI)m1h4QY)UVuaq1)2WK6ebMJsyUHXMl)aEhXJCC14F58pQoPp28)(d]]
+    20261212000,
+    [[Hekili:TZvBpkUnx0FlZxOG62amZY(YOLrQvTv7w90vvLTFnbtIbCjV1yhMDKwXV9EDGK44eN4aHzBFs)sBMe7Z94JF7ETVlMtn)K5chedB(XBNC7RME70BNmzI5c2tHyZfHi7DOnWd(ip4)UioApzpY9WYHpg8iL4rnSd8gXl3tUbihowRIjUSp4BUQsyPHyBZfV)p(4N(PF)E6j4mxSL44Gpwhm1wPHU)Ws2w8HLNE341br494OdlDWRrXUSdl)(F7)Dyj86dlfGiMmMBx64TX(mC0yNq6yonDOJP7TEeJ2Jna8Ch9ca)iKp1fiUd8Ca3Ee6HLihNa)VbEyh(jQXHL)iIHUVcEm8x)WNaq2YyH07hpEdHTnEfN6JLk6iatGUtE761txD3S3yJNzaYyuWAIli0iBgjWNAegHHkVcXMBJCDTcXSxqwp)g4)BfeZgWFWWbJCgCdd5I9zgUb(yRhdCxBG9rRCHwXVucRVD(yGdK94u8srP6YEu0OwEOODjw3bVkE9AdX3BehwDLrCHhi7AlOJZAl6XJqKaq5VjcZL3IBUDcLWbdnIiSVn(fXumqM1wBSDMpLx(TyKlBRXo)Gh9hC6pcTzVBofZye)nuJ8ABD87Iqtza1G(Bp9WkR4vb1wedSKLDCefRjCIvPcip(MeJEoTCHQRaCOywHb83CU4NJqfMGJjmTh7t59Weg2JEo2PcyQWyrOqIJ1AsufAfdfTbgybJoPeh8SbdZWoVwwiMvySR7xyep8dZNnseCSBSpMA5s2SL1i8IvCLBqaGFC0tTRAWSwC0oGITRAUWMbBr(ouRvrWSi22wvDhSxGpX2kkUQbC1urp0FgebRY4JuoCQMAZlRIbh1uRcR5ToWoMo)wDw7J3B(5q3GKbtWwjH8kX)g8NyFShbtFy(Tdoz5hHThi(fm8(axx8tvvRzsJhzGOqzrKDYQ5r6k2cRWo8A6aRoSJyVR(sc9ABccalScKX6lkXZla26KpFnTTRUWpYNDB7ssk2WBo(bdrEDCA7xgQ8tdSdcCDGhk(TiShI4tFyQXSrJQrR9apgiw0TbSA7Lon(4nfKpCuiS5d0bWNfjO4PdqkuayeI(Gz)KTlm2jP4Cq9qF2Q47Ut0G85f8L0SCdEy2KbvA(tcY7MpPoAeHPWxH6G)R4K9d5(8nF7wush0WcRysJHUA)K9Shu4dOiBeSJaxuhna6IHEhdacdW9j8OInAzR4f4GNBh4dGfNmq7CmzY6RtUxOWfEwOSLxbOyNsETQNl3OKmIWjzyv1rcnr7udxloqUac5FAq2CSclECAsw2mPIFKVo)tJQZ2iqWDu0UY(u7jBDJtRBV4GnBCXgEb7XEW4)bd5d857zzLohi7fGZNyNVJpEbuMHzIJqNXjPPIpq8TGWe2Ghny4WKhYXF(KVu8npmpTihTyX)QyzhnAKCTlu6jqbg15oy0d0mT9AQVPf15kyFtl0X)2EMM0Gt79m1qNir6zssDHx1ZKIgdNONPhNrms9Af6kh4xptBLc4siuuF8NzICUVlnNtSO9mftVywVKaS)pbTQdbONPkT5KnUzOmXkYljLrw5U(hJWftWZnM9U1WTia5U1WNr0ODkbAxOFDQPpJ4S6u73IGA6u722ii6uJF5URFfPZZRVXDAd5cCe9AYJoWRVoLE65rqh6I1xb2FvPGw37SebUmZl56Iwxi9vJaLUq7RMLkFH4xntv1fQF1m2Z2fY3XTaZf7bN0acjLQHUekJMKDJhtoq4XpMKTJNYtmZFinp7mxKMRzWtrqVAebzUOn5CMjdmUcSZZbnr0tXKxZ7KQPW0hoLZqkpBZerQ5CCQuwQXn6lvq3S0qRD2qo714MyMktiMAAT0mvKvBCt9knLqH0wRDgUC(UXn7RBHzjzzZw7Tmrot44g)nAAC(7LsXT2XGkaqGgVvtAKhLPO1Bv2ZLfwk3UtNOPHfJBTgtNGP8ceQWmpG0MquEzbLiMfPztiQ7YfLdHSjKLxtq9cr5Xg2eMYlcOcZsb91eW6oLplAUMauEYSWwbvN2FcZVf(G5IehE4BiWrvEwA2OYc(RjATk8BRqoSLaR8SUuypMaH1bxs9VvEYtjPj1yPTMP1oZo35Ve0vTpROBb1ytoeQ2oTG7xnGH8mLumK8RQbuuTtzMdtI1VohNUypNkZnvBXMh1HwJSsZZQemLNyvEEqtz3OqhUyjfglXTJ88nf1PqC(jJ7kf9p3fkHXP5eUTheqfQH883JbWBD8Fqmqy8Io6vmbklmS4CsMr58NmHpYt8lZhbREgg9yguYNQIdPz(mN13KJrMpVk(2DIFtWeQxgMl4m(mChU2DktqfhxCsx5GlV(vvKqlLqD(BMyhvRKPObDohRs5bD3PCXVkNwFwNwsthxsfSs1YP5j6PAPiViCKuTKA7AFvXrDD3qH3OxHBCQ9x50fENtnFPtTWl7701nlLEz3pK0eTs3Wbve9qpsP0n2vfrf1JukDdVUHO96pk2l19CbugfBpsR098oQp68EKGP7X5u9Po0JekvolQDKP9iTs2DyDI4UNip6CscVu5fn817Ke6jDpC1xocHu1xriYTjdi()zzt1XF1HNSqpsnvDm7T7efUOtmPhP2QU9H2P29ifBMUbLO35sDXzoulobOz6gJGUNa0ft(ewPRJ46DwlDdN0(Mz16un6goP7D62UZpOB4MUhwRUrQ3nSs3t8SvXe3nut3dyuROp7gk1UnEBooVUHvYBqDgruD5erNyxELYlY6FmXUC5cbVD2YlsRnrj0neu1DUD98hVB4D7oOLNdpF7M2vhDhHxfUP6ahAvs90P5bBcTuN5gDSXoNKc6vkZ3dvjfu3YzofuUzLYKkQ75GQyNQlPK6Cw8AvB788NutDDBJX)Du90VaPM)RjNVtRzXmjSSBlYPGitDMCx(3x1caQ(3G1ereyokMTniYCX7X7iUKdlh(ZN(XRn5ZM)9p]]
 )
 spec:RegisterPack(
     "Beast Mastery Turret (wowsims.com)",
-    20261209000,
-    [[Hekili:vJ13VrQnq4)wYlPzvJy3nj31KOUvQNARU7uVOQs6RWAWdlUlG5Sn3Q8c)T3XWgWa2jSP9LQtAdhZmFFJ)XmZNiyDWJb(uIccE4Qvx9(1xT6UvRwf4REQec8ljX7j7Whki54VFaisv92VG)cINQ3(yLqa4lU4a)GKLl9I55l0r9ugNq1ihvXYuFQiiYkjYsioW)J)1dp(R)59rAWdZBXoWpLrPqBGGmEMCFF9wvkuV947wMWfW3ar9wkKqQYq3)5)43R3IVUERtaRyl1jMCzAvbAAjTuUuVoO4FY9qCZwCjYJGuiZW1efFMR5LjR3sOuEX3HpShEs6vV9xikY9wYNl(YNEebjvPkL3VC5oMkTksVewoY1fiMysrUjk66BU9kAsYDE4oSGNWYWtesSIXlKELcadoIO2etYYclb1LSKnNH)nKxPox)Ghfi0ZptrYGcLxgVacpWZs8GcsugUk(8eS((nlXCG9n4z8Egf7(2UDjXJqX(g2PquvsIN579QkThmrVLJjBsiEagMso0crdatTzcZ)(v8RVorpOaUieqrmCzLeWKjjCxmDZAT)PajtL6TVGFO48J)NYy1pUrckfRyN0Rp6Ww7MqlvyQHN35ZdRo3TbvkrHmfgxjKWmHZmelq2(MgsFlRCJWDao6wyjx)M3k(9iyHcnMy5pui1NWmfKlFl8ybglKbzvfGmmJTlvnLfflh(PnVZmGOmoNgMujEAEUJfsGypMrZZ9mSbEkPGkdJe4fAv68cdKkgjl8GGmZieKsgUmycl3rS4ofY5fS4qrLTlvwciN83Cb2bPG48QILO0(44a3I3d6FLWJRKBUAo9X0LDGOe7Xek13vog7AZyh4WOGf4UnrG2GVw10FrpSDtAkrdWfxm4gOSkpxFlh7bE(adermbRWKPC1IZpWkO8dEieE44iyXWuDml5CkSjMxGGv10Z4TqzZ(5Q7nCEWZg(oiz6D5Lj(mNmBcNX7NcNHXrWzq0q4W1eTdTHG1zAWTuuIbZEa9MEHe(SwlEgj0Xws4fKD4qjCYMKrHBR)CGpkoqIopssvgtQKnA6Av8Gp(qJgVJd9c(WZIgc8FEWj(KaltemsG)PmanqHK7a7(bQMO)mM6iVEuKgLO6uUdP(rNMi96nSNmYvt6nos3UzQNghJhfRP4DUOWCo7jsJLr0AQE)m3cnMbFAepD4TM2F4eOTF08PZ8KX6AYVDMKBzE9PLbUh4RtJ7MzAykiWK)JZF0qTE1mXQxRGlKgxP7ePozeUqACDT7CAScdxio369bIpCb246yxG1RlXfsJlxD3gQxYIlSMB94e1mUaCUvADcDCb04QgJg(2v3yufByiWVrBJUTVg1XfbtrDSUhJ2HMw6WDDZmLXfeT6zcB)ieOKfZXmd1ozMd)NiDQjFgxwnnFmy9nqAR4j9uiOu2nXUBNQhJUjUoSDTPndkc0)Zxl0dt1Jk9mpkoU5Pr31aDtMM1Y1TKTgEg3oWww7KN5PLRHhxt87vWzsJdrEni5AWEV0oNiz4IgPX9jEL1(SLf2Em39zv()J2p79AE9MuVGIUPF0Oba6(dlfCSAHuPs5Ia)pc7zzS6Tx8Bh)ICnMd(Np]]
+    20261212000,
+    [[Hekili:vJ1BVTTTt4pl(nz2RzY)jj9xBqCbwX2p0wSwmmN9wrtlDkIZsIAKu1Zaf(Z(oszlr9hMi7H9IHcKWsE3ZZXJ8o(e5p3)r)vHuf4)LfZw865lMVy2Sz(Ru7Zb)v50GT0NWbz0u8NVhOs1H1Fg)ji2Fy9JfcbGtmEhFNKLk9c4Pt0ETpHtd1iVPGLO(yM)MEjrMdb(R(WV)Lh)5F7(nAWjPLy7VkMfgcLocYGbY99hwRIHdRpo30iUa(kioSoeIOfjO5)4V(lhwJtFyTtalyt1bMCACrgU00WC5u9(ie)vQhIBYKRrEe0mzcUNcXXCnVm5H10WqE23Hd2c7LEhw)tuf9(EINXF(JpIGeRu5Y7No9jMkUyJElmTLPtqmXGA2BJIMV5M7EtaCNhMHf8iwcEIqdumEM0lxaOZBOQLb0KesoOUMfTCe(BcVqDLEGxiqdVAKIMazkVeEgq2XtI8Gm6MeCx8Poy9QLtXyG9v4eENqPFBltxs8iuS1WEiSPikYZEEVI8(DMQt5yWgrWdqsmDxjega6UMtyKzSCqqKXCtalbLIL9K0RqceR1QC(FE66LtsOfHaMbeqwaCTos4rrKNccxoxBFmqtuXEBZ47YU64)jpq9qDWx7nPCDBOLkm0WllPddRkZ7dQyQczIeuiKWaHZ2LEGSCgdPxYo3YDhGJMrY56zUu8RrOhk0yI9oGmP(eMPGu5LWtpW0dzqsrgijjSNIvDzrXsH3T8oBh2KW5HKOcX(HzowfcITyenmZtWU)X0SqjzJaVqRIhMBGuXOjKDc6a9qqZz42Gj65ospMhcP8mwaru03LQECiL(hCb2(jJ68QspEPTXXbEpw3O5xepOqUCXqAcIU(vEscSxBSEo8(bKbPmq(UL32yxGVFXQ6SnUTTl(24gx3Qn)QrnwGIbFOzHjtAu9dICSvhrQn96G9bjarrfpbkjURtP)fP5C3CCBAYih3LnWWtaPuwM8HLZCYdbFfD7TMn0OstAHHPO6BJ6f)I8jnBdlXydxe(ZctRwTOLLXXud8nZoYI0uDbp(wYvnZoIak2SXKEUAhllKVZdHWdFwhALUAZskpewgWZqWkmTpVeknxTMDVLXngBzBJGP2KNN4roz2goR57cN1ITGZIOMWvDJRh0Qw7QrJJ0D(ihV2qk7NQlB1Dtjj8hgpUPjthRtxVQXCtM8dZ8wm57NpB2KjocdZTU5DeiuBqJC7zkPOB(R6MDD(54JfL1sEOMdjleEZHp5Vc18jrJBPuoHjvsJu9sHS4WVyKUFuoI)7pPf0F1jjn4ib2atWO(RohPn(kKChyxl1Xg9tyQ98MwEA18uhYvivlQXgPx(P0oIH0KERJWTsTZ5XrBrsAkUZff2kGotA6r8KMQxpWuOL6OZJ4UYQ00()odARfnD(m3rWLM83mqY7rj15fbULIPdJ3oWWWwQMn)hvgOHA(SbIvTkoxi1Us3jsvc8CHu76A3XuBTFUqCO17nKf6cS21XUaRwXOlKAxU6UnuTysxyn06Xo6mDb4qR0QKG6cO2vnwn87x3PvvS1c(Rms50T91O2Ui4KlLcvTzPTi0BnVD0(IFv(PssQng9OK9sKYAy21tIn0nIKBlK1KX7iVv)q2PSYC7W9fu6AcdxVE2J03gzINtcSBnWgkBxgwkDLu(D7q1P2pH3uMCJi4sKS2wLSjEAxj3nESy9ciTuNS(fEixwPgQkrxJrLAghRDJ9Awu4R)3kTMEmupkQ3(K8yYtJUtPbwmnOTRB15gEA3hQVO2jpdt2UHN2TNQ4PQC7zO5Fx98M4RDxVUXxPaF7O0rqAWZv)ol19oHY2g9Tjx9(CCgn4)0GYRJvFQt))ZO)V)3BE5hQEgv9D)EWna093m2)50XF2h2MteAHkMl8x9byllHDy94))XVBVzz))(p]]
 )
 spec:RegisterPack(
     "Marksmanship Turret (wowsims.com)",
-    20261209000,
-    [[Hekili:vJvxVrQnu0Fl5L0e1iMps2TBI6uPw1wTBv3OQs2xb8GVeChWMAB2r5L53EVMzgWa2jmt7lvrkHGV3Z5In375iIwe9uuiLOHOhxoF57xSC(9ZNppku)sfefwrs3qEgVGtkXF)zICJQKWv5SQDjpvlLGExYvBfBvSsvqQO8AtoVuiiudURRzf6pXJw7KcvfKgf(XV84t)YF(qPf0rH5mkf2NhOsNeXpSlrNd7soCVzzcj8vqUlHczK6cm8F8p(9Dj4T3L4bUA2mtnPMLxZ1GCgTsnZ8iqvZkldqulU(gKfjMyb(4qXRfgwzQDjekvW)g8InWlQGDj)mrtEWr1C1N)0tii5ADL6HzZEMPZRxBEaMni0RrmXIIC3613E3hwsZYUpa3CLImwbEuqs1mbxfujbm51e9QusrrCfOVHLT6c8VXIA9LMlcOaHE5fAsbW1bfcoeVvuKfaCY6c8P43gH13UAgwdSVchX7ikUJD)2Lk2Cg2WofwxNLfyF)G6k3jtmB5yXMfJhFX5KT7HObGXR5fgfNvbYyvUOPGvGwZ4pRcQvqS1ATj)VF76T3KWiOaUdibEkCJPsezzXpNsxTWeFoqk05bB4IT8lp8pvP6VVR47YoE)62qR0yPHVSuonSAd3fu5enYuCATubteo7uCa5(70q658KBLUhWXWIReM7CU43HGdkmyItoaUYCcZ0qP6C4XbmoidkQ5GkUG9CUEmlAwj8dRENDcRlecACwT8LPfo2fcYnyfnTWlWX(5eovfVwIVqRZNuAssfdlkM0XjUJWPqPGZsJL1UEfXrcLK)siXHjCI3dEhzzIXZXNJO7nkltKwRwTCkJ0mnrGScNyeRmN8hYDHDU9cyqYsqPjsCn4VRBMwyeCxLNtmaC1v9hNvxwAENfhhEzVfiYuc2VyMZD9LBzCQyBacraQmbx3VuhYsPGcRsfCeS6MjaNdLn7NZFWk4ExBfBVIPlKxN4l8YSnCw3FmCwloaolI6dh(mrDlR0TuV3srVgm3j0TuVN)PQCffI2cuywd8rvWuAvJnU9oDWlFSXw3bfROF6ODHOWJQE4vsSRqYirHNI6xKgj3d2DQH2OFettM3oitRostj3IuNUNnsV902r6LgsVZt52kiEACmuh1qX78rHTi5jsJd9vdvVFIBHwcONgXJvEn0(DNaTD6QNoZJ0KnK)HjsUdX2tRc8RwBkJ7NyzyRMBZ)b5gdulMprS6e69H0WoDVi16bWhsd7R9xtdTh4dXP2V35CWhsdBI9p5OZuHpSg2T6dRr(n8b4u7jBTI4dOHDzwZOD7)WQXZAHOWg3hMj1guh2(mg1HotSMGzVslUlAWDy)WEhhX7)ubOPcBLH(UBSRH)tm30ilnSNAC9yX6zq6E7ngHdOs1kY2Ut1HrRiPN1U1EnlkIm)eASIHL6bVy2hfh28mO7tF3MPj9463uvdp(06TRAV8mn3wn8mCsrlpTESSPXJnSgK8j33z(YlswHyqYRQENPmVqzhtZPA73Q4)pUZCpA5TNj9kEUg)bD6bO)p6ZR6Y6mopWij16CHmk8JWgwbBxYv)6Hp8wZYr)Z]]
+    20261212000,
+    [[Hekili:vJ1BVTTTt4pl(nE2RzY)jjDTb1fyd)2q7WAXWC(9wrtlDYIZsIAKu1laf(Z(oszlr9hMi7H9IHaKWqE3ZZXJ8o(a5VW)r)1Huf4)5LZx(6flxSC(85(RvpLd(RZPb7P7Wbz0u83FIk2ltPzYyw(XnpwieG64Mjh4hKSuPxapDQ2NNs40qnUBlyjQpM5VTxkK5qG)6p8))8J)0V)qQf0(RJzHHqPFGmyqe)WXnQy44MtZnlIlGVaIJBcHiArcA(p8B)6Xn40h34aUc2mDmjNfxKPaXSWC5m9wiuoln1drnz6nilc0XeC7eIJ5AwzYJBOHH8SVbhShEs6DCZ)JQOp0t0m5tF8reKyLkx(WSz7yQ4IT6nWSwMofXedQ5VnkAX2BV)nbW9EyYvWJyj4rbnqX4zsVCbGoVLQwfqtsi5G6gw0Qr4Fj8c1y9aVqGgoEKIMazkVeEgqoWtI8Gm62eCx8lDW6vRMHXa7lWz8oJs)2wMUKe9zOH9qyBruKN98Ef597mvNYXGnIGhFKy6Hsima0DnNWiZy5GGiJ5MawckflBN0RqceR1QC(FE66LtsOfHaMbeqwaCJos4rrKDbHRwOTpgOjQyV9z8dzJp9p5bQ3vh81Etkx3gAPcdn8Ys6WWQY8(GkMQqMibfcjmq4SDPhilNXq61SZTC3b4OzKCUEMRf)Ae6HcnMyNditQpHzkivEn80dm9qgKuKbsscBxSQllkwk8(v3B7W2eopKeviEAyMJvHGypgrdZ8eSTFmnlus2kWl0Q4b5MGMZWGIj65eVhZdHuEglGik67kspoKs)dUaBMKrDEW3JxABCC81J1nALfXdkKRwoKwAORFHNKapPnwphEAdzqkdKVF1Dn2f4BrSQ(utAB7YVoPXLNAZhpQXcum4dnlmDAJAzqKJnUisTP3e8uqcquuXoqjXDDk9VinN72tBttg50USbgEciLYYKVB1CN8qW3e3FNzdnQ0Kwyykr(6OEXViFAZMQsm2WfH)SW04uR9yvCm1aFZSJSinvx(IVmmUz2reqXwhM0Z4dSSq(bpecp8rAOv6QnlP8qyvapdbRW0m8AO0C1A(dwg3ySLTncMAtEEIh5KzB4SMVlCwl2colIAcx1nUEqRATXJMeP7JroDTHu2Dux2Q7nss4VBYKMMmBIoD9QgZnD63n3B50VDX85tN6imm36w055(AdAKBhQab)1O6lj6vl5QjmPsAulxkOeh(zJ65tcd8)XZQY8xFwCbosGnFemQ)6lrKHVcj3b21IoSr)mMApVTLNwn(0HCfs1YlSr6LFuRJSenP35iCR0DCzC0wUIMI7DrHTwKlKMEKXOP61dmfAPt5YiURahnTF)fqBT8LlN5osF0K)MbsEpAAUSiWTOiDy82bgg2IMS5)0R6AOwmFGyvRNYfsTR0DIuLulxi1UU2Dm1wfMlehA9ETanxi1Ui2DNJATBUWQD1QlS6iRZfGdTMSsXNlGAxLz1JUFzEwfEwl4V2OCs3PwJA7YNZUuQl0MLo6dn(3(EFv(PsbOng9iC8AuoAEOPDvsvFvBzAi526gnz8oQj1V9CoRSWoCFbHLMWW1JP9O0SrM45uC6wYPHY21ILkfjLFTlumO9RUnvL2icUgfITfLAIN2vYDJhlwVcslLLQFugYLvcyQs01yujaXXA3AVMff(6FwRLqJH6jn02NKNsEA0DkyWIPbTDDlg2WJlvd2rTtEgMkzdpTBpvXtv52ZqZ)UYNnXx7UEDJVs902rPJG0GNR(DwIPDcLTnMBmvFkp))ZOQU)NeE53sEgTYD)ENna093e1)5uhFfNhOL0cvmx4V(dWEwc74Mj)8PVlTzz))(p]]
 )
 spec:RegisterPack(
     "Survival Turret (wowsims.com)",
-    20261209000,
-    [[Hekili:vJvuVTQnu4Fl9LUwTkiPT37UnAzsBAB6EN2QMgDVcXbFO4fWMzBAuFj)23XKeWa2TKS9YuLAP4Z577GnNZ3NiEE8tXruIgIF82z3(X53o7HzZMfhPFTcIJQiPBipJxWjL4VJQLVWEHuSB1t1sjO3T6QTITkwPkivuETj(xleeQbZ11Sc9x4XRDcVQcsJJ(8F(4t)0FSqDa24OCgLc7ZbuPVlHl2TsNd7wD4EHzcj8ci3TIczK6cm8V)3)1DRWBVBLdOQzHM6qfMxZ1GmKwPcnLnvfQEjarS46BqgKeUQaFeO41cdJm1UvekvW)k8InWRQGDR(rIMSWrLC1V9LNqqY16k1IWWNz6861MIpCqOxJyIff5(1RV7(pDlnl7HaCdvkYyf4wpjvZeCvqLeWKxt0ltjffjvG(gw2YlW)MiQ1xAUiGce6LxOjfaxhui4qYwrrwaWjRlWNIFzewF9YqSgyVahX7ikUJD)2LkPKi30WofwxNLfyF)G6k3jtmB5yXMLGhDj5KT7HObGXR5fgfNvbYevUOPGvGwZ4pRcQvqI1ATj)VF7693KWiOaUdibEkCJPsezzjpNsxo3eFoqk05bB4IT8lp8pvP6VTR47Yoz)62qR0yPHVSuonSAd3fu5enYusATubteo7uCa5(70q658KBLUhWXWsQeM7CU43HGdkmyItnaUYCcZ0qP6C4XbmoidkQ5GkPG9CUEmlAwj8Dl)GDcRlecAswT81Pfo2fcYnyfnTWlWX85eovLSwIVqRZNuAssfdlkM0XjUJWPqPGZstK1UEfXrcLK)siXHjCI3dEhzzIXZXNJO7nkltKwRwE7ugPzAIazfoXirzo5pK7C7C7fWGKLGstK4AWFx3mTWiWUmpNya4QR6poRUS08oloo8YElqKPeSFXmN76l3Y4uX2aeIauzcUUFPoKLsbfwMk4iy1ntaohkB2pNTWk4ExBfBVIPlK3M4l8YSnCw3FmCwloaolI6dh(mrDlR0TuV3srFgm3j0TuVN)PQCfhH2cuywd8ovWuAvJTT9UCWlFSXg3bfR4F4ODH4OJQE4vsSRqYiXrNI6xSgj3d2DQH2OFettM3nitRostj3IuNUNnsV)02r6LgsV3t52kiEACmuh1qXh8rHTi5jsJd9vdvFCIBHwcONgXJvEn0(nNaTD6QNoZJ0KnK)PjsUdX2tRc8RwBkJhMyzyRMBZ)b5gduZNnrS6e69H0WoDVi16bWhsd7R9xtdTh4dXP2V35CWhsdBI9p5OZuHpSg2T6dRr(n8b4u7jBTI4dOHDzwZOD7)WQXZAH4Og3hMj1guh2(mg1HotSMGzVslUZBWDy)WEhhj7)0aOPcBLH(UBSRH)tm30ilnSNAC9yX6zq6E7ngHdOs1kY2Ut1HrRiPN1UZEnlkIn)ezSIHL6bVy2hfh28mO7tF3MPj9463uvdp(06TRAV8mn3wn8mCsrlpTESSPXJnSgK8j33z(YlswHyqYRQENPmVqzhtZPA73Q4)pUZCpA59Nj9gEUg)bD6bO)p6ZB6Y6mopWij16CHmo6ZWgwbB3QR(5dF4TMLJ)Nd]]
+    20261213000,
+    [[Hekili:vJvxVTTnu0Fl(fp71m5pstxBqDb2W2q7WwXWC2RsMw6QiotjQrsfpdu4F77skBjQpyISh2ddbirH8YZ5WR49YdK)c)h8xhruG)NxoF5BwSCXTZNp3FT6qo4VoNeUJ8i(qgjf)96cXt0NiSJBEOqia1Xnt2Z3lPPsVqE6uD8hyCsKgZTfuM6tz(B7fEzoe6V(J)XNF4h)97LNG1FDcnkckxdidFrcV)4gvcCCZPXMfZfWtG44MiiMuWWW)UF7xoUbh(4MEGQGotRd5SKImfiMfLlNPLDKCM8jper20BqgeKmjd3cr4ZCnJu5XnKOiE2xHpSdoi9oU5hikY99OKj)6NEabjrPYL3pB2JuvsXwT4N1k0PiMOOM)U44fBV9U3gc35HjubpMYWupjur5zsVCbGlElrTkKWyb5G6gA8Qr4Fd4fQX6h8Ias04rkcdYuEmEgeSNZI9GmYwgUl(5oy9QvZqnqFcoJ3zu6p2Y0LmiLi2zypc2weh7zpUxrE)lMOt5OyJdWxDbjK9LqyaO7CoHrMrZbrGmHBeSeukA2JsVcjeynx1I)3NUE5KegreGzabKfc3Ovcpoo4XWOvl0XNaeMkXBxgFF24t)tEO691IVE1bLZBdTuHsdpSKomSQcVpOsikKPGWcHegiC2lPhilhXq61SZTwUdWXWcY56rUw8RrOhk0yIDnGmP(nmvbPYRHNEGPhYawrgidy0htuDzrrtHpS6o7fSLX5rbXfIddlCSkee7qfnSWzyB(eswKmyRapqRsg0YeKCkkkQON349eEeKYZOHbII(oI0Zcsj)jxGntYioFX3ZQ0X441xpr3OvwmpSqUA5qAPHl9joJbh0bRhdFBdzqkfKFy1RBSlW7HOv9PM0o2LFzsJdp1HpEuJjiO4JmtmDAJAzqKJnUcK6qVj8qidcueXJGsI76uYFh0CSBpTnnzKt7Ygy4jGucnt((vZDYtaEN4UxB2qJkdPfgMsKVmQx8lYN2SPQe1goj8xfMgNAVgRssig4BMDKfPP6Yx8MHXnZoIqc26WKEgVNMfX37Hq4HxsdTsxTzjLhbRc5ziyfMMHxdLMJwZV3k4gpBfBdXuhYZt8iNmBdN14DHZAYwWzrut4QoX1dAvZnE0KyDFSGthBck7oQlB19gdy83pzsZqMnrNUEvJXMo9BM7TC6xVy(8PtDidZPUfDUUVoGg52HAqWFn6(sIRQLfvgvQKg3XLMjXh)SXT8jJb(F)zxz(RpBUaFsGnFeuI)6lXKHVcj3b21MoSr)mM6vEBRvA14tl5kKQTxyJ0lFPwhBjAsFTd5w574Y4OTDfnf35IcBVixin9yJrt1Bgyk0YNYLrCxdoAA)2lG2A7lxoZDS(Oj)TdK8E80CzkWTPiTmE3aLHTPjB(pDRUgQfZhiw1(PCHu7kDNivz1YfsTRRDRP2UWCH4qR3RnO5cP2fXU7Cu7DZfwTRwDHvhBDUaCO1Kvo(Cbu7QmRE09BZZQWZAc)1gNt6o1AuBx(CEjL(cTzPJ)qZ6BFUVk)u5a0gJEmoEnohnx00UkPQVQTnnKCBFJMmEh3K67EoNvwyl3xWyPrgUUmThNMnYepNJt3wonu2UwS0Pyq5x3cndAFRBtxPnuW14qSTPuJEAxj3vpwSEfKwAlvFPmKlRmWuLORXOYaIJ5U1Eolk81)SwBHgL6jp02VjpL80O70WGftdA762mSHhxUgSvTtEgMlzdpTBpvXtv52ZqZ)T2Nn6RDxVU6R0pTTkDisdEU63zzM2ju2XyoXu9P88)FJR6(Vs4LVl5z8k397D2aq3Ftu)NZD8v8(aJKuOs4c)1Fe2rz0JBM8tN(U0MP9)Np]]
 )
 spec:RegisterPack(
     "Survival Melee (wowsims.com)",
-    20261209000,
-    [[Hekili:LNvuVTTnq4Fl5LSySmzhNKUMG6aSHTH2H1GHPSxLmTeLfRPefiPSrak8V9Duw2III0wY9PLIc0klE33DhjV7(UQGBcEjWpgjXbppDY03DZ0jpmzYKaF5Rf4a)cu0k0s4HCug83(L81K1i625FgtX4TZVAdBJGKj8IyzJuI)kLHIvqUOKqLFkpyHv0ff4Oa)p(Vp)YV)ppkQrnWpLehJ3PdweDk79425Yu4L1VBCcJJxJ5BNhJtqLu525)YF)xBNdVE78UivsgR8cX40YCjMpoUqmw50XIXI1HzkP8ayPJUgmdhLlOqyedpZuMLi2ohfhZY)b4Hv4xfEBN)Bij6rlUZvF(tVaGKkLfIhhpEjrMwUqfbJneDeGj41O7wS427E)04KKh8GnvolHqHDFuKKWYfEfCmO8cKCweIsdlWYRjjZUa(3qwP8s1dEXyu8LxiruCU0JYYXHBy0epCoAbfII)Sdw)4SXGpqwJ3J3EuSl7UnnrygIVQY6X4fLjjE6V3RSWUYi1gp4SjHW5x4cmsSlcQqWYI6a9ThZNosbjIXqyWX5r4RlfyWBscxgfp7gL8PyevM6TkNTj)Y6Fuej)Wmbwkj5lfEnAhUBDDOfsW1Gt8S(H1bXTbvkscwkmQKlW9eoDvSa5U3uz0ZjY1u3b4GyHfm1Box8BqWIjuyc5)4CH6eMiXzIZXowGXIXW0YCSiKswMk7Afjjd)0S71vybLXIdtk5V2pXHujmFf4r9s8yCglNefYlTD4zrboQGaUdH3pXZqFHXHu7CKZtqlAPKXX5GDxscgri5KvMEvclQuuRjIVesB3a1sj5TaOvLPDAmTpvOavRkTS7NWzkuus11B2geDvijVYQSLlPyVm2ACguK5YRU6IDI7P83yiTAfjA1U7vFTYATEFzXOlB0aZlamGifoERvzVp2EnLAQnD1v0qk7PBNm6C2Xm996TqO8PaCX7bpRjCq8ieKblszYAxZYcK8qOV4smeuxv9qCihNHi5IpmBYxB)MNMTxeO8oo(NA)R2YoA0itTBj9eqGw7aWT(Lmge4lG7zVXJv9luVXd1nQc9rusXB8480LDAhQ66sYYyaXuLQaj1IJNv4SMzNlvULSemi03fTPsWw9l1wZ9XODK9QJ2zTQ8Px(YvPXoqO4x2CkBB5my2as9Qb(aVBbiGXakQZbHAoMA1GhFUAuPA2Kb)AGFeh2y5euGVlNBpNDyGh9vc8RcmfIsWUgWUxfTOqj2ToeRjAcu)XVE4hBo8Ev2tHUvimaQ0hZRBOwRJ(EmTfiADSuU8bKAirRJ0PPU1H8TYO35WDpWUEy2WKuUYe37Ye6mUhOzSqwxzQ31ZTqn24dZWDPXRm7ppaZ2qsF4wUdbFLXFFpnUfM7dZdCt9x5gp0t3qF0aD7xt5vb1nt6jwntn4cjZmDNiDyGcxizMx7o7Szwdxy13m9MXqCHKz6RlK6mHIlantwp2TPo3H0bYmvutQwT60Q5FS9HgM8vOBMX1TLJX4mAjHAlCW4tRq1mvsZNhYaoNZeo9FehJ2vA8J21DoC3)LK77pRIlZCZJexdJ94WPp(nYF80eipR7ttnR4CiVrNR4B8no1(GlMr6xM)oyBWfjUdu2)oypWSjvNc47JVHxqAQlwNgtTvjRl6JUtnB3FrHHzZOtETUleMDCoarZWD6i4AaWkSm7ZC8RxM(Iu9PpQ)Ob))zAg7TFpDF7JmJILVislepYNnjOEOquPmLXd8)iEfHs2o)Q)O(lovTCW)9d]]
+    20261212000,
+    [[Hekili:LNvBVTTnq4Fl9lE2yDYoolBTb1bydBdTdRbdtzFvY0sNS5mLOGiLDdqH)TVJsYwuuK(T(PMIc0irE3Z9c5XJpwb3e8uGFmrcbpoDY0F6MP3mDYKjb(YNZHa)Cs0AYs8Hmsk()(LfBOBiSDZ)iWay38HB5Bf0uHxepDKs8NzCsScYfLuM8dzblSIUihIc8F))(4t)()CVOb1a)v04yOwhqeDk7D)U5Yv4GnJnoHxaBGIDZJHesjtUB(V83)1U54W7M3hPs6yLxigVQmtcfJJZfJvoDSySytyQskpew2OxJMPGKjyyyeJpZvMLk2nNehZZ(o8H1WZcVDZ)nIKCVf3z4h)WtiiRKYCX9JhVKkxvUqfbJneDeIj61tEBsYnlU9U3eb35Hj1cEcLHzFsKKYZeE5faQ8cICweHXcZb5RPjZEf(3qEPCG6bVyGep4vscdYKEmEgeULZs8GmYcggf)zpS((zJrFGUb2J3EuSlBDsteMskwxz9yyrzsIN(4EL52vMOs8OZMeIRFHlaIOocQqWYK6a9LhZNosrjIbmmkGSi41Lca9MKWLrXZUrj)kGWKR8wNX3MnO5L8i57MjaPKMTu41QDy986qlKORHR4PNhwhe3guRis0sHrLfc4mHtxflqwpsLrVMixtDhGJIfMZvJCT43IGftOWeR)HmHAfMkHuX1yhlWyXyaRmdeHm6YvY(wrstHhMDNUclyCECyszXZNN4yPeuSg9OZs8csofrNwyzPZI4XqkpJgfwuABT2IcPK)JxGL2zeNRGw0sjJJ1blsdFkNXRs64HU5kHuZHVczqkfepmB6ajPyjwZUfpiLM1r7nCgdE2MwMjkjgjczbDTzONWJkfnUNt7054VAnMEohdIQwD(v9R4gh8KpvR1zBjS1H0SkRYxUKbEP8nqkEs2GHdFvT4Ek)ngRDxtJwxV59ZvwRZ4L5Jg0QbuKJyGrkUhQrL9(y35uQPwzv1bHm(d3oz0fVSy64n5p8aAb6F3HUvBSqkIi4zeIvCzJFzzcAwi25DjGr0WQhIdlGucnt8Uzt(C3rEy2ErWgiq8p09TUYoA0itT7i9euGrxZgMxUza8OILCog4lWA5x4XQE90l8qDRQzAeJM)cpop9PUDdvDDPPPC8Y)kvvh(D8QcNTm6TPYTKLObX72q2wjyN7KOnN7Lr7i71eTZ6CWV(XxU6m0dcLt2bKONJyyRHkdRalL8PWUJDRUHgQ3P5UjdSA32nkJS5aABZSnDksaK2mBGpsUsGcyWcvTrqOiR2Og(4Jv8HBOme8Rb(rf4kBbLe47k7SNygYQvFMa)QawHOeTRbSouPtotPQFVmzWJ3QbTM)DPjvLBDRd3sl5Qe7hDiwBsoq9p)gI32YJ7vzp9Toz2lGg3XsMT060rFpM2IxTo5vzZ9i1sGthPttBOhXVJL9oWS7YSHjHqLjUZLj0z7DHMXcrrLP(PZmfQXe8YmCFkKkZ(ZxGzBjiE5wUh5sLXFZzAClSgVmpWnTtLB82Z0n0PLQB)g6wkOUzYzIvlJvxizwP7ePdKzDHKzDTlKA556cPZVoVLcSlSmlFDHvp2XUa0Sy9y7M6ThshiZsXdR)DiRPRTsIJXLUcwZsT9WwtU(yWvRVz1IMZ31yATXoYsDlXRk0nlc63G2G8T2zdAtCW4tR6OywoO5ZxcD8RHp(5ti3OlA9lvxNT(UmH1)k97VnJkUC1g(I2I8Lrl4Y5f8fsm40mdQsnMN2CKL8V(d4RPuBQRBh2H1Zl8eNkp4(cCT15FdKgCDjZdKp)gihy2YTxVT9X3vCwTR(Ug)(dvYA2J90LM96Zp1St6j3w3dIBnBBEaI2FMcDeC9tzuHLRwv23Ez6ls1hkT5tm(1d)t73m50xP5iSkT89t7G4r(iRbn04jLYv8Ia)3dRPm6U5d)JMVpD10b))]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

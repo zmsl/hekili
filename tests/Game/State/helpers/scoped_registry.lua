@@ -38,6 +38,7 @@ M.scopes = {
         "longE=0",
         "ours=0",
         "oursAp=0",
+        "oursRank=0",
         "oursSer=0",
         "refPend=0",
         "refundN=0",
@@ -321,6 +322,7 @@ M.scopes = {
 M.stays = {
     ["Families/Casts.lua: A.ch[a], A.chNext[a] = false, false"] = "the else of a charge ability's records: by def",
     ["Families/Casts.lua: sc[ab] = true"] = "a set built from the def, no none value",
+    ["Families/Casts.lua: A.rankId[id] = true"] = "a set built from the def (its rank variants' own IDs), no none value",
     ["Families/Resources.lua: R.shaped[r] = true"] = "def-derived: a regen mult entry names the slot",
     ["Sources/Auras.lua: f[j], s[j], ud[j] = 0, false, 0"] = "tables allocated by this build (found, seen, upD)",
     ['Sources/Target.lua: guid[s] = ""'] = "conditional on its own value (a plate-less slot keeps false)",

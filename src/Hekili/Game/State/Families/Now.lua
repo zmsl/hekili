@@ -649,7 +649,9 @@ local function aura(u, key, duration, stacks)
     -- light capture
     local v, rm = A.velocity[curA] or 0, A.rMax[curA] or 0
     local x = (v > 0 and (rm > 0 and rm or 40) / v or 0) - (u == 2 and flight or 0)
-    I.AuraOurs(u, j, x > 0 and x or 0)
+    -- a rank's own cast below the known top rank: no verdict (L2234); at the top it is the plain spell's cast
+    local cid = rawget(NAMES, "cast_id")
+    I.AuraOurs(u, j, x > 0 and x or 0, A.rankId[cid] and VS.KnownID(cid) ~= cid)
     if u == 2 and journal then -- the cast's own write: what a verdict that it missed gives back (L1029)
         local r = curA > 0 and A.slot[curA] or 0
         -- a swap at or after the cast's success folded first (the success is staged): the cast was on the old

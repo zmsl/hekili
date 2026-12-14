@@ -30,6 +30,7 @@ local def = {
     abilities = {},
     abilityIds = {},
     abilitySlot = {},
+    rankIds = {}, -- each rank variant's own spell ID (`rank`, L2234): a cast of it below the known top rank is no Cooldown Manager verdict
     resources = {},
     auras = {},
     auraIds = {},
@@ -48,6 +49,7 @@ local LISTS = {
     "abilities",
     "abilityIds",
     "abilitySlot",
+    "rankIds",
     "resources",
     "auras",
     "auraIds",
@@ -402,6 +404,9 @@ local function buildDef()
     end
     for _, k in ipairs(sortedKeys(class.abilities)) do
         local a = class.abilities[k]
+        if a.key == k and rawget(a, "rank") and type(a.id) == "number" then
+            insert(def.rankIds, a.id)
+        end
         if a.key == k and k ~= "global_cooldown" and not a.variantOf then -- a variant's casts are its original's (L1808)
             local ids = idsOf(a)
             if #ids > 0 then

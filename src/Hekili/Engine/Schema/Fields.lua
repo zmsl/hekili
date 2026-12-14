@@ -504,6 +504,7 @@ row("ability", "movesOnly", "bool", false, "true: a movement spell (no reader in
 row("ability", "resets", "table", nil, "the cooldowns it ends")
 row("ability", "ttdBelow", "table", nil, "a time-to-die hint sent to the time-to-die source")
 row("ability", "variantOf", "ability", nil, "another ability's spell under its own key and toggle")
+row("ability", "rank", "number", nil, "the rank a variantOf key casts: its id is that rank's spell", { min = 1 })
 row(
     "ability",
     "sequence_ignore",

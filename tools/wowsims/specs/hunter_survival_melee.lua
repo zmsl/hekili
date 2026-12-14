@@ -1,6 +1,9 @@
 -- tools/wowsims/specs/hunter_survival_melee.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661): Survival
 -- Melee (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc (re-pin e4ef929e54 -> ab0f00e4fc): the request is the
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- 1.1.0: multi-target lines, Explosive Trap at 2+ in melee, Volley at 5+, the 3-target Serpent Sting above 50% mana;
+-- Natural Precision flask, dense sharpening stones; talents unchanged. Disagreements (P7; floor 1.00): none, 1.000 of 78,
+-- after REPLAY.procs read the trap's Tag 1 trigger as its effect): the request is the
 -- SIML build ui/specs/hunter/dps/builds/sv_melee.siml (wowsims's "SV Melee" build: talents :3, retuned again
 -- 53200005001-005005-5302002300500221 (c635d67fca, #1081; owner L1396: follow), gear
 -- ../gear_sets/prebis_melee.gear.siml :4 (Pre-BiS, two one-handers), rotation ../apls/melee.apl.siml :5, settings

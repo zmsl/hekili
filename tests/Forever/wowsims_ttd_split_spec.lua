@@ -18,6 +18,12 @@ local PACKS = {
     -- Howling and Ferocity builder terms carry it) and Innervate's mana cooldown line reads `fight_remains_known&
     -- fight_remains>=settings.mana_cooldown_min_fight_left` (was `fight_remains>=15`): F, fight-length
     ["Hekili_Druid/APLs/Feral (wowsims.com).simc"] = { 8, 14 },
+    -- the turrets' F (re-pin 09ff1b358c, HUN-C/HUN-D, L2234): the Aimed Shot "mana behind" line,
+    -- `fight_remains_known&mana.pct_lo<(((fight_remains/(time+fight_remains))-0.2)*100)`: our mana against the fight's
+    -- remaining share (mana: fight-length, F by L1902's own list)
+    ["Hekili_Hunter/APLs/Beast Mastery Turret (wowsims.com).simc"] = { 0, 3 },
+    ["Hekili_Hunter/APLs/Marksmanship Turret (wowsims.com).simc"] = { 0, 3 },
+    ["Hekili_Hunter/APLs/Survival Turret (wowsims.com).simc"] = { 0, 3 },
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up); 23 -> 25 at 2ba0dc8425 (ROGUE-REPIN): Thistle
     -- Tea's line gains wowsims's two `remainingTime<=20s` terms (`fight_remains<=20`; our energy consumable: fight-length,
@@ -50,7 +56,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 163", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 172", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -75,7 +81,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 57, 163 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110)
+        assert.are.same({ 57, 172 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110); -> 172 with Hunter (hun-110)
     end)
 end)
 

@@ -18,10 +18,13 @@ local GetItemSpell = C_Item.GetItemSpell
 local GetSpellInfo = C_Spell.GetSpellInfo
 
 --- An ability's options-list label: its icon and name; a variant's (`variantOf`, L1808) also names its toggle, so the
---- list tells the two keys of one spell apart (the list is keyed by label: Options.lua EmbedAbilityOptions).
+--- list tells the two keys of one spell apart (the list is keyed by label: Options.lua EmbedAbilityOptions); a rank
+--- variant's (`rank`, L2234) names its rank cue.
 function ns.AbilityListLabel( a, texture )
     local label = "|T" .. texture .. ":0|t " .. a.name
-    if rawget( a, "variantOf" ) then
+    if rawget( a, "rank" ) then
+        label = format( "%s (%s)", label, format( L["R%d"], a.rank ) )
+    elseif rawget( a, "variantOf" ) then
         local t = a.toggle
         label = format( "%s (%s)", label, t == "interrupts" and L["Interrupts"] or t == "cooldowns" and L["Cooldowns"] or L["Defensives"] )
     end
@@ -465,13 +468,18 @@ local methods = {
         -- own (the item counter's, TRK-3), so it maps it: IsKnown reads an ability through its id.
         if not data.variantOf or item then self.abilities[ a.id ] = a end
         -- A bar holds the spell once, as its original (by ID): the variant takes the original's keybind and bar glow
-        -- through the original's `bind` (Events.lua, BarGlow.lua), whichever of the two registers first.
-        if data.variantOf then
+        -- through the original's `bind` (Events.lua, BarGlow.lua), whichever of the two registers first. A rank variant
+        -- (`rank`, L2234) is its own spell on a bar (ShowAllSpellRanks): its slot binds it (class.rankKeys, Events.lua's
+        -- ResolveAction), and its icon carries the rank cue (its caption, drawn by both styles whatever the toggle).
+        if data.rank then
+            class.rankKeys[ a.id ] = a
+            if rawget( a, "caption" ) == nil then a.caption = format( L["R%d"], data.rank ) end
+        elseif data.variantOf then
             local orig = rawget( self.abilities, data.variantOf )
             if orig then joinBind( orig, ability ) end
         else
             for k, v in pairs( self.abilities ) do
-                if type( k ) == "string" and rawget( v, "variantOf" ) == ability then joinBind( a, k ) end
+                if type( k ) == "string" and rawget( v, "variantOf" ) == ability and not rawget( v, "rank" ) then joinBind( a, k ) end
             end
         end
 

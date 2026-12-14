@@ -1947,6 +1947,54 @@ describe("auras", function()
                 assert.are.same({ 1, 11.5 }, { I.auraVerdict.n[kT()], I.auraVerdict.at[kT()] })
             end)
 
+            -- L2234 (owner 2026-12-12): a cast of a rank variant's own spell ID (I.AuraOurs's `rank`) is no verdict: the
+            -- item may not follow that rank; the record runs to its modelled end. The next plain cast is judged again.
+            it("a cast of a rank variant's own ID gets no verdict; the next plain cast does", function()
+                prove()
+                I.AuraModel(2, REND, 11, 26, 1, 11, Obs.CastSuccess, true)
+                I.AuraOurs(2, REND, 0, true)
+                for t = 11.5, 14, 0.5 do
+                    poll(t)
+                    assert.are.equal(26, est("target", fs.SPENDER_C, t), t)
+                end
+                assert.are.equal(0, I.auraVerdict.n[kT()])
+                cast(2, REND, 15, 15)
+                poll(15.5)
+                assert.is_nil(VS.Aura("target", fs.SPENDER_C, 15.5))
+                assert.are.equal(1, I.auraVerdict.n[kT()])
+            end)
+
+            -- L2234 review finding 5: the skip is for a rank BELOW the known top only (Families/Now.lua aura()); a
+            -- player whose top known rank is the rank variant's own ID (a low-level character) casts it as the plain
+            -- spell and keeps the verdict. Through the `now`'s own write, cast_id from the logged success.
+            local function dodgedRank1(top)
+                ctl.known[fs.SPENDER_C], ctl.known[fs.SPENDER_C_R2] = true, top == 2
+                local def = fs.def(fs.new(9))
+                for _, ab in ipairs(def.abilities) do
+                    ab.now = ab.funcs and ab.funcs.now
+                end
+                def.rankIds = { fs.SPENDER_C } -- spender_c's rank 1 as a rank variant's own ID
+                start(def)
+                prove()
+                ctl.now = 11
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- dodged: never lights
+                for _, t in ipairs({ 11, 11.5, 12 }) do -- VS.Drain's order (Sources.lua)
+                    ctl.now = t
+                    ctl.Tick(t)
+                    S.Flush()
+                    S.RunPolls(t)
+                    I.Fold(t)
+                    I.Settle(t)
+                end
+                return { I.auraVerdict.n[kT()], est("target", fs.SPENDER_C, 12) }
+            end
+            it("a rank variant's own ID below the known top rank: no verdict", function()
+                assert.are.same({ 0, 26 }, dodgedRank1(2))
+            end)
+            it("a rank variant's own ID at the known top rank: the verdict", function()
+                assert.are.same({ 1 }, dodgedRank1(1)) -- judged, the record closed
+            end)
+
             it("an item never lit (unproven) gives no verdict", function()
                 cast(2, REND, 11, 15)
                 for t = 11.5, 14, 0.5 do

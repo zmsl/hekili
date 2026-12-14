@@ -1,9 +1,13 @@
 -- tools/wowsims/specs/hunter_marksmanship_turret.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661):
 -- Marksmanship Turret (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc (re-pin e4ef929e54 -> ab0f00e4fc): the request is the
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- 1.1.0: the turret list's multi-target lines, Serpent Sting rank 4 when not stung, Aimed Shot rank 6 unless mana is
+-- behind the fight (remainingTimePercent, TR-A) and rank 1 otherwise; talents 502-0053552501520051-5: Efficiency 5/5
+-- (was 4), Focused Fire 2/2 (pet damage only), no Lone Wolf (a raptor pet now, settings :12) nor Barrage; 1.400 mana a
+-- tick casting, was 1.500): the request is the
 -- SIML build ui/specs/hunter/dps/builds/mm.siml (wowsims's "MM" build: talents :3, gear
--- ../gear_sets/prebis_turret.gear.siml :4 (Pre-BiS), rotation ../apls/turret.apl.siml :5, settings :8-14; no pet (:7,
--- Lone Wolf)), layered over the spec's defaults.siml as wowsims's siml.LoadBuild does, converted by `make wowsims-siml`
+-- ../gear_sets/prebis_turret.gear.siml :4 (Pre-BiS), rotation ../apls/turret.apl.siml :5, settings :8-14; pet_type
+-- raptor (:12), whose casts are not scored), layered over the spec's defaults.siml as wowsims's siml.LoadBuild does, converted by `make wowsims-siml`
 -- (tests/Forever/wowsims/hunter_marksmanship_turret.build.json).
 -- The Turret list: no melee; Hunter's Mark and Serpent Sting kept up, Arcane Shot on cooldown, Aimed Shot, Multi-Shot
 -- off, Sniper Shot (this build's 41-point talent) the filler and the pull's opener, and the walk in from Pull range to
@@ -22,7 +26,11 @@ return {
     defaults = "ui/specs/hunter/dps/defaults.siml",
     -- Hyjal Summit: at 09ff1b358c the build's Flask of Natural Aggression (274274) works only in its zones (owner L2234 Q2)
     zoneId = 16597,
-    map = {},
+    -- 09ff1b358c's turret list casts two lower ranks on purpose (owner L2234: Hekili recommends a lower rank): Serpent
+    -- Sting rank 4 when the target is not stung, Aimed Shot rank 1 when mana is behind; each rank's own ID maps to its
+    -- rank key (Hunter.lua), and a read of the rank 4 Sting's debuff stays the one shared debuff (rule 5)
+    map = { [19434] = "aimed_shot_rank1", [13551] = "serpent_sting_rank4" },
+    auras = { [13551] = "serpent_sting" },
     -- by role (docs/dev/wowsims-packs.md): the upkeep Mark at 2, Serpent Sting at 1, as the weave packs
     focus = { hunters_mark = 2, serpent_sting = 1 },
     -- rule 19 (R4): the DB2's ranges (Hunter Range 8-35; Sniper Shot 8-45) of the shots the APL gives no bracket

@@ -28,6 +28,9 @@ local KIT = {
     arcane_shot = { { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287 }, 0.11, 6, "spell" },
     summon_hawk = { { 1293241, 1293525, 1293526, 1293527 }, 0.11, 6, "spell" },
     aimed_shot = { { 19434, 20900, 20901, 20902, 20903, 20904 }, 310, 6, "spell" },
+    -- the rank keys (owner L2234): one rank each, its own cost (Aimed Shot rank 1, Serpent Sting rank 4)
+    aimed_shot_rank1 = { { 19434 }, 75, 6, "spell" },
+    serpent_sting_rank4 = { { 13551 }, 80, 0, "spell" },
     multi_shot = { { 2643 }, 0.139, 6, "spell" },
     sniper_shot = { { 1310687, 1310785, 1310786 }, 365, 15, "spell" },
     raptor_strike = { { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, 100, 6, "off" },
@@ -53,7 +56,9 @@ local KIT = {
     flare = { { 1543 }, 50, 15, "spell" },
     distracting_shot = { { 20736, 14274, 15629, 15630, 15631, 15632 }, 110, 8, "spell" },
     tranquilizing_shot = { { 19801 }, 270, 20, "spell" },
-    volley = { { 1510, 14294, 14295 }, 490, 0, "spell" },
+    -- 30 s: every rank's one category cooldown (Category 2521, CategoryCooldownMs 30000 at wowsims 09ff1b358c, its
+    -- d8470553 hotfixes of 2026-12-04)
+    volley = { { 1510, 14294, 14295 }, 490, 30, "spell" },
     scare_beast = { { 1513, 14326, 14327 }, 75, 30, "spell" },
     trueshot_aura = { { 1299346, 1299348, 19506, 20905, 20906 }, 525, 0, "spell" },
     mend_pet = { { 136, 3111, 3661, 3662, 13542, 13543, 13544 }, 480, 0, "spell" },
@@ -150,12 +155,92 @@ describe("Forever Hunter", function()
             )
             assert.are.equal("function", type(a.known), key)
         end
-        assert.are.equal(43, n)
+        assert.are.equal(45, n)
         assert.are.equal("HUNTER", w.class)
         assert.is_nil(w.options)
         assert.are.equal("cooldowns", w.abilities.rapid_fire.toggle)
         assert.are.equal("cooldowns", w.abilities.bestial_wrath.toggle)
     end)
+
+    -- a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast): wowsims's turrets cast
+    -- Aimed Shot rank 1 (19434, 75) and Serpent Sting rank 4 (13551, 80) on purpose; the top known rank's otherwise
+    it("prices a lower rank's cast at that rank's cost (the belief's cast_id), the top known rank's else", function()
+        for _, id in ipairs({ 20904, 13555, 13544 }) do
+            w.game.known[id] = true
+        end
+        local e = ld.env(w)
+        local paid = {}
+        for i, c in ipairs({
+            { "aimed_shot", 19434 },
+            { "aimed_shot", 20904 },
+            { "aimed_shot", 0 },
+            { "serpent_sting", 13551 },
+            { "serpent_sting", 0 },
+            { "mend_pet", 136 },
+            { "mend_pet", 0 },
+        }) do
+            e.cast_id = c[2]
+            paid[i] = ld.run(w.abilities[c[1]].spend, e)
+        end
+        assert.are.same({ 75, 310, 310, 80, 230, 50, 480 }, paid)
+    end)
+
+    -- Owner L2234: Hekili recommends wowsims's lower ranks (Forever's spellbook shows every rank). Each rank key is a
+    -- variant of its original (the casts and the belief's record stay the original's) naming its rank, known only
+    -- while a higher rank is (at its top the original is that rank), and in the original's category: each cast of the
+    -- three Aimed Shot / Multi-Shot keys sets the other two's cooldown in the simulation.
+    it(
+        "registers the rank keys: variants of their original, own rank, known only above it, its category shared",
+        function()
+            local function known(top)
+                for _, id in ipairs(KIT.aimed_shot[1]) do
+                    w.game.known[id] = false
+                end
+                for _, id in ipairs(KIT.serpent_sting[1]) do
+                    w.game.known[id] = false
+                end
+                w.game.known[top[1]], w.game.known[top[2]] = true, true
+                local e = ld.env(w)
+                return {
+                    ld.run(w.abilities.aimed_shot_rank1.known, e),
+                    ld.run(w.abilities.serpent_sting_rank4.known, e),
+                    ld.run(w.abilities.aimed_shot.known, e),
+                    ld.run(w.abilities.serpent_sting.known, e),
+                }
+            end
+            assert.are.same({ false, false, true, true }, known({ 19434, 13551 }))
+            assert.are.same({ true, true, true, true }, known({ 20900, 13552 }))
+            local A = w.abilities
+            assert.are.same({ "aimed_shot", 1, 19434, "serpent_sting", 4, 13551 }, {
+                A.aimed_shot_rank1.variantOf,
+                A.aimed_shot_rank1.rank,
+                A.aimed_shot_rank1.id,
+                A.serpent_sting_rank4.variantOf,
+                A.serpent_sting_rank4.rank,
+                A.serpent_sting_rank4.id,
+            })
+            local set = {}
+            for _, key in ipairs({ "aimed_shot", "aimed_shot_rank1", "multi_shot" }) do
+                local e = ld.env(w)
+                ld.run(A[key].handler, e)
+                local got = {}
+                for _, c in ipairs(e.cooldowns) do
+                    got[#got + 1] = c[1] .. "=" .. c[2]
+                end
+                table.sort(got)
+                set[key] = got
+            end
+            assert.are.same({
+                aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6" },
+                aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6" },
+                multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6" },
+            }, set)
+            -- the rank's sting is the original's debuff (and Rapid Recuperation with the talent)
+            local e = ld.env(w)
+            ld.run(A.serpent_sting_rank4.handler, e)
+            assert.are.same({ "serpent_sting" }, e.applied)
+        end
+    )
 
     it("places every talent in a tree (Forever's)", function()
         local n = { [0] = 0, 0, 0, 0 }
@@ -203,14 +288,21 @@ describe("Forever Hunter", function()
         assert.are.same({ { 0, 1 }, { 0.25, 2 }, { 0.5, 2 } }, got) -- the sting's dot, and the buff once talented
     end)
 
-    -- shortcut (Hunter.lua stings()): a missed sting keeps the buff, as no landed signal reaches it on live; a landed
-    -- signal that fixes this changes this expectation on purpose
-    it("keeps Rapid Recuperation in the belief on a missed Serpent Sting (the named over-count)", function()
-        local e = ld.env(w)
-        e.talent.rapid_recuperation = { rank = 2 }
-        ld.run(w.abilities.serpent_sting.now, e) -- the cast; no landed signal follows on a miss
-        assert.are.same(2, #e.applied)
-        assert.are.same(0.5, ld.run(w.resources[0].models.rapid_recuperation.share, e))
+    -- The buff is the landing's: the sting's `onAvoid` (our own dodged, parried or missed sting, L1239) takes back the
+    -- buff its cast opened; one already up before the cast (a second target's sting inside the first's 15 s) stays.
+    it("takes Rapid Recuperation back on an avoided Serpent Sting that opened it", function()
+        local function avoided(rank, up)
+            local e = ld.env(w)
+            e.talent.rapid_recuperation = { rank = rank }
+            e.buff.rapid_recuperation = { up = up, remains = up and 5 or 0, stack = up and 1 or 0 }
+            ld.run(w.abilities.serpent_sting.now, e)
+            ld.run(w.abilities.serpent_sting.onAvoid, e)
+            return e.removed
+        end
+        assert.are.same(
+            { { "rapid_recuperation" }, {}, {} },
+            { avoided(2, false), avoided(2, true), avoided(0, false) }
+        )
     end)
 
     -- Resourcefulness (440529 2/2, wowsims talents_survival.go): a melee or ranged ability's crit (proc flags 0x110: not a
@@ -374,6 +466,19 @@ describe("Forever Hunter", function()
         end
     end)
 
+    -- wowsims 09ff1b358c volley.go (its EV-0265): Auto Shot winds up no shot while Volley channels; the ranged clock keeps
+    -- running, so the shot that came due goes off at the channel's end. The forecast's clock (swings.ranged_projected)
+    -- is due there; no clock (no shot yet) stays none.
+    it("holds Auto Shot through Volley's channel: the forecast's shot is due at its end", function()
+        local e = ld.env(w)
+        e.query_time, e.swings = 20, { ranged_projected = 15.5 }
+        ld.run(w.abilities.volley.finish, e)
+        assert.are.equal(20, e.swings.ranged_projected)
+        e.swings.ranged_projected = 0
+        ld.run(w.abilities.volley.finish, e)
+        assert.are.equal(0, e.swings.ranged_projected)
+    end)
+
     it("anchors the ranged clock on Auto Shot, off the GCD", function()
         local a = w.abilities.auto_shot
         assert.are.same({ true, "off", 0 }, { a.rangedSwing, a.gcd, a.cast })
@@ -408,7 +513,11 @@ describe("Forever Hunter", function()
                     cds[#cds + 1] = { k, v }
                 end
                 ld.run(w.abilities[case[1]][field], e)
-                assert.are.same({ { case[2], 6 } }, cds, case[1] .. " " .. field)
+                local want = { { case[2], 6 } }
+                if field == "handler" and case[2] ~= "summon_hawk" then -- the sim's: Aimed Shot's rank key too (L2234)
+                    want[2] = { "aimed_shot_rank1", 6 }
+                end
+                assert.are.same(want, cds, case[1] .. " " .. field)
             end
         end
         -- Improved Arcane Shot shortens the category recovery Arcane Shot puts on Summon Hawk too (wowsims's
@@ -464,11 +573,11 @@ describe("Forever Hunter", function()
         })
     end)
 
-    -- L1058: The Beast Within (1223758; DB2 effects A_DUMMY 10 and -50 on the caster, no mask; the pin has no row):
-    -- our Bestial Wrath's 18 s on us, every mana cost -50%. Bestial Wrath only with the pet out alive (wowsims's
-    -- ExtraCastCondition pet.IsEnabled, talents_beast_mastery.go:136-138).
+    -- L1058: our Bestial Wrath's 18 s on us. No cost cut under it: The Beast Within (1223758; DB2 -50% mana cost,
+    -- unprobed) is not modelled, wowsims omits it (L2234: wowsims over DB2 on conflicting costs). Bestial Wrath only
+    -- with the pet out alive (wowsims's ExtraCastCondition pet.IsEnabled, talents_beast_mastery.go:136-138).
     it(
-        "puts Bestial Wrath's 18 s on us at the cast, halving every mana cost, and casts it only with the pet out",
+        "puts Bestial Wrath's 18 s on us at the cast, cuts no cost under it, and casts it only with the pet out",
         function()
             for _, field in ipairs({ "now", "handler" }) do
                 local e = ld.env(w)
@@ -482,7 +591,7 @@ describe("Forever Hunter", function()
                     mods[#mods + 1] = { m.pct, m.charges or false, m.spells or false }
                 end
             end
-            assert.are.same({ { -0.5, false, false } }, mods)
+            assert.are.same({}, mods)
             local function usable(exists, dead)
                 w.game.exists.pet, w.game.dead.pet = exists, dead
                 return (ld.run(w.abilities.bestial_wrath.usable, ld.env(w)))
@@ -630,8 +739,13 @@ describe("Forever Hunter", function()
         w.game.current[14266] = true
         e = ld.env(w)
         e.now, e.query_time = 0, 1 -- not the present: no usability read
+        local forecast = {}
+        function e.forecastResources(r) -- the reset forecast ran before the hook: the queued strike's swing (HUN-F)
+            forecast[#forecast + 1] = r
+        end
         ld.run(w.hooks.reset_precast, e)
         assert.are.same({ "raptor_strike" }, e.applied)
+        assert.are.same({ "mana" }, forecast)
     end)
 
     -- Resourcefulness (440529: 30% / 60% at ranks 1 / 2) and Efficiency (19416: 3% a rank) on each ability's top-rank
@@ -686,7 +800,7 @@ describe("Forever Hunter", function()
         assert.are.same({
             { "improved_revive_pet", false, { -0.2, -0.4 }, 1 },
             { "resourcefulness", false, { -0.3, -0.6 }, 9 },
-            { "efficiency", false, { -0.03, -0.06, -0.09, -0.12, -0.15 }, 18 },
+            { "efficiency", false, { -0.03, -0.06, -0.09, -0.12, -0.15 }, 19 }, -- with Serpent Sting rank 4's rank key
         }, mods)
         assert.are.same({ 100, 0.11 }, { ld.run(w.abilities.raptor_strike.spend, e), w.abilities.arcane_shot.spend })
     end)
@@ -995,49 +1109,55 @@ describe("Forever Hunter through the engine", function()
     end)
 
     -- L1058: pet_out is the pet unit (UnitExists / UnitIsDead of "pet", plain), not the simulation's pet.up, which a
-    -- hawk's summon also makes true; The Beast Within's -50% holds Bestial Wrath's 18 s in both layers, through an
-    -- in-combat walk of our auras (the buff is the pet's: never on us).
-    it("gates Bestial Wrath on the pet out alive, and halves the shots' cost for its 18 s in both layers", function()
-        local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
-        local arcane = I.ab.bySpell[3044]
-        local function at(t)
-            assert.is_true(headless.cycle(H, t))
-            VS.Drain(t)
-            S.reset("Primary", true)
-        end
-        local t = H.ctl.now + 1
-        H.ctl.exists.pet = nil
-        at(t + 0.1)
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        S.summonPet("hawk", 18) -- the forecast's dive (Summon Hawk's handler): pet.up, but no pet out
-        assert.are.same({ true, false }, { S.pet.up, S.pet_out })
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        H.ctl.exists.pet, H.ctl.dead.pet = true, true
-        at(t + 0.2)
-        assert.is_false((S:IsUsable("bestial_wrath")))
-        H.ctl.dead.pet = nil
-        at(t + 0.3)
-        assert.is_true((S:IsUsable("bestial_wrath")))
-        local full = I.CostOf(arcane)
-        assert.are.same({ false, full }, { S.buff.bestial_wrath.up, S.action.arcane_shot.cost })
+    -- hawk's summon also makes true; Bestial Wrath's 18 s on us through an in-combat walk of our auras (the buff is
+    -- the pet's: never on us) leaves every cost whole in both layers (L2234: The Beast Within is not modelled).
+    it(
+        "gates Bestial Wrath on the pet out alive, and keeps the shots' cost whole for its 18 s in both layers",
+        function()
+            local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
+            local arcane = I.ab.bySpell[3044]
+            local function at(t)
+                assert.is_true(headless.cycle(H, t))
+                VS.Drain(t)
+                S.reset("Primary", true)
+            end
+            local t = H.ctl.now + 1
+            H.ctl.exists.pet = nil
+            at(t + 0.1)
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            S.summonPet("hawk", 18) -- the forecast's dive (Summon Hawk's handler): pet.up, but no pet out
+            assert.are.same({ true, false }, { S.pet.up, S.pet_out })
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            H.ctl.exists.pet, H.ctl.dead.pet = true, true
+            at(t + 0.2)
+            assert.is_false((S:IsUsable("bestial_wrath")))
+            H.ctl.dead.pet = nil
+            at(t + 0.3)
+            assert.is_true((S:IsUsable("bestial_wrath")))
+            local full = I.CostOf(arcane)
+            assert.are.same({ false, full }, { S.buff.bestial_wrath.up, S.action.arcane_shot.cost })
 
-        H.ctl.combat = true
-        H.Fire("PLAYER_REGEN_DISABLED")
-        t = t + 1
-        H.ctl.now = t
-        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-BW", 19574)
-        at(t + 0.1)
-        H.Fire("UNIT_AURA", "player")
-        at(t + 0.2)
-        assert.is_true(full > 0)
-        assert.are.same(
-            { true, full / 2, full / 2 },
-            { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
-        )
-        at(t + 18.1)
-        assert.are.same({ false, full, full }, { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost })
-        assert.are.same({}, H.errors)
-    end)
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            t = t + 1
+            H.ctl.now = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-BW", 19574)
+            at(t + 0.1)
+            H.Fire("UNIT_AURA", "player")
+            at(t + 0.2)
+            assert.is_true(full > 0)
+            assert.are.same(
+                { true, full, full },
+                { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
+            )
+            at(t + 18.1)
+            assert.are.same(
+                { false, full, full },
+                { S.buff.bestial_wrath.up, I.CostOf(arcane), S.action.arcane_shot.cost }
+            )
+            assert.are.same({}, H.errors)
+        end
+    )
 
     -- L1059: the pack's first pick with no pet out (Call Pet), the pet dead (Revive Pet), the pet out alive (neither),
     -- and neither while the client calls the spell unusable (no tamed pet, no corpse).
@@ -1083,6 +1203,50 @@ describe("Forever Hunter through the engine", function()
         assert.is_true(math.abs(S.swing.ranged.remains - (next - S.now)) < 1e-9)
         assert.are.same({}, H.errors)
     end)
+
+    -- The simulation's IsKnown caches by what was asked: aimed_shot_rank1 shares aimed_shot's spell ID (19434), so a
+    -- character at Aimed Shot rank 1 knows the original and not the rank key, whichever is asked first.
+    it("knows a rank key only above its rank, whichever key of the shared spell ID is asked first", function()
+        local c = character()
+        c.known = { 19434, 1978, 13549, 13550, 13551 }
+        for _, order in ipairs({ { "aimed_shot", "aimed_shot_rank1" }, { "aimed_shot_rank1", "aimed_shot" } }) do
+            local H2 = headless.new({ character = c, pack = "Beast Mastery Turret (wowsims.com)" })
+            local S = H2.Hekili.State
+            S.reset("Primary", true)
+            local got = {}
+            for _, k in ipairs(order) do
+                got[k] = (S:IsKnown(k))
+            end
+            assert.are.same({ aimed_shot = true, aimed_shot_rank1 = false }, got)
+            assert.are.same({ true, false }, { (S:IsKnown("serpent_sting")), (S:IsKnown("serpent_sting_rank4")) })
+            assert.are.same({}, H2.errors)
+        end
+    end)
+
+    -- The belief prices a cast success with its own spell ID (I.CostAtCast): an observed rank 1 Aimed Shot or rank 4
+    -- Serpent Sting pays that rank's mana, not the top known rank's (310 / 250), through the Cryptstalker wrapper too;
+    -- the simulation, with no cast, the top known rank's.
+    it(
+        "prices an observed lower-rank cast at its own rank's cost in the belief, the top rank in the simulation",
+        function()
+            local I, S = H.ns.VirtualStateInternal, H.Hekili.State
+            local aimed, sting = I.ab.bySpell[19434], I.ab.bySpell[13551]
+            assert.are.same(
+                { 75, 310, 310, 80, 230, 250 }, -- this character knows the book's rank 9 (25295, 250)
+                {
+                    I.CostAtCast(aimed, 19434),
+                    I.CostAtCast(aimed, 20904),
+                    I.CostOf(aimed),
+                    I.CostAtCast(sting, 13551),
+                    I.CostAtCast(sting, 13555),
+                    I.CostOf(sting),
+                }
+            )
+            S.reset("Primary", true)
+            assert.are.same({ 310, 250 }, { S.action.aimed_shot.cost, S.action.serpent_sting.cost })
+            assert.are.same({}, H.errors)
+        end
+    )
 
     -- Review Focus 6 (R6). How `mainhand_remains<x` reaches script.Recheck (verified by printing BuildRecheck's
     -- output): scripts:BuildRecheck runs EmulateSyntax first, which wraps a term whose state value is not a number at
@@ -1457,6 +1621,55 @@ describe("Forever Hunter through the engine", function()
         assert.are.same({ true }, { S:IsUsable("raptor_strike") })
         assert.are.same({}, H.errors)
     end)
+
+    -- L2234 (owner 2026-12-12): a rank key's cue is its caption "R<rank>" (drawn by both styles whatever the captions
+    -- toggle), its options label ends "(R<rank>)", it keeps out of its original's `bind`, and the belief knows its own
+    -- ID (no Cooldown Manager verdict for a cast of it).
+    it("cues, lists and binds a rank key as its own spell", function()
+        local A = H.Hekili.Class.abilities
+        assert.are.same({ "R1", "R4" }, { A.aimed_shot_rank1.caption, A.serpent_sting_rank4.caption })
+        local list = H.Hekili.Class.abilityList
+        assert.is_truthy((list.aimed_shot_rank1 or ""):find(" %(R1%)$"), list.aimed_shot_rank1)
+        assert.is_truthy((list.serpent_sting_rank4 or ""):find(" %(R4%)$"), list.serpent_sting_rank4)
+        assert.are.same({ nil, nil }, { rawget(A.aimed_shot, "bind"), rawget(A.serpent_sting, "bind") })
+        local I = H.ns.VirtualStateInternal
+        assert.are.same({ true, true }, { I.ab.rankId[19434], I.ab.rankId[13551] })
+        assert.is_nil(I.ab.rankId[20904])
+        assert.are.same({}, H.errors)
+    end)
+
+    it(
+        "gives a bar slot holding a rank's own ID that rank key's keybind, the top rank's slot its original's",
+        function()
+            local fake = require("Game.State.helpers.fake_api")
+            local SLOTS, KEYS = { 19434, 20904, 13551 }, { "1", "2", "3" }
+            local fakeNew = fake.new
+            fake.new = function(...)
+                local api, ctl = fakeNew(...)
+                api.GetActionInfo = function(slot)
+                    if SLOTS[slot] then
+                        return "spell", SLOTS[slot]
+                    end
+                end
+                api.GetBindingKey = function(command)
+                    return KEYS[tonumber(command:match("^ACTIONBUTTON(%d+)$") or 0)]
+                end
+                return api, ctl
+            end
+            local ok, h = pcall(headless.new, { character = character(), pack = "Beast Mastery Turret (wowsims.com)" })
+            fake.new = fakeNew
+            assert(ok, h)
+            assert(headless.cycle(h, h.ctl.now + 0.2))
+            h.ns.ReadKeybindings()
+            local conf = h.Hekili.DB.profile.displays.Primary
+            local got = {}
+            for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "serpent_sting_rank4" }) do
+                got[#got + 1] = h.Hekili:GetBindingForAction(k, conf, 1)
+            end
+            assert.are.same(KEYS, got)
+            assert.are.same({}, h.errors)
+        end
+    )
 end)
 
 -- R8 (re-pin plan Task 19 Step 2): the weave's moves reach the strikes (weave #6, to melee) and the shots (weave #7,
@@ -1619,11 +1832,12 @@ end)
 -- once (RestoreDefaults' retired notice); the next login says nothing.
 -- Efficiency (19416) as a talent-gated cost modifier (mana-09's RegisterCostMod `talent`): the cut lands on the whole
 -- price, unrounded, as wowsims e4ef929e54 (mana.go rounds 11% of 1720 to 189, spell.go then multiplies): the MM Turret
--- build's 4/5 pays 189 x 0.88 = 166.32 for Arcane Shot in its log, and the belief and the simulation both price it so.
+-- build's 5/5 (4/5 before 09ff1b358c) pays 189 x 0.85 = 160.65 for Arcane Shot in its log, and the belief and the
+-- simulation both price it so.
 describe("the Hunter talent cost cuts through the engine", function()
     local hw = require("Forever.helpers.hunter_world")
 
-    it("prices Efficiency's cut on the whole cost in both layers (MM Turret Arcane Shot 166.32)", function()
+    it("prices Efficiency's cut on the whole cost in both layers (MM Turret Arcane Shot 160.65)", function()
         local H =
             headless.new({ character = hw.MarksmanshipTurret.character(), pack = "Marksmanship Turret (wowsims.com)" })
         local I, VS, S = H.ns.VirtualStateInternal, H.ns.VirtualState, H.Hekili.State
@@ -1634,7 +1848,7 @@ describe("the Hunter talent cost cuts through the engine", function()
         local function r(x)
             return math.floor(x * 1000 + 0.5) / 1000
         end
-        assert.are.same({ 4, 166.32, 166.32 }, {
+        assert.are.same({ 5, 160.65, 160.65 }, {
             S.talent.efficiency.rank,
             r(I.CostOf(I.ab.bySpell[3044])),
             r(S.action.arcane_shot.cost),

@@ -64,6 +64,7 @@ local KEY = {} -- aura index -> its key, for the Snapshot lines
 -- (I.AuraClaimFolded).
 local BY_CAST, BY_CDM, BY_WALK = 1, 2, 3
 local ours, oursAp, upAt, claimT = {}, {}, {}, {}
+local oursRank = {} -- 1: ours is a cast of a rank variant's own spell ID below the known top rank (L2234): no verdict judges it
 -- oursSer[k]: the application serial (Families/Auras.lua U.ser) ours names; oursAp stays its applied time, for the
 -- windows that count from it (refactor Pr-6: identity by serial, time by time).
 local oursSer = {}
@@ -194,7 +195,7 @@ I.Scope(longE, 0, B, P, AP)
 for _, a in ipairs({ facts, disagree, staged, exitFix }) do
     I.Scope(a, 0, B, P)
 end
-for _, a in ipairs({ ours, oursAp, oursSer, upAt, claimT, anAp, cyD, cyAp, cyE, seedAp }) do
+for _, a in ipairs({ ours, oursAp, oursSer, oursRank, upAt, claimT, anAp, cyD, cyAp, cyE, seedAp }) do
     I.Scope(a, 0, B)
 end
 for _, a in ipairs({ emcN, emcSum, emcLast, cyN, cySum, cyObs, cyMod, verdictN, strikeN, darkN, refundN, backN, lateN }) do
@@ -504,16 +505,17 @@ end
 --- Our cast wrote record (u, j) (Families/Now.lua's aura()): this application is ours (rule 2.5.1); `travel` (seconds,
 --- 0 or nil none) widens its verdict window (cdm-verdict §2.3). With W0 == TOL (L1770) max(W0, travel + TOL) is
 --- travel + TOL for any travel: every travel widens W past W0, never narrows it, so a verdict comes later and never
---- closes a landed cast early (conservative; fix round 1 M5). Allocates nothing.
-function I.AuraOurs(u, j, travel)
+--- closes a landed cast early (conservative; fix round 1 M5). `rank` (L2234, owner 2026-12-12): the cast was a rank
+--- variant's own spell ID, which the item may not follow: no verdict judges this application. Allocates nothing.
+function I.AuraOurs(u, j, travel, rank)
     if u <= 2 then
         local k = (u - 1) * I.AURA_UNIT + j
         local w = (travel or 0) + TOL
         ours[k], oursAp[k], W[k] = BY_CAST, I.auras.applied[u][j], w > W0 and w or W0
-        oursSer[k] = I.auras.ser[u][j]
+        oursSer[k], oursRank[k] = I.auras.ser[u][j], rank and 1 or 0
         local P = I.presence
         local F = P and P.fact
-        if u == 2 and F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
+        if u == 2 and not rank and F and F.pdark and F.pdark[k] and P.Leaf and P.Leaf() ~= nil and not I.verdictOff then
             dueAt[k] = due(k, oursAp[k], F) -- (Pr-3) a watch begun since applied counts from its start
             if dueAt[k] < nextDue then
                 nextDue = dueAt[k]
@@ -783,7 +785,7 @@ local function verdict(j, u, k, a, t, F)
         return
     end
     darkN[k] = 1
-    if I.verdictOff or a == I.UP or not judgeable(j, u) then
+    if I.verdictOff or a == I.UP or not judgeable(j, u) or (ours[k] == BY_CAST and oursRank[k] == 1) then
         return
     end
     local U = I.auras

@@ -42,15 +42,15 @@ M.SPEC_PIN = {
 
     druid_guardian = NEXT,
 
-    hunter_beast_mastery_turret = PIN,
+    hunter_beast_mastery_turret = NEXT,
 
-    hunter_marksmanship_turret = PIN,
+    hunter_marksmanship_turret = NEXT,
 
-    hunter_survival = PIN,
+    hunter_survival = NEXT,
 
-    hunter_survival_melee = PIN,
+    hunter_survival_melee = NEXT,
 
-    hunter_survival_turret = PIN,
+    hunter_survival_turret = NEXT,
 
     mage_arcane = NEXT,
 

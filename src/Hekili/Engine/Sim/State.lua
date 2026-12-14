@@ -7428,7 +7428,8 @@ local function computeKnown( sID )
         return false, "could not find valid ID" -- no ability
     end
 
-    local ability = class.abilities[ sID ]
+    -- a key's own ability: a rank key (`rank`, L2234) shares its original's ID and answers its own `known`
+    local ability = class.abilities[ original ]
 
     if not ability then
         Error( "IsKnown() - " .. tostring( sID ) .. " / " .. original .. " not found in abilities table.\n\n" .. debugstack() )
@@ -7507,22 +7508,21 @@ local function computeKnown( sID )
 
 end
 
--- Cached by the ability's numeric ID (nil: not computed; a nil answer is stored as false).
+-- Cached by what was asked, an ability key or a numeric ID (nil: not computed; a nil answer is stored as false): two
+-- keys of one spell ID can answer differently (a rank key, `rank`: known only above its rank; L2234).
 function state:IsKnown( sID )
-    local id = sID
-    if type( id ) ~= "number" then
-        local a = class.abilities[ id ]
-        id = a and a.id
-        if not id then return false, "could not find valid ID" end
+    if type( sID ) ~= "number" then
+        local a = class.abilities[ sID ]
+        if not ( a and a.id ) then return false, "could not find valid ID" end
     end
 
-    local known = knownCache[ id ]
-    if known ~= nil then return known, knownReason[ id ] end
+    local known = knownCache[ sID ]
+    if known ~= nil then return known, knownReason[ sID ] end
 
     local reason
     known, reason = computeKnown( sID )
     if known == nil then known = false end
-    knownCache[ id ], knownReason[ id ] = known, reason
+    knownCache[ sID ], knownReason[ sID ] = known, reason
     return known, reason
 end
 

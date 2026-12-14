@@ -134,6 +134,16 @@ describe("timing.poll: the queue a decision reads", function()
         assert.are.same({ "trinket", "b" }, T.polls[1].name)
         assert.are.same({ true, false }, T.polls[1].off)
     end)
+
+    it("records a shown rank key (`rank`) under its own key, the log's cast of that rank (replay.lua `own`)", function()
+        local ab = { strike = {}, strike_rank1 = { variantOf = "strike", rank = 1 } }
+        local recs = { { actionName = "strike_rank1", time = 0 } }
+        local H =
+            { Hekili = { Engine = { Output = { Primary = { count = 1, recs = recs } } }, Class = { abilities = ab } } }
+        local T = { polls = {}, pools = {} }
+        timing.poll(T, 1, H, { ents = { { res = {} } } })
+        assert.are.same({ "strike_rank1" }, T.polls[1].name)
+    end)
 end)
 
 describe("timing.poll: a run restarts only on an earlier poll", function()

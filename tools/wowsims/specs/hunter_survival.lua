@@ -1,11 +1,18 @@
 -- tools/wowsims/specs/hunter_survival.lua (wowsims packs plan, Task 11): Survival (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at ab0f00e4fc (re-pin e4ef929e54 -> ab0f00e4fc; the weave is upstream acc6bcb5f8's: reaction 150-350 ms, no weave window read, so no `extra`, `windowVars` or `guard`): the request is the
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- 1.1.0: the weave reshaped, Aimed Shot on, Explosive Trap at 2+ targets in melee, Volley at 5+, Multi-Shot first while
+-- Raptor Strike is ready, the cooldowns at range from the pull; talents -00530501114-500230230050221051, Strider Kick
+-- out, Survivalist's Discipline in: reaction 150-350 ms, no weave window read, so no `extra`, `windowVars` or `guard`): the request is the
 -- SIML build ui/specs/hunter/dps/builds/sv_weave.siml (SV Weave: talents :3, gear ../gear_sets/prebis_weave.gear.siml :4 (Pre-BiS), rotation
--- ../apls/default.apl.siml :5, settings :7-14; no pet (:7, Lone Wolf)), layered over the spec's
+-- ../apls/default.apl.siml :5, settings :8-14; no pet (:7, Lone Wolf)), layered over the spec's
 -- defaults.siml as wowsims's siml.LoadBuild does (the recipe's `defaults`: race Orc, Engineering and Blacksmithing, the
 -- consumables (flask, food, elixirs, Demonic Rune, the Major Mana and Major Frenzy potions, EZ-Thro Dynamite II, Goblin
 -- Sapper Charge), Kings, Might 2 and Wisdom 2, the top ranks: R25), converted by `make wowsims-siml`
 -- (tests/Forever/wowsims/hunter_survival.build.json). Raid buffs and debuffs stay unsent, as for every spec.
+-- Disagreements (P7; floor 0.98) at 09ff1b358c: 0.988 of 83, one left: wing_clip -> immolation_trap at log 87.82 (world/gap
+-- DB: wowsims 97.05 mana under the trap's 98, ours shows the trap ready in < 0.2 s, EARLY_EXIT). Worked (harness defects,
+-- fixed, hunter_world.lua / wowsims_hunter_spec.lua): Strider Kick granted without its talent, Aimed Shot unknown, the
+-- trap's Tag 1 trigger read as a cast.
 -- Disagreements at e5a9cd2a2d (0.7 floors step): decisions on-GCD 0.946 (92); 4 of 5 misses are Serpent Sting believed up at the cast, about 0.33 s before it lands; the 5th is the strike ordering
 -- (strider_kick -> multi_shot, the walk the replay cannot forecast; CN19). The notes below are the older e2842f0a78 numbers (0.989 of 90):
 --   serpent_sting -> multi_shot (125.50): price. The replay's truth is 229.8 mana when wowsims stings and 4.95 after

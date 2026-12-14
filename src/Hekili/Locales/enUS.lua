@@ -19,6 +19,7 @@ L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates.
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = true
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
+L["R%d"] = true
 L["Interrupts"] = true
 L["Cooldowns"] = true
 L["Defensives"] = true

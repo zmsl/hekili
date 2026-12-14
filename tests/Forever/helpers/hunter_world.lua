@@ -100,13 +100,18 @@ local RANGE = {
 -- The cast times (DB2) the ranged haste shortens: Rapid Fire +40%, Quick Shots +30% (aura 140).
 local CAST = { aimed_shot = 2, multi_shot = 0.5, sniper_shot = 4 }
 
--- The category cooldowns two abilities share (6 s each).
+-- The category cooldowns abilities share (6 s each): a partner key or keys (Aimed Shot's rank 1 key is its category's).
 local SHARED = {
     arcane_shot = "summon_hawk",
     summon_hawk = "arcane_shot",
-    aimed_shot = "multi_shot",
-    multi_shot = "aimed_shot",
+    aimed_shot = { "multi_shot", "aimed_shot_rank1" },
+    aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
+    multi_shot = { "aimed_shot", "aimed_shot_rank1" },
 }
+local function partners(key)
+    local p = SHARED[key]
+    return type(p) == "table" and p or { p }
+end
 
 local W0
 local function class()
@@ -148,16 +153,18 @@ local function dodged(W, e)
     return false
 end
 
-local function shot(key, crits)
+-- `base`: a rank key's original (its hit's amount).
+local function shot(key, crits, base)
+    local amount = AMOUNT[base or key]
     return {
         crits = crits, -- a landed hit may give Resourcefulness (C.resolve)
         effect = function(W, e, p, X)
-            local other = SHARED[key]
-            if other then -- the pressed ability's own recovery (Arcane Shot's under Improved Arcane Shot: wowsims's log)
+            for _, other in ipairs(partners(key)) do -- the pressed ability's own recovery (Arcane Shot's under
+                -- Improved Arcane Shot: wowsims's log)
                 e.cdUntil[other] = W.t + p.cooldown
             end
-            if AMOUNT[key] then
-                W.hit(e, e.target, AMOUNT[key], key == "arcane_shot" and 64 or 1) -- the rest physical (DB2)
+            if amount then
+                W.hit(e, e.target, amount, key == "arcane_shot" and 64 or 1) -- the rest physical (DB2)
             end
         end,
     }
@@ -222,18 +229,14 @@ M.MAP = {
     arcane_shot = shot("arcane_shot", true),
     summon_hawk = shot("summon_hawk"),
     aimed_shot = shot("aimed_shot", true),
+    aimed_shot_rank1 = shot("aimed_shot_rank1", true, "aimed_shot"), -- a rank key: its original's shot
     multi_shot = shot("multi_shot", true),
     sniper_shot = shot("sniper_shot", true),
     strider_kick = shot("strider_kick", true),
     wing_clip = shot("wing_clip", true), -- a main-hand special that crits (wowsims wing_clip.go): Resourcefulness
     immolation_trap = {}, -- the trap's burn is unmodelled (no read of it)
-    -- the BM talent: its rage is the pet's; The Beast Within's window on us (owner L1105: every cost -50%, costOf's
-    -- callers), opened after its own full-price spend
-    bestial_wrath = {
-        effect = function(W, e, _, X)
-            e.beastWithin = W.t + X.aura.bestial_wrath.duration
-        end,
-    },
+    -- the BM talent: its rage is the pet's; no cost cut on us (L2234: The Beast Within unmodelled, wowsims omits it)
+    bestial_wrath = {},
     -- the Orc racial (Hekili_Shared, the wowsims build's race): its buff on us; the attack power it adds is unmodelled
     blood_fury = {
         effect = function(W, e, _, X)
@@ -254,6 +257,20 @@ M.MAP = {
     },
 }
 
+M.MAP.serpent_sting_rank4 = M.MAP.serpent_sting -- a rank key (Hunter.lua `rank`): its original's sting
+
+local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
+    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
+    f:read("*l")
+    local line = f:read("*l")
+    f:close()
+    local out = {}
+    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
+        out[tonumber(spell)] = tonumber(rank)
+    end
+    return out
+end
+
 -- The packs' worlds: `pack` the wowsims.com pack it runs, `kit` the abilities the character knows (every rank; with
 -- what the pack recommends), `weapon` the main hand, `ranged` the ranged hand (shooting from the pull), `aspect` the
 -- one the character keeps up, `uptime` the debuffs reported, `distance` our yards from the mob (none: every check in
@@ -269,25 +286,29 @@ local PACKS = {
             "hunters_mark",
             "raptor_strike",
             "mongoose_bite",
-            "strider_kick",
             "summon_hawk",
             "wing_clip",
             "aspect_of_the_hawk",
             "serpent_sting",
             "arcane_shot",
             "multi_shot",
+            "aimed_shot", -- on in the 09ff1b358c weave (`$use_aimed_shot = true`; its log casts rank 6)
         },
         weapon = { 180, 260, 3.8 }, -- prebis_weave's Arcanite Reaper (wowsims db: 3.8 s)
         aspect = "aspect_of_the_hawk", -- the pack's (its precombat Aspect of the Hawk)
-        talents = { [440529] = 2 }, -- the export's Resourcefulness 2/2 (hunter_survival.json)
-        -- its log (Pre-BiS weave gear, a4bb3482df: 3465 mana, was 3975 at ab0f00e4fc): 1.200 a tick casting (mp5 part 12.00
-        -- a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75), 2.038 casting under Resourcefulness (12.00 + 0.5 x
-        -- 16.75 = 20.375; ab0f00e4fc: 2.950 outside, 2.075)
+        talents = header("hunter_survival"), -- the export's build (as the turret worlds'; Resourcefulness 2/2)
+        -- its log (Pre-BiS weave gear, 09ff1b358c and a4bb3482df alike: 3465 mana, was 3975 at ab0f00e4fc): 1.200 a tick
+        -- casting (mp5 part 12.00 a second), 2.875 outside (spirit part 28.75 - 12.00 = 16.75), 2.038 casting under
+        -- Resourcefulness (12.00 + 0.5 x 16.75 = 20.375; ab0f00e4fc: 2.950 outside, 2.075)
         fsr = { 16.75, 12, auras = { [RESOURCEFULNESS] = { share = 0.5 } } },
         max = 3465,
         uptime = { "hunters_mark" },
     },
 }
+-- Strider Kick is a talent (1317257): known only with it (the 09ff1b358c weave build dropped it for Survivalist's Discipline)
+if PACKS.Survival.talents[1317257] then
+    table.insert(PACKS.Survival.kit, 6, "strider_kick")
+end
 -- Survival at the weave's range (11 yd) with a ranged weapon (R63): its live bars only. At melee the shots sit
 -- inside their 8-35 band and Raptor Strike is off the GCD, so the GCD-idle metric never ends a streak; the loop and
 -- replay worlds stay M.Survival.
@@ -302,21 +323,10 @@ PACKS.SurvivalRanged = setmetatable({ distance = 11, ranged = { 140, 200, 3.3 } 
 -- Known gap: Quick Strikes (aura 1299448, melee haste) is not modelled. wowsims procs it off our white melee hits under
 -- Aspect of the Beast with Deadly Aspects 5/5 (sim/hunter/aspects.go:103-111; 17 gains in hunter_survival_melee.log at e4ef929e54), so
 -- the Survival Melee world swings at its base speed where the log's character is hasted for those windows.
-local function header(spec) -- the export's talents: { [rank-1 spell] = rank }
-    local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".log"))
-    f:read("*l")
-    local line = f:read("*l")
-    f:close()
-    local out = {}
-    for spell, rank in line:gmatch("(%d+)=(%d+)@%d") do
-        out[tonumber(spell)] = tonumber(rank)
-    end
-    return out
-end
--- The turret builds' logs (one gear set, 3765 mana at a4bb3482df, was 3750 at ab0f00e4fc and 3330 before): 1.500 a tick
--- casting with no share (mp5 part 15.00 a second), 3.250 outside (spirit part 32.50 - 15.00 = 17.50), 2.375 casting under a
--- 50% share (15.00 + 0.5 x 17.50 = 23.75).
-local TURRET_FSR = { 17.5, 15.0 }
+-- The turret builds' logs (one gear set, 3765 mana at 09ff1b358c and a4bb3482df, was 3750 at ab0f00e4fc and 3330 before):
+-- 1.400 a tick casting with no share (mp5 part 14.00 a second; 15.00 at a4bb3482df), 3.150 outside (spirit part 31.50 -
+-- 14.00 = 17.50), 2.275 casting under a 50% share (14.00 + 0.5 x 17.50 = 22.75).
+local TURRET_FSR = { 17.5, 14.0 }
 local function turret(pack, spec, extra, fsr, uptime)
     local kit = {
         "auto_shot",
@@ -347,9 +357,9 @@ PACKS.BeastMasteryTurret = turret(
     "Beast Mastery Turret (wowsims.com)",
     "hunter_beast_mastery_turret",
     { "bestial_wrath", "summon_hawk" }, -- the hawk list (e4ef929e54)
-    -- Bestial Discipline 2/2 (19590=2): a static 50% share, so the casting rate 24.15 (the log's 2.415 a tick) and the
-    -- spirit part outside it (1 - 0.5) x 17.50 = 8.75 (outside 32.90: 3.290); derived from TURRET_FSR so a re-pin moves
-    -- one number (15.4 + 0.5 x 17.5 is exactly the double 24.15)
+    -- Bestial Discipline 2/2 (19590=2): a static 50% share, so the casting rate 22.75 (the 09ff1b358c log's 2.275 a tick)
+    -- and the spirit part outside it (1 - 0.5) x 17.50 = 8.75 (outside 31.50: 3.150); derived from TURRET_FSR so a re-pin
+    -- moves one number
     { TURRET_FSR[1] * 0.5, TURRET_FSR[2] + 0.5 * TURRET_FSR[1], share = 0.5 }
 )
 PACKS.MarksmanshipTurret = turret(
@@ -357,7 +367,7 @@ PACKS.MarksmanshipTurret = turret(
     "hunter_marksmanship_turret",
     { "sniper_shot" },
     -- no Resourcefulness in this build; its Rapid Recuperation 2/2 (the log header's 1223987=2): half the spirit regen
-    -- while casting for 15 s after each landed Serpent Sting (the log's 2.415 a tick casting under it, 1.540 without)
+    -- while casting for 15 s after each landed Serpent Sting (the 09ff1b358c log's 2.275 a tick casting under it, 1.400 without)
     { TURRET_FSR[1], TURRET_FSR[2], auras = { [1242512] = { share = 0.5 } } }
 )
 PACKS.SurvivalTurret = turret(
@@ -447,12 +457,13 @@ local function talentRank(H, spell)
     return 0
 end
 
--- The cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first), under its talents.
-local function costOf(key, ids, H)
+-- The cost of `key`'s highest rank instance `H`'s character knows (`ids`: its ranks, lowest first; `upto`: none above
+-- that place, a rank's own price), under its talents.
+local function costOf(key, ids, H, upto)
     local c = COST[key]
     if type(c) == "table" then
-        local rank = #c
-        for i = #ids, 1, -1 do
+        local rank = upto or #c
+        for i = upto or #ids, 1, -1 do
             if H.ctl.known[ids[i]] then
                 rank = i
                 break
@@ -463,12 +474,6 @@ local function costOf(key, ids, H)
     -- two cost rows multiply, as in game (wowsims spell_mod.go SpellMod_PowerCost_Pct)
     local res = RESOURCEFUL[key] and ({ 0.3, 0.6 })[talentRank(H, 440529)] or 0
     return c * (1 - res) * (1 - (EFFICIENT[key] and 0.03 * talentRank(H, 19416) or 0))
-end
-
--- The Beast Within (1223758, owner L1105): every mana cost x 0.5 while `e`'s window is open at `t`, unrounded (the
--- kit's cost mod; wowsims omits it, so its logs pay full).
-local function beastWithin(cost, e, t)
-    return (e.beastWithin or 0) > t and cost * 0.5 or cost
 end
 
 -- The ranged haste on us at `now` in belief `VS`: Rapid Fire's 1.4 times Quick Shots' 1.3.
@@ -603,8 +608,9 @@ local function content(name)
 
     --- The resolved press of `key` from instance `H` (the oracle's: its state is true): the highest known rank's ID
     --- and every known rank's (with the cooldown partner's: the client answers the shared cooldown on both), the cost,
-    --- the cooldown, GCD and cast time (hasted by the oracle's ranged haste), on-next-swing, the mapping's effects. Raises
-    --- "unmapped key".
+    --- the cooldown, GCD and cast time (hasted by the oracle's ranged haste), on-next-swing, the mapping's effects. A
+    --- rank key (the class's `rank` on a `variantOf`) presses its own ID at its rank's price, the rest its original's.
+    --- Raises "unmapped key".
     function C.resolve(key, H)
         local m = M.MAP[key]
         if not m then
@@ -626,24 +632,26 @@ local function content(name)
             end
             return out
         end
-        local ids = idsOf(key)
-        if SHARED[key] and C.IDS[SHARED[key]] then
+        local base = a.rank and a.variantOf or key -- a rank key's original
+        local ids = idsOf(base)
+        if SHARED[key] then
             ids = {}
-            for _, k in ipairs({ key, SHARED[key] }) do
-                for _, id in ipairs(idsOf(k)) do
-                    ids[#ids + 1] = id
+            for _, id in ipairs(idsOf(base)) do
+                ids[#ids + 1] = id
+            end
+            for _, k in ipairs(partners(key)) do
+                if C.IDS[k] and k ~= base then
+                    for _, id in ipairs(C.IDS[k]) do
+                        ids[#ids + 1] = id
+                    end
                 end
             end
         end
-        local full = costOf(key, idsOf(key), H)
+        local full = costOf(base, idsOf(base), H, a.rank)
         local p = {
-            spell = VS.KnownID(a.id),
+            spell = a.rank and a.id or VS.KnownID(a.id),
             ids = ids,
-            -- the press checked at the oracle's (true) belief of The Beast Within, the charge at the world's (`price`)
-            cost = VS.Aura("player", X.aura.bestial_wrath.id, now) and full * 0.5 or full,
-            price = function(W, e)
-                return beastWithin(full, e, W.t)
-            end,
+            cost = full,
             pt = MANA,
             -- Improved Arcane Shot (19454): -0.3 s a rank, as the kit
             -- Survivalist's Discipline (1310496): -20% a rank on the trap (the world's truth, restated from the pin's curve)
@@ -655,11 +663,11 @@ local function content(name)
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             onNextSwing = a.onNextSwing,
-            range = RANGE[key] and RANGE[key][2] > 0 and RANGE[key] or nil,
+            range = RANGE[base] and RANGE[base][2] > 0 and RANGE[base] or nil, -- a rank key: its original's (as below)
             -- the ranged haste from the oracle's (true) belief, as shaman_world's Maelstrom Weapon
-            cast = CAST[key] and CAST[key] / haste(VS, now, X) or 0,
+            cast = CAST[base] and CAST[base] / haste(VS, now, X) or 0,
             refund = world.refundOf(H.Hekili.Class, key), -- an avoid gives back the kit's share (W.hit)
-            outcomes = M.OUTCOMES[key], -- nil: the special melee tables
+            outcomes = M.OUTCOMES[base], -- nil: the special melee tables
             crits = m.queued and m.crits or nil, -- a queued strike's crit shows at its swing (behaviours)
         }
         if m.bonus then
@@ -683,7 +691,7 @@ local function content(name)
             end
             -- Rapid Recuperation (1223987, a build that has it: wowsims talents_marksmanship.go): a landed Serpent
             -- Sting gives its 15 s buff (the fsr's aura entry: 25% a rank of the spirit regen while casting)
-            if key == "serpent_sting" and recup and e.lastHit and e.lastHit.act == "WOUND" then
+            if base == "serpent_sting" and recup and e.lastHit and e.lastHit.act == "WOUND" then
                 aura(W, X, e, "rapid_recuperation")
             end
             -- Strider Kick's speed (1317257, 3 s) on us with every kick, hit or miss; Lacerating Strikes (1310533, a
@@ -699,22 +707,23 @@ local function content(name)
     end
 
     --- The client's usability answers for every known rank of every mapped kit ability: unusable (not for power)
-    --- when the mapping's requirement fails in the true world, else usable when mana covers the cost, short when not.
+    --- when the mapping's requirement fails in the true world, else usable when mana covers that rank's own cost (the
+    --- client answers by spell ID: a lower rank is cheaper), short when not.
     function C.usable(H)
         local out = {}
         local X = classData(H)
         for key, m in pairs(M.MAP) do
             if H.Hekili.Class.abilities[key] and C.IDS[key] then
-                local cost = costOf(key, C.IDS[key], H)
-                local function answer(W, e, power)
-                    if m.requires and not m.requires(W, e, X) then
-                        return false, false
+                local function answer(cost)
+                    return function(W, e, power)
+                        if m.requires and not m.requires(W, e, X) then
+                            return false, false
+                        end
+                        return power >= cost, power < cost
                     end
-                    local c = beastWithin(cost, e, W.t)
-                    return power >= c, power < c
                 end
-                for _, id in ipairs(C.IDS[key]) do
-                    out[#out + 1] = { id, answer }
+                for i, id in ipairs(C.IDS[key]) do
+                    out[#out + 1] = { id, answer(costOf(key, C.IDS[key], H, i)) }
                 end
             end
         end

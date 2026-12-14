@@ -727,6 +727,64 @@ describe("the replay's move-only casts (an ability's `movesOnly`)", function()
     end)
 end)
 
+describe("the replay's rank keys (an ability's `rank`)", function()
+    local LOG = table.concat({
+        "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+        "[1.00] [Tester (#1)] Casting {SpellID: 900001} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s)",
+        "[1.00] [Tester (#1)] Completed cast {SpellID: 900001}",
+        "[8.00] [Tester (#1)] Casting {SpellID: 900005} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s)",
+        "[8.00] [Tester (#1)] Completed cast {SpellID: 900005}",
+    }, "\n")
+    -- `strike`: ranks 900001 and 900005; `strike_rank1` casts rank 1 (its id the original's own); `strike_guard`, a
+    -- variant without a rank (a defensive's key: the spell's IDs), never takes a cast
+    local HR = {
+        Hekili = {
+            Class = {
+                abilities = {
+                    strike = { key = "strike", id = 900001, copy = { 900005 }, cooldown = 6, gcd = "spell" },
+                    strike_guard = {
+                        key = "strike_guard",
+                        id = 900001,
+                        copy = { 900005 },
+                        variantOf = "strike",
+                        cooldown = 6,
+                        gcd = "spell",
+                    },
+                    strike_rank1 = {
+                        key = "strike_rank1",
+                        id = 900001,
+                        variantOf = "strike",
+                        rank = 1,
+                        cooldown = 6,
+                        gcd = "spell",
+                    },
+                },
+                auras = {},
+            },
+        },
+    }
+
+    it(
+        "scores a logged cast of its own id as the rank key, the world's cooldown on every rank the original's",
+        function()
+            local R = replay.new(LOG, HR, {})
+            local keys = {}
+            for i, d in ipairs(R.decisions) do
+                keys[i] = d.key
+            end
+            assert.are.same({ "strike_rank1", "strike" }, keys)
+            local W = at(R.world(setmetatable({ tag = "-rk" }, { __index = WO }), 1), R.pull + 1.5)
+            local cast
+            for _, ev in ipairs(W.truth) do
+                cast = cast or (ev.kind == "cast" and ev.spell == 900001 and ev)
+            end
+            assert.is_truthy(cast)
+            assert.are.same({ 900001, 900005 }, cast.ids) -- the client answers the cooldown on both ranks
+            assert.is_true(math.abs(cast.cd - 6) < 1e-3)
+        end
+    )
+end)
+
 describe("the replay's casts: tags, items, pets, totems", function()
     local LOG = table.concat({
         "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",

@@ -159,7 +159,10 @@ for _, k in ipairs(stateEnv) do
 end
 files["src/Hekili_Shaman/Shaman.lua"] = { globals = shamanEnv }
 -- The Hunter's further `state` names.
-local hunterEnv = { "summonPet", "combat", "nextMH", "mainhand_speed", "swings", "closeWindow", "lastSwing", "stat", "openWindow", "now" }
+local hunterEnv = {
+    "summonPet", "combat", "nextMH", "mainhand_speed", "swings", "closeWindow", "lastSwing", "stat", "openWindow", "now", "cast_id",
+    "mana", "cooldown", "forecastResources", -- a queued Raptor Strike's landing at its swing (reset_precast, HUN-F)
+}
 for _, k in ipairs(stateEnv) do
     hunterEnv[#hunterEnv + 1] = k
 end

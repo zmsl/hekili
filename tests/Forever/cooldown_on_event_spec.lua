@@ -239,8 +239,8 @@ describe("the client's held flag (isEnabled false)", function()
     local HELD = { isEnabled = false, isActive = false, isOnGCD = false, startTime = SECRET, duration = SECRET }
 
     -- Survival's world, Feign Death known (no kit has it)
-    local function hunter()
-        local C = require("Forever.helpers.hunter_world").Survival
+    local function hunter(world)
+        local C = require("Forever.helpers.hunter_world")[world or "Survival"]
         local ch = C.character()
         ch.known[#ch.known + 1] = FEIGN_DEATH
         local H = headless.new({ character = ch, pack = C.PACK })
@@ -532,11 +532,12 @@ describe("the client's held flag (isEnabled false)", function()
         assert.are.same({}, H.errors)
     end)
 
-    -- L8: no shipped spell has charges, so Strider Kick is given two (an 8 s recharge) in Survival's world. Both spent,
+    -- L8: no shipped spell has charges, so Strider Kick is given two (an 8 s recharge) in Survival Melee's world (its
+    -- talent: the Survival build lost it at wowsims 09ff1b358c, HUN H1). Both spent,
     -- the client's flag not ready: the engine's charges count up every poll to the true edge (never frozen at the 0.5 s
     -- probe for the last polls), and the edge brings back one charge, not a phantom second one at the probe's end
     it("counts a charged spell's last recharge down to its edge and credits one charge there (L8)", function()
-        local H, t = hunter()
+        local H, t = hunter("SurvivalMelee")
         local VS, st = H.ns.VirtualState, H.Hekili.State
         local SK = H.Hekili.Class.abilities.strider_kick
         SK.charges, SK.recharge = 2, 8

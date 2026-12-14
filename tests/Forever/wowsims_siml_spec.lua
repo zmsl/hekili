@@ -157,13 +157,17 @@ describe("export.lua .siml recipe paths", function()
         end
     )
 
-    real("parses a whole .siml build over its defaults, with a .siml gear set (the Hunters' shape)", function()
+    -- the checkout at that spec's own pin (HUN H1 moved it to 09ff1b358c; ~/src/wowsims-pin-<first 10 of the pin>)
+    local SV_ROOT = (os.getenv("HOME") or "") .. "/src/wowsims-pin-" .. ex.pin("hunter_survival"):sub(1, 10)
+    local SV_CLI = SV_ROOT .. "/wowsimcli-sim-pin"
+    local svReal = present(SV_CLI) and it or pending
+    svReal("parses a whole .siml build over its defaults, with a .siml gear set (the Hunters' shape)", function()
         local ok, req = pcall(ex.request, {
             name = "S",
             build = "ui/specs/hunter/dps/builds/sv_weave.siml",
             defaults = "ui/specs/hunter/dps/defaults.siml",
             gear = "ui/specs/hunter/dps/gear_sets/prebis_weave.gear.siml",
-        }, PIN_ROOT, "hunter_survival", PIN_CLI)
+        }, SV_ROOT, "hunter_survival", SV_CLI)
         assert(ok, req)
         local p = req.raid.parties[1].players[1]
         assert.are.same({ "RaceOrc", "TypeAPL" }, { p.race, p.rotation.type }) -- the race is the defaults'
