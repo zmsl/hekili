@@ -2,6 +2,7 @@
 -- bare `!` into `not` and left the rest in the Lua text, so a longer condition never compiled ("unexpected symbol near
 -- '!'", the re-pinned Feral pack's builders).
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 
 describe("Scripts.lua on a long condition (CN25)", function()
     local Sc
@@ -56,19 +57,15 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         return H
     end
 
-    -- Bytes `H` allocates per cycle over n cycles, the collector stopped (tests/Game/State/helpers/alloc.lua's way).
+    -- Bytes `H` allocates per cycle over n cycles, measured by tests/Game/State/helpers/alloc.lua (L2250: a hand-rolled
+    -- window here counted the Lua stack's one-time regrowth after the collect, ~4 KB once when a measured cycle went
+    -- deeper than the warm one); its calls replay their index, so the cycles' time comes from a counter that only rises.
     local function perCycle(H, t, n)
-        collectgarbage("collect")
-        collectgarbage("collect")
-        collectgarbage("stop")
-        headless.cycle(H, t)
-        local b = collectgarbage("count")
-        for i = 1, n do
-            headless.cycle(H, t + i * 0.2)
-        end
-        local d = (collectgarbage("count") - b) * 1024 / n
-        collectgarbage("restart")
-        return d
+        local k = 0
+        return alloc.bytes(function()
+            k = k + 1
+            headless.cycle(H, t + k * 0.2)
+        end, n) / n
     end
 
     it("recommends the same actions at the same times, registers nothing and allocates nothing more", function()
