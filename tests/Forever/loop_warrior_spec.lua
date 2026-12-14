@@ -368,6 +368,9 @@ describe("the Sunder Armor and Overpower Weaving settings", function()
                         due, onFull = nil, false
                     end
                     local p = r.pressedBy.sunder_armor or 0
+                    -- shortcut: a refresh press seen in the tick that extends the expiry opens the new window with onFull
+                    -- set, so a later lapse of that window cannot count as missed; unreachable in a 60 s fight (30 s
+                    -- debuff), split the press from the window it opened if the fights run longer
                     if p > pressed and lastN >= 5 and n >= 5 then -- not a re-stack at the instant it ran out
                         onFull, s.onFull = true, s.onFull + 1
                     end

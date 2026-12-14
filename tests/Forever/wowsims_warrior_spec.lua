@@ -425,7 +425,7 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (20.7 rage under the truth at the Shield Slam 103.74 cast, the old floor gap) no longer hides it; the
             -- honest side under the accuracy and range rules
             -- Re-pin a4bb3482df -> 09ff1b358c (WAR 1.1.0, L2234): 0.96 -> 0.90 (100 of 110; measured 0.909), old classes
-            -- only, no helper/kit/translator defect: the new log (prebis_balanced enchant 1886, healing 985: seq diff
+            -- and one recorded oracle deviation, no helper/kit/translator defect: the new log (prebis_balanced enchant 1886, healing 985: seq diff
             -- 221) runs a strict 6 s Shield Slam cycle whose decisions land exactly 4.5 s after it, the exact-1.5 s tie
             -- above (sim artifact: wowsims reads remains 1.5 at its GCD end, our engine evaluates 0.27 ms later, past the
             -- `cooldown.shield_slam.remains>=1.5` edge; the 0.27 ms is the belief's 2^-10 s GCD grid, Families/Casts.lua
@@ -433,7 +433,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- stamps cannot decide an exact tie); controller ruling L2234 keeps 0.90 on this cause, ledger L2262):
             -- rend -> shield_slam x2, sunder_armor -> shield_slam x3,
             -- -> revenge, -> demoralizing_shout (7, base 1); Battle Shout at <= 10 s vs wowsims's own <= 3 s recast gate
-            -- (battle_shout.go ShoutExpirationThreshold; rend / sunder_armor -> battle_shout); shield_slam -> revenge
+            -- (battle_shout.go ShoutExpirationThreshold, sim-internal, not in the APL nor a game rule: a recorded oracle
+            -- deviation, L2274; rend / sunder_armor -> battle_shout, 1 -> 2 on the new log, 0.918 without the extra one);
+            -- shield_slam -> revenge
             -- 160.33 (swing rage 0.01 s before the decision, the old class)
             0.90,
             PROT_REPLAY

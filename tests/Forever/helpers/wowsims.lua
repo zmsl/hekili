@@ -675,8 +675,8 @@ M.READY = {
     -- { 0.16, 1 } -> { 0.40, 2 } re-pin 09ff1b358c (PAL-B, L2234): both rows early, shown while the oracle holds its rotation
     -- for Judgement in its 400 ms spell queue (the log's "Queueing up {SpellID: 20271}" lines; wowsims spell_queueing.go):
     -- holy_strike 66.01 early 0.51 (ours from 65.50 with Judgement 0.40 s off; the oracle queues it 65.50-65.80, casts it
-    -- 65.90, then Holy Strike after the 0.1 s input delay of the Judge realism protection; the reaction-off rerun's log is
-    -- the same up to 90.81, so not includeReactionTime) and consecration 97.90 early 0.40 (ours from 97.50; the oracle
+    -- 65.90, then Holy Strike after the 0.1 s input delay of the Judge realism protection; the reaction-off rerun casts
+    -- the same up to 90.81, its log one queue line longer at 27.20, so not includeReactionTime) and consecration 97.90 early 0.40 (ours from 97.50; the oracle
     -- re-queues Judgement at 97.51 over the Consecration it had queued, and casts both at 97.90)
     paladin_retribution_sof = { 0.40, 2 }, -- 0.400 (median), 2
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at

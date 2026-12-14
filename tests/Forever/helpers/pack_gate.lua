@@ -154,7 +154,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 262,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2232" },
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -1390,7 +1390,7 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 80,
-        cause = { heldReady = "world-2@ef5d0e713 + pal-110@f835644ff" },
+        cause = { heldReady = "world-2@ef5d0e713 + pal-110@50145637e" },
     },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
