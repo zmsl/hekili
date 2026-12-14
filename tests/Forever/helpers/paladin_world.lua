@@ -130,10 +130,12 @@ M.MAP = {
             W.hit(e, e.target, AMOUNT.judgement, 2, up(e, X, "seal_of_the_crusader") and "none" or nil)
             -- shortcut: the world refunds only at 3/3 (a sure 60%); at ranks 1-2 the belief counts the mean (33/66% x
             -- 20/40%) while the truth would be a roll. No world build takes 1-2 ranks; model the roll if one does.
-            if X.sanctified then -- Sanctified Judgement 3/3: 60% of the seal's base cost x (2 - its multiplier)
+            -- Sanctified Judgement 3/3: 60% of the seal's current cost, Benediction's cut taken (wowsims 09ff1b358c, the
+            -- game's counts; a4bb paid base x (2 - the multiplier)), as the class file books it
+            if X.sanctified then
                 for _, key in ipairs(SEALS) do
                     if up(e, X, key) then
-                        W.gain(e, X.S.action[key].cost / X.mult * (2 - X.mult) * 0.6)
+                        W.gain(e, X.S.action[key].cost * 0.6)
                         break
                     end
                 end
