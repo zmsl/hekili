@@ -427,7 +427,10 @@ end
 -- Multi-Shot line reads cooldown.raptor_strike.ready then): the press's cooldown is taken back, and the wait from the
 -- landing swing is the ability's `readyTime`.
 -- shortcut: past the landing swing the forecast's cooldown.raptor_strike still reads ready (the next reset reads the
--- game's); upgrade with a cooldown event at the swing if a line after it reads that cooldown
+-- game's), so a later slot's Multi-Shot line reading it (Survival (wowsims.com).simc:79, :95, :110) can pick Multi-Shot
+-- where wowsims reads the strike on cooldown. Measured cost none so far: the replay 0.988 (its one miss unrelated) and
+-- no Multi-Shot or Raptor Strike cooldown pair among the Survival loop's first-slot dips (HUN-I, default and shipped).
+-- Upgrade with a cooldown event at the swing once a replay miss or a loop flip traces to one of those lines
 -- (run from the hooks with their `state` names)
 local strikeLands = 0
 local function strikeLanding(buff, mana, cooldown)
