@@ -378,6 +378,21 @@ describe("Forever Warrior", function()
         assert.are.same({ 5 }, e.gained)
     end)
 
+    -- wowsims 09ff1b358c (7780b14f, EV-0256): no Sunder Armor stack lands while Expose Armor is on the target; the cast
+    -- still costs its rage (spend unchanged)
+    it("adds no Sunder Armor stack under Expose Armor, in the now-state and the handler", function()
+        for _, field in ipairs({ "now", "handler" }) do
+            local e = lw.env(w)
+            lw.run(w.abilities.sunder_armor[field], e)
+            assert.are.same({ "sunder_armor" }, e.applied, field)
+            e = lw.env(w)
+            e.debuff = setmetatable({ expose_armor = { up = true, remains = 20, stack = 1 } }, { __index = e.buff })
+            lw.run(w.abilities.sunder_armor[field], e)
+            assert.are.same({}, e.applied, field)
+            assert.are.equal(15, lw.run(w.abilities.sunder_armor.spend, e))
+        end
+    end)
+
     -- pin spell data curves: Improved Intercept {-5000, -10000}, Improved Shield Wall {-330000, -660000}, Improved Disarm
     -- {-7000, -13000, -20000} ms
     it("takes the cooldown cuts of Improved Intercept, Improved Shield Wall and Improved Disarm", function()
@@ -695,10 +710,11 @@ describe("Forever Warrior", function()
     end)
 
     -- A `shared = "target"` aura is read from the target's debuffs, anyone's (src/Hekili/Engine/Sim/State.lua's debuff
-    -- lookup since central GAP AJ): Thunder Clap's slow, whoever cast it.
-    it("shares only Thunder Clap's debuff, read from the target (any warrior's slows it)", function()
+    -- lookup since central GAP AJ): Thunder Clap's slow, whoever cast it, and a rogue's Expose Armor (the 09ff1b358c
+    -- Sunder Armor lines skip a target carrying it; no Sunder stack lands under it, 7780b14f).
+    it("shares only Thunder Clap's and Expose Armor's debuffs, read from the target", function()
         for key, a in pairs(w.auras) do
-            if key == "thunder_clap" then
+            if key == "thunder_clap" or key == "expose_armor" then
                 assert.are.equal("target", a.shared)
             else
                 assert.is_true(a.shared == nil or a.shared == "player", key)
@@ -1355,6 +1371,19 @@ describe("Forever Warrior", function()
         e.now, e.query_time = 200, 201.5 -- a later evaluation, the same offset: the same answer
         assert.are.equal(1.5, lw.run(w.exprs.mainhand_remains, e))
         e.query_time = 200
+        assert.are.equal(0, lw.run(w.exprs.mainhand_remains, e))
+    end)
+    -- WAR-B (HUN-G's eca0d6a86 on Warrior): in combat before the fight's first swing row (nextMH/nextOH 0) a forecast
+    -- ahead of now reads the swing clock the forecast's swings run on (swings.mainhand/offhand: the combat-start pseudo
+    -- swings), not a phase from clock 0
+    it("times a forecast before the fight's first swing row off the forecast's swing clock", function()
+        local e = lw.env(w)
+        e.combat, e.nextMH, e.nextOH, e.mainhand_speed, e.offhand_speed = 50, 0, 0, 3, 2
+        e.swings = { mainhand = 50, offhand = 51 }
+        e.now, e.query_time = 50.2, 50.4
+        assert.is_true(math.abs(lw.run(w.exprs.mainhand_remains, e) - 2.6) < 1e-9, "main hand: 53 - 50.4")
+        assert.is_true(math.abs(lw.run(w.exprs.offhand_remains, e) - 0.6) < 1e-9, "off hand: 51 - 50.4")
+        e.query_time = 50.2 -- the reset's own read is unchanged: nothing due before the first row
         assert.are.equal(0, lw.run(w.exprs.mainhand_remains, e))
     end)
     it(

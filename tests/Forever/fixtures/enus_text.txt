@@ -23739,6 +23739,7 @@ options.packs.arms.Arms (wowsims.com).lists.buff_name	values.charge_stun	|T13600
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.death_wish	|T136000:0|t Spell 12328
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.arms.Arms (wowsims.com).lists.buff_name	values.expose_armor	|T136000:0|t Spell 8647
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.gore_drinker	|T136000:0|t Spell 1323969
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.improved_hamstring	|T136000:0|t Spell 23694
 options.packs.arms.Arms (wowsims.com).lists.buff_name	values.inspiration	|T136000:0|t Spell 14893
@@ -32381,6 +32382,7 @@ options.packs.fury.Fury (wowsims.com).lists.buff_name	values.charge_stun	|T13600
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.death_wish	|T136000:0|t Spell 12328
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.fury.Fury (wowsims.com).lists.buff_name	values.expose_armor	|T136000:0|t Spell 8647
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.gore_drinker	|T136000:0|t Spell 1323969
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.improved_hamstring	|T136000:0|t Spell 23694
 options.packs.fury.Fury (wowsims.com).lists.buff_name	values.inspiration	|T136000:0|t Spell 14893
@@ -32940,6 +32942,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.charge_stun	|T13
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.death_wish	|T136000:0|t Spell 12328
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.defensive_stance	|T136000:0|t Spell 71
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.demoralizing_shout	|T136000:0|t Spell 1160
+options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.expose_armor	|T136000:0|t Spell 8647
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.gore_drinker	|T136000:0|t Spell 1323969
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.improved_hamstring	|T136000:0|t Spell 23694
 options.packs.fury.Fury 2H (wowsims.com).lists.buff_name	values.inspiration	|T136000:0|t Spell 14893
@@ -34840,11 +34843,11 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0022	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 12294
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 6343 - |cFFFFD100|cffffd100active_enemies>1|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 6343 - |cFFFFD100|cffffd100(!debuff.thunderfury.up&debuff.thunder_clap.remains<=6)|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 7386 - |cFFFFD100|cffffd100debuff.sunder_armor.stack<5|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 7386 - |cFFFFD100|cffffd100!(debuff.sunder_armor.stack>=5||debuff.expose_armor.up)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0027	|cFFFFD10027.|r Spell 1160 - |cFFFFD100|cffffd100settings.maintain_demoralizing_shout&debuff.demoralizing_shout.remains<=6|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0028	|cFFFFD10028.|r Spell 6673 - |cFFFFD100|cffffd100buff.battle_shout.remains<=10|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0029	|cFFFFD10029.|r Spell 772 - |cFFFFD100|cffffd100(!debuff.rend.up&(!(offhand_speed=0)||(offhand_speed=0&(!action.shield_slam.known||cooldown.shield_slam.remains>=1.5))))|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 7386 - |cFFFFD100|cffffd100(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0030	|cFFFFD10030.|r Spell 7386 - |cFFFFD100|cffffd100!(!(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))||debuff.expose_armor.up)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0031	|cFFFFD10031.|r Spell 78 - |cFFFFD100|cffffd100(active_enemies=1&rage.lo>=settings.heroic_strike_rage)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
@@ -35092,6 +35095,7 @@ options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_light	|T136000:0|t Spell 1328198
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_righteousness	|T136000:0|t Spell 1311704
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.echo_of_wisdom	|T136000:0|t Spell 1328206
+options.packs.protection.Protection (wowsims.com).lists.buff_name	values.expose_armor	|T136000:0|t Spell 8647
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.fire_resistance_aura	|T136000:0|t Spell 19891
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.forbearance	|T136000:0|t Spell 25771
 options.packs.protection.Protection (wowsims.com).lists.buff_name	values.frost_resistance_aura	|T136000:0|t Spell 19888

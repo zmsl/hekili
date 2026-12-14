@@ -443,6 +443,9 @@ describe("the row feed #slow", function()
             -- 51.03, the second on the first's anchor: one duplicate, one settled twice (as Arms's Weaponmaster swings)
             -- 51.87 carries two Tag 15494 extra attacks in one instant as well (behind a Heroic Strike swing); that pair
             -- is not counted in the {1, 1} and its cause is unexplained: the pin is the measured result, not derived.
-        }, { 1, 1 })
+            -- 09ff1b358c (WAR-D, L2234/L2265; the re-export in b228766f4): {1, 1} -> {11, 11}. The new log carries 71 Tag
+            -- 15494 lines in 9 same-instant pairs (the old 16 in 2: 51.03, 51.87); the duplicates sit on 7 swing anchors,
+            -- four of them twice. The old log restores {1, 1} and the old baseline exactly (LuaJIT); measured, not derived
+        }, { 11, 11 })
     end)
 end)

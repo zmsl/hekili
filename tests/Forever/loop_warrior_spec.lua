@@ -337,9 +337,13 @@ end)
 
 -- lane SET-D2 (translator rule 27): the Sunder Armor choice and Overpower Weaving, set as a player sets them
 describe("the Sunder Armor and Overpower Weaving settings", function()
-    -- one 60 s fight of `content` with `values` set on its priority: presses by key, and the ticks Sunder Armor sat
-    -- below 5 stacks after it first reached 5
-    local function fight(content, values)
+    -- 60 s fights (seeds 1 to `seeds`, default 1) of `content` with `values` set on its priority: presses by key over
+    -- them, and the Sunder Armor tally { full (fights it reached 5 stacks), lapses (it ran out after that), onFull
+    -- (Sunders pressed on the full stack), missed (lapses whose refresh window opened due and affordable, yet no Sunder
+    -- was pressed on the full stack before it ran out) }. The refresh is due as the pack's Maintain line (wowsims's
+    -- condition) reads it: 5 stacks, 10 s or less left, Mortal Strike's cooldown at least its GCD; affordable: the
+    -- world's rage at least the Sunder's cost at that first due tick
+    local function fight(content, values, seeds)
         local L = loop.new(content)
         local hk = L.us.Hekili
         local pack = hk.DB.profile.packs[content.PACK]
@@ -349,28 +353,64 @@ describe("the Sunder Armor and Overpower Weaving settings", function()
             assert(hk.Engine.SetSetting(sp, entry, L.us.ns.PackID(content.PACK), v))
         end
         hk:SettingsChanged()
-        local id, full, dropped = hk.Class.auras.sunder_armor.id, false, 0
-        local run = loop.run(L, 1, {
-            duration = 60,
-            on = function(r, _, t)
-                local a = r.us.target and r.us.target.auras[id]
-                local n = a and a.expires > t + 1e-6 and a.stacks or 0
-                full = full or n >= 5
-                dropped = dropped + ((full and n < 5) and 1 or 0)
-            end,
-        }, { { H = L.us } })
+        local id, by = hk.Class.auras.sunder_armor.id, {}
+        local cost, msGcd = ww.resolve("sunder_armor", L.us).cost, ww.resolve("mortal_strike", L.us).gcd
+        local s = { full = 0, lapses = 0, onFull = 0, missed = 0 }
+        for seed = 1, seeds or 1 do
+            local full, lastN, lastExp, pressed, due, onFull = false, 0, 0, 0, nil, false
+            local run = loop.run(L, seed, {
+                duration = 60,
+                on = function(r, _, t)
+                    local a = r.us.target and r.us.target.auras[id]
+                    local n = a and a.expires > t + 1e-6 and a.stacks or 0
+                    local exp = n > 0 and a.expires or 0
+                    if exp > lastExp + 1e-6 then -- applied or refreshed: a new refresh window
+                        due, onFull = nil, false
+                    end
+                    local p = r.pressedBy.sunder_armor or 0
+                    if p > pressed and lastN >= 5 and n >= 5 then -- not a re-stack at the instant it ran out
+                        onFull, s.onFull = true, s.onFull + 1
+                    end
+                    local cd = (r.us.cdUntil.mortal_strike or 0) - t
+                    if due == nil and n >= 5 and exp - t <= 10 and cd >= msGcd then
+                        due = r.us.power >= cost
+                    end
+                    if full and lastN >= 5 and n < 5 then
+                        s.lapses = s.lapses + 1
+                        s.missed = s.missed + ((due and not onFull) and 1 or 0)
+                    end
+                    full = full or n >= 5
+                    lastN, lastExp, pressed = n, exp, p
+                end,
+            }, { { H = L.us } })
+            s.full = s.full + (full and 1 or 0)
+            for k, v in pairs(run.pressedBy) do
+                by[k] = (by[k] or 0) + v
+            end
+        end
         assert.are.same({}, L.us.errors)
-        return run.pressedBy, full and dropped
+        return by, s
     end
 
-    it("Arms: None never Sunders; Help stacks it to 5; Maintain also keeps it from running out", function()
+    -- Maintain follows wowsims's refresh condition, which holds only while Mortal Strike is on cooldown: in the Anger
+    -- Management world (0e0615890, L2232) seed 1 is rage-starved from 36.6 s on (Mortal Strike ready but short of its
+    -- 30 rage), so the refresh never comes due and Sunder lapses at 49.8 s, as wowsims would. So the test reads six
+    -- fights and asserts what the condition implies: a refresh due with the rage for it gets a Sunder pressed on the
+    -- full stack before it runs out. WAR-D (L2234) reading, seeds 1-6: 2 lapses (seed 1 starved; seed 6's refresh
+    -- dodged at 50.2 s: pressed, so not missed), 7 full-stack presses, 0 missed (default, shipped and bands alike);
+    -- with the Maintain refresh line taken out of the pack: 6 lapses, 0 full-stack presses, 3 missed (seeds 2, 3, 6).
+    -- shortcut: `due` is the window's first due tick only, so a window that opens short of rage and turns affordable
+    -- later (seed 4: due at 2.4 rage, refreshed at 46.4 s) is outside the check; upgrade if such a lapse is ever missed
+    it("Arms: None never Sunders; Help stacks it to 5; Maintain also refreshes it when due and affordable", function()
         local none = fight(ww, { sunder_armor = "none" })
-        local help, helpDrops = fight(ww, {})
-        local keep, keepDrops = fight(ww, { sunder_armor = "maintain" })
+        local help, h = fight(ww, {})
+        local keep, k = fight(ww, { sunder_armor = "maintain" }, 6)
         assert.is_nil(none.sunder_armor)
         assert.is_true((help.sunder_armor or 0) >= 5 and (keep.sunder_armor or 0) >= 5)
-        assert.is_true(helpDrops > 0, "help: never ran out") -- stacked again from 1 once it ran out
-        assert.are.equal(0, keepDrops)
+        assert.are.same({ 1, 1, 0 }, { h.full, h.lapses, h.onFull }) -- Help never refreshes: it ran out once
+        assert.are.equal(6, k.full)
+        assert.is_true(k.onFull > 0, "maintain: never refreshed")
+        assert.are.equal(0, k.missed)
     end)
 
     it("Fury: Overpower Weaving off never weaves Overpower", function()

@@ -102,23 +102,41 @@ end
 -- The world the loop fights in (scenarios.world's knobs): level 60 against a level 60 mob in melee range, the
 -- two-hander's damage (Arcanite Reaper's range, rounded), rage capped at 100, a mob of 15000 health (killed in about
 -- 3 minutes by this build: measured 13700-17700 damage in 3 minutes over seeds 1-3). Out of combat rage decays as the
--- class file's meta says: 1.25 a second, 30% less with this build's Anger Management, stepped each second and
--- front-loaded (between fights too: loop.rest).
+-- class file's meta says: 1.25 a second, 30% less a rank of Anger Management by the build's own rank (Fury L24 and
+-- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest).
+local ANGER_MANAGEMENT = 12296
+local DECAY = { [0] = { pt = 1, rate = 1.25, interval = 1 }, [1] = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 } }
 M.WORLD = {
     level = 60,
     weapons = { { 150, 230, 3.6 } },
     max = 100,
     mobHealth = 15000,
-    decay = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 },
+    decay = function(o)
+        local c = o.character and o.character()
+        return DECAY[c and c.talents and c.talents[ANGER_MANAGEMENT] or 0]
+    end,
     -- at each world's pull (scenarios.lua's o.script): Reckless Swings' charges left by another world (a fight or run that
     -- ended inside the aura) are dropped; a precombat cast in this world keeps its own
-    script = function(W)
+    script = function(W, us, o)
         if M.chargesW ~= W then
             M.charges = 0
         end
         M.wrng = W.krng -- this world's Unbridled Wrath rolls (wrath below)
+        -- Anger Management (12296): 1.5 rage every 5 s in combat from the pull, as wowsims/forever's log pays it
+        -- ("[5.00] Gained 1.500 rage from {SpellID: 12296}"); none without the talent
+        local c = o and o.character and o.character()
+        if c and c.talents and (c.talents[ANGER_MANAGEMENT] or 0) > 0 then
+            local function tick()
+                if W.combat then
+                    W.gain(us, 1.5)
+                    W.at(W.t + 5, tick)
+                end
+            end
+            W.at(W.t + 5, tick)
+        end
     end,
 }
+M.WORLD.character = M.character -- this base's build (M.TALENTS) for its own script; ws.content's set their own
 
 -- Unbridled Wrath's rage on a landed white swing, Heroic Strike or Cleave at talent rank `rank`: rolled, 11.9% a rank,
 -- 1 rage a proc with any weapon (wowsims ab0f talents_fury.go:65-87, aura_helpers.go:163; EV-0148, owner L1419), from

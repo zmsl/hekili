@@ -69,6 +69,8 @@ local FURY_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = { ["1680
 local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- new pack (RP-WAR, R6 first measurement): 0.935 (87 of 93); top misses whirlwind -> reckless_swings 2, whirlwind ->
 -- sunder_armor 2, bloodthirst -> overpower 1
+-- Re-pin 09ff1b358c (WAR 1.1.0, L2234): measured 0.936 (88 of 94), floor kept; timing fixture re-recorded (89 -> 90
+-- on-GCD decisions: the re-timed log, upstream's Execute rework)
 local FURY2H_FLOOR = 0.93
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
@@ -222,7 +224,16 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (upstream's Fury talents and Pre-BiS Fury gear, the trainer ranks) and pack (no rage <= 73 cap on the
             -- Overpower weave; rage <= 40 on the Battle Stance swaps); top misses bloodthirst -> sunder_armor 1,
             -- bloodthirst -> whirlwind 1, execute -> reckless_swings 1
-            0.92,
+            -- Re-pin a4bb3482df -> 09ff1b358c (WAR 1.1.0, L2234): 0.92 -> 0.91 (95 of 104; measured 0.913), a RECORDED
+            -- DEVIATION (gap 5, `includeReactionTime`, apl.lua rule 5), no helper/kit/translator defect: the first 141 s miss
+            -- the same six decisions as a4bb; the execute phase is re-timed (upstream's Execute rework, EV-0272) and its
+            -- first divergence is log 151.04: Sunder Armor fades at that timestamp, and the Sunder group's stack read
+            -- (auraNumStacks includeReactionTime) still sees 5, so wowsims casts Death Wish; our client shows the fade
+            -- (death_wish -> sunder_armor). Decisive rerun (WAR-B: the checked-in request with only that flag removed, on
+            -- the pin's wowsimcli-sim-pin; the unchanged request reproduces the log byte for byte): wowsims casts Sunder
+            -- Armor at 151.04. Then sunder_armor -> execute 154.04 (a swing's rage 0.03 s before the
+            -- decision, rage 10.3 vs 17.5) and overpower -> execute 158.54 (no belief Overpower window)
+            0.91,
             FURY_REPLAY
         )
     end)
@@ -413,7 +424,18 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- new miss shield_slam -> revenge: the queued Heroic Strike is now paid at its swing, so the belief's floor
             -- (20.7 rage under the truth at the Shield Slam 103.74 cast, the old floor gap) no longer hides it; the
             -- honest side under the accuracy and range rules
-            0.96,
+            -- Re-pin a4bb3482df -> 09ff1b358c (WAR 1.1.0, L2234): 0.96 -> 0.90 (100 of 110; measured 0.909), old classes
+            -- only, no helper/kit/translator defect: the new log (prebis_balanced enchant 1886, healing 985: seq diff
+            -- 221) runs a strict 6 s Shield Slam cycle whose decisions land exactly 4.5 s after it, the exact-1.5 s tie
+            -- above (sim artifact: wowsims reads remains 1.5 at its GCD end, our engine evaluates 0.27 ms later, past the
+            -- `cooldown.shield_slam.remains>=1.5` edge; the 0.27 ms is the belief's 2^-10 s GCD grid, Families/Casts.lua
+            -- quantise (WAR-B trace; a 2^-20 grid reads 0.945 and flips two other ties the other way: the log's 10 ms
+            -- stamps cannot decide an exact tie); controller ruling L2234 keeps 0.90 on this cause, ledger L2262):
+            -- rend -> shield_slam x2, sunder_armor -> shield_slam x3,
+            -- -> revenge, -> demoralizing_shout (7, base 1); Battle Shout at <= 10 s vs wowsims's own <= 3 s recast gate
+            -- (battle_shout.go ShoutExpirationThreshold; rend / sunder_armor -> battle_shout); shield_slam -> revenge
+            -- 160.33 (swing rage 0.01 s before the decision, the old class)
+            0.90,
             PROT_REPLAY
         )
     end)

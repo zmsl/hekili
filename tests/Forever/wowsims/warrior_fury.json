@@ -343,22 +343,49 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "cmp":{
-                            "op":"OpLt",
-                            "rhs":{
-                              "const":{
-                                "val":"5"
-                              }
-                            },
-                            "lhs":{
-                              "auraNumStacks":{
-                                "includeReactionTime":true,
-                                "sourceUnit":{
-                                  "type":"CurrentTarget"
-                                },
-                                "auraId":{
-                                  "spellId":11597
-                                }
+                          "not":{
+                            "val":{
+                              "or":{
+                                "vals":[{
+                                    "cmp":{
+                                      "op":"OpGe",
+                                      "rhs":{
+                                        "const":{
+                                          "val":"5"
+                                        }
+                                      },
+                                      "lhs":{
+                                        "auraNumStacks":{
+                                          "includeReactionTime":true,
+                                          "sourceUnit":{
+                                            "type":"CurrentTarget"
+                                          },
+                                          "auraId":{
+                                            "spellId":11597
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },{
+                                    "auraIsActive":{
+                                      "sourceUnit":{
+                                        "type":"CurrentTarget"
+                                      },
+                                      "auraId":{
+                                        "spellId":11198,
+                                        "tag":-1
+                                      }
+                                    }
+                                  },{
+                                    "auraIsActive":{
+                                      "sourceUnit":{
+                                        "type":"CurrentTarget"
+                                      },
+                                      "auraId":{
+                                        "spellId":11198
+                                      }
+                                    }
+                                  }]
                               }
                             }
                           }
@@ -375,31 +402,62 @@
                   "actions":[{
                       "action":{
                         "condition":{
-                          "and":{
-                            "vals":[{
-                                "variableRef":{
-                                  "name":"Delay Check"
-                                }
-                              },{
-                                "cmp":{
-                                  "op":"OpLe",
-                                  "rhs":{
-                                    "const":{
-                                      "val":"10s"
+                          "not":{
+                            "val":{
+                              "or":{
+                                "vals":[{
+                                    "not":{
+                                      "val":{
+                                        "and":{
+                                          "vals":[{
+                                              "variableRef":{
+                                                "name":"Delay Check"
+                                              }
+                                            },{
+                                              "cmp":{
+                                                "op":"OpLe",
+                                                "rhs":{
+                                                  "const":{
+                                                    "val":"10s"
+                                                  }
+                                                },
+                                                "lhs":{
+                                                  "auraRemainingTime":{
+                                                    "sourceUnit":{
+                                                      "type":"CurrentTarget"
+                                                    },
+                                                    "auraId":{
+                                                      "spellId":11597
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }]
+                                        }
+                                      }
                                     }
-                                  },
-                                  "lhs":{
-                                    "auraRemainingTime":{
+                                  },{
+                                    "auraIsActive":{
                                       "sourceUnit":{
                                         "type":"CurrentTarget"
                                       },
                                       "auraId":{
-                                        "spellId":11597
+                                        "spellId":11198,
+                                        "tag":-1
                                       }
                                     }
-                                  }
-                                }
-                              }]
+                                  },{
+                                    "auraIsActive":{
+                                      "sourceUnit":{
+                                        "type":"CurrentTarget"
+                                      },
+                                      "auraId":{
+                                        "spellId":11198
+                                      }
+                                    }
+                                  }]
+                              }
+                            }
                           }
                         },
                         "castSpell":{

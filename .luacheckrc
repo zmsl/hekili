@@ -115,7 +115,7 @@ files["tests/Forever/"] = { std = "+busted" }
 -- further `state` names they use.
 local warriorEnv = {
     "rage", "cooldown", "combat", "active_enemies", "active_dot", "setDistance", "interrupt", "swap_stance",
-    "mainhand_remains", "nextMH", "nextOH", "mainhand_speed", "offhand_speed", "weapon", "main_hand", "off_hand", "level",
+    "mainhand_remains", "nextMH", "nextOH", "mainhand_speed", "offhand_speed", "swings", "weapon", "main_hand", "off_hand", "level",
     "removeStack", "addStack", -- the Reckless Swings reaction's and a strike's now and onAvoid
     "window", "openWindow", "closeWindow", -- the reactive spans' windows (L138)
     "forecastResources", -- reset_precast re-forecasts a strike queued before the reset (L2199)

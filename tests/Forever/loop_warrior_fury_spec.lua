@@ -28,6 +28,13 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- mechanism (SWING-LO trace (b), all 139 heroic_strike -> bloodthirst ticks on the base; the tip's row reads 106): the pack's Heroic Strike line reads
         -- rage.lo>=40 and lo sits 9-10 under the truth above Bloodthirst's 30, the ladder's top rung (the log pays 1.33x
         -- per swing, the scale < 1 shrinks the steps above it); the oracle reads the truth. The under side: no lo fix lifts it
+        -- Agreement 0.90 not floored, left red for the CORE lane (L2263; war-110, L2234 ruling): 0.903 on the integ base
+        -- 095ecc33c, 0.880 on war-110 (seeds 1-20 LuaJIT); 89 disagreement ticks are one episode, seed 9: a Sunder
+        -- dodged at 44.20 keeps its stack in the belief because the harness lands the off hand's row 1.437 s after its
+        -- swing, past the belief's off-hand window (capped at the hasted 1.13 s period): the DODGE row, credited to that
+        -- swing by the tie rule, is never given back to the Sunder, so no avoid is raised. The fix
+        -- (warc-110-oh-lag-clamp.patch: the harness clamps a late off-hand lag; scratch 0.904) also moves Hunter Survival
+        -- melee rows, so it goes with the CORE lane's (L2258, L2261, L2264)
         gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)

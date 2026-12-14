@@ -21,6 +21,7 @@
 - Guardian (wowsims.com), and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
 - Guardian (wowsims.com): before the pull, Maul (once you have the rage, in melee range) now comes right after Enrage and ahead of Faerie Fire, as wowsims queues it.
 - Paladin: Sanctified Judgement now returns its mana from the seal's current cost, after Benediction's cut, as the game does (it was counted from the base cost with the cut added back). The four Paladin wowsims.com priorities follow the latest wowsims data; the priorities themselves are unchanged.
+- Warrior: the wowsims.com priorities (Arms, Fury, Fury 2H, Protection) follow the latest wowsims. Sunder Armor is no longer suggested while a rogue's Expose Armor is on your target, since a Sunder Armor stack does not land under it. At the start of a fight, before your first swing lands, the swing timer that Slam and Bloodrage wait on is read from the fight's start instead of an arbitrary clock.
 
 ### Fixed
 - Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.

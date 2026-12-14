@@ -288,6 +288,7 @@ function M.content(base, o)
         end)
         return out
     end
+    C.WORLD.character = C.character -- the world's pull script reads the build (scenarios.lua o.script)
     return C
 end
 
@@ -914,7 +915,10 @@ M.READY = {
     warrior_fury = { 0.20, 8 },
     -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
     -- under) and Execute 149.06 (0.12, GCD edge)
-    warrior_fury_2h = { 0.12, 2 },
+    -- -> { 0.71, 1 } (re-pin a4bb3482df -> 09ff1b358c, WAR 1.1.0, L2234): 90 decisions, 1 real: the same Overpower 10.00
+    -- (0.71, cost: lo 2.9 under); the Execute 149.06 row is gone with the re-timed execute phase (upstream's Execute
+    -- rework, EV-0272), so the median is that one row's. Fixture re-recorded
+    warrior_fury_2h = { 0.71, 1 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready

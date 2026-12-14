@@ -126,8 +126,8 @@ end
 --- Several resources (GCD kinds design §2): pt (the swing-paid power type [1]), res ({ [pt] = { cur, max } }: the
 --- others), regen ({ [pt] = per second }, from the prepull), fsr ({ [pt] = { spirit, mp5, share?, auras? } }: W.startRegen's five-
 --- second rule), regenTick [0.1], regenAfter ({ s, k }), regenPause ({ [pt] = form }: no regen of pt while ours is
---- that form, W.regenRate), decay ({ pt, rate, interval, pausedBy }: from the stop), formSpeed ({ [form] = period }), payIn (the form whose swings pay), critRage
---- ({ main, off }), gcdOrder (1, 2 or "mixed") and gcdLatency [0] (W.press), script (fn(W, us): our presses, started
+--- that form, W.regenRate), decay ({ pt, rate, interval, pausedBy }, or fn(o) returning it: from the stop), formSpeed ({ [form] = period }), payIn (the form whose swings pay), critRage
+--- ({ main, off }), gcdOrder (1, 2 or "mixed") and gcdLatency [0] (W.press), script (fn(W, us, o): our presses, started
 --- at the pull), after (seconds the world runs past the stop [3]), distance (yards from our target from the start
 --- [none: no positions]; W.moveTo changes it), buffs ({ { id, duration } }: ours on us from the world's start, cast
 --- before the pull [none]), bags, pet and stats (ours: entities.new's; stats.armor is also our dr, armorShare; the pet
@@ -290,7 +290,7 @@ function M.world(o, seed)
             x.b(W, x.e)
         end
         if o.script then
-            o.script(W, us)
+            o.script(W, us, o)
         end
     end)
     if o.damageBuff then
@@ -374,8 +374,12 @@ function M.world(o, seed)
             e.stopped = true
         end
         W.emit({ kind = "stop" })
-        if o.decay then
-            W.startDecay(us, o.decay)
+        local decay = o.decay
+        if type(decay) == "function" then
+            decay = decay(o)
+        end
+        if decay then
+            W.startDecay(us, decay)
         end
     end)
     W.stopAt, W.after = stop, o.after or 3
