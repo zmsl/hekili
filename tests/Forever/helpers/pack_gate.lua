@@ -1978,7 +1978,7 @@ M.ARM_FLOORS = {
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac bands 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
         -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
-        -- 0.03 (untraced) dropped, reads 0.00 on both arms: judged on M.FLICKER's 0.02 (L2258; an arm row sits above it)
+        -- 0.03 (untraced) dropped, reads 0.00 on both arms: the bands arm inherits M.FLICKER's 0.02 (L2258; an arm row sits above it)
         ["Survival"] = {
             loOver = 32,
             heldReady = 121,
@@ -2207,9 +2207,11 @@ M.ARM_FLOORS = {
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac shipped 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
         -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
-        -- 0.03 (untraced) dropped, reads 0.00 on both arms: judged on M.FLICKER's 0.02 (L2258; an arm row sits above it)
+        -- 0.03 (untraced) dropped: reads 0.00, and L2258's 0.02 covers the default arm only, so the shipped arm keeps its own flicker 0
+        -- row (Mac 49391357308; ONE_RULE_EXCEPTIONS); only bands inherits the 0.02
         ["Survival"] = {
             loOver = 32,
+            flicker = 0,
             heldReady = 121,
             cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 47001312476, seeds 1-20): the refreshed world (default arm 92 -> 107); own A/B in rp-small-r2: the old world on this arm reads 94
@@ -2243,6 +2245,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Feral",
         "heldReady",
         why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
+    },
+    {
+        "shipped",
+        "Survival",
+        "flicker",
+        why = "shipped reads 0.00 (Mac 49391357308); default 0.02 is L2258's, and the owner's bar for Survival is 0",
     },
     {
         "shipped",
