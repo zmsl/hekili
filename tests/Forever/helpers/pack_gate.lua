@@ -1742,7 +1742,7 @@ M.FLICKER = {
         flicker = 0,
         retracted = 0,
         heldReady = 2,
-        cause = { heldReady = "L2234" },
+        cause = { heldReady = "L1783 + L2234" }, -- L1783: a stale usability answer under the harness lag
     }, -- 0 / 0 / 0, 0
     -- heldReady 7 -> 0 (lane harness-frames, measured 0 over 20 fights, agreement 0.997): the harness models a full
     -- client frame per event time (L1793), so a channel-cutting Corruption press is stamped at the press
@@ -1898,7 +1898,7 @@ M.ARM_FLOORS = {
         ["Guardian"] = {
             loOver = 6,
             heldReady = 293,
-            cause = { loOver = "L2257", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            cause = { loOver = "L2257", heldReady = "untraced" }, -- the 283 -> 293 is the untraced part
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
@@ -2087,7 +2087,7 @@ M.ARM_FLOORS = {
         ["Balance"] = {
             flicker = 0.07,
             heldReady = 55,
-            cause = { flicker = "dru-110@1f0f3ba10", heldReady = "L1814 + dru-110@1f0f3ba10" },
+            cause = { flicker = "untraced", heldReady = "L1814 + dru-110@1f0f3ba10" },
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
