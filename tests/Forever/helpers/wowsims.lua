@@ -636,7 +636,7 @@ M.READY = {
     -- mana, est = lo 290.4 vs truth 292.8 (the oracle's 102.80 regen tick, +1.984, shares the cast's stamp; the belief's tick
     -- phase at a near tie); holy_strike 107.00 late 0.14: Judgement (81.9) believed 0.14 s from its cost (est 79.6, truth
     -- 83.7) stays first under Core.lua's nearCost rule (gaps.md BT), so the first on-GCD icon, Holy Strike, comes after it;
-    -- consecration 123.90 early 0.20: the replay flip row (HS_FLICKER's cause, core L2268, tests/Forever/wowsims_paladin_spec.lua)
+    -- consecration 123.90 early 0.20: the replay flip row (HS_FLICKER's cause, the replay's per-line clock L2268, tests/Forever/wowsims_paladin_spec.lua)
     paladin_holy_shock = { 0.14, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike

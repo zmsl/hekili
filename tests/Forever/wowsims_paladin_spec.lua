@@ -64,13 +64,16 @@ end
 -- 123.50 judgement -> consecration -> judgement. The oracle's Major Mana Potion (+2031.7) makes Consecration (305) affordable
 -- while Judgement is 0.200003 s from ready (the belief's cooldown read ends 1179.400003, 3 us past the world's 1179.4: the
 -- replay's EPS line places), just over Core.lua's EARLY_EXIT (0.2 + 1e-6), so the walk lets Consecration displace it; the
--- next tick Judgement is ready and retakes slot 1 with no fact between. A scratch pad of 1e-5 (loop.SAME_FRAME) gives 0.00
--- and the same decisions: the cause is the core's pad against the replay's microsecond places, shared, not this pack's
--- (named for the controller, not fixed here). Live, the same shape needs Judgement 0.2-0.4 s from ready as the potion lands
--- (the engine's walk); the oracle queues Judgement (400 ms) and casts both at 123.90
--- HS_FLICKER 0.34 -> 0 (controller ruling, PAL-C, L2234): the cause is core (Core.lua EARLY_EXIT's 1e-6 pad against the
--- replay's microsecond line places, L2268); the row stays red for the CORE lane until L2268 lands
-local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0, { [10] = 8.4, [40] = 6, [60] = 6 }
+-- next tick Judgement is ready and retakes slot 1 with no fact between. Live, the same shape needs Judgement 0.2-0.4 s
+-- from ready as the potion lands (the engine's walk); the oracle queues Judgement (400 ms) and casts both at 123.90
+-- HS_FLICKER 0.34 -> 0 (controller ruling, PAL-C, L2234), back to 0.34 (L2268 traced, core-110 fix 5; FABLE-FOR-OWNER
+-- decision Q1, fable-110-decision.md): the cause is the harness clock, not the core's pad (PAL-B's scratch pad of 1e-5 only
+-- covered this one cast). The replay feeds each line of a wowsims stamp at its own microsecond (replay.lua's line places,
+-- loop.feed's clock per line), so the belief hears Judgement's success 3 us after the stamp and models ready = that + 8 s,
+-- while the world's cooldown ends at the stamp + 8; the live client reads one time per frame. With the heard clock (the
+-- client hears a stamp's lines at the stamp) the flicker reads 0.00 and the decisions are unchanged (63/64); that patch
+-- moves every replay's timing rows, so the cause fix is the 1.1.1 heard-clock lane, which brings this back to 0
+local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0.34, { [10] = 8.4, [40] = 6, [60] = 6 }
 
 -- wowsims's Paladin knows the 879 ranks of Exorcism only (Undead or Demon targets; its target has no creature type).
 local EXORCISM_ANY = { 415068, 415069, 415070, 415071, 415072, 415073 }
