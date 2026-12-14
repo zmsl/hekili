@@ -8,6 +8,8 @@ local M = {}
 
 M.PINS = {
     ["a4bb3482dff9ebdab523139459092800934b7d00"] = true,
+    -- 09ff1b358c (1.1.0, DRU-110): sim/core/rage.go differs from a4bb3482df in four comment lines only
+    ["09ff1b358ce507215275f1a429d74ef9694b6c68"] = true,
 }
 local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }
 local A_REDUCTION = { 0.218, 0.239, 0.31, 0.36, 0.377, 0.38, 0.381, 0.38, 0.40 }

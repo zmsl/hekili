@@ -5,6 +5,7 @@ local BASE = "present on forever 950cb85dd before the lint"
 local SLOT = "per-slot tables made at each build (refactor lane 8)"
 
 return {
+    ["Game/State/Families/Modifiers.lua: claimJ"] = "DRU-C: a list of the aura indices claimed since the last fold (claimJ[1..claimN]), emptied by its count at each settle and build",
     ["Game/Events/Attackers.lua: TT"] = BASE,
     ["Game/Events/Attackers.lua: atkAnchor"] = BASE,
     ["Game/Events/Attackers.lua: atkGUID"] = BASE,

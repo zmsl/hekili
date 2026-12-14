@@ -61,6 +61,15 @@
 -- (`cast_id`: wowsims casts rank 6, 236.25 mana). Replay 0.918 (90/98), floor 0.91: 5 early Innervates (the
 -- Wildheart 5-piece's random mana procs 27782, the Demonic Rune's floor), two same-instant DoT fades, one hasted
 -- Wrath end; timing real 0.
+-- Re-pin a4bb3482df -> 09ff1b358c (DRU-110, 1.1.0): upstream's new list (e844d950, caad7f63: runes under 70% mana,
+-- Innervate under 40%, Hurricane at 5+ (4 with both DoTs), Moonfire in its last 2.5 s, 4-target Moonfire / Insect Swarm,
+-- Starfire under Eclipse with `is_casting`, else Wrath); Dark and Demonic Rune lines by TR-A (gaps 3, 4). Replay 0.845
+-- (82/97), fresh floor 0.84. Recorded deviation (Fable F1 ruling, ledger L2237): the Starfire line's
+-- `include_reaction_time=true` on Eclipse is not honoured, so we show Starfire the moment Eclipse is up (owner rule: game
+-- accuracy over wowsims) where wowsims casts one more Wrath after its modelled 100 ms reaction: 10 wrath -> starfire
+-- rows, one at each in-combat Eclipse gain (13.98 ... 165.44; the list is in tests/Forever/wowsims_druid_spec.lua).
+-- Honouring it is an owner option (about 0.95). Other misses: 3 early Innervates (mana lo under the truth: the
+-- Wildheart 5-piece's random procs, L1397, and the rune's roll floor) and 2 starfire -> moonfire (same-instant DoT fade).
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",

@@ -311,6 +311,9 @@
 --    whose condition is unsupported says so and reaches nothing). A waitUntil's condition is held: carried, as one
 --    `&` term, onto every later APL line of its list, or, when none follows (it ends its group or sequence), onto the
 --    later lines of each calling list (one level; its own entry condition and a group call's are not carried).
+--    A range gate (held or a move's new term) skips a self-use line on the Defensives toggle (the kit's `toggle`
+--    "defensives" with no `startsCombat`: Healthstone, Barkskin) and a call of a list of only such lines: a self-cast
+--    needs no range (TR-A review finding 3, ruling (a), DRU-110; game accuracy over wowsims, which walks first).
 --    A strictSequence of one waitUntil (any condition: the Rogues' Gnome pooling, L4) holds the rotation the same
 --    way, its gate `(!<entry condition>|<inert>|<wait>)`, `<inert>` one `(action.<x>.known&action.<x>.disabled)` term
 --    for each ability the entry condition tests ready, so any one of them disabled releases the hold (the cast it
@@ -1625,10 +1628,11 @@ local function value(c, n, pct)
         local op = M.MATH[v.op] or unsupported("math " .. tostring(v.op))
         -- rule 18 (R17 refined): a movement addend drops alone, the rest of the sum stays (`cast + walk` is `cast`);
         -- as a factor or divisor, or a difference's left side, it takes the whole term with it
+        -- (the side left keeps rule 8's times 100 below)
         if ru == true and lu ~= true and (c.movedN or 0) > n1 and (v.op == "OpAdd" or v.op == "OpSub") then
-            return l, lu
+            return pct and ("(" .. l .. "*100)") or l, lu
         elseif lu == true and ru ~= true and n1 > n0 and v.op == "OpAdd" then
-            return r, ru
+            return pct and ("(" .. r .. "*100)") or r, ru
         end
         local u = nilOr(lu, ru)
         if u == true then
@@ -3391,6 +3395,22 @@ local function moveTerm(conds)
     return "&" .. (#parts == 1 and parts[1] or ("(" .. table.concat(parts, "|") .. ")"))
 end
 
+-- Rule 19: whether line `b` needs no range (TR-A review finding 3, ruling (a)): its ability is a self-use one on the
+-- Defensives toggle (no `startsCombat`: Healthstone, Barkskin), or it calls a list of only such lines.
+local function selfDefensive(c, byName, b)
+    local x = b:match("^call_action_list,name=([%w_]+)")
+    if x then
+        for _, l in ipairs(byName[x] or {}) do
+            if l:find("^call_action_list,") or not selfDefensive(c, byName, l) then
+                return false
+            end
+        end
+        return byName[x] ~= nil and #byName[x] > 0
+    end
+    local a = c.set.abilities[b:match("^([%w_]+)") or ""]
+    return a ~= nil and rawget(a, "toggle") == "defensives" and not rawget(a, "startsCombat")
+end
+
 -- Rule 19 over the translated lists (`lists`, `byName`; `origin`: each line's APL entry, false for a recipe line;
 -- `pre`: the pre-pull lists, which no move reaches): lines reading a window no sequence made are dropped, the held
 -- gates carried, each move's reached lines rewritten. Returns the header's window and movement lines.
@@ -3509,9 +3529,11 @@ local function rewrite(c, lists, byName, origin, pre, omitted)
         end
         for _, t in ipairs(targets) do
             local b = byName[t[1]][t[2]]
-            byName[t[1]][t[2]] = b:find(",if=", 1, true) and (b .. "&" .. g) or (b .. ",if=" .. g)
-            for _, mv in ipairs(m.movers) do
-                add(mv, t[1], b)
+            if m.hold or not selfDefensive(c, byName, b) then -- a range gate skips a self-use defensive (ruling (a))
+                byName[t[1]][t[2]] = b:find(",if=", 1, true) and (b .. "&" .. g) or (b .. ",if=" .. g)
+                for _, mv in ipairs(m.movers) do
+                    add(mv, t[1], b)
+                end
             end
         end
     end
@@ -3574,7 +3596,10 @@ local function rewrite(c, lists, byName, origin, pre, omitted)
                             or (r and out(r[1]) and mv.D <= r[2])
                         hit = hit or ((t == "target.within" .. N or (r and r[2] == N) or away) and t)
                     end
-                    local r = origin[L][j] and not gated and c.ranges[b:match("^([%w_]+)")]
+                    local r = origin[L][j]
+                        and not gated
+                        and not selfDefensive(c, byName, b)
+                        and c.ranges[b:match("^([%w_]+)")]
                     hit = hit
                         or (r and r[1] == 0 and r[2] == N and ("target.within" .. N))
                         or (r and out(r[1]) and mv.D <= r[2] and ("target.outside" .. r[1]))
