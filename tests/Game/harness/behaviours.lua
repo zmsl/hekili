@@ -54,7 +54,7 @@ local function amount(r, w, e, victim, flag, glance)
 end
 
 --- A melee player: per weapon hand, a swing every speed / haste from a random phase, its outcome rolled from `p.rates`
---- (default RATES). `p.land(W, e, hand, t)`: ours only, the lag before the outcome lands (observer.lua); without it the
+--- (default RATES). `p.land(W, e, hand, t, period)`: ours only, the lag before the outcome lands (observer.lua); without it the
 --- outcome is at the swing (another player's). `p.rage` { main, off } or fn(hand, amount, flag): what a landed swing
 --- of ours pays, at the swing (R1); `p.critRage` { main, off }: the extra a CRITICAL one pays; `p.payIn`: the form whose landed swings pay
 --- (nil: every form). A queued strike (W.queueStrike) our power no longer covers at the swing is dropped (a white swing).
@@ -214,7 +214,7 @@ function M.melee(p)
                         end
                     end
                     if p.land then
-                        local lag = p.land(W, e, h, W.t)
+                        local lag = p.land(W, e, h, W.t, w[3] / (p.haste or 1))
                         e.landAt[h] = W.t + lag
                         W.at(W.t + lag, function()
                             if act ~= "WOUND" then

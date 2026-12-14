@@ -177,11 +177,11 @@ M.SPELLS = {
 M.COSTS = { { fs.SPENDER_A, 10 }, { fs.SPENDER_B, 15 }, { fs.SPENDER_C, 10 } }
 
 --- Our landing lag (the `land` of behaviours.melee) under knobs `k`: the time from a swing of `hand` at `t` to its
---- outcome.
+--- outcome; an off-hand lag at or past `period` (the hand's hasted swing time) is its own-swing lag instead.
 function M.lag(k)
     k = k or M.DEFAULTS
     local firstDone = false
-    return function(W, e, hand, t)
+    return function(W, e, hand, t, period)
         local r = W.rng
         if hand == 1 and k.firstLag and not firstDone then
             firstDone = true
@@ -198,17 +198,22 @@ function M.lag(k)
             return math.max(0.05, r.normal(k.main.med, k.main.sd))
         end
         local own = math.max(0.05, r.normal(o.own, o.ownSd))
-        local x = r.next()
+        local x, d = r.next(), nil
         if x < o.pOwn then
-            return own
+            d = own
         elseif x < o.pOwn + o.pMain then
-            local d = e.lastSwing[1] + r.normal(o.main, o.mainSd) - t
-            return (e.lastSwing[1] > 0 and d > 0.05) and d or own
+            d = e.lastSwing[1] + r.normal(o.main, o.mainSd) - t
+            d = (e.lastSwing[1] > 0 and d > 0.05) and d or own
         elseif x < o.pOwn + o.pMain + o.pFrame then
-            local d = e.landAt[1] - t
-            return d > 0 and d or own
+            d = e.landAt[1] - t
+            d = d > 0 and d or own
+        else
+            d = tail()
         end
-        return tail()
+        -- (L2263) both captures' off hand (2.5 s) landed every row before its next swing, as the belief's swing window
+        -- assumes; past a faster hand's period no capture measured: the own lag, the same draws (no fresh one)
+        -- shortcut: clamps the model to its measured support; upgrade from an in-game fast-off-hand capture
+        return (period and d >= period) and own or d
     end
 end
 

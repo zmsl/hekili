@@ -380,6 +380,26 @@ describe("the observer", function()
         assert.is_true(math.abs(mref / n - observer.DEFAULTS.off.pMain) < 0.05, "off main-reference share")
     end)
 
+    -- L2263: both captures' off hand (2.5 s) landed every row before its next swing; a hasted off hand (Fury's 1.13 s)
+    -- must too, or the belief's swing window (capped at the period) closes first and the row pairs with the next swing
+    it(
+        "lands an off-hand row before that hand's next swing: a lag at or past the period it is given falls back",
+        function()
+            setup()
+            local lag, late, own = observer.lag(), 0, 0
+            us.lastSwing, us.landAt = { 0, 0 }, { 0, 0 } -- behaviours.melee's per-hand clocks
+            for k = 1, 1500 do -- a main swing, then an off swing 0.25 s later, the off hand hasted to 1.13 s
+                local t = 10 + k * 2.5
+                us.lastSwing[1], us.landAt[1] = t, t + lag(W, us, 1, t)
+                local d = lag(W, us, 2, t + 0.25, 1.13)
+                late = late + (d >= 1.13 and 1 or 0)
+                own = own + (math.abs(d - 0.703) < 0.03 and 1 or 0)
+            end
+            assert.are.equal(0, late)
+            assert.is_true(own > 1500 * 0.9, "the late main-reference rows land at the own lag: " .. own)
+        end
+    )
+
     it("answers usability from our true power: a gain flips it a knob's delay later, our spend at once", function()
         setup()
         local land = { t = 4, kind = "land", src = us, dst = mob, hand = 1, act = "WOUND", flag = "", amount = 40 }
