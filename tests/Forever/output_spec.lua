@@ -668,6 +668,10 @@ describe("Engine.Output (headless Arms)", function()
     it("steady icons: a ranged auto-attack's shot is no cast of ours", function()
         local ab = H.Hekili.Class.abilities[6673] -- Battle Shout, declared a ranged swing for this case only
         local acts, acted = 0, H.ns.Output.Acted
+        finally(function() -- also when an event raises: the shared tables never keep the case's stand-ins
+            ab.rangedSwing = nil
+            H.ns.Output.Acted = acted
+        end)
         H.ns.Output.Acted = function()
             acts = acts + 1
         end
@@ -675,7 +679,6 @@ describe("Engine.Output (headless Arms)", function()
         H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-shot", 6673)
         ab.rangedSwing = nil
         H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-press", 6673)
-        H.ns.Output.Acted = acted
         assert.are.equal(1, acts)
         assert.are.same({}, H.errors)
     end)

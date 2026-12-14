@@ -283,8 +283,8 @@ M.FLICKER = {
     -- +14 in re-timed fights)
     -- core-110 fix 2 (L2263, 51fbc93fa: the harness's off-hand row lag clamp; Mac default 49218669492 -> 49218767636,
     -- seeds 1-20 LuaJIT, the four viewer arms the same): agreement .880 -> .904, flicker 0.28 -> 0.18 (oracle .46 -> .36),
-    -- heldReady 345 -> 353: flicker 0.32 -> 0.19 (reading + 0.01), heldReady 356 -> 353 (the reading); shipped and bands
-    -- keep their own rows
+    -- heldReady 345 -> 353. Floors: flicker 0.32 -> 0.19 (the flicker reading + 0.01), heldReady 356 -> 353 (the held
+    -- reading); shipped and bands keep their own rows
     ["Fury L60"] = {
         loOver = 252,
         flicker = 0.19, -- reading 0.18 + 0.01 (oracle 0.36); was 0.32 (swing-lo), 0.28 (fury-weapons)
@@ -479,7 +479,7 @@ M.FLICKER = {
     -- every later credit was larger and est ran over the truth (t 74.6: est +9.34, lo -7.46; clamped est -0.12, lo -8.77);
     -- at tick 365 the same landed row lifts lo to 39.52 (Heroic Strike's rage.lo>=40 wait counts down, no flip) against
     -- 37.93 clamped (truth 53.16): the forecast swing no longer reaches 40 in time, Rend 0.10 takes slot 1 for one poll.
-    -- The false credits masked the estimate's own under-read (K14f's, L2279; 1.1.1 belief work): flicker 0.17 -> 0.21
+    -- The false credits masked the estimate's own under-read (K14f's, L2279; 1.1.1 belief work): flicker 0.17 -> 0.21.
     -- The same fix moves loOver 19 -> 28 (lo over the truth; fight 11 t 49.8-53.0 on a re-timed fight, lo +2.12 for 17
     -- polls): untraced, NOT floored, the row stays red on it for the controller (core-110-report.md, CORE-C)
     ["Fury L24"] = {
