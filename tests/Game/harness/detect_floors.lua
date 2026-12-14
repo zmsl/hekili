@@ -54,10 +54,11 @@ return {
         party = { recall = 1.00, melee = 0.93, melee2 = 0.93, rageErr = 19.1, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 0.00, wash = 1.8, unrecovered = 0.7 },
         busy = { recall = 1.00, melee = 0.81, melee2 = 0.87, rageErr = 22.0, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 0.00, wash = 1.8, unrecovered = 5.4 },
     },
+    -- K14f busy (L2279, CORE-B's trace): the off-hand row lag clamp (L2263) removes the uncapped lag's false off-hand credits to open main-hand tickets (wrong 232 -> 84, about +50 rage a fight), which hid the estimate's own under-read; re-based on the clamped run: rage error -46.03 -> -50.80 (48.0 -> 50.9, the 0.1 ceiling of 50.802), unrecovered 13.56 -> 14.16 (13.6 -> 14.2), wash 60.30 -> 18.90 (60.3 -> 18.9). The under-read is 1.1.1 belief work.
     K14f = {
         solo = { recall = 1.00, melee = 0.64, melee2 = 0.70, rageErr = 33.9, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 1.00, wash = 42.8, unrecovered = 0.0 },
         party = { recall = 1.00, melee = 0.40, melee2 = 0.69, rageErr = 41.8, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 0.00, wash = 39.2, unrecovered = 7.1 },
-        busy = { recall = 1.00, melee = 0.18, melee2 = 0.63, rageErr = 48.0, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 0.00, wash = 60.3, unrecovered = 13.6 },
+        busy = { recall = 1.00, melee = 0.18, melee2 = 0.63, rageErr = 50.9, staged = 1.00, false100 = 0.0, leak100 = 0.0, lostDiff = 0, residual = 0, postClear = 1.00, recovered = 0.00, wash = 18.9, unrecovered = 14.2 },
     },
     -- K14p: owner finding. The spec has our pet's rows stay foreign; our swing tickets take 8.8 / 6.6 / 3.2 per 100 of them (solo / party / busy) through the melee scoring, which cannot tell a pet's white hit on our target from ours (probe U15's family). Floored by the first clean run, not a target.
     K14p = {
