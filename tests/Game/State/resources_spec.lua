@@ -703,6 +703,8 @@ describe("resources", function()
             local e = VS.Power(ENERGY, T0 + 0.8)
             assert.is_true(e.hi >= 25 - I.EPS + 10 * (I.GAIN_SHOWS + I.BAND_STAMP) - 1e-9, tostring(e.hi))
             assert.is_true(e.est < 25, tostring(e.est))
+            -- (L2243, I1) and `top`, what "can it be paid" reads (the facade's slot 3), stays the answer's: under the cost
+            within(25 - I.EPS, e.top)
         end)
     end)
 
