@@ -281,19 +281,23 @@ M.FLICKER = {
     -- after that fight's presses re-timed at t 3.6; it sits at the top rung with lo 15-24 under the truth, L2165's
     -- class); heldReady 337 -> 356 (+5 in same-press segments: the honest floor holds a rage.lo>=c line a tick longer;
     -- +14 in re-timed fights)
+    -- core-110 fix 2 (L2263, 51fbc93fa: the harness's off-hand row lag clamp; Mac default 49218669492 -> 49218767636,
+    -- seeds 1-20 LuaJIT, the four viewer arms the same): agreement .880 -> .904, flicker 0.28 -> 0.18 (oracle .46 -> .36),
+    -- heldReady 345 -> 353: flicker 0.32 -> 0.19 (reading + 0.01), heldReady 356 -> 353 (the reading); shipped and bands
+    -- keep their own rows
     ["Fury L60"] = {
         loOver = 252,
-        flicker = 0.32, -- reading 0.315 + 0.01 (oracle 0.495); was 0.28 (fury-weapons), 0.16 (fury-weapons fix round 2)
+        flicker = 0.19, -- reading 0.18 + 0.01 (oracle 0.36); was 0.32 (swing-lo), 0.28 (fury-weapons)
         flickerK = 0.6,
         retracted = 0, -- reads 0.00 again (was 0.05)
         readyShort = 14,
-        heldReady = 356,
+        heldReady = 353,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
             flickerK = "forever-repin@9b802404f",
             readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
@@ -466,18 +470,20 @@ M.FLICKER = {
     -- readyShort 5 -> 3
     -- SWING-LO (L2166, swing-lo@2d2894788; seeds 1-20): loOver 77 -> 19, flicker 0.195 -> 0.16 (+ 0.01), heldReady 1339
     -- -> 1222 (the readings; hi under truth 9.7% -> 9.8%, est error 7.23 -> 5.34)
+    -- core-110 fix 2 (L2263, 51fbc93fa; Mac default 49218669492 -> 49218767636, seeds 1-20 LuaJIT, the four viewer arms
+    -- the same): heldReady 1222 -> 1067 (the reading)
     ["Fury L24"] = {
         loOver = 19,
         flicker = 0.17, -- reading 0.16 + 0.01 (oracle 0.35); was 0.21 (fury-weapons), 0.13 (fury-weapons fix round 2)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
-        heldReady = 1222,
+        heldReady = 1067,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flickerK = "forever-repin@dd94c1854",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -1471,12 +1477,14 @@ M.FLICKER = {
     -- heldReady 115 / 124 / 99, flicker 0 / 0 / 0, retracted 0 / 0 / 0, readyShort 0 / 0 / 0, agreement .978 x3;
     -- shipped and bands seeds 1-20 95, under it): heldReady 204 -> 115, the seeds 1-20 reading. The same cost-crossing
     -- class at fewer crossings: the pool spends less time near the shocks' price
+    -- core-110 fix 1 (L2264, 6123668a5: the poll at the world's stop is out of combat; Mac default 49218612983 ->
+    -- 49218669492, seeds 1-20 LuaJIT, the four viewer arms the same): heldReady 115 -> 114 (the reading)
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 115,
+        heldReady = 114,
         readyShort = 0,
-        cause = { heldReady = "sha-110@f559239e1" },
+        cause = { heldReady = "sha-110@f559239e1 + L2264" },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
@@ -1865,7 +1873,8 @@ M.ARM_FLOORS = {
             cause = { loOver = "L2257", heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
-        ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
+        -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
+        ["Shadow"] = { heldReady = 419, cause = { heldReady = "rp-small-r2@4d866f904 + L2264" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
@@ -1921,8 +1930,9 @@ M.ARM_FLOORS = {
         -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
         -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
         -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
-        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): shipped flicker 0.00 (seeds
-        -- 1-20 LuaJIT at the core-110 fix-3 head; held 177, loOver 8 unchanged): the default flicker floor 0 holds
+        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): bands flicker 0.02 -> 0.00,
+        -- held 177 (Mac bands 49218925468 at fix 3, 49222582943 at fix 6, seeds 1-20 LuaJIT; no bands MISS, so loOver
+        -- within its 8): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
@@ -2041,7 +2051,8 @@ M.ARM_FLOORS = {
             cause = { flicker = "dru-110@1f0f3ba10", heldReady = "L1814 + dru-110@1f0f3ba10" },
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
-        ["Shadow"] = { heldReady = 420, cause = { heldReady = "rp-small-r2@4d866f904" } },
+        -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
+        ["Shadow"] = { heldReady = 419, cause = { heldReady = "rp-small-r2@4d866f904 + L2264" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
@@ -2131,8 +2142,9 @@ M.ARM_FLOORS = {
         -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
         -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
         -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
-        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): shipped flicker 0.00 (seeds
-        -- 1-20 LuaJIT at the core-110 fix-3 head; held 177, loOver 8 unchanged): the default flicker floor 0 holds
+        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): shipped flicker 0.02 -> 0.00,
+        -- held 177, loOver 8 unchanged (seeds 1-20 LuaJIT at the core-110 fix-3 head; Mac shipped 49218925468 and
+        -- 49222582943 read 0.00 / 177): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
