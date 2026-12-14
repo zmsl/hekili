@@ -1394,7 +1394,8 @@ function M.run(L, seed, o, drivers)
             lastGcd, tickPolled = firstGcd(steps[1].H), true
         end
         run.ticks = run.ticks + 1
-        local inCombat = t >= wo.pull
+        -- the world's stop runs inside step(stopAt): a poll there is out of combat for every instance (L2264)
+        local inCombat = t >= wo.pull and t < stopAt
         local gcdFree = us.gcdUntil <= t
         -- the oracle's self-check (§4), before this tick's press: its believed power is the true power, its target
         -- debuffs the world's

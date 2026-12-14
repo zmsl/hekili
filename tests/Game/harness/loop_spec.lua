@@ -88,6 +88,31 @@ describe("the headless loop, class-neutral", function()
         })
         assert.is_true(polls > 450)
     end)
+
+    it("counts no poll at the world's stop as in combat: the fight ends there (L2264)", function()
+        local stub = {
+            character = function()
+                return { level = 60, power = { type = PT, token = TOKEN, max = 100 } }
+            end,
+            resolve = function()
+                return {}
+            end,
+            usable = function()
+                return {}
+            end,
+            uptime = function()
+                return {}
+            end,
+            gain = function()
+                return 0
+            end,
+            WORLD = { level = 60, max = 100, mobHealth = 1e9 },
+        }
+        -- pull 3, duration 6: the stop at 9.0 is on the tick grid; in combat are the polls 3.0 .. 8.8
+        local L = loop.new(stub)
+        local run = loop.run(L, 1, { duration = 6, trace = false }, { { H = L.us } })
+        assert.are.equal(30, run.combat)
+    end)
 end)
 
 describe("the headless loop's CPU metric", function()
