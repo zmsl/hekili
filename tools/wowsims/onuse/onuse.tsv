@@ -26,6 +26,7 @@
 13164	trinket	17275	1800	-	-	300	defensive	Survival	Warrior	Heart of the Scale
 13171	trinket	17283	90	1141	10	-	offensive	DPS	Warrior	Smokey's Lighter
 13353	off_hand	17490	900	94	60	60	offensive	DPS	Warrior	Book of the Dead
+13382	trinket	6251	300	1141	10	10	offensive	DPS	Warrior	Cannonball Runner
 13937	main_hand	18264	600	-	-	900	offensive	DPS	Warrior	Headmaster's Charge
 13965	trinket	1318944	300	1141	20	20	offensive	DPS	Warrior	Blackhand's Breadth
 13966	trinket	1287842	300	2554	15	15	defensive	Survival	Warrior	Mark of Tyranny
@@ -37,7 +38,9 @@
 15108	off_hand	18957	1800	-	-	30	defensive	Survival	Warlock	Orb of Dar'Orahil
 15867	trinket	19638	300	2554	30	30	defensive	Survival	Warrior	Prismcharm
 15873	trinket	20587	600	-	-	125	defensive	Survival	Warrior	Ragged John's Neverending Cup
+16022	trinket	19804	3600	94	60	60	offensive	DPS	Warrior	Arcanite Dragonling
 16768	off_hand	20631	1200	-	-	10	defensive	Survival	Warrior	Furbolg Medicine Pouch
+17067	off_hand	17490	900	94	60	60	offensive	DPS	Warrior	Ancient Cornerstone Grimoire
 17759	trinket	21956	300	2554	10	10	defensive	Survival	Warrior	Mark of Resolution
 18047	feet	1301625	600	-	-	15	defensive	Survival	Warrior	Flame Walkers
 18340	neck	1302362	360	2554	30	30	defensive	Survival	Warrior	Eidolon Talisman
@@ -92,6 +95,7 @@
 23046	trinket	28779	120	1141	20	20	offensive	DPS	Warrior	The Restrained Essence of Sapphiron
 23558	trinket	29506	120	-	-	20	defensive	Survival	Warrior	The Burrower's Shell
 23570	trinket	29602	120	1141	20	20	offensive	DPS	Warrior	Jom Gabbar
+219345	trinket	443265	300	1141	12	12	offensive	DPS	Warrior	Infernal Lasso
 249469	trinket	1249110	300	1141	15	15	offensive	DPS	Warrior	Frozen Heart of the Mountain
 249470	trinket	1249113	300	1141	15	15	offensive	DPS	Warrior	Molten Heart of the Mountain
 270226	trinket	1287571	300	1141	15	15	offensive	DPS	Warrior	Golden Banana
@@ -103,7 +107,9 @@
 274609	head	1295039	300	1141	10	10	offensive	DPS	Warrior	Serpentbane Crown
 274759	trinket	1295270	300	1141	15	-	offensive	DPS	Warrior	Everlook Pathcarver
 274760	trinket	1295271	300	1141	20	20	offensive	DPS	Warrior	Everlook Delivery Bot
+278208	trinket	1308118	360	-	-	20	offensive	DPS	Warrior	Seed of Eternity
 280060	trinket	1315844	300	2554	15	15	defensive	Survival	Warrior	Lucky Shovelnose Tuft
 280065	trinket	1315849	300	2554	20	-	defensive	Survival	Warrior	Behemoth Bones
 280071	trinket	1315878	300	1141	30	30	offensive	DPS	Warrior	Flamebreak Talisman
 282778	trinket	1314412	300	1153	120	10	defensive	Survival	Warrior	Mark of the Red Flight
+284042	main_hand	1321504	180	-	-	20	offensive	Mana	Warrior	Eluvi'tor

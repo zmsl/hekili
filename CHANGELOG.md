@@ -6,6 +6,8 @@
 
 ### Changed
 
+- All specs: six more on-use items are suggested when worn: Cannonball Runner, Arcanite Dragonling, Ancient Cornerstone Grimoire, Infernal Lasso, Seed of Eternity and Eluvi'tor.
+
 ### Fixed
 
 ### Known issues
