@@ -138,6 +138,10 @@ local R = {
     pinValid = {},
     pinOwn = {},
     pinOver = {}, -- how far the truth may sit over the last pin's value (an exact flip's late yes; else 0)
+    -- (L2243) how far the truth may sit over the top a short answer (or an exact flip after one) set: the regen that answer
+    -- may lag (usable.shows + band.stamp); only VS.Power's published top adds it (the records' readers keep the answer's
+    -- top); a later read, band or set of the top ends it
+    topLag = {},
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -470,8 +474,14 @@ local ORDER = {
     unrefund = "down",
 }
 
+-- (L2243) the kinds that set the top from a fact: the short answer's lag (R.topLag) ends there
+local TOP_FACT = { pin = true, band = true, set = true, build = true }
+
 local function apply(r, kind, e, l, h)
     local op, max = OP[kind], R.max[r]
+    if TOP_FACT[kind] then
+        R.topLag[r] = 0
+    end
     if op == "add" then
         if e then
             R.est0[r] = clamp(R.est0[r] + e, max)
@@ -778,6 +788,7 @@ for _, f in ipairs({
     { "spends", 0 },
     { "pinOwn", false },
     { "pinOver", 0 },
+    { "topLag", 0 },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -1606,7 +1617,19 @@ local function ladder(r, c, affordable, t, lag)
         edgeFloor,
         R.max[r]
     )
+    local lagged = R.topLag[r]
+    if not affordable and R.swing[r] == 0 then
+        -- (L2243) the client read the pool up to usable.shows before the answer, and the value moves in regen steps
+        -- (band.stamp): the truth may sit the most regen over that above the cost; the published top keeps it (at most
+        -- the published top before), the record's top stays the answer's (a rage slot's swing steps are out of this)
+        local late = I.GAIN_SHOWS + I.BAND_STAMP
+        local a, b, k = spans(r, t - lag - late, late)
+        local top, was = c - I.EPS + R.regH[r] * a + R.spH[r] * b + k, h0 + lagged
+        top = top < was and top or was
+        lagged = top > h and top - h or 0
+    end
     apply(r, "rung", e, l, h)
+    R.topLag[r] = lagged
     cut(r, e0, l0, h0)
     local snapped = affordable and e0 < c or not affordable and e0 > c - I.EPS
     if snapped then
@@ -2026,9 +2049,10 @@ local function crossed(r, c, t, est)
         v = top
     end
     R.pinValid[r] = false
-    local cE, cL = R.cutE[r], R.cutL[r]
+    local cE, cL, lagged = R.cutE[r], R.cutL[r], R.topLag[r]
     pin(r, v, top - v, t, "pinned", Obs.Usable)
     R.cutE[r], R.cutL[r] = cE, cL -- (L2188) a bound, not a measurement: est and lo keep what a refund gave them
+    R.topLag[r] = lagged -- (L2243) the believed top, as before it: its lag too
     R.pinValid[r] = false
 end
 
@@ -2173,6 +2197,10 @@ I.On(Obs.Usable, function(o, t, lag)
             else
                 -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
                 pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
+                -- (L2243) and the published top the regen that short answer may have lagged (its own top's)
+                local late = I.GAIN_SHOWS + I.BAND_STAMP
+                local ta, tb, tk = spans(r, shortT[a] - late, late)
+                R.topLag[r] = R.regH[r] * ta + R.spH[r] * tb + tk
             end
         end
     else
@@ -3191,7 +3219,7 @@ function VS.Power(powerType, now)
     gain = gain + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
     local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
-    local hi = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
+    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
     if drop > 0 then -- a swing-paid slot too: its decay runs by time (I.OnAdvance)
