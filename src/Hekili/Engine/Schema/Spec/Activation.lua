@@ -94,6 +94,7 @@ function Hekili:SpecializationChanged()
 
     wipe( class.auras )
     wipe( class.abilities )
+    wipe( class.rankKeys )
     wipe( class.hooks )
     wipe( class.talents )
     wipe( class.pvptalents )
