@@ -285,19 +285,25 @@ M.FLICKER = {
     -- seeds 1-20 LuaJIT, the four viewer arms the same): agreement .880 -> .904, flicker 0.28 -> 0.18 (oracle .46 -> .36),
     -- heldReady 345 -> 353. Floors: flicker 0.32 -> 0.19 (the flicker reading + 0.01), heldReady 356 -> 353 (the held
     -- reading); shipped and bands keep their own rows
+    -- core-110 CORE-D (c9e43d480, L2263 trace: an own-gain crossing records its lift; seeds 1-20 LuaJIT, local):
+    -- heldReady 353 -> 354, traced: seed 17 is the same world on both trees; at t 42.8 the base's landed row lifted lo
+    -- 30 -> 33.28 (truth 38.50), the fixed belief nets it against the lift an own-gain crossing made after that swing (lo
+    -- stays 30, both under the truth), so Heroic Strike's rage.lo wait reaches 0 one poll later (t 43.6, the oracle's
+    -- at 43.4): the honest floor holding a rage.lo>=c line a tick longer (the class swing-lo-floor-decision.md kept,
+    -- L2166). Everything else the same (agreement .904, flicker 0.18, readyShort 3)
     ["Fury L60"] = {
         loOver = 252,
         flicker = 0.19, -- reading 0.18 + 0.01 (oracle 0.36); was 0.32 (swing-lo), 0.28 (fury-weapons)
         flickerK = 0.6,
         retracted = 0, -- reads 0.00 again (was 0.05)
         readyShort = 14,
-        heldReady = 353,
+        heldReady = 354,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
             flickerK = "forever-repin@9b802404f",
             readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
