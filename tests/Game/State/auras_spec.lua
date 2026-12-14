@@ -1967,7 +1967,7 @@ describe("auras", function()
             -- L2234 review finding 5: the skip is for a rank BELOW the known top only (Families/Now.lua aura()); a
             -- player whose top known rank is the rank variant's own ID (a low-level character) casts it as the plain
             -- spell and keeps the verdict. Through the `now`'s own write, cast_id from the logged success.
-            local function dodgedRank1(top)
+            local function dodgedRank1(top, unread)
                 ctl.known[fs.SPENDER_C], ctl.known[fs.SPENDER_C_R2] = true, top == 2
                 local def = fs.def(fs.new(9))
                 for _, ab in ipairs(def.abilities) do
@@ -1975,6 +1975,11 @@ describe("auras", function()
                 end
                 def.rankIds = { fs.SPENDER_C } -- spender_c's rank 1 as a rank variant's own ID
                 start(def)
+                if unread then -- the spellbook not read yet (a start step that raised, Sources.lua): no rank known
+                    for a in pairs(I.ab.known) do
+                        I.ab.known[a] = false
+                    end
+                end
                 prove()
                 ctl.now = 11
                 ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- dodged: never lights
@@ -1993,6 +1998,11 @@ describe("auras", function()
             end)
             it("a rank variant's own ID at the known top rank: the verdict", function()
                 assert.are.same({ 1 }, dodgedRank1(1)) -- judged, the record closed
+            end)
+            -- L2271 (hun-110 re-review R1-1): with the spellbook unread the top rank is unknown, so the rank's own cast
+            -- keeps the skip (a higher known rank's item could close a landed record early)
+            it("a rank variant's own ID while the spellbook is unread: no verdict", function()
+                assert.are.same({ 0, 26 }, dodgedRank1(1, true))
             end)
 
             it("an item never lit (unproven) gives no verdict", function()

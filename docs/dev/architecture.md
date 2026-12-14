@@ -753,7 +753,8 @@ options label ends "(R1)". It joins no `bind`: a bar slot holding its
 own ID binds and glows the rank key while it is known (`class.rankKeys`, `ResolveAction`), else the original. The
 belief takes the rank IDs as `def.rankIds`: a cast of one below the known top rank gets no Cooldown Manager verdict
 (`I.AuraOurs`'s `rank`), since the item may not follow that rank; its record runs to its modelled end. At the top
-known rank (a Hunter whose best Serpent Sting is rank 4) the cast is the plain spell's and is judged.
+known rank (a Hunter whose best Serpent Sting is rank 4) the cast is the plain spell's and is judged. While the
+spellbook is unread no rank is known, so the top is unknown and the cast gets no verdict either.
 On-use items (TRK-3, L2193): the worn, unscripted items are two lists (`Engine/Sim/Events.lua` buildUseItemsList):
 those whose ability's own toggle is `defensives` are walked by the verb `use_defensive_items` (Hekili_Shared, toggle
 `defensives`; translator rule 25 puts its line in every pack under `settings.use_defensive_items_health`), every
