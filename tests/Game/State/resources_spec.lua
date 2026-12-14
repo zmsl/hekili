@@ -1926,6 +1926,32 @@ describe("resources", function()
                 )
             end
 
+            -- L2263 trace (CORE-D, Fury L24 fight 11 t 49.2): a flip our own gain seems to explain (crossed(): the gain
+            -- since the short answer, our spend between not counted) while a swing is in flight lifts the floor to the
+            -- cost over that swing's rage; its row lands after and must not pay it again. Truth: 5, short of 10; our
+            -- spend -5 (0), our gain +7 (7), the main hand's swing at 4.8 makes 16; the yes at 5.0; the row at 5.3.
+            it("keeps lo a floor when a swing in flight under an own-gain flip lands after it", function()
+                boot(fs.def(fs.new(9)))
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 20
+                obs(Obs.Usable, 4.0, A, 0, 1) -- short of 10
+                I.Fold(4.0, false)
+                I.ResourceShift(1, -5, 4.2, Obs.CastSuccess)
+                I.ResourceShift(1, 7, 4.4, Obs.PlayerHit) -- 7 >= 10 - 5: the flip branch reads it as the crossing
+                obs(Obs.Swing, 4.8, 1, 2.6, 4)
+                I.Fold(4.8, false)
+                obs(Obs.Usable, 5.0, A, 1, 0)
+                I.Fold(5.0, false)
+                I.Settle(5.3)
+                obs(Obs.Swing, 4.8, 1, 0, 1)
+                I.Fold(5.3, false)
+                local r = VS.Power(fs.RAGE, 5.3)
+                assert.is_true(r.lo <= 16 + 1e-6, ("lo %.2f, truth 16"):format(r.lo))
+                assert.is_true(r.est <= 16 + 1e-6, ("est %.2f, truth 16"):format(r.est))
+                assert.is_true(r.hi >= 16, ("hi %.2f, truth 16"):format(r.hi))
+            end)
+
             it("credits a late row in full to the next swing when the swing before it settled as avoided", function()
                 -- the branch test of the avoided-swing term: as above, but N's avoid row is heard (SwingSettled, a DODGE)
                 -- before the late WOUND, so the row is N + 1's own and its whole floor step counts, nothing netted.

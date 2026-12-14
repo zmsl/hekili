@@ -2121,8 +2121,12 @@ I.On(Obs.Usable, function(o, t, lag)
     if flip and not R.bandOn[r] then -- with a band live the answer is a bound (L1675): the band places the value
         -- It just became affordable at an unchanged cost: it crossed the cost since the last short report.
         if R.gain[r] - shortGain[a] >= c - shortEst[a] then
-            -- our own gain since then explains the crossing: a bound (crossed)
+            -- our own gain since then explains the crossing: a bound (crossed). (L2263 trace) The gain counts no spend
+            -- since the short answer, so the bound may lift the floor over a swing still in flight: its wound must not
+            -- pay that lift again (owe; none on a slot no swing pays)
+            local e, lo, hi = R.est0[r], R.lo0[r], R.hi0[r]
             crossed(r, c, t, R.gain[r] - shortGain[a] - (R.castGain[r] - shortCast[a]))
+            owe(r, e, lo, hi, o.t)
         elseif R.swing[r] > 0 then
             -- below the cost by every gain we modelled: a swing crossed it (rage is gained at the swing, so its wound,
             -- if ours, is still to come: the lift owe() records is its, netted when that wound is credited; a wound

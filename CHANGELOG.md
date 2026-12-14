@@ -24,6 +24,7 @@
 - Warrior: the wowsims.com priorities (Arms, Fury, Fury 2H, Protection) follow the latest wowsims. Sunder Armor is no longer suggested while a rogue's Expose Armor is on your target, since a Sunder Armor stack does not land under it. At the start of a fight, before your first swing lands, the swing timer that Slam and Bloodrage wait on is read from the fight's start instead of an arbitrary clock.
 
 ### Fixed
+- Rage: when a refund or other gain of yours seems to explain an ability becoming usable while one of your swings is still landing, Hekili no longer counts that swing's rage twice and so no longer suggests an ability you can't afford yet.
 - Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.
 - When the Cooldown Manager wrongly showed one of your debuffs as missed and then saw it land, the rage or energy estimate no longer drops below what you really have, which made Hekili hold back an ability you could afford.
 - After a dodged or parried attack, using an ability that costs the same resource before the miss shows up no longer makes Hekili count the refund twice and suggest an ability you can't afford yet.
