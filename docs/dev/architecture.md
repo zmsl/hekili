@@ -748,10 +748,12 @@ spell (Hunter `aimed_shot_rank1`, `serpent_sting_rank4`). The belief still recor
 prices it by its own spell ID (`cast_id`); the simulation's IsKnown caches by the key asked, so a rank key known only
 above its rank answers apart from an original with the same `id`; the wowsims replay scores a logged cast of that ID as
 the rank key. Its cue is its `caption`, `L["R%d"]` ("R1"), set at registration (`Spec/Abilities.lua`) and drawn by
-both styles whatever the captions toggle; its options label ends "(R1)". It joins no `bind`: a bar slot holding its
+both styles on the first icon whatever the captions toggle (on a queued icon only with queued captions on); its
+options label ends "(R1)". It joins no `bind`: a bar slot holding its
 own ID binds and glows the rank key while it is known (`class.rankKeys`, `ResolveAction`), else the original. The
-belief takes the rank IDs as `def.rankIds`: a cast of one gets no Cooldown Manager verdict (`I.AuraOurs`'s `rank`),
-since the item may not follow that rank; its record runs to its modelled end.
+belief takes the rank IDs as `def.rankIds`: a cast of one below the known top rank gets no Cooldown Manager verdict
+(`I.AuraOurs`'s `rank`), since the item may not follow that rank; its record runs to its modelled end. At the top
+known rank (a Hunter whose best Serpent Sting is rank 4) the cast is the plain spell's and is judged.
 On-use items (TRK-3, L2193): the worn, unscripted items are two lists (`Engine/Sim/Events.lua` buildUseItemsList):
 those whose ability's own toggle is `defensives` are walked by the verb `use_defensive_items` (Hekili_Shared, toggle
 `defensives`; translator rule 25 puts its line in every pack under `settings.use_defensive_items_health`), every

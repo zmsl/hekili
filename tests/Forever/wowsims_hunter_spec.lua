@@ -225,7 +225,8 @@ local PACKS = {
         -- arcane_shot -> serpent_sting at log 48.20 (wowsims's sting faded at 48.02, its Arcane Shot was picked before
         -- the fade: the Serpent Sting near-tie class); serpent_sting -> arcane_shot at log 126.54 (wowsims keeps each
         -- rank a separate dot, so its rank 8 multidot casts over the rank 4 sting's last 0.98 s; ours reads the one
-        -- shared debuff, as the game shows one Serpent Sting per caster: rule 5's aura map)
+        -- shared debuff, as the game shows one Serpent Sting per caster: rule 5's aura map): recorded deviation (L2234
+        -- ruling)
         0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
@@ -260,7 +261,7 @@ local PACKS = {
         -- rule 29 reads a pool's ceiling for an "at most" read only where M.CEILING names it, none today);
         -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
         -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
-        -- separate-dot class of Marksmanship Turret's)
+        -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)
         0.94,
         -- live L40 6 -> 10.2, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 189 are
         -- 2646 of 5661 mana; the streak (t 110.0-120.0) runs the pool 33.4 -> 112.8 waiting on Hunter's Mark 60 to the

@@ -1105,31 +1105,29 @@ M.FLICKER = {
     -- under 0.3 s late; the base's 259 of 259 the same) moved onto the 09ff list's rank lines (aimed_shot_rank1 98,
     -- serpent_sting_rank4 92; summon_hawk 166 -> 69, arcane_shot 76 -> 31); the flip d3a6dc6c6 read 325, The Beast
     -- Within's removal and the loop world's rank keys (5e924e86a) 301; the other 3 are rapid_fire (seeds 5 / 8 / 11,
-    -- 0.96-1.56 s at truth 100.9-102.2 against its 100; their times not read). Flicker 0 -> 0.02, one flip: seed 12
+    -- 0.96-1.56 s at truth 100.9-102.2 against its 100; their times not read). Flicker read 0.02, one flip: seed 12
     -- t 182.8 aimed_shot_rank1 > summon_hawk > aimed_shot_rank1 after our Aimed Shot R1 press (182.738, -75, the
     -- world's truth 59.1 until its next 0.1 s step): the poll holds a 60-mana short answer older than that step (lo =
-    -- est = hi = 59.99, truth 62.27: L1783's stale answer), Aimed Shot R1's mana wait reads 6.1 s past Summon Hawk's
-    -- cooldown 5.56 for one tick and the return follows no fact; the 09ff list's Aimed Shot R1 line is new
-    -- hun-110 HUN-H (L2234; seeds 1-20 default LuaJIT on e2ed6e96c, Mac 49154103932 at eca0d6a86; A/B with the
-    -- 8d9ba58ef tree: flicker 0.02 / held 301 there, 0.03 / 306 at the integ merge d8ba553eb alone): flicker 0.02 ->
-    -- 0.04 (two flips / 60.07 min = 0.033), heldReady 301 -> 306. The second flip, seed 20 t 182.8, is seed 12's
-    -- shape, re-timed by the merge: Summon Hawk (the hha sequence's due step 2) first at tick 900 after our Aimed Shot
-    -- R1 lands, in ours and the oracle alike. Both returns (seeds 12 and 20) are tick 901, the poll at the world's
-    -- stop (183.0): combat is over in both instances (time 0, the sequence line's time>0 false), so the return is no
-    -- jitter (the seed 12 text above misread it). Scratch A/B not counting that poll (loop.lua inCombat also
-    -- t < stopAt): flicker 0.00, held 305; the harness fix is the CORE lane's (every pack's tick count moves). Held
-    -- per key against 8d9ba58ef, every tick the near-cost edge class (truth within 5 mana): serpent_sting_rank4 92 -> 99,
-    -- aimed_shot_rank1 98 -> 99, summon_hawk 69 -> 68, arcane_shot 31, hunters_mark 8 -> 5, rapid_fire 3 -> 4
+    -- est = hi = 59.99, truth 62.27), Aimed Shot R1's mana wait reads 6.1 s past Summon Hawk's cooldown 5.56 for one
+    -- tick; the return (tick 901) is the poll at the world's stop, after combat ended (HUN-H, below), not a stale answer
+    -- hun-110 HUN-H / HUN-I (L2234; seeds 1-20 default LuaJIT on e2ed6e96c, Mac 49154103932 at eca0d6a86; A/B with
+    -- the 8d9ba58ef tree: flicker 0.02 / held 301 there, 0.03 / 306 at the integ merge d8ba553eb alone): flicker reads
+    -- 0.03 (two flips / 60.07 min = 0.033), left red for the CORE lane (L2264, harness stop poll); the floor stays 0
+    -- (controller, L2264: no part of the reading rests on a pack or belief cause). Both flips (seed 12, and seed 20,
+    -- seed 12's shape re-timed by the merge: Summon Hawk first at tick 900 after our Aimed Shot R1 lands, in ours and
+    -- the oracle alike) return at tick 901, the poll at the world's stop (183.0): combat is over in both instances
+    -- (time 0, the sequence line's time>0 false), so the return is no jitter. Scratch A/B not counting that poll
+    -- (loop.lua inCombat also t < stopAt): flicker 0.00, held 305. heldReady 301 -> 305: the near-cost edge class
+    -- (truth within 5 mana of the cost), counted without the stop poll; the 306th tick the gate reads is one held
+    -- aimed_shot_rank1 at that stop poll, left red with the flicker for the CORE lane. Held per key against 8d9ba58ef,
+    -- every tick the edge class: serpent_sting_rank4 92 -> 99, aimed_shot_rank1 98 (99 with the stop poll), summon_hawk
+    -- 69 -> 68, arcane_shot 31, hunters_mark 8 -> 5, rapid_fire 3 -> 4
     ["Beast Mastery Turret"] = {
         loOver = 262,
-        flicker = 0.04,
+        flicker = 0,
         retracted = 0,
-        heldReady = 306,
-        cause = {
-            loOver = "untraced",
-            flicker = "hun-110@5e924e86a + hun-110@d8ba553eb",
-            heldReady = "hun-110@5e924e86a + hun-110@d8ba553eb",
-        },
+        heldReady = 305,
+        cause = { loOver = "untraced", heldReady = "hun-110@5e924e86a + hun-110@d8ba553eb" },
     }, -- heldReady 234 -> 259 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3750 -> 3765 and
     -- casting regen 15.4 -> 15.0 mp5 part from the new log (A/B: the old world on the new log reads exactly 234). 125 / 128 / 118; after L667 121 / 111 / 127
     -- Marksmanship Turret, 0.8.5 close (ledger L1132, measured on integ/0.8.5-w2 fa22dc2ad; seeds 1-20 / 21-40 / 41-60

@@ -64,7 +64,7 @@ local KEY = {} -- aura index -> its key, for the Snapshot lines
 -- (I.AuraClaimFolded).
 local BY_CAST, BY_CDM, BY_WALK = 1, 2, 3
 local ours, oursAp, upAt, claimT = {}, {}, {}, {}
-local oursRank = {} -- 1: ours is a cast of a rank variant's own spell ID (L2234): no verdict judges it
+local oursRank = {} -- 1: ours is a cast of a rank variant's own spell ID below the known top rank (L2234): no verdict judges it
 -- oursSer[k]: the application serial (Families/Auras.lua U.ser) ours names; oursAp stays its applied time, for the
 -- windows that count from it (refactor Pr-6: identity by serial, time by time).
 local oursSer = {}

@@ -362,8 +362,9 @@ end
 -- Serpent Sting's dot, and Rapid Recuperation's buff when talented (wowsims grants it on a landed sting; no damage
 -- needed). The belief opens the buff at the cast and the sting's `onAvoid` takes it back on our own dodged, parried or
 -- missed sting when that cast opened it (L1239's verb; a buff up before the cast stays). shortcut: an avoided sting
--- that refreshed a running buff keeps the refresh (a second target's sting inside the first's 15 s); upgrade with the
--- buff's prior expiry if a multi-target build needs it. A new function each call: an ability's `now` must not be its
+-- that refreshed a running buff keeps the refresh (a second target's sting inside the first's 15 s), and the flag is
+-- the latest sting cast's, so an avoid arriving after a later sting's cast reads that cast's flag; upgrade with the
+-- buff's prior expiry per cast if a multi-target build needs it. A new function each call: an ability's `now` must not be its
 -- handler (Families/Now.lua).
 local recupOpened = false -- the belief's latest sting cast opened the buff (the sim's handler never writes it)
 local function stings(belief)
