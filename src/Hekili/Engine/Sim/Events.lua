@@ -1048,7 +1048,9 @@ RegisterUnitEvent( "UNIT_SPELLCAST_SUCCEEDED", "player", "target", function( eve
         local ability = class.abilities[ spellID ]
 
         if ability then
-            ns.Output.Acted() -- the steady icons show the next set at once (Engine/Output.lua)
+            -- the steady icons show the next set at once (Engine/Output.lua); a ranged auto-attack's shot is no press of
+            -- ours (it succeeds at every shot of its auto-repeat, L2261)
+            if not ability.rangedSwing then ns.Output.Acted() end
             Hekili:ForceUpdate( event )
             if state.holds[ ability.key ] then Hekili:RemoveHold( ability.key, true ) end
         end

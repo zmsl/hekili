@@ -36,6 +36,7 @@
 - Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and a Raptor Strike that falls off for lack of mana costs nothing and starts no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
 - When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do. If the effect comes back between the two, the second one is still counted as free.
 - Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now stays at or under your real pool.
+- Hunter: Hekili no longer treats each Auto Shot as an ability you pressed, which could make a suggestion flicker away and back right after an Auto Shot.
 
 ### Known issues
 

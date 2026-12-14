@@ -663,6 +663,23 @@ describe("Engine.Output (headless Arms)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- L2261: an ability declaring `rangedSwing` (the ranged auto-attack) succeeds at every shot of its auto-repeat; a
+    -- shot is no press, so it does not bypass the steady icons' hold (MM Turret shipped seed 4 t 13.8: a return shown)
+    it("steady icons: a ranged auto-attack's shot is no cast of ours", function()
+        local ab = H.Hekili.Class.abilities[6673] -- Battle Shout, declared a ranged swing for this case only
+        local acts, acted = 0, H.ns.Output.Acted
+        H.ns.Output.Acted = function()
+            acts = acts + 1
+        end
+        ab.rangedSwing = true
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-shot", 6673)
+        ab.rangedSwing = nil
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-press", 6673)
+        H.ns.Output.Acted = acted
+        assert.are.equal(1, acts)
+        assert.are.same({}, H.errors)
+    end)
+
     -- L842: at the pull the whole list changes at once (time-gated lines open); a hold there showed the pre-pull icon
     -- one more update.
     it("steady icons: entering combat shows the next set at once, as after our own cast", function()
