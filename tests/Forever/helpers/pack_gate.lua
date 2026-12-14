@@ -145,13 +145,16 @@ M.FLICKER = {
 
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 327 -> 331 and loOver 2413 -> 2403, cause L2125 (the
     -- observer ends combat at our own death; A/B with it reverted reads s35's 327 / 2413)
+    -- L2232 (WAR-C re-measure on war-110 60dcaca19, seeds 1-20, LuaJIT; the loop world pays Anger Management, 1.5 / 5 s
+    -- in combat, as wowsims and the game): loOver 2403 -> 6, heldReady 331 -> 262 (tightenings; loOver's baseline stays
+    -- untraced, L1504); shipped / bands read loOver 2 / 2, heldReady 259 / 259
     ["Arms"] = {
-        loOver = 2403,
+        loOver = 6,
         flicker = 0.05,
         retracted = 0,
         readyShort = 0,
-        heldReady = 331,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075 + L2125" },
+        heldReady = 262,
+        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -296,12 +299,15 @@ M.FLICKER = {
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
     -- 0.08 (oracle 0.27), retracted 0, readyShort 0, heldReady 228, loOver 3058, dps A/B 0.975): flicker the reading +
     -- 0.01. loOver: the Arms row's class on the same two-hander world (3.6 s swing, Arms's loOver 2413, untraced)
+    -- L2232 (WAR-C re-measure on war-110 60dcaca19, seeds 1-20, LuaJIT; Anger Management paid, a part-cause): loOver
+    -- 3058 -> 161, heldReady 228 -> 187 (tightenings; untraced baselines stay untraced, L1504); shipped / bands read
+    -- loOver 0 / 0, heldReady 165 / 158
     ["Fury 2H L60"] = {
-        loOver = 3058,
+        loOver = 161,
         flicker = 0.09,
         retracted = 0,
         readyShort = 0,
-        heldReady = 228,
+        heldReady = 187,
         cause = { loOver = "untraced", flicker = "untraced", heldReady = "untraced" },
     },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
