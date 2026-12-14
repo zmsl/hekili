@@ -22,81 +22,76 @@ local json = require("dkjson")
 
 local M = {}
 
---- The wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"): a4bb3482df, pin 5, upstream
---- master on 2026-12-02, the 1.0.0 cut-off (ledger L1885 D8). Its oracle patch set is in tools/wowsims/sim-pin/<first 12 hex>/.
-local PIN = "a4bb3482dff9ebdab523139459092800934b7d00"
+--- The wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"): 09ff1b358c, upstream master
+--- on 2026-12-12 15:53 +01:00, the 1.1.0 cut-off (owner L2234). Its oracle patch set is in
+--- tools/wowsims/sim-pin/<first 12 hex>/.
+local PIN = "09ff1b358ce507215275f1a429d74ef9694b6c68"
 M.PIN = PIN
---- The next pin (1.1.0 re-pin, RP-0, owner L2234 Q1): 09ff1b358c, upstream master on 2026-12-12 15:53 +01:00, frozen for
---- all of 1.1.0. The Rogue lines (at 2ba0dc8425 since 1.0.1) moved with it; the class lanes flip theirs one at a time; when
---- every line names it, it becomes M.PIN and a4bb3482df with its patch set goes. Its oracle patch set is in
---- sim-pin/09ff1b358ce5/.
-local NEXT = "09ff1b358ce507215275f1a429d74ef9694b6c68"
-M.NEXT_PIN = NEXT
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
+--- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN; a later re-pin moves specs one line at a time (one spec
 --- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = NEXT,
+    druid_balance = PIN,
 
-    druid_feral = NEXT,
+    druid_feral = PIN,
 
-    druid_guardian = NEXT,
+    druid_guardian = PIN,
 
-    hunter_beast_mastery_turret = NEXT,
+    hunter_beast_mastery_turret = PIN,
 
-    hunter_marksmanship_turret = NEXT,
+    hunter_marksmanship_turret = PIN,
 
-    hunter_survival = NEXT,
+    hunter_survival = PIN,
 
-    hunter_survival_melee = NEXT,
+    hunter_survival_melee = PIN,
 
-    hunter_survival_turret = NEXT,
+    hunter_survival_turret = PIN,
 
-    mage_arcane = NEXT,
+    mage_arcane = PIN,
 
-    mage_fire = NEXT,
+    mage_fire = PIN,
 
-    mage_frost = NEXT,
+    mage_frost = PIN,
 
-    mage_frostfire = NEXT,
+    mage_frostfire = PIN,
 
-    paladin_holy_shock = NEXT,
+    paladin_holy_shock = PIN,
 
-    paladin_protection = NEXT,
+    paladin_protection = PIN,
 
-    paladin_retribution = NEXT,
+    paladin_retribution = PIN,
 
-    paladin_retribution_sof = NEXT,
+    paladin_retribution_sof = PIN,
 
-    priest_shadow = NEXT,
+    priest_shadow = PIN,
 
-    rogue_assassination = NEXT,
+    rogue_assassination = PIN,
 
-    rogue_combat = NEXT,
+    rogue_combat = PIN,
 
-    rogue_subtlety = NEXT,
+    rogue_subtlety = PIN,
 
-    shaman_elemental = NEXT,
+    shaman_elemental = PIN,
 
-    shaman_enhancement = NEXT,
+    shaman_enhancement = PIN,
 
-    warlock_affliction = NEXT,
+    warlock_affliction = PIN,
 
-    warlock_demonology = NEXT,
+    warlock_demonology = PIN,
 
-    warlock_destruction = NEXT,
+    warlock_destruction = PIN,
 
-    warlock_shadow_brand = NEXT,
+    warlock_shadow_brand = PIN,
 
-    warlock_sm_ruin = NEXT,
+    warlock_sm_ruin = PIN,
 
-    warrior_arms = NEXT,
+    warrior_arms = PIN,
 
-    warrior_fury = NEXT,
+    warrior_fury = PIN,
 
-    warrior_fury_2h = NEXT,
+    warrior_fury_2h = PIN,
 
-    warrior_protection = NEXT,
+    warrior_protection = PIN,
 }
 
 --- The pin of spec `spec` (raises on a spec with no line in M.SPEC_PIN).

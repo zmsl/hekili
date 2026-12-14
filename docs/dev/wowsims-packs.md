@@ -7,8 +7,8 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 `docs/superpowers/plans/2026-10-19-wowsims-packs.md`). This page is what a pack author needs to know beside them.
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
-Every spec is pinned at one wowsims/forever commit, `M.PIN` (a4bb3482df, pin 5, upstream master on 2026-12-02, the
-1.0.0 cut-off), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+Every spec is pinned at one wowsims/forever commit, `M.PIN` (09ff1b358c, upstream master on 2026-12-12 15:53
++01:00, the 1.1.0 cut-off), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -32,28 +32,25 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 ### The pin
 
 The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
-`git clone ~/src/wowsims-forever ~/src/wowsims-pin-a4bb3482df`, `git -C ~/src/wowsims-pin-a4bb3482df fetch
-https://github.com/wowsims/forever.git a4bb3482dff9ebdab523139459092800934b7d00` (by SHA: the local clone may not have
-it yet), `git -C ~/src/wowsims-pin-a4bb3482df checkout --detach a4bb3482dff9ebdab523139459092800934b7d00`, then
-`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df` (Go, protoc and protoc-gen-go on PATH; about 2
+`git clone ~/src/wowsims-forever ~/src/wowsims-pin-09ff1b358c`, `git -C ~/src/wowsims-pin-09ff1b358c fetch
+https://github.com/wowsims/forever.git 09ff1b358ce507215275f1a429d74ef9694b6c68` (by SHA: the local clone may not have
+it yet), `git -C ~/src/wowsims-pin-09ff1b358c checkout --detach 09ff1b358ce507215275f1a429d74ef9694b6c68`, then
+`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-09ff1b358c` (Go, protoc and protoc-gen-go on PATH; about 2
 minutes; one build per checkout, never while a lane exports from it). Its `go.mod` names `toolchain go1.27.3`: the
 build needs network (no `GOPROXY=off`) unless that toolchain and the module deps are already local. Export and re-run
-against it: `WOWSIMS=$HOME/src/wowsims-pin-a4bb3482df .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
+against it: `WOWSIMS=$HOME/src/wowsims-pin-09ff1b358c .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
 `WOWSIMS`, ~/src/wowsims-forever, is not at the pin, so leaving it out is refused, not wrong). `drift.lua` reads a
 `.siml` recipe path at the pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev
 with `WOWSIMS_NEW_CLI`.
 
-`M.NEXT_PIN` is 09ff1b358c (upstream master on 2026-12-12 15:53 +01:00, frozen for all of 1.1.0, owner L2234):
-checkout `~/src/wowsims-pin-09ff1b358c` (cloned and checked out as above), oracle set `tools/wowsims/sim-pin/09ff1b358ce5/`.
-The four Mage specs and Priest Shadow moved to it at MP (1.1.0; the Mage packs' text unchanged but for the data line; Shadow's gains the two option lines). The Rogue specs moved to it at RP-0 (from 2ba0dc8425, their 1.0.1 pin: request and log body unchanged); every other
-spec stays at a4bb3482df until its 1.1.0 class lane flips it. Request settings at 09ff1b358c (owner L2234 Q2): every
-recipe keeps the reaction and channel clip values its a4bb request sends; the siml builds that now carry upstream's
+The pin's oracle set is `tools/wowsims/sim-pin/09ff1b358ce5/`. Request settings at 09ff1b358c (owner L2234 Q2): every
+recipe keeps the reaction and channel clip values its request sent at the 1.0.0 pin (a4bb3482df); the siml builds that now carry upstream's
 150-350 ms reaction and 100-250 ms clip ranges (Balance, Shadow, Elemental and the three Paladin builds) keep them with
 the recipe key `timing` (exactly those keys sent; one left out is not sent, i.e. flat). The five Hunter recipes send
 `zoneId` 16597 (Hyjal Summit) on their request's encounter: their Flask of Natural Aggression gives its bonus only in its
 zones at 09ff1b358c. Every recipe keeps its healing model and the 2601 target.
 
-A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` with its oracle patch
+A later re-pin moves specs one class lane at a time: a new commit beside `M.PIN` in `export.lua` (as `M.NEXT_PIN`) with its oracle patch
 set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, the flip and the new log in one commit
 (the pin spec checks each log against its line):
 1. Change the spec's own line in `M.SPEC_PIN` to the new commit (the one line of `export.lua` a class lane edits; the
@@ -85,8 +82,8 @@ replays).
 - At 09ff1b358c (`09ff1b358ce5/no-cast-end-pick.patch`): a copy of the 2ba0dc8425 set (the a4bb3482df code hunks,
   re-cut there for moved comments), which applies at 09ff1b358c (mana.go's hunk at offset +4). `pickAtCastEnd`,
   `hardcastHoldsRotation` and `manaAfterHardcast` keep their bodies and gain no caller (upstream 5938d024 "the rotation
-  looks at the GCD's end" did not touch them), so the patch still does its job; a caster flipping to this pin re-checks
-  its own logs.
+  looks at the GCD's end" did not touch them), so the patch still does its job. It is the only set: the a4bb3482df set
+  went with that pin once every spec was at 09ff1b358c (1.1.0).
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 

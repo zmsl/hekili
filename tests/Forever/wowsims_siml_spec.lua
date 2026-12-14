@@ -17,9 +17,7 @@ local function spit(path, s)
     f:close()
 end
 
--- the checkout at the pin and its oracle CLI (docs/dev/wowsims-packs.md "The pin"); absent off this machine
-local PIN_ROOT = (os.getenv("HOME") or "") .. "/src/wowsims-pin-a4bb3482df"
-local PIN_CLI = PIN_ROOT .. "/wowsimcli-sim-pin"
+-- a checkout at the pin and its oracle CLI (docs/dev/wowsims-packs.md "The pin") is absent off this machine
 local function present(path)
     local f = io.open(path, "rb")
     return f ~= nil and f:close()
@@ -131,7 +129,6 @@ describe("export.lua .siml recipe paths", function()
         assert.are.equal(3, p.raid.parties[1].players[1].equipment.items[1].id)
     end)
 
-    local real = present(PIN_CLI) and it or pending
     -- the checkout at that spec's own pin (PAL moved it to 09ff1b358c; its default.apl.siml is a4bb's byte for byte)
     local RET_ROOT = (os.getenv("HOME") or "") .. "/src/wowsims-pin-" .. ex.pin("paladin_retribution"):sub(1, 10)
     local RET_CLI = RET_ROOT .. "/wowsimcli-sim-pin"
