@@ -5599,6 +5599,21 @@ describe("resource bands (lane B4)", function()
             assert.is_true(R.est0[MANA] >= 460 and R.hi0[MANA] >= 465)
         end)
 
+        -- (L2269) a random-roll restore keeps its whole spread in lo until a fact narrows it; a band stamped after the
+        -- restore, past its hold, is that fact (the default arm has none: no band, and no plain restore amount reaches the
+        -- belief), so the roll's spread leaves lo at the first band that shows it
+        it("narrows a roll's spread to the band once the restore shows (L2269)", function()
+            at(10)
+            band(10, MANA, 400, 410)
+            I.Fold(10)
+            I.ResourceGainSpread(MANA, 300, 100, 10.05, Obs.CastSuccess) -- a roll of 200 to 400; the truth 723
+            I.Fold(10.05)
+            assert.is_true(R.lo0[MANA] < 620 and R.hi0[MANA] > 800, R.lo0[MANA] .. " " .. R.hi0[MANA])
+            band(10.3, MANA, 720, 730, 10.25)
+            I.Fold(10.3)
+            assert.is_true(R.lo0[MANA] >= 720 - 1e-9 and R.hi0[MANA] <= 730, R.lo0[MANA] .. " " .. R.hi0[MANA])
+        end)
+
         it("a rise smaller than the gain is another's: the gain still steps forward", function()
             at(10)
             band(10, NRG, 5, 6)
