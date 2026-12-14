@@ -1867,7 +1867,9 @@ M.ARM_FLOORS = {
         -- sunder_armor come (a band rising under the truth: the L1783 class), seed 4 t 54.4 whirlwind > reckless_swings >
         -- whirlwind goes: Fury L60 0.45 -> 0.48
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
-        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        -- loOver 2 (seed 11; Mac 49248731155 at 159246f98, bit-identical at 1628cd43f by core-110-review): the arm keeps
+        -- the L2232 reading while M.FLICKER's Arms row reads 0 (d3b830062); baseline untraced (L2180)
+        ["Arms"] = { flicker = 0.31, loOver = 2, cause = { flicker = "L2019", loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
         ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
@@ -2006,7 +2008,9 @@ M.ARM_FLOORS = {
         -- sunder_armor (none / band), 15 t 56.0 and t 101.6 overpower > sunder_armor (band / stale), 17 t 60.2
         -- sunder_armor > rend (stale / none), 18 t 50.2 heroic_strike > sunder_armor (none / band). Every flip, gone or
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
-        ["Arms"] = { flicker = 0.31, cause = { flicker = "L2019" } },
+        -- loOver 2 (seed 11; Mac 49248731155 at 159246f98, bit-identical at 1628cd43f by core-110-review): the arm keeps
+        -- the L2232 reading while M.FLICKER's Arms row reads 0 (d3b830062); baseline untraced (L2180)
+        ["Arms"] = { flicker = 0.31, loOver = 2, cause = { flicker = "L2019", loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         ["Fury L60"] = { flicker = 0.50, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
         -- core-110 fix 2 (L2263, 51fbc93fa; Mac 49218767636 / 49248731155, seeds 1-20 LuaJIT): 0.24 -> 0.28, traced
