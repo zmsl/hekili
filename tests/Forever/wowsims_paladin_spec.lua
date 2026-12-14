@@ -66,9 +66,11 @@ end
 -- replay's EPS line places), just over Core.lua's EARLY_EXIT (0.2 + 1e-6), so the walk lets Consecration displace it; the
 -- next tick Judgement is ready and retakes slot 1 with no fact between. A scratch pad of 1e-5 (loop.SAME_FRAME) gives 0.00
 -- and the same decisions: the cause is the core's pad against the replay's microsecond places, shared, not this pack's
--- (named for the controller, not fixed here). Restore 0 once that row is fixed. Live, the same shape needs Judgement 0.2-0.4 s
--- from ready as the potion lands (the engine's walk); the oracle queues Judgement (400 ms) and casts both at 123.90
-local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0.34, { [10] = 8.4, [40] = 6, [60] = 6 }
+-- (named for the controller, not fixed here). Live, the same shape needs Judgement 0.2-0.4 s from ready as the potion lands
+-- (the engine's walk); the oracle queues Judgement (400 ms) and casts both at 123.90
+-- HS_FLICKER 0.34 -> 0 (controller ruling, PAL-C, L2234): the cause is core (Core.lua EARLY_EXIT's 1e-6 pad against the
+-- replay's microsecond line places, L2268); the row stays red for the CORE lane until L2268 lands
+local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0, { [10] = 8.4, [40] = 6, [60] = 6 }
 
 -- wowsims's Paladin knows the 879 ranks of Exorcism only (Undead or Demon targets; its target has no creature type).
 local EXORCISM_ANY = { 415068, 415069, 415070, 415071, 415072, 415073 }
@@ -217,7 +219,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- 901). The lo carries the oracle's random-roll refills: Demonic Rune 30.50 +1327.7 (900-1500: lo 427.7 under), Major
     -- Mana Potion 123.50 +1952.3 (1350-2250: 602.3 under), Demonic Rune 151.1 +1153 (Consumables.lua books mid +- spread);
     -- the range holds the truth (belief-range-is-a-range), as Retribution's timing floor records (helpers/wowsims.lua,
-    -- RP-PAL part 2). A scratch pack with `mana.pct>=10` drops exactly these three (0.909 -> 0.955). (162.3 is not the
+    -- RP-PAL part 2): the roll spread in mana lo, an accepted shared-belief cause (L2269). A scratch pack with `mana.pct>=10` drops exactly these three (0.909 -> 0.955). (162.3 is not the
     -- running GCD: the GCD is free there, and the slot-1 walk takes no early exit.)
     -- 105.9: Holy Strike 0.110 s from ready ends the walk (Core.lua EARLY_EXIT 0.2 s, printed at that poll); the oracle
     -- casts Consecration.
