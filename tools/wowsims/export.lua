@@ -60,13 +60,13 @@ M.SPEC_PIN = {
 
     mage_frostfire = NEXT,
 
-    paladin_holy_shock = PIN,
+    paladin_holy_shock = NEXT,
 
-    paladin_protection = PIN,
+    paladin_protection = NEXT,
 
-    paladin_retribution = PIN,
+    paladin_retribution = NEXT,
 
-    paladin_retribution_sof = PIN,
+    paladin_retribution_sof = NEXT,
 
     priest_shadow = NEXT,
 

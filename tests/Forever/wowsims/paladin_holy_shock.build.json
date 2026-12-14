@@ -125,7 +125,8 @@
     "talentsString": "05025210221001--0523330110130035",
     "profession1": "Engineering",
     "profession2": "Blacksmithing",
-    "reactionTimeMs": 100,
+    "reactionTimeMs": 150,
+    "reactionTimeMaxMs": 350,
     "distanceFromTarget": 25
   }
 }

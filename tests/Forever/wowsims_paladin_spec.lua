@@ -60,6 +60,16 @@ end
 -- 0.97 -> 0.98 re-pin a4bb3482df (RP-PAL): the Seal of Command build (builds/holy_shock.siml) and its new log, 0.985
 -- (65) top [seal_of_command -> consecration 1] (log 22.0: the 10 s seal refresh one poll late); 0.954 before the engine's
 -- caller-recheck fix 67e7a80c9 (L2094: the hoisted seal variable's times never reached its call line)
+-- HS_FLICKER 0 -> 0.34 re-pin 09ff1b358c (PAL-B, L2234): 0.33/min measured, one flip (decisions 0.984 (64) unchanged): log
+-- 123.50 judgement -> consecration -> judgement. The oracle's Major Mana Potion (+2031.7) makes Consecration (305) affordable
+-- while Judgement is 0.200003 s from ready (the belief's cooldown read ends 1179.400003, 3 us past the world's 1179.4: the
+-- replay's EPS line places), just over Core.lua's EARLY_EXIT (0.2 + 1e-6), so the walk lets Consecration displace it; the
+-- next tick Judgement is ready and retakes slot 1 with no fact between. A scratch pad of 1e-5 (loop.SAME_FRAME) gives 0.00
+-- and the same decisions: the cause is the core's pad against the replay's microsecond places, shared, not this pack's
+-- (named for the controller, not fixed here). Live, the same shape needs Judgement 0.2-0.4 s from ready as the potion lands
+-- (the engine's walk); the oracle queues Judgement (400 ms) and casts both at 123.90
+-- HS_FLICKER 0.34 -> 0 (controller ruling, PAL-C, L2234): the cause is core (Core.lua EARLY_EXIT's 1e-6 pad against the
+-- replay's microsecond line places, L2268); the row stays red for the CORE lane until L2268 lands
 local HS_FLOOR, HS_FLICKER, HS_LIVE_LIMIT = 0.98, 0, { [10] = 8.4, [40] = 6, [60] = 6 }
 
 -- wowsims's Paladin knows the 879 ranks of Exorcism only (Undead or Demon targets; its target has no creature type).
@@ -201,7 +211,29 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- (54.43 dodge, 57.58 and 61.14 miss: the harness's own avoid rates) stretched the wait. L40 and L60 6.4 (t 26.6-32.8): Retribution's shape (the swap waits for
     -- the next Judgement, in phase with Consecration). wowsims's seed 101 log idles 5.5 s at most (from 78.52); the same
     -- request at seeds 1-20 idles 6.5-6.6 s at its longest in all 20
-    local SOF_FLOOR, SOF_LIVE = 0.95, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
+    -- 0.95 -> 0.90 re-pin 09ff1b358c (PAL, L2234; traced PAL-B): 0.909 (66) top [consecration -> holy_strike 4, ->
+    -- hammer_of_wrath 1, -> seal_of_fury 1], no pack change (the APL, recipe and request are the a4bb ones; the Data header
+    -- line is the only text moved). Six misses, each with its cause (log times; decision t = log t + 20.5):
+    -- 113.9, 146.3 (holy_strike) and 162.3 (hammer_of_wrath, Hammer 1.0 s from ready leads): Consecration's
+    -- `mana.pct_lo>=10` (423.2 of 4232) fails on the belief's lo while the truth passes (lo 357 / 379 / 368, truth 655 / 984 /
+    -- 901). The lo carries the oracle's random-roll refills: Demonic Rune 30.50 +1327.7 (900-1500: lo 427.7 under), Major
+    -- Mana Potion 123.50 +1952.3 (1350-2250: 602.3 under), Demonic Rune 151.1 +1153 (Consumables.lua books mid +- spread);
+    -- the range holds the truth (belief-range-is-a-range), as Retribution's timing floor records (helpers/wowsims.lua,
+    -- RP-PAL part 2): the roll spread in mana lo, an accepted shared-belief cause (L2269). A scratch pack with `mana.pct>=10` drops exactly these three (0.909 -> 0.955). (162.3 is not the
+    -- running GCD: the GCD is free there, and the slot-1 walk takes no early exit.)
+    -- 105.9: Holy Strike 0.110 s from ready ends the walk (Core.lua EARLY_EXIT 0.2 s, printed at that poll); the oracle
+    -- casts Consecration.
+    -- 137.9: Judgement and Consecration at one stamp: the list's Judge realism protection (`time_to_ready <= full_cooldown
+    -- - input_delay`, 0.1 s) bars Holy Strike for the delay; our input_delay is 0 by design (tools/wowsims/apl.lua M.VALUES
+    -- inputDelay, docs/wiki/Pack-Translator-Rules.md); a scratch export with 0.1 drops this row only.
+    -- 154.3 (seal_of_fury): Echo of Righteousness's third stack refreshed 0.07 s before (154.23); the oracle reads it with
+    -- includeReactionTime (ledger L88, the translator ignores it: docs/dev/wowsims-packs.md rule 5). Decisive rerun: the
+    -- request with all four includeReactionTime false (the oracle CLI at the pin; the unchanged request reproduces the log
+    -- byte for byte) replays 0.923 (65) without this row, the other five unchanged in kind.
+    -- Tick agreement 0.888 -> 0.773 is the same rows' ticks, not scored. The Sanctified Judgement fix (the refund at the
+    -- seal's current cost, 108 = 180 x 0.6 as the log) took 0.939 -> 0.909: the old 24-mana over-credit per Judgement had
+    -- lifted the lo over 423 at 113.9 and 146.3, luck, not a pass
+    local SOF_FLOOR, SOF_LIVE = 0.90, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60)
         local r, line =

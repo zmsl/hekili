@@ -20,6 +20,7 @@
 - Balance (wowsims.com) follows wowsims.com's new priority: Dark Rune or Demonic Rune under 70% mana, Innervate under 40% mana, Hurricane only on five or more enemies (four once both damage over time effects are up), Moonfire and Insect Swarm kept up, Starfire while Eclipse is up, otherwise Wrath. Starfire is shown the moment Eclipse starts, where wowsims waits a moment for your reaction.
 - Guardian (wowsims.com), and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
 - Guardian (wowsims.com): before the pull, Maul (once you have the rage, in melee range) now comes right after Enrage and ahead of Faerie Fire, as wowsims queues it.
+- Paladin: Sanctified Judgement now returns its mana from the seal's current cost, after Benediction's cut, as the game does (it was counted from the base cost with the cut added back). The four Paladin wowsims.com priorities follow the latest wowsims data; the priorities themselves are unchanged.
 
 ### Fixed
 - Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.

@@ -1339,12 +1339,17 @@ M.FLICKER = {
     -- WORLD-2 (L2173; seeds 1-20 local LuaJIT): the world pays its log's 32.52 outside the rule (12.68 + 19.84 casting,
     -- was 32.52 + 19.84 = 52.36) and the seed the same: heldReady 47 (floor 88) -> 74, loOver 4 -> 0 (agreement .976 ->
     -- .994, the oracle's flicker 4.17 -> 0.03, hi under 22.3% -> 22.2%); shipped / bands heldReady 51 -> 68, loOver 5 -> 0
+    -- heldReady 74 -> 80 re-pin 09ff1b358c (PAL-B, L2234; seeds 1-20 local LuaJIT default, agreement .994 -> .990): Sanctified
+    -- Judgement now refunds 60% of the seal's current cost in the class file (f835644ff) and the world (paladin_world.lua),
+    -- the game's and 09ff's count, less than a4bb's base x (2 - multiplier): the tighter mana puts more polls at a cost.
+    -- Single variable: both back on the old count read .994 / 74 again (scratch). With the class file alone moved the world
+    -- still paid the old count and the belief's floor rose over the truth (loOver 28): hence the world's change
     ["Holy Shock"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 74,
-        cause = { heldReady = "world-2@ef5d0e713" },
+        heldReady = 80,
+        cause = { heldReady = "world-2@ef5d0e713 + pal-110@f835644ff" },
     },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the

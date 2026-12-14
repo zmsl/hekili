@@ -467,7 +467,7 @@ describe("Forever Paladin", function()
     end)
 
     it(
-        "refunds 60% of the seal's base cost x (2 - its cost multiplier) at Judgement with Sanctified Judgement 3/3",
+        "refunds 60% of the seal's current cost (after Benediction) at Judgement with Sanctified Judgement 3/3",
         function()
             w.game.known[20920] = true
             for _, field in ipairs({ "now", "handler" }) do
@@ -475,9 +475,10 @@ describe("Forever Paladin", function()
                 e.talent = talents({ benediction = 5, twist_of_light = 1, sanctified_judgement = 3 })
                 e.buff = buffs({ seal_of_command = true })
                 ld.run(w.abilities.judgement[field], e)
-                -- wowsims (talents_retribution.go): 210 x (2 - 0.9) x 0.6, the seal's multiplier Benediction's alone
+                -- wowsims 09ff1b358c (talents_retribution.go: seal.spell.Cost.GetCurrentCost() x refund, in-game counts of
+                -- 702 reports): 210 x 0.9 x 0.6, the seal's cost after Benediction's alone
                 assert.are.equal(1, #e.gained, field)
-                assert.is_true(math.abs(e.gained[1][1] - 138.6) < 1e-9, field)
+                assert.is_true(math.abs(e.gained[1][1] - 113.4) < 1e-9, field)
                 assert.are.equal("mana", e.gained[1][2], field)
                 e = ld.env(w)
                 e.talent = talents({ sanctified_judgement = 0 })
@@ -1068,7 +1069,7 @@ describe("Forever Paladin through the engine", function()
             assert.is_true(S.buff.seal_of_command.up, "rank " .. r)
             local m0 = S.mana.current
             E.Hekili.Class.abilities.judgement.handler()
-            local want = r == 3 and 210 * (2 - (1 - 0.02 * S.talent.benediction.rank)) * 0.6 or 0
+            local want = r == 3 and 210 * (1 - 0.02 * S.talent.benediction.rank) * 0.6 or 0
             want = math.min(want, S.mana.max - m0) -- the seal's spend left this much room
             assert.is_true(r < 3 or want > 0, "no room for the 3/3 refund")
             assert.is_true(math.abs(S.mana.current - m0 - want) < 1, "rank " .. r .. " " .. (S.mana.current - m0))
