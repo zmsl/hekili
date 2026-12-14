@@ -1077,17 +1077,19 @@ M.FLICKER = {
     -- core-110 (L2258): fix A as ledgered (the estimate takes a straddled strike as paid) measured a no-op on this flip
     -- (both waits read the floor's reach, State.lua TimeToReady; 28 straddles, the row identical): not landed, the row
     -- stays red at 0 for a reader-side design (controller)
+    -- flicker 0 -> 0.02: owner-accepted for 1.1.0 (L2258); the one flip at seed 17 t151.8; fix in 1.1.1 after the in-game
+    -- Raptor Strike probe (L2254)
 
     ["Survival"] = {
         -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 5711 -> 4490, the reading; by stage (not A/B'd on the count): seeds 1-5
         -- the same, seed 6 now 635, seeds 7-8 now 0, the one streak (lo over a never-read mana point) ending in fight 6, not 8;
         -- the row changed at stage 24 only: RP-SMALL's world (pool 3975 -> 3465). Cause stays untraced (the Hunter loOver class, L2124)
         loOver = 4490,
-        flicker = 0,
+        flicker = 0.02,
         retracted = 0,
         readyShort = 0,
         heldReady = 107,
-        cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
+        cause = { loOver = "untraced", flicker = "L2258", heldReady = "rp-small@d69c3586d" },
     }, -- heldReady 92 -> 107 (re-pin a4bb3482df, lane rp-small, seeds 1-20, LuaJIT): the world's pool 3975 -> 3465 and regen
     -- 17.5 -> 16.75 spirit part from the new log (A/B: the old world on the new log reads exactly 92). 1.51 / 1.10 / 0.93, 0 (oracle 0.07 / 0.02 / 0.02), 400 / 348 / 347
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661), first measured (R6; seeds 1-20 / 21-40 / 41-60, steady
