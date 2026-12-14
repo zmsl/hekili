@@ -3,39 +3,91 @@
 ## Unreleased
 
 ### New
-- Elemental Shaman: a new Shield setting (Water Shield by default, Lightning Shield, or None) chooses the shield Hekili has you cast before the pull and keep up in combat. Water Shield is a Restoration talent on Forever, so until you know it the default suggests Lightning Shield instead.
-- Shadow has a new Use Vampiric Embrace option, off by default. When on, the Shadow (wowsims.com) priority recommends Vampiric Embrace after Shadow Word: Death while it is not on the target.
-- Shadow has a new Inner Focus on Starshards option, off by default and only useful if you know Starshards. When on, the Shadow (wowsims.com) priority recommends Inner Focus when Starshards is ready and your damage over time effects are up, and then Starshards, instead of pairing Inner Focus with Mind Flay.
-- Dark Rune is now a known consumable: it restores mana like a Demonic Rune and shares its cooldown.
-- Hunter: when Hekili recommends a lower rank of a spell (Aimed Shot rank 1, Serpent Sting rank 4), its icon shows "R1" or "R4", and the keybind of the bar slot holding that rank when the game reports it (show all spell ranks in your spellbook to place it there). The options list each such rank on its own.
 
 ### Changed
-- Hunter: the Survival and Survival Melee priorities follow wowsims's latest rotations. Survival now uses Aimed Shot by default; both use Explosive Trap when two or more enemies are close and Volley against five or more. Hekili knows Volley's 30-second cooldown and that Auto Shot waits while you channel it.
-- Hunter: the Beast Mastery Turret, Marksmanship Turret and Survival Turret priorities follow wowsims's latest turret rotation. When the target has no Serpent Sting and the top rank is out of reach, it suggests Serpent Sting rank 4; when your mana is falling behind the fight's remaining length, it suggests Aimed Shot rank 1 instead of the top rank. It also uses Multi-Shot against two or more enemies and Volley against four or more.
-- Hunter: Hekili no longer halves your mana costs during Bestial Wrath (The Beast Within). wowsims charges full price there, so Hekili now does too, which keeps its choice between Aimed Shot ranks in step with wowsims.
-- Elemental Shaman: Lightning Mastery now has a 2 minute cooldown (was 3), and with Call of Thunder Lightning Bolt and Chain Lightning cost half the mana, as the newest game data says. The Elemental (wowsims.com) priority follows the newest wowsims rotation: Chain Lightning whenever Lightning Mastery is not up, and no Earth Shock on Revelation.
-- The Enhancement Shaman (wowsims.com) priority follows the newest wowsims rotation: the mana potion at 75% mana, a Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock, and the Manual Crowd Pummeler as its own line.
-- Warlock: the wowsims.com priorities follow the latest wowsims. Affliction has a new cooldown group (Amplify Curse, Blood Fury, trinket) and keeps Bane of Agony up from 6 seconds, Life Tap only below 6% mana. Shadow Brand no longer casts Immolate on one target, and its trinket is used with the other cooldowns.
-- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when your energy runs low and a Dark Rune or Demonic Rune when you are short on mana, as wowsims does.
-- Balance (wowsims.com) follows wowsims.com's new priority: Dark Rune or Demonic Rune under 70% mana, Innervate under 40% mana, Hurricane only on five or more enemies (four once both damage over time effects are up), Moonfire and Insect Swarm kept up, Starfire while Eclipse is up, otherwise Wrath. Starfire is shown the moment Eclipse starts, where wowsims waits a moment for your reaction.
-- Guardian (wowsims.com), and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration, in wowsims's order.
-- Guardian (wowsims.com): before the pull, Maul (once you have the rage, in melee range) now comes right after Enrage and ahead of Faerie Fire, as wowsims queues it.
-- Paladin: Sanctified Judgement now returns its mana from the seal's current cost, after Benediction's cut, as the game does (it was counted from the base cost with the cut added back). The four Paladin wowsims.com priorities follow the latest wowsims data; the priorities themselves are unchanged.
-- Warrior: the wowsims.com priorities (Arms, Fury, Fury 2H, Protection) follow the latest wowsims. Sunder Armor is no longer suggested while Hekili can see a rogue's Expose Armor on your target, since a Sunder Armor stack does not land under it. At the start of a fight, before your first swing lands, the swing timer that Slam and Bloodrage wait on is read from the fight's start instead of an arbitrary clock.
 
 ### Fixed
-- Rage: when a refund or other gain of yours seems to explain an ability becoming usable while one of your swings is still landing, Hekili no longer counts that swing's rage twice and so no longer suggests an ability you can't afford yet.
-- Guardian, and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets are now suggested at low health even when you are out of melee range; they no longer wait for you to reach your target.
-- Hunter (Rapid Recuperation): when your Serpent Sting misses, Hekili no longer counts the faster mana regeneration that only a landed sting gives, so it no longer suggests a shot a moment before you have the mana.
-- Hunter: when you cast a lower rank of a spell on purpose (Aimed Shot rank 1, a lower Serpent Sting, Mend Pet), Hekili's mana estimate now takes that rank's mana, not the highest rank's.
-- Hunter (Survival): Hekili now plans Raptor Strike's mana and its cooldown from the swing that takes it, and Hekili treats a Raptor Strike that falls off for lack of mana as costing nothing and starting no cooldown. It no longer shows Raptor Strike again just before a queued one goes off.
-- When a free-cast effect such as Clearcasting is used up by one ability and another ability (such as a queued Maul landing on your next swing) goes off a moment later, Hekili no longer counts both as free; it now charges the second one, so it no longer thinks you have more rage, energy or mana than you do. If the effect comes back between the two, the second one is still counted as free.
-- Mana and energy users: when spells kept becoming usable just as you regenerated past their cost, Hekili could learn a regeneration rate slightly faster than your real one and, a few minutes later, count mana or energy you didn't have yet. It now no longer counts that mana or energy twice, so its estimate reads lower in that case.
-- Hunter: Hekili no longer treats each Auto Shot as an ability you pressed, which could make a suggestion flicker away and back right after an Auto Shot.
 
 ### Known issues
 
 ### Upgrade notes
+
+## v1.1.0
+
+_Released 2026-12-14_
+
+Hekili Forever 1.1.0 updates most class priorities to the latest wowsims rotations, lets Hunters get lower spell ranks recommended, adds new Shaman and Shadow Priest options, and makes resource estimates more accurate.
+
+### Druid
+- Balance (wowsims.com) uses the new wowsims priority:
+  - Dark Rune or Demonic Rune under 70% mana, Innervate under 40% mana.
+  - Hurricane only on five or more enemies, or four once both damage over time effects are up.
+  - Moonfire and Insect Swarm are kept up.
+  - Starfire while Eclipse is up, otherwise Wrath.
+- Balance: Starfire now appears the moment Eclipse starts. wowsims waits a moment for your reaction.
+- Feral (wowsims.com): with the Potions toggle on, Hekili suggests Thistle Tea when energy runs low and a Dark Rune or Demonic Rune when you are short on mana.
+- Guardian (wowsims.com) and Feral in Bear Form: at low health, Healthstone now comes before Frenzied Regeneration.
+- Guardian (wowsims.com): before the pull, Maul (once you have the rage and are in melee range) now comes right after Enrage and ahead of Faerie Fire.
+- Guardian and Feral in Bear Form: with the Movement toggle off, Barkskin, Frenzied Regeneration, Healthstone and defensive trinkets now show at low health even when you are out of melee range.
+
+### Hunter
+- Lower-rank recommendations (Aimed Shot rank 1, Serpent Sting rank 4):
+  - The icon shows "R1" or "R4".
+  - The keybind shown is the one for the bar slot holding that rank. To place it on your bars, show all spell ranks in your spellbook.
+  - The options now list each such rank separately.
+- Survival and Survival Melee follow the latest wowsims rotations:
+  - Survival now uses Aimed Shot by default.
+  - Both use Explosive Trap when two or more enemies are close and Volley against five or more.
+- Volley now has its 30-second cooldown, and Auto Shot waits while you channel Volley.
+- Beast Mastery Turret, Marksmanship Turret and Survival Turret follow the latest wowsims turret rotation:
+  - Serpent Sting rank 4 when the target has no sting and the top rank is out of reach.
+  - Aimed Shot rank 1 when your mana is falling behind the fight's remaining length.
+  - Multi-Shot against two or more enemies, Volley against four or more.
+- Mana costs are no longer halved during Bestial Wrath (The Beast Within). This matches wowsims, so Hekili picks between Aimed Shot ranks the same way wowsims does.
+- When you cast a lower rank on purpose (Aimed Shot, Serpent Sting, Mend Pet), Hekili now counts that rank's mana cost, not the top rank's.
+- Rapid Recuperation: a Serpent Sting that misses no longer counts toward faster mana regeneration. Shots are no longer suggested a moment before you have the mana.
+- Survival: Raptor Strike is no longer shown again just before a queued one goes off.
+- Survival: a Raptor Strike that falls off for lack of mana no longer counts as spent mana or a started cooldown.
+- A suggestion no longer flickers away and back right after an Auto Shot.
+
+### Paladin
+- Sanctified Judgement now returns mana based on the seal's current cost after Benediction's reduction, as the game does.
+
+### Priest
+- Shadow: new Use Vampiric Embrace option, off by default. When on, Vampiric Embrace is recommended after Shadow Word: Death while it is not on the target.
+- Shadow: new Inner Focus on Starshards option, off by default and only useful if you know Starshards.
+  - When on, Inner Focus is recommended when Starshards is ready and your damage over time effects are up, followed by Starshards.
+  - This replaces pairing Inner Focus with Mind Flay.
+
+### Shaman
+- Elemental: new Shield setting (Water Shield, Lightning Shield or None) chooses the shield to cast before the pull and keep up in combat.
+  - Water Shield is the default but is a Restoration talent on Forever. Until you know it, Lightning Shield is suggested instead.
+- Elemental: Lightning Mastery now has a 2-minute cooldown (was 3).
+- Elemental: with Call of Thunder, Lightning Bolt and Chain Lightning now cost half the mana.
+- Elemental (wowsims.com) now uses Chain Lightning whenever Lightning Mastery is not up and no longer uses Earth Shock on Revelation.
+- Enhancement (wowsims.com):
+  - Mana potion at 75% mana.
+  - Lightning Bolt at five Maelstrom Weapon stacks before Earth Shock.
+  - The Manual Crowd Pummeler has its own line.
+
+### Warlock
+- Affliction (wowsims.com):
+  - New cooldown group with Amplify Curse, Blood Fury and your trinket.
+  - Keeps Bane of Agony up.
+  - Life Tap only below 6% mana.
+- Shadow Brand (wowsims.com) no longer casts Immolate on a single target, and its trinket is used with the other cooldowns.
+
+### Warrior
+- Arms, Fury, Fury 2H and Protection (wowsims.com) no longer suggest Sunder Armor while a rogue's Expose Armor is on your target. A Sunder Armor stack does not land under it.
+- At the start of a fight, before your first swing lands, Slam and Bloodrage timing now follows your actual swing timer.
+
+### Core and display
+- Dark Rune is now recognized as a consumable. It restores mana like a Demonic Rune and shares its cooldown.
+- Rage: an ability you can't afford yet is no longer suggested because a landing swing's rage was counted twice.
+- When a free-cast effect such as Clearcasting is used by one ability and another (such as a queued Maul) goes off a moment later, only the first counts as free.
+  - Hekili no longer thinks you have more rage, energy or mana than you do.
+  - If the effect comes back between the two, the second one still counts as free.
+- Mana and energy: Hekili could slowly overestimate your regeneration and, after a few minutes, count mana or energy you didn't have yet. Its estimate is now accurate in that case.
 
 ## v1.0.4
 
