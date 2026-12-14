@@ -5601,10 +5601,11 @@ describe("resource bands (lane B4)", function()
             assert.is_true(R.est0[MANA] >= 460 and R.hi0[MANA] >= 465)
         end)
 
-        -- (L2269) a random-roll restore keeps its whole spread in lo until a fact narrows it; a band stamped after the
-        -- restore, past its hold, is that fact (the default arm has none: no band, and no plain restore amount reaches the
-        -- belief), so the roll's spread leaves lo at the first band that shows it
-        it("narrows a roll's spread to the band once the restore shows (L2269)", function()
+        -- (L2269) characterization, green on the base before this lane: a random-roll restore keeps its whole spread in
+        -- lo until a fact narrows it; a band stamped after the restore, past its hold, is that fact (the default arm has
+        -- none: no band, and no plain restore amount reaches the belief), so the roll's spread leaves lo at the first band
+        -- that shows it; a band stamped before the restore shows the value before it and narrows nothing
+        it("characterization (L2269): a band narrows a roll's spread once the restore shows", function()
             at(10)
             band(10, MANA, 400, 410)
             I.Fold(10)
@@ -5614,6 +5615,20 @@ describe("resource bands (lane B4)", function()
             band(10.3, MANA, 720, 730, 10.25)
             I.Fold(10.3)
             assert.is_true(R.lo0[MANA] >= 720 - 1e-9 and R.hi0[MANA] <= 730, R.lo0[MANA] .. " " .. R.hi0[MANA])
+        end)
+
+        it("characterization (L2269): a band stamped before the restore keeps the roll's spread", function()
+            at(10)
+            band(10, MANA, 400, 410)
+            I.Fold(10)
+            I.ResourceGainSpread(MANA, 300, 100, 10.05, Obs.CastSuccess) -- a roll of 200 to 400; the truth 723
+            I.Fold(10.05)
+            -- a regen crossing before the restore, re-asserted inside the band's delay behind it (SHOWS: past it, a band
+            -- that still shows no restore says none came)
+            band(10.15, MANA, 410, 420, 10.02)
+            I.Fold(10.15)
+            local lo, hi = R.lo0[MANA], R.hi0[MANA]
+            assert.is_true(lo <= 723 and hi >= 723 and hi - lo >= 200, lo .. " " .. hi)
         end)
 
         it("a rise smaller than the gain is another's: the gain still steps forward", function()
