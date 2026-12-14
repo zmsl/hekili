@@ -148,13 +148,15 @@ M.FLICKER = {
     -- L2232 (WAR-C re-measure on war-110 60dcaca19, seeds 1-20, LuaJIT; the loop world pays Anger Management, 1.5 / 5 s
     -- in combat, as wowsims and the game): loOver 2403 -> 6, heldReady 331 -> 262 (tightenings; loOver's baseline stays
     -- untraced, L1504); shipped / bands read loOver 2 / 2, heldReady 259 / 259
+    -- core-110 (c9e43d480, L2263; core-110-review re-review 1, Minor 2): loOver 6 -> 0, a tightening: the Mac reads 0 at
+    -- 1628cd43f on default and all four viewer arms (seed 7: 6 -> 0); by A/B to c9e43d480 alone, mechanism untraced
     ["Arms"] = {
-        loOver = 6,
+        loOver = 0,
         flicker = 0.05,
         retracted = 0,
         readyShort = 0,
         heldReady = 262,
-        cause = { loOver = "untraced", flicker = "L2019", heldReady = "L2019 + L2075 + L2125 + L2232" },
+        cause = { flicker = "L2019", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
