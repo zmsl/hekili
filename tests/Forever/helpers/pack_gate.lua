@@ -1044,6 +1044,9 @@ M.FLICKER = {
     -- hun-110 (L2234): flicker reads 0.02 (seed 17 t 151.8 raptor_strike > wing_clip > raptor_strike), left red for
     -- the CORE lane (L2258, fix A): the core's straddle floor (Engine/Sim/State.lua ~1580) moves Raptor Strike's wait
     -- past Wing Clip's for one tick; the floor stays 0 (owner rule)
+    -- core-110 (L2258): fix A as ledgered (the estimate takes a straddled strike as paid) measured a no-op on this flip
+    -- (both waits read the floor's reach, State.lua TimeToReady; 28 straddles, the row identical): not landed, the row
+    -- stays red at 0 for a reader-side design (controller)
 
     ["Survival"] = {
         -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 5711 -> 4490, the reading; by stage (not A/B'd on the count): seeds 1-5
@@ -1128,6 +1131,10 @@ M.FLICKER = {
     -- aimed_shot_rank1 at that stop poll, left red with the flicker for the CORE lane. Held per key against 8d9ba58ef,
     -- every tick the edge class: serpent_sting_rank4 92 -> 99, aimed_shot_rank1 98 (99 with the stop poll), summon_hawk
     -- 69 -> 68, arcane_shot 31, hunters_mark 8 -> 5, rapid_fire 3 -> 4
+    -- core-110 fix 1 (L2264, 6123668a5: the poll at the world's stop is out of combat): flicker 0.03 -> 0.00 and held
+    -- 306 -> 305 (seeds 1-20 default LuaJIT at the core-110 fix-3 head), so both floors hold as set (flicker 0, held 305).
+    -- Flicker floor history: 0.02 (batch 5 one rule) -> 0 (batch 5 reading) -> 0.04 (HUN-H 7a0a66313, a stop-poll
+    -- count, reversed by ruling) -> 0 (HUN-I) -> green at 0 with the stop-poll fix
     ["Beast Mastery Turret"] = {
         loOver = 262,
         flicker = 0,
@@ -1914,6 +1921,8 @@ M.ARM_FLOORS = {
         -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
         -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
         -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
+        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): shipped flicker 0.00 (seeds
+        -- 1-20 LuaJIT at the core-110 fix-3 head; held 177, loOver 8 unchanged): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,
@@ -2122,6 +2131,8 @@ M.ARM_FLOORS = {
         -- arcane_shot) not floored, left red for the CORE lane: traced (HUN-G) to the core counting our Auto Shot's
         -- cast success as our own action (Events.lua UNIT_SPELLCAST_SUCCEEDED -> Output.Acted), which disarms the steady
         -- icons' return hold; a scratch A/B skipping Acted for a `rangedSwing` ability reads 0.00
+        -- core-110 fix 3 (L2261, 7b19cfb88: a `rangedSwing` ability's success is no Acted): shipped flicker 0.00 (seeds
+        -- 1-20 LuaJIT at the core-110 fix-3 head; held 177, loOver 8 unchanged): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
         ["Survival"] = {
             flicker = 0.03,

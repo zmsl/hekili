@@ -35,6 +35,7 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- swing by the tie rule, is never given back to the Sunder, so no avoid is raised. The fix
         -- (warc-110-oh-lag-clamp.patch: the harness clamps a late off-hand lag; scratch 0.904) also moves Hunter Survival
         -- melee rows, so it goes with the CORE lane's (L2258, L2261, L2264)
+        -- core-110 fix 2 (L2263, 51fbc93fa: the clamp landed): 0.904 (6576 ticks), rc 0 (seeds 1-20 LuaJIT): 0.90 holds
         gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)
