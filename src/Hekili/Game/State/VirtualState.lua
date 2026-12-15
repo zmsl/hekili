@@ -240,6 +240,7 @@ I.UNKNOWN = {
     est = 0,
     lo = 0,
     hi = 0,
+    top = 0, -- a power record's (Families/Resources.lua VS.Power)
     conf = 0,
     basis = "unknown",
     last = { observed = sample(), pinned = sample(), modelled = sample(), default = sample() },

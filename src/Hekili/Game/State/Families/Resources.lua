@@ -138,6 +138,10 @@ local R = {
     pinValid = {},
     pinOwn = {},
     pinOver = {}, -- how far the truth may sit over the last pin's value (an exact flip's late yes; else 0)
+    -- (L2243) how far the truth may sit over the top a short answer (or an exact flip after one) set: the regen that answer
+    -- may lag (usable.shows + band.stamp); only VS.Power's published top (`hi`) adds it (the records' readers and its `top`,
+    -- the facade's slot 3, keep the answer's top); a later read, band or set of the top ends it
+    topLag = {},
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
@@ -470,8 +474,14 @@ local ORDER = {
     unrefund = "down",
 }
 
+-- (L2243) the kinds that set the top from a fact: the short answer's lag (R.topLag) ends there
+local TOP_FACT = { pin = true, band = true, set = true, build = true }
+
 local function apply(r, kind, e, l, h)
     local op, max = OP[kind], R.max[r]
+    if TOP_FACT[kind] then
+        R.topLag[r] = 0
+    end
     if op == "add" then
         if e then
             R.est0[r] = clamp(R.est0[r] + e, max)
@@ -778,6 +788,7 @@ for _, f in ipairs({
     { "spends", 0 },
     { "pinOwn", false },
     { "pinOver", 0 },
+    { "topLag", 0 },
     { "pinSkip", false },
     { "swFrom", 0 },
     { "skipFrom", 0 },
@@ -919,6 +930,7 @@ I.OnBuild(function(def, now)
             R.takenBin[r][i], R.takenSec[r][i] = 0, -1
         end
         R.power[r] = I.NewBelief("power " .. tostring(d.key))
+        R.power[r].top = 0 -- (L2243) the top without the answer's lag (VS.Power)
         R.regen[r] = I.NewBelief("regen " .. tostring(d.key))
         I.Sample(R.power[r], "default", R.rest[r], now, 0)
         I.Sample(R.regen[r], "default", rate + spirit, now, 0)
@@ -1606,7 +1618,22 @@ local function ladder(r, c, affordable, t, lag)
         edgeFloor,
         R.max[r]
     )
+    -- (L2243) the published top (the record's plus R.topLag) never rises by a lag over the published top before: a top
+    -- this rung opens ends as much of the lag (a live band's ceiling holds)
+    local lagged = R.topLag[r]
+    local top, pubTop = h + lagged, h0 + lagged
+    if not affordable and R.swing[r] == 0 then
+        -- the client read the pool up to usable.shows before the answer, and the value moves in regen steps
+        -- (band.stamp): the truth may sit the most regen over that above the cost; the published top keeps it, the
+        -- record's top stays the answer's (a rage slot's swing steps are out of this)
+        local late = I.GAIN_SHOWS + I.BAND_STAMP
+        local a, b, k = spans(r, t - lag - late, late)
+        top = c - I.EPS + R.regH[r] * a + R.spH[r] * b + k
+    end
+    top = top < pubTop and top or pubTop
+    lagged = top > h and top - h or 0
     apply(r, "rung", e, l, h)
+    R.topLag[r] = lagged
     cut(r, e0, l0, h0)
     local snapped = affordable and e0 < c or not affordable and e0 > c - I.EPS
     if snapped then
@@ -2026,9 +2053,10 @@ local function crossed(r, c, t, est)
         v = top
     end
     R.pinValid[r] = false
-    local cE, cL = R.cutE[r], R.cutL[r]
+    local cE, cL, lagged = R.cutE[r], R.cutL[r], R.topLag[r]
     pin(r, v, top - v, t, "pinned", Obs.Usable)
     R.cutE[r], R.cutL[r] = cE, cL -- (L2188) a bound, not a measurement: est and lo keep what a refund gave them
+    R.topLag[r] = lagged -- (L2243) the believed top, as before it: its lag too
     R.pinValid[r] = false
 end
 
@@ -2173,6 +2201,13 @@ I.On(Obs.Usable, function(o, t, lag)
             else
                 -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
                 pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
+                -- (L2243) and the published top the regen that short answer may have lagged (its own top's). Not capped at
+                -- the published top before, as a rung's is (ladder): the flip measures the crossing, and the top before it
+                -- may sit under the truth by that very regen (resources_spec "an exact crossing's top", 26.1 capped). Over a
+                -- live band's ceiling it lasts until the band's next applied re-assert (a top fact, apply()).
+                local late = I.GAIN_SHOWS + I.BAND_STAMP
+                local ta, tb, tk = spans(r, shortT[a] - late, late)
+                R.topLag[r] = R.regH[r] * ta + R.spH[r] * tb + tk
             end
         end
     else
@@ -3191,13 +3226,16 @@ function VS.Power(powerType, now)
     gain = gain + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
     local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
-    local hi = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
+    -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
+    local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
+    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
     if drop > 0 then -- a swing-paid slot too: its decay runs by time (I.OnAdvance)
         est = est > rest and (est - drop > rest and est - drop or rest) or est
         lo = lo > rest and (lo - drop > rest and lo - drop or rest) or lo
         hi = hi > rest and (hi - drop > rest and hi - drop or rest) or hi
+        top = top > rest and (top - drop > rest and top - drop or rest) or top
     end
     if lo > est then
         lo = est
@@ -3205,7 +3243,10 @@ function VS.Power(powerType, now)
     if hi < est then
         hi = est
     end
-    rec.est, rec.lo, rec.hi = est, lo, hi
+    if top < est then
+        top = est
+    end
+    rec.est, rec.lo, rec.hi, rec.top = est, lo, hi, top
     rec.capped, rec.capB = R.capT[r] == I.clock, R.capB[r]
     local conf = 1 - (hi - lo) / max -- nonzero: max > 0 (the default 100, or a plain read above 0)
     if now - R.snapT[r] < I.SNAP_HOLD then

@@ -24,7 +24,7 @@ local function world(yd)
     H.Hekili:LoadScripts()
     H.Fire("PLAYER_REGEN_DISABLED")
     local VS = H.ns.VirtualState
-    local power, rage = VS.Power, { est = 60, lo = 60, hi = 60, conf = 1 }
+    local power, rage = VS.Power, { est = 60, lo = 60, hi = 60, top = 60, conf = 1 }
     VS.Power = function(pt, now)
         return pt == 1 and rage or power(pt, now)
     end

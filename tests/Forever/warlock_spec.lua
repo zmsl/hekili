@@ -1203,7 +1203,7 @@ describe("Forever Warlock Movement (R8)", function()
         H.Hekili:LoadScripts()
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState
-        local power, mana = VS.Power, { est = 6000, lo = 6000, hi = 6000, conf = 1 }
+        local power, mana = VS.Power, { est = 6000, lo = 6000, hi = 6000, top = 6000, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 0 and mana or power(pt, now)
         end
@@ -1314,7 +1314,7 @@ describe("Forever Warlock without the endgame filler", function()
                 H.ctl.now = t
                 H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. cast, cast)
             end
-            mana.est, mana.lo, mana.hi, mana.conf = m, m, m, 1
+            mana.est, mana.lo, mana.hi, mana.top, mana.conf = m, m, m, m, 1
             t = t + (dt or 0.2)
             assert(headless.cycle(H, t))
             assert.are.same({}, H.errors)

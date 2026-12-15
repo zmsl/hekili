@@ -12,6 +12,13 @@ local function within(want, got, tol)
     assert.is_true(math.abs(want - got) <= (tol or 1e-6), ("want %s, got %s"):format(want, got))
 end
 
+-- (L2243) a short answer's published top (VS.Power's hi) on a plain-rate slot r of belief I: the cost less EPS plus the
+-- most regen the answer may lag (usable.shows + band.stamp), at most the top before it (`was`)
+local function shortTop(I, r, c, was)
+    local top = c - I.EPS + I.res.regH[r] * (I.GAIN_SHOWS + I.BAND_STAMP)
+    return was and was < top and was or top
+end
+
 describe("resources", function()
     local ns, VS, I, S, Obs
 
@@ -217,9 +224,9 @@ describe("resources", function()
             I.Fold(10, false)
             local e = VS.Power(ENERGY, 10)
             assert.are.equal(25, e.lo)
-            within(40 - I.EPS, e.hi)
+            within(shortTop(I, 1, 40), e.hi) -- (L2243) the regen the short answer may lag
             within(40 - I.EPS, e.est) -- the estimate (100 at rest) snaps into the interval
-            within(0.5 * (1 - (15 - I.EPS) / 100), e.conf) -- a snap halves the confidence for a while
+            within(0.5 * (1 - (shortTop(I, 1, 40) - 25) / 100), e.conf) -- a snap halves the confidence for a while
             assert.are.equal("pinned", e.basis)
             within(25 + 10 * 0.9 * 2, VS.Power(ENERGY, 12).lo, 1e-6) -- then it moves with regen
         end)
@@ -559,7 +566,7 @@ describe("resources", function()
                 end
             end
             I.Fold(T0 + 1e-6, false)
-            within(5 - I.EPS, VS.Power(ENERGY, T0 + 1e-6).hi) -- under the cheapest: the pool after the spend
+            within(shortTop(I, 1, 5), VS.Power(ENERGY, T0 + 1e-6).hi) -- under the cheapest (L2243: and its lag)
             for _, a in ipairs(order) do
                 obs(Obs.Usable, T0 + 2e-6, a, 1, 0)
             end
@@ -671,6 +678,33 @@ describe("resources", function()
             obs(Obs.Usable, T0 + 0.5, KICK, 1, 0)
             I.Fold(T0 + 0.5, false)
             assert.is_true(VS.Power(ENERGY, T0 + 0.5).hi >= 26 - 1e-9, tostring(VS.Power(ENERGY, T0 + 0.5).hi))
+        end)
+
+        -- (L2243) the short answer itself saw the pool up to usable.shows before it, and the value moves in regen steps
+        -- (band.stamp): the crossing may lie that much before the short answer, so the top holds that regen too
+        it("keeps the regen a short answer may lag under an exact crossing's top (L2243)", function()
+            I.Fold(T0, false)
+            I.ResourceShift(1, -80, T0, Obs.CastSuccess)
+            obs(Obs.Usable, T0 + 0.4, KICK, 0, 1)
+            I.Fold(T0 + 0.4, false)
+            obs(Obs.Usable, T0 + 0.5, KICK, 1, 0)
+            I.Fold(T0 + 0.5, false)
+            local hi = VS.Power(ENERGY, T0 + 0.5).hi
+            assert.is_true(hi >= 25 + 10 * (0.1 + I.GAIN_SHOWS + I.BAND_STAMP) - 1e-9, tostring(hi))
+        end)
+
+        -- (L2243) a short answer proves the pool under the cost when the client read it, up to usable.shows before, and
+        -- the value moves in regen steps (band.stamp): the top keeps that regen over the cost; est stays on the rung
+        it("keeps the regen a short answer may lag under its top, est on the rung (L2243)", function()
+            I.Fold(T0, false)
+            I.ResourceShift(1, -80, T0, Obs.CastSuccess) -- 20, the top over it by its regen
+            obs(Obs.Usable, T0 + 0.8, KICK, 0, 1) -- short at 25
+            I.Fold(T0 + 0.8, false)
+            local e = VS.Power(ENERGY, T0 + 0.8)
+            assert.is_true(e.hi >= 25 - I.EPS + 10 * (I.GAIN_SHOWS + I.BAND_STAMP) - 1e-9, tostring(e.hi))
+            assert.is_true(e.est < 25, tostring(e.est))
+            -- (L2243, I1) and `top`, what "can it be paid" reads (the facade's slot 3), stays the answer's: under the cost
+            within(25 - I.EPS, e.top)
         end)
     end)
 
@@ -2673,7 +2707,9 @@ describe("resources", function()
             obs(Obs.Usable, 10, BIG, 0, 1) -- short of 305: the rest was wrong
             I.Fold(10, false)
             local r = VS.Power(MANA, 10)
-            assert.is_true(r.lo < 305 and r.est < 305 and r.hi < 305)
+            -- (L2243) the published top keeps the regen the answer may lag: both parts (out of the window) over the lag
+            assert.is_true(r.lo < 305 and r.est < 305 and r.hi < 305 + 21.9 * (I.GAIN_SHOWS + I.BAND_STAMP))
+            assert.is_true(I.res.hi0[1] < 305) -- the record's top: the answer's
             assert.are.equal(0, I.res.over[1]) -- the measured floor alone: what regen gave since the build
         end)
 
@@ -3525,6 +3561,21 @@ describe("resources", function()
                 assert.is_true(I.res.regL[1] <= 12 + 1e-9, I.res.regL[1]) -- at the truth at most (a float's noise)
             end
         )
+
+        -- (L2248: Feral's Shifting Power at 37.25, a regen step landing right after its short answer) our cast succeeds
+        -- over a short answer's top: the pool after the spend keeps the regen the answer may have lagged (L2243), so the
+        -- range holds the truth (the step) instead of closing under it until the next pin
+        it("keeps a short answer's lagged regen through our spend over it (L2248)", function()
+            costed({ spirit = 10, mp5 = 12 }, 200, 215)
+            read(20, 190)
+            obs(Obs.Usable, 20.8, CHEAP, 0, 1) -- short at 200: the believed 190 + 0.8 s of regen cut to the cost
+            I.Fold(20.8, false)
+            I.ResourceShift(1, -200, 20.85, Obs.CastSuccess) -- our cast over it: the truth was at least 200
+            I.Fold(20.85, false)
+            local e = VS.Power(MANA, 20.85)
+            local rate = VS.Regen(MANA, 20.85).est
+            assert.is_true(e.hi >= rate * (I.GAIN_SHOWS + I.BAND_STAMP) - 1e-9, tostring(e.hi) .. " " .. rate)
+        end)
 
         it("keeps the mp5 part's floor rate of on-time in-window flip pairs at the estimate less its spread", function()
             costed({ spirit = 10, mp5 = 12 }, 200, 215)
@@ -5548,6 +5599,51 @@ describe("resource bands (lane B4)", function()
             I.Fold(10.11)
             assert.is_true(R.lo0[MANA] < 462, R.lo0[MANA])
             assert.is_true(R.est0[MANA] >= 460 and R.hi0[MANA] >= 465)
+        end)
+
+        -- (L2269) characterization, green on the base before this lane: a random-roll restore keeps its whole spread in
+        -- lo until a fact narrows it; a band stamped after the restore, past its hold, is that fact (the default arm has
+        -- none: no band, and no plain restore amount reaches the belief), so the roll's spread leaves lo at the first band
+        -- that shows it; a band stamped before the restore shows the value before it and narrows nothing
+        it("characterization (L2269): a band narrows a roll's spread once the restore shows", function()
+            at(10)
+            band(10, MANA, 400, 410)
+            I.Fold(10)
+            I.ResourceGainSpread(MANA, 300, 100, 10.05, Obs.CastSuccess) -- a roll of 200 to 400; the truth 723
+            I.Fold(10.05)
+            assert.is_true(R.lo0[MANA] < 620 and R.hi0[MANA] > 800, R.lo0[MANA] .. " " .. R.hi0[MANA])
+            band(10.3, MANA, 720, 730, 10.25)
+            I.Fold(10.3)
+            assert.is_true(R.lo0[MANA] >= 720 - 1e-9 and R.hi0[MANA] <= 730, R.lo0[MANA] .. " " .. R.hi0[MANA])
+        end)
+
+        it("characterization (L2269): a band stamped before the restore keeps the roll's spread", function()
+            at(10)
+            band(10, MANA, 400, 410)
+            I.Fold(10)
+            I.ResourceGainSpread(MANA, 300, 100, 10.05, Obs.CastSuccess) -- a roll of 200 to 400; the truth 723
+            I.Fold(10.05)
+            -- a regen crossing before the restore, re-asserted inside the band's delay behind it (SHOWS: past it, a band
+            -- that still shows no restore says none came)
+            band(10.15, MANA, 410, 420, 10.02)
+            I.Fold(10.15)
+            local lo, hi = R.lo0[MANA], R.hi0[MANA]
+            assert.is_true(lo <= 723 and hi >= 723 and hi - lo >= 200, lo .. " " .. hi)
+        end)
+
+        -- (L2243, review minor 8) a short answer's lag rides on the published top only up to the top before it; a yes that
+        -- opens the top (to a live band's, L1675) ends as much of it, so the published top stays the band's ceiling
+        it("a yes opening the top to a live band's ends a short answer's lag there (L2243)", function()
+            at(10)
+            band(10, NRG, 30, 70)
+            I.Fold(10)
+            answer(10.05, STAB, false) -- short at 40: the published top 40 - EPS plus the regen the answer may lag
+            I.Fold(10.05)
+            assert.is_true(VS.Power(NRG, 10.05).hi > 40, VS.Power(NRG, 10.05).hi)
+            answer(10.06, SMASH, true) -- a yes at 60 over that top: it opens to the band's 70 - EPS
+            I.Fold(10.06)
+            assert.is_true(R.hi0[NRG] >= 70 - EPS - 1e-9, R.hi0[NRG])
+            assert.is_true(VS.Power(NRG, 10.06).hi <= 70 - EPS + 1e-9, VS.Power(NRG, 10.06).hi)
         end)
 
         it("a rise smaller than the gain is another's: the gain still steps forward", function()

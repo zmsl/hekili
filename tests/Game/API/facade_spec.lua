@@ -166,12 +166,18 @@ describe("ns.Facade", function()
             VS.Power = power
             assert.are.equal(0, asked)
             VS.Power = function()
-                return { est = 98.6, lo = 31.8, hi = 99 }
+                return { est = 98.6, lo = 31.8, hi = 99, top = 99 }
             end
             -- slot 2 is lo: rage too (G4's est exception is gone), a swing's steps make it whole; slots 1 and 3 the band
             assert.are.same({ 98.6, 31, 99 }, { Facade.UnitPower("player", fs.RAGE) })
             -- the fraction stays, or a continuous resource's wait jumps by up to 1 / regen a tick
             assert.are.same({ 98.6, 31.8, 99 }, { Facade.UnitPower("player", 3) })
+            -- (L2243, I1) slot 3 is the top without a short answer's lag: "can it be paid" reads it, never the lag over
+            -- the cost the published hi keeps
+            VS.Power = function()
+                return { est = 39.99, lo = 30, hi = 42, top = 39.99 }
+            end
+            assert.are.same({ 39.99, 30, 39.99 }, { Facade.UnitPower("player", 3) })
             -- a short answer's cap is a ceiling: the read sits a whole unit under it, any cost's (39.97's cap is 39.96)
             VS.Power = function()
                 return { est = 39.99, lo = 39.99, capped = true }

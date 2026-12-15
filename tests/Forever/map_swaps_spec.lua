@@ -173,7 +173,7 @@ describe("a dungeon pull through the token plate count (T1)", function()
         assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
         local spec, A, ctl = H.Hekili.Engine.settings.specs[dlw.Feral.SPEC], H.Hekili.Class.abilities, H.ctl
         local VS = H.ns.VirtualState
-        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 3 and full or power(pt, now)
         end
