@@ -28,7 +28,7 @@ L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates.
 L["Hekili Forever is designed for level %s content.\nIt may not work as expected below level %s."] = "Hekili Forever 专为 %s 级内容设计。\n低于 %s 级时可能无法正常工作。"
 
 -- Hekili/Engine/Schema/Spec/Abilities.lua
--- L["R%d"] = ""
+L["R%d"] = "%d级"
 L["Interrupts"] = "打断"
 L["Cooldowns"] = "爆发"
 L["Defensives"] = "防御"
