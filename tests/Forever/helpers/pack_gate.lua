@@ -685,12 +685,15 @@ M.FLICKER = {
     -- question 3)
     -- FERAL-SPEND review M6: heldReady 324 -> 323, the reading since feral-spend@2adccee0a (default LuaJIT and PUC, Mac
     -- 47012590991 / 47014513865); SPEND-HI (hi carries a held row's refund) reads every field the same
+    -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
+    -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): flicker 0.12 -> 0.14 (agreement .989 -> .984, heldReady
+    -- 322 -> 316): the mana slot learns from fewer pin pairs (each shapeshift restarts the rule); the world has no sync
     ["Feral"] = {
-        flicker = 0.13,
+        flicker = 0.14,
         retracted = 0,
         heldReady = 323,
         cause = {
-            flicker = "L1832 + L1768",
+            flicker = "L1832 + L1768 + bands-111@fe86a211f",
             -- the a4bb list, then its world's pool; then the spend fact's re-timing
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
         },
@@ -1515,12 +1518,15 @@ M.FLICKER = {
     -- class at fewer crossings: the pool spends less time near the shocks' price
     -- core-110 fix 1 (L2264, 6123668a5: the poll at the world's stop is out of combat; Mac default 49218612983 ->
     -- 49218669492, seeds 1-20 LuaJIT, the four viewer arms the same): heldReady 115 -> 114 (the reading)
+    -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
+    -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): heldReady 114 -> 130 (agreement .978 -> .981, dps .988 ->
+    -- .991, waits .23 -> .20): the cost-crossing class at a mana floor learned from fewer pairs
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 114,
+        heldReady = 130,
         readyShort = 0,
-        cause = { heldReady = "sha-110@f559239e1 + L2264" },
+        cause = { heldReady = "sha-110@f559239e1 + L2264 + bands-111@fe86a211f" },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
