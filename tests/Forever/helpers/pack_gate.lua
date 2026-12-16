@@ -688,12 +688,17 @@ M.FLICKER = {
     -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
     -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): flicker 0.12 -> 0.14 (agreement .989 -> .984, heldReady
     -- 322 -> 316): the mana slot learns from fewer pin pairs (each shapeshift restarts the rule); the world has no sync
+    -- BANDS-111 (L1967, 69af4ec35: a pair that may hold the sync widens the range only; Mac LuaJIT default 49712891272,
+    -- local LuaJIT A/B vs fe86a211f's skip, controller ruling option A): flicker 0.14 -> 0.16 (8 counted blips vs 7):
+    -- 69af4ec35 shifts seed 16's timeline at t741 (Shifting Power one poll later off the widened mana floor), so later
+    -- fights start from another world; the extra counted blip is the L1832 refund-lag class (seed 18 t492, an avoided
+    -- Rake's full spend for one poll); seeds 21-40 / 41-60 read the same with and without it (0.14 / 0.31)
     ["Feral"] = {
-        flicker = 0.14,
+        flicker = 0.16,
         retracted = 0,
         heldReady = 323,
         cause = {
-            flicker = "L1832 + L1768 + bands-111@fe86a211f",
+            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35",
             -- the a4bb list, then its world's pool; then the spend fact's re-timing
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
         },
