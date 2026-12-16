@@ -1449,9 +1449,8 @@ local function calibrate(r, m, t, a, b, from, event, low)
         local u = R.fsr[r] and R.fsrUntil[r] or 0
         -- (L1967, L1800 p111) the first server sync after the window's end pays the interval since the sync before at
         -- the new rate: the value jumps up by up to that interval x the rate change, up to I.REGEN_SYNC after the end.
-        -- A pair that may hold it bounds the spirit part from above only: it may lower the floor or raise the top, never
-        -- move the estimate, its deviation or its read-high, so later pairs' spreads are the ones with it skipped (skipped
-        -- whole, a steady caster learned nothing: MM Turret).
+        -- A pair that may hold it bounds the spirit part from above only: it may lower the floor or raise the top (and
+        -- widen the spreads), never move the estimate (skipped whole, a steady caster learned nothing: MM Turret).
         -- shortcut: only the latest window's end; a pin pair across a spend whose earlier window ended inside it may
         -- still hold that sync (no trace shows one: re-read if REGEN's synced world moves an `fsr` floor over truth)
         local sync = u > 0 and t > u and from < u + I.REGEN_SYNC
@@ -1467,11 +1466,10 @@ local function calibrate(r, m, t, a, b, from, event, low)
             local bound = R.fsr[r] and R.decl[r] + R.spDecl[r] or nil
             ok = ema(r, m / a, R.decl[r], R.regE, R.regL, R.regH, R.dev, bound, R.regQ, high / a, flip) -- a > 0 checked
         elseif b >= I.PIN_GAP then
-            local e, l, h, d, q = R.spE[r], R.spL[r], R.spH[r], R.spDev[r], R.spQ[r]
+            local e, l, h = R.spE[r], R.spL[r], R.spH[r]
             ok = ema(r, (m - R.regE[r] * a) / b, R.spDecl[r], R.spE, R.spL, R.spH, R.spDev, nil, R.spQ, high / b, flip) -- b >= 1
             if ok and sync then
-                R.spE[r], R.spDev[r], R.spQ[r] = e, d, q
-                R.spH[r], R.spL[r] = R.spH[r] > h and R.spH[r] or h, R.spL[r] < l and R.spL[r] or l
+                R.spE[r], R.spH[r], R.spL[r] = e, R.spH[r] > h and R.spH[r] or h, R.spL[r] < l and R.spL[r] or l
             end
         end
         if ok then

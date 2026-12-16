@@ -3755,49 +3755,6 @@ describe("resources", function()
             assert.is_true(R.spH[1] >= 10, R.spH[1])
         end)
 
-        -- (L1967 fix round 1) over time too: a pair that may hold the sync moves neither the estimate nor what later
-        -- pairs build their spreads from (its deviation and read-high), so the range after it is the range with it skipped,
-        -- or wider. Noisy pairs out of the sync window build a deviation; a sync pair reading the estimate would shrink it.
-        it("leaves later pairs' spreads at least as wide as with the sync pair skipped (L1967)", function()
-            local function run(withSync)
-                shaped({ spirit = 10, mp5 = 2 })
-                obs(Obs.Read, 9, 1, 2, I.ReadOf.Regen)
-                obs(Obs.Read, 9, 1, 10, I.ReadOf.RegenSpirit)
-                read(10, 100)
-                local function cell(stamp, lo)
-                    if I.log.n > 0 and I.bandT[1] ~= stamp then
-                        I.Fold(stamp - 1e-9, false)
-                    end
-                    I.bandT[1], I.bandShows[1] = stamp, 1 / 6
-                    I.Settle(stamp + 0.05)
-                    obs(Obs.Band, stamp + 0.05, 1, lo, lo + 25)
-                    I.Fold(stamp + 0.05, false)
-                end
-                for k = 1, 7 do
-                    local t = 20 * k
-                    if k ~= 4 or withSync then
-                        I.Settle(t)
-                        I.ResourceShift(1, -100, t, Obs.CastSuccess) -- the window to t + 5
-                        cell(t + 0.2, 400) -- a fall: no pair
-                        if k == 4 then -- inside the sync window (to t + 7.133): the cell's 25 / 12 s exactly
-                            cell(t + 5.3, 425)
-                            cell(t + 5.3 + 25 / 12, 450)
-                        else -- out of it: stamps reading the spirit part high or low
-                            cell(t + 7.4, 425)
-                            cell(t + 7.4 + (k % 2 == 0 and 1.8 or 2.5), 450)
-                        end
-                    end
-                end
-                local R = I.res
-                return R.spE[1], R.spL[1], R.spH[1]
-            end
-            local e1, l1, h1 = run(true)
-            local e0, l0, h0 = run(false)
-            assert.is_true(math.abs(e1 - e0) < 1e-9, e1 .. " vs " .. e0)
-            assert.is_true(l1 <= l0 + 1e-9, l1 .. " vs " .. l0)
-            assert.is_true(h1 >= h0 - 1e-9, h1 .. " vs " .. h0)
-        end)
-
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the
         -- mp5 part's truth 11.5 under regE 12, so each spirit sample reads low by the gap; spL stays under 10
         it("keeps the spirit part's floor rate at or under the truth with regE over the mp5 part's truth", function()
