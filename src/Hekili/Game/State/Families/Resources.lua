@@ -121,6 +121,7 @@ local R = {
     fsr = {},
     fsrUntil = {},
     endPaid = {}, -- the window end the top last took the server's sync for (syncTop; 0: none)
+    fsrPrev = {}, -- the end of the window before the latest, when our spend opened the latest past it (0: none)
     fsrFrom = {}, -- our last spend's time, and whether the channel in progress paid it (its end holds the window)
     fsrHeld = {},
     share = {},
@@ -787,6 +788,7 @@ for _, f in ipairs({
     { "maxRead", false },
     { "fsrUntil", 0 },
     { "endPaid", 0 },
+    { "fsrPrev", 0 },
     { "pinA", 0 },
     { "pinB", 0 },
     { "fsrFrom", NEG },
@@ -1481,9 +1483,10 @@ local function calibrate(r, m, t, a, b, from, event, low)
         -- (spDev, spQ), so a later clean pair may narrow the range: keeping them as they were hid nothing and left the
         -- rule-end regen step on an unlearned floor (Survival Turret shipped loOver 4 -> 16; keeping the larger, default
         -- 181 over its floor 168). The step is L2124's (REGEN), which revisits these spreads once it models the step.
-        -- shortcut: only the latest window's end; a pin pair across a spend whose earlier window ended inside it may
-        -- still hold that sync (no trace shows one: re-read if REGEN's synced world moves an `fsr` floor over truth)
-        local sync = u > 0 and t > u and from < u + I.REGEN_SYNC
+        -- A flip pair spans our spend (its pinDelta), so it may hold the sync of the window before the latest (L2124:
+        -- MM Turret's synced world, the floor then over the truth): that end counts too.
+        local e = R.fsr[r] and R.fsrPrev[r] or 0
+        local sync = u > 0 and t > u and from < u + I.REGEN_SYNC or e > 0 and t > e and from < e + I.REGEN_SYNC
         if sync and b < I.PIN_GAP then
             return
         end
@@ -3077,6 +3080,9 @@ function I.ResourceShift(r, delta, t, event, late)
             -- any other spend during a channel drops the hold (the known difference above)
             local u = t + I.FSR
             local held = I.channel == true and abs(t - chanT) <= I.GAIN_SHOWS
+            if t >= R.fsrUntil[r] then
+                R.fsrPrev[r] = R.fsrUntil[r] -- (L2124) that window ended before this spend: its sync may follow
+            end
             R.fsrFrom[r], R.fsrHeld[r] = t, held
             window(r, t, held and I.castEnd > u and I.castEnd or u)
         end

@@ -161,6 +161,7 @@ return {
         "R.exactT[1]=-1000000000",
         "R.fsrFrom[1]=-1000000000",
         "R.fsrHeld[1]=false",
+        "R.fsrPrev[1]=0",
         "R.fsrUntil[1]=0",
         "R.fsr[1]=false",
         "R.gain[1]=0",

@@ -3833,6 +3833,31 @@ describe("resources", function()
             assert.is_true(R.spH[1] >= 10, R.spH[1])
         end)
 
+        -- (L2124) a flip pair spans our spend (its pinDelta), so it may hold the sync after the window that spend closed
+        -- out of the rule: that end is no longer the latest window's (MM Turret default seed 9 t2765.7, the synced world:
+        -- the spirit part read 31 for 17.5, spE 17.96 -> 21.93, spL 17.5 -> 18.89, the floor then over the truth)
+        it(
+            "keeps the estimate from a flip pair across a spend that may hold the sync of the window before (L2124)",
+            function()
+                costed({ spirit = 10, mp5 = 2 }, 200, 189.4)
+                obs(Obs.Read, 9, 1, 2, I.ReadOf.Regen) -- both parts exact, no spread
+                obs(Obs.Read, 9, 1, 10, I.ReadOf.RegenSpirit)
+                for k = 1, 6 do
+                    local t = 20 * k
+                    I.Settle(t)
+                    read(t, 287.6)
+                    I.ResourceShift(1, -100, t, Obs.CastSuccess) -- 187.6, the window to t + 5: 197.6 then
+                    flip(CHEAP, t + 5.2, 0) -- 200, out of the rule
+                    -- the sync at t + 5.8 pays 0.4 s of in-rule steps at the spirit part: 4 more; 218.4 at t + 6.4
+                    I.Settle(t + 6.4)
+                    I.ResourceShift(1, -30, t + 6.4, Obs.CastSuccess) -- 188.4, the window to t + 11.4
+                    flip(DEAR, t + 6.9, 0) -- 189.4: the pair reads the spirit part (19.4 - 2 x 1.7) / 1.2 = 13.3
+                end
+                assert.are.equal(10, I.res.spE[1])
+                assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
+            end
+        )
+
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the
         -- mp5 part's truth 11.5 under regE 12, so each spirit sample reads low by the gap; spL stays under 10
         it("keeps the spirit part's floor rate at or under the truth with regE over the mp5 part's truth", function()

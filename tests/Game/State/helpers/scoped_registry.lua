@@ -188,6 +188,7 @@ M.scopes = {
         "R.exactT=-1000000000",
         "R.fsrFrom=-1000000000",
         "R.fsrHeld=false",
+        "R.fsrPrev=0",
         "R.fsrUntil=0",
         "R.gain=0",
         "R.jumpT=-1000000000",
