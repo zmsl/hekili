@@ -244,6 +244,7 @@ describe("the headless Arms loop", function()
         L = loop.new(ww)
     end)
 
+    -- third: Spearing Strike, free since hotfix 115073 (wowsims 9043860dad), so no rage still affords it (ARMS-111)
     it("shows the precombat queue checkpoint C1 compares: no Battle Shout, a hostile target, no rage", function()
         local first
         loop.run(L, 1, {
@@ -257,7 +258,7 @@ describe("the headless Arms loop", function()
             end,
         }, { { H = L.us } })
         print(("\nC1 headless precombat queue at %.1f s: %s %s %s"):format(unpack(first)))
-        assert.are.same({ "bloodrage", "battle_shout", "none" }, { first[2], first[3], first[4] })
+        assert.are.same({ "bloodrage", "battle_shout", "spearing_strike" }, { first[2], first[3], first[4] })
     end)
 
     it(
