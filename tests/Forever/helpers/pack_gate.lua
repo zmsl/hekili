@@ -150,13 +150,17 @@ M.FLICKER = {
     -- untraced, L1504); shipped / bands read loOver 2 / 2, heldReady 259 / 259
     -- core-110 (c9e43d480, L2263; core-110-review re-review 1, Minor 2): loOver 6 -> 0, a tightening: the Mac reads 0 at
     -- 1628cd43f on default and all four viewer arms (seed 7: 6 -> 0); by A/B to c9e43d480 alone, mechanism untraced
+    -- ARMS-111 (L2300; Mac default 49822740996 on 92c190844, seeds 1-20 on one boot, the gate's own run; LuaJIT here the
+    -- same line): flicker 0.05 -> 0.10 (oracle 0.30), the reading. The 3d2959e686 re-pin (free Spearing Strike, +15 rage
+    -- at cast) puts Arms on the rage cap more often; a forecast swing that then misses flips a cost-gated icon for one
+    -- tick (seeds 5, 12, 13, one flip each); the oracle flips the same. Controller ruling ARMS round 3 (2)
     ["Arms"] = {
         loOver = 0,
-        flicker = 0.05,
+        flicker = 0.10,
         retracted = 0,
         readyShort = 0,
         heldReady = 262,
-        cause = { flicker = "L2019", heldReady = "L2019 + L2075 + L2125 + L2232" },
+        cause = { flicker = "L2019 + L2300", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
