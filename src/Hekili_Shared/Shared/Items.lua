@@ -155,6 +155,7 @@ local ON_USE = {
     { 13164, "heart_of_the_scale", 17275, 1800, nil, nil, nil, true }, -- Heart of the Scale (trinket)
     { 13171, "smokeys_lighter", 17283, 90, 1141, 10 }, -- Smokey's Lighter (trinket)
     { 13353, "book_of_the_dead", 17490, 900, 94, 60 }, -- Book of the Dead (off_hand)
+    { 13382, "cannonball_runner", 6251, 300, 1141, 10 }, -- Cannonball Runner (trinket)
     { 13937, "headmasters_charge", 18264, 600, nil, nil, 900 }, -- Headmaster's Charge (main_hand)
     { 13965, "blackhands_breadth", 1318944, 300, 1141, 20 }, -- Blackhand's Breadth (trinket)
     { 13966, "mark_of_tyranny", 1287842, 300, 2554, 15, nil, true }, -- Mark of Tyranny (trinket)
@@ -165,7 +166,9 @@ local ON_USE = {
     { 15108, "orb_of_darorahil", nil, 1800, nil, nil, nil, true }, -- Orb of Dar'Orahil (off_hand)
     { 15867, "prismcharm", 19638, 300, 2554, 30, nil, true }, -- Prismcharm (trinket)
     { 15873, "ragged_johns_neverending_cup", 20587, 600, nil, nil, nil, true }, -- Ragged John's Neverending Cup (trinket)
+    { 16022, "arcanite_dragonling", 19804, 3600, 94, 60 }, -- Arcanite Dragonling (trinket)
     { 16768, "furbolg_medicine_pouch", 20631, 1200, nil, nil, nil, true }, -- Furbolg Medicine Pouch (off_hand)
+    { 17067, "ancient_cornerstone_grimoire", nil, 900, 94, 60 }, -- Ancient Cornerstone Grimoire (off_hand)
     { 17759, "mark_of_resolution", 21956, 300, 2554, 10, nil, true }, -- Mark of Resolution (trinket)
     { 18047, "flame_walkers", 1301625, 600, nil, nil, nil, true }, -- Flame Walkers (feet)
     { 18340, "eidolon_talisman", 1302362, 360, 2554, 30, nil, true }, -- Eidolon Talisman (neck)
@@ -220,6 +223,7 @@ local ON_USE = {
     { 23046, "the_restrained_essence_of_sapphiron", 28779, 120, 1141, 20 }, -- The Restrained Essence of Sapphiron (trinket)
     { 23558, "the_burrowers_shell", 29506, 120, nil, nil, nil, true }, -- The Burrower's Shell (trinket)
     { 23570, "jom_gabbar", 29602, 120, 1141, 20 }, -- Jom Gabbar (trinket)
+    { 219345, "infernal_lasso", 443265, 300, 1141, 12 }, -- Infernal Lasso (trinket)
     { 249469, "frozen_heart_of_the_mountain", 1249110, 300, 1141, 15 }, -- Frozen Heart of the Mountain (trinket)
     { 249470, "molten_heart_of_the_mountain", 1249113, 300, 1141, 15 }, -- Molten Heart of the Mountain (trinket)
     { 270226, "golden_banana", 1287571, 300, 1141, 15 }, -- Golden Banana (trinket)
@@ -231,10 +235,12 @@ local ON_USE = {
     { 274609, "serpentbane_crown", 1295039, 300, 1141, 10 }, -- Serpentbane Crown (head)
     { 274759, "everlook_pathcarver", 1295270, 300, 1141, 15 }, -- Everlook Pathcarver (trinket)
     { 274760, "everlook_delivery_bot", 1295271, 300, 1141, 20 }, -- Everlook Delivery Bot (trinket)
+    { 278208, "seed_of_eternity", 1308118, 360 }, -- Seed of Eternity (trinket)
     { 280060, "lucky_shovelnose_tuft", 1315844, 300, 2554, 15, nil, true }, -- Lucky Shovelnose Tuft (trinket)
     { 280065, "behemoth_bones", 1315849, 300, 2554, 20, nil, true }, -- Behemoth Bones (trinket)
     { 280071, "flamebreak_talisman", 1315878, 300, 1141, 30 }, -- Flamebreak Talisman (trinket)
     { 282778, "mark_of_the_red_flight", 1314412, 300, 1153, 120, nil, true }, -- Mark of the Red Flight (trinket)
+    { 284042, "eluvitor", 1321504, 180 }, -- Eluvi'tor (main_hand)
 }
 -- GENERATED END on-use
 

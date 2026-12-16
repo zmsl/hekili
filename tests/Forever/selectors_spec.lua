@@ -4,6 +4,7 @@
 -- string (tests/Forever/wowsims/<spec>.json, decoded against tests/Forever/fixtures/talent_trees) picks its own spec
 -- and pack, partial builds fall back to the dominant-tree rule, and the player's own choices stay.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local json = require("dkjson")
 local ex = assert(loadfile("tools/wowsims/export.lua"))()
 
@@ -140,15 +141,9 @@ describe("Selectors.lua", function()
         it("allocates nothing per evaluation after the first", function()
             local rank = ranks({ [201] = 3, [202] = 1 })
             T.PickSpec(K, nil, rank, 60) -- binds each condition's environment once
-            collectgarbage("collect")
-            collectgarbage("collect")
-            collectgarbage("stop")
-            local b = collectgarbage("count")
-            for _ = 1, 200 do
+            local d = alloc.bytes(function()
                 T.PickSpec(K, nil, rank, 60)
-            end
-            local d = (collectgarbage("count") - b) * 1024
-            collectgarbage("restart")
+            end, 200)
             assert.are.equal(0, d)
         end)
     end)

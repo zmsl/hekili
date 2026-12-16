@@ -683,6 +683,13 @@ describe("Engine.Output (headless Arms)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- Minor 8 (integ-110 review): a spec rebuild wipes class.rankKeys with the other class tables
+    it("a spec rebuild wipes the rank-variant index", function()
+        H.Hekili.Class.rankKeys[999999] = {}
+        H.Hekili:SpecializationChanged()
+        assert.is_nil(H.Hekili.Class.rankKeys[999999])
+    end)
+
     -- L842: at the pull the whole list changes at once (time-gated lines open); a hold there showed the pre-pull icon
     -- one more update.
     it("steady icons: entering combat shows the next set at once, as after our own cast", function()

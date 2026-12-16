@@ -4,6 +4,8 @@
 
 ### New
 
+- On-use items: Hekili Forever now knows six more, and suggests them in the priorities that use on-use items when you wear them: Cannonball Runner, Arcanite Dragonling, Ancient Cornerstone Grimoire, Infernal Lasso, Seed of Eternity and Eluvi'tor.
+
 ### Changed
 
 ### Fixed

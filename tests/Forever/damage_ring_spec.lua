@@ -213,6 +213,7 @@ end
         end
         assert.are.equal(kept, ns.damageInLast(10, true))
         assert.are.equal(0, ns.damageInLast(10, false))
+        -- hand-rolled, no warm-up: the empty rings' first 128 writes and the wrap are what is measured
         collectgarbage("stop")
         local b = collectgarbage("count")
         for i = 1, 1000 do

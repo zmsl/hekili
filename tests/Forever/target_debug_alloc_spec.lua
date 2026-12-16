@@ -2,6 +2,7 @@
 -- read by Snapshot.lua's "detected_targets") only while a debug pass is on (Hekili.ActiveDebug). With plates on and
 -- debug off it allocates nothing per plate; with debug on the log carries a line per plate.
 local fake = require("Game.State.helpers.fake_api")
+local alloc = require("Game.State.helpers.alloc")
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 
@@ -37,19 +38,13 @@ describe("Engine/Sim/Targets.lua's nameplate log", function()
         end
     end
 
-    -- Bytes of one forced count with the collector stopped, after a warm-up call; each call past LibRangeCheck's 0.1 s
+    -- Bytes of one forced count with the collector stopped, after alloc.bytes's warm-up calls (each advances the clock 0.2 s); each call past LibRangeCheck's 0.1 s
     -- cache, so the library checks every plate again.
     local function bytes()
-        H.ctl.now = H.ctl.now + 0.2
-        H.ns.getNumberTargets(true)
-        collectgarbage("collect")
-        collectgarbage("stop")
-        H.ctl.now = H.ctl.now + 0.2
-        local b = collectgarbage("count")
-        H.ns.getNumberTargets(true)
-        local d = (collectgarbage("count") - b) * 1024
-        collectgarbage("restart")
-        return d
+        return alloc.bytes(function()
+            H.ctl.now = H.ctl.now + 0.2
+            H.ns.getNumberTargets(true)
+        end, 1)
     end
 
     it("allocates nothing per count at 0, 5 and 15 plates while debug is off", function()
@@ -126,20 +121,14 @@ describe("Engine/Sim/Targets.lua's nameplate log", function()
         print("token counts at 0/5/15 plates: " .. table.concat(counts, "/") .. "; bytes " .. table.concat(got, "/"))
         assert.are.same({ 1, 5, 15 }, counts)
         assert.are.same({ 0, 0, 0 }, got, "bytes per count at 0/5/15 token plates")
-        -- a REMOVED, an ADDED and a friendly flag on token plates, the second round measured (the first warms up)
+        -- a REMOVED, an ADDED and a friendly flag on token plates, one round measured after alloc.bytes's warm-up rounds
         local function events()
             H.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate6")
             H.Fire("NAME_PLATE_UNIT_ADDED", "nameplate6")
             H.Fire("UNIT_FLAGS", "nameplate8")
         end
         H.ctl.friendly.nameplate8 = true
-        events()
-        collectgarbage("collect")
-        collectgarbage("stop")
-        local b = collectgarbage("count")
-        events()
-        local d = (collectgarbage("count") - b) * 1024
-        collectgarbage("restart")
+        local d = alloc.bytes(events, 1)
         H.ctl.friendly.nameplate8 = nil
         assert.is_nil(H.Hekili.npTokens.nameplate8)
         assert.are.equal(0, d, "bytes per plate event")

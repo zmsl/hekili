@@ -3,6 +3,7 @@
 -- Hekili.ButtonProviderAPI. One debounced scan calls every provider's Scan(add) under pcall and builds both the action
 -- bar glow's map and the keybind table (ns.hotkeys); Hekili's own bars register through the same call.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -363,14 +364,9 @@ describe("the button-provider registry", function()
         local B = H.ns.Buttons
         B.Rescan()
         B.Rescan()
-        collectgarbage("collect")
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 50 do
+        local bytes = alloc.bytes(function()
             B.Rescan()
-        end
-        local bytes = (collectgarbage("count") - before) * 1024
-        collectgarbage("restart")
+        end, 50)
         assert.are.equal(0, bytes)
     end)
 end)

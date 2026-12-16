@@ -167,11 +167,12 @@ describe("the shared resolve", function()
         for _ = 1, 3 do
             frame(H, d, 0.2)
         end
+        -- hand-rolled, no warm-up: the 1000 frames are the whole 0.4 s countdown (alloc.bytes's warm-up would use it up)
         collectgarbage("collect")
         collectgarbage("stop")
         local before = collectgarbage("count")
         for _ = 1, 1000 do
-            frame(H, d, 0.001) -- 1 s: the delay text counts 0.4 down to nothing
+            frame(H, d, 0.001) -- 1000 frames of 1 ms: the delay text counts 0.4 down to nothing
         end
         local bytes = (collectgarbage("count") - before) * 1024
         collectgarbage("restart")

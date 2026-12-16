@@ -7,6 +7,7 @@
 -- cast-highlight events, a flash pause, the keybinding refresh, the pause overlay, Perimeter and Deactivate's hide;
 -- the shims (`d.styleState or d`, `d.style or d`) read the same thing at the base commit and after the extraction.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -304,14 +305,9 @@ describe("the classic display style", function()
             H.ctl.now = H.ctl.now + 0.2
             f(d, 0.2)
         end
-        collectgarbage("collect")
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 1000 do
+        local bytes = alloc.bytes(function()
             f(d, 0.01)
-        end
-        local bytes = (collectgarbage("count") - before) * 1024
-        collectgarbage("restart")
+        end, 1000)
         assert.are.same({}, H.errors)
         assert.are.equal(0, bytes)
     end)
@@ -1030,15 +1026,12 @@ describe("the timeline display style", function()
                 f(d, 0.2)
             end
             assert.are.equal(case[4], d.styleFrames.timeline.cells[1].Action or false)
-            collectgarbage("collect")
-            collectgarbage("stop")
             local status = H.Hekili.Engine.Output.status
             local function tiered(s) -- two tiered records and a focus=0 one: roles() runs inside the window
                 s[2].focus, s[4].focus, s[5].focus = 2, 1, 0
             end
             tlPublish(H, focus or nil, tiered) -- warm: the edit's first run
-            local before = collectgarbage("count")
-            for n = 1, 1000 do
+            local bytes = alloc.bytes(function(n)
                 if n % 250 == 0 then
                     status.combat = not status.combat -- the ruler's alpha switches on a flip
                 end
@@ -1047,9 +1040,7 @@ describe("the timeline display style", function()
                 end
                 H.ctl.now = H.ctl.now + 0.01
                 f(d, 0.01)
-            end
-            local bytes = (collectgarbage("count") - before) * 1024
-            collectgarbage("restart")
+            end, 1000)
             status.combat = false
             assert.are.same({}, H.errors)
             assert.are.equal(0, bytes, tostring(focus))

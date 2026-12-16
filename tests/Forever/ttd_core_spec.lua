@@ -5,6 +5,7 @@
 -- bands' hidden switch) and at disable.
 -- The library here is a double in the instance's LibStub (its own specs pin the real one).
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -384,6 +385,7 @@ describe("time to die from LibTimeToDie (lane B8)", function()
         hk:GetTTD("target")
         hk:GetGreatestTTD()
         local function reads()
+            -- hand-rolled, no warm-up: the first reads after each state change are what is measured
             collectgarbage("stop")
             local before = collectgarbage("count")
             for _ = 1, 1000 do
@@ -756,6 +758,7 @@ describe("time to die with more than one enemy (lane B8)", function()
                     k % 2 == 1 and "nameplate5" or "nameplate6", k % 2 == 1 and "nameplate6" or "nameplate5"
                 ctl.distance[out], ctl.distance[inn] = 20, 3
                 assert.are.equal(5, pass())
+                -- hand-rolled, no warm-up: the first read after each flap's pass() is what is measured
                 collectgarbage("stop")
                 local before = collectgarbage("count")
                 hk:GetGreatestTTD()
@@ -1001,16 +1004,14 @@ describe("time to die with more than one enemy (lane B8)", function()
             plate(lib, tok, "live", 20, 9)
         end
         assert.are.equal(20, hk:GetGreatestTTD())
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 1000 do
-            hk:GetGreatestTTD()
-            hk:GetLowestTTD()
-            hk:GetTTD("nameplate3")
-        end
-        local after = collectgarbage("count")
-        collectgarbage("restart")
-        assert.are.equal(before, after)
+        assert.are.equal(
+            0,
+            alloc.bytes(function()
+                hk:GetGreatestTTD()
+                hk:GetLowestTTD()
+                hk:GetTTD("nameplate3")
+            end, 1000)
+        )
     end)
 
     -- X5 H-MT3 (L1903 4): GetNumTTDsBefore(x) counts the join's members with a live estimate at most x (one a fact
@@ -1187,16 +1188,14 @@ describe("time to die with more than one enemy (lane B8)", function()
             plate(lib, "nameplate3", "live", 3, 3)
             assert.are.same({ 2, 1 }, counts(H, 6))
             local tracks = lib.tracks
-            collectgarbage("stop")
-            local before = collectgarbage("count")
-            for _ = 1, 1000 do
-                hk:GetNumTTDsBefore(6)
-                hk:GetNumTTDsAfter(6)
-                hk:GetNumTTDsWithin(30)
-            end
-            local after = collectgarbage("count")
-            collectgarbage("restart")
-            assert.are.equal(before, after)
+            assert.are.equal(
+                0,
+                alloc.bytes(function()
+                    hk:GetNumTTDsBefore(6)
+                    hk:GetNumTTDsAfter(6)
+                    hk:GetNumTTDsWithin(30)
+                end, 1000)
+            )
             assert.are.equal(tracks, lib.tracks)
         end
     )

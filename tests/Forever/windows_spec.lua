@@ -1,6 +1,7 @@
 -- tests/Forever/windows_spec.lua (re-pin design §3a, decision 11; plan Task 8a): RegisterWindow's and RegisterReaction's
 -- checks at load and their plain records in Build(def) (Engine/Schema/Spec.lua, Tracked.lua). The belief's edges: tests/Game/State/windows_spec.lua.
 local headless = require("Game.harness.headless")
+local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 
 local function boot()
@@ -616,13 +617,6 @@ describe("the core's windows", function()
             S.closeWindow("v")
         end
         once()
-        collectgarbage("stop")
-        local before = collectgarbage("count")
-        for _ = 1, 1000 do
-            once()
-        end
-        local after = collectgarbage("count")
-        collectgarbage("restart")
-        assert.are.equal(before, after)
+        assert.are.equal(0, alloc.bytes(once, 1000))
     end)
 end)
