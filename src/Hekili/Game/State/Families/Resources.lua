@@ -361,8 +361,12 @@ end
 -- reaction's gain covers only the rest: I.ResourceShift).
 local SWN = 3 -- shortcut: a row settling past its hand's 3rd next swing adds its gain in full; widen if a trace shows one
 local snT, snCE, snCL, snCH, snI = {}, {}, {}, {}, { 0, 0 }
+-- (BELIEF-CAP-ORDER) per ring entry: the net of our spends and refunds of the swing-paid slot dated after that swing
+-- (gains not counted). The game pays a swing's rage at the swing, at the slot's top at most, so the truth since is at
+-- least max plus this: a late landed step of that swing lifts lo and est to that at most (capCut).
+local snOwn = {}
 for j = 1, 2 * SWN do
-    snT[j], snCE[j], snCL[j], snCH[j] = -1, 0, 0, 0
+    snT[j], snCE[j], snCL[j], snCH[j], snOwn[j] = -1, 0, 0, 0, 0
 end
 -- Per hand: the latest usability answer's time that set a rung above its slot's floor and could show that hand's gain
 local heardT = { 0, 0 }
@@ -1782,6 +1786,33 @@ local function ownCover(r, h, at, pE, pL, pH)
     end
 end
 
+-- (BELIEF-CAP-ORDER) our change d of swing-paid slot r dated t, into each ring swing before it: a spend (d < 0) at or
+-- after the swing, a refund only after it (under-counting a refund only lowers the bound). Allocates nothing.
+local function ownSince(r, d, t)
+    if R.swing[r] ~= 0 then
+        for j = 1, 2 * SWN do
+            if snT[j] >= 0 and (snT[j] < t or (d < 0 and snT[j] <= t + 1e-6)) then
+                snOwn[j] = snOwn[j] + d
+            end
+        end
+    end
+end
+
+-- (BELIEF-CAP-ORDER) a landed step (de, dl) of slot r's swing of `hand` at `at`, cut so est and lo reach at most the
+-- slot's max plus the net of our spends and refunds since that swing (never a negative step); unchanged when the swing
+-- left the ring. shortcut: the ring keeps one swing-paid slot per hand; widen if a class's swing pays two.
+local function capCut(r, hand, at, de, dl)
+    local j = snap(hand, at)
+    if j > 0 then
+        local top = R.max[r] + snOwn[j]
+        local u = top - R.lo0[r]
+        dl = dl < u and dl or (u > 0 and u or 0)
+        u = top - R.est0[r]
+        de = de < u and de or (u > 0 and u or 0)
+    end
+    return de, dl
+end
+
 -- A landed step of model value v (unscaled) of slot r's swing at `at`, into the swing-scale window it belongs to: the
 -- open interval's (after the last pin) or, a row heard after the pin, the window's when its interval is in it (as a
 -- crit's extra comes out). Allocates nothing.
@@ -1818,6 +1849,7 @@ local function swingStep(r, hand, c, t, owed, at, owedL)
             de, R.liftE[r] = net(de, R.liftE[r])
             dl, R.liftL[r] = net(dl, R.liftL[r])
         end
+        de, dl = capCut(r, hand, at, de, dl)
         if c == 1 then
             booked(r, v, at)
         else
@@ -2563,7 +2595,7 @@ I.On(Obs.Swing, function(o, t)
                     R.est0[r], R.lo0[r], o.t, math.huge, R.spends[r]
                 snI[hand] = snI[hand] % SWN + 1
                 local j = (hand - 1) * SWN + snI[hand]
-                snT[j], snCE[j], snCL[j], snCH[j] = o.t, R.liftCE[r], R.liftCL[r], R.liftCH[r]
+                snT[j], snCE[j], snCL[j], snCH[j], snOwn[j] = o.t, R.liftCE[r], R.liftCL[r], R.liftCH[r], 0
                 break
             end
         end
@@ -2632,6 +2664,7 @@ I.On(Obs.Swing, function(o, t)
                         dh, R.liftH[r] = net(dh > 0 and dh or 0, R.liftH[r])
                         dl, R.liftL[r] = net(dl, R.liftL[r])
                     end
+                    de, dl = capCut(r, hand, o.t, de, dl)
                     apply(r, "confirmed", de, dl, dh > 0 and dh or 0)
                     lowT[hand] = o.t > lowT[hand] and o.t or lowT[hand]
                     booked(r, v * (1 - recAsm[k]) * keep, o.t)
@@ -3011,6 +3044,9 @@ function I.ResourceShift(r, delta, t, event, late)
     if shown then
         dl = 0
     end
+    if delta < 0 or event == Obs.Avoided then
+        ownSince(r, delta, t)
+    end
     local lo = R.lo0[r]
     apply(r, "shift", de, dl, dh)
     if delta < 0 and R.over[r] > 0 then -- the part the measured floor could not lose (at 0) comes off the model's
@@ -3162,6 +3198,7 @@ end
 function I.Unrefund(r, d, dE, dL, dH, t, pinT0)
     apply(r, "unrefund", -dE, -dL, -dH) -- x + -d is x - d in doubles; then lo down to est, hi up to est
     norm(r)
+    ownSince(r, -d, math.huge) -- out of every ring swing's net: its date is not kept (only lowers the bound)
     R.gain[r] = R.gain[r] - d
     moved(r, t)
     if R.pinT[r] == pinT0 then

@@ -4403,6 +4403,45 @@ describe("now handlers", function()
                 )
             end
 
+            -- the same with a crit (5 more): the hit's step stays under the truth (80 + 8.1), its crit's extra would not
+            it(
+                "a swing that capped the pool with its crit before a cast, its wound after: the floor stays under",
+                function()
+                    h.Class.abilities.spender_c.funcs.now = nil
+                    h.Class.resources.rage.state.regenModel.mainhand.crit = 5
+                    begin(90, nil, nil, false)
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- its rage and the crit's (9 + 5): 90 -> 100 in the game
+                    drain(4.95)
+                    cast(fs.SPENDER_C, 5) -- the truth 100 - 10 = 90
+                    ctl.now = 5.374
+                    ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 100, 1)
+                    drain(5.4)
+                    local r = rage(5.5)
+                    assert.is_true(r.lo <= 90 + 1e-9, "lo " .. r.lo .. " over the truth 90")
+                    assert.is_true(r.est <= 90 + 1e-9, "est " .. r.est .. " over the truth 90")
+                    assert.is_true(r.hi >= 90 - 1e-9, "hi " .. r.hi .. " under the truth 90")
+                end
+            )
+
+            -- an avoided cast's refund since the swing counts (the game refunded it at the cast): 100 - 10 + 8 = 98, and
+            -- the floor reaches it
+            it("a swing that capped the pool before an avoided cast, its wound after: the floor reaches 98", function()
+                h.Class.abilities.spender_c.funcs.now = nil
+                begin(95)
+                ctl.now = 4.9
+                ctl.Fire("PLAYER_SWING", 3.6, 0) -- 95 -> 100 in the game
+                drain(4.95)
+                cast(fs.SPENDER_C, 5) -- 100 - 10 = 90
+                ctl.now = 5.05
+                ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- 80% of 10 back: 98
+                drain(5.1)
+                local r = wound()
+                assert.is_true(r.lo <= 98 + 1e-9, "lo " .. r.lo .. " over the truth 98")
+                assert.is_true(r.lo >= 98 - 1e-9, "lo " .. r.lo .. " short of 98")
+                assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
+            end)
+
             -- review of swing-avoid-fix, Minor 5: the mark compares the swing's own time, not "a cast emptied it"
             it("a swing after a cast whose `now` emptied the pool still pays its step (0 + 9)", function()
                 rest(true, false)
