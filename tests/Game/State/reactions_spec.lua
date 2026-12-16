@@ -353,6 +353,30 @@ describe("reactions", function()
             assert.are.equal(0, I.nowErrors)
         end)
 
+        -- BELIEF-CAP-ORDER (FURY-111 round 3, L2301): the game paid a swing's reaction gain at the swing; folded at the
+        -- row after our spend, it lifts est and lo to the max plus our net since that swing at most (capCut). Covered
+        -- before only by a pack spec with a ceiling (capResource); this one is at the plain max.
+        it("a gain at the max, folded after our spend, stays under the max plus our net since its swing", function()
+            local r = reaction("landed", "target", "land")
+            r.now = function()
+                runs.landed = runs.landed + 1
+                gain(5, "rage")
+            end
+            build({ r })
+            local S, Obs, R = I.Sources, VS.Obs, I.res
+            R.est0[1], R.lo0[1], R.hi0[1] = 100, 100, 100 -- at the max: the swing and its gain paid nothing more
+            S.Direct(Obs.Swing, 10, 1, 0, 4)
+            VS.Drain(10.01)
+            I.ResourceShift(1, -10, 10.2) -- our spend after the swing, before its row: the truth 90
+            S.Direct(Obs.SwingSettled, 10.47, 1, 10, -1) -- closed with no row: no step, only the reaction's gain
+            VS.Drain(10.48)
+            assert.are.equal(1, runs.landed)
+            assert.is_true(R.lo0[1] <= 90 + 1e-9, "lo " .. R.lo0[1] .. " over the truth 90")
+            assert.is_true(R.est0[1] <= 90 + 1e-9, "est " .. R.est0[1] .. " over the truth 90")
+            assert.is_true(R.hi0[1] >= 90 - 1e-9, "hi " .. R.hi0[1] .. " under the truth 90")
+            assert.are.equal(0, I.nowErrors)
+        end)
+
         it("hand filters by the swing's hand", function()
             local main, off = reaction("main_land", "target", "land"), reaction("off_land", "target", "land")
             main.hand, off.hand = "main", "off"
