@@ -2863,9 +2863,8 @@ describe("resources", function()
 
         it("opens a 5 s window at our own spend: only the mp5 part regenerates in it", function()
             I.ResourceShift(1, -500, 10, Obs.CastSuccess) -- 500 at 10, the window to 15
-            local half = 10 * I.REGEN_SYNC / 2 -- (L2124) from the window's end: the sync's expected jump (syncTop)
-            within(510 + half, VS.Power(MANA, 15).est) -- 2/s for 5 s
-            within(534 + half, VS.Power(MANA, 17).est) -- then 12/s
+            within(510, VS.Power(MANA, 15).est) -- 2/s for 5 s
+            within(534, VS.Power(MANA, 17).est) -- then 12/s
             assert.are.same({ 2, 12, 2 }, {
                 VS.Regen(MANA, 12).est,
                 VS.Regen(MANA, 16).est,
@@ -2877,7 +2876,7 @@ describe("resources", function()
             I.Settle(13)
             I.ResourceShift(1, -100, 13, Obs.CastSuccess) -- a second spend: the window to 18
             I.Settle(20)
-            within(500 + 6 - 100 + 2 * 7 + 10 * 2 + half, VS.Power(MANA, 20).est)
+            within(500 + 6 - 100 + 2 * 7 + 10 * 2, VS.Power(MANA, 20).est)
         end)
 
         it("calibrates each part in its own state, across windows", function()
@@ -3227,49 +3226,6 @@ describe("resources", function()
                 end
             end
             assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
-        end)
-
-        -- (L2124) the jump is certain at the rule's end, only its moment in the sync's span is unknown: the estimate takes
-        -- its mean (half the span x the rate change) once, the top the whole, the floor none; a read inside the span does
-        -- not give the estimate the half again
-        it("takes the sync's expected jump on the estimate once at the rule's end, the floor none (L2124)", function()
-            shaped({ spirit = 10, mp5 = 2 })
-            obs(Obs.Read, 10, 1, 2, I.ReadOf.Regen)
-            obs(Obs.Read, 10, 1, 10, I.ReadOf.RegenSpirit)
-            read(10, 500)
-            I.Settle(10.001)
-            I.ResourceShift(1, -100, 10.001, Obs.CastSuccess) -- the window to 15.001
-            I.Settle(14.9)
-            local p = VS.Power(MANA, 14.9)
-            local e0, l0, h0 = p.est, p.lo, p.hi
-            I.Settle(15.5)
-            p = VS.Power(MANA, 15.5)
-            local regen, half = 2 * (15.001 - 14.9) + 12 * (15.5 - 15.001), 10 * I.REGEN_SYNC / 2
-            assert.is_true(math.abs(p.est - e0 - regen - half) < 1e-6, "estimate rose " .. (p.est - e0))
-            assert.is_true(math.abs(p.lo - l0 - regen) < 1e-6, "floor rose " .. (p.lo - l0))
-            assert.is_true(math.abs(p.hi - h0 - regen - 2 * half) < 1e-6, "top rose " .. (p.hi - h0))
-            read(16, 520) -- inside the span: the read holds the estimate, no second half
-            I.Settle(17)
-            assert.is_true(math.abs(VS.Power(MANA, 17).est - 532) < 1e-6, "estimate " .. VS.Power(MANA, 17).est)
-        end)
-
-        it("keeps the estimate unbiased over the sync's phase past the rule's end (L2124)", function()
-            local sum, n = 0, 0
-            for x = 0, 4 do
-                for y = 0, 7 do
-                    local s, sp = 10.001 + x * 0.02, y / 8 + 0.011
-                    shaped({ spirit = 10, mp5 = 2 })
-                    obs(Obs.Read, 10, 1, 2, I.ReadOf.Regen)
-                    obs(Obs.Read, 10, 1, 10, I.ReadOf.RegenSpirit)
-                    read(10, 500)
-                    I.Settle(s)
-                    I.ResourceShift(1, -100, s, Obs.CastSuccess)
-                    I.Settle(19)
-                    sum, n = sum + VS.Power(MANA, 19).est - synced({ { s, 100 } }, sp, 10, 19), n + 1
-                end
-            end
-            -- the mean jump is 10 x 2.022 / 2 = 10.1 (no expectation: the estimate sits that far under)
-            assert.is_true(math.abs(sum / n) < 1, "estimate off the truth by " .. sum / n .. " on average")
         end)
 
         it("keeps the stored regen split when an out-of-combat read lands under an `mp5Mult` aura", function()
@@ -3983,8 +3939,7 @@ describe("resources", function()
             read(10, 500)
             I.ResourceShift(1, -100, 10, Obs.CastSuccess) -- the window to 15
             I.AuraModel(1, 2, 12, 30, 1, 12, 0) -- focus from 12
-            -- 10-12 mp5, 12-15 + half the spirit, 15-16 all; (L2124) the sync's expected jump of the half the end adds
-            within(400 + 2 * 2 + 7 * 3 + 12 * 1 + 5 * I.REGEN_SYNC / 2, VS.Power(MANA, 16).est)
+            within(400 + 2 * 2 + 7 * 3 + 12 * 1, VS.Power(MANA, 16).est) -- 10-12 mp5, 12-15 + half the spirit, 15-16 all
         end)
 
         it("keeps a `share` aura's gain out of the calibration, its seconds weighing the spirit part", function()

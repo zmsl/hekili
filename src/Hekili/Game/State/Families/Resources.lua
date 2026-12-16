@@ -121,7 +121,6 @@ local R = {
     fsr = {},
     fsrUntil = {},
     endPaid = {}, -- the window end the top last took the server's sync for (syncTop; 0: none)
-    estPaid = {}, -- the window end the estimate last took that sync's expected jump for (syncTop; 0: none)
     fsrPrev = {}, -- the end of the window before the latest, when our spend opened the latest past it (0: none)
     prevAt = {}, -- that spend's time: the earlier end's sync pays only out of the rule, so before it
     fsrFrom = {}, -- our last spend's time, and whether the channel in progress paid it (its end holds the window)
@@ -790,7 +789,6 @@ for _, f in ipairs({
     { "maxRead", false },
     { "fsrUntil", 0 },
     { "endPaid", 0 },
-    { "estPaid", 0 },
     { "fsrPrev", 0 },
     { "prevAt", 0 },
     { "pinA", 0 },
@@ -1240,22 +1238,19 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
--- What slot r's top and estimate take for its window's end by `to` (0: none, or already taken: `endPaid`, `estPaid`).
--- The game's server syncs every I.REGEN_SYNC at a phase the belief does not see, and the first sync after the end pays
--- the interval since the sync before at the new rate (L1800 p111, 3 of 3), so the value jumps up by up to that interval
--- x the rate change; the top takes the whole of it once, at the end, until a measurement narrows it, and the estimate
--- its mean over the sync's phase (half) once: the jump is certain, only its moment is unknown (L2124). The floor takes
--- none. An end a move put behind the clock (a clip, a late success) is still taken. Allocates nothing.
+-- What slot r's top takes for its window's end by `to` (0: none, or already taken: `endPaid`). The game's server syncs
+-- every I.REGEN_SYNC at a phase the belief does not see, and the first sync after the end pays the interval since the
+-- sync before at the new rate (L1800 p111, 3 of 3), so the value jumps up by up to that interval x the rate change; the
+-- top takes the whole of it once, at the end, until a measurement narrows it (L2124). An end a move put behind the clock
+-- (a clip, a late success) is still taken. Allocates nothing.
 local function syncTop(r, to)
     local u = R.fsr[r] and R.fsrUntil[r] or 0
-    if u <= 0 or u > to or u == R.endPaid[r] and u == R.estPaid[r] then
-        return 0, 0
+    if u <= 0 or u > to or u == R.endPaid[r] then
+        return 0
     end
     local a1, b1, k1 = coefAt(r, u, true)
     local a2, b2, k2 = coefAt(r, u, false)
-    local da, db, dk = abs(a2 - a1), abs(b2 - b1), abs(k2 - k1)
-    local h = u ~= R.endPaid[r] and (R.regH[r] * da + R.spH[r] * db + dk) * I.REGEN_SYNC or 0
-    return h, u ~= R.estPaid[r] and (R.regE[r] * da + R.spE[r] * db + dk) * I.REGEN_SYNC * 0.5 or 0
+    return (R.regH[r] * abs(a2 - a1) + R.spH[r] * abs(b2 - b1) + abs(k2 - k1)) * I.REGEN_SYNC
 end
 
 -- No decay while a `pausesDecay` entry's player aura of slot r is up (a gain-over-time aura that stops decay, in game):
@@ -1315,17 +1310,14 @@ I.OnAdvance(function(from, to)
         if R.swing[r] == 0 and (learned or R.shaped[r]) then
             local a, b, k = spans(r, from, dt)
             if learned or k ~= 0 then -- a slot with no learned regen still gains an `mp5` entry's k (as VS.Power does)
-                local sh, se = syncTop(r, to)
+                local sh = syncTop(r, to)
                 if sh > 0 then
                     R.endPaid[r] = R.fsrUntil[r]
-                end
-                if se > 0 then
-                    R.estPaid[r] = R.fsrUntil[r]
                 end
                 apply(
                     r,
                     "regen",
-                    R.est0[r] + R.regE[r] * a + R.spE[r] * b + k + se,
+                    R.est0[r] + R.regE[r] * a + R.spE[r] * b + k,
                     R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k,
                     R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k + sh
                 )
@@ -3302,12 +3294,9 @@ function VS.Power(powerType, now)
     end
     local a, b, k = spans(r, I.clock, dt)
     gain = gain + k
-    local sh, se = 0, 0
-    if R.swing[r] == 0 then
-        sh, se = syncTop(r, I.clock + dt) -- (L2124) a window's end by then: its sync's jump
-    end
-    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain + se, max)
+    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
     local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
+    local sh = R.swing[r] == 0 and syncTop(r, I.clock + dt) or 0 -- (L2124) a window's end by then: its sync's jump
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
     local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain + sh, max)
     local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain + sh, max) -- (L2243) the answer's lag
