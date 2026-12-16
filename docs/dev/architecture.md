@@ -894,8 +894,11 @@ with a wound row on us, or any row whose `taken` pays, up to `I.TAKEN_ROW_LAG` (
 at its whole point (the start band's low end rounded up), so the bar's integer rounding sits on the value side and one
 `band.stamp` (0.15 s) covers a stamp's lateness at either end. On a slot with the five-second rule, a pair that may hold
 the first server sync after the rule's end (it ends after the rule's end and starts before that end plus `regen.sync`,
-2.133 s) only widens the spirit part: the floor may fall and the top rise, while its estimate, deviation and read-high
-stay as they were. A power that reads
+2.133 s) keeps the spirit part's estimate and at the call may only lower its floor or raise its top; it still teaches
+the part's deviation and read-high, so a later clean pair may narrow the range again. Keeping those as they were hid
+nothing and left the rule-end regen step on an unlearned floor (Survival Turret shipped loOver 4 -> 16; keeping the
+larger, default 181 over its floor 168); the step is L2124's (REGEN), which revisits the spread once it models the step.
+A power that reads
 plain in combat releases its watch when combat ends; where the library has no max the watch is a percent one, a point
 wider each side, logged only once the belief read that max plain. With no live band everything below runs as without
 the library.

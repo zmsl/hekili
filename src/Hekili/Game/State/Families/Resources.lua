@@ -1449,8 +1449,11 @@ local function calibrate(r, m, t, a, b, from, event, low)
         local u = R.fsr[r] and R.fsrUntil[r] or 0
         -- (L1967, L1800 p111) the first server sync after the window's end pays the interval since the sync before at
         -- the new rate: the value jumps up by up to that interval x the rate change, up to I.REGEN_SYNC after the end.
-        -- A pair that may hold it bounds the spirit part from above only: it may lower the floor or raise the top (and
-        -- widen the spreads), never move the estimate (skipped whole, a steady caster learned nothing: MM Turret).
+        -- A pair that may hold it keeps the spirit part's estimate and at the call may only lower the floor or raise the
+        -- top (skipped whole, a steady caster learned nothing: MM Turret). It still teaches the deviation and read-high
+        -- (spDev, spQ), so a later clean pair may narrow the range: keeping them as they were hid nothing and left the
+        -- rule-end regen step on an unlearned floor (Survival Turret shipped loOver 4 -> 16; keeping the larger, default
+        -- 181 over its floor 168). The step is L2124's (REGEN), which revisits these spreads once it models the step.
         -- shortcut: only the latest window's end; a pin pair across a spend whose earlier window ended inside it may
         -- still hold that sync (no trace shows one: re-read if REGEN's synced world moves an `fsr` floor over truth)
         local sync = u > 0 and t > u and from < u + I.REGEN_SYNC

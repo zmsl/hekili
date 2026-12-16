@@ -689,7 +689,7 @@ M.FLICKER = {
     -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): flicker 0.12 -> 0.14 (agreement .989 -> .984, heldReady
     -- 322 -> 316): attributed by the per-commit Mac runs (C1 98f01f26f 49698991429 = base; fe86a211f carries the move),
     -- mechanism not traced per poll
-    -- BANDS-111 (L1967, 69af4ec35: a pair that may hold the sync widens the range only; Mac LuaJIT default 49712891272,
+    -- BANDS-111 (L1967, 69af4ec35: a pair that may hold the sync widens the range only at the call; Mac LuaJIT default 49712891272,
     -- local LuaJIT A/B vs fe86a211f's skip, controller ruling option A): flicker 0.14 -> 0.16 (8 counted blips vs 7):
     -- 69af4ec35 shifts seed 16's timeline at t741 (Shifting Power one poll later off the widened mana floor), so later
     -- fights start from another world; the extra counted blip is the L1832 refund-lag class (seed 18 t492, an avoided

@@ -78,8 +78,8 @@ row("band.margin.mana", 0.2, "s", "measured", "L1800 (p111: spends n = 89, stamp
 row("band.stamp", 0.15, "s", "measured", "L1800 (p111: pair max 0.143 s, n = 47), L1967", "CLAMP") -- I.BAND_STAMP
 -- The server's regen sync under the client's 0.1 s steps (L1800 probe p111, out of combat): every 2.022 s, adjacent
 -- spacing median 2.026, max 2.133 (n = 101). The first one after a five-second rule's end pays the interval since the
--- sync before at the new rate (3 of 3), so the value jumps there: a regen pair that may hold that sync only widens
--- the range (calibrate). 2.133 is the out-of-combat sample max (n = 101); in combat unmeasured (L2124 REGEN revisits).
+-- sync before at the new rate (3 of 3), so the value jumps there: a regen pair that may hold that sync keeps the
+-- estimate, at the call only widens the range, and still teaches the spread (calibrate). 2.133 is the out-of-combat sample max (n = 101); in combat unmeasured (L2124 REGEN revisits).
 row("regen.sync", 2.133, "s", "measured", "L1800 (p111: n = 101), L1967", "EXCL") -- I.REGEN_SYNC
 -- Cast to Cooldown Manager light p99 27 ms, max 109, one 323 ms debuff (L448, L361): Sources/Auras.lua HOLD and
 -- REFRESH_LAG.
