@@ -894,8 +894,8 @@ with a wound row on us, or any row whose `taken` pays, up to `I.TAKEN_ROW_LAG` (
 at its whole point (the start band's low end rounded up), so the bar's integer rounding sits on the value side and one
 `band.stamp` (0.15 s) covers a stamp's lateness at either end. On a slot with the five-second rule, a pair that may hold
 the first server sync after the rule's end (it ends after the rule's end and starts before that end plus `regen.sync`,
-2.133 s) only widens the spirit part: the floor may fall and the top rise, while its estimate, deviation and read-high
-stay as they were. A power that reads
+2.133 s) only widens the spirit part: the floor may fall, the top rise and its deviation and read-high grow (each keeps
+the larger of before and after), while its estimate stays as it was. A power that reads
 plain in combat releases its watch when combat ends; where the library has no max the watch is a percent one, a point
 wider each side, logged only once the belief read that max plain. With no live band everything below runs as without
 the library.
