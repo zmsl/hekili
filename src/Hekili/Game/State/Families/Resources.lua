@@ -2140,7 +2140,10 @@ I.On(Obs.Usable, function(o, t, lag)
     end
     if now == SHORT and r ~= 0 and R.swing[r] > 0 and R.bandOn[r] and R.bandDone[r] == R.bandAt[r] then
         -- (ARMS-ARM-FLICKER) read within the usability lag after a swing (ORACLE_MIN) that an applied band stamped at or
-        -- after it (and after our latest change) shows over the cost: the answer predates that swing's rage, no rung
+        -- after it (and after our latest change) shows over the cost: the answer predates that swing's rage, no rung.
+        -- Provisional exception to L1675 ("usable always wins") for swing-paid slots: usable.shows is unmeasured for
+        -- rage; the OP2 Warrior probe verifies it. If live usable is instant, the harness's usableDelay is fixed and
+        -- this exception removed (L1675, L2300)
         local c, bt = I.CostOf(a), R.bandAt[r]
         for h = 1, 2 do
             if
