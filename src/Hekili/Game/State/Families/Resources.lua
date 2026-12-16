@@ -1800,7 +1800,9 @@ end
 
 -- (BELIEF-CAP-ORDER) a landed step (de, dl) of slot r's swing of `hand` at `at`, cut so est and lo reach at most the
 -- slot's max plus the net of our spends and refunds since that swing (never a negative step); unchanged when the swing
--- left the ring. shortcut: the ring keeps one swing-paid slot per hand; widen if a class's swing pays two.
+-- left the ring. est takes lo's cut (accepted, ARMS-111 round 4: est stays within [lo, hi]), so at the cap est may sit
+-- a gain since the swing under the truth. shortcut: the ring keeps one swing-paid slot per hand; widen if a class's
+-- swing pays two.
 local function capCut(r, hand, at, de, dl)
     local j = snap(hand, at)
     if j > 0 then
@@ -3210,11 +3212,14 @@ end
 --- A refund `d` proven wrong (the CDM verdict's, struck: Families/Now.lua I.VerdictTakeBack) comes back out of slot r:
 --- est, lo and hi lose what it gave them (dE, dL, dH, I.Refund's returns). No spend: the ladder's marks, the spend
 --- serial and mana's five-second window stay. `pinT0`: the slot's pin time at the refund; a pin since reset pinDelta
---- with the refund in it, so the measurement keeps nothing of it. Allocates nothing.
-function I.Unrefund(r, d, dE, dL, dH, t, pinT0)
+--- with the refund in it, so the measurement keeps nothing of it. `gain`: d is a cast's `now` gain taken back
+--- (Families/Now.lua), never in the swing ring's net (ownSince counts spends and refunds only). Allocates nothing.
+function I.Unrefund(r, d, dE, dL, dH, t, pinT0, gain)
     apply(r, "unrefund", -dE, -dL, -dH) -- x + -d is x - d in doubles; then lo down to est, hi up to est
     norm(r)
-    ownSince(r, -d, math.huge) -- out of every ring swing's net: its date is not kept (only lowers the bound)
+    if not gain then
+        ownSince(r, -d, math.huge) -- out of every ring swing's net: its date is not kept (only lowers the bound)
+    end
     R.gain[r] = R.gain[r] - d
     moved(r, t)
     if R.pinT[r] == pinT0 then
