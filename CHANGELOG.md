@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- Gnome Rogues, Mages, Warlocks and Priests: Eureka! is now suggested; it was never recognised as known.
 - Arms: Heroic Strike shows again when you have Improved Slam. The Arms priority follows the latest wowsims update: with Improved Slam, Slam comes before Mortal Strike outside the execute phase, Execute right after Mortal Strike, the Berserker Stance swap for Whirlwind against 4 or more targets, and Heroic Strike from 80 rage (its threshold setting now defaults to 80).
 - Warrior: Spearing Strike follows the 16 December tuning: it costs no rage, gives 15 rage even when it misses or is dodged, and has a 15 second cooldown.
 - Rage: when a melee swing filled your rage bar and you spent rage right after it, Hekili could count rage you did not have and show an ability a moment too early. It now stays on the safe side.
