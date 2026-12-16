@@ -576,6 +576,7 @@ function M.recklessCharge()
     return 5
 end
 M.Fury = setmetatable({
+    PACK = "Fury (wowsims.com)", -- its own (ARMS-111, FURY-WORLD-SPEARING): M's is Arms, which a dual-wield Fury never runs
     WORLD = setmetatable(
         { weapons = { { 100, 180, FURY_SPEED[1] }, { 60, 110, FURY_SPEED[2] } } },
         { __index = M.WORLD }
