@@ -4442,6 +4442,48 @@ describe("now handlers", function()
                 assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
             end)
 
+            -- (ARMS-111 round 4) the provider's path: the capping swing assumed (c = 5), its confirmation (c = 7) after
+            -- the spend lifts the floor to the top plus our net since the swing at most (90)
+            it("a capping swing assumed, a cast, its confirmation after: the floor stays under the truth", function()
+                h.Class.abilities.spender_c.funcs.now = nil
+                begin(95, nil, nil, false)
+                ctl.now = 4.9
+                ctl.Fire("PLAYER_SWING", 3.6, 0) -- its 9 rage: 95 -> 100 in the game
+                I.Sources.Stage(VS.Obs.Swing, 4.9, 1, 6, 5) -- a provider's HIT: record 6, assumed
+                drain(4.95)
+                cast(fs.SPENDER_C, 5) -- 100 - 10 = 90
+                I.Sources.Stage(VS.Obs.Swing, 4.9, 1, 6, 7) -- its row confirms it after the cast
+                drain(5.4)
+                local r = rage(5.5)
+                assert.is_true(r.lo <= 90 + 1e-9, "lo " .. r.lo .. " over the truth 90")
+                assert.is_true(r.est <= 90 + 1e-9, "est " .. r.est .. " over the truth 90")
+                assert.is_true(r.hi >= 90 - 1e-9, "hi " .. r.hi .. " under the truth 90")
+            end)
+
+            -- (ARMS-111 round 4) the same cast with a `now` gain (5) the avoid takes back (I.Unrefund): the game never
+            -- gave it, and the net since the swing never counted it, so taking it back leaves that net alone: 98 again
+            it(
+                "a swing that capped the pool before an avoided gaining cast, its wound after: the floor reaches 98",
+                function()
+                    h.Class.abilities.spender_c.funcs.now = function()
+                        gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                    end
+                    begin(95)
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 95 -> 100 in the game
+                    drain(4.95)
+                    cast(fs.SPENDER_C, 5) -- 100 - 10 = 90; its gain needs the landing
+                    ctl.now = 5.05
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- 80% of 10 back, no gain: 98
+                    drain(5.1)
+                    local r = wound()
+                    assert.is_true(r.lo <= 98 + 1e-9, "lo " .. r.lo .. " over the truth 98")
+                    assert.is_true(r.lo >= 98 - 1e-9, "lo " .. r.lo .. " short of 98")
+                    assert.is_true(r.est >= 98 - 1e-9, "est " .. r.est .. " short of 98")
+                    assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
+                end
+            )
+
             -- review of swing-avoid-fix, Minor 5: the mark compares the swing's own time, not "a cast emptied it"
             it("a swing after a cast whose `now` emptied the pool still pays its step (0 + 9)", function()
                 rest(true, false)
