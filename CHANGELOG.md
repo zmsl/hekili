@@ -15,7 +15,8 @@
 - Rage: when a melee swing filled your rage bar and you spent rage right after it, Hekili could count rage you did not have and show an ability a moment too early. It now stays on the safe side.
 - Rage: right after a melee swing, Hekili could for a moment show a filler such as Spearing Strike instead of a rage ability you could already afford, then switch back. It now shows the rage ability.
 - French: Hekili now addresses you consistently as "vous".
-- Fury: the Rend weave (Battle Stance for Rend, then back) now shows when Rend is missing; it used to wait for an Overpower.
+- Fury and Fury 2H: the Rend weave (Battle Stance for Rend, then back) now shows when Rend is missing; it used to wait for an Overpower.
+- Rage: right after a stance change, Hekili could count rage from a swing just before it that the stance change had already taken away, and show an ability a moment too early. It now stays on the safe side.
 - Mana: Hekili could count your mana regeneration as slightly faster than it was, mostly right after the five-second rule ends, and suggest a spell a moment before you had the mana. It now stays on the safe side. Frost and Frostfire Mage spells show on time more often; with your mana right at a spell's cost, some Hunter, Shaman and Feral spells can show a moment later.
 
 ### Known issues

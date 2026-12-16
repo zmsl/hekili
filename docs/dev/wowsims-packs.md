@@ -460,7 +460,7 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   ... only use precombat / combat if talented for the rage gain": `requires = { berserker_rage =
   "improved_berserker_rage" }`. The wowsims builds lack the talent, so wowsims's pre-pull Berserker Rage at -4.5 is a
   disagreement (one decision each; floors 0.89 and 0.91).
-- Warrior Fury, the Battle Stance swap in overpower_weaving (2026-10-21): "guard against recommending battle stance if
+- Warrior Fury and Fury 2H, the Battle Stance swap in overpower_weaving (2026-10-21): "guard against recommending battle stance if
   there won't be enough time or rage to cast overpower". wowsims's condition (Overpower: Can Cast and `gcd = 0`)
   checks only the rage before the swap (5 to 100); below Tactical Mastery (level 14, Overpower 12) the swap keeps no
   rage, and nothing compares Overpower's 5 s cooldown with the 5 s window. `guard = { ["overpower_weaving #1"] =
@@ -468,9 +468,9 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   "!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains)" } }`
   (`stance_rage_kept`: the kit's state expression for the rage a swap keeps; Tactical Mastery is a passive no priority
   reads). Keyed on that swap's entry (L2301): keyed `battle_stance` it also held the rend weave's swap until an
-  Overpower window opened. Fury 2H's recipe still keys it `battle_stance`.
-- Warrior Fury, the rend weave's Battle Stance swap (L2301, the Overpower guard's analogue): wowsims's swap (Rend: Can
-  Cast, rage 10 to 40) checks only the rage before the swap; `guard = { ["default #22"] = { expect = "strictSequence",
+  Overpower window opened.
+- Warrior Fury and Fury 2H, the rend weave's Battle Stance swap (L2301, the Overpower guard's analogue): wowsims's swap
+  (Rend: Can Cast, rage 10 to 40, 30 in Fury 2H) checks only the rage before the swap; `guard = { ["default #22"] = { expect = "strictSequence",
   cond = "!action.rend.known|stance_rage_kept>=action.rend.cost" } }`, so the swap never keeps less rage than Rend
   costs.
 - Druid Feral, the Ravage opener (owner R69, 2026-11-06): "We should have it cast Ravage if we're prowling up to a mob"

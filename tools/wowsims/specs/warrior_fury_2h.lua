@@ -43,7 +43,7 @@ return {
     map = { [12723] = "sweeping_strikes" }, -- Sweeping Strikes's effect id (wowdb); the kit's ability is 12292
     -- the user's tiers (2026-10-21): Bloodthirst and Whirlwind rotational (untiered); Overpower 1; Heroic Strike and
     -- Cleave always 2 (the owner's ruling, 2026-10-22, superseding { 1, 2 }); Victory Rush 1 on its extra line; Rend 2
-    -- (the rend weave); Battle Stance 1 (overpower_weaving's swap, Fury's only Battle Stance line). A tier is static:
+    -- (the rend weave); Battle Stance 1 (its two swaps: overpower_weaving's and the rend weave's). A tier is static:
     -- the weave's lines carry theirs whether Rend Weave is on or off.
     focus = { overpower = 1, heroic_strike = 2, cleave = 2, rend = 2, battle_stance = 1 },
     -- the user's ruling (2026-10-21): "guard against recommending battle stance if there won't be enough time or rage
@@ -52,10 +52,16 @@ return {
     -- Tactical Mastery (level 14; Overpower is 12) the swap keeps no rage, and it never reads Overpower's 5 s cooldown
     -- against the 5 s window. The guard: the rage a swap keeps (the kit's stance_rage_kept: Tactical Mastery's 10, its
     -- improvement's 5 a rank) pays for Overpower, and Overpower is ready before the window closes. A deviation
-    -- (docs/dev/wowsims-packs.md).
+    -- (docs/dev/wowsims-packs.md), on that swap's entry only (L2301, as Fury's: as a battle_stance guard it held the
+    -- rend weave's swap, default #22, until an Overpower window opened). The rend weave's swap (wowsims: Rend: Can Cast,
+    -- rage >= 10) gets the same rage term for Rend: the swap never leaves less rage than Rend costs.
     guard = {
-        battle_stance = "!action.overpower.known|(stance_rage_kept>=action.overpower.cost"
-            .. "&cooldown.overpower.remains<buff.overpower_ready.remains)",
+        ["overpower_weaving #1"] = {
+            expect = "strictSequence",
+            cond = "!action.overpower.known|(stance_rage_kept>=action.overpower.cost"
+                .. "&cooldown.overpower.remains<buff.overpower_ready.remains)",
+        },
+        ["default #22"] = { expect = "strictSequence", cond = "!action.rend.known|stance_rage_kept>=action.rend.cost" },
     },
     leveling = {
         -- the Sunder Armor choice (rule 27) holds this one too: None never shows Sunder
