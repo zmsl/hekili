@@ -687,7 +687,8 @@ M.FLICKER = {
     -- 47012590991 / 47014513865); SPEND-HI (hi carries a held row's refund) reads every field the same
     -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
     -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): flicker 0.12 -> 0.14 (agreement .989 -> .984, heldReady
-    -- 322 -> 316): the mana slot learns from fewer pin pairs (each shapeshift restarts the rule); the world has no sync
+    -- 322 -> 316): attributed by the per-commit Mac runs (C1 98f01f26f 49698991429 = base; fe86a211f carries the move),
+    -- mechanism not traced per poll
     -- BANDS-111 (L1967, 69af4ec35: a pair that may hold the sync widens the range only; Mac LuaJIT default 49712891272,
     -- local LuaJIT A/B vs fe86a211f's skip, controller ruling option A): flicker 0.14 -> 0.16 (8 counted blips vs 7):
     -- 69af4ec35 shifts seed 16's timeline at t741 (Shifting Power one poll later off the widened mana floor), so later
@@ -1525,7 +1526,8 @@ M.FLICKER = {
     -- 49218669492, seeds 1-20 LuaJIT, the four viewer arms the same): heldReady 115 -> 114 (the reading)
     -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
     -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): heldReady 114 -> 130 (agreement .978 -> .981, dps .988 ->
-    -- .991, waits .23 -> .20): the cost-crossing class at a mana floor learned from fewer pairs. Re-read at 69af4ec35
+    -- .991, waits .23 -> .20): attributed by the per-commit Mac runs (C1 98f01f26f 49698991429 = 114; fe86a211f
+    -- 49699046701 = 130), mechanism not traced per poll. Re-read at 69af4ec35
     -- (such a pair widens the range only, never moves the estimate; Mac default 49712891272, local LuaJIT A/B): 130
     -- with 69af4ec35, 130 with fe86a211f's whole skip, 114 with no sync window: the cause stays fe86a211f
     ["Enhancement"] = {

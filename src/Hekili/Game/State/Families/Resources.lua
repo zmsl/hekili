@@ -1562,8 +1562,8 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
     -- (L2234) an exact flip's yes lags the value's crossing by up to usable.shows, and the value moves in regen steps
-    -- (band.stamp; both rows unmeasured in game): the truth may sit the most regen over that (by the window's spans, as
-    -- the flip's width) above its cost
+    -- (band.stamp; usable.shows unmeasured in game, band.stamp measured on mana, L1800 p111): the truth may sit the
+    -- most regen over that (by the window's spans, as the flip's width) above its cost
     local over = 0
     if origin == "pinned" and exact then
         local late = I.GAIN_SHOWS + I.BAND_STAMP

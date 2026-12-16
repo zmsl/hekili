@@ -880,8 +880,8 @@ higher of c and the band's top; a short answer at c: lo is the lower of c - EPS 
 exact band counts as readable only in the swing forecast (`predict`, `VS.SwingPending`: there once it is stamped at
 or after the swing, or `I.bandShows[r]` has passed since it; until then the swing pends). An event of ours after the
 band's stamp (a spend or gain, a swing's step, a periodic tick) steps forward from it: the band is held until it
-moves or `I.bandShows[r]` has passed (`h:Latency()` plus `I.BAND_MARGIN`, the client's own delay; about 0.17 s at 60
-fps); a refund holds nothing. A spend also holds a newer band whose low end has not fallen (the display may trail the
+moves or `I.bandShows[r]` has passed (`h:Latency()` plus the client's own delay, per resource: `I.BAND_MARGIN_MANA`
+0.2 s for mana, measured; `I.BAND_MARGIN` 0.05 s for rage, energy and the aura stacks); a refund holds nothing. A spend also holds a newer band whose low end has not fallen (the display may trail the
 cast), and a gain the band already rose by within `I.BAND_MARGIN` holds nothing, adds nothing to lo and excuses no
 short answer (the display may lead the cast). A hit on us is no such event (owner L1723, which narrows L1673): its rage shows at the damage and a
 melee row trails that by 0.39-0.57 s, so while a band is live the row, and a reaction's gain at it, moves nothing and
@@ -890,7 +890,12 @@ between two true crossings (the low end rose to the last top) with no known chan
 bands, widened at both ends, nor from regen that passes more than a cell between two stamps, as 10 a second polled less
 often than every point; the flip pins that measured it are off while a band is live), the step scale from a band change
 covering exactly one landed swing (L1673): never with an event within `I.BAND_MARGIN` after a stamp at either end, nor
-with a wound row on us, or any row whose `taken` pays, up to `I.TAKEN_ROW_LAG` (0.6 s) past it. A power that reads
+with a wound row on us, or any row whose `taken` pays, up to `I.TAKEN_ROW_LAG` (0.6 s) past it. A pair's start is read
+at its whole point (the start band's low end rounded up), so the bar's integer rounding sits on the value side and one
+`band.stamp` (0.15 s) covers a stamp's lateness at either end. On a slot with the five-second rule, a pair that may hold
+the first server sync after the rule's end (it ends after the rule's end and starts before that end plus `regen.sync`,
+2.133 s) only widens the spirit part: the floor may fall and the top rise, while its estimate, deviation and read-high
+stay as they were. A power that reads
 plain in combat releases its watch when combat ends; where the library has no max the watch is a percent one, a point
 wider each side, logged only once the belief read that max plain. With no live band everything below runs as without
 the library.
