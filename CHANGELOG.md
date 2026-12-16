@@ -10,7 +10,7 @@
 
 ### Fixed
 
-- French: Hekili now addresses you consistently as « vous ».
+- French: Hekili now addresses you consistently as "vous".
 - Mana: Hekili could count your mana regeneration as slightly faster than it was, mostly right after the five-second rule ends, and suggest a spell a moment before you had the mana. It now stays on the safe side. Frost and Frostfire Mage spells show on time more often; with your mana right at a spell's cost, some Hunter, Shaman and Feral spells can show a moment later.
 
 ### Known issues
