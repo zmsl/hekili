@@ -81,7 +81,7 @@ function M.new(seed)
     W.prng, W.regenPhase = rng.new(seed + 49979687), {}
     -- the server's regen syncs (L1800 p111): each `fsr` resource's grid at t0 + (k - phase) x M.SYNC, its phase a draw in
     -- [0, 1) (syncPhase[pt]) from its own stream, so no other draw moves
-    W.srng, W.syncPhase = rng.new(seed + 86028121), {}
+    W.srng, W.syncPhase = rng.new(seed + 122949823), {}
     W.krng = rng.new(seed + 67867967) -- a world content's own proc rolls (a talent's chance a hit), apart from every other
     W.combat = false
     W.rates = {} -- [powerType] = regen per second (W.startRegen)
