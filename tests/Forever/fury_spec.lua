@@ -7,8 +7,8 @@ local BLOODTHIRST = 23881
 
 local H, st
 
--- A Fury Warrior in `stance`, in melee with a level 60 target.
-local function boot(stance)
+-- A Fury Warrior in `stance`, in melee with a level 60 target; `pack`: Fury (wowsims.com) by default.
+local function boot(stance, pack)
     local c = ww.character()
     c.known[#c.known + 1] = BLOODTHIRST
     local talents = {}
@@ -17,7 +17,7 @@ local function boot(stance)
     end
     talents[BLOODTHIRST] = 1
     c.talents, c.form = talents, ww.FORM[stance]
-    H = headless.new({ character = c, pack = "Fury (wowsims.com)" })
+    H = headless.new({ character = c, pack = pack or "Fury (wowsims.com)" })
     assert.are.same({}, H.loadErrors)
     H.ctl.inRange.target, H.ctl.level.target = true, 60
     H.Fire("PLAYER_TARGET_CHANGED")
@@ -99,9 +99,9 @@ describe("the Fury kit", function()
     end)
 
     -- L2301: the Rend weave (wowsims's strict sequence, Battle Stance then Rend) swaps with no Overpower window open;
-    -- only overpower_weaving's swap carries the Overpower guard.
-    it("recommends the Rend weave's Battle Stance with Rend missing and no Overpower window", function()
-        boot("berserker_stance")
+    -- only overpower_weaving's swap carries the Overpower guard. Fury 2H (wowsims.com) alike (round 2).
+    local function rendWeave(pack)
+        boot("berserker_stance", pack)
         H.ctl.combat = true
         H.Fire("PLAYER_REGEN_DISABLED")
         H.ctl.auras.target.HARMFUL[1] = { -- Sunder Armor at 5: the list's Sunder lines stand aside
@@ -134,6 +134,12 @@ describe("the Fury kit", function()
             names[i] = p.recs[i].actionName
         end
         assert.are.equal("battle_stance", names[1], table.concat(names, " "))
+    end
+    it("recommends the Rend weave's Battle Stance with Rend missing and no Overpower window", function()
+        rendWeave()
+    end)
+    it("recommends Fury 2H's Rend weave Battle Stance with Rend missing and no Overpower window", function()
+        rendWeave("Fury 2H (wowsims.com)")
     end)
 end)
 
