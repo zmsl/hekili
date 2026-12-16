@@ -62,6 +62,7 @@ describe("the latency table", function()
         table.sort(got)
         assert.are.same({
             "aura.read",
+            "band.margin",
             "channel.stop",
             "gcd.edge",
             "own.tick",
@@ -72,11 +73,16 @@ describe("the latency table", function()
         }, got)
     end)
 
-    -- (L1967) band.margin was a third one-frame row until probe L1800 measured it (0.2 s): it is its own now
-    it("keeps the two one-frame channels two rows (equal by value only, taxonomy 7.3)", function()
+    it("keeps the three one-frame channels three rows (equal by value only, taxonomy 7.3)", function()
         assert.are.equal(Lat.lag("wound.frame"), Lat.lag("aura.read"))
-        assert.are.same({ "measured", "unmeasured" }, { Lat.rows["wound.frame"].source, Lat.rows["aura.read"].source })
-        assert.are.same({ 0.2, "measured" }, { Lat.lag("band.margin"), Lat.rows["band.margin"].source })
+        assert.are.equal(Lat.lag("wound.frame"), Lat.lag("band.margin"))
+        local sources = { Lat.rows["wound.frame"].source, Lat.rows["aura.read"].source, Lat.rows["band.margin"].source }
+        assert.are.same({ "measured", "unmeasured", "unmeasured" }, sources)
+    end)
+
+    -- (L1967) probe L1800 measured the band margin on mana only (0.2 s): mana's is its own row, the others keep theirs
+    it("keeps mana's measured band margin its own row", function()
+        assert.are.same({ 0.2, "measured" }, { Lat.lag("band.margin.mana"), Lat.rows["band.margin.mana"].source })
     end)
 
     it("makes every named copy an expression over its row", function()
@@ -84,6 +90,7 @@ describe("the latency table", function()
         assert.are.equal(Lat.lag("wound.frame"), M.SAME_FRAME)
         assert.are.equal(Lat.lag("aura.read"), I.SAME_FRAME)
         assert.are.equal(Lat.lag("band.margin"), I.BAND_MARGIN)
+        assert.are.equal(Lat.lag("band.margin.mana"), I.BAND_MARGIN_MANA)
         assert.are.equal(Lat.lag("band.stamp"), I.BAND_STAMP)
         assert.are.equal(Lat.lag("usable.shows"), I.GAIN_SHOWS)
         assert.are.equal(Lat.lag("usable.flip"), I.PIN_EXACT)

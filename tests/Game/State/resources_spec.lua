@@ -5425,7 +5425,7 @@ describe("resource bands (lane B4)", function()
         -- T1 (Holy Shock seed 13): a gain at 30.800 lifted the value mid-cell, the band stamped 30.800 rose to the last
         -- top, and the next crossing read 11.6 a second for 7.54
         it("a band rising at our own change, or within the margin after it, starts no pair", function()
-            for k, lag in ipairs({ 0, 1 / 60, I.BAND_MARGIN - 0.01 }) do
+            for k, lag in ipairs({ 0, 1 / 60, I.BAND_MARGIN_MANA - 0.01 }) do
                 local t = 20 * k -- later than the iteration before, whose bands run to t + 2
                 crossings({ t - 1, 440, 450 }, { t - 0.5, 450, 460 })
                 I.ResourceShift(MANA, 5, t, Obs.CastSuccess) -- inside the cell: the bar shows it as the next one
@@ -5899,7 +5899,7 @@ describe("resource bands (lane B4)", function()
 
         it("an event past the margin after the stamp is the next window's", function()
             S.Direct(Obs.Swing, 11.02, 1, 0, 4)
-            band(11.03, RAGE, 14, 15, 11 - I.BAND_MARGIN) -- a change before the swing, past the margin before it
+            band(11.03, RAGE, 14, 15, 10.95) -- a change before the swing (rage keeps the 0.05 row: L1800 measured mana)
             band(11.07, RAGE, 28, 29, 11.05) -- its rage
             S.Direct(Obs.SwingSettled, 11.45, 1, 11.02, I.HitKind.WOUND)
             I.Fold(11.7)

@@ -13,6 +13,7 @@ local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
 local Obs, ReadOf = VS.Obs, I.ReadOf
 local abs, floor = math.abs, math.floor
+local MANA = 0 -- Enum.PowerType.Mana: its band margin is its own row (L1967, as Sources/Bands.lua's)
 local Stats = I.Stats
 
 --- A flip pin measures regen only when the last short report was at most this long before it (TDF Belief.PIN_EXACT).
@@ -627,13 +628,16 @@ I.TAKEN_ROW_LAG = I.Lat.lag("wound.taken")
 local smpR, smpFrom, smpTo, smpAt, smpV = { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 local smpCrit, smpLand = { false, false }, { false, false }
 
--- "A known change at t near the band stamp `stamp`" (refactor plan Pr-9 step 1, lane 5, L1827): within the band's
--- margin (the band.margin row, I.BAND_MARGIN) plus 1e-6 slack, or none when `exact`. Each caller names today's side, so
--- no row moves; making the sides agree is a later, behaviour-changing step. "until": t at most m after the stamp;
--- "after": t in [stamp, stamp + m]; "since": t later than stamp - m. Each side keeps its site's arithmetic (t - stamp,
--- or stamp - m), so its boolean is the old line's in doubles. Allocates nothing.
-local function nearStamp(t, stamp, side, exact)
-    local m = exact and I.BAND_MARGIN or I.BAND_MARGIN + 1e-6
+-- "A known change at t near the band stamp `stamp`" (refactor plan Pr-9 step 1, lane 5, L1827): within slot r's band
+-- margin (the band.margin row, I.BAND_MARGIN; mana's own row, I.BAND_MARGIN_MANA: L1967) plus 1e-6 slack, or none when
+-- `exact`. Each caller names today's side, so no row moves; making the sides agree is a later, behaviour-changing step.
+-- "until": t at most m after the stamp; "after": t in [stamp, stamp + m]; "since": t later than stamp - m. Each side
+-- keeps its site's arithmetic (t - stamp, or stamp - m), so its boolean is the old line's in doubles. Allocates nothing.
+local function nearStamp(t, stamp, side, exact, r)
+    local m = r and R.type[r] == MANA and I.BAND_MARGIN_MANA or I.BAND_MARGIN
+    if not exact then
+        m = m + 1e-6
+    end
     if side == "since" then
         return t > stamp - m
     end
@@ -655,7 +659,7 @@ local function seen(r, t, what)
         return
     end
     local margin = I.BAND_MARGIN + 1e-6
-    local near = nearStamp(t, R.bandAt[r], "until")
+    local near = nearStamp(t, R.bandAt[r], "until", false, r)
     if near then
         for h = 1, 2 do
             if smpR[h] == r and t > smpFrom[h] and t <= smpTo[h] + margin then
@@ -1573,7 +1577,7 @@ end
 -- less a cell, within the margin before it. One rise shows one gain. Allocates nothing.
 local function shownGain(r, d, t)
     local by = R.roseBy[r]
-    if not R.bandOn[r] or not nearStamp(t, R.roseT[r], "after") or by <= 0 or by < d - R.max[r] / 100 then
+    if not R.bandOn[r] or not nearStamp(t, R.roseT[r], "after", false, r) or by <= 0 or by < d - R.max[r] / 100 then
         return false
     end
     R.roseBy[r] = 0
@@ -2349,7 +2353,7 @@ local function crossing(r, lo, hi, bt)
         lo < was
         or abs(lo - R.bandHi[r]) > I.EPS
         or lo >= R.max[r] - I.EPS
-        or nearStamp(R.movedT[r], bt, "since", true)
+        or nearStamp(R.movedT[r], bt, "since", true, r)
     then
         R.markT[r] = -1
         return
@@ -2420,7 +2424,7 @@ local function closeWindow(r, lo, bt)
     local n, what, e = R.winN[r], R.winK[r], R.winT[r]
     if n > 0 and e > bt + 1e-6 then
         -- some of several, or one within the margin, may lie on either side: neither window is clean
-        R.winN[r] = (n > 1 or nearStamp(e, bt, "until")) and 2 or 1
+        R.winN[r] = (n > 1 or nearStamp(e, bt, "until", false, r)) and 2 or 1
         return
     end
     R.winN[r] = 0
@@ -2504,7 +2508,7 @@ I.On(Obs.Band, function(o, t)
         R.winN[r] = 0 -- the first band: no change to learn from
     elseif bt ~= R.bandAt[r] then
         local rise = lo - R.bandLo[r]
-        if rise > 0 and (rise >= R.roseBy[r] or not nearStamp(bt, R.roseT[r], "until", true)) then
+        if rise > 0 and (rise >= R.roseBy[r] or not nearStamp(bt, R.roseT[r], "until", true, r)) then
             R.roseT[r], R.roseBy[r] = bt, rise
         end
         if R.swing[r] == 0 then

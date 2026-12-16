@@ -874,7 +874,7 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         for _, x in ipairs(LHV.reg) do
             h = (x.owner == "HekiliBelief" and x.power == 0) and x or h
         end
-        assert.are.equal(h:Latency() + I.BAND_MARGIN, I.bandShows[MANA])
+        assert.are.equal(h:Latency() + I.BAND_MARGIN_MANA, I.bandShows[MANA]) -- (L1967) mana's own row
         assert.is_true(I.BAND_MARGIN >= 3 * FRAME)
         -- (L1967, probe L1800 p111) a change of ours that shows a client step late (0.124 s) is held until its band
         -- calls back, 3 frames at 30 fps after it moved
