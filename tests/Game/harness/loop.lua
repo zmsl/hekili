@@ -1258,6 +1258,8 @@ function M.run(L, seed, o, drivers)
         end
         W.run(tc + M.TIE)
         W.t = tc
+        -- in combat as the poll loop's inCombat (L2264): the world's stop runs inside step(stopAt), so not there (L2283)
+        local fighting = tc >= wo.pull and tc < stopAt
         if ledger or hold then -- the events the ledger and the hold read
             for _, key in ipairs(flicker.EVENTS) do
                 pollEv[key] = false
@@ -1318,20 +1320,20 @@ function M.run(L, seed, o, drivers)
             if st.lhv then -- outside the cycle's time and its sampled bytes
                 M.bandCheck(run, st.H, st.lhv)
             end
-            if st.ttd and tc >= wo.pull then -- fight_remains as the core answers it this poll (the kill is known later)
+            if st.ttd and fighting then -- fight_remains as the core answers it this poll (the kill is known later)
                 local r = run.ttd
                 r.polls = r.polls + 1
                 r[r.polls] = st.H.Hekili:GetGreatestTTD()
                 r[-r.polls] = tc
             end
-            if wo.mobHealths and st.H == drivers[1].H and tc >= wo.pull then -- the multi-life record (M.ttdmRow)
+            if wo.mobHealths and st.H == drivers[1].H and fighting then -- the multi-life record (M.ttdmRow)
                 local r, hk = run.ttdm, st.H.Hekili
                 r[#r + 1] = { hk:GetGreatestTTD(), hk:GetTTD("target"), tc, st.H.ctl.guid.target }
                 r.ens = math.max(r.ens or 0, hk.State.active_enemies or 0)
             end
             queue(st.H, st.q, 3, res)
             if st.edge then
-                edgestats.tick(st.H, st.H.ns.VirtualStateInternal, st.base + tc, tick, tc >= wo.pull)
+                edgestats.tick(st.H, st.H.ns.VirtualStateInternal, st.base + tc, tick, fighting)
             end
             if st.hold then
                 flicker.hold(st.hold, st.q, o.react or M.REACT, pollEv.cast)

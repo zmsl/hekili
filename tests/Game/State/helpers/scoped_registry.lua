@@ -243,6 +243,7 @@ M.scopes = {
         "R.swAccV=0",
         "R.swFrom=0",
         "R.swOpenV=0",
+        "R.topLag=0",
         "R.topNext=0",
         "R.topT=-1000000000",
         "R.winK=0",

@@ -2459,7 +2459,10 @@ describe("now handlers", function()
                     ctl.usable[fs.SPENDER_A], ctl.usable[fs.SPENDER_B] = { true, false }, { false, true }
                     drainAt(4.99, 3)
                     ctl.usable[fs.SPENDER_A], ctl.usable[fs.SPENDER_B] = nil, nil
-                    assert.is_true(math.abs(VS.Power(ENERGY, 4.99).hi - 98) < 0.02) -- the pin
+                    -- the pin: (L2243) its published top keeps the regen the short answer may lag (top rate 110), at the
+                    -- max at most
+                    local top = math.min(100, 98 + 110 * (I.GAIN_SHOWS + I.BAND_STAMP))
+                    assert.is_true(math.abs(VS.Power(ENERGY, 4.99).hi - top) < 0.02, VS.Power(ENERGY, 4.99).hi)
                     castHeld(3)
                     assert.is_true(VS.Power(ENERGY, 5.12).hi > 99.99) -- the lifted top at the max
                     drainAt(5.15, 0) -- the late fall: landed
@@ -3226,7 +3229,9 @@ describe("now handlers", function()
             end)
             assert.is_true(p.hi > 90, ("hi %.3f"):format(p.hi)) -- the base top 47.15, lifted 50
             answer(2.15, false) -- past I.GAIN_SHOWS (0.1 s): the gain would show by now
-            assert.is_true(VS.Power(ENERGY, 2.15).hi < 40, ("hi %.3f"):format(VS.Power(ENERGY, 2.15).hi))
+            -- (L2243) the published top keeps the regen the answer may lag (top rate 11)
+            local top = 40 + 11 * (I.GAIN_SHOWS + I.BAND_STAMP) + 1e-6
+            assert.is_true(VS.Power(ENERGY, 2.15).hi < top, ("hi %.3f"):format(VS.Power(ENERGY, 2.15).hi))
         end)
         -- the lifted top no longer shows a proc that came as a jump over it, so a yes since a short answer with a chance
         -- gain between them is a rung (at least the cost), never a crossing pin at it: true regen 10, pinned at 40 at
@@ -3322,7 +3327,9 @@ describe("now handlers", function()
             answer(2.55, false)
             assert.is_true(VS.Power(ENERGY, 2.55).hi >= 60, ("hi %.2f"):format(VS.Power(ENERGY, 2.55).hi))
             answer(2.7, false) -- truth 12
-            assert.is_true(VS.Power(ENERGY, 2.7).hi < 40, ("hi %.2f"):format(VS.Power(ENERGY, 2.7).hi))
+            -- (L2243) the published top keeps the regen the answer may lag (top rate 11)
+            local top = 40 + 11 * (I.GAIN_SHOWS + I.BAND_STAMP) + 1e-6
+            assert.is_true(VS.Power(ENERGY, 2.7).hi < top, ("hi %.2f"):format(VS.Power(ENERGY, 2.7).hi))
             answer(5.4, false)
             answer(5.5, true) -- truth 40
             local p = VS.Power(ENERGY, 5.5)

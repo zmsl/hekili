@@ -301,7 +301,12 @@ kept(
             end
         end
         local b = VS.Power(powerType, now())
-        local est, hi = b.est, b.hi -- (border batch 2) slot 1 the estimate, 2 the floor as shaped below, 3 the ceiling
+        local est, hi = b.est, b.top -- (border batch 2) slot 1 the estimate, 2 the floor as shaped below, 3 the ceiling
+        -- Slot 3 is the top without a short answer's lag (L2243: VS.Power().hi adds it): its readers ask "can it be paid"
+        -- (the swing strike's forecast, the alternatives' passes), and that lag, there to keep the truth inside the range,
+        -- would say yes where the client just said no.
+        -- shortcut: the ceiling readers (`hi`/`pct_hi` at-most reads, the potions' no-waste gate) read it too, up to
+        -- 0.2 s of regen low; upgrade with a second ceiling slot if a mana pack ever reads one.
         -- lo for every resource: rage's speed-based model has a zero band and errs upward only, so lo is a true floor (G4);
         -- for a slot resting at its maximum (mana, energy) lo is the build's rest assumption until a short answer, an exact
         -- read or a pin's top below it ends it (Families/Resources.lua `over`): it can say affordable when it is not.
@@ -333,7 +338,8 @@ kept(
         return est, b.lo, hi
     end,
     "secret always [W PR16]; the player's Power().est, then its lo as the press gates read it (the cap, capB, CAP_WAIT "
-        .. "depth and swing-paid whole number; G4's rage exception dropped 2026-10-16), then hi; the pet's raw while "
+        .. "depth and swing-paid whole number; G4's rage exception dropped 2026-10-16), then hi without the short answer's "
+        .. "lag (L2243); the pet's raw while "
         .. "plain (plain 0 with no pet [W PR12]), PetPower() when secret"
 )
 

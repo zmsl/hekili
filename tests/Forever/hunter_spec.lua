@@ -1711,7 +1711,7 @@ describe("Forever Hunter Movement (R8)", function()
         H.Hekili:LoadScripts()
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState
-        local power, mana = VS.Power, { est = 5000, lo = 5000, hi = 5000, conf = 1 }
+        local power, mana = VS.Power, { est = 5000, lo = 5000, hi = 5000, top = 5000, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 0 and mana or power(pt, now)
         end

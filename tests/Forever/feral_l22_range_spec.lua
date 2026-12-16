@@ -67,7 +67,7 @@ local function recs(combat, distance)
     H.ctl.level.target, H.ctl.distance.target = 22, distance or 3 -- in melee
     H.Fire("PLAYER_TARGET_CHANGED")
     local VS = H.ns.VirtualState
-    local power, full = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+    local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
     VS.Power = function(pt, now)
         return pt == 3 and full or power(pt, now)
     end

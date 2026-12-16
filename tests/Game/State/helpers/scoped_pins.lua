@@ -248,6 +248,7 @@ return {
         "R.swing[1]=1",
         "R.taken[1]=false",
         "R.token[1]=RAGE",
+        "R.topLag[1]=0",
         "R.topNext[1]=0",
         "R.topT[1]=-1000000000",
         "R.type[1]=1",

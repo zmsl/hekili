@@ -516,7 +516,7 @@ describe("every pack line within the engine's limits (CN25) #slow", function()
         end
         H.Fire("PLAYER_REGEN_DISABLED")
         local VS = H.ns.VirtualState
-        local power, fixed = VS.Power, { est = 100, lo = 100, hi = 100, conf = 1 }
+        local power, fixed = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
         VS.Power = function(pt, now)
             return pt == 3 and fixed or power(pt, now)
         end

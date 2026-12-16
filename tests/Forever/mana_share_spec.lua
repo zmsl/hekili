@@ -53,8 +53,8 @@ local function engine(ch, pack, text, max, distance, own)
     local out = H.Hekili.Engine.Output.Primary
     assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
     return function(mana, energy)
-        pools[MANA] = { est = mana, lo = mana, hi = mana, conf = 1 }
-        pools[ENERGY] = energy and { est = energy, lo = energy, hi = energy, conf = 1 } or nil
+        pools[MANA] = { est = mana, lo = mana, hi = mana, top = mana, conf = 1 }
+        pools[ENERGY] = energy and { est = energy, lo = energy, hi = energy, top = energy, conf = 1 } or nil
         t = t + 0.2
         assert(headless.cycle(H, t))
         assert.are.same({}, H.errors)

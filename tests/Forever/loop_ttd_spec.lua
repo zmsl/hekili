@@ -5,6 +5,7 @@
 local loop = require("Game.harness.loop")
 local ab = require("Game.harness.ab")
 local ww = require("Forever.helpers.warrior_world")
+local edgestats = require("Game.harness.edgestats")
 
 local function fight(content, arm, seed)
     local L, lines, check = loop.new(content), {}, ab.check
@@ -33,6 +34,35 @@ describe("the ttd arm (record-only) #slow", function()
         assert.is_true(scored > 0, row) -- a kill in the fight: the error is known
         assert.is_truthy(H.Hekili:GetTTDInfo():match("^time to die: "), H.Hekili:GetTTDInfo())
         assert.are.equal(run.ttd.polls, polls)
+    end)
+
+    -- (L2283, core-110 review finding 6) the world's stop runs inside step(stopAt), so the poll there is out of combat
+    -- for every instance (L2264's bound, loop.lua inCombat): the ttd arm's polls, the multi-life record and the edge
+    -- record's in-combat ticks stop before it, as the gate's counts do
+    it("records no ttd poll, multi-life row or in-combat edge tick at the world's stop (L2283)", function()
+        local L = loop.new(ww)
+        local o = { duration = 6, arm = "ttd", mobHealths = { 1e9, 1e9 }, trace = false }
+        local run = loop.run(L, 1, o, { { H = L.us } })
+        local stopAt = run.W.stopAt
+        assert.are.equal(run.combat, run.ttd.polls)
+        assert.are.equal(run.combat, #run.ttdm)
+        for k = 1, run.ttd.polls do
+            assert.is_true(run.ttd[-k] < stopAt, k)
+        end
+        for k = 1, #run.ttdm do
+            assert.is_true(run.ttdm[k][3] < stopAt, k)
+        end
+        local tick, inCombat = edgestats.tick, 0
+        finally(function()
+            edgestats.tick = tick
+        end)
+        edgestats.tick = function(H, VI, now, dt, fighting)
+            inCombat = inCombat + (fighting and 1 or 0)
+            return tick(H, VI, now, dt, fighting)
+        end
+        L = loop.new(ww)
+        run = loop.run(L, 1, { duration = 6, arm = "viewer-nonland", mobHealth = 1e9, trace = false }, { { H = L.us } })
+        assert.are.equal(run.combat, inCombat)
     end)
 
     -- (L1814) the arm measures what our estimate costs, not the oracle's blindness: the plain oracle answers the true

@@ -314,9 +314,12 @@ M.FLICKER = {
     -- L2232 (WAR-C re-measure on war-110 60dcaca19, seeds 1-20, LuaJIT; Anger Management paid, a part-cause): loOver
     -- 3058 -> 161, heldReady 228 -> 187 (tightenings; untraced baselines stay untraced, L1504); shipped / bands read
     -- loOver 0 / 0, heldReady 165 / 158
+    -- FLOORS 1.1.1 slack table (L2290: untraced, slack over twice the reading): flicker 0.09 -> 0.03, the default reading
+    -- 0.02 + 0.01 (the one rule: the line rounds to two decimals; Mac 49310955831 LuaJIT on e941a9a0e, PUC 49363602331
+    -- the same line); the shipped and bands arms keep their own rows. Cause stays untraced
     ["Fury 2H L60"] = {
         loOver = 161,
-        flicker = 0.09,
+        flicker = 0.03,
         retracted = 0,
         readyShort = 0,
         heldReady = 187,
@@ -1084,7 +1087,11 @@ M.FLICKER = {
         -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): loOver 5711 -> 4490, the reading; by stage (not A/B'd on the count): seeds 1-5
         -- the same, seed 6 now 635, seeds 7-8 now 0, the one streak (lo over a never-read mana point) ending in fight 6, not 8;
         -- the row changed at stage 24 only: RP-SMALL's world (pool 3975 -> 3465). Cause stays untraced (the Hunter loOver class, L2124)
-        loOver = 4490,
+        -- FLOORS 1.1.1 (L2290, 1.1.0 Fable review Important 5): loOver 4490 -> 6, the reading (seed 11's 6 polls; Mac
+        -- default 49310955831 LuaJIT on e941a9a0e, the power rows bit-identical on PUC 49363602331 at 7822077d1), margin 0:
+        -- the loop is seeded and both VMs read the same rows. The slack sat over the unprobed Raptor Strike model (L2254).
+        -- The shipped and bands arms read 32: their own rows. Cause stays untraced
+        loOver = 6,
         flicker = 0.02,
         retracted = 0,
         readyShort = 0,
@@ -1167,8 +1174,11 @@ M.FLICKER = {
     -- 306 -> 305 (seeds 1-20 default LuaJIT at the core-110 fix-3 head), so both floors hold as set (flicker 0, held 305).
     -- Flicker floor history: 0.02 (batch 5 one rule) -> 0 (batch 5 reading) -> 0.04 (HUN-H 7a0a66313, a stop-poll
     -- count, reversed by ruling) -> 0 (HUN-I) -> green at 0 with the stop-poll fix
+    -- FLOORS 1.1.1 (L2290, 1.1.0 Fable review Important 5): loOver 262 -> 181, the reading (Mac default 49310955831 LuaJIT
+    -- on e941a9a0e, the power rows bit-identical on PUC 49363602331 at 7822077d1), margin 0: the loop is seeded and both
+    -- VMs read the same rows; shipped and bands read 0. Cause stays untraced
     ["Beast Mastery Turret"] = {
-        loOver = 262,
+        loOver = 181,
         flicker = 0,
         retracted = 0,
         heldReady = 305,
@@ -1619,12 +1629,15 @@ M.FLICKER = {
     -- by the L1828 pre-pull) add plateaus of the base's class (lo a constant 8-11 over the truth for 5-30 s): seeds 1-3
     -- sum 340 -> 523 (seed 4's rows are not told apart from Fire's in the tsv);
     -- the cause stays "untraced" (the base plateaus themselves are)
+    -- FLOORS 1.1.1 slack table (L2290: untraced, slack over twice the reading): loOver 1109 -> 0, the reading on every
+    -- arm (Mac 49310955831 default, 49310999437 shipped / bands, LuaJIT on e941a9a0e; default PUC 49363602331 the same
+    -- rows), margin 0: the loop is seeded and both VMs read the same rows. A 0 takes no cause
     ["Frostfire"] = {
-        loOver = 1109,
+        loOver = 0,
         flicker = 0,
         retracted = 0,
         heldReady = 121,
-        cause = { loOver = "untraced", heldReady = "L1814 + L1828" },
+        cause = { heldReady = "L1814 + L1828" },
     }, -- 0 / 0.02 / 0, 0 (oracle 0.05 / 0.03 / 0.68)
     -- new pack 2026-11-12 (R6 first measurement; seeds 1-20 / 21-40 / 41-60 flicker 0.00 / 0.00 / 0.00 (oracle 0 / 0 /
     -- 0), retracted 0, readyShort 0 / 0 / 0, heldReady 113 / 113 / 109, agreement .999 / .998 / .997): flicker 0.01 (the
@@ -1895,10 +1908,11 @@ M.ARM_FLOORS = {
         -- the 09ff pack's pre-pull Maul re-paths every fight (DRU-D, review minor 4). loOver 5 -> 6 (Mac bands 49148041250
         -- on ffa6585b1, the reading; base 49060821333 5): the shipped arm's polls, the same seeds 2, 6, 8, 10, 13, 14, one
         -- each (per-seed tsv), so the same fight-end class, L2257 (see the shipped row; controller ruling L2257)
+        -- FLOORS 1.1.1 (L2290): loOver 6 -> M.FLICKER's 0, the reading (Mac bands 49310999437 on e941a9a0e). L2257 is
+        -- HIDDEN, not fixed: as on the shipped row, its six polls were each a fight's last, which no longer counts
         ["Guardian"] = {
-            loOver = 6,
             heldReady = 293,
-            cause = { loOver = "L2257", heldReady = "untraced" }, -- the 283 -> 293 is the untraced part
+            cause = { heldReady = "untraced" }, -- the 283 -> 293 is the untraced part
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
@@ -1962,10 +1976,13 @@ M.ARM_FLOORS = {
         -- held 177 (Mac bands 49218925468 at fix 3, 49222582943 at fix 6, seeds 1-20 LuaJIT; no bands MISS, so loOver
         -- within its 8): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
+        -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac bands 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
+        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
+        -- 0.03 (untraced) dropped, reads 0.00 on both arms: the bands arm inherits M.FLICKER's 0.02 (L2258; an arm row sits above it)
         ["Survival"] = {
-            flicker = 0.03,
+            loOver = 32,
             heldReady = 121,
-            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+            cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (a4bb3482df, Mac bands 47001402642; own A/B in rp-small-r2: the old world on this arm reads 94, the refreshed 121, the shipped arm's reading too; Survival Melee 273 -> 285 default reads above both arms: the row is gone)
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -2071,10 +2088,13 @@ M.ARM_FLOORS = {
         -- belief work. Seed 8's poll before the stop (182.800, hi 14.99 under the truth 23.5) is L2243's class
         -- (printed, DRU-F reading DRU-E's print): Lacerate's short answer read 0.076 s after a white swing's +11.5,
         -- before the gain shows to the usable check, pins the pool under its cost over the live band's 23
+        -- FLOORS 1.1.1 (L2290): loOver 6 -> M.FLICKER's 0, the reading (Mac shipped 49310999437 on e941a9a0e). L2257 is
+        -- HIDDEN by the stop-poll fix, NOT fixed: the six polls were each a fight's last, and the power poll counts in
+        -- combat only (loop.lua inCombat, t < stopAt since 6123668a5), so the poll that showed them is no longer
+        -- counted; beat() still starts no band hold (its fix gets its own red spec on beat(), L2257)
         ["Guardian"] = {
-            loOver = 6,
             heldReady = 293,
-            cause = { loOver = "L2257", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            cause = { heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
         -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
@@ -2185,10 +2205,15 @@ M.ARM_FLOORS = {
         -- held 177, loOver 8 unchanged (seeds 1-20 LuaJIT at the core-110 fix-3 head; Mac shipped 49218925468 and
         -- 49222582943 read 0.00 / 177): the default flicker floor 0 holds
         ["Marksmanship Turret"] = { loOver = 8, cause = { loOver = "L2124" } },
+        -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac shipped 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
+        -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
+        -- 0.03 (untraced) dropped: reads 0.00, and L2258's 0.02 covers the default arm only, so the shipped arm keeps its own flicker 0
+        -- row (Mac 49391357308; ONE_RULE_EXCEPTIONS); only bands inherits the 0.02
         ["Survival"] = {
-            flicker = 0.03,
+            loOver = 32,
+            flicker = 0,
             heldReady = 121,
-            cause = { flicker = "untraced", heldReady = "rp-small@d69c3586d" },
+            cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 47001312476, seeds 1-20): the refreshed world (default arm 92 -> 107); own A/B in rp-small-r2: the old world on this arm reads 94
     },
 }
@@ -2220,6 +2245,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Feral",
         "heldReady",
         why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
+    },
+    {
+        "shipped",
+        "Survival",
+        "flicker",
+        why = "shipped reads 0.00 (Mac 49391357308); default 0.02 is L2258's, and the owner's bar for Survival is 0",
     },
     {
         "shipped",
