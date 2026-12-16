@@ -1493,10 +1493,11 @@ local function calibrate(r, m, t, a, b, from, event, low)
         -- (spDev, spQ), so a later clean pair may narrow the range (restoring them exposed the rule-end regen step on an
         -- unlearned floor: L1967, L2124). A flip pair spans our spend (its pinDelta), so it may hold the sync of the
         -- window before the latest (L2124): that end counts too, for a pair from before the spend that re-opened the
-        -- rule (that sync pays only out of the rule).
+        -- rule (that sync pays only out of the rule), or from up to a gain's showing lag after it (a spend shows at
+        -- once, the jump's answer or stamp up to usable.shows + band.stamp late: Retribution seed 7, L2124).
         local e = R.fsr[r] and R.fsrPrev[r] or 0
         local sync = u > 0 and t > u and from < u + I.REGEN_SYNC
-            or e > 0 and t > e and from < e + I.REGEN_SYNC and from < R.prevAt[r]
+            or e > 0 and t > e and from < e + I.REGEN_SYNC and from < R.prevAt[r] + I.GAIN_SHOWS + I.BAND_STAMP
         if sync and b < I.PIN_GAP then
             return
         end

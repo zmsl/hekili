@@ -3920,6 +3920,27 @@ describe("resources", function()
             assert.is_true(I.res.regE[1] < 1.9, I.res.regE[1])
         end)
 
+        -- (L2124) the earlier window's sync lands before the re-opening spend, but a gain's answers show up to
+        -- usable.shows late while a spend's show at once: a yes that shows that jump just after the spend is no regen
+        -- crossing (Retribution default seed 7 t2123.686, the synced world: a 20-cost yes pinned at 20 for 41.6, the pair
+        -- read 18.23 for the in-rule 14.4, regL 14.04 -> 14.64, the floor then over the truth)
+        it(
+            "keeps the rates from a flip pair whose first yes shows the earlier window's sync after our spend (L2124)",
+            function()
+                costed({ spirit = 10, mp5 = 12 }, 20, 87.76)
+                obs(Obs.Read, 9, 1, 12, I.ReadOf.Regen) -- both parts exact, no spread
+                obs(Obs.Read, 9, 1, 10, I.ReadOf.RegenSpirit)
+                I.Settle(20)
+                read(20, 300)
+                I.ResourceShift(1, -100, 20, Obs.CastSuccess) -- 200, the window to 25: 260 then, 268.8 at 25.4
+                I.Settle(25.4) -- the sync at 25.38 paid 20 (in-rule steps at the spirit part): 288.8, not shown yet
+                I.ResourceShift(1, -250, 25.4, Obs.CastSuccess) -- re-opened: shown 18.8 (short at 20), truth 38.8
+                flip(CHEAP, 25.45, 0.03) -- the jump shows at 25.48: 39.76, pinned at 20
+                flip(DEAR, 29.48, 0) -- 39.76 + 4 x 12: the pair reads (87.76 - 20) / 4 = 16.94 for 12
+                assert.are.same({ 12, 12 }, { I.res.regE[1], I.res.regL[1] })
+            end
+        )
+
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the
         -- mp5 part's truth 11.5 under regE 12, so each spirit sample reads low by the gap; spL stays under 10
         it("keeps the spirit part's floor rate at or under the truth with regE over the mp5 part's truth", function()
