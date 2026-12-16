@@ -2360,6 +2360,23 @@ describe("the wowsims APL translator", function()
         end
     end)
 
+    -- L2301: a positional guard of a strictSequence guards the member that opens it, never the later ones (Fury's
+    -- Overpower guard landed on its Overpower cast too, and a per-action guard on every Battle Stance line)
+    it("puts a strictSequence's positional guard on its first member's line only (rule 7)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
+        local guard = { ["default #1"] = { expect = "strictSequence", cond = "time>1" } }
+        for _, sequences in ipairs({ false, true }) do
+            local text = apl.translate(rot, ctx({ guard = guard, sequences = sequences or nil }))
+            -- a strict_sequence line joins its members with `:`
+            local first, later = text:match("roar,[^\n:]*"), text:match("[/:]strike[^\n:]*")
+            assert.is_truthy(first and first:find("time>1", 1, true), text)
+            assert.is_truthy(later and not later:find("time>1", 1, true), text)
+        end
+    end)
+
     it("keeps two strictSequences sharing a first member apart: neither's later member opens on the other's", function()
         local function member(id)
             return { castSpell = { spellId = { spellId = id } } }

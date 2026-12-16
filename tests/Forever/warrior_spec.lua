@@ -1277,16 +1277,26 @@ describe("Forever Warrior", function()
 
     -- the user's ruling (2026-10-21): no Battle Stance for an Overpower the swap's rage or the window cannot pay for
     it("guards Fury's Battle Stance swap on the rage it keeps and Overpower's window", function()
-        local swap
+        local swap, rendSwap
         for _, p in ipairs(assert(loadfile("tools/make_pack.lua"))("lists", "warrior")) do
             if p.name == "Fury (wowsims.com)" then
                 swap = p.lists.overpower_weaving[1]
+                for _, e in ipairs(p.lists.default) do
+                    if e.action == "battle_stance" then
+                        rendSwap = e
+                    end
+                end
             end
         end
         assert.are.equal("battle_stance", swap.action)
         local guard = "&(!action.overpower.known|(stance_rage_kept>=action.overpower.cost"
             .. "&cooldown.overpower.remains<buff.overpower_ready.remains))"
         assert.are.equal(guard, swap.criteria:gsub("||", "|"):sub(-#guard)) -- stored as the importer stores a |
+        -- L2301: the Rend weave's swap reads no Overpower window, only the rage it keeps for Rend
+        local criteria = rendSwap.criteria:gsub("||", "|")
+        local rend = "&(!action.rend.known|stance_rage_kept>=action.rend.cost)"
+        assert.are.equal(rend, criteria:sub(-#rend))
+        assert.is_nil(criteria:find("overpower", 1, true), criteria)
     end)
 
     it("keeps its priorities in src/Hekili_Warrior/APLs/, tools/make_pack.lua's default class", function()

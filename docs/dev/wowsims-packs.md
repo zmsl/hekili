@@ -179,7 +179,8 @@ Translation:
 - `guard` (`{ [action or group snake name] = SimC expression }`): one `&(<expression>)` term appended to each such
   entry's condition, in every list (rule 16's select lines and rule 13's automatic lines too, a defensive racial's
   inside its health term); keyed `"<list> #<n>"` (the APL's entry number), to
-  that one entry's line (a move's reached lines carry it), with the value `{ expect = "<action>", cond = "<SimC
+  that one entry's line (a strictSequence's: its first member's line, the one that opens it; a move's reached lines
+  carry it), with the value `{ expect = "<action>", cond = "<SimC
   expression>" }`: the build raises when that entry is not the expected action (its cast key, else its kind, e.g.
   `"move"`), names none, or sits in a list never translated, so a re-pin that shifts the list cannot silently guard
   another line; a key naming no APL entry (an action, a group, or an entry
@@ -457,10 +458,16 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
 - Warrior Fury, the Battle Stance swap in overpower_weaving (2026-10-21): "guard against recommending battle stance if
   there won't be enough time or rage to cast overpower". wowsims's condition (Overpower: Can Cast and `gcd = 0`)
   checks only the rage before the swap (5 to 100); below Tactical Mastery (level 14, Overpower 12) the swap keeps no
-  rage, and nothing compares Overpower's 5 s cooldown with the 5 s window. `guard = { battle_stance =
-  "!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains)" }`
+  rage, and nothing compares Overpower's 5 s cooldown with the 5 s window. `guard = { ["overpower_weaving #1"] =
+  { expect = "strictSequence", cond =
+  "!action.overpower.known|(stance_rage_kept>=action.overpower.cost&cooldown.overpower.remains<buff.overpower_ready.remains)" } }`
   (`stance_rage_kept`: the kit's state expression for the rage a swap keeps; Tactical Mastery is a passive no priority
-  reads).
+  reads). Keyed on that swap's entry (L2301): keyed `battle_stance` it also held the rend weave's swap until an
+  Overpower window opened. Fury 2H's recipe still keys it `battle_stance`.
+- Warrior Fury, the rend weave's Battle Stance swap (L2301, the Overpower guard's analogue): wowsims's swap (Rend: Can
+  Cast, rage 10 to 40) checks only the rage before the swap; `guard = { ["default #22"] = { expect = "strictSequence",
+  cond = "!action.rend.known|stance_rage_kept>=action.rend.cost" } }`, so the swap never keeps less rage than Rend
+  costs.
 - Druid Feral, the Ravage opener (owner R69, 2026-11-06): "We should have it cast Ravage if we're prowling up to a mob"
   and "the player can make the decision to not ravage if they can't get behind. We're recommending the optimal
   ability." wowsims's 'Drop Prowl for this opener' folds to always-true solo (its Ravage opener needs another druid's

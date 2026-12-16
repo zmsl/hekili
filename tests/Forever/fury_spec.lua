@@ -59,6 +59,14 @@ describe("the Fury kit", function()
             applications = 5,
             sourceUnit = "player",
         }
+        H.ctl.auras.target.HARMFUL[2] = { -- Rend up: the rend weave (L2301) stands aside
+            name = "Rend",
+            spellId = H.Hekili.Class.auras.rend.id,
+            expirationTime = H.ctl.now + 21,
+            duration = 21,
+            applications = 1,
+            sourceUnit = "player",
+        }
         H.Fire("UNIT_AURA", "target")
         local function first()
             assert(headless.cycle(H, H.ctl.now + 0.2))
@@ -88,6 +96,44 @@ describe("the Fury kit", function()
         local open = first()
         local v, b = pos(open, "victory_rush"), pos(open, "bloodthirst")
         assert.is_true(v ~= nil and (b == nil or v < b), table.concat(open, " "))
+    end)
+
+    -- L2301: the Rend weave (wowsims's strict sequence, Battle Stance then Rend) swaps with no Overpower window open;
+    -- only overpower_weaving's swap carries the Overpower guard.
+    it("recommends the Rend weave's Battle Stance with Rend missing and no Overpower window", function()
+        boot("berserker_stance")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        H.ctl.auras.target.HARMFUL[1] = { -- Sunder Armor at 5: the list's Sunder lines stand aside
+            name = "Sunder Armor",
+            spellId = H.Hekili.Class.auras.sunder_armor.id,
+            expirationTime = H.ctl.now + 30,
+            duration = 30,
+            applications = 5,
+            sourceUnit = "player",
+        }
+        H.Fire("UNIT_AURA", "target")
+        H.ctl.power[1] = 15 -- a plain read seeds the belief, then rage goes secret (as in combat)
+        H.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        H.ctl.power[1] = nil
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        st.reset("Primary", true)
+        assert.is_true(st.buff.berserker_stance.up)
+        assert.are.equal(15, st.rage.lo)
+        assert.is_false(st.debuff.rend.up)
+        assert.is_false(st.buff.overpower_ready.up)
+        assert.is_false(st.execute_phase)
+        assert.are.equal(1, st.active_enemies)
+        assert.is_true(st.cooldown.battle_stance.ready)
+        assert.is_true(st.settings.wowsims_rend_weave)
+        assert.is_true(st.stance_rage_kept >= st.action.rend.cost)
+        local p = H.Hekili.Engine.Output.Primary
+        local names = {} -- every line, off-GCD ones too (Battle Stance is use_off_gcd)
+        for i = 1, p.count do
+            names[i] = p.recs[i].actionName
+        end
+        assert.are.equal("battle_stance", names[1], table.concat(names, " "))
     end)
 end)
 

@@ -102,8 +102,8 @@
 --    The recipe's `guard` ({ [action key or group's snake name] = SimC expression }) appends `&(<expression>)` to the
 --    condition of each such entry (rule 13's automatic lines too, a defensive racial's inside its health term), in
 --    every list (after a required talent); keyed
---    "<list> #<n>", to that entry's cast line, or a move entry's condition, which its reached lines carry (rule 19,
---    the ON variant), its value { expect = action, cond = expression }: the build raises when that entry is not the
+--    "<list> #<n>", to that entry's cast line, a strictSequence's first member's line (its later members' stay
+--    unguarded), or a move entry's condition, which its reached lines carry (rule 19, the ON variant), its value { expect = action, cond = expression }: the build raises when that entry is not the
 --    expected action (its cast key, else its kind), names none, or sits in a list never translated: a
 --    documented deviation from wowsims, each
 --    with its reason in the recipe and docs/dev/wowsims-packs.md.
@@ -2600,7 +2600,9 @@ local function sequence(c, members, cond, node)
         if mk ~= "castSpell" and mk ~= "channelSpell" then
             unsupported("strictSequence of " .. tostring(mk))
         end
+        c.seqLater = i > 1 -- rule 7: the entry's own guard goes on the member that opens it only
         local body, why = entry(c, { action = m })
+        c.seqLater = nil
         if not body then
             unsupported(("strictSequence member %d: %s"):format(i, why))
         end
@@ -2692,7 +2694,9 @@ local function strictLine(c, members, cond)
         if mk ~= "castSpell" and mk ~= "channelSpell" then
             unsupported("strictSequence of " .. tostring(mk))
         end
+        c.seqLater = i > 1 -- rule 7: the entry's own guard goes on the member that opens it only
         local body, why = entry(c, { action = m })
+        c.seqLater = nil
         if not body then
             unsupported(("strictSequence member %d: %s"):format(i, why))
         end
@@ -3007,7 +3011,9 @@ local function entryBody(c, e)
         cond, c.conditioned[key] = c.condition[key], true
     end
     cond = guarded(c, key, required(c, key, cond))
-    cond = guarded(c, c.listName .. " #" .. c.entryNo, cond) -- rule 7: the entry's own guard
+    if not c.seqLater then
+        cond = guarded(c, c.listName .. " #" .. c.entryNo, cond) -- rule 7: the entry's own guard
+    end
     return cond and (body .. ",if=" .. cond) or body
 end
 local function restoreMods(c, mods, ...)
@@ -4048,7 +4054,7 @@ function M.translate(rotation, c)
                 omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, when)
             else
                 c.notes, c.dropped, c.dropNote, c.deviations, c.moves, c.folds = {}, {}, {}, {}, {}, {}
-                c.entryNo, c.ownSeq = i, nil
+                c.entryNo, c.ownSeq, c.seqLater = i, nil, nil -- seqLater: an earlier entry's raise left it set
                 if at and castAt[i] then
                     deviate(c, PREPULL_CAST)
                 end
