@@ -101,6 +101,8 @@ local function boot(saved)
     H.ctl.inRange.target, H.ctl.level.target = true, 60
     H.Fire("PLAYER_TARGET_CHANGED")
     assert(headless.cycle(H, H.ctl.now + 0.2))
+    -- the styles draw the published set as it is: the steady hold off, or the engine's pre-pull record holds its slot
+    H.ns.Output.steady = false
     local d = rawget(H.env, "HekiliDisplayPrimary")
     for _, b in ipairs(d.Buttons) do
         instrument(b)

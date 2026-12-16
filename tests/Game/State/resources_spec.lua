@@ -5355,6 +5355,45 @@ describe("resource bands (lane B4)", function()
             is(RAGE, 22, 22, 22)
         end)
 
+        -- (ARMS-ARM-FLICKER, L2300) a short answer read within the usability lag after a swing (I.Log.ORACLE_MIN)
+        -- predates that swing's rage; a band stamped at or after the swing already shows it: the band stands (Arms
+        -- shipped/bands: the clip ended the pending swing's forecast too, and a free filler flashed for one tick)
+        it("a short answer the swing's rage cannot show yet leaves a band stamped at the swing", function()
+            at(9.8)
+            set(RAGE, 5, 5, 5)
+            S.Direct(Obs.Swing, 9.95, 1, 0, 4)
+            band(10, RAGE, 22, 23, 9.95) -- that swing's rage
+            answer(10, PUNCH, false) -- read before it
+            I.Fold(10)
+            is(RAGE, 22, 22, 22)
+        end)
+
+        -- each a band over the cost the record keeps without the answer, so only the answer can bring hi under 20:
+        -- { name, the swing, the record before, the band's low end, our spend's time (nil: none) }
+        for _, case in ipairs({
+            { "past the usability lag", 9.85, 5, 22, nil },
+            { "after our spend since the band", 9.95, 5, 32, 9.98 },
+            { "after our spend at the swing's own instant (its band held)", 9.95, 37, 32, 9.95 },
+        }) do
+            it("a short answer " .. case[1] .. " still wins (L1675)", function()
+                at(9.8)
+                set(RAGE, case[3], case[3], case[3])
+                S.Direct(Obs.Swing, case[2], 1, 0, 4)
+                if case[5] == case[2] then
+                    I.ResourceShift(RAGE, -5, case[5], Obs.CastSuccess) -- an on-next-swing strike's spend
+                end
+                band(9.97, RAGE, case[4], case[4] + 1, case[2])
+                I.Fold(9.97)
+                if case[5] and case[5] ~= case[2] then
+                    I.ResourceShift(RAGE, -5, case[5], Obs.CastSuccess)
+                end
+                assert.is_true(R.hi0[RAGE] >= 20, R.hi0[RAGE])
+                answer(10, PUNCH, false)
+                I.Fold(10)
+                assert.is_true(R.hi0[RAGE] < 20, R.hi0[RAGE])
+            end)
+        end
+
         it("re-asserts after a usable clip do not pile the lift up", function()
             set(RAGE, 12, 12, 12)
             band(10, RAGE, 12, 13)

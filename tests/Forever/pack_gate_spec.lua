@@ -4,10 +4,12 @@ local pack_gate = require("Forever.helpers.pack_gate")
 
 describe("pack_gate's arm floors", function()
     it("replace the named fields in that arm alone; every other field and arm keeps M.FLICKER's", function()
-        local arm, check = ab.arm, ab.check
+        local arm, check, own = ab.arm, ab.check, pack_gate.ARM_FLOORS.bands["Arms"]
         finally(function()
-            ab.arm, ab.check = arm, check
+            ab.arm, ab.check, pack_gate.ARM_FLOORS.bands["Arms"] = arm, check, own
         end)
+        -- the bands Arms row names no flicker since ARMS-111 (L2300): a stand-in row, as its old 0.31
+        pack_gate.ARM_FLOORS.bands["Arms"] = { flicker = 0.31 }
         local missed
         ab.check = function(ok, _, line)
             if not ok then

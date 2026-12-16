@@ -79,7 +79,7 @@
             },
             "race":"RaceOrc",
             "name":"Arms",
-            "talentsString":"30303213132215201-55050000002-2",
+            "talentsString":"30303213132215201-05050005012-1",
             "profession2":"Blacksmithing",
             "rotation":{
               "type":"TypeAPL",
@@ -800,17 +800,34 @@
                               }
                             }
                           },{
-                            "cmp":{
-                              "op":"OpLe",
-                              "rhs":{
-                                "const":{
-                                  "val":"15"
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
+                            "and":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpEq",
+                                    "rhs":{
+                                      "const":{
+                                        "val":"1"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "numberTargets":{
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "cmp":{
+                                    "op":"OpLe",
+                                    "rhs":{
+                                      "const":{
+                                        "val":"15"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "currentRage":{
+                                      }
+                                    }
+                                  }
+                                }]
                             }
                           }]
                       }
@@ -1112,30 +1129,51 @@
                               "name":"Whirlwind Weave: Ready"
                             }
                           },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"25"
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
-                            }
-                          },{
-                            "cmp":{
-                              "op":"OpLe",
-                              "rhs":{
-                                "const":{
-                                  "val":"40"
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
+                            "or":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpGe",
+                                    "rhs":{
+                                      "const":{
+                                        "val":"4"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "numberTargets":{
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "cmp":{
+                                          "op":"OpGe",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"25"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "currentRage":{
+                                            }
+                                          }
+                                        }
+                                      },{
+                                        "cmp":{
+                                          "op":"OpLe",
+                                          "rhs":{
+                                            "const":{
+                                              "val":"40"
+                                            }
+                                          },
+                                          "lhs":{
+                                            "currentRage":{
+                                            }
+                                          }
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           },{
                             "gcdIsReady":{
@@ -1173,6 +1211,34 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
+                        "spellId":11605
+                      }
+                    },
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "not":{
+                              "val":{
+                                "isExecutePhase":{
+                                  "threshold":"E20"
+                                }
+                              }
+                            }
+                          },{
+                            "talentIsKnown":{
+                              "talentId":{
+                                "spellId":12862,
+                                "rank":1
+                              }
+                            }
+                          }]
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "castSpell":{
+                      "spellId":{
                         "spellId":21553
                       }
                     }
@@ -1181,26 +1247,12 @@
                   "action":{
                     "castSpell":{
                       "spellId":{
-                        "spellId":11605
+                        "spellId":20662
                       }
                     },
                     "condition":{
-                      "cmp":{
-                        "op":"OpLt",
-                        "rhs":{
-                          "spellGcdHastedDuration":{
-                            "spellId":{
-                              "spellId":21553
-                            }
-                          }
-                        },
-                        "lhs":{
-                          "spellCastTime":{
-                            "spellId":{
-                              "spellId":11605
-                            }
-                          }
-                        }
+                      "isExecutePhase":{
+                        "threshold":"E20"
                       }
                     }
                   }
@@ -1325,19 +1377,12 @@
                               }
                             }
                           },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "spellGcdHastedDuration":{
-                                  "spellId":{
-                                    "spellId":21553
-                                  }
-                                }
-                              },
-                              "lhs":{
-                                "spellCastTime":{
-                                  "spellId":{
-                                    "spellId":11605
+                            "not":{
+                              "val":{
+                                "talentIsKnown":{
+                                  "talentId":{
+                                    "spellId":12862,
+                                    "rank":1
                                   }
                                 }
                               }
@@ -1468,19 +1513,6 @@
                   }
                 },{
                   "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":20662
-                      }
-                    },
-                    "condition":{
-                      "isExecutePhase":{
-                        "threshold":"E20"
-                      }
-                    }
-                  }
-                },{
-                  "action":{
                     "condition":{
                       "and":{
                         "vals":[{
@@ -1540,22 +1572,11 @@
                               "op":"OpGe",
                               "rhs":{
                                 "const":{
-                                  "val":"90"
+                                  "val":"80"
                                 }
                               },
                               "lhs":{
                                 "currentRage":{
-                                }
-                              }
-                            }
-                          },{
-                            "not":{
-                              "val":{
-                                "talentIsKnown":{
-                                  "talentId":{
-                                    "spellId":12862,
-                                    "rank":1
-                                  }
                                 }
                               }
                             }
@@ -1605,6 +1626,49 @@
                     "castSpell":{
                       "spellId":{
                         "spellId":2458
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "variableRef":{
+                              "name":"Resource Potion: Rage"
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpGt",
+                              "rhs":{
+                                "const":{
+                                  "val":"1"
+                                }
+                              },
+                              "lhs":{
+                                "numberTargets":{
+                                }
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLe",
+                              "rhs":{
+                                "const":{
+                                  "val":"15"
+                                }
+                              },
+                              "lhs":{
+                                "currentRage":{
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "otherId":"OtherActionResourcePotion"
                       }
                     }
                   }
@@ -1749,6 +1813,11 @@
                     }
                   },
                   "hide":true
+                },{
+                  "action":{
+                    "autocastOtherCooldowns":{
+                    }
+                  }
                 }],
               "prepullActions":[{
                   "action":{

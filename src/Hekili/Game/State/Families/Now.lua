@@ -1387,7 +1387,7 @@ local function undo(a, castT, c, rowT, t, late)
     -- the gain, and this takes it off again: est low by the gain until the next answer (rare: a sure finisher gain, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
     if r > 0 and (C.gainE > 0 or C.gainL > 0 or C.gainH > 0) and A.refund[a] > 0 and not A.onAvoid[a] then
-        I.Unrefund(r, C.gainE, C.gainE, C.gainL, un and 0 or topBack(r), t, C.gainPin)
+        I.Unrefund(r, C.gainE, C.gainE, C.gainL, un and 0 or topBack(r), t, C.gainPin, true)
         I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
         if un and n == 0 then
             I.Fact()
@@ -1648,7 +1648,7 @@ function I.VerdictRefund(j, ser, t)
         -- its `now`'s gain goes back out too (the undo's rule); a strike gives it back no more (est low, the safe side;
         -- shortcut: upgrade if a struck verdict on a gaining finisher shows in a trace)
         if C.gainH > 0 and A.refund[a] > 0 and not A.onAvoid[a] then
-            I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin)
+            I.Unrefund(r, C.gainE, C.gainE, C.gainL, topBack(r), t, C.gainPin, true)
             I.res.castGain[r] = I.res.castGain[r] - C.gainE
             C.gainE, C.gainL, C.gainH = 0, 0, 0
         end

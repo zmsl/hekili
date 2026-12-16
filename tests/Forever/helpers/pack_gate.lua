@@ -150,13 +150,17 @@ M.FLICKER = {
     -- untraced, L1504); shipped / bands read loOver 2 / 2, heldReady 259 / 259
     -- core-110 (c9e43d480, L2263; core-110-review re-review 1, Minor 2): loOver 6 -> 0, a tightening: the Mac reads 0 at
     -- 1628cd43f on default and all four viewer arms (seed 7: 6 -> 0); by A/B to c9e43d480 alone, mechanism untraced
+    -- ARMS-111 (L2300; Mac default 49822740996 on 92c190844, seeds 1-20 on one boot, the gate's own run; LuaJIT here the
+    -- same line): flicker 0.05 -> 0.10 (oracle 0.30), the reading. The 3d2959e686 re-pin (free Spearing Strike, +15 rage
+    -- at cast) puts Arms on the rage cap more often; a forecast swing that then misses flips a cost-gated icon for one
+    -- tick (the gate boot's fights 5, 6, 12, 13, one flip each); the oracle flips the same. Controller ruling ARMS round 3 (2)
     ["Arms"] = {
         loOver = 0,
-        flicker = 0.05,
+        flicker = 0.10,
         retracted = 0,
         readyShort = 0,
         heldReady = 262,
-        cause = { flicker = "L2019", heldReady = "L2019 + L2075 + L2125 + L2232" },
+        cause = { flicker = "L2019 + L2300", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
     -- oracle quieter, 0.36 -> 0.30, while our own flicker fell to 0.85 (owner 2026-11-03)
@@ -1897,7 +1901,10 @@ M.ARM_FLOORS = {
         -- WT-1 (L2019 (3); seeds 1-20): Arms 0.42 -> 0.30, Fury L60 0.47 -> 0.43, the measured + 0.01
         -- loOver 2 (seed 11; Mac 49248731155 at 159246f98, bit-identical at 1628cd43f by core-110-review): the arm keeps
         -- the L2232 reading while M.FLICKER's Arms row reads 0 (d3b830062); baseline untraced (L2180)
-        ["Arms"] = { flicker = 0.31, loOver = 2, cause = { flicker = "L2019", loOver = "untraced" } },
+        -- ARMS-111 (L2300; fb9d6ad0e, Mac bands 49855111873 on 2575fd5e7, seeds 1-20 one boot): flicker 0.43 -> 0.07
+        -- (3 flips / 40.05 min = 0.075, oracle 0.10), under M.FLICKER's 0.10: the field goes (a bands row names only a
+        -- worse reading), so the arm is judged on M.FLICKER's 0.10; the shipped row holds the reading + 0.01
+        ["Arms"] = { loOver = 2, cause = { loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
         ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
@@ -2044,7 +2051,10 @@ M.ARM_FLOORS = {
         -- new, has a stale band read (L1783) or a change or return with no fact (L1791) on one side: re-timed fights
         -- loOver 2 (seed 11; Mac 49248731155 at 159246f98, bit-identical at 1628cd43f by core-110-review): the arm keeps
         -- the L2232 reading while M.FLICKER's Arms row reads 0 (d3b830062); baseline untraced (L2180)
-        ["Arms"] = { flicker = 0.31, loOver = 2, cause = { flicker = "L2019", loOver = "untraced" } },
+        -- ARMS-111 (L2300; fb9d6ad0e, Mac shipped 49855111873 on 2575fd5e7, seeds 1-20 one boot): flicker 0.31 -> 0.08,
+        -- the reading 0.07 (3 flips / 40.05 min = 0.075, oracle 0.10) + 0.01: a short usable answer read before a swing's
+        -- rage no longer clips a band stamped at that swing (ARMS-ARM-FLICKER)
+        ["Arms"] = { flicker = 0.08, loOver = 2, cause = { flicker = "L2300", loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         ["Fury L60"] = { flicker = 0.50, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
         -- core-110 fix 2 (L2263, 51fbc93fa; Mac 49218767636 / 49248731155, seeds 1-20 LuaJIT): 0.24 -> 0.28, traced
@@ -2109,9 +2119,13 @@ M.ARM_FLOORS = {
         -- HIDDEN by the stop-poll fix, NOT fixed: the six polls were each a fight's last, and the power poll counts in
         -- combat only (loop.lua inCombat, t < stopAt since 6123668a5), so the poll that showed them is no longer
         -- counted; beat() still starts no band hold (its fix gets its own red spec on beat(), L2257)
+        -- ARMS-111 (L2300; Mac shipped 49855111873 on 2575fd5e7; bands reads 0): loOver 0 -> 1. Seed 9: a dodged cast
+        -- booked as landed (wound row 0.039 s later), CDM verdict refund 12 on a band already holding it
+        -- (I.VerdictRefund, no band guard); exposed by fb9d6ad0e re-timing; fix L2309 (1.2.0)
         ["Guardian"] = {
+            loOver = 1,
             heldReady = 293,
-            cause = { heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            cause = { loOver = "L2309 + arms-111@fb9d6ad0e", heldReady = "L1814 + L2125 + dru-110@464520db5" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
         -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
@@ -2276,6 +2290,18 @@ M.ONE_RULE_EXCEPTIONS = {
         "Subtlety",
         "heldReady",
         why = "rogue-repin: bands reads 181, under M.FLICKER's 201, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Arms",
+        "flicker",
+        why = "ARMS-111: bands reads 0.07 (Mac 49855111873), under M.FLICKER's 0.10, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Guardian",
+        "loOver",
+        why = "ARMS-111: bands reads 0 (Mac 49855111873), M.FLICKER's 0; only the shipped arm's seed 9 reads 1 (L2309)",
     },
     {
         "FLICKER",

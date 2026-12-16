@@ -333,8 +333,9 @@ M.MAP = {
     shield_block = selfAura("shield_block"),
     last_stand = selfAura("last_stand"), -- its health gain not modelled
     shield_wall = selfAura("shield_wall"),
-    spearing_strike = { -- UNMEASURED amount: a plain weapon hit
+    spearing_strike = { -- UNMEASURED amount: a plain weapon hit; its 15 rage at the cast, avoided or not (hotfix 115073)
         effect = function(W, e)
+            W.gain(e, 15)
             W.hit(e, e.target, weapon(W, e, 0), 1)
         end,
     },
@@ -575,6 +576,7 @@ function M.recklessCharge()
     return 5
 end
 M.Fury = setmetatable({
+    PACK = "Fury (wowsims.com)", -- its own (ARMS-111, FURY-WORLD-SPEARING): M's is Arms, which a dual-wield Fury never runs
     WORLD = setmetatable(
         { weapons = { { 100, 180, FURY_SPEED[1] }, { 60, 110, FURY_SPEED[2] } } },
         { __index = M.WORLD }

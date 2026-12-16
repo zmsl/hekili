@@ -391,7 +391,8 @@ describe("the row feed #slow", function()
                 end,
             },
             -- a4bb3482df (RP-WAR): Weaponmaster's sword extra swing ({OtherID: 3, Tag: 1290261}) lands in the instant of
-            -- a white swing at 63.58, 67.10 and 134.16: a second real main-hand row on that swing's anchor, each
+            -- a white swing at 63.58, 67.10 and 134.16 (49.46, 84.75 and 105.92 at 3d2959e686, ARMS-111's re-export):
+            -- a second real main-hand row on that swing's anchor, each
             -- counted once as a duplicate and once as settled twice (unmodelled, Warrior.lua's weaponmaster_sword)
         }, { hidden = { [1282733] = true }, procs = {} }, { 3, 3 })
     end)

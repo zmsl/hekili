@@ -123,6 +123,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- Re-pin ab0f00e4fc -> a4bb3482df (RP-WAR, R6): 0.91 kept (76 of 83; measured 0.916): the new log (Pre-BiS
             -- Arms gear, Destiny 3.53 s; Weaponmaster's extra swings; Stance Dance on, the list's default) and pack;
             -- top misses mortal_strike -> rend 2, the ruled berserker_rage -> battle_shout (-4.50), execute -> slam 1
+            -- Re-pin 09ff1b358c -> 3d2959e686 (ARMS-111, L2300, R6): 0.91 kept (100 of 105; measured 0.952, 0.916 at
+            -- 09ff1b358c): upstream's list (Improved Slam's Slam first, Heroic Strike from 80 rage) on the new talents
+            -- (Reckless Swings, Enrage); top misses overpower -> rend 2, the ruled berserker_rage -> battle_shout,
+            -- mortal_strike -> execute 1
             0.91,
             ARMS_REPLAY
         )

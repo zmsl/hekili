@@ -2107,20 +2107,26 @@ spec:RegisterAbilities({
         known = knows(SLAM),
     },
 
-    -- Forever: a strike with a 20 s cooldown, an Arms talent (node 1310222; the DB2's level 1 is not the gate).
+    -- Forever: a strike, an Arms talent (node 1310222; the DB2's level 1 is not the gate). Hotfix 115073 (build 71427;
+    -- wowsims 9043860dad): free, a 15 s cooldown (was 15 rage and 20 s), and the 15 rage of its energize at the cast,
+    -- before the outcome, so an avoided strike keeps it (EV-0305).
     spearing_strike = {
         id = 1310222,
         cast = 0,
-        cooldown = 20,
+        cooldown = 15,
         gcd = "spell",
 
-        spend = function()
-            return offensive_cost(talent, 15)
-        end,
-        spendType = "rage",
-
         startsCombat = true,
-        refundOnAvoid = true, -- wowsims talents_arms.go; DB2 Discount Power On Miss
+
+        -- what the cast did to the now-state, in the belief's context (spec §12a)
+        now = function()
+            gain(15, "rage")
+        end,
+
+        handler = function()
+            gain(15, "rage")
+        end,
+
         talent = "spearing_strike",
         known = knows({ 1310222 }),
         form = "battle_stance",
@@ -2383,7 +2389,7 @@ spec:RegisterSetting("heroic_strike_rage", 40, {
     unit = "rage",
     defaults = { ["warrior-fury-2h-wowsims"] = 70 },
 }, "fury")
-spec:RegisterSetting("heroic_strike_rage", 90, {
+spec:RegisterSetting("heroic_strike_rage", 80, {
     type = "range",
     name = L["{spell:78} Threshold"],
     desc = L["{spell:78} is queued once your rage is at or above this."],
@@ -2549,8 +2555,8 @@ spec:RegisterPack(
 )
 spec:RegisterPack(
     "Arms (wowsims.com)",
-    20261213000,
-    [[Hekili:DZvFVTTnA8pl5FCTr75y7SSBnxuaA3UH1d76gQlW(pltlrhPzzjDIuXlaf5Z(98q9gjfLmLJtp0RanqvKpVYNxiP(LUA(QpVAPpHtx9XfZw89Zxm)QzZMTAj)Xu6QLPeVDK7HhIj7HF(US9SNwp(qYbw4E2uVK9tW58yucXh5ZM8Wi(hIxTXilzPuVvl)J39Pp9HF7t3qaETAzqOVpTGakZZOeU5P18a6tRlF3LBtYOpqZEATpDljpI)06397)6tRHxdpvqEE4LOWyxEGKLfMKDPFk7ssAe8dyctHNM(NSK4jVbyDgjMfbkRp8CckQqGdeF)K4xbpSJ(iB6tR)jcNCJbvy8)(dFgysaNNYU5YlVpKhKVb16l1M6eGNGMo7TB3oFZvx)dE0Rb2(Jjjr(jhIzOSV)(iWkbhcLbI6NOeEWtR)JqwaiGpr92frzSy4VGujrmqv3qdcJb1oKdVdxPEAnJY5HX3duKSDlmJhR9sOTU8aLMcddpXZc3rrdfzGW9Mr8cb(cC)9rjjWB)58ShbIEpnJrZ2vW1)zEgDhbFikpMIoOFn8(a(KPiltIPG1UhfuaHZr)ZpMdedV4xOKiEadNsPmX3iuLFpHhMed(wsiVCvmk5a4ieKam(ZbuWmyb4ltIJGNpeeIUQFHUlmk8P1EeG8mkb46Jj5zvKcog49WAXgc)FGerJrFLy(XjCqRYzuHXVVWtfak2u0xlCQmX4(OmFAnUecZGtYUNIuUjbxhqDf40uihilzlOtRws8qRHnnnJwizNnf(pAMBgKj9MWToCsenMpnCpq1duFx1zmLgt2ebc(F1IxV25spsuKBXaUrHm(BWethygUP5Wimoj2JAM0n4YQqha7YfIpCV3Z3zEhtgwaJOUGxpNJ68fBY3UDQ8BNMNAM0SYyvx2bybMDs2XEWXutOdRo0c0KY4IDXqEZOY)rQh)wNYyF206P7wgiuXiqUSIitxprGPDStMedSmOj2w1ZAh7LiVdMdtZnvKLCQ8VHdgebYtOibnMf(a1nKt3Zof5yGngewA((90OISamxAQhHH0RUgfsJG0ccu6R3jAoiYZ3fQUfVJYzhFYS8yFyTfAlKKHcBCZYU0ix48Qyy95vJq6bRJgt3hszoZNmmj4Mr3MrlmlZsY5v7jHXC4VNKWaBVQoU0C9XEjUhclf8wSKnOkOKy36iYSBMYu)8mcs5xuM3DJ9kBwzAUVECxC5YftMOO4myXXJ7YO)NCkuRQqVBkbwubZntQH3BG3LXDbdDBygJdbKbGMOgFoUXDw25vHfJAnAPC8XFoz04lkuWP6ksre)xkl)PpyE6XjT2T1A86vGzsCrwR15GYy2s94XDo2itrcktRAvCYxSLlsXjg5uzKIXXeXkWFUr3vPwp6gzILdTucAodbfw7E6mv5eDbk5lLBAZLvSNT21MvRtC38JNTv2gVWAHwTzPjhOzNyEMStB0f0)I6LZH24beg9Ojh2KwjRSTYPugukLyYibRRTnxC)HpcC287Rw5a7S65rInJfLCNZ1nktnD6ksZaYkXnk6NwuCJFFBIxoZrzDR1GcNFF(eLnOv7hL5z)zvfRUAXsolASDyx3zrWw681T9MbeotW3x76wCD1Z368DZgj5Eb)ZOURQkR21S3qSUZc5z(aeQNK9OBwo0PZGtf6Vc79UmrsjljISxXbRmZs7TCiCUInJCRX5cMOfT7usaZGdC8)x5Es9JQdx8PLv9ILIbKNg65AICMpR)ShHtRynEHApGM3xSK2LxX6COrwP6MJN6q42eFDNtNbyJqDapUADlhN63WsPu))24zVE20R06KKsjznDsohvu6EbQG7gzXOlopLzuuLshnkwfFUYEMJOKh01t5yfn1AEt4yDMxbpeNuFI6b1Ysc9QCTDlcTiI2cqHrc5m6c9BmqeJuEpb)pQeFBU0z1CTY(QkS5lLa10QghVDMP94vE7cctspB4wN6vUBVEMXi2Q71y84EZjRDaQdwN11DgQMB(2f17GwZjpYOtwL)nJG8UAZnk3gtJPp7uIl7Xj0eJELYkbpO4CRErKuKf1rWvNG1vEgJ6tcxuwHvMa57xclEPDq9(pNEFcRuwY0nfIv92D711cCQ2nQ5CKkDMl0zGD4fB54fGxPHP6LNE1yvraomynGM5rt59jNbUZGgP1CrdoIuy3T4Tf3wsMocvdbh)augMB5XNmmI6DniPJnvgXRX2sTSMal0Y2ZTslBpsFAjT4(1TtdlM8X1oT5vQzAVTxTcVSFMBeYFtrtVahZwwKwyHMMDLDAAmTJzpiZ9zAT9Cvnx0(EbWTFQA1ZVwZJD383E9x08Hxnt26uUGr9cPxmUZcIWrFR22o9VstaprXGkvcmD)MgeYfFJ2P1KZrUx7XDqs3hTdgnz4g2nozXUv8VhNg0jfk6Fay(95KmF7ig2K4Jq1hxpyfHBhj7cHnwvjU0qWITJU)mzV79KnBiwoFg0a0VsqBjrWUBX0elPg)yCqX)DUPeEGhj7bBvZnrqqnUrrM7gCFS8Gx(QzlMPv16Q5ZMyo6Wwn8zQGN)cqxPBKqbORrJC1syTHbctdja4hSGHagqY6H)5hfGrO8CnRE)QLs2ooy5xxT49I0OvCGZwsuhjtilUYswOKsHe(Dwsy7elK6RTK6M0lKQV3sQ6kjd5XF3sEyivdj)hSK82HZWsEgSYLfswT8fivZuUgQWV98OWpt9TNmVNtQNPCVvy45st9MnLNvhYinFzd)4TVpR9V)62aVRo4fUWs4Z0RxRcVbYUSJ)bZ1HPGPAzs5YnyqyGIXa8fgsnpj8jmmb3gyddPIPkSfgUKd1H8Wqk4IVxdlddtdmWaj1qVcELylahHSKuX(GPk3nri1GMOFgOx7UIb6akOOlTBbW)K7tBOCQujYbIFclLVsHjqbMpBGAqV4Q4euI6QPOY0vHHJ5slpYPGhDL53aPcfJ0wmCCgbXHqn1RAGvAtouAs9IIJxIgPDC)vph4ACgWRXZeWgNleB8vfYgyxqAAZM4R3qLMtSvn3QMEveOeYi6al)HqfvPzkFQu198Q(1wfHS6DCmkPZyWP1lrDNCEIldcZ12EC64kr2fOwH8oXQ0C9UwQP(MHuYr8RYEUH(5Rp1VFTvFaBbVFPbpYXqpsN5uY69rtOKwleFVNI5CgYR03jI8b76Z)B(dzCmf(JZT(qNTk5ihdQfA33x)8ffHlctsFFuvMqT86jP0zHyPwFJqvSqglmQoYfDTDfLZMjMzNhhjIS34cUXJgwoMfaNri0(3IrlKZ8TAjgtyK5eajZ5PirHJSmkzXzP(Wc9(UYHldatoplq50Jf(Xf6Dk7o6EaO45Lbgpc9TRJnQHRNNDLyuw2EbHAHzYs2i3hg2F6d8pc1SRdZwUGjRqkRHcI75uSA64XacKuGvNEQI5Jc(QEo865hEq2OBkmvOI2Et8FvA22MnwJ1iHXy9xiOcmsYwrdmKe8sV7ut9ffCjP4h0tZ1WNKGVDDkfzq(O6C)g9(yvkl0c6scFHEHzPlIUBtwgMsNwmFx1xLrLKSYC(b8Kqn68g(64Y5FrqcvXwaQ)n2Bvpx)DtwOEQJD)IowVzKHEdAAy0s48gCMoV9vsFSupJ)UqImQRnuOxBG39vaBNbJq8AvRVWtFlsD)LD6f9h9)Tru1Nb89Blaa3zzJkwkXA0WzwOdD))f2V0v4oaJVb4ARo2n6AcPCNrOYnehydq2oUwBa5CNrOZnK88cqUDunwhjDNbO0zQWsNAPeGZuJpFbUksZiR7CdTotLdhS5)mT(xGp3oc1otyTtREyzdPHuuORZrz(yuc5bsKKZdWc6v)xHW4FU8)UjedV6)c]]
+    20261216000,
+    [[Hekili:DZrAVTno2Fl5lU2ODDSDA6onBubANzh0Uy2UdQlW8nltlrBPXYsAfPINau4F777rDrsrD54uGUfObQK8DFXJx6Q5R(6QLUeoD1NxmBXBMVy(BMnB2QL8hJPRwgtC2t2bFesoa)89jhyNwp(y0rM)b2uNOdtW18yqeXfXZMu)a(NcxTXikzXuNvl)J3)LV8P)ZxUJa4A1spFxxAgauMJrkC3P1Cp6P15JD92Oe6d0KtRDPBjPb8tRF)V)BNwdddFLbEQ)1iXyxFKKK4hLCTBm7AsCa8dybtHVM(NSOWjVcqDcjKfamRl8DeskFadex3OWxaFSN(iB6P1)cHtUZalm(F)PVciXJZJz3D91785EPBqU(ATLobWjWP34U4T3(w6B(P3m3fq7phff4gDmKH0E3UaqkbfcLbK6xOeU3P1)HpZdiWxOo7dOmwi8xGQKagWQBOE(HaB7ZHXql1P1mkN7hUdGiA7wyfpwQLqzD5rkngMg(IN4VNIckIaH6nH44d4fW(hcIIGr)10KhbG(anHrt2NH1)zAcDpb)iinKIkOFZFNhFYueLrHuqApGeYJW5O(5NtbGHb(iLeW9y4sYPjoIGv(9iUFuiOBj(8CRyq0rqriabq8x9OGyW8WbJcdGVp65JQQps37h4FATdbapHsaS(yuAsbOGIbghSfBi8)bcene1vI1hgXbUkLrfc)HmnLhWytrDTqPYeZ7I080A0ecRGts2rri3eH2bKxbmnfIbsI2c80QLehuAytJtOzu2AtM(JMyNarsVYFRfNeqd5t9paq9a11wDftPHKnbaH)x1W1lTU2HeeyNnHDGpJ)kmW0cwHDCkmdJtcDOMbDdAwf8aix2G)H9ohxR5nSyWagqTbTEkh55R2KUD7u5rNMgBg0KCFvB2rWaZol54aOykb0Iv6AbCsUFX(qiUzu()i2HFVvUVpBA5YTZDekqeqxwMNPTJWXSFOtgedO0RY3wvZ2p0lbEdihwMDSik5CXFfgmqceNqscAiZ)bQTpNEGDo0XaAmqS40dhObzrbyS0uhcdHx1g5tdGWccK6R1fA2jYX1gYUfUNYzDVywAOlyBHYcrjiXgxz2LM5kRxec2NxmcHhKoAi9GpLznFYWOGDcDBcntSmtjRxCG4hYH)EwedK9I84sR1fRLyF0pNWBXu2aRGuIDVLiYUAjtDttiiKFtzDVBStEXktR9LJBclxVyYefgNbghhUnJ(FtPqUQm(Ukfywgm7ePcEVcglHBdc6w)eghCi9aor1)CCL6mVYRckgvB2C64I)CYOXxLXGt1zKmp(VLN(tFY04UbTuTvB(slWmjSiZ16yqzU(c94Xno3itEcklRWko5B9fls(jgXuUNIX5e(kWFUtxvPMp6ozGLDTuCAUaof9w90yOYzQcuIxY30MnlBpB1ZnRMN4DZ7oAlVmEM0cLAtIJostoZ4mzL2ORO)f1jLdLX9imANbh9jSsMzRftPmPuiXKrcuxkB24(dFeWS5XlSCGCw89iXMXcIEN1TvmtjC6ms1eYmXDk8NMxCLEFBKtkZsXUvBsHYVnDIYg0k1JY4S9OQmRRMVK1Ikzh21DsaSLoxDzVAcHYe091qZR)24s15IBluT3B9A0sjP0bT2OMZ1klmLe1qeG1cLqGaYHmTNQVP(2WX1vS5Bfs9aebfL8ODskua1GTckBd4kp(uEIC6HexH0dmanboqY)FfBkvVQ0DYLMNvmuYBqEzGCoPkOC(S2JUekTmJ1c1AevJBYR4mIXg1lwVpUKx1Mp5ieX4zulRZyvoclMsD)BJN9YztVrR8rmLKuv(4sKgPzTEg2nIIrxDzYTOUj4ak5bDEq24QxASY)PmujdhIJEpr9Kxjr(ofQTMjHMjSobuquD689lRCDS0yQwTCYQmS57ra50I86VDMPTLLFHacrs3x(ERsBZ93oZO)wXvrmECPWRK5vxbOozzmJrqf5w0uZ3VOCtVAk5rgvYQ4VAge3f7hr5cuQeDvbgvRgog(z4C2IEQYr9gfJf3l70OobKyefLUXfNl1wEfJAJcxLNxuga5BncZoPD872p9DBelNwYWnfCND2F)TLeCQ29Kz1rQmZzYmGo86QSC8WlQWucXZpDRkjafgydOjo0yEB0zG1ZROw11hyjIYT3I3bCDkz6Grva09XImS28dfzyg1BqqIhRsEIxoDp5Ysa6bxwFTfCz9zAJlPz3AE)4WSf3n3PTUCotB0w5k8k8z2bi(n5n9mC4zzs2dj00QlKttZPD45bjUprPTLlG5Q6N2h30OQup)wnn27M)2B)MMo8MzYsNY1gQNi9QXnMqeoqBXMTP)vCeOjYMujtGPBT0arU6h0IXMuoYLJ7wbjDlZwDvWwEXIn04Udxgujfs6Feq(UusIB)agorWJq2hBhWIW7hi79H9EvqUyFqI7hC)z0b7DKnBi9C9mOaOBbH2scGJYGHj9eA8j2GK)7TJjCphsYd9Ln3eao14Ejz2BWT6Y9E(ZMTyMwwRBMpBIzVJ(YHprg8YNa6gDHesaDlkKRwc2ggqmT33hFgcg2gassp8p)SOfdYpe7QpSAPKSJtM)MPzJlcJwXbm3tGAiycrXn9efkHuiGVUNawpWcH(2EcDv4fc1B6junfKH44V3tCyiudb)N6j41DNbtEcy5s8jRw(meQzkwdz43Ezy4Ni)2sK3tj0ZuS3k09CPPAZMIZkDzKwVSG3D57lA97VVfWBQcEMkmVPyAvRv0fbYQSUFgC9MpWuUmPy5QolyGKXqtjmKCEsDDWWiC92vyizmvBgHHtzF9gzyijCXX16qHHXbgqGeBONbVGSzT8GmLu7ObtzUR8qkBfI2rGEU7ceO3MazvPTZANp560gsNkLICGDfrpPVsIjGbMpBGCqRDlXzWeLztrMPPedDPsZpYPahnf5x1OekczF7mJlyRziyt9SgyM2OJ5IuR9MXZrH0gU)QNstyCb6cJNyByCP6dJVRnIbwfKgxTj(YnuPPeRLZTOOxbakUmIkWYpFPilnt5bov3ZR6BKkCz1R4yKsxqNZEBIAo48mndcXTV1407wezvGAgY3jSsZ1RAPg6BUrr6qVkR5g6JoFUV6CVE2zbUFUBjKU6jKgJPK57odOKSfI37jBnxG4k9DIiFWU20)MFiJUy4ppV3h6SwkhzFqnx72EG0b23kxKgxriP6BVQqYkzJwIvTwi8a03FuPHmGCq1unGwDrG5M2SJCVVOA5w00EBuomOyL6BVOyL5mPmNRW3cG1t03sckSxl(rn3KPwI5m6jMlt2LmfzU1EXfjXYc9kyn7TEojA6xp40Ie(5fnD(TUcUUqnTJGhA8CGQDXZtoTmsREN5v11rMYgX(W60N2A1hbB2YPs1itxD3JK9UrHnB9iHVPLdJEo98tFOUcycMOV3D(3LYJ1rtVBGiHW0770VOdJKLIQElsGRMQPO1Srk6b9yrTMosG3MoxHCN7OQC)b9guvIDR1pscDrFp0HYd3CJEEuPlCUzfLC7iDErknL6uU7JKzMlFJnjyJMUiUMUe(NLoEkRID5VVDRA5AURID1d463VMIL7DyO3uMwVyjuE90FRk)aV(vp3vaRXFtgreP7T3ugfEZx1B)eySvUwv7LCAZi18l40AxE0(BGOYpd4DAZA0TlYEq6jfl76nZeDOBxpt(LUQ2bi8vnO2QUU5wtDe3fSL4gIcSQH16MRn0HCxWwKBiX5znZwNCSEhZDbAzotjwAKlLASmv)ZNHRC0Ch0DPBHotPdhS4)eL(NHNvhBPot9uNw(W8csdjPqthrY8jKe0dOijL7Hj0l(pYGX)A()zriME1)7p]]
 )
 spec:RegisterPack(
     "Fury 2H (wowsims.com)",

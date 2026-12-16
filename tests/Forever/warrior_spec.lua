@@ -51,7 +51,7 @@ local KIT = {
         15,
         "spell",
     },
-    spearing_strike = { { 1310222 }, 15, 20, "spell" },
+    spearing_strike = { { 1310222 }, 0, 15, "spell" }, -- hotfix 115073 (build 71427): free, 15 s (wowsims 9043860dad)
     sunder_armor = { { 7386, 7405, 8380, 11596, 11597 }, 15, 0, "spell" },
     sweeping_strikes = { { 12292 }, 30, 30, "off" },
     taunt = { { 355 }, 0, 8, "off" },
@@ -360,6 +360,19 @@ describe("Forever Warrior", function()
 
     -- wowsims sim/warrior/bloodrage.go:18,30 (10 at once x Improved Bloodrage's multiplier; its 10 s of ticks are the
     -- resource's bloodrage entry) and berserker_rage.go:16,40-42 (10 a rank of Improved Berserker Rage, none without)
+    -- hotfix 115073 (build 71427; wowsims 9043860dad, EV-0305 4a86c5b6f4): Spearing Strike costs nothing and grants the 15
+    -- rage of its energize at the cast, before the outcome, so an avoided strike keeps it (no refund to give)
+    it("gains Spearing Strike's 15 rage at the press, nothing spent or given back", function()
+        local a = w.abilities.spearing_strike
+        for _, f in ipairs({ a.now, a.handler }) do
+            local e = lw.env(w)
+            lw.run(f, e)
+            assert.are.same({ 15 }, e.gained)
+        end
+        assert.is_nil(a.spend)
+        assert.is_nil(a.refundOnAvoid)
+    end)
+
     it("gains Bloodrage's rage and Berserker Rage's talented rage at the press", function()
         local e = lw.env(w)
         e.talent.improved_bloodrage = { rank = 2, enabled = true }
@@ -1017,7 +1030,6 @@ describe("Forever Warrior", function()
                 "shield_bash",
                 "shield_slam",
                 "slam",
-                "spearing_strike",
                 "sunder_armor",
             }, yes)
         end

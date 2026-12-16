@@ -27,8 +27,13 @@ local M = {}
 --- tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "09ff1b358ce507215275f1a429d74ef9694b6c68"
 M.PIN = PIN
+--- The next pin (owner, 1.1.1 lane ARMS, L2300): 3d2959e686, upstream's newest Arms commit on 2026-12-16 10:35 +01:00
+--- (Arms's Heroic Strike row open to Improved Slam at 80 rage). Only the Arms line names it so far; when every line does,
+--- it becomes M.PIN and 09ff1b358c with its patch set goes. Its oracle patch set is in sim-pin/3d2959e6861d/.
+local NEXT = "3d2959e6861d6dcf88689c0bdb8ca64c5baf070d"
+M.NEXT_PIN = NEXT
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN; a later re-pin moves specs one line at a time (one spec
+--- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
 --- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
     druid_balance = PIN,
@@ -85,7 +90,7 @@ M.SPEC_PIN = {
 
     warlock_sm_ruin = PIN,
 
-    warrior_arms = PIN,
+    warrior_arms = NEXT,
 
     warrior_fury = PIN,
 
