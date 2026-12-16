@@ -221,6 +221,7 @@ M.scopes = {
         "R.pinV=0",
         "R.pinValid=false",
         "R.plainT=-1000000000",
+        "R.prevAt=0",
         "R.raised=0",
         "R.readT=-1000000000",
         "R.readable=false",

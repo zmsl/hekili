@@ -3858,6 +3858,24 @@ describe("resources", function()
             end
         )
 
+        -- (L2124) the earlier window's sync pays only out of the rule, so before the spend that re-opened it: a pair from
+        -- after that spend holds no jump and measures as any other (MM Turret seed 20: flagged, its low read kept the
+        -- estimate and narrowed the read-high, and the next clean pair's floor sat over the truth)
+        it("measures a flip pair from after the spend that re-opened the rule as any other (L2124)", function()
+            costed({ spirit = 10, mp5 = 2 }, 194.35, 197.35)
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Settle(t)
+                read(t, 300)
+                I.ResourceShift(1, -100, t, Obs.CastSuccess) -- the window to t + 5
+                I.Settle(t + 6.4)
+                I.ResourceShift(1, -30, t + 6.4, Obs.CastSuccess) -- re-opened: the window to t + 11.4
+                flip(CHEAP, t + 6.9, 0) -- the mp5 part's truth 1.5: 194.35, then 197.35 2 s later
+                flip(DEAR, t + 8.9, 0)
+            end
+            assert.is_true(I.res.regE[1] < 1.9, I.res.regE[1])
+        end)
+
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the
         -- mp5 part's truth 11.5 under regE 12, so each spirit sample reads low by the gap; spL stays under 10
         it("keeps the spirit part's floor rate at or under the truth with regE over the mp5 part's truth", function()

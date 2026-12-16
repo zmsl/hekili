@@ -201,6 +201,7 @@ return {
         "R.pinV[1]=0",
         "R.pinValid[1]=false",
         "R.plainT[1]=-1000000000",
+        "R.prevAt[1]=0",
         "R.raised[1]=0",
         "R.readT[1]=-1000000000",
         "R.readable[1]=false",
