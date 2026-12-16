@@ -4367,6 +4367,42 @@ describe("now handlers", function()
                 )
             end
 
+            -- ARMS-111 (seed 15 of the Arms solo gate): the game pays a swing's rage at the swing, so a full pool
+            -- wastes what is over its top then; a cast after it spends from the top, and the swing's wound row, landing
+            -- after the cast, may lift the floor (and the estimate) only to the top plus the net of our spends and
+            -- refunds since the swing. `gainer`: a cost-free cast's 5 rage between the swing and the spend, lost at the
+            -- top in the game (gains since the swing are not counted: the room the pool had at the swing is not enough)
+            for _, gainer in ipairs({ false, true }) do
+                it(
+                    "a swing that capped the pool before a cast, its wound after: the floor stays under the truth, "
+                        .. "a gain while capped "
+                        .. tostring(gainer),
+                    function()
+                        register("gainer_test", {
+                            id = 2692,
+                            startsCombat = false,
+                            now = function()
+                                gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                            end,
+                        })
+                        h.Class.abilities.spender_c.funcs.now = nil
+                        begin(95, nil, nil, false)
+                        ctl.now = 4.9
+                        ctl.Fire("PLAYER_SWING", 3.6, 0) -- its 9 rage: 95 -> 100 in the game, 4 wasted
+                        drain(4.92)
+                        if gainer then
+                            cast(2692, 4.95) -- the game stays at 100
+                        end
+                        drain(4.99)
+                        cast(fs.SPENDER_C, 5) -- the truth 100 - 10 = 90
+                        local r = wound()
+                        assert.is_true(r.lo <= 90 + 1e-9, "lo " .. r.lo .. " over the truth 90")
+                        assert.is_true(r.est <= 90 + 1e-9, "est " .. r.est .. " over the truth 90")
+                        assert.is_true(r.hi >= 90 - 1e-9, "hi " .. r.hi .. " under the truth 90")
+                    end
+                )
+            end
+
             -- review of swing-avoid-fix, Minor 5: the mark compares the swing's own time, not "a cast emptied it"
             it("a swing after a cast whose `now` emptied the pool still pays its step (0 + 9)", function()
                 rest(true, false)
