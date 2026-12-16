@@ -67,6 +67,9 @@ M.OUTCOMES = {
 --- "regen" and "decay" (a resource's continuous regen and out-of-combat decay, W.startRegen / W.startDecay). A gain
 --- (`rage`) or spend (`cost`) of ours is of power type `pt` (default our `pt`, the swing-paid `power`; another type's
 --- value after it: `ev.resCur`); an avoided press's refund is a gain with `refund`.
+--- The server's regen sync period under the client's 0.1 s steps (L1800 probe p111: a fixed-phase grid fit 178 periods).
+M.SYNC = 2.022
+
 function M.new(seed)
     -- crng: the client-detail draws (the same-ms avoid, a strike frame's order) apart from the fight's own
     local W = { t = 0, q = {}, seq = 0, truth = {}, rng = rng.new(seed), crng = rng.new(seed + 7919), ents = {} }
@@ -76,6 +79,9 @@ function M.new(seed)
     -- its tick, the phase a draw in [0, 1) (regenPhase[pt] / .pet), as live's server ticks fall at an arbitrary phase
     -- to the client's polls; apart from every other draw
     W.prng, W.regenPhase = rng.new(seed + 49979687), {}
+    -- the server's regen syncs (L1800 p111): each `fsr` resource's grid at t0 + (k - phase) x M.SYNC, its phase a draw in
+    -- [0, 1) (syncPhase[pt]) from its own stream, so no other draw moves
+    W.srng, W.syncPhase = rng.new(seed + 86028121), {}
     W.krng = rng.new(seed + 67867967) -- a world content's own proc rolls (a talent's chance a hit), apart from every other
     W.combat = false
     W.rates = {} -- [powerType] = regen per second (W.startRegen)
@@ -641,6 +647,12 @@ function M.new(seed)
         end
     end
 
+    --- Whether `e`'s `pt` is inside the five-second rule now: 5 s after our last cast that spent it, or a paid channel's
+    --- hold.
+    function W.inRule(e, pt)
+        return W.t - (e.spentAt[pt] or -1e9) < 5 or W.t < (e.heldUntil[pt] or 0)
+    end
+
     --- `e`'s regen per second of `pt` now: the rate, times `W.regenAfter.k` after `W.regenAfter.s` seconds in one form.
     --- An `fsr` type's is its mp5 part A (wowsims's casting rate), plus its spirit part B from 5 s after our last cast
     --- that spent it and after a paid channel's end (held however it ends, mana.go:236-241); `mode` "idle" or "casting" (the out-of-combat read's two returns) asks for both parts or A alone.
@@ -655,11 +667,7 @@ function M.new(seed)
             return 0
         end
         local f = W.fsr[pt]
-        local open = f
-            and (
-                mode == "idle"
-                or (mode ~= "casting" and W.t - (e.spentAt[pt] or -1e9) >= 5 and W.t >= (e.heldUntil[pt] or 0))
-            )
+        local open = f and (mode == "idle" or (mode ~= "casting" and not W.inRule(e, pt)))
         local m, x, s, n, E, any = 1, 0, 0, 1, 0, false
         for id, a in pairs(f and f.auras or {}) do
             local up = e.auras[id]
@@ -703,16 +711,42 @@ function M.new(seed)
         for _, pt in ipairs(pts) do -- one grid per resource, at its own phase (L668)
             local t0, k, ph = W.t, 1, W.prng.next() -- indexed: t0 + (k - phase) x every, never a running sum (L606)
             W.regenPhase[pt] = ph
+            local slow = 0 -- an `fsr` type's in-rule steps since the server's last sync
             local function step()
                 local r = e.res[pt] or { cur = e.power, max = e.powerMax }
                 local add = math.min(W.regenRate(e, pt) * every, r.max - r.cur)
                 if add > 0 then
                     W.emit({ kind = "regen", src = e, pt = pt, rage = add })
                 end
+                if W.fsr[pt] and W.inRule(e, pt) then
+                    slow = slow + 1
+                end
                 k = k + 1
                 W.at(t0 + (k - ph) * every, step)
             end
             W.at(t0 + (1 - ph) * every, step)
+            if W.fsr[pt] then
+                -- (L1800 p111) the server syncs every M.SYNC s at its own phase (spends do not move it); the first sync
+                -- after the rule's end pays the interval since the sync before at the new rate (3 of 3 live), so the
+                -- in-rule steps since then are re-priced at the rate change and the value jumps up there (`sync`: no
+                -- client step); any other sync pays nothing. A rule start below the cap was not captured: not modelled.
+                local j, sp = 1, W.srng.next()
+                W.syncPhase[pt] = sp
+                local function sync()
+                    if slow > 0 and not W.inRule(e, pt) then
+                        local r = e.res[pt] or { cur = e.power, max = e.powerMax }
+                        local d = (W.regenRate(e, pt) - W.regenRate(e, pt, "casting")) * every * slow
+                        local add = math.min(d, r.max - r.cur)
+                        if add > 0 then
+                            W.emit({ kind = "regen", src = e, pt = pt, rage = add, sync = true })
+                        end
+                    end
+                    slow = 0
+                    j = j + 1
+                    W.at(t0 + (j - sp) * M.SYNC, sync)
+                end
+                W.at(t0 + (1 - sp) * M.SYNC, sync)
+            end
         end
     end
 
