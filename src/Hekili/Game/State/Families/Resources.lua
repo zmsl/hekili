@@ -17,7 +17,7 @@ local Stats = I.Stats
 
 --- A flip pin measures regen only when the last short report was at most this long before it (TDF Belief.PIN_EXACT).
 I.PIN_EXACT = I.Lat.lag("usable.flip")
---- How late a band crossing's stamp can be (a regen step, L1794): a regen pair's floor side reads with it (crossing).
+--- How late a band crossing's stamp can be (a client step and a frame, L1800): a regen pair's floor side reads with it (crossing).
 I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
@@ -2344,8 +2344,10 @@ local function crossing(r, lo, hi, bt)
         end
         local a, b, k = spans(r, from, dt)
         local gain = lo - R.markV[r] - k
-        -- each end stamped up to a step late (L1794): the cell took up to dt + I.BAND_STAMP, its entries' k with it
-        local low = (lo - R.markV[r]) * dt / (dt + I.BAND_STAMP) - k -- nonzero: dt >= PIN_GAP (1 s)
+        -- each end stamped up to a step late (L1794): the cell took up to dt + I.BAND_STAMP, its entries' k with it;
+        -- the bar shows whole points (L1800 p111): a fractional start edge was crossed at its whole point, up to a
+        -- point later (0.4 s inside the rule at 2 a second), so the floor side counts the pair from there
+        local low = (lo - floor(R.markV[r] + 1 - I.EPS)) * dt / (dt + I.BAND_STAMP) - k -- nonzero: dt >= PIN_GAP (1 s)
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
         calibrate(r, m, bt, a, b, from, Obs.Band, R.shaped[r] and low or low / dt)
     end

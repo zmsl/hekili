@@ -5331,6 +5331,35 @@ describe("resource bands (lane B4)", function()
             within(10, R.regE[MANA] - R.regQ[MANA], 1e-9) -- the seed 10, then the low end 20 / 2
         end)
 
+        -- (L1967, probe L1800 p111) a live pair's first end, against the value's own crossing, was late by up to
+        -- 0.143 s out of the rule (47 pairs, 1% edges): a client step (0.1 s, to 0.116 at 63 fps) and a frame of
+        -- firing jitter; the floor's rate stays at or under the truth over such pairs
+        it("keeps the floor's rate at or under the truth over pairs whose first end is 0.143 s late (L1967)", function()
+            for k = 1, 6 do
+                local t = 20 * k
+                crossings({ t - 1, 440, 450 }, { t + 0.143, 450, 460 }, { t + 1, 460, 470 }, { t + 2, 470, 480 })
+                unknown(t + 3, MANA)
+            end
+            assert.is_true(R.regL[MANA] <= 10, R.regL[MANA])
+        end)
+
+        -- (L1967, probe L1800 p111) the bar shows whole points: a 1% edge such as 87.2 is crossed when the display
+        -- reaches 88, (88 - 87.2) / rate after the value passed it (0.08 s at 10 a second, 0.4 s at 2 inside the rule),
+        -- then up to a client step more; read at its whole point, the pair's start needs only the step
+        it(
+            "reads a pair's start at its whole point: a fractional edge crossed late keeps the floor under the truth",
+            function()
+                for k = 1, 6 do
+                    local t = 20 * k
+                    -- cells 21.8 wide, truth 10 a second: 87.2 at t - 0.18, the bar's 88 at t - 0.1, stamped a client step
+                    -- later at t; 109 (a whole edge) at t + 2, on time
+                    crossings({ t - 2.5, 65.4, 87.2 }, { t, 87.2, 109 }, { t + 2, 109, 130.8 })
+                    unknown(t + 3, MANA)
+                end
+                assert.is_true(R.regL[MANA] <= 10, R.regL[MANA])
+            end
+        )
+
         it("the first band, a widened one, one whose hi alone moved and a jump are none", function()
             assert.are.equal(10, crossings({ 9.5, 450, 460 }, { 11.2, 460, 470 }))
             assert.are.equal(10, crossings({ 12.5, 460, 480 }, { 14, 460, 475 }, { 16, 440, 480 }))
