@@ -44,11 +44,11 @@ describe("NearStamp (refactor lane 5)", function()
         return near
     end
 
-    -- The three windows (and the edges between them), as offsets from the stamp; M is 0.05 (the band.margin row).
+    -- The three windows (and the edges between them), as offsets from the stamp; M is the band.margin row.
     -- Columns: well before, inside the margin before, at the stamp, inside after, in the 1e-6 slack, past it.
     local COLS = { "before", "near before", "at", "near after", "slack", "after" }
     local function offsets()
-        return { -0.2, -M / 2, 0, M / 2, M + 5e-7, M + 0.05 }
+        return { -M - 0.2, -M / 2, 0, M / 2, M + 5e-7, M + 0.05 }
     end
     -- Each site's near (the call's own boolean, before any negation) per column: today's sides.
     local TABLE = {

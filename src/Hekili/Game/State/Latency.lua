@@ -40,7 +40,7 @@ end
 -- Ours: our cast, its rows and its reads.
 row("own.row.early", 0.025, "s", "measured", "L361, L1763 (1-22 ms lead)", "ATT") -- Events/Rows.lua EARLY
 row("wound.frame", 0.05, "s", "measured", "capture G 177249/177250", "ATT") -- Events/Melee.lua M.SAME_FRAME
--- The three one-frame rows are equal by value only (taxonomy 7.3): merging them needs a measurement.
+-- The one-frame rows (wound.frame, aura.read) are equal by value only (taxonomy 7.3): merging them needs a measurement.
 row("aura.read", 0.05, "s", "unmeasured", "L576 (carried over)", "STALE-P") -- I.SAME_FRAME
 row("own.tick", 0.1, "s", "unmeasured", "TDF Belief.OWN_TICK (carried over)", "ATT") -- Families/Swing.lua
 row("gcd.edge", 0.1, "s", "unmeasured", "checkpoint G3", "ATT") -- Families/Casts.lua GCD_EDGE
@@ -60,8 +60,11 @@ row("combat.first", 0.01, "s", "ruling", "U10 (second melee capture)", "ATT") --
 -- Also R.topLag (L2243): with band.stamp, the regen a short answer's published top keeps (Families/Resources.lua).
 row("usable.shows", 0.1, "s", "unmeasured", "L1784 (probe G7)", "STALE-P, SUPER, ATT") -- I.GAIN_SHOWS
 row("usable.flip", 0.15, "s", "unmeasured", "TDF Belief.PIN_EXACT (carried over)", "CLAMP") -- I.PIN_EXACT
--- The client's delay before a band fires, past the library's Latency(): three frames at 60 fps.
-row("band.margin", 0.05, "s", "unmeasured", "L1670 (design bound), probe L1800", "STALE-P, EXCL") -- I.BAND_MARGIN
+-- The client's delay before a band shows a change of ours, past the library's Latency() (the hold, I.bandShows) and
+-- after our event (a stamp near it, I.NearStamp). L1800 probe p111: a change can move a client step late (7 of 89
+-- spends: 0.094-0.124 s after the success), then the band stamps 2 frames after (0.067 s at 30 fps) and calls back one
+-- frame past Latency(): 0.124 + 0.067 = 0.191 s, so 0.2 (frame counts: about 0.16 at 60 fps).
+row("band.margin", 0.2, "s", "measured", "L1800 (p111: spends n = 89, stamps), L1967", "STALE-P, EXCL") -- I.BAND_MARGIN
 -- How late a band crossing's stamp can be against the value's own crossing (L1800 probe p111, out of combat): the bar
 -- moves in 0.1 s client steps (to 0.116 s at 63 fps, a step rounded up to a frame) plus a frame of firing jitter; a
 -- pair's start read at its whole point (crossing) needed at most 0.143 s over 47 live pairs (0.129 read at the whole

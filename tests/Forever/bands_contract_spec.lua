@@ -876,6 +876,9 @@ describe("the band source on the real library (Game/State/Sources/Bands.lua)", f
         end
         assert.are.equal(h:Latency() + I.BAND_MARGIN, I.bandShows[MANA])
         assert.is_true(I.BAND_MARGIN >= 3 * FRAME)
+        -- (L1967, probe L1800 p111) a change of ours that shows a client step late (0.124 s) is held until its band
+        -- calls back, 3 frames at 30 fps after it moved
+        assert.is_true(I.bandShows[MANA] >= 0.124 + 3 / 30, I.bandShows[MANA])
         Fake.set("lag", 3) -- the client's
         local before, t0, shownT = I.bandLo[MANA], nil, nil
         for i = 1, 20 do

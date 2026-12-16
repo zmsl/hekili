@@ -62,7 +62,6 @@ describe("the latency table", function()
         table.sort(got)
         assert.are.same({
             "aura.read",
-            "band.margin",
             "channel.stop",
             "gcd.edge",
             "own.tick",
@@ -73,11 +72,11 @@ describe("the latency table", function()
         }, got)
     end)
 
-    it("keeps the three one-frame channels three rows (equal by value only, taxonomy 7.3)", function()
+    -- (L1967) band.margin was a third one-frame row until probe L1800 measured it (0.2 s): it is its own now
+    it("keeps the two one-frame channels two rows (equal by value only, taxonomy 7.3)", function()
         assert.are.equal(Lat.lag("wound.frame"), Lat.lag("aura.read"))
-        assert.are.equal(Lat.lag("wound.frame"), Lat.lag("band.margin"))
-        local sources = { Lat.rows["wound.frame"].source, Lat.rows["aura.read"].source, Lat.rows["band.margin"].source }
-        assert.are.same({ "measured", "unmeasured", "unmeasured" }, sources)
+        assert.are.same({ "measured", "unmeasured" }, { Lat.rows["wound.frame"].source, Lat.rows["aura.read"].source })
+        assert.are.same({ 0.2, "measured" }, { Lat.lag("band.margin"), Lat.rows["band.margin"].source })
     end)
 
     it("makes every named copy an expression over its row", function()

@@ -5387,6 +5387,16 @@ describe("resource bands (lane B4)", function()
             end
         end)
 
+        -- (L1967, probe L1800 p111) live, a change of ours can show a client step late (7 of 89 spends moved
+        -- 0.094-0.124 s after their success) and the band stamps it two frames after (0.067 at 30 fps): a rise stamped
+        -- 0.19 s after our change is still that change shown
+        it("a band rising a client step and two frames at 30 fps after our change starts no pair (L1967)", function()
+            crossings({ 19, 440, 450 }, { 19.5, 450, 460 })
+            I.ResourceShift(MANA, 5, 20, Obs.CastSuccess)
+            crossings({ 20.19, 460, 470 })
+            assert.are.equal(10, crossings({ 21.39, 470, 480 }))
+        end)
+
         -- (L1832 call 5a) the server refunds an avoided cast at its success, the belief at its row ~0.47 s later: a
         -- crossing measures band values only, the cast's booked spend and the late refund each start the pair over,
         -- so no pair holds the unbooked refund (no I.RefundPending guard here)
@@ -5841,7 +5851,7 @@ describe("resource bands (lane B4)", function()
 
         it("an event past the margin after the stamp is the next window's", function()
             S.Direct(Obs.Swing, 11.02, 1, 0, 4)
-            band(11.03, RAGE, 14, 15, 10.95) -- a change before the swing
+            band(11.03, RAGE, 14, 15, 11 - I.BAND_MARGIN) -- a change before the swing, past the margin before it
             band(11.07, RAGE, 28, 29, 11.05) -- its rage
             S.Direct(Obs.SwingSettled, 11.45, 1, 11.02, I.HitKind.WOUND)
             I.Fold(11.7)
