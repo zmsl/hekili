@@ -2136,6 +2136,22 @@ I.On(Obs.Usable, function(o, t, lag)
             now = NOT -- read before our gain showed (I.GAIN_SHOWS): no rung; a later answer still counts
         end
     end
+    if now == SHORT and r ~= 0 and R.swing[r] > 0 and R.bandOn[r] and R.bandDone[r] == R.bandAt[r] then
+        -- (ARMS-ARM-FLICKER) read within the usability lag after a swing (ORACLE_MIN) that an applied band stamped at or
+        -- after it (and after our latest change) shows over the cost: the answer predates that swing's rage, no rung
+        local c, bt = I.CostOf(a), R.bandAt[r]
+        for h = 1, 2 do
+            if
+                c <= R.bandLo[r] + I.EPS
+                and bt > R.shiftT[r]
+                and swT[h] >= 0
+                and bt >= swT[h] - 1e-6
+                and o.t - swT[h] <= I.Log.ORACLE_MIN - 1e-6
+            then
+                now = NOT
+            end
+        end
+    end
     if now == SHORT and r ~= 0 and o.t >= R.mayT[r] and o.t - R.mayT[r] < I.GAIN_SHOWS then
         local c = I.CostOf(a)
         if R.lo0[r] + R.over[r] < c and R.hi0[r] >= c then
