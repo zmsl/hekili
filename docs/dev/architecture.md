@@ -899,9 +899,10 @@ the first server sync after the rule's end (it ends after the rule's end and sta
 the part's deviation and read-high, so a later clean pair may narrow the range again (restoring them exposed the
 rule-end regen step on an unlearned floor: L1967, L2124). A flip pair spans our spend, so the end of the window before
 the latest counts too. The top takes that sync's jump at the rule's end (`regen.sync` x the change of the top rate,
-once per end), again after a fact that narrowed it before the end's span was over. A power that reads plain in combat
-releases its watch when combat ends; where the library has no max the watch is a percent one, a point wider each side,
-logged only once the belief read that max plain. With no live band everything below runs as without the library.
+once per end), again after a fact that narrowed it before the end's span was over; the estimate takes the jump's mean
+over the sync's phase (half of that at its own rates, once per end: the jump is certain, only its moment unknown), the
+floor none. A power that reads plain in combat releases its watch when combat ends; where the library has no max the
+watch is a percent one, a point wider each side, logged only once the belief read that max plain. With no live band everything below runs as without the library.
 
 **Resource reads in the sim.** Each pool's sim state (`Engine/Sim/State.lua` `mt_resource`, built in
 `Engine/Schema/Spec/Regen.lua`) carries three streams moved by the same forecast slices: the estimate (`current`,
