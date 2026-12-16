@@ -1520,7 +1520,9 @@ M.FLICKER = {
     -- 49218669492, seeds 1-20 LuaJIT, the four viewer arms the same): heldReady 115 -> 114 (the reading)
     -- BANDS-111 (L1967, fe86a211f: no regen pair may hold the first server sync after a five-second rule's end; Mac
     -- LuaJIT default 49694342113 -> 49699046701, seeds 1-20): heldReady 114 -> 130 (agreement .978 -> .981, dps .988 ->
-    -- .991, waits .23 -> .20): the cost-crossing class at a mana floor learned from fewer pairs
+    -- .991, waits .23 -> .20): the cost-crossing class at a mana floor learned from fewer pairs. Re-read at 69af4ec35
+    -- (such a pair widens the range only, never moves the estimate; Mac default 49712891272, local LuaJIT A/B): 130
+    -- with 69af4ec35, 130 with fe86a211f's whole skip, 114 with no sync window: the cause stays fe86a211f
     ["Enhancement"] = {
         flicker = 0,
         retracted = 0,
