@@ -1991,7 +1991,7 @@ M.ARM_FLOORS = {
         -- held 177 (Mac bands 49218925468 at fix 3, 49222582943 at fix 6, seeds 1-20 LuaJIT; no bands MISS, so loOver
         -- within its 8): the default flicker floor 0 holds
         -- bands-111 (L1967; 98f01f26f band.stamp 0.15 + the pair's start read at its whole point: Mac shipped 49704239839
-        -- reads 0; 69af4ec35 keeps it 0, Mac bands 49740756316, 715c01b6a 49751494865, a7e666476 local): loOver 8 -> 0,
+        -- reads 0; 69af4ec35 keeps it 0, Mac bands 49740756316; f99790adc too, Mac bands 49776315221): loOver 8 -> 0,
         -- row dropped (M.FLICKER's 0)
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac bands 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
         -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
@@ -2222,7 +2222,7 @@ M.ARM_FLOORS = {
         -- held 177, loOver 8 unchanged (seeds 1-20 LuaJIT at the core-110 fix-3 head; Mac shipped 49218925468 and
         -- 49222582943 read 0.00 / 177): the default flicker floor 0 holds
         -- bands-111 (L1967; 98f01f26f band.stamp 0.15 + the pair's start read at its whole point: Mac shipped 49704239839
-        -- reads 0; 69af4ec35 keeps it 0, Mac shipped 49740756316, 715c01b6a 49751494865, a7e666476 local): loOver 8 -> 0,
+        -- reads 0; 69af4ec35 keeps it 0, Mac shipped 49740756316; f99790adc too, Mac shipped 49776315221): loOver 8 -> 0,
         -- row dropped (M.FLICKER's 0)
         -- FLOORS 1.1.1 (L2290): loOver 32, the reading (Mac shipped 49310999437 on e941a9a0e, seeds 5 and 14: 25 + 7 polls),
         -- now that M.FLICKER's row is 6 (was 4490 for every arm); cause untraced, as the default row's. Slack table: flicker
