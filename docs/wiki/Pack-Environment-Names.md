@@ -78,6 +78,7 @@ The verbs write the effect of a cast. In a `handler` they change the simulated s
 | `gain(amount, resource, extra)` | Adds to a resource. In a `now`, `extra` is the half-width of a roll the belief cannot see: the floor takes `amount - extra` (never below 0: a gain never lowers it) and the top `amount + extra`. In a `handler`, it is the overcap. | Yes | Yes |
 | `spend(amount, resource)` | Takes from a resource | Yes | Yes |
 | `resetResource(resource, amount, upto)` | Sets a resource to `amount`, or up to `upto` more by a roll the belief cannot see | Yes | No |
+| `capResource(resource, amount)` | Says the cast left a resource at `amount` at most, as a stance change that keeps only some rage. Write the cast's own `spend` first. A swing from before the cast whose rage the addon books later then lifts the resource only to `amount`, plus what was spent or given back since. | Yes | No |
 | `mayGain(amount, resource)` | Says the cast may give `amount` by a proc chance below 100%. Only the ceiling rises by `amount`; the estimate and the floor add nothing, and the regen the addon learns ignores the time around the cast. | Yes | No |
 | `applyBuff(aura, duration, stacks)` | Puts a player aura up. Without `duration`, the aura's registered one. | Yes | Yes |
 | `applyDebuff(unit, aura, duration, stacks)` | Puts a target aura up | Yes | Yes |

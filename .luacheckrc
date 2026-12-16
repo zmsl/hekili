@@ -99,7 +99,7 @@ files["src/Hekili/UI/UI.lua"] = { globals = { "p" } } -- upstream's stray global
 -- The names a class file's `now` function reads in VirtualState's context (src/Hekili/Game/State/Families/Now.lua).
 local nowEnv = {
     "gain", "spend", "applyBuff", "applyDebuff", "removeBuff", "removeDebuff", "addStack", "removeStack", "setCooldown",
-    "summonTotem", "summonPet", "dismissPet", "reduceCooldown", "level", "resetResource", "mayGain",
+    "summonTotem", "summonPet", "dismissPet", "reduceCooldown", "level", "resetResource", "mayGain", "capResource",
     "talent",
     "buff", "debuff", "knownRank", "stat", "swingBase", "healthMax", "now", "combat", "rage", "energy", "mana", "focus",
     "runic_power", "totem", "action", "settings", "haste", "instant", "cast_start", "cast_id", "target",
@@ -119,6 +119,7 @@ local warriorEnv = {
     "removeStack", "addStack", -- the Reckless Swings reaction's and a strike's now and onAvoid
     "window", "openWindow", "closeWindow", -- the reactive spans' windows (L138)
     "forecastResources", -- reset_precast re-forecasts a strike queued before the reset (L2199)
+    "capResource", -- the belief's verb (Families/Now.lua): read in the stances' `now` only (the rage a swap keeps)
 }
 for _, k in ipairs(stateEnv) do
     warriorEnv[#warriorEnv + 1] = k

@@ -3068,6 +3068,9 @@ function I.ResourceShift(r, delta, t, event, late)
     if delta < 0 or event == Obs.Avoided then
         ownSince(r, delta, t)
     end
+    if j > 0 then -- (BELIEF-CAP-ORDER) the reaction's gain was paid at its swing: under that swing's top, as its step
+        de, dl = capCut(r, late, t, de, dl)
+    end
     local lo = R.lo0[r]
     apply(r, "shift", de, dl, dh)
     if delta < 0 and R.over[r] > 0 then -- the part the measured floor could not lose (at 0) comes off the model's
@@ -3210,6 +3213,20 @@ end
 --- before t was in the pool it spent, so its credit pays nothing (L1793, R.emptyT). Allocates nothing.
 function I.Emptied(r, t)
     R.emptyT[r] = t
+end
+
+--- (BELIEF-CAP-ORDER) Our cast at t left slot r at `c` at most (a clamp to a ceiling): a swing at or before t paid into
+--- the pool the cast clamped, so each such ring swing's top (capCut: max plus our net since it) is c at most, our net
+--- counted again from t. est, lo and hi stay the `now`'s. Allocates nothing.
+function I.ResourceCeiling(r, c, t)
+    if R.swing[r] ~= 0 then
+        local u = c - R.max[r]
+        for j = 1, 2 * SWN do
+            if snT[j] >= 0 and snT[j] <= t + 1e-6 and snOwn[j] > u then
+                snOwn[j] = u
+            end
+        end
+    end
 end
 
 --- A refund `d` proven wrong (the CDM verdict's, struck: Families/Now.lua I.VerdictTakeBack) comes back out of slot r:

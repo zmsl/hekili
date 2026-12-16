@@ -229,6 +229,10 @@ function M.env(w)
     function e.gain(n)
         table.insert(e.gained, n)
     end
+    e.capped = {} -- the belief's capResource (Families/Now.lua): { resource, amount } in call order
+    function e.capResource(resource, amount)
+        table.insert(e.capped, { resource, amount })
+    end
     function e.setDistance() end
     function e.interrupt() end
     e.window = default({ up = false, remains = 0 }) -- every window down unless a test sets one

@@ -1167,10 +1167,12 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("defensive_stance")
             removeBuff("berserker_stance")
-            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
+            local keep = stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, keep)
             if lost > 0 then
                 spend(lost, "rage")
             end
+            capResource("rage", keep) -- a swing from before the swap paid into the rage it dropped
             applyBuff("battle_stance")
         end,
 
@@ -1227,10 +1229,12 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("battle_stance")
             removeBuff("defensive_stance")
-            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
+            local keep = stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, keep)
             if lost > 0 then
                 spend(lost, "rage")
             end
+            capResource("rage", keep) -- a swing from before the swap paid into the rage it dropped
             applyBuff("berserker_stance")
         end,
 
@@ -1466,10 +1470,12 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("battle_stance")
             removeBuff("berserker_stance")
-            local lost = stanceLost(rage, stanceKeep(talent.improved_tactical_mastery.rank))
+            local keep = stanceKeep(talent.improved_tactical_mastery.rank)
+            local lost = stanceLost(rage, keep)
             if lost > 0 then
                 spend(lost, "rage")
             end
+            capResource("rage", keep) -- a swing from before the swap paid into the rage it dropped
             applyBuff("defensive_stance")
         end,
 

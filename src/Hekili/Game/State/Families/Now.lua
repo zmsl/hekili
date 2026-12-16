@@ -598,6 +598,22 @@ function NAMES.resetResource(resource, amount, upto)
     I.ResourceSet(r, amount, type(upto) == "number" and upto > 0 and upto or 0, T, CAST)
 end
 
+-- The belief's own verb (BELIEF-CAP-ORDER): the cast left `resource` at `amount` at most (a clamp to a ceiling): a swing
+-- from before it whose row lands later lifts the floor and the estimate to that, plus our spends and refunds since, at
+-- most. The amounts are the `now`'s own verbs' (spend first).
+function NAMES.capResource(resource, amount)
+    if not live then
+        return
+    end
+    local r = resByKey[resource]
+    if not r then
+        error("now: no tracked resource " .. tostring(resource), 2) -- counted as the `now`'s error; no write
+    end
+    if type(amount) == "number" then
+        I.ResourceCeiling(r, amount, T)
+    end
+end
+
 local function aura(u, key, duration, stacks)
     local j = auraByKey[key]
     if not live or not j or (u == 2 and I.auras.n < 2) then

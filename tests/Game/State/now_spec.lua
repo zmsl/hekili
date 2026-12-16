@@ -18,6 +18,17 @@ local function spendRest(debuff)
     end
 end
 
+-- A `now` that clamps the pool to `c` (the estimate's rest over it spent, then the ceiling said: capResource), out of
+-- reach of the spec's local `rage`.
+local function clampTo(c)
+    return function()
+        if rage.current > c then -- luacheck: ignore 113 (the `now` context's resource)
+            spend(rage.current - c, "rage") -- luacheck: ignore 113 (the `now` context's verb and resource)
+        end
+        capResource("rage", c) -- luacheck: ignore 113 (the `now` context's verb)
+    end
+end
+
 describe("now handlers", function()
     local ns, VS, I, api, ctl, h, state, saved, rows, cleu
 
@@ -4483,6 +4494,72 @@ describe("now handlers", function()
                     assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
                 end
             )
+
+            -- FURY-111 round 2 (L2301): a cast that clamps the pool to a ceiling (25) says so (capResource): a swing
+            -- from before it whose wound lands after lifts the floor and the estimate to the ceiling plus our net since
+            -- the clamp at most; a swing after it pays its step, and a pool under the ceiling keeps the swing's step
+            describe("a cast that clamps the pool to a ceiling (capResource)", function()
+                before_each(function()
+                    register("clamp_test", { id = 2693, startsCombat = false, now = clampTo(25) })
+                    h.Class.abilities.spender_c.funcs.now = nil
+                end)
+
+                it("a swing before the clamp, its wound after: the floor stays at the ceiling", function()
+                    begin(40, nil, nil, false)
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- its 9 rage: 40 -> 49 in the game
+                    drain(4.95)
+                    cast(2693, 5) -- the truth min(49, 25) = 25
+                    assert.are.equal(25, rage(5.04).lo)
+                    local r = wound()
+                    assert.is_true(r.lo <= 25 + 1e-9, "lo " .. r.lo .. " over the truth 25")
+                    assert.is_true(r.est <= 25 + 1e-9, "est " .. r.est .. " over the truth 25")
+                    assert.is_true(r.hi >= 25 - 1e-9, "hi " .. r.hi .. " under the truth 25")
+                end)
+
+                it(
+                    "a swing before the clamp, a spend and its refund after, its wound after: the floor reaches 23",
+                    function()
+                        begin(40)
+                        ctl.now = 4.9
+                        ctl.Fire("PLAYER_SWING", 3.6, 0) -- 40 -> 49
+                        drain(4.95)
+                        cast(2693, 5) -- 25
+                        cast(fs.SPENDER_C, 5.05) -- 25 - 10 = 15
+                        ctl.now = 5.1
+                        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- 80% of 10 back: 23
+                        drain(5.15)
+                        local r = wound()
+                        assert.is_true(r.lo <= 23 + 1e-9, "lo " .. r.lo .. " over the truth 23")
+                        assert.is_true(r.lo >= 23 - 1e-9, "lo " .. r.lo .. " short of 23")
+                        assert.is_true(r.hi >= 23 - 1e-9, "hi " .. r.hi .. " under the truth 23")
+                    end
+                )
+
+                it("a swing after the clamp pays its whole step (25 + 9)", function()
+                    begin(40, nil, nil, false)
+                    cast(2693, 5)
+                    ctl.now = 5.1
+                    ctl.Fire("PLAYER_SWING", 3.6, 0)
+                    ctl.now = 5.574 -- its wound (lag 0.474)
+                    ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 100, 1)
+                    drain(5.6)
+                    local r = rage(5.7)
+                    assert.are.equal(34, r.est)
+                    assert.is_true(math.abs(r.lo - 33.1) < 1e-9, "lo " .. r.lo) -- the floor's step (8.1), uncut
+                end)
+
+                it("a pool under the ceiling keeps the step of a swing before the clamp (15 + 9)", function()
+                    begin(15, nil, nil, false)
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 15 -> 24, under the ceiling: the clamp takes nothing
+                    drain(4.95)
+                    cast(2693, 5)
+                    local r = wound()
+                    assert.are.equal(24, r.est)
+                    assert.is_true(math.abs(r.lo - 23.1) < 1e-9, "lo " .. r.lo) -- the floor's step (8.1), uncut
+                end)
+            end)
 
             -- review of swing-avoid-fix, Minor 5: the mark compares the swing's own time, not "a cast emptied it"
             it("a swing after a cast whose `now` emptied the pool still pays its step (0 + 9)", function()
