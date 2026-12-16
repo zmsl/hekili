@@ -1595,6 +1595,63 @@ describe(
     end
 )
 
+-- L2301 (FURY-111 round 2, BELIEF-CAP-ORDER): a stance swap drops the rage above what Tactical Mastery keeps (25 here).
+-- A white swing just before the swap paid its rage (and a Reckless Swings charge's 5) into the pool the swap dropped;
+-- its row lands after the swap, so its step and its reaction's gain must leave the floor at the keep.
+describe("the belief's rage after a stance swap, a swing from before it landing late", function()
+    local headless = require("Game.harness.headless")
+    local gate = require("Forever.helpers.fury_gate")
+    local BATTLE_STANCE, RECKLESS_SWINGS = 2457, 1329555
+
+    -- 60 rage plain, then secret; `charges`: Reckless Swings cast first; a main-hand swing at t + 0.5, the swap at
+    -- t + 0.6, the swing's wound row at t + 0.9. Returns the floor right after the swap and after the row.
+    local function swap(charges)
+        local C = gate.content(60)
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        local VS = H.ns.VirtualState
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now + 1
+        H.ctl.power[1] = 60
+        H.Fire("UNIT_POWER_FREQUENT", "player", "RAGE")
+        assert.is_true(headless.cycle(H, t))
+        H.ctl.power[1] = nil
+        if charges then
+            H.ctl.now = t + 0.1
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-R", RECKLESS_SWINGS)
+            assert.is_true(headless.cycle(H, t + 0.15))
+        end
+        H.ctl.now = t + 0.5
+        H.Fire("PLAYER_SWING", 2.1, 0)
+        assert.is_true(headless.cycle(H, t + 0.55))
+        H.ctl.now = t + 0.6
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-S", BATTLE_STANCE)
+        assert.is_true(headless.cycle(H, t + 0.65))
+        VS.Drain(t + 0.7)
+        local atSwap = VS.Power(1, t + 0.7).lo
+        H.ctl.now = t + 0.9
+        H.Fire("UNIT_COMBAT", "target", "WOUND", "", 100, 1)
+        assert.is_true(headless.cycle(H, t + 0.95))
+        VS.Drain(t + 1)
+        return atSwap, VS.Power(1, t + 1).lo
+    end
+
+    it("keeps the floor at the keep after the swing's step", function()
+        local atSwap, after = swap(false)
+        assert.are.equal(25, atSwap) -- the swap's clamp: the keep
+        assert.is_true(after <= 25 + 1e-9, "lo " .. after .. " over the keep 25")
+    end)
+
+    it("keeps the floor at the keep after the swing's step and its Reckless Swings charge", function()
+        local atSwap, after = swap(true)
+        assert.are.equal(25, atSwap)
+        assert.is_true(after <= 25 + 1e-9, "lo " .. after .. " over the keep 25")
+    end)
+end)
+
 -- L138 (ENG-3 Part 3): Overpower's, Revenge's and Victory Rush's spans live in the belief as windows (Families/
 -- Windows.lua), opened by the client's usability flip and the outcome reactions, so the forecast sees them (the sim's
 -- window copy, mirrored at reset into the auras the priorities read), a rebuild re-derives them, our cast spends them
