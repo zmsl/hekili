@@ -2219,9 +2219,10 @@ I.On(Obs.Usable, function(o, t, lag)
                 -- an exact one measures at c, its top keeps the regen since the short answer (the truth may be there)
                 pin(r, c, t - shortT[a] <= I.PIN_EXACT and 0 or width, t, "pinned", Obs.Usable, nil, c + width)
                 -- (L2243) and the published top the regen that short answer may have lagged (its own top's). Not capped at
-                -- the published top before, as a rung's is (ladder): the flip measures the crossing, and the top before it
-                -- may sit under the truth by that very regen (resources_spec "an exact crossing's top", 26.1 capped). Over a
-                -- live band's ceiling it lasts until the band's next applied re-assert (a top fact, apply()).
+                -- the published top before, as a rung's is (ladder): that top may already sit under the truth, its own lag
+                -- ended early by a band's re-assert or a pin (the L2243 remainder: 83% and 13% of Shadow shipped's hi-under
+                -- polls), and a cap would carry that miss past the flip. Over a live band's ceiling it lasts until the
+                -- band's next applied re-assert (a top fact, apply()).
                 local late = I.GAIN_SHOWS + I.BAND_STAMP
                 local ta, tb, tk = spans(r, shortT[a] - late, late)
                 R.topLag[r] = R.regH[r] * ta + R.spH[r] * tb + tk
