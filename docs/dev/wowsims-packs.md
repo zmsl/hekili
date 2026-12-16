@@ -8,7 +8,8 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
 Every spec is pinned at one wowsims/forever commit, `M.PIN` (09ff1b358c, upstream master on 2026-12-12 15:53
-+01:00, the 1.1.0 cut-off), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
++01:00, the 1.1.0 cut-off), except Arms at `M.NEXT_PIN` (3d2959e686, upstream's Arms commit of 2026-12-16 10:35 +01:00,
+lane ARMS-111, L2300), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -84,6 +85,10 @@ replays).
   `hardcastHoldsRotation` and `manaAfterHardcast` keep their bodies and gain no caller (upstream 5938d024 "the rotation
   looks at the GCD's end" did not touch them), so the patch still does its job. It is the only set: the a4bb3482df set
   went with that pin once every spec was at 09ff1b358c (1.1.0).
+- At 3d2959e686 (`3d2959e6861d/no-cast-end-pick.patch`, Arms only): the 09ff1b358c set with the apl_values_aura.go hunk
+  moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
+  old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
+  are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 

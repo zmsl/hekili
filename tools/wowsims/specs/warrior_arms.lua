@@ -52,6 +52,13 @@
 -- registration follows) and its non-dance branches fold into shared lines; Berserker Stance -> Recklessness is a
 -- strict sequence; Reckless Swings before the pull and at `mainhand_remains<=1&rage<50`. The log fights from Battle
 -- Stance (one swap, -4.00) and shows Weaponmaster's (1290261) extra swings. Floors: tests/Forever/wowsims_warrior_spec.lua.
+-- Re-pin 09ff1b358c -> 3d2959e686 (ARMS-111, L2300; M.NEXT_PIN): talents 30303213132215201-05050005012-1 (presets.ts:104,
+-- a62ff5a933: Enrage 5/5 for Booming Voice, Reckless Swings for one Improved Bloodrage point). Upstream's list (b34c3eb656,
+-- fdb8fec483, 51f6bedabb, c965279aeb, 3d2959e686, b484c3d74b): Slam with Improved Slam ahead of Mortal Strike outside
+-- execute, Execute right under Mortal Strike, the swing-timed Slam without Improved Slam, Heroic Strike from 80 rage with
+-- no Improved Slam check, the Berserker Stance swap for Whirlwind at 4+ targets or 25-40 rage, the rage potion's second
+-- row (2+ targets; omitted like the first) and Autocast Other Cooldowns last. Hotfix 115073 (wowsims 9043860dad), in the
+-- kit: Spearing Strike free, 15 rage at the cast (kept when avoided) and a 15 s cooldown.
 return {
     class = "WARRIOR",
     pack = "Arms (wowsims.com)",
@@ -64,7 +71,7 @@ return {
         race = "RaceOrc",
         class = "ClassWarrior",
         gear = "ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json", -- upstream PreBiSArmsGear (warrior/dps/presets.ts:106, PreBiSArmsBuild)
-        talentsString = "30303213132215201-55050000002-2",
+        talentsString = "30303213132215201-05050005012-1",
         specKey = "dpsWarrior",
         options = {
             classOptions = {
@@ -100,7 +107,7 @@ return {
     -- none (rule 15 errors on a key with no cast line) and the setting is registered for Arms only.
     maintenance = { thunder_clap = "maintain_thunder_clap" },
     -- leveling: before Mortal Strike's talent (the brackets' L40 has 31 points, short of it) Arms has only cooldown
-    -- strikes (Slam 18 s, Spearing Strike 20 s), Rend, Thunder Clap and five Sunders; the rest goes to the off-GCD Heroic
+    -- strikes (Slam 15 s, Spearing Strike 15 s), Rend, Thunder Clap and five Sunders; the rest goes to the off-GCD Heroic
     -- Strike (a rage dump). Each line is a genuine need (R41): Heroic Strike spends rage, Thunder Clap puts its debuff
     -- back, Sunder Armor builds the stack (wowsims's own "Sunder Armor" group casts it below 5 stacks). The Hamstring
     -- filler that pressed the idle GCD is gone (R41: not a PvE rotation ability, no need); the idle that leaves is a

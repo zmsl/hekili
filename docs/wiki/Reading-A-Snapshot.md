@@ -86,13 +86,13 @@ Each entry ends in one of a few ways:
 The conditions are printed with each value as it was at that moment, in square brackets. From the fourth icon's block of the same snapshot:
 
 ```text
-        24.  heroic_strike ( default - 25 )
+        24.  heroic_strike ( default - 30 )
         The action (heroic_strike) is usable at (0.00 + 0.00) with cost of 15 rage (have 15).
          - the action is ready before the current recommendation (at +0.00 vs. +1.50).
-         - this entry's criteria FAILS: (!execute_phase[false]&rage.lo[15.00]>=90&!talent.improved_slam.enabled[false])
+         - this entry's criteria FAILS: (!execute_phase[false]&rage.lo[15.00]>=settings.heroic_strike_rage[80.00])
 ```
 
-Here `rage.lo[15.00]>=90` reads: the low end of the rage estimate was 15, so the test "at least 90 rage" failed, and Heroic Strike was not chosen. A line whose conditions hold says `criteria PASSES` instead. When a recommendation looks wrong, find the line you expected to be chosen, and read which value in its conditions failed.
+Here `rage.lo[15.00]>=settings.heroic_strike_rage[80.00]` reads: the low end of the rage estimate was 15, so the test "at least the Heroic Strike threshold, 80 rage" failed, and Heroic Strike was not chosen. A line whose conditions hold says `criteria PASSES` instead. When a recommendation looks wrong, find the line you expected to be chosen, and read which value in its conditions failed.
 
 ## Lines for the developers
 
