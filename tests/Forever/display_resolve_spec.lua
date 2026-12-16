@@ -2,7 +2,6 @@
 -- reads (range, usable, the delay's wait, the clamped target count, the overlay glow), fills d.resolved[ i ] before
 -- the display's Draw, from game APIs, without allocating once warm, even while the clock (and so the delay) moves.
 local headless = require("Game.harness.headless")
-local alloc = require("Game.State.helpers.alloc")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
@@ -168,9 +167,15 @@ describe("the shared resolve", function()
         for _ = 1, 3 do
             frame(H, d, 0.2)
         end
-        local bytes = alloc.bytes(function()
-            frame(H, d, 0.001) -- 1 s: the delay text counts 0.4 down to nothing
-        end, 1000)
+        -- hand-rolled, no warm-up: the 1000 frames are the whole 0.4 s countdown (alloc.bytes's warm-up would use it up)
+        collectgarbage("collect")
+        collectgarbage("stop")
+        local before = collectgarbage("count")
+        for _ = 1, 1000 do
+            frame(H, d, 0.001) -- 1000 frames of 1 ms: the delay text counts 0.4 down to nothing
+        end
+        local bytes = (collectgarbage("count") - before) * 1024
+        collectgarbage("restart")
         assert.are.same({}, H.errors)
         assert.are.equal(0, bytes)
     end)

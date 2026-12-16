@@ -1,4 +1,4 @@
-"""Offline test for tools/wiki/accuracy_image.py: the tier counts of the committed v1.0.0 data, the label cases, the PNG width."""
+"""Offline test for tools/wiki/accuracy_image.py: the tier counts of the committed v1.1.0 data, the label cases, the PNG width."""
 
 import importlib.util
 import json

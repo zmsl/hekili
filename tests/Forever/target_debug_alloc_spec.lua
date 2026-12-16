@@ -38,7 +38,7 @@ describe("Engine/Sim/Targets.lua's nameplate log", function()
         end
     end
 
-    -- Bytes of one forced count with the collector stopped, after a warm-up call; each call past LibRangeCheck's 0.1 s
+    -- Bytes of one forced count with the collector stopped, after alloc.bytes's warm-up calls (each advances the clock 0.2 s); each call past LibRangeCheck's 0.1 s
     -- cache, so the library checks every plate again.
     local function bytes()
         return alloc.bytes(function()
@@ -121,7 +121,7 @@ describe("Engine/Sim/Targets.lua's nameplate log", function()
         print("token counts at 0/5/15 plates: " .. table.concat(counts, "/") .. "; bytes " .. table.concat(got, "/"))
         assert.are.same({ 1, 5, 15 }, counts)
         assert.are.same({ 0, 0, 0 }, got, "bytes per count at 0/5/15 token plates")
-        -- a REMOVED, an ADDED and a friendly flag on token plates, the second round measured (the first warms up)
+        -- a REMOVED, an ADDED and a friendly flag on token plates, one round measured after alloc.bytes's warm-up rounds
         local function events()
             H.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate6")
             H.Fire("NAME_PLATE_UNIT_ADDED", "nameplate6")

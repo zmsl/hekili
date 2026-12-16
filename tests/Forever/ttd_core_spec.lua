@@ -385,14 +385,17 @@ describe("time to die from LibTimeToDie (lane B8)", function()
         hk:GetTTD("target")
         hk:GetGreatestTTD()
         local function reads()
-            assert.are.equal(
-                0,
-                alloc.bytes(function()
-                    hk:GetTTD("target")
-                    hk:GetGreatestTTD()
-                    hk:GetTimeToPct("target", 35)
-                end, 1000)
-            )
+            -- hand-rolled, no warm-up: the first reads after each state change are what is measured
+            collectgarbage("stop")
+            local before = collectgarbage("count")
+            for _ = 1, 1000 do
+                hk:GetTTD("target")
+                hk:GetGreatestTTD()
+                hk:GetTimeToPct("target", 35)
+            end
+            local after = collectgarbage("count")
+            collectgarbage("restart")
+            assert.are.equal(before, after)
         end
         reads()
         lib.h.state = "priming"
@@ -755,14 +758,14 @@ describe("time to die with more than one enemy (lane B8)", function()
                     k % 2 == 1 and "nameplate5" or "nameplate6", k % 2 == 1 and "nameplate6" or "nameplate5"
                 ctl.distance[out], ctl.distance[inn] = 20, 3
                 assert.are.equal(5, pass())
-                assert.are.equal(
-                    0,
-                    alloc.bytes(function()
-                        hk:GetGreatestTTD()
-                        hk:GetLowestTTD()
-                    end, 1),
-                    "pass " .. k
-                )
+                -- hand-rolled, no warm-up: the first read after each flap's pass() is what is measured
+                collectgarbage("stop")
+                local before = collectgarbage("count")
+                hk:GetGreatestTTD()
+                hk:GetLowestTTD()
+                local after = collectgarbage("count")
+                collectgarbage("restart")
+                assert.are.equal(before, after, "pass " .. k)
             end
             assert.are.same({ tracks, released }, { lib.tracks, lib.released })
         end)
@@ -1185,16 +1188,14 @@ describe("time to die with more than one enemy (lane B8)", function()
             plate(lib, "nameplate3", "live", 3, 3)
             assert.are.same({ 2, 1 }, counts(H, 6))
             local tracks = lib.tracks
-            collectgarbage("stop")
-            local before = collectgarbage("count")
-            for _ = 1, 1000 do
-                hk:GetNumTTDsBefore(6)
-                hk:GetNumTTDsAfter(6)
-                hk:GetNumTTDsWithin(30)
-            end
-            local after = collectgarbage("count")
-            collectgarbage("restart")
-            assert.are.equal(before, after)
+            assert.are.equal(
+                0,
+                alloc.bytes(function()
+                    hk:GetNumTTDsBefore(6)
+                    hk:GetNumTTDsAfter(6)
+                    hk:GetNumTTDsWithin(30)
+                end, 1000)
+            )
             assert.are.equal(tracks, lib.tracks)
         end
     )
