@@ -1143,7 +1143,7 @@ function M.new(W, k)
             local pt, tv, tr = ev.resCur and ev.pt or us.pt, tp or t, tTruth
             cur[pt] = ev.resCur or ev.power
             if k.bands then
-                if kind == "regen" then
+                if kind == "regen" and not ev.sync then -- a server sync's jump is no client tick
                     tick[pt] = ev.rage
                 elseif k.spendFirst < 0 and ev.cost and kind ~= "decay" then
                     late[#late + 1] = { tv - k.spendFirst, pt, ev.cost }

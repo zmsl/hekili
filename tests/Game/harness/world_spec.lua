@@ -261,9 +261,49 @@ describe("the world's resources", function()
         assert.are.same({ 17, 7 }, { W.regenRate(us, POOL, "idle"), W.regenRate(us, POOL, "casting") })
     end)
 
+    -- (L1800 p111, L2124) the server syncs every 2.022 s at its own phase; the first sync after the five-second rule's
+    -- end pays the interval since the sync before at the new rate (3 of 3 live): the client's in-rule steps since then
+    -- are re-priced at the rate change, so the display jumps up there; any other sync pays nothing
+    it(
+        "pays the in-rule steps since the server's last sync at the new rate at the first sync after the rule's end",
+        function()
+            setup()
+            us.res[POOL] = { cur = 50, max = 1000 }
+            W.prng, W.srng = PHASE0, PHASE0 -- client steps at k x 0.1, server syncs at k x 2.022
+            W.startRegen(us, {}, 0.1, nil, { [POOL] = { 10, 2 } }) -- spirit 10/s, mp5 2/s
+            W.run(1.05)
+            W.press(us, "spend", { spell = 1, gcd = 0, cost = 50, pt = POOL }) -- the rule to 6.05
+            W.run(4.05) -- past the sync at 4.044, inside the rule: no jump
+            local v1 = W.res(us, POOL)
+            W.run(6.06) -- the steps 4.1-6.0 at 2/s
+            assert.is_true(math.abs(W.res(us, POOL) - (v1 + 20 * 0.2)) < 1e-6, tostring(W.res(us, POOL)))
+            W.run(6.07) -- the sync at 6.066: those 20 steps re-priced at the spirit part, 20 x 0.1 x 10
+            assert.is_true(math.abs(W.res(us, POOL) - (v1 + 4 + 20)) < 1e-6, tostring(W.res(us, POOL)))
+            local jumps = {}
+            for _, ev in ipairs(W.truth) do
+                if ev.kind == "regen" and ev.sync then
+                    jumps[#jumps + 1] = ev.t
+                end
+            end
+            W.run(12.15) -- the syncs at 8.088, 10.11 and 12.132, out of the rule: nothing more
+            assert.is_true(math.abs(W.res(us, POOL) - (v1 + 24 + 61 * 1.2)) < 1e-6, tostring(W.res(us, POOL)))
+            assert.are.same({ 3 * 2.022 }, jumps)
+            local n = 0
+            for _, ev in ipairs(W.truth) do
+                n = n + ((ev.kind == "regen" and ev.sync) and 1 or 0)
+            end
+            assert.are.equal(1, n)
+        end
+    )
+
     it("regenerates an `fsr` pool's spirit part only 5 s after our last cast's spend, the read naming both", function()
         setup()
         W.prng = PHASE0
+        W.srng = { -- the server's syncs at 1.466 + k x 2.022: its first after the rule's end, 7.532, is past this run
+            next = function()
+                return 0.275
+            end,
+        }
         W.startRegen(us, {}, 0.1, nil, { [POOL] = { 10, 2 } }) -- spirit 10/s, mp5 2/s
         W.run(1.05)
         assert.is_true(math.abs(W.res(us, POOL) - 62) < 1e-6, tostring(W.res(us, POOL)))
