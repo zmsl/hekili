@@ -10,6 +10,8 @@ M.PINS = {
     -- 09ff1b358c (1.1.0, DRU-110): sim/core/rage.go differs from a4bb3482df (where the rule was written) in four
     -- comment lines only
     ["09ff1b358ce507215275f1a429d74ef9694b6c68"] = true,
+    -- 3d2959e686 (ARMS-111, warrior_arms): sim/core/rage.go identical to 09ff1b358c's
+    ["3d2959e6861d6dcf88689c0bdb8ca64c5baf070d"] = true,
 }
 local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }
 local A_REDUCTION = { 0.218, 0.239, 0.31, 0.36, 0.377, 0.38, 0.381, 0.38, 0.40 }
