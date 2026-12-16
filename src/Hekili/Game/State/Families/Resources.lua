@@ -1246,7 +1246,14 @@ end
 -- above it then keeps the grid: topBeat).
 local function beat(r, t)
     local rest, step, before = R.rest[r], R.decay[r] * R.decayIv[r], R.est0[r]
-    apply(r, "decay", step, step, step)
+    stepped(r, t) -- (L2257) a band stamped before the quantum shows the value before it: held for its delay
+    -- (L2257) a live band at most a point wide reads exact at its low end (the bar's whole point) while the truth may
+    -- sit up to its top: the top's quantum comes off that top while the record's top still sits in the band
+    local h, top = step, R.bandHi[r] - I.EPS
+    if R.bandOn[r] and R.banded[r] and R.hi0[r] >= R.bandLo[r] and R.hi0[r] < top then
+        h = step - (top - R.hi0[r])
+    end
+    apply(r, "decay", step, step, h)
     if R.est0[r] ~= before then
         R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + R.est0[r] - before, true
         I.Sample(R.power[r], "modelled", R.est0[r], t, Obs.CombatEnd)

@@ -2450,6 +2450,25 @@ describe("resources", function()
             assert.are.same({ 0, 0, 0 }, { r.est, r.lo, r.hi })
         end)
 
+        -- (L2257, DRU-E seeds 2-14) the combat end's quantum is a modelled step: a live band stamped before it shows
+        -- the value before it, so it is held for its delay (as after a tick), not applied over the quantum; tested on
+        -- beat() itself (in the harness the fight's stop poll hid it)
+        it("holds a band stamped before the combat end's quantum for its delay (L2257)", function()
+            I.ResourceShift(1, 12, 2, Obs.CastSuccess)
+            I.Settle(9.9)
+            I.bandT[1], I.bandShows[1] = 9.85, 1 / 6 -- the truth 12.5: the bar's 12
+            S.Direct(Obs.Band, 9.9, 1, 12, 13)
+            I.Fold(9.9, false)
+            I.Settle(10)
+            S.Direct(Obs.CombatEnd, 10)
+            I.Fold(10, false)
+            S.Direct(Obs.Band, 10.05, 1, 12, 13) -- the same band, re-asserted inside its delay
+            I.Fold(10.05, false)
+            local r = VS.Power(fs.RAGE, 10.05)
+            -- the truth 11.25 (12.5 less the quantum; the bar's 12 allows up to 12.99): lo at most it, hi at least it
+            assert.is_true(r.lo <= 11.25 and r.hi >= 11.74 - 1e-9, r.lo .. " " .. r.hi)
+        end)
+
         it("lands regen_aura_a's tenth tick at its expiry, then the first quantum at once: 10 - 1.25", function()
             S.Direct(Obs.CombatEnd, 5)
             I.Fold(5, false) -- at rest (0): no quantum
