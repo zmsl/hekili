@@ -3721,6 +3721,40 @@ describe("resources", function()
             assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
         end)
 
+        -- (L1967 round 2) the jump only lifts a pair's gain: a pair that may hold the sync bounds the spirit part from
+        -- above, so it may lower the floor or raise the top, never move the estimate. Skipped whole, a steady caster whose every
+        -- out-of-rule pair ends within regen.sync of a rule's end learned nothing: its floor sat on the declared estimate
+        -- with no spread (MM Turret shipped seed 19: 0.12 over the truth for 22 polls after a rule start's step)
+        it("only widens the range from a pair that may hold the sync (L1967)", function()
+            shaped({ spirit = 10, mp5 = 2 })
+            obs(Obs.Read, 9, 1, 2, I.ReadOf.Regen) -- the out-of-combat read: both parts exact, no spread
+            obs(Obs.Read, 9, 1, 10, I.ReadOf.RegenSpirit)
+            read(10, 100)
+            local function cell(stamp, lo)
+                if I.log.n > 0 and I.bandT[1] ~= stamp then
+                    I.Fold(stamp - 1e-9, false)
+                end
+                I.bandT[1], I.bandShows[1] = stamp, 1 / 6
+                I.Settle(stamp + 0.05)
+                obs(Obs.Band, stamp + 0.05, 1, lo, lo + 25)
+                I.Fold(stamp + 0.05, false)
+            end
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, -100, t, Obs.CastSuccess) -- the window to t + 5
+                cell(t + 0.2, 400) -- a fall: no pair
+                cell(t + 5.3, 425) -- out of the rule: the pair's first end
+                -- the cell takes 25 / 12 = 2.083 s; its stamps read it 2.0 or 2.2 (the spirit part 10.5 or 9.36), each
+                -- pair ending before the sync window's end (t + 7.133) is out
+                cell(t + 5.3 + (k % 2 == 0 and 2.0 or 2.2), 450)
+            end
+            local R = I.res
+            assert.is_true(R.spL[1] < 9.9, R.spL[1])
+            assert.are.equal(10, R.spE[1])
+            assert.is_true(R.spH[1] >= 10, R.spH[1])
+        end)
+
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the
         -- mp5 part's truth 11.5 under regE 12, so each spirit sample reads low by the gap; spL stays under 10
         it("keeps the spirit part's floor rate at or under the truth with regE over the mp5 part's truth", function()
