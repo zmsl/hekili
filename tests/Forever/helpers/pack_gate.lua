@@ -152,8 +152,9 @@ M.FLICKER = {
     -- 1628cd43f on default and all four viewer arms (seed 7: 6 -> 0); by A/B to c9e43d480 alone, mechanism untraced
     -- ARMS-111 (L2300; Mac default 49822740996 on 92c190844, seeds 1-20 on one boot, the gate's own run; LuaJIT here the
     -- same line): flicker 0.05 -> 0.10 (oracle 0.30), the reading. The 3d2959e686 re-pin (free Spearing Strike, +15 rage
-    -- at cast) puts Arms on the rage cap more often; a forecast swing that then misses flips a cost-gated icon for one
-    -- tick (the gate boot's fights 5, 6, 12, 13, one flip each); the oracle flips the same. Controller ruling ARMS round 3 (2)
+    -- at cast) puts Arms on the rage cap more often; the gate boot's fights 5, 6, 12, 13 flip a cost-gated icon for one
+    -- tick each, and the oracle flips the same: in 5, 12 and 13 a forecast swing that then misses (traced); fight 6's
+    -- (rend > mortal_strike > rend) only shown oracle-identical, mechanism untraced. Controller ruling ARMS round 3 (2)
     ["Arms"] = {
         loOver = 0,
         flicker = 0.10,
