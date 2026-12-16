@@ -12,6 +12,7 @@
 
 - Arms: Heroic Strike shows again when you have Improved Slam. The Arms priority follows the latest wowsims update: with Improved Slam, Slam comes before Mortal Strike outside the execute phase, Execute right after Mortal Strike, the Berserker Stance swap for Whirlwind against 4 or more targets, and Heroic Strike from 80 rage (its threshold setting now defaults to 80).
 - Warrior: Spearing Strike follows the 16 December tuning: it costs no rage, gives 15 rage even when it misses or is dodged, and has a 15 second cooldown.
+- French: Hekili now addresses you consistently as "vous".
 - Mana: Hekili could count your mana regeneration as slightly faster than it was, mostly right after the five-second rule ends, and suggest a spell a moment before you had the mana. It now stays on the safe side. Frost and Frostfire Mage spells show on time more often; with your mana right at a spell's cost, some Hunter, Shaman and Feral spells can show a moment later.
 
 ### Known issues
