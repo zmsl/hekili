@@ -2871,10 +2871,13 @@ describe("resources", function()
             within(mp5, I.res.regE[1])
             within(10 + I.ALPHA * 3, I.res.spE[1])
             local spirit = 10 + I.ALPHA * 3
-            read(20, 436 + mp5 * 6 + 12 * 3) -- 3 s outside: (gain - mp5 x 6) / 3 = 12
+            -- (L1967) 14 -> 20 may hold the first server sync after the window's end (17): it measures nothing
+            read(20, 436 + mp5 * 6 + 12 * 3)
+            within(spirit, I.res.spE[1])
+            read(23, 436 + mp5 * 9 + 12 * 6) -- 3 s outside, past the sync: (gain - mp5 x 3) / 3 = 12
             within(spirit + I.ALPHA * (12 - spirit), I.res.spE[1])
             within(mp5, I.res.regE[1])
-            within(mp5 + spirit + I.ALPHA * (12 - spirit), VS.Regen(MANA, 20).est)
+            within(mp5 + spirit + I.ALPHA * (12 - spirit), VS.Regen(MANA, 23).est)
         end)
 
         it("takes no measurement from less than PIN_GAP outside the window (0 < pinB < PIN_GAP)", function()
@@ -3671,6 +3674,32 @@ describe("resources", function()
             end
             assert.is_true(I.res.regE[1] > 12, I.res.regE[1])
             assert.is_true(I.res.regL[1] <= 12, I.res.regL[1])
+        end)
+
+        -- (L1967, probe L1800 p111) the first server sync after the rule's end pays the interval since the sync before
+        -- at the new rate: the value jumps (up to 2.02 s x the rate change) at a sync up to 2.13 s after the end, so a
+        -- pair that may hold that sync reads the spirit part high; no stamp allowance covers it
+        it("measures no pair that may hold the first server sync after the rule's end (L1967)", function()
+            shaped({ spirit = 10, mp5 = 2 })
+            read(10, 100)
+            local function cell(stamp, lo)
+                if I.log.n > 0 and I.bandT[1] ~= stamp then
+                    I.Fold(stamp - 1e-9, false)
+                end
+                I.bandT[1], I.bandShows[1] = stamp, 1 / 6
+                I.Settle(stamp + 0.05)
+                obs(Obs.Band, stamp + 0.05, 1, lo, lo + 25)
+                I.Fold(stamp + 0.05, false)
+            end
+            for k = 1, 6 do
+                local t = 20 * k
+                I.Settle(t)
+                I.ResourceShift(1, -100, t, Obs.CastSuccess) -- the window to t + 5
+                cell(t + 0.2, 400) -- a fall: no pair
+                cell(t + 5.3, 425) -- out of the rule: the pair's first end, on time
+                cell(t + 5.3 + 19 / 12, 450) -- the sync at t + 6 paid 6 more: 19 of the cell at 12 a second
+            end
+            assert.is_true(I.res.spL[1] <= 10, I.res.spL[1])
         end)
 
         -- (band-edge review finding 4) the spirit branch with regE off the truth, on the side the bound covers: the

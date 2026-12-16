@@ -19,6 +19,8 @@ local Stats = I.Stats
 I.PIN_EXACT = I.Lat.lag("usable.flip")
 --- How late a band crossing's stamp can be (a client step and a frame, L1800): a regen pair's floor side reads with it (crossing).
 I.BAND_STAMP = I.Lat.lag("band.stamp")
+--- The longest server sync interval of a regen: a jump at a window's end lands at most this long after it.
+I.REGEN_SYNC = I.Lat.lag("regen.sync")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
 --- same-frame press after a gain), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
@@ -1433,6 +1435,14 @@ local function calibrate(r, m, t, a, b, from, event, low)
     local high, flip = low and m - low or 0, event == Obs.Usable
     if R.shaped[r] then
         local ok
+        local u = R.fsr[r] and R.fsrUntil[r] or 0
+        -- (L1967, L1800 p111) the first server sync after the window's end pays the interval since the sync before at
+        -- the new rate: the value jumps by up to that interval x the rate change, up to I.REGEN_SYNC after the end
+        -- shortcut: only the latest window's end; a pin pair across a spend whose earlier window ended inside it may
+        -- still hold that sync (no trace shows one: re-read if REGEN's synced world moves an `fsr` floor over truth)
+        if u > 0 and t > u and from < u + I.REGEN_SYNC then
+            return
+        end
         -- spans reads the latest window: an entry edge after the interval (a band pair folded after its stamp) hides
         -- the window the interval held, and its share would land on the wrong part (band-edge round 1: 25 for 15.4)
         local to = I.clock > t and I.clock or t

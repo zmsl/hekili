@@ -72,6 +72,10 @@ row("band.margin", 0.2, "s", "measured", "L1800 (p111: spends n = 89, stamps), L
 -- not this row. A regen pair's floor side reads with it, R.pinOver (an exact flip's yes lags its crossing by at most a
 -- client step: 0.116 s, L2122) and R.topLag (L2243: with usable.shows, the regen a short answer's published top keeps).
 row("band.stamp", 0.15, "s", "measured", "L1800 (p111: pair max 0.143 s, n = 47), L1967", "CLAMP") -- I.BAND_STAMP
+-- The server's regen sync under the client's 0.1 s steps (L1800 probe p111, out of combat): every 2.022 s, adjacent
+-- spacing median 2.026, max 2.133 (n = 101). The first one after a five-second rule's end pays the interval since the
+-- sync before at the new rate (3 of 3), so the value jumps there: no regen pair may hold that sync (calibrate).
+row("regen.sync", 2.133, "s", "measured", "L1800 (p111: n = 101), L1967", "EXCL") -- I.REGEN_SYNC
 -- Cast to Cooldown Manager light p99 27 ms, max 109, one 323 ms debuff (L448, L361): Sources/Auras.lua HOLD and
 -- REFRESH_LAG.
 row("cdm.light", 0.35, "s", "measured", "L448, L361", "HOLD, STALE-P, CLAMP")
