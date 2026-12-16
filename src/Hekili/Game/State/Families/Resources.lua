@@ -120,6 +120,7 @@ local R = {
     dev = {},
     fsr = {},
     fsrUntil = {},
+    endPaid = {}, -- the window end the top last took the server's sync for (syncTop; 0: none)
     fsrFrom = {}, -- our last spend's time, and whether the channel in progress paid it (its end holds the window)
     fsrHeld = {},
     share = {},
@@ -481,7 +482,7 @@ local ORDER = {
 local TOP_FACT = { pin = true, band = true, set = true, build = true }
 
 local function apply(r, kind, e, l, h)
-    local op, max = OP[kind], R.max[r]
+    local op, max, h0 = OP[kind], R.max[r], R.hi0[r]
     if TOP_FACT[kind] then
         R.topLag[r] = 0
     end
@@ -544,6 +545,12 @@ local function apply(r, kind, e, l, h)
         if R.hi0[r] < R.est0[r] then
             R.hi0[r] = R.est0[r]
         end
+    end
+    -- (L2124) a fact that lowers the top inside a window end's sync span may predate that sync's jump: the top owes it
+    -- again (syncTop); past the span the jump is in the value the fact read
+    local u = R.endPaid[r] or 0 -- nil before the build's scoped reset
+    if u > 0 and R.hi0[r] < h0 and (TOP_FACT[kind] or kind == "rung") and I.clock < u + I.REGEN_SYNC then
+        R.endPaid[r] = 0
     end
 end
 I.ResourceApply = apply
@@ -779,6 +786,7 @@ local NEG = -1e9
 for _, f in ipairs({
     { "maxRead", false },
     { "fsrUntil", 0 },
+    { "endPaid", 0 },
     { "pinA", 0 },
     { "pinB", 0 },
     { "fsrFrom", NEG },
@@ -1226,6 +1234,21 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
+-- What slot r's top takes for its window's end by `to` (0: none, or already taken: `endPaid`). The game's server syncs
+-- every I.REGEN_SYNC at a phase the belief does not see, and the first sync after the end pays the interval since the
+-- sync before at the new rate (L1800 p111, 3 of 3), so the value jumps up by up to that interval x the rate change; the
+-- top takes the whole of it once, at the end, until a measurement narrows it (L2124). An end a move put behind the clock
+-- (a clip, a late success) is still taken. Allocates nothing.
+local function syncTop(r, to)
+    local u = R.fsr[r] and R.fsrUntil[r] or 0
+    if u <= 0 or u > to or u == R.endPaid[r] then
+        return 0
+    end
+    local a1, b1, k1 = coefAt(r, u, true)
+    local a2, b2, k2 = coefAt(r, u, false)
+    return (R.regH[r] * abs(a2 - a1) + R.spH[r] * abs(b2 - b1) + abs(k2 - k1)) * I.REGEN_SYNC
+end
+
 -- No decay while a `pausesDecay` entry's player aura of slot r is up (a gain-over-time aura that stops decay, in game):
 -- false while one is up through `to`, else when in (from, to] the decay runs from (the latest expiry in it, or `from`).
 local function decayFrom(r, from, to)
@@ -1283,12 +1306,16 @@ I.OnAdvance(function(from, to)
         if R.swing[r] == 0 and (learned or R.shaped[r]) then
             local a, b, k = spans(r, from, dt)
             if learned or k ~= 0 then -- a slot with no learned regen still gains an `mp5` entry's k (as VS.Power does)
+                local sh = syncTop(r, to)
+                if sh > 0 then
+                    R.endPaid[r] = R.fsrUntil[r]
+                end
                 apply(
                     r,
                     "regen",
                     R.est0[r] + R.regE[r] * a + R.spE[r] * b + k,
                     R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k,
-                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k
+                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k + sh
                 )
                 R.pinA[r], R.pinB[r] = R.pinA[r] + a, R.pinB[r] + b
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
@@ -3260,9 +3287,10 @@ function VS.Power(powerType, now)
     gain = gain + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
     local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
+    local sh = R.swing[r] == 0 and syncTop(r, I.clock + dt) or 0 -- (L2124) a window's end by then: its sync's jump
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
-    local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
-    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag
+    local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain + sh, max)
+    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain + sh, max) -- (L2243) the answer's lag
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
     if drop > 0 then -- a swing-paid slot too: its decay runs by time (I.OnAdvance)

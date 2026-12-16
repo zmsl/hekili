@@ -3150,6 +3150,84 @@ describe("resources", function()
             assert.are.same({ 14, 24 }, { VS.Regen(MANA, 12).est, VS.Regen(MANA, 16).est })
         end)
 
+        -- (L2124, L1800 p111) the world's rule (world.lua): the client steps every 0.1 s (from `s0`) at the rate in force;
+        -- the server syncs every 2.022 s at phase `sp`, and the first sync after the rule's end re-prices the in-rule
+        -- steps since the sync before at the rate change (the value jumps up there). Spirit 10/s, mp5 2/s; the truth at t
+        -- from 500 at 10 less the spends ({ time, cost }) by then.
+        local function synced(spends, sp, s0, t)
+            local function inRule(T)
+                local last = -1e9
+                for _, s in ipairs(spends) do
+                    last = s[1] <= T and s[1] or last
+                end
+                return T - last < 5
+            end
+            local v, slow, k, j = 500, 0, 1, 1
+            while true do
+                local ts, tj = s0 + k * 0.1, 10 + (j - sp) * 2.022
+                if math.min(ts, tj) > t + 1e-9 then
+                    break
+                elseif ts <= tj then
+                    local inside = inRule(ts)
+                    v, slow, k = v + (inside and 2 or 12) * 0.1, slow + (inside and 1 or 0), k + 1
+                else
+                    v, slow, j = v + ((slow > 0 and not inRule(tj)) and 10 * 0.1 * slow or 0), 0, j + 1
+                end
+            end
+            for _, s in ipairs(spends) do
+                v = v - (s[1] <= t and s[2] or 0)
+            end
+            return v
+        end
+        -- The worst lo over and hi under the synced truth over 75 polls 0.2 s apart from an exact read at 10.
+        -- `at` (optional): an exact read of the truth then.
+        local function syncedWorst(spends, sp, s0, at)
+            shaped({ spirit = 10, mp5 = 2 })
+            obs(Obs.Read, 10, 1, 2, I.ReadOf.Regen)
+            obs(Obs.Read, 10, 1, 10, I.ReadOf.RegenSpirit)
+            read(10, 500)
+            local k, worst = 0, { 0, 0 }
+            for m = 1, 75 do
+                local t = 10 + m * 0.2
+                if at and at > t - 0.2 and at <= t then
+                    I.Settle(at)
+                    read(at, synced(spends, sp, s0, at))
+                end
+                while spends[k + 1] and spends[k + 1][1] <= t do
+                    k = k + 1
+                    I.Settle(spends[k][1])
+                    I.ResourceShift(1, -spends[k][2], spends[k][1], Obs.CastSuccess)
+                end
+                I.Settle(t)
+                local p, truth = VS.Power(MANA, t), synced(spends, sp, s0, t)
+                worst[1], worst[2] = math.max(worst[1], p.lo - truth), math.max(worst[2], truth - p.hi)
+            end
+            return worst
+        end
+
+        it("holds the top over the truth through the server's sync after the rule's end, every phase", function()
+            local under = 0
+            for x = 0, 4 do
+                for y = 0, 7 do
+                    local w = syncedWorst({ { 10.001 + x * 0.02, 100 } }, y / 8 + 0.011, 10)
+                    under = math.max(under, w[2])
+                end
+            end
+            assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
+        end)
+
+        it("keeps the sync's jump on the top past a read between the rule's end and that sync, every phase", function()
+            local under = 0
+            for x = 0, 4 do
+                for y = 0, 7 do
+                    local s = 10.001 + x * 0.02
+                    local w = syncedWorst({ { s, 100 } }, y / 8 + 0.011, 10, s + 5.05)
+                    under = math.max(under, w[2])
+                end
+            end
+            assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
+        end)
+
         it("keeps the stored regen split when an out-of-combat read lands under an `mp5Mult` aura", function()
             shaped({ spirit = 10, mp5 = 12, share = 0.5 }, { { aura = "surge", mp5Mult = 2 } })
             I.AuraModel(1, 1, 10, 30, 1, 10, 0) -- up 10 to 30

@@ -184,6 +184,7 @@ M.scopes = {
         "R.decayIv=0",
         "R.decayNext=0",
         "R.emptyT=-1000000000",
+        "R.endPaid=0",
         "R.exactT=-1000000000",
         "R.fsrFrom=-1000000000",
         "R.fsrHeld=false",
