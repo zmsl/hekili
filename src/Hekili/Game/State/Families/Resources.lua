@@ -1480,11 +1480,9 @@ local function calibrate(r, m, t, a, b, from, event, low)
         -- the new rate: the value jumps up by up to that interval x the rate change, up to I.REGEN_SYNC after the end.
         -- A pair that may hold it keeps the spirit part's estimate and at the call may only lower the floor or raise the
         -- top (skipped whole, a steady caster learned nothing: MM Turret). It still teaches the deviation and read-high
-        -- (spDev, spQ), so a later clean pair may narrow the range: keeping them as they were hid nothing and left the
-        -- rule-end regen step on an unlearned floor (Survival Turret shipped loOver 4 -> 16; keeping the larger, default
-        -- 181 over its floor 168). The step is L2124's (REGEN), which revisits these spreads once it models the step.
-        -- A flip pair spans our spend (its pinDelta), so it may hold the sync of the window before the latest (L2124:
-        -- MM Turret's synced world, the floor then over the truth): that end counts too.
+        -- (spDev, spQ), so a later clean pair may narrow the range (restoring them exposed the rule-end regen step on an
+        -- unlearned floor: L1967, L2124). A flip pair spans our spend (its pinDelta), so it may hold the sync of the
+        -- window before the latest (L2124): that end counts too.
         local e = R.fsr[r] and R.fsrPrev[r] or 0
         local sync = u > 0 and t > u and from < u + I.REGEN_SYNC or e > 0 and t > e and from < e + I.REGEN_SYNC
         if sync and b < I.PIN_GAP then

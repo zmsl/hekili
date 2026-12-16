@@ -881,9 +881,10 @@ exact band counts as readable only in the swing forecast (`predict`, `VS.SwingPe
 or after the swing, or `I.bandShows[r]` has passed since it; until then the swing pends). An event of ours after the
 band's stamp (a spend or gain, a swing's step, a periodic tick) steps forward from it: the band is held until it
 moves or `I.bandShows[r]` has passed (`h:Latency()` plus the client's own delay, per resource: `I.BAND_MARGIN_MANA`
-0.2 s for mana, measured; `I.BAND_MARGIN` 0.05 s for rage, energy and the aura stacks); a refund holds nothing. A spend also holds a newer band whose low end has not fallen (the display may trail the
-cast), and a gain the band already rose by within `I.BAND_MARGIN` holds nothing, adds nothing to lo and excuses no
-short answer (the display may lead the cast). A hit on us is no such event (owner L1723, which narrows L1673): its rage shows at the damage and a
+0.2 s for mana, measured; `I.BAND_MARGIN` 0.05 s for rage, energy and the aura stacks); a refund holds nothing. A
+spend also holds a newer band whose low end has not fallen (the display may trail the cast), and a gain the band
+already rose by within `I.BAND_MARGIN` holds nothing, adds nothing to lo and excuses no short answer (the display may
+lead the cast). A hit on us is no such event (owner L1723, which narrows L1673): its rage shows at the damage and a
 melee row trails that by 0.39-0.57 s, so while a band is live the row, and a reaction's gain at it, moves nothing and
 holds nothing (the taken rate's bin still counts a plain amount's), and rage per hit is not learned. Regen is measured
 between two true crossings (the low end rose to the last top) with no known change between (so never from percent
@@ -895,13 +896,12 @@ at its whole point (the start band's low end rounded up), so the bar's integer r
 `band.stamp` (0.15 s) covers a stamp's lateness at either end. On a slot with the five-second rule, a pair that may hold
 the first server sync after the rule's end (it ends after the rule's end and starts before that end plus `regen.sync`,
 2.133 s) keeps the spirit part's estimate and at the call may only lower its floor or raise its top; it still teaches
-the part's deviation and read-high, so a later clean pair may narrow the range again. Keeping those as they were hid
-nothing and left the rule-end regen step on an unlearned floor (Survival Turret shipped loOver 4 -> 16; keeping the
-larger, default 181 over its floor 168); the step is L2124's (REGEN), which revisits the spread once it models the step.
-A power that reads
-plain in combat releases its watch when combat ends; where the library has no max the watch is a percent one, a point
-wider each side, logged only once the belief read that max plain. With no live band everything below runs as without
-the library.
+the part's deviation and read-high, so a later clean pair may narrow the range again (restoring them exposed the
+rule-end regen step on an unlearned floor: L1967, L2124). A flip pair spans our spend, so the end of the window before
+the latest counts too. The top takes that sync's jump at the rule's end (`regen.sync` x the change of the top rate,
+once per end), again after a fact that narrowed it before the end's span was over. A power that reads plain in combat
+releases its watch when combat ends; where the library has no max the watch is a percent one, a point wider each side,
+logged only once the belief read that max plain. With no live band everything below runs as without the library.
 
 **Resource reads in the sim.** Each pool's sim state (`Engine/Sim/State.lua` `mt_resource`, built in
 `Engine/Schema/Spec/Regen.lua`) carries three streams moved by the same forecast slices: the estimate (`current`,
