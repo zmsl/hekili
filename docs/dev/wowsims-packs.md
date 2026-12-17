@@ -59,7 +59,13 @@ set in `tools/wowsims/sim-pin/<first 12 hex>/`, then each lane flips its spec, t
    blank lines between entries keep two lanes' flips from conflicting: leave them).
 2. Fix the recipe for the new commit (paths, talent string, options from that commit's presets) and re-export with
    `export` at its checkout.
-3. `make wowsims-packs && make packs`, then the spec's replay and gates, floors by R6.
+3. A recipe with `aplEdit` (its settings built into the APL): copy the new log aside, export again with the recipe's
+   `aplEdit` line commented out, and compare the two logs' bodies (`cmp <(tail -n +3 a.log) <(tail -n +3 b.log)`, past
+   the header lines). They must be byte-identical: the settings at their defaults leave wowsims's play unchanged. A
+   difference stops the flip (the edit moves the oracle at default: fix the edit for upstream's new APL; the edit
+   asserts what it changes, so a moved row usually raises first). Then restore the line and export once more (or put the
+   copied log and request back) so the committed request carries the edit.
+4. `make wowsims-packs && make packs`, then the spec's replay and gates, floors by R6.
 A flip always uses `export`, never `rerun`: requests carry no pin, only the log header does, so `rerun` would give a new
 log on the old request (old APL and talents) and still pass the pin spec. When every line names the new commit, the
 old one and its patch set go.

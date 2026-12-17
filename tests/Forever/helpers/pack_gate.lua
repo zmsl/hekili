@@ -1015,12 +1015,20 @@ M.FLICKER = {
     -- (L2200: energy secret, after the first contradiction the rest assumption is over, Subtlety's Shank line
     -- energy.lo<=80 fires at full energy), exposed by the 2ba0 pack and Boot Knife 5/5; flicker 0.09 -> 0.04 (reads
     -- 0.03, the one rule's + 0.01)
+    -- re-pin 09ff1b358c -> 90ac634298 (ROGUE-112, rogue-112b@a58781db1; Fable for the owner 2026-12-17): heldReady
+    -- 201 -> 208, all of it upstream 581825d3f2 (Slice and Dice at 3 points or fewer with Death Mark): the base pack with
+    -- only upstream's Slice and Dice line reads 208 with a tick trace byte-identical to the tip's (the Death Mark and
+    -- Eviscerate lines alone, and Improved Slice and Dice rank>=3 alone, read 201, base's trace); agreement 0.994 -> 0.997,
+    -- flicker 0.03 and loOver unchanged (Mac gate-body 50073337113 / 50100339261, local LuaJIT seeds 1-20 the same)
     ["Subtlety"] = {
         loOver = 0,
         flicker = 0.04,
         retracted = 0,
-        heldReady = 201,
-        cause = { flicker = "rogue-repin@e0694fb14", heldReady = "L2200 + rogue-repin@e0694fb14" },
+        heldReady = 208,
+        cause = {
+            flicker = "rogue-repin@e0694fb14",
+            heldReady = "L2200 + rogue-repin@e0694fb14 + rogue-112b@a58781db1",
+        },
     }, -- 0.02 / 0 / 0, 0 (gap CE)
     -- 0.1 -> 0.2 (Task 5b, gap BV: the world takes the export's Resourcefulness 2/2, so wowsims's 60% cut makes the
     -- strikes cheap; seeds 1-20 / 21-40 / 41-60: 0.20 / 0.02 / 0.07, was 0.05 / 0 / 0; oracle 2.18 / 1.68 / 2.26, was 0):
