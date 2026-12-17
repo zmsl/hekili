@@ -30,12 +30,12 @@ L["With {spell:1316709}, casts {spell:5171} at up to this many combo points. The
 L["{spell:5171} Only With Bleeds"] = true
 L["With {spell:1316709}, casts {spell:5171} only while {spell:703}, {spell:1316709} and {spell:1943} are all on the target. The default matches the simulated rotation."] = true
 L["{item:7676} During {spell:1316709}"] = true
-L["Uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation."] = true
+L["With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation."] = true
 L["{item:7676} Only During {spell:1259812}"] = true
 L["With {spell:1259812}, uses {item:7676} only while {spell:1259812} is active. The default matches the simulated rotation."] = true
 L["{spell:1329283} Energy Cap"] = true
 L["Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation."] = true
-L["Cooldowns Without {spell:5171}"] = true
+L["No Wait for {spell:5171} or {spell:1316709}"] = true
 L["Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation."] = true
 L["{spell:14185} Energy Cap"] = true
 L["Uses {spell:14185} only at or below this much energy. The default matches the simulated rotation."] = true

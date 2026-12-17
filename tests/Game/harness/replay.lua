@@ -240,7 +240,13 @@ function M.parse(text)
             if st then -- one power line a credited tick, at the tick's own time (F + k(F - S)), capped at the after-value
                 local per, dt = e.amount / st[2], st[3] - st[1]
                 for k = 0, st[2] - 1 do
-                    ev[#ev + 1] = {
+                    -- in time order: after every earlier line at or before the tick's time (review M2: the
+                    -- same-timestamp scans read a timestamp's lines as one group)
+                    local tt, at = st[3] + k * dt, #ev + 1
+                    while at > 1 and ev[at - 1].t > tt do
+                        at = at - 1
+                    end
+                    table.insert(ev, at, {
                         kind = e.kind,
                         name = e.name,
                         from = math.min(e.from + k * per, e.to),
@@ -250,8 +256,8 @@ function M.parse(text)
                         id = e.id,
                         other = e.other,
                         tag = e.tag,
-                        t = st[3] + k * dt,
-                    }
+                        t = tt,
+                    })
                 end
                 opening, e = false, nil
             end

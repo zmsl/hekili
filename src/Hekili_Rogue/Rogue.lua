@@ -1531,7 +1531,7 @@ spec:RegisterSetting("snd_only_with_bleeds_up", false, {
 spec:RegisterSetting("thistle_tea_during_death_mark", false, {
     type = "toggle",
     name = L["{item:7676} During {spell:1316709}"],
-    desc = L["Uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation."],
+    desc = L["With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
     advanced = true,
@@ -1559,7 +1559,7 @@ spec:RegisterSetting("shank_energy_cap", 80, {
 }, "combat", "assassination", "subtlety")
 spec:RegisterSetting("cooldowns_without_snd_or_death_mark", false, {
     type = "toggle",
-    name = L["Cooldowns Without {spell:5171}"],
+    name = L["No Wait for {spell:5171} or {spell:1316709}"],
     desc = L["Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation."],
     width = "full",
     section = SETTINGS_SECTIONS.rotation,

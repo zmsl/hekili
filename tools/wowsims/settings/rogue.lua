@@ -118,6 +118,8 @@ local function edit(rot)
     end, "autocastOtherCooldowns")
     -- the setting, or the row's own condition; wowsims drops that condition (the row casts) while neither Slice and Dice
     -- nor Death Mark is known, which an OR with the setting would lose (a levelling Rogue's cooldowns), so that is kept
+    -- (Death Mark as spellIsKnown, as upstream's own row reads it; rogue-112-settings-build.py writes talent_is_known
+    -- there, the same for any real character: Death Mark is a talent's spell)
     cds.condition = OR(
         var("Cooldowns Without SnD or Death Mark"),
         NOT(
@@ -262,7 +264,7 @@ return {
             section = "rotation",
             advanced = true,
             name = "{item:7676} During {spell:1316709}",
-            desc = "Uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation.",
+            desc = "With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation.",
         },
         {
             key = "thistle_tea_only_during_eureka",
@@ -290,7 +292,7 @@ return {
             var = "Cooldowns Without SnD or Death Mark",
             section = "rotation",
             advanced = true,
-            name = "Cooldowns Without {spell:5171}",
+            name = "No Wait for {spell:5171} or {spell:1316709}",
             desc = "Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation.",
         },
         {

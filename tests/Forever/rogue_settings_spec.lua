@@ -4,7 +4,7 @@
 -- The Subtlety pack ("Death Mark with Slice", the recipe's build); the client's energy and points are plain out of combat.
 local headless = require("Game.harness.headless")
 local W = require("Forever.helpers.rogue_world")
-local C = W.Subtlety
+local C = W.Subtlety -- the pack under test (the default battery also runs Assassination and Combat)
 
 -- the Subtlety character without Death Mark (its talent and its spell; `noSlice`: nor Slice and Dice), or with Eureka known
 local function character(o)
@@ -16,7 +16,7 @@ local function character(o)
                 talents[id] = rank
             end
         end
-        for _, id in ipairs(C.IDS.death_mark) do
+        for _, id in ipairs(C.IDS.death_mark or {}) do
             dm[id] = true
         end
         for _, id in ipairs(o.noSlice and C.IDS.slice_and_dice or {}) do
@@ -306,9 +306,9 @@ describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack", fun
         end)
     end
 
-    -- upstream's untouched priority (its APL at the pin, translated as the Subtlety recipe without the edit): each line's
+    -- upstream's untouched priority (its APL at the pin, translated as `spec`'s recipe without the edit): each line's
     -- condition, by its place in the default list
-    local function upstream()
+    local function upstream(spec)
         local json = require("dkjson")
         local apl = require("tools.wowsims.apl")
         local ex = dofile("tools/wowsims/export.lua")
@@ -318,7 +318,6 @@ describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack", fun
             f:close()
             return s
         end
-        local spec = "rogue_subtlety"
         local req = json.decode(read(ex.OUT .. spec .. ".json"))
         local player = req.raid.parties[1].players[1]
         local r, plain = ex.recipe(spec), {}
@@ -347,33 +346,39 @@ describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack", fun
     end
 
     -- at the defaults: every line fires as upstream's, also for a Rogue without Death Mark, with Eureka, or levelling
-    -- (neither Slice and Dice nor Death Mark learned yet)
-    it("at their defaults every line fires as upstream's untouched priority", function()
-        local up = upstream()
-        local who = { "the recipe's", "no Death Mark", "Eureka", "levelling" }
-        for n, o in ipairs({ {}, { noDeathMark = true }, { eureka = true }, { noDeathMark = true, noSlice = true } }) do
-            boot(o)
-            assert.are.equal(#up, #list())
-            local mine = verdicts()
-            for i, e in ipairs(list()) do
-                for key in pairs(NINE) do
-                    if reads(i, key) then
-                        e.criteria = up[i] or nil
+    -- (neither Slice and Dice nor Death Mark learned yet); each pack (review M6: Combat's Blade Flurry row reads one too)
+    for _, name in ipairs({ "Subtlety", "Assassination", "Combat" }) do
+        it("at their defaults every line fires as upstream's untouched priority (" .. name .. ")", function()
+            C = W[name]
+            finally(function()
+                C = W.Subtlety
+            end)
+            local up = upstream("rogue_" .. name:lower())
+            local who = { "the recipe's", "no Death Mark", "Eureka", "levelling" }
+            for n, o in ipairs({ {}, { noDeathMark = true }, { eureka = true }, { noDeathMark = true, noSlice = true } }) do
+                boot(o)
+                assert.are.equal(#up, #list())
+                local mine = verdicts()
+                for i, e in ipairs(list()) do
+                    for key in pairs(NINE) do
+                        if reads(i, key) then
+                            e.criteria = up[i] or nil
+                        end
                     end
                 end
+                H.Hekili:LoadScripts()
+                local theirs = verdicts()
+                for j = 1, #mine do
+                    local i = (j - 1) % #up + 1
+                    assert.are.equal(
+                        theirs[j],
+                        mine[j],
+                        who[n] .. " character, line " .. i .. " (" .. list()[i].action .. ")"
+                    )
+                end
             end
-            H.Hekili:LoadScripts()
-            local theirs = verdicts()
-            for j = 1, #mine do
-                local i = (j - 1) % #up + 1
-                assert.are.equal(
-                    theirs[j],
-                    mine[j],
-                    who[n] .. " character, line " .. i .. " (" .. list()[i].action .. ")"
-                )
-            end
-        end
-    end)
+        end)
+    end
 end)
 
 -- (owner ruling 2026-12-17) at their defaults the nine fold away: the packs are upstream's own priority. The text: each
