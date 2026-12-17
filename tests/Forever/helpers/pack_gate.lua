@@ -298,17 +298,24 @@ M.FLICKER = {
     -- stays 30, both under the truth), so Heroic Strike's rage.lo wait reaches 0 one poll later (t 43.6, the oracle's
     -- at 43.4): the honest floor holding a rage.lo>=c line a tick longer (the class swing-lo-floor-decision.md kept,
     -- L2166). Everything else the same (agreement .904, flicker 0.18, readyShort 3)
+    -- FURY-111 (L2301; fury-111@9ed7237f4, the Rend weave swaps without an Overpower window; Mac default 49956853560 on
+    -- e2824c539, seeds 1-20 LuaJIT): flicker 0.18 -> 0.23 (oracle .41), retracted 0 -> 0.09, readyShort 3 -> 7 (under
+    -- 14, untraced), heldReady 330, agreement .908. The weave re-times every fight: seed 8 t 25.8 bloodthirst >
+    -- battle_stance > bloodthirst is the weave's swap shown one poll; the two retracted readies (seeds 5, 17: Bloodthirst
+    -- ready on a pending swing that paid nothing) are SWING-FORECAST-RETRACT L2318. Floors the readings + 0.01. loOver
+    -- reads 52 (PUC; base 34) under 252: L2167 classes on re-timed fights, the floor stays
     ["Fury L60"] = {
         loOver = 252,
-        flicker = 0.19, -- reading 0.18 + 0.01 (oracle 0.36); was 0.32 (swing-lo), 0.28 (fury-weapons)
+        flicker = 0.24, -- reading 0.23 + 0.01 (oracle 0.41); was 0.19 (core-110), 0.32 (swing-lo), 0.28 (fury-weapons)
         flickerK = 0.6,
-        retracted = 0, -- reads 0.00 again (was 0.05)
+        retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
         readyShort = 14,
         heldReady = 354,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318",
             flickerK = "forever-repin@9b802404f",
+            retracted = "fury-111@9ed7237f4 + L2318",
             readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
             heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
         },
@@ -1907,6 +1914,9 @@ M.ARM_FLOORS = {
         -- worse reading), so the arm is judged on M.FLICKER's 0.10; the shipped row holds the reading + 0.01
         ["Arms"] = { loOver = 2, cause = { loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
+        -- FURY-111 (L2301; Mac bands 49956935805 on e2824c539): loOver 0 -> 2 polls, judged on M.FLICKER's 252 (no field
+        -- here): seed 8 t 1763.6 a same-ms avoid row refunds a landed Rend (L2167 (c), phantom refund); seed 11 t 2072.2
+        -- a 5 s rage tick tied with Execute folds after its drain (L2319 TICK-DRAIN-TIE); both pre-existing code
         ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
         ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
