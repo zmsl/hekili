@@ -1358,14 +1358,14 @@ describe("the replay's credited regen ticks", function()
 
     it("caps the ticks at the line's after-value (a full pool gains nothing)", function()
         local ev = parse(
-            "[0.00] [Tester (#1)] Gained 3.000 energy from {OtherID: 5} (99.000 --> 100.000) of 100 total, "
+            "[0.00] [Tester (#1)] Gained 3.000 energy from {OtherID: 5} (98.500 --> 100.000) of 100 total, "
                 .. "regenerating from -0.373135s to -0.073135s in 3 ticks from -0.273135s."
         )
         local got = {}
         for _, e in ipairs(ev) do
             got[#got + 1] = { e.from, e.to }
         end
-        assert.are.same({ { 99, 100 }, { 100, 100 }, { 100, 100 } }, got)
+        assert.are.same({ { 98.5, 99.5 }, { 99.5, 100 }, { 100, 100 } }, got)
         assert.is_true(math.abs(ev[1].t + 0.273135) < 1e-9)
     end)
 end)

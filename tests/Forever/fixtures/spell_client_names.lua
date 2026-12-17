@@ -283,14 +283,6 @@ return {
         itIT = "Ambush",
         zhCN = "伏击",
     },
-    [9512] = {
-        enUS = "Restore Energy",
-        deDE = "Energie wiederherstellen",
-        esES = "Energía restauradora",
-        frFR = "Restauration d'énergie",
-        itIT = "Restore Energy",
-        zhCN = "恢复能量",
-    },
     [10797] = {
         enUS = "Starshards",
         deDE = "Sternensplitter",

@@ -27,10 +27,11 @@ local PACKS = {
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up); 23 -> 25 at 2ba0dc8425 (ROGUE-REPIN): Thistle
     -- Tea's line gains wowsims's two `remainingTime<=20s` terms (`fight_remains<=20`; our energy consumable: fight-length,
-    -- F by L1902, as the ROGUE-REPIN review M3 confirms)
-    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 2, 25 },
-    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 2, 25 },
-    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 2, 25 },
+    -- F by L1902, as the ROGUE-REPIN review M3 confirms); T 2 -> 4 at 90ac634298 (ROGUE-112): Death Mark's new
+    -- `not Fight About to End` (`!(target.time_to_die<=6)`, its debuff on the target) and Eviscerate's (the target's points)
+    ["Hekili_Rogue/APLs/Assassination (wowsims.com).simc"] = { 4, 25 },
+    ["Hekili_Rogue/APLs/Combat (wowsims.com).simc"] = { 4, 25 },
+    ["Hekili_Rogue/APLs/Subtlety (wowsims.com).simc"] = { 4, 25 },
     ["Hekili_Warlock/APLs/Affliction (wowsims.com).simc"] = { 10, 1 }, -- 1.1.0 WLK (09ff1b358c): the rewrite dropped the Doom-gated and Frozen Heart lines' fight_remains reads
     ["Hekili_Warlock/APLs/Demonology (wowsims.com).simc"] = { 9, 2 },
     ["Hekili_Warlock/APLs/Destruction (wowsims.com).simc"] = { 12, 2 },
@@ -56,7 +57,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 57 / 172", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 63 / 172", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -81,7 +82,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 57, 172 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110); -> 172 with Hunter (hun-110)
+        assert.are.same({ 63, 172 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110); -> 172 with Hunter (hun-110); T 57 -> 63 Rogues at 90ac634298 (ROGUE-112)
     end)
 end)
 

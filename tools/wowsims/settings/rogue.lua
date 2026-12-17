@@ -250,7 +250,7 @@ return {
             var = "Thistle Tea During Death Mark",
             section = "rotation",
             advanced = true,
-            name = "{spell:9512} During {spell:1316709}",
+            name = "{item:7676} During {spell:1316709}",
             desc = "Uses {item:7676} at 25 energy or less while {spell:1316709} is on the target and you have fewer than 3 combo points, in place of its usual timing. The default matches the simulated rotation.",
         },
         {
@@ -258,7 +258,7 @@ return {
             var = "Thistle Tea Only During Eureka",
             section = "rotation",
             advanced = true,
-            name = "{spell:9512} Only During {spell:1259812}",
+            name = "{item:7676} Only During {spell:1259812}",
             desc = "With {spell:1259812}, uses {item:7676} only while {spell:1259812} is active. The default matches the simulated rotation.",
         },
         {
