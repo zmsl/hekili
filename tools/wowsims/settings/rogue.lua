@@ -116,7 +116,18 @@ local function edit(rot)
     local cds = row(rot, function(a)
         return a.autocastOtherCooldowns ~= nil
     end, "autocastOtherCooldowns")
-    cds.condition = OR(var("Cooldowns Without SnD or Death Mark"), cds.condition)
+    -- the setting, or the row's own condition; wowsims drops that condition (the row casts) while neither Slice and Dice
+    -- nor Death Mark is known, which an OR with the setting would lose (a levelling Rogue's cooldowns), so that is kept
+    cds.condition = OR(
+        var("Cooldowns Without SnD or Death Mark"),
+        NOT(
+            OR(
+                { spellIsKnown = { spellId = { spellId = 5171 } } },
+                { spellIsKnown = { spellId = { spellId = 1316709 } } }
+            )
+        ),
+        cds.condition
+    )
     -- Preparation: its energy cap a setting; optionally also waits for Vanish on cooldown
     local prep = row(rot, function(a)
         return castId(a).spellId == 14185

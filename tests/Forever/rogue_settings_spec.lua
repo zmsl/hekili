@@ -6,7 +6,7 @@ local headless = require("Game.harness.headless")
 local W = require("Forever.helpers.rogue_world")
 local C = W.Subtlety
 
--- the Subtlety character without Death Mark (its talent and its spell), or with Eureka known
+-- the Subtlety character without Death Mark (its talent and its spell; `noSlice`: nor Slice and Dice), or with Eureka known
 local function character(o)
     local ch = C.character()
     if o and o.noDeathMark then
@@ -17,6 +17,9 @@ local function character(o)
             end
         end
         for _, id in ipairs(C.IDS.death_mark) do
+            dm[id] = true
+        end
+        for _, id in ipairs(o.noSlice and C.IDS.slice_and_dice or {}) do
             dm[id] = true
         end
         for _, id in ipairs(ch.known) do
@@ -235,4 +238,231 @@ describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack", fun
         at(50, 2, { rupture = 12 }, away)
         assert.is_true(fires("preparation"), "on: Vanish away")
     end)
+
+    -- (owner ruling 2026-12-17) the nine at a non-default value and at their defaults, line by line: each line's verdict
+    -- over a battery of states (energy, points, the bleeds, Preparation's cooldowns and Vanish away, Eureka up)
+    local NINE = {
+        snd_minimum_energy = 60,
+        snd_max_combo_points = 5,
+        snd_only_with_bleeds_up = true,
+        thistle_tea_during_death_mark = true,
+        thistle_tea_only_during_eureka = true,
+        shank_energy_cap = 100,
+        cooldowns_without_snd_or_death_mark = true,
+        preparation_energy_cap = 85,
+        preparation_after_vanish = true,
+    }
+    local DEBUFFS = { {}, { garrote = 18, rupture = 12 }, { garrote = 18, rupture = 12, death_mark = 15 } }
+    local CDS = {
+        { eureka = 60 },
+        { eureka = 60, ghostly_strike = 10, premeditation = 10, shank = 10 },
+        { eureka = 60, ghostly_strike = 10, premeditation = 10, shank = 10, vanish = 100 },
+    }
+
+    local function list()
+        return H.Hekili.DB.profile.packs[C.PACK].lists.default
+    end
+
+    local function verdicts()
+        local out, n = {}, #list()
+        for _, energy in ipairs({ 10, 25, 50, 78, 90 }) do
+            for _, cp in ipairs({ 0, 2, 4 }) do
+                for _, d in ipairs(DEBUFFS) do
+                    for _, cd in ipairs(CDS) do
+                        for _, eureka in ipairs({ false, true }) do
+                            at(energy, cp, d, cd)
+                            if eureka then
+                                st.applyBuff("eureka", 10)
+                            end
+                            for i = 1, n do
+                                out[#out + 1] = H.Hekili.Scripts:CheckScript(C.PACK .. ":default:" .. i) == true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        return out
+    end
+
+    local function reads(i, key)
+        return (list()[i].criteria or ""):find("settings." .. key, 1, true) ~= nil
+    end
+
+    for key, v in pairs(NINE) do
+        it("changes only its own lines at a non-default value: " .. key, function()
+            boot({ eureka = key == "thistle_tea_only_during_eureka" })
+            local base = verdicts()
+            set(key, v)
+            local after, n, moved = verdicts(), #list(), 0
+            for j = 1, #base do
+                if base[j] ~= after[j] then
+                    local i = (j - 1) % n + 1
+                    assert.is_true(reads(i, key), key .. " moved line " .. i .. " (" .. list()[i].action .. ")")
+                    moved = moved + 1
+                end
+            end
+            assert.is_true(moved > 0, key .. " moved nothing")
+        end)
+    end
+
+    -- upstream's untouched priority (its APL at the pin, translated as the Subtlety recipe without the edit): each line's
+    -- condition, by its place in the default list
+    local function upstream()
+        local json = require("dkjson")
+        local apl = require("tools.wowsims.apl")
+        local ex = dofile("tools/wowsims/export.lua")
+        local function read(p)
+            local f = assert(io.open(p, "rb"))
+            local s = f:read("*a")
+            f:close()
+            return s
+        end
+        local spec = "rogue_subtlety"
+        local req = json.decode(read(ex.OUT .. spec .. ".json"))
+        local player = req.raid.parties[1].players[1]
+        local r, plain = ex.recipe(spec), {}
+        for k, x in pairs(r) do
+            plain[k] = x
+        end
+        plain.aplEditWhy = nil
+        local up = json.decode(read("tests/Forever/wowsims/rogue_apl_90ac634298.json"))
+        for _, x in ipairs(up.valueVariables or {}) do
+            if r.vars[x.name] ~= nil then
+                x.value = { const = { val = r.vars[x.name] } }
+            end
+        end
+        local set = require("Forever.helpers.engine").abilitySet(r.class)
+        local text = apl.translate(
+            up,
+            apl.context(set, plain, read(ex.OUT .. spec .. ".log"), player, req.encounter, apl.isTank(req))
+        )
+        local out = {}
+        for l in text:gmatch("[^\n]+") do
+            if l:match("^actions[=+]") then
+                out[#out + 1] = l:match(",if=(.*)$") or false
+            end
+        end
+        return out
+    end
+
+    -- at the defaults: every line fires as upstream's, also for a Rogue without Death Mark, with Eureka, or levelling
+    -- (neither Slice and Dice nor Death Mark learned yet)
+    it("at their defaults every line fires as upstream's untouched priority", function()
+        local up = upstream()
+        local who = { "the recipe's", "no Death Mark", "Eureka", "levelling" }
+        for n, o in ipairs({ {}, { noDeathMark = true }, { eureka = true }, { noDeathMark = true, noSlice = true } }) do
+            boot(o)
+            assert.are.equal(#up, #list())
+            local mine = verdicts()
+            for i, e in ipairs(list()) do
+                for key in pairs(NINE) do
+                    if reads(i, key) then
+                        e.criteria = up[i] or nil
+                    end
+                end
+            end
+            H.Hekili:LoadScripts()
+            local theirs = verdicts()
+            for j = 1, #mine do
+                local i = (j - 1) % #up + 1
+                assert.are.equal(
+                    theirs[j],
+                    mine[j],
+                    who[n] .. " character, line " .. i .. " (" .. list()[i].action .. ")"
+                )
+            end
+        end
+    end)
+end)
+
+-- (owner ruling 2026-12-17) at their defaults the nine fold away: the packs are upstream's own priority. The text: each
+-- pack translated from upstream's untouched Rogue APL at the pin (tests/Forever/wowsims/rogue_apl_90ac634298.json) and
+-- from its request (the APL with the nine built in) differ only on the lines that read one of the nine; the request's
+-- APL is the edit of that untouched one.
+describe("the nine advanced Rogue settings at their defaults", function()
+    local json = require("dkjson")
+    local apl = require("tools.wowsims.apl")
+    local ex = dofile("tools/wowsims/export.lua")
+    local D = dofile("tools/wowsims/settings/rogue.lua")
+    local KEYS = {
+        "snd_minimum_energy",
+        "snd_max_combo_points",
+        "snd_only_with_bleeds_up",
+        "thistle_tea_during_death_mark",
+        "thistle_tea_only_during_eureka",
+        "shank_energy_cap",
+        "cooldowns_without_snd_or_death_mark",
+        "preparation_energy_cap",
+        "preparation_after_vanish",
+    }
+
+    local function read(p)
+        local f = assert(io.open(p, "rb"))
+        local s = f:read("*a")
+        f:close()
+        return s
+    end
+
+    local function readsOne(line)
+        for _, k in ipairs(KEYS) do
+            if line:find("settings." .. k, 1, true) then
+                return k
+            end
+        end
+    end
+
+    -- spec's pack lines (no header) from upstream's untouched APL and from its request
+    local function both(spec)
+        local req = json.decode(read(ex.OUT .. spec .. ".json"))
+        local player = req.raid.parties[1].players[1]
+        local log = read(ex.OUT .. spec .. ".log")
+        local r = ex.recipe(spec)
+        local set = require("Forever.helpers.engine").abilitySet(r.class)
+        local up = json.decode(read("tests/Forever/wowsims/rogue_apl_90ac634298.json"))
+        for _, v in ipairs(up.valueVariables or {}) do
+            if r.vars[v.name] ~= nil then
+                v.value = { const = { val = r.vars[v.name] } }
+            end
+        end
+        local plain = {}
+        for k, v in pairs(r) do
+            plain[k] = v
+        end
+        plain.aplEditWhy = nil
+        local function lines(rot, rr)
+            local out = {}
+            for l in
+                apl.translate(rot, apl.context(set, rr, log, player, req.encounter, apl.isTank(req))):gmatch("[^\n]+")
+            do
+                out[#out + 1] = l
+            end
+            return out
+        end
+        local edited = json.decode(read("tests/Forever/wowsims/rogue_apl_90ac634298.json"))
+        for _, v in ipairs(edited.valueVariables or {}) do
+            if r.vars[v.name] ~= nil then
+                v.value = { const = { val = r.vars[v.name] } }
+            end
+        end
+        D.edit(edited)
+        return lines(up, plain), lines(player.rotation, r), edited, player.rotation
+    end
+
+    for _, spec in ipairs({ "rogue_assassination", "rogue_combat", "rogue_subtlety" }) do
+        it("translate as upstream's untouched APL but on the lines that read them (" .. spec .. ")", function()
+            local up, mine, edited, rot = both(spec)
+            assert.are.same(json.decode(json.encode(edited)), json.decode(json.encode(rot)), "the request is the edit")
+            assert.are.equal(#up, #mine)
+            local reads = 0
+            for i = 1, #up do
+                if readsOne(mine[i]) then
+                    reads = reads + 1
+                else
+                    assert.are.equal(up[i], mine[i])
+                end
+            end
+            assert.is_true(reads >= 5, "lines reading the nine: " .. reads)
+        end)
+    end
 end)

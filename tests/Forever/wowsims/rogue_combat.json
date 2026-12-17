@@ -554,6 +554,26 @@
                               "name":"Cooldowns Without SnD or Death Mark"
                             }
                           },{
+                            "not":{
+                              "val":{
+                                "or":{
+                                  "vals":[{
+                                      "spellIsKnown":{
+                                        "spellId":{
+                                          "spellId":5171
+                                        }
+                                      }
+                                    },{
+                                      "spellIsKnown":{
+                                        "spellId":{
+                                          "spellId":1316709
+                                        }
+                                      }
+                                    }]
+                                }
+                              }
+                            }
+                          },{
                             "or":{
                               "vals":[{
                                   "auraIsActive":{
