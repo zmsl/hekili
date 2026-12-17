@@ -20,7 +20,7 @@ local function tmp(text)
 end
 
 local function recipes()
-    local out, pipe = {}, assert(io.popen("ls tools/wowsims/specs"))
+    local out, pipe = {}, assert(io.popen("LC_ALL=C ls tools/wowsims/specs"))
     for file in pipe:lines() do
         out[#out + 1] = file:match("^(.+)%.lua$")
     end
