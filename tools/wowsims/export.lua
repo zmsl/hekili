@@ -32,8 +32,13 @@ M.PIN = PIN
 --- it becomes M.PIN and 09ff1b358c with its patch set goes. Its oracle patch set is in sim-pin/3d2959e6861d/.
 local NEXT = "3d2959e6861d6dcf88689c0bdb8ca64c5baf070d"
 M.NEXT_PIN = NEXT
+--- The newest pin (owner, 1.1.2 lane ROGUE-112, L2326): 90ac634298, upstream master on 2026-12-17 10:20 +01:00 (the
+--- Rogue APL's "Use Slice and Dice" and Death Mark tuning). Only the Rogue lines name it so far. Its oracle patch set
+--- is in sim-pin/90ac6342980a/ (3d2959e6861d's, unchanged: the patched files did not move).
+local NEWEST = "90ac6342980a6248278ad1833b285864d84d47f9"
+M.NEWEST_PIN = NEWEST
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN or M.NEXT_PIN; a re-pin moves specs one line at a time (one spec
+--- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN, M.NEXT_PIN or M.NEWEST_PIN; a re-pin moves specs one line at a time (one spec
 --- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
 M.SPEC_PIN = {
     druid_balance = PIN,
@@ -70,11 +75,11 @@ M.SPEC_PIN = {
 
     priest_shadow = PIN,
 
-    rogue_assassination = PIN,
+    rogue_assassination = NEWEST,
 
-    rogue_combat = PIN,
+    rogue_combat = NEWEST,
 
-    rogue_subtlety = PIN,
+    rogue_subtlety = NEWEST,
 
     shaman_elemental = PIN,
 
@@ -280,6 +285,12 @@ function M.request(r, root, spec, cli)
                 error(r.name .. ': vars names "' .. name .. '", which the APL lacks')
             end
         end
+    end
+    -- `aplEdit` (ROGUE-112, owner 12-17): a function of the request's APL, after `vars`: player settings built into
+    -- wowsims's own APL as value variables (their defaults wowsims's behaviour), a declared deviation (the recipe's
+    -- `aplEditWhy`, the pack's header); the edit asserts what it changes, so an upstream move raises
+    if r.aplEdit then
+        r.aplEdit(p.rotation)
     end
     -- a greater blessing is a rank state (sim/core/buffs/meta.go rankStates.at): the builds' 1 is rank 1, so send the
     -- top rank, 2 (ruling R25); Kings and the other boolean buffs pass as they are

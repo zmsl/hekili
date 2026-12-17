@@ -9,7 +9,8 @@ What only the game can answer (the in-game checkpoints and the long-term items) 
 
 Every spec is pinned at one wowsims/forever commit, `M.PIN` (09ff1b358c, upstream master on 2026-12-12 15:53
 +01:00, the 1.1.0 cut-off), except Arms at `M.NEXT_PIN` (3d2959e686, upstream's Arms commit of 2026-12-16 10:35 +01:00,
-lane ARMS-111, L2300), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+lane ARMS-111, L2300) and the three Rogue specs at `M.NEWEST_PIN` (90ac634298, upstream master on 2026-12-17 10:20
++01:00, lane ROGUE-112, L2326), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -89,6 +90,11 @@ replays).
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
   are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
+- At 90ac634298 (`90ac6342980a/no-cast-end-pick.patch`, the Rogues): 3d2959e6861d's set unchanged (gcd.go, mana.go and
+  apl_values_aura.go did not move; cast.go's and apl.go's changes since only word and place the pre-pull failure warnings).
+  Since e592b30a0e (energy) and 62ec921027 (mana) a pool's regen ticks are credited when the pool is next read, one log
+  line a credit (", regenerating from S to L in N ticks from F"); the replay splits it into one value a tick at its own
+  time (tests/Game/harness/replay.lua `parse`), so the world's pool follows the game's between reads.
 - Darkmantle set ID (`darkmantle-set-512.patch`): only in the e4ef929e54 set, removed with that pin at RP-0 (no spec
   was left on it); upstream's Rogue gear wears the reissue pieces (db setId 1676), so no later set carries it.
 
@@ -228,6 +234,18 @@ Translation:
   true: the term drops out of its `and`/`or`) on every line, each line with a `# Deviation:` header of the reason. Only
   on the user's ruling, for builds wowsims never runs (under "Deviations by ruling" below). An entry
   `{ why = reason, unless = spell ID }` holds it only while that spell is not known (`talent|!action.<key>.known`).
+- `varRead` (`{ [variable name] = { why, value } }`, ROGUE-112): reads that APL variable as the wowsims value node
+  `value`, translated by the usual rules, each reading line with a `# Deviation:` of `why`; a name the APL lacks raises.
+  For a variable wowsims's UI derives from the build: the Rogues' "Use Slice and Dice" (Improved Slice and Dice at 3/3,
+  spec.ts derivedSettings) read as `(talent.improved_slice_and_dice.rank>=3|!action.death_mark.known)` (owner rulings
+  2026-12-09 and 2026-12-17: a levelling Rogue keeps Slice and Dice); the request still sends the build's constant (`vars`).
+- `aplEdit` (a function of the request's APL, after `vars`) and `aplEditWhy` (ROGUE-112, owner 2026-12-17): player
+  settings built into wowsims's own APL as value variables, each default the APL's own constant or behaviour, so the
+  oracle plays the same with or without the edit (checked: the three Rogue logs' bodies are identical). The settings
+  declaration names each variable (rule 26), `aplEditWhy` is one header `# Deviation:` line. The Rogues' nine
+  (tools/wowsims/settings/rogue.lua `edit`): Slice and Dice's energy floor, combo point cap and bleeds wait, Thistle
+  Tea's Death Mark and Eureka timing, Shank's and Preparation's energy caps, Preparation after Vanish, and the automatic
+  cooldowns without Slice and Dice or Death Mark.
 - `notes` (`{ "<sentence>", ... }`): player-facing lines added to the pack's in-game description (what the toggles
   hide, what a player gates by hand).
 - `maintenance` (`{ [action] = setting key }`, rule 15): a raid debuff kept up (Protection's Demoralizing Shout, Arms's

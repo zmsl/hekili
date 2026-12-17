@@ -115,21 +115,21 @@ describe("the Rogue wowsims.com packs #slow #wowsims", function()
     end
 end)
 
--- ROGUE-REPIN (2ba0dc8425, owner fast-track 12-09): one Subtlety pack serves wowsims's two Subtlety builds, "Death Mark
--- with Slice" (the recipe's, replayed above) and "Death Mark no Slice" (presets.ts TALENTS_SUB_HEMO,
--- 005320011-320003-025210231321101151: Improved Slice and Dice 3 traded for Improved Expose Armor 2 and Lethality 1). The
--- APL's only Slice and Dice line needs Improved Slice and Dice (talentIsKnown 14165), and the oracle on the no-Slice
--- talents casts no Slice and Dice in 180 s (scratch export, ROGUE-REPIN report). The pack keeps the talent term, so a
--- no-Slice character is never offered Slice and Dice; the build with it is, the contrast.
-local NO_SLICE = { -- the no-Slice string decoded on the 2ba0dc8425 tree ({ spell, rank, tree })
+-- ROGUE-REPIN (2ba0dc8425, owner fast-track 12-09) and ROGUE-112 (90ac634298, owner 12-17): one Subtlety pack serves
+-- wowsims's two Subtlety talent builds, "Death Mark with Slice" (the recipe's, replayed above) and "Death Mark no Slice"
+-- (presets.ts TALENTS_SUB_NO_SLICE at 90ac634298, 005320012-320002-025210231321101151: no Improved Slice and Dice). The
+-- APL's Slice and Dice line reads "Use Slice and Dice", which wowsims's settings set from Improved Slice and Dice at 3/3;
+-- the packs read it so (shape A, `varRead`), or held while Death Mark is not known, so a no-Slice character with Death
+-- Mark is never offered Slice and Dice; the build with it is, the contrast.
+local NO_SLICE = { -- the no-Slice string decoded on the 90ac634298 tree ({ spell, rank, tree })
     { 14138, 5, 1 },
     { 14156, 3, 1 },
     { 14168, 2, 1 },
     { 1329256, 1, 1 },
-    { 14128, 1, 1 },
+    { 14128, 2, 1 },
     { 14162, 3, 2 },
     { 13732, 2, 2 },
-    { 13705, 3, 2 },
+    { 13705, 2, 2 },
     { 13958, 2, 3 },
     { 14057, 5, 3 },
     { 14082, 2, 3 },
@@ -189,10 +189,10 @@ describe("the Subtlety wowsims.com pack's two builds #slow #wowsims", function()
     end)
 end)
 
--- ROGUE-REPIN fix round 1, OWNER DECISION 2026-12-09 (review I2): Assassination and Combat without Improved Slice and
--- Dice (14165; levelling Rogues) keep Slice and Dice, so the cooldowns that wait on it (Adrenaline Rush, Blade Flurry,
--- Berserking) still fire; only Subtlety follows wowsims's no-Slice branch (above). The recipes' `talentHeld` drops the
--- talent term from those two packs' Slice and Dice line (tools/wowsims/specs/rogue_combat.lua header).
+-- ROGUE-REPIN fix round 1, OWNER DECISION 2026-12-09 (review I2), kept by ROGUE-112 (shape A, owner 12-17): Assassination
+-- and Combat without Improved Slice and Dice (14165; levelling Rogues) keep Slice and Dice, so the cooldowns that wait on
+-- it (Adrenaline Rush, Blade Flurry, Berserking) still fire: no such build has Death Mark (a 31-point Subtlety talent), so
+-- "Use Slice and Dice" reads held for them.
 describe("the Assassination and Combat wowsims.com packs without Improved Slice and Dice #slow #wowsims", function()
     local loop = require("Game.harness.loop")
     local function without(spec, id)
@@ -214,21 +214,20 @@ describe("the Assassination and Combat wowsims.com packs without Improved Slice 
         return run.pressedBy
     end
 
-    it("drops only the Slice and Dice line's talent term (one Deviation a pack; Subtlety keeps it)", function()
-        local function text(pack)
-            local f = assert(io.open("src/Hekili_Rogue/APLs/" .. pack .. " (wowsims.com).simc"))
-            local s = f:read("*a")
-            f:close()
-            local _, devs = s:gsub("\n# Deviation: [^\n]*Improved Slice and Dice is read as held", "")
-            local _, reads = s:gsub("talent%.improved_slice_and_dice", "")
-            return devs, reads
+    it(
+        "reads Use Slice and Dice from Improved Slice and Dice 3/3 or Death Mark not known (one Deviation a pack)",
+        function()
+            for _, pack in ipairs({ "Assassination", "Combat", "Subtlety" }) do
+                local f = assert(io.open("src/Hekili_Rogue/APLs/" .. pack .. " (wowsims.com).simc"))
+                local s = f:read("*a")
+                f:close()
+                local _, devs =
+                    s:gsub("\n# Deviation: default #21: Use Slice and Dice follows Improved Slice and Dice at 3/3", "")
+                local _, reads = s:gsub("%(talent%.improved_slice_and_dice%.rank>=3|!action%.death_mark%.known%)", "")
+                assert.are.same({ 1, 1 }, { devs, reads }, pack)
+            end
         end
-        for _, pack in ipairs({ "Assassination", "Combat" }) do
-            assert.are.same({ 1, 0 }, { text(pack) }, pack)
-        end
-        -- Subtlety: the talent term stays, with the Death Mark alternative (its Deviation names the talent too)
-        assert.are.same({ 1, 1 }, { text("Subtlety") }, "Subtlety")
-    end)
+    )
 
     it("Combat keeps Slice and Dice, Adrenaline Rush and Blade Flurry (Human: no Blood Fury)", function()
         local p = pressed("rogue_combat", W.Combat, "Combat (wowsims.com)", "Human")

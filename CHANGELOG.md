@@ -4,9 +4,12 @@
 
 ### New
 
+- Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 - On-use items: Hekili Forever now knows six more, and suggests them in the priorities that use on-use items when you wear them: Cannonball Runner, Arcanite Dragonling, Ancient Cornerstone Grimoire, Infernal Lasso, Seed of Eternity and Eluvi'tor.
 
 ### Changed
+
+- Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 
 ### Fixed
 

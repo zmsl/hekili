@@ -170,6 +170,14 @@ return {
         itIT = "Vanish",
         zhCN = "消失",
     },
+    [1943] = {
+        enUS = "Rupture",
+        deDE = "Blutung",
+        esES = "Ruptura",
+        frFR = "Rupture",
+        itIT = "Rupture",
+        zhCN = "割裂",
+    },
     [2643] = {
         enUS = "Multi-Shot",
         deDE = "Mehrfachschuss",
@@ -275,6 +283,14 @@ return {
         itIT = "Ambush",
         zhCN = "伏击",
     },
+    [9512] = {
+        enUS = "Restore Energy",
+        deDE = "Energie wiederherstellen",
+        esES = "Energía restauradora",
+        frFR = "Restauration d'énergie",
+        itIT = "Restore Energy",
+        zhCN = "恢复能量",
+    },
     [10797] = {
         enUS = "Starshards",
         deDE = "Sternensplitter",
@@ -322,6 +338,14 @@ return {
         frFR = "Embuscade améliorée",
         itIT = "Improved Ambush",
         zhCN = "强化伏击",
+    },
+    [14185] = {
+        enUS = "Preparation",
+        deDE = "Vorbereitung",
+        esES = "Preparación",
+        frFR = "Préparation",
+        itIT = "Preparation",
+        zhCN = "伺机待发",
     },
     [14751] = {
         enUS = "Inner Focus",
@@ -475,6 +499,14 @@ return {
         itIT = "Curse of the Elements",
         zhCN = "元素诅咒",
     },
+    [1259812] = {
+        enUS = "Eureka!",
+        deDE = "Heureka!",
+        esES = "¡Eureka!",
+        frFR = "Eurêka !",
+        itIT = "Eureka!",
+        zhCN = "我知道了！",
+    },
     [1293241] = {
         enUS = "Summon Hawk",
         deDE = "Falke beschwören",
@@ -498,6 +530,14 @@ return {
         frFR = "Tir de précision",
         itIT = "Sniper Shot",
         zhCN = "狙击",
+    },
+    [1316709] = {
+        enUS = "Death Mark",
+        deDE = "Todesmal",
+        esES = "Marca de muerte",
+        frFR = "Marque de mort",
+        itIT = "Death Mark",
+        zhCN = "死亡印记",
     },
     [1322605] = {
         enUS = "Shifting Power",
@@ -706,6 +746,14 @@ return {
         frFR = "Innervation",
         itIT = "Innervate",
         zhCN = "激活",
+    },
+    [1329283] = {
+        enUS = "Shank",
+        deDE = "Scharfe Klinge",
+        esES = "Apuñalar",
+        frFR = "Surin",
+        itIT = "Shank",
+        zhCN = "刺击",
     },
     [27851] = { -- the Idol of Ferocity's aura, named in Feral's builder_energy_ferocity tooltip (RP-DRU b1f74bce3)
         enUS = "Reduced Claw and Rake Cost",

@@ -1327,6 +1327,49 @@ describe("the replay's boosted regen lines", function()
     end)
 end)
 
+-- ROGUE-112: since wowsims e592b30a0e (energy) and 62ec921027 (mana) a pool's regen ticks are credited when the pool is
+-- next read or changed, one line for the ticks since the last credit (", regenerating from S to L in N ticks from F"):
+-- the line's time is the read's, each tick's own is F + k(F - S). The truth follows each tick at its own time, as the
+-- per-tick lines did, so a lump read late leaves the world's pool short of the game's in between.
+describe("the replay's credited regen ticks", function()
+    local function parse(line)
+        return replay.parse(table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            line,
+        }, "\n")).ev
+    end
+
+    it("splits a credited stretch into one power line a tick, at the tick's own time", function()
+        local ev = parse(
+            "[0.72] [Tester (#1)] Gained 3.000 energy from {OtherID: 5} (87.000 --> 90.000) of 100 total, "
+                .. "regenerating from 0.126865s to 0.426865s in 3 ticks from 0.226865s."
+        )
+        local got = {}
+        for _, e in ipairs(ev) do
+            got[#got + 1] = { e.kind, e.name, e.other, e.amount, e.from, e.to, e.total }
+            assert.is_true(math.abs(e.t - (0.226865 + 0.1 * (#got - 1))) < 1e-9, "tick " .. #got .. " at its time")
+        end
+        assert.are.same({
+            { "power", "energy", 5, 1, 87, 88, 100 },
+            { "power", "energy", 5, 1, 88, 89, 100 },
+            { "power", "energy", 5, 1, 89, 90, 100 },
+        }, got)
+    end)
+
+    it("caps the ticks at the line's after-value (a full pool gains nothing)", function()
+        local ev = parse(
+            "[0.00] [Tester (#1)] Gained 3.000 energy from {OtherID: 5} (99.000 --> 100.000) of 100 total, "
+                .. "regenerating from -0.373135s to -0.073135s in 3 ticks from -0.273135s."
+        )
+        local got = {}
+        for _, e in ipairs(ev) do
+            got[#got + 1] = { e.from, e.to }
+        end
+        assert.are.same({ { 99, 100 }, { 100, 100 }, { 100, 100 } }, got)
+        assert.is_true(math.abs(ev[1].t + 0.273135) < 1e-9)
+    end)
+end)
+
 describe("the replay's mana regen (wowsims's regen lines)", function()
     local observer = require("Game.harness.observer")
     local fake = require("Game.State.helpers.fake_api")

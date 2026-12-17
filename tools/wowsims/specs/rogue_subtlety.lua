@@ -56,6 +56,18 @@
 -- (so Berserking and the cooldowns that wait on it fire) until it learns Death Mark; once Death Mark is known the pack
 -- follows wowsims's no-Slice branch. `talentHeld` { unless = Death Mark }: the Slice and Dice line reads the talent OR
 -- Death Mark not known. The recipe build holds the talent, so no replay decision moves.
+-- Re-pin 09ff1b358c -> 90ac634298 (ROGUE-112, owner 2026-12-17; M.NEWEST_PIN): upstream 581825d3f2 and 09dad04162 (Death
+-- Mark not on a dying target; Slice and Dice under "Use Slice and Dice" and, with Death Mark, at 3 points or fewer;
+-- Eviscerate also at the fight's end). "Use Slice and Dice": the request sends the build's derived `true` (spec.ts:245,
+-- Improved Slice and Dice 3/3), the pack reads it as the talent at 3/3 or Death Mark not known (`varRead`, shape A; it
+-- replaces the 2026-12-09 talentHeld). The nine advanced settings are built into the APL (`aplEdit`); at their defaults
+-- the log is the same as without them. Requests send no consumables, so upstream's new defaults (sharpening stones,
+-- Deadly Poison main hand) do not reach them. talents 005303012-320001-025210231321101151 (TALENTS_SUB_WITH_SLICE, the renamed TALENTS_SUB_DM: Lethality 2 in,
+-- Precision 3 -> 1); upstream's "Subtlety Death Mark" build presets now take TALENTS_SUB_NO_SLICE with Slice and Dice off,
+-- but the recipe keeps the Slice build (the replay keeps testing the Slice and Dice line; the no-Slice build is
+-- wowsims_rogue_spec's contrast). Gear hemo/hemo_preraid.gear.json (the old hemo.gear.json renamed, unchanged).
+local D = dofile("tools/wowsims/settings/rogue.lua")
+
 return {
     class = "ROGUE",
     pack = "Subtlety (wowsims.com)",
@@ -66,8 +78,8 @@ return {
     player = {
         race = "RaceHuman",
         class = "ClassRogue",
-        gear = "ui/specs/rogue/dps/gear_sets/hemo.gear.json", -- renamed upstream at ab0f00e4fc (wowsims #1067)
-        talentsString = "00530301-320003-025210231321101151",
+        gear = "ui/specs/rogue/dps/gear_sets/hemo/hemo_preraid.gear.json", -- the pre-raid set (renamed, unchanged, at 90ac634298)
+        talentsString = "005303012-320001-025210231321101151", -- presets.ts TALENTS_SUB_WITH_SLICE at 90ac634298
         specKey = "rogue",
         options = { classOptions = setmetatable({}, { __jsontype = "object" }) }, -- an empty message (dkjson: {} is [])
         profession1 = "Engineering",
@@ -76,7 +88,12 @@ return {
     },
     -- the build's simple rotation (presets.ts:57 DEFAULT_SIMPLE_ROTATION (:58 SIMPLE_ROTATION)) writes these over the raw APL (spec.ts:195-196;
     -- ruling R29): Use Backstab and Use Expose Armor are already `false` raw at a4bb3482df
-    vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false" },
+    vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false", ["Use Slice and Dice"] = "true" },
+    -- ROGUE-112 (owner 2026-12-17): the settings built into the APL (tools/wowsims/settings/rogue.lua `edit`), and
+    -- "Use Slice and Dice" read from the talents (shape A) where the request sends the build's derived `true`
+    aplEdit = D.edit,
+    aplEditWhy = D.editWhy,
+    varRead = D.varRead,
     map = {},
     -- by role (docs/dev/wowsims-packs.md): Garrote a stealth-window cast; Slice and Dice and Rupture both at 1, so they
     -- sort by soonest; Venom none (the user, 2026-10-21)
@@ -85,12 +102,6 @@ return {
     -- the target's death; Slice and Dice's read of the same variable (a buff of ours) stays the fight's
     targetBound = { eviscerate = "Fight About to End" },
     leveling = {},
-    talentHeld = {
-        [14165] = {
-            why = "Improved Slice and Dice is read as held until Death Mark is known: a levelling Subtlety keeps Slice and Dice (owner ruling 2026-12-09).",
-            unless = 1316709,
-        },
-    },
     -- extra (L1808, owner "Setting per line"; content outside wowsims's model, which never casts it): Evasion at or below
     -- 50%, each the def-int-beyond-wowsims review's default and a per-spec setting, shown in the Defensives display
     -- only while the player's health is read (rule 23). The Healthstone and healing potion lines come from the shared

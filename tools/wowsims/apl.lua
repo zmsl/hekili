@@ -115,6 +115,11 @@
 --    constant true, so the term drops out of its `and`/`or`) on every line, each with a `# Deviation:` line of the
 --    reason: an owner deviation for builds wowsims never runs (ROGUE-REPIN: Slice and Dice without its talent). An entry
 --    `{ why = reason, unless = spell ID }` holds it only while that spell is not known (`!action.<key>.known`).
+--    The recipe's `varRead` ({ [variable name] = { why, value } }, ROGUE-112) reads that APL variable as the wowsims value
+--    node `value` (translated by these rules; wowsims's UI derives some variables from the build, e.g. "Use Slice and
+--    Dice" from a talent's rank), the reason each reading line's Deviation; a name the APL lacks raises. Its
+--    `aplEditWhy` names the edit export.lua's `aplEdit` made to the request's APL (settings as value variables) as one
+--    header `# Deviation:` line.
 -- 8. Constants: `true`/`false`; a number; a Go duration ("1.5s", "300ms", "2m", "1m30s") in seconds; "N%" as N when
 --    it is a direct operand (a variable followed) of a comparison with a percent read (M.PERCENT: `mana.pct`,
 --    which runs 0-100 where wowsims's runs 0-1), else N/100 as wowsims reads it (inside `math`, or
@@ -760,6 +765,8 @@ function M.context(set, r, log, player, encounter, tank)
         seqSwap = r.seqSwap or {}, -- rule 14: { [first member's key] = { member, to, when, first } }, a member swapped under `when`
         swapUsed = {}, -- [first member's key] = true once a strictSequence opening with it read its seqSwap
         talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
+        varRead = r.varRead or {}, -- rule 7: { [variable name] = { why, value } }, the variable read as that wowsims value
+        aplEditWhy = r.aplEditWhy, -- rule 7: the recipe's request APL edit (export.lua `aplEdit`), one header Deviation
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
         windowVars = r.windowVars or {}, -- rule 10: { [variable name] = window }, a time since read from the window
@@ -2235,6 +2242,9 @@ local function bool(c, n)
     elseif k == "variableRef" and c.settingVars[v.name] then -- rules 26, 27
         return c.settingVars[v.name], nil, false
     elseif k == "variableRef" then
+        if c.varRead[v.name] then -- rule 7: the recipe's reading of the variable, its reason the line's Deviation
+            deviate(c, c.varRead[v.name].why)
+        end
         local n0, outer = c.movedN or 0, c.varName
         c.varName = v.name
         local s, b, u = bool(c, c.vars[v.name] or unsupported("variable " .. v.name))
@@ -3872,6 +3882,12 @@ function M.translate(rotation, c)
     for _, v in ipairs(rotation.valueVariables or {}) do
         c.vars[v.name] = v.value
     end
+    for name, x in pairs(c.varRead) do -- rule 7: the recipe's varRead, an owner deviation
+        if c.vars[name] == nil then
+            error("varRead: no variable " .. name .. " in the APL", 0)
+        end
+        c.vars[name] = x.value
+    end
     local declared = {}
     for name, key in pairs(c.variables) do
         local n = c.vars[name]
@@ -4585,6 +4601,9 @@ function M.translate(rotation, c)
         if fb and fb.note then
             header[#header + 1] = "# Deviation: " .. fb.note
         end
+    end
+    if c.aplEditWhy then
+        header[#header + 1] = "# Deviation: " .. c.aplEditWhy
     end
     for _, d in ipairs(c.deviated) do
         header[#header + 1] = d

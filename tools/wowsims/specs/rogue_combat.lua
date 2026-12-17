@@ -58,6 +58,16 @@
 -- `talentHeld` reads 14165 as held (its one read, the Slice and Dice line). The recipe build holds the talent, so no
 -- replay decision moves.
 -- Talents and sinister.gear.json unchanged upstream. Log: Darkmantle 27788 5.
+-- Re-pin 09ff1b358c -> 90ac634298 (ROGUE-112, owner 2026-12-17; M.NEWEST_PIN): upstream 581825d3f2 and 09dad04162 (Death
+-- Mark not on a dying target; Slice and Dice under "Use Slice and Dice" and, with Death Mark, at 3 points or fewer;
+-- Eviscerate also at the fight's end). "Use Slice and Dice": the request sends the build's derived `true` (spec.ts:245,
+-- Improved Slice and Dice 3/3), the pack reads it as the talent at 3/3 or Death Mark not known (`varRead`, shape A; it
+-- replaces the 2026-12-09 talentHeld). The nine advanced settings are built into the APL (`aplEdit`); at their defaults
+-- the log is the same as without them. Requests send no consumables, so upstream's new defaults (sharpening stones,
+-- Deadly Poison main hand) do not reach them. talents (TALENTS_COMBAT_SS) unchanged; gear sinister/sinister_preraid.gear.json (the old sinister.gear.json renamed,
+-- unchanged; upstream's new Deep Combat BiS set sinister_ar is not taken: same gear keeps the replay's moves the APL's).
+local D = dofile("tools/wowsims/settings/rogue.lua")
+
 return {
     class = "ROGUE",
     pack = "Combat (wowsims.com)",
@@ -68,7 +78,7 @@ return {
     player = {
         race = "RaceHuman",
         class = "ClassRogue",
-        gear = "ui/specs/rogue/dps/gear_sets/sinister.gear.json", -- renamed upstream at ab0f00e4fc (wowsims #1067)
+        gear = "ui/specs/rogue/dps/gear_sets/sinister/sinister_preraid.gear.json", -- the pre-raid set (renamed, unchanged, at 90ac634298)
         talentsString = "00530320201-3200132202012321551",
         specKey = "rogue",
         options = { classOptions = setmetatable({}, { __jsontype = "object" }) }, -- an empty message (dkjson: {} is [])
@@ -78,7 +88,12 @@ return {
     },
     -- the build's simple rotation (presets.ts:57 DEFAULT_SIMPLE_ROTATION (:58 SIMPLE_ROTATION)) writes these over the raw APL (spec.ts:195-196;
     -- ruling R29): Use Backstab and Use Expose Armor are already `false` raw at a4bb3482df
-    vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false" },
+    vars = { ["Use Backstab"] = "false", ["Use Expose Armor"] = "false", ["Use Slice and Dice"] = "true" },
+    -- ROGUE-112 (owner 2026-12-17): the settings built into the APL (tools/wowsims/settings/rogue.lua `edit`), and
+    -- "Use Slice and Dice" read from the talents (shape A) where the request sends the build's derived `true`
+    aplEdit = D.edit,
+    aplEditWhy = D.editWhy,
+    varRead = D.varRead,
     map = {},
     -- by role (docs/dev/wowsims-packs.md): Garrote a stealth-window cast; Slice and Dice and Rupture both at 1, so they
     -- sort by soonest; Venom none (the user, 2026-10-21)
@@ -87,10 +102,6 @@ return {
     -- the target's death; Slice and Dice's read of the same variable (a buff of ours) stays the fight's
     targetBound = { eviscerate = "Fight About to End" },
     leveling = {},
-    -- owner deviation 2026-12-09 (header): Slice and Dice without Improved Slice and Dice
-    talentHeld = {
-        [14165] = "Improved Slice and Dice is read as held: Slice and Dice without the talent too (owner ruling 2026-12-09).",
-    },
     -- Riposte (owner ruling R70, 2026-11-06: "add it to the apl and make it focus=1"): not from wowsims, which never plays it
     -- (its fight has no parry on us; at 4b0030a44b the Combat SS build does not even take the talent). Off the global
     -- cooldown, so it leads the list (anchored on Garrote, the first line left once upstream dropped its Ambush opener:

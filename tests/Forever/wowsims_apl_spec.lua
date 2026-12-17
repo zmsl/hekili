@@ -3146,6 +3146,41 @@ describe("the wowsims APL translator's re-pin reads", function()
         assert.are.same({ "# Deviation: default #1: " .. why }, header)
     end)
 
+    -- ROGUE-112 (owner 12-17, shape A): a recipe's `varRead` reads one APL variable as a wowsims value (the derivation
+    -- wowsims's UI writes into it, e.g. "Use Slice and Dice" from a talent's rank), translated by the usual rules, with
+    -- the recipe's reason as the reading line's Deviation; a name the APL lacks raises (an upstream rename)
+    it("varRead reads an APL variable as the recipe's wowsims value, with its reason as a Deviation", function()
+        local rotation = {
+            priorityList = { cast(100, { variableRef = { name = "Use It" } }), cast(200, const("true")) },
+            valueVariables = { { name = "Use It", value = const("true") } },
+        }
+        local why = "owner ruling: follows the talent"
+        local value = {
+            ["or"] = {
+                vals = {
+                    { talentIsKnown = { talentId = { spellId = 950, rank = 3 } } },
+                    { ["not"] = { val = { spellIsKnown = { spellId = { spellId = 200 } } } } },
+                },
+            },
+        }
+        local text, _, _, header = apl.translate(
+            rotation,
+            ctx({ focus = {}, map = { [950] = "cuts" }, varRead = { ["Use It"] = { why = why, value = value } } })
+        )
+        assert.are.equal("actions=strike,if=(talent.cuts.rank>=3|!action.big_hit.known)\nactions+=/big_hit", text)
+        assert.are.same({ "# Deviation: default #1: " .. why }, header)
+        assert.has_error(function()
+            apl.translate(rotation, ctx({ focus = {}, varRead = { ["Gone"] = { why = why, value = value } } }))
+        end, "varRead: no variable Gone in the APL")
+    end)
+
+    -- ROGUE-112: a recipe's `aplEditWhy` (its request's APL edited by `aplEdit`) is one header Deviation line
+    it("writes a recipe's aplEditWhy as a header Deviation", function()
+        local rotation = { priorityList = { cast(100, const("true")) } }
+        local _, _, _, header = apl.translate(rotation, ctx({ focus = {}, aplEditWhy = "settings built into the APL" }))
+        assert.are.same({ "# Deviation: settings built into the APL" }, header)
+    end)
+
     -- R52: wowsims's tree holds a talent the kit has as an ability (Feral's Shifting Power): the ability's known test
     it(
         "talentIsKnown of an ID that resolves to a kit ability is the ability's known test; an aura's is false",

@@ -49,14 +49,16 @@ describe("check_wowsims_pin", function()
         end
     end)
 
-    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at M.PIN or, once its lane has flipped it, M.NEXT_PIN.
-    it("pins every recipe, and only recipes, to the pin or the next pin, each with its oracle patch set", function()
+    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at M.PIN or, once its lane has flipped it, M.NEXT_PIN
+    -- or M.NEWEST_PIN.
+    it("pins every recipe, and only recipes, to the pin or a next pin, each with its oracle patch set", function()
         assert.are.equal(40, #ex.PIN)
         assert.are.equal(40, #ex.NEXT_PIN)
+        assert.are.equal(40, #ex.NEWEST_PIN)
         local seen = {}
         for _, spec in ipairs(recipes()) do
             local pin = ex.SPEC_PIN[spec]
-            assert.is_true(pin == ex.PIN or pin == ex.NEXT_PIN, spec)
+            assert.is_true(pin == ex.PIN or pin == ex.NEXT_PIN or pin == ex.NEWEST_PIN, spec)
             assert.are.equal(pin, ex.pin(spec))
             seen[spec] = true
             local f = io.open("tools/wowsims/sim-pin/" .. pin:sub(1, 12) .. "/no-cast-end-pick.patch", "rb")
@@ -273,6 +275,22 @@ describe("check_wowsims_pin", function()
         os.remove(apl)
         assert.is_false(ok)
         assert.matches("Use Gone", tostring(err), 1, true)
+    end)
+
+    -- ROGUE-112 (owner 12-17): a recipe's `aplEdit` (a function of the APL) edits the request's APL after `vars`: the
+    -- player settings built into wowsims's own APL as value variables, their defaults wowsims's behaviour
+    it("applies a recipe's aplEdit to the request's APL, after its vars", function()
+        local apl = tmp('{"valueVariables":[{"name":"Use A","value":{"const":{"val":"true"}}}]}')
+        local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" }, vars = { ["Use A"] = "false" } }
+        local seen
+        r.aplEdit = function(rot)
+            seen = rot.valueVariables[1].value.const.val
+            rot.valueVariables[#rot.valueVariables + 1] = { name = "Added", value = { const = { val = "0" } } }
+        end
+        local vv = ex.request(r, "").raid.parties[1].players[1].rotation.valueVariables
+        os.remove(apl)
+        assert.are.equal("false", seen) -- vars first
+        assert.are.same({ name = "Added", value = { const = { val = "0" } } }, vv[2])
     end)
 
     -- 1.1.0 re-pin (owner L2234 Q2): the siml builds at 09ff1b358c carry upstream's reaction (150-350 ms) and channel clip

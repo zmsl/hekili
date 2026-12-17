@@ -4,7 +4,8 @@
 -- injection (`o.replay`): the world factory, wowsims's decisions and its next cast after a tick. The truth is the
 -- log's: casts at their completion, a hard cast's bar from its Casting line (UNIT_SPELLCAST_START), a `channeled`
 -- ability's channel from its cast to its aura's fade (else its declared `cast`), powers (ours and our pet's) as the
--- logged after-values (no regen ticks; the client
+-- logged after-values (a credited stretch of regen ticks one value a tick, at each tick's own time; no regen ticks
+-- of the world's own; the client
 -- still reads the content's rate, mana's from the log's regen lines: M.manaRegen), our auras and the target's with
 -- the duration the client shows (the log's run to a natural fade, the declared one to a removal: a fade after one of
 -- our Casting or Completed cast lines in its timestamp), each fade a removal at its time, the content's hidden auras
@@ -116,6 +117,12 @@ local function ours(rest)
             id = id,
             other = other,
             tag = tag,
+            -- credited regen (wowsims e592b30a0e, 62ec921027): "regenerating from S to L in N ticks from F"
+            stretch = tonumber(rest:match(" ticks from (%-?[%d.]+)s%.$")) and {
+                tonumber(rest:match("regenerating from (%-?[%d.]+)s to")),
+                tonumber(rest:match(" in (%d+) ticks from")),
+                tonumber(rest:match(" ticks from (%-?[%d.]+)s%.$")),
+            },
         }
     end
     local verb
@@ -228,6 +235,25 @@ function M.parse(text)
                 end
             elseif t and who == "Target 1" then
                 e = theirs(rest)
+            end
+            local st = e and e.stretch
+            if st then -- one power line a credited tick, at the tick's own time (F + k(F - S)), capped at the after-value
+                local per, dt = e.amount / st[2], st[3] - st[1]
+                for k = 0, st[2] - 1 do
+                    ev[#ev + 1] = {
+                        kind = e.kind,
+                        name = e.name,
+                        from = math.min(e.from + k * per, e.to),
+                        to = math.min(e.from + (k + 1) * per, e.to),
+                        amount = per,
+                        total = e.total,
+                        id = e.id,
+                        other = e.other,
+                        tag = e.tag,
+                        t = st[3] + k * dt,
+                    }
+                end
+                opening, e = false, nil
             end
             if e then
                 e.t = t

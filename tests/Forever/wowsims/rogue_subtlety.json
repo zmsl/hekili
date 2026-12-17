@@ -69,7 +69,7 @@
             },
             "race":"RaceHuman",
             "name":"Subtlety",
-            "talentsString":"00530301-320003-025210231321101151",
+            "talentsString":"005303012-320001-025210231321101151",
             "rotation":{
               "type":"TypeAPL",
               "groups":[{
@@ -409,8 +409,8 @@
                             "cmp":{
                               "op":"OpLe",
                               "rhs":{
-                                "const":{
-                                  "val":"75"
+                                "variableRef":{
+                                  "name":"Preparation Energy Cap"
                                 }
                               },
                               "lhs":{
@@ -445,6 +445,29 @@
                                     "spellId":{
                                       "spellId":11275,
                                       "rank":6
+                                    }
+                                  }
+                                }]
+                            }
+                          },{
+                            "or":{
+                              "vals":[{
+                                  "not":{
+                                    "val":{
+                                      "variableRef":{
+                                        "name":"Preparation After Vanish"
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "not":{
+                                    "val":{
+                                      "spellIsReady":{
+                                        "spellId":{
+                                          "spellId":1857,
+                                          "rank":2
+                                        }
+                                      }
                                     }
                                   }
                                 }]
@@ -527,19 +550,27 @@
                     "condition":{
                       "or":{
                         "vals":[{
-                            "auraIsActive":{
-                              "includeReactionTime":true,
-                              "auraId":{
-                                "spellId":6774,
-                                "rank":2
-                              }
+                            "variableRef":{
+                              "name":"Cooldowns Without SnD or Death Mark"
                             }
                           },{
-                            "dotIsActive":{
-                              "spellId":{
-                                "spellId":1325758,
-                                "rank":4
-                              }
+                            "or":{
+                              "vals":[{
+                                  "auraIsActive":{
+                                    "includeReactionTime":true,
+                                    "auraId":{
+                                      "spellId":6774,
+                                      "rank":2
+                                    }
+                                  }
+                                },{
+                                  "dotIsActive":{
+                                    "spellId":{
+                                      "spellId":1325758,
+                                      "rank":4
+                                    }
+                                  }
+                                }]
                             }
                           }]
                       }
@@ -580,8 +611,8 @@
                                   "cmp":{
                                     "op":"OpLe",
                                     "rhs":{
-                                      "const":{
-                                        "val":"80"
+                                      "variableRef":{
+                                        "name":"Shank Energy Cap"
                                       }
                                     },
                                     "lhs":{
@@ -605,8 +636,8 @@
                                   "cmp":{
                                     "op":"OpLe",
                                     "rhs":{
-                                      "const":{
-                                        "val":"80"
+                                      "variableRef":{
+                                        "name":"Shank Energy Cap"
                                       }
                                     },
                                     "lhs":{
@@ -868,80 +899,235 @@
                               "vals":[{
                                   "and":{
                                     "vals":[{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"15"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "currentEnergy":{
-                                            }
-                                          }
-                                        }
-                                      },{
                                         "not":{
                                           "val":{
-                                            "talentIsKnown":{
-                                              "talentId":{
-                                                "spellId":1316709
+                                            "and":{
+                                              "vals":[{
+                                                  "variableRef":{
+                                                    "name":"Thistle Tea During Death Mark"
+                                                  }
+                                                },{
+                                                  "talentIsKnown":{
+                                                    "talentId":{
+                                                      "spellId":1316709
+                                                    }
+                                                  }
+                                                }]
+                                            }
+                                          }
+                                        }
+                                      },{
+                                        "and":{
+                                          "vals":[{
+                                              "or":{
+                                                "vals":[{
+                                                    "and":{
+                                                      "vals":[{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"15"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "currentEnergy":{
+                                                              }
+                                                            }
+                                                          }
+                                                        },{
+                                                          "not":{
+                                                            "val":{
+                                                              "talentIsKnown":{
+                                                                "talentId":{
+                                                                  "spellId":1316709
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }]
+                                                    }
+                                                  },{
+                                                    "and":{
+                                                      "vals":[{
+                                                          "spellIsKnown":{
+                                                            "spellId":{
+                                                              "spellId":1259812
+                                                            }
+                                                          }
+                                                        },{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"25"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "currentEnergy":{
+                                                              }
+                                                            }
+                                                          }
+                                                        },{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"25"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "currentEnergy":{
+                                                              }
+                                                            }
+                                                          }
+                                                        }]
+                                                    }
+                                                  },{
+                                                    "and":{
+                                                      "vals":[{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"25"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "currentEnergy":{
+                                                              }
+                                                            }
+                                                          }
+                                                        },{
+                                                          "talentIsKnown":{
+                                                            "talentId":{
+                                                              "spellId":1316709
+                                                            }
+                                                          }
+                                                        },{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"5s"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "dotRemainingTime":{
+                                                                "spellId":{
+                                                                  "spellId":11290,
+                                                                  "rank":6
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"5s"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "dotRemainingTime":{
+                                                                "spellId":{
+                                                                  "spellId":11275,
+                                                                  "rank":6
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }]
+                                                    }
+                                                  },{
+                                                    "and":{
+                                                      "vals":[{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"20s"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "remainingTime":{
+                                                              }
+                                                            }
+                                                          }
+                                                        },{
+                                                          "cmp":{
+                                                            "op":"OpLe",
+                                                            "rhs":{
+                                                              "const":{
+                                                                "val":"25"
+                                                              }
+                                                            },
+                                                            "lhs":{
+                                                              "currentEnergy":{
+                                                              }
+                                                            }
+                                                          }
+                                                        }]
+                                                    }
+                                                  }]
                                               }
-                                            }
-                                          }
+                                            },{
+                                              "or":{
+                                                "vals":[{
+                                                    "auraIsActive":{
+                                                      "includeReactionTime":true,
+                                                      "auraId":{
+                                                        "spellId":1259812
+                                                      }
+                                                    }
+                                                  },{
+                                                    "cmp":{
+                                                      "op":"OpLt",
+                                                      "rhs":{
+                                                        "const":{
+                                                          "val":"5"
+                                                        }
+                                                      },
+                                                      "lhs":{
+                                                        "currentComboPoints":{
+                                                        }
+                                                      }
+                                                    }
+                                                  },{
+                                                    "variableRef":{
+                                                      "name":"Expose - Low Duration"
+                                                    }
+                                                  },{
+                                                    "talentIsKnown":{
+                                                      "talentId":{
+                                                        "spellId":1316709
+                                                      }
+                                                    }
+                                                  },{
+                                                    "cmp":{
+                                                      "op":"OpLe",
+                                                      "rhs":{
+                                                        "const":{
+                                                          "val":"20s"
+                                                        }
+                                                      },
+                                                      "lhs":{
+                                                        "remainingTime":{
+                                                        }
+                                                      }
+                                                    }
+                                                  }]
+                                              }
+                                            }]
                                         }
                                       }]
                                   }
                                 },{
                                   "and":{
                                     "vals":[{
-                                        "spellIsKnown":{
-                                          "spellId":{
-                                            "spellId":1259812
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"25"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "currentEnergy":{
-                                            }
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"25"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "currentEnergy":{
-                                            }
-                                          }
-                                        }
-                                      }]
-                                  }
-                                },{
-                                  "and":{
-                                    "vals":[{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"25"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "currentEnergy":{
-                                            }
-                                          }
+                                        "variableRef":{
+                                          "name":"Thistle Tea During Death Mark"
                                         }
                                       },{
                                         "talentIsKnown":{
@@ -950,68 +1136,41 @@
                                           }
                                         }
                                       },{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"5s"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "dotRemainingTime":{
-                                              "spellId":{
-                                                "spellId":11290,
-                                                "rank":6
+                                        "and":{
+                                          "vals":[{
+                                              "cmp":{
+                                                "op":"OpLe",
+                                                "rhs":{
+                                                  "const":{
+                                                    "val":"25"
+                                                  }
+                                                },
+                                                "lhs":{
+                                                  "currentEnergy":{
+                                                  }
+                                                }
                                               }
-                                            }
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"5s"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "dotRemainingTime":{
-                                              "spellId":{
-                                                "spellId":11275,
-                                                "rank":6
+                                            },{
+                                              "dotIsActive":{
+                                                "spellId":{
+                                                  "spellId":1325758,
+                                                  "rank":4
+                                                }
                                               }
-                                            }
-                                          }
-                                        }
-                                      }]
-                                  }
-                                },{
-                                  "and":{
-                                    "vals":[{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"20s"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "remainingTime":{
-                                            }
-                                          }
-                                        }
-                                      },{
-                                        "cmp":{
-                                          "op":"OpLe",
-                                          "rhs":{
-                                            "const":{
-                                              "val":"25"
-                                            }
-                                          },
-                                          "lhs":{
-                                            "currentEnergy":{
-                                            }
-                                          }
+                                            },{
+                                              "cmp":{
+                                                "op":"OpLt",
+                                                "rhs":{
+                                                  "const":{
+                                                    "val":"3"
+                                                  }
+                                                },
+                                                "lhs":{
+                                                  "currentComboPoints":{
+                                                  }
+                                                }
+                                              }
+                                            }]
                                         }
                                       }]
                                   }
@@ -1020,46 +1179,28 @@
                           },{
                             "or":{
                               "vals":[{
+                                  "not":{
+                                    "val":{
+                                      "variableRef":{
+                                        "name":"Thistle Tea Only During Eureka"
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "not":{
+                                    "val":{
+                                      "spellIsKnown":{
+                                        "spellId":{
+                                          "spellId":1259812
+                                        }
+                                      }
+                                    }
+                                  }
+                                },{
                                   "auraIsActive":{
                                     "includeReactionTime":true,
                                     "auraId":{
                                       "spellId":1259812
-                                    }
-                                  }
-                                },{
-                                  "cmp":{
-                                    "op":"OpLt",
-                                    "rhs":{
-                                      "const":{
-                                        "val":"5"
-                                      }
-                                    },
-                                    "lhs":{
-                                      "currentComboPoints":{
-                                      }
-                                    }
-                                  }
-                                },{
-                                  "variableRef":{
-                                    "name":"Expose - Low Duration"
-                                  }
-                                },{
-                                  "talentIsKnown":{
-                                    "talentId":{
-                                      "spellId":1316709
-                                    }
-                                  }
-                                },{
-                                  "cmp":{
-                                    "op":"OpLe",
-                                    "rhs":{
-                                      "const":{
-                                        "val":"20s"
-                                      }
-                                    },
-                                    "lhs":{
-                                      "remainingTime":{
-                                      }
                                     }
                                   }
                                 }]
@@ -1109,6 +1250,14 @@
                               },
                               "lhs":{
                                 "currentComboPoints":{
+                                }
+                              }
+                            }
+                          },{
+                            "not":{
+                              "val":{
+                                "variableRef":{
+                                  "name":"Fight About to End"
                                 }
                               }
                             }
@@ -1262,10 +1411,110 @@
                               }
                             }
                           },{
-                            "talentIsKnown":{
-                              "talentId":{
-                                "spellId":14165
-                              }
+                            "variableRef":{
+                              "name":"Use Slice and Dice"
+                            }
+                          },{
+                            "or":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpLe",
+                                    "rhs":{
+                                      "variableRef":{
+                                        "name":"SnD Max Combo Points"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "currentComboPoints":{
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "not":{
+                                    "val":{
+                                      "talentIsKnown":{
+                                        "talentId":{
+                                          "spellId":1316709,
+                                          "rank":1
+                                        }
+                                      }
+                                    }
+                                  }
+                                }]
+                            }
+                          },{
+                            "or":{
+                              "vals":[{
+                                  "cmp":{
+                                    "op":"OpGe",
+                                    "rhs":{
+                                      "variableRef":{
+                                        "name":"SnD Minimum Energy"
+                                      }
+                                    },
+                                    "lhs":{
+                                      "currentEnergy":{
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "not":{
+                                    "val":{
+                                      "talentIsKnown":{
+                                        "talentId":{
+                                          "spellId":1316709
+                                        }
+                                      }
+                                    }
+                                  }
+                                }]
+                            }
+                          },{
+                            "or":{
+                              "vals":[{
+                                  "not":{
+                                    "val":{
+                                      "variableRef":{
+                                        "name":"SnD Only With Bleeds Up"
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "not":{
+                                    "val":{
+                                      "talentIsKnown":{
+                                        "talentId":{
+                                          "spellId":1316709
+                                        }
+                                      }
+                                    }
+                                  }
+                                },{
+                                  "and":{
+                                    "vals":[{
+                                        "dotIsActive":{
+                                          "spellId":{
+                                            "spellId":11290,
+                                            "rank":6
+                                          }
+                                        }
+                                      },{
+                                        "dotIsActive":{
+                                          "spellId":{
+                                            "spellId":1325758,
+                                            "rank":4
+                                          }
+                                        }
+                                      },{
+                                        "dotIsActive":{
+                                          "spellId":{
+                                            "spellId":11275,
+                                            "rank":6
+                                          }
+                                        }
+                                      }]
+                                  }
+                                }]
                             }
                           }]
                       }
@@ -1479,6 +1728,10 @@
                                     "talentId":{
                                       "spellId":1310711
                                     }
+                                  }
+                                },{
+                                  "variableRef":{
+                                    "name":"Fight About to End"
                                   }
                                 }]
                             }
@@ -2161,6 +2414,13 @@
                   }
                 }],
               "valueVariables":[{
+                  "name":"Use Slice and Dice",
+                  "value":{
+                    "const":{
+                      "val":"true"
+                    }
+                  }
+                },{
                   "name":"Use Backstab",
                   "value":{
                     "const":{
@@ -2978,6 +3238,69 @@
                             }
                           }
                         }]
+                    }
+                  }
+                },{
+                  "name":"SnD Minimum Energy",
+                  "value":{
+                    "const":{
+                      "val":"0"
+                    }
+                  }
+                },{
+                  "name":"SnD Max Combo Points",
+                  "value":{
+                    "const":{
+                      "val":"3"
+                    }
+                  }
+                },{
+                  "name":"SnD Only With Bleeds Up",
+                  "value":{
+                    "const":{
+                      "val":"false"
+                    }
+                  }
+                },{
+                  "name":"Thistle Tea During Death Mark",
+                  "value":{
+                    "const":{
+                      "val":"false"
+                    }
+                  }
+                },{
+                  "name":"Thistle Tea Only During Eureka",
+                  "value":{
+                    "const":{
+                      "val":"false"
+                    }
+                  }
+                },{
+                  "name":"Shank Energy Cap",
+                  "value":{
+                    "const":{
+                      "val":"80"
+                    }
+                  }
+                },{
+                  "name":"Cooldowns Without SnD or Death Mark",
+                  "value":{
+                    "const":{
+                      "val":"false"
+                    }
+                  }
+                },{
+                  "name":"Preparation Energy Cap",
+                  "value":{
+                    "const":{
+                      "val":"75"
+                    }
+                  }
+                },{
+                  "name":"Preparation After Vanish",
+                  "value":{
+                    "const":{
+                      "val":"false"
                     }
                   }
                 }]
