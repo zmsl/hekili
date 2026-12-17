@@ -8,6 +8,9 @@
 local race = Hekili:NewRace("Gnome")
 
 local EUREKA = { 1259812, 1259817, 1259821, 1259823 } -- the other classes' Eureka!
+-- The ability is known when the spellbook holds any one of them (the player's own class's): the sim's known check
+-- asks for `id` only, so `known` reads the list through the state's knownRank (as Mage.lua's `knows`).
+local EUREKA_ALL = { 1259813, 1259812, 1259817, 1259821, 1259823 }
 
 -- Eureka!'s cost scope (its effect 0: aura 108 misc 14 -10, class masks against the class's SpellClassSet) by class
 -- file: rank-1 IDs of the class's skill-line spells the masks cover, from
@@ -78,6 +81,9 @@ local EUREKA_SPELLS = {
 race:RegisterAbility("eureka", {
     id = 1259813,
     copy = EUREKA,
+    known = function()
+        return knownRank(EUREKA_ALL) > 0 -- the function runs under the state: knownRank is its read
+    end,
     cast = 0,
     cooldown = 120,
     gcd = "off",
