@@ -1319,6 +1319,7 @@ I.OnAdvance(function(from, to)
             stepped(r, tick)
             seen(r, tick, OTHER)
             apply(r, "tick", k, k, v)
+            ownGain(r, k, tick) -- (L2312) a short answer at its instant may predate it, as our cast's gain (I.GAIN_SHOWS)
             R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + k, true
             moved(r, to)
             norm(r)
