@@ -1690,8 +1690,12 @@ function I.VerdictRefund(j, ser, t)
     -- a verdict refund.
     local R, d = I.res, vPaid[j] * A.refund[a]
     bR[j], bD[j], bP[j] = r, d, R.pinT[r]
-    bE[j], bL[j], bH[j] =
-        I.Refund(r, d, t, R.spends[r] ~= vSpends[j] and R.raised[r] ~= vRaised[j], nil, nil, nil, nil, castT)
+    -- (L2309) a plain read or a live band stamped since the cast already holds the server's refund (the avoid undo's
+    -- guard), applied or about to be (a held band): lo and est keep it out, hi takes it until the band's next apply
+    local held = R.spends[r] ~= vSpends[j] and R.raised[r] ~= vRaised[j]
+        or R.plainT[r] >= castT
+        or R.bandOn[r] and R.bandAt[r] >= castT
+    bE[j], bL[j], bH[j] = I.Refund(r, d, t, held, nil, nil, nil, nil, castT)
     bCE[j], bCL[j], bCH[j], bTT[j], bBA[j] = R.cutE[r], R.cutL[r], R.cutH[r], R.topT[r], R.bandAt[r]
     if d > 0 and R.pinT[r] > castT then -- a pin since the cast held the server's refund (the undo's rule above)
         R.pinValid[r] = false
