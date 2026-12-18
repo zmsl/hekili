@@ -2235,7 +2235,7 @@ M.ARM_FLOORS = {
         -- Fire's retracted .03 / readyShort 1 rows dropped (FLOOR-1 part 3, FABLE-FOR-OWNER item 1): both arms read 0 / 0 since stage 3 (RES-1)
         -- re-pin a4bb3482df (RP-ROG, Mac run 46923818514): 181 -> 197, the a4bb pack (the default row's A/B)
         -- re-pin 2ba0dc8425 (rogue-repin@e0694fb14; Mac shipped 48397952850, seeds 1-20): 197 -> 175, the reading; kept
-        -- under the default's 201 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 201)
+        -- under the default's 208 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 208)
         ["Subtlety"] = { heldReady = 175, cause = { heldReady = "rogue-repin@e0694fb14" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick

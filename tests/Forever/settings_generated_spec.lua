@@ -28,7 +28,8 @@ local M = {}
 --- The translation of English key `key` (its literal text as written) in locale file text `lf`, nil when untranslated.
 function M.translation(lf, key)
     local _, e = lf:find('\nL["' .. key .. '"] = "', 1, true)
-    return e and lf:match('^(.-)"\n', e + 1) or nil
+    local line = e and lf:match("^[^\n]*", e + 1)
+    return line and (line:match('^(.-)"%s*%-%-.*$') or line:match('^(.-)"%s*$')) or nil
 end
 
 --- A registration body's `field = L[...]` key as the locale files write it (literals joined with `..` are one key).

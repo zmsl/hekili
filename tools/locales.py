@@ -288,7 +288,13 @@ def collect(toc):
 # ---------------------------------------------------------------------------------------------------------------------
 # Language files
 
-TRANSLATED = re.compile(r"""^L\[(".*"|'.*')\]\s*=\s*(".*"|'.*')\s*$""")
+TRANSLATED = re.compile(r"""^L\[(".*"|'.*')\]\s*=\s*(".*"|'.*')\s*(-- tokens: label only)?\s*$""")
+WAIVER = "-- tokens: label only"
+
+
+class Waived(str):
+    """A translation whose line ends with WAIVER: it may drop the English's {kind:arg} tokens (the tooltip names them);
+    every other check still runs."""
 
 
 def read_translations(path):
@@ -301,8 +307,13 @@ def read_translations(path):
             m = TRANSLATED.match(line.rstrip("\n"))
             if m:
                 key = scan_literal(m.group(1), 0)[0]
-                out[key] = scan_literal(m.group(2), 0)[0]
+                value = scan_literal(m.group(2), 0)[0]
+                out[key] = Waived(value) if m.group(3) else value
     return out
+
+
+def waiver(value):
+    return " " + WAIVER if isinstance(value, Waived) else ""
 
 
 def render_enus(app, grouped):
@@ -337,7 +348,7 @@ def render(app, locale, grouped, translations):
         for key in keys:
             used.add(key)
             if key in translations:
-                lines.append("L[%s] = %s" % (lua_quote(key), lua_quote(translations[key])))
+                lines.append("L[%s] = %s%s" % (lua_quote(key), lua_quote(translations[key]), waiver(translations[key])))
             else:
                 lines.append('-- L[%s] = ""' % lua_quote(key))
     unused = [k for k in translations if k not in used]
@@ -345,7 +356,7 @@ def render(app, locale, grouped, translations):
         lines.append("")
         lines.append(UNUSED_MARK + " (the English changed or went away): reuse or delete")
         for key in unused:
-            lines.append("L[%s] = %s" % (lua_quote(key), lua_quote(translations[key])))
+            lines.append("L[%s] = %s%s" % (lua_quote(key), lua_quote(translations[key]), waiver(translations[key])))
     return "\n".join(lines) + "\n"
 
 
@@ -376,7 +387,7 @@ def code_problems(key, value, pack=False):
     across the languages instead (label_token_problems)."""
     out = []
     for what, rx in CODES:
-        if pack and what == "string token":
+        if (pack or isinstance(value, Waived)) and what == "string token":
             continue
         want = [re.sub(r"%\d+\$", "%", m) for m in rx.findall(key)]
         got = [re.sub(r"%\d+\$", "%", m) for m in rx.findall(value)]
