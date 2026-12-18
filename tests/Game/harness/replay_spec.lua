@@ -1388,6 +1388,78 @@ describe("the replay's credited regen ticks", function()
             assert.is_true(ev[i].t >= ev[i - 1].t, "event " .. i .. " at " .. ev[i].t .. " after " .. ev[i - 1].t)
         end
     end)
+
+    -- L2331 (RP0-120): real mana credit lines at wowsims 4348258107 (the scratch re-export's logs; only the unit's name
+    -- is Tester). Mana credits at any read and splits at the five-second rule's edge (sim/core/mana.go creditRegenUntil:
+    -- a casting line, Tag 1, then a not-casting line, Tag 2; no line spans the edge), so a stretch can start off the
+    -- 100 ms tick grid: F - S is then not the tick, and a partial tick's F can lie past the line's own time. Each tick
+    -- is at F + k x 100 ms, at most L, and carries the stretch's amount for the time it covers. (The expected values are
+    -- strings with a space: the boundary scan reads the digits after a bare decimal point as an ID.)
+    local function ticks(ev)
+        local got = {}
+        for _, e in ipairs(ev) do
+            got[#got + 1] = { ("at %.6f"):format(e.t), ("%.3f mana"):format(e.from), ("%.3f mana"):format(e.to), e.tag }
+        end
+        return got
+    end
+
+    it("puts a mana stretch's ticks on the 100 ms grid when it starts between ticks", function()
+        -- hunter_beast_mastery_turret.log [5.52]: 0.234282 s; the first tick covers 0.034282 s of it
+        local ev = parse(
+            "[5.52] [Tester (#1)] Gained 5.330 mana from {OtherID: 2, Tag: 1}, 1.874 of it from regen buffs "
+                .. "(2849.795 --> 2855.125) of 3765 total, regenerating from 5.265718s to 5.500000s in 3 ticks from 5.300000s."
+        )
+        local r = 5.330 / 0.234282
+        assert.are.same({
+            { "at 5.300000", "2849.795 mana", ("%.3f mana"):format(2849.795 + r * 0.034282), 1 },
+            {
+                "at 5.400000",
+                ("%.3f mana"):format(2849.795 + r * 0.034282),
+                ("%.3f mana"):format(2849.795 + r * 0.134282),
+                1,
+            },
+            { "at 5.500000", ("%.3f mana"):format(2849.795 + r * 0.134282), "2855.125 mana", 1 },
+        }, ticks(ev))
+    end)
+
+    it("keeps a partial tick at the stretch's end, not past the line's time", function()
+        -- hunter_beast_mastery_turret.log [5.27]: the tick that would come at 5.3 is credited at the read
+        local ev = parse(
+            "[5.27] [Tester (#1)] Gained 1.495 mana from {OtherID: 2, Tag: 1}, 0.526 of it from regen buffs "
+                .. "(2848.300 --> 2849.795) of 3765 total, regenerating from 5.200000s to 5.265718s in 1 ticks from 5.300000s."
+        )
+        assert.are.same({ { "at 5.265718", "2848.300 mana", "2849.795 mana", 1 } }, ticks(ev))
+        -- paladin_holy_shock.log [33.60]: 51 ticks over 5 s, the 51st (33.1) is the partial past L
+        ev = parse(
+            "[33.60] [Tester (#1)] Gained 99.188 mana from {OtherID: 2, Tag: 1}, 40.000 of it from regen buffs "
+                .. "(3147.306 --> 3246.494) of 4097 total, regenerating from 28.000000s to 33.000000s in 51 ticks from 28.100000s."
+        )
+        assert.are.equal(51, #ev)
+        assert.are.same({ "at 28.100000", "3147.306 mana", "3149.290 mana", 1 }, ticks(ev)[1])
+        assert.are.same({ "at 33.000000", "3244.510 mana", "3246.494 mana", 1 }, ticks(ev)[50])
+        assert.are.same({ "at 33.000000", "3246.494 mana", "3246.494 mana", 1 }, ticks(ev)[51])
+    end)
+
+    it("follows the five-second rule's edge: the casting ticks to it, the not-casting ticks from it", function()
+        -- mage_frost.log [19.55]: the rule ends at 18.05, between the 18.0 and 18.1 ticks
+        local ev = parse(table.concat({
+            "[19.55] [Tester (#1)] Gained 16.183 mana from {OtherID: 2, Tag: 1} (3803.825 --> 3820.008) of 6108 total, "
+                .. "regenerating from 17.000000s to 18.050000s in 11 ticks from 17.100000s.",
+            "[19.55] [Tester (#1)] Gained 42.376 mana from {OtherID: 2, Tag: 2} (3820.008 --> 3862.384) of 6108 total, "
+                .. "regenerating from 18.050000s to 19.500000s in 15 ticks from 18.100000s.",
+            "[19.55] [Tester (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (3862.384 --> 3863.846) of 6108 total, "
+                .. "regenerating from 19.500000s to 19.550000s in 1 ticks from 19.600000s.",
+        }, "\n"))
+        local got = ticks(ev)
+        assert.are.equal(27, #got)
+        assert.are.same({ "at 18.000000", "3817.696 mana", "3819.237 mana", 1 }, got[10])
+        assert.are.same({ "at 18.050000", "3819.237 mana", "3820.008 mana", 1 }, got[11]) -- 0.05 s of the 18.1 tick, casting
+        assert.are.same({ "at 18.100000", "3820.008 mana", "3821.469 mana", 2 }, got[12]) -- the rest of the 18.1 tick, not casting
+        assert.are.same({ "at 19.550000", "3862.384 mana", "3863.846 mana", 2 }, got[27])
+        for i = 2, #ev do
+            assert.is_true(ev[i].t >= ev[i - 1].t, "event " .. i .. " at " .. ev[i].t .. " after " .. ev[i - 1].t)
+        end
+    end)
 end)
 
 describe("the replay's mana regen (wowsims's regen lines)", function()

@@ -45,6 +45,8 @@ M.LAND = { observer.DEFAULTS.main.med, observer.DEFAULTS.off.own }
 -- wowsims's mana regen: its tick (manaTickDuration, sim/core/mana.go) and the regen lines' OtherID; Tag 1 the casting
 -- rate (inside the five-second rule), Tag 2 the not-casting rate.
 M.MANA_TICK, M.MANA_REGEN = 0.1, 2
+-- the grid of a credited regen stretch's ticks: wowsims's manaTickDuration and EnergyTickDuration, both 100 ms
+M.REGEN_TICK = 0.1
 
 -- Fix 31 G4: the spell ID of an unmapped item's use (the log names the item, not its use spell): the client's
 -- UNIT_SPELLCAST_SUCCEEDED of a spell no ability has (no kit's ID is 0; Engine/Schema/Spec.lua's items are -101 on).
@@ -122,6 +124,7 @@ local function ours(rest)
                 tonumber(rest:match("regenerating from (%-?[%d.]+)s to")),
                 tonumber(rest:match(" in (%d+) ticks from")),
                 tonumber(rest:match(" ticks from (%-?[%d.]+)s%.$")),
+                tonumber(rest:match("regenerating from %-?[%d.]+s to (%-?[%d.]+)s in")),
             },
         }
     end
@@ -237,20 +240,35 @@ function M.parse(text)
                 e = theirs(rest)
             end
             local st = e and e.stretch
-            if st then -- one power line a credited tick, at the tick's own time (F + k(F - S)), capped at the after-value
-                local per, dt = e.amount / st[2], st[3] - st[1]
-                for k = 0, st[2] - 1 do
+            if st then
+                -- one power line a credited tick, at the tick's own time F + k x M.REGEN_TICK, at most L (a partial
+                -- tick past the stretch's end is credited at its end), with the amount for the time it covers
+                -- (L2331: a mana stretch may start between ticks, at a read or the five-second rule's edge), capped
+                -- at the after-value
+                local s0, n, f, l = st[1], st[2], st[3], st[4]
+                local span, got = l - s0, 0
+                -- on the grid (every energy stretch, most mana ones): equal ticks, F - S apart, as before L2331
+                local grid = math.abs(f - s0 - M.REGEN_TICK) < 1e-6 and math.abs(s0 + n * M.REGEN_TICK - l) < 1e-6
+                local dt = grid and f - s0 or M.REGEN_TICK
+                for k = 0, n - 1 do
                     -- in time order: after every earlier line at or before the tick's time (review M2: the
                     -- same-timestamp scans read a timestamp's lines as one group)
-                    local tt, at = st[3] + k * dt, #ev + 1
+                    local tt, at = grid and f + k * dt or math.min(f + k * dt, l), #ev + 1
                     while at > 1 and ev[at - 1].t > tt do
                         at = at - 1
+                    end
+                    local per, to = e.amount / n, nil -- on the grid, or a stretch of no length: an equal share each
+                    if not grid and span > 0 then
+                        per = math.max(e.amount * (tt - math.max(s0, f + (k - 1) * M.REGEN_TICK)) / span, 0)
+                        to = k == n - 1 and e.to or nil -- the last tick ends at the logged after-value
+                    else
+                        got = k * per
                     end
                     table.insert(ev, at, {
                         kind = e.kind,
                         name = e.name,
-                        from = math.min(e.from + k * per, e.to),
-                        to = math.min(e.from + (k + 1) * per, e.to),
+                        from = math.min(e.from + got, e.to),
+                        to = to or math.min(e.from + got + per, e.to),
                         amount = per,
                         total = e.total,
                         id = e.id,
@@ -258,6 +276,7 @@ function M.parse(text)
                         tag = e.tag,
                         t = tt,
                     })
+                    got = got + per
                 end
                 opening, e = false, nil
             end
