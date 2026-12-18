@@ -1136,6 +1136,17 @@ local function auraGain(g, from, to)
     return (n - floor((from - ap) / iv)) * G.value[g], ap + n * iv -- nonzero: the same
 end
 
+-- (L2319) What of entry g's gain in (from, to] (auraGain's v) est and lo take: none of a tick at or before (1e-6, a
+-- rounded instant) the cast whose `now` last emptied its slot (R.emptyT): the game paid it into the pool that cast
+-- spent; hi keeps it (the order at one instant is the game's). Allocates nothing.
+local function tickKept(g, from, to, v)
+    local e = R.emptyT[G.slot[g]] + 1e-6
+    if v == 0 or e <= from then
+        return v
+    end
+    return v - auraGain(g, from, e < to and e or to)
+end
+
 -- Slot r's rate at t as multiples of its two learned parts plus a known rate (fa x regE + fb x spE + k): wowsims's
 -- (MP5 x p + S x m x min(c + s, 1) + E) x f inside the window and (MP5 x p + S x m + E) x f outside
 -- (sim/core/mana.go:176-206: its all-regen multiplier p scales the spirit regen too, which `spirit` entries carry), from
@@ -1304,10 +1315,11 @@ I.OnAdvance(function(from, to)
         local v, tick = auraGain(g, from, to)
         if v ~= 0 then
             local r = G.slot[g]
+            local k = tickKept(g, from, to, v)
             stepped(r, tick)
             seen(r, tick, OTHER)
-            apply(r, "tick", v, v, v)
-            R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + v, true
+            apply(r, "tick", k, k, v)
+            R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + k, true
             moved(r, to)
             norm(r)
         end
@@ -3343,18 +3355,19 @@ function VS.Power(powerType, now)
     if R.swing[r] > 0 then
         dt = 0 -- a swing-paid resource moves only at swings
     end
-    local gain = 0
+    local gain, kept = 0, 0 -- kept: est's and lo's (tickKept)
     if now > I.clock then
         for g = 1, G.n do
             if G.slot[g] == r then
-                gain = gain + auraGain(g, I.clock, now)
+                local v = auraGain(g, I.clock, now)
+                gain, kept = gain + v, kept + tickKept(g, I.clock, now, v)
             end
         end
     end
     local a, b, k = spans(r, I.clock, dt)
-    gain = gain + k
-    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
+    gain, kept = gain + k, kept + k
+    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + kept, max)
+    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept, max)
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
     local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
     local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag

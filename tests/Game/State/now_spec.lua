@@ -4239,6 +4239,29 @@ describe("now handlers", function()
                 assert.are.equal(5.1, I.res.emptyT[s])
             end)
 
+            -- (L2319 TICK-DRAIN-TIE) an in-combat tick (1.5 every 3.1 s from the combat's start, 2) dated at the
+            -- instant a cast's `now` spends the whole pool: the game paid it before the cast, which spent it with the
+            -- rest. The advance to 5.1 rounds it out ((5.1 - 2) / 3.1 floors to 0), the next one counts it after the
+            -- spend: est and lo keep none of it, hi may (the order at one instant is the game's)
+            it("a tick at the instant a cast spends the whole pool goes with the pool", function()
+                h.Class.resources.rage.state.regenModel.tick_test = { interval = 3.1, value = 1.5 }
+                rest(true, false)
+                ctl.now = 5.1
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- 40 + 1.5, all spent: 0
+                VS.Drain(5.1)
+                local r = rage(5.12) -- the forecast past the drain's instant
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                assert.is_true(r.hi >= 0)
+                drain(5.12)
+                r = rage(5.2)
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                drain(6)
+                r = rage(6.1)
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                drain(8.2) -- the next tick (2 + 2 x 3.1) pays
+                assert.are.equal(1.5, rage(8.3).est)
+            end)
+
             it("a landed cast, or one with no row, keeps nothing back: 0", function()
                 rest(true, false)
                 cast(fs.SPENDER_C, 5)
