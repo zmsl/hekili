@@ -1547,9 +1547,9 @@ spec:RegisterSetting("thistle_tea_only_during_eureka", false, {
 spec:RegisterSetting("shank_energy_cap", 80, {
     type = "range",
     name = L["{spell:1329283} Energy Cap"],
-    desc = L["Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation."],
+    desc = L["Uses {spell:1329283} only at or below this much energy. 110 removes the cap. The default matches the simulated rotation."],
     min = 0,
-    max = 100,
+    max = 110,
     step = 5,
     width = "full",
     section = SETTINGS_SECTIONS.rotation,

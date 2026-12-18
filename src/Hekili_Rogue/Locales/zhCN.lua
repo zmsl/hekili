@@ -43,7 +43,7 @@ L["With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316
 L["{item:7676} Only During {spell:1259812}"] = "仅在{spell:1259812}期间{item:7676}"
 L["With {spell:1259812}, uses {item:7676} only while {spell:1259812} is active. The default matches the simulated rotation."] = "有{spell:1259812}时，仅在{spell:1259812}生效期间使用{item:7676}。默认值与模拟循环一致。"
 L["{spell:1329283} Energy Cap"] = "{spell:1329283}能量上限"
-L["Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation."] = "仅在能量不高于此值时使用{spell:1329283}。100为不设上限。默认值与模拟循环一致。"
+L["Uses {spell:1329283} only at or below this much energy. 110 removes the cap. The default matches the simulated rotation."] = "仅在能量不高于此值时使用{spell:1329283}。110为不设上限。默认值与模拟循环一致。"
 L["No Wait for {spell:5171} or {spell:1316709}"] = "不等待{spell:5171}或{spell:1316709}"
 L["Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation."] = "饰品、种族技能以及优先级为{spell:5171}或{spell:1316709}保留的其他冷却技能一旦就绪即使用。默认值与模拟循环一致。"
 L["{spell:14185} Energy Cap"] = "{spell:14185}能量上限"
