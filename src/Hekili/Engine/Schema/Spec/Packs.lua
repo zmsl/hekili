@@ -7,6 +7,7 @@ local L = ns.L
 local Hekili = _G[ addon ]
 local class = Hekili.Class
 local insert = table.insert
+local format = string.format
 
 --- A spec's default priority: the package its NewClass entry names (nil for none); load order never changes it.
 function ns.DefaultPackage( specID )
@@ -34,6 +35,13 @@ local function takenIDs( p )
     for _, sp in pairs( p.specs ) do
         local ps = type( sp ) == "table" and rawget( sp, "packSettings" )
         for k in pairs( ps or {} ) do taken[ k ] = true end
+        -- (1.2.0 presets) a saved preset's values too: an id they hold is never given to a new priority
+        local pr = type( sp ) == "table" and rawget( sp, "presets" )
+        for _, preset in pairs( type( pr ) == "table" and type( pr.list ) == "table" and pr.list or {} ) do
+            for k in pairs( type( preset ) == "table" and type( preset.packSettings ) == "table" and preset.packSettings or {} ) do
+                taken[ k ] = true
+            end
+        end
     end
     return taken
 end
@@ -129,22 +137,30 @@ end
 function ns.MigrateSpecSettings( early )
     local p = Hekili.Engine.settings
     if not p.specs or not p.packs then return end
-    for id, spec in pairs( class.specs ) do
+    for id in pairs( class.specs ) do
         local sp = id > 0 and rawget( p.specs, id )
         local def = id > 0 and ns.DefaultPackage( id )
         local defPack = def and rawget( p.packs, def )
-        local done = type( sp ) == "table" and rawget( sp, "settingsStore" ) or 0
+        -- the lowest marker: the live values' or a saved preset's (L2328: each copy runs the steps from its own)
+        local done = type( sp ) == "table" and Hekili.Engine.StoreMarker( sp ) or 0
         -- the default decoded for this spec: one still bound to a legacy pseudo-spec id is not yet one of its priorities
         if type( sp ) == "table" and done < #Hekili.Engine.STORE_STEPS and ( early and done >= 1
             or not early and ( not def or type( defPack ) == "table" and defPack.spec == id ) ) then
-            local names = {}
-            for name, pack in pairs( p.packs ) do
-                if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
-            end
-            table.sort( names )
-            Hekili.Engine.MigrateStore( sp, { entries = spec.settings, names = names, idOf = ns.PackID } )
+            Hekili.Engine.MigrateStore( sp, ns.StoreContext( id ) )
         end
     end
+end
+
+--- The store steps' context for spec `id` (Engine.MigrateStore): its registrations, its priorities' names (sorted)
+--- and the name -> id map.
+function ns.StoreContext( id )
+    local p, names = Hekili.Engine.settings, {}
+    for name, pack in pairs( p.packs or {} ) do
+        if type( pack ) == "table" and pack.spec == id then insert( names, name ) end
+    end
+    table.sort( names )
+    local spec = class.specs[ id ]
+    return { entries = spec and spec.settings or {}, names = names, idOf = ns.PackID }
 end
 
 
@@ -372,4 +388,161 @@ ns.isDefault = function( name, category )
     end
 
     return false
+end
+
+
+-- Presets (1.2.0, L2328, presets-owner-page.md) ----------------------------------------------------------------------
+-- A spec's named sets of its setting values (Engine/Settings.lua holds the store's side). Built-in ones come from the
+-- code: the core's Default (everything unset), then the pack's (spec:RegisterPreset); the player's are saved in
+-- profile.specs[id].presets. Names are unique without regard to case, across both. Options and chat only.
+
+ns.PRESET_DEFAULT = "Default"
+local DEFAULT_PRESET = { name = ns.PRESET_DEFAULT }
+
+--- Spec `id`'s built-in presets in order: Default, then its pack's. Each { name, settings, packSettings }.
+function ns.BuiltinPresets( id )
+    local out = { DEFAULT_PRESET }
+    local s = class.specs[ id ]
+    for _, p in ipairs( s and rawget( s, "presets" ) or {} ) do out[ #out + 1 ] = p end
+    return out
+end
+
+--- Built-in preset `name`'s label in the player's language: the core's Default, a pack's from its string table.
+function ns.PresetLabel( name )
+    if name == ns.PRESET_DEFAULT then return L["Default"] end
+    local PL = ns.PackAddon and LibStub( "AceLocale-3.0" ):GetLocale( ns.PackAddon, true )
+    local label = PL and rawget( PL, name )
+    return type( label ) == "string" and label or name
+end
+
+local function trim( s )
+    return type( s ) == "string" and s:match( "^%s*(.-)%s*$" ) or ""
+end
+
+--- Spec `id`'s preset of `name` (exact): the preset and whether it is built in; nil when there is none.
+function ns.FindPreset( id, name )
+    for _, p in ipairs( ns.BuiltinPresets( id ) ) do
+        if p.name == name then return p, true end
+    end
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    local pr = type( sp ) == "table" and rawget( sp, "presets" )
+    local p = name and type( pr ) == "table" and type( pr.list ) == "table" and pr.list[ name ]
+    if type( p ) == "table" then return p, false end
+end
+
+--- The preset name `text` means on spec `id`, without regard to case or surrounding spaces: a built-in by its English
+--- name or its label, else one of the player's. Nil when none.
+function ns.MatchPreset( id, text )
+    local want = trim( text ):lower()
+    if want == "" then return end
+    for _, p in ipairs( ns.BuiltinPresets( id ) ) do
+        if p.name:lower() == want or ns.PresetLabel( p.name ):lower() == want then return p.name end
+    end
+    for _, name in ipairs( ns.PresetNames( id ) ) do
+        if name:lower() == want then return name end
+    end
+end
+
+--- The player's preset names of spec `id`, sorted.
+function ns.PresetNames( id )
+    local out = {}
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    local pr = type( sp ) == "table" and rawget( sp, "presets" )
+    for name, p in pairs( type( pr ) == "table" and type( pr.list ) == "table" and pr.list or {} ) do
+        if type( name ) == "string" and type( p ) == "table" then out[ #out + 1 ] = name end
+    end
+    table.sort( out )
+    return out
+end
+
+--- Why `name` (trimmed) cannot name a new preset of spec `id` (nil: it can): empty, or taken by a built-in (its
+--- English name or label) or another preset (`except`: the one being renamed).
+function ns.PresetNameError( id, name, except )
+    name = trim( name )
+    if name == "" then return L["Enter a name."] end
+    local taken = ns.MatchPreset( id, name )
+    if taken and taken ~= except then return L["That name is already taken."] end
+end
+
+--- Spec `id`'s selected preset: the one its values came from, Default when none or when that one is gone.
+function ns.SelectedPreset( id )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    local pr = type( sp ) == "table" and rawget( sp, "presets" )
+    local name = type( pr ) == "table" and pr.selected
+    if name and ns.FindPreset( id, name ) then return name end
+    return ns.PRESET_DEFAULT
+end
+
+--- Whether spec `id`'s values differ from its selected preset (unsaved changes).
+function ns.PresetChanged( id )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    return type( sp ) == "table" and Hekili.Engine.PresetDiffers( sp, ( ns.FindPreset( id, ns.SelectedPreset( id ) ) ) ) or false
+end
+
+--- Applies spec `id`'s preset `name` (its values replace the spec's; the priority, Disable and the potion stay) and
+--- refreshes. True when applied; false when there is no such preset or its values cannot be upgraded yet.
+function ns.ApplySpecPreset( id, name )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    local preset = type( sp ) == "table" and ns.FindPreset( id, name )
+    if not preset or not Hekili.Engine.ApplyPreset( sp, name, preset, ns.StoreContext( id ) ) then return false end
+    Hekili:SettingsChanged()
+    return true
+end
+
+--- Saves spec `id`'s values as its preset `name` (trimmed; nil: the selected one, which must be the player's) and
+--- selects it. Returns the name saved, or nil and why not.
+function ns.SaveSpecPreset( id, name )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    if type( sp ) ~= "table" then return nil, L["No specialization."] end
+    if name == nil then
+        name = ns.SelectedPreset( id )
+        local _, builtIn = ns.FindPreset( id, name )
+        if builtIn then return nil, L["Enter a name."] end
+    else
+        name = trim( name )
+        local err = ns.PresetNameError( id, name, ( select( 2, ns.FindPreset( id, name ) ) == false ) and name or nil )
+        if err then return nil, err end
+    end
+    Hekili.Engine.SavePreset( sp, name )
+    return name
+end
+
+--- Spec `id`'s preset `from` renamed `to` (trimmed). Returns the new name, or nil and why not.
+function ns.RenameSpecPreset( id, from, to )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    to = trim( to )
+    local err = ns.PresetNameError( id, to, from )
+    if err then return nil, err end
+    if type( sp ) ~= "table" or not Hekili.Engine.RenamePreset( sp, from, to ) then return nil, L["No such preset."] end
+    return to
+end
+
+--- Spec `id`'s preset `name` deleted (a built-in cannot be). True when it was.
+function ns.DeleteSpecPreset( id, name )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    return type( sp ) == "table" and Hekili.Engine.DeletePreset( sp, name ) or false
+end
+
+--- An imported preset `payload` ({ settings, packSettings, store }, checked: Engine.ValidPreset) saved on spec `id`
+--- under `name`, or that name with a number while it is taken; the store steps above its marker run on it first. Not
+--- applied, not selected. Returns the name saved, or nil and why not.
+function ns.ImportSpecPreset( id, name, payload )
+    local sp = rawget( Hekili.Engine.settings.specs, id )
+    if type( sp ) ~= "table" or not Hekili.Engine.ValidPreset( payload ) then return nil, L["This is not a preset."] end
+    local copy = { settings = payload.settings, packSettings = payload.packSettings, store = payload.store }
+    local view = { presets = { list = { copy = copy } } }
+    Hekili.Engine.MigrateStore( view, ns.StoreContext( id ) )
+    if copy.store < #Hekili.Engine.STORE_STEPS then return nil, L["This preset cannot be upgraded yet."] end
+    local base = trim( name )
+    if base == "" then base = L["Imported"] end
+    local out, n = base, 1
+    while ns.PresetNameError( id, out ) do
+        n = n + 1
+        out = format( "%s (%d)", base, n )
+    end
+    local pr = sp.presets or {}
+    sp.presets = pr
+    pr.list = type( pr.list ) == "table" and pr.list or {}
+    pr.list[ out ] = copy
+    return out
 end

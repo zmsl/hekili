@@ -214,3 +214,195 @@ describe("a priority's values follow it", function()
         assert.are.equal(5, sp.packSettings.A.depth)
     end)
 end)
+
+-- (1.2.0 presets, L2328, presets-owner-page.md) A spec's presets: named copies of its two layers (sp.settings,
+-- sp.packSettings) in sp.presets.list[name] = { settings, packSettings, store }, the one they came from in
+-- sp.presets.selected. Apply clears the live layers and copies the preset in (a missing key is unset: the default);
+-- Save copies the live layers into a named preset; "changed" is live differing from the selected one. A saved copy
+-- carries the store marker it was saved at: Apply runs the later store steps on a scratch copy first, and every store
+-- step also walks the saved copies (MigrateStore).
+describe("the spec's presets", function()
+    local ids = { Turret = "t-id", Weave = "w-id" }
+    local function ctx(names)
+        return {
+            entries = {
+                { name = "multi", default = false, defaults = { ["w-id"] = true } },
+                { name = "depth", default = 50 },
+                { name = "stone", default = 30, common = true },
+            },
+            names = names or { "Turret", "Weave" },
+            idOf = function(n)
+                return ids[n]
+            end,
+        }
+    end
+
+    local function live()
+        return {
+            settingsStore = 2,
+            settings = { stone = 45 },
+            packSettings = { ["t-id"] = { depth = 20 }, ["w-id"] = { multi = false } },
+        }
+    end
+
+    it("saves a copy of the live values with the store marker; later live edits leave it alone", function()
+        local sp = live()
+        local p = E.SavePreset(sp, "Mine")
+        assert.are.same({
+            settings = { stone = 45 },
+            packSettings = { ["t-id"] = { depth = 20 }, ["w-id"] = { multi = false } },
+            store = 2,
+        }, p)
+        assert.are.equal(p, sp.presets.list.Mine)
+        assert.are.equal("Mine", sp.presets.selected)
+        sp.settings.stone, sp.packSettings["t-id"].depth = 60, 30
+        assert.are.equal(45, p.settings.stone)
+        assert.are.equal(20, p.packSettings["t-id"].depth)
+    end)
+
+    it("saves only set values: an emptied priority table is not copied", function()
+        local sp = live()
+        sp.packSettings["w-id"].multi = nil
+        assert.are.same(
+            { settings = { stone = 45 }, packSettings = { ["t-id"] = { depth = 20 } }, store = 2 },
+            E.SavePreset(sp, "Mine")
+        )
+    end)
+
+    it("applies a preset: the live layers cleared, the preset's values copied in; the live tables stay", function()
+        local sp = live()
+        local settings = sp.settings -- AceDB's default table: kept, wiped in place
+        local preset = { settings = { other = 1 }, packSettings = { ["w-id"] = { depth = 70 } }, store = 2 }
+        assert.is_true(E.ApplyPreset(sp, "Theirs", preset, ctx()))
+        assert.are.equal(settings, sp.settings)
+        assert.are.same({ other = 1 }, sp.settings)
+        assert.are.same({ ["w-id"] = { depth = 70 } }, sp.packSettings)
+        assert.are.equal("Theirs", sp.presets.selected)
+        sp.packSettings["w-id"].depth = 1 -- a copy: the preset keeps its own
+        assert.are.equal(70, preset.packSettings["w-id"].depth)
+    end)
+
+    it("applies an empty preset (Default): every value unset", function()
+        local sp = live()
+        assert.is_true(E.ApplyPreset(sp, "Default", {}, ctx()))
+        assert.are.same({}, sp.settings)
+        assert.is_nil(sp.packSettings)
+        assert.are.equal(50, E.SettingValue(sp, ctx().entries[2], "t-id"))
+        assert.are.equal(2, sp.settingsStore)
+    end)
+
+    it("tells whether the live values differ from a preset (an empty table is no value)", function()
+        local sp = live()
+        local p = E.SavePreset(sp, "Mine")
+        assert.is_false(E.PresetDiffers(sp, p))
+        sp.packSettings["t-id"].depth = 21
+        assert.is_true(E.PresetDiffers(sp, p))
+        sp.packSettings["t-id"].depth = 20
+        sp.packSettings["new-id"] = {}
+        assert.is_false(E.PresetDiffers(sp, p))
+        sp.settings.extra = false -- false is a value
+        assert.is_true(E.PresetDiffers(sp, p))
+        local empty = { settings = {} }
+        assert.is_false(E.PresetDiffers(empty, {}))
+        assert.is_true(E.PresetDiffers(sp, {}))
+    end)
+
+    it("upgrades an older saved copy on apply (a scratch copy: the saved one stays as it was)", function()
+        local sp = live()
+        local old = { settings = { stone = 40 }, packSettings = { Turret = { depth = 5 } }, store = 1 }
+        assert.is_true(E.ApplyPreset(sp, "Old", old, ctx()))
+        assert.are.same({ ["t-id"] = { depth = 5 } }, sp.packSettings) -- step 2 moved it onto the id
+        assert.are.same({ stone = 40 }, sp.settings)
+        assert.are.same({ settings = { stone = 40 }, packSettings = { Turret = { depth = 5 } }, store = 1 }, old)
+    end)
+
+    it("refuses an apply whose upgrade cannot run yet, leaving the live values untouched", function()
+        local sp = live()
+        local before =
+            { settings = { stone = 45 }, packSettings = { ["t-id"] = { depth = 20 }, ["w-id"] = { multi = false } } }
+        assert.is_false(E.ApplyPreset(sp, "Ancient", { settings = { depth = 10 }, store = 0 }, ctx({})))
+        assert.are.same(before.settings, sp.settings)
+        assert.are.same(before.packSettings, sp.packSettings)
+        assert.is_nil(sp.presets)
+    end)
+
+    it("renames and deletes a preset; the selected one follows a rename and falls back to none on a delete", function()
+        local sp = live()
+        E.SavePreset(sp, "Mine")
+        E.SavePreset(sp, "Other")
+        sp.presets.selected = "Mine"
+        assert.is_true(E.RenamePreset(sp, "Mine", "Ours"))
+        assert.is_nil(sp.presets.list.Mine)
+        assert.is_table(sp.presets.list.Ours)
+        assert.are.equal("Ours", sp.presets.selected)
+        assert.is_false(E.RenamePreset(sp, "Missing", "X"))
+        assert.is_false(E.RenamePreset(sp, "Ours", "Other")) -- taken
+        assert.is_true(E.DeletePreset(sp, "Other"))
+        assert.are.equal("Ours", sp.presets.selected)
+        assert.is_true(E.DeletePreset(sp, "Ours"))
+        assert.is_nil(sp.presets.selected)
+        assert.are.same({}, sp.presets.list)
+        assert.are.same({ stone = 45 }, sp.settings) -- the live values stay
+    end)
+
+    it("walks every saved copy in each store step, each from its own marker", function()
+        local sp = {
+            settingsStore = 1,
+            packSettings = { Turret = { depth = 1 } },
+            presets = {
+                list = {
+                    A = { packSettings = { Weave = { depth = 2 } }, store = 1 },
+                    B = { settings = { depth = 3 }, store = 0 },
+                    C = { packSettings = { ["t-id"] = { depth = 4 } }, store = 2 },
+                },
+                selected = "A",
+            },
+        }
+        assert.is_true(E.MigrateStore(sp, ctx()))
+        assert.are.same({ ["t-id"] = { depth = 1 } }, sp.packSettings)
+        local list = sp.presets.list
+        assert.are.same({ packSettings = { ["w-id"] = { depth = 2 } }, store = 2 }, list.A)
+        assert.are.same({ ["t-id"] = { depth = 3 }, ["w-id"] = { depth = 3 } }, list.B.packSettings)
+        assert.are.equal(2, list.B.store)
+        assert.are.same({ packSettings = { ["t-id"] = { depth = 4 } }, store = 2 }, list.C)
+        assert.are.equal(1, E.StoreMarker({ settingsStore = 2, presets = { list = { X = { store = 1 } } } }))
+        assert.are.equal(2, E.StoreMarker(sp))
+    end)
+
+    it("a later store step (a key renamed) reaches the live values and every saved copy", function()
+        E.STORE_STEPS[3] = function(sp) -- a test-only step 3: depth -> reach, in every priority's values
+            for _, t in pairs(rawget(sp, "packSettings") or {}) do
+                t.reach, t.depth = t.depth, nil
+            end
+            return true
+        end
+        local sp = live()
+        E.SavePreset(sp, "Mine")
+        sp.presets.list.Older = { packSettings = { Turret = { depth = 9 } }, store = 1 }
+        assert.is_true(E.MigrateStore(sp, ctx()))
+        assert.are.equal(3, sp.settingsStore)
+        assert.are.same({ ["t-id"] = { reach = 20 }, ["w-id"] = { multi = false } }, sp.packSettings)
+        assert.are.same({ ["t-id"] = { reach = 20 }, ["w-id"] = { multi = false } }, sp.presets.list.Mine.packSettings)
+        assert.are.equal(3, sp.presets.list.Mine.store)
+        assert.are.same({ ["t-id"] = { reach = 9 } }, sp.presets.list.Older.packSettings)
+        assert.are.equal(3, sp.presets.list.Older.store)
+        -- an apply of an imported copy from before the step upgrades it first
+        assert.is_true(E.ApplyPreset(sp, "Imported", { packSettings = { ["w-id"] = { depth = 8 } }, store = 2 }, ctx()))
+        assert.are.same({ ["w-id"] = { reach = 8 } }, sp.packSettings)
+    end)
+
+    it("checks an imported copy's shape: tables of plain values, a known store marker", function()
+        assert.is_true(
+            E.ValidPreset({ settings = { a = 1 }, packSettings = { x = { b = "c", d = false } }, store = 2 })
+        )
+        assert.is_true(E.ValidPreset({ store = 0 }))
+        assert.is_false(E.ValidPreset({ settings = { a = {} }, store = 2 }))
+        assert.is_false(E.ValidPreset({ packSettings = { x = 1 }, store = 2 }))
+        assert.is_false(E.ValidPreset({ packSettings = { x = { y = {} } }, store = 2 }))
+        assert.is_false(E.ValidPreset({ settings = {}, store = 3 }))
+        assert.is_false(E.ValidPreset({ settings = {}, store = "2" }))
+        assert.is_false(E.ValidPreset({ settings = {} }))
+        assert.is_false(E.ValidPreset("x"))
+        assert.is_false(E.ValidPreset({ settings = { [1] = function() end }, store = 1 }))
+    end)
+end)

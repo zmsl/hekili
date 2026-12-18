@@ -249,8 +249,30 @@ Engine.STORE_STEPS = {
     end,
 }
 
---- Runs every store step above spec profile `sp`'s marker, in order (Engine.STORE_STEPS). True when it is current.
+-- (1.2.0 presets, L2328) spec profile `sp`'s saved presets (sp.presets.list), nil when it has none
+local function presetList(sp)
+    local pr = rawget(sp, "presets")
+    return type(pr) == "table" and type(pr.list) == "table" and pr.list or nil
+end
+
+-- A saved copy `p` ({ settings, packSettings, store }) through the store steps above its own marker, as a spec profile
+-- would go (ns.MigrateSpecSettings gates on the lowest marker, Engine.StoreMarker). True when current.
+local function migrateCopy(p, ctx)
+    local view = { settings = p.settings, packSettings = p.packSettings, settingsStore = p.store }
+    local ok = Engine.MigrateStore(view, ctx)
+    p.settings, p.packSettings, p.store = view.settings, view.packSettings, view.settingsStore or 0
+    return ok
+end
+
+--- Runs every store step above spec profile `sp`'s marker, in order (Engine.STORE_STEPS), on its live values and on
+--- each saved preset from that preset's own marker (L2328: a renamed or moved key moves inside every saved copy too).
+--- True when the live values are current.
 function Engine.MigrateStore(sp, ctx)
+    for _, p in pairs(presetList(sp) or {}) do
+        if type(p) == "table" then
+            migrateCopy(p, ctx)
+        end
+    end
     for n = (rawget(sp, "settingsStore") or 0) + 1, #Engine.STORE_STEPS do
         if not Engine.STORE_STEPS[n](sp, ctx) then
             return false
@@ -258,6 +280,185 @@ function Engine.MigrateStore(sp, ctx)
         sp.settingsStore = n
     end
     return true
+end
+
+--- The lowest store marker of spec profile `sp`: its live values' and each saved preset's (0 when unset).
+function Engine.StoreMarker(sp)
+    local low = rawget(sp, "settingsStore") or 0
+    for _, p in pairs(presetList(sp) or {}) do
+        if type(p) == "table" and (p.store or 0) < low then
+            low = p.store or 0
+        end
+    end
+    return low
+end
+
+-- Presets (1.2.0, L2328, presets-owner-page.md) ---------------------------------------------------------------------
+-- A preset is { settings = { [key] = value }, packSettings = { [priority id] = { [key] = value } }, store = marker }:
+-- the two layers above, only values set (unset = the default). Saved ones live in sp.presets.list[name]; the built-in
+-- ones come from the code each version and are never saved (no `store`: current). sp.presets.selected names the one
+-- the live values came from (nil: none yet, read as the built-in Default). Options only, never per update.
+
+-- a copy of layer `t` (nil when it holds no value): an empty priority table is no value
+local function copyLayer(t, depth)
+    if type(t) ~= "table" then
+        return nil
+    end
+    local out
+    for k, v in pairs(t) do
+        if type(v) == "table" then
+            v = depth > 1 and copyLayer(v, depth - 1) or nil
+        end
+        if v ~= nil then
+            out = out or {}
+            out[k] = v
+        end
+    end
+    return out
+end
+
+-- whether layers `a` and `b` hold the same values (nil and an empty table alike)
+local function sameLayer(a, b, depth)
+    a, b = copyLayer(a, depth) or {}, copyLayer(b, depth) or {}
+    for k, v in pairs(a) do
+        if depth > 1 and type(v) == "table" then
+            if not sameLayer(v, b[k], depth - 1) then
+                return false
+            end
+        elseif b[k] ~= v then
+            return false
+        end
+    end
+    for k in pairs(b) do
+        if a[k] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function presetsOf(sp)
+    local pr = rawget(sp, "presets")
+    if type(pr) ~= "table" then
+        pr = {}
+        sp.presets = pr
+    end
+    if type(pr.list) ~= "table" then
+        pr.list = {}
+    end
+    return pr
+end
+
+--- Saves spec profile `sp`'s live values as preset `name` (replacing one of that name), with the live store marker,
+--- and selects it. Returns the preset.
+function Engine.SavePreset(sp, name)
+    local pr = presetsOf(sp)
+    local p = {
+        settings = copyLayer(rawget(sp, "settings"), 1),
+        packSettings = copyLayer(rawget(sp, "packSettings"), 2),
+        store = rawget(sp, "settingsStore") or 0,
+    }
+    pr.list[name] = p
+    pr.selected = name
+    return p
+end
+
+--- Applies `preset` (a saved one or a built-in) as preset `name` to spec profile `sp`: a scratch copy runs the store
+--- steps above its marker (`ctx` as MigrateStore's), then the live layers are cleared (the settings table wiped in
+--- place: AceDB's default) and the copy's values put in, and `name` is selected. False, with nothing changed, when a
+--- step cannot run yet.
+function Engine.ApplyPreset(sp, name, preset, ctx)
+    local scratch = {
+        settings = copyLayer(preset.settings, 1),
+        packSettings = copyLayer(preset.packSettings, 2),
+        settingsStore = preset.store or #Engine.STORE_STEPS,
+    }
+    if not Engine.MigrateStore(scratch, ctx) then
+        return false
+    end
+    local live = rawget(sp, "settings")
+    if type(live) == "table" then
+        for k in pairs(live) do
+            live[k] = nil
+        end
+        for k, v in pairs(scratch.settings or {}) do
+            live[k] = v
+        end
+    else
+        sp.settings = scratch.settings
+    end
+    sp.packSettings = scratch.packSettings
+    sp.settingsStore = scratch.settingsStore
+    presetsOf(sp).selected = name
+    return true
+end
+
+--- Whether spec profile `sp`'s live values differ from `preset`'s.
+function Engine.PresetDiffers(sp, preset)
+    return not (
+        sameLayer(rawget(sp, "settings"), preset.settings, 1)
+        and sameLayer(rawget(sp, "packSettings"), preset.packSettings, 2)
+    )
+end
+
+--- Preset `from` renamed `to` (false: no such preset, or `to` taken); the selection follows.
+function Engine.RenamePreset(sp, from, to)
+    local list = presetList(sp)
+    if not list or not list[from] or list[to] then
+        return false
+    end
+    list[to], list[from] = list[from], nil
+    if sp.presets.selected == from then
+        sp.presets.selected = to
+    end
+    return true
+end
+
+--- Preset `name` deleted (false: none); when it was the selected one, none is (the live values stay).
+function Engine.DeletePreset(sp, name)
+    local list = presetList(sp)
+    if not list or not list[name] then
+        return false
+    end
+    list[name] = nil
+    if sp.presets.selected == name then
+        sp.presets.selected = nil
+    end
+    return true
+end
+
+local function plainLayer(t, depth)
+    if t == nil then
+        return true
+    end
+    if type(t) ~= "table" then
+        return false
+    end
+    for k, v in pairs(t) do
+        if type(k) ~= "string" and type(k) ~= "number" then
+            return false
+        end
+        if depth > 1 then
+            if type(v) ~= "table" or not plainLayer(v, depth - 1) then
+                return false
+            end
+        elseif not plain(v) then
+            return false
+        end
+    end
+    return true
+end
+
+--- Whether `p` has a preset's shape (an import's trust check): the two layers as tables of plain values, and a store
+--- marker this version knows.
+function Engine.ValidPreset(p)
+    return type(p) == "table"
+        and type(p.store) == "number"
+        and p.store >= 0
+        and p.store <= #Engine.STORE_STEPS
+        and p.store == math.floor(p.store)
+        and plainLayer(p.settings, 1)
+        and plainLayer(p.packSettings, 2)
 end
 
 --- Point the engine at `profile`: its subtables by reference, its scalars copied; bumps `settings.version`.
