@@ -3,29 +3,39 @@
 ## Unreleased
 
 ### New
-
 - Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
-- On-use items: Hekili Forever now knows six more, and suggests them in the priorities that use on-use items when you wear them: Cannonball Runner, Arcanite Dragonling, Ancient Cornerstone Grimoire, Infernal Lasso, Seed of Eternity and Eluvi'tor.
 
 ### Changed
-
 - Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 
 ### Fixed
 
-- Gnome Rogues, Mages, Warlocks and Priests: Eureka! is now suggested; it was never recognised as known.
-- Arms: Heroic Strike shows again when you have Improved Slam. The Arms priority follows the latest wowsims update: with Improved Slam, Slam comes before Mortal Strike outside the execute phase, Execute right after Mortal Strike, the Berserker Stance swap for Whirlwind against 4 or more targets, and Heroic Strike from 80 rage (its threshold setting now defaults to 80).
-- Warrior: Spearing Strike follows the 16 December tuning: it costs no rage, gives 15 rage even when it misses or is dodged, and has a 15 second cooldown.
-- Rage: when a melee swing filled your rage bar and you spent rage right after it, Hekili could count rage you did not have and show an ability a moment too early. It now stays on the safe side.
-- Rage: right after a melee swing, Hekili could for a moment show a filler such as Spearing Strike instead of a rage ability you could already afford, then switch back. It now shows the rage ability.
-- French: Hekili now addresses you consistently as "vous".
-- Fury: the Rend weave (Battle Stance for Rend, then back) now shows when Rend is missing; it used to wait for an Overpower.
-- Rage: right after a stance change, Hekili could count rage from a swing just before it that the stance change had already taken away, and show an ability a moment too early. It now stays on the safe side.
-- Mana: Hekili could count your mana regeneration as slightly faster than it was, mostly right after the five-second rule ends, and suggest a spell a moment before you had the mana. It now stays on the safe side. Frost and Frostfire Mage spells show on time more often; with your mana right at a spell's cost, some Hunter, Shaman and Feral spells can show a moment later.
-
 ### Known issues
 
 ### Upgrade notes
+
+## v1.1.1
+
+_Released 2026-12-18_
+
+This release adds six on-use items, updates the Arms Warrior priority, and makes Warrior rage and mana timing more reliable.
+
+### Warrior
+- Arms: Heroic Strike shows again when you have Improved Slam. Its rage threshold setting now defaults to 80.
+- Arms: the priority follows the latest wowsims update. With Improved Slam, Slam comes before Mortal Strike outside the execute phase, and Execute comes right after Mortal Strike.
+- Arms: against 4 or more targets, the priority now suggests the Berserker Stance swap for Whirlwind.
+- Spearing Strike now matches the 16 December tuning. It costs no rage, gives 15 rage even when it misses or is dodged, and has a 15 second cooldown.
+- Fury: the Rend weave (Battle Stance for Rend, then back) now shows when Rend is missing instead of waiting for an Overpower.
+- Right after a stance change, Hekili could count rage that the stance change had already taken away and show an ability too early. It now stays on the safe side.
+
+### Core and display
+- Six more on-use items are suggested in priorities that use on-use items when you wear them: Cannonball Runner, Arcanite Dragonling, Ancient Cornerstone Grimoire, Infernal Lasso, Seed of Eternity and Eluvi'tor.
+- Gnome Rogues, Mages, Warlocks and Priests: Eureka! is now suggested; before, it was never recognised as known.
+- Rage: when a melee swing filled your rage bar and you spent rage right after, Hekili could count rage you did not have and show an ability too early. It now stays on the safe side.
+- Rage: right after a melee swing, Hekili no longer briefly shows a filler such as Spearing Strike before switching back to a rage ability you could already afford.
+- Mana: Hekili could count mana regeneration as slightly faster than it was, mostly right after the five-second rule ends, and suggest a spell before you had the mana. It now stays on the safe side.
+- Mana: as a result, Frost and Frostfire Mage spells show on time more often. With your mana right at a spell's cost, some Hunter, Shaman and Feral Druid spells can show a moment later.
+- French: Hekili now addresses you consistently as "vous".
 
 ## v1.1.0
 
