@@ -4495,6 +4495,55 @@ describe("now handlers", function()
                 end
             )
 
+            -- (L2310 REFUND-FOLD-DATE) an avoided cast before the capping swing: the game refunded it at the cast, so
+            -- it was in the pool the swing capped; its undo folds after the swing, but the swing's top counts it at
+            -- the cast's time (none since the swing): 99 - 10 + 8 = 97, the swing caps 100, a spend 90
+            it(
+                "an avoided cast before a capping swing, its undo folded after: the floor stays under the truth",
+                function()
+                    h.Class.abilities.spender_c.funcs.now = nil
+                    begin(99)
+                    cast(fs.SPENDER_C, 4.8) -- 99 - 10 = 89; dodged: 8 back at the cast, 97
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 97 + 9 -> 100 in the game, 6 wasted
+                    ctl.now = 4.97
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- X's avoid row
+                    cast(fs.SPENDER_A, 5) -- 100 - 10 = 90
+                    local r = wound()
+                    assert.is_true(r.lo <= 90 + 1e-9, "lo " .. r.lo .. " over the truth 90")
+                    assert.is_true(r.est <= 90 + 1e-9, "est " .. r.est .. " over the truth 90")
+                    assert.is_true(r.hi >= 90 - 1e-9, "hi " .. r.hi .. " under the truth 90")
+                end
+            )
+
+            -- (L2311 REFUND-CAP-ORDER) the same miss with no row: the CDM verdict's refund folds after the swing's
+            -- capped step (its wound), which already holds it (the swing capped the refunded pool): lo stays at 90. A
+            -- pool far under the top (40: 38, 47, 37) takes the whole refund: the floor reaches 37 - 0.9
+            for _, pool in ipairs({ 99, 40 }) do
+                it("a missed cast before a swing, its verdict after the wound: pool " .. pool, function()
+                    h.Class.abilities.spender_c.funcs.now = function()
+                        applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    end
+                    local truth = pool == 99 and 90 or 37
+                    begin(pool)
+                    cast(fs.SPENDER_C, 4.8) -- missed, no row: 8 back at the cast
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 9 more (97 -> 100 in the game, 6 wasted; or 38 -> 47)
+                    cast(fs.SPENDER_A, 5) -- 10 off
+                    wound()
+                    for t = 5.5, 6.9, 0.2 do
+                        drain(t)
+                    end
+                    assert.are.equal(1, I.auraVerdict.refunds[I.AURA_UNIT + I.auras.bySpell[fs.SPENDER_C]])
+                    local r = rage(7)
+                    assert.is_true(r.lo <= truth + 1e-9, "lo " .. r.lo .. " over the truth " .. truth)
+                    assert.is_true(r.lo >= truth - 0.9 - 1e-9, "lo " .. r.lo .. " short of " .. truth - 0.9)
+                    assert.is_true(r.est <= truth + 1e-9, "est " .. r.est .. " over the truth " .. truth)
+                    assert.is_true(r.est >= truth - 1e-9, "est " .. r.est .. " short of " .. truth)
+                    assert.is_true(r.hi >= truth - 1e-9, "hi " .. r.hi .. " under the truth " .. truth)
+                end)
+            end
+
             -- FURY-111 round 2 (L2301): a cast that clamps the pool to a ceiling (25) says so (capResource): a swing
             -- from before it whose wound lands after lifts the floor and the estimate to the ceiling plus our net since
             -- the clamp at most; a swing after it pays its step, and a pool under the ceiling keeps the swing's step

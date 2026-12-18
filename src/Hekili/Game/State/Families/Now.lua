@@ -1420,14 +1420,14 @@ local function undo(a, castT, c, rowT, t, late)
     -- shortcut: that case gives back the share only; upgrade (the take less the lift since the cast) if a pack's
     -- reaction spends from the slot an avoid refunds
     if r > 0 and C.nowH > 0 and I.res.pinT[r] == C.nowPin and I.res.spends[r] == C.nowSp then
-        I.Refund(r, d + C.nowE, t, false, d + C.nowL, d + C.nowH, C.nowE0 + d, C.nowL0 + d)
+        I.Refund(r, d + C.nowE, t, false, d + C.nowL, d + C.nowH, C.nowE0 + d, C.nowL0 + d, castT)
         I.LiftExplained(r, C.nowLE, C.nowLL, C.nowLH, d + C.nowE, d + C.nowL, d + C.nowH)
     elseif r > 0 and d > 0 and late and I.res.spends[r] == C.castSp then
         -- the point fact's undo comes a drain or more after the row would have: a usable answer since only bounded the
         -- refunded pool, so the slot after the cast's spend plus the share is a floor (I.Refund's fE, fL); est adds the
         -- least regen since, lo none (continuous regen runs ahead of a ticking pool: lo would pass the truth)
         local g = I.RegenLo(r, castT, t - castT)
-        I.Refund(r, d, t, false, nil, nil, C.castE + d + g, C.castL + d)
+        I.Refund(r, d, t, false, nil, nil, C.castE + d + g, C.castL + d, castT)
     elseif r > 0 and d > 0 then
         -- at the fold; the answers since the cast's spend already saw it. (L2058) Past another spend since the cast (a
         -- ticketless cast's: it reset the marks that say so), an answer since that raised the slot already held it
@@ -1439,9 +1439,9 @@ local function undo(a, castT, c, rowT, t, late)
             -- raise may be under the refund (a usable floor the pool without it meets too), so the slot after the
             -- cast's spend plus the share is a floor (the late branch's fE, fL), est with its `now` gain and lo
             -- without it, each less what the onAvoid took
-            I.Refund(r, d, t, true, nil, nil, C.castE + C.gainE + d - oE, C.castL + d - oL)
+            I.Refund(r, d, t, true, nil, nil, C.castE + C.gainE + d - oE, C.castL + d - oL, castT)
         else
-            I.Refund(r, d, t, held)
+            I.Refund(r, d, t, held, nil, nil, nil, nil, castT)
         end
     end
     -- a pin since the cast already held the server's refund (at the success): the window after it would count it again
@@ -1690,7 +1690,8 @@ function I.VerdictRefund(j, ser, t)
     -- a verdict refund.
     local R, d = I.res, vPaid[j] * A.refund[a]
     bR[j], bD[j], bP[j] = r, d, R.pinT[r]
-    bE[j], bL[j], bH[j] = I.Refund(r, d, t, R.spends[r] ~= vSpends[j] and R.raised[r] ~= vRaised[j])
+    bE[j], bL[j], bH[j] =
+        I.Refund(r, d, t, R.spends[r] ~= vSpends[j] and R.raised[r] ~= vRaised[j], nil, nil, nil, nil, castT)
     bCE[j], bCL[j], bCH[j], bTT[j], bBA[j] = R.cutE[r], R.cutL[r], R.cutH[r], R.topT[r], R.bandAt[r]
     if d > 0 and R.pinT[r] > castT then -- a pin since the cast held the server's refund (the undo's rule above)
         R.pinValid[r] = false
