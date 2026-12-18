@@ -222,13 +222,40 @@ local function content(page)
     spy:SetIcon("communities-icon-searchmagnifyingglass", 24)
     prio[2] = spy
     toggle(more, "h_advanced", "Show advanced settings")
+    -- the preset picker (sample data): a locked built-in, a line, two of the player's; the second one changed
+    state.preset = state.preset or "mine"
+    local picker = AceGUI:Create("HekiliPresetPicker")
+    picker:SetTexts({
+        label = "Preset",
+        tooltip = "A sample preset list.",
+        save = "Save",
+        saveTip = "Saves the sample.",
+        revert = "Revert",
+        revertTip = "Reverts the sample.",
+        menuTip = "More actions",
+    })
+    picker:SetPresets(
+        { default = "|A:QuestSharing-QuestLog-Padlock:14:14|a Default", mine = "Mine (changed)", other = "Other" },
+        { "default", ns.UIKit.DIVIDER, "mine", "other" },
+        state.preset
+    )
+    picker:SetState(state.preset == "mine", state.preset == "mine")
+    picker:SetMenu({ { key = "saveas", text = "Save as..." }, { divider = true }, { key = "export", text = "Export" } })
+    picker:SetCallback("OnValueChanged", function(_, _, v)
+        state.preset = v
+        build()
+    end)
     local header = AceGUI:Create("HekiliSpecHeader")
     page:AddChild(header)
     header:SetContent({
         icon = spells[1] and ns.Facade.C_Spell.GetSpellTexture(s1) or nil,
         title = text("Sample Spec"),
         left = left,
-        rows = { { label = "Priority", children = prio }, { label = "Settings", children = more } },
+        rows = {
+            { label = "Priority", children = prio },
+            { label = "Settings", children = more },
+            { label = "Preset", children = { picker } },
+        },
     })
 
     -- the tab strip (sample data): the selected tab, a marked one, and labels long enough to wrap when narrow

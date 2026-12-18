@@ -1099,6 +1099,19 @@ L["off"] = true
 L["In APL: %s"] = true
 L["|cffffd100Default:|r %s"] = true
 L["Select a priority to change this setting."] = true
+L["%s (changed)"] = true
+L["Preset"] = true
+L["A saved set of this specialization's settings. Pick one to use its values; Save keeps your changes in it."] = true
+L["Save"] = true
+L["Save your changes as a new preset."] = true
+L["Save your changes in this preset."] = true
+L["Revert"] = true
+L["Undo your changes: back to this preset's values."] = true
+L["More preset actions"] = true
+L["Save as New Preset..."] = true
+L["Rename..."] = true
+L["Delete"] = true
+L["Import..."] = true
 L["The priority Hekili uses for this specialization's recommendations."] = true
 L["Show advanced settings"] = true
 L["Show each card's advanced settings in orange, below its other settings."] = true
@@ -1110,6 +1123,15 @@ L["Settings"] = true
 L["Reset %s to defaults"] = true
 L["This priority has no settings of its own."] = true
 L["Priority Preferences"] = true
+
+-- Hekili/Options/SettingsPageView.lua
+L["Discard your unsaved changes and use %s?"] = true
+L["Name the new preset:"] = true
+L["Rename %s to:"] = true
+L["Delete the preset %s? Your current settings stay."] = true
+L["Copy this text to share the preset (Ctrl+C):"] = true
+L["Paste a preset's text (Ctrl+V):"] = true
+L["Imported the preset %s."] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true

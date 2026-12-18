@@ -925,7 +925,8 @@ register("HekiliKitChoice", function()
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
             self.shownList, self.itemW = nil, nil
         end,
-        --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown).
+        --- `list` { [value] = text } (tokens allowed), `order` the values in order (nil: sorted by the dropdown); a
+        --- K.DIVIDER in `order` draws a line there.
         SetList = function(self, list, order, itemType)
             self.rawList, self.order, self.itemType = list, order, itemType
             self:RefreshList()
@@ -937,7 +938,24 @@ register("HekiliKitChoice", function()
             end
             local was = self.itemW -- measured by a layout: entries of another width lay it out again (review M1)
             self.shownList, self.itemW = shown, nil
-            self.dd:SetList(shown, self.order, self.itemType)
+            local divided = false
+            for _, k in ipairs(self.order or {}) do
+                divided = divided or k == K.DIVIDER
+            end
+            if divided then -- (presets) a line between groups of entries: the stock item list, one entry at a time
+                self.dd:SetList({}, {}, self.itemType)
+                for _, k in ipairs(self.order) do
+                    if k == K.DIVIDER then
+                        self.dd:AddItem(k, "", "Dropdown-Item-Separator")
+                        local items = self.dd.pullout.items
+                        items[#items]:SetDisabled(true)
+                    else
+                        self.dd:AddItem(k, shown[k], self.itemType)
+                    end
+                end
+            else
+                self.dd:SetList(shown, self.order, self.itemType)
+            end
             if was and self:ItemWidth() ~= was then
                 K.RequestLayout(self)
             end
@@ -1499,6 +1517,162 @@ register("HekiliCheckGrid", function()
     w.placeholder:SetPoint("LEFT", w.phFrame, "LEFT", 0, 0)
     tint(w.placeholder, "dim")
     return w
+end)
+
+-- Preset picker: a bare drop-down of named presets (the caller's entries; a K.DIVIDER in the order draws a line),
+-- Save and Revert buttons and a menu icon (the caller's items), wrapping where the row is narrow. It holds no logic and
+-- no strings: the caller gives the entries, the texts, what is enabled, and acts on OnValueChanged(name), OnSave,
+-- OnRevert and OnMenu(key). The menu is the stock drop-down pull-out, released when it closes.
+
+local MENU_ICON = "questlog-icon-setting" -- the Forever client's atlas (build 1.60.1)
+
+local function closeMenu(self)
+    local p = self.pullout
+    if p then
+        p:Close() -- its OnClose releases it
+    end
+end
+
+local function openMenu(self)
+    if self.pullout then
+        return closeMenu(self)
+    end
+    local p = AceGUI:Create("Dropdown-Pullout")
+    p:SetHideOnLeave(true)
+    for _, it in ipairs(self.menuItems or {}) do
+        local item
+        if it.divider then
+            item = AceGUI:Create("Dropdown-Item-Separator")
+            item:SetDisabled(true)
+        else
+            item = AceGUI:Create("Dropdown-Item-Execute")
+            item:SetText(it.text)
+            item:SetDisabled(it.disabled)
+            item:SetCallback("OnClick", function()
+                self.picked = it.key -- fired once the pull-out has closed (the item closes it after this)
+            end)
+        end
+        p:AddItem(item)
+    end
+    p:SetCallback("OnClose", function()
+        if self.pullout ~= p then
+            return
+        end
+        self.pullout = nil
+        local key = self.picked
+        self.picked = nil
+        AceGUI:Release(p)
+        if key ~= nil then
+            self:Fire("OnMenu", key)
+        end
+    end)
+    self.pullout = p
+    p:Open("TOPLEFT", self.menu.frame, "BOTTOMLEFT", 0, 0)
+end
+
+-- `w`'s tooltip: `text` (nil: none) over its frame
+local function hoverTip(w, get)
+    w:SetCallback("OnEnter", function()
+        local text = get()
+        if text then
+            GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
+            GameTooltip:SetText(text, 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end
+    end)
+    w:SetCallback("OnLeave", function()
+        if GameTooltip:GetOwner() == w.frame then
+            GameTooltip:Hide()
+        end
+    end)
+end
+
+register("HekiliPresetPicker", function()
+    return K.NewContainer(
+        "HekiliPresetPicker",
+        "container",
+        { layout = "stack", direction = "row", justify = "start", align = "center", gap = "m", wrap = true },
+        {
+            OnAcquire = function(self)
+                self:KitAcquire()
+                self.menuItems, self.pullout, self.picked, self.texts = nil, nil, nil, {}
+                self:PauseLayout()
+                local choice = AceGUI:Create("HekiliKitChoice")
+                choice:SetBare(true)
+                choice:SetCallback("OnValueChanged", function(_, _, v)
+                    self:Fire("OnValueChanged", v)
+                end)
+                local save, revert = AceGUI:Create("HekiliKitButton"), AceGUI:Create("HekiliKitButton")
+                save:SetCallback("OnClick", function()
+                    self:Fire("OnSave")
+                end)
+                revert:SetCallback("OnClick", function()
+                    self:Fire("OnRevert")
+                end)
+                local menu = AceGUI:Create("HekiliKitIcon")
+                menu:SetIcon(MENU_ICON, 20)
+                menu:SetCallback("OnClick", function()
+                    openMenu(self)
+                end)
+                hoverTip(save, function()
+                    return self.texts.saveTip
+                end)
+                hoverTip(revert, function()
+                    return self.texts.revertTip
+                end)
+                hoverTip(menu, function()
+                    return self.texts.menuTip
+                end)
+                self:AddChild(choice)
+                self:AddChild(save)
+                self:AddChild(revert)
+                self:AddChild(menu)
+                self.choice, self.save, self.revert, self.menu = choice, save, revert, menu
+                self:ResumeLayout()
+            end,
+            OnRelease = function(self)
+                closeMenu(self)
+                self:KitRelease()
+                self.choice, self.save, self.revert, self.menu, self.menuItems, self.texts = nil, nil, nil, nil, nil, nil
+            end,
+            --- The texts: { label (the drop-down's tooltip title), tooltip, save, saveTip, revert, revertTip, menuTip }.
+            SetTexts = function(self, t)
+                self.texts = t
+                self.choice:SetLabel(t.label)
+                self.choice:SetTooltip(t.tooltip)
+                self.save:SetText(t.save)
+                self.revert:SetText(t.revert)
+            end,
+            --- The entries ({ [name] = text }, `order` with K.DIVIDER where a line goes) and the selected one.
+            SetPresets = function(self, list, order, value)
+                self.choice:SetList(list, order)
+                self.choice:SetValue(value)
+            end,
+            --- Whether Save and Revert act.
+            SetState = function(self, canSave, canRevert)
+                self.save:SetDisabled(not canSave)
+                self.revert:SetDisabled(not canRevert)
+            end,
+            --- The menu: { key, text, disabled } each, or { divider = true }.
+            SetMenu = function(self, items)
+                self.menuItems = items
+            end,
+            GetValue = function(self)
+                return self.choice:GetValue()
+            end,
+            SetValue = function(self, v)
+                self.choice:SetValue(v)
+            end,
+            --- It wraps: as narrow as its widest control.
+            FitWidth = function(self)
+                local w = 0
+                for _, c in ipairs(self.children) do
+                    w = max(w, c:FitWidth() > 0 and c:FitWidth() or c:MinWidth())
+                end
+                return w
+            end,
+        }
+    )
 end)
 
 -- Spec header: a full-width band; its left column (an icon, a title, then child controls) and a thin divider, then a

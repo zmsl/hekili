@@ -178,6 +178,25 @@ function P.Context(id)
         potion = { list = potions, order = porder },
         active = Hekili.Engine.Output.status.specKey == tree.key,
         advanced = prof.settingsAdvanced == true, -- the Advanced switch, saved per profile (every spec's page)
+        presets = P.Presets(id),
+    }
+end
+
+--- (1.2.0 presets, L2328) Spec `id`'s presets for the header's picker (P.PresetNode): the built-ins with their labels,
+--- the player's names, the selected one, whether it is built in, whether the values differ from it.
+function P.Presets(id)
+    local builtIns = {}
+    for i, b in ipairs(ns.BuiltinPresets(id)) do
+        builtIns[i] = { name = b.name, label = ns.PresetLabel(b.name) }
+    end
+    local selected = ns.SelectedPreset(id)
+    local _, builtIn = ns.FindPreset(id, selected)
+    return {
+        builtIns = builtIns,
+        mine = ns.PresetNames(id),
+        selected = selected,
+        builtIn = builtIn,
+        changed = ns.PresetChanged(id),
     }
 end
 
@@ -258,6 +277,155 @@ local function write(page, fn, ...)
     if not ok then
         geterrorhandler()(err)
     end
+end
+
+-- (1.2.0 presets) The page's questions: `kind` "confirm" (text; Accept runs `fn()`), "name" (text, `default` in the
+-- box; Accept runs `fn(typed)`), "show" (text, `default` in the box selected to copy) and "paste" (Accept runs
+-- `fn(pasted)`). Over the options window, as the Cooldown Manager page's (CdmPanelView.lua). Tests replace it.
+local function overOptions(dialog)
+    dialog:SetFrameStrata("TOOLTIP")
+    dialog:SetFrameLevel(3000)
+end
+
+local function editBoxOf(dialog)
+    return dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
+end
+
+function P.Ask(kind, text, default, fn)
+    if not StaticPopup_Show then
+        return
+    end
+    local key = kind == "confirm" and "HEKILI_PRESET_CONFIRM" or "HEKILI_PRESET_INPUT"
+    local d = StaticPopupDialogs[key] or { text = "%s", timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3 }
+    StaticPopupDialogs[key] = d
+    d.hasEditBox, d.editBoxWidth, d.maxLetters, d.maxBytes = kind ~= "confirm", 350, 0, 0
+    d.enterClicksFirstButton = true
+    d.button1, d.button2 = kind == "show" and CLOSE or ACCEPT, kind ~= "show" and CANCEL or nil
+    d.OnShow = function(dialog)
+        overOptions(dialog)
+        local box = editBoxOf(dialog)
+        if box then
+            box:SetText(default or "")
+            box:HighlightText()
+            box:SetFocus()
+        end
+    end
+    d.OnAccept = function(dialog)
+        if kind == "confirm" then
+            fn()
+        elseif kind ~= "show" then
+            local box = editBoxOf(dialog)
+            fn(box and box:GetText() or "")
+        end
+    end
+    d.EditBoxOnEnterPressed = function(box)
+        local dialog = box:GetParent()
+        if d.OnAccept then
+            d.OnAccept(dialog)
+        end
+        dialog:Hide()
+    end
+    d.EditBoxOnEscapePressed = function(box)
+        box:GetParent():Hide()
+    end
+    StaticPopup_Show(key, text)
+end
+
+-- a preset action's outcome: the page again (its picker's entries, the fields' values), or why it did not happen
+local function presetDone(ok, why)
+    if not ok and why then
+        Hekili:Print(why)
+    end
+    ACR:NotifyChange("Hekili")
+end
+
+local function presetLabel(id, name)
+    local _, builtIn = ns.FindPreset(id, name)
+    return builtIn and ns.PresetLabel(name) or name
+end
+
+local PRESET = {
+    -- a pick over unsaved changes asks first (owner 12-18); a cancel shows the selected one again
+    pick = function(page, name)
+        local id = page.ctx.id
+        local function apply()
+            presetDone(ns.ApplySpecPreset(id, name), format(L["Preset %s cannot be applied yet."], presetLabel(id, name)))
+        end
+        if name == ns.SelectedPreset(id) and not ns.PresetChanged(id) then
+            return
+        end
+        if ns.PresetChanged(id) then
+            P.Ask("confirm", format(L["Discard your unsaved changes and use %s?"], presetLabel(id, name)), nil, apply)
+            page.picker:SetValue(page.presetNode.value) -- the selected one until the question is answered
+        else
+            apply()
+        end
+    end,
+    save = function(page)
+        local id = page.ctx.id
+        local _, builtIn = ns.FindPreset(id, ns.SelectedPreset(id))
+        if builtIn then
+            return P.Ask("name", L["Name the new preset:"], "", function(name)
+                presetDone(ns.SaveSpecPreset(id, name))
+            end)
+        end
+        presetDone(ns.SaveSpecPreset(id))
+    end,
+    revert = function(page)
+        local id = page.ctx.id
+        local name = ns.SelectedPreset(id)
+        presetDone(ns.ApplySpecPreset(id, name), format(L["Preset %s cannot be applied yet."], presetLabel(id, name)))
+    end,
+    saveas = function(page)
+        P.Ask("name", L["Name the new preset:"], "", function(name)
+            presetDone(ns.SaveSpecPreset(page.ctx.id, name))
+        end)
+    end,
+    rename = function(page)
+        local id, from = page.ctx.id, ns.SelectedPreset(page.ctx.id)
+        P.Ask("name", format(L["Rename %s to:"], from), from, function(name)
+            presetDone(ns.RenameSpecPreset(id, from, name))
+        end)
+    end,
+    delete = function(page)
+        local id, name = page.ctx.id, ns.SelectedPreset(page.ctx.id)
+        P.Ask("confirm", format(L["Delete the preset %s? Your current settings stay."], name), nil, function()
+            presetDone(ns.DeleteSpecPreset(id, name))
+        end)
+    end,
+    export = function(page)
+        local id, name = page.ctx.id, ns.SelectedPreset(page.ctx.id)
+        P.Ask("show", L["Copy this text to share the preset (Ctrl+C):"], Hekili.SerializePreset(id, name))
+    end,
+    import = function(page)
+        local id = page.ctx.id
+        P.Ask("paste", L["Paste a preset's text (Ctrl+V):"], "", function(text)
+            local name, payload = Hekili.DeserializePreset(text, id)
+            if not name then
+                return presetDone(false, payload)
+            end
+            local saved, why = ns.ImportSpecPreset(id, name, payload)
+            if saved then
+                Hekili:Print(format(L["Imported the preset %s."], saved))
+            end
+            presetDone(saved, why)
+        end)
+    end,
+}
+P.PRESET = PRESET -- the specs drive the actions
+
+-- the picker's entries, selection and Save / Revert from the store (a value edited on the page or elsewhere)
+local function showPresets(page)
+    if not page.picker then
+        return
+    end
+    page.ctx.presets = P.Presets(page.ctx.id)
+    local n = P.PresetNode(page.ctx)
+    page.presetNode = n
+    page.picker:SetTexts(n.texts)
+    page.picker:SetPresets(n.list, n.order, n.value)
+    page.picker:SetState(n.canSave, n.canRevert)
+    page.picker:SetMenu(n.menu)
 end
 
 local build
@@ -369,6 +537,28 @@ local BUILD = {
         end)
         return w
     end,
+    -- (1.2.0 presets) the header's preset picker: each action asks first where it must, then rebuilds the page
+    presets = function(page, n)
+        local w = AceGUI:Create("HekiliPresetPicker")
+        page.picker, page.presetNode = w, n
+        w:SetTexts(n.texts)
+        w:SetPresets(n.list, n.order, n.value)
+        w:SetState(n.canSave, n.canRevert)
+        w:SetMenu(n.menu)
+        w:SetCallback("OnValueChanged", function(_, _, v)
+            PRESET.pick(page, v)
+        end)
+        w:SetCallback("OnSave", function()
+            PRESET.save(page)
+        end)
+        w:SetCallback("OnRevert", function()
+            PRESET.revert(page)
+        end)
+        w:SetCallback("OnMenu", function(_, _, key)
+            PRESET[key](page)
+        end)
+        return w
+    end,
     button = function(page, n)
         local w = AceGUI:Create("HekiliKitButton")
         w:SetText(n.text)
@@ -419,7 +609,7 @@ local live = setmetatable({}, { __mode = "k" }) -- the pages on screen: refreshe
 --- Builds the page of spec `id` on `page` (a HekiliSettingsPage): the controllers' tree, rendered once; the host's
 --- SetWidth lays it out.
 function P.Render(page, id)
-    page.ctx, page.fields, page.cards, page.open = P.Context(id), {}, {}, nil
+    page.ctx, page.fields, page.cards, page.open, page.picker = P.Context(id), {}, {}, nil, nil
     page.store = P.Store(id, function() -- the shown tab's priority (P.Tabs sets ctx.tab; nil without a strip)
         return page.ctx and page.ctx.tab
     end)
@@ -470,6 +660,7 @@ local function refresh(page)
     if page.open then -- no priority ("(none)", or a deleted one): nothing to open
         page.open:SetDisabled(not page.ctx.packExists)
     end
+    showPresets(page) -- a value edited: the preset's changed mark, Save and Revert follow
     page:ResumeLayout()
     K.RequestLayout(page)
 end
@@ -480,6 +671,7 @@ AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
             self:KitAcquire()
             self.ctx, self.store, self.fields, self.cards, self.tree, self.open, self.adv =
                 nil, nil, nil, nil, nil, nil, nil
+            self.picker, self.presetNode = nil, nil
             self.writing = nil
         end,
         OnRelease = function(self)
@@ -488,6 +680,7 @@ AceGUI:RegisterWidgetType("HekiliSettingsPage", function()
             self.writing = nil
             self.ctx, self.store, self.fields, self.cards, self.tree, self.open, self.adv =
                 nil, nil, nil, nil, nil, nil, nil
+            self.picker, self.presetNode = nil, nil
         end,
         SetText = function() end, -- the description leaf's text: the page draws its own
         SetFontObject = function() end,

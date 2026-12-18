@@ -326,4 +326,119 @@ describe("spec presets", function()
         assert.is_nil((ns.ImportSpecPreset(ARMS, "Future", { settings = {}, store = 99 })))
         assert.are.same({}, H.errors)
     end)
+
+    describe("the settings page's Preset row", function()
+        local H, AceGUI, P, asked, answer
+        local function render()
+            local page = AceGUI:Create("HekiliSettingsPage")
+            page:SetCustomData(ARMS)
+            page:SetWidth(700)
+            return page, page.picker
+        end
+        before_each(function()
+            H = boot({})
+            AceGUI = H.env.LibStub("AceGUI-3.0")
+            P = H.ns.SettingsPage
+            asked = {}
+            answer = nil
+            P.Ask = function(kind, text, default, fn)
+                asked[#asked + 1] = { kind, text, default }
+                if fn and answer ~= false then
+                    fn(answer)
+                end
+            end
+        end)
+
+        it(
+            "is the header's third labelled row, with the built-ins locked above a line and the player's under it",
+            function()
+                H.ns.SaveSpecPreset(ARMS, "Mine")
+                local page, w = render()
+                local header = page.children[1]
+                assert.are.equal("HekiliSpecHeader", header.type)
+                assert.are.equal(3, #header.rows)
+                assert.are.equal(w, header.rows[3].children[1])
+                local n = page.presetNode
+                assert.are.same({ "Default", H.ns.UIKit.DIVIDER, "Mine" }, n.order)
+                assert.truthy(n.list.Default:find("Padlock", 1, true))
+                assert.are.equal("Mine", n.value)
+                assert.is_false(n.canSave)
+                assert.is_nil(n.menu[2].disabled) -- Rename: the player's own
+                AceGUI:Release(page)
+                assert.are.same({}, H.errors)
+            end
+        )
+
+        it("follows a field edit: the selected entry says changed, Save and Revert act", function()
+            local page, w = render()
+            assert.is_true(w.save.button.disabled)
+            H.ns.SetSpecSetting(ARMS, "healthstone_health", 42) -- elsewhere (chat): the hook refreshes the page
+            assert.is_true(page.presetNode.canSave)
+            assert.truthy(page.presetNode.list.Default:find("changed", 1, true))
+            assert.is_false(w.save.button.disabled or false)
+            AceGUI:Release(page)
+        end)
+
+        it("asks a name when saving on a built-in; asks before applying over unsaved changes", function()
+            local page, w = render()
+            H.ns.SetSpecSetting(ARMS, "wowsims_recklessness", true)
+            answer = "  Burst "
+            w:Fire("OnSave")
+            assert.are.equal("name", asked[1][1])
+            assert.are.equal("Burst", H.ns.SelectedPreset(ARMS))
+            AceGUI:Release(page)
+            page, w = render()
+            H.ns.SetSpecSetting(ARMS, "healthstone_health", 42)
+            answer = false -- the question left unanswered: nothing applied, the drop-down back on the selected one
+            w:Fire("OnValueChanged", "Default")
+            assert.are.equal("confirm", asked[2][1])
+            assert.are.equal("Burst", w:GetValue())
+            assert.are.equal(42, H.Hekili.State.settings.healthstone_health)
+            answer = nil -- accepted
+            w:Fire("OnValueChanged", "Default")
+            assert.are.equal("Default", H.ns.SelectedPreset(ARMS))
+            assert.are.equal(30, H.Hekili.State.settings.healthstone_health)
+            assert.is_false(H.Hekili.State.settings.wowsims_recklessness)
+            AceGUI:Release(page)
+            -- no unsaved changes: a pick applies at once
+            page, w = render()
+            w:Fire("OnValueChanged", "Burst")
+            assert.are.equal(3, #asked)
+            assert.is_true(H.Hekili.State.settings.wowsims_recklessness)
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("reverts, saves as new, renames, deletes, exports and imports from the menu", function()
+            local page, w = render()
+            local function menu(key, a)
+                answer = a
+                w:Fire("OnMenu", key)
+            end
+            H.ns.SetSpecSetting(ARMS, "healthstone_health", 50)
+            menu("saveas", "Fifty")
+            assert.are.equal("Fifty", H.ns.SelectedPreset(ARMS))
+            H.ns.SetSpecSetting(ARMS, "healthstone_health", 60)
+            w:Fire("OnRevert")
+            assert.are.equal(50, H.Hekili.State.settings.healthstone_health)
+            menu("rename", "Half")
+            assert.are.equal("Fifty", asked[#asked][3]) -- the box holds the old name
+            assert.are.equal("Half", H.ns.SelectedPreset(ARMS))
+            menu("export")
+            local text = asked[#asked][3]
+            assert.are.equal("show", asked[#asked][1])
+            menu("import", text)
+            assert.are.same({ "Half", "Half (2)" }, H.ns.PresetNames(ARMS))
+            menu("delete")
+            assert.are.equal("confirm", asked[#asked][1])
+            assert.are.same({ "Half (2)" }, H.ns.PresetNames(ARMS))
+            assert.are.equal("Default", H.ns.SelectedPreset(ARMS))
+            assert.are.equal(50, H.Hekili.State.settings.healthstone_health) -- a delete keeps the values
+            local out = prints(H)
+            menu("import", "not a preset")
+            assert.are.equal(1, #out)
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+    end)
 end)
