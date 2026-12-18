@@ -49,25 +49,47 @@ describe("check_wowsims_pin", function()
         end
     end)
 
-    -- The pin (docs/dev/wowsims-packs.md "The pin"): every spec is at M.PIN or, once its lane has flipped it, M.NEXT_PIN
-    -- or M.NEWEST_PIN.
-    it("pins every recipe, and only recipes, to the pin or a next pin, each with its oracle patch set", function()
+    -- The pin (docs/dev/wowsims-packs.md "The pin", L2339; one slot since 1.2.0, L2337 M11): every spec is at M.PIN or,
+    -- until its class lane flips it, at a pin of M.OLD_PINS; an old pin goes (list entry and patch set) with its last spec.
+    it("pins every recipe, and only recipes, to the pin or a listed old pin, each with its oracle patch set", function()
         assert.are.equal(40, #ex.PIN)
-        assert.are.equal(40, #ex.NEXT_PIN)
-        assert.are.equal(40, #ex.NEWEST_PIN)
+        assert.is_nil(ex.NEXT_PIN)
+        assert.is_nil(ex.NEWEST_PIN)
+        local old, used = {}, {}
+        for _, pin in ipairs(ex.OLD_PINS) do
+            assert.are.equal(40, #pin)
+            assert.are_not.equal(ex.PIN, pin)
+            old[pin] = true
+        end
         local seen = {}
         for _, spec in ipairs(recipes()) do
             local pin = ex.SPEC_PIN[spec]
-            assert.is_true(pin == ex.PIN or pin == ex.NEXT_PIN or pin == ex.NEWEST_PIN, spec)
+            assert.is_true(pin == ex.PIN or old[pin] == true, spec)
             assert.are.equal(pin, ex.pin(spec))
-            seen[spec] = true
-            local f = io.open("tools/wowsims/sim-pin/" .. pin:sub(1, 12) .. "/no-cast-end-pick.patch", "rb")
-            assert.is_truthy(f, spec .. ": no oracle patch set for its pin")
-            f:close()
+            seen[spec], used[pin] = true, true
         end
         for spec in pairs(ex.SPEC_PIN) do
             assert.is_true(seen[spec], spec .. " has no recipe")
         end
+        for pin in pairs(old) do
+            assert.is_true(used[pin], pin .. ": an old pin no spec is on (drop it and its patch set)")
+        end
+        -- the oracle patch sets: exactly one per pin in use
+        local sets, want = {}, { [ex.PIN:sub(1, 12)] = true }
+        for pin in pairs(old) do
+            want[pin:sub(1, 12)] = true
+        end
+        local pipe = assert(io.popen("LC_ALL=C ls tools/wowsims/sim-pin"))
+        for name in pipe:lines() do
+            if name:match("^%x+$") then
+                sets[name] = true
+                local f = io.open("tools/wowsims/sim-pin/" .. name .. "/no-cast-end-pick.patch", "rb")
+                assert.is_truthy(f, name .. ": no oracle patch")
+                f:close()
+            end
+        end
+        pipe:close()
+        assert.are.same(want, sets)
         assert.has_error(function()
             ex.pin("no_such_spec")
         end)
@@ -367,6 +389,73 @@ describe("check_wowsims_pin", function()
             "hunter_survival_melee=16597",
             "hunter_survival_turret=16597",
         }, zones)
+    end)
+
+    -- 1.2.0 re-pin (Q3 ruling A, L2339): a recipe's `classOptions` sets exactly those keys of the player's class options
+    -- over its build's (the Hunter builds carry upstream's missed_weaves 0.1; the five Hunter requests send 0)
+    it("sends a recipe's classOptions over its build's class options", function()
+        local build = tmp(
+            '{"player":{"equipment":{"items":[]},"hunter":{"options":{"classOptions":'
+                .. '{"missedWeaves":0.1,"ammo":"ThoriumHeadedArrow"}}}}}'
+        )
+        local p =
+            ex.request({ name = "H", build = build, classOptions = { missedWeaves = 0 } }, "").raid.parties[1].players[1]
+        local q = ex.request({ name = "H", build = build }, "").raid.parties[1].players[1]
+        os.remove(build)
+        assert.are.same({ missedWeaves = 0, ammo = "ThoriumHeadedArrow" }, p.hunter.options.classOptions)
+        assert.are.equal(0.1, q.hunter.options.classOptions.missedWeaves)
+        local gear = tmp('{"items":[]}')
+        local r = ex.request({
+            name = "W",
+            classOptions = { startingRage = 0 },
+            player = { gear = gear, specKey = "dpsWarrior", options = { classOptions = { startingRage = 50 } } },
+        }, "")
+        os.remove(gear)
+        assert.are.equal(0, r.raid.parties[1].players[1].dpsWarrior.options.classOptions.startingRage)
+        local with = {}
+        for _, spec in ipairs(recipes()) do
+            local o = ex.recipe(spec).classOptions
+            with[#with + 1] = o and spec .. " missedWeaves=" .. tostring(o.missedWeaves) or nil
+        end
+        assert.are.same({
+            "hunter_beast_mastery_turret missedWeaves=0",
+            "hunter_marksmanship_turret missedWeaves=0",
+            "hunter_survival missedWeaves=0",
+            "hunter_survival_melee missedWeaves=0",
+            "hunter_survival_turret missedWeaves=0",
+        }, with)
+    end)
+
+    -- L2335: an `aplEdit` must leave wowsims's play unchanged at its defaults; export sims the request with and without
+    -- the edit and raises on any difference of the logs' bodies (a stub CLI here: its log echoes the APL's variables)
+    it("sims an aplEdit recipe with and without its edit and raises when the logs differ", function()
+        local cli = tmp(
+            "#!/bin/sh\n# stub wowsimcli: sim --infile I --outfile O\n"
+                .. 'n=$(grep -c Added "$3")\n'
+                .. 'printf \'{"logs":"[0.00] a\\\\n[1.00] seen %s\\\\nNo available actions x\\\\n"}\' '
+                .. '"$n" > "$5"\n'
+        )
+        os.execute("chmod +x " .. cli)
+        local apl = tmp('{"valueVariables":[{"name":"Use A","value":{"const":{"val":"true"}}}]}')
+        local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" } }
+        local function add(name)
+            return function(rot)
+                rot.valueVariables[#rot.valueVariables + 1] = { name = name, value = { const = { val = "0" } } }
+            end
+        end
+        r.aplEdit = add("Other") -- a stub log with no "Added": the same play with and without the edit
+        local same = { pcall(ex.checkEdit, r, "", "some_spec", cli) }
+        r.aplEdit = add("Added") -- the edit shows in the stub's log: the play moved
+        local ok, err = pcall(ex.checkEdit, r, "", "some_spec", cli)
+        local edit = r.aplEdit
+        os.remove(cli)
+        os.remove(apl)
+        assert.is_true(same[1], tostring(same[2]))
+        assert.are.equal(2, same[2]) -- the bodies' line count, noise dropped
+        assert.is_false(ok)
+        assert.matches("some_spec", tostring(err), 1, true)
+        assert.matches("L2335", tostring(err), 1, true)
+        assert.are.equal(edit, r.aplEdit) -- the recipe keeps its edit
     end)
 
     it("makes a tank recipe's player the raid's tank, healed by its healing model (the UI's tank defaults)", function()

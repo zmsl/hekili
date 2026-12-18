@@ -66,6 +66,9 @@
 -- Precision 3 -> 1); upstream's "Subtlety Death Mark" build presets now take TALENTS_SUB_NO_SLICE with Slice and Dice off,
 -- but the recipe keeps the Slice build (the replay keeps testing the Slice and Dice line; the no-Slice build is
 -- wowsims_rogue_spec's contrast). Gear hemo/hemo_preraid.gear.json (the old hemo.gear.json renamed, unchanged).
+-- Re-pin 90ac634298 -> 4348258107 (1.2.0 RP0-120, owner L2339): flip only. The APL (default.apl.json blob 76dc2b68),
+-- the preraid gear and the request are unchanged; the log's body is byte-identical (only the header's pin line moves);
+-- export's with/without-aplEdit check (L2335) passes. No replay row or floor moves.
 local D = dofile("tools/wowsims/settings/rogue.lua")
 
 return {

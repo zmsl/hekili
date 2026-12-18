@@ -1,4 +1,4 @@
-# wowsims 3d2959e6861d6dcf88689c0bdb8ca64c5baf070d warrior_arms seed 101 180 s target 63
+# wowsims 4348258107ffbd121e01c4e46f3624b9e3f4094b warrior_arms seed 101 180 s target 63
 # talents 12282=3@1 12286=3@1 12295=3@1 12290=2@1 12296=1@1 12834=3@1 1310222=1@1 12163=3@1 16493=2@1 1289682=2@1 12292=1@1 1290261=5@1 12862=2@1 12294=1@1 12320=5@2 12322=5@2 12317=5@2 1329555=1@2 20502=2@2 12301=1@3
 [0.00] [Arms (#1)] Aura gained: {SpellID: 460230}
 [0.00] [Arms (#1)] Aura gained: {SpellID: 1290261, Tag: 3}
@@ -615,7 +615,7 @@
 [68.05] [Arms (#1)] Completed cast {SpellID: 11605}
 [68.05] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (83.350 --> 68.350) of 100 total.
 [68.05] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 581.100 damage (SpellSchool: 1). (Threat: 529.680)
-[68.05] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 1m8.052381954s
+[68.05] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s
 [68.17] [Arms (#1)] [Target 1] {SpellID: 412609} tick Hit for 85.055 damage (SpellSchool: 1). (Threat: 68.044)
 [68.55] [Arms (#1)] Aura faded: {SpellID: 29131}
 [68.55] [Arms (#1)] Gained 1.250 rage from {SpellID: 29131} (68.350 --> 69.600) of 100 total.
@@ -1072,7 +1072,7 @@
 [129.65] [Arms (#1)] Completed cast {SpellID: 11605}
 [129.65] [Arms (#1)] Spent 15.000 rage from {SpellID: 11605} (86.400 --> 71.400) of 100 total.
 [129.65] [Arms (#1)] [Target 1] {SpellID: 11605} Hit for 563.657 damage (SpellSchool: 1). (Threat: 515.726)
-[129.65] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s, curTime = 2m9.652381958s
+[129.65] [Arms (#1)] {SpellID: 11605} failed to cast: still on cooldown for 9.999999999s
 [129.66] [Arms (#1)] Aura faded: {SpellID: 20007, Tag: 14}
 [129.66] [Arms (#1)] Lost {"Strength": 100.000,} from fading {SpellID: 20007, Tag: 14}.
 [130.00] [Arms (#1)] Gained 1.500 rage from {SpellID: 12296} (71.400 --> 72.900) of 100 total.
