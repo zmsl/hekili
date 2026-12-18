@@ -799,6 +799,23 @@ describe("the UI kit controls, headless", function()
             assert.are.same({}, H.errors)
         end)
 
+        it("sizes its menu to the widest item, every item whole", function()
+            H.FontMetrics(7, 14)
+            local w = picker()
+            local long = "Als neue Voreinstellung speichern..."
+            w:SetMenu({ { key = "a", text = long }, { key = "b", text = "B" } })
+            w.menu:Fire("OnClick")
+            local text = w.pullout.items[1].text
+            assert.are.equal(long, text:GetText())
+            assert.is_true(w.pullout.frame.width >= K.TextWidth(long, "GameFontNormalSmall") + 26)
+            w.menu:Fire("OnClick")
+            w:SetMenu({ { key = "b", text = "B" } })
+            w.menu:Fire("OnClick")
+            assert.are.equal(200, w.pullout.frame.width) -- never under the stock width
+            AceGUI:Release(w)
+            assert.are.same({}, H.errors)
+        end)
+
         it("lays out at any width: wraps to its widest control, never narrower", function()
             local page = AceGUI:Create("HekiliKitPage")
             local w = picker()

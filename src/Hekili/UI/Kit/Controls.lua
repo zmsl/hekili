@@ -1525,6 +1525,9 @@ end)
 -- OnRevert and OnMenu(key). The menu is the stock drop-down pull-out, released when it closes.
 
 local MENU_ICON = "questlog-icon-setting" -- the Forever client's atlas (build 1.60.1)
+-- the stock pull-out's width, its items' font, and what an item takes beside its text (18 + 8 insets, the borders and
+-- the scroll bar's room)
+local MENU_W, MENU_FONT, MENU_CHROME = 200, "GameFontNormalSmall", 50
 
 local function closeMenu(self)
     local p = self.pullout
@@ -1539,6 +1542,11 @@ local function openMenu(self)
     end
     local p = AceGUI:Create("Dropdown-Pullout")
     p:SetHideOnLeave(true)
+    local widest = 0
+    for _, it in ipairs(self.menuItems or {}) do
+        widest = max(widest, it.text and K.TextWidth(it.text, MENU_FONT) or 0)
+    end
+    p:SetWidth(max(MENU_W, widest + MENU_CHROME)) -- every item whole (the stock pull-out is 200 wide)
     for _, it in ipairs(self.menuItems or {}) do
         local item
         if it.divider then

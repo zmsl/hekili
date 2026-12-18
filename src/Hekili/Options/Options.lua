@@ -8759,7 +8759,8 @@ function Hekili.DeserializePreset( str, id )
     if type( serial ) ~= "table" or serial.type ~= "preset" or type( serial.payload ) ~= "table" then
         return nil, type( serial ) == "string" and serial or L["This is not a preset."]
     end
-    if Registry.SpecFromShare( serial.spec ) ~= id then return nil, L["This preset is for another specialization."] end
+    -- the share key as written (no legacy-id mapping: a preset belongs to exactly one specialization)
+    if serial.spec ~= ( Registry.SpecShareKey( id ) or id ) then return nil, L["This preset is for another specialization."] end
     return type( serial.name ) == "string" and serial.name or "", serial.payload
 end
 

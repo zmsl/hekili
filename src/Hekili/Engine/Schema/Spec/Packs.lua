@@ -415,8 +415,10 @@ function ns.PresetLabel( name )
     return type( label ) == "string" and label or name
 end
 
+-- a preset name as typed or imported: no control characters or `|` (an escape sequence: colours, textures, the kit's
+-- divider), no surrounding spaces
 local function trim( s )
-    return type( s ) == "string" and s:match( "^%s*(.-)%s*$" ) or ""
+    return type( s ) == "string" and s:gsub( "[%c|]", "" ):match( "^%s*(.-)%s*$" ) or ""
 end
 
 --- Spec `id`'s preset of `name` (exact): the preset and whether it is built in; nil when there is none.
@@ -489,8 +491,8 @@ function ns.ApplySpecPreset( id, name )
     return true
 end
 
---- Saves spec `id`'s values as its preset `name` (trimmed; nil: the selected one, which must be the player's) and
---- selects it. Returns the name saved, or nil and why not.
+--- Saves spec `id`'s values as its preset `name` (trimmed, a new name; nil: over the selected one, which must be the
+--- player's) and selects it. Returns the name saved, or nil and why not.
 function ns.SaveSpecPreset( id, name )
     local sp = rawget( Hekili.Engine.settings.specs, id )
     if type( sp ) ~= "table" then return nil, L["No specialization."] end
@@ -500,7 +502,7 @@ function ns.SaveSpecPreset( id, name )
         if builtIn then return nil, L["Enter a name."] end
     else
         name = trim( name )
-        local err = ns.PresetNameError( id, name, ( select( 2, ns.FindPreset( id, name ) ) == false ) and name or nil )
+        local err = ns.PresetNameError( id, name )
         if err then return nil, err end
     end
     Hekili.Engine.SavePreset( sp, name )

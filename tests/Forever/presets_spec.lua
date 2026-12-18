@@ -128,6 +128,17 @@ describe("spec presets", function()
         assert.is_string(ns.PresetNameError(ARMS, "default"))
         assert.is_string(ns.PresetNameError(ARMS, "   "))
         assert.is_nil(ns.PresetNameError(ARMS, "Burst", "Burst"))
+        -- a new name only: an existing one (any case) is refused, never overwritten
+        ns.ApplySpecPreset(ARMS, "Burst")
+        ns.SetSpecSetting(ARMS, "healthstone_health", 70)
+        for _, taken in ipairs({ "Burst", "BURST", " burst" }) do
+            assert.is_nil((ns.SaveSpecPreset(ARMS, taken)))
+        end
+        assert.are.same({ healthstone_health = 55 }, sp.presets.list.Burst.settings)
+        -- a name loses control characters and `|` escapes (colours, the drop-down's divider)
+        assert.are.equal("Red", ns.SaveSpecPreset(ARMS, "Re\1d|"))
+        assert.is_table(sp.presets.list.Red)
+        ns.DeleteSpecPreset(ARMS, "Red")
         -- rename keeps the selection; delete of the selected falls back to Default
         ns.ApplySpecPreset(ARMS, "Burst")
         assert.are.equal("Long", ns.RenameSpecPreset(ARMS, "Burst", "Long"))
@@ -322,6 +333,17 @@ describe("spec presets", function()
         assert.is_nil((hk.DeserializePreset("Hekili:nonsense", ARMS)))
         assert.is_nil((hk.DeserializePreset(hk.SerializeActionPack(ww.PACK), ARMS)))
         assert.is_nil((hk.DeserializePreset(s, 100012)))
+        -- another class's preset (a Rogue's share key) is refused on the Warrior
+        local LibStub = H.env.LibStub
+        local LD, AS = LibStub("LibDeflate"), LibStub("AceSerializer-3.0")
+        local rogue = "Hekili:"
+            .. LD:EncodeForPrint(LD:CompressDeflate(AS:Serialize({
+                type = "preset",
+                name = "Theirs",
+                spec = "ROGUE:subtlety",
+                payload = { settings = {}, packSettings = {}, store = 2 },
+            })))
+        assert.is_nil((hk.DeserializePreset(rogue, ARMS)))
         assert.is_nil((ns.ImportSpecPreset(ARMS, "Bad", { settings = { x = {} }, store = 2 })))
         assert.is_nil((ns.ImportSpecPreset(ARMS, "Future", { settings = {}, store = 99 })))
         assert.are.same({}, H.errors)
@@ -341,6 +363,7 @@ describe("spec presets", function()
             P = H.ns.SettingsPage
             asked = {}
             answer = nil
+            P.RealAsk = P.RealAsk or P.Ask
             P.Ask = function(kind, text, default, fn)
                 asked[#asked + 1] = { kind, text, default }
                 if fn and answer ~= false then
@@ -407,6 +430,77 @@ describe("spec presets", function()
             assert.is_true(H.Hekili.State.settings.wowsims_recklessness)
             AceGUI:Release(page)
             assert.are.same({}, H.errors)
+        end)
+
+        -- the questions themselves (P.Ask) on a client-shaped StaticPopup (Blizzard_StaticPopup, Forever 1.60.1): OnShow
+        -- (dialog, data) fills and selects the box, Accept and Enter in the box run the answer once, `show` has Close only
+        it("asks through the client's popup: a box for names and text, Enter accepts, a confirm has none", function()
+            local env, shown = H.env, nil
+            local function newDialog(which)
+                local box = { text = "" }
+                local dialog = { which = which }
+                function box:SetText(t)
+                    self.text = t
+                end
+                function box:GetText()
+                    return self.text
+                end
+                function box:HighlightText() end
+                function box:SetFocus() end
+                function box:GetParent()
+                    return dialog
+                end
+                function dialog:GetEditBox()
+                    return box
+                end
+                function dialog:SetFrameStrata(v)
+                    self.strata = v
+                end
+                function dialog:SetFrameLevel() end
+                function dialog:Hide()
+                    self.hidden = true
+                end
+                return dialog, box
+            end
+            rawset(env, "StaticPopup_Show", function(which, text)
+                local info = env.StaticPopupDialogs[which]
+                local dialog, box = newDialog(which)
+                shown = { which = which, text = text, info = info, dialog = dialog, box = box }
+                info.OnShow(dialog, nil)
+            end)
+            local got = {}
+            local Ask = P.RealAsk
+            Ask("name", "Name it:", "Old", function(v)
+                got[#got + 1] = v
+            end)
+            assert.are.equal("Name it:", shown.text)
+            assert.is_truthy(shown.info.hasEditBox)
+            assert.are.equal("Old", shown.box.text)
+            assert.are.equal("TOOLTIP", shown.dialog.strata) -- over the options window
+            assert.are.equal("ACCEPT", shown.info.button1)
+            shown.box:SetText("New")
+            shown.info.EditBoxOnEnterPressed(shown.box, nil)
+            assert.is_true(shown.dialog.hidden)
+            assert.are.same({ "New" }, got)
+            Ask("paste", "Paste:", "", function(v)
+                got[#got + 1] = v
+            end)
+            shown.box:SetText("Hekili:x")
+            assert.is_nil(shown.info.OnAccept(shown.dialog, nil)) -- nil: the client hides the dialog
+            assert.are.same({ "New", "Hekili:x" }, got)
+            Ask("show", "Copy:", "Hekili:y")
+            assert.are.equal("Hekili:y", shown.box.text)
+            assert.are.same({ "CLOSE", nil }, { shown.info.button1, shown.info.button2 })
+            shown.info.OnAccept(shown.dialog, nil) -- Close runs nothing
+            assert.are.equal(2, #got)
+            Ask("confirm", "Sure?", nil, function()
+                got[#got + 1] = "yes"
+            end)
+            assert.is_falsy(shown.info.hasEditBox)
+            assert.are.equal("HEKILI_PRESET_CONFIRM", shown.which)
+            shown.info.OnAccept(shown.dialog, nil)
+            assert.are.same({ "New", "Hekili:x", "yes" }, got)
+            rawset(env, "StaticPopup_Show", nil)
         end)
 
         it("reverts, saves as new, renames, deletes, exports and imports from the menu", function()
