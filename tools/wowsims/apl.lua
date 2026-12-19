@@ -4108,7 +4108,8 @@ function M.translate(rotation, c)
                 if a.move or a.waitUntil or hold or (a.resetSequence and not c.sequences) then -- rules 19, 14b: no line, but recorded
                     local m = motion(c, a)
                     omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, m)
-                    -- a move's condition rides the lines it reaches (rule 19): its Deviation is the header's
+                    -- a motion entry's condition (a move, waitUntil, a hold, resetSequence) rides the lines it reaches
+                    -- (rule 19): any Deviation it folded goes to the header, except a move that reaches nothing
                     for _, d in ipairs(m:find("^move %(reaches nothing") and {} or c.deviations) do
                         c.deviated[#c.deviated + 1] = ("# Deviation: %s #%d: %s"):format(name, i, d)
                     end

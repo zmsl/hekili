@@ -133,10 +133,10 @@ describe("the Hunter loop worlds", function()
                 local tick = t[2] / 10
                 local row = ("Gained %.3f mana from {OtherID: 2, Tag: %d}"):format(tick, t[1])
                 local hit = log:find(row, 1, true)
-                -- 4348258107's lazy regen credit may log a run of ticks as one line: a whole number of them
-                for g in log:gmatch(("Gained ([%%d.]+) mana from {OtherID: 2, Tag: %d}"):format(t[1])) do
-                    local n = tonumber(g) / tick
-                    hit = hit or (n >= 1 and math.abs(n - math.floor(n + 0.5)) < 1e-3)
+                -- 4348258107's lazy regen credit may log a run of ticks as one line: its amount is N ticks, N as it prints
+                local lump = ("Gained ([%%d.]+) mana from {OtherID: 2, Tag: %d}[^\n]- in (%%d+) ticks"):format(t[1])
+                for g, n in log:gmatch(lump) do
+                    hit = hit or math.abs(tonumber(g) - tonumber(n) * tick) < 1e-3 * tonumber(n)
                 end
                 assert.is_truthy(hit, row)
             end

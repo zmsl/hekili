@@ -90,9 +90,10 @@ replays).
   `not(Spell Is Casting)` guards recasts on a proc or stack the landing cast just spent (a second Pyroblast on spent
   Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick
   and its landed aura reads off (a constant, not a switch). From the 4348258107ff set on, mana.go is not patched: with
-  the pick off, upstream's `manaAfterHardcast` subtracts the running cast's cost only while the cast runs, as before
-  1435e39a74, so a spell queued inside a cast must be paid for after it (the sets up to 09ff1b358ce5 also turned that
-  off, so wowsims queued casts it could not pay, which then failed at the cast end; ORACLE-PATCH, L2339). It changes only logs with a hardcast
+  the pick off, upstream's `manaAfterHardcast` subtracts the running cast's cost only while the cast runs, so the cost
+  check counts it as before 1435e39a74 (a spell queued inside a cast must be paid for after it) and the APL Current
+  Mana reads count it as 1435e39a74 does (the sets up to 09ff1b358ce5 turned both off, so wowsims queued casts it could
+  not pay, which then failed at the cast end; ORACLE-PATCH, L2339). It changes only logs with a hardcast
   (the casters, Arms' Slam). Upstream still picks at the cast end at a4bb3482df (sim/core/gcd.go pickAtCastEnd), so the
   set keeps it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
   (the spell queued after a hardcast, spell_queueing.go `afterHardcast` and `queuedSpellWentOff`, exist at both pins;

@@ -12,7 +12,7 @@ index 5906dbb168c36421cabd883bec27ed294110b418..bf25ce89911a5e797a75da29426099de
  }
  
 diff --git a/sim/core/gcd.go b/sim/core/gcd.go
-index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..21462acd172b09e4b4983075ec3220ccc7145d37 100644
+index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..ea67a034f8ee2bc9e0a0271df70eeafe58c8e81a 100644
 --- a/sim/core/gcd.go
 +++ b/sim/core/gcd.go
 @@ -5,6 +5,11 @@ import (
@@ -20,8 +20,8 @@ index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..21462acd172b09e4b4983075ec3220cc
  )
  
 +// Hekili oracle patch (tools/wowsims/sim-pin): 1435e39a74's pick at the cast end is off (no pick before the running
-+// cast lands, no landed aura reads), so a hardcast's next cast is picked once it has landed. While the cast runs, the
-+// mana reads and cost checks still count its cost (manaAfterHardcast, as before 1435e39a74).
++// cast lands, no landed aura reads), so a hardcast's next cast is picked once it has landed. While the cast runs,
++// manaAfterHardcast still counts its cost: the cost check as before 1435e39a74, the APL mana reads as 1435e39a74 does.
 +const noPickAtCastEnd = true
 +
  // Note that this is only used when the hardcast and GCD actions happen at different times.

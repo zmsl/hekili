@@ -508,7 +508,8 @@ M.READY = {
     -- (log 109.12-111.73: stands at 13.19 yd, shoots 110.00-110.44, walks 110.61, Wing Clip at 111.73; ours 2.53 s early)
     -- { 0.96, 27 } -> { 0.97, 26 } re-pin 09ff1b358c -> 4348258107 (HUN-120, R6; the pack as at 09ff1b358c, the log
     -- moved with upstream's core changes): the same walk class, all early (wing_clip 15 max 2.38, immolation_trap 5,
-    -- mongoose_bite 5; aura 13, slack 23), one row fewer and the median 0.01 up; untraced per row
+    -- mongoose_bite 5, hunters_mark 1 at 98.23 early 0.23; aura 13, slack 23), one row fewer and the median 0.01 up;
+    -- untraced per row
     hunter_survival = { 0.97, 26 },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): first measurement (fixtures recorded once). Turrets:
     -- Serpent Sting early (the cast-anchored dot) and Arcane Shot cost rows; Survival Melee: wing_clip 2 (max 3.10),
@@ -524,7 +525,8 @@ M.READY = {
     -- summon_hawk 125.20 late 0.07 (wowsims's first press after its queued Summon Hawk failed for mana at 123.68; the
     -- old 122.01 row's 0.07, not traced to its term), serpent_sting 142.23 early 0.23 (the cast-anchored dot class
     -- above), aimed_shot_rank1 179.31 late 0.17 (the fight's last cast at 75 mana, lo 3.7 under the truth: the cost class)
-    hunter_beast_mastery_turret = { 0.17, 3 },
+    -- { 0.17, 3 } -> { 0.07, 1 } (ORACLE-PATCH: real 0, the failed queued casts gone; the base value restored)
+    hunter_beast_mastery_turret = { 0.07, 1 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430
     -- re-pin e5a9cd2a2d -> e4ef929e54 (R6, re-set to the measurement on the flipped logs, Pre-BiS gear): Marksmanship
