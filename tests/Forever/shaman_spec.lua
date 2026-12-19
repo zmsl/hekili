@@ -365,7 +365,7 @@ describe("Forever Shaman", function()
         function()
             for key, other in pairs({ lightning_shield = "water_shield", water_shield = "lightning_shield" }) do
                 local a = w.auras[key]
-                assert.are.same({ 3, 600, { WOUND = true, BLOCKED = true } }, { a.max_stack, a.duration, a.consumedBy })
+                assert.are.same({ 3, 600 }, { a.max_stack, a.duration })
                 for _, field in ipairs({ "now", "handler" }) do
                     local e = ld.env(w)
                     local got = {}
@@ -377,6 +377,10 @@ describe("Forever Shaman", function()
                 end
             end
             assert.are.same({ 324, 408510 }, { w.auras.lightning_shield.id, w.auras.water_shield.id })
+            assert.are.same({ WOUND = true, BLOCKED = true }, w.auras.lightning_shield.consumedBy)
+            -- (SHA-120 r6, review M4) Water Shield's hits are its globe reaction's to spend (below): one set, the core's
+            -- `land` on us (WOUND, BLOCKED, BLOCK: wowsims's OutcomeLanded, shields.go:70, flags.go:126)
+            assert.is_nil(w.auras.water_shield.consumedBy)
         end
     )
 
@@ -725,27 +729,32 @@ describe("Forever Shaman", function()
     -- (SHA-120 r3, controller decision 4) a hit that lands on us spends a globe too (shields.go: OnSpellHitTaken,
     -- OutcomeLanded, the same 3.5 s ICD), a plain fact (victim-side UNIT_COMBAT): a "land" reaction on us may gain the
     -- globe's mana on the top while the shield is up, so the top never falls under the truth after a hit taken
-    it("lets a hit that lands on us be a chance gain of a Water Shield globe, on the top only", function()
-        local r = assert(w.reactions.water_shield_globe, "no water_shield_globe reaction")
-        assert.are.same({ "player", "land" }, { r.who, r.outcome })
-        local function run(up)
-            local env = ld.env(w)
-            local may = {}
-            function env.mayGain(n, resource)
-                may[#may + 1] = { n, resource }
+    -- (SHA-120 r6, review M2/M4) the reaction spends the globe itself (`consume`: the shield up, its 3.5 s window open,
+    -- shared with the crits'), and gains only when it spent: a hit inside the window gives nothing
+    it(
+        "lets a hit that lands on us spend a Water Shield globe off its window, a chance gain on the top only",
+        function()
+            local r = assert(w.reactions.water_shield_globe, "no water_shield_globe reaction")
+            assert.are.same({ "player", "land" }, { r.who, r.outcome })
+            local function run(spent)
+                local env = ld.env(w)
+                local may, got = {}, {}
+                function env.mayGain(n, resource)
+                    may[#may + 1] = { n, resource }
+                end
+                function env.consume(k)
+                    got[#got + 1] = k
+                    return spent
+                end
+                env.mana = { current = 1000, max = 5080 }
+                ld.run(r.now, env)
+                assert.are.same({ "water_shield" }, got)
+                return may
             end
-            env.mana = { current = 1000, max = 5080 }
-            env.buff = setmetatable({}, {
-                __index = function(_, k)
-                    return { up = up and k == "water_shield", remains = 0, stack = 0, applied = -1 }
-                end,
-            })
-            ld.run(r.now, env)
-            return may
+            assert.are.same({ { 0.02 * 5080, "mana" } }, run(true))
+            assert.are.same({}, run(false))
         end
-        assert.are.same({ { 0.02 * 5080, "mana" } }, run(true))
-        assert.are.same({}, run(false))
-    end)
+    )
 
     -- wowsims talents_enhancement.go:218-231: rank effect 2 resets Stormstrike's cooldown on a dodge or parry taken
     -- (50% / 100% by rank; rank 2 modelled, rank 1's roll skipped by the owner's ruling).

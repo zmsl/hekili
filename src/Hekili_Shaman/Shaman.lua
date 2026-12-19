@@ -673,14 +673,14 @@ spec:RegisterAuras({
         max_stack = 3,
         consumedBy = { WOUND = true, BLOCKED = true },
     },
-    -- Water Shield (408510, Forever's): 3 globes (wowsims's ProcCharges), each hit on us and each crit of our damage
-    -- spells (`onCrit`: globeCrit) spending one, at most one a 3.5 s window (wowsims 4348258107 shields.go: the rank's
-    -- ICD, one timer for both); their mana: `globe`.
+    -- Water Shield (408510, Forever's): 3 globes (wowsims's ProcCharges), each hit that lands on us and each crit of our
+    -- damage spells spending one, at most one a 3.5 s window (wowsims 4348258107 shields.go: the rank's ICD, one timer for
+    -- both); their mana: `globe`. No `consumedBy`: the water_shield_globe reaction spends a hit's globe (`consume`, the
+    -- same window), a spell's `onCrit` (globeCrit) a crit's.
     water_shield = {
         id = 408510,
         duration = 600,
         max_stack = 3,
-        consumedBy = { WOUND = true, BLOCKED = true },
         consumeIcd = 3.5,
     },
     -- Elemental Mastery (16166; wowsims's data, absent from the DB2): 15 s, not spent by a cast (wowsims: the tooltip's
@@ -1402,14 +1402,18 @@ spec:RegisterHook("reset_precast", function()
     end
 end)
 
--- (SHA-120 r3) Water Shield's globe from a hit that lands on us (shields.go: OnSpellHitTaken, OutcomeLanded): a plain
--- fact (victim-side UNIT_COMBAT), so a "land" reaction on us may gain it on the top while the shield is up (as a crit's,
--- `globe`); it runs before the hit spends the shield's stack (consumedBy), so the last globe counts too.
+-- (SHA-120 r3) Water Shield's globe from a hit that lands on us (shields.go:64-71: OnSpellHitTaken, OutcomeLanded =
+-- hit, crit, crush, glance or block, flags.go:126; the core's "land" on us: WOUND, BLOCKED or BLOCK): a plain fact
+-- (victim-side UNIT_COMBAT). (r6, review M2/M4) The reaction spends the globe itself (`consume`: the shield up as of the
+-- hit, its 3.5 s window open, shared with the crits'), the aura has no `consumedBy`, and the mana is a top-only gain
+-- (as a crit's, `globe`) only when it spent.
 spec:RegisterReaction("water_shield_globe", {
     who = "player",
     outcome = "land",
     now = function()
-        globe(buff, mana, mayGain)
+        if consume("water_shield") then
+            mayGain(WATER_GLOBE * mana.max, "mana")
+        end
     end,
 })
 

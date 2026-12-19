@@ -623,7 +623,7 @@ local function content(name)
             if iss and (act == "DODGE" or act == "PARRY") and (iss == 2 or W.rng.chance(0.5)) then
                 W.resetCooldown(us, "stormstrike", { A.stormstrike.id })
             end
-            if act == "WOUND" then
+            if act == "WOUND" or act == "BLOCK" then -- landed (wowsims OutcomeLanded; a partial block is a WOUND here)
                 waterGlobe(W, us, X)
             end
             local a = us.auras[ls]
