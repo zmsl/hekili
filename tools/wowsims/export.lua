@@ -92,11 +92,11 @@ M.SPEC_PIN = {
 
     warrior_arms = PIN,
 
-    warrior_fury = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warrior_fury = PIN,
 
-    warrior_fury_2h = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warrior_fury_2h = PIN,
 
-    warrior_protection = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warrior_protection = PIN,
 }
 
 --- The pin of spec `spec` (raises on a spec with no line in M.SPEC_PIN).
