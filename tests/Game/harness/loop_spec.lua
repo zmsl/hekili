@@ -486,6 +486,40 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
         assert.are.equal(49, a.us.power) -- the world's stop came: its first quantum taken
         assert.are.equal(49 - loop.GAP, b.us.power0)
     end)
+
+    -- (SHA-120 r3) an item's cooldown runs on through the gap as the pool regenerates: a consumable used late in one
+    -- fight is still cooling at the next pull, in the world and in the client's answer; one that ends in the gap is gone
+    it("carries an item's cooldown through the gap into the next fight, the world's and the client's", function()
+        local L = loop.new(stub(3, { level = 60, max = 100, mobHealth = 1e9, power = 100 }))
+        local usedAt
+        local o = {
+            duration = 4,
+            on = function(run, _, t)
+                if t >= 3.5 and t < 3.7 then
+                    local us, W = run.us, run.W
+                    usedAt = W.t
+                    us.cdUntil.tonic, us.cdUntil.charm = W.t + 100, W.t + 20
+                    W.emit({ kind = "itemCooldown", src = us, item = 900001, key = "tonic", cd = 100 })
+                    W.emit({ kind = "itemCooldown", src = us, item = 900002, key = "charm", cd = 20 })
+                end
+            end,
+        }
+        local a = loop.run(L, 1, o, { { H = L.us } })
+        local b = loop.run(L, 2, { duration = 1 }, { { H = L.us } })
+        local left = usedAt + 100 - a.W.t - loop.GAP
+        local ev
+        for _, e in ipairs(b.W.truth) do
+            if e.kind == "itemCooldown" then
+                assert.is_nil(ev, "one carried item") -- the charm's 20 s ended in the gap
+                ev = e
+            end
+        end
+        assert.is_truthy(ev, "no carried itemCooldown")
+        assert.are.same({ 900001, "tonic", b.us }, { ev.item, ev.key, ev.src })
+        assert.is_true(math.abs(ev.cd - left) < 1e-6, ("carried %.3f, want %.3f"):format(ev.cd, left))
+        assert.is_true(math.abs(b.us.cdUntil.tonic - (ev.t + left)) < 1e-6)
+        assert.is_nil(b.us.cdUntil.charm)
+    end)
 end)
 
 describe("the headless loop's paired refusals (loop.unmatched)", function()

@@ -885,6 +885,10 @@ function M.run(L, seed, o, drivers)
     end
     local W = R and R.world(wo, seed, truth) or scenarios.world(wo, seed)
     local us = W.ents[1]
+    for _, c in ipairs(carry and carry.items or {}) do -- an item's cooldown still running after the gap: world and client
+        us.cdUntil[c.key] = W.t + c.cd
+        W.emit({ kind = "itemCooldown", src = us, item = c.item, key = c.key, cd = c.cd })
+    end
     W.comboTarget = o.comboTarget or aw.comboTarget -- (lane FMT) combo points on one mob (world.lua W.comboMove)
     local run = {
         W = W,
@@ -1769,9 +1773,20 @@ function M.run(L, seed, o, drivers)
         if type(decay) == "function" then
             decay = decay(wo)
         end
-        local c = { power = M.rest(W, us, us.pt, us.power, decay, us.powerMax, past), res = {} }
+        local c = { power = M.rest(W, us, us.pt, us.power, decay, us.powerMax, past), res = {}, items = {} }
         for pt, r in pairs(us.res) do
             c.res[pt] = M.rest(W, us, pt, r.cur, decay, r.max, past)
+        end
+        -- (SHA-120 r3) an item cooldown (an `itemCooldown` naming its `key`) runs on through the gap as the pool does
+        local items, gapEnd = {}, tEnd + M.GAP
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "itemCooldown" and ev.src == us and ev.key and not items[ev.key] then
+                items[ev.key] = true
+                local left = (us.cdUntil[ev.key] or 0) - gapEnd
+                if left > 0 then
+                    c.items[#c.items + 1] = { key = ev.key, item = ev.item, cd = left }
+                end
+            end
         end
         L.carry = L.carry or {}
         L.carry[drivers[1].H] = c

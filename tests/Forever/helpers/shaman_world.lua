@@ -565,16 +565,21 @@ local function content(name)
                     reagent = { d[2], 1 },
                     effect = function()
                         us.cdUntil[d[1]] = W.t + 120
-                        W.emit({ kind = "itemCooldown", src = us, item = d[2], cd = 120 })
+                        W.emit({ kind = "itemCooldown", src = us, item = d[2], key = d[1], cd = 120 })
                         W.gain(us, d[4] + (2 * W.rng.next() - 1) * d[5])
                     end,
                 }
             end
             local fighting = false
             local function sip()
-                if W.combat and not fighting and P.opened then -- the pull: the opener's shared cooldown starts
-                    for key in pairs(P.opened) do
-                        us.cdUntil[key] = math.max(us.cdUntil[key] or 0, W.t + 120)
+                -- the pull: the opener's shared cooldown starts, when its category is free (a cooldown the last fight
+                -- left running through the gap, loop.run's carry, keeps the opener in the bag)
+                if W.combat and not fighting and P.opened then
+                    for _, d in ipairs(DRINKS) do
+                        if P.opened[d[1]] and W.t >= (us.cdUntil[d[1]] or 0) then
+                            us.cdUntil[d[1]] = W.t + 120
+                            W.emit({ kind = "itemCooldown", src = us, item = d[2], key = d[1], cd = 120 })
+                        end
                     end
                 end
                 fighting = W.combat

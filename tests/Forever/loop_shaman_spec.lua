@@ -267,6 +267,7 @@ describe("the Shaman loop worlds", function()
                 press = function(_, key)
                     pressed[#pressed + 1] = key
                 end,
+                emit = function() end, -- the opener's item cooldown answer
             }
             local us = { level = level, power = 1, powerMax = 1000, cdUntil = {}, auras = {} }
             sw.Elemental.WORLD.script(W, us)
