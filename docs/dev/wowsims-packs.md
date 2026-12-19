@@ -604,8 +604,8 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   the talent "does not affect the cooldown of abilities which share a cooldown with Arcane Shot", so the kit
   (Hunter.lua `shares`) and the loop world (hunter_world.lua `CATEGORY`) keep Summon Hawk's full 6 s; Arcane Shot's own
   cooldown keeps its cut. The replay world stays wowsims's (its log's Hawk presses 5.4 s after an Arcane Shot): Beast
-  Mastery Turret's (2/5) forecast of each such press is up to 0.6 s later (its recipe header names the rows); the
-  Survival builds take the talent with no replay row moved.
+  Mastery Turret's (2/5) forecast of three such presses is later and two polls disagree (its recipe header names the
+  rows); the Survival builds take the talent with no replay row moved.
 
 ## Pack notes
 
