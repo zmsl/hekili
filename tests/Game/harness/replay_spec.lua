@@ -1298,6 +1298,19 @@ describe("the replay's pools (replay.pools)", function()
         assert.is_true(math.abs(maxOf[0] - 6069.7) < 1e-9)
     end)
 
+    it("follows a maximum that moves before the pull, not one that moves in the fight (WLK-120)", function()
+        local _, maxOf = pools({
+            "[-3.60] [Tester (#1)] Spent 370.000 mana from {SpellID: 11661} (6060.200 --> 5690.200) of 5690 total.",
+            GAIN,
+        })
+        assert.are.equal(6070, maxOf[0])
+        _, maxOf = pools({
+            "[-3.60] [Tester (#1)] Spent 370.000 mana from {SpellID: 11661} (6060.200 --> 5690.200) of 5690 total.",
+            "[9.00] [Tester (#1)] Gained 379.500 mana from {OtherID: 21} (5690.200 --> 6069.700) of 6070 total.",
+        })
+        assert.are.equal(5690, maxOf[0])
+    end)
+
     it("keeps the printed total with no capped line, or a capped one at a moved maximum", function()
         local _, maxOf = pools({ GAIN })
         assert.are.equal(6070, maxOf[0])
