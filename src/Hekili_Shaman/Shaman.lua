@@ -419,8 +419,23 @@ local function shockCooldown()
 end
 
 -- `other3` (the simulation's handler only): Earth Shock's other key (L1808), sharing the shocks' cooldown.
-local function shockEffect(other, other2, debuffKey, other3)
+-- Water Shield (408510; wowsims 4348258107 sim/shaman/shields.go): a crit of our damage or healing spell, or a hit
+-- taken, spends a globe for 2% of the maximum mana (408511), 3.5 s apart. A crit is a chance (owner L1397): the
+-- belief's `now` only may gain it, on the top (`mayGain`, L1852 (a)), while the shield is up; the sim's `handler`
+-- books nothing. A hit taken is no cast of ours, so it is not declared.
+local WATER_GLOBE = 0.02
+local function globe(buff, mana, mayGain)
+    if mayGain and buff.water_shield.up then
+        mayGain(WATER_GLOBE * mana.max, "mana")
+    end
+end
+
+-- A shock's `now` (`belief`) or `handler` effect.
+local function shockEffect(other, other2, debuffKey, other3, belief)
     return function()
+        if belief then
+            globe(buff, mana, mayGain)
+        end
         -- shockCooldown's formula, repeated: called from here it runs outside the handler's state environment (no
         -- `talent`)
         setCooldown(other, 6 - 0.2 * talent.reverberation.rank)
@@ -478,6 +493,7 @@ local function revealed(belief)
             end
             removeBuff("natures_swiftness")
             removeDebuff("target", "stormstrike")
+            globe(buff, mana, mayGain)
         end
     end
     return function()
@@ -511,7 +527,7 @@ local function shock(other, other2, ids, costs, debuffKey)
         startsCombat = true,
         known = knows(ids),
 
-        now = shockEffect(other, other2, debuffKey),
+        now = shockEffect(other, other2, debuffKey, nil, true),
         handler = shockEffect(other, other2, debuffKey, "earth_shock_interrupt"),
     }
 end
@@ -836,6 +852,7 @@ spec:RegisterAbilities({
             if debuff.stormstrike.up then
                 applyDebuff("target", "stormstrike", min(2, debuff.stormstrike.remains))
             end
+            globe(buff, mana, mayGain)
         end,
         handler = function()
             removeBuff("maelstrom_weapon")
@@ -995,6 +1012,9 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(FIRE_NOVA),
+        now = function()
+            globe(buff, mana, mayGain)
+        end,
         -- its usability answer is a mana rung (the ladder) although it also needs a fire totem: the costliest spell, so
         -- without it the believed lower bound never reaches 375 (checkpoint: no totem answers not usable, not short)
 
@@ -1027,6 +1047,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            globe(buff, mana, mayGain) -- a heal's crit
         end,
         handler = function()
             removeBuff("natures_swiftness")
@@ -1052,6 +1073,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            globe(buff, mana, mayGain) -- a heal's crit
         end,
         handler = function()
             removeBuff("natures_swiftness")
@@ -1077,6 +1099,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            globe(buff, mana, mayGain) -- a heal's crit
         end,
         handler = function()
             removeBuff("natures_swiftness")

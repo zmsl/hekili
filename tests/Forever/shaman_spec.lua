@@ -606,6 +606,58 @@ describe("Forever Shaman", function()
         assert.are.equal(121, got[4])
     end)
 
+    -- Water Shield's globes (408510; wowsims 4348258107 sim/shaman/shields.go): a crit of our damage or healing spell
+    -- spends one for 2% of the maximum mana (408511). A crit is a chance (owner L1397): the belief's `now` only may gain
+    -- it, on the top (L1852 (a)), while the shield is up; the sim's `handler` books nothing; a cast that cannot crit never
+    -- may. A hit taken on us is no cast of ours: not declared (the report's residual).
+    it(
+        "lets a spell's crit be a chance gain of a Water Shield globe, on the top only, while the shield is up",
+        function()
+            local spells = {
+                "lightning_bolt",
+                "chain_lightning",
+                "earth_shock",
+                "flame_shock",
+                "frost_shock",
+                "fire_nova",
+                "healing_wave",
+                "lesser_healing_wave",
+                "chain_heal",
+            }
+            local none = { "stormstrike", "lightning_shield", "water_shield", "searing_totem", "elemental_mastery" }
+            local function run(key, field, up)
+                local f = w.abilities[key][field]
+                if not f then
+                    return nil
+                end
+                local env = ld.env(w)
+                env.may = {}
+                if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                    function env.mayGain(n, resource)
+                        table.insert(env.may, { n, resource })
+                    end
+                end
+                env.mana = { current = 1000, max = 5080 }
+                env.summonTotem = function() end -- the belief's (a totem's `now`)
+                env.buff = setmetatable({}, {
+                    __index = function(_, k)
+                        return { up = up and k == "water_shield", remains = 0, stack = 0, applied = -1 }
+                    end,
+                })
+                ld.run(f, env)
+                return env.may
+            end
+            for _, key in ipairs(spells) do
+                assert.are.same({ { 0.02 * 5080, "mana" } }, run(key, "now", true), key)
+                assert.are.same({}, run(key, "now", false), key)
+                assert.are.same({}, run(key, "handler", true) or {}, key)
+            end
+            for _, key in ipairs(none) do
+                assert.are.same({}, run(key, "now", true) or {}, key)
+            end
+        end
+    )
+
     -- wowsims talents_enhancement.go:218-231: rank effect 2 resets Stormstrike's cooldown on a dodge or parry taken
     -- (50% / 100% by rank; rank 2 modelled, rank 1's roll skipped by the owner's ruling).
     describe("Stormstrike's reset on a dodge or parry of an attack on us", function()
