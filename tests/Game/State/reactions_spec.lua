@@ -163,6 +163,40 @@ describe("reactions", function()
             assert.is_nil(VS.Aura("player", fs.SPENDER_A, 5.1))
             assert.are.equal(0, I.nowErrors)
         end)
+
+        -- (SHA-120 r6, Water Shield's hit-taken globe) a land reaction that spends the charge itself (`consume`, no
+        -- `consumedBy`): one a `consumeIcd` window, the last one taking the aura down; it answers whether it spent
+        it("land's consume spends one stack a consumeIcd window, the last one included", function()
+            local spent = {}
+            local def = fs.def(h)
+            def.auras[1].consumeIcd = 3.5
+            def.reactions = {
+                {
+                    key = "globe",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        spent[#spent + 1] = consume("spender_a") -- luacheck: ignore 113 (the `now` context's verb)
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            VS.Start(api)
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 2, 1, 0) -- spender_a up, two stacks
+            ctl.auraError.player = true -- our auras secret (live in combat): no plain read closes it
+            local function hit(t, act)
+                ctl.now = t
+                ctl.Fire("UNIT_COMBAT", "player", act, "", act == "BLOCK" and 0 or 40, 1)
+                drain(t + 0.1)
+                return select(2, VS.Aura("player", fs.SPENDER_A, t + 0.1)) or 0
+            end
+            assert.are.same({ 1, 1, 0, 0 }, { hit(5, "WOUND"), hit(6, "BLOCK"), hit(8.5, "BLOCK"), hit(13, "WOUND") })
+            assert.are.same({ true, false, true, false }, spent)
+            assert.are.equal(0, I.nowErrors)
+        end)
     end)
 
     describe('who = "target", our casts', function()
