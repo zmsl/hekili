@@ -29049,6 +29049,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.elemental
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.flame_shock	|T136000:0|t Spell 8050
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.lightning_shield	|T136000:0|t Spell 324
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.maelstrom_weapon	|T136000:0|t Spell 408505
+options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.mana_tide	|T136000:0|t Spell 1325257
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.natures_swiftness	|T136000:0|t Spell 16188
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.rage_of_the_farseer	|T136000:0|t Spell 425336
 options.packs.elemental.Elemental (wowsims.com).lists.buff_name	values.revelation	|T136000:0|t Spell 1323418
@@ -29676,6 +29677,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.eleme
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.flame_shock	|T136000:0|t Spell 8050
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.lightning_shield	|T136000:0|t Spell 324
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.maelstrom_weapon	|T136000:0|t Spell 408505
+options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.mana_tide	|T136000:0|t Spell 1325257
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.natures_swiftness	|T136000:0|t Spell 16188
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.rage_of_the_farseer	|T136000:0|t Spell 425336
 options.packs.enhancement.Enhancement (wowsims.com).lists.buff_name	values.revelation	|T136000:0|t Spell 1323418
