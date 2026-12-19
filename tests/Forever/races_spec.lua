@@ -281,13 +281,18 @@ describe("race packs", function()
     )
 
     it(
-        "scopes Eureka! by the loaded class: 18 Warrior, 10 Rogue, 16 Mage, 13 Warlock, 16 Priest, none for a Druid",
+        "scopes Eureka! by the loaded class: 18 Warrior, 10 Rogue, 18 Mage, 13 Warlock, 16 Priest, none for a Druid",
         function()
-            for class, n in pairs({ WARRIOR = 18, ROGUE = 10, MAGE = 16, WARLOCK = 13, PRIEST = 16 }) do
+            for class, n in pairs({ WARRIOR = 18, ROGUE = 10, MAGE = 18, WARLOCK = 13, PRIEST = 16 }) do
                 load("Gnome", nil, class)
                 assert.are.same({ 1, n }, { #ns.raceMods.costMods, #ns.raceMods.costMods[1].spells }, class)
             end
             load("Gnome", nil, "MAGE")
+            local scope = {}
+            for _, id in ipairs(ns.raceMods.costMods[1].spells) do
+                scope[id] = true
+            end
+            assert.is_true(scope[400610] and scope[1326079], "Arcane Barrage and Arcane Wrath (hotfix 115188)")
             local blast = ability("arcane_blast", { id = 400574, spend = 0.15, spendType = "mana" })
             state.buff.eureka = { up = true, count = 3 }
             -- a percent cost (ManaCost 0 in SpellPower) is in scope: the fraction stays as declared and its whole price

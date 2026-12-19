@@ -572,9 +572,15 @@ M.READY = {
     -- re-times the fight): real 0, no late row
     -- { 0.00, 0 } -> { 0.23, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight, traced
     -- to the rows): arcane_wrath 105.20 late 1.33 (cost class, lo 38.6 under the truth, est exact) and arcane_blast 175.60
-    -- late 0.23 (cost class, gap BQ, lo 6.7 under); Sudden Insight (450554, 200 mana, unmodelled: owner L1396) fires at
+    -- late 0.23 (cost class, gap BQ, lo 6.7 under); Sudden Insight (450554, 200 mana, unmodelled: owner L1397) fires at
     -- 55.01 / 69.01 / 72.01 / 89.01 / 95.51, none within 9 s of either row
-    mage_arcane = { 0.23, 2 }, -- 0.230, 2
+    -- { 0.23, 2 } -> { 6.17, 1 } (MP-120 round 2, L2251: Sudden Insight's 200 declared on the top, `mayGain`, so the regen
+    -- pin windows holding a cast are skipped and lo/est learn a hair differently): fire_blast 108.50 late 0.21 -> in:cost
+    -- 0.14 (lo -6.6 -> -4.5), the row that left the real set; the one left is fire_blast 120.20 late 6.17 (lo -200.6: the
+    -- +200 at 120.11, Sudden Insight's roll on the channel's last Arcane Missiles missile at 120.10 (each missile rolls:
+    -- the pin's arcane_missiles.go tickSpell.Cast); the top takes it (MP-120 fix 1, `now_finish`), lo books none by owner
+    -- L1397). Median of one row; the count 2 -> 1 is an improvement, not a worse row
+    mage_arcane = { 6.17, 1 }, -- 6.170, 1
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)
@@ -597,7 +603,7 @@ M.READY = {
     -- { 0.25, 4 } -> { 0.23, 6 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6): the new preraid gear
     -- (wowsims #1085/#1090) wears 6 pieces of Sorcerer's Regalia (set 1671, was 3), whose 4-piece Sudden Insight
     -- restores 200 mana (450554) at random on a cast (wowsims sim/common/forever/items_sets.go:155-165): not modelled
-    -- (random resource proc, owner L1396). scorch 115.80 3.52 late (lo -203.6: the proc at 115.71,
+    -- (random resource proc, owner L1397). scorch 115.80 3.52 late (lo -203.6: the proc at 115.71,
     -- 0.01 s after the Scorch crit before it) and 114.20 0.72 (lo -15.7: the belief ran ~247 under from the proc at
     -- 98.01 until the usable answer pulled lo up to Scorch's 150 at 105.70 against the truth's 161.8); 128.80, 160.70,
     -- 170.10, 174.80 0.21-0.28 the cost-crossing edge (gap BQ, lo 4.9-5.8 under). The ambiguous-crit rule (e0804ba84)
@@ -628,13 +634,23 @@ M.READY = {
     -- the late rows are the cost class, lo under the truth, gap BQ): frostfire_bolt 100.80 / 114.20 / 171.80 and scorch
     -- 137.00 / 144.60 / 152.20 late 0.24-0.60 (lo 8-18 under, est within 1-8), frostfire_bolt 158.70 late 4.49 (lo 86.4
     -- under the truth, est 5.6: untraced past the band; Sudden Insight 450554 fires once, 74.01, 85 s earlier)
-    mage_frostfire = { 0.34, 8 }, -- 0.340, 8
+    -- { 0.34, 8 } -> { 0.79, 6 } (re-pin 09ff1b358c -> 4348258107, lane MP-120, L2339; cause traced to the log: the oracle's
+    -- mana timing moved and the pool is dry, 6 late cost rows, lo under the truth): frostfire_bolt 97.10 0.79 (lo -22.1,
+    -- est -20.7; Sudden Insight 450554 +200 at 92.21, unmodelled, owner L1397), 120.90 3.56 (lo -64.2, est -63.6; the +200
+    -- at 118.81, 2.1 s before) and 159.20 2.73 (lo -54.2, est -48.7; the +200 at 156.61), 133.50 2.57 (lo -42.9, est +1.5:
+    -- the Mana Citrine 813 at 130.50 credited, lo stays about 40 under until the usable answer, the old 141.10 row's
+    -- class), 109.00 0.34 and 154.10 0.31 (gap BQ, lo 10-11 under, est within 4). Median of 6 is 0.79 (rows: 0.31 0.34
+    -- 0.79 2.57 2.73 3.56); the old log had 8 rows (median 0.34) with Sudden Insight at 73.01 / 131.51 / 134.01 / 137.01.
+    -- { 0.79, 6 } -> { 0.73, 6 } (MP-120 round 2, the `mayGain` regen-window skip): 97.10 0.73, 109.00 0.31, 120.90 3.53,
+    -- 133.50 3.19 (lo -47.2: the Citrine's credit window), 154.10 0.36, 159.20 3.09 (the three +200 rows' lo/est under the
+    -- truth as before, only the regen learned differs by under 4 mana); the median 0.73 over the same six rows
+    mage_frostfire = { 0.73, 6 }, -- 0.730, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):
     -- frostbolt 119.90 / 152.70 / 163.70 / 174.70 late 0.21-0.27, the cost-crossing edge (gap BQ, lo 7.4-8.6 under)
     -- { 0.23, 4 } -> { 8.52, 3 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause traced): frostbolt 140.20 (cost
-    -- class) and 177.10 (slack) both late 8.52 s: Sudden Insight (450554, +200 mana, owner L1396 unmodelled) fires in the
+    -- class) and 177.10 (slack) both late 8.52 s: Sudden Insight (450554, +200 mana, owner L1397 unmodelled) fires in the
     -- log at 140.11 and 177.01 (mana 72 -> 272 / 72 -> 272, Frostbolt costs 260+), lo 204 under the truth, the belief
     -- waiting for regen to the cost; the third row is the usual cost-edge 0.07-0.16
     -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
