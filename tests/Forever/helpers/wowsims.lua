@@ -506,7 +506,11 @@ M.READY = {
     -- Strider Kick, so Wing Clip fills every melee GCD): the same walk class, all early, now on Wing Clip (17: aura 9,
     -- slack 8; strider_kick 5 -> 0): the move arm shows the strike when the weave fits, wowsims walks after its Auto Shot
     -- (log 109.12-111.73: stands at 13.19 yd, shoots 110.00-110.44, walks 110.61, Wing Clip at 111.73; ours 2.53 s early)
-    hunter_survival = { 0.96, 27 },
+    -- { 0.96, 27 } -> { 0.97, 26 } re-pin 09ff1b358c -> 4348258107 (HUN-120, R6; the pack as at 09ff1b358c, the log
+    -- moved with upstream's core changes): the same walk class, all early (wing_clip 15 max 2.38, immolation_trap 5,
+    -- mongoose_bite 5, hunters_mark 1 at 98.23 early 0.23; aura 13, slack 23), one row fewer and the median 0.01 up;
+    -- untraced per row
+    hunter_survival = { 0.97, 26 },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): first measurement (fixtures recorded once). Turrets:
     -- Serpent Sting early (the cast-anchored dot) and Arcane Shot cost rows; Survival Melee: wing_clip 2 (max 3.10),
     -- strider_kick 1
@@ -516,6 +520,12 @@ M.READY = {
     -- serpent_sting early 0.25 (the cast-anchored dot class above); the cost-class rows are now in grain
     -- { 0.25, 1 } -> { 0.07, 1 } (HUN-C, re-pin a4bb3482df -> 09ff1b358c, R6, set to the measurement on the new log):
     -- real 1, late 0.07 (the rank keys' list re-times the fight)
+    -- { 0.07, 1 } -> { 0.17, 3 } (HUN-120, re-pin 09ff1b358c -> 4348258107, R6; the pack as before, the log's mana
+    -- path moved with upstream's consumable rolls, wowsims_hunter_spec's floor note): real 3 (early 1, late 2):
+    -- summon_hawk 125.20 late 0.07 (wowsims's first press after its queued Summon Hawk failed for mana at 123.68; the
+    -- old 122.01 row's 0.07, not traced to its term), serpent_sting 142.23 early 0.23 (the cast-anchored dot class
+    -- above), aimed_shot_rank1 179.31 late 0.17 (the fight's last cast at 75 mana, lo 3.7 under the truth: the cost class)
+    -- { 0.17, 3 } -> { 0.07, 1 } (ORACLE-PATCH: real 0, the failed queued casts gone; the base value restored)
     hunter_beast_mastery_turret = { 0.07, 1 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430

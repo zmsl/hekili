@@ -8740,6 +8740,30 @@ DeserializeActionPack = function( str )
 end
 Hekili.DeserializeActionPack = DeserializeActionPack
 
+-- (1.2.0 presets, L2328) Spec `id`'s preset `name` as a string (the priorities' encoding); nil when there is none.
+function Hekili.SerializePreset( id, name )
+    local p = ns.FindPreset( id, name )
+    if not p then return end
+    return TableToString( {
+        type = "preset",
+        name = name,
+        spec = Registry.SpecShareKey( id ) or id,
+        payload = { settings = tableCopy( p.settings or {} ), packSettings = tableCopy( p.packSettings or {} ),
+            potion = p.potion, store = p.store or #Hekili.Engine.STORE_STEPS },
+    }, true )
+end
+
+--- A preset string for spec `id`: its name and payload, or nil and why not (not a preset, another spec's).
+function Hekili.DeserializePreset( str, id )
+    local serial = StringToTable( type( str ) == "string" and str or "", true )
+    if type( serial ) ~= "table" or serial.type ~= "preset" or type( serial.payload ) ~= "table" then
+        return nil, type( serial ) == "string" and serial or L["This is not a preset."]
+    end
+    -- the share key as written (no legacy-id mapping: a preset belongs to exactly one specialization)
+    if serial.spec ~= ( Registry.SpecShareKey( id ) or id ) then return nil, L["This preset is for another specialization."] end
+    return type( serial.name ) == "string" and serial.name or "", serial.payload
+end
+
 SerializeStyle = function( ... )
     local serial = {
         type = "style",

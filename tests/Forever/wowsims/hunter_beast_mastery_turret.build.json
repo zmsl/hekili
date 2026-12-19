@@ -63,6 +63,7 @@
       "options":{
         "classOptions":{
           "petType":"Cat",
+          "missedWeaves":0.1,
           "petAttackSpeed":"FasterAttackII",
           "ammo":"ThoriumHeadedArrow",
           "petUptime":1,

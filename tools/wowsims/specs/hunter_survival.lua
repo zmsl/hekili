@@ -1,5 +1,8 @@
 -- tools/wowsims/specs/hunter_survival.lua (wowsims packs plan, Task 11): Survival (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- HUN-120: the weave's move to melee also reads upstream's new hunter_weave_window, true here with missed_weaves sent
+-- as 0 by Q3 ruling A, so the pack is as at 09ff1b358c; the build otherwise unchanged); at 09ff1b358c
+-- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: the weave reshaped, Aimed Shot on, Explosive Trap at 2+ targets in melee, Volley at 5+, Multi-Shot first while
 -- Raptor Strike is ready, the cooldowns at range from the pull; talents -00530501114-500230230050221051, Strider Kick
 -- out, Survivalist's Discipline in: reaction 150-350 ms, no weave window read, so no `extra`, `windowVars` or `guard`): the request is the
@@ -9,6 +12,7 @@
 -- consumables (flask, food, elixirs, Demonic Rune, the Major Mana and Major Frenzy potions, EZ-Thro Dynamite II, Goblin
 -- Sapper Charge), Kings, Might 2 and Wisdom 2, the top ranks: R25), converted by `make wowsims-siml`
 -- (tests/Forever/wowsims/hunter_survival.build.json). Raid buffs and debuffs stay unsent, as for every spec.
+-- Disagreements at 4348258107 (HUN-120; floor 0.98): 0.988 of 84, one left: immolation_trap -> mongoose_bite (not traced).
 -- Disagreements (P7; floor 0.98) at 09ff1b358c: 0.988 of 83, one left: wing_clip -> immolation_trap at log 87.82 (world/gap
 -- DB: wowsims 97.05 mana under the trap's 98, ours shows the trap ready in < 0.2 s, EARLY_EXIT). Worked (harness defects,
 -- fixed, hunter_world.lua / wowsims_hunter_spec.lua): Strider Kick granted without its talent, Aimed Shot unknown, the
@@ -39,6 +43,8 @@
 -- (walk_in #1) the shots and cooldowns; each reached line keeps its range gate in place and its move arm goes where
 -- wowsims calls the group (after the shots), so a ready shot wins over the walk in. The recipe `ranges` are the DB2's
 -- (Combat Range 0-5, Hunter Range 8-35, checked with wowdb).
+-- Deviation (Q3 ruling A, L2339): wowsims rolls a share of missed weave windows (Weaves Made, 90% by default) on the
+-- move to melee (`hunter_weave_window`); here every window is offered, and the request sends missedWeaves 0 (below).
 return {
     class = "HUNTER",
     pack = "Survival (wowsims.com)",

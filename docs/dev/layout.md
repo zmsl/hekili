@@ -660,11 +660,11 @@ beside the number (DEVELOPMENT.md).
 | Protection (wowsims.com), Paladin | 0.95 | 0.43, 1 |
 | Enhancement (wowsims.com) | 0.96 | 1.05, 7 |
 | Elemental (wowsims.com) | 0.93 | 1.22, 2 |
-| Survival (wowsims.com) | 0.96 | 0.41, 23 |
-| Beast Mastery Turret (wowsims.com) | 0.98 | 0.24, 5 |
-| Marksmanship Turret (wowsims.com) | 0.95 | 0.15, 2 |
-| Survival Turret (wowsims.com) | 0.96 | 0.27, 2 |
-| Survival Melee (wowsims.com) | 0.94 | 0.23, 3 |
+| Survival (wowsims.com) | 0.98 | 0.97, 26 |
+| Beast Mastery Turret (wowsims.com) | 0.95 | 0.07, 1 |
+| Marksmanship Turret (wowsims.com) | 0.97 | 0, 0 |
+| Survival Turret (wowsims.com) | 0.94 | 0, 0 |
+| Survival Melee (wowsims.com) | 1.00 | 0.22, 2 |
 | Arcane (wowsims.com) | 0.95 | 0.76, 9 |
 | Fire (wowsims.com) | 0.96 | 0.45, 10 |
 | Frostfire (wowsims.com) | 0.96 | 0.42, 9 |

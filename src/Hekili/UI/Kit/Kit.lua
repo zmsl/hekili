@@ -256,6 +256,7 @@ function Base:Relayout(notify)
 end
 
 K.SCROLLBAR = 20 -- AceGUI's ScrollFrame gives its content 20 units less while its bar shows (FixScroll, OnWidthSet)
+K.DIVIDER = "\001divider" -- in a choice's order: a line there (HekiliKitChoice); no typed name can be it
 
 --- AceGUI's SetWidth hook: a root lays its tree out at once (in one pass, before the host reads its height);
 --- a control inside a kit container ignores it (its root placed it). In AceGUI's ScrollFrame the root always lays out

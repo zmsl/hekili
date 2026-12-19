@@ -1,6 +1,8 @@
 -- tools/wowsims/specs/hunter_beast_mastery_turret.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661): Beast
 -- Mastery Turret (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- HUN-120: list and build as at 09ff1b358c but upstream's new missed_weaves 0.1, sent as 0 by Q3 ruling A); at 09ff1b358c
+-- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: the turret list's multi-target lines (Volley at 4+, Multi-Shot at 2+, Serpent Sting on 3 targets), Serpent
 -- Sting rank 4 when not stung, Aimed Shot rank 6 unless mana is behind the fight (remainingTimePercent, TR-A) and rank 1
 -- otherwise, Sniper Shot as the filler and opener (silent: no talent); 1.400 mana a tick casting, was 1.500; talents and

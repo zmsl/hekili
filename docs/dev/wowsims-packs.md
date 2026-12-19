@@ -88,8 +88,12 @@ replays).
 - No cast-end pick (`no-cast-end-pick.patch`): upstream 1435e39a74 (#640) picks a
   hardcast's next cast at the cast's end, before it lands (its "Queueing up" lines), so an APL without upstream's later
   `not(Spell Is Casting)` guards recasts on a proc or stack the landing cast just spent (a second Pyroblast on spent
-  Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick,
-  its landed aura reads and its mana-after-cast off (a constant, not a switch). It changes only logs with a hardcast
+  Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick
+  and its landed aura reads off (a constant, not a switch). From the 4348258107ff set on, mana.go is not patched: with
+  the pick off, upstream's `manaAfterHardcast` subtracts the running cast's cost only while the cast runs, so the cost
+  check counts it as before 1435e39a74 (a spell queued inside a cast must be paid for after it) and the APL Current
+  Mana reads count it as 1435e39a74 does (the sets up to 09ff1b358ce5 turned both off, so wowsims queued casts it could
+  not pay, which then failed at the cast end; ORACLE-PATCH, L2339). It changes only logs with a hardcast
   (the casters, Arms' Slam). Upstream still picks at the cast end at a4bb3482df (sim/core/gcd.go pickAtCastEnd), so the
   set keeps it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
   (the spell queued after a hardcast, spell_queueing.go `afterHardcast` and `queuedSpellWentOff`, exist at both pins;
@@ -105,8 +109,9 @@ replays).
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
   are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
-- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set, unchanged (`git apply
-  --check` clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107). The
+- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set (`git apply --check`
+  clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107) without its mana.go
+  hunk (ORACLE-PATCH: the cost check counts the running cast's cost again; gcd.go's comment says so). The
   3d2959e6861d and 90ac6342980a sets went with their pins when Arms and the Rogues moved to 4348258107 (RP0-120).
 - At 90ac634298 (removed at 1.2.0; the Rogues' 1.1.2 pin): 3d2959e6861d's set unchanged (gcd.go, mana.go and
   apl_values_aura.go did not move; cast.go's and apl.go's changes since only word and place the pre-pull failure warnings).
@@ -583,6 +588,15 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop
   number moves, and the gate's races cannot use Stoneform. Under the shield the engine forecasts its fall and queues
   the line for then (Lay on Hands the same), unit-tested in defensive_lines_spec. Not checked in game.
+- Hunter Survival, every weave window taken (2026-12-18, Q3 ruling A by the Fable decider in the owner's place; L2339):
+  wowsims rolls a share of missed weave windows (Weaves Made, `missed_weaves` 0.1 in every upstream Hunter build: 90%
+  taken, one roll per Auto Shot) and reads it as `hunter_weave_window` on the weave's move to melee. Here every window
+  is offered: the five Hunter requests send `missedWeaves = 0` (recipe `classOptions`), the translator reads
+  `hunterWeaveWindow` as the constant true with a `# Deviation:` line, and raises a plain error if the request it reads
+  sends any other value (the checked-in `hunter_*.json`, not the upstream `*.build.json`). The value models player
+  error, not game state, so it is no spec setting; a player who lets a window go stays at range and the ranged lines
+  carry on. Not the kit's `weave` window (a timing span the Survival pack does not read). With 0 no replay decision
+  moves for it: the oracle never rolls.
 
 ## Pack notes
 

@@ -3825,6 +3825,36 @@ describe("the wowsims APL translator's move rewrite and sequences as windows", f
         assert.are.same({ "# Movement: default #1 reaches default: strike" }, header)
     end)
 
+    -- Q3 ruling A (L2339): Survival's `move $melee_spot if shot_since_swing and hunter_weave_window`; the move emits no
+    -- line, so its condition's Deviation is the header's (its reached lines carry the condition)
+    it("a move's condition Deviation (hunterWeaveWindow) is the pack header's", function()
+        local _, omitted, _, header = apl.translate({
+            priorityList = {
+                move("5", AND(cmp("OpGt", d, const("5")), { hunterWeaveWindow = {} })),
+                waitUntil(NOT(cmp("OpGt", d, const("5"))), cmp("OpGt", d, const("5"))),
+                cast(100),
+            },
+        }, ctx({}))
+        assert.are.same({ "default #1: move", "default #2: waitUntil" }, omitted)
+        assert.are.same({
+            "# Deviation: default #1: hunterWeaveWindow is every weave window taken: wowsims rolls a share of missed"
+                .. " weave windows (Weaves Made, 90% by default); here every window is offered, and the request sends"
+                .. " missedWeaves 0.",
+            "# Movement: default #1 reaches default: strike",
+        }, header)
+        assert.has_error(
+            function()
+                apl.translate(
+                    { priorityList = { move("5", { hunterWeaveWindow = {} }), cast(100) } },
+                    ctx({}, {
+                        hunter = { options = { classOptions = { missedWeaves = 0.1 } } },
+                    })
+                )
+            end,
+            "hunterWeaveWindow: the request sends missedWeaves 0.1; only 0 translates (Q3 ruling A, every weave window taken)"
+        )
+    end)
+
     -- TR-A review finding 3, ruling (a) (DRU-110, L2234): a self-use line on the Defensives toggle (no startsCombat:
     -- Healthstone, Barkskin) needs no melee range, so a held range gate is not carried onto it, nor onto the call of a
     -- list of only such lines; a targeted defensive, a self-use line on another toggle and the rotation keep it.
@@ -4684,6 +4714,71 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
         }, header)
         local _, omitted2 = one({ targetIsBleedImmune = { targetUnit = { type = "Player" } } })
         assert.are.same({ "default #1: targetIsBleedImmune of Player" }, omitted2)
+    end)
+
+    -- Q3 ruling A (L2339): Survival's weave move `shot_since_swing and hunter_weave_window`
+    it("hunterWeaveWindow is true while the request sends missedWeaves 0 (absent), noted; else it raises", function()
+        local weave = AND({ hunterWeaveWindow = {} }, inRange)
+        local function hunter(missed)
+            return { hunter = { options = { classOptions = { missedWeaves = missed, ammo = "ThoriumHeadedArrow" } } } }
+        end
+        local WEAVE = "# Deviation: default #1: hunterWeaveWindow is every weave window taken: wowsims rolls a share"
+            .. " of missed weave windows (Weaves Made, 90% by default); here every window is offered, and the request"
+            .. " sends missedWeaves 0."
+        for _, player in ipairs({ {}, hunter(nil), hunter(0) }) do
+            local text, omitted, _, header = one(weave, player)
+            assert.are.equal("actions=strike,if=action.strike.in_range", text)
+            assert.are.same({}, omitted)
+            assert.are.same({ WEAVE }, header)
+        end
+        -- a plain string, not unsupported()'s table: a move's condition would swallow that as "reaches nothing"
+        assert.has_error(
+            function()
+                one(weave, hunter(0.1))
+            end,
+            "hunterWeaveWindow: the request sends missedWeaves 0.1; only 0 translates (Q3 ruling A, every weave window taken)"
+        )
+    end)
+
+    -- Q3 ruling A: the guard reads the requests that are sent (the *.build.json are upstream's builds, 0.1 at 4348258107)
+    it("the five checked-in Hunter requests send no missed weave windows; 0.1 makes Survival's raise", function()
+        local json = require("dkjson")
+        local sent, survival = {}, nil
+        for _, spec in ipairs({
+            "hunter_beast_mastery_turret",
+            "hunter_marksmanship_turret",
+            "hunter_survival",
+            "hunter_survival_melee",
+            "hunter_survival_turret",
+        }) do
+            local f = assert(io.open("tests/Forever/wowsims/" .. spec .. ".json", "rb"))
+            local req = json.decode(f:read("*a"))
+            f:close()
+            local o = req.raid.parties[1].players[1].hunter.options.classOptions
+            sent[#sent + 1] = spec .. "=" .. tostring(o.missedWeaves or 0)
+            survival = spec == "hunter_survival" and req or survival
+        end
+        assert.are.same({
+            "hunter_beast_mastery_turret=0",
+            "hunter_marksmanship_turret=0",
+            "hunter_survival=0",
+            "hunter_survival_melee=0",
+            "hunter_survival_turret=0",
+        }, sent)
+        -- the real request and recipe (the weave move reads the value), its sent value 0.1 in memory
+        local r = assert(loadfile("tools/wowsims/export.lua"))().recipe("hunter_survival")
+        local set = require("Forever.helpers.engine").abilitySet(r.class)
+        local player = survival.raid.parties[1].players[1]
+        player.hunter.options.classOptions.missedWeaves = 0.1
+        assert.has_error(
+            function()
+                apl.translate(
+                    player.rotation,
+                    apl.context(set, r, nil, player, survival.encounter, apl.isTank(survival))
+                )
+            end,
+            "hunterWeaveWindow: the request sends missedWeaves 0.1; only 0 translates (Q3 ruling A, every weave window taken)"
+        )
     end)
 
     -- CN14 (lane-warlock-report.md): Affliction's Siphon Life `not spellIsChanneling(Wrack)`

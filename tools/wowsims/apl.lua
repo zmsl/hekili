@@ -477,7 +477,10 @@
 --    encounter target's `mobType` (absent: unknown, every type false), each a `# Deviation:` line where its entry
 --    emits: the client gives no facing and the creature type is not read (CN16); `targetIsBleedImmune` (current
 --    target only) is `settings.bleed_immune`, the spec setting the pack registers (default off), a `# Deviation:` line
---    (owner 2026-11-28, L2035: a setting the client cannot observe is a setting, not a fold). Re-pin readiness 2.1:
+--    (owner 2026-11-28, L2035: a setting the client cannot observe is a setting, not a fold); `hunterWeaveWindow` is
+--    true with a `# Deviation:` line while the request sends `missedWeaves` 0 (absent), and raises a plain error
+--    otherwise (Q3 ruling A, L2339: upstream's share of missed weave windows is a roll on player error, not game
+--    state; not the kit's `weave` window, which is a timing span). Re-pin readiness 2.1:
 --    `activeItemSwapSet` is a constant (Hekili never swaps items: `Main` true, `Swap1` false, absent unsupported) and
 --    `spellIsHitCapped` the recipe's `hitCapped` (the build's gear hit against the cap; absent: unsupported), each a
 --    `# Deviation:` line. `spellExpectedDpet` stays unsupported (no damage model: CN5, docs/dev/wowsims-packs.md), as
@@ -727,6 +730,7 @@ function M.context(set, r, log, player, encounter, tank)
         folds = {}, -- S4: this entry's CN16 fold texts (reset per entry), named on a `never` omission
         distance = type(player) == "table" and tonumber(player.distanceFromTarget) or 0,
         mobType = target.mobType,
+        missedWeaves = 0, -- Q3 ruling A: the sent request's Hunter missedWeaves (set below; protojson omits a zero)
         set = set,
         effects = {},
         autocast = log and M.autocasts(log),
@@ -779,6 +783,10 @@ function M.context(set, r, log, player, encounter, tank)
         seqIfList = {}, -- [sequence name] = the list its line sits in
         maintenance = {}, -- rule 15: { { action key, setting key } }, by action key
     }
+    for _, v in pairs(type(player) == "table" and player or {}) do
+        local o = type(v) == "table" and type(v.options) == "table" and v.options.classOptions
+        c.missedWeaves = type(o) == "table" and o.missedWeaves or c.missedWeaves
+    end
     for key, setting in pairs(r.maintenance or {}) do
         c.maintenance[#c.maintenance + 1] = { key, setting }
     end
@@ -1405,6 +1413,8 @@ local FACING = "frontOfTarget is the request's in-front setting (%s the target);
 local MOB_TYPE = "targetIsMobType is the request's target type (%s); the client's creature type is not read."
 local BLEED_IMMUNE = "targetIsBleedImmune is the spec setting bleed_immune (default off: /hek set spec bleed_immune);"
     .. " the client gives no immunity."
+local WEAVE_WINDOW = "hunterWeaveWindow is every weave window taken: wowsims rolls a share of missed weave windows"
+    .. " (Weaves Made, 90% by default); here every window is offered, and the request sends missedWeaves 0."
 local SWAP_SET = "activeItemSwapSet %s is a constant: Hekili never swaps items, so the main set is always the one on."
 local HIT_CAPPED = "spellIsHitCapped is the recipe's build constant (%s); the client's hit chance is not read."
 local PREPULL_CAST = "the pre-pull time uses the kit's base cast time; wowsims uses the hasted cast."
@@ -2193,6 +2203,18 @@ local function bool(c, n)
             c.folds[#c.folds + 1] = d
         end
         return nil, c.mobType ~= nil and v.mobType == c.mobType, false
+    elseif k == "hunterWeaveWindow" then -- Q3 ruling A (L2339): upstream's roll on missed weave windows, taken as 0
+        if c.missedWeaves ~= 0 then -- a plain string: a move's condition swallows unsupported()'s table
+            error(
+                ("hunterWeaveWindow: the request sends missedWeaves %s; only 0 translates (Q3 ruling A, every weave window taken)"):format(
+                    tostring(c.missedWeaves)
+                ),
+                0
+            )
+        end
+        deviate(c, WEAVE_WINDOW)
+        c.folds[#c.folds + 1] = WEAVE_WINDOW
+        return nil, true, false
     elseif k == "targetIsBleedImmune" then -- owner 2026-11-28 (L2035): a setting the client cannot observe is a
         currentTarget(k, v) -- default-off spec setting the pack registers, kept as upstream reads it (not a fold)
         deviate(c, BLEED_IMMUNE)
@@ -4084,7 +4106,13 @@ function M.translate(rotation, c)
                 local seq = a.strictSequence and a.strictSequence.actions or {}
                 local hold = #seq == 1 and seq[1].waitUntil ~= nil -- L4: a hold, carried as rule 19's held gate
                 if a.move or a.waitUntil or hold or (a.resetSequence and not c.sequences) then -- rules 19, 14b: no line, but recorded
-                    omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, motion(c, a))
+                    local m = motion(c, a)
+                    omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, m)
+                    -- a motion entry's condition (a move, waitUntil, a hold, resetSequence) rides the lines it reaches
+                    -- (rule 19): any Deviation it folded goes to the header, except a move that reaches nothing
+                    for _, d in ipairs(m:find("^move %(reaches nothing") and {} or c.deviations) do
+                        c.deviated[#c.deviated + 1] = ("# Deviation: %s #%d: %s"):format(name, i, d)
+                    end
                 elseif type(s) == "table" then -- rule 20: absorbed into its cast's line
                     c.deviated[#c.deviated + 1] = ("# Cycle: %s #%d changeTarget -> #%d %s: cycle_targets=1 (shown with Recommend Target Swaps on)"):format(
                         name,

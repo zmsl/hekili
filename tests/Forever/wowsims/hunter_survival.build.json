@@ -238,18 +238,25 @@
             },{
               "action":{
                 "condition":{
-                  "cmp":{
-                    "op":"OpLe",
-                    "rhs":{
-                      "autoTimeSinceLast":{
-                        "autoType":"MainHandAuto"
-                      }
-                    },
-                    "lhs":{
-                      "autoTimeSinceLast":{
-                        "autoType":"RangedAuto"
-                      }
-                    }
+                  "and":{
+                    "vals":[{
+                        "cmp":{
+                          "op":"OpLe",
+                          "rhs":{
+                            "autoTimeSinceLast":{
+                              "autoType":"MainHandAuto"
+                            }
+                          },
+                          "lhs":{
+                            "autoTimeSinceLast":{
+                              "autoType":"RangedAuto"
+                            }
+                          }
+                        }
+                      },{
+                        "hunterWeaveWindow":{
+                        }
+                      }]
                   }
                 },
                 "move":{
@@ -260,7 +267,7 @@
                   }
                 }
               },
-              "notes":"Auto Shot went off since my last swing: walk in and swing."
+              "notes":"Auto Shot went off since my last swing and I take this window: walk in and swing."
             }]
         },{
           "name":"Walk in",
@@ -1178,9 +1185,10 @@
     "hunter":{
       "options":{
         "classOptions":{
+          "petUptime":1,
           "petAttackSpeed":"FasterAttackII",
           "ammo":"ThoriumHeadedArrow",
-          "petUptime":1,
+          "missedWeaves":0.1,
           "quiverBonus":"AncientSinewWrappedLamina"
         }
       }

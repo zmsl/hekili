@@ -46,6 +46,7 @@ local TYPES = {
     "HekiliCheckGrid",
     "HekiliKitIcon",
     "HekiliSpecHeader",
+    "HekiliPresetPicker",
 }
 
 describe("the UI kit controls, headless", function()
@@ -727,6 +728,178 @@ describe("the UI kit controls, headless", function()
             assert.are.same({ "" }, { g2:GetFilter() })
             assert.is_nil(g2.segmented or g2.countFormat or g2.search)
             AceGUI:Release(g2)
+            assert.are.same({}, H.errors)
+        end)
+    end)
+
+    -- (1.2.0 presets, L2328) the preset picker: data in, callbacks out; a line between the entry groups; the menu
+    -- is a stock pull-out made on open and released on close, firing the picked item once
+    describe("the preset picker", function()
+        local function picker()
+            local w = AceGUI:Create("HekiliPresetPicker")
+            w:SetTexts({ label = "Preset", tooltip = "t", save = "Save", revert = "Revert", menuTip = "m" })
+            w:SetPresets({ d = "Default", a = "Mine" }, { "d", K.DIVIDER, "a" }, "a")
+            w:SetState(true, false)
+            w:SetMenu({
+                { key = "one", text = "One" },
+                { divider = true },
+                { key = "off", text = "Off", disabled = true },
+            })
+            return w
+        end
+
+        it("shows the entries with a line between the groups, and says what Save and Revert do", function()
+            local w = picker()
+            local dd = w.choice.dd
+            local types = {}
+            for i, item in ipairs(dd.pullout.items) do
+                types[i] = item.type
+            end
+            assert.are.same({ "Dropdown-Item-Toggle", "Dropdown-Item-Separator", "Dropdown-Item-Toggle" }, types)
+            assert.is_true(dd.pullout.items[2].disabled)
+            assert.are.equal("a", w:GetValue())
+            assert.is_false(w.save.button.disabled or false)
+            assert.is_true(w.revert.button.disabled)
+            local fired = {}
+            for _, ev in ipairs({ "OnValueChanged", "OnSave", "OnRevert" }) do
+                w:SetCallback(ev, function(_, name, v)
+                    fired[#fired + 1] = name .. (v and (":" .. v) or "")
+                end)
+            end
+            dd:Fire("OnValueChanged", "d")
+            w.save:Fire("OnClick")
+            w.revert:Fire("OnClick")
+            assert.are.same({ "OnValueChanged:d", "OnSave", "OnRevert" }, fired)
+            AceGUI:Release(w)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("opens its menu as a pull-out, fires the picked item once after it closes, and releases it", function()
+            local before = live()
+            local w = picker()
+            local picked = {}
+            w:SetCallback("OnMenu", function(_, _, key)
+                picked[#picked + 1] = key
+            end)
+            w.menu:Fire("OnClick")
+            local p = w.pullout
+            assert.is_truthy(p)
+            assert.are.same(3, #p.items)
+            assert.is_true(p.items[3].disabled)
+            p.items[1].frame:GetScript("OnClick")(p.items[1].frame)
+            assert.are.same({ "one" }, picked)
+            assert.is_nil(w.pullout)
+            w.menu:Fire("OnClick") -- open, then a second click closes it with nothing picked
+            w.menu:Fire("OnClick")
+            assert.is_nil(w.pullout)
+            assert.are.same({ "one" }, picked)
+            w.menu:Fire("OnClick") -- open when released: closed and released with it
+            AceGUI:Release(w)
+            assert.are.equal(before, live())
+            assert.are.same({}, H.errors)
+        end)
+
+        -- (review M1) as the stock drop-down: closed when another control takes the focus (AceGUI:SetFocus) or its
+        -- window hides (Escape); and on a mouse press anywhere but the menu or its icon (GLOBAL_MOUSE_DOWN)
+        it("closes its menu on another control's focus, a press outside it, and when hidden", function()
+            local before = live()
+            local w = picker()
+            local picked = {}
+            w:SetCallback("OnMenu", function(_, _, key)
+                picked[#picked + 1] = key
+            end)
+            w.menu:Fire("OnClick")
+            assert.are.equal(w, AceGUI.FocusedWidget)
+            AceGUI:ClearFocus() -- another control took the focus
+            assert.is_nil(w.pullout)
+            w.menu:Fire("OnClick")
+            local p = w.pullout
+            local press = w.watch:GetScript("OnEvent")
+            rawset(p.frame, "IsMouseOver", function()
+                return true
+            end)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- on the menu: an item's click follows
+            assert.are.equal(p, w.pullout)
+            rawset(p.frame, "IsMouseOver", nil)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- anywhere else
+            assert.is_nil(w.pullout)
+            assert.is_nil(AceGUI.FocusedWidget)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- closed: nothing
+            w.menu:Fire("OnClick")
+            w.frame:GetScript("OnHide")(w.frame) -- the window closed (Escape)
+            assert.is_nil(w.pullout)
+            assert.are.same({}, picked)
+            AceGUI:Release(w)
+            assert.are.equal(before, live())
+            assert.are.same({}, H.errors)
+        end)
+
+        -- (review M11) a disabled Button fires no OnEnter unless SetMotionScriptsWhileDisabled(true)
+        it("shows Save's and Revert's tooltips while they are disabled", function()
+            local w = picker()
+            w:SetTexts({ label = "Preset", save = "Save", revert = "Revert", saveTip = "S tip", revertTip = "R tip" })
+            local shown
+            rawset(H.env.GameTooltip, "SetText", function(_, t)
+                shown = t
+            end)
+            local sts = {}
+            for _, b in ipairs({ w.save.button.frame, w.revert.button.frame }) do
+                local st = { enabled = true, motion = false }
+                rawset(b, "Disable", function()
+                    st.enabled = false
+                end)
+                rawset(b, "Enable", function()
+                    st.enabled = true
+                end)
+                rawset(b, "SetMotionScriptsWhileDisabled", function(_, v)
+                    st.motion = v and true or false
+                end)
+                st.enter = function()
+                    if st.enabled or st.motion then
+                        b:GetScript("OnEnter")(b)
+                    end
+                end
+                sts[#sts + 1] = st
+            end
+            w:SetState(false, false)
+            sts[1].enter()
+            assert.are.equal("S tip", shown)
+            sts[2].enter()
+            assert.are.equal("R tip", shown)
+            AceGUI:Release(w)
+            for _, st in ipairs(sts) do
+                assert.is_false(st.motion) -- pooled: AceConfigDialog's own button stays stock
+            end
+            rawset(H.env.GameTooltip, "SetText", nil)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("sizes its menu to the widest item, every item whole", function()
+            H.FontMetrics(7, 14)
+            local w = picker()
+            local long = "Als neue Voreinstellung speichern..."
+            w:SetMenu({ { key = "a", text = long }, { key = "b", text = "B" } })
+            w.menu:Fire("OnClick")
+            local text = w.pullout.items[1].text
+            assert.are.equal(long, text:GetText())
+            assert.is_true(w.pullout.frame.width >= K.TextWidth(long, "GameFontNormalSmall") + 26)
+            w.menu:Fire("OnClick")
+            w:SetMenu({ { key = "b", text = "B" } })
+            w.menu:Fire("OnClick")
+            assert.are.equal(200, w.pullout.frame.width) -- never under the stock width
+            AceGUI:Release(w)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("lays out at any width: wraps to its widest control, never narrower", function()
+            local page = AceGUI:Create("HekiliKitPage")
+            local w = picker()
+            page:AddChild(w)
+            for _, width in ipairs({ 900, 300, 0 }) do
+                page:SetWidth(width)
+            end
+            assert.is_true(w:FitWidth() > 0 and w:FitWidth() <= w:MinWidth())
+            AceGUI:Release(page)
             assert.are.same({}, H.errors)
         end)
     end)
