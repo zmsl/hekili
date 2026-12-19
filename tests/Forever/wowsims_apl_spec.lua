@@ -5438,7 +5438,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "default strict battle_stance_overpower",
                     "default strict battle_stance_rend",
                 },
-                warrior_fury = {
+                warrior_fury = { -- 4348258107 (WAR-120): the Spearing Strike swap (default #15) on every target
+                    "default strict battle_stance_spearing_strike",
                     "default strict battle_stance_rend",
                     "overpower_weaving strict battle_stance_overpower",
                 },
@@ -5499,7 +5500,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(19, strict) -- §10.1's 18 and Arms's berserker_stance_recklessness (a4bb3482df)
+            assert.are.equal(20, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df) and Fury's
+            -- battle_stance_spearing_strike (4348258107, WAR-120)
         end
     )
 
