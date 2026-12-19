@@ -126,12 +126,16 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- re-pin 09ff1b358c -> 4348258107 (DRU-120): 0.966 (85/88), agreement 0.934, flicker 0.00/min: the base's reading
     -- exactly (same misses), on the fixed harness (4ed366d0a: the energy stretch lines of upstream e592b30a0e split on
     -- their grid); floor 0.96 holds. The timing fixture moves by the grid's phase (3.135 ms earlier ticks: M.READY).
+    -- 0.96 -> 0.95 (0.955, 84/88; agreement 0.934 -> 0.923) CORE-REGEN-120 (L2349): the mana floor counts whole client
+    -- steps; Shifting Power's cost sits at ~606 and the base floor crossed it at 66.40 by 1.7 (607.74), the whole-step
+    -- floor is one trailing step (2.32 at 23.2/s) lower (605.42), so it shows at 66.60, a poll after wowsims's cast:
+    -- shifting_power -> shred (mana near cost, as the 169.25 row)
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
             content("druid_feral", W.Feral, "Feral (wowsims.com)", 60),
             "druid_feral",
-            0.96,
+            0.95,
             -- wowsims's Feral stands behind its target (no inFrontOfTarget in the request): the client says the mob
             -- targets someone else, so the pack's Shred lines run as wowsims's (L602)
             { notTargeted = true }
