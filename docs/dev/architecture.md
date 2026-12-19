@@ -648,7 +648,8 @@ A window holding such a cast still measures (L2349) when no whole gain fits in i
 it a gain declared on nearly every cast (Wildheart, Sudden Insight) stopped that slot's regen learning at its last
 value. Counted on the replays (r3): mana pin windows are rare (Feral voids 4 of its 7, each with a gain of 622-684 over
 Wildheart's 200, so none admitted; Balance and Guardian have none, the Paladins void none of 10); Assassination voids
-12 of 48 energy windows, 4 under the amount but none under the rate, so none admitted.
+12 of 48 energy windows and admits one (a 2 s window of 20.00 under the model's 20.035, Relentless Strikes' 25): its
+timing fixture's only move, 0.01 s.
 
 **What only a landing gains.** A refundable cast's `now` gain to its own cost slot (Rogue's Relentless Strikes on a
 finisher, counted only when certain: 100%, never its expected value) goes back out on its avoid, as no spend
