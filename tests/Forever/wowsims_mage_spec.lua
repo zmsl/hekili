@@ -11,6 +11,7 @@ local function content(spec, base, pack, level, extra)
         talents = ws.header(spec).talents,
         learn = ws.learn("MAGE"),
         race = ws.race(spec),
+        gear = ws.gear(spec),
     }
     for k, v in pairs(extra or {}) do
         o[k] = v

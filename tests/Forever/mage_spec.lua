@@ -84,6 +84,60 @@ describe("Forever Mage", function()
         w = ld.load(nil, FILE, "MAGE")
     end)
 
+    -- Magister's Regalia 5-piece / Sorcerer's Regalia reissue 4-piece (sets 181 / 1671, the bonus spell 450527, read by the worn pieces): a cast
+    -- may restore 450554's 200 mana (wowsims items_sets.go suddenInsightMana, a 5% roll on every spell cast). A chance
+    -- (owner L1397, ledger L2251): the belief's `now` only may gain it, on the top (L1852 (a)); the sim's `handler` books
+    -- nothing; a cast that costs no mana never rolls (no Evocation or cooldowns).
+    it("lets Sudden Insight's 200 mana be a chance gain on every mana cast, and on no other", function()
+        local rolls, others = {}, {}
+        for key, a in pairs(w.abilities) do
+            if type(key) == "string" and a.spendType == "mana" and a.id then
+                rolls[#rolls + 1] = key
+            end
+        end
+        for _, k in ipairs({ "evocation", "arcane_power", "presence_of_mind", "combustion", "cold_snap" }) do
+            others[#others + 1] = k
+        end
+        assert.is_true(#rolls > 20, #rolls)
+        for _, key in ipairs({ unpack(rolls), unpack(others) }) do
+            local rolling = w.abilities[key].spendType == "mana"
+            for _, worn in ipairs({ 0, 1 }) do
+                for _, field in ipairs({ "now", "handler" }) do
+                    local f = w.abilities[key][field]
+                    if f then
+                        local env = ld.env(w)
+                        env.may = {}
+                        if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                            function env.mayGain(n, resource)
+                                table.insert(env.may, { n, resource })
+                            end
+                        end
+                        env.set_bonus = setmetatable({}, {
+                            __index = function(_, k)
+                                return k == "sorcerers_regalia_4pc" and worn or 0
+                            end,
+                        })
+                        ld.run(f, env)
+                        local want = (field == "now" and worn == 1 and rolling) and { { 200, "mana" } } or {}
+                        assert.are.same(want, env.may, key .. " " .. field .. " " .. worn)
+                    end
+                end
+            end
+            assert.is_true(not rolling or type(w.abilities[key].now) == "function", key)
+        end
+        local worn = {}
+        for _, g in ipairs(w.gear) do
+            worn[g[1]] = g
+        end
+        assert.are.same({ 9, 9 }, { #worn.sorcerers_regalia, #worn.magisters_regalia }) -- the key and eight pieces
+        assert.are.same({ 226929, 226936, 16682, 16689 }, {
+            worn.sorcerers_regalia[2],
+            worn.sorcerers_regalia[9],
+            worn.magisters_regalia[2],
+            worn.magisters_regalia[9],
+        })
+    end)
+
     -- The stat split (L971, accuracy-085 item 4), worked example 3: Arcane Intellect needs no part. Intellect moves the
     -- maximum mana, which is plain in combat (the UnitPowerMax hybrid answers the client's: Game/API/Facade.lua), and no
     -- pack reads Intellect itself (UnitStat 4).

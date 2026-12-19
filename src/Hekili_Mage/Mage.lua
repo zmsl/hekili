@@ -187,16 +187,37 @@ local function unlocked(school)
     end
 end
 
+-- Magister's Regalia 5-piece and Sorcerer's Regalia reissue 4-piece (sets 181 / 1671, the bonus spell 450527; wowsims
+-- 4348258107 sim/common/forever/items_sets.go suddenInsightMana): every spell cast rolls 5% to restore 450554's 200 mana
+-- (the cast is the trigger, whatever it lands on: a spell with no mana cost rolls too; Evocation, cooldowns and Ice Block
+-- are no spell cast of the mask). A chance (owner L1397, ledger L2251): the belief's `now` only may gain it, on the top
+-- (`mayGain`, L1852 (a)); the sim's `handler` has no such verb and books nothing. Every mana cast's `now` calls it.
+local SUDDEN_INSIGHT_MANA = 200
+local function insight(set_bonus, mayGain)
+    if mayGain and (set_bonus.magisters_regalia_5pc > 0 or set_bonus.sorcerers_regalia_4pc > 0) then
+        mayGain(SUDDEN_INSIGHT_MANA, "mana")
+    end
+end
+-- A cast with no effect of its own to book (the belief's `now`): only the roll.
+local function rolling()
+    return function()
+        insight(set_bonus, mayGain)
+    end
+end
+
 -- A hard cast's `now` or `handler`: spends Presence of Mind (DB2 12043 aura 108 misc 10 -100% cast time on every cast
 -- below, by the class mask; wowsims presence_of_mind.go: the first cast of its scope with a cast time takes it). Each
 -- cast time reads it: 0 while it is up.
 -- With `spends` (a `handler`'s): a Fingers of Frost charge spent too (below; Fire Blast's `now` spends it too, the other
 -- casts leave the belief's charges to the aura walk).
-local function casts(spends)
+local function casts(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -206,7 +227,7 @@ end
 -- same as `casts`, and the stack.
 -- shortcut: the roll (20% a rank) is unseen, so ranks 1-4 add a stack on every Frostbolt as rank 5 (100%) does;
 -- upgrade if a pack reads the stack below 5/5.
-local function chilled(spends)
+local function chilled(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
@@ -214,6 +235,9 @@ local function chilled(spends)
         end
         if talent.winters_chill_talent.rank > 0 then
             applyDebuff("target", "winters_chill", nil, min(5, debuff.winters_chill.stack + 1))
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -337,10 +361,13 @@ spec:RegisterAuras({
 -- Fingers of Frost; upgrade if a pack does.
 
 -- An instant's `handler` (Fire Blast): only the charge.
-local function fingered()
+local function fingered(rolls)
     return function()
         if buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -349,7 +376,7 @@ end
 -- Scorch's chance), and Presence of Mind spent.
 -- shortcut: the roll is unseen, so ranks 1-2 (33% / 67%) add a stack on every Scorch as rank 3 (100%) does; upgrade
 -- if a pack reads the stack below 3/3.
-local function scorched(spends)
+local function scorched(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
@@ -358,11 +385,14 @@ local function scorched(spends)
         if talent.improved_scorch.rank > 0 then
             applyDebuff("target", "fire_vulnerability", nil, min(5, debuff.fire_vulnerability.stack + 1))
         end
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
 -- A Pyroblast's: every Heating Up stack spent unless Presence of Mind made it instant (wowsims talents_fire.go).
-local function pyroblasted(spends)
+local function pyroblasted(spends, rolls)
     return function()
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
@@ -371,18 +401,24 @@ local function pyroblasted(spends)
             removeBuff("heating_up")
         end
         removeBuff("presence_of_mind")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
 -- An Arcane Blast's: a charge (the run keeps the first charge's end: wowsims arcane_charge.go), and Presence of Mind
 -- spent.
-local function charged(spends)
+local function charged(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
         end
         addStack("arcane_blast", buff.arcane_blast.up and buff.arcane_blast.remains or nil)
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
@@ -418,7 +454,7 @@ spec:RegisterAbilities({
         known = knows(ARCANE_BLAST),
         usable = unlocked("arcane"),
 
-        now = charged(),
+        now = charged(nil, true),
         handler = charged(true),
     },
 
@@ -444,6 +480,7 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(ARCANE_MISSILES),
         usable = unlocked("arcane"),
+        now = rolling(),
     },
 
     arcane_wrath = {
@@ -465,7 +502,7 @@ spec:RegisterAbilities({
         known = knows(ARCANE_WRATH),
         usable = unlocked("arcane"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
     },
 
@@ -489,7 +526,7 @@ spec:RegisterAbilities({
         known = knows(FROSTBOLT),
         usable = unlocked("frost"),
 
-        now = chilled(),
+        now = chilled(nil, true),
         handler = chilled(true),
         onCrit = mastered(FROSTBOLT_COST, FROSTBOLT),
     },
@@ -514,7 +551,7 @@ spec:RegisterAbilities({
         known = knows(FIREBALL),
         usable = unlocked("fire"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
         onCrit = mastered(FIREBALL_COST, FIREBALL),
     },
@@ -535,7 +572,7 @@ spec:RegisterAbilities({
         known = knows(SCORCH),
         usable = unlocked("fire"),
 
-        now = scorched(),
+        now = scorched(nil, true),
         handler = scorched(true),
         onCrit = mastered(SCORCH_COST, SCORCH),
     },
@@ -560,7 +597,7 @@ spec:RegisterAbilities({
         known = knows(PYROBLAST),
         usable = unlocked("fire"),
 
-        now = pyroblasted(),
+        now = pyroblasted(nil, true),
         handler = pyroblasted(true),
         onCrit = mastered(PYROBLAST_COST, PYROBLAST),
     },
@@ -582,7 +619,7 @@ spec:RegisterAbilities({
         known = knows(FIRE_BLAST),
         usable = unlocked("fire"),
 
-        now = fingered(),
+        now = fingered(true),
         handler = fingered(),
         onCrit = mastered(FIRE_BLAST_COST, FIRE_BLAST),
     },
@@ -607,7 +644,7 @@ spec:RegisterAbilities({
         known = knows(FROSTFIRE_BOLT),
         usable = unlocked("frostfire"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
         onCrit = mastered(FROSTFIRE_BOLT_COST, FROSTFIRE_BOLT),
     },
@@ -655,6 +692,7 @@ spec:RegisterAbilities({
         handler = function()
             interrupt()
         end,
+        now = rolling(),
     },
 
     arcane_power = {
@@ -722,6 +760,11 @@ spec:RegisterAbilities({
 -- Cold, Ice Lance, Ice Barrier and Blizzard) where wowsims's log agrees (Cone of Cold 527.25 = 555 x 0.95 and Ice
 -- Barrier 456 = 480 x 0.95 under Frost Channeling 1/3). Blink (the list's pre-pull leap) is not in the pack: its line's
 -- time reads Blink's aura duration, which the translator does not fold (the pack's `# Omitted:` line).
+-- The worn pieces (db.json setId 181 / 1671): `insight` reads the piece counts, the equipment's fact; a set not read
+-- counts 0, so no roll is declared.
+spec:RegisterGear("magisters_regalia", 16682, 16683, 16684, 16685, 16686, 16687, 16688, 16689)
+spec:RegisterGear("sorcerers_regalia", 226929, 226930, 226931, 226932, 226933, 226934, 226935, 226936)
+
 spec:RegisterAuras({
     -- The target's (unreadable in combat), modelled from our Frostbolts: Winter's Chill, 5 at most, 15 s.
     winters_chill = { id = 12579, duration = 15, max_stack = 5 },
@@ -736,7 +779,7 @@ spec:RegisterAuras({
 -- Frozen target (a charge up) adds a Winter's Chill stack first (wowsims rolls it at the cast's result, the charge still
 -- up; the same shortcut as `chilled`), and sets Fire Blast's cooldown (category 19, 8 s: wowsims ice_lance.go).
 -- shortcut: Fire Blast's cast does not set Ice Lance's (no pack casts both); upgrade if one does.
-local function lanced()
+local function lanced(rolls)
     return function()
         if buff.fingers_of_frost.up then
             if talent.winters_chill_talent.rank > 0 then
@@ -745,15 +788,21 @@ local function lanced()
             removeStack("fingers_of_frost")
         end
         setCooldown("fire_blast", 8)
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 -- Cone of Cold spends every Winter's Chill stack on the target it lands on (wowsims consumeWintersChill).
-local function coned()
+local function coned(rolls)
     return function()
         if buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
         end
         removeDebuff("target", "winters_chill")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 -- Cold Snap: every Frost-only cooldown ends (wowsims cold_snap.go: Frost Nova, Cone of Cold, Ice Block and Ice Barrier).
@@ -770,18 +819,24 @@ local function snapped(other)
     end
 end
 -- `other` (the simulation's handler only): the key sharing the cooldown, Ice Barrier's other use (L1808).
-local function barriered(other)
+local function barriered(other, rolls)
     return function()
         applyBuff("ice_barrier")
         applyBuff("frigid_power")
         if other then
             setCooldown(other, 30)
         end
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
-local function blocked()
+local function blocked(rolls)
     return function()
         applyBuff("ice_block")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
@@ -801,7 +856,7 @@ spec:RegisterAbilities({
         known = knows(CONE_OF_COLD),
         usable = unlocked("frost"),
 
-        now = coned(),
+        now = coned(true),
         handler = coned(),
         onCrit = mastered(CONE_OF_COLD_COST, CONE_OF_COLD),
     },
@@ -824,7 +879,7 @@ spec:RegisterAbilities({
         known = knows(ICE_LANCE),
         usable = unlocked("frost"),
 
-        now = lanced(),
+        now = lanced(true),
         handler = lanced(),
         onCrit = mastered(ICE_LANCE_COST, ICE_LANCE),
     },
@@ -843,7 +898,7 @@ spec:RegisterAbilities({
         known = knows(ICE_BARRIER),
         usable = unlocked("frost"),
 
-        now = barriered(),
+        now = barriered(nil, true),
         handler = barriered("ice_barrier_defensive"),
     },
 
@@ -866,6 +921,7 @@ spec:RegisterAbilities({
         usable = unlocked("frost"),
         toggle = "defensives",
 
+        now = barriered(nil, true),
         handler = barriered("ice_barrier"),
     },
 
@@ -900,6 +956,7 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(BLIZZARD),
         usable = unlocked("frost"),
+        now = rolling(),
     },
 
     -- No pack line casts these two; a Frost player presses them (wowsims frost_nova.go, ice_block.go; the pin's rows:
@@ -921,6 +978,7 @@ spec:RegisterAbilities({
         known = knows(FROST_NOVA),
         usable = unlocked("frost"),
         onCrit = mastered(FROST_NOVA_COST, FROST_NOVA),
+        now = rolling(),
     },
 
     ice_block = {
@@ -937,7 +995,7 @@ spec:RegisterAbilities({
         known = knows(ICE_BLOCK),
         usable = unlocked("frost"),
 
-        now = blocked(),
+        now = blocked(true),
         handler = blocked(),
     },
 })
@@ -1006,14 +1064,17 @@ do
     local ARMORS = { "mage_armor", "ice_armor", "frost_armor" }
 
     -- The wards share a 30 s category cooldown (category 56): each sets the other's.
-    local function warded(aura, other)
+    local function warded(aura, other, rolls)
         return function()
             applyBuff(aura)
             setCooldown(other, 30)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
     -- An armor: one up at a time, so a cast ends the other two (the Warlock pack's armored()).
-    local function armored(aura)
+    local function armored(aura, rolls)
         return function()
             for i = 1, #ARMORS do
                 if ARMORS[i] ~= aura then
@@ -1021,20 +1082,29 @@ do
                 end
             end
             applyBuff(aura)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
     -- A buff cast on ourselves.
-    local function buffed(aura)
+    local function buffed(aura, rolls)
         return function()
             applyBuff(aura)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
-    local function blasted()
+    local function blasted(rolls)
         return function()
             if buff.fingers_of_frost.up then
                 removeStack("fingers_of_frost")
             end
             applyDebuff("target", "blast_wave")
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
 
@@ -1054,7 +1124,7 @@ do
             known = knows(ARCANE_EXPLOSION),
             usable = unlocked("arcane"),
 
-            now = fingered(),
+            now = fingered(true),
             handler = fingered(),
         },
 
@@ -1075,7 +1145,7 @@ do
             known = knows(FLAMESTRIKE),
             usable = unlocked("fire"),
 
-            now = casts(),
+            now = casts(nil, true),
             handler = casts(true),
             onCrit = mastered(FLAMESTRIKE_COST, FLAMESTRIKE),
         },
@@ -1095,7 +1165,7 @@ do
             known = knows(BLAST_WAVE),
             usable = unlocked("fire"),
 
-            now = blasted(),
+            now = blasted(true),
             handler = blasted(),
             onCrit = mastered(BLAST_WAVE_COST, BLAST_WAVE),
         },
@@ -1117,6 +1187,7 @@ do
             startsCombat = false,
             known = knows({ 1953 }),
             usable = unlocked("arcane"),
+            now = rolling(),
         },
 
         -- shortcut: the mana it drains a point absorbed (wowsims defensives.go registerManaShieldSpell, less with
@@ -1138,7 +1209,7 @@ do
             toggle = "defensives",
             usable = unlocked("arcane"),
 
-            now = buffed("mana_shield"),
+            now = buffed("mana_shield", true),
             handler = buffed("mana_shield"),
         },
 
@@ -1158,7 +1229,7 @@ do
             toggle = "defensives",
             usable = unlocked("fire"),
 
-            now = warded("fire_ward", "frost_ward"),
+            now = warded("fire_ward", "frost_ward", true),
             handler = warded("fire_ward", "frost_ward"),
         },
 
@@ -1178,7 +1249,7 @@ do
             toggle = "defensives",
             usable = unlocked("frost"),
 
-            now = warded("frost_ward", "fire_ward"),
+            now = warded("frost_ward", "fire_ward", true),
             handler = warded("frost_ward", "fire_ward"),
         },
 
@@ -1205,7 +1276,7 @@ do
             known = knows(FROST_BLAST),
             usable = unlocked("frost"),
 
-            now = chilled(),
+            now = chilled(nil, true),
             handler = chilled(true),
             onCrit = mastered(FROST_BLAST_COST, FROST_BLAST),
         },
@@ -1227,7 +1298,7 @@ do
             known = knows(POLYMORPH),
             usable = unlocked("arcane"),
 
-            now = casts(),
+            now = casts(nil, true),
             handler = casts(),
         },
 
@@ -1246,7 +1317,7 @@ do
             known = knows(ARCANE_INTELLECT),
             usable = unlocked("arcane"),
 
-            now = buffed("arcane_intellect"),
+            now = buffed("arcane_intellect", true),
             handler = buffed("arcane_intellect"),
         },
 
@@ -1265,7 +1336,7 @@ do
             known = knows(DAMPEN_MAGIC),
             usable = unlocked("arcane"),
 
-            now = buffed("dampen_magic"),
+            now = buffed("dampen_magic", true),
             handler = buffed("dampen_magic"),
         },
 
@@ -1284,7 +1355,7 @@ do
             known = knows(AMPLIFY_MAGIC),
             usable = unlocked("arcane"),
 
-            now = buffed("amplify_magic"),
+            now = buffed("amplify_magic", true),
             handler = buffed("amplify_magic"),
         },
 
@@ -1305,7 +1376,7 @@ do
             known = knows(MAGE_ARMOR),
             usable = unlocked("arcane"),
 
-            now = armored("mage_armor"),
+            now = armored("mage_armor", true),
             handler = armored("mage_armor"),
         },
 
@@ -1324,7 +1395,7 @@ do
             known = knows(ICE_ARMOR),
             usable = unlocked("frost"),
 
-            now = armored("ice_armor"),
+            now = armored("ice_armor", true),
             handler = armored("ice_armor"),
         },
 
@@ -1343,7 +1414,7 @@ do
             known = knows(FROST_ARMOR),
             usable = unlocked("frost"),
 
-            now = armored("frost_armor"),
+            now = armored("frost_armor", true),
             handler = armored("frost_armor"),
         },
     })

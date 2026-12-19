@@ -574,7 +574,11 @@ M.READY = {
     -- to the rows): arcane_wrath 105.20 late 1.33 (cost class, lo 38.6 under the truth, est exact) and arcane_blast 175.60
     -- late 0.23 (cost class, gap BQ, lo 6.7 under); Sudden Insight (450554, 200 mana, unmodelled: owner L1396) fires at
     -- 55.01 / 69.01 / 72.01 / 89.01 / 95.51, none within 9 s of either row
-    mage_arcane = { 0.23, 2 }, -- 0.230, 2
+    -- { 0.23, 2 } -> { 6.17, 1 } (MP-120 round 2, L2251: Sudden Insight's 200 declared on the top, `mayGain`, so the regen
+    -- pin windows holding a cast are skipped and lo/est learn a hair differently): fire_blast 108.50 late 0.21 -> in:cost
+    -- 0.14 (lo -6.6 -> -4.5), the row that left the real set; the one left is fire_blast 120.20 late 6.17 (lo -200.6: the
+    -- +200 at 120.2, lo books none by owner L1397). Median of one row; the count 2 -> 1 is an improvement, not a worse row
+    mage_arcane = { 6.17, 1 }, -- 6.170, 1
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)
@@ -635,7 +639,10 @@ M.READY = {
     -- the Mana Citrine 813 at 130.50 credited, lo stays about 40 under until the usable answer, the old 141.10 row's
     -- class), 109.00 0.34 and 154.10 0.31 (gap BQ, lo 10-11 under, est within 4). Median of 6 is 0.79 (rows: 0.31 0.34
     -- 0.79 2.57 2.73 3.56); the old log had 8 rows (median 0.34) with Sudden Insight at 73.01 / 131.51 / 134.01 / 137.01.
-    mage_frostfire = { 0.79, 6 }, -- 0.790, 6
+    -- { 0.79, 6 } -> { 0.73, 6 } (MP-120 round 2, the `mayGain` regen-window skip): 97.10 0.73, 109.00 0.31, 120.90 3.53,
+    -- 133.50 3.19 (lo -47.2: the Citrine's credit window), 154.10 0.36, 159.20 3.09 (the three +200 rows' lo/est under the
+    -- truth as before, only the regen learned differs by under 4 mana); the median 0.73 over the same six rows
+    mage_frostfire = { 0.73, 6 }, -- 0.730, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):
