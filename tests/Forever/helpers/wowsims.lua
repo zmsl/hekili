@@ -622,7 +622,14 @@ M.READY = {
     -- the late rows are the cost class, lo under the truth, gap BQ): frostfire_bolt 100.80 / 114.20 / 171.80 and scorch
     -- 137.00 / 144.60 / 152.20 late 0.24-0.60 (lo 8-18 under, est within 1-8), frostfire_bolt 158.70 late 4.49 (lo 86.4
     -- under the truth, est 5.6: untraced past the band; Sudden Insight 450554 fires once, 74.01, 85 s earlier)
-    mage_frostfire = { 0.34, 8 }, -- 0.340, 8
+    -- { 0.34, 8 } -> { 0.79, 6 } (re-pin 09ff1b358c -> 4348258107, lane MP-120, L2339; cause traced to the log: the oracle's
+    -- mana timing moved and the pool is dry, 6 late cost rows, lo under the truth): frostfire_bolt 97.10 0.79 (lo -22.1,
+    -- est -20.7; Sudden Insight 450554 +200 at 92.21, unmodelled, owner L1396), 120.90 3.56 (lo -64.2, est -63.6; the +200
+    -- at 118.81, 2.1 s before) and 159.20 2.73 (lo -54.2, est -48.7; the +200 at 156.61), 133.50 2.57 (lo -42.9, est +1.5:
+    -- the Mana Citrine 813 at 130.50 credited, lo stays about 40 under until the usable answer, the old 141.10 row's
+    -- class), 109.00 0.34 and 154.10 0.31 (gap BQ, lo 10-11 under, est within 4). Median of 6 is 0.79 (rows: 0.31 0.34
+    -- 0.79 2.57 2.73 3.56); the old log had 8 rows (median 0.34) with Sudden Insight at 73.01 / 131.51 / 134.01 / 137.01.
+    mage_frostfire = { 0.79, 6 }, -- 0.790, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):

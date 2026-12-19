@@ -50,9 +50,29 @@ local EUREKA_SPELLS = {
     -- set 8, masks 100794910 / 2097408 / 0: Ambush, Backstab, Eviscerate, Ghostly Strike, Gouge, Hemorrhage, Kick,
     -- Mutilate, Riposte, Sinister Strike
     ROGUE = { 8676, 53, 2098, 14278, 1776, 16511, 1766, 1310707, 14251, 1752 },
-    -- set 3, masks 549591799 / 4096 / 0: Arcane Blast, Arcane Explosion, Arcane Missiles, Blast Wave, Blizzard, Cone of
-    -- Cold, Fire Blast (both), Fireball, Flamestrike, Frost Nova, Frostbolt, Frostfire Bolt, Ice Lance, Pyroblast, Scorch
-    MAGE = { 400574, 1449, 5143, 11113, 10, 120, 2136, 400618, 133, 2120, 122, 116, 401502, 1312002, 11366, 2948 },
+    -- set 3, masks 549591799 / 36864 / 0 (hotfix 115188 added bit 32768, the pin's row): Arcane Barrage, Arcane Blast,
+    -- Arcane Explosion, Arcane Missiles, Arcane Wrath, Blast Wave, Blizzard, Cone of Cold, Fire Blast (both), Fireball,
+    -- Flamestrike, Frost Nova, Frostbolt, Frostfire Bolt, Ice Lance, Pyroblast, Scorch
+    MAGE = {
+        400574,
+        1449,
+        5143,
+        11113,
+        10,
+        120,
+        2136,
+        400618,
+        133,
+        2120,
+        122,
+        116,
+        401502,
+        1312002,
+        11366,
+        2948,
+        400610,
+        1326079,
+    },
     -- set 5, masks 541165 / 8650880 / 0: Conflagrate, Death Coil, Drain Life (both), Drain Soul, Hellfire, Immolate,
     -- Rain of Fire, Searing Pain, Shadow Bolt, Shadowburn, Soul Fire, Wrack
     WARLOCK = { 1293817, 6789, 689, 403677, 1120, 1949, 348, 5740, 5676, 686, 17877, 6353, 1316697 },
