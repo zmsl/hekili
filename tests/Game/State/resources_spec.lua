@@ -3148,6 +3148,69 @@ describe("resources", function()
             assert.are.same({ 17, 27 }, { VS.Regen(MANA, 41, VS.CASTING).est, VS.Regen(MANA, 41).est }) -- surge gone
         end)
 
+        -- (L2350, l2350-ruling.md) an `energize` entry by rank ({ [spell ID] = amount }) whose amount may be up to x
+        -- `mp5Top` (a caster's hidden talent). Netted off the read at its rank: outside the x5 entry lo = est = hi;
+        -- under it lo nets the top (rank x 1.2), est the rank, hi nothing (until a probe shows the read holds it).
+        local function ranged(upAtRead)
+            shaped({ spirit = 10, mp5 = 12, share = 0.5 }, {
+                { aura = "surge", spirit = 5, share = 1, mp5Mult = 5 },
+                { aura = "spring", mp5 = { [1023] = 8, [1099] = 2 }, mp5Top = 1.2, energize = true },
+            })
+            I.auras.sid[3] = 1023 -- the rank the player walk found
+            if upAtRead then
+                I.AuraModel(1, 3, 5, 100, 1, 5, 0) -- spring up 5 to 100
+            end
+            obs(Obs.Read, 10, 1, 40, I.ReadOf.Regen) -- casting 40 a second, no spirit part
+            obs(Obs.Read, 10, 1, 0, I.ReadOf.RegenSpirit)
+            I.Fold(10, false)
+        end
+        local function bounds(t)
+            local g = VS.Regen(MANA, t)
+            return { g.lo, g.est, g.hi }
+        end
+        local function near(want, got)
+            for n = 1, 3 do
+                within(want[n], got[n])
+            end
+        end
+
+        it(
+            "nets a ranked energize at its rank: lo, est and hi 40 outside the x5 entry, 161.6 / 168 / 200 under it",
+            function()
+                ranged(true)
+                near({ 40, 40, 40 }, bounds(12))
+                I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+                near({ 161.6, 168, 200 }, bounds(22))
+                I.Settle(21)
+                I.ResourceShift(1, -900, 21, Obs.CastSuccess) -- off the cap (the same rate in the window under surge)
+                local a = VS.Power(MANA, 22) -- one reused record: read it before the next call
+                local aEst, aHi = a.est, a.hi
+                local b = VS.Power(MANA, 24)
+                within(2 * 168, b.est - aEst)
+                within(2 * 200, b.hi - aHi)
+            end
+        )
+
+        it(
+            "takes a ranked energize's per-bound amounts out at a seen fall: lo the top, est the rank, hi none",
+            function()
+                ranged(true)
+                I.AuraModel(1, 3, 5, 30, 1, 5, 0) -- spring falls at 30
+                I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+                near({ 152, 160, 200 }, bounds(32)) -- 5 x (40 - 9.6), 5 x 32, 5 x 40
+                near({ 30.4, 32, 40 }, bounds(45))
+            end
+        )
+
+        it("adds a ranked energize first seen after the read: lo and est its rank, hi the top", function()
+            ranged(false)
+            near({ 40, 40, 40 }, bounds(12)) -- not up: nothing moves
+            I.AuraModel(1, 3, 15, 100, 1, 15, 0) -- spring up 15 to 100
+            near({ 48, 48, 49.6 }, bounds(16))
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 208, 208, 209.6 }, bounds(22))
+        end)
+
         -- (L2349, SHA r4) a regen entry's aura that fell inside an interval the fold has not reached yet (its record
         -- already swept) still paid its regen up to the fall: one fall deep (fellFrom, fellAt), as edged() reads it
         it("keeps a fallen regen aura's regen up to its fall over an interval folded after the fall", function()

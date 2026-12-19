@@ -670,6 +670,16 @@ game's as read, so a combat start's re-read moves no part; a change our cast mak
 across it measures nothing. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
 game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
 
+**A ranged periodic energize** (L2350). An `energize` entry's `mp5` may be by rank (`{ [spell ID] = amount }`, the
+aura's rank as the last player walk found it, as a `stats` part; unknown: the estimate takes the largest, the low end
+the smallest) and its amount up to x `mp5Top` (the caster's hidden talent: Blessing of Wisdom's Improved Blessing of
+Wisdom, x 1.2). Such a ranged entry up at the out-of-combat read stays in the stored rate (`readAt` nets none of it)
+and is marked held (`M.held`), so outside an `mp5Mult` entry nothing moves. Each bound then takes the end of the range
+that keeps it on its side, as offsets from the estimate's known rate (`coefAt`'s and `spans`' fourth and fifth
+returns): the estimate takes its amount E out x p (the `mp5Mult` product: Innervate's 5) and adds E back while up, the
+floor the top H the same way, the top nothing (l2350-ruling.md: until a probe shows the client's regen pair holds a
+periodic energize); one up but not held adds its low end to the floor, E to the estimate and H to the top.
+
 **Addons and load order.** `Hekili` (core, the only addon the client loads by itself), `Hekili_Shared`
 (`## Dependencies: Hekili`, `## LoadOnDemand: 1`; Shared auras, consumables, items, and the race packs), then one pack
 per class: `Hekili_Warrior`, `Hekili_Druid`, `Hekili_Rogue`, `Hekili_Paladin`, `Hekili_Shaman`, `Hekili_Hunter`, `Hekili_Mage`, `Hekili_Priest`, `Hekili_Warlock` (`## Dependencies: Hekili, Hekili_Shared`,

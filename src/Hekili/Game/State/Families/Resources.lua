@@ -263,6 +263,11 @@ R.auraRegen = G
 -- a periodic energize ticks its own amount; wowsims mana.go:176-183 multipliedManaRegen). `spirit`, `share`,
 -- `mp5Mult` and `energize` act on an `fsr` slot only: a slot without the rule has no learned parts to split, its rate is
 -- f x (the learned rate + every entry's mp5). See coefAt.
+-- (L2350) An `energize` entry's `mp5` may be by rank ({ [spell ID] = amount }: the aura's rank as the last player walk
+-- found it, U.sid; unknown: est the largest, the low end the smallest) and its amount up to x `mp5Top` (a number >= 1:
+-- the caster's hidden talent; a ranged entry). mp5Lo/mp5Hi: the amount's ends; `held`: up at the slot's last stored
+-- read, which then holds it (a ranged entry is not netted off the read: readAt). Each bound then takes the end that
+-- keeps it on its side (coefAt).
 local M = {
     n = 0,
     slot = {},
@@ -273,6 +278,10 @@ local M = {
     mp5 = {},
     mp5Mult = {},
     energize = {},
+    mp5Top = {},
+    mp5Lo = {},
+    mp5Hi = {},
+    held = {},
     spiritDef = {},
     mp5Def = {},
     shareDef = {},
@@ -760,6 +769,23 @@ local function setMax(r, m)
     end
 end
 
+-- (L2350) By-rank entry i's amounts at the aura's walked rank (see M). Allocates nothing.
+local function ranked(i)
+    local d = M.mp5Def[i]
+    local v = d[I.auras.sid[M.aura[i]]]
+    local lo, hi = v, v
+    if type(v) ~= "number" or v <= 0 then
+        lo, hi = math.huge, 0
+        for _, x in pairs(d) do
+            if type(x) == "number" and x > 0 then
+                lo, hi = x < lo and x or lo, x > hi and x or hi
+            end
+        end
+        lo = hi > 0 and lo or 0
+    end
+    M.mp5[i], M.mp5Lo[i], M.mp5Hi[i] = hi, lo, hi * M.mp5Top[i]
+end
+
 -- Re-reads every function-valued regen field (a number is read as it stands) into the number arrays; a result that is
 -- not a valid number makes the field inert. Called at the build and at each combat start only: the functions read
 -- what does not move mid-fight (a pack's Spirit, max mana).
@@ -769,10 +795,16 @@ local function refresh()
         R.share[r] = c < 0 and 0 or c > 1 and 1 or c
     end
     for i = 1, M.n do
-        local m, x, sh = finite(M.spiritDef[i]), finite(M.mp5Def[i]), finite(M.shareDef[i])
+        local m, sh = finite(M.spiritDef[i]), finite(M.shareDef[i])
         M.spirit[i] = m and m > 0 and m or 1
-        M.mp5[i] = x and x > 0 and x or 0
         M.share[i] = sh and sh > 0 and sh <= 1 and sh or 0
+        if type(M.mp5Def[i]) ~= "table" then
+            local x = finite(M.mp5Def[i])
+            M.mp5[i] = x and x > 0 and x or 0
+            M.mp5Lo[i], M.mp5Hi[i] = M.mp5[i], M.mp5[i] * M.mp5Top[i]
+        elseif not M.held[i] then -- a held one keeps the amount its read netted
+            ranked(i)
+        end
     end
     for g = 1, G.n do
         local v = finite(G.def[g])
@@ -980,6 +1012,7 @@ I.OnBuild(function(def, now)
                 or type(m) == "function"
                 or type(m) == "number" and m > 0
                 or type(x) == "function"
+                or type(x) == "table"
                 or type(x) == "number" and x > 0 -- a function may become valid at a pull
             for i = 1, live and #def.auras or 0 do
                 if def.auras[i].key == e.aura then
@@ -987,6 +1020,8 @@ I.OnBuild(function(def, now)
                     M.slot[M.n], M.aura[M.n] = r, i
                     M.mult[M.n], M.spiritDef[M.n], M.mp5Def[M.n], M.shareDef[M.n] = f or 1, m, x, sh
                     M.mp5Mult[M.n], M.energize[M.n] = p or 1, e.energize == true
+                    local top = e.mp5Top
+                    M.mp5Top[M.n], M.held[M.n] = type(top) == "number" and top >= 1 and top or 1, false
                     R.shaped[r] = true
                 end
             end
@@ -1172,25 +1207,38 @@ end
 -- shortcut: an entry whose p exceeds its spirit multiple (an `mp5Mult` with no `spirit`) makes fb negative, so the
 -- spirit term of the band's lo and hi swap sides; the estimate is exact. Upgrade by taking the band's ends apart when a
 -- pack declares one (the shared all-regen entry has m = p).
+-- (L2350) Fourth and fifth: lo's and hi's known rate less the estimate's (0 without a ranged `energize` entry). A held
+-- ranged entry stays in the learned part (readAt nets none of it: outside an `mp5Mult` entry nothing moves), so the
+-- estimate takes its amount E back out x p and adds E while up (Innervate: (p - 1) E less); the floor the top H the
+-- same way; the top nothing, until a probe shows the client's read holds a periodic energize (l2350-ruling.md). An
+-- unheld one up adds its low end to the floor, E to the estimate and H to the top.
 local function coefAt(r, t, inside)
-    local f, m, s, p, k, kE = 1, 1, 0, 1, 0, 0
+    local f, m, s, p, k, kE, nE, nL, nH, dL, dH = 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0
     for i = 1, M.n do
         if M.slot[i] == r then
             local j = M.aura[i]
+            local held, ranged = M.held[i], M.energize[i] and M.mp5Top[i] > 1
             if upAt(j, t) then
                 f, m, s, p = f * M.mult[i], m * M.spirit[i], s + M.share[i], p * M.mp5Mult[i]
                 if M.energize[i] then
                     kE = kE + M.mp5[i]
+                    if ranged then
+                        dL = dL + (held and M.mp5Hi[i] or M.mp5Lo[i]) - M.mp5[i]
+                        dH = dH + (held and 0 or M.mp5Hi[i]) - M.mp5[i]
+                    end
                 else
                     k = k + M.mp5[i]
                 end
             end
+            if held and ranged then
+                nE, nL, nH = nE - M.mp5[i], nL + M.mp5[i] - M.mp5Hi[i], nH + M.mp5[i]
+            end
         end
     end
     if not R.fsr[r] then
-        return f, 0, f * (k + kE)
+        return f, 0, f * (k + kE + nE), f * (nL + dL), f * (nH + dH)
     end
-    k = k * p + kE
+    k = k * p + kE + nE * p
     local c = R.share[r]
     -- outside 1 + e / (1 - c) = (m - p c) / (1 - c), written so p = 1 computes what it did before p existed
     local fa, fb, e = p, 1, m - 1 - (p - 1) * c
@@ -1202,7 +1250,7 @@ local function coefAt(r, t, inside)
     else
         fa = fa + e
     end
-    return f * fa, f * fb, f * k
+    return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH)
 end
 
 -- The entries of slot r up at t as the out-of-combat read sees them: their whole-rate multiple f, their summed mp5,
@@ -1215,7 +1263,8 @@ local function readAt(r, t)
         if M.slot[i] == r then
             local j = M.aura[i]
             if I.AuraUpAt(1, j, t) then
-                f, k = f * M.mult[i], k + M.mp5[i]
+                -- (L2350) a ranged energize stays in the stored rate (coefAt takes it out per bound)
+                f, k = f * M.mult[i], k + (M.energize[i] and M.mp5Top[i] > 1 and 0 or M.mp5[i])
                 mixed = mixed or M.spirit[i] ~= 1 or M.mp5Mult[i] ~= 1
                 s = s + (M.spirit[i] == 1 and M.share[i] or 0)
             end
@@ -1225,15 +1274,25 @@ local function readAt(r, t)
 end
 local pendAct = {} -- by slot: an `fsr` slot's casting read under a share-only entry, unmixed at its spirit read (-1 none)
 
+-- (L2350) Slot r's stored read at t netted its entries up at t: they are held (coefAt). Allocates nothing.
+local function hold(r, t)
+    for i = 1, M.n do
+        if M.slot[i] == r then
+            M.held[i] = I.AuraUpAt(1, M.aura[i], t)
+        end
+    end
+end
+
 -- Slot r's regen weights over (from, from + dt]: the integrals of coefAt's fa, fb and k, split at the window's end and
 -- at every entry's aura edge inside it (each piece read at its start: no edge lies inside it, and a midpoint of a
 -- sub-ulp piece rounds onto its end); dt, 0 and 0 for a plain slot. The window is the latest one: a bound over a past
--- interval that held an earlier window is approximate. Allocates nothing.
+-- interval that held an earlier window is approximate. Fourth and fifth: lo's and hi's known gain less the estimate's
+-- (coefAt's). Allocates nothing.
 local function spans(r, from, dt)
     if not R.shaped[r] then
-        return dt, 0, 0
+        return dt, 0, 0, 0, 0
     end
-    local to, a, b, k, t = from + dt, 0, 0, 0, from
+    local to, a, b, k, t, dl, dh = from + dt, 0, 0, 0, from, 0, 0
     local u = R.fsr[r] and R.fsrUntil[r] or -1
     while t < to do
         local nxt = u > t and u < to and u or to
@@ -1248,11 +1307,11 @@ local function spans(r, from, dt)
                 nxt = ff > t and ff < nxt and ff or nxt
             end
         end
-        local fa, fb, kk = coefAt(r, t, t < u)
+        local fa, fb, kk, ql, qh = coefAt(r, t, t < u)
         local w = nxt - t
-        a, b, k, t = a + fa * w, b + fb * w, k + kk * w, nxt
+        a, b, k, t, dl, dh = a + fa * w, b + fb * w, k + kk * w, nxt, dl + ql * w, dh + qh * w
     end
-    return a, b, k
+    return a, b, k, dl, dh
 end
 
 -- (L2349, L1800 p111) The client shows mana in I.REGEN_STEP steps at a phase the belief does not see: from a grid
@@ -1265,8 +1324,8 @@ local function cutFrom(r, g, now)
     local step = I.REGEN_STEP
     local k = ceil((now - g) / step - 1e-6) - 1 -- nonzero: the row's step > 0; 1e-6: a whole step's float noise
     local from = g + (k > 0 and k or 0) * step
-    local a, b, kk = spans(r, from, now - from)
-    return R.regL[r] * a + R.spL[r] * b + kk
+    local a, b, kk, dl = spans(r, from, now - from)
+    return R.regL[r] * a + R.spL[r] * b + kk + dl
 end
 
 -- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid, counted from the grid's
@@ -1344,14 +1403,14 @@ I.OnAdvance(function(from, to)
     for r = 1, R.n do
         local learned = R.regH[r] ~= 0 or R.spH[r] ~= 0
         if R.swing[r] == 0 and (learned or R.shaped[r]) then
-            local a, b, k = spans(r, from, dt)
-            if learned or k ~= 0 then -- a slot with no learned regen still gains an `mp5` entry's k (as VS.Power does)
+            local a, b, k, dl, dh = spans(r, from, dt)
+            if learned or k ~= 0 or dl ~= 0 or dh ~= 0 then -- no learned regen still gains an `mp5` entry's k (VS.Power)
                 apply(
                     r,
                     "regen",
                     R.est0[r] + R.regE[r] * a + R.spE[r] * b + k,
-                    R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k,
-                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k
+                    R.lo0[r] + R.regL[r] * a + R.spL[r] * b + k + dl,
+                    R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k + dh
                 )
                 R.pinA[r], R.pinB[r] = R.pinA[r] + a, R.pinB[r] + b
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
@@ -1637,8 +1696,8 @@ local function pin(r, v, width, t, origin, event, mid, top)
     local over = 0
     if origin == "pinned" and exact then
         local late = I.GAIN_SHOWS + I.BAND_STAMP
-        local a, b, k = spans(r, t - late, late)
-        over = R.regH[r] * a + R.spH[r] * b + k
+        local a, b, k, _, dh = spans(r, t - late, late)
+        over = R.regH[r] * a + R.spH[r] * b + k + dh
     end
     R.pinOver[r] = over
     for h = 1, 2 do -- (L2168) a yes's lift folded before this pin is placed anew: none to take back
@@ -1678,8 +1737,8 @@ local function jump(r, c, t)
     if from <= NEG or R.swing[r] > 0 then
         return false
     end
-    local a, b, k = spans(r, from, t > from and t - from or 0)
-    return R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k < c - I.EPS - 1e-9
+    local a, b, k, _, dh = spans(r, from, t > from and t - from or 0)
+    return R.hi0[r] + R.regH[r] * a + R.spH[r] * b + k + dh < c - I.EPS - 1e-9
 end
 
 -- One rung of the cost ladder: the resource was at least `c` (affordable) or below it, `lag` before t. A late bound
@@ -1691,12 +1750,12 @@ end
 -- the estimate (a snap: the estimate now stands on this rung, so the caller writes a `pinned` sample).
 local function ladder(r, c, affordable, t, lag)
     if lag > 0 and R.swing[r] == 0 then
-        local a, b, k = spans(r, t - lag, lag)
+        local a, b, k, dl, dh = spans(r, t - lag, lag)
         if affordable then
-            c = c + R.regL[r] * a + R.spL[r] * b + k
+            c = c + R.regL[r] * a + R.spL[r] * b + k + dl
             c = c < R.max[r] and c or R.max[r] -- the pool caps the regen since the answer
         else
-            c = c + R.regH[r] * a + R.spH[r] * b + k
+            c = c + R.regH[r] * a + R.spH[r] * b + k + dh
             if c - I.EPS < R.lo0[r] then
                 return false
             end
@@ -1728,8 +1787,8 @@ local function ladder(r, c, affordable, t, lag)
         -- (band.stamp): the truth may sit the most regen over that above the cost; the published top keeps it, the
         -- record's top stays the answer's (a rage slot's swing steps are out of this)
         local late = I.GAIN_SHOWS + I.BAND_STAMP
-        local a, b, k = spans(r, t - lag - late, late)
-        top = c - I.EPS + R.regH[r] * a + R.spH[r] * b + k
+        local a, b, k, _, dh = spans(r, t - lag - late, late)
+        top = c - I.EPS + R.regH[r] * a + R.spH[r] * b + k + dh
     end
     top = top < pubTop and top or pubTop
     lagged = top > h and top - h or 0
@@ -2243,9 +2302,9 @@ I.On(Obs.Usable, function(o, t, lag)
     keepFloor, edgeFloor = false, false
     if now == SHORT and r ~= 0 and R.swing[r] == 0 and lag <= 0 then
         local c = I.CostOf(a)
-        local ga, gb, gk = spans(r, o.t - I.GAIN_SHOWS, I.GAIN_SHOWS)
+        local ga, gb, gk, gl = spans(r, o.t - I.GAIN_SHOWS, I.GAIN_SHOWS)
         keepFloor = c - I.EPS >= R.est0[r] - R.regE[r] * ga - R.spE[r] * gb - gk and R.lo0[r] + R.over[r] >= c - I.EPS
-        edgeFloor = c - I.EPS >= R.lo0[r] - R.regL[r] * ga - R.spL[r] * gb - gk
+        edgeFloor = c - I.EPS >= R.lo0[r] - R.regL[r] * ga - R.spL[r] * gb - gk - gl
     end
     local was, wasT = usable[a], ansT[a]
     usable[a], ansT[a] = now, o.t
@@ -2338,8 +2397,8 @@ I.On(Obs.Usable, function(o, t, lag)
                 owe(r, e, lo, hi, o.t) -- that swing's wound, if still in flight, must not pay it again
             end
         else
-            local wa, wb, wk = spans(r, shortT[a], t - shortT[a])
-            local width = R.regH[r] * wa + R.spH[r] * wb + wk
+            local wa, wb, wk, _, wh = spans(r, shortT[a], t - shortT[a])
+            local width = R.regH[r] * wa + R.spH[r] * wb + wk + wh
             -- (L1828) no regen crossing, a rung (at least c: it never lowers a floor, and a jump opens the top): a yes
             -- opened the top since the short answer (a gain the belief has not booked came between them), the top plus
             -- the most regen since is still under the cost (this answer is that jump), a chance gain came between them
@@ -2362,8 +2421,8 @@ I.On(Obs.Usable, function(o, t, lag)
                 -- polls), and a cap would carry that miss past the flip. Over a live band's ceiling it lasts until the
                 -- band's next applied re-assert (a top fact, apply()).
                 local late = I.GAIN_SHOWS + I.BAND_STAMP
-                local ta, tb, tk = spans(r, shortT[a] - late, late)
-                R.topLag[r] = R.regH[r] * ta + R.spH[r] * tb + tk
+                local ta, tb, tk, _, th = spans(r, shortT[a] - late, late)
+                R.topLag[r] = R.regH[r] * ta + R.spH[r] * tb + tk + th
             end
         end
     else
@@ -2409,9 +2468,9 @@ I.On(Obs.Read, function(o, t, lag)
             R.readable[r] = true -- plain in combat: its exact reads keep it, its spenders' answers are no rungs
         end
         if lag > 0 and R.swing[r] == 0 then
-            local a, b, k = spans(r, t - lag, lag)
-            local width = (R.regH[r] - R.regL[r]) * a + (R.spH[r] - R.spL[r]) * b
-            pin(r, o.b + R.regL[r] * a + R.spL[r] * b + k, width, t, "observed", Obs.Read)
+            local a, b, k, dl, dh = spans(r, t - lag, lag)
+            local width = (R.regH[r] - R.regL[r]) * a + (R.spH[r] - R.spL[r]) * b + dh - dl
+            pin(r, o.b + R.regL[r] * a + R.spL[r] * b + k + dl, width, t, "observed", Obs.Read)
         else
             pin(r, o.b, 0, t, "observed", Obs.Read)
         end
@@ -2421,7 +2480,13 @@ I.On(Obs.Read, function(o, t, lag)
             R.maxRead[r] = true -- a plain read wins over the declared maximum from now on
         end
     elseif c == ReadOf.Regen or c == ReadOf.RegenSpirit then
-        -- the game's rate includes the entries up now: store it unscaled and net of their mp5 (none of a mixed pair)
+        -- the game's rate includes the entries up now: store it unscaled and net of their mp5 (none of a mixed pair; a
+        -- ranged entry stays in it), a by-rank entry's ranked at the rank walked now (L2350)
+        for i = 1, M.n do
+            if M.slot[i] == r and type(M.mp5Def[i]) == "table" then
+                ranked(i)
+            end
+        end
         local f, k, mixed, s = readAt(r, t)
         if f <= 0 then
             return -- a pausing entry (mult 0) is up: the read says nothing of the stored rate
@@ -2449,6 +2514,7 @@ I.On(Obs.Read, function(o, t, lag)
                 e = e > 0 and e or 0
                 R.decl[r], R.spDecl[r], R.readT[r] = e, sp, t
                 R.regE[r], R.regL[r], R.regH[r], R.regQ[r] = e, e, e, 0
+                hold(r, t)
                 R.spE[r], R.spL[r], R.spH[r], R.spQ[r] = sp, sp, sp, 0
                 I.Sample(R.regen[r], "observed", e + sp, t, Obs.Read)
             end
@@ -2457,6 +2523,7 @@ I.On(Obs.Read, function(o, t, lag)
             v = v > 0 and v or 0 -- an `mp5` aura believed up that the game dropped: never a draining rate
             R.decl[r], R.readT[r] = v, t
             R.regE[r], R.regL[r], R.regH[r], R.regQ[r] = v, v, v, 0
+            hold(r, t)
             I.Sample(R.regen[r], "observed", v + R.spE[r], t, Obs.Read)
         elseif c == ReadOf.RegenSpirit and R.fsr[r] and not mixed then -- after its slot's Regen read (Power.lua)
             local v = o.b / f -- nonzero: f > 0 checked above
@@ -2498,12 +2565,13 @@ local function crossing(r, lo, hi, bt)
         if dt < I.PIN_GAP then
             return -- they add up until the gap
         end
-        local a, b, k = spans(r, from, dt)
+        local a, b, k, dl = spans(r, from, dt)
         local gain = lo - R.markV[r] - k
         -- each end stamped up to a step late (L1794): the cell took up to dt + I.BAND_STAMP, its entries' k with it;
         -- the bar shows whole points (L1800 p111): a fractional start edge was crossed at its whole point, up to a
-        -- point later (0.4 s inside the rule at 2 a second), so the floor side counts the pair from there
-        local low = (lo - floor(R.markV[r] + 1 - I.EPS)) * dt / (dt + I.BAND_STAMP) - k -- nonzero: dt >= PIN_GAP (1 s)
+        -- point later (0.4 s inside the rule at 2 a second), so the floor side counts the pair from there (less lo's
+        -- own known gain, L2350)
+        local low = (lo - floor(R.markV[r] + 1 - I.EPS)) * dt / (dt + I.BAND_STAMP) - k - dl -- nonzero: dt >= PIN_GAP
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
         calibrate(r, m, bt, a, b, from, Obs.Band, R.shaped[r] and low or low / dt)
     end
@@ -3209,10 +3277,10 @@ function I.RegenLo(r, from, dt)
     if R.swing[r] ~= 0 or dt <= 0 then
         return 0
     end
-    local a, b, k = spans(r, from, dt)
+    local a, b, k, dl = spans(r, from, dt)
     -- (L2349) a mana slot counts the whole client steps from `from` only
     local cut = R.type[r] == MANA and cutFrom(r, from, from + dt) or 0
-    return R.regL[r] * a + R.spL[r] * b + k - cut
+    return R.regL[r] * a + R.spL[r] * b + k + dl - cut
 end
 
 --- An avoided cast's refund `d` (> 0) to slot r, dated at that cast's success (the server refunds there, the user
@@ -3426,16 +3494,16 @@ function VS.Power(powerType, now)
             end
         end
     end
-    local a, b, k = spans(r, I.clock, dt)
+    local a, b, k, dl, dh = spans(r, I.clock, dt)
     gain, kept = gain + k, kept + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + kept, max)
     local lo = clamp(
-        R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept - gridCut(r, now > I.clock and now or I.clock),
+        R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept + dl - gridCut(r, now > I.clock and now or I.clock),
         max
     )
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
-    local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
-    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag
+    local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain + dh, max)
+    local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain + dh, max) -- (L2243) the answer's lag
     local rest = R.rest[r]
     local drop = decayAhead(r, now, est > rest)
     if drop > 0 then -- a swing-paid slot too: its decay runs by time (I.OnAdvance)
@@ -3492,9 +3560,10 @@ function VS.Regen(powerType, now, mode)
         rec.est, rec.lo, rec.hi = per * s, per * fl, per * fh
         rec.conf = s > 0 and 1 - sp / s or 0 -- nonzero: s > 0 checked
     else
-        local fa, fb, k = coefAt(r, now, R.fsr[r] and (mode == VS.CASTING or mode == nil and now < R.fsrUntil[r]))
+        local fa, fb, k, dl, dh =
+            coefAt(r, now, R.fsr[r] and (mode == VS.CASTING or mode == nil and now < R.fsrUntil[r]))
         local est = R.regE[r] * fa + R.spE[r] * fb + k
-        rec.est, rec.lo, rec.hi = est, R.regL[r] * fa + R.spL[r] * fb + k, R.regH[r] * fa + R.spH[r] * fb + k
+        rec.est, rec.lo, rec.hi = est, R.regL[r] * fa + R.spL[r] * fb + k + dl, R.regH[r] * fa + R.spH[r] * fb + k + dh
         local conf = est ~= 0 and 1 - (rec.hi - est) / abs(est) or 0 -- nonzero: est ~= 0 checked
         rec.conf = conf < 0 and 0 or conf
     end
