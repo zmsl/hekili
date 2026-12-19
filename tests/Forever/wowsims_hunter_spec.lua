@@ -120,6 +120,8 @@ local PACKS = {
         -- trigger as a cast (REPLAY.procs; 4 gone with it: immolation_trap -> wing_clip 2, the trap's cooldown restarted at
         -- the trigger, and aimed_shot -> multi_shot / -> serpent_sting 1 each, believed mana short). The 1 left: wing_clip
         -- -> immolation_trap at log 87.82, wowsims 97.05 mana under the trap's 98, ours the trap ready in < 0.2 s (gap DB)
+        -- holds at 4348258107 (HUN-120: 0.988 of 84, agreement 0.541 -> 0.488; the weave as at 09ff1b358c by Q3 ruling A):
+        -- the 87.82 miss is gone, one other left, immolation_trap -> mongoose_bite (not traced)
         0.98,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
@@ -200,6 +202,24 @@ local PACKS = {
         -- unseen consumable roll (est 2222.9, hi 2522.9), so `mana.pct_lo` 51.1% reads behind the 52.5% line while the
         -- truth's 53.8% is ahead; an "at least" read, so rule 29's ceiling would keep the floor too: recorded
         -- deviation, the honest floor), summon_hawk -> serpent_sting 1 and aimed_shot_rank1 -> hunters_mark 1 (above)
+        -- 0.95 -> 0.92 (0.921 of 63; HUN-120, re-pin 09ff1b358c -> 4348258107: pack and request as before but
+        -- missedWeaves 0, the log moved; same-VM base 0.953 (64); traced per miss with the belief's mana at each
+        -- decision): upstream's consumable rolls moved (Demonic Rune 1278 at log 34.10, was 1001.5; Major Mana Potion
+        -- 1762 at 126.70, was 2222.8), so wowsims's mana path differs from 34 s. aimed_shot -> aimed_shot_rank1 2: log
+        -- 49.57 (the 49.53 miss above: floor 1924.0, truth 2300.4, line 52.5%) and the first new divergence, log 58.21
+        -- (wowsims casts rank 6 at 48.2% over its 47.7% line where the old log cast rank 1 at 40.8%; ours reads est
+        -- 46.1%, lo 38.1%: the unseen Demonic Rune roll, est its mean 1200, 78 under the truth's 1278).
+        -- summon_hawk -> arcane_shot 2 and arcane_shot -> summon_hawk 1 (log 131.20, 143.73, 172.66): a TOOLING cause,
+        -- so 0.92 is PROVISIONAL (0.968 without these three; back to 0.95 when it is settled): the oracle patch's
+        -- mana.go hunk (sim-pin/4348258107ff, manaAfterHardcast without the running cast's cost) lets wowsims queue
+        -- Summon Hawk (123.44) and Arcane Shot inside an Aimed Shot rank 1 cast on mana that cast's 75 then takes; each
+        -- fails at the cast end ("failed to cast: not enough mana", 123.68 and 171.44), and the queued action still
+        -- steps the hha sequence (sim/core/apl_actions_sequences.go:84-87), so its order runs a member ahead of ours,
+        -- which steps on casts (as in game: a failed press is no cast)
+        -- 0.92 -> 0.95 (0.952 of 63; ORACLE-PATCH, L2339: the mana.go hunk above is gone from the 4348258107ff set, so
+        -- wowsims's cost check inside a cast counts the running cast's cost as upstream does; the five Hunter logs
+        -- re-exported, no "not enough mana" failure left; same-VM base 0.921 (63)): the three summon_hawk /
+        -- arcane_shot misses go, one new (not traced): serpent_sting -> summon_hawk 1; aimed_shot -> aimed_shot_rank1 2 stay
         0.95,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
@@ -227,6 +247,14 @@ local PACKS = {
         -- rank a separate dot, so its rank 8 multidot casts over the rank 4 sting's last 0.98 s; ours reads the one
         -- shared debuff, as the game shows one Serpent Sting per caster: rule 5's aura map): recorded deviation (L2234
         -- ruling)
+        -- 0.97 -> 0.95 (0.959 of 73; HUN-120, re-pin 09ff1b358c -> 4348258107: pack and request as before but
+        -- missedWeaves 0, the log moved: the Major Mana Potion rolls 1979 at log 126.07 (was 1789.2 at 126.54) and the times after it differ;
+        -- same-VM base 0.972 (72); traced per miss): the two misses above stay (log 48.20; the rank 8 over rank 4 at
+        -- 126.07, was 126.54) and one more of the near-tie class: arcane_shot -> serpent_sting at log 141.55 (wowsims
+        -- queued its Arcane Shot at 141.33 with the sting fading at 141.37; scored at the cast, ours reads it down)
+        -- 0.95 -> 0.97 (0.973 of 73; ORACLE-PATCH, L2339: the oracle's cost check inside a cast counts the running
+        -- cast's cost again (no "not enough mana" failure at 87.38), the log moved; same-VM base 0.959 (73)): two
+        -- misses, arcane_shot -> serpent_sting 1 and serpent_sting -> sniper_shot 1 (not traced)
         0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed

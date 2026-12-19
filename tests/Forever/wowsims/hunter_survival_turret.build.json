@@ -62,9 +62,10 @@
     "hunter":{
       "options":{
         "classOptions":{
+          "petUptime":1,
           "petAttackSpeed":"FasterAttackII",
           "ammo":"ThoriumHeadedArrow",
-          "petUptime":1,
+          "missedWeaves":0.1,
           "quiverBonus":"AncientSinewWrappedLamina"
         }
       }

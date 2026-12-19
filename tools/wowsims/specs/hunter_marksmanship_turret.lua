@@ -1,6 +1,8 @@
 -- tools/wowsims/specs/hunter_marksmanship_turret.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661):
 -- Marksmanship Turret (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- HUN-120: list and build as at 09ff1b358c but upstream's new missed_weaves 0.1, sent as 0 by Q3 ruling A); at 09ff1b358c
+-- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: the turret list's multi-target lines, Serpent Sting rank 4 when not stung, Aimed Shot rank 6 unless mana is
 -- behind the fight (remainingTimePercent, TR-A) and rank 1 otherwise; talents 502-0053552501520051-5: Efficiency 5/5
 -- (was 4), Focused Fire 2/2 (pet damage only), no Lone Wolf (a raptor pet now, settings :12) nor Barrage; 1.400 mana a

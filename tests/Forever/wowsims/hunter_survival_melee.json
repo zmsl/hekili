@@ -672,6 +672,7 @@
               "options":{
                 "classOptions":{
                   "petType":"Raptor",
+                  "missedWeaves":0,
                   "ammo":"ThoriumHeadedArrow",
                   "petUptime":1,
                   "quiverBonus":"AncientSinewWrappedLamina"

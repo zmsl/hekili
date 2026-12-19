@@ -64,9 +64,10 @@
     "hunter":{
       "options":{
         "classOptions":{
-          "petUptime":1,
-          "ammo":"ThoriumHeadedArrow",
           "petType":"Raptor",
+          "missedWeaves":0.1,
+          "ammo":"ThoriumHeadedArrow",
+          "petUptime":1,
           "quiverBonus":"AncientSinewWrappedLamina"
         }
       }

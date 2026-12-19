@@ -91,9 +91,10 @@
             "hunter":{
               "options":{
                 "classOptions":{
-                  "petAttackSpeed":"FasterAttackII",
-                  "ammo":"ThoriumHeadedArrow",
                   "petUptime":1,
+                  "petAttackSpeed":"FasterAttackII",
+                  "missedWeaves":0,
+                  "ammo":"ThoriumHeadedArrow",
                   "quiverBonus":"AncientSinewWrappedLamina"
                 }
               }
@@ -327,18 +328,25 @@
                     },{
                       "action":{
                         "condition":{
-                          "cmp":{
-                            "op":"OpLe",
-                            "rhs":{
-                              "autoTimeSinceLast":{
-                                "autoType":"MainHandAuto"
-                              }
-                            },
-                            "lhs":{
-                              "autoTimeSinceLast":{
-                                "autoType":"RangedAuto"
-                              }
-                            }
+                          "and":{
+                            "vals":[{
+                                "cmp":{
+                                  "op":"OpLe",
+                                  "rhs":{
+                                    "autoTimeSinceLast":{
+                                      "autoType":"MainHandAuto"
+                                    }
+                                  },
+                                  "lhs":{
+                                    "autoTimeSinceLast":{
+                                      "autoType":"RangedAuto"
+                                    }
+                                  }
+                                }
+                              },{
+                                "hunterWeaveWindow":{
+                                }
+                              }]
                           }
                         },
                         "move":{
@@ -349,7 +357,7 @@
                           }
                         }
                       },
-                      "notes":"Auto Shot went off since my last swing: walk in and swing."
+                      "notes":"Auto Shot went off since my last swing and I take this window: walk in and swing."
                     }]
                 },{
                   "name":"Walk in",
