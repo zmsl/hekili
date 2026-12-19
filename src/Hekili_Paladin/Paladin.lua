@@ -690,12 +690,19 @@ end
 -- keeps its own anchor: not one timer for both). A block both credit is a `gain`; hi's only, a `mayGain`; lo's only (a
 -- return hi already took) a `gain` too: shortcut: hi then holds that return twice, wide by one (it holds the truth) until
 -- a fact; net it if a pack verb ever books lo and the estimate without the top. Each anchor is the open time of a
--- `combat` window (reset at every build and combat end): with none, lo's chain takes the pull (`combat`) as its last
--- possible return, or with no pull seen (a reload in combat) anchors at the first block without a credit; hi's is ready.
+-- `combat` window (belief state: closed at every build and combat end): with none, hi's chain is ready, and lo's takes
+-- the `_pull` window's open (the first Drain in combat after the pull or after a build: every earlier return's row came
+-- before it); with that one closed too (a reload in combat: no pull seen) lo's anchors at the block without a credit.
 -- A block row the client never delivers desyncs both chains from the truth's cooldown until a 3 s gap.
 local SS_ICD, SS_SPREAD = 3, 0.565 - 0.389
 spec:RegisterWindow("shield_specialization_lo", { duration = "combat" })
 spec:RegisterWindow("shield_specialization_hi", { duration = "combat" })
+spec:RegisterWindow("shield_specialization_pull", {
+    evaluator = function()
+        return combat > 0
+    end,
+    duration = "combat",
+})
 spec:RegisterReaction("shield_specialization", {
     who = "player",
     outcome = "block",
@@ -708,15 +715,12 @@ spec:RegisterReaction("shield_specialization", {
             mayGain(0.04 * mana.max, "mana")
             return
         end
-        local lo, hi = window.shield_specialization_lo, window.shield_specialization_hi
-        local sure
-        if lo.up then
-            sure = lo.elapsed >= SS_ICD + SS_SPREAD
-        else
-            sure = combat > 0 and now - combat >= SS_ICD + SS_SPREAD
-        end
+        local lo, hi, pull =
+            window.shield_specialization_lo, window.shield_specialization_hi, window.shield_specialization_pull
+        local anchor = lo.up and lo or pull
+        local sure = anchor.up and anchor.elapsed >= SS_ICD + SS_SPREAD
         local may = hi.down or hi.elapsed >= SS_ICD - SS_SPREAD
-        if sure or lo.down and combat == 0 then
+        if sure or anchor.down then
             closeWindow("shield_specialization_lo")
             openWindow("shield_specialization_lo")
         end

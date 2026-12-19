@@ -779,14 +779,15 @@ describe("Forever Paladin", function()
     -- lo takes a return only when every arrival order says it happened, hi when any does (review I1).
     describe("Shield Specialization", function()
         local SPREAD = 0.565 - 0.389
-        -- A fresh world per case (review M2): `combat` the pull's time (0: none seen, a reload in combat); the belief's
-        -- two `combat` windows, stood in by their open times (an open on an open window does nothing, as Windows.lua).
-        local function world(combat)
-            local at = {}
+        -- A fresh world per case (review M2): `pull` the time the belief's `_pull` window opened (the first Drain in
+        -- combat after the pull or a build; nil: none, a reload in combat); the belief's windows stood in by their open
+        -- times (an open on an open window does nothing, as Windows.lua).
+        local function world(pull)
+            local at = { shield_specialization_pull = pull }
             local r = w.reactions.shield_specialization
             return function(t, rank, shield)
                 local e = ld.env(w)
-                e.now, e.combat, e.mana.max, e.may = t, combat, 2600, {}
+                e.now, e.combat, e.mana.max, e.may = t, pull or 0, 2600, {}
                 e.talent = talents({ shield_specialization = rank or 2 })
                 e.equipped = { shield = shield ~= false }
                 function e.mayGain(n, resource)
@@ -809,16 +810,20 @@ describe("Forever Paladin", function()
         end
         local RETURN = { { 104, "mana" } } -- 2600 x 4%
 
-        it(
-            "registers the reaction and its two chains' windows (the belief's resets: each build, each combat end)",
-            function()
-                local r = w.reactions.shield_specialization
-                assert.are.same({ "player", "block" }, { r.who, r.outcome })
-                for _, k in ipairs({ "shield_specialization_lo", "shield_specialization_hi" }) do
-                    assert.are.same({ "combat", nil }, { w.windows[k].duration, w.windows[k].evaluator }, k)
-                end
+        it("registers the reaction and its windows (the belief's resets: each build, each combat end)", function()
+            local r = w.reactions.shield_specialization
+            assert.are.same({ "player", "block" }, { r.who, r.outcome })
+            for _, k in ipairs({ "shield_specialization_lo", "shield_specialization_hi" }) do
+                assert.are.same({ "combat", nil }, { w.windows[k].duration, w.windows[k].evaluator }, k)
             end
-        )
+            local pull = w.windows.shield_specialization_pull -- open from the first Drain in combat
+            assert.are.same("combat", pull.duration)
+            local e = ld.env(w)
+            e.combat = 0
+            assert.is_false(ld.run(pull.evaluator, e))
+            e.combat = 1000
+            assert.is_true(ld.run(pull.evaluator, e))
+        end)
 
         it("books lo only past 3 s + the spread, hi past 3 s - the spread, at the 3 s edge", function()
             -- the second block's arrival gap: nothing, hi only (four edge rows), then a certain return
@@ -856,14 +861,14 @@ describe("Forever Paladin", function()
         end)
 
         it(
-            "takes the pull for lo's last return when it has none, or the first block after a reload in combat",
+            "takes the pull (or a build) for lo's last return when it has none, or the first block after a reload in combat",
             function()
                 local block = world(100)
                 assert.are.same({ {}, RETURN }, { block(102) }) -- 2 s after the pull: a return just before it may still run
                 assert.are.same({ RETURN, {} }, { block(103.5) }) -- 3.5 s after the pull: certain
                 block = world(100)
                 assert.are.same({ RETURN, {} }, { block(103.3) })
-                block = world(0) -- no pull seen (a reload in combat): the first block may return, and anchors lo's chain
+                block = world(nil) -- no pull seen (a reload in combat): the first block may return, and anchors lo's chain
                 assert.are.same({ {}, RETURN }, { block(100) })
                 assert.are.same({ {}, {} }, { block(102) })
                 assert.are.same({ RETURN, {} }, { block(103.25) })
@@ -1666,6 +1671,62 @@ describe("Forever Retribution Hammer of Wrath's span (L138, L158)", function()
         H.Fire("SPELL_UPDATE_USABLE")
         at(0.2)
         assert.is_false((S:IsUsable("hammer_of_wrath")))
+        assert.are.same({}, H.errors)
+    end)
+end)
+
+-- PAL-120 fix 1 (review I1, M1): Shield Specialization's chains live in belief windows, so a rebuild in combat (a
+-- priority switch) forgets the last return; the next block must not credit lo until 3 s + the spread from the rebuild.
+describe("Shield Specialization through the engine", function()
+    it("credits lo at a block, then none at a block 1 s after a rebuild in combat", function()
+        local H = headless.new({
+            character = {
+                class = "PALADIN",
+                classID = 2,
+                specID = 1486,
+                level = 60,
+                known = { 20271 },
+                talents = { [20150] = 2 },
+                power = { type = 0, token = "MANA", max = 2500 },
+                speed = { 2.7 },
+                items = { [17] = { 18168, "Force Reactive Disk", "INVTYPE_SHIELD" } },
+            },
+            pack = "Retribution (wowsims.com)",
+        })
+        assert.are.same({}, H.loadErrors)
+        local VS = H.ns.VirtualState
+        local t = H.ctl.now
+        local function at(dt)
+            t = t + dt
+            H.ctl.now = t
+            assert.is_true(headless.cycle(H, t))
+        end
+        -- a plain read of 1000, then secret as on Forever in combat, so a return shows under the maximum
+        local function read()
+            H.ctl.power[0] = 1000
+            at(0.1)
+            H.ctl.power[0] = nil
+        end
+        read()
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        at(0.1) -- the pull's Drain (live, a frame later)
+        -- what one block on us books on mana's lo, read at the block's own instant
+        local function block()
+            local lo = VS.Power(0, t).lo
+            H.Fire("UNIT_COMBAT", "player", "BLOCK", "", 0, 1)
+            at(0)
+            return VS.Power(0, t).lo - lo
+        end
+        at(5)
+        assert.are.equal(100, block()) -- 2500 x 4%, 5 s after the pull
+        at(4)
+        H.Hekili:SpecializationChanged()
+        read() -- the rebuild forgot the pool too
+        at(0.9)
+        assert.are.equal(0, block()) -- 1 s after the rebuild: a return just before it may still run
+        at(3.3)
+        assert.are.equal(100, block())
         assert.are.same({}, H.errors)
     end)
 end)
