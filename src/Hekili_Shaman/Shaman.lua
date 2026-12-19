@@ -542,14 +542,14 @@ end
 local MINDFULNESS = { 0.17, 0.33, 0.5 }
 
 -- The five-second rule (C3): spirit and mp5 regen per second, the declared starting point the out-of-combat read and
--- the in-combat calibration replace, as wowsims's a4bb3482df logs measure them at 60. The mp5 is the
--- casting rate without Mana Spring Totem's buff (the casting tick before the totem stands), the spirit part the rate
--- outside the rule less the casting one, both with the totem: shaman_elemental 2.823 a tick before -2.0 s (28.23 a
--- second), 33.23 with the totem (Mindfulness 3/3's 50% share inside), 47.85 outside, so spirit 14.62 and mp5 28.23
--- (6145 mana at a4bb3482df; was 13.25 / 26.85, 6295 at ab0f00e4fc, 14.31 / 26.31, 5950 at e4ef929e54, 14.12 / 26.13 at
--- e2842f0a78); shaman_enhancement 1.400 a tick before -3.0 s (14.0), 19.0 with the totem, 39.38 outside, so spirit
--- 20.38 and mp5 14.0 (4690 mana: the new default gear and Dwarf; was 25.75 / 12.0, 6250 mana at ab0f00e4fc, 17.8 / 49.05 at
--- e2842f0a78, 9.8 / 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims
+-- the in-combat calibration replace, as wowsims's 4348258107 logs measure them at 60. The mp5 is the
+-- casting rate without Mana Spring Totem's buff (the casting rate before the totem stands), the spirit part the rate
+-- outside the rule less the casting one, both with the totem: shaman_elemental 23.875 a second from -4.0 to -3.0 s,
+-- 28.875 with the totem (Mindfulness 3/3's 50% share inside), 40.75 outside, so spirit 11.875 and mp5 23.875 (5080
+-- mana; was 14.62 / 28.23, 6145 at a4bb3482df, 13.25 / 26.85, 6295 at ab0f00e4fc, 14.31 / 26.31, 5950 at e4ef929e54,
+-- 14.12 / 26.13 at e2842f0a78); shaman_enhancement 14.4 a second from -4.0 to -3.0 s, 19.4 with the totem, 41.02
+-- outside, so spirit 21.62 and mp5 14.4 (6130 mana, Dwarf, as at 09ff1b358c; was 20.38 / 14.0, 4690 at a4bb3482df,
+-- 25.75 / 12.0, 6250 mana at ab0f00e4fc, 17.8 / 49.05 at e2842f0a78, 9.8 / 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims
 -- mana.go:75-76), not Classic's formula. The totem's own entry (below) adds its mp5 while the buff is up, as wowsims
 -- models it (totems.go:105-109).
 -- Improved Stormstrike (1238931, DB2 aura 134 = 50): +50% of Spirit regen while casting for 15 s.
@@ -583,10 +583,10 @@ spec:RegisterResource(
     {
         fsr = {
             spirit = function()
-                return state.spec.elemental and 14.62 or 20.38
+                return state.spec.elemental and 11.875 or 21.62
             end,
             mp5 = function()
-                return state.spec.elemental and 28.23 or 14.0
+                return state.spec.elemental and 23.875 or 14.4
             end,
             -- Mindfulness's rank (the belief reads it after its talent walk), never the spec; + 8% with the Polished
             -- Driftwood Icon relic (its equip aura 1248756: aura 134 +8, wowsims item_totems.go:13-20)

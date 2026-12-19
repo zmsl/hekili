@@ -460,7 +460,8 @@ local PACKS = {
             t[16089] = 1
             return t
         end)(),
-        weapon = { 100, 151, 2.9 }, -- Headmaster's Charge (13937), 2.9 s (the staff 3.0 at ab0f00e4fc)
+        -- Bandalar's Grasp (278209, build.json's main hand; wowsims 4348258107 db: 62-116, 2.6 s; was Headmaster's Charge)
+        weapon = { 62, 116, 2.6 },
         -- wowsims's log (shaman_elemental.log, re-pin 4348258107; 6145 / 33.23 / 47.85 at a4bb3482df): 5080 mana, 28.875 a
         -- second while casting (OtherID 2 Tag 1, 2.8875 a tick: Mana Spring Totem and Mindfulness's share included;
         -- 23.875 without the totem's 5, before it stands) and 40.75 outside the five-second rule (Tag 2, 14.507 in
