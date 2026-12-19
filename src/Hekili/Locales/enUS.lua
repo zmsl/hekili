@@ -40,6 +40,7 @@ L["No such preset."] = true
 L["This is not a preset."] = true
 L["This preset cannot be upgraded yet."] = true
 L["Imported"] = true
+L["A built-in preset is now named %s; your preset of that name is now %s."] = true
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
 L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = true

@@ -49,6 +49,7 @@ L["No such preset."] = "没有这个预设。"
 L["This is not a preset."] = "这不是一个预设。"
 L["This preset cannot be upgraded yet."] = "该预设暂时无法升级。"
 L["Imported"] = "已导入"
+L["A built-in preset is now named %s; your preset of that name is now %s."] = "内置预设现在名为%s；你的同名预设现在名为%s。"
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
 L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s：根据你的天赋选用|cFFFFD100%s|r优先级。"

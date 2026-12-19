@@ -58,6 +58,7 @@ local function fixture(i)
         specs = {
             [ARMS] = {
                 settingsStore = 2,
+                potion = "fixture_potion_" .. i,
                 settings = { healthstone_health = 40 + i, removed_upstream = "kept" },
                 packSettings = {
                     [ARMS_ID] = { wowsims_recklessness = true, wowsims_stance_dance = i % 2 == 0 },
@@ -73,7 +74,13 @@ local function fixture(i)
 end
 
 local function layers(sp)
-    return { rawget(sp, "settings"), rawget(sp, "packSettings"), rawget(sp, "settingsStore"), rawget(sp, "presets") }
+    return {
+        rawget(sp, "settings"),
+        rawget(sp, "packSettings"),
+        rawget(sp, "settingsStore"),
+        rawget(sp, "potion"),
+        rawget(sp, "presets"),
+    }
 end
 
 describe("spec presets", function()
@@ -94,7 +101,7 @@ describe("spec presets", function()
             assert.are.equal("Mine " .. v, H.ns.SaveSpecPreset(ARMS, "Mine " .. v))
             assert.is_true(H.ns.ApplySpecPreset(ARMS, "Default"))
             assert.is_true(H.ns.ApplySpecPreset(ARMS, "Mine " .. v))
-            assert.are.same(layers(want[ARMS]), { unpack(layers(p.specs[ARMS]), 1, 3) })
+            assert.are.same(layers(want[ARMS]), { unpack(layers(p.specs[ARMS]), 1, 4) })
             assert.are.same({}, H.errors)
         end)
     end
@@ -152,15 +159,115 @@ describe("spec presets", function()
         assert.are.same({}, H.errors)
     end)
 
-    it("keeps the priority choice, Disable and the potion out of a preset", function()
+    it("keeps the priority choice and Disable out of a preset; the potion goes with it (decision 1)", function()
         local H, p = boot({ packs = { Mine = custom(ARMS) } })
         local sp, ns = p.specs[ARMS], H.ns
+        sp.potion = "some_potion"
         ns.SaveSpecPreset(ARMS, "A")
         H.Hekili:ActivatePack(ARMS, "Mine")
-        sp.enabled, sp.potion = false, "some_potion"
+        sp.enabled = false
+        assert.is_false(ns.PresetChanged(ARMS))
+        sp.potion = "other_potion"
+        assert.is_true(ns.PresetChanged(ARMS))
         ns.ApplySpecPreset(ARMS, "Default")
-        assert.are.same({ "Mine", false, "some_potion" }, { sp.package, sp.enabled, sp.potion })
+        assert.are.same({ "Mine", false }, { sp.package, sp.enabled })
+        assert.is_nil(rawget(sp, "potion")) -- Default: the spec's own
+        ns.ApplySpecPreset(ARMS, "A")
+        assert.are.equal("some_potion", sp.potion)
+        -- the page's "default" entry, or the spec's own default potion picked, is no change from Default
+        ns.ApplySpecPreset(ARMS, "Default")
+        sp.potion = "default"
+        assert.is_false(ns.PresetChanged(ARMS))
+        local options = H.Hekili.Class.specs[ARMS].options
+        options.potion, sp.potion = "spec_potion", "spec_potion"
+        assert.is_false(ns.PresetChanged(ARMS))
+        options.potion = nil
+        -- Export and Import carry it
+        local hk = H.Hekili
+        local name, payload = hk.DeserializePreset(hk.SerializePreset(ARMS, "A"), ARMS)
+        assert.are.equal("A (2)", ns.ImportSpecPreset(ARMS, name, payload))
+        assert.are.equal("some_potion", sp.presets.list["A (2)"].potion)
+        assert.are.same({}, H.errors)
     end)
+
+    -- (decision 9) a field moved away and back saves its default (the setter is unchanged): no unsaved change
+    it("counts a value saved equal to its current default as unset when it compares (decision 9)", function()
+        local H, p = boot({})
+        local ns, E = H.ns, H.Hekili.Engine
+        local reck = ns.SettingEntry(ARMS, "wowsims_recklessness")
+        ns.SetSpecSetting(ARMS, "healthstone_health", 55)
+        ns.SetSpecSetting(ARMS, "healthstone_health", 30)
+        ns.SetSpecSetting(ARMS, "wowsims_recklessness", E.SettingDefault(reck, ARMS_ID))
+        assert.are.equal(30, p.specs[ARMS].settings.healthstone_health) -- saved, as the setter does
+        assert.is_false(ns.PresetChanged(ARMS))
+        ns.SetSpecSetting(ARMS, "wowsims_recklessness", not E.SettingDefault(reck, ARMS_ID))
+        assert.is_true(ns.PresetChanged(ARMS))
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (decision 3, no-loss rule) a retired built-in's values reach its successor inside every saved preset too
+    it("hands a retired priority's values over inside saved presets, with no live values", function()
+        local H, p = boot({})
+        local hk = H.Hekili
+        p.packs["Retired Test"] =
+            { builtIn = true, spec = ARMS, version = 1, date = 1, lists = {}, profile = "", id = "retired-test" }
+        local sp = p.specs[ARMS]
+        sp.packSettings = nil
+        sp.presets = {
+            list = { Kept = { packSettings = { ["retired-test"] = { wowsims_recklessness = true } }, store = 2 } },
+        }
+        hk.Class.retiredPacks["Retired Test"] = true
+        hk:RestoreDefaults()
+        assert.are.same({ [ARMS_ID] = { wowsims_recklessness = true } }, sp.presets.list.Kept.packSettings)
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (decision 8) a built-in added later under a name the player saved: theirs is renamed once, values untouched
+    it(
+        "renames once a saved preset a built-in now names (any case), past a taken number, with one chat line",
+        function()
+            local H, p = boot({
+                specs = {
+                    [ARMS] = {
+                        presets = {
+                            list = {
+                                ["test FIGHTS"] = { settings = { healthstone_health = 41 }, store = 2 },
+                                ["Test fights (2)"] = { settings = { healthstone_health = 42 }, store = 2 },
+                            },
+                            selected = "test FIGHTS",
+                        },
+                    },
+                },
+            })
+            local spec = H.Hekili.Class.specs[ARMS]
+            spec:RegisterPreset("Test fights", { packSettings = { [ARMS_ID] = { wowsims_recklessness = true } } })
+            local said = prints(H)
+            local function mine()
+                local out = {}
+                for _, s in ipairs(said) do
+                    if s:find("test FIGHTS", 1, true) then
+                        out[#out + 1] = s
+                    end
+                end
+                return out
+            end
+            H.Hekili:RestoreDefaults()
+            local pr = p.specs[ARMS].presets
+            assert.is_nil(pr.list["test FIGHTS"])
+            assert.are.same({ settings = { healthstone_health = 41 }, store = 2 }, pr.list["test FIGHTS (3)"])
+            assert.are.same({ settings = { healthstone_health = 42 }, store = 2 }, pr.list["Test fights (2)"])
+            assert.are.equal("test FIGHTS (3)", pr.selected)
+            H.RunTimers(H.ctl.now + 6)
+            local lines = mine()
+            assert.are.equal(1, #lines)
+            assert.truthy(lines[1]:find("test FIGHTS (3)", 1, true), lines[1])
+            H.Hekili:RestoreDefaults() -- once: nothing left to rename
+            H.RunTimers(H.ctl.now + 12)
+            assert.are.equal(1, #mine())
+            rawset(spec, "presets", nil)
+            assert.are.same({}, H.errors)
+        end
+    )
 
     it("applies a pack's own built-in preset (declared from code, never saved)", function()
         local H, p = boot({})
@@ -391,6 +498,28 @@ describe("spec presets", function()
                 assert.are.same({}, H.errors)
             end
         )
+
+        it("follows the potion: a pick on the page says changed, an apply shows the preset's", function()
+            H.Hekili.Engine.Registry.PotionList().test_potion = "Test Potion" -- headless lists only "default"
+            H.Hekili:EmbedSpecOptions() -- the spec names the potion's setter (Hekili:SetSpecOption) reads
+            local page, w = render()
+            local potion
+            for _, f in ipairs(page.fields) do
+                if f.node.key == "potion" then
+                    potion = f.widget
+                end
+            end
+            potion:Fire("OnValueChanged", "test_potion")
+            assert.is_true(page.presetNode.canSave)
+            assert.are.equal("Mine", H.ns.SaveSpecPreset(ARMS, "Mine"))
+            H.ns.ApplySpecPreset(ARMS, "Default")
+            assert.are.equal("default", potion:GetValue())
+            w:Fire("OnValueChanged", "Mine")
+            assert.are.equal("test_potion", potion:GetValue())
+            assert.is_false(page.presetNode.canSave)
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
 
         it("follows a field edit: the selected entry says changed, Save and Revert act", function()
             local page, w = render()

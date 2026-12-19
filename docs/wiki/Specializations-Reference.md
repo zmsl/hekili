@@ -36,10 +36,10 @@ Each priority of the specialization has its own page below these tabs, with its 
 
 ## Presets
 
-A preset is a named set of a specialization's settings: the values on its cards, the shared ones (the potion excepted) and each priority's own. The Preset row in the header picks one: its values replace the current ones, and a setting the preset does not hold goes back to its default. The priority in use, Disable and the potion are not part of a preset.
+A preset is a named set of a specialization's settings: the values on its cards, the shared ones (the potion among them) and each priority's own. The Preset row in the header picks one: its values replace the current ones, and a setting the preset does not hold goes back to its default. The priority in use and Disable are not part of a preset.
 
-- The drop-down lists the built-in presets first, with a lock: Default (every setting at its default) and any a class adds for a specialization. A line follows, then your presets. Built-in presets come with Hekili Forever and follow its updates; they cannot be changed, renamed or deleted.
-- When the settings differ from the selected preset, its entry says *(changed)*, and Save and Revert become available. Save keeps the changes in the selected preset; on a built-in one it asks for a name and makes a new preset. Revert puts the selected preset's values back.
+- The drop-down lists the built-in presets first, with a lock: Default (every setting at its default) and any a class adds for a specialization. A line follows, then your presets. Built-in presets come with Hekili Forever and follow its updates; they cannot be changed, renamed or deleted. When an update adds a built-in preset with the name of one of yours, capitals aside, yours is renamed once with a number after its name (such as *(2)*), keeping its settings, and a chat line says so.
+- When the settings differ from the selected preset, its entry says *(changed)*, and Save and Revert become available. A setting put back to its default counts as unchanged. Save keeps the changes in the selected preset; on a built-in one it asks for a name and makes a new preset. Revert puts the selected preset's values back.
 - Picking another preset while there are unsaved changes asks first.
 - The menu beside them holds Save as New Preset..., Rename... and Delete (your presets only; deleting one keeps the current settings), Export (a text to copy and share) and Import... (paste such a text: the preset is added to your list under its name, numbered when the name is taken; it is not applied until you pick it). A preset exported for another specialization is refused.
 

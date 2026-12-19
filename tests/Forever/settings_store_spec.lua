@@ -213,6 +213,22 @@ describe("a priority's values follow it", function()
         E.MergePackSettings(nil, "A", { "B" })
         assert.are.equal(5, sp.packSettings.A.depth)
     end)
+
+    -- (L2328 decision 3, no-loss rule) the hand-over reaches every saved preset too, live values or none
+    it("fill the same priorities in every saved preset", function()
+        local sp = {
+            presets = {
+                list = {
+                    A = { packSettings = { Old = { depth = 70 }, New = { depth = 10 } }, store = 2 },
+                    B = { settings = { stone = 40 }, store = 2 },
+                },
+            },
+        }
+        E.MergePackSettings(sp, "Old", { "New", "Other" })
+        assert.are.same({ New = { depth = 10 }, Other = { depth = 70 } }, sp.presets.list.A.packSettings)
+        assert.are.same({ settings = { stone = 40 }, store = 2 }, sp.presets.list.B)
+        assert.is_nil(rawget(sp, "packSettings"))
+    end)
 end)
 
 -- (1.2.0 presets, L2328, presets-owner-page.md) A spec's presets: named copies of its two layers (sp.settings,
@@ -305,6 +321,46 @@ describe("the spec's presets", function()
         local empty = { settings = {} }
         assert.is_false(E.PresetDiffers(empty, {}))
         assert.is_true(E.PresetDiffers(sp, {}))
+    end)
+
+    -- (L2328 decision 9) a value saved equal to its current default reads as unset in the compare only: a field moved
+    -- away and back (the setter saves the default) shows no change; per priority, that priority's default counts
+    it("compares a value equal to its current default as unset; the potion too (decisions 1 and 9)", function()
+        local c = ctx()
+        c.pack, c.potion = "t-id", "tonic"
+        local sp =
+            { settings = { stone = 30 }, packSettings = { ["t-id"] = { depth = 50 }, ["w-id"] = { multi = true } } }
+        assert.is_false(E.PresetDiffers(sp, {}, c))
+        assert.is_true(E.PresetDiffers(sp, {})) -- no context: raw values
+        assert.is_false(E.PresetDiffers({}, { settings = { stone = 30 } }, c)) -- the preset's side alike
+        sp.packSettings["w-id"].multi = false -- w-id's default is true: a set value
+        assert.is_true(E.PresetDiffers(sp, {}, c))
+        sp.packSettings["w-id"].multi = true
+        sp.settings.unregistered = 30 -- no registration: compared raw
+        assert.is_true(E.PresetDiffers(sp, {}, c))
+        sp.settings.unregistered = nil
+        for _, v in ipairs({ "tonic", "default" }) do -- the spec's default potion, or the page's "default" entry
+            sp.potion = v
+            assert.is_false(E.PresetDiffers(sp, {}, c), v)
+        end
+        sp.potion = "elixir"
+        assert.is_true(E.PresetDiffers(sp, {}, c))
+        assert.is_false(E.PresetDiffers(sp, { potion = "elixir" }, c))
+        assert.is_true(E.PresetDiffers(sp, { potion = "brew" }, c))
+        assert.is_true(E.PresetDiffers({}, { potion = "brew" }, c))
+    end)
+
+    it("saves, applies and checks the potion with the two layers (decision 1)", function()
+        local sp = live()
+        sp.potion = "elixir"
+        assert.are.equal("elixir", E.SavePreset(sp, "Mine").potion)
+        assert.is_true(E.ApplyPreset(sp, "Default", {}, ctx()))
+        assert.is_nil(rawget(sp, "potion")) -- unset: the spec's default
+        assert.is_true(E.ApplyPreset(sp, "Mine", sp.presets.list.Mine, ctx()))
+        assert.are.equal("elixir", sp.potion)
+        assert.is_true(E.ValidPreset({ potion = "elixir", store = 2 }))
+        assert.is_false(E.ValidPreset({ potion = 3, store = 2 }))
+        assert.is_false(E.ValidPreset({ potion = {}, store = 2 }))
     end)
 
     it("upgrades an older saved copy on apply (a scratch copy: the saved one stays as it was)", function()

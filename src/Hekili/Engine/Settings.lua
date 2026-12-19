@@ -148,13 +148,15 @@ function Engine.MovePackSettings(sp, from, to, copy)
     end
 end
 
---- A retired priority's saved values in spec profile `sp` fill each priority of `names` (its successor, or the spec's
---- remaining ones) for every key that one has no value of its own, then the retired entry goes (kept when no priority
---- took it): no value the player set is dropped, none set on the destination is overwritten.
-function Engine.MergePackSettings(sp, from, names)
-    local ps = sp and rawget(sp, "packSettings")
-    local t = ps and ps[from]
-    if not t then
+-- (1.2.0 presets, L2328) spec profile `sp`'s saved presets (sp.presets.list), nil when it has none
+local function presetList(sp)
+    local pr = rawget(sp, "presets")
+    return type(pr) == "table" and type(pr.list) == "table" and pr.list or nil
+end
+
+local function mergeInto(ps, from, names)
+    local t = type(ps) == "table" and ps[from]
+    if type(t) ~= "table" then
         return
     end
     local took = false
@@ -172,6 +174,22 @@ function Engine.MergePackSettings(sp, from, names)
     end
     if took then
         ps[from] = nil
+    end
+end
+
+--- A retired priority's saved values in spec profile `sp` fill each priority of `names` (its successor, or the spec's
+--- remaining ones) for every key that one has no value of its own, then the retired entry goes (kept when no priority
+--- took it): no value the player set is dropped, none set on the destination is overwritten. Each saved preset's
+--- values go the same way (L2328: no value lost).
+function Engine.MergePackSettings(sp, from, names)
+    if not sp then
+        return
+    end
+    mergeInto(rawget(sp, "packSettings"), from, names)
+    for _, p in pairs(presetList(sp) or {}) do
+        if type(p) == "table" then
+            mergeInto(p.packSettings, from, names)
+        end
     end
 end
 
@@ -249,12 +267,6 @@ Engine.STORE_STEPS = {
     end,
 }
 
--- (1.2.0 presets, L2328) spec profile `sp`'s saved presets (sp.presets.list), nil when it has none
-local function presetList(sp)
-    local pr = rawget(sp, "presets")
-    return type(pr) == "table" and type(pr.list) == "table" and pr.list or nil
-end
-
 -- A saved copy `p` ({ settings, packSettings, store }) through the store steps above its own marker, as a spec profile
 -- would go (ns.MigrateSpecSettings gates on the lowest marker, Engine.StoreMarker). True when current.
 local function migrateCopy(p, ctx)
@@ -294,8 +306,9 @@ function Engine.StoreMarker(sp)
 end
 
 -- Presets (1.2.0, L2328, presets-owner-page.md) ---------------------------------------------------------------------
--- A preset is { settings = { [key] = value }, packSettings = { [priority id] = { [key] = value } }, store = marker }:
--- the two layers above, only values set (unset = the default). Saved ones live in sp.presets.list[name]; the built-in
+-- A preset is { settings = { [key] = value }, packSettings = { [priority id] = { [key] = value } }, potion = key,
+-- store = marker }: the two layers above and the spec's potion choice (sp.potion, L2328 decision 1), only values set
+-- (unset = the default). Saved ones live in sp.presets.list[name]; the built-in
 -- ones come from the code each version and are never saved (no `store`: current). sp.presets.selected names the one
 -- the live values came from (nil: none yet, read as the built-in Default). Options only, never per update.
 
@@ -356,6 +369,7 @@ function Engine.SavePreset(sp, name)
     local p = {
         settings = copyLayer(rawget(sp, "settings"), 1),
         packSettings = copyLayer(rawget(sp, "packSettings"), 2),
+        potion = rawget(sp, "potion"),
         store = rawget(sp, "settingsStore") or 0,
     }
     pr.list[name] = p
@@ -389,15 +403,52 @@ function Engine.ApplyPreset(sp, name, preset, ctx)
     end
     sp.packSettings = scratch.packSettings
     sp.settingsStore = scratch.settingsStore
+    sp.potion = preset.potion -- nil: the spec's default
     presetsOf(sp).selected = name
     return true
 end
 
---- Whether spec profile `sp`'s live values differ from `preset`'s.
-function Engine.PresetDiffers(sp, preset)
+-- layer `t` (a copy) without the values equal to their registration's current default (`byName`): `pack` the priority
+-- id whose defaults count (depth 1), or each priority's own (depth 2); an unregistered key stays
+local function setOnly(t, depth, byName, pack)
+    t = copyLayer(t, depth)
+    for k, v in pairs(t or {}) do
+        if depth > 1 then
+            t[k] = setOnly(v, 1, byName, k)
+        elseif byName[k] and v == Engine.SettingDefault(byName[k], pack) then
+            t[k] = nil
+        end
+    end
+    return t
+end
+
+-- the potion as saved, nil when it is the default (`d`: the spec's; "default": the page's entry for it)
+local function potionOf(v, d)
+    if v == "default" or v == d then
+        return nil
+    end
+    return v
+end
+
+--- Whether spec profile `sp`'s live values differ from `preset`'s. With `ctx` ({ entries = the spec's registrations,
+--- pack = the selected priority's id, potion = the spec's default potion }), a value equal to its current default
+--- counts as unset on either side (L2328: the setter saves a default picked again; the compare alone ignores it).
+function Engine.PresetDiffers(sp, preset, ctx)
+    local a, b = rawget(sp, "settings"), preset.settings
+    local pa, pb = rawget(sp, "packSettings"), preset.packSettings
+    local d = ctx and ctx.potion
+    if ctx then
+        local byName = {}
+        for _, e in ipairs(ctx.entries or {}) do
+            byName[e.name] = e
+        end
+        a, b = setOnly(a, 1, byName, ctx.pack), setOnly(b, 1, byName, ctx.pack)
+        pa, pb = setOnly(pa, 2, byName), setOnly(pb, 2, byName)
+    end
     return not (
-        sameLayer(rawget(sp, "settings"), preset.settings, 1)
-        and sameLayer(rawget(sp, "packSettings"), preset.packSettings, 2)
+        sameLayer(a, b, 1)
+        and sameLayer(pa, pb, 2)
+        and potionOf(rawget(sp, "potion"), d) == potionOf(preset.potion, d)
     )
 end
 
@@ -457,6 +508,7 @@ function Engine.ValidPreset(p)
         and p.store >= 0
         and p.store <= #Engine.STORE_STEPS
         and p.store == math.floor(p.store)
+        and (p.potion == nil or type(p.potion) == "string")
         and plainLayer(p.settings, 1)
         and plainLayer(p.packSettings, 2)
 end

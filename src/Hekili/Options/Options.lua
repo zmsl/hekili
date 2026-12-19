@@ -8749,7 +8749,7 @@ function Hekili.SerializePreset( id, name )
         name = name,
         spec = Registry.SpecShareKey( id ) or id,
         payload = { settings = tableCopy( p.settings or {} ), packSettings = tableCopy( p.packSettings or {} ),
-            store = p.store or #Hekili.Engine.STORE_STEPS },
+            potion = p.potion, store = p.store or #Hekili.Engine.STORE_STEPS },
     }, true )
 end
 

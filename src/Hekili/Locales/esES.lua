@@ -50,6 +50,7 @@ L["No such preset."] = "Ese preajuste no existe."
 L["This is not a preset."] = "Esto no es un preajuste."
 L["This preset cannot be upgraded yet."] = "Este preajuste aún no se puede actualizar."
 L["Imported"] = "Importado"
+L["A built-in preset is now named %s; your preset of that name is now %s."] = "Un preajuste integrado se llama ahora %s; tu preajuste con ese nombre se llama ahora %s."
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
 L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s: la prioridad |cFFFFD100%s|r, elegida según tus talentos."
