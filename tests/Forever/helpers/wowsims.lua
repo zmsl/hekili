@@ -659,7 +659,11 @@ M.READY = {
     -- phase at a near tie); holy_strike 107.00 late 0.14: Judgement (81.9) believed 0.14 s from its cost (est 79.6, truth
     -- 83.7) stays first under Core.lua's nearCost rule (gaps.md BT), so the first on-GCD icon, Holy Strike, comes after it;
     -- consecration 123.90 early 0.20: the replay flip row (HS_FLICKER's cause, the replay's per-line clock L2268, tests/Forever/wowsims_paladin_spec.lua)
-    paladin_holy_shock = { 0.14, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
+    -- { 0.14, 3 } -> { 0.15, 3 } (CORE-REGEN-120, L2349 whole-step mana floor, on the 4348258107 log): holy_shock 100.21
+    -- late 0.14 -> 0.15 and 122.00 0.07 -> 0.13 (slack): Holy Shock waits on lo's crossing of its cost; lo is one 0.1 s
+    -- step lower (lo-truth -1.6 -> -3.6 at ~19.8/s), so the crossing lands up to a tick later; base lo sat 0.46-0.93 over
+    -- the truth after both casts (the L2349 breach). 123.90 early 0.20 unchanged
+    paladin_holy_shock = { 0.15, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike
     -- late 0.43 s, cost class: lo under the truth at the cost (-208 mana, the unmodelled Shieldsworn return, gaps.md CU)
@@ -694,7 +698,12 @@ M.READY = {
     -- the designed edge of gaps.md BT (near a cost) and DB (the near-tie at EARLY_EXIT; Paladin Protection 154.2 in its
     -- Seen list). The same edge is the replay's one flip, 0.33/min (holy_strike > judgement > holy_strike, its ceiling
     -- in wowsims_paladin_spec.lua)
-    paladin_protection = { 6.28, 1 }, -- 6.280, 1
+    -- { 6.28, 1 } -> { 6.38, 1 } (CORE-REGEN-120, L2349 whole-step mana floor): the same 154.22 row and cause, one step
+    -- later. Base lo sat 0.57-0.90 over the truth from 153.30 to 154.10 (the L2349 breach), so Judgement (91) was believed
+    -- 0.19 s off at 154.10 and headed the queue for a poll (the flip below); the whole-step lo (-0.42 under the truth)
+    -- keeps Holy Strike first there, and at 154.22 believes Judgement 0.17 s off (was 0.07: lo 1.65 lower, one step at
+    -- 16.5/s; the truth crosses 91 at the 154.32 tick), so Holy Strike follows it at 6.38
+    paladin_protection = { 6.38, 1 }, -- 6.380, 1
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
     -- { 0.10, 7 } -> { 0.07, 2 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 2, cost
@@ -730,7 +739,9 @@ M.READY = {
     -- at 123.52 (log 2237, the kit books 1350-2250, mid 1800) and the Demonic Runes at 30.50 and 151.02 (1095, 1007 in
     -- 900-1500): the accepted roll-spread cause (L2269),. The two
     -- old early rows (66.01, 97.90: Judgement queue hold) are in grain now
-    paladin_retribution_sof = { 3.07, 1 }, -- 3.063 (median), 1
+    -- { 3.07, 1 } -> { 3.08, 1 } (CORE-REGEN-120, L2349 whole-step mana floor): seal_of_fury 170.91 late 3.063 -> 3.073,
+    -- the `mana.lo>=360` crossing one tick later (lo 1.4 lower, one step at 14.4/s; lo-truth -93.4 -> -93.5 at the decision)
+    paladin_retribution_sof = { 3.08, 1 }, -- 3.073 (median), 1
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the
