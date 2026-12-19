@@ -148,6 +148,7 @@ local R = {
     -- the facade's slot 3, keep the answer's top); a later read, band or set of the top ends it
     topLag = {},
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
+    mayD = {}, -- (L2349) the least such gain declared since the latest pin's window began (0: none)
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
     swFrom = {},
@@ -841,6 +842,7 @@ for _, f in ipairs({
     { "skipFrom", 0 },
     { "skipTo", 0 },
     { "mayT", NEG },
+    { "mayD", 0 },
     { "swAccG", 0 },
     { "swAccT", 0 },
     { "swAccV", 0 },
@@ -1613,6 +1615,14 @@ local function calibrate(r, m, t, a, b, from, event, low)
     end
 end
 
+-- (L2234) The most regen over an exact flip's lag (usable.shows + band.stamp) before t: how far the truth may sit over
+-- a yes's value. Allocates nothing.
+local function lateOver(r, t)
+    local late = I.GAIN_SHOWS + I.BAND_STAMP
+    local a, b, k, _, dh = spans(r, t - late, late)
+    return R.regH[r] * a + R.spH[r] * b + k + dh
+end
+
 -- Pins slot r at t to [v, v + width]; when this pin and the previous one both measure (exact, or `mid`), the regen
 -- between them is a measurement. `origin` is "pinned" (a usability flip) or "observed" (an exact read). A wide flip
 -- is a bound: it clamps the estimate into the range, never moves one already inside it; a read takes the midpoint.
@@ -1662,23 +1672,27 @@ local function pin(r, v, width, t, origin, event, mid, top)
         else
             R.swAccG[r], R.swAccT[r], R.swAccV[r], R.pinSkip[r] = 0, 0, 0, false
         end
-    elseif
-        measures
-        and R.pinValid[r]
-        and dt >= I.PIN_GAP
-        and not I.RefundPending(r, t)
-        and R.mayT[r] < R.pinT[r] - 1e-6
-    then
-        -- (L1832) a refund unsettled on the slot: the pin holds what the server gave back, the belief not yet; a gain
-        -- a cast may have given at or after the window's start (I.ResourceMayGain; a pin at its own stamp included:
-        -- one frame per event time) is in the pin or not, unseen: either way the window measures nothing
-        -- shortcut: a chance gain declared on a cast every <= PIN_GAP (1 s) skips every window, so the slot's regen stops
-        -- learning and keeps its last value (one pack's loop skips 25%); bound the skipped share if a pack declares one
+    elseif measures and R.pinValid[r] and dt >= I.PIN_GAP and not I.RefundPending(r, t) then
+        -- (L1832) a refund unsettled on the slot: the pin holds what the server gave back, the belief not yet: the
+        -- window measures nothing
         local gain = vm - R.pinV[r] - R.pinDelta[r]
-        local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-        -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
-        local low = gain - R.pinOver[r]
-        calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
+        -- A gain a cast may have given at or after the window's start (I.ResourceMayGain; a pin at its own stamp
+        -- included: one frame per event time) is in the pin or not, unseen: the window measures nothing, unless (L2349)
+        -- no whole gain fits in it (the most the truth gained, the end's late yes included, under the least amount
+        -- declared since the start) and it lowers the rate (a window the gain came in is left out: the ones kept lean
+        -- low). Without it a gain declared on nearly every cast stopped the slot's learning at its last value.
+        local may = R.mayT[r] >= R.pinT[r] - 1e-6
+        if
+            not may
+            or R.mayD[r] > 0
+                and gain + (origin == "pinned" and exact and lateOver(r, t) or 0) < R.mayD[r]
+                and gain < R.regE[r] * R.pinA[r] + R.spE[r] * R.pinB[r]
+        then
+            local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
+            -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
+            local low = gain - R.pinOver[r]
+            calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
+        end
     end
     local was = R.lo0[r] + R.over[r]
     local est = v + width / 2
@@ -1690,16 +1704,13 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    if R.mayT[r] < t - 1e-6 then -- (L2349) a chance gain in this pin's own frame opens the next window too
+        R.mayD[r] = 0
+    end
     -- (L2234) an exact flip's yes lags the value's crossing by up to usable.shows, and the value moves in regen steps
     -- (band.stamp; usable.shows unmeasured in game, band.stamp measured on mana, L1800 p111): the truth may sit the
     -- most regen over that (by the window's spans, as the flip's width) above its cost
-    local over = 0
-    if origin == "pinned" and exact then
-        local late = I.GAIN_SHOWS + I.BAND_STAMP
-        local a, b, k, _, dh = spans(r, t - late, late)
-        over = R.regH[r] * a + R.spH[r] * b + k + dh
-    end
-    R.pinOver[r] = over
+    R.pinOver[r] = origin == "pinned" and exact and lateOver(r, t) or 0
     for h = 1, 2 do -- (L2168) a yes's lift folded before this pin is placed anew: none to take back
         if backR[h] == r then
             backR[h] = 0
@@ -3425,6 +3436,9 @@ function I.ResourceMayGain(r, d, t)
     apply(r, "shift", nil, nil, d)
     if t > R.mayT[r] then
         R.mayT[r] = t
+    end
+    if R.mayD[r] == 0 or d < R.mayD[r] then -- (L2349) the least since the window's start (pin)
+        R.mayD[r] = d
     end
 end
 

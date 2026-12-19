@@ -642,8 +642,13 @@ short). Band crossings measured 10 a second on the bands arm without it. The swi
 yet (no pack declares one on a swing-paid slot). On a swing-paid slot a chance gain is declared as a range instead (a
 `now`'s `gain(mean, resource, mean)`, a swing entry's `width`): floor none, estimate the mean, top a whole proc
 (Warrior's Unbridled Wrath, Druid's Primal Fury at 1/2); `mayGain` is for pin-measured slots.
-Shortcut: a chance gain declared on a cast every 1 s (`I.PIN_GAP`) or less would skip every window, so that slot's regen
-would stop learning and keep its last value; no pack does (Assassination skips 25% of its windows).
+A window holding such a cast still measures (L2349) when no whole gain fits in it: the most the truth could have gained
+(the measured gain plus the end flip's late yes) is under the least amount declared since the window's start
+(`R.mayD`), and then only to lower the rate (a window the gain came in is left out, so the kept ones lean low). Without
+it a gain declared on nearly every cast (Wildheart, Sudden Insight) stopped that slot's regen learning at its last
+value. Counted on the replays (r3): mana pin windows are rare (Feral voids 4 of its 7, each with a gain of 622-684 over
+Wildheart's 200, so none admitted; Balance and Guardian have none, the Paladins void none of 10); Assassination voids
+12 of 48 energy windows, 4 under the amount but none under the rate, so none admitted.
 
 **What only a landing gains.** A refundable cast's `now` gain to its own cost slot (Rogue's Relentless Strikes on a
 finisher, counted only when certain: 100%, never its expected value) goes back out on its avoid, as no spend

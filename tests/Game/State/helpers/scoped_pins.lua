@@ -180,6 +180,7 @@ return {
         "R.maxDef[1]=100",
         "R.maxRead[1]=false",
         "R.max[1]=100",
+        "R.mayD[1]=0",
         "R.mayT[1]=-1000000000",
         "R.movedT[1]=-1000000000",
         "R.onTarget[1]=false",

@@ -202,6 +202,7 @@ M.scopes = {
         "R.markT=-1",
         "R.markV=0",
         "R.maxRead=false",
+        "R.mayD=0",
         "R.mayT=-1000000000",
         "R.movedT=-1000000000",
         "R.ownT=-1000000000",

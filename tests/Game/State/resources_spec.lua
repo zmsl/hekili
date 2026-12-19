@@ -371,6 +371,36 @@ describe("resources", function()
             assert.are.equal("modelled", rr.basis)
         end)
 
+        -- (L2349) a window holding a chance gain (I.ResourceMayGain) measures when no whole gain fits in it: the most
+        -- the truth could have gained (the end pin's late yes included) under the smallest amount declared since the
+        -- window's start; it then may only lower the rate (a window where the gain came is left out, so the ones kept
+        -- lean low)
+        local function mayWindow(d, back)
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            pinAt(10) -- 40 at 10
+            I.Fold(10, false)
+            I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+            I.ResourceMayGain(1, d, 10.5)
+            pinAt(back) -- 40 again
+            I.Fold(back, false)
+            return VS.Regen(ENERGY, back).est
+        end
+
+        it("measures a chance gain's window that no whole gain fits in, to lower the rate only", function()
+            within(10 - I.ALPHA * 2, mayWindow(50, 15)) -- 40 in 5 s: 8 a second, 40 + the late yes under 50
+        end)
+
+        it("leaves a chance gain's window out when a whole gain fits in it", function()
+            assert.are.equal(10, mayWindow(30, 15)) -- 40 is over 30: the gain may be in it
+        end)
+
+        it("leaves a chance gain's window out when it would raise the rate", function()
+            assert.are.equal(10, mayWindow(50, 13)) -- 40 in 3 s: 13.3 a second, over the rate
+        end)
+
         it("caps a late usable rung's regen at the pool's maximum", function()
             obs(Obs.Read, 9, 1, 40.5, I.ReadOf.Max)
             I.Fold(9, false)
