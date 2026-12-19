@@ -44,7 +44,7 @@ if UnitClassBase("player") ~= "SHAMAN" then
 end
 
 local state = Hekili.State
-local max = math.max
+local max, floor = math.max, math.floor
 
 -- The class kit and one spec a talent tree (ids the core's: Elemental 100071, Enhancement 100072, Restoration 100073,
 -- unsupported; the client's one pseudo-spec, 1489, only keys the legacy profile the core migrates). Icons: the DB2
@@ -586,13 +586,20 @@ spec:RegisterResource(
     Enum.PowerType.Mana,
     {
         improved_stormstrike = { aura = "improved_stormstrike", share = 0.5 },
-        -- Mana Tide Totem's buff (13 s): its rank's mana every 3 s as a rate a second. Both totems' buffs are periodic
-        -- energizes (`energize`): Innervate leaves their mp5 unscaled (wowsims e4ef929e54 mana.go:176-183).
+        -- Mana Tide Totem's buff (13 s): its rank's mana every 3 s from the buff's application, four lumps, each
+        -- booked at its tick (the game's A_PERIODIC_ENERGIZE; SHA-120 r3: never wowsims's smooth rate, which runs up to a
+        -- lump ahead of the truth). A periodic entry, as the Priest's Dark Sacrifice: no mp5, so no multiplier scales it.
         mana_tide = {
             aura = "mana_tide",
-            energize = true,
-            mp5 = function()
-                return (MANA_TIDE[knownRank(TOTEMS.mana_tide_totem.ids)] or MANA_TIDE[1]) / 3
+
+            last = function()
+                local app = state.buff.mana_tide.applied
+                return app + 3 * floor((state.query_time - app) / 3)
+            end,
+
+            interval = 3,
+            value = function()
+                return MANA_TIDE[knownRank(TOTEMS.mana_tide_totem.ids)] or MANA_TIDE[1]
             end,
         },
         mana_spring = {

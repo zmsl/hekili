@@ -260,8 +260,9 @@ describe("Forever Shaman", function()
         -- Mana Spring Totem's buff: 10 every 2 s at rank 4 (DB2 aura 24), +5% a rank of Restorative Totems
         local ms = r.models.mana_spring
         assert.are.equal("mana_spring", ms.aura)
-        -- both totems' buffs are periodic energizes: Innervate leaves their mp5 unscaled (CN23, wowsims mana.go:176-183)
-        assert.are.same({ true, true }, { ms.energize, r.models.mana_tide.energize })
+        -- a periodic energize: Innervate leaves its mp5 unscaled (CN23, wowsims mana.go:176-183); Mana Tide's buff pays
+        -- lumps (a periodic entry, no mp5 to scale)
+        assert.are.same({ true, nil }, { ms.energize, r.models.mana_tide.energize })
         assert.are.same(
             { 10494, { "mana_spring_totem", 5677, 10491, 10493, 5678, 5675, 10495, 10496, 10497 } },
             { w.auras.mana_spring.id, w.auras.mana_spring.copy }
@@ -616,22 +617,27 @@ describe("Forever Shaman", function()
         end
     )
 
-    -- the regen entry's `mp5` is a rate a second (Engine/Schema/Spec/Regen.lua), as Mana Spring's value / 2: the buff's
-    -- mana every 3 s by the totem's known rank (16191 / 17355 / 17360 / 1325257 effect 1: 110 / 166 / 246 / 363, PeriodMs
-    -- 3000; wowsims 4348258107 spell data, the 16 December tuning of hotfix push 115073, build 71427: +25% on 88 / 133 /
-    -- 197 / 290), so 121 a second at rank 4, never 363 / 3 x 5 = 605 (ledger L1156 b)
-    it("declares Mana Tide's mana: its rank's every 3 s (121 a second at rank 4) while mana_tide is up", function()
+    -- (SHA-120 r3, controller decision 2: the game's lumps over wowsims's smooth rate) Mana Tide's buff pays its rank's
+    -- mana every 3 s from its application (16191 / 17355 / 17360 / 1325257 effect 1, A_PERIODIC_ENERGIZE, PeriodMs
+    -- 3000: 110 / 166 / 246 / 363; wowsims 4348258107 spell data, the 16 December tuning of hotfix push 115073, build
+    -- 71427: +25% on 88 / 133 / 197 / 290), four lumps in its 13 s (1452 at rank 4), each booked at its due tick: a
+    -- periodic regen entry (`interval`, `value`, `last`, as the Priest's Dark Sacrifice), never a smooth 121 a second
+    -- that would run up to a lump ahead of the truth
+    it("declares Mana Tide's mana as its rank's lump every 3 s from the buff's application, no smooth rate", function()
         local m = w.resources[0].models.mana_tide
-        assert.are.equal("mana_tide", m.aura)
+        assert.are.same({ "mana_tide", 3 }, { m.aura, m.interval })
+        assert.is_nil(m.mp5)
+        assert.is_nil(m.energize)
         local ids, got = { 16190, 17354, 17359, 1325256 }, {}
         for rank = 1, 4 do
             for i, id in ipairs(ids) do
                 w.game.known[id] = i == rank
             end
-            got[rank] = setfenv(m.mp5, w.state)()
+            got[rank] = setfenv(m.value, w.state)()
         end -- left at rank 4 known, as the kit test leaves it
-        assert.are.same({ 110 / 3, 166 / 3, 246 / 3, 363 / 3 }, got)
-        assert.are.equal(121, got[4])
+        assert.are.same({ 110, 166, 246, 363 }, got)
+        w.state.query_time, w.state.buff.mana_tide = 17.4, { applied = 10.2 }
+        assert.is_true(math.abs(setfenv(m.last, w.state)() - 16.2) < 1e-9) -- the last 3 s tick since the application
     end)
 
     -- Water Shield's globes (408510; wowsims 4348258107 sim/shaman/shields.go): a crit of our damage or healing spell
