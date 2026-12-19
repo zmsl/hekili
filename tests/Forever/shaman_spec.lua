@@ -8,6 +8,7 @@ local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
 
 local FILE = "src/Hekili_Shaman/Shaman.lua"
+local SECRET = require("Game.State.helpers.fake_api").SECRET
 
 -- key = { spell IDs in rank order, the top rank's mana cost, cooldown, gcd }, from the DB2 (`wowdb spell <name>`;
 -- Stormstrike's, Chain Lightning's and Mana Tide Totem's costs and its Forever-only rank 4 (1325256) from wowsims/forever's
@@ -1642,6 +1643,13 @@ describe("Forever Shaman Shield setting through the engine", function()
             H.ctl.totems[slot] = { name = "", start = H.ctl.now, duration = 120, icon = 0, spell = A[key].id }
             H.Fire("PLAYER_TOTEM_UPDATE", slot)
         end
+        if o.distance then -- Lightning Bolt's 30 yd (the fake client's default is 5: a 0.25 s flight window)
+            for _, id in ipairs(idsOf(A.lightning_bolt)) do
+                H.ctl.ranges[id] = { 0, 30 }
+            end
+            H.ctl.distance.target = o.distance
+            H.Fire("SPELLS_CHANGED")
+        end
         H.Fire("PLAYER_TARGET_CHANGED")
         assert.is_true(hk.Engine.Subscribe("Primary", function() end))
         if not o.ooc then
@@ -1652,14 +1660,22 @@ describe("Forever Shaman Shield setting through the engine", function()
             t = t + 0.2
             assert(headless.cycle(H, t))
         end
-        if o.crits then -- our auras secret in combat (live), then a Lightning Bolt crit at each offset
+        -- our auras secret in combat (live), then a Lightning Bolt crit at each offset: its row `o.lag` s after the
+        -- success (0: the same frame), its amount secret with `o.secret` (live, L67), with `o.between` another
+        -- Lightning Bolt's success between the two (a second ticket open for the row)
+        if o.crits then
             H.ctl.auraError.player = true
-            local t0 = t
+            local t0, lag = t, o.lag or 0
             for i, dt in ipairs(o.crits) do
                 H.ctl.now = t0 + dt
                 H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. i, A.lightning_bolt.id)
-                H.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 300, 8)
-                t = t0 + dt + 0.2
+                if o.between then
+                    H.ctl.now = t0 + dt + lag / 2
+                    H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-b" .. i, A.lightning_bolt.id)
+                end
+                H.ctl.now = t0 + dt + lag
+                H.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", o.secret and SECRET or 300, 8)
+                t = t0 + dt + lag + 0.2
                 assert(headless.cycle(H, t))
             end
             t = t + 0.2
@@ -1724,6 +1740,17 @@ describe("Forever Shaman Shield setting through the engine", function()
         assert.is_false(has(left), table.concat(left, " "))
         local off = queue("water", "water_shield", 1000, nil, { crits = { 1, 2, 5, 9 } })
         assert.is_false(has(off), table.concat(off, " "))
+        -- live's shape: a target 20 yd away, the bolt's row 1.2 s after its success (its 1 s flight and the row's
+        -- delay), its amount secret; and with the next bolt's success between the two
+        local live = { refresh = true, crits = { 1, 5, 9 }, lag = 1.2, secret = true, distance = 20 }
+        local far = queue("water", "water_shield", 1000, nil, live)
+        assert.is_true(has(far), table.concat(far, " "))
+        live.between = true
+        local queued = queue("water", "water_shield", 1000, nil, live)
+        assert.is_true(has(queued), table.concat(queued, " "))
+        live.crits = { 1, 5 }
+        local one = queue("water", "water_shield", 1000, nil, live)
+        assert.is_false(has(one), table.concat(one, " "))
     end)
 
     -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls
