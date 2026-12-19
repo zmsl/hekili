@@ -162,12 +162,16 @@ Request (export):
   name in the header), `talentTree` (the wowsims tree file), `apl` (the APL JSON path in the checkout).
 - `player`: `race`, `class`, `gear` (a gear-set JSON path), `talentsString`, `specKey`, `options` (the spec's
   `DefaultOptions` in protojson: enum values by name), `profession1`/`profession2`, `reactionTimeMs`,
-  `distanceFromTarget`, `inFrontOfTarget`. Or `build`: a preset build file whose `player` is taken whole (Feral), with `gear` (a gear-set
+  `distanceFromTarget`, `inFrontOfTarget`, `consumables` (a build's ConsumesSpec in protojson, as a build file carries
+  it: Arcane Fire's presets.ts DefaultConsumables). Or `build`: a preset build file whose `player` is taken whole (Feral), with `gear` (a gear-set
   JSON path) replacing its equipment; a build file with no equipment (Warlock's) needs `gear`, or the export stops
   (wowsimcli crashes on a player without equipment).
 - Or `siml`: a .siml build path in the checkout (the Hunters' `builds/*_weave.siml`), an export path key like `apl`
   and `build`. `export.lua siml <spec>` converts it to the checked-in `tests/Forever/wowsims/<spec>.build.json`, whose
   `player` (talents, gear, options, rotation) is taken whole; no `player`, `build` or `apl` beside it.
+- `replayOf` (a spec key): a build replayed through that recipe's pack, with no pack of its own (Frost Med through
+  Frost): `export` writes its request and log, `make wowsims-packs` writes no pack for it, and wowsims_drift_spec still
+  checks its translation against the shipped pack. Such a recipe usually `dofile`s the other and swaps the talents.
 - `apl` is optional when the build carries the rotation (Enhancement's `testing.build.json`, every `siml` build).
 - `apl`, `gear`, `player.gear` and `build` may each end in `.siml` (upstream's `default.apl.siml`, `default.gear.siml`,
   a whole build): `M.request` reads it through `siml parse -json` of the CLI of the checkout at the spec's pin

@@ -25,6 +25,7 @@ end
 local REPLAY = {
     fire = { procs = { ["10151:1"] = true, ["18809:1"] = true } },
     frostfire = { procs = { ["1237313:1"] = true, ["18809:1"] = true } },
+    arcanefire = { procs = { ["18809:1"] = true } },
 }
 
 -- recipe, world content, pack, the replay floor (never lowered except with a named cause, written below), LIVE60:
@@ -189,19 +190,36 @@ local PACKS = {
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
     { "mage_frost", "Frost", "Frost (wowsims.com)", 0.98, 6.0, 0 },
+    -- Arcane Fire (new pack, MAGE-AF L2360, first measurement at 4348258107): 0.92 (0.923, 72 of 78), every miss named
+    -- in mage_arcane_fire.lua's header (5 pyroblast: wowsims's reaction-time read of Heating Up recasts a 6 s Pyroblast
+    -- at the instant the Heating Up one lands, rule 5; 1 scorch -> arcane_blast: the Arcane Blast aura's exactly 1.5 s
+    -- left against the 1.5 s cast, the equality-tie class). Measured after the replay's casting-rate fix (MAGE-AF,
+    -- replay.lua manaRegen: a full casting share read the casting tick a float bit over the idle one, rate 0; 0.859 with
+    -- five arcane_blast -> evocation before). LIVE60 3.6 (L10 0.0 with the recipe's Fireball-until-Scorch leveling line,
+    -- 6.4 without it; L40 0.4); flicker 0 (measured)
+    { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.92, 3.6, 0 },
+    -- wowsims's Frost Med build (FrostMedBuild talents, mage_frost_med.lua, no pack of its own) through the Frost pack
+    -- (MAGE-AF, first measurement): 0.95 (0.952, 60 of 63): frostbolt -> cone_of_cold at log 10.55 and 92.55, the Frost
+    -- row's impact-time Winter's Chill class (the fifth stack lands with the Frostbolt's travel, ours at its cast's
+    -- end); cone_of_cold -> frostbolt at 78.55, named not traced past the belief: wowsims has five Winter's Chill stacks
+    -- (70.85) and Cone of Cold ready when Evocation (70.55-78.55) ends; the belief reads none there (the Frostbolt that
+    -- lands 70.85 completes at 70.55, Evocation's start). LIVE60 8.8 (measured; wowsims's own Frost Med fight idles 8.9
+    -- s twice, 126.65 -> 135.55 and 144.45 -> 153.35, follow-wowsims-bars), L10 0.2, L40 0.2; flicker 0
+    { "mage_frost_med", "Frost", "Frost (wowsims.com)", 0.95, 8.8, 0, "Frost (wowsims.com) on Frost Med" },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()
     -- one block per pack: the replay floor, the brackets (6 s; L60 the pack's own LIVE60 when higher)
     for _, p in ipairs(PACKS) do
         local spec, world, pack, FLOOR, LIVE60, FLICKER = p[1], W[p[2]], p[3], p[4], p[5], p[6]
-        it(pack .. " follows wowsims's casts", function()
-            local r, line = ws.gate(pack, content(spec, world, pack, 60), spec, FLOOR, REPLAY[p[2]:lower()])
-            ab.check(r.flicker <= FLICKER, pack, line) -- a bar: recorded in a provider arm (providers spec §4.1)
+        local label = p[7] or pack -- a build replayed through another's pack names its build
+        it(label .. " follows wowsims's casts", function()
+            local r, line = ws.gate(label, content(spec, world, pack, 60), spec, FLOOR, REPLAY[p[2]:lower()])
+            ab.check(r.flicker <= FLICKER, label, line) -- a bar: recorded in a provider arm (providers spec §4.1)
         end)
         for _, level in ipairs({ 10, 40, 60 }) do
-            it(pack .. " stays live at level " .. level, function()
-                ws.live(pack, content(spec, world, pack, level), level == 60 and math.max(6, LIVE60) or 6)
+            it(label .. " stays live at level " .. level, function()
+                ws.live(label, content(spec, world, pack, level), level == 60 and math.max(6, LIVE60) or 6)
             end)
         end
     end

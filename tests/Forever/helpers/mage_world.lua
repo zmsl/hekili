@@ -238,6 +238,50 @@ local PACKS = {
         },
         uptime = { "fire_vulnerability" },
     },
+    -- presets.ts ArcaneFireTalents 050205203100311531-525000012001-003 (32 Arcane, 16 Fire, 3 Frost: the Arcane spec), its
+    -- raid gear's pool (6663, the log's); Arcane Meditation 3/3 on Mage Armor: all the spirit part while casting.
+    ArcaneFire = {
+        pack = "Arcane Fire (wowsims.com)",
+        spec = 100081,
+        max = 6663,
+        casting = 1,
+        kit = {
+            "arcane_missiles",
+            "arcane_wrath",
+            "arcane_blast",
+            "pyroblast",
+            "fire_blast",
+            "scorch",
+            "fireball",
+            "frostbolt",
+            "evocation",
+            "arcane_power",
+            "presence_of_mind",
+            "counterspell",
+        },
+        talents = {
+            [11237] = 5, -- Improved Channeling
+            [11210] = 2, -- Arcane Subtlety
+            [11213] = 5, -- Arcane Concentration
+            [400588] = 2, -- Missile Barrage
+            [11242] = 3, -- Arcane Impact
+            [400574] = 1, -- Arcane Blast
+            [18462] = 3, -- Arcane Meditation
+            [1326079] = 1, -- Arcane Wrath
+            [12043] = 1, -- Presence of Mind
+            [11232] = 5, -- Arcane Mind
+            [15058] = 3, -- Arcane Instability
+            [12042] = 1, -- Arcane Power
+            [18459] = 5, -- Incineration
+            [11069] = 2, -- Improved Fireball (wowsims's Accelerant)
+            [11119] = 5, -- Ignite
+            [11366] = 1, -- Pyroblast
+            [11078] = 2, -- Wake of Fire (wowsims's Improved Fire Blast)
+            [400624] = 1, -- Heating Up
+            [29438] = 3, -- Elemental Precision (wowsims's Precision)
+        },
+        uptime = {},
+    },
     -- presets.ts FFBTalents -2355000013011503-00550003310003002 (29 Fire, 22 Frost: the Fire spec); the log's pool and
     -- regen are the Fire build's (6168; half the spirit part while casting, Mage Armor's).
     Frostfire = {
@@ -885,6 +929,7 @@ local function content(name)
 end
 
 M.Arcane = content("Arcane")
+M.ArcaneFire = content("ArcaneFire")
 M.Fire = content("Fire")
 M.Frostfire = content("Frostfire")
 M.Frost = content("Frost")

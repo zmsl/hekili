@@ -656,6 +656,12 @@ M.READY = {
     -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
     -- frostbolt 68.50 late 0.07 (aura) -> in:grain; real 2 (the 140.20 Sudden Insight row and one cost edge)
     mage_frost = { 8.52, 2 }, -- 8.520, 2
+    -- (MAGE-AF, first measurement at 4348258107) scorch 2 late 0.23 / 0.26: the cost-crossing edge on a dry pool (gap
+    -- BQ, lo under the truth at Scorch's 195 under Arcane Power / 150)
+    mage_arcane_fire = { 0.23, 2 }, -- 0.230, 2
+    -- (MAGE-AF, the Frost Med build through the Frost pack, first measurement) frostbolt 6 late, max 0.57: the
+    -- cost-crossing edge (gap BQ)
+    mage_frost_med = { 0.17, 6 }, -- 0.170, 6
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

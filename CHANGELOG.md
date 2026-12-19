@@ -4,6 +4,7 @@
 
 ### New
 - Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default.
+- Mage: a new Arcane Fire priority, Arcane Fire (wowsims.com), for Arcane builds that also take Pyroblast and Heating Up: Arcane Blast, Arcane Wrath and Arcane Missiles, with Pyroblast at three Heating Up stacks, Fire Blast on cooldown and Scorch as the filler. It is picked automatically when your Arcane build has Heating Up; you can also pick it in the Priority drop-down.
 - Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 
 ### Changed
@@ -12,6 +13,7 @@
 - Affliction Warlock: Major Mana Potion now comes before Demonic Rune in the priority.
 
 ### Fixed
+- Mage: with three pieces of Manaflare Regalia, Counterspell's cooldown is 25 seconds, and with five, Arcane Power's is 2 minutes, as the set bonuses say.
 - Warrior and Druid rage: the rage count no longer runs ahead of the game for a moment after a dodged or missed attack near full rage, after a missed attack whose refund the game already showed, or after a periodic rage gain at the moment Execute spends all your rage.
 
 ### Known issues
