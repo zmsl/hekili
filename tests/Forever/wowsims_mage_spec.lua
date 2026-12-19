@@ -107,7 +107,7 @@ local REPLAY = {
 -- Frostfire 11.8, Frost 6.0).
 -- Re-pin e4ef929e54 -> ab0f00e4fc (lane repin-ab0f-mage, R6; the new preraid gear, wowsims #1085/#1090, wears 6
 -- pieces of Sorcerer's Regalia, whose 4-piece Sudden Insight restores 200 mana at random on a cast: not modelled, owner
--- L1396; the same decisions with and without the ambiguous-crit rule e0804ba84):
+-- L1397; the same decisions with and without the ambiguous-crit rule e0804ba84):
 -- Arcane 0.96 -> 0.98 (0.983, 59 of 60): arcane_wrath -> evocation at log 32.00, `mana.pct_lo<=10` on lo 595 against
 -- the truth's 695 (10% = 651): the belief 200 under from the Sudden Insight at 9.01, half recovered by then.
 -- Fire 0.93 -> 0.97 (0.974, 76 of 78): two equality ties at the decision instant, the 30.00 / 70.50 class of

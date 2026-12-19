@@ -188,14 +188,20 @@ local function unlocked(school)
 end
 
 -- Magister's Regalia 5-piece and Sorcerer's Regalia reissue 4-piece (sets 181 / 1671, the bonus spell 450527; wowsims
--- 4348258107 sim/common/forever/items_sets.go suddenInsightMana): every spell cast rolls 5% to restore 450554's 200 mana
--- (the cast is the trigger, whatever it lands on: a spell with no mana cost rolls too; Evocation, cooldowns and Ice Block
--- are no spell cast of the mask). A chance (owner L1397, ledger L2251): the belief's `now` only may gain it, on the top
--- (`mayGain`, L1852 (a)); the sim's `handler` has no such verb and books nothing. Every mana cast's `now` calls it.
+-- 4348258107 sim/common/forever/items_sets.go suddenInsightMana): a cast's completion rolls 5% to restore 450554's 200
+-- mana. In the sim 450527's proc flags (0x14000, the cast hint) make the mask SpellDamage|SpellHealing, so only damage
+-- casts roll there, each Arcane Missiles missile its own cast (arcane_missiles below). The kit rolls in the `now` of
+-- every cast with a mana cost (32), so also on the ones the sim's mask skips or the sim lacks (Counterspell, Ice
+-- Barrier, Ice Block, the armors and wards, Mana Shield, Blink, Polymorph, Arcane Intellect, Dampen / Amplify Magic,
+-- Frost Blast): wider than the sim on purpose, and fail-safe for the range (only the top lifts; 450527's helpful bit
+-- 0x4000 says the game may roll there too), at the price of the regen pin windows that hold such a cast (Resources.lua
+-- mayT). A cast with no mana cost (Evocation, the cooldowns, Cold Snap) never rolls. A chance (owner L1397, ledger
+-- L2251): the belief's `now` only may gain it, on the top (`mayGain`, L1852 (a)); the sim's `handler` has no such verb
+-- and books nothing.
 local SUDDEN_INSIGHT_MANA = 200
-local function insight(set_bonus, mayGain)
+local function insight(set_bonus, mayGain, rolls)
     if mayGain and (set_bonus.magisters_regalia_5pc > 0 or set_bonus.sorcerers_regalia_4pc > 0) then
-        mayGain(SUDDEN_INSIGHT_MANA, "mana")
+        mayGain(SUDDEN_INSIGHT_MANA * (rolls or 1), "mana")
     end
 end
 -- A cast with no effect of its own to book (the belief's `now`): only the roll.
@@ -480,7 +486,16 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(ARCANE_MISSILES),
         usable = unlocked("arcane"),
-        now = rolling(),
+        -- Sudden Insight: the channel's own cast and each missile roll (wowsims arcane_missiles.go: a missile is its own
+        -- damage-mask tickSpell.Cast), one missile a tick (ARCANE_MISSILES_TIME's seconds; Missile Barrage halves both
+        -- the time and the tick), so the top takes every roll at the cast (the rank unread: the most, 5); the kit has
+        -- no per-tick hook, so a fact inside the channel cuts that lift, and `now_finish` declares the last missile
+        -- (fired at the channel's end) again. shortcut: a proc of an earlier missile after such a cut still leaves the
+        -- top under for a while; upgrade with a per-tick `now` if a trace shows one.
+        now = function()
+            insight(set_bonus, mayGain, 1 + (ARCANE_MISSILES_TIME[knownRank(ARCANE_MISSILES)] or 5))
+        end,
+        now_finish = rolling(),
     },
 
     arcane_wrath = {

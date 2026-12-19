@@ -85,10 +85,15 @@ describe("Forever Mage", function()
     end)
 
     -- Magister's Regalia 5-piece / Sorcerer's Regalia reissue 4-piece (sets 181 / 1671, the bonus spell 450527, read by the worn pieces): a cast
-    -- may restore 450554's 200 mana (wowsims items_sets.go suddenInsightMana, a 5% roll on every spell cast). A chance
+    -- may restore 450554's 200 mana (wowsims items_sets.go suddenInsightMana, a 5% roll at a damage cast's completion;
+    -- the kit rolls on every mana cast, wider and fail-safe: Mage.lua's insight). A chance
     -- (owner L1397, ledger L2251): the belief's `now` only may gain it, on the top (L1852 (a)); the sim's `handler` books
     -- nothing; a cast that costs no mana never rolls (no Evocation or cooldowns).
     it("lets Sudden Insight's 200 mana be a chance gain on every mana cast, and on no other", function()
+        -- rolls a cast's `now` declares: Arcane Missiles' own cast and each missile (wowsims arcane_missiles.go: every
+        -- missile is a tickSpell.Cast and rolls); the rank unread, the most (5 missiles); its `now_finish` the last
+        -- missile again, at the channel's end (a fact inside the channel may have cut the cast's lift)
+        local ROLLS = { arcane_missiles = 6 }
         local rolls, others = {}, {}
         for key, a in pairs(w.abilities) do
             if type(key) == "string" and a.spendType == "mana" and a.id then
@@ -99,32 +104,57 @@ describe("Forever Mage", function()
             others[#others + 1] = k
         end
         assert.is_true(#rolls > 20, #rolls)
-        for _, key in ipairs({ unpack(rolls), unpack(others) }) do
-            local rolling = w.abilities[key].spendType == "mana"
-            for _, worn in ipairs({ 0, 1 }) do
-                for _, field in ipairs({ "now", "handler" }) do
-                    local f = w.abilities[key][field]
-                    if f then
-                        local env = ld.env(w)
-                        env.may = {}
-                        if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
-                            function env.mayGain(n, resource)
-                                table.insert(env.may, { n, resource })
+        local n = 0
+        for _, keys in ipairs({ rolls, others }) do
+            for _, key in ipairs(keys) do
+                local rolling = w.abilities[key].spendType == "mana"
+                for _, bonus in ipairs({ "magisters_regalia_5pc", "sorcerers_regalia_4pc" }) do
+                    for _, worn in ipairs({ 0, 1 }) do
+                        for _, field in ipairs({ "now", "now_finish", "handler" }) do
+                            local f = w.abilities[key][field]
+                            if f then
+                                local env = ld.env(w)
+                                env.may = {}
+                                if field ~= "handler" then -- the belief's verb (Families/Now.lua); the sim's has none
+                                    function env.mayGain(m, resource)
+                                        table.insert(env.may, { m, resource })
+                                    end
+                                end
+                                env.set_bonus = setmetatable({}, {
+                                    __index = function(_, k)
+                                        return k == bonus and worn or 0
+                                    end,
+                                })
+                                ld.run(f, env)
+                                local times = field == "now" and ROLLS[key] or 1
+                                local want = (field ~= "handler" and worn == 1 and rolling)
+                                        and { { 200 * times, "mana" } }
+                                    or {}
+                                assert.are.same(want, env.may, key .. " " .. field .. " " .. bonus .. " " .. worn)
                             end
                         end
-                        env.set_bonus = setmetatable({}, {
-                            __index = function(_, k)
-                                return k == "sorcerers_regalia_4pc" and worn or 0
-                            end,
-                        })
-                        ld.run(f, env)
-                        local want = (field == "now" and worn == 1 and rolling) and { { 200, "mana" } } or {}
-                        assert.are.same(want, env.may, key .. " " .. field .. " " .. worn)
                     end
                 end
+                assert.is_true(not rolling or type(w.abilities[key].now) == "function", key)
+                n = n + 1
             end
-            assert.is_true(not rolling or type(w.abilities[key].now) == "function", key)
         end
+        assert.are.equal(#rolls + #others, n) -- every key checked (no constructor truncation)
+        assert.are.equal("function", type(w.abilities.arcane_missiles.now_finish))
+        -- a known rank: Arcane Missiles rank 1 fires 3 missiles (3 s, a missile a second)
+        w.game.known[5143] = true
+        local env = ld.env(w)
+        env.may = {}
+        function env.mayGain(m, resource)
+            table.insert(env.may, { m, resource })
+        end
+        env.set_bonus = setmetatable({ sorcerers_regalia_4pc = 1 }, {
+            __index = function()
+                return 0
+            end,
+        })
+        ld.run(w.abilities.arcane_missiles.now, env)
+        assert.are.same({ { 800, "mana" } }, env.may)
         local worn = {}
         for _, g in ipairs(w.gear) do
             worn[g[1]] = g
