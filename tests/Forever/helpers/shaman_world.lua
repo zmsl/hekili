@@ -249,7 +249,7 @@ local function spell(key, extra)
     return {
         effect = function(W, e, p, X)
             local r = W.hit(e, e.target, AMOUNT[key], FIRE[key] and 4 or 8)
-            if r.flag == "CRITICAL" then -- the cast's own crit (a DoT's ticks and the totems' attacks are none)
+            if r and r.flag == "CRITICAL" then -- the cast's own crit (a DoT's ticks and the totems' attacks are none)
                 waterGlobe(W, e, X)
             end
             if extra then
