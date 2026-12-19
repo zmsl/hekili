@@ -301,6 +301,10 @@ function M.manaRegen(ev, shares)
     local count, best = { {}, {} }, { 0, 0 }
     local up, boost = {}, 0 -- the declared casting-share auras up (shares: { [aura id] = share }) and their total
     local bcount, bboost, bbest = {}, {}, 0 -- casting ticks under a share aura: count, boost by amount, modal amount
+    -- The mode votes on the amount rounded to a millionth of mana (wowsims prints thousandths, so no two real
+    -- amounts share a key; the stretch split's equal middle ticks differ only in the last float bits), and each key
+    -- reports the first exact amount seen (I2).
+    local exact, bexact = { {}, {} }, {}
     for _, e in ipairs(ev) do
         if e.kind == "aura" and e.unit == "player" and shares and shares[e.id] then
             local was = up[e.id]
@@ -309,25 +313,28 @@ function M.manaRegen(ev, shares)
         end
         local tag = e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag
         if tag == 1 and boost > 1e-9 then
-            local n = (bcount[e.amount] or 0) + 1
-            bcount[e.amount], bboost[e.amount] = n, boost
+            local k = math.floor(e.amount * 1e6 + 0.5)
+            local n = (bcount[k] or 0) + 1
+            bcount[k], bboost[k], bexact[k] = n, boost, bexact[k] or e.amount
             if n > (bcount[bbest] or 0) then
-                bbest = e.amount
+                bbest = k
             end
         elseif tag == 1 or tag == 2 then
-            local n = (count[tag][e.amount] or 0) + 1
-            count[tag][e.amount] = n
+            local k = math.floor(e.amount * 1e6 + 0.5)
+            local n = (count[tag][k] or 0) + 1
+            count[tag][k] = n
+            exact[tag][k] = exact[tag][k] or e.amount
             if n > (count[tag][best[tag]] or 0) then
-                best[tag] = e.amount
+                best[tag] = k
             end
         end
     end
-    local casting, idle = best[1] / M.MANA_TICK, best[2] / M.MANA_TICK
+    local casting, idle = (exact[1][best[1]] or 0) / M.MANA_TICK, (exact[2][best[2]] or 0) / M.MANA_TICK
     -- shortcut: the boosted casting ticks outnumber the unboosted ones (edge partials are no evidence): take the modal
     -- tick b, with spirit part S = (idle - b) / (1 - share) and the unboosted rate b - share x S (exact when the slot's
     -- static casting share is 0; upgrade with the pack's declared one).
     if bbest ~= 0 and (count[1][best[1]] or 0) < bcount[bbest] then
-        local b, sh = bbest / M.MANA_TICK, bboost[bbest]
+        local b, sh = bexact[bbest] / M.MANA_TICK, bboost[bbest]
         casting = sh < 1 and math.max(0, b - sh * (idle - b) / (1 - sh)) or 0
     end
     if idle == 0 and casting == 0 then
