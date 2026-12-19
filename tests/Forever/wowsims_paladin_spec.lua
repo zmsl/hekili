@@ -277,6 +277,26 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     })
     local PROT_LIVE = wowsims(pw.Protection, PROT_DROP, {})
 
+    -- D5 (PAL-120 review M5): each replay world's main hand above is its log's non-glancing white hits (main-hand Hit
+    -- rows, crits and glances out), rounded outward; a re-pin's new log fails here until the range is read again (or
+    -- replay.lua derives it from the log, as R.speed: the generic fix, D1)
+    it("each replay world's main hand is its log's white-hit range", function()
+        local worlds = {
+            paladin_retribution = RET,
+            paladin_holy_shock = HS,
+            paladin_retribution_sof = SOF,
+            paladin_protection = PROT,
+        }
+        for spec, world in pairs(worlds) do
+            local lo, hi = math.huge, -math.huge
+            for n in ws.log(spec):gmatch("%(#1%)%] %[Target 1%] {OtherID: 3, Tag: 14} Hit for ([%d%.]+) damage") do
+                lo, hi = math.min(lo, tonumber(n)), math.max(hi, tonumber(n))
+            end
+            local mh = world.WORLD.weapons[1]
+            assert.are.same({ math.floor(lo), math.ceil(hi) }, { mh[1], mh[2] }, spec)
+        end
+    end)
+
     -- the replay floor: 0.750 (28) was measured on a fight the target never swung in (the export set no tank, GAP AE);
     -- as the tank, 0.583 (48), 0.625 over central fix 12: blocks and hits return mana (Improved Seal of Fury, 61 gains; Shield Specialization, 18)
     -- that the class file does not model and the replay cannot drive (it replays no target swings), so the belief
@@ -308,8 +328,12 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- 0.89 -> 0.90 re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): 0.907 (43) top [holy_shield ->
         -- holy_strike 2; seal_of_fury -> holy_strike 2]
         -- 0.930 (43) at 4348258107 -> 1.000 (43) PAL-120 round 2 (floor kept): the world wears its shield (the Shieldsworn
-        -- return was the kit's all along) and Shield Specialization's block return is modelled; gaps.md CU closed
-        ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
+        -- return was the kit's all along) and Shield Specialization's block return is modelled; gaps.md CU closed.
+        -- ON flicker ceiling 0.34 (PAL-120 fix 1; 0.33/min measured, one flip, 0.00 before round 2): log 154.2,
+        -- holy_strike > judgement > holy_strike, the EARLY_EXIT near-tie of gaps.md DB with no fact between (the timing
+        -- floor's 154.22 row, helpers/wowsims.lua paladin_protection)
+        local r, line = ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
+        ab.check(r.flicker <= 0.34 + 1e-9, "Protection (wowsims.com)", "ON flicker ceiling: " .. line)
     end)
     -- the pack's own worst idle at 60: wowsims's priority spends itself dry (its own Protection is out of mana from 24 s),
     -- so its longest wait is for mana. 10.4 on central fix 22 rebased (the live world's presses resolve from the driving
