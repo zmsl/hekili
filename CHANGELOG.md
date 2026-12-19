@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default.
 - Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 
 ### Changed

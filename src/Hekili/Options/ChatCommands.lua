@@ -56,7 +56,7 @@ local arg3Aliases = {
 
 -- Command handlers mapping, each called as handler( self, args, input )
 local commandHandlers = {
-    set      = function ( self, args ) self:HandleSetCommand( args ) end,
+    set      = function ( self, args, input ) self:HandleSetCommand( args, input ) end,
     profile  = function ( self, args ) self:HandleProfileCommand( args ) end,
     priority = function ( self, args ) self:HandlePriorityCommand( args ) end,
     spec     = function ( self, args ) self:HandleSpecCommand( args ) end,
@@ -113,7 +113,7 @@ function Hekili:CmdLine( input )
     end
 end
 
-function Hekili:HandleSetCommand( args )
+function Hekili:HandleSetCommand( args, input )
     local profile = self.DB.profile
     local mainToggle = args[2] and args[2]:lower()  -- Convert to lowercase
     if mainToggle == "essences" then mainToggle = "minor_cooldowns" end -- the old key, for macros
@@ -155,6 +155,12 @@ function Hekili:HandleSetCommand( args )
     -- Handle display mode setting
     if mainToggle == "mode" then
         Hekili:FireToggle( "mode", subToggleOrState ) -- a rejected mode changes nothing and fires no HEKILI_TOGGLE
+        return true
+    end
+
+    -- (1.2.0 presets, L2328) `set preset <name>`: the rest of the line, as typed (no alias, any spacing)
+    if mainToggle == "preset" then
+        self:HandlePresetCommand( ( input or "" ):match( "^%S+%s+%S+%s*(.-)%s*$" ) )
         return true
     end
 
@@ -409,6 +415,34 @@ function Hekili:HandleSpecSetting( specSetting, specValue )
     return false
 end
 
+-- (1.2.0 presets, L2328) `/hekili set preset <name>`: applies the active specialization's preset `name` (any case; a
+-- built-in by its English name too), even over unsaved changes (one line says they were discarded); an unknown name
+-- lists the presets. For macros: it works in combat, with no reload (Hekili:SettingsChanged refreshes the values).
+function Hekili:HandlePresetCommand( text )
+    local id = Status.specID
+    if not id or id <= 0 or not rawget( Hekili.Engine.settings.specs, id ) then
+        self:Print( L["Your specialization has no presets."] )
+        return
+    end
+    local name = ns.MatchPreset( id, text )
+    if not name then
+        local names = {}
+        for _, p in ipairs( ns.BuiltinPresets( id ) ) do names[ #names + 1 ] = ns.PresetLabel( p.name ) end
+        for _, n in ipairs( ns.PresetNames( id ) ) do names[ #names + 1 ] = n end
+        self:Print( format( L["No preset named '%s'. Presets: %s."], text or "", table.concat( names, ", " ) ) )
+        return
+    end
+    local _, builtIn = ns.FindPreset( id, name )
+    local label = builtIn and ns.PresetLabel( name ) or name
+    local discarded = ns.PresetChanged( id )
+    if not ns.ApplySpecPreset( id, name ) then
+        self:Print( format( L["Preset %s cannot be applied yet."], label ) )
+        return
+    end
+    self:Print( format( discarded and L["Preset set to |cFFFFD100%s|r; unsaved changes discarded."] or L["Preset set to |cFFFFD100%s|r."], label ) )
+    self:ForceUpdate( "CLI_TOGGLE" )
+end
+
 function Hekili:DisplayChatCommandList( list )
     local profile = self.DB.profile
 
@@ -536,6 +570,7 @@ function Hekili:DisplayChatCommandList( list )
         self:Print( getModesChunk() )
         self:Print( getCycleChunk() )
         self:Print( getSpecializationChunk() )
+        self:Print( L["Presets: |cFFFFD100/hek set preset name|r applies one of your specialization's presets (unsaved changes are discarded)."] )
         self:Print( getOtherCommandsChunk() )
     elseif list == "toggles" then
         self:Print( getTogglesChunk() )

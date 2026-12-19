@@ -33,8 +33,12 @@ function Registry.Kit() return class.kit or nil end
 --- typed (the profile, `/hekili priority`, import strings).
 function Registry.PackLabel(name)
     local L = class.packs[name] and ns.PackAddon and LibStub("AceLocale-3.0"):GetLocale(ns.PackAddon, true)
-    local label = L and L[name]
-    if not label then
+    return Registry.ResolveLabel(L and L[name], name)
+end
+
+--- Label `label` (a pack string table's text; nil: none) of key `name` as shown: its client tokens resolved, or `name`.
+function Registry.ResolveLabel(label, name)
+    if type(label) ~= "string" then
         return name
     end
     -- a label may name a client spell ("{spell:N} (wowsims.com)", the client's own name in every language); until the

@@ -31,6 +31,24 @@ function Hekili:InitializeProfile()
     -- After EnhanceDatabase: it may switch to the spec's profile before the callbacks below exist.
     Engine.Configure( self.DB.profile )
 
+    -- (1.2.0 presets, L2328) a profile reset keeps every spec's saved presets; the live values go back to the defaults,
+    -- so none is selected. A copy (it resets through the library's own function) takes the source's.
+    local reset = self.DB.ResetProfile
+    self.DB.ResetProfile = function( db, noChildren, noCallbacks )
+        local kept = {}
+        for id, sp in pairs( db.profile.specs or {} ) do
+            local pr = type( sp ) == "table" and rawget( sp, "presets" )
+            if type( pr ) == "table" and type( pr.list ) == "table" and next( pr.list ) then kept[ id ] = pr.list end
+        end
+        reset( db, noChildren, true )
+        for id, list in pairs( kept ) do
+            local sp = rawget( db.profile.specs, id ) or {} -- another class's spec has no defaults here
+            db.profile.specs[ id ] = sp
+            sp.presets = { list = list }
+        end
+        if not noCallbacks then db.callbacks:Fire( "OnProfileReset", db ) end
+    end
+
     self.DB.RegisterCallback( self, "OnProfileChanged", "ProfileChanged" )
     self.DB.RegisterCallback( self, "OnProfileCopied", "ProfileChanged" )
     self.DB.RegisterCallback( self, "OnProfileReset", "ProfileChanged" )

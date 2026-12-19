@@ -861,6 +861,50 @@ local HekiliSpecMixin = {
         end
     end,
 
+    -- (1.2.0 presets, L2328) A built-in preset of the spec: `name` (English, the key; the pack's string table labels
+    -- it, as a priority's name) and `preset` { settings = { [key] = value }, packSettings = { [priority id] = { [key] =
+    -- value } }, potion = key }, the store's shape (Engine/Settings.lua). Never saved: the code declares it each version, under the
+    -- core's Default (everything unset). On the kit: every supported spec, or the specs whose keys follow `preset`.
+    RegisterPreset = function( self, name, preset, ... )
+        local trees = rawget( self, "trees" )
+        if trees then
+            local only = select( "#", ... ) > 0 and { ... } or nil
+            for _, s in ipairs( trees ) do
+                local wanted = not only and not s.unsupported
+                for _, k in ipairs( only or {} ) do if k == s.key then wanted = true end end
+                if wanted then s:RegisterPreset( name, preset ) end
+            end
+            return
+        end
+        if type( name ) ~= "string" or name == "" or name:lower() == ns.PRESET_DEFAULT:lower() then
+            error( "RegisterPreset: " .. tostring( name ) .. " is not a preset name", 2 )
+        end
+        if type( preset ) ~= "table" or not Hekili.Engine.ValidPreset( { settings = preset.settings, packSettings = preset.packSettings, potion = preset.potion, store = 0 } ) then
+            error( "RegisterPreset " .. name .. ": not { settings, packSettings, potion } of plain values", 2 )
+        end
+        -- (review M6) an author's mistake fails at load: a name taken (any case), a setting or priority not registered
+        for _, p in ipairs( rawget( self, "presets" ) or {} ) do
+            if p.name:lower() == name:lower() then error( "RegisterPreset: " .. name .. " is registered already", 2 ) end
+        end
+        local function known( t, depth )
+            for k, v in pairs( t or {} ) do
+                if depth > 1 then
+                    local id = false
+                    for _, pk in pairs( class.packs ) do id = id or pk.id == k end
+                    if not id then error( "RegisterPreset " .. name .. ": no priority has the id " .. tostring( k ), 3 ) end
+                    known( v, 1 )
+                elseif not ns.SettingEntry( nil, k, self ) then
+                    error( "RegisterPreset " .. name .. ": " .. tostring( k ) .. " is not a registered setting", 3 )
+                end
+            end
+        end
+        known( preset.settings, 1 )
+        known( preset.packSettings, 2 )
+        local list = rawget( self, "presets" ) or {}
+        rawset( self, "presets", list )
+        list[ #list + 1 ] = { name = name, settings = preset.settings, packSettings = preset.packSettings, potion = preset.potion }
+    end,
+
     -- (L1808, owner "Setting per line") The option of a defensive line's player-health threshold, for RegisterSetting:
     -- a 1-100 slider the line reads as `settings.<key>` (`health.pct<=settings.<key>`); its text names `ability` by
     -- its name in the client (read when the options open), and `qualifier`'s (an ability key) after it when given.

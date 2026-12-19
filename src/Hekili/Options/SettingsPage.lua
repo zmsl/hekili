@@ -344,6 +344,55 @@ function P.Bind(cards, store, ctx)
     return cards
 end
 
+P.LOCK = "|A:QuestSharing-QuestLog-Padlock:14:14|a " -- a built-in preset's mark (the Forever client's atlas)
+
+--- (1.2.0 presets, L2328) The header's preset picker from ctx.presets ({ builtIns = { { name, label } }, mine = {
+--- names }, selected, builtIn (the selected one is), changed }): the built-ins (locked) on top, a line, the player's;
+--- the selected entry says when the values differ from it; Save and Revert act only then; Rename and Delete only on
+--- the player's own.
+function P.PresetNode(ctx)
+    local pr = ctx.presets
+    local list, order = {}, {}
+    for _, b in ipairs(pr.builtIns) do
+        list[b.name], order[#order + 1] = P.LOCK .. b.label, b.name
+    end
+    if #pr.mine > 0 then
+        order[#order + 1] = ns.UIKit.DIVIDER
+    end
+    for _, name in ipairs(pr.mine) do
+        list[name], order[#order + 1] = name, name
+    end
+    if pr.changed and list[pr.selected] then
+        list[pr.selected] = format(L["%s (changed)"], list[pr.selected])
+    end
+    return {
+        id = ctx.key .. "/preset",
+        type = "presets",
+        list = list,
+        order = order,
+        value = pr.selected,
+        canSave = pr.changed or false,
+        canRevert = pr.changed or false,
+        texts = {
+            label = L["Preset"],
+            tooltip = L["A saved set of this specialization's settings. Pick one to use its values; Save keeps your changes in it."],
+            save = L["Save"],
+            saveTip = pr.builtIn and L["Save your changes as a new preset."] or L["Save your changes in this preset."],
+            revert = L["Revert"],
+            revertTip = L["Undo your changes: back to this preset's values."],
+            menuTip = L["More preset actions"],
+        },
+        menu = {
+            { key = "saveas", text = L["Save as New Preset..."] },
+            { key = "rename", text = L["Rename..."], disabled = pr.builtIn or nil },
+            { key = "delete", text = L["Delete"], disabled = pr.builtIn or nil },
+            { divider = true },
+            { key = "export", text = L["Export"] },
+            { key = "import", text = L["Import..."] },
+        },
+    }
+end
+
 --- compose: the page: the header band (the spec's icon and name, then the Active and Disable check boxes, left; the
 --- Priority choice with the spyglass and the Advanced switch as labelled rows, right), then the cards (at most
 --- P.COLUMNS columns, a Reset icon in the title row).
@@ -424,6 +473,9 @@ function P.Compose(ctx, cards, store, strip, tabCards)
                         },
                     },
                     { id = key .. "/header/settings", label = L["Settings"], children = { advanced } },
+                    -- (1.2.0 presets) the third row: only where the context has the spec's presets
+                    ctx.presets and { id = key .. "/header/preset", label = L["Preset"], children = { P.PresetNode(ctx) } }
+                        or nil,
                 },
             },
         },

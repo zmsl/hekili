@@ -4,7 +4,7 @@ Every piece of text a player sees is written L["English text"] in the addons' .l
 AceLocale-3.0 app named after its folder: the core's `L` is ns.L (src/Hekili/Locales/Locales.lua), a pack's is
 `local L = Hekili:GetLocale("Hekili_<Class>")`. The key is a string literal, or literals joined with `..`
 (L["first part " .. "second part"]); never a variable, so this script can read every key. A pack's RegisterPack
-names are its keys too: the options show a built-in priority through its label (Registry.PackLabel). For each addon
+(and RegisterPreset) names are its keys too: the options show a built-in priority through its label (Registry.PackLabel). For each addon
 with text it writes src/<addon>/Locales/enUS.lua (the string table: every key, `L[key] = true`) and rewrites each
 src/<addon>/Locales/<locale>.lua:
 
@@ -211,9 +211,10 @@ def keys_in(src, path):
 
 
 def pack_names_in(src):
-    """[(name, line)] of every RegisterPack( "<name>", ... ) first argument: a built-in priority's label key."""
+    """[(name, line)] of every RegisterPack( "<name>", ... ) and RegisterPreset( "<name>", ... ) first argument: a
+    built-in priority's or preset's label key."""
     out = []
-    for m in re.finditer(r"[:.]RegisterPack\s*\(", src):
+    for m in re.finditer(r"[:.]Register(?:Pack|Preset)\s*\(", src):
         k = skip_space(src, m.end())
         lit = scan_literal(src, k)
         if lit:
