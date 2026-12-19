@@ -170,7 +170,21 @@ local GEAR = {
     -- 24479 makes Faerie Fire last 5 s longer.
     haruspex = { 19613, 19838, 19839, 19840, 19955 },
     haruspex_3pc = 24479,
+    -- Wildheart Raiment 5-piece and Feralheart Raiment (the reissue) 4-piece (sets 185 / 1667): one hidden aura, 450608
+    wildheart_energize = 450608,
 }
+
+-- The Wildheart proc's mana (27782's 200; wowsims 4348258107 sim/common/forever/items_sets.go wildheartEnergize,
+-- shared.SpellCastPPMTrigger, EV-0144): a cast of a spell that costs mana or deals damage or heals, is no shapeshift,
+-- spends no rage or energy and is not Shifting Power rolls it (procs per minute on the cast's time; Faerie Fire in a
+-- form too). A chance (owner L1397): the belief's `now` only may gain it, on the top (`mayGain`, L1852 (a)); the
+-- sim's `handler` books nothing. The set's swing energy (27784) and struck rage (27783) are not declared.
+local WILDHEART_MANA = 200
+local function wildheart(set_bonus, mayGain)
+    if mayGain and set_bonus.wildheart_energize > 0 then
+        mayGain(WILDHEART_MANA, "mana")
+    end
+end
 
 -- The forms, in `buff.form`'s member order (one is up at a time).
 local FORMS = { "cat_form", "bear_form", "moonkin_form", "travel_form", "aquatic_form" }
@@ -466,6 +480,7 @@ spec:RegisterGear("grovekeeper_eclipse", unpack(GEAR.grovekeeper_eclipse))
 spec:RegisterSetBonus("grovekeeper_eclipse_5pc", GEAR.grovekeeper_eclipse_5pc)
 spec:RegisterGear("haruspex", unpack(GEAR.haruspex))
 spec:RegisterSetBonus("haruspex_3pc", GEAR.haruspex_3pc)
+spec:RegisterSetBonus("wildheart_energize", GEAR.wildheart_energize)
 
 spec:RegisterAuras({
     serenity_field = { id = 1291103, duration = 15, max_stack = 1 },
@@ -519,6 +534,12 @@ spec:RegisterAuras({
     -- The Haruspex's Garb 3-piece's hidden aura (24479): tracked so set_bonus.haruspex_3pc reads it.
     haruspex_3pc = {
         id = 24479,
+        duration = 3600,
+        max_stack = 1,
+    },
+    -- The Wildheart / Feralheart proc's hidden aura (450608): tracked so set_bonus.wildheart_energize reads it.
+    wildheart_energize = {
+        id = 450608,
         duration = 3600,
         max_stack = 1,
     },
@@ -1250,6 +1271,7 @@ spec:RegisterAbilities({
         now = function()
             removeBuff("natures_swiftness")
             applyDebuff("target", "entangling_roots", ROOTS_DURATION[knownRank(ROOTS)] or 12)
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1286,6 +1308,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyDebuff("target", "faerie_fire")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1454,6 +1477,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyBuff("gift_of_the_wild")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1507,6 +1531,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1534,6 +1559,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyDebuff("target", "hurricane")
+            wildheart(set_bonus, mayGain)
         end,
 
         start = function()
@@ -1567,6 +1593,7 @@ spec:RegisterAbilities({
             end
             removeBuff("maul")
             applyBuff("innervate")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1600,6 +1627,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyDebuff("target", "insect_swarm") -- the aura's own duration (talent and gear)
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1654,6 +1682,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyBuff("mark_of_the_wild")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1713,6 +1742,7 @@ spec:RegisterAbilities({
         now = function()
             local base = knownRank(MOONFIRE) > 1 and 12 or 9 -- rank 1 lasts 9 s
             applyDebuff("target", "moonfire", base + 3 * talent.natures_splendor.rank)
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1786,6 +1816,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyBuff("natures_grasp")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1949,6 +1980,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -1971,6 +2003,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(REJUVENATION),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     rip = {
@@ -2099,6 +2135,7 @@ spec:RegisterAbilities({
             if buff.eclipse.up then
                 removeStack("eclipse")
             end
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -2144,6 +2181,7 @@ spec:RegisterAbilities({
 
         now = function()
             applyBuff("thorns")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -2192,6 +2230,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(SWIFTMEND),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     wild_growth = {
@@ -2211,6 +2253,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(WILD_GROWTH),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     tranquility = {
@@ -2231,6 +2277,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(TRANQUILITY),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     rebirth = {
@@ -2251,6 +2301,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -2278,6 +2329,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -2305,6 +2357,7 @@ spec:RegisterAbilities({
 
         now = function()
             removeBuff("natures_swiftness")
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
@@ -2324,6 +2377,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(ABOLISH_POISON),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     cure_poison = {
@@ -2338,6 +2395,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(CURE_POISON),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     remove_curse = {
@@ -2352,6 +2413,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(REMOVE_CURSE),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     revive = {
@@ -2366,6 +2431,10 @@ spec:RegisterAbilities({
         startsCombat = false,
         known = knows(REVIVE),
         nobuff = "feral_form",
+
+        now = function()
+            wildheart(set_bonus, mayGain) -- its only `now` effect
+        end,
     },
 
     -- Cat Form's Feral Charge (the pin's 414924: 30 s, the spell GCD, no cost, Cat stance only); the Bear Form charge
@@ -2418,6 +2487,7 @@ spec:RegisterAbilities({
             if talent.eclipse.rank > 0 then
                 addStack("eclipse", nil, 2)
             end
+            wildheart(set_bonus, mayGain)
         end,
 
         handler = function()
