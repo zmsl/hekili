@@ -2494,17 +2494,17 @@ I.On(Obs.Read, function(o, t, lag)
     elseif c == ReadOf.Regen or c == ReadOf.RegenSpirit then
         -- the game's rate includes the entries up now: store it unscaled and net of their mp5 (none of a mixed pair; a
         -- ranged entry stays in it), a by-rank entry's ranked at the rank walked now (L2350)
-        local f, k, mixed, s = readAt(r, t)
+        local f, _, mixed = readAt(r, t) -- f, mixed and s read no rank
+        local stores = f > 0 and not (R.fsr[r] and mixed)
+        for i = 1, M.n do -- a read that stores nothing leaves a held entry the rank it netted (as refresh())
+            if M.slot[i] == r and type(M.mp5Def[i]) == "table" and (stores or not M.held[i]) then
+                ranked(i)
+            end
+        end
+        local k, s
+        f, k, mixed, s = readAt(r, t)
         if f <= 0 then
             return -- a pausing entry (mult 0) is up: the read says nothing of the stored rate
-        end
-        if not (R.fsr[r] and mixed) then -- a mixed pair stores nothing: a held entry keeps its netted rank (refresh())
-            for i = 1, M.n do
-                if M.slot[i] == r and type(M.mp5Def[i]) == "table" then
-                    ranked(i)
-                end
-            end
-            f, k = readAt(r, t) -- f, mixed and s read no rank
         end
         if c == ReadOf.Regen and R.fsr[r] and not mixed and s > 0 then
             pendAct[r] = o.b / f - k -- M + (c + s)S: unmixed with the spirit read that follows (Power.lua)
