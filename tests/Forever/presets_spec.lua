@@ -453,8 +453,69 @@ describe("spec presets", function()
             })))
         assert.is_nil((hk.DeserializePreset(rogue, ARMS)))
         assert.is_nil((ns.ImportSpecPreset(ARMS, "Bad", { settings = { x = {} }, store = 2 })))
-        assert.is_nil((ns.ImportSpecPreset(ARMS, "Future", { settings = {}, store = 99 })))
+        local none, why = ns.ImportSpecPreset(ARMS, "Future", { settings = {}, store = 99 })
+        assert.is_nil(none)
+        assert.truthy(why:find("newer Hekili", 1, true), why) -- (review M8) not "This is not a preset."
         assert.are.same({}, H.errors)
+    end)
+
+    -- (review M2) an import is a trust boundary: a value of an unknown setting or of another type than the
+    -- registration's default is dropped, after the store steps (a renamed key is known by its new name)
+    it("drops an imported value of an unknown setting or the wrong type, and counts them", function()
+        local H, p = boot({})
+        local name, why, dropped = H.ns.ImportSpecPreset(ARMS, "Odd", {
+            settings = { healthstone_health = "high", made_up = 1, healing_potion_health = 20 },
+            packSettings = { [ARMS_ID] = { wowsims_recklessness = 1, wowsims_stance_dance = true, nope = true } },
+            store = 2,
+        })
+        assert.are.equal("Odd", name)
+        assert.is_nil(why)
+        assert.are.equal(4, dropped)
+        local got = p.specs[ARMS].presets.list.Odd
+        assert.are.same({ healing_potion_health = 20 }, got.settings)
+        assert.are.same({ [ARMS_ID] = { wowsims_stance_dance = true } }, got.packSettings)
+        assert.are.equal(0, select(3, H.ns.ImportSpecPreset(ARMS, "Fine", { settings = {}, store = 2 })))
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (review M4) a built-in preset's label resolves client spell tokens, as a priority's label does
+    it("labels a built-in preset with its spell tokens resolved", function()
+        local H = boot({})
+        local spec = H.Hekili.Class.specs[ARMS]
+        spec:RegisterPreset("Token fights", {})
+        local PL = H.env.LibStub("AceLocale-3.0"):GetLocale(H.ns.PackAddon, true)
+        rawset(PL, "Token fights", "{spell:12294} fights")
+        local resolve = H.Hekili.ResolveTokens
+        H.Hekili.ResolveTokens = function(_, text)
+            return (text:gsub("{spell:%d+}", "Strike")), false
+        end
+        assert.are.equal("Strike fights", H.ns.PresetLabel("Token fights"))
+        H.Hekili.ResolveTokens = function()
+            return "", true -- the client has not the name yet: the key stands
+        end
+        assert.are.equal("Token fights", H.ns.PresetLabel("Token fights"))
+        H.Hekili.ResolveTokens = resolve
+        rawset(PL, "Token fights", nil)
+        rawset(spec, "presets", nil)
+    end)
+
+    -- (review M6) an author's mistake fails at load: a name taken (any case), a setting or priority not registered
+    it("refuses a duplicate built-in name or an unknown setting or priority", function()
+        local H = boot({})
+        local spec = H.Hekili.Class.specs[ARMS]
+        spec:RegisterPreset("Twice", { settings = { healthstone_health = 40 } })
+        for _, bad in ipairs({
+            { "twice", {} },
+            { "Unknown setting", { settings = { made_up = 1 } } },
+            { "Unknown in a priority", { packSettings = { [ARMS_ID] = { made_up = true } } } },
+            { "Unknown priority", { packSettings = { ["no-such-id"] = { wowsims_recklessness = true } } } },
+        }) do
+            assert.has_error(function()
+                spec:RegisterPreset(bad[1], bad[2])
+            end, nil, bad[1])
+        end
+        assert.are.equal(1, #rawget(spec, "presets"))
+        rawset(spec, "presets", nil)
     end)
 
     describe("the settings page's Preset row", function()
@@ -633,6 +694,50 @@ describe("spec presets", function()
             rawset(env, "StaticPopup_Show", nil)
         end)
 
+        -- (review I1, no-loss) right after the upgrade every older value is an unsaved change to Default: Revert asks
+        it("asks before Revert discards unsaved changes: Cancel keeps every value, OK reverts", function()
+            H.ns.SetSpecSetting(ARMS, "wowsims_recklessness", true)
+            H.ns.SetSpecSetting(ARMS, "healthstone_health", 44)
+            local page, w = render()
+            answer = false -- Cancel
+            w:Fire("OnRevert")
+            assert.are.equal(1, #asked)
+            assert.are.equal("confirm", asked[1][1])
+            assert.is_true(H.Hekili.State.settings.wowsims_recklessness)
+            assert.are.equal(44, H.Hekili.State.settings.healthstone_health)
+            assert.is_true(H.ns.PresetChanged(ARMS))
+            answer = nil -- OK
+            w:Fire("OnRevert")
+            assert.are.equal(2, #asked)
+            assert.is_false(H.Hekili.State.settings.wowsims_recklessness)
+            assert.are.equal(30, H.Hekili.State.settings.healthstone_health)
+            assert.is_false(H.ns.PresetChanged(ARMS))
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+
+        it("says how many imported values it dropped (review M2)", function()
+            local page, w = render()
+            local LibStub = H.env.LibStub
+            local LD, AS = LibStub("LibDeflate"), LibStub("AceSerializer-3.0")
+            local text = "Hekili:"
+                .. LD:EncodeForPrint(LD:CompressDeflate(AS:Serialize({
+                    type = "preset",
+                    name = "Odd",
+                    spec = H.Hekili.Engine.Registry.SpecShareKey(ARMS),
+                    payload = { settings = { healthstone_health = "high", made_up = 1 }, store = 2 },
+                })))
+            local out = prints(H)
+            answer = text
+            w:Fire("OnMenu", "import")
+            assert.are.same({ "Odd" }, H.ns.PresetNames(ARMS))
+            assert.are.equal(1, #out)
+            assert.truthy(out[1]:find("Odd", 1, true), out[1])
+            assert.truthy(out[1]:find("2", 1, true), out[1])
+            AceGUI:Release(page)
+            assert.are.same({}, H.errors)
+        end)
+
         it("reverts, saves as new, renames, deletes, exports and imports from the menu", function()
             local page, w = render()
             local function menu(key, a)
@@ -644,6 +749,7 @@ describe("spec presets", function()
             assert.are.equal("Fifty", H.ns.SelectedPreset(ARMS))
             H.ns.SetSpecSetting(ARMS, "healthstone_health", 60)
             w:Fire("OnRevert")
+            assert.are.equal("confirm", asked[#asked][1]) -- over unsaved changes: asked first (review I1)
             assert.are.equal(50, H.Hekili.State.settings.healthstone_health)
             menu("rename", "Half")
             assert.are.equal("Fifty", asked[#asked][3]) -- the box holds the old name

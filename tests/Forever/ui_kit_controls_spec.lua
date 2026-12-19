@@ -799,6 +799,81 @@ describe("the UI kit controls, headless", function()
             assert.are.same({}, H.errors)
         end)
 
+        -- (review M1) as the stock drop-down: closed when another control takes the focus (AceGUI:SetFocus) or its
+        -- window hides (Escape); and on a mouse press anywhere but the menu or its icon (GLOBAL_MOUSE_DOWN)
+        it("closes its menu on another control's focus, a press outside it, and when hidden", function()
+            local before = live()
+            local w = picker()
+            local picked = {}
+            w:SetCallback("OnMenu", function(_, _, key)
+                picked[#picked + 1] = key
+            end)
+            w.menu:Fire("OnClick")
+            assert.are.equal(w, AceGUI.FocusedWidget)
+            AceGUI:ClearFocus() -- another control took the focus
+            assert.is_nil(w.pullout)
+            w.menu:Fire("OnClick")
+            local p = w.pullout
+            local press = w.watch:GetScript("OnEvent")
+            rawset(p.frame, "IsMouseOver", function()
+                return true
+            end)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- on the menu: an item's click follows
+            assert.are.equal(p, w.pullout)
+            rawset(p.frame, "IsMouseOver", nil)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- anywhere else
+            assert.is_nil(w.pullout)
+            assert.is_nil(AceGUI.FocusedWidget)
+            press(w.watch, "GLOBAL_MOUSE_DOWN", "LeftButton") -- closed: nothing
+            w.menu:Fire("OnClick")
+            w.frame:GetScript("OnHide")(w.frame) -- the window closed (Escape)
+            assert.is_nil(w.pullout)
+            assert.are.same({}, picked)
+            AceGUI:Release(w)
+            assert.are.equal(before, live())
+            assert.are.same({}, H.errors)
+        end)
+
+        -- (review M11) a disabled Button fires no OnEnter unless SetMotionScriptsWhileDisabled(true)
+        it("shows Save's and Revert's tooltips while they are disabled", function()
+            local w = picker()
+            w:SetTexts({ label = "Preset", save = "Save", revert = "Revert", saveTip = "S tip", revertTip = "R tip" })
+            local shown
+            rawset(H.env.GameTooltip, "SetText", function(_, t)
+                shown = t
+            end)
+            local sts = {}
+            for _, b in ipairs({ w.save.button.frame, w.revert.button.frame }) do
+                local st = { enabled = true, motion = false }
+                rawset(b, "Disable", function()
+                    st.enabled = false
+                end)
+                rawset(b, "Enable", function()
+                    st.enabled = true
+                end)
+                rawset(b, "SetMotionScriptsWhileDisabled", function(_, v)
+                    st.motion = v and true or false
+                end)
+                st.enter = function()
+                    if st.enabled or st.motion then
+                        b:GetScript("OnEnter")(b)
+                    end
+                end
+                sts[#sts + 1] = st
+            end
+            w:SetState(false, false)
+            sts[1].enter()
+            assert.are.equal("S tip", shown)
+            sts[2].enter()
+            assert.are.equal("R tip", shown)
+            AceGUI:Release(w)
+            for _, st in ipairs(sts) do
+                assert.is_false(st.motion) -- pooled: AceConfigDialog's own button stays stock
+            end
+            rawset(H.env.GameTooltip, "SetText", nil)
+            assert.are.same({}, H.errors)
+        end)
+
         it("sizes its menu to the widest item, every item whole", function()
             H.FontMetrics(7, 14)
             local w = picker()

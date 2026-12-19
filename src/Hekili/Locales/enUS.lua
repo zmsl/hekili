@@ -37,6 +37,7 @@ L["Enter a name."] = true
 L["That name is already taken."] = true
 L["No specialization."] = true
 L["No such preset."] = true
+L["This preset was made by a newer Hekili; update Hekili to import it."] = true
 L["This is not a preset."] = true
 L["This preset cannot be upgraded yet."] = true
 L["Imported"] = true
@@ -1132,6 +1133,7 @@ L["Rename %s to:"] = true
 L["Delete the preset %s? Your current settings stay."] = true
 L["Copy this text to share the preset (Ctrl+C):"] = true
 L["Paste a preset's text (Ctrl+V):"] = true
+L["Imported the preset %s; dropped values of unknown settings or of the wrong type: %d."] = true
 L["Imported the preset %s."] = true
 
 -- Hekili/Options/CdmPanelView.lua

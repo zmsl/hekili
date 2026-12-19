@@ -371,10 +371,13 @@ local PRESET = {
         end
         presetDone(ns.SaveSpecPreset(id))
     end,
+    -- (review I1, no-loss) Revert acts only over unsaved changes (after the upgrade: every older value): it asks first
     revert = function(page)
         local id = page.ctx.id
         local name = ns.SelectedPreset(id)
-        presetDone(ns.ApplySpecPreset(id, name), format(L["Preset %s cannot be applied yet."], presetLabel(id, name)))
+        P.Ask("confirm", format(L["Discard your unsaved changes and use %s?"], presetLabel(id, name)), nil, function()
+            presetDone(ns.ApplySpecPreset(id, name), format(L["Preset %s cannot be applied yet."], presetLabel(id, name)))
+        end)
     end,
     saveas = function(page)
         P.Ask("name", L["Name the new preset:"], "", function(name)
@@ -404,8 +407,10 @@ local PRESET = {
             if not name then
                 return presetDone(false, payload)
             end
-            local saved, why = ns.ImportSpecPreset(id, name, payload)
-            if saved then
+            local saved, why, dropped = ns.ImportSpecPreset(id, name, payload)
+            if saved and dropped > 0 then
+                Hekili:Print(format(L["Imported the preset %s; dropped values of unknown settings or of the wrong type: %d."], saved, dropped))
+            elseif saved then
                 Hekili:Print(format(L["Imported the preset %s."], saved))
             end
             presetDone(saved, why)

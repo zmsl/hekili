@@ -417,8 +417,7 @@ end
 function ns.PresetLabel( name )
     if name == ns.PRESET_DEFAULT then return L["Default"] end
     local PL = ns.PackAddon and LibStub( "AceLocale-3.0" ):GetLocale( ns.PackAddon, true )
-    local label = PL and rawget( PL, name )
-    return type( label ) == "string" and label or name
+    return Hekili.Engine.Registry.ResolveLabel( PL and rawget( PL, name ), name ) -- spell tokens as a priority's (M4)
 end
 
 -- a preset name as typed or imported: no control characters or `|` (an escape sequence: colours, textures, the kit's
@@ -545,23 +544,45 @@ local function freeName( id, base )
     return out
 end
 
---- An imported preset `payload` ({ settings, packSettings, store }, checked: Engine.ValidPreset) saved on spec `id`
---- under `name`, or that name with a number while it is taken; the store steps above its marker run on it first. Not
---- applied, not selected. Returns the name saved, or nil and why not.
+-- (review M2) the values of `t` (a layer of an imported copy) whose key no registration of `spec` names, or whose type
+-- differs from the registration's default (`pack`: the priority id its defaults use), removed; returns how many
+local function dropForeign( t, spec, pack )
+    local n = 0
+    for k, v in pairs( t or {} ) do
+        local e = ns.SettingEntry( nil, k, spec )
+        local d = e and Hekili.Engine.SettingDefault( e, pack )
+        if not e or d ~= nil and type( v ) ~= type( d ) then
+            t[ k ] = nil
+            n = n + 1
+        end
+    end
+    return n
+end
+
+--- An imported preset `payload` ({ settings, packSettings, potion, store }, checked: Engine.ValidPreset) saved on spec
+--- `id` under `name`, or that name with a number while it is taken; the store steps above its marker run on it first,
+--- then a value of an unknown setting or of the wrong type is dropped. Not applied, not selected. Returns the name
+--- saved, nil and how many values were dropped; or nil and why not.
 function ns.ImportSpecPreset( id, name, payload )
     local sp = rawget( Hekili.Engine.settings.specs, id )
+    if type( payload ) == "table" and type( payload.store ) == "number" and payload.store > #Hekili.Engine.STORE_STEPS then
+        return nil, L["This preset was made by a newer Hekili; update Hekili to import it."]
+    end
     if type( sp ) ~= "table" or not Hekili.Engine.ValidPreset( payload ) then return nil, L["This is not a preset."] end
     local copy = { settings = payload.settings, packSettings = payload.packSettings, potion = payload.potion, store = payload.store }
     local view = { presets = { list = { copy = copy } } }
     Hekili.Engine.MigrateStore( view, ns.StoreContext( id ) )
     if copy.store < #Hekili.Engine.STORE_STEPS then return nil, L["This preset cannot be upgraded yet."] end
+    local spec = class.specs[ id ]
+    local dropped = dropForeign( copy.settings, spec, sp.package and ns.PackID( sp.package ) )
+    for pid, t in pairs( copy.packSettings or {} ) do dropped = dropped + dropForeign( t, spec, pid ) end
     local base = trim( name )
     local out = freeName( id, base == "" and L["Imported"] or base )
     local pr = sp.presets or {}
     sp.presets = pr
     pr.list = type( pr.list ) == "table" and pr.list or {}
     pr.list[ out ] = copy
-    return out
+    return out, nil, dropped
 end
 
 --- (L2328 decision 8) Each of the class's specs: a saved preset a built-in now names (its English name or label, any

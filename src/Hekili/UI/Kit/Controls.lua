@@ -299,6 +299,7 @@ register("HekiliKitButton", function()
         OnRelease = function(self)
             self:KitRelease()
             self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
+            self.button.frame:SetMotionScriptsWhileDisabled(false)
             self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
         end,
         SetText = function(self, text)
@@ -311,6 +312,7 @@ register("HekiliKitButton", function()
         end,
         SetDisabled = function(self, disabled)
             self.button:SetDisabled(disabled)
+            self.button.frame:SetMotionScriptsWhileDisabled(disabled and true or false) -- its tooltip still shows (M11)
         end,
         OnTokenData = function(self)
             self:SetText(self.raw)
@@ -1536,12 +1538,21 @@ local function closeMenu(self)
     end
 end
 
+-- (review M1) a mouse press anywhere but the open menu or its icon closes it (the client's own drop-downs close on
+-- GLOBAL_MOUSE_DOWN the same way); an item's click follows its press, so a press on the menu leaves it open
+local function onPress(watch)
+    local self = watch.obj
+    local p = self.pullout
+    if p and not p.frame:IsMouseOver() and not self.menu.frame:IsMouseOver() then
+        closeMenu(self)
+    end
+end
+
 local function openMenu(self)
     if self.pullout then
         return closeMenu(self)
     end
     local p = AceGUI:Create("Dropdown-Pullout")
-    p:SetHideOnLeave(true)
     local widest = 0
     for _, it in ipairs(self.menuItems or {}) do
         widest = max(widest, it.text and K.TextWidth(it.text, MENU_FONT) or 0)
@@ -1567,6 +1578,10 @@ local function openMenu(self)
             return
         end
         self.pullout = nil
+        self.watch:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+        if AceGUI.FocusedWidget == self then
+            AceGUI:ClearFocus() -- its ClearFocus finds the menu gone
+        end
         local key = self.picked
         self.picked = nil
         AceGUI:Release(p)
@@ -1576,6 +1591,8 @@ local function openMenu(self)
     end)
     self.pullout = p
     p:Open("TOPLEFT", self.menu.frame, "BOTTOMLEFT", 0, 0)
+    self.watch:RegisterEvent("GLOBAL_MOUSE_DOWN")
+    AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's
 end
 
 -- `w`'s tooltip: `text` (nil: none) over its frame
@@ -1596,7 +1613,7 @@ local function hoverTip(w, get)
 end
 
 register("HekiliPresetPicker", function()
-    return K.NewContainer(
+    local w = K.NewContainer(
         "HekiliPresetPicker",
         "container",
         { layout = "stack", direction = "row", justify = "start", align = "center", gap = "m", wrap = true },
@@ -1671,16 +1688,24 @@ register("HekiliPresetPicker", function()
             SetValue = function(self, v)
                 self.choice:SetValue(v)
             end,
+            ClearFocus = closeMenu, -- AceGUI:SetFocus / ClearFocus (review M1)
             --- It wraps: as narrow as its widest control.
             FitWidth = function(self)
-                local w = 0
+                local n = 0
                 for _, c in ipairs(self.children) do
-                    w = max(w, c:FitWidth() > 0 and c:FitWidth() or c:MinWidth())
+                    n = max(n, c:FitWidth() > 0 and c:FitWidth() or c:MinWidth())
                 end
-                return w
+                return n
             end,
         }
     )
+    w.frame:HookScript("OnHide", function()
+        closeMenu(w) -- its window closed (Escape): as the stock drop-down's OnHide
+    end)
+    w.watch = CreateFrame("Frame", nil, w.frame)
+    w.watch.obj = w
+    w.watch:SetScript("OnEvent", onPress)
+    return w
 end)
 
 -- Spec header: a full-width band; its left column (an icon, a title, then child controls) and a thin divider, then a

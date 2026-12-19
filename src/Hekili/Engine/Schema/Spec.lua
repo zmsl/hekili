@@ -882,6 +882,24 @@ local HekiliSpecMixin = {
         if type( preset ) ~= "table" or not Hekili.Engine.ValidPreset( { settings = preset.settings, packSettings = preset.packSettings, potion = preset.potion, store = 0 } ) then
             error( "RegisterPreset " .. name .. ": not { settings, packSettings, potion } of plain values", 2 )
         end
+        -- (review M6) an author's mistake fails at load: a name taken (any case), a setting or priority not registered
+        for _, p in ipairs( rawget( self, "presets" ) or {} ) do
+            if p.name:lower() == name:lower() then error( "RegisterPreset: " .. name .. " is registered already", 2 ) end
+        end
+        local function known( t, depth )
+            for k, v in pairs( t or {} ) do
+                if depth > 1 then
+                    local id = false
+                    for _, pk in pairs( class.packs ) do id = id or pk.id == k end
+                    if not id then error( "RegisterPreset " .. name .. ": no priority has the id " .. tostring( k ), 3 ) end
+                    known( v, 1 )
+                elseif not ns.SettingEntry( nil, k, self ) then
+                    error( "RegisterPreset " .. name .. ": " .. tostring( k ) .. " is not a registered setting", 3 )
+                end
+            end
+        end
+        known( preset.settings, 1 )
+        known( preset.packSettings, 2 )
         local list = rawget( self, "presets" ) or {}
         rawset( self, "presets", list )
         list[ #list + 1 ] = { name = name, settings = preset.settings, packSettings = preset.packSettings, potion = preset.potion }
