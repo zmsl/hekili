@@ -209,7 +209,8 @@ describe("Protection Warrior's offensive trinket list", function()
             end
         end
         -- 2 since 4348258107 (WAR-120): the default list's last row (#40, autocastOtherCooldowns) is no longer hidden
-        -- upstream, so it translates to a second `use_items` line (the translator's rule 13)
+        -- upstream, so it translates to a second `use_items` line (the translator's rule 13) in the same list, after the
+        -- first: a duplicate the translator could drop (open, WAR-120 report)
         assert.are.equal(2, n)
     end)
 
