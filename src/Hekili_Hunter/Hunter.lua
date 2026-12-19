@@ -306,18 +306,19 @@ local function aspect(key, ids, costs)
 end
 
 -- Two abilities on one category cooldown (DB2: Arcane Shot and Summon Hawk category 1173, Aimed Shot and Multi-Shot
--- category 2; 6 s each): each sets the other's. `hawk`: the cast also summons a hawk for 18 s. `improved`: Improved
--- Arcane Shot's -0.3 s a rank shortens the recovery the cast puts on its partner too (wowsims's
--- hunter_beast_mastery_turret.log, 2/5: Summon Hawk 5.4 s after an Arcane Shot at the earliest, 8 pairs; Arcane Shot
--- 6.0 s after a Summon Hawk). `other`: a key, or a list of keys (a rank key shares its original's category: the
--- simulation's handlers set every member; the belief tracks no variant, so a `now` names the original alone). (A new
--- closure for each of `now` and `handler`: each runs in its own environment.)
-local function shares(other, hawk, improved)
+-- category 2; 6 s each): each sets the other's. `hawk`: the cast also summons a hawk for 18 s. Improved Arcane Shot
+-- shortens Arcane Shot's own cooldown only: the live tooltip (ForeverProbe talent export, 19454) "Does not affect the
+-- cooldown of abilities which share a cooldown with Arcane Shot", so Summon Hawk keeps 6 s after an Arcane Shot (wowsims
+-- puts 5.4 at 2/5: its resolver shortens the category timer itself, resolve_spell.go:413-425; game accuracy over
+-- wowsims, L2357).
+-- `other`: a key, or a list of keys (a rank key shares its original's category: the simulation's handlers set every
+-- member; the belief tracks no variant, so a `now` names the original alone). (A new closure for each of `now` and
+-- `handler`: each runs in its own environment.)
+local function shares(other, hawk)
     local list = type(other) == "table" and other or { other } -- decided here: the returned function runs in a layer's
     return function()
-        local cd = improved and 6 - 0.3 * talent.improved_arcane_shot.rank or 6
         for i = 1, #list do
-            setCooldown(list[i], cd)
+            setCooldown(list[i], 6)
         end
         if hawk then
             summonPet("hawk", 18)
@@ -934,8 +935,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(ARCANE_SHOT),
 
-        now = shares("summon_hawk", false, true),
-        handler = shares("summon_hawk", false, true),
+        now = shares("summon_hawk"),
+        handler = shares("summon_hawk"),
     },
 
     -- The dive, then a hawk for 18 s (wowsims summon_hawk.go).

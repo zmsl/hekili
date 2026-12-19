@@ -112,6 +112,10 @@ local function partners(key)
     local p = SHARED[key]
     return type(p) == "table" and p or { p }
 end
+-- The category recovery a cast puts on its partners where it differs from its own: Improved Arcane Shot shortens Arcane
+-- Shot's own cooldown only (live tooltip, ForeverProbe talent export 19454: "Does not affect the cooldown of abilities
+-- which share a cooldown with Arcane Shot"; wowsims's 5.4 on Summon Hawk at 2/5 is its resolver's, L2357).
+local CATEGORY = { arcane_shot = 6 }
 
 local W0
 local function class()
@@ -159,9 +163,11 @@ local function shot(key, crits, base)
     return {
         crits = crits, -- a landed hit may give Resourcefulness (C.resolve)
         effect = function(W, e, p, X)
-            for _, other in ipairs(partners(key)) do -- the pressed ability's own recovery (Arcane Shot's under
-                -- Improved Arcane Shot: wowsims's log)
-                e.cdUntil[other] = W.t + p.cooldown
+            for _, other in ipairs(partners(key)) do -- the pressed ability's category recovery
+                e.cdUntil[other] = W.t + (CATEGORY[key] or p.cooldown)
+            end
+            if p.partnerIds then -- the client answers the partners' ranks at the category's length
+                W.emit({ kind = "cooldown", src = e, ids = p.partnerIds, cd = CATEGORY[key] })
             end
             if amount then
                 W.hit(e, e.target, amount, key == "arcane_shot" and 64 or 1) -- the rest physical (DB2)
@@ -633,16 +639,20 @@ local function content(name)
             return out
         end
         local base = a.rank and a.variantOf or key -- a rank key's original
-        local ids = idsOf(base)
+        local ids, partnerIds = idsOf(base), nil
         if SHARED[key] then
             ids = {}
             for _, id in ipairs(idsOf(base)) do
                 ids[#ids + 1] = id
             end
+            if CATEGORY[key] then -- the partners' ranks at the category's own length: the effect's "cooldown"
+                partnerIds = {}
+            end
             for _, k in ipairs(partners(key)) do
                 if C.IDS[k] and k ~= base then
                     for _, id in ipairs(C.IDS[k]) do
-                        ids[#ids + 1] = id
+                        local to = partnerIds or ids
+                        to[#to + 1] = id
                     end
                 end
             end
@@ -651,9 +661,10 @@ local function content(name)
         local p = {
             spell = a.rank and a.id or VS.KnownID(a.id),
             ids = ids,
+            partnerIds = partnerIds,
             cost = full,
             pt = MANA,
-            -- Improved Arcane Shot (19454): -0.3 s a rank, as the kit
+            -- Improved Arcane Shot (19454): -0.3 s a rank on its own, as the kit (its partners': CATEGORY)
             -- Survivalist's Discipline (1310496): -20% a rank on the trap (the world's truth, restated from the pin's curve)
             cooldown = key == "arcane_shot" and 6 - 0.3 * talentRank(H, 19454)
                 or key == "immolation_trap" and 30 * (1 - 0.2 * talentRank(H, 1310496))

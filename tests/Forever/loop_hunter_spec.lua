@@ -227,6 +227,50 @@ describe("the Hunter loop worlds", function()
         }, cd)
     end)
 
+    -- Improved Arcane Shot shortens Arcane Shot's own cooldown only (live tooltip, ForeverProbe talent export 19454:
+    -- "Does not affect the cooldown of abilities which share a cooldown with Arcane Shot"; L2357): the world puts the
+    -- full 6 s on Summon Hawk, in the truth and in the client's read of Summon Hawk's ranks.
+    it(
+        "puts the full 6 s on Summon Hawk after an Arcane Shot, Improved Arcane Shot shortening Arcane Shot's own",
+        function()
+            local C = hw.BeastMasteryTurret -- Improved Arcane Shot 2/5 (its log's talents)
+            local H = headless.new({ character = C.character(), pack = C.PACK })
+            local p = C.resolve("arcane_shot", H)
+            local emitted = {}
+            local W = {
+                t = 10,
+                hit = function()
+                    return {}
+                end,
+                emit = function(ev)
+                    emitted[#emitted + 1] = ev
+                end,
+            }
+            local e = { cdUntil = {}, auras = {}, target = {} }
+            hw.MAP.arcane_shot.effect(W, e, p, { aura = {} })
+            local hawk = {}
+            for _, id in ipairs(H.Hekili.Class.abilities.summon_hawk.copy) do
+                hawk[id] = true
+            end
+            hawk[H.Hekili.Class.abilities.summon_hawk.id] = true
+            local own = true
+            for _, id in ipairs(p.ids) do
+                own = own and not hawk[id]
+            end
+            assert.are.same(
+                { 5.4, 16, true },
+                { math.floor(p.cooldown * 1000 + 0.5) / 1000, e.cdUntil.summon_hawk, own }
+            )
+            assert.are.equal(1, #emitted)
+            assert.are.same({ "cooldown", e, 6 }, { emitted[1].kind, emitted[1].src, emitted[1].cd })
+            local ids = {}
+            for _, id in ipairs(emitted[1].ids) do
+                ids[#ids + 1] = hawk[id] or id
+            end
+            assert.are.same({ true, true, true, true }, ids) -- every Summon Hawk rank
+        end
+    )
+
     -- The observer hands the usability answers a proxy of us (its own view of our form), never the entity itself, so
     -- a window that tests the swing's target by identity never opens for the client.
     it("answers Mongoose Bite's window through the observer's proxy of us: our dodge within 5 s", function()

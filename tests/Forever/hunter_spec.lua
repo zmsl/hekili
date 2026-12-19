@@ -520,10 +520,11 @@ describe("Forever Hunter", function()
                 assert.are.same(want, cds, case[1] .. " " .. field)
             end
         end
-        -- Improved Arcane Shot shortens the category recovery Arcane Shot puts on Summon Hawk too (wowsims's
-        -- hunter_beast_mastery_turret.log, 2/5: Summon Hawk 5.4 s after an Arcane Shot at the earliest, Arcane Shot 6.0 s
-        -- after a Summon Hawk); Summon Hawk's own stays 6
-        for _, case in ipairs({ { "arcane_shot", "summon_hawk", 5.4 }, { "summon_hawk", "arcane_shot", 6 } }) do
+        -- Improved Arcane Shot shortens Arcane Shot's own cooldown only: the live tooltip (ForeverProbe talent export,
+        -- 19454) "Does not affect the cooldown of abilities which share a cooldown with Arcane Shot", so Summon Hawk
+        -- keeps the full 6 s after an Arcane Shot (wowsims's 5.4 at 2/5 is its resolver shortening the category timer:
+        -- game accuracy over wowsims, L2357)
+        for _, case in ipairs({ { "arcane_shot", "summon_hawk", 6 }, { "summon_hawk", "arcane_shot", 6 } }) do
             for _, field in ipairs({ "now", "handler" }) do
                 local e = ld.env(w)
                 e.talent.improved_arcane_shot = { rank = 2, enabled = true }
@@ -1775,6 +1776,7 @@ describe("the Hunter worlds' Resourcefulness", function()
             function W.applyAura(_, id)
                 applied[#applied + 1] = id
             end
+            function W.emit() end -- Arcane Shot's category cooldown on Summon Hawk's ranks (L2357)
             return W
         end
         local e = { cdUntil = {}, target = {} }
