@@ -2687,6 +2687,19 @@ describe("the wowsims APL translator", function()
         assert.are.equal("actions=use_items,use_off_gcd=1", text)
     end)
 
+    -- WAR-120: a recipe extra that is the same line as an emitted one (Protection's TRK-3 `use_items` and rule 13's, once
+    -- 4348258107 shows its autocast row) is one line, at the extra's place; the APL entry it replaces is listed omitted.
+    it("keeps one line where a recipe extra repeats an emitted line, at the extra's place", function()
+        local kit = { abilities = { big_hit = { key = "big_hit", id = 200, gcd = "spell" } }, auras = {} }
+        local r = { extra = { { before = "big_hit", line = "use_items,use_off_gcd=1" } } }
+        local text, omitted = apl.translate(
+            { priorityList = { cast(200), { action = { autocastOtherCooldowns = {} } } } },
+            apl.context(kit, r, LOG)
+        )
+        assert.are.equal("actions=use_items,use_off_gcd=1\nactions+=/big_hit", text)
+        assert.is_truthy(table.concat(omitted, "\n"):find("default #2: the recipe's extra line casts it", 1, true))
+    end)
+
     -- trk2-review F5: the no-double guard. A log item the recipe maps to use_items gives exactly one line, an APL that
     -- names use_items itself gets none appended, and a stat entry's header carries the Deviation.
     it("never writes a second use_items line, and names the stat-buff deviation in the header", function()
@@ -5533,7 +5546,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "default strict battle_stance_overpower",
                     "default strict battle_stance_rend",
                 },
-                warrior_fury = {
+                warrior_fury = { -- 4348258107 (WAR-120): the Spearing Strike swap (default #15) on every target
+                    "default strict battle_stance_spearing_strike",
                     "default strict battle_stance_rend",
                     "overpower_weaving strict battle_stance_overpower",
                 },
@@ -5594,7 +5608,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(19, strict) -- §10.1's 18 and Arms's berserker_stance_recklessness (a4bb3482df)
+            assert.are.equal(20, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df) and Fury's
+            -- battle_stance_spearing_strike (4348258107, WAR-120)
         end
     )
 

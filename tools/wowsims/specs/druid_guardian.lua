@@ -47,6 +47,9 @@
 -- below); the main hand (18531) is unchanged. The APL gains a pre-pull Maul (adaptive.apl.siml:26, `-0.15s cast maul`):
 -- the pack's precombat `maul` line puts Maul ahead of Faerie Fire before the pull, in melee range once the rage is there
 -- (the sim queues it at 25 yd; our engine refuses a queued strike beyond melee). Replay 0.990 (101/102), floor 0.96 -> 0.99.
+-- Re-pin 09ff1b358c -> 4348258107 (DRU-120, 1.2.0): request, list and pack lines unchanged; the larger boss swing
+-- (5e2eadd504) and the new fight. Replay 1.000 (112/112), floor 0.99 holds; flicker 0.33 -> 1.00/min traced
+-- (tests/Forever/wowsims_druid_spec.lua).
 return {
     class = "DRUID",
     pack = "Guardian (wowsims.com)",

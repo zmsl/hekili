@@ -455,7 +455,13 @@ M.READY = {
     -- row reads about 0.6-0.8 late: still real (count 6), median 0.70-0.80, so the ceiling does not rest on it); rip
     -- 152.00 late 0.80 (energy 9.1 under the truth: two 4-energy ticks of the Wildheart proc 27784 from 149.40, not
     -- modelled, owner L1397, the old 78.14 row's class)
-    druid_feral = { 0.80, 6 },
+    -- { 0.80, 6 } -> { 0.80, 7 } re-pin 09ff1b358c -> 4348258107 (DRU-120; pack and play unchanged, agreement 0.934 and
+    -- on-GCD 0.966 as the base): the 4348 log's energy comes in stretch lines (upstream e592b30a0e) that carry their
+    -- 0.1 s grid exactly (from -0.973135), where the 09ff log stamped each tick at centiseconds (-0.97): the replay's
+    -- ticks, so every truth crossing, are 3.135 ms earlier (stamp precision at least; whether the sim's tick moved too
+    -- is not read). The 124.75 Rake (shown 0.18 late in both) has lag 0.020 -> 0.023135, past the cost window (b + lag
+    -- <= G7 + TICK + EDGE = 0.201): in:cost -> late. Median unchanged
+    druid_feral = { 0.80, 7 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone
@@ -929,13 +935,23 @@ M.READY = {
     -- Whirlwind 2, Rend 1, Execute 1; cost waits on a gain wowsims casts on, and two GCD edges 0.10 / 0.16)
     -- -> { 0.20, 8 } (fury-weapons@2e7a56e8e, L2131): the a4bb log's off hand in the Fury world; 8 real still, median 0.19 -> 0.20;
     -- 14 fixture rows moved (Heroic Strike queue/landing, cost waits), fixture re-recorded
-    warrior_fury = { 0.20, 8 },
+    -- -> { 0.43, 12 } (re-pin 09ff1b358c -> 4348258107, WAR 1.2.0, L2339, R6): the new log (upstream's preset talents
+    -- with Spearing Strike, Execute under Whirlwind: casts 486 -> 529) is another fight; 103 decisions, 12 real, all
+    -- late, each a white swing's rage that lands 0.00-0.11 s before wowsims's cast (0.70 s for the Overpower swap, inside
+    -- the off hand's ticket) and is not yet in the belief's floor (lo 6.7-24.5 under the log): Bloodthirst 24.75 (0.24),
+    -- 89.74 (2.11), 105.56 (1.07), 137.13 (0.76), Whirlwind 30.75 (0.34), 127.32 (0.89), Sunder Armor 81.16 (0.12),
+    -- Death Wish 150.42 (0.44), Execute 179.23 (0.67); GCD ends on the same class: Overpower 77.88 (0.43), Execute
+    -- 148.82 (0.13), 157.92 (0.20). None is a Spearing Strike or Battle Stance row (the old class only; old median 0.19)
+    warrior_fury = { 0.43, 12 },
     -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
     -- under) and Execute 149.06 (0.12, GCD edge)
     -- -> { 0.71, 1 } (re-pin a4bb3482df -> 09ff1b358c, WAR 1.1.0, L2234): 90 decisions, 1 real: the same Overpower 10.00
     -- (0.71, cost: lo 2.9 under); the Execute 149.06 row is gone with the re-timed execute phase (upstream's Execute
     -- rework, EV-0272), so the median is that one row's. Fixture re-recorded
-    warrior_fury_2h = { 0.71, 1 },
+    -- -> { 0.71, 2 } (re-pin 09ff1b358c -> 4348258107, WAR 1.2.0, L2339, R6): 92 decisions, 2 real: the same Overpower
+    -- 10.00 (0.71) and Sunder Armor 164.86 (0.14, at a GCD end): the main hand's swing (+16.2, Unbridled Wrath +1, Reckless
+    -- Swings +5) lands 0.07 s before wowsims's cast, the old cost class; median 0.14, the floor keeps 0.71
+    warrior_fury_2h = { 0.71, 2 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready
@@ -956,6 +972,10 @@ M.READY = {
     -- -> { 0.48, 6 } (hs-forecast@9e7f86749, L2199; Fable 1.0.2 review ruling B5): NOT a gain. The Shield Slam 103.74 row
     -- went late 0.48 -> never (the queued Heroic Strike is now paid at its swing; the same row as the replay floor's
     -- 0.97 -> 0.96), and a never row is not counted as real, so real 7 -> 6 and never 3 -> 4 by one missing icon
+    -- kept at the re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): 100 decisions, 6 real, median 0.40, all late cost
+    -- waits on a hit taken's rage (its block's, with the +5 of 1310318; one parry's +5) 0.06-0.09 s before
+    -- wowsims's cast: Demoralizing Shout 42.43, Sunder Armor 49.62 and 102.42 (0.40), Shield Slam 128.80, 140.80 and
+    -- 155.20 (0.43)
     warrior_protection = { 0.48, 6 },
 }
 

@@ -159,6 +159,46 @@ local NOW = {
     "gift_of_the_wild",
     "thorns",
     "hurricane",
+    -- only the Wildheart proc's chance gain (`mayGain`): the casts below with no other `now` effect
+    "rejuvenation",
+    "swiftmend",
+    "wild_growth",
+    "tranquility",
+    "abolish_poison",
+    "cure_poison",
+    "remove_curse",
+    "revive",
+}
+
+-- The casts that roll the Wildheart / Feralheart proc (wowsims 4348258107 sim/common/forever/items_sets.go
+-- wildheartEnergize, shared.SpellCastPPMTrigger, EV-0144): every spell that costs mana or deals damage or heals, but
+-- no shapeshift (the five forms), no rage or energy spender and not Shifting Power.
+local WILDHEART = {
+    "abolish_poison",
+    "cure_poison",
+    "entangling_roots",
+    "faerie_fire",
+    "gift_of_the_wild",
+    "healing_touch",
+    "hibernate",
+    "hurricane",
+    "innervate",
+    "insect_swarm",
+    "mark_of_the_wild",
+    "moonfire",
+    "natures_grasp",
+    "rebirth",
+    "regrowth",
+    "rejuvenation",
+    "remove_curse",
+    "revive",
+    "soothe_animal",
+    "starfire",
+    "swiftmend",
+    "thorns",
+    "tranquility",
+    "wild_growth",
+    "wrath",
 }
 
 -- Clearcasting's covered abilities (spec §7), by rank 1's ID.
@@ -604,6 +644,57 @@ describe("Forever Druid", function()
             assert.are.same({ 40, 45 }, { ff({}), ff({ haruspex_3pc = 1 }) })
             assert.are.equal(24479, w.auras.haruspex_3pc.id)
         end)
+
+        -- Wildheart Raiment 5-piece / Feralheart Raiment reissue 4-piece (sets 185 / 1667, one hidden aura 450608): a
+        -- rolling cast may restore 27782's 200 mana. A chance (owner L1397): the belief's `now` only may gain it, on the
+        -- top (L1852 (a)), and the sim's `handler` books nothing; a cast that rolls nothing never may.
+        it(
+            "lets the Wildheart proc's 200 mana be a chance gain on every cast that rolls it, and on no other",
+            function()
+                local rolls = {}
+                for _, k in ipairs(WILDHEART) do
+                    rolls[k] = true
+                end
+                local others =
+                    { "shifting_power", "cat_form", "bear_form", "moonkin_form", "travel_form", "aquatic_form" }
+                for _, k in ipairs({ "shred", "claw", "rake", "lacerate", "barkskin", "natures_swiftness", "enrage" }) do
+                    others[#others + 1] = k
+                end
+                local keys = {}
+                for _, k in ipairs(WILDHEART) do
+                    keys[#keys + 1] = k
+                end
+                for _, k in ipairs(others) do
+                    keys[#keys + 1] = k
+                end
+                for _, key in ipairs(keys) do
+                    for _, worn in ipairs({ 0, 1 }) do
+                        for _, field in ipairs({ "now", "handler" }) do
+                            local f = w.abilities[key][field]
+                            if f then
+                                local env = ld.env(w)
+                                env.may = {}
+                                if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                                    function env.mayGain(n, resource)
+                                        table.insert(env.may, { n, resource })
+                                    end
+                                end
+                                env.set_bonus = setmetatable({}, {
+                                    __index = function(_, k)
+                                        return k == "wildheart_energize" and worn or 0
+                                    end,
+                                })
+                                ld.run(f, env)
+                                local want = (field == "now" and worn == 1 and rolls[key]) and { { 200, "mana" } } or {}
+                                assert.are.same(want, env.may, key .. " " .. field .. " " .. worn)
+                            end
+                        end
+                    end
+                    assert.is_true(not rolls[key] or type(w.abilities[key].now) == "function", key)
+                end
+                assert.are.equal(450608, w.auras.wildheart_energize.id)
+            end
+        )
 
         it("gains Shifting Power's 40 energy and Enrage's 10 rage, and Bite spends the energy left", function()
             local e = ld.env(w)

@@ -71,6 +71,8 @@ local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- sunder_armor 2, bloodthirst -> overpower 1
 -- Re-pin 09ff1b358c (WAR 1.1.0, L2234): measured 0.936 (88 of 94), floor kept; timing fixture re-recorded (89 -> 90
 -- on-GCD decisions: the re-timed log, upstream's Execute rework)
+-- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): measured 0.938 (90 of 96), floor kept (Execute under Whirlwind);
+-- top misses whirlwind -> reckless_swings 2, whirlwind -> sunder_armor 2, bloodthirst -> overpower 1
 local FURY2H_FLOOR = 0.93
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
@@ -237,6 +239,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- the pin's wowsimcli-sim-pin; the unchanged request reproduces the log byte for byte): wowsims casts Sunder
             -- Armor at 151.04. Then sunder_armor -> execute 154.04 (a swing's rage 0.03 s before the
             -- decision, rage 10.3 vs 17.5) and overpower -> execute 158.54 (no belief Overpower window)
+            -- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): measured 0.953 (102 of 107), floor kept: the new log
+            -- (upstream's preset talents with Spearing Strike, Execute under Whirlwind); one miss each, bloodthirst ->
+            -- overpower, execute -> sunder_armor, overpower -> whirlwind
             0.91,
             FURY_REPLAY
         )
@@ -441,6 +446,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- deviation, L2274; rend / sunder_armor -> battle_shout, 1 -> 2 on the new log, 0.918 without the extra one);
             -- shield_slam -> revenge
             -- 160.33 (swing rage 0.01 s before the decision, the old class)
+            -- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): measured 0.951 (98 of 103), floor kept (the new log;
+            -- upstream's larger boss swing, about +11%); top misses sunder_armor -> battle_shout 2, shield_slam ->
+            -- thunder_clap 1, sunder_armor -> shield_slam 1
             0.90,
             PROT_REPLAY
         )

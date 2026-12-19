@@ -89,7 +89,12 @@ local TALENT_GAPS = {
     ROGUE = {},
     SHAMAN = {},
     WARLOCK = {},
-    WARRIOR = {},
+    WARRIOR = {
+        -- re-pin 4348258107 (WAR-120): the kit's talent table follows wowsims's tree (hotfix push 115073, the 16 December
+        -- class tuning, wowsims 9043860dad), and this fixture is the 2026-11-12 export (build 70888), before that push;
+        -- the line goes when the Warrior export is re-taken
+        [12962] = { "Iron Will", "max ranks differ (live 5, pack iron_will 3); the fixture predates hotfix push 115073, the pack follows it (wowsims 4348258107)" },
+    },
 }
 
 -- The entry's candidate IDs (CooldownViewer.lua candidates(): the links when any, else spellID, overrideSpellID and

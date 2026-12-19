@@ -1005,19 +1005,6 @@
                               }
                             }
                           },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"15"
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
-                            }
-                          },{
                             "variableRef":{
                               "name":"Battle Stance: Swap Ready"
                             }
@@ -1081,6 +1068,15 @@
                   }
                 },{
                   "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":1680,
+                        "tag":14
+                      }
+                    }
+                  }
+                },{
+                  "action":{
                     "condition":{
                       "isExecutePhase":{
                         "threshold":"E20"
@@ -1089,15 +1085,6 @@
                     "castSpell":{
                       "spellId":{
                         "spellId":20662
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":1680,
-                        "tag":14
                       }
                     }
                   }
@@ -1668,6 +1655,11 @@
                     }
                   },
                   "hide":true
+                },{
+                  "action":{
+                    "autocastOtherCooldowns":{
+                    }
+                  }
                 }],
               "prepullActions":[{
                   "action":{
