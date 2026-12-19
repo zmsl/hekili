@@ -1343,9 +1343,10 @@ local function gridCut(r, now)
 end
 
 -- (L2349) After a fact set slot r's floor at t (`was`: the floor, lo0 + over, before it), the grid counts from t when
--- the floor moved (a fact that left it, a modelled floor kept, keeps its grid). Allocates nothing.
+-- the floor moved (a fact that left it, a modelled floor kept, keeps its grid); t is when the client read the pool, so
+-- a late fact's anchor may sit before the grid a newer one started (the floor is the late fact's now). Allocates nothing.
 local function regrid(r, was, t)
-    if R.type[r] == MANA and abs(R.lo0[r] + R.over[r] - was) > 1e-9 and t > R.gridT[r] then
+    if R.type[r] == MANA and abs(R.lo0[r] + R.over[r] - was) > 1e-9 then
         R.gridT[r] = t
     end
 end
@@ -1627,8 +1628,8 @@ end
 -- between them is a measurement. `origin` is "pinned" (a usability flip) or "observed" (an exact read). A wide flip
 -- is a bound: it clamps the estimate into the range, never moves one already inside it; a read takes the midpoint.
 -- `top` (optional): the top when above v + width, the ceiling only (the estimate, the midpoint and the floor's model keep
--- v + width).
-local function pin(r, v, width, t, origin, event, mid, top)
+-- v + width). `at` (optional): when the client read the value (a late read's stamp; default t), the step grid's anchor.
+local function pin(r, v, width, t, origin, event, mid, top, at)
     local exact = width <= 0
     local measures = exact or mid == true
     local vm = mid and v + width / 2 or v
@@ -1719,7 +1720,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
-    regrid(r, was, t)
+    regrid(r, was, at or t)
     I.Sample(R.power[r], origin, R.est0[r], t, event)
 end
 
@@ -2481,7 +2482,7 @@ I.On(Obs.Read, function(o, t, lag)
         if lag > 0 and R.swing[r] == 0 then
             local a, b, k, dl, dh = spans(r, t - lag, lag)
             local width = (R.regH[r] - R.regL[r]) * a + (R.spH[r] - R.spL[r]) * b + dh - dl
-            pin(r, o.b + R.regL[r] * a + R.spL[r] * b + k + dl, width, t, "observed", Obs.Read)
+            pin(r, o.b + R.regL[r] * a + R.spL[r] * b + k + dl, width, t, "observed", Obs.Read, nil, nil, t - lag)
         else
             pin(r, o.b, 0, t, "observed", Obs.Read)
         end
@@ -2493,14 +2494,17 @@ I.On(Obs.Read, function(o, t, lag)
     elseif c == ReadOf.Regen or c == ReadOf.RegenSpirit then
         -- the game's rate includes the entries up now: store it unscaled and net of their mp5 (none of a mixed pair; a
         -- ranged entry stays in it), a by-rank entry's ranked at the rank walked now (L2350)
-        for i = 1, M.n do
-            if M.slot[i] == r and type(M.mp5Def[i]) == "table" then
-                ranked(i)
-            end
-        end
         local f, k, mixed, s = readAt(r, t)
         if f <= 0 then
             return -- a pausing entry (mult 0) is up: the read says nothing of the stored rate
+        end
+        if not (R.fsr[r] and mixed) then -- a mixed pair stores nothing: a held entry keeps its netted rank (refresh())
+            for i = 1, M.n do
+                if M.slot[i] == r and type(M.mp5Def[i]) == "table" then
+                    ranked(i)
+                end
+            end
+            f, k = readAt(r, t) -- f, mixed and s read no rank
         end
         if c == ReadOf.Regen and R.fsr[r] and not mixed and s > 0 then
             pendAct[r] = o.b / f - k -- M + (c + s)S: unmixed with the spirit read that follows (Power.lua)

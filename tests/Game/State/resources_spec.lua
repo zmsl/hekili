@@ -2706,9 +2706,9 @@ describe("resources", function()
 
     describe("a never-plain regenerating slot (mana): the modelled floor", function()
         local MANA, SEAL, BIG = 0, 1, 2
-        local function bootMana()
+        local function bootMana(seal)
             boot({
-                abilities = { { key = "seal", spend = 150 }, { key = "big", spend = 305 } },
+                abilities = { { key = "seal", spend = seal or 150 }, { key = "big", spend = 305 } },
                 abilityIds = { { 1001 }, { 1002 } },
                 abilitySlot = { 1, 1 },
                 resources = {
@@ -2760,6 +2760,22 @@ describe("resources", function()
             assert.is_true(r.lo < 305 and r.est < 305 and r.hi < 305 + 21.9 * (I.GAIN_SHOWS + I.BAND_STAMP))
             assert.is_true(I.res.hi0[1] < 305) -- the record's top: the answer's
             assert.are.equal(0, I.res.over[1]) -- the measured floor alone: what regen gave since the build
+        end)
+
+        -- (L2349, CORE-REGEN-120 review Minor 1) a late yes that raises the floor counts the client's steps from the
+        -- answer's own time, even when a later fact already moved the grid (the short answer here): lo <= truth
+        it("anchors a late yes's step grid at the answer's time under a newer grid", function()
+            bootMana(280)
+            obs(Obs.Usable, 12.05, BIG, 0, 1) -- short of 305: the floor drops to the measured one, the grid to 12.05
+            I.Fold(12.05, false)
+            assert.is_true(I.res.lo0[1] + I.res.over[1] < 280)
+            I.Settle(12.5)
+            obs(Obs.Usable, 12.03, SEAL, 1, 0) -- usable at 280, heard 0.47 s late: the floor rises from it
+            I.Fold(12.5, false)
+            -- 4 whole 0.1 s steps surely shown since 12.03 (the 5th may show at 12.53)
+            local s = (I.res.regL[1] + I.res.spL[1]) * I.REGEN_STEP
+            assert.is_true(VS.Power(MANA, 12.5).lo <= 280 + 4 * s + 1e-6, ("lo %.3f"):format(VS.Power(MANA, 12.5).lo))
+            within(12.03, I.res.gridT[1])
         end)
 
         it(
@@ -3250,6 +3266,19 @@ describe("resources", function()
             near({ 42, 48, 49.6 }, bounds(16))
             I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
             near({ 202, 208, 209.6 }, bounds(22))
+        end)
+
+        -- (L2350, CORE-REGEN-120 review Minor 3) a read that stores nothing (a mixed pair under the x5 entry) leaves a
+        -- held entry the rank its stored rate netted, as refresh() does: the walk's new rank waits for a read that stores
+        it("keeps a held entry's netted rank through a read that stores nothing", function()
+            ranged(true)
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 161.6, 168, 200 }, bounds(22))
+            I.auras.sid[3] = 1099 -- the walk now finds the other rank
+            obs(Obs.Read, 21, 1, 200, I.ReadOf.Regen) -- under surge: the game's pair is mixed, no news
+            obs(Obs.Read, 21, 1, 0, I.ReadOf.RegenSpirit)
+            I.Fold(21, false)
+            near({ 161.6, 168, 200 }, bounds(22))
         end)
 
         -- (L2349, SHA r4) a regen entry's aura that fell inside an interval the fold has not reached yet (its record
@@ -4240,6 +4269,17 @@ describe("resources", function()
             within(500 + 50 * s + o, lo(16.05)) -- 50 steps inside the window, 10 outside
             I.Settle(16.05)
             within(500 + 50 * s + o, lo(16.05)) -- the fold agrees
+        end)
+
+        -- (CORE-REGEN-120 review Minor 1) a read folded late counts its steps from the read's own time, not the fold's
+        it("anchors a late read's step grid at the read's time", function()
+            I.Fold(10, false) -- the clock runs (a first fold starts it at its first observation)
+            I.Settle(12.5)
+            obs(Obs.Read, 12.03, 1, 520, I.ReadOf.Resource) -- heard 0.47 s late
+            I.Fold(12.5, false)
+            within(520 + 4 * s, lo(12.5)) -- 4 whole steps since 12.03 (the 5th may show at 12.53): 520.720, not 520.846
+            within(520 + 5 * s, lo(12.6))
+            within(12.03, I.res.gridT[1])
         end)
 
         it("counts from a fact anew", function()
