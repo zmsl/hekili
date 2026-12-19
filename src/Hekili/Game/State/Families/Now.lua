@@ -1783,6 +1783,15 @@ end)
 I.On(Obs.PlayerHit, function(o)
     fire(1, OUTCOME_OF[o.a] or 0, o.t)
 end)
+-- (SHA-120 r3) "land" on us: a hit that landed (WOUND, BLOCKED or BLOCK: wowsims's OutcomeLanded), at its row, ahead
+-- of the hit's other appliers: it reads the auras as of the hit (a stack the hit spends, Families/Auras.lua's
+-- `consumedBy`, still up), as a target "land" reads them as of the swing.
+local BLOCK = I.HitKind.BLOCK
+I.On(Obs.PlayerHit, function(o)
+    if o.a >= WOUND and o.a <= BLOCK then
+        fire(1, LAND, o.t)
+    end
+end, true)
 I.On(Obs.PlayerCrit, function(o)
     fire(1, CRIT, o.t)
 end)

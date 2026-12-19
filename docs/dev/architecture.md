@@ -371,8 +371,9 @@ forecast: its window reaches the core in the next copy. `kill` (who `target` onl
 victim that yields XP (the client's grey line: a plain `UnitIsTrivial` false, read from a token still bound to it,
 `Sources/Units.lua` -> `Obs.Kill`; a nil or secret answer runs nothing), its `now` reading `victim_channel` (the key of
 our channel in progress on the victim, our target, a stop at the kill's own instant included; else false); under the Map restriction the GUIDs are secret and nothing runs. `swing` (who `target` only; a hit on us tells no white swing
-from a special) runs once per white swing of ours whatever its outcome, `hand` (swing and land only) filtering by the
-hand the belief paired it to; a swing closing with no row runs only `land`, and a spell of ours blocked fires nothing
+from a special) runs once per white swing of ours whatever its outcome, `hand` (who `target`, swing and land only)
+filtering by the hand the belief paired it to; `land` with who `player` runs at a hit on us that landed (`WOUND`,
+`BLOCKED` or `BLOCK`: wowsims's OutcomeLanded), after that row's own outcome reactions; a swing closing with no row runs only `land`, and a spell of ours blocked fires nothing
 (`docs/dev/gaps.md` CO). `land` (who `target` only; aura audit C3) runs once per white swing of ours that landed: a
 settled wound, or a swing that closed with no row at all, at the swing's own time (live, a non-crit hit's amount is
 secret, so its row is background and only avoids are plain: a swing with no avoid seen is presumed landed; it is

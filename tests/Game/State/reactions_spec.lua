@@ -108,6 +108,61 @@ describe("reactions", function()
                 assert.are.equal(0, I.nowErrors)
             end
         )
+
+        -- (SHA-120 r3) "land" on us: a hit that landed (wowsims's OutcomeLanded: a wound, a crit, a partly or a fully
+        -- blocked hit), at its row; an avoid, a miss or a heal runs none
+        it("land runs at a wound, a crit and a block on us; never at an avoid, a miss or a heal", function()
+            build({ reaction("landed", "player", "land") })
+            ctl.now = 5
+            for _, row in ipairs({
+                { "WOUND", "", 40 },
+                { "WOUND", "CRITICAL", 80 },
+                { "WOUND", "BLOCK_REDUCED", 30 },
+                { "BLOCK", "", 0 },
+            }) do
+                ctl.Fire("UNIT_COMBAT", "player", row[1], row[2], row[3], 1)
+            end
+            drain(5.1)
+            assert.are.equal(4, runs.landed)
+            assert.are.same({ true, 5, 11, 0, 0 }, W("landed"))
+            ctl.now = 6
+            for _, action in ipairs({ "DODGE", "PARRY", "MISS", "HEAL" }) do
+                ctl.Fire("UNIT_COMBAT", "player", action, "", action == "HEAL" and 50 or 0, 1)
+            end
+            drain(6.1)
+            assert.are.equal(4, runs.landed)
+            assert.are.equal(0, I.nowErrors)
+        end)
+
+        -- a reaction to the hit reads the auras as of the hit: the last stack of an aura that hit spends (`consumedBy`,
+        -- Families/Auras.lua) is still up inside it, gone after
+        it("land reads an aura the same hit spends as still up", function()
+            local seen = {}
+            local def = fs.def(h)
+            def.auras[1].consumedBy = { WOUND = true }
+            def.reactions = {
+                {
+                    key = "landed",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        seen[#seen + 1] = buff.spender_a.up -- luacheck: ignore 113 (the `now` context's)
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            VS.Start(api)
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 1, 1, 0) -- spender_a up, one stack
+            ctl.now = 5
+            ctl.Fire("UNIT_COMBAT", "player", "WOUND", "", 40, 1)
+            drain(5.1)
+            assert.are.same({ true }, seen)
+            assert.is_nil(VS.Aura("player", fs.SPENDER_A, 5.1))
+            assert.are.equal(0, I.nowErrors)
+        end)
     end)
 
     describe('who = "target", our casts', function()

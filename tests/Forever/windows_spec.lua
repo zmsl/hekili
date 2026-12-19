@@ -206,6 +206,15 @@ describe("RegisterReaction", function()
         assert.has_error(function()
             kit:RegisterReaction("player_hand", { who = "player", outcome = "parry", hand = "main", now = f })
         end)
+        -- (SHA-120 r3) a hit that landed on us; no hand (victim-side UNIT_COMBAT names none)
+        kit:RegisterReaction("ok_player_land", { who = "player", outcome = "land", now = f })
+        assert.are.same(
+            { "player", "land" },
+            { kit.reactions.ok_player_land.who, kit.reactions.ok_player_land.outcome }
+        )
+        assert.has_error(function()
+            kit:RegisterReaction("player_land_hand", { who = "player", outcome = "land", hand = "main", now = f })
+        end)
         assert.has_error(function()
             kit:RegisterReaction("bad_hand", { who = "target", outcome = "swing", hand = "ranged", now = f })
         end)

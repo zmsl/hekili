@@ -433,7 +433,7 @@ end
 -- Water Shield (408510; wowsims 4348258107 sim/shaman/shields.go): a crit of our damage or healing spell, or a hit
 -- taken, spends a globe for 2% of the maximum mana (408511), 3.5 s apart. A crit is a chance (owner L1397): the
 -- belief's `now` only may gain it, on the top (`mayGain`, L1852 (a)), while the shield is up; the sim's `handler`
--- books nothing. A hit taken is no cast of ours, so it is not declared.
+-- books nothing. A hit taken: the water_shield_globe reaction (below), the same top-only gain.
 local WATER_GLOBE = 0.02
 local function globe(buff, mana, mayGain)
     if mayGain and buff.water_shield.up then
@@ -1384,6 +1384,17 @@ spec:RegisterHook("reset_precast", function()
         setCooldown("stormstrike", 0)
     end
 end)
+
+-- (SHA-120 r3) Water Shield's globe from a hit that lands on us (shields.go: OnSpellHitTaken, OutcomeLanded): a plain
+-- fact (victim-side UNIT_COMBAT), so a "land" reaction on us may gain it on the top while the shield is up (as a crit's,
+-- `globe`); it runs before the hit spends the shield's stack (consumedBy), so the last globe counts too.
+spec:RegisterReaction("water_shield_globe", {
+    who = "player",
+    outcome = "land",
+    now = function()
+        globe(buff, mana, mayGain)
+    end,
+})
 
 -- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
 -- forecast casts the top known rank (the spends' byRank).

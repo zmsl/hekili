@@ -86,6 +86,8 @@ local format = string.format
 --   Also without a bump: the ability field `rank` (L2234: a `variantOf` key that casts a lower rank); an older core
 --   lists it as unknown (V1) and shows the key as its original, and caches IsKnown by spell ID, so a rank key sharing
 --   its original's ID answers the original's `known` there.
+--   Also without a bump: RegisterReaction's outcome `land` with who "player" (SHA-120 r3: a hit that landed on us); an
+--   older core refuses the outcome at load.
 local CONTENT_API = 18
 
 local done, notice = false, nil
