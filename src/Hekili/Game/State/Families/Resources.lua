@@ -1155,6 +1155,14 @@ local function tickKept(g, from, to, v)
     return v - auraGain(g, from, e < to and e or to)
 end
 
+-- Player aura j up at t by its current record or by its last fall (one fall deep, as edged() and Player.lua's asOfRead
+-- read it): a regen entry that fell inside an interval the fold reaches after the fall still paid up to it (L2349, SHA
+-- r4). Allocates nothing.
+local function upAt(j, t)
+    local U = I.auras
+    return I.AuraUpAt(1, j, t) or U.fellFrom[1][j] <= t and U.fellAt[1][j] > t -- unit 1 is always "player"
+end
+
 -- Slot r's rate at t as multiples of its two learned parts plus a known rate (fa x regE + fb x spE + k): wowsims's
 -- (MP5 x p + S x m x min(c + s, 1) + E) x f inside the window and (MP5 x p + S x m + E) x f outside
 -- (sim/core/mana.go:176-206: its all-regen multiplier p scales the spirit regen too, which `spirit` entries carry), from
@@ -1170,7 +1178,7 @@ local function coefAt(r, t, inside)
     for i = 1, M.n do
         if M.slot[i] == r then
             local j = M.aura[i]
-            if I.AuraUpAt(1, j, t) then -- unit 1 is always "player"
+            if upAt(j, t) then
                 f, m, s, p = f * M.mult[i], m * M.spirit[i], s + M.share[i], p * M.mp5Mult[i]
                 if M.energize[i] then
                     kE = kE + M.mp5[i]
@@ -1233,13 +1241,12 @@ local function spans(r, from, dt)
         for i = 1, M.n do
             if M.slot[i] == r then
                 local j = M.aura[i]
-                local ap, e = I.auras.applied[1][j], I.auras.exp0[1][j]
-                if ap > t and ap < nxt then
-                    nxt = ap
-                end
-                if e > t and e < nxt then
-                    nxt = e
-                end
+                local U = I.auras
+                local ap, e, fa, ff = U.applied[1][j], U.exp0[1][j], U.fellAt[1][j], U.fellFrom[1][j]
+                nxt = ap > t and ap < nxt and ap or nxt
+                nxt = e > t and e < nxt and e or nxt
+                nxt = fa > t and fa < nxt and fa or nxt -- the last fall's edges (coefAt's upAt)
+                nxt = ff > t and ff < nxt and ff or nxt
             end
         end
         local fa, fb, kk = coefAt(r, t, t < u)
@@ -1257,14 +1264,12 @@ local function nextEdge(r, after, to)
     local best = u > after and u <= to and u or nil
     for i = 1, M.n do
         if M.slot[i] == r then
-            local j = M.aura[i]
-            local ap, e = I.auras.applied[1][j], I.auras.exp0[1][j]
-            if ap > after and ap <= to and (not best or ap < best) then
-                best = ap
-            end
-            if e > after and e <= to and (not best or e < best) then
-                best = e
-            end
+            local j, U = M.aura[i], I.auras
+            local ap, e, fa, ff = U.applied[1][j], U.exp0[1][j], U.fellAt[1][j], U.fellFrom[1][j]
+            best = ap > after and ap <= to and (not best or ap < best) and ap or best
+            best = e > after and e <= to and (not best or e < best) and e or best
+            best = fa > after and fa <= to and (not best or fa < best) and fa or best -- the last fall's (upAt)
+            best = ff > after and ff <= to and (not best or ff < best) and ff or best
         end
     end
     return best

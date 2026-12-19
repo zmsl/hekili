@@ -3148,6 +3148,31 @@ describe("resources", function()
             assert.are.same({ 17, 27 }, { VS.Regen(MANA, 41, VS.CASTING).est, VS.Regen(MANA, 41).est }) -- surge gone
         end)
 
+        -- (L2349, SHA r4) a regen entry's aura that fell inside an interval the fold has not reached yet (its record
+        -- already swept) still paid its regen up to the fall: one fall deep (fellFrom, fellAt), as edged() reads it
+        it("keeps a fallen regen aura's regen up to its fall over an interval folded after the fall", function()
+            local function run(inOrder)
+                shaped({ spirit = 10, mp5 = 12, share = 0.5 }, { { aura = "focus", mp5 = 30 } })
+                read(10, 500)
+                I.ResourceShift(1, -100, 10, Obs.CastSuccess) -- the window to 15
+                I.AuraModel(1, 2, 10, 100, 1, 10, 0) -- focus up 10 to 100
+                if inOrder then
+                    I.Settle(12)
+                end
+                I.AuraModel(1, 2, 0, 0, 0, 12, 0) -- focus falls at 12
+                I.Settle(14)
+                return VS.Power(MANA, 14)
+            end
+            local a = run(true)
+            local b = run(false)
+            within(a.est, b.est)
+            within(a.hi, b.hi)
+            -- lo: the fall is a rate edge the late fold sees (nextEdge), so the floor drops the part step before it (up to
+            -- a step of the whole rate then, mp5 12 + focus 30); the in-order fold met the fall at its own boundary
+            assert.is_true(b.lo <= a.lo + 1e-9, ("lo %.3f over the in-order %.3f"):format(b.lo, a.lo))
+            assert.is_true(b.lo >= a.lo - 42 * I.REGEN_STEP - 1e-9, ("lo %.3f under the in-order %.3f"):format(b.lo, a.lo))
+        end)
+
         it("multiplies the learned mp5 part alone by an `mp5Mult` entry with no `spirit`", function()
             shaped({ spirit = 10, mp5 = 12, share = 0.5 }, { { aura = "surge", mp5Mult = 2 } })
             read(10, 500)
