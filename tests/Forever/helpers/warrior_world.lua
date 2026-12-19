@@ -635,6 +635,7 @@ M.Fury2H = setmetatable({
 -- old e5a9cd2a2d log's 57).
 local PROT_SPEED = 2.40
 M.Protection = setmetatable({
+    PACK = "Protection (wowsims.com)", -- its own (L2308): M's is Arms
     WORLD = setmetatable(
         { weapons = { { 60, 120, PROT_SPEED } }, stats = { armor = 5693, block = 59 } },
         { __index = M.WORLD }
