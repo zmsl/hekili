@@ -59,6 +59,9 @@
 -- no Improved Slam check, the Berserker Stance swap for Whirlwind at 4+ targets or 25-40 rage, the rage potion's second
 -- row (2+ targets; omitted like the first) and Autocast Other Cooldowns last. Hotfix 115073 (wowsims 9043860dad), in the
 -- kit: Spearing Strike free, 15 rage at the cast (kept when avoided) and a 15 s cooldown.
+-- Re-pin 3d2959e686 -> 4348258107 (1.2.0 RP0-120, owner L2339): flip only. Recipe files and request unchanged; the log
+-- differs in two pre-cast failure lines' text (upstream b0fff51980 drops ", curTime = ..." from "still on cooldown";
+-- no reader parses the line), so no replay row or floor moves.
 return {
     class = "WARRIOR",
     pack = "Arms (wowsims.com)",

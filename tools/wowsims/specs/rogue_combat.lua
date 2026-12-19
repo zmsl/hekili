@@ -66,6 +66,9 @@
 -- the log is the same as without them. Requests send no consumables, so upstream's new defaults (sharpening stones,
 -- Deadly Poison main hand) do not reach them. talents (TALENTS_COMBAT_SS) unchanged; gear sinister/sinister_preraid.gear.json (the old sinister.gear.json renamed,
 -- unchanged; upstream's new Deep Combat BiS set sinister_ar is not taken: same gear keeps the replay's moves the APL's).
+-- Re-pin 90ac634298 -> 4348258107 (1.2.0 RP0-120, owner L2339): flip only. The APL (default.apl.json blob 76dc2b68),
+-- the preraid gear and the request are unchanged; the log's body is byte-identical (only the header's pin line moves);
+-- export's with/without-aplEdit check (L2335) passes. No replay row or floor moves.
 local D = dofile("tools/wowsims/settings/rogue.lua")
 
 return {

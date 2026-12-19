@@ -22,86 +22,81 @@ local json = require("dkjson")
 
 local M = {}
 
---- The wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"): 09ff1b358c, upstream master
---- on 2026-12-12 15:53 +01:00, the 1.1.0 cut-off (owner L2234). Its oracle patch set is in
+--- The one wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"; owner L2339, lane
+--- RP0-120): 4348258107, upstream master on 2026-12-18 22:13 +00:00, frozen for 1.2.0. Its oracle patch set is in
 --- tools/wowsims/sim-pin/<first 12 hex>/.
-local PIN = "09ff1b358ce507215275f1a429d74ef9694b6c68"
+local PIN = "4348258107ffbd121e01c4e46f3624b9e3f4094b"
 M.PIN = PIN
---- The next pin (owner, 1.1.1 lane ARMS, L2300): 3d2959e686, upstream's newest Arms commit on 2026-12-16 10:35 +01:00
---- (Arms's Heroic Strike row open to Improved Slam at 80 rage). Only the Arms line names it so far; when every line does,
---- it becomes M.PIN and 09ff1b358c with its patch set goes. Its oracle patch set is in sim-pin/3d2959e6861d/.
-local NEXT = "3d2959e6861d6dcf88689c0bdb8ca64c5baf070d"
-M.NEXT_PIN = NEXT
---- The newest pin (owner, 1.1.2 lane ROGUE-112, L2326): 90ac634298, upstream master on 2026-12-17 10:20 +01:00 (the
---- Rogue APL's "Use Slice and Dice" and Death Mark tuning). Only the Rogue lines name it so far. Its oracle patch set
---- is in sim-pin/90ac6342980a/ (3d2959e6861d's, unchanged: the patched files did not move).
-local NEWEST = "90ac6342980a6248278ad1833b285864d84d47f9"
-M.NEWEST_PIN = NEWEST
+--- The pins a spec may still be at until its class lane flips it to M.PIN (a re-pin is one lane per class): each keeps
+--- its oracle patch set until its last spec has moved, then both go. Empty between re-pins.
+M.OLD_PINS = {
+    "09ff1b358ce507215275f1a429d74ef9694b6c68", -- 1.1.0 (owner L2234)
+}
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
---- tests/Forever/wowsims_pin_spec.lua). Every spec is at M.PIN, M.NEXT_PIN or M.NEWEST_PIN; a re-pin moves specs one line at a time (one spec
---- per line, a blank line between: two lanes flipping neighbours then merge without a conflict).
+--- tests/Forever/wowsims_pin_spec.lua): `PIN`, or the full sha of an old pin (M.OLD_PINS) not yet flipped. A class lane
+--- flips its own lines (one spec per line, a blank line between: two lanes flipping neighbours merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = PIN,
+    druid_balance = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    druid_feral = PIN,
+    druid_feral = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    druid_guardian = PIN,
+    druid_guardian = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    hunter_beast_mastery_turret = PIN,
+    hunter_beast_mastery_turret = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    hunter_marksmanship_turret = PIN,
+    hunter_marksmanship_turret = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    hunter_survival = PIN,
+    hunter_survival = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    hunter_survival_melee = PIN,
+    hunter_survival_melee = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    hunter_survival_turret = PIN,
+    hunter_survival_turret = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    mage_arcane = PIN,
+    mage_arcane = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    mage_fire = PIN,
+    mage_fire = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    mage_frost = PIN,
+    mage_frost = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    mage_frostfire = PIN,
+    mage_frostfire = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    paladin_holy_shock = PIN,
+    paladin_holy_shock = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    paladin_protection = PIN,
+    paladin_protection = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    paladin_retribution = PIN,
+    paladin_retribution = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    paladin_retribution_sof = PIN,
+    paladin_retribution_sof = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    priest_shadow = PIN,
+    priest_shadow = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    rogue_assassination = NEWEST,
+    rogue_assassination = PIN,
 
-    rogue_combat = NEWEST,
+    rogue_combat = PIN,
 
-    rogue_subtlety = NEWEST,
+    rogue_subtlety = PIN,
 
-    shaman_elemental = PIN,
+    shaman_elemental = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    shaman_enhancement = PIN,
+    shaman_enhancement = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_affliction = PIN,
+    warlock_affliction = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_demonology = PIN,
+    warlock_demonology = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_destruction = PIN,
+    warlock_destruction = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_shadow_brand = PIN,
+    warlock_shadow_brand = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_sm_ruin = PIN,
+    warlock_sm_ruin = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warrior_arms = NEXT,
+    warrior_arms = PIN,
 
-    warrior_fury = PIN,
+    warrior_fury = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warrior_fury_2h = PIN,
+    warrior_fury_2h = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warrior_protection = PIN,
+    warrior_protection = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 }
 
 --- The pin of spec `spec` (raises on a spec with no line in M.SPEC_PIN).
@@ -306,6 +301,23 @@ function M.request(r, root, spec, cli)
             p[k] = r.timing[k]
         end
     end
+    -- `classOptions` (1.2.0 re-pin, Q3 ruling A: the Hunters send missedWeaves 0): exactly these keys over the class
+    -- options of the player's spec table (the one player key holding `options`: `hunter`, `dpsWarrior`, ...)
+    if r.classOptions then
+        local found = 0
+        for _, v in pairs(p) do
+            if type(v) == "table" and type(v.options) == "table" then
+                found = found + 1
+                v.options.classOptions = v.options.classOptions or {}
+                for k, x in pairs(r.classOptions) do
+                    v.options.classOptions[k] = x
+                end
+            end
+        end
+        if found ~= 1 then
+            error(("%s: classOptions needs one player spec table with options, found %d"):format(r.name, found), 0)
+        end
+    end
     p.name = r.name
     p.healingModel = r.healingModel
     -- `zoneId` (Q2: the Hunters' Natural flask works only in its zones): on this request's own copy of the encounter
@@ -415,19 +427,15 @@ function M.export(spec)
         M.siml(spec)
     end
     local req = M.request(r, root, spec)
+    M.checkEdit(r, root, spec, env("WOWSIMS_CLI", root .. "/wowsimcli-sim-pin"))
     local reqPath = M.OUT .. spec .. ".json"
     spit(reqPath, json.encode(req, { indent = true }) .. "\n")
     M.run(spec, root, head)
 end
 
---- Runs the checked-in request of `spec` on the CLI of the wowsims checkout `root` (at commit `head`) and writes its
---- log under M.OUT (see the header).
-function M.run(spec, root, head, cli)
-    local r = M.recipe(spec)
-    local reqPath = M.OUT .. spec .. ".json"
-    local req = decode(slurp(reqPath), reqPath)
+--- The log of request file `reqPath` on wowsims CLI `cli`: its lines, noise dropped (M.NOISE).
+function M.simLog(cli, reqPath)
     local resPath = os.tmpname()
-    cli = cli or env("WOWSIMS_CLI", root .. "/wowsimcli-sim-pin")
     if os.execute(("'%s' sim --infile '%s' --outfile '%s'"):format(cli, reqPath, resPath)) ~= 0 then
         error("wowsimcli failed on " .. reqPath, 0)
     end
@@ -436,6 +444,67 @@ function M.run(spec, root, head, cli)
     if type(res.error) == "table" and next(res.error) then
         error("wowsimcli: " .. json.encode(res.error), 0)
     end
+    local out = {}
+    for line in res.logs:gmatch("[^\n]+") do
+        local noise = false
+        for _, n in ipairs(M.NOISE) do
+            noise = noise or line:find(n, 1, true) ~= nil
+        end
+        if not noise then
+            out[#out + 1] = line
+        end
+    end
+    return out
+end
+
+--- L2335: recipe `r`'s `aplEdit` must leave wowsims's play unchanged at its settings' defaults. Sims spec `spec`'s
+--- request with and without the edit on `cli` and raises on the first line where the logs differ; returns the log's
+--- line count (nil for a recipe with no `aplEdit`).
+function M.checkEdit(r, root, spec, cli)
+    if not r.aplEdit then
+        return nil
+    end
+    local edit = r.aplEdit
+    r.aplEdit = nil
+    local ok, plain = pcall(M.request, r, root, spec, cli) -- built afresh: the edited request's APL is its own copy
+    r.aplEdit = edit
+    if not ok then
+        error(plain, 0)
+    end
+    local logs = {}
+    for i, req in ipairs({ M.request(r, root, spec, cli), plain }) do
+        local path = os.tmpname()
+        spit(path, json.encode(req))
+        ok, logs[i] = pcall(M.simLog, cli, path)
+        os.remove(path)
+        if not ok then
+            error(logs[i], 0)
+        end
+    end
+    local a, b = logs[1], logs[2]
+    for i = 1, math.max(#a, #b) do
+        if a[i] ~= b[i] then
+            error(
+                ("%s: its aplEdit changes wowsims's play at the settings' defaults (L2335), log line %d: %s | without the edit: %s"):format(
+                    spec,
+                    i,
+                    tostring(a[i]),
+                    tostring(b[i])
+                ),
+                0
+            )
+        end
+    end
+    return #a
+end
+
+--- Runs the checked-in request of `spec` on the CLI of the wowsims checkout `root` (at commit `head`) and writes its
+--- log under M.OUT (see the header).
+function M.run(spec, root, head, cli)
+    local r = M.recipe(spec)
+    local reqPath = M.OUT .. spec .. ".json"
+    local req = decode(slurp(reqPath), reqPath)
+    local body = M.simLog(cli or env("WOWSIMS_CLI", root .. "/wowsimcli-sim-pin"), reqPath)
     local trees = decode(slurp(join(root, "ui/sim/talents/trees/" .. r.talentTree .. ".json")), r.talentTree)
     local talents = {}
     for _, t in ipairs(M.talents(req.raid.parties[1].players[1].talentsString, trees)) do
@@ -445,14 +514,8 @@ function M.run(spec, root, head, cli)
         ("# wowsims %s %s seed %d %d s target %d"):format(head, spec, M.SEED, M.DURATION, M.TARGET_LEVEL),
         "# talents " .. table.concat(talents, " "),
     }
-    for line in res.logs:gmatch("[^\n]+") do
-        local noise = false
-        for _, n in ipairs(M.NOISE) do
-            noise = noise or line:find(n, 1, true) ~= nil
-        end
-        if not noise then
-            out[#out + 1] = line
-        end
+    for _, line in ipairs(body) do
+        out[#out + 1] = line
     end
     spit(M.OUT .. spec .. ".log", table.concat(out, "\n") .. "\n")
     print(("%s: %d log lines, %d talents"):format(spec, #out - 2, #talents))
