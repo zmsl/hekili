@@ -226,7 +226,7 @@ C10); the Protection harness character wore no shield, so `equipped.shield` read
 request's off hand, 18168). The belief's `now` books the return on the top only (`mayGain`: live, the landed row is
 secret and `onLand` idles), and Shield Specialization's block return (4% a block on us at 2/2, once every 3 s: the
 log's 19 untagged 1310925 returns are exactly its 27 blocks so filtered) is the `shield_specialization` reaction.
-Protection replay on-GCD 0.930 -> 1.000 (43), ready { 1.21, 4 } -> { 6.28, 1 } (the one row left is gap BT), mana
+Protection replay on-GCD 0.930 -> 1.000 (43), ready { 1.21, 4 } -> { 6.28, 1 } (the one row left: Judgement's 0.2 s EARLY_EXIT at its cost edge), mana
 lo-truth at the cost rows -100.3 -> -1.4. The kit's talent is 20150, 2 ranks (the old row's 20148 / 3 was stale).
 
 Non-damaging instants on the default type (2026-10-25): a named `expects = "debuff"` (the instant kind, school 0:

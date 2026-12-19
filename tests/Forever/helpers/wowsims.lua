@@ -663,9 +663,10 @@ M.READY = {
     -- character wore no shield, so `equipped.shield` read false (the world now wears the request's 18168). The other
     -- untagged 1310925 returns (46.12, 116.76, 122.84 before the rows above) are Shield Specialization's block return, now
     -- the kit's `shield_specialization` reaction (4% a block, 3 s cooldown). Mana lo-truth at the cost rows -1.4 (was
-    -- -100.3). One real row left: holy_strike 154.22 late 6.28, Core.lua's nearCost (gaps.md BT): Judgement (91, ready
-    -- 154.13) believed 0.07-0.19 s from its cost holds slot 1 over Holy Strike ready 0.12 s sooner; the truth is 0.31 mana
-    -- short at 154.22 (90.69), so wowsims casts Holy Strike, ours spends Judgement first and Holy Strike waits a cycle
+    -- -100.3). One real row left: holy_strike 154.22 late 6.28, Core.lua's EARLY_EXIT (0.2 s): Judgement (91, ready
+    -- 154.13, higher in the list) believed 0.19 / 0.07 s from its cost ends the walk before Holy Strike (ready 0.12 s
+    -- sooner); the truth is 0.31 mana short at 154.22 (90.69), so wowsims casts Holy Strike, ours shows Judgement first
+    -- and Holy Strike waits a cycle (also the replay's one flip, 0.33/min: holy_strike > judgement > holy_strike)
     paladin_protection = { 6.28, 1 }, -- 6.280, 1
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
