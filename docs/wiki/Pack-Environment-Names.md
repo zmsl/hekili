@@ -86,6 +86,7 @@ The verbs write the effect of a cast. In a `handler` they change the simulated s
 | `removeDebuff(unit, aura)` | Takes a target aura down | Yes | Yes |
 | `addStack(aura, duration, stacks)` | Adds stacks to a player aura | Yes | Yes |
 | `removeStack(aura, stacks)` | Removes stacks (1 by default), keeping the expiry; the aura goes down at 0 | Yes | Yes |
+| `consume(aura)` | Spends one stack of a player aura as a hit its `consumedBy` lists does: only while it is up and its `consumeIcd` has run out since the last spend by either; the aura goes down at 0. Answers whether it spent. For an `onCrit` or a reaction (a proc on an outcome). | Yes | No |
 | `setCooldown(action, duration)` | Sets an ability's cooldown; 0 makes it ready | Yes | Yes |
 | `reduceCooldown(action, time)` | Shortens a running cooldown, or brings the next charge sooner | Yes | Yes |
 | `summonTotem(name, element, duration)` | Fills an element's totem slot | Yes | Yes |

@@ -81,7 +81,7 @@ I.STACK_BAND = -1
 local stackLo, stackHi, modelT, paidSt, paidT = {}, {}, {}, {}, {}
 
 -- The player auras with a `consumedBy` (a set of I.HitKind names): their indices, and each one's kinds by I.HitKind;
--- each one's `consumeIcd` (seconds, 0 none) and its last spend's time.
+-- by aura index, each aura's `consumeIcd` (seconds, 0 none) and its last spend's time (I.ConsumeWindow).
 local CONS, consKinds, consIcd, consLast = { n = 0 }, {}, {}, {}
 
 I.OnBuild(function(def, now)
@@ -147,6 +147,8 @@ I.OnBuild(function(def, now)
     end
     for j = 1, U.nAura do
         stackLo[j], stackHi[j], modelT[j], paidSt[j], paidT[j] = 0, -1, -HUGE, HUGE, -HUGE
+        local icd = rawget(auras[j], "consumeIcd")
+        consIcd[j], consLast[j] = type(icd) == "number" and icd > 0 and icd or 0, -HUGE
     end
     I.curSlot = 0 -- the build cleared the log (Sources/Target.lua's hook resets I.curSwapN and logs its own swap)
     CONS.n = 0
@@ -163,8 +165,6 @@ I.OnBuild(function(def, now)
                 end
             end
             consKinds[CONS.n] = kinds
-            local icd = rawget(auras[j], "consumeIcd")
-            consIcd[CONS.n], consLast[CONS.n] = type(icd) == "number" and icd > 0 and icd or 0, -HUGE
         end
     end
     I.TRACKED.aura = U.id
@@ -434,6 +434,17 @@ function I.AuraModel(u, j, applied, expires, stacks, t, event, harmful, closes)
     set(u, j, expires, applied, stacks > 0 and stacks or 1, t, "modelled", event, harmful)
 end
 
+--- (SHA-120 r6) Opens player aura j's spend window at t when its last one (`consumeIcd` from its last spend, by a
+--- `consumedBy` hit or the `now` verb `consume`: one timer, as wowsims's one ICD for a shield's two triggers) has run out:
+--- true, and t is its last spend; false inside it. Allocates nothing.
+function I.ConsumeWindow(j, t)
+    if t - consLast[j] < consIcd[j] then
+        return false
+    end
+    consLast[j] = t
+    return true
+end
+
 -- A hit of a listed kind spends one stack of each `consumedBy` player aura believed up (a modelled sample at the hit),
 -- and takes it down at 0; an aura with `consumeIcd` spends at most one a window from its last spend (wowsims's ICD
 -- timer: a recast keeps it running). The floor (decision 114): a generic input by aura, default 0; while floor[j] is 1 the last
@@ -443,8 +454,8 @@ I.auraFloor = floor
 I.On(Obs.PlayerHit, function(o, t)
     for k = 1, CONS.n do
         local j = CONS[k]
-        if consKinds[k][o.a] and U.exp0[1][j] > t and t - consLast[k] >= consIcd[k] then -- unit 1: "player"
-            consLast[k] = t
+        if consKinds[k][o.a] and U.exp0[1][j] > t and t - consLast[j] >= consIcd[j] then -- unit 1: "player"
+            consLast[j] = t
             local n = U.stacks[1][j] - 1
             if n > 0 then
                 set(1, j, U.exp0[1][j], U.applied[1][j], n, t, "modelled", Obs.PlayerHit)

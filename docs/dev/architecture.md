@@ -568,7 +568,10 @@ kept through target swaps and re-points.
 `WOUND`, `BLOCK`, `BLOCKED`, ...) makes each such hit on us spend one stack in the belief (`Families/Auras.lua`), and
 `consumeIcd = <seconds>` limits it to one stack a window from the last spend (wowsims's ICD timer: a recast keeps it
 running; aura audit C2). A `now` function spends our own stacks with `removeStack(aura, stacks)` (Hekili's verb: the
-expiry kept, down at 0; aura audit C4).
+expiry kept, down at 0; aura audit C4). The belief's verb `consume(aura)` (an `onCrit`'s or a reaction's: a proc on an
+outcome; SHA-120 r6) spends one stack as such a hit does: only while the aura is up as its context reads it and its
+`consumeIcd` window is open, that window shared with the `consumedBy` hits (`I.ConsumeWindow`: one timer per aura, as
+wowsims's one ICD for Water Shield's two triggers); it answers whether it spent.
 
 **A haste aura on the swing clocks.** `RegisterAura{ swingHaste = <multiplier> }` (aura audit C5): while the belief
 holds the player aura up in combat, every hand swings `multiplier` times faster; at its gain the swing in flight lands

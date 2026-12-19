@@ -88,6 +88,8 @@ local format = string.format
 --   its original's ID answers the original's `known` there.
 --   Also without a bump: RegisterReaction's outcome `land` with who "player" (SHA-120 r3: a hit that landed on us); an
 --   older core refuses the outcome at load.
+--   Also without a bump: the `now` verb `consume` (SHA-120 r6: an onCrit's or a reaction's charge spend, its window
+--   shared with `consumedBy`); an older core has no such name, so the call raises (counted) and nothing is spent.
 local CONTENT_API = 18
 
 local done, notice = false, nil

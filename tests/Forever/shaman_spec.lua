@@ -696,6 +696,29 @@ describe("Forever Shaman", function()
             for _, key in ipairs(none) do
                 assert.are.same({}, run(key, "now", true) or {}, key)
             end
+            -- (SHA-120 r6, owner 2026-12-19) the crit itself (a plain fact: the target's row flags it) spends one globe,
+            -- off the shield's 3.5 s window (the belief's `consume`); its mana stays the cast's top-only gain above. A
+            -- heal's crit is unseen (no target row, no ticket: docs/dev/gaps.md), and a melee strike's spends none.
+            for _, key in ipairs(spells) do
+                local f = w.abilities[key].onCrit
+                if key:find("heal") then
+                    assert.is_nil(f, key)
+                else
+                    local env, got = ld.env(w), {}
+                    function env.consume(k)
+                        got[#got + 1] = k
+                        return true
+                    end
+                    env.mayGain = function()
+                        error("an onCrit gains nothing")
+                    end
+                    ld.run(assert(f, key .. " has no onCrit"), env)
+                    assert.are.same({ "water_shield" }, got, key)
+                end
+            end
+            for _, key in ipairs(none) do
+                assert.is_nil(w.abilities[key].onCrit, key)
+            end
         end
     )
 
@@ -1616,6 +1639,19 @@ describe("Forever Shaman Shield setting through the engine", function()
             t = t + 0.2
             assert(headless.cycle(H, t))
         end
+        if o.crits then -- our auras secret in combat (live), then a Lightning Bolt crit at each offset
+            H.ctl.auraError.player = true
+            local t0 = t
+            for i, dt in ipairs(o.crits) do
+                H.ctl.now = t0 + dt
+                H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. i, A.lightning_bolt.id)
+                H.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 300, 8)
+                t = t0 + dt + 0.2
+                assert(headless.cycle(H, t))
+            end
+            t = t + 0.2
+            assert(headless.cycle(H, t))
+        end
         assert.are.same({}, H.errors)
         local out, names = hk.Engine.Output.Primary, {}
         for i = 1, out.count do
@@ -1652,6 +1688,29 @@ describe("Forever Shaman Shield setting through the engine", function()
         assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
         assert.are.same(base, queue("lightning", "lightning_shield"))
         assert.are.same(lightning, queue("lightning", nil, nil, nil, { refresh = true }))
+    end)
+
+    -- (SHA-120 r6, owner 2026-12-19, review I1) our auras are secret in combat, so the belief spends Water Shield's
+    -- globes itself: one at each of our spell crits (a plain fact), at most one a 3.5 s window; the shield closes at its
+    -- last globe and, with Refresh on and mana under the threshold, the recast line shows. Refresh off: never in combat.
+    it("recasts Water Shield after crits spent its last globe, with Refresh on", function()
+        local function has(list)
+            for _, k in ipairs(list) do
+                if k == "water_shield" then
+                    return true
+                end
+            end
+            return false
+        end
+        local on = { refresh = true }
+        on.crits = { 1, 2, 5, 9 } -- the crit at 2 falls inside the first's window: three globes spent by 9
+        local spent = queue("water", "water_shield", 1000, nil, on)
+        assert.is_true(has(spent), table.concat(spent, " "))
+        on.crits = { 1, 2, 5 } -- one globe left
+        local left = queue("water", "water_shield", 1000, nil, on)
+        assert.is_false(has(left), table.concat(left, " "))
+        local off = queue("water", "water_shield", 1000, nil, { crits = { 1, 2, 5, 9 } })
+        assert.is_false(has(off), table.concat(off, " "))
     end)
 
     -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls

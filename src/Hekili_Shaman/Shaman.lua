@@ -22,9 +22,10 @@
 -- The Elemental kit (class-completion Task 17; its priority Elemental (wowsims.com)): what wowsims/forever's
 -- Elemental list casts (ui/specs/shaman/elemental/builds/default.build.json): Chain Lightning (its 6 s cooldown lifted
 -- by Elemental Mastery), Elemental Mastery, Magma, Windfury and Mana Tide Totems (Windfury Totem only for a
--- pack that casts it, as that list's pre-pull does), Water Shield (one shield at a time), Convection's and Elemental
--- Alacrity's cuts, Clearcasting on Chain Lightning, Revelation's charge (Lava Burst is gone from the game).
--- Also unmodelled: Water Shield's mana, Revelation's proc (the weapon enchant's; read out of combat only), Lightning
+-- pack that casts it, as that list's pre-pull does), Water Shield (one shield at a time; its globes spent by our spell
+-- crits and hits taken, their mana a top-only chance gain: `globe`), Convection's and Elemental Alacrity's cuts,
+-- Clearcasting on Chain Lightning, Revelation's charge (Lava Burst is gone from the game).
+-- Also unmodelled: Revelation's proc (the weapon enchant's; read out of combat only), Lightning
 -- Overload, Mindfulness (mana regen while casting: Elemental's `fsr.share`, below, carries it; Improved Stormstrike's
 -- casting share and Mana Tide's mana are entries below).
 -- From wowsims/forever's spell data, absent from the Forever DB2 at 70338 (in-game checks): Call of Flame's +3 s a
@@ -441,6 +442,16 @@ local function globe(buff, mana, mayGain)
     end
 end
 
+-- (SHA-120 r6, owner 2026-12-19) the crit itself spends the globe: a damage spell's `onCrit` (the belief's, run at
+-- the target's row that flags our cast's own crit, a plain fact; shields.go:73-77 "Water Shield Trigger - Spell Crit",
+-- ProcMaskSpellDamage | ProcMaskSpellHealing, OutcomeCrit by the tooltip's hint) spends one off the shield's 3.5 s
+-- window, the window its hits share (`consume`; shields.go:49-60 spendGlobe: one icd for both triggers), so the shield
+-- closes at its last globe while our auras are secret. Its mana stays the cast's top-only `globe`. A heal's crit is
+-- unseen (no target row: docs/dev/gaps.md), so the heals declare none. The belief binds it to its own context.
+local function globeCrit()
+    consume("water_shield")
+end
+
 -- A shock's `now` (`belief`) or `handler` effect.
 local function shockEffect(other, other2, debuffKey, other3, belief)
     return function()
@@ -539,6 +550,7 @@ local function shock(other, other2, ids, costs, debuffKey)
         known = knows(ids),
 
         now = shockEffect(other, other2, debuffKey, nil, true),
+        onCrit = globeCrit,
         handler = shockEffect(other, other2, debuffKey, "earth_shock_interrupt"),
     }
 end
@@ -548,7 +560,7 @@ end
 -- interrupt probe.
 local function kick()
     local t = shock("flame_shock", "frost_shock", EARTH_SHOCK, EARTH_SHOCK_COST)
-    t.now = nil -- its `copy` stays: the ranks (a variant's copy maps no IDs: Spec/Abilities.lua)
+    t.now, t.onCrit = nil, nil -- its `copy` stays: the ranks (a variant's copy maps no IDs: Spec/Abilities.lua)
     t.variantOf, t.toggle = "earth_shock", "interrupts"
     t.debuff, t.readyTime = "casting", state.timeToInterrupt
     -- the simulation's handler only (no `now`): Earth Shock's effect, the shocks' cooldown on its other keys, and the
@@ -661,8 +673,9 @@ spec:RegisterAuras({
         max_stack = 3,
         consumedBy = { WOUND = true, BLOCKED = true },
     },
-    -- Water Shield (408510, Forever's): 3 globes (wowsims's ProcCharges), each hit on us spending one (a spell crit's
-    -- too: not modelled), at most one a 3.5 s window (wowsims 4348258107 shields.go: the rank's ICD); their mana: `globe`.
+    -- Water Shield (408510, Forever's): 3 globes (wowsims's ProcCharges), each hit on us and each crit of our damage
+    -- spells (`onCrit`: globeCrit) spending one, at most one a 3.5 s window (wowsims 4348258107 shields.go: the rank's
+    -- ICD, one timer for both); their mana: `globe`.
     water_shield = {
         id = 408510,
         duration = 600,
@@ -873,6 +886,7 @@ spec:RegisterAbilities({
             end
             globe(buff, mana, mayGain)
         end,
+        onCrit = globeCrit,
         handler = function()
             removeBuff("maelstrom_weapon")
             if not buff.casting.up or buff.revelation.applied <= buff.casting.applied then
@@ -907,6 +921,7 @@ spec:RegisterAbilities({
         known = knows(CHAIN_LIGHTNING),
 
         now = revealed(true),
+        onCrit = globeCrit,
         handler = revealed(),
     },
 
@@ -1034,6 +1049,7 @@ spec:RegisterAbilities({
         now = function()
             globe(buff, mana, mayGain)
         end,
+        onCrit = globeCrit,
         -- its usability answer is a mana rung (the ladder) although it also needs a fire totem: the costliest spell, so
         -- without it the believed lower bound never reaches 375 (checkpoint: no totem answers not usable, not short)
 
