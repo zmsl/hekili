@@ -186,11 +186,18 @@ describe("Forever Shaman", function()
             assert.are.same({ 0 }, w.order)
             local keys = {}
             for key, s in pairs(w.settings or {}) do
-                keys[#keys + 1] = key .. " " .. s.default
+                keys[#keys + 1] = key .. " " .. tostring(s.default)
             end
             table.sort(keys)
             -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
-            assert.are.same({ "shatter_curse_health 50", "shield water", "stoneform_health 50" }, keys) -- sha-110: Shield
+            -- sha-110: Shield; SHA-120 (owner 2026-12-18): Water Shield's in-combat refresh, off, and its mana threshold
+            assert.are.same({
+                "shatter_curse_health 50",
+                "shield water",
+                "shield_refresh false",
+                "shield_refresh_threshold 20",
+                "stoneform_health 50",
+            }, keys)
         end
     )
 
@@ -828,7 +835,9 @@ describe("Forever Shaman", function()
     end)
 
     -- The Shield setting (sha-110, owner 2026-12-12): one pre-pull line and one in-combat line a shield, each under its own
-    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield).
+    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield). SHA-120 (owner
+    -- 2026-12-18): Water's in-combat line also needs Shield Refresh (off by default: before the pull only, as wowsims) and
+    -- mana under its threshold (20%); Lightning's lines are as before.
     it("Elemental's priority casts and keeps up the shield its Shield setting names", function()
         local f = assert(io.open("src/Hekili_Shaman/APLs/Elemental (wowsims.com).simc", "rb"))
         local text = f:read("*a")
@@ -838,11 +847,25 @@ describe("Forever Shaman", function()
             "water_shield,if=settings.shield='water'&action.water_shield.known&!buff.water_shield.up",
             "lightning_shield,if=(settings.shield='lightning'|settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up",
         }
-        for _, v in ipairs({ { "water", lines[1] }, { "lightning", lines[2] } }) do
+        local refresh = "&settings.shield_refresh&mana.pct_lo<settings.shield_refresh_threshold"
+        for _, v in ipairs({ { "water", lines[1], refresh }, { "lightning", lines[2], "" } }) do
             local line = v[2]
-            assert.is_truthy(text:find("actions.precombat+=/" .. line, 1, true), v[1] .. " pre-pull")
-            assert.is_truthy(text:find("actions+=/" .. line, 1, true), v[1] .. " in combat")
+            assert.is_truthy(text:find("actions.precombat+=/" .. line .. "\n", 1, true), v[1] .. " pre-pull")
+            assert.is_truthy(text:find("actions+=/" .. line .. v[3] .. "\n", 1, true), v[1] .. " in combat")
         end
+        for _, row in ipairs({
+            "# Setting shield_refresh (in-combat refresh of water_shield), default false.",
+            "# Setting shield_refresh_threshold (in-combat refresh of water_shield: under this mana.pct_lo), default 20.",
+        }) do
+            assert.is_truthy(text:find(row, 1, true), row)
+        end
+        -- the header says what the default does: Water before the pull only, Lightning kept up in combat
+        assert.is_truthy(text:find("# Deviation: water_shield: wowsims casts it once before the pull", 1, true))
+        assert.is_truthy(text:find("so does this pack at the default", 1, true))
+        assert.is_falsy(text:find("the shield setting also keeps it up in combat", 1, true))
+        assert.is_truthy(
+            text:find("# Deviation: lightning_shield: the shield setting's lightning also keeps it up", 1, true)
+        )
         assert.is_truthy(
             text:find("# Setting shield (choice of shield: water, lightning, none), default water", 1, true)
         )
@@ -1416,11 +1439,13 @@ end)
 -- The Shield setting at run time (sha-110 I3, owner 2026-12-12): Elemental in combat with full mana, its four totems
 -- standing, a character who knows every rank of the kit (Water Shield 408510 and Lightning Shield 324 among them). The
 -- base queue is the one with Shield None and no shield up; the shield line sits after Mana Tide Totem (silent at full
--- mana), so a missing shield leads the queue.
+-- mana), so a missing shield leads the queue. SHA-120 (owner 2026-12-18): Water Shield in combat only with Shield Refresh
+-- on (off by default) and mana under its threshold (20%); before the pull at any mana. `o`: { refresh, threshold, ooc }.
 describe("Forever Shaman Shield setting through the engine", function()
     local PACK, SPEC = "Elemental (wowsims.com)", 100071
 
-    local function queue(shield, up, mana, noWater)
+    local function queue(shield, up, mana, noWater, o)
+        o = o or {}
         local w = ld.load(nil, FILE, "SHAMAN")
         local known = {}
         for _, a in pairs(w.abilities) do
@@ -1447,6 +1472,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         local hk = H.Hekili
         local sp = rawget(hk.DB.profile.specs, SPEC)
         assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, "shield")), H.ns.PackID(PACK), shield))
+        for key, v in pairs({ shield_refresh = o.refresh, shield_refresh_threshold = o.threshold }) do
+            assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, key)), H.ns.PackID(PACK), v))
+        end
         hk:SettingsChanged()
         H.ctl.inRange.target, H.ctl.level.target = true, 60
         if up then
@@ -1461,7 +1489,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         end
         H.Fire("PLAYER_TARGET_CHANGED")
         assert.is_true(hk.Engine.Subscribe("Primary", function() end))
-        H.Fire("PLAYER_REGEN_DISABLED")
+        if not o.ooc then
+            H.Fire("PLAYER_REGEN_DISABLED")
+        end
         local t = H.ctl.now
         for _ = 1, 2 do
             t = t + 0.2
@@ -1481,16 +1511,28 @@ describe("Forever Shaman Shield setting through the engine", function()
         for _, k in ipairs(base) do
             assert.is_falsy(k == "water_shield" or k == "lightning_shield", table.concat(base, " "))
         end
-        local water = queue("water")
-        assert.are.equal("water_shield", water[1], table.concat(water, " "))
-        assert.are.equal(base[1], water[2], table.concat(water, " "))
-        assert.are.same(base, queue("water", "water_shield"))
+        -- Water at the default: before the pull at any mana, never in combat (wowsims's play)
+        assert.are.same(base, queue("water"))
+        assert.are.same(queue("none", nil, 1000), queue("water", nil, 1000))
+        for _, mana in ipairs({ 6000, 1000 }) do
+            local pre = queue("water", nil, mana, nil, { ooc = true })
+            assert.are.equal("water_shield", pre[1], table.concat(pre, " "))
+        end
+        -- Refresh on: in combat only while mana is under the threshold, the shield right after Mana Tide Totem
+        assert.are.same(base, queue("water", nil, nil, nil, { refresh = true }))
+        assert.are.same(queue("none", nil, 3500), queue("water", nil, 3500, nil, { refresh = true }))
+        local low = queue("water", nil, 1000, nil, { refresh = true })
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+        assert.are.same(queue("none", nil, 1000), queue("water", "water_shield", 1000, nil, { refresh = true }))
+        -- a higher threshold: at a third of the pool too
+        local third = queue("water", nil, 2000, nil, { refresh = true, threshold = 50 })
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { third[1], third[2] }, table.concat(third, " "))
+        assert.are_not.equal("water_shield", queue("water", nil, 2000, nil, { refresh = true })[2])
+        -- Lightning: kept up in combat at any mana, as before; the Refresh settings do not touch it
         local lightning = queue("lightning")
         assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
         assert.are.same(base, queue("lightning", "lightning_shield"))
-        -- under half mana Mana Tide Totem leads, the shield right after it
-        local low = queue("water", nil, 2000)
-        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+        assert.are.same(lightning, queue("lightning", nil, nil, nil, { refresh = true }))
     end)
 
     -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls
@@ -1503,8 +1545,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         assert.are.same(base, queue("water", "lightning_shield", nil, true))
         assert.are.equal("lightning_shield", queue("lightning", nil, nil, true)[1])
         assert.are.same(base, queue("none", nil, nil, true))
-        assert.are.equal("water_shield", queue("water")[1]) -- known: the Water line, not Lightning
-        for _, k in ipairs(queue("water")) do
+        local pre = queue("water", nil, nil, nil, { ooc = true }) -- known: the Water line, not Lightning
+        assert.are.equal("water_shield", pre[1], table.concat(pre, " "))
+        for _, k in ipairs(queue("water", nil, 1000, nil, { refresh = true })) do
             assert.are_not.equal("lightning_shield", k)
         end
     end)

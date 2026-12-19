@@ -70,7 +70,7 @@ return {
     -- 13937 worn, cast before the pull (unmapped: Shared Items.lua registers it, the line names it; lane gear-2).
     siml = "ui/specs/shaman/elemental/defaults.siml",
     -- the Shield setting (owner 2026-12-12; the translator's rule 31): the pre-pull Water Shield becomes the chosen shield's
-    -- line (Water by default: the build's), and the same lines keep it up in combat, after Mana Tide Totem
+    -- line (Water by default: the build's), and the same lines follow Mana Tide Totem in combat (Water's under `refresh`)
     chosen = {
         setting = "shield",
         what = "shield",
@@ -85,6 +85,16 @@ return {
         },
         replace = "water_shield",
         after = "mana_tide_totem",
+        -- owner 2026-12-18 (SHA-120): Water Shield in combat only with Shield Refresh on (off by default, "so it matches
+        -- wowsims": its in-combat line is commented out) and mana under the threshold, 20 by default: wowsims's own "mana
+        -- is short" number in the same list (`lightning_bolt_rank8 if current_mana_percent < 20%`)
+        refresh = {
+            value = "water",
+            toggle = "shield_refresh",
+            threshold = "shield_refresh_threshold",
+            read = "mana.pct_lo",
+            default = 20,
+        },
     },
     -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
     timing = { reactionTimeMs = 100 },

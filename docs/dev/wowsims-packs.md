@@ -317,7 +317,9 @@ Translation:
 - `chosen` (`{ setting, what, default, order, candidates = { [value] = action key }, replace, after }`, translator rule 31): a player's
   pick of which one cast a line is (Elemental's Shield): the pre-pull `replace` line becomes one line per candidate under
   `settings.<setting>='<value>'` and the same lines follow the first default-list `after` line; the class declaration registers the
-  select (`tools/wowsims/settings/shaman.lua`), the header lists it.
+  select (`tools/wowsims/settings/shaman.lua`), the header lists it. `refresh = { value, toggle, threshold, read, default }`
+  (owner 2026-12-18): that value's in-combat line also needs `settings.<toggle>` (a toggle, off by default) and
+  `<read><settings.<threshold>` (a number, `default`): Elemental's Water Shield Refresh and its 20% mana threshold.
 - `prepullSkip` (`{ "<action>", ... }`): omits that action's `actions.precombat` lines, each listed in the header
   (the translator errors when there is none). Only under an owner ruling against a wowsims pre-pull cast, named in the
   recipe comment: Retribution's "the pre-pull must not twist; one starter seal, Seal of the Crusader" (2026-10-21)
@@ -485,6 +487,13 @@ mistranslating it.
 ## Deviations by ruling
 
 Each is the user's ruling, recorded with its reason; the recipe header names the replay decisions it moves.
+- Elemental, the Shield setting (owner 2026-12-12, sha-110; narrowed 2026-12-18, SHA-120): wowsims casts Water Shield
+  once before the pull (defaults.siml, its in-combat line commented out). The pack casts the Shield setting's shield
+  (Water by default, Lightning, None) before the pull; Lightning Shield, and Lightning standing in for an unknown Water
+  Shield, stay up in combat. Water Shield is recast in combat only with Water Shield Refresh on (off by default, "so it
+  matches wowsims") while `mana.pct_lo` is under Water Shield Refresh Threshold (20 by default: wowsims's own low-mana
+  number in the same list). Fable's measure at pin 4348258107 (elemental-water-shield-ruling.md): always keeping it up
+  costs 4.1% in wowsims's 180 s fight; never recasting loses 5.8 to 7.1% at 300 to 480 s without potion and rune.
 - Balance, Eclipse without the reaction time (2026-12-12, Fable F1 under the standing Fable-decides rule; ledger L2237):
   wowsims 09ff1b358c's Starfire line reads `aura(eclipse).is_active(include_reaction_time=true)`, a modelled 100 ms
   human delay, so it casts one more Wrath at each Eclipse gain; the translator ignores `includeReactionTime` (rules 5, 9),

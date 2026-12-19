@@ -1396,12 +1396,32 @@ local SETTINGS_SECTIONS = {
 spec:RegisterSetting("shield", "water", {
     type = "select",
     name = L["Shield"],
-    desc = L["The shield you keep up, before the pull and in combat. {spell:408510} falls back to {spell:324} while it is not known. None: the priority never recommends a shield."],
+    desc = L["The shield you put up before the pull. {spell:324} is also kept up in combat; {spell:408510} only with {spell:408510} Refresh. {spell:408510} falls back to {spell:324} while it is not known. None: the priority never recommends a shield."],
     values = { water = "{spell:408510}", lightning = "{spell:324}", none = L["None"] },
     sorting = { "water", "lightning", "none" },
     spells = { water = "water_shield", lightning = "lightning_shield" },
     width = "full",
     section = SETTINGS_SECTIONS.rotation,
+}, "elemental")
+spec:RegisterSetting("shield_refresh", false, {
+    type = "toggle",
+    name = L["{spell:408510} Refresh"],
+    desc = L["Recasts {spell:408510} in combat once it is gone, while your mana is under {spell:408510} Refresh Threshold. Off: only before the pull."],
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "water_shield",
+}, "elemental")
+spec:RegisterSetting("shield_refresh_threshold", 20, {
+    type = "range",
+    name = L["{spell:408510} Refresh Threshold"],
+    desc = L["With {spell:408510} Refresh on, {spell:408510} is recast in combat while your mana is under this share of your maximum."],
+    min = 0,
+    max = 100,
+    step = 1,
+    width = "full",
+    section = SETTINGS_SECTIONS.rotation,
+    spell = "water_shield",
+    unit = "percent",
 }, "elemental")
 -- END generated settings
 
@@ -1409,8 +1429,8 @@ spec:RegisterSetting("shield", "water", {
 -- it, never this block (tests/Forever/shaman_spec.lua checks it matches).
 spec:RegisterPack(
     "Elemental (wowsims.com)",
-    20261213000,
-    [[Hekili:nN13Vnkoq4)w6lTj6IYV61TDRAEONU70UNUT6KY(mehWe8faJSnTxKQ4V9BSHagWMqQ2wTVurmE(Mp7z8mF46SW57oR9rcSZtlNV8tlwU465ZN7SwCif7Sof5ThTdEibfd)9pIWX4ebkkFZOxOVWjX8PE04XYjEiII8LGTnJej(AIZwJ4YtXEoRx)Lh)2JpDp(iEoRdj((4cJWCp7U6(8nIqC(MYXMfqz4NXS8n(4auwKiFZJ)ZFNVbgoFJogzKzsxZNXdrXOKzvUEwPH8PaErJNa4Zqj8iG6(WZuP)i88niFFAYvWd7Xh4tZ387ib6Ed8y03(63bqcfIu(9ZMTJicZ2kP(SwtDmGjq35FoiyX2RV5op8ntHnsgnGeb71ipbHMWNMYWGXBrIvHyKFmIlWmURxiITdpjJJDPbbU788xTi)V6yZVSA2lWcH5Ydj4i)jKGvCSqqs2blx1qRUsnHRUSW2P6tF6(e6ljxEX2SGGMVil1SZIi7cfja8AoCuhpwnRRE1gBUWkDgxYN2UYkN4cgozNie2OCXig8GGkWXsQDH6PPQrTA)lKe)Gm2HoMHimRgbPyixEktYV22Pwt2PlWgtwfqyyWivC6zSlobhtWCBr9y0UyKvmUyuBugxbZkUGMGHCuLHqoxeS3uKiu(JupXdAPrhNUBXRRasUwcrcz8ZlJXXdeoDtmazXikN2m7FyWRzUfWL79Pu5iVv8RrWGlKycvCWjC5(pbIk83IFmaJbNvKUZdPE7DjjW2kllviDGqw9qm1dQMaWPBsm6FPmxv6RTDb5lL0XnI(WDZ1n2hX27YYmfA0n62MgHJPjeVZ2ofhfeFCDAU(KVPXKFVRc(ZtTpGjEOOi3IF6gr4IjYU3RGQdq4UyZI3oL0qIyJePJDlDlAaDOBGAKHIkVoQCPeebmOirSC70hRwj6VilD8yDNUnIs9DLLE)q8g0wfZ2dBQFeEd6FtKbNY44jDsNaqJSYUVTT)Kv(DtOpJuDd6P8VCU18EI3bVi4aMQCbmVjXO)ZT5yxpjG6LXxTuISHvodhdlv(dRMB(WYwAKO9z3L9m36(DnsOx1tBE9U8L0rJnnXXuh4oBxxQ1oTcWX2rSv3ytr6Zhsdcm01xmGfAxLn1cB0m3znOwLdi0skVS0cxQ4VbUWapP(OcCcABe2353oQLfe)Bog5S2JbfGyee8DhMIvocW12WupAPJ0aJAsSV2c2AXTgip44Ne8F1k4TIGD3gAfjLODJf0Agl7cvJykaKq(HwQp8P)awP4oDapT6K2Ac7n(Pl47mDJbTIMcNA1ZLl1kxRjg88CCxvKMc0952AnINVN7OV0uEHnNBq445Xa7kpL04twIYgvI2ilTHIuju3oWvuhfR6W2uRQe27giSvAzTb3Tk4(8qHttLB)iUyEFfmQf8AdLBkqX2rADvL6q8dsrSY32oR3w3AJIQ9jv(hRwzfhTvZVT45I(CUfxawZoDsyg6H(kr2kRg6P1oc7ovBOxpFzPkc1(CRncvRj)9Ijd9yFTE93lM0UsrvgstT7d39Vfr8kM0UiZrMuPQxNdgOGQ)RTYkARDagDT9Q97ok(L9xxR08lBQR54Ef)ROGTAsnv4BRW2YcqoDXffikjovxjMjro90FU19S2N(LpG6P2kv9tu5uBIChGI)wxc7BtKBJRKTpHi9Q6U1f0Asfs1cZ2NDCIRR1KeKAUz8Zno9L36uMUJYeHuMZ6VG3tIi5Bg9NL)RguV25))]]
+    20261219000,
+    [[Hekili:nNvxVTkoq0Fl9L2eTr5RU92puZdD1URU7Q9wTs5(mehWe8gdgzBA3ivXV9DSjHyaBcPA7v9Lwk45mh7zyMZq9M59DVLHij2755tN)LzZND)0Pt9wk3LH9wMHc2I2axKIsGF(BuCcovIOfRg8k7vbjrmoGLmuTWDugkub26Ccv(hPERTIRidh4TC5xF6Bp98d4d45TmMegIlnclcC7QhkwjJXfR2FVjrmo(fmVyviocLtLfRE6V)RIvWTlwzIrozIY1IjIyuckDsLRNS3qXyap6Wra(CuQGcupeUMP8hruScfgYsVcUylENyCXQFfjrpyHhd(2F8DaKyPmt8WKjBiY481kQpPXshcyc0D69rrZwF9n3fGVzmCqYzrekCwJcKewQyCghdgVgjxeJrHjiHeZf(bXi(g8OCb2Nff5VjiCXSI)SLn)0IjVcBeUViMGPHJirleyPKKUb2U6BT4k9cU6YsBhBU8XBtzVME5fRZJIQ)G8m7oJs2eltb4nC4GwESAvx9Ml2CHt6mCpFA6kNCsi540nYy4GYhJ4WfsMeNOO2f6RgRVRt7FLKggLZ31YmeH70iifd5lY4k(10o9EYnDb2yZQichdgPJtVG9XP4ecw4kQNG2KGCIXfdAIYWkywiKSumKJQneY5OWztzIW()ilq(OrA0HL7x(4kGu7LyKuf)cY5cCpHZ0elqwEhTtRN93p4nm3b4QZ(mM6oVx8pIGfxOWeQ4GtfQZFceveVh)ybgloRmDxeZc26tsHJvEEMu5aPQ6HCCaunbGZ0Ke0)W4(60xxNcQhQOJpL94DtnnoeX36ZZTfAmn626gHtyPKGZ2onhLKq8X0CZfFtTf)bvf8Yg44ZXrCSi(stM4yn(Yy1Vy0qtI(jPckWKaeL6x(N(uIqosPbybuJbsAkpYfntSTKoxlD8qpx)Y2y7AhUhyP00Bd2VvIOadktN3hucX6DI5dYZgo00PRPmwOVQa(peVbnNX8TWH6pcVbQaiQGZ(44jDsRaqTC72pTP)u9p8tzVG09u6OjIATh59OGDbu41uDrhyDJsq)RF97D9OiwqUyXCfYw25CCcSvfpUyQ9xwwZOYMvaM3XAp21Swc9IoelyQvypDmytDCS1hV1X1LgnLRaCOBeB0t3wK(8H0Imftvk9yJ2wF0r5rgM7Te08kaeAmqGQ0Iqn3qnCHB8SE0eCkAnfh69lhuedJqypg5TmGdfG4eem9ITyLNeCTlmnJwMi1ZOMc7RDGTrCRgY9o(Pa)NDcEJiy7JHgrsfA34aT6XY2qvlMcajvJRPhFQ7a2EjIMaEAnonvw2z8Zu24z6glkoTfonQNR2QvU2qs55542ArTfO7YThvAE(EULkvB5fUCUf5NNhdCRFvrJV4ikBvpBTS0A6AvqDBp3rT09AcBDfVkyVRNWwPi2fC3QH7((cNHw5UrC20UkyCu2SluUPefxVsBQQ0eIpv6Q17axvmAQ(TwP5UeC))RIBnhD15OPe8YUL(LFmU69lvW03shvs11w1335Bjp8unZE78f3QjuZ3(DrOJk7)OysFlECu1)hftAwVPkdP(ea939VNrb0mPzPQdmPA2atoyHc6U4UkozS3bymNqqFE3AUbvx6L6jhusdmCCNJqOPGRkB1NtWv5X5LGC6IlAq0cLQ(8C2Kk1rx(gFZ3Uub9bxvUlrUFIkN6sQCpMBOXhe(9jvU2NhUl5mDQDVXhl2MwMQnMRHxoXNo2MqMJCZ6qlN(dj7TpDhLlJzCVLFfVLqjfRg877)3EOFS3)9]]
 )
 spec:RegisterPack(
     "Enhancement (wowsims.com)",
