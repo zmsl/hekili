@@ -120,6 +120,8 @@ local PACKS = {
         -- trigger as a cast (REPLAY.procs; 4 gone with it: immolation_trap -> wing_clip 2, the trap's cooldown restarted at
         -- the trigger, and aimed_shot -> multi_shot / -> serpent_sting 1 each, believed mana short). The 1 left: wing_clip
         -- -> immolation_trap at log 87.82, wowsims 97.05 mana under the trap's 98, ours the trap ready in < 0.2 s (gap DB)
+        -- holds at 4348258107 (HUN-120: 0.988 of 84, agreement 0.541 -> 0.488; the weave as at 09ff1b358c by Q3 ruling A):
+        -- the 87.82 miss is gone, one other left, immolation_trap -> mongoose_bite (not traced)
         0.98,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
@@ -207,10 +209,13 @@ local PACKS = {
         -- 49.57 (the 49.53 miss above: floor 1924.0, truth 2300.4, line 52.5%) and the first new divergence, log 58.21
         -- (wowsims casts rank 6 at 48.2% over its 47.7% line where the old log cast rank 1 at 40.8%; ours reads est
         -- 46.1%, lo 38.1%: the unseen Demonic Rune roll, est its mean 1200, 78 under the truth's 1278).
-        -- summon_hawk -> arcane_shot 2 and arcane_shot -> summon_hawk 1 (log 131.20, 143.73, 172.66): wowsims's queued
-        -- Summon Hawk (123.68) and Arcane Shot (171.44) fail for mana at the end of an Aimed Shot rank 1 cast, which
-        -- pays its 75 then ("failed to cast: not enough mana"), and its hha sequence still steps past each, so its
-        -- order runs a member ahead of ours, which steps on casts (as in game: a failed press is no cast)
+        -- summon_hawk -> arcane_shot 2 and arcane_shot -> summon_hawk 1 (log 131.20, 143.73, 172.66): a TOOLING cause,
+        -- so 0.92 is PROVISIONAL (0.968 without these three; back to 0.95 when it is settled): the oracle patch's
+        -- mana.go hunk (sim-pin/4348258107ff, manaAfterHardcast without the running cast's cost) lets wowsims queue
+        -- Summon Hawk (123.44) and Arcane Shot inside an Aimed Shot rank 1 cast on mana that cast's 75 then takes; each
+        -- fails at the cast end ("failed to cast: not enough mana", 123.68 and 171.44), and the queued action still
+        -- steps the hha sequence (sim/core/apl_actions_sequences.go:84-87), so its order runs a member ahead of ours,
+        -- which steps on casts (as in game: a failed press is no cast)
         0.92,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on

@@ -12,6 +12,7 @@
 -- consumables (flask, food, elixirs, Demonic Rune, the Major Mana and Major Frenzy potions, EZ-Thro Dynamite II, Goblin
 -- Sapper Charge), Kings, Might 2 and Wisdom 2, the top ranks: R25), converted by `make wowsims-siml`
 -- (tests/Forever/wowsims/hunter_survival.build.json). Raid buffs and debuffs stay unsent, as for every spec.
+-- Disagreements at 4348258107 (HUN-120; floor 0.98): 0.988 of 84, one left: immolation_trap -> mongoose_bite (not traced).
 -- Disagreements (P7; floor 0.98) at 09ff1b358c: 0.988 of 83, one left: wing_clip -> immolation_trap at log 87.82 (world/gap
 -- DB: wowsims 97.05 mana under the trap's 98, ours shows the trap ready in < 0.2 s, EARLY_EXIT). Worked (harness defects,
 -- fixed, hunter_world.lua / wowsims_hunter_spec.lua): Strider Kick granted without its talent, Aimed Shot unknown, the
