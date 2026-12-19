@@ -159,6 +159,34 @@ describe("Forever Shaman", function()
         assert.are.equal("cooldowns", w.abilities.elemental_mastery.toggle)
     end)
 
+    -- (SHA-120 r3) a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast), as the
+    -- Hunter's and the Druid's: wowsims's Elemental casts Flame Shock rank 5 (10448, 345) and Strength of Earth Totem
+    -- rank 4 (10442, 225) with the top ranks known; the top known rank's cost otherwise (cast_id 0: the sim)
+    it("prices a lower rank's cast at that rank's cost (the belief's cast_id), the top known rank's else", function()
+        for _, key in ipairs({ "flame_shock", "strength_of_earth_totem", "lightning_bolt", "rockbiter_weapon" }) do
+            for _, id in ipairs(KIT[key][1]) do
+                w.game.known[id] = true
+            end
+        end
+        local e = ld.env(w)
+        local paid = {}
+        for i, c in ipairs({
+            { "flame_shock", 10448 },
+            { "flame_shock", 29228 },
+            { "flame_shock", 0 },
+            { "strength_of_earth_totem", 10442 },
+            { "strength_of_earth_totem", 0 },
+            { "lightning_bolt", 10392 },
+            { "lightning_bolt", 0 },
+            { "rockbiter_weapon", 10399 },
+            { "rockbiter_weapon", 0 },
+        }) do
+            e.cast_id = c[2]
+            paid[i] = ld.run(w.abilities[c[1]].spend, e)
+        end
+        assert.are.same({ 345, 410, 410, 225, 275, 160, 220, 75, 150 }, paid)
+    end)
+
     -- translator-5: Enhancement's AoE Chain Lightning reads min(mainhand_remains,offhand_remains) (wowsims's AnyAuto)
     it("times each hand's next swing; with no off-hand weapon that hand never swings", function()
         local e = ld.env(w)

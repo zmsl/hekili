@@ -157,6 +157,7 @@ files["src/Hekili_Paladin/Paladin.lua"] = { globals = paladinEnv }
 local shamanEnv = {
     "totem", "summonTotem", "combat", "instant", "cast_start", "nextMH", "nextOH", "mainhand_speed", "offhand_speed", "interrupt",
     "mana", "mayGain", -- the belief's verb (Families/Now.lua): read in the spells' `now` only (the Water Shield globe)
+    "cast_id", -- the belief's cast ID while a success is priced (a lower rank's cost); the sim's RegisterStateExpr: 0
 }
 for _, k in ipairs(stateEnv) do
     shamanEnv[#shamanEnv + 1] = k

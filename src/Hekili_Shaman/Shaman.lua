@@ -297,13 +297,24 @@ local function knows(ids)
     end
 end
 
-local function byRank(values, ids)
+-- A per-rank value at the highest known rank, else the first rank's (nothing known yet); `id`, a cast's own spell ID
+-- (the belief's `cast_id` while its success is priced, 0 elsewhere), picks that rank when it is one of the list's: a
+-- lower rank cast on purpose pays its own cost (as the Hunter's and the Druid's byRank).
+local function byRank(values, ids, id)
+    if id and id > 0 then
+        for k = 1, #ids do
+            if ids[k] == id then
+                return values[k]
+            end
+        end
+    end
     return values[rankOf(ids)] or values[1]
 end
 
+-- A spend reading `cast_id` itself: only the function a layer is handed runs in its environment.
 local function cost(costs, ids)
     return function()
-        return byRank(costs, ids)
+        return byRank(costs, ids, cast_id)
     end
 end
 
@@ -360,7 +371,7 @@ local function totemAbility(key)
         gcd = "totem",
 
         spend = function()
-            local c = byRank(t.cost, t.ids)
+            local c = byRank(t.cost, t.ids, cast_id)
             return c < 1 and c or c * (1 - 0.05 * talent.totemic_focus.rank) -- a percent of base: the cost modifier cuts it
         end,
         spendType = "mana",
@@ -464,7 +475,7 @@ end
 -- -45% on mask 0x90100400: the shocks and Lightning Shield) when `focus`, multiplied (wowsims's PowerCost_Pct rows).
 local function costed(costs, ids, convection, focus, thunder)
     return function()
-        local c = byRank(costs, ids)
+        local c = byRank(costs, ids, cast_id)
         if convection then
             c = c * (1 - 0.02 * talent.convection.rank)
         end
@@ -827,7 +838,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(LIGHTNING_BOLT_COST, LIGHTNING_BOLT)
+            return byRank(LIGHTNING_BOLT_COST, LIGHTNING_BOLT, cast_id)
                 * max(0, 1 - 0.2 * buff.maelstrom_weapon.stack)
                 * (1 - 0.02 * talent.convection.rank)
                 * (1 - 0.5 * talent.call_of_thunder.rank)
@@ -1038,7 +1049,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(HEALING_WAVE_COST, HEALING_WAVE) * (1 - 0.01 * talent.tidal_focus.rank)
+            return byRank(HEALING_WAVE_COST, HEALING_WAVE, cast_id) * (1 - 0.01 * talent.tidal_focus.rank)
         end,
         spendType = "mana",
 
@@ -1064,7 +1075,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(LESSER_HEALING_WAVE_COST, LESSER_HEALING_WAVE) * (1 - 0.01 * talent.tidal_focus.rank)
+            return byRank(LESSER_HEALING_WAVE_COST, LESSER_HEALING_WAVE, cast_id) * (1 - 0.01 * talent.tidal_focus.rank)
         end,
         spendType = "mana",
 
@@ -1090,7 +1101,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(CHAIN_HEAL_COST, CHAIN_HEAL) * (1 - 0.01 * talent.tidal_focus.rank)
+            return byRank(CHAIN_HEAL_COST, CHAIN_HEAL, cast_id) * (1 - 0.01 * talent.tidal_focus.rank)
         end,
         spendType = "mana",
 
@@ -1115,7 +1126,7 @@ spec:RegisterAbilities({
         gcd = "spell",
 
         spend = function()
-            return byRank(RIPTIDE_COST, RIPTIDE) * (1 - 0.01 * talent.tidal_focus.rank)
+            return byRank(RIPTIDE_COST, RIPTIDE, cast_id) * (1 - 0.01 * talent.tidal_focus.rank)
         end,
         spendType = "mana",
 
@@ -1365,6 +1376,12 @@ spec:RegisterHook("reset_precast", function()
     if stormstrike_reset > stormstrike_cast and talent.improved_stormstrike.rank >= 2 then
         setCooldown("stormstrike", 0)
     end
+end)
+
+-- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
+-- forecast casts the top known rank (the spends' byRank).
+spec:RegisterStateExpr("cast_id", function()
+    return 0
 end)
 
 -- The time to each hand's next swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): Enhancement's AoE
