@@ -662,12 +662,13 @@ spec:RegisterAuras({
         consumedBy = { WOUND = true, BLOCKED = true },
     },
     -- Water Shield (408510, Forever's): 3 globes (wowsims's ProcCharges), each hit on us spending one (a spell crit's
-    -- too: not modelled); their mana not modelled.
+    -- too: not modelled), at most one a 3.5 s window (wowsims 4348258107 shields.go: the rank's ICD); their mana: `globe`.
     water_shield = {
         id = 408510,
         duration = 600,
         max_stack = 3,
         consumedBy = { WOUND = true, BLOCKED = true },
+        consumeIcd = 3.5,
     },
     -- Elemental Mastery (16166; wowsims's data, absent from the DB2): 15 s, not spent by a cast (wowsims: the tooltip's
     -- "Lasts"; its TODO: in game).

@@ -380,6 +380,13 @@ describe("Forever Shaman", function()
         end
     )
 
+    -- (SHA-120 r5) Water Shield spends a globe at most once a 3.5 s window (wowsims 4348258107 shields.go spendGlobe: the
+    -- rank's ICD; the world's WATER_GLOBE.icd): without it the belief spent one on every hit inside the window, took the
+    -- shield down while the game still showed a globe, and so declared no gain for the next one
+    it("spends Water Shield's globes at most once a 3.5 s window, as the game's shield does", function()
+        assert.are.equal(3.5, w.auras.water_shield.consumeIcd)
+    end)
+
     it(
         "takes 20% a stack of Maelstrom Weapon off Lightning Bolt's cast and cost at every rank, five making it free; the cast spends them",
         function()
