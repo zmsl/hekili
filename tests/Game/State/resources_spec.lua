@@ -4108,6 +4108,50 @@ describe("resources", function()
             within(520 + s, lo(12.2))
         end)
 
+        -- (L2349, controller 12-19) a late refund's floor regen over a past interval (Families/Now.lua) counts whole steps
+        -- from the interval's start too: lo <= truth
+        it("counts whole steps in the least regen over a past interval (I.RegenLo)", function()
+            I.Settle(10.35)
+            within(0, I.RegenLo(1, 10, 0.1)) -- one step's time: its step may be stamped at the interval's end
+            within(s, I.RegenLo(1, 10, 0.15))
+            within(3 * s, I.RegenLo(1, 10, 0.35))
+            within(3 * s, I.RegenLo(1, 10.03, 0.35)) -- the grid runs from the interval's start, not from a fact
+        end)
+
+        -- (L2349, mp-120 review I-3: Arcane 108.6-120.0) a cast declaring a gain that may not come (Sudden Insight's
+        -- roll, I.ResourceMayGain) on nearly every cast voids the regen windows, so a floor learned at the truth's rate
+        -- (lo == est) climbs at it from a fact: a continuous floor sat up to a step (2.4 mana at 24/s) over the client's
+        -- stepped pool for 11.5 s. Whole steps keep it at or under the pool at any step phase.
+        it("keeps a truth-rate floor under the stepped pool while chance gains void the regen windows", function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = { { key = "mana", type = MANA, token = "MANA", max = 1000, regen = 24 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(108.5)
+            obs(Obs.Read, 108.5, 1, 100, I.ReadOf.Resource) -- the Fire Blast's spend, read
+            I.Fold(108.5, false)
+            I.res.regE[1], I.res.regL[1], I.res.regH[1] = 24, 24, 24 -- learned at the truth's rate
+            local cast = 108.6
+            for k = 1, 57 do
+                local t = 108.5 + k * 0.2 + 0.03
+                if t >= cast then -- a cast every 0.9 s declares a chance gain (the top only)
+                    I.ResourceMayGain(1, 50, cast)
+                    cast = cast + 0.9
+                end
+                I.Settle(t)
+                -- the least pool at any step phase: the whole steps surely shown since the read
+                local pool = 100 + 2.4 * (math.ceil((t - 108.5) / I.REGEN_STEP - 1e-6) - 1)
+                local lo = VS.Power(MANA, t).lo
+                assert.is_true(lo <= pool + 1e-6, ("lo %.2f over the pool %.2f at %.2f"):format(lo, pool, t))
+            end
+        end)
+
         it("leaves a slot off mana continuous", function()
             boot({
                 abilities = {},
@@ -5323,7 +5367,9 @@ describe("resource bands (lane B4)", function()
 
         for _, case in ipairs({ { "just inside", -0.01, "the top" }, { "just outside", 0.01, "450" } }) do
             it("a floor " .. case[1] .. " the lag's regen over the top: lo " .. case[3], function()
-                local w = I.RegenLo(MANA, 10 - I.GAIN_SHOWS, I.GAIN_SHOWS)
+                -- the lag's floor regen as edgeFloor reads it: continuous (a plain slot's spans; I.RegenLo counts whole
+                -- client steps since L2349)
+                local w = R.regL[MANA] * I.GAIN_SHOWS
                 local lo = 460 - EPS + w + case[2]
                 set(MANA, lo, lo + 0.05, lo + 0.4)
                 band(10, MANA, 450, 470)

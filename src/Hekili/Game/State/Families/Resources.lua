@@ -1284,6 +1284,17 @@ local function cutFrom(r, g, now)
     return R.regL[r] * a + R.spL[r] * b + kk
 end
 
+-- (L2349) Slot r's regen from grid anchor g to `now` no whole client step has surely paid, counted anew at each rate
+-- edge after `after` (cutFrom per piece). Allocates nothing.
+local function chainCut(r, g, after, now)
+    local c = 0
+    local u = nextEdge(r, after, now)
+    while u do
+        c, g = c + cutFrom(r, g, u), u
+        u = nextEdge(r, u, now)
+    end
+    return c + cutFrom(r, g, now)
+end
 -- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid: counted from the grid's
 -- anchor (R.gridT: the floor's last fact, or the latest rate edge the fold passed) and anew at each rate edge between
 -- the clock and `now` (as the fold will), so a read ahead equals a fold then a read. The estimate and the top stay
@@ -1292,13 +1303,8 @@ local function gridCut(r, now)
     if R.type[r] ~= MANA or R.swing[r] ~= 0 then
         return 0
     end
-    local g, c = R.gridT[r], 0
-    local u = nextEdge(r, g > I.clock and g or I.clock, now)
-    while u do
-        c, g = c + cutFrom(r, g, u), u
-        u = nextEdge(r, u, now)
-    end
-    return c + cutFrom(r, g, now)
+    local g = R.gridT[r]
+    return chainCut(r, g, g > I.clock and g or I.clock, now)
 end
 
 -- (L2349) Mana slot r's floor rate changes at `u` (a window's edge, a regen entry's aura edge): the steps after it pay
@@ -3245,13 +3251,16 @@ function I.ResourceShift(r, delta, t, event, late, at)
 end
 
 --- The least slot r regenerates over (from, from + dt]: the floor's rates over the spans (spans, above); 0 for a slot
---- its swings pay. A late refund's floor (Families/Now.lua, L1832). Allocates nothing.
+--- its swings pay; on mana whole client steps only (L2349). A late refund's floor (Families/Now.lua, L1832). Allocates
+--- nothing.
 function I.RegenLo(r, from, dt)
     if R.swing[r] ~= 0 or dt <= 0 then
         return 0
     end
     local a, b, k = spans(r, from, dt)
-    return R.regL[r] * a + R.spL[r] * b + k
+    -- (L2349) a mana slot counts the whole client steps from `from` only (and anew at each rate edge in it)
+    local cut = R.type[r] == MANA and chainCut(r, from, from, from + dt) or 0
+    return R.regL[r] * a + R.spL[r] * b + k - cut
 end
 
 --- An avoided cast's refund `d` (> 0) to slot r, dated at that cast's success (the server refunds there, the user
