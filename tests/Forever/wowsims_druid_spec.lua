@@ -127,9 +127,11 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- exactly (same misses), on the fixed harness (4ed366d0a: the energy stretch lines of upstream e592b30a0e split on
     -- their grid); floor 0.96 holds. The timing fixture moves by the grid's phase (3.135 ms earlier ticks: M.READY).
     -- 0.96 -> 0.95 (0.955, 84/88; agreement 0.934 -> 0.923) CORE-REGEN-120 (L2349): the mana floor counts whole client
-    -- steps; Shifting Power's cost sits at ~606 and the base floor crossed it at 66.40 by 1.7 (607.74), the whole-step
-    -- floor is one trailing step (2.32 at 23.2/s) lower (605.42), so it shows at 66.60, a poll after wowsims's cast:
-    -- shifting_power -> shred (mana near cost, as the 169.25 row)
+    -- steps; the decision lost is wowsims's Shifting Power at 68.25 (cost 684; traced by the engine's debug pass):
+    -- from 65.80 its wait is lo's 684 crossing (lo 34 under the truth, est 21 under, both as on base) and Shred's its
+    -- energy's, a near tie: on base at 66.40 Shifting Power +3.24, Shred +3.23 inside Core's 0.05 s pad, so Shifting
+    -- Power leads; the whole-step lo, one step (2.32 at 23.2/s) lower, puts it at +3.34, Shred leads and Shifting Power
+    -- follows Shred's GCD: shifting_power -> shred (timing fixture row 68.25 late 1.42 -> never)
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",

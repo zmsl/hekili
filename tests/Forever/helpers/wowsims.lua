@@ -641,9 +641,10 @@ M.READY = {
     -- waiting for regen to the cost; the third row is the usual cost-edge 0.07-0.16
     -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
     -- frostbolt 68.50 late 0.07 (aura) -> in:grain; real 2 (the 140.20 Sudden Insight row and one cost edge)
-    -- { 8.52, 2 } -> { 8.52, 3 } (CORE-REGEN-120, L2349 whole-step mana floor): frostbolt 106.55 in:grain -> late 0.07
-    -- (gcd class; lo 0.77 under its continuous value at 106.30-106.50, est and truth unchanged; NOT traced further: lo
-    -- 490 is far over Frostbolt's ~244, so no cost gate; the mana trace TSVs equal r2's, so the move predates r3)
+    -- { 8.52, 2 } -> { 8.52, 3 } (CORE-REGEN-120, L2349 whole-step mana floor, 57f5e18b2; traced): frostbolt 106.55
+    -- in:grain -> late 0.07 (gcd class, a cost edge): the running Frostbolt pays its 247 at 106.55, where wowsims starts
+    -- the next, so the press gate reads lo after that payment: truth 258.02, base lo 247.53 (ready), whole-step lo 245.98
+    -- (one 1.54 client step under est) waits 1.02 at 15.41/s; est unchanged (10.5 under truth on base too)
     mage_frost = { 8.52, 3 }, -- 8.520, 3
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD

@@ -3181,12 +3181,12 @@ describe("resources", function()
         -- (L2350, l2350-ruling.md) an `energize` entry by rank ({ [spell ID] = amount }) whose amount may be up to x
         -- `mp5Top` (a caster's hidden talent). Netted off the read at its rank: outside the x5 entry lo = est = hi;
         -- under it lo nets the top (rank x 1.2), est the rank, hi nothing (until a probe shows the read holds it).
-        local function ranged(upAtRead)
+        local function ranged(upAtRead, sid)
             shaped({ spirit = 10, mp5 = 12, share = 0.5 }, {
                 { aura = "surge", spirit = 5, share = 1, mp5Mult = 5 },
                 { aura = "spring", mp5 = { [1023] = 8, [1099] = 2 }, mp5Top = 1.2, energize = true },
             })
-            I.auras.sid[3] = 1023 -- the rank the player walk found
+            I.auras.sid[3] = sid or 1023 -- the rank the player walk found
             if upAtRead then
                 I.AuraModel(1, 3, 5, 100, 1, 5, 0) -- spring up 5 to 100
             end
@@ -3239,6 +3239,17 @@ describe("resources", function()
             near({ 48, 48, 49.6 }, bounds(16))
             I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
             near({ 208, 208, 209.6 }, bounds(22))
+        end)
+
+        -- (L2359 d) a rank the table does not list (ranked's fallback): lo the smallest amount, est the largest, hi the
+        -- largest's top; first seen after the read, so the ends show (held at the read, the largest rank's numbers)
+        it("takes an unknown rank's ends: lo the smallest amount, est the largest, hi the largest's top", function()
+            ranged(false, 4242)
+            near({ 40, 40, 40 }, bounds(12)) -- not up: nothing moves
+            I.AuraModel(1, 3, 15, 100, 1, 15, 0) -- spring up 15 to 100
+            near({ 42, 48, 49.6 }, bounds(16))
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 202, 208, 209.6 }, bounds(22))
         end)
 
         -- (L2349, SHA r4) a regen entry's aura that fell inside an interval the fold has not reached yet (its record
