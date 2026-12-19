@@ -4106,7 +4106,12 @@ function M.translate(rotation, c)
                 local seq = a.strictSequence and a.strictSequence.actions or {}
                 local hold = #seq == 1 and seq[1].waitUntil ~= nil -- L4: a hold, carried as rule 19's held gate
                 if a.move or a.waitUntil or hold or (a.resetSequence and not c.sequences) then -- rules 19, 14b: no line, but recorded
-                    omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, motion(c, a))
+                    local m = motion(c, a)
+                    omitted[#omitted + 1] = ("%s #%d: %s"):format(name, i, m)
+                    -- a move's condition rides the lines it reaches (rule 19): its Deviation is the header's
+                    for _, d in ipairs(m:find("^move %(reaches nothing") and {} or c.deviations) do
+                        c.deviated[#c.deviated + 1] = ("# Deviation: %s #%d: %s"):format(name, i, d)
+                    end
                 elseif type(s) == "table" then -- rule 20: absorbed into its cast's line
                     c.deviated[#c.deviated + 1] = ("# Cycle: %s #%d changeTarget -> #%d %s: cycle_targets=1 (shown with Recommend Target Swaps on)"):format(
                         name,

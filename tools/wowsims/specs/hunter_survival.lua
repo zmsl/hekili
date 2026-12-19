@@ -1,5 +1,8 @@
 -- tools/wowsims/specs/hunter_survival.lua (wowsims packs plan, Task 11): Survival (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358c (re-pin a4bb3482df -> 09ff1b358c, HUN
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- HUN-120: the weave's move to melee also reads upstream's new hunter_weave_window, true here with missed_weaves sent
+-- as 0 by Q3 ruling A, so the pack is as at 09ff1b358c; the build otherwise unchanged); at 09ff1b358c
+-- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: the weave reshaped, Aimed Shot on, Explosive Trap at 2+ targets in melee, Volley at 5+, Multi-Shot first while
 -- Raptor Strike is ready, the cooldowns at range from the pull; talents -00530501114-500230230050221051, Strider Kick
 -- out, Survivalist's Discipline in: reaction 150-350 ms, no weave window read, so no `extra`, `windowVars` or `guard`): the request is the

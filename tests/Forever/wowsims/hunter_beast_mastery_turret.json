@@ -781,10 +781,11 @@
             "hunter":{
               "options":{
                 "classOptions":{
-                  "petUptime":1,
+                  "petType":"Cat",
+                  "missedWeaves":0,
                   "petAttackSpeed":"FasterAttackII",
                   "ammo":"ThoriumHeadedArrow",
-                  "petType":"Cat",
+                  "petUptime":1,
                   "quiverBonus":"AncientSinewWrappedLamina"
                 }
               }
