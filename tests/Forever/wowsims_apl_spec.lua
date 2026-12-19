@@ -2543,6 +2543,10 @@ describe("the wowsims APL translator", function()
         local hold = bf:match("(&%(!%(action%.eureka%.known.*)$")
         assert.is_truthy(hold and ar:sub(-#hold) == hold)
         bf = bf:sub(1, #bf - #hold)
+        -- L2320: the queue-window term is Blood Fury's own (an off-GCD first member); the unlearned fallback lacks it
+        local term = "gcd.remains<=0.4&"
+        assert.are.equal(term, bf:sub(1, #term))
+        bf = bf:sub(#term + 1)
         -- split at the first term's known end (the pin's sequence condition nests `))&` inside bf, re-pin e2842f0a78)
         local at = "((action.blood_fury.known&prev.1.blood_fury)|(!action.blood_fury.known&" .. bf .. "))"
         assert.are.equal(at .. "&", ar:sub(1, #at + 1))
