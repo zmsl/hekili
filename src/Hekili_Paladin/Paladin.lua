@@ -681,8 +681,21 @@ end
 -- Shield Specialization (20150; wowsims talents_protection.go applyShieldSpecialization): a block on us, full or
 -- partial (the reaction's `block` covers BLOCKED), restores 4% of the maximum mana, at rank 2 every time, once every 3 s
 -- (the Protection log at 4348258107: its 19 untagged 1310925 returns are exactly the blocks 3 s or more after the last
--- one); rank 1's is a 50% roll, the top only (owner L1397), its cooldown then unseen. A block row on us is plain live.
-local blockReturnAt = -math.huge -- the last certain return's time (belief time)
+-- one); rank 1's is a 50% roll, the top only (owner L1397), its cooldown then unseen. A block row on us is plain live,
+-- but it trails the block by 0.389-0.565 s (Latency.lua wound.taken, measured on wound rows, extrapolated to blocks), so
+-- an arrival gap is the true gap within SS_SPREAD either way and a gap near 3 s cannot say whether the cooldown ran out
+-- (review I1). Two greedy chains bound the count of returns: lo's credits a block SS_ICD + SS_SPREAD after its own last
+-- credit, so its k-th credit never comes before the truth's k-th return; hi's one SS_ICD - SS_SPREAD after its own, never
+-- after it; so lo <= truth <= hi, with no cascade from a missed return and no starving under dense blocks (each chain
+-- keeps its own anchor: not one timer for both). A block both credit is a `gain`; hi's only, a `mayGain`; lo's only (a
+-- return hi already took) a `gain` too: shortcut: hi then holds that return twice, wide by one (it holds the truth) until
+-- a fact; net it if a pack verb ever books lo and the estimate without the top. Each anchor is the open time of a
+-- `combat` window (reset at every build and combat end): with none, lo's chain takes the pull (`combat`) as its last
+-- possible return, or with no pull seen (a reload in combat) anchors at the first block without a credit; hi's is ready.
+-- A block row the client never delivers desyncs both chains from the truth's cooldown until a 3 s gap.
+local SS_ICD, SS_SPREAD = 3, 0.565 - 0.389
+spec:RegisterWindow("shield_specialization_lo", { duration = "combat" })
+spec:RegisterWindow("shield_specialization_hi", { duration = "combat" })
 spec:RegisterReaction("shield_specialization", {
     who = "player",
     outcome = "block",
@@ -693,9 +706,28 @@ spec:RegisterReaction("shield_specialization", {
         end
         if rank == 1 then
             mayGain(0.04 * mana.max, "mana")
-        elseif now - blockReturnAt >= 2.999 then -- 3 s, float-safe
-            blockReturnAt = now
+            return
+        end
+        local lo, hi = window.shield_specialization_lo, window.shield_specialization_hi
+        local sure
+        if lo.up then
+            sure = lo.elapsed >= SS_ICD + SS_SPREAD
+        else
+            sure = combat > 0 and now - combat >= SS_ICD + SS_SPREAD
+        end
+        local may = hi.down or hi.elapsed >= SS_ICD - SS_SPREAD
+        if sure or lo.down and combat == 0 then
+            closeWindow("shield_specialization_lo")
+            openWindow("shield_specialization_lo")
+        end
+        if may then
+            closeWindow("shield_specialization_hi")
+            openWindow("shield_specialization_hi")
+        end
+        if sure then
             gain(0.04 * mana.max, "mana")
+        elseif may then
+            mayGain(0.04 * mana.max, "mana")
         end
     end,
 })

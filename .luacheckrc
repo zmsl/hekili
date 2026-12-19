@@ -147,7 +147,8 @@ files["src/Hekili_Rogue/Rogue.lua"] = { globals = rogueEnv }
 -- The Paladin's further `state` names.
 local paladinEnv = {
     "mana", "combat", "addStack", "seal_up", "nextMH", "mainhand_speed", "query_time", "lastSwing",
-    "mayGain", -- the belief's verb (Families/Now.lua): read in the Judgements' `now` only (Sanctified Judgement)
+    "mayGain", -- the belief's verb (Families/Now.lua): the Judgements', Holy Strike's and Shield Specialization's `now`
+    "window", "openWindow", "closeWindow", -- Shield Specialization's two chains (belief windows, PAL-120 fix 1)
 }
 for _, k in ipairs(stateEnv) do
     paladinEnv[#paladinEnv + 1] = k

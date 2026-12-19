@@ -774,32 +774,130 @@ describe("Forever Paladin", function()
 
     -- Shield Specialization (20150, wowsims talents_protection.go applyShieldSpecialization): at rank 2 every block on us,
     -- full or partial, restores 4% of the maximum mana, once every 3 s (the Protection log at 4348258107: 27 blocks, the
-    -- 19 untagged 1310925 returns exactly the blocks 3 s or more after the last return). A block row on us is plain live.
-    it(
-        "restores 4% of the maximum mana at a block on us with Shield Specialization 2/2 and a shield, once every 3 s",
-        function()
+    -- 19 untagged 1310925 returns exactly the blocks 3 s or more after the last return). A block row on us is plain live,
+    -- but it trails the block by 0.389-0.565 s (Latency.lua wound.taken), so an arrival gap is the true gap +- 0.176 s:
+    -- lo takes a return only when every arrival order says it happened, hi when any does (review I1).
+    describe("Shield Specialization", function()
+        local SPREAD = 0.565 - 0.389
+        -- A fresh world per case (review M2): `combat` the pull's time (0: none seen, a reload in combat); the belief's
+        -- two `combat` windows, stood in by their open times (an open on an open window does nothing, as Windows.lua).
+        local function world(combat)
+            local at = {}
             local r = w.reactions.shield_specialization
-            assert.are.same({ "player", "block" }, { r.who, r.outcome })
-            local function block(at, rank, shield)
+            return function(t, rank, shield)
                 local e = ld.env(w)
-                e.now, e.mana.max, e.may = at, 2600, {}
+                e.now, e.combat, e.mana.max, e.may = t, combat, 2600, {}
                 e.talent = talents({ shield_specialization = rank or 2 })
                 e.equipped = { shield = shield ~= false }
                 function e.mayGain(n, resource)
                     table.insert(e.may, { n, resource })
                 end
+                e.window = setmetatable({}, {
+                    __index = function(_, k)
+                        return { up = at[k] ~= nil, down = at[k] == nil, elapsed = at[k] and t - at[k] or 0 }
+                    end,
+                })
+                function e.openWindow(k)
+                    at[k] = at[k] or t
+                end
+                function e.closeWindow(k)
+                    at[k] = nil
+                end
                 ld.run(r.now, e)
                 return e.gained, e.may
             end
-            assert.are.same({ { 104, "mana" } }, block(100)) -- 2600 x 4%
-            assert.are.same({}, block(102.9)) -- 2.9 s after the last return
-            assert.are.same({ { 104, "mana" } }, block(103))
-            -- rank 1: a 50% chance, never an expected gain (owner L1397): the top only
-            assert.are.same({ {}, { { 104, "mana" } } }, { block(110, 1) })
-            assert.are.same({ {}, {} }, { block(120, 2, false) })
-            assert.are.same({ { 104, "mana" } }, block(120)) -- the refused blocks above started no cooldown
         end
-    )
+        local RETURN = { { 104, "mana" } } -- 2600 x 4%
+
+        it(
+            "registers the reaction and its two chains' windows (the belief's resets: each build, each combat end)",
+            function()
+                local r = w.reactions.shield_specialization
+                assert.are.same({ "player", "block" }, { r.who, r.outcome })
+                for _, k in ipairs({ "shield_specialization_lo", "shield_specialization_hi" }) do
+                    assert.are.same({ "combat", nil }, { w.windows[k].duration, w.windows[k].evaluator }, k)
+                end
+            end
+        )
+
+        it("books lo only past 3 s + the spread, hi past 3 s - the spread, at the 3 s edge", function()
+            -- the second block's arrival gap: nothing, hi only (four edge rows), then a certain return
+            for _, row in ipairs({
+                { 2.75, {}, {} },
+                { 2.85, {}, RETURN },
+                { 2.95, {}, RETURN },
+                { 3.05, {}, RETURN },
+                { 3.15, {}, RETURN },
+                { 3.25, RETURN, {} },
+            }) do
+                local block = world(50)
+                assert.are.same({ RETURN, {} }, { block(100) }, row[1])
+                assert.are.same({ row[2], row[3] }, { block(100 + row[1]) }, row[1])
+            end
+        end)
+
+        it("has no cascade: a possible return moves hi's chain, a certain one later moves lo's", function()
+            local block = world(50)
+            assert.are.same({ RETURN, {} }, { block(100) })
+            assert.are.same({ {}, RETURN }, { block(102.95) }) -- maybe returned (hi): hi's ICD restarts here
+            assert.are.same({ RETURN, {} }, { block(104) }) -- 4 s after lo's: certain, hi already holds it
+            assert.are.same({ {}, {} }, { block(105.5) }) -- 1.5 s after lo's, 2.55 after hi's: none possible
+            assert.are.same({ {}, RETURN }, { block(107) }) -- 3 s after lo's: possible only
+        end)
+
+        it("starves neither chain under dense blocks", function()
+            local block, lo, hi = world(50), 0, 0
+            for k = 0, 10 do -- a block every second for 10 s: lo's chain at 0, 4, 8; hi's at 0, 3, 6, 9
+                local g, m = block(100 + k)
+                lo, hi = lo + #g, hi + #g + #m
+            end
+            -- hi 6: its chain's 4, and lo's late confirmations at 4 and 8 lift it too (the shortcut: wide, never under)
+            assert.are.same({ 3, 6 }, { lo, hi })
+        end)
+
+        it(
+            "takes the pull for lo's last return when it has none, or the first block after a reload in combat",
+            function()
+                local block = world(100)
+                assert.are.same({ {}, RETURN }, { block(102) }) -- 2 s after the pull: a return just before it may still run
+                assert.are.same({ RETURN, {} }, { block(103.5) }) -- 3.5 s after the pull: certain
+                block = world(100)
+                assert.are.same({ RETURN, {} }, { block(103.3) })
+                block = world(0) -- no pull seen (a reload in combat): the first block may return, and anchors lo's chain
+                assert.are.same({ {}, RETURN }, { block(100) })
+                assert.are.same({ {}, {} }, { block(102) })
+                assert.are.same({ RETURN, {} }, { block(103.25) })
+            end
+        )
+
+        it("keeps lo <= the truth <= hi after every block, at every arrival lag (seeded)", function()
+            local x = 12345 -- Park-Miller: exact in doubles, the same on both VMs
+            local function rand()
+                x = x * 16807 % 2147483647
+                return x / 2147483647
+            end
+            for _ = 1, 300 do
+                local block, at, last, truth, lo, hi = world(10), 10, nil, 0, 0, 0
+                for _ = 1, 40 do
+                    at = at + 0.2 + 3.4 * rand() -- the true block time
+                    if not last or at - last >= 3 then
+                        last, truth = at, truth + 1
+                    end
+                    local g, m = block(at + 0.389 + SPREAD * rand())
+                    lo, hi = lo + #g, hi + #g + #m
+                    assert.is_true(lo <= truth and truth <= hi, ("lo %d truth %d hi %d"):format(lo, truth, hi))
+                end
+            end
+        end)
+
+        it("rolls rank 1's 50% on the top only, and returns nothing without a shield", function()
+            local block = world(50)
+            assert.are.same({ {}, RETURN }, { block(110, 1) }) -- never an expected gain (owner L1397)
+            assert.are.same({ {}, RETURN }, { block(110.5, 1) }) -- its cooldown unseen: every block
+            assert.are.same({ {}, {} }, { block(120, 2, false) })
+            assert.are.same({ RETURN, {} }, { block(120.5) }) -- the blocks above started no cooldown
+        end)
+    end)
 
     it(
         "registers the Paladin auras, Consecration's ranks, the Holy-only auras and the blessings (audit B6-B8, 13)",
