@@ -532,7 +532,9 @@ M.READY = {
     -- old 122.01 row's 0.07, not traced to its term), serpent_sting 142.23 early 0.23 (the cast-anchored dot class
     -- above), aimed_shot_rank1 179.31 late 0.17 (the fight's last cast at 75 mana, lo 3.7 under the truth: the cost class)
     -- { 0.17, 3 } -> { 0.07, 1 } (ORACLE-PATCH: real 0, the failed queued casts gone; the base value restored)
-    hunter_beast_mastery_turret = { 0.07, 1 },
+    -- { 0.07, 1 } -> { 0.18, 1 } (CORE-REGEN-120, L2349: the mana floor counts whole 0.1 s client steps): aimed_shot_rank1
+    -- 111.05 in:cost -> late 0.13 -> 0.18 (cost class, lo-truth -2.91 -> -4.02: one step lower, the icon a poll later)
+    hunter_beast_mastery_turret = { 0.18, 1 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430
     -- re-pin e5a9cd2a2d -> e4ef929e54 (R6, re-set to the measurement on the flipped logs, Pre-BiS gear): Marksmanship
@@ -639,7 +641,9 @@ M.READY = {
     -- waiting for regen to the cost; the third row is the usual cost-edge 0.07-0.16
     -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
     -- frostbolt 68.50 late 0.07 (aura) -> in:grain; real 2 (the 140.20 Sudden Insight row and one cost edge)
-    mage_frost = { 8.52, 2 }, -- 8.520, 2
+    -- { 8.52, 2 } -> { 8.52, 3 } (CORE-REGEN-120, L2349 whole-step mana floor): frostbolt 106.55 in:grain -> late 0.07
+    -- (gcd class; lo 0.77 under its continuous value at 106.30-106.50, est and truth unchanged; the cost gate a poll on)
+    mage_frost = { 8.52, 3 }, -- 8.520, 3
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27
@@ -670,7 +674,9 @@ M.READY = {
     -- { 0.32, 2 } -> { 0.62, 3 } re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): holy_strike 47.20 late 2.22
     -- (lo 116 under the truth), 64.91 0.51 (lo 8.8 under), 116.31 0.62 (lo 11.7 under), cost class: the unmodelled
     -- Shieldsworn return (gaps.md CU) and the cost-crossing edge (gap BQ)
-    paladin_protection = { 0.62, 3 }, -- 0.620, 3
+    -- { 0.62, 3 } -> { 0.72, 3 } (CORE-REGEN-120, L2349 whole-step mana floor): holy_strike 116.31 0.62 -> 0.72 (lo-truth
+    -- -11.74 -> -13.39: one step lower, the cost crossing a poll later), 64.91 0.51 -> 0.52
+    paladin_protection = { 0.72, 3 }, -- 0.720, 3
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
     -- { 0.10, 7 } -> { 0.07, 2 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 2, cost
@@ -803,7 +809,10 @@ M.READY = {
     -- cast's rise
     -- 0.9 batch, floor unchanged: gap-as-09 4a24d1895 (the swing-avoid give-back, L1304; bisected: green at 55d027f98,
     -- red at its merge 8160d3d28) moves flame_shock at 28.31 never -> in:grain; real 3, median 1.230
-    shaman_enhancement = { 1.23, 3 },
+    -- { 1.23, 3 } -> { 1.23, 4 } (CORE-REGEN-120, L2349 whole-step mana floor): stormstrike 93.70 and 149.00 in:cost ->
+    -- late 0.14 -> 0.24 (cost class, lo-truth -7.03 -> -11.10 / -8.16 -> -12.20: one 0.1 s step at the 41/s Improved
+    -- Stormstrike rate); real 4 (all late), median 0.240
+    shaman_enhancement = { 1.23, 4 },
     -- { 0.48, 54 } -> { 2.20, 3 } re-pin 0.7 (lane shaman, R6): 91 decisions, 3 real (all late, cost class: the Major
     -- Mana Potion / Demonic Rune refills the belief cannot see leave lo ~2630 under the truth, gaps.md "Potion mana
     -- refill"; Lightning Bolt at its top rank's 198 where wowsims down-ranks, gap BL), median 2.20; the count falls from
