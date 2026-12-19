@@ -88,8 +88,11 @@ replays).
 - No cast-end pick (`no-cast-end-pick.patch`): upstream 1435e39a74 (#640) picks a
   hardcast's next cast at the cast's end, before it lands (its "Queueing up" lines), so an APL without upstream's later
   `not(Spell Is Casting)` guards recasts on a proc or stack the landing cast just spent (a second Pyroblast on spent
-  Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick,
-  its landed aura reads and its mana-after-cast off (a constant, not a switch). It changes only logs with a hardcast
+  Heating Up). Hekili's next icon is computed with the cast landed, which is the right play. The patch makes the pick
+  and its landed aura reads off (a constant, not a switch). From the 4348258107ff set on, mana.go is not patched: with
+  the pick off, upstream's `manaAfterHardcast` subtracts the running cast's cost only while the cast runs, as before
+  1435e39a74, so a spell queued inside a cast must be paid for after it (the sets up to 09ff1b358ce5 also turned that
+  off, so wowsims queued casts it could not pay, which then failed at the cast end; ORACLE-PATCH, L2339). It changes only logs with a hardcast
   (the casters, Arms' Slam). Upstream still picks at the cast end at a4bb3482df (sim/core/gcd.go pickAtCastEnd), so the
   set keeps it. Re-verified at a4bb3482df (RP-0): the patch applies (offsets only); the cast-end paths
   (the spell queued after a hardcast, spell_queueing.go `afterHardcast` and `queuedSpellWentOff`, exist at both pins;
@@ -105,8 +108,9 @@ replays).
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
   are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
-- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set, unchanged (`git apply
-  --check` clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107). The
+- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set (`git apply --check`
+  clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107) without its mana.go
+  hunk (ORACLE-PATCH: the cost check counts the running cast's cost again; gcd.go's comment says so). The
   3d2959e6861d and 90ac6342980a sets went with their pins when Arms and the Rogues moved to 4348258107 (RP0-120).
 - At 90ac634298 (removed at 1.2.0; the Rogues' 1.1.2 pin): 3d2959e6861d's set unchanged (gcd.go, mana.go and
   apl_values_aura.go did not move; cast.go's and apl.go's changes since only word and place the pre-pull failure warnings).

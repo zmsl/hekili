@@ -3220,10 +3220,8 @@
 [175.47] [Survival (#1)] [Target 1] {SpellID: 27655} Hit for 190.900 damage (SpellSchool: 4). (Threat: 190.900)
 [175.58] [Survival (#1)] Gained 2.038 mana from {OtherID: 2, Tag: 1}, 0.800 of it from regen buffs (395.946 --> 397.984) of 3465 total, regenerating from 175.400000s to 175.500000s in 1 ticks from 175.500000s.
 [175.77] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (397.984 --> 402.059) of 3465 total, regenerating from 175.500000s to 175.700000s in 2 ticks from 175.600000s.
-[175.77] [Survival (#1)] Queueing up {SpellID: 20904} to cast at 2m56.167147187s.
 [175.94] [Survival (#1)] [Target 1] {SpellID: 1310536} tick Hit for 49.730 damage (SpellSchool: 1). (Threat: 49.730)
 [175.96] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (402.059 --> 406.134) of 3465 total, regenerating from 175.700000s to 175.900000s in 2 ticks from 175.800000s.
-[175.96] [Survival (#1)] Queueing up {SpellID: 20904} to cast at 2m56.167147187s.
 [176.17] [Survival (#1)] Completed cast {SpellID: 20904}
 [176.17] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (406.134 --> 410.209) of 3465 total, regenerating from 175.900000s to 176.100000s in 2 ticks from 176.000000s.
 [176.17] [Survival (#1)] Spent 310.000 mana from {SpellID: 20904} (410.209 --> 100.209) of 3465 total.
@@ -3232,24 +3230,23 @@
 [176.17] [Survival (#1)] Aura gained: {OtherID: 20}
 [176.17] [Survival (#1)] {OtherID: 20} stacks: 0 --> 13
 [176.17] [Survival (#1)] Walking from 13.19 to 4.99 yards over 1.126s
-[176.17] [Survival (#1)] {SpellID: 20904} failed to cast: still on cooldown for 5.999999999s
 [176.25] [Survival (#1)] {OtherID: 20} stacks: 13 --> 12
-[176.26] [Survival (#1)] [Target 1] {SpellID: 13555} tick Crit for 606.339 damage (SpellSchool: 8). (Threat: 606.339)
-[176.38] [Survival (#1)] {OtherID: 20} stacks: 12 --> 11
-[176.38] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (100.209 --> 104.284) of 3465 total, regenerating from 176.100000s to 176.300000s in 2 ticks from 176.200000s.
+[176.26] [Survival (#1)] [Target 1] {SpellID: 13555} tick Hit for 270.687 damage (SpellSchool: 8). (Threat: 270.687)
+[176.37] [Survival (#1)] {OtherID: 20} stacks: 12 --> 11
+[176.37] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (100.209 --> 104.284) of 3465 total, regenerating from 176.100000s to 176.300000s in 2 ticks from 176.200000s.
 [176.50] [Survival (#1)] {OtherID: 20} stacks: 11 --> 10
 [176.50] [Survival (#1)] [Target 1] {SpellID: 20904} Hit for 630.511 damage (SpellSchool: 1). (Threat: 630.511)
-[176.73] [Survival (#1)] {OtherID: 20} stacks: 10 --> 9
-[176.73] [Survival (#1)] Gained 8.150 mana from {OtherID: 2, Tag: 1}, 3.200 of it from regen buffs (104.284 --> 112.434) of 3465 total, regenerating from 176.300000s to 176.700000s in 4 ticks from 176.400000s.
-[176.98] [Survival (#1)] {OtherID: 20} stacks: 9 --> 7
-[176.98] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (112.434 --> 116.509) of 3465 total, regenerating from 176.700000s to 176.900000s in 2 ticks from 176.800000s.
-[177.24] [Survival (#1)] {OtherID: 20} stacks: 7 --> 5
-[177.24] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (116.509 --> 122.621) of 3465 total, regenerating from 176.900000s to 177.200000s in 3 ticks from 177.000000s.
-[177.29] [Survival (#1)] {OtherID: 20} stacks: 5 --> 4
+[176.55] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (104.284 --> 108.359) of 3465 total, regenerating from 176.300000s to 176.500000s in 2 ticks from 176.400000s.
+[176.89] [Survival (#1)] {OtherID: 20} stacks: 10 --> 7
+[176.89] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (108.359 --> 114.471) of 3465 total, regenerating from 176.500000s to 176.800000s in 3 ticks from 176.600000s.
+[177.15] [Survival (#1)] {OtherID: 20} stacks: 7 --> 6
+[177.15] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (114.471 --> 120.584) of 3465 total, regenerating from 176.800000s to 177.100000s in 3 ticks from 176.900000s.
+[177.29] [Survival (#1)] {OtherID: 20} stacks: 6 --> 4
 [177.29] [Survival (#1)] {OtherID: 3, Tag: 14} delayed by 1.042710685s, was ready at 2m56.249437501s
 [177.29] [Survival (#1)] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [177.29] [Survival (#1)] Completed cast {OtherID: 3, Tag: 14}
-[177.29] [Survival (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 276.292 damage (SpellSchool: 1). (Threat: 276.292)
+[177.29] [Survival (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 377.600 damage (SpellSchool: 1). (Threat: 377.600)
+[177.29] [Survival (#1)] Gained 2.038 mana from {OtherID: 2, Tag: 1}, 0.800 of it from regen buffs (120.584 --> 122.621) of 3465 total, regenerating from 177.100000s to 177.200000s in 1 ticks from 177.200000s.
 [177.29] [Survival (#1)] Casting {SpellID: 14268} (Cost = 32.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
 [177.29] [Survival (#1)] Completed cast {SpellID: 14268}
 [177.29] [Survival (#1)] Spent 32.000 mana from {SpellID: 14268} (122.621 --> 90.621) of 3465 total.
@@ -3257,41 +3254,47 @@
 [177.29] [Survival (#1)] Aura faded: {OtherID: 20}
 [177.29] [Survival (#1)] {OtherID: 20} stacks: 4 --> 0
 [177.29] [Survival (#1)] Stopped walking at 4.99 yards
-[177.51] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (90.621 --> 96.734) of 3465 total, regenerating from 177.200000s to 177.500000s in 3 ticks from 177.300000s.
-[177.51] [Survival (#1)] Casting {OtherID: 20} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
-[177.51] [Survival (#1)] Completed cast {OtherID: 20}
-[177.51] [Survival (#1)] Aura gained: {OtherID: 20}
-[177.51] [Survival (#1)] {OtherID: 20} stacks: 0 --> 4
-[177.51] [Survival (#1)] Walking from 4.99 to 13.19 yards over 1.126s
-[177.51] [Survival (#1)] {OtherID: 20} stacks: 4 --> 5
-[177.71] [Survival (#1)] {OtherID: 20} stacks: 5 --> 6
-[177.71] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (96.734 --> 100.809) of 3465 total, regenerating from 177.500000s to 177.700000s in 2 ticks from 177.600000s.
-[177.99] [Survival (#1)] {OtherID: 20} stacks: 6 --> 8
-[177.99] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (100.809 --> 104.884) of 3465 total, regenerating from 177.700000s to 177.900000s in 2 ticks from 177.800000s.
-[178.25] [Survival (#1)] {OtherID: 20} stacks: 8 --> 10
-[178.25] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (104.884 --> 110.996) of 3465 total, regenerating from 177.900000s to 178.200000s in 3 ticks from 178.000000s.
-[178.47] [Survival (#1)] {OtherID: 20} stacks: 10 --> 11
-[178.47] [Survival (#1)] [Target 1] {SpellID: 14305, Tag: 1} tick Crit for 395.712 damage (SpellSchool: 4). (Threat: 395.712)
-[178.50] [Survival (#1)] {OtherID: 20} stacks: 11 --> 12
-[178.50] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (110.996 --> 117.109) of 3465 total, regenerating from 178.200000s to 178.500000s in 3 ticks from 178.300000s.
-[178.50] [Survival (#1)] Casting {SpellID: 14266, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 6
-[178.50] [Survival (#1)] Completed cast {SpellID: 14266, Tag: 1}
-[178.50] [Survival (#1)] Aura gained: {SpellID: 14266, Tag: 1}
-[178.64] [Survival (#1)] {OtherID: 20} stacks: 12 --> 13
-[178.64] [Survival (#1)] Aura faded: {OtherID: 20}
-[178.64] [Survival (#1)] {OtherID: 20} stacks: 13 --> 0
-[178.64] [Survival (#1)] Stopped walking at 13.19 yards
-[178.79] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (117.109 --> 121.184) of 3465 total, regenerating from 178.500000s to 178.700000s in 2 ticks from 178.600000s.
+[177.55] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (90.621 --> 96.734) of 3465 total, regenerating from 177.200000s to 177.500000s in 3 ticks from 177.300000s.
+[177.55] [Survival (#1)] Casting {OtherID: 20} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[177.55] [Survival (#1)] Completed cast {OtherID: 20}
+[177.55] [Survival (#1)] Aura gained: {OtherID: 20}
+[177.55] [Survival (#1)] {OtherID: 20} stacks: 0 --> 4
+[177.55] [Survival (#1)] Walking from 4.99 to 13.19 yards over 1.126s
+[177.55] [Survival (#1)] {OtherID: 20} stacks: 4 --> 5
+[177.78] [Survival (#1)] {OtherID: 20} stacks: 5 --> 6
+[177.78] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (96.734 --> 100.809) of 3465 total, regenerating from 177.500000s to 177.700000s in 2 ticks from 177.600000s.
+[178.03] [Survival (#1)] {OtherID: 20} stacks: 6 --> 8
+[178.03] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (100.809 --> 106.921) of 3465 total, regenerating from 177.700000s to 178.000000s in 3 ticks from 177.800000s.
+[178.23] [Survival (#1)] {OtherID: 20} stacks: 8 --> 9
+[178.23] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (106.921 --> 110.996) of 3465 total, regenerating from 178.000000s to 178.200000s in 2 ticks from 178.100000s.
+[178.47] [Survival (#1)] {OtherID: 20} stacks: 9 --> 11
+[178.47] [Survival (#1)] [Target 1] {SpellID: 14305, Tag: 1} tick Hit for 263.808 damage (SpellSchool: 4). (Threat: 263.808)
+[178.51] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (110.996 --> 117.109) of 3465 total, regenerating from 178.200000s to 178.500000s in 3 ticks from 178.300000s.
+[178.51] [Survival (#1)] Casting {SpellID: 14266, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 6
+[178.51] [Survival (#1)] Completed cast {SpellID: 14266, Tag: 1}
+[178.51] [Survival (#1)] Aura gained: {SpellID: 14266, Tag: 1}
+[178.67] [Survival (#1)] {OtherID: 20} stacks: 11 --> 13
+[178.67] [Survival (#1)] Aura faded: {OtherID: 20}
+[178.67] [Survival (#1)] {OtherID: 20} stacks: 13 --> 0
+[178.67] [Survival (#1)] Stopped walking at 13.19 yards
+[178.76] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (117.109 --> 121.184) of 3465 total, regenerating from 178.500000s to 178.700000s in 2 ticks from 178.600000s.
 [178.94] [Survival (#1)] [Target 1] {SpellID: 1310536} tick Hit for 49.730 damage (SpellSchool: 1). (Threat: 49.730)
-[179.02] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (121.184 --> 127.296) of 3465 total, regenerating from 178.700000s to 179.000000s in 3 ticks from 178.800000s.
-[179.24] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (127.296 --> 131.371) of 3465 total, regenerating from 179.000000s to 179.200000s in 2 ticks from 179.100000s.
+[179.09] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (121.184 --> 127.296) of 3465 total, regenerating from 178.700000s to 179.000000s in 3 ticks from 178.800000s.
 [179.26] [Survival (#1)] [Target 1] {SpellID: 13555} tick Hit for 270.687 damage (SpellSchool: 8). (Threat: 270.687)
-[179.54] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (131.371 --> 137.484) of 3465 total, regenerating from 179.200000s to 179.500000s in 3 ticks from 179.300000s.
+[179.30] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (127.296 --> 131.371) of 3465 total, regenerating from 179.000000s to 179.200000s in 2 ticks from 179.100000s.
 [179.55] [Survival (#1)] Casting {OtherID: 4} (Cost = 0.000, Cast Time = 434.782608ms, GCD = 0s, Effective Time = 434.782608ms)
-[179.73] [Survival (#1)] Gained 4.075 mana from {OtherID: 2, Tag: 1}, 1.600 of it from regen buffs (137.484 --> 141.559) of 3465 total, regenerating from 179.500000s to 179.700000s in 2 ticks from 179.600000s.
+[179.59] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (131.371 --> 137.484) of 3465 total, regenerating from 179.200000s to 179.500000s in 3 ticks from 179.300000s.
+[179.81] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (137.484 --> 143.596) of 3465 total, regenerating from 179.500000s to 179.800000s in 3 ticks from 179.600000s.
 [179.99] [Survival (#1)] Completed cast {OtherID: 4}
-[180.00] [Survival (#1)] Gained 6.112 mana from {OtherID: 2, Tag: 1}, 2.400 of it from regen buffs (141.559 --> 147.671) of 3465 total, regenerating from 179.700000s to 180.000000s in 3 ticks from 179.800000s.
+[180.00] [Survival (#1)] Gained 2.038 mana from {OtherID: 2, Tag: 1}, 0.800 of it from regen buffs (143.596 --> 145.634) of 3465 total, regenerating from 179.800000s to 179.900000s in 1 ticks from 179.900000s.
+[180.00] [Survival (#1)] Casting {OtherID: 20} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[180.00] [Survival (#1)] Completed cast {OtherID: 20}
+[180.00] [Survival (#1)] Aura gained: {OtherID: 20}
+[180.00] [Survival (#1)] {OtherID: 20} stacks: 0 --> 13
+[180.00] [Survival (#1)] Walking from 13.19 to 4.99 yards over 1.126s
+[180.00] [Survival (#1)] Gained 2.038 mana from {OtherID: 2, Tag: 1}, 0.800 of it from regen buffs (145.634 --> 147.671) of 3465 total, regenerating from 179.900000s to 180.000000s in 1 ticks from 180.000000s.
 [180.00] [Survival (#1)] Aura faded: {SpellID: 13889}
+[180.00] [Survival (#1)] Walking from 13.19 to 4.99 yards over 1.171s
 [180.00] [Survival (#1)] Aura faded: {SpellID: 460230}
 [180.00] [Survival (#1)] Aura faded: {SpellID: 14384}
 [180.00] [Survival (#1)] Aura faded: {SpellID: 1242688}
@@ -3313,6 +3316,8 @@
 [180.00] [Survival (#1)] Aura faded: {ItemID: 8412}
 [180.00] [Survival (#1)] Aura faded: {SpellID: 14266, Tag: 1}
 [180.00] [Survival (#1)] Aura faded: {SpellID: 14322}
+[180.00] [Survival (#1)] Aura faded: {OtherID: 20}
+[180.00] [Survival (#1)] {OtherID: 20} stacks: 13 --> 0
 [180.00] [Target 1] Aura faded: {SpellID: 1310536}
 [180.00] [Target 1] Aura faded: {SpellID: 13555}
 [180.00] [Target 1] Aura faded: {SpellID: 14305, Tag: 1}

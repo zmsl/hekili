@@ -216,7 +216,11 @@ local PACKS = {
         -- fails at the cast end ("failed to cast: not enough mana", 123.68 and 171.44), and the queued action still
         -- steps the hha sequence (sim/core/apl_actions_sequences.go:84-87), so its order runs a member ahead of ours,
         -- which steps on casts (as in game: a failed press is no cast)
-        0.92,
+        -- 0.92 -> 0.95 (0.952 of 63; ORACLE-PATCH, L2339: the mana.go hunk above is gone from the 4348258107ff set, so
+        -- wowsims's cost check inside a cast counts the running cast's cost as upstream does; the five Hunter logs
+        -- re-exported, no "not enough mana" failure left; same-VM base 0.921 (63)): the three summon_hawk /
+        -- arcane_shot misses go, one new (not traced): serpent_sting -> summon_hawk 1; aimed_shot -> aimed_shot_rank1 2 stay
+        0.95,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.
@@ -248,7 +252,10 @@ local PACKS = {
         -- same-VM base 0.972 (72); traced per miss): the two misses above stay (log 48.20; the rank 8 over rank 4 at
         -- 126.07, was 126.54) and one more of the near-tie class: arcane_shot -> serpent_sting at log 141.55 (wowsims
         -- queued its Arcane Shot at 141.33 with the sting fading at 141.37; scored at the cast, ours reads it down)
-        0.95,
+        -- 0.95 -> 0.97 (0.973 of 73; ORACLE-PATCH, L2339: the oracle's cost check inside a cast counts the running
+        -- cast's cost again (no "not enough mana" failure at 87.38), the log moved; same-VM base 0.959 (73)): two
+        -- misses, arcane_shot -> serpent_sting 1 and serpent_sting -> sniper_shot 1 (not traced)
+        0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
         -- Shot 140.8.

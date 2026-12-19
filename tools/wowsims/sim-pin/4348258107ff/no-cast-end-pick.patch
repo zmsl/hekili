@@ -12,21 +12,22 @@ index 5906dbb168c36421cabd883bec27ed294110b418..bf25ce89911a5e797a75da29426099de
  }
  
 diff --git a/sim/core/gcd.go b/sim/core/gcd.go
-index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..e43fb75977a4a86a561993a8c2c325644e6afe20 100644
+index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..21462acd172b09e4b4983075ec3220ccc7145d37 100644
 --- a/sim/core/gcd.go
 +++ b/sim/core/gcd.go
-@@ -5,6 +5,10 @@ import (
+@@ -5,6 +5,11 @@ import (
  	"time"
  )
  
 +// Hekili oracle patch (tools/wowsims/sim-pin): 1435e39a74's pick at the cast end is off (no pick before the running
-+// cast lands, no landed aura reads, no mana-after-cast), so a hardcast's next cast is picked once it has landed.
++// cast lands, no landed aura reads), so a hardcast's next cast is picked once it has landed. While the cast runs, the
++// mana reads and cost checks still count its cost (manaAfterHardcast, as before 1435e39a74).
 +const noPickAtCastEnd = true
 +
  // Note that this is only used when the hardcast and GCD actions happen at different times.
  func (unit *Unit) newHardcastAction(sim *Simulation) {
  	if unit.Metrics.isTanking {
-@@ -54,7 +58,7 @@ func (unit *Unit) hardcastRuns(sim *Simulation) bool {
+@@ -54,7 +59,7 @@ func (unit *Unit) hardcastRuns(sim *Simulation) bool {
  // of it. What the rotation would do after the pick waits for that pass. An interactive sim asks for input instead.
  func (unit *Unit) pickAtCastEnd(sim *Simulation) {
  	rot := unit.Rotation
@@ -35,7 +36,7 @@ index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..e43fb75977a4a86a561993a8c2c32564
  		(sim.CurrentTime < 0 && !unit.engagedBeforePull) || !unit.RotationTimer.IsReady(sim) {
  		return
  	}
-@@ -111,7 +115,7 @@ func (unit *Unit) SetGCDTimer(sim *Simulation, gcdReadyAt time.Duration) {
+@@ -111,7 +116,7 @@ func (unit *Unit) SetGCDTimer(sim *Simulation, gcdReadyAt time.Duration) {
  // channel, or a pet's or an enemy's cast, the rotation looks once the cast has landed.
  func (unit *Unit) hardcastHoldsRotation(sim *Simulation) bool {
  	hc := &unit.Hardcast
@@ -44,16 +45,3 @@ index dcd554f3fccdf60233a2cc64b282f8f4502ef8bd..e43fb75977a4a86a561993a8c2c32564
  }
  
  func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duration) {
-diff --git a/sim/core/mana.go b/sim/core/mana.go
-index 5bcfa92dd3e044c7bc9f9dc7b586761ac54f2371..e6e096e4bfaa52fab97e1f23b62c2a4eb04e3249 100644
---- a/sim/core/mana.go
-+++ b/sim/core/mana.go
-@@ -613,7 +613,7 @@ func newManaCost(spell *Spell, options ManaCostOptions) *SpellCost {
- // A running hardcast pays its cost when it completes. The mana left after that is what counts.
- func (unit *Unit) manaAfterHardcast(sim *Simulation) float64 {
- 	mana := unit.CurrentMana()
--	if unit.hardcastRuns(sim) {
-+	if !noPickAtCastEnd && unit.hardcastRuns(sim) {
- 		mana -= unit.Hardcast.Cost
- 	}
- 	return mana

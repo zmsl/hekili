@@ -947,12 +947,12 @@
 [105.73] [Survival Turret (#1)] Completed cast {OtherID: 4}
 [106.03] [Survival Turret (#1)] [Target 1] {OtherID: 4} Hit for 428.335 damage (SpellSchool: 1). (Threat: 428.335)
 [106.06] [Survival Turret (#1)] Gained 47.250 mana from {OtherID: 2, Tag: 2}, 12.000 of it from regen buffs (166.314 --> 213.564) of 3765 total, regenerating from 104.500000s to 106.000000s in 15 ticks from 104.600000s.
-[106.06] [Survival Turret (#1)] Queueing up {SpellID: 14287} to cast at 1m46.330864796s.
+[106.06] [Survival Turret (#1)] Queueing up {SpellID: 19434} to cast at 1m46.330864796s.
 [106.33] [Survival Turret (#1)] Completed cast {SpellID: 19434}
 [106.33] [Survival Turret (#1)] Gained 9.450 mana from {OtherID: 2, Tag: 2}, 2.400 of it from regen buffs (213.564 --> 223.014) of 3765 total, regenerating from 106.000000s to 106.300000s in 3 ticks from 106.100000s.
 [106.33] [Survival Turret (#1)] Gained 0.972 mana from {OtherID: 2, Tag: 2}, 0.247 of it from regen buffs (223.014 --> 223.986) of 3765 total, regenerating from 106.300000s to 106.330865s in 1 ticks from 106.400000s.
 [106.33] [Survival Turret (#1)] Spent 75.000 mana from {SpellID: 19434} (223.986 --> 148.986) of 3765 total.
-[106.33] [Survival Turret (#1)] {SpellID: 14287} failed to cast: not enough mana (Mana After Cast = 148.986, Mana Cost = 189.000)
+[106.33] [Survival Turret (#1)] {SpellID: 19434} failed to cast: still on cooldown for 5.999999999s
 [106.56] [Survival Turret (#1)] Gained 3.848 mana from {OtherID: 2, Tag: 1}, 1.353 of it from regen buffs (148.986 --> 152.834) of 3765 total, regenerating from 106.330865s to 106.500000s in 2 ticks from 106.400000s.
 [106.63] [Survival Turret (#1)] [Target 1] {SpellID: 19434} Hit for 412.155 damage (SpellSchool: 1). (Threat: 412.155)
 [106.63] [Survival Turret (#1)] Casting {SpellID: 27655} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -1072,7 +1072,7 @@
 [123.97] [Survival Turret (#1)] Gained 9.450 mana from {OtherID: 2, Tag: 2}, 2.400 of it from regen buffs (207.221 --> 216.671) of 3765 total, regenerating from 123.600000s to 123.900000s in 3 ticks from 123.700000s.
 [124.27] [Survival Turret (#1)] Gained 9.450 mana from {OtherID: 2, Tag: 2}, 2.400 of it from regen buffs (216.671 --> 226.121) of 3765 total, regenerating from 123.900000s to 124.200000s in 3 ticks from 124.000000s.
 [124.44] [Survival Turret (#1)] Gained 6.300 mana from {OtherID: 2, Tag: 2}, 1.600 of it from regen buffs (226.121 --> 232.421) of 3765 total, regenerating from 124.200000s to 124.400000s in 2 ticks from 124.300000s.
-[124.44] [Survival Turret (#1)] Queueing up {SpellID: 13555} to cast at 2m4.682229675s.
+[124.44] [Survival Turret (#1)] Queueing up {SpellID: 13551} to cast at 2m4.682229675s.
 [124.68] [Survival Turret (#1)] Completed cast {SpellID: 19434}
 [124.68] [Survival Turret (#1)] Gained 6.300 mana from {OtherID: 2, Tag: 2}, 1.600 of it from regen buffs (232.421 --> 238.721) of 3765 total, regenerating from 124.400000s to 124.600000s in 2 ticks from 124.500000s.
 [124.68] [Survival Turret (#1)] Gained 2.590 mana from {OtherID: 2, Tag: 2}, 0.658 of it from regen buffs (238.721 --> 241.311) of 3765 total, regenerating from 124.600000s to 124.682230s in 1 ticks from 124.700000s.

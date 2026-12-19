@@ -661,8 +661,8 @@ beside the number (DEVELOPMENT.md).
 | Enhancement (wowsims.com) | 0.96 | 1.05, 7 |
 | Elemental (wowsims.com) | 0.93 | 1.22, 2 |
 | Survival (wowsims.com) | 0.98 | 0.97, 26 |
-| Beast Mastery Turret (wowsims.com) | 0.92 | 0.17, 3 |
-| Marksmanship Turret (wowsims.com) | 0.95 | 0, 0 |
+| Beast Mastery Turret (wowsims.com) | 0.95 | 0.17, 3 |
+| Marksmanship Turret (wowsims.com) | 0.97 | 0, 0 |
 | Survival Turret (wowsims.com) | 0.94 | 0, 0 |
 | Survival Melee (wowsims.com) | 1.00 | 0.22, 2 |
 | Arcane (wowsims.com) | 0.95 | 0.76, 9 |
