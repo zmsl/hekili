@@ -6298,7 +6298,9 @@ packControl.actionID = format( "%04d", id ) end
                                     desc = L["Specify the rotation window to open or close."],
                                     values = function ()
                                         local v = {}
-                                        for k in pairs( Registry.Windows() ) do v[ k ] = k end
+                                        for k, w in pairs( Registry.Windows() ) do
+                                            if not w.unlisted then v[ k ] = k end -- unlisted: the class's own bookkeeping
+                                        end
                                         return v
                                     end,
                                     hidden = function ()
@@ -9017,11 +9019,11 @@ do
     -- (windows design v6 §3.3) the sequence entries: not abilities, handled by the walk (Engine/Sim/Core.lua)
     local SEQ_LINE = { sequence = true, strict_sequence = true, restart_sequence = true }
 
-    -- (re-pin design §3a) a window line's name: one any spec of the loaded class registered (RegisterWindow)
+    -- (re-pin design §3a) a window line's name: one any spec of the loaded class registered (RegisterWindow), not unlisted
     local function knownWindow( name )
         for _, s in pairs( Registry.Specs() ) do
             local w = rawget( s, "windows" )
-            if w and name and w[ name ] then return true end
+            if w and name and w[ name ] then return not w[ name ].unlisted end
         end
         return false
     end

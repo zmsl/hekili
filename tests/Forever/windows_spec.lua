@@ -62,6 +62,24 @@ describe("RegisterWindow", function()
         assert.is_false(rec.reset_on_target_change) -- off unless the class asks (windows design v6 ruling 33)
     end)
 
+    it("keeps an unlisted window in class.windows and its record, without the field (the belief needs none)", function()
+        kit:RegisterWindow("unlisted_window", { duration = "combat", unlisted = true })
+        assert.has_error(function()
+            kit:RegisterWindow("bad_unlisted", { duration = 6, unlisted = 1 })
+        end)
+        H.Hekili:SpecializationChanged()
+        assert.is_true(H.Hekili.Class.windows.unlisted_window.unlisted)
+        local def = H.ns.VirtualStateInternal.def
+        local rec
+        for w = 1, #def.windows do
+            if def.windows[w].key == "unlisted_window" then
+                rec = def.windows[w]
+            end
+        end
+        assert.is_truthy(rec)
+        assert.is_nil(rec.unlisted)
+    end)
+
     it("carries reset_on_target_change = true into the record", function()
         kit:RegisterWindow("reset_window", { evaluator = noEval, duration = 6, reset_on_target_change = true })
         H.Hekili:SpecializationChanged()

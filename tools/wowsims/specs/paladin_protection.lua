@@ -88,9 +88,10 @@ return {
         burstWindow = 6,
         inspirationUptime = 0.25,
     },
-    -- 25903: Holy Shock rank 4's hostile spell (wowdb: 25903, range 40), the kit's 20930; 1311015: Templar's Bulwark, the
+    -- 25902: Holy Shock rank 4's hostile spell (DB 71542: effect 2 school damage on an enemy; 25903 is its heal, effect 10
+    -- on a friend, range 40; the 4348 CLI emits `cast holy_shock` as 25902), the kit's 20930; 1311015: Templar's Bulwark, the
     -- major cooldown wowsims's autocastOtherCooldowns casts at the pull (log line 223: 110 mana, off the GCD)
-    map = { [25903] = "holy_shock", [1311015] = "templars_bulwark" },
+    map = { [25902] = "holy_shock", [1311015] = "templars_bulwark" },
     -- TRK-3: the log's autocast defensive trinkets (Arena Grand Master 19024, Defender's Grip Stabilizer 272440) get no
     -- line of their own (rule 13: a defensive item); the shared use_defensive_items line offers them under the threshold
     focus = { seal_of_fury = 2, holy_shield = 2 },

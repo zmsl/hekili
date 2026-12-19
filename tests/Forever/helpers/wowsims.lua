@@ -676,9 +676,25 @@ M.READY = {
     -- { 0.32, 2 } -> { 0.62, 3 } re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): holy_strike 47.20 late 2.22
     -- (lo 116 under the truth), 64.91 0.51 (lo 8.8 under), 116.31 0.62 (lo 11.7 under), cost class: the unmodelled
     -- Shieldsworn return (gaps.md CU) and the cost-crossing edge (gap BQ)
-    -- { 0.62, 3 } -> { 0.72, 3 } (CORE-REGEN-120, L2349 whole-step mana floor): holy_strike 116.31 0.62 -> 0.72 (lo-truth
-    -- -11.74 -> -13.39: one step lower, the cost crossing a poll later), 64.91 0.51 -> 0.52
-    paladin_protection = { 0.72, 3 }, -- 0.720, 3
+    -- { 0.62, 3 } -> { 1.21, 4 } re-pin 4348258107 (PAL-120, the new log): 39 decisions, 4 real, all holy_strike late, cost
+    -- class: 46.20 (2.22, lo 115.7 under the truth), 109.62 (0.41, lo 8.1 under), 116.82 (1.21, lo 107.5 under), 122.92
+    -- (5.42, lo 100.3 under). The truth holds Shieldsworn's 105.08 returns (log mana from 1328544 at 46.12, 109.62,
+    -- 116.76, 122.84) that the kit does not model (gaps.md CU, the cause of the old three rows too)
+    -- { 1.21, 4 } -> { 6.28, 1 } (PAL-120 round 2, traced): the move above was a harness defect, not the kit's: the
+    -- class file already returned the Shieldsworn mana at the landing (`onLand`), but paladin_world.lua's Protection
+    -- character wore no shield, so `equipped.shield` read false (the world now wears the request's 18168). The other
+    -- untagged 1310925 returns (46.12, 116.76, 122.84 before the rows above) are Shield Specialization's block return, now
+    -- the kit's `shield_specialization` reaction (4% a block, 3 s cooldown). Mana lo-truth at the cost rows -1.4 (was
+    -- -100.3). One real row left: holy_strike 154.22 late 6.28, the oracle's spell queue against our EARLY_EXIT edge.
+    -- wowsims queued Holy Strike from 153.82 ("Queueing up {SpellID: 10333} to cast at 2m34.22", 153.82-154.14, its
+    -- 400 ms queue), before Judgement's cooldown ended (154.13) and while Judgement (91 mana, higher in the list) was
+    -- short; the truth is 90.69 at 154.22 and would cross 91 at the 154.32 tick. The belief is accurate (it puts the crossing
+    -- near 154.29): Judgement believed 0.19 / 0.07 s from its cost (log 154.10 / 154.22) ends the walk (Core.lua
+    -- EARLY_EXIT 0.2 s) before Holy Strike (ready 0.12 s sooner), so ours shows Judgement and Holy Strike waits a cycle:
+    -- the designed edge of gaps.md BT (near a cost) and DB (the near-tie at EARLY_EXIT; Paladin Protection 154.2 in its
+    -- Seen list). The same edge is the replay's one flip, 0.33/min (holy_strike > judgement > holy_strike, its ceiling
+    -- in wowsims_paladin_spec.lua)
+    paladin_protection = { 6.28, 1 }, -- 6.280, 1
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
     -- { 0.10, 7 } -> { 0.07, 2 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 2, cost
@@ -694,7 +710,13 @@ M.READY = {
     -- no read narrows it before 121.0 (belief-range-is-a-range: the lo holds the truth while the roll is unknown); est
     -- and hi are 75 under and 225 over (the roll spread in mana lo, accepted shared-belief cause L2269). The class seeds'
     -- a4bb refresh moves no row
-    paladin_retribution = { 1.50, 1 }, -- 1.500, 1
+    -- { 1.50, 1 } -> { 0.40, 4 } re-pin 4348258107 (PAL-120, the new log): 63 decisions, 4 real, all early, class slack:
+    -- holy_strike 66.01 (0.51) and 138.01 (0.31), consecration 97.90 (0.40), hammer_of_wrath 169.90 (0.40). The oracle
+    -- queues Judgement in its 400 ms spell queue (log "Queueing up {SpellID: 20271}" 65.50-65.80, 97.51-97.81, 137.51-137.81,
+    -- 169.51-169.81) and holds its rotation for it, casting the next ability 0.1 s after (the Seal of Fury row below,
+    -- same cause); ours shows it from the stamp Judgement is 0.40 s off. The old consecration 121.00 late 1.50 (the
+    -- Demonic Rune's roll in the mana lo) is gone: the new log's rune and potion rolls leave 124.11 in grain
+    paladin_retribution = { 0.40, 4 }, -- 0.400, 4
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement): consecration 111.02 late 0.15 (cooldown)
     -- { 0.16, 1 } -> { 0.40, 2 } re-pin 09ff1b358c (PAL-B, L2234): both rows early, shown while the oracle holds its rotation
     -- for Judgement in its 400 ms spell queue (the log's "Queueing up {SpellID: 20271}" lines; wowsims spell_queueing.go):
@@ -702,7 +724,13 @@ M.READY = {
     -- 65.90, then Holy Strike after the 0.1 s input delay of the Judge realism protection; the reaction-off rerun casts
     -- the same up to 90.81, its log one queue line longer at 27.20, so not includeReactionTime) and consecration 97.90 early 0.40 (ours from 97.50; the oracle
     -- re-queues Judgement at 97.51 over the Consecration it had queued, and casts both at 97.90)
-    paladin_retribution_sof = { 0.40, 2 }, -- 0.400 (median), 2
+    -- { 0.40, 2 } -> { 3.07, 1 } re-pin 4348258107 (PAL-120, the new log): 64 decisions, 1 real, late: seal_of_fury 170.91
+    -- late 3.063 s (class gcd). The pack's line asks `mana.lo>=(seal_of_fury.cost+seal_of_righteousness.cost)` (360);
+    -- the truth is 409.7 and ours lo 316.4, est 316.6 (a probe at the decision): the lo carries the Major Mana Potion roll
+    -- at 123.52 (log 2237, the kit books 1350-2250, mid 1800) and the Demonic Runes at 30.50 and 151.02 (1095, 1007 in
+    -- 900-1500): the accepted roll-spread cause (L2269),. The two
+    -- old early rows (66.01, 97.90: Judgement queue hold) are in grain now
+    paladin_retribution_sof = { 3.07, 1 }, -- 3.063 (median), 1
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the

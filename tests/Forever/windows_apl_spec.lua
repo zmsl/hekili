@@ -226,6 +226,21 @@ describe("the windows compiler (windows design v6 §3.4, §9)", function()
         assert.are.same({ "E7 windows:1", "E7 windows:2" }, codes(cw))
     end)
 
+    it("an unlisted Lua window is no name a priority can use: its lines fail as an unknown window's", function()
+        H.Hekili.Class.kit:RegisterWindow("hidw", { duration = "combat", unlisted = true })
+        local cw = check({
+            default = "actions+=/open_window,name=hidw\nactions+=/close_window,name=hidw\nactions+=/open_window,name=nope\nactions+=/open_window,name=luaw",
+        })
+        assert.are.same({ "E1 default:1", "E1 default:2", "E1 default:3" }, codes(cw))
+        local _, warnings =
+            H.Hekili:ParseActionList("actions+=/open_window,name=hidw\nactions+=/open_window,name=nope\n")
+        local text = table.concat(warnings or {}, "\n")
+        assert.is_truthy(text:find("Unknown window 'hidw'", 1, true), text)
+        assert.is_truthy(text:find("Unknown window 'nope'", 1, true), text)
+        -- its name stays taken: a priority's own window of that name would clash with it (E3, as for any class window)
+        assert.are.same({ "E3 windows:1" }, codes(check({ windows = "actions+=/window,name=hidw,duration=6" })))
+    end)
+
     it("disables a line with an error when the scripts load and lists it once", function()
         load({ default = "actions+=/open_window,name=nope\nactions+=/berserker_stance" })
         local script = H.Hekili.Scripts.DB[ww.PACK .. ":default:1"]
