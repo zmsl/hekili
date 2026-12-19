@@ -1601,10 +1601,11 @@ M.FLICKER = {
     -- -> 93
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 93 -> 91, the default's reading; bands / shipped read 93 (rows)
     ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 91, cause = { heldReady = "L1814 + L1828" } }, -- 0 / 0 / 0, 0
-    -- MAGE-AF (L2360, first measurement; local PUC default arm, seeds 1-20, agreement .994): flicker 0, retracted 0,
-    -- readyShort 0, heldReady 263, loOver 0. heldReady not traced (the dry-pool Scorch filler's cost crossings are the
-    -- likely class, as Fire's 180, not shown)
-    ["ArcaneFire"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 263, cause = { heldReady = "untraced" } },
+    -- MAGE-AF (L2360, first measurement, default arm, seeds 1-20, agreement .994; local PUC and local LuaJIT both read
+    -- heldReady 263): flicker 0, retracted 0, readyShort 0, loOver 0. heldReady traced (LuaJIT, every held tick logged):
+    -- 263 of 263 ticks are Scorch at its 150 cost crossing, one tick an episode (waits 0.07-0.75 s), lo 128.2-149.9
+    -- against the truth's 150.0-152.9 (gap BQ, Fire's 180 class): the list runs dry onto the Scorch filler
+    ["Arcane Fire"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 263, cause = { heldReady = "L2360" } },
     -- heldReady 116 -> 175 (re-pin e2842f0a78; seeds 1-20 / 21-40 / 41-60 175 / 171 / 175, the fix round): the new
     -- list runs dry onto the Scorch filler; 174 of the 175 ticks (seeds 1-20) are Scorch at its 150 cost crossing, one
     -- tick an episode, lo 141-150 against the truth's 150-152 (gap BQ)

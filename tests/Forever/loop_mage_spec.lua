@@ -249,11 +249,12 @@ end)
 
 describe("the headless Mage gates, 3 fights a pack #slow", function()
     for _, name in ipairs({ "Arcane", "ArcaneFire", "Fire", "Frostfire", "Frost" }) do
+        local label = ({ ArcaneFire = "Arcane Fire" })[name] or name -- pack_gate's row names the pack
         it(
-            name .. " solo, level 60, one mob, 3 fights of up to 3 minutes: the first icon against the oracle's",
+            label .. " solo, level 60, one mob, 3 fights of up to 3 minutes: the first icon against the oracle's",
             function()
-                local r, line = pack_gate.solo(name, mw[name], 3, nil, "seeds 1-3")
-                print(name .. " focus ticks: " .. r.focus)
+                local r, line = pack_gate.solo(label, mw[name], 3, nil, "seeds 1-3")
+                print(label .. " focus ticks: " .. r.focus)
                 assert.is_true(r.focus > 0, "no flagged line ran: " .. line)
             end
         )

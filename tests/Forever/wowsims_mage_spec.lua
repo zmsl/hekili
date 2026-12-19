@@ -199,13 +199,15 @@ local PACKS = {
     -- 6.4 without it; L40 0.4); flicker 0 (measured)
     { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.92, 3.6, 0 },
     -- wowsims's Frost Med build (FrostMedBuild talents, mage_frost_med.lua, no pack of its own) through the Frost pack
-    -- (MAGE-AF, first measurement): 0.95 (0.952, 60 of 63): frostbolt -> cone_of_cold at log 10.55 and 92.55, the Frost
-    -- row's impact-time Winter's Chill class (the fifth stack lands with the Frostbolt's travel, ours at its cast's
-    -- end); cone_of_cold -> frostbolt at 78.55, named not traced past the belief: wowsims has five Winter's Chill stacks
-    -- (70.85) and Cone of Cold ready when Evocation (70.55-78.55) ends; the belief reads none there (the Frostbolt that
-    -- lands 70.85 completes at 70.55, Evocation's start). LIVE60 8.8 (measured; wowsims's own Frost Med fight idles 8.9
-    -- s twice, 126.65 -> 135.55 and 144.45 -> 153.35, follow-wowsims-bars), L10 0.2, L40 0.2; flicker 0
-    { "mage_frost_med", "Frost", "Frost (wowsims.com)", 0.95, 8.8, 0, "Frost (wowsims.com) on Frost Med" },
+    -- on its own world (mage_world FrostMed: the log's pool, all the spirit part while casting) (MAGE-AF, first
+    -- measurement): 0.95 (0.952, 60 of 63), all three the impact-time Winter's Chill class (the belief adds a stack at
+    -- the Frostbolt's cast end, wowsims at its landing about 0.3 s later): frostbolt -> cone_of_cold at log 10.55 and
+    -- 92.55 (ours one stack ahead for 0.3 s); cone_of_cold -> frostbolt at 78.55 (the belief reads 4 stacks from 70.70,
+    -- the log 5 from 70.85: at the Cone at 59.05 a Frostbolt completes, ours stacks it before the Cone wipes it, wowsims's
+    -- lands after it at 59.35, so the belief stays one behind until the next Cone; at Frostbolt ends the forecast adds the
+    -- completing bolt and agrees, at Evocation's end at 78.55 none completes). LIVE60 2.8 (8.8 on the Frost Incin world,
+    -- whose truth kept half the spirit part while casting and ran dry), L10 0.2, L40 0.2; flicker 0 (measured)
+    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.95, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()

@@ -364,6 +364,39 @@ local PACKS = {
         uptime = {},
     },
 }
+-- presets.ts FrostMedTalents 2032250100003--053500001121331251 (18 Arcane, 33 Frost: the Frost spec) through the Frost
+-- pack, Frost's kit; the log's pool (6108) and regen (Arcane Meditation 3/3 on Mage Armor: the log's casting tick equals
+-- its idle one, all the spirit part while casting).
+PACKS.FrostMed = {
+    pack = "Frost (wowsims.com)",
+    spec = 100083,
+    max = 6108,
+    casting = 1,
+    kit = PACKS.Frost.kit,
+    talents = {
+        [6057] = 2, -- Wand Specialization
+        [28574] = 3, -- Arcane Resilience
+        [11210] = 2, -- Arcane Subtlety
+        [29441] = 2, -- Magic Absorption
+        [11213] = 5, -- Arcane Concentration
+        [11247] = 1, -- Arcane Geometry
+        [18462] = 3, -- Arcane Meditation
+        [11070] = 5, -- Improved Frostbolt
+        [29438] = 3, -- Elemental Precision
+        [11207] = 5, -- Ice Shards
+        [11185] = 1, -- Improved Blizzard
+        [1312002] = 1, -- Ice Lance
+        [16757] = 2, -- Arctic Reach
+        [11958] = 1, -- Ice Block
+        [11170] = 3, -- Shatter
+        [11190] = 3, -- Improved Cone of Cold
+        [12472] = 1, -- Cold Snap
+        [400647] = 2, -- Fingers of Frost
+        [11180] = 5, -- Winter's Chill
+        [11426] = 1, -- Ice Barrier
+    },
+    uptime = {},
+}
 
 -- The class data a press reads from a booted instance `H` (once per instance): each aura's ID, duration and stacks.
 local cache = setmetatable({}, { __mode = "k" })
@@ -933,5 +966,6 @@ M.ArcaneFire = content("ArcaneFire")
 M.Fire = content("Fire")
 M.Frostfire = content("Frostfire")
 M.Frost = content("Frost")
+M.FrostMed = content("FrostMed")
 
 return M
