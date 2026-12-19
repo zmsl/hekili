@@ -693,15 +693,17 @@ end
 -- `combat` window (belief state: closed at every build and combat end): with none, hi's chain is ready, and lo's takes
 -- the `_pull` window's open (the first Drain in combat after the pull or after a build: every earlier return's row came
 -- before it); with that one closed too (a reload in combat: no pull seen) lo's anchors at the block without a credit.
--- A block row the client never delivers desyncs both chains from the truth's cooldown until a 3 s gap.
+-- A block row the client never delivers desyncs both chains from the truth's cooldown until a 3 s gap. The three
+-- windows are this bookkeeping only: `unlisted` (no options entry, no priority line can name them).
 local SS_ICD, SS_SPREAD = 3, 0.565 - 0.389
-spec:RegisterWindow("shield_specialization_lo", { duration = "combat" })
-spec:RegisterWindow("shield_specialization_hi", { duration = "combat" })
+spec:RegisterWindow("shield_specialization_lo", { duration = "combat", unlisted = true })
+spec:RegisterWindow("shield_specialization_hi", { duration = "combat", unlisted = true })
 spec:RegisterWindow("shield_specialization_pull", {
     evaluator = function()
         return combat > 0
     end,
     duration = "combat",
+    unlisted = true,
 })
 spec:RegisterReaction("shield_specialization", {
     who = "player",

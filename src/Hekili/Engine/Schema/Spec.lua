@@ -435,7 +435,9 @@ local HekiliSpecMixin = {
     -- `loop`, `on_deviation` ("stay", "skip", "end"; default "stay") and `strict` (any other on-GCD cast ends it) make
     -- it a stepped window; steps need an `evaluator` (a cast never opens a window, L773). `reset_on_target_change`
     -- (default false): a target change closes it and forgets the evaluator's last value, so a still-true evaluator
-    -- opens it again at step 1 in the same update. A plain record (Engine/Schema/Tracked.lua hands it to the belief).
+    -- opens it again at step 1 in the same update. `unlisted` (default false; the ability field's meaning): the class's
+    -- own bookkeeping, kept out of the options' window list and unknown to a priority's open_window / close_window lines.
+    -- A plain record (Engine/Schema/Tracked.lua hands it to the belief).
     RegisterWindow = function( self, name, data )
         assert( type( name ) == "string" and type( data ) == "table", "RegisterWindow: needs a name and a table" )
         assert( self.windows[ name ] == nil, "RegisterWindow: " .. name .. " is already registered" )
@@ -462,6 +464,7 @@ local HekiliSpecMixin = {
         assert( rtc == nil or type( rtc ) == "boolean", "RegisterWindow: " .. name .. "'s reset_on_target_change is not a boolean" )
         assert( data.reopen == nil or data.reopen == false or ev ~= nil and data.reopen == true,
             "RegisterWindow: " .. name .. "'s reopen is not a boolean, or has no evaluator" )
+        assert( data.unlisted == nil or type( data.unlisted ) == "boolean", "RegisterWindow: " .. name .. "'s unlisted is not a boolean" )
         local steps
         if data.steps ~= nil then
             assert( type( data.steps ) == "table" and #data.steps > 0, "RegisterWindow: " .. name .. "'s steps" )
@@ -488,6 +491,7 @@ local HekiliSpecMixin = {
             strict = data.strict == true,
             reset_on_target_change = rtc == true,
             reopen = data.reopen == true,
+            unlisted = data.unlisted == true,
         }
     end,
 

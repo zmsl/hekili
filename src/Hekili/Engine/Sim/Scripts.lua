@@ -1763,10 +1763,11 @@ scripts.HiddenLists = {} -- pack name -> list name -> entries: the sequences' ge
 scripts.declaredWindows = {} -- every loaded priority's declared window names (State.lua: read closed when not active)
 scripts.appliedWindows = NO_APL_WINDOWS
 
+-- a Lua window's record (any spec of the class), or false
 local function luaWindow( name )
     for _, s in pairs( class.specs ) do
         local w = rawget( s, "windows" )
-        if w and w[ name ] then return true end
+        if w and w[ name ] then return w[ name ] end
     end
     return false
 end
@@ -1943,7 +1944,8 @@ function scripts.CheckWindows( lists, packName )
                 end
                 if bad then err( "E4", list, i, e, a .. " takes only name= and if= (" .. bad .. "=)" )
                 elseif byName[ name ] then cap = cap + #WINDOW_DISPLAYS
-                elseif not luaWindow( name ) then err( "E1", list, i, e, "window " .. tostring( name ) .. " is not declared" ) end
+                elseif not luaWindow( name ) or luaWindow( name ).unlisted then -- unlisted: the class's own (RegisterWindow)
+                    err( "E1", list, i, e, "window " .. tostring( name ) .. " is not declared" ) end
             elseif a == "restart_sequence" then
                 local name = e.window_name
                 if name == nil or name == "" then name = "default" end -- SimC: a bare restart_sequence restarts `default`

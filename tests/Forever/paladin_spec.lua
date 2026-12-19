@@ -816,6 +816,9 @@ describe("Forever Paladin", function()
             for _, k in ipairs({ "shield_specialization_lo", "shield_specialization_hi" }) do
                 assert.are.same({ "combat", nil }, { w.windows[k].duration, w.windows[k].evaluator }, k)
             end
+            for _, k in ipairs({ "shield_specialization_lo", "shield_specialization_hi", "shield_specialization_pull" }) do
+                assert.is_true(w.windows[k].unlisted, k) -- belief bookkeeping: no priority option names it
+            end
             local pull = w.windows.shield_specialization_pull -- open from the first Drain in combat
             assert.are.same("combat", pull.duration)
             local e = ld.env(w)
