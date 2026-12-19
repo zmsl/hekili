@@ -58,9 +58,11 @@
 -- autocast item: unmapped, `# Omitted: default #7`, a ledger row). Water Shield in combat only with Shield Refresh
 -- (owner 2026-12-18; `refresh` below). Replay (PUC; base 1.000 (104) at 09ff): 0.934 (106), top lightning_bolt ->
 -- mana_tide_totem 4, chain_lightning -> mana_tide_totem 2, searing_totem -> mana_tide_totem 1: the first at log 50.40
--- reads lo 2557 (50.3%; under 50% once the running cast's cost is taken, not verified) against the truth 3182 (62.6%); the 625 under it is three Water Shield globes (305, unmodelled:
--- no optimistic procs), the Demonic Rune's roll over the booked floor (102), Flame Shock rank 5 (10448, 324.3) priced at
--- the top rank (61.1 a cast, three casts: rule 5) and 35 before the pull; hi sits 25 under the truth (the globes).
+-- reads lo 2557 (50.3%) with a Lightning Bolt being cast: the engine reads the line at that cast's end, after its 103.4
+-- (`mana.pct_lo[49.33]<50`, the debug snapshot), against the truth 3182 (62.6%); the 625 under it is three Water Shield
+-- globes (305: a chance, on the top only), the Demonic Rune's roll over the booked floor (102), Flame Shock rank 5 (10448,
+-- 324.3) priced at the top rank (61.1 a cast, three casts: rule 5) and 35 pinned at the pull. All seven misses sit in
+-- 50.40-63.00, before wowsims's own Mana Tide at 65.09.
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",

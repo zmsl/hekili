@@ -54,9 +54,11 @@
 -- (precedent: the Warlock, Balance and Survival recipes; gap 7). Talents 053303102-055030110051212151-01 (Improved
 -- Stormstrike 1/2), weapon The Unstoppable Force (19323), Dwarf, 6130 mana: the world helper follows (shaman_world.lua).
 -- Re-pin 1.2.0 (4348258107, lane SHA-120, L2339): request unchanged, the log moves (upstream's rolled Earth/Flame Shock
--- and Stormstrike damage, totems.go). Replay (PUC; base 1.000 (88) at 09ff): 0.987 (78), one flame_shock -> stormstrike:
--- wowsims recasts Flame Shock (10448, up 46.90 to 67.90 in the log, 21 s) as it fades; we show Stormstrike until 69.30,
--- our Flame Shock read about 1.5 s longer (cause not yet traced).
+-- and Stormstrike damage, totems.go). Replay (PUC; base 1.000 (88) at 09ff): 0.987 (78), one flame_shock -> stormstrike
+-- at the GCD's end 69.30: Stormstrike is ready (60.30 + 8), the shocks' shared cooldown 0.3 s later (Earth Shock 64.20 +
+-- 5.4); wowsims queues the higher Flame Shock inside its 400 ms spell queue window (sim/core/spell_queueing.go CanQueue)
+-- and casts it at 69.60; we show the ready Stormstrike (the walk's early exit is 0.2 s). Our Flame Shock read ends at the
+-- log's 67.90.
 return {
     class = "SHAMAN",
     pack = "Enhancement (wowsims.com)",
