@@ -499,6 +499,7 @@ do
         { "^([%w_%.]*time_to_die)<([^=].*)$"                     , "(%1+0.01)-(%2)"                           }, -- Forever (L1935): a strict '<' holds 0.01 past x - X; a name only (a leading `!(` falls through)
         { "^(.-time_to_die)<=?(.-)$"                             , "%1-%2"                                    },
 
+        { "^([^!].-)%.time_to_(.-)<([^=].*)$", "%1.time_to_%2+0.01-%3" }, -- WLK-120: a strict '<' as L1935's (a leading `!` falls through)
         { "^(.-)%.time_to_(.-)<=?(.-)$", "%1.time_to_%2-%3" },
 
         { "^debuff%.festering_wound%.stack[>=]=?(.-)$" , "time_to_wounds(%1)" },

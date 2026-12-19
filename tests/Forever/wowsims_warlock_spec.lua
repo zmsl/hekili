@@ -167,19 +167,16 @@ end
 --   Life rows (base 5; 5 after the fade at 161.39, base 4) and 2 Corruption ones (base 1): the same class, one GCD
 --   more each (Corruption's last cast 157.37 fades at 175.37, never recast).
 --   Demonology 0.99 (0.991, 117) and Destruction 0.96 (0.973, 110; base 0.964): flip only; their timing fixtures re-recorded.
---   Shadow Brand 0.82 (0.848, 99; base 0.827, 98): replay flicker 0.00 -> 0.33/min, the bar 0 -> 0.34 is PROVISIONAL (a ruling
---   decides it: no new fact behind the flip). One flip, log 114.8-115.2 (life_tap -> shadow_bolt -> life_tap, the 120.0 world
---   tick). Traced: the first icon is the cooldowns group's Life Tap, whose group opens on `(target.time_to_die-5)/60<1` with
---   no Bane of Doom up (the new log's second Doom, 63.93, is a Miss); the replay's fight_remains (R42: the time to the log's
---   end) is exactly 65.0 at that tick, the threshold itself. Moving the replay's pull by 0.05 or 0.1 s removes the flip
---   (flicker 0.00, no A-B-A in the sequence), so it is the tick grid meeting the log's length; why the engine's forecast
---   drops the Life Tap slot at the equality (queue [shadow_bolt, shadow_bolt, ...] at 120.0, life_tap@0.44 at 119.8 and
---   life_tap@0.04 at 120.2, the condition false now at both 119.8 and 120.0) is NOT traced: it is engine recheck code.
+--   Shadow Brand 0.82 (0.848, 99; base 0.827, 98): flicker bar 0 unchanged. The first reading's one flip (0.33/min, log
+--   114.8-115.2, life_tap -> shadow_bolt -> life_tap at the 120.0 world tick) was an engine defect, fixed in Scripts.lua:
+--   the cooldowns group's `((target.time_to_die-5)/debuff.bane_of_doom.duration)<1` took the generic time_to_ recheck rule,
+--   which read a strict `<` like `<=`, so at the replay's fight_remains of exactly 65.0 its recheck was 0, dropped, and the
+--   group was skipped; padded 0.01 as L1935's strict `<`, the group defers and Life Tap holds (WLK-120 round 2).
 local PACKS = {
     { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.95, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.88, 0.2, 0 },
     { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.99, 0.2, 0 },
-    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0.34 },
+    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0 },
     { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.96, 0.2, 0 },
 }
 
