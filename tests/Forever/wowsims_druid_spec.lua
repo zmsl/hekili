@@ -379,8 +379,32 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- floor against its 1284 roll at 28.20; lo <= truth, as before); 15.45 and 157.82 starfire -> moonfire
             -- (wowsims decides while Moonfire runs 0.07 / 0.12 s more: the DoT falls inside our forecast's wait,
             -- same-instant order, as the old 31.40 row)
-            0.84
+            -- 0.84 -> 0.51 (0.510, 50/98; base 0.845 (97) at 09ff on the same VM) re-pin 09ff1b358c -> 4348258107
+            -- (DRU-120; pack lines unchanged, request unchanged). Fable low-resource-test-ruling.md (12-19, Q1 (c)): the
+            -- line keeps `mana.pct_lo<40`. Cause: library off, the mana floor runs 955-2265 under the truth (rune and
+            -- potion rolls booked at their minimum, Wildheart procs unbooked, L1397), so from log 95.20 s (lo 37.7%,
+            -- truth 52.7%) our Innervate shows while wowsims drinks its potion (120.67) and rune (155.25) first and
+            -- Innervates only at 179.10 (39.7%): 31 of the 48 misses (starfire / wrath -> innervate); one early press
+            -- on the cheap side (6 min cooldown, no overcap), counted on every GCD for 85 s. Cost: this floor is blind
+            -- to any other Balance regression from 95 s on: the bands row below guards Balance. The rest: wrath ->
+            -- starfire 7 (the Eclipse-reaction deviation above).
+            0.51
         )
+    end)
+    -- The library-on replay (the bands arm, ab.lua; every release zip): the row that guards Balance while the
+    -- default arm's floor sits on the cautious mana floor (low-resource-test-ruling.md test 5). It runs the bands arm
+    -- whatever HEKILI_AB says; the timing fixture is the default arm's, so this row checks the decisions only.
+    it("Balance (wowsims.com) follows wowsims's casts with the bands on", function()
+        local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
+        local L = loop.new(C)
+        local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
+        local m = loop.replay(L, R, { arm = "bands" })
+        local r, line = loop.summary(m), loop.line(m)
+        print("\nBalance (wowsims.com) wowsims bands: " .. line)
+        -- 0.86: 0.867 (85/98) at 4348258107 (DRU-120); the band holds the mana floor within ~0.1% of the truth, and
+        -- Innervate shows on 32 ticks only (115.8-120.6 s, after the running Starfire's forecast cost). Top: wrath ->
+        -- starfire 11 (the Eclipse-reaction deviation), wrath -> moonfire 2.
+        assert.is_true(r.decisions >= 0.86, line)
     end)
     -- wowsims's sim starts in Moonkin Form (its list never casts it); the recipe's `moonkin_form` line does, once
     -- the form is known (a sim-setup difference: never fires in the replay)
