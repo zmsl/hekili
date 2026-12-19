@@ -12,7 +12,7 @@
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
 local Obs, ReadOf = VS.Obs, I.ReadOf
-local abs, floor = math.abs, math.floor
+local abs, floor, ceil = math.abs, math.floor, math.ceil
 local MANA = 0 -- Enum.PowerType.Mana: its band margin is its own row (L1967, as Sources/Bands.lua's)
 local Stats = I.Stats
 
@@ -22,6 +22,8 @@ I.PIN_EXACT = I.Lat.lag("usable.flip")
 I.BAND_STAMP = I.Lat.lag("band.stamp")
 --- The longest server sync interval of a regen: a jump at a window's end lands at most this long after it.
 I.REGEN_SYNC = I.Lat.lag("regen.sync")
+--- The client's mana step (L1800 p111): a mana floor counts only whole steps since its last fact (L2349, gridCut).
+I.REGEN_STEP = I.Lat.lag("regen.step")
 --- Seconds a cast's declared gain (its `now`'s `gain`) takes to reach the client's usability answers (the harness's
 --- usableDelay, UNMEASURED until G7): a short answer read sooner that the gain lifts past the cost predates it (a
 --- same-frame press after a gain), so it is no rung. A refund and a hit's `taken` rage are estimates the answer may
@@ -221,6 +223,9 @@ local R = {
     movedT = {},
     shiftT = {},
     stepT = {},
+    -- (L2349) a mana floor's step grid: the latest time its floor was set from a fact (or rested at the maximum), or a
+    -- regen rate changed; it counts whole client steps (I.REGEN_STEP) from here (gridCut)
+    gridT = {},
     paidT = {},
     paidLo = {},
     roseT = {},
@@ -456,6 +461,7 @@ local OP = {
     rest = "set", -- combat end: lo at rest at most
     window = "add", -- the five-second rule's window moved
     shift = "add", -- our own cast's change (I.ResourceShift)
+    grid = "add", -- (L2349) a mana floor's unpaid part step at a rate change (regridAt)
     ["refund.give"] = "put", -- a `now`'s give-back, from before the refund
     -- the refund's nine named steps (I.Refund), one kind each
     ["refund.keep_lo"] = "set",
@@ -853,6 +859,7 @@ for _, f in ipairs({
     { "movedT", NEG },
     { "shiftT", NEG },
     { "stepT", NEG },
+    { "gridT", NEG },
     { "paidT", NEG },
     { "paidLo", 0 },
     { "roseT", NEG },
@@ -920,6 +927,7 @@ I.OnBuild(function(def, now)
         I.Reset("resource.build", r) -- nothing in this loop reads a scoped field (maxOf reads maxDef, maxMods)
         R.assume[r] = R.restMax[r] and R.swing[r] == 0
         R.over[r] = R.assume[r] and R.rest[r] or 0 -- the floor at rest too (over)
+        R.gridT[r] = now -- (L2349) the built floor is a fact: whole steps count from here
         local fsr = type(d.fsr) == "table" and d.fsr or false
         local rate, spirit = d.regen or 0, 0
         if fsr then
@@ -1241,6 +1249,80 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
+-- The next edge of mana slot r's floor rate in (after, to] (its window's end, a regen entry's aura applied or expiring
+-- in it), or nil. shortcut: an aura first seen after its application has its edge in the past (none here); the floor
+-- keeps up to a step of that rate change until its next fact. Allocates nothing.
+local function nextEdge(r, after, to)
+    local u = R.fsr[r] and R.fsrUntil[r] or -1
+    local best = u > after and u <= to and u or nil
+    for i = 1, M.n do
+        if M.slot[i] == r then
+            local j = M.aura[i]
+            local ap, e = I.auras.applied[1][j], I.auras.exp0[1][j]
+            if ap > after and ap <= to and (not best or ap < best) then
+                best = ap
+            end
+            if e > after and e <= to and (not best or e < best) then
+                best = e
+            end
+        end
+    end
+    return best
+end
+
+-- (L2349, L1800 p111) The client shows mana in I.REGEN_STEP steps at a phase the belief does not see: from a grid
+-- anchor g to `now` only ceil((now - g) / step) - 1 steps surely showed (strictly: a step stamped at `now` may not show
+-- yet). The floor's regen over the rest, (0, step], is what it has not surely paid. Allocates nothing.
+local function cutFrom(r, g, now)
+    if now <= g then
+        return 0
+    end
+    local step = I.REGEN_STEP
+    local k = ceil((now - g) / step - 1e-6) - 1 -- nonzero: the row's step > 0; 1e-6: a whole step's float noise
+    local from = g + (k > 0 and k or 0) * step
+    local a, b, kk = spans(r, from, now - from)
+    return R.regL[r] * a + R.spL[r] * b + kk
+end
+
+-- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid: counted from the grid's
+-- anchor (R.gridT: the floor's last fact, or the latest rate edge the fold passed) and anew at each rate edge between
+-- the clock and `now` (as the fold will), so a read ahead equals a fold then a read. The estimate and the top stay
+-- continuous. 0 for a slot off mana or paid by swings. Allocates nothing.
+local function gridCut(r, now)
+    if R.type[r] ~= MANA or R.swing[r] ~= 0 then
+        return 0
+    end
+    local g, c = R.gridT[r], 0
+    local u = nextEdge(r, g > I.clock and g or I.clock, now)
+    while u do
+        c, g = c + cutFrom(r, g, u), u
+        u = nextEdge(r, u, now)
+    end
+    return c + cutFrom(r, g, now)
+end
+
+-- (L2349) Mana slot r's floor rate changes at `u` (a window's edge, a regen entry's aura edge): the steps after it pay
+-- the new rate on their own phase, so the floor keeps only the whole steps before it and counts anew from it. An edge
+-- at or before the grid's anchor changes nothing (the floor's fact came after it). Allocates nothing.
+local function regridAt(r, u)
+    if R.type[r] ~= MANA or R.swing[r] ~= 0 or u <= R.gridT[r] then
+        return
+    end
+    local d = cutFrom(r, R.gridT[r], u)
+    if d > 0 then
+        apply(r, "grid", nil, -d)
+    end
+    R.gridT[r] = u
+end
+
+-- (L2349) After a fact set slot r's floor at t (`was`: the floor, lo0 + over, before it), the grid counts from t when
+-- the floor moved (a fact that left it, a modelled floor kept, keeps its grid). Allocates nothing.
+local function regrid(r, was, t)
+    if R.type[r] == MANA and abs(R.lo0[r] + R.over[r] - was) > 1e-9 and t > R.gridT[r] then
+        R.gridT[r] = t
+    end
+end
+
 -- No decay while a `pausesDecay` entry's player aura of slot r is up (a gain-over-time aura that stops decay, in game):
 -- false while one is up through `to`, else when in (from, to] the decay runs from (the latest expiry in it, or `from`).
 local function decayFrom(r, from, to)
@@ -1308,6 +1390,16 @@ I.OnAdvance(function(from, to)
                 R.pinA[r], R.pinB[r] = R.pinA[r] + a, R.pinB[r] + b
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
                 norm(r)
+            end
+            if R.type[r] == MANA then -- (L2349) the floor's step grid: each rate edge in (from, to], then the maximum
+                local u = nextEdge(r, from > R.gridT[r] and from or R.gridT[r], to)
+                while u do
+                    regridAt(r, u)
+                    u = nextEdge(r, u, to)
+                end
+                if R.lo0[r] + R.over[r] >= R.max[r] then
+                    R.gridT[r] = to -- a floor at the maximum is a fact: the steps count from where it leaves it
+                end
             end
         end
     end
@@ -1596,6 +1688,7 @@ local function pin(r, v, width, t, origin, event, mid, top)
     R.swOpenV[r] = 0
     R.pinA[r], R.pinB[r] = 0, 0
     remeasure(r, was, origin == "pinned" and v + width or -1) -- an exact read leaves no model above it
+    regrid(r, was, t)
     I.Sample(R.power[r], origin, R.est0[r], t, event)
 end
 
@@ -1713,6 +1806,7 @@ local function ladder(r, c, affordable, t, lag)
         end
     end
     remeasure(r, was, affordable and R.max[r] or c - I.EPS)
+    regrid(r, was, t - lag) -- the answer's floor is the pool's when the client read it, plus the floor's regen since
     return snapped
 end
 
@@ -2475,9 +2569,11 @@ local function applyBand(r, lo, hi, bt, t)
         end
     else
         local est, floor0, ceil0 = bound(e, l, h, "band", nil, true, lo, top, false, R.max[r])
+        local was = l + R.over[r]
         apply(r, "band", est, floor0, ceil0)
         cut(r, e, l, h)
         R.assume[r], R.over[r] = false, 0
+        regrid(r, was, t)
         I.Sample(R.power[r], "observed", est, t, Obs.Band)
     end
     if R.swing[r] > 0 then
@@ -3000,6 +3096,9 @@ end)
 local function window(r, t, u)
     local late = I.clock - t
     late = late > 0 and late or 0
+    if R.fsrUntil[r] <= t then
+        regridAt(r, t) -- (L2349) the window opens: the floor's rate falls to the casting one at t
+    end
     local _, b0 = spans(r, t, late)
     R.fsrUntil[r] = u
     local _, b1 = spans(r, t, late)
@@ -3282,9 +3381,11 @@ end
 --- older top's decay grid (I.OnAdvance starts its own). Allocates nothing.
 function I.ResourceSet(r, v, width, t, event)
     I.ResourceShift(r, v - R.est0[r], t, event)
+    local was = R.lo0[r] + R.over[r]
     apply(r, "set", nil, v, v + width)
     cut(r, 0, 0, 0, true)
     R.over[r], R.topNext[r] = 0, 0
+    regrid(r, was, t)
 end
 
 --- (L1832, cp-fact-4) Our own cast at t may have gained slot r `d` (> 0) the belief does not book (a proc chance
@@ -3367,7 +3468,7 @@ function VS.Power(powerType, now)
     local a, b, k = spans(r, I.clock, dt)
     gain, kept = gain + k, kept + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + kept, max)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept, max)
+    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept - gridCut(r, now > I.clock and now or I.clock), max)
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
     local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
     local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag

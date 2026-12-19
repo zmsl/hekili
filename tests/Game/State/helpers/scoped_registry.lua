@@ -189,6 +189,7 @@ M.scopes = {
         "R.fsrHeld=false",
         "R.fsrUntil=0",
         "R.gain=0",
+        "R.gridT=-1000000000",
         "R.jumpT=-1000000000",
         "R.liftCE=0",
         "R.liftCH=0",

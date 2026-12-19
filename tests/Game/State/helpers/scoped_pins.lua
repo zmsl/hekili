@@ -163,6 +163,7 @@ return {
         "R.fsrUntil[1]=0",
         "R.fsr[1]=false",
         "R.gain[1]=0",
+        "R.gridT[1]=20",
         "R.hi0[1]=100",
         "R.jumpT[1]=-1000000000",
         "R.liftCE[1]=0",

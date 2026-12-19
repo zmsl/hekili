@@ -2750,13 +2750,18 @@ describe("resources", function()
                     I.Fold(t, false)
                     truth = truth - 150
                     local r = VS.Power(MANA, t)
+                    -- (L2349) the floor counts whole client steps: this world's continuous truth, up to a step under it
+                    local step = 8.25 * I.REGEN_STEP
                     assert.is_true(
-                        r.lo <= truth + 1e-6 and r.lo >= truth - 1e-6,
+                        r.lo <= truth + 1e-6 and r.lo >= truth - step - 1e-6,
                         ("lo %.1f truth %.1f"):format(r.lo, truth)
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                within(truth + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo) -- then the window closes at last + 5
+                -- then the window closes at last + 5 (a rate edge: the part step before it dropped), whole steps after it
+                local lo = VS.Power(MANA, last + 10).lo
+                local cont = truth + 8.25 * 5 + 21.9 * 5
+                assert.is_true(lo <= cont + 1e-6 and lo >= cont - (8.25 + 21.9) * I.REGEN_STEP - 1e-6, tostring(lo))
             end
         )
 
@@ -2949,8 +2954,10 @@ describe("resources", function()
                 I.Fold(120, false)
                 I.ResourceShift(1, -300, 120, Obs.CastSuccess) -- the window to 125
                 assert.are.equal(700, VS.Power(MANA, 120).lo)
-                within(700 + 2 * 0.9 * 5, VS.Power(MANA, 125).lo)
-                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 2, VS.Power(MANA, 127).lo)
+                -- (L2349) whole client steps: 49 of 0.1 s by 125 (the 50th may show at 125 only), the window's end at
+                -- 125 a rate edge (the part step before it dropped), 19 steps of 12 x 0.9 by 127
+                within(700 + 2 * 0.9 * 4.9, VS.Power(MANA, 125).lo)
+                within(700 + 2 * 0.9 * 4.9 + 12 * 0.9 * 1.9, VS.Power(MANA, 127).lo)
             end
         )
 
@@ -4040,6 +4047,81 @@ describe("resources", function()
                 end,
             }, bad)
             assert.are.same({ 0, 0, 0 }, { I.res.spDecl[1], I.res.decl[1], I.res.decayIv[1] })
+        end)
+    end)
+
+    -- (L2349, L1800 p111) the client pays mana regen in I.REGEN_STEP (0.1 s) steps at a phase the belief does not see:
+    -- the floor counts only the whole steps since its last fact (strictly: a step stamped at the read may not show yet),
+    -- the estimate and the top stay continuous. Mana 1000, spirit 10 / mp5 2 a second declared (the floor's rates 0.9 of
+    -- them), spent to 500 at 10 from its maximum (the window to 15: only the mp5 part, a step `s` = 0.18 on the floor).
+    describe("whole client steps on the mana floor (L2349)", function()
+        local MANA = 0
+        local s
+
+        before_each(function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = {
+                    { key = "mana", type = MANA, token = "MANA", max = 1000, rest = true, fsr = { spirit = 10, mp5 = 2 } },
+                },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+            I.ResourceShift(1, -500, 10, Obs.CastSuccess)
+            s = I.res.regL[1] * I.REGEN_STEP
+        end)
+
+        local function lo(t)
+            return VS.Power(MANA, t).lo
+        end
+
+        it("counts no step before one has surely shown, then whole steps", function()
+            within(0.18, s)
+            within(500, lo(10.05))
+            within(500, lo(10.1)) -- one step's time: its step may be stamped at the read
+            within(500 + s, lo(10.15))
+            within(500 + s, lo(10.2))
+            within(500 + 2 * s, lo(10.25))
+            within(500 + 2 * 0.25, VS.Power(MANA, 10.25).est) -- the estimate stays continuous
+        end)
+
+        it("reads the same after many small folds as after one read ahead", function()
+            local ahead = lo(11.37)
+            for k = 1, 23 do
+                I.Settle(10 + k * 0.0583)
+            end
+            within(ahead, lo(11.37))
+            within(500 + 13 * s, ahead)
+        end)
+
+        it("counts from a fact anew", function()
+            I.Settle(12.03)
+            obs(Obs.Read, 12.03, 1, 520, I.ReadOf.Resource)
+            I.Fold(12.03, false)
+            within(520, lo(12.08))
+            within(520, lo(12.13))
+            within(520 + s, lo(12.2))
+        end)
+
+        it("leaves a slot off mana continuous", function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = { { key = "energy", type = ENERGY, token = "ENERGY", max = 100, regen = 10 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+            I.ResourceShift(1, -50, 10, Obs.CastSuccess)
+            assert.is_true(VS.Power(ENERGY, 10.05).lo > VS.Power(ENERGY, 10).lo) -- within half a step
         end)
     end)
 

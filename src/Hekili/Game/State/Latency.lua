@@ -81,6 +81,9 @@ row("band.stamp", 0.15, "s", "measured", "L1800 (p111: pair max 0.143 s, n = 47)
 -- sync before at the new rate (3 of 3), so the value jumps there: a regen pair that may hold that sync keeps the
 -- estimate, at the call only widens the range, and still teaches the spread (calibrate). 2.133 is the out-of-combat sample max (n = 101); in combat unmeasured (L2124 REGEN revisits).
 row("regen.sync", 2.133, "s", "measured", "L1800 (p111: n = 101), L1967", "EXCL") -- I.REGEN_SYNC
+-- The client's mana steps (L1800 probe p111: UnitPower, the band and usability move in 0.1 s steps at the regen rate,
+-- never per frame): the floor counts only whole steps since its last fact (L2349; Families/Resources.lua gridCut).
+row("regen.step", 0.1, "s", "measured", "L1800 (p111), L2349", "CLAMP") -- I.REGEN_STEP
 -- Cast to Cooldown Manager light p99 27 ms, max 109, one 323 ms debuff (L448, L361): Sources/Auras.lua HOLD and
 -- REFRESH_LAG.
 row("cdm.light", 0.35, "s", "measured", "L448, L361", "HOLD, STALE-P, CLAMP")
