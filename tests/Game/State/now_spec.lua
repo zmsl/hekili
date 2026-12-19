@@ -3436,6 +3436,53 @@ describe("now handlers", function()
             assert.are.equal(1, I.auraVerdict.refunds[k])
         end)
 
+        -- (L2309 VERDICT-REFUND-BAND) a live band stamped at the missed cast (re-asserted every drain, as
+        -- Sources/Bands.lua does) already holds the server's refund, as the avoid undo's guard says: the verdict's
+        -- refund lifts neither lo nor est over it at any poll (Guardian shipped seed 9: lo 25 vs the truth 13.25)
+        it("a band since the missed cast holds its refund: the verdict lifts no poll over it", function()
+            begin(40)
+            cast(fs.SPENDER_C, 5) -- 40 - 10 = 30; missed, no row: the game refunds 8 at the cast, 38
+            local s = I.res.slotOf[fs.RAGE]
+            I.bandT[s], I.bandShows[s] = 5, 1 / 6
+            for t = 5.1, 6.9, 0.2 do
+                I.Sources.Direct(VS.Obs.Band, t, s, 38, 39) -- the 1% band [38, 39), stamped at the cast
+                drain(t)
+                local r = rage(t)
+                assert.is_true(r.lo <= 38 + 1e-9, ("t %.1f lo %s over the truth 38"):format(t, r.lo))
+                assert.is_true(r.est < 39, ("t %.1f est %s past the band"):format(t, r.est))
+            end
+            assert.are.equal(1, I.auraVerdict.n[k])
+            local r = rage(7)
+            assert.are.equal(38, r.lo)
+            assert.is_true(r.hi >= 38, "hi " .. r.hi .. " under the truth 38")
+        end)
+
+        -- (L2309, ARMS-111 review M1) the verdict takes a missed cast's `now` gain back as a gain (I.Unrefund's
+        -- `gain`): the net since a swing before it never counted that gain, so a capping swing's confirmation after
+        -- the verdict reaches 95 -> 100 (capped) - 10 + 8 = 98, not 5 under it
+        it("a swing that capped the pool before a gaining cast, its verdict, the swing confirmed after: 98", function()
+            h.Class.abilities.spender_c.funcs.now = function()
+                applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                gain(5, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+            end
+            begin(95)
+            ctl.now = 4.9
+            ctl.Fire("PLAYER_SWING", 3.6, 0) -- its 9 rage: 95 -> 100 in the game
+            I.Sources.Stage(VS.Obs.Swing, 4.9, 1, 6, 5) -- a provider's HIT: record 6, assumed
+            drain(4.95)
+            cast(fs.SPENDER_C, 5) -- 100 - 10 = 90; missed: no gain, 8 back, 98
+            for t = 5.3, 6.9, 0.2 do
+                drain(t)
+            end
+            assert.are.equal(1, I.auraVerdict.refunds[k])
+            I.Sources.Stage(VS.Obs.Swing, 4.9, 1, 6, 7) -- its row confirms it after the verdict
+            drain(7)
+            local r = rage(7.1)
+            assert.is_true(r.lo <= 98 + 1e-9, "lo " .. r.lo .. " over the truth 98")
+            assert.is_true(r.lo >= 98 - 1e-9, "lo " .. r.lo .. " short of 98")
+            assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
+        end)
+
         it("another cast of ours between the miss and the verdict: the miss is still refunded, once", function()
             begin(40)
             cast(fs.SPENDER_C, 5)
@@ -4192,6 +4239,29 @@ describe("now handlers", function()
                 assert.are.equal(5.1, I.res.emptyT[s])
             end)
 
+            -- (L2319 TICK-DRAIN-TIE) an in-combat tick (1.5 every 3.1 s from the combat's start, 2) dated at the
+            -- instant a cast's `now` spends the whole pool: the game paid it before the cast, which spent it with the
+            -- rest. The advance to 5.1 rounds it out ((5.1 - 2) / 3.1 floors to 0), the next one counts it after the
+            -- spend: est and lo keep none of it, hi may (the order at one instant is the game's)
+            it("a tick at the instant a cast spends the whole pool goes with the pool", function()
+                h.Class.resources.rage.state.regenModel.tick_test = { interval = 3.1, value = 1.5 }
+                rest(true, false)
+                ctl.now = 5.1
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- 40 + 1.5, all spent: 0
+                VS.Drain(5.1)
+                local r = rage(5.12) -- the forecast past the drain's instant
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                assert.is_true(r.hi >= 0)
+                drain(5.12)
+                r = rage(5.2)
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                drain(6)
+                r = rage(6.1)
+                assert.are.same({ 0, 0 }, { r.lo, r.est })
+                drain(8.2) -- the next tick (2 + 2 x 3.1) pays
+                assert.are.equal(1.5, rage(8.3).est)
+            end)
+
             it("a landed cast, or one with no row, keeps nothing back: 0", function()
                 rest(true, false)
                 cast(fs.SPENDER_C, 5)
@@ -4494,6 +4564,55 @@ describe("now handlers", function()
                     assert.is_true(r.hi >= 98 - 1e-9, "hi " .. r.hi .. " under the truth 98")
                 end
             )
+
+            -- (L2310 REFUND-FOLD-DATE) an avoided cast before the capping swing: the game refunded it at the cast, so
+            -- it was in the pool the swing capped; its undo folds after the swing, but the swing's top counts it at
+            -- the cast's time (none since the swing): 99 - 10 + 8 = 97, the swing caps 100, a spend 90
+            it(
+                "an avoided cast before a capping swing, its undo folded after: the floor stays under the truth",
+                function()
+                    h.Class.abilities.spender_c.funcs.now = nil
+                    begin(99)
+                    cast(fs.SPENDER_C, 4.8) -- 99 - 10 = 89; dodged: 8 back at the cast, 97
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 97 + 9 -> 100 in the game, 6 wasted
+                    ctl.now = 4.97
+                    ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- X's avoid row
+                    cast(fs.SPENDER_A, 5) -- 100 - 10 = 90
+                    local r = wound()
+                    assert.is_true(r.lo <= 90 + 1e-9, "lo " .. r.lo .. " over the truth 90")
+                    assert.is_true(r.est <= 90 + 1e-9, "est " .. r.est .. " over the truth 90")
+                    assert.is_true(r.hi >= 90 - 1e-9, "hi " .. r.hi .. " under the truth 90")
+                end
+            )
+
+            -- (L2311 REFUND-CAP-ORDER) the same miss with no row: the CDM verdict's refund folds after the swing's
+            -- capped step (its wound), which already holds it (the swing capped the refunded pool): lo stays at 90. A
+            -- pool far under the top (40: 38, 47, 37) takes the whole refund: the floor reaches 37 - 0.9
+            for _, pool in ipairs({ 99, 40 }) do
+                it("a missed cast before a swing, its verdict after the wound: pool " .. pool, function()
+                    h.Class.abilities.spender_c.funcs.now = function()
+                        applyDebuff("target", "spender_c", 15) -- luacheck: ignore 113 (the `now` context's verb)
+                    end
+                    local truth = pool == 99 and 90 or 37
+                    begin(pool)
+                    cast(fs.SPENDER_C, 4.8) -- missed, no row: 8 back at the cast
+                    ctl.now = 4.9
+                    ctl.Fire("PLAYER_SWING", 3.6, 0) -- 9 more (97 -> 100 in the game, 6 wasted; or 38 -> 47)
+                    cast(fs.SPENDER_A, 5) -- 10 off
+                    wound()
+                    for t = 5.5, 6.9, 0.2 do
+                        drain(t)
+                    end
+                    assert.are.equal(1, I.auraVerdict.refunds[I.AURA_UNIT + I.auras.bySpell[fs.SPENDER_C]])
+                    local r = rage(7)
+                    assert.is_true(r.lo <= truth + 1e-9, "lo " .. r.lo .. " over the truth " .. truth)
+                    assert.is_true(r.lo >= truth - 0.9 - 1e-9, "lo " .. r.lo .. " short of " .. truth - 0.9)
+                    assert.is_true(r.est <= truth + 1e-9, "est " .. r.est .. " over the truth " .. truth)
+                    assert.is_true(r.est >= truth - 1e-9, "est " .. r.est .. " short of " .. truth)
+                    assert.is_true(r.hi >= truth - 1e-9, "hi " .. r.hi .. " under the truth " .. truth)
+                end)
+            end
 
             -- FURY-111 round 2 (L2301): a cast that clamps the pool to a ceiling (25) says so (capResource): a swing
             -- from before it whose wound lands after lifts the floor and the estimate to the ceiling plus our net since

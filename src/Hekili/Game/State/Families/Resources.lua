@@ -1136,6 +1136,17 @@ local function auraGain(g, from, to)
     return (n - floor((from - ap) / iv)) * G.value[g], ap + n * iv -- nonzero: the same
 end
 
+-- (L2319) What of entry g's gain in (from, to] (auraGain's v) est and lo take: none of a tick at or before (1e-6, a
+-- rounded instant) the cast whose `now` last emptied its slot (R.emptyT): the game paid it into the pool that cast
+-- spent; hi keeps it (the order at one instant is the game's). Allocates nothing.
+local function tickKept(g, from, to, v)
+    local e = R.emptyT[G.slot[g]] + 1e-6
+    if v == 0 or e <= from then
+        return v
+    end
+    return v - auraGain(g, from, e < to and e or to)
+end
+
 -- Slot r's rate at t as multiples of its two learned parts plus a known rate (fa x regE + fb x spE + k): wowsims's
 -- (MP5 x p + S x m x min(c + s, 1) + E) x f inside the window and (MP5 x p + S x m + E) x f outside
 -- (sim/core/mana.go:176-206: its all-regen multiplier p scales the spirit regen too, which `spirit` entries carry), from
@@ -1304,10 +1315,11 @@ I.OnAdvance(function(from, to)
         local v, tick = auraGain(g, from, to)
         if v ~= 0 then
             local r = G.slot[g]
+            local k = tickKept(g, from, to, v)
             stepped(r, tick)
             seen(r, tick, OTHER)
-            apply(r, "tick", v, v, v)
-            R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + v, true
+            apply(r, "tick", k, k, v)
+            R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + k, true
             moved(r, to)
             norm(r)
         end
@@ -1803,14 +1815,18 @@ end
 -- left the ring. est takes lo's cut (accepted, ARMS-111 round 4: est stays within [lo, hi]), so at the cap est may sit
 -- a gain since the swing under the truth. shortcut: the ring keeps one swing-paid slot per hand; widen if a class's
 -- swing pays two.
+local function cutAt(r, j, de, dl)
+    local top = R.max[r] + snOwn[j]
+    local u = top - R.lo0[r]
+    dl = dl < u and dl or (u > 0 and u or 0)
+    u = top - R.est0[r]
+    de = de < u and de or (u > 0 and u or 0)
+    return de, dl
+end
 local function capCut(r, hand, at, de, dl)
     local j = snap(hand, at)
     if j > 0 then
-        local top = R.max[r] + snOwn[j]
-        local u = top - R.lo0[r]
-        dl = dl < u and dl or (u > 0 and u or 0)
-        u = top - R.est0[r]
-        de = de < u and de or (u > 0 and u or 0)
+        de, dl = cutAt(r, j, de, dl)
     end
     return de, dl
 end
@@ -3046,8 +3062,9 @@ end)
 --- that hand's swing at t (one of its latest SWN: an off-hand row may settle after that hand's next swing) first covers
 --- the slot's rung lift (owe) up to what the rungs since that swing lifted, less what its own steps covered (ownCover),
 --- within I.LIFT_WINDOW: the rung already showed the pool with it (L1504). Never a lift an earlier swing owes (L1525
---- ruling (a)). Allocates nothing.
-function I.ResourceShift(r, delta, t, event, late)
+--- ruling (a)). `at` (optional): the change's date in the swing ring's net (ownSince) when not t (a refund's: its cast,
+--- L2310). Allocates nothing.
+function I.ResourceShift(r, delta, t, event, late, at)
     local de, dl, dh = delta, delta, delta
     local j = (late == 1 or late == 2) and delta > 0 and snap(late, t) or 0
     if j > 0 and I.clock - R.liftT[r] <= I.LIFT_WINDOW then
@@ -3066,10 +3083,20 @@ function I.ResourceShift(r, delta, t, event, late)
         dl = 0
     end
     if delta < 0 or event == Obs.Avoided then
-        ownSince(r, delta, t)
+        ownSince(r, delta, at or t)
     end
     if j > 0 then -- (BELIEF-CAP-ORDER) the reaction's gain was paid at its swing: under that swing's top, as its step
         de, dl = capCut(r, late, t, de, dl)
+    end
+    -- (L2311) a refund dated before a ring swing was in the pool that swing capped: under each such swing's top too.
+    -- shortcut: the top counts our spends and refunds only, so a gain since that swing (another swing, a tick) cuts the
+    -- refund though the game paid it (lo and est low, the safe side); upgrade if a trace shows est under after a refund
+    if at and delta > 0 and R.swing[r] ~= 0 then
+        for k = 1, 2 * SWN do
+            if snT[k] > at + 1e-6 then
+                de, dl = cutAt(r, k, de, dl)
+            end
+        end
     end
     local lo = R.lo0[r]
     apply(r, "shift", de, dl, dh)
@@ -3137,14 +3164,16 @@ end
 --- (optional, both or neither; neither: d): what lo and hi take instead (a `now`'s spend clamped each at 0 apart: Families/Now.lua).
 --- `fE`, `fL` (optional): floors est and lo reach at least, before the tops clamp them (what the slot held before a
 --- `now` whose spend the avoid gives back, plus the share: an answer since the cast only bounds it from below, so it
---- can raise that give-back, never cancel it). Returns what est, lo and hi took (I.Unrefund's). Allocates nothing.
-function I.Refund(r, d, t, held, dL, dH, fE, fL)
+--- can raise that give-back, never cancel it). `castT` (optional): the cast's success, the refund's date in the swing
+--- ring's net (L2310: a swing after the cast paid into the refunded pool; nil: t). Returns what est, lo and hi took
+--- (I.Unrefund's). Allocates nothing.
+function I.Refund(r, d, t, held, dL, dH, fE, fL, castT)
     local lo, e, top, hi = R.lo0[r], R.est0[r], R.sinceShort[r], R.hi0[r]
     if top < math.huge then
         local moved = e - R.sinceShortEst[r]
         top = top + (moved > 0 and moved or 0)
     end
-    I.ResourceShift(r, d, t, Obs.Avoided)
+    I.ResourceShift(r, d, t, Obs.Avoided, nil, castT)
     if dL then -- a `now`'s give-back: lo and hi take dL and dH from where they were
         apply(r, "refund.give", nil, lo + dL, hi + dH)
         norm(r)
@@ -3326,18 +3355,19 @@ function VS.Power(powerType, now)
     if R.swing[r] > 0 then
         dt = 0 -- a swing-paid resource moves only at swings
     end
-    local gain = 0
+    local gain, kept = 0, 0 -- kept: est's and lo's (tickKept)
     if now > I.clock then
         for g = 1, G.n do
             if G.slot[g] == r then
-                gain = gain + auraGain(g, I.clock, now)
+                local v = auraGain(g, I.clock, now)
+                gain, kept = gain + v, kept + tickKept(g, I.clock, now, v)
             end
         end
     end
     local a, b, k = spans(r, I.clock, dt)
-    gain = gain + k
-    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + gain, max)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + gain, max)
+    gain, kept = gain + k, kept + k
+    local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + kept, max)
+    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept, max)
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
     local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
     local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag
