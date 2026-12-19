@@ -56,13 +56,12 @@
 -- Re-pin 1.2.0 (4348258107, lane SHA-120, L2339): the siml's new character (talents 3500331023101351-04-053150001001
 -- with Water Shield 408510 and Mana Tide Totem 16190, Phase 1 gear, 5080 mana, Major Spellblasting Potion 250937 as an
 -- autocast item: unmapped, `# Omitted: default #7`, a ledger row). Water Shield in combat only with Shield Refresh
--- (owner 2026-12-18; `refresh` below). Replay (PUC; base 1.000 (104) at 09ff): 0.934 (106), top lightning_bolt ->
--- mana_tide_totem 4, chain_lightning -> mana_tide_totem 2, searing_totem -> mana_tide_totem 1: the first at log 50.40
--- reads lo 2557 (50.3%) with a Lightning Bolt being cast: the engine reads the line at that cast's end, after its 103.4
--- (`mana.pct_lo[49.33]<50`, the debug snapshot), against the truth 3182 (62.6%); the 625 under it is three Water Shield
--- globes (305: a chance, on the top only), the Demonic Rune's roll over the booked floor (102), Flame Shock rank 5 (10448,
--- 324.3) priced at the top rank (61.1 a cast, three casts: rule 5) and 35 pinned at the pull. All seven misses sit in
--- 50.40-63.00, before wowsims's own Mana Tide at 65.09.
+-- (owner 2026-12-18; `refresh` below). Replay (base 1.000 (104) at 09ff): 0.962 (106), top lightning_bolt ->
+-- mana_tide_totem 3, chain_lightning -> mana_tide_totem 1, all in 55.20-61.20, before wowsims's own Mana Tide at 65.09:
+-- the line reads lo at the running cast's end (`mana.pct_lo<50`), lo 404 under the truth (2582 / 2986 at 55.20): three
+-- Water Shield globes (305: a chance, on the top only) and the Demonic Rune's roll over the booked floor (102), less the
+-- replay's 0.1 s regen step (lo 2.9 over the stepped truth). The kit prices the log's lower ranks (Flame Shock rank 5,
+-- Strength of Earth Totem rank 4) at their own cost (cast_id) and Mana Tide's 363 lumps every 3 s (wowsims: 121 a second).
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",

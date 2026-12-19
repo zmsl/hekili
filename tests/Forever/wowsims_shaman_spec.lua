@@ -158,8 +158,13 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- the Demonic Rune's roll over the booked floor (102), and the kit's top ranks where the log casts lower ones (rule 5:
     -- Flame Shock rank 5, 61.1 a cast x 3; Strength of Earth Totem rank 4 before the pull, 37.5). With a Lightning Bolt
     -- being cast, `mana.pct_lo<50` reads lo at its end, after its 103.4: 49.33% (the debug snapshot), the truth 61.6%
+    -- 0.93 -> 0.96 (SHA-120 r3): 0.962 (106); the kit prices the cast rank (cast_id: the rank-pricing share of the 625 is
+    -- gone, 50.40 agrees) and books Mana Tide in lumps. Four misses left [lightning_bolt -> mana_tide_totem 3,
+    -- chain_lightning -> mana_tide_totem 1] in 55.20-61.20: lo 404 under the truth at 55.20 (2582 / 2986), the three
+    -- Water Shield globes (305) and the Demonic Rune's roll over the booked floor (102), less the replay's 0.1 s regen
+    -- step (lo 2.9 over the stepped truth); random gains stay off lo by rule (no optimistic proc modelling)
     it(ELE .. " follows wowsims's casts", function()
-        ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.93, ELE_REPLAY)
+        ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.96, ELE_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims runs its mana out (the a4bb3482df log's 6145 mana; the
     -- old 6295 log sat under 330 at 100-107 s), so the priority waits for mana. 5.0 -> 5.0 at the re-pin e2842f0a78 (5650 mana) and at
