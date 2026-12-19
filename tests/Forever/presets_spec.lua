@@ -261,6 +261,7 @@ describe("spec presets", function()
             local lines = mine()
             assert.are.equal(1, #lines)
             assert.truthy(lines[1]:find("test FIGHTS (3)", 1, true), lines[1])
+            assert.truthy(lines[1]:find("named |cFFFFD100Test fights|r", 1, true), lines[1]) -- the built-in's label
             H.Hekili:RestoreDefaults() -- once: nothing left to rename
             H.RunTimers(H.ctl.now + 12)
             assert.are.equal(1, #mine())

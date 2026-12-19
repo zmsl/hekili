@@ -573,12 +573,13 @@ function ns.RenameShadowedPresets()
         local sp = id > 0 and rawget( Hekili.Engine.settings.specs, id )
         if type( sp ) == "table" then
             for _, name in ipairs( ns.PresetNames( id ) ) do -- a sorted copy: renamed outside the list's walk
-                local _, builtIn = ns.FindPreset( id, ns.MatchPreset( id, name ) )
+                local match = ns.MatchPreset( id, name )
+                local _, builtIn = ns.FindPreset( id, match )
                 if builtIn then
                     local to = freeName( id, name )
                     Hekili.Engine.RenamePreset( sp, name, to )
                     insert( out, format( L["A built-in preset is now named %s; your preset of that name is now %s."],
-                        "|cFFFFD100" .. name .. "|r", "|cFFFFD100" .. to .. "|r" ) )
+                        "|cFFFFD100" .. ns.PresetLabel( match ) .. "|r", "|cFFFFD100" .. to .. "|r" ) )
                 end
             end
         end
