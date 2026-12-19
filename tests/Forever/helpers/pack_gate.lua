@@ -1801,7 +1801,9 @@ M.FLICKER = {
     -- truth 4.6 / 3.2 over the cost) are no cap (capped false at the poll, sha-120 r5 trace): the usable answer after the
     -- cycle pins lo at the cost exactly (103.39999999999999), and the core's readiness wait asks TimeToResource for
     -- spendAmount's tostring round trip of it (103.40000000000001, Engine/Sim/State.lua): 1e-6 s, ceil 0.01, under READY,
-    -- so 0.06 (a core float mismatch, reported to the controller). The 4348 character's 5080 mana (was 6145) and the drinks on the
+    -- so 0.06 (a core float mismatch, L2361(a)). Its share is wider than those 2: spendAmount sending the cost unrounded
+    -- (sha-120 r5 A/B, sha-120-raw/r5/ab-spendamount-ele.txt) reads 60 -> 55, so 5 of the 60 rest on L2361(a), 3 of them
+    -- among the 58 near-cost polls; CORE-FIX / FLOORS tightens this floor to 55 with it. The 4348 character's 5080 mana (was 6145) and the drinks on the
     -- game's 120 s cooldowns carried through the gaps (4b7427788, the harness's item carry) make every fight after the
     -- first pull from 1250-3120 and run dry (lows 4-65), so Lightning Bolt's price is crossed by regen many times a fight
     ["Elemental"] = {
