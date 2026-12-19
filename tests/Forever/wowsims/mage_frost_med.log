@@ -1,0 +1,933 @@
+# wowsims 4348258107ffbd121e01c4e46f3624b9e3f4094b mage_frost_med seed 101 180 s target 63
+# talents 6057=2@1 28574=3@1 11210=2@1 29441=2@1 11213=5@1 11247=1@1 18462=3@1 11070=5@3 29438=3@3 11207=5@3 11185=1@3 1312002=1@3 16757=2@3 11958=1@3 11170=3@3 11190=3@3 12472=1@3 400647=2@3 11180=5@3 11426=1@3
+[0.00] [Frost Med (#1)] Aura gained: {SpellID: 18679}
+[0.00] [Frost Med (#1)] Aura gained: {SpellID: 18378}
+[0.00] [Frost Med (#1)] Aura gained: {SpellID: 14047}
+[0.00] [Frost Med (#1)] Aura gained: {SpellID: 10157, Tag: -1}
+[0.00] [Frost Med (#1)] Aura gained: {SpellID: 22783}
+[0.00] [Frost Med (#1)] Aura gained: {ItemID: 8008}
+[0.00] [Frost Med (#1)] {ItemID: 8008} stacks: 0 --> 1
+[0.00] [Frost Med (#1)] Aura gained: {ItemID: 8007}
+[0.00] [Frost Med (#1)] {ItemID: 8007} stacks: 0 --> 1
+[0.00] [Frost Med (#1)] Aura gained: {ItemID: 5513}
+[0.00] [Frost Med (#1)] {ItemID: 5513} stacks: 0 --> 1
+[0.00] [Frost Med (#1)] Aura gained: {ItemID: 5514}
+[0.00] [Frost Med (#1)] {ItemID: 5514} stacks: 0 --> 1
+[-5.00] [Frost Med (#1)] Casting {SpellID: 13033} (Cost = 480.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: prepull 2
+[-5.00] [Frost Med (#1)] Completed cast {SpellID: 13033}
+[-5.00] [Frost Med (#1)] Spent 480.000 mana from {SpellID: 13033} (6108.000 --> 5628.000) of 6108 total.
+[-5.00] [Frost Med (#1)] Aura gained: {SpellID: 13033}
+[-5.00] [Frost Med (#1)] {SpellID: 13033} stacks: 0 --> 859
+[-5.00] [Frost Med (#1)] Aura gained: {SpellID: 1326891}
+[-3.45] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (5628.000 --> 5671.837) of 6108 total, regenerating from -5.000000s to -3.500000s in 15 ticks from -4.900000s.
+[-3.45] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: prepull 3
+[-1.00] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (5671.837 --> 5744.900) of 6108 total, regenerating from -3.500000s to -1.000000s in 25 ticks from -3.400000s.
+[-1.00] [Frost Med (#1)] Queueing up {SpellID: 1953} to cast at -949.999999ms.
+[-0.95] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[-0.95] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (5744.900 --> 5484.900) of 6108 total.
+[-0.95] [Frost Med (#1)] Casting {SpellID: 1953} (Cost = 425.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: prepull 4
+[-0.95] [Frost Med (#1)] Completed cast {SpellID: 1953}
+[-0.95] [Frost Med (#1)] Spent 425.000 mana from {SpellID: 1953} (5484.900 --> 5059.900) of 6108 total.
+[-0.95] [Frost Med (#1)] Aura gained: {SpellID: 1953}
+[-0.95] [Frost Med (#1)] Casting {OtherID: 20} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[-0.95] [Frost Med (#1)] Completed cast {OtherID: 20}
+[-0.95] [Frost Med (#1)] Aura gained: {OtherID: 20}
+[-0.95] [Frost Med (#1)] {OtherID: 20} stacks: 0 --> 28
+[-0.95] [Frost Med (#1)] Walking from 28.00 to 8.00 yards over 1.000s
+[0.00] [Frost Med (#1)] {OtherID: 20} stacks: 28 --> 9
+[0.05] [Frost Med (#1)] {OtherID: 20} stacks: 9 --> 8
+[0.05] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 953.092 damage (SpellSchool: 16). (Threat: 953.092)
+[0.05] [Frost Med (#1)] Aura faded: {SpellID: 1953}
+[0.05] [Frost Med (#1)] Aura faded: {OtherID: 20}
+[0.05] [Frost Med (#1)] {OtherID: 20} stacks: 8 --> 0
+[0.05] [Frost Med (#1)] Stopped walking at 8.00 yards
+[0.06] [Target 1] Aura gained: {SpellID: 12579}
+[0.06] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[0.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (5059.900 --> 5103.737) of 6108 total, regenerating from -1.000000s to 0.500000s in 15 ticks from -0.900000s.
+[0.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[3.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[3.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (5103.737 --> 5176.800) of 6108 total, regenerating from 0.500000s to 3.000000s in 25 ticks from 0.600000s.
+[3.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (5176.800 --> 4916.800) of 6108 total.
+[3.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[3.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 970.511 damage (SpellSchool: 16). (Threat: 970.511)
+[3.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[3.35] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[5.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[5.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (4916.800 --> 4989.862) of 6108 total, regenerating from 3.000000s to 5.500000s in 25 ticks from 3.100000s.
+[5.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (4989.862 --> 4729.862) of 6108 total.
+[5.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[5.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 874.580 damage (SpellSchool: 16). (Threat: 874.580)
+[5.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[5.85] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[8.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[8.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (4729.862 --> 4802.925) of 6108 total, regenerating from 5.500000s to 8.000000s in 25 ticks from 5.600000s.
+[8.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (4802.925 --> 4542.925) of 6108 total.
+[8.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[8.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1775.035 damage (SpellSchool: 16). (Threat: 1775.035)
+[8.35] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[8.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[8.35] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[10.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[10.55] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[10.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (4542.925 --> 4615.987) of 6108 total, regenerating from 8.000000s to 10.500000s in 25 ticks from 8.100000s.
+[10.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[10.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 866.740 damage (SpellSchool: 16). (Threat: 866.740)
+[10.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[10.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[13.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[13.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (4615.987 --> 4689.050) of 6108 total, regenerating from 10.500000s to 13.000000s in 25 ticks from 10.600000s.
+[13.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (4689.050 --> 4429.050) of 6108 total.
+[13.05] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[13.05] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[13.05] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (4429.050 --> 3874.050) of 6108 total.
+[13.05] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit for 1700.384 damage (SpellSchool: 16). (Threat: 1700.384)
+[13.05] [Target 1] Aura faded: {SpellID: 12579}
+[13.05] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[13.05] [Frost Med (#1)] Casting {SpellID: 12472} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[13.05] [Frost Med (#1)] Completed cast {SpellID: 12472}
+[13.06] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[13.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 894.927 damage (SpellSchool: 16). (Threat: 894.927)
+[13.35] [Target 1] Aura gained: {SpellID: 12579}
+[13.35] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[14.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (3874.050 --> 3917.887) of 6108 total, regenerating from 13.000000s to 14.500000s in 15 ticks from 13.100000s.
+[14.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 0.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[17.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[17.05] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[17.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3917.887 --> 3990.950) of 6108 total, regenerating from 14.500000s to 17.000000s in 25 ticks from 14.600000s.
+[17.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[17.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 976.724 damage (SpellSchool: 16). (Threat: 976.724)
+[17.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[17.35] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[19.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[19.55] [Frost Med (#1)] Gained 30.686 mana from {OtherID: 2, Tag: 1} (3990.950 --> 4021.636) of 6108 total, regenerating from 17.000000s to 18.050000s in 11 ticks from 17.100000s.
+[19.55] [Frost Med (#1)] Gained 42.376 mana from {OtherID: 2, Tag: 2} (4021.636 --> 4064.012) of 6108 total, regenerating from 18.050000s to 19.500000s in 15 ticks from 18.100000s.
+[19.55] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (4064.012 --> 4065.474) of 6108 total, regenerating from 19.500000s to 19.550000s in 1 ticks from 19.600000s.
+[19.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (4065.474 --> 3805.474) of 6108 total.
+[19.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[19.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 892.906 damage (SpellSchool: 16). (Threat: 892.906)
+[19.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[19.85] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[22.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[22.05] [Frost Med (#1)] Gained 71.601 mana from {OtherID: 2, Tag: 1} (3805.474 --> 3877.075) of 6108 total, regenerating from 19.550000s to 22.000000s in 25 ticks from 19.600000s.
+[22.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3877.075 --> 3617.075) of 6108 total.
+[22.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[22.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 876.936 damage (SpellSchool: 16). (Threat: 876.936)
+[22.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[22.35] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[24.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[24.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3617.075 --> 3690.137) of 6108 total, regenerating from 22.000000s to 24.500000s in 25 ticks from 22.100000s.
+[24.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3690.137 --> 3430.137) of 6108 total.
+[24.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[24.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 876.599 damage (SpellSchool: 16). (Threat: 876.599)
+[24.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[24.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[27.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[27.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3430.137 --> 3503.200) of 6108 total, regenerating from 24.500000s to 27.000000s in 25 ticks from 24.600000s.
+[27.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3503.200 --> 3243.200) of 6108 total.
+[27.05] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[27.05] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[27.05] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (3243.200 --> 2688.200) of 6108 total.
+[27.05] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit (20% Pierced) for 2158.785 damage (SpellSchool: 16). (Threat: 2158.785)
+[27.05] [Target 1] Aura faded: {SpellID: 12579}
+[27.05] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[27.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 889.582 damage (SpellSchool: 16). (Threat: 889.582)
+[27.35] [Target 1] Aura gained: {SpellID: 12579}
+[27.35] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[28.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (2688.200 --> 2732.037) of 6108 total, regenerating from 27.000000s to 28.500000s in 15 ticks from 27.100000s.
+[28.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[31.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[31.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2732.037 --> 2805.100) of 6108 total, regenerating from 28.500000s to 31.000000s in 25 ticks from 28.600000s.
+[31.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2805.100 --> 2545.100) of 6108 total.
+[31.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[31.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Miss (SpellSchool: 16). (Threat: 0.000)
+[33.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[33.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2545.100 --> 2618.162) of 6108 total, regenerating from 31.000000s to 33.500000s in 25 ticks from 31.100000s.
+[33.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2618.162 --> 2358.162) of 6108 total.
+[33.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[33.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 955.097 damage (SpellSchool: 16). (Threat: 955.097)
+[33.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[33.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[33.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[33.85] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[36.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[36.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2358.162 --> 2431.225) of 6108 total, regenerating from 33.500000s to 36.000000s in 25 ticks from 33.600000s.
+[36.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2431.225 --> 2171.225) of 6108 total.
+[36.05] [Frost Med (#1)] Casting {ItemID: 14152} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
+[36.05] [Frost Med (#1)] Completed cast {ItemID: 14152}
+[36.05] [Frost Med (#1)] Gained 584.000 mana from {ItemID: 14152} (2171.225 --> 2755.225) of 6108 total.
+[36.05] [Frost Med (#1)] Major cooldown used: {ItemID: 14152}
+[36.05] [Frost Med (#1)] Casting {ItemID: 13968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
+[36.05] [Frost Med (#1)] Completed cast {ItemID: 13968}
+[36.05] [Frost Med (#1)] Aura gained: {SpellID: 1287840}
+[36.05] [Frost Med (#1)] Major cooldown used: {ItemID: 13968}
+[36.05] [Frost Med (#1)] Casting {ItemID: 8008} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
+[36.05] [Frost Med (#1)] Completed cast {ItemID: 8008}
+[36.05] [Frost Med (#1)] {ItemID: 8008} stacks: 1 --> 0
+[36.05] [Frost Med (#1)] Aura faded: {ItemID: 8008}
+[36.05] [Frost Med (#1)] Gained 1118.000 mana from {ItemID: 8008} (2755.225 --> 3873.225) of 6108 total.
+[36.05] [Frost Med (#1)] Major cooldown used: {ItemID: 8008}
+[36.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[36.06] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[36.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1775.803 damage (SpellSchool: 16). (Threat: 1775.803)
+[36.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[36.35] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[38.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[38.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3873.225 --> 3946.287) of 6108 total, regenerating from 36.000000s to 38.500000s in 25 ticks from 36.100000s.
+[38.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3946.287 --> 3686.287) of 6108 total.
+[38.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[38.56] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[38.56] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[38.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1685.849 damage (SpellSchool: 16). (Threat: 1685.849)
+[38.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[38.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[38.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[38.85] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[41.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[41.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3686.287 --> 3759.350) of 6108 total, regenerating from 38.500000s to 41.000000s in 25 ticks from 38.600000s.
+[41.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3759.350 --> 3499.350) of 6108 total.
+[41.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[41.06] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[41.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1738.704 damage (SpellSchool: 16). (Threat: 1738.704)
+[41.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[41.35] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[43.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[43.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3499.350 --> 3572.412) of 6108 total, regenerating from 41.000000s to 43.500000s in 25 ticks from 41.100000s.
+[43.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3572.412 --> 3312.412) of 6108 total.
+[43.55] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[43.55] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[43.55] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (3312.412 --> 2757.412) of 6108 total.
+[43.55] [Frost Med (#1)] [Target 1] {SpellID: 10161} Crit (10% Pierced) for 3896.755 damage (SpellSchool: 16). (Threat: 3896.755)
+[43.55] [Target 1] Aura faded: {SpellID: 12579}
+[43.55] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[43.56] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[43.56] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[43.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 884.387 damage (SpellSchool: 16). (Threat: 884.387)
+[43.85] [Target 1] Aura gained: {SpellID: 12579}
+[43.85] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[45.05] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (2757.412 --> 2801.250) of 6108 total, regenerating from 43.500000s to 45.000000s in 15 ticks from 43.600000s.
+[45.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[47.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[47.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2801.250 --> 2874.312) of 6108 total, regenerating from 45.000000s to 47.500000s in 25 ticks from 45.100000s.
+[47.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2874.312 --> 2614.312) of 6108 total.
+[47.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[47.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 977.885 damage (SpellSchool: 16). (Threat: 977.885)
+[47.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[47.85] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[50.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[50.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2614.312 --> 2687.375) of 6108 total, regenerating from 47.500000s to 50.000000s in 25 ticks from 47.600000s.
+[50.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2687.375 --> 2427.375) of 6108 total.
+[50.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[50.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 996.517 damage (SpellSchool: 16). (Threat: 996.517)
+[50.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[50.35] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[52.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[52.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2427.375 --> 2500.437) of 6108 total, regenerating from 50.000000s to 52.500000s in 25 ticks from 50.100000s.
+[52.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2500.437 --> 2240.437) of 6108 total.
+[52.55] [Frost Med (#1)] Casting {SpellID: 13033} (Cost = 480.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[52.55] [Frost Med (#1)] Completed cast {SpellID: 13033}
+[52.55] [Frost Med (#1)] Spent 480.000 mana from {SpellID: 13033} (2240.437 --> 1760.437) of 6108 total.
+[52.55] [Frost Med (#1)] Aura refreshed: {SpellID: 13033}
+[52.55] [Frost Med (#1)] Aura refreshed: {SpellID: 1326891}
+[52.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 964.424 damage (SpellSchool: 16). (Threat: 964.424)
+[52.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[52.85] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[54.05] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (1760.437 --> 1804.275) of 6108 total, regenerating from 52.500000s to 54.000000s in 15 ticks from 52.600000s.
+[54.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[56.05] [Frost Med (#1)] Aura faded: {SpellID: 1287840}
+[56.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[56.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (1804.275 --> 1877.337) of 6108 total, regenerating from 54.000000s to 56.500000s in 25 ticks from 54.100000s.
+[56.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (1877.337 --> 1617.337) of 6108 total.
+[56.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[56.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 948.317 damage (SpellSchool: 16). (Threat: 948.317)
+[56.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[56.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[59.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[59.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (1617.337 --> 1690.400) of 6108 total, regenerating from 56.500000s to 59.000000s in 25 ticks from 56.600000s.
+[59.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (1690.400 --> 1430.400) of 6108 total.
+[59.05] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[59.05] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[59.05] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (1430.400 --> 875.400) of 6108 total.
+[59.05] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit for 1775.951 damage (SpellSchool: 16). (Threat: 1775.951)
+[59.05] [Target 1] Aura faded: {SpellID: 12579}
+[59.05] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[59.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (20% Pierced) for 1052.555 damage (SpellSchool: 16). (Threat: 1052.555)
+[59.35] [Target 1] Aura gained: {SpellID: 12579}
+[59.35] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[60.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (875.400 --> 919.237) of 6108 total, regenerating from 59.000000s to 60.500000s in 15 ticks from 59.100000s.
+[60.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[63.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[63.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (919.237 --> 992.300) of 6108 total, regenerating from 60.500000s to 63.000000s in 25 ticks from 60.600000s.
+[63.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (992.300 --> 732.300) of 6108 total.
+[63.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[63.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (20% Pierced) for 1032.963 damage (SpellSchool: 16). (Threat: 1032.963)
+[63.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[63.35] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[65.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[65.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (732.300 --> 805.362) of 6108 total, regenerating from 63.000000s to 65.500000s in 25 ticks from 63.100000s.
+[65.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (805.362 --> 545.362) of 6108 total.
+[65.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[65.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 855.905 damage (SpellSchool: 16). (Threat: 855.905)
+[65.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[65.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[65.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[65.85] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[68.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[68.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (545.362 --> 618.425) of 6108 total, regenerating from 65.500000s to 68.000000s in 25 ticks from 65.600000s.
+[68.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (618.425 --> 358.425) of 6108 total.
+[68.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[68.06] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[68.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1733.104 damage (SpellSchool: 16). (Threat: 1733.104)
+[68.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[68.35] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[70.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[70.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (358.425 --> 431.487) of 6108 total, regenerating from 68.000000s to 70.500000s in 25 ticks from 68.100000s.
+[70.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (431.487 --> 171.487) of 6108 total.
+[70.55] [Frost Med (#1)] Casting {SpellID: 12051} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1 > group 1.2
+[70.55] [Frost Med (#1)] Completed cast {SpellID: 12051}
+[70.55] [Frost Med (#1)] Aura gained: {SpellID: 12051}
+[70.55] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (171.487 --> 172.949) of 6108 total, regenerating from 70.500000s to 70.550000s in 1 ticks from 70.600000s.
+[70.56] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[70.56] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[70.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 970.771 damage (SpellSchool: 16). (Threat: 970.771)
+[70.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[70.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[71.55] [Frost Med (#1)] Gained 421.420 mana from {OtherID: 2, Tag: 1}, 393.656 of it from regen buffs (172.949 --> 594.369) of 6108 total, regenerating from 70.550000s to 71.500000s in 10 ticks from 70.600000s.
+[72.05] [Frost Med (#1)] Gained 221.800 mana from {OtherID: 2, Tag: 1}, 207.188 of it from regen buffs (594.369 --> 816.169) of 6108 total, regenerating from 71.500000s to 72.000000s in 5 ticks from 71.600000s.
+[72.55] [Frost Med (#1)] Gained 221.800 mana from {OtherID: 2, Tag: 1}, 207.188 of it from regen buffs (816.169 --> 1037.969) of 6108 total, regenerating from 72.000000s to 72.500000s in 5 ticks from 72.100000s.
+[73.55] [Frost Med (#1)] Gained 443.600 mana from {OtherID: 2, Tag: 1}, 414.375 of it from regen buffs (1037.969 --> 1481.569) of 6108 total, regenerating from 72.500000s to 73.500000s in 10 ticks from 72.600000s.
+[74.55] [Frost Med (#1)] Gained 443.600 mana from {OtherID: 2, Tag: 1}, 414.375 of it from regen buffs (1481.569 --> 1925.169) of 6108 total, regenerating from 73.500000s to 74.500000s in 10 ticks from 73.600000s.
+[75.55] [Frost Med (#1)] Gained 443.600 mana from {OtherID: 2, Tag: 1}, 414.375 of it from regen buffs (1925.169 --> 2368.769) of 6108 total, regenerating from 74.500000s to 75.500000s in 10 ticks from 74.600000s.
+[76.55] [Frost Med (#1)] Gained 22.180 mana from {OtherID: 2, Tag: 1}, 20.719 of it from regen buffs (2368.769 --> 2390.949) of 6108 total, regenerating from 75.500000s to 75.550000s in 1 ticks from 75.600000s.
+[76.55] [Frost Med (#1)] Gained 421.420 mana from {OtherID: 2, Tag: 2}, 393.656 of it from regen buffs (2390.949 --> 2812.369) of 6108 total, regenerating from 75.550000s to 76.500000s in 10 ticks from 75.600000s.
+[77.55] [Frost Med (#1)] Gained 443.600 mana from {OtherID: 2, Tag: 2}, 414.375 of it from regen buffs (2812.369 --> 3255.969) of 6108 total, regenerating from 76.500000s to 77.500000s in 10 ticks from 76.600000s.
+[78.55] [Frost Med (#1)] Aura faded: {SpellID: 12051}
+[78.55] [Frost Med (#1)] Gained 465.780 mana from {OtherID: 2, Tag: 2}, 435.094 of it from regen buffs (3255.969 --> 3721.749) of 6108 total, regenerating from 77.500000s to 78.550000s in 11 ticks from 77.600000s.
+[78.55] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[78.55] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[78.55] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (3721.749 --> 3166.749) of 6108 total.
+[78.55] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit for 1721.993 damage (SpellSchool: 16). (Threat: 1721.993)
+[78.55] [Target 1] Aura faded: {SpellID: 12579}
+[78.55] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[80.05] [Frost Med (#1)] Gained 42.376 mana from {OtherID: 2, Tag: 1} (3166.749 --> 3209.125) of 6108 total, regenerating from 78.550000s to 80.000000s in 15 ticks from 78.600000s.
+[80.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[82.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[82.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3209.125 --> 3282.187) of 6108 total, regenerating from 80.000000s to 82.500000s in 25 ticks from 80.100000s.
+[82.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3282.187 --> 3022.187) of 6108 total.
+[82.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[82.56] [Frost Med (#1)] Gained 200.000 mana from {SpellID: 450554} (3022.187 --> 3222.187) of 6108 total.
+[82.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 883.673 damage (SpellSchool: 16). (Threat: 883.673)
+[82.85] [Frost Med (#1)] Aura gained: {SpellID: 1248808}
+[82.85] [Frost Med (#1)] {SpellID: 1248808} stacks: 0 --> 1
+[82.85] [Target 1] Aura gained: {SpellID: 12579}
+[82.85] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[85.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[85.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3222.187 --> 3295.250) of 6108 total, regenerating from 82.500000s to 85.000000s in 25 ticks from 82.600000s.
+[85.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3295.250 --> 3035.250) of 6108 total.
+[85.05] [Frost Med (#1)] {SpellID: 1248808} stacks: 1 --> 0
+[85.05] [Frost Med (#1)] Aura faded: {SpellID: 1248808}
+[85.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[85.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1767.634 damage (SpellSchool: 16). (Threat: 1767.634)
+[85.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[85.35] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[87.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[87.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (3035.250 --> 3108.312) of 6108 total, regenerating from 85.000000s to 87.500000s in 25 ticks from 85.100000s.
+[87.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (3108.312 --> 2848.312) of 6108 total.
+[87.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[87.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 876.059 damage (SpellSchool: 16). (Threat: 876.059)
+[87.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[87.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[87.85] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[87.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[87.85] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[90.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[90.05] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[90.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2848.312 --> 2921.375) of 6108 total, regenerating from 87.500000s to 90.000000s in 25 ticks from 87.600000s.
+[90.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[90.06] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[90.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 872.163 damage (SpellSchool: 16). (Threat: 872.163)
+[90.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[90.35] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[92.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[92.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2921.375 --> 2994.437) of 6108 total, regenerating from 90.000000s to 92.500000s in 25 ticks from 90.100000s.
+[92.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2994.437 --> 2734.437) of 6108 total.
+[92.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[92.56] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[92.56] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[92.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1761.763 damage (SpellSchool: 16). (Threat: 1761.763)
+[92.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[92.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[92.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[92.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[95.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[95.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2734.437 --> 2807.500) of 6108 total, regenerating from 92.500000s to 95.000000s in 25 ticks from 92.600000s.
+[95.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2807.500 --> 2547.500) of 6108 total.
+[95.05] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[95.05] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[95.05] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (2547.500 --> 1992.500) of 6108 total.
+[95.05] [Frost Med (#1)] [Target 1] {SpellID: 10161} Crit (20% Pierced) for 4072.645 damage (SpellSchool: 16). (Threat: 4072.645)
+[95.05] [Target 1] Aura faded: {SpellID: 12579}
+[95.05] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[95.06] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[95.06] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[95.06] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[95.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1759.684 damage (SpellSchool: 16). (Threat: 1759.684)
+[95.35] [Target 1] Aura gained: {SpellID: 12579}
+[95.35] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[96.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (1992.500 --> 2036.337) of 6108 total, regenerating from 95.000000s to 96.500000s in 15 ticks from 95.100000s.
+[96.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[99.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[99.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2036.337 --> 2109.400) of 6108 total, regenerating from 96.500000s to 99.000000s in 25 ticks from 96.600000s.
+[99.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2109.400 --> 1849.400) of 6108 total.
+[99.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[99.06] [Frost Med (#1)] Gained 200.000 mana from {SpellID: 450554} (1849.400 --> 2049.400) of 6108 total.
+[99.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (20% Pierced) for 1051.315 damage (SpellSchool: 16). (Threat: 1051.315)
+[99.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[99.35] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[101.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[101.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (2049.400 --> 2122.462) of 6108 total, regenerating from 99.000000s to 101.500000s in 25 ticks from 99.100000s.
+[101.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (2122.462 --> 1862.462) of 6108 total.
+[101.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[101.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 882.990 damage (SpellSchool: 16). (Threat: 882.990)
+[101.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[101.85] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[104.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[104.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (1862.462 --> 1935.525) of 6108 total, regenerating from 101.500000s to 104.000000s in 25 ticks from 101.600000s.
+[104.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (1935.525 --> 1675.525) of 6108 total.
+[104.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[104.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 867.192 damage (SpellSchool: 16). (Threat: 867.192)
+[104.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[104.35] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[106.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[106.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (1675.525 --> 1748.587) of 6108 total, regenerating from 104.000000s to 106.500000s in 25 ticks from 104.100000s.
+[106.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (1748.587 --> 1488.587) of 6108 total.
+[106.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[106.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 870.275 damage (SpellSchool: 16). (Threat: 870.275)
+[106.85] [Frost Med (#1)] Aura gained: {SpellID: 1318930}
+[106.85] [Frost Med (#1)] Gained {"HealingPower": 35.000,"SpellDamage": 35.000,} from {SpellID: 1318930}.
+[106.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[106.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[109.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[109.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (1488.587 --> 1561.650) of 6108 total, regenerating from 106.500000s to 109.000000s in 25 ticks from 106.600000s.
+[109.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (1561.650 --> 1301.650) of 6108 total.
+[109.05] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[109.05] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[109.05] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (1301.650 --> 746.650) of 6108 total.
+[109.05] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit for 1834.202 damage (SpellSchool: 16). (Threat: 1834.202)
+[109.05] [Target 1] Aura faded: {SpellID: 12579}
+[109.05] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[109.06] [Frost Med (#1)] Aura refreshed: {SpellID: 1318930}
+[109.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 993.987 damage (SpellSchool: 16). (Threat: 993.987)
+[109.35] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[109.35] [Target 1] Aura gained: {SpellID: 12579}
+[109.35] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[110.55] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (746.650 --> 790.487) of 6108 total, regenerating from 109.000000s to 110.500000s in 15 ticks from 109.100000s.
+[110.55] [Frost Med (#1)] Casting {SpellID: 13033} (Cost = 480.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[110.55] [Frost Med (#1)] Completed cast {SpellID: 13033}
+[110.55] [Frost Med (#1)] Spent 480.000 mana from {SpellID: 13033} (790.487 --> 310.487) of 6108 total.
+[110.55] [Frost Med (#1)] Aura refreshed: {SpellID: 13033}
+[110.55] [Frost Med (#1)] {SpellID: 13033} stacks: 859 --> 862
+[110.55] [Frost Med (#1)] Aura refreshed: {SpellID: 1326891}
+[112.05] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (310.487 --> 354.325) of 6108 total, regenerating from 110.500000s to 112.000000s in 15 ticks from 110.600000s.
+[112.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 0.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[114.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[114.55] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[114.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (354.325 --> 427.387) of 6108 total, regenerating from 112.000000s to 114.500000s in 25 ticks from 112.100000s.
+[114.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[114.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (10% Pierced) for 992.358 damage (SpellSchool: 16). (Threat: 992.358)
+[114.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[114.85] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[117.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[117.05] [Frost Med (#1)] Gained 30.686 mana from {OtherID: 2, Tag: 1} (427.387 --> 458.074) of 6108 total, regenerating from 114.500000s to 115.550000s in 11 ticks from 114.600000s.
+[117.05] [Frost Med (#1)] Gained 42.376 mana from {OtherID: 2, Tag: 2} (458.074 --> 500.450) of 6108 total, regenerating from 115.550000s to 117.000000s in 15 ticks from 115.600000s.
+[117.05] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (500.450 --> 501.911) of 6108 total, regenerating from 117.000000s to 117.050000s in 1 ticks from 117.100000s.
+[117.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (501.911 --> 241.911) of 6108 total.
+[117.15] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (241.911 --> 243.372) of 6108 total, regenerating from 117.050000s to 117.100000s in 1 ticks from 117.100000s.
+[117.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (243.372 --> 246.295) of 6108 total, regenerating from 117.100000s to 117.200000s in 1 ticks from 117.200000s.
+[117.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (20% Pierced) for 1070.134 damage (SpellSchool: 16). (Threat: 1070.134)
+[117.34] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[117.34] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[117.35] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[117.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[117.35] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[117.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (246.295 --> 249.217) of 6108 total, regenerating from 117.200000s to 117.300000s in 1 ticks from 117.300000s.
+[117.35] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 0.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[119.06] [Frost Med (#1)] Aura faded: {SpellID: 1318930}
+[119.06] [Frost Med (#1)] Lost {"HealingPower": 35.000,"SpellDamage": 35.000,} from fading {SpellID: 1318930}.
+[119.85] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[119.85] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[119.85] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (249.217 --> 322.280) of 6108 total, regenerating from 117.300000s to 119.800000s in 25 ticks from 117.400000s.
+[119.85] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[119.86] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[120.14] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1773.438 damage (SpellSchool: 16). (Threat: 1773.438)
+[120.15] [Frost Med (#1)] Aura gained: {SpellID: 1318930}
+[120.15] [Frost Med (#1)] Gained {"HealingPower": 35.000,"SpellDamage": 35.000,} from {SpellID: 1318930}.
+[120.15] [Target 1] Aura refreshed: {SpellID: 12579}
+[120.15] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[122.35] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[122.35] [Frost Med (#1)] Gained 65.756 mana from {OtherID: 2, Tag: 1} (322.280 --> 388.036) of 6108 total, regenerating from 119.800000s to 122.050000s in 23 ticks from 119.900000s.
+[122.35] [Frost Med (#1)] Gained 7.306 mana from {OtherID: 2, Tag: 2} (388.036 --> 395.342) of 6108 total, regenerating from 122.050000s to 122.300000s in 3 ticks from 122.100000s.
+[122.35] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (395.342 --> 396.804) of 6108 total, regenerating from 122.300000s to 122.350000s in 1 ticks from 122.400000s.
+[122.35] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (396.804 --> 136.804) of 6108 total.
+[122.36] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[122.36] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[122.45] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (136.804 --> 138.265) of 6108 total, regenerating from 122.350000s to 122.400000s in 1 ticks from 122.400000s.
+[122.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (138.265 --> 141.187) of 6108 total, regenerating from 122.400000s to 122.500000s in 1 ticks from 122.500000s.
+[122.64] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 881.259 damage (SpellSchool: 16). (Threat: 881.259)
+[122.65] [Target 1] Aura refreshed: {SpellID: 12579}
+[122.65] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[122.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (141.187 --> 144.110) of 6108 total, regenerating from 122.500000s to 122.600000s in 1 ticks from 122.600000s.
+[122.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (144.110 --> 147.032) of 6108 total, regenerating from 122.600000s to 122.700000s in 1 ticks from 122.700000s.
+[122.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (147.032 --> 149.955) of 6108 total, regenerating from 122.700000s to 122.800000s in 1 ticks from 122.800000s.
+[122.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (149.955 --> 152.877) of 6108 total, regenerating from 122.800000s to 122.900000s in 1 ticks from 122.900000s.
+[123.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (152.877 --> 155.800) of 6108 total, regenerating from 122.900000s to 123.000000s in 1 ticks from 123.000000s.
+[123.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (155.800 --> 158.722) of 6108 total, regenerating from 123.000000s to 123.100000s in 1 ticks from 123.100000s.
+[123.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (158.722 --> 161.645) of 6108 total, regenerating from 123.100000s to 123.200000s in 1 ticks from 123.200000s.
+[123.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (161.645 --> 164.567) of 6108 total, regenerating from 123.200000s to 123.300000s in 1 ticks from 123.300000s.
+[123.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (164.567 --> 167.490) of 6108 total, regenerating from 123.300000s to 123.400000s in 1 ticks from 123.400000s.
+[123.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (167.490 --> 170.412) of 6108 total, regenerating from 123.400000s to 123.500000s in 1 ticks from 123.500000s.
+[123.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (170.412 --> 173.335) of 6108 total, regenerating from 123.500000s to 123.600000s in 1 ticks from 123.600000s.
+[123.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (173.335 --> 176.257) of 6108 total, regenerating from 123.600000s to 123.700000s in 1 ticks from 123.700000s.
+[123.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (176.257 --> 179.180) of 6108 total, regenerating from 123.700000s to 123.800000s in 1 ticks from 123.800000s.
+[123.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (179.180 --> 182.102) of 6108 total, regenerating from 123.800000s to 123.900000s in 1 ticks from 123.900000s.
+[124.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (182.102 --> 185.025) of 6108 total, regenerating from 123.900000s to 124.000000s in 1 ticks from 124.000000s.
+[124.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (185.025 --> 187.947) of 6108 total, regenerating from 124.000000s to 124.100000s in 1 ticks from 124.100000s.
+[124.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (187.947 --> 190.870) of 6108 total, regenerating from 124.100000s to 124.200000s in 1 ticks from 124.200000s.
+[124.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (190.870 --> 193.792) of 6108 total, regenerating from 124.200000s to 124.300000s in 1 ticks from 124.300000s.
+[124.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (193.792 --> 196.715) of 6108 total, regenerating from 124.300000s to 124.400000s in 1 ticks from 124.400000s.
+[124.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (196.715 --> 199.637) of 6108 total, regenerating from 124.400000s to 124.500000s in 1 ticks from 124.500000s.
+[124.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (199.637 --> 202.560) of 6108 total, regenerating from 124.500000s to 124.600000s in 1 ticks from 124.600000s.
+[124.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (202.560 --> 205.482) of 6108 total, regenerating from 124.600000s to 124.700000s in 1 ticks from 124.700000s.
+[124.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (205.482 --> 208.405) of 6108 total, regenerating from 124.700000s to 124.800000s in 1 ticks from 124.800000s.
+[124.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (208.405 --> 211.327) of 6108 total, regenerating from 124.800000s to 124.900000s in 1 ticks from 124.900000s.
+[125.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (211.327 --> 214.250) of 6108 total, regenerating from 124.900000s to 125.000000s in 1 ticks from 125.000000s.
+[125.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (214.250 --> 217.172) of 6108 total, regenerating from 125.000000s to 125.100000s in 1 ticks from 125.100000s.
+[125.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (217.172 --> 220.095) of 6108 total, regenerating from 125.100000s to 125.200000s in 1 ticks from 125.200000s.
+[125.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (220.095 --> 223.017) of 6108 total, regenerating from 125.200000s to 125.300000s in 1 ticks from 125.300000s.
+[125.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (223.017 --> 225.940) of 6108 total, regenerating from 125.300000s to 125.400000s in 1 ticks from 125.400000s.
+[125.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (225.940 --> 228.862) of 6108 total, regenerating from 125.400000s to 125.500000s in 1 ticks from 125.500000s.
+[125.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (228.862 --> 231.785) of 6108 total, regenerating from 125.500000s to 125.600000s in 1 ticks from 125.600000s.
+[125.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (231.785 --> 234.707) of 6108 total, regenerating from 125.600000s to 125.700000s in 1 ticks from 125.700000s.
+[125.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (234.707 --> 237.630) of 6108 total, regenerating from 125.700000s to 125.800000s in 1 ticks from 125.800000s.
+[125.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (237.630 --> 240.552) of 6108 total, regenerating from 125.800000s to 125.900000s in 1 ticks from 125.900000s.
+[126.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (240.552 --> 243.475) of 6108 total, regenerating from 125.900000s to 126.000000s in 1 ticks from 126.000000s.
+[126.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (243.475 --> 246.397) of 6108 total, regenerating from 126.000000s to 126.100000s in 1 ticks from 126.100000s.
+[126.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (246.397 --> 249.320) of 6108 total, regenerating from 126.100000s to 126.200000s in 1 ticks from 126.200000s.
+[126.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (249.320 --> 252.242) of 6108 total, regenerating from 126.200000s to 126.300000s in 1 ticks from 126.300000s.
+[126.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (252.242 --> 255.165) of 6108 total, regenerating from 126.300000s to 126.400000s in 1 ticks from 126.400000s.
+[126.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (255.165 --> 258.087) of 6108 total, regenerating from 126.400000s to 126.500000s in 1 ticks from 126.500000s.
+[126.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (258.087 --> 261.010) of 6108 total, regenerating from 126.500000s to 126.600000s in 1 ticks from 126.600000s.
+[126.65] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[129.15] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[129.15] [Frost Med (#1)] Gained 21.919 mana from {OtherID: 2, Tag: 1} (261.010 --> 282.929) of 6108 total, regenerating from 126.600000s to 127.350000s in 8 ticks from 126.700000s.
+[129.15] [Frost Med (#1)] Gained 51.144 mana from {OtherID: 2, Tag: 2} (282.929 --> 334.072) of 6108 total, regenerating from 127.350000s to 129.100000s in 18 ticks from 127.400000s.
+[129.15] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (334.072 --> 335.534) of 6108 total, regenerating from 129.100000s to 129.150000s in 1 ticks from 129.200000s.
+[129.15] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (335.534 --> 75.534) of 6108 total.
+[129.25] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (75.534 --> 76.995) of 6108 total, regenerating from 129.150000s to 129.200000s in 1 ticks from 129.200000s.
+[129.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (76.995 --> 79.917) of 6108 total, regenerating from 129.200000s to 129.300000s in 1 ticks from 129.300000s.
+[129.44] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit (20% Pierced) for 1122.540 damage (SpellSchool: 16). (Threat: 1122.540)
+[129.45] [Target 1] Aura refreshed: {SpellID: 12579}
+[129.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (79.917 --> 82.840) of 6108 total, regenerating from 129.300000s to 129.400000s in 1 ticks from 129.400000s.
+[129.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (82.840 --> 85.762) of 6108 total, regenerating from 129.400000s to 129.500000s in 1 ticks from 129.500000s.
+[129.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (85.762 --> 88.685) of 6108 total, regenerating from 129.500000s to 129.600000s in 1 ticks from 129.600000s.
+[129.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (88.685 --> 91.607) of 6108 total, regenerating from 129.600000s to 129.700000s in 1 ticks from 129.700000s.
+[129.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (91.607 --> 94.530) of 6108 total, regenerating from 129.700000s to 129.800000s in 1 ticks from 129.800000s.
+[129.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (94.530 --> 97.452) of 6108 total, regenerating from 129.800000s to 129.900000s in 1 ticks from 129.900000s.
+[130.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (97.452 --> 100.375) of 6108 total, regenerating from 129.900000s to 130.000000s in 1 ticks from 130.000000s.
+[130.15] [Frost Med (#1)] Aura faded: {SpellID: 1318930}
+[130.15] [Frost Med (#1)] Lost {"HealingPower": 35.000,"SpellDamage": 35.000,} from fading {SpellID: 1318930}.
+[130.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (100.375 --> 103.297) of 6108 total, regenerating from 130.000000s to 130.100000s in 1 ticks from 130.100000s.
+[130.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (103.297 --> 106.220) of 6108 total, regenerating from 130.100000s to 130.200000s in 1 ticks from 130.200000s.
+[130.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (106.220 --> 109.142) of 6108 total, regenerating from 130.200000s to 130.300000s in 1 ticks from 130.300000s.
+[130.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (109.142 --> 112.065) of 6108 total, regenerating from 130.300000s to 130.400000s in 1 ticks from 130.400000s.
+[130.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (112.065 --> 114.987) of 6108 total, regenerating from 130.400000s to 130.500000s in 1 ticks from 130.500000s.
+[130.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (114.987 --> 117.910) of 6108 total, regenerating from 130.500000s to 130.600000s in 1 ticks from 130.600000s.
+[130.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (117.910 --> 120.832) of 6108 total, regenerating from 130.600000s to 130.700000s in 1 ticks from 130.700000s.
+[130.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (120.832 --> 123.755) of 6108 total, regenerating from 130.700000s to 130.800000s in 1 ticks from 130.800000s.
+[130.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (123.755 --> 126.677) of 6108 total, regenerating from 130.800000s to 130.900000s in 1 ticks from 130.900000s.
+[131.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (126.677 --> 129.600) of 6108 total, regenerating from 130.900000s to 131.000000s in 1 ticks from 131.000000s.
+[131.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (129.600 --> 132.522) of 6108 total, regenerating from 131.000000s to 131.100000s in 1 ticks from 131.100000s.
+[131.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (132.522 --> 135.445) of 6108 total, regenerating from 131.100000s to 131.200000s in 1 ticks from 131.200000s.
+[131.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (135.445 --> 138.367) of 6108 total, regenerating from 131.200000s to 131.300000s in 1 ticks from 131.300000s.
+[131.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (138.367 --> 141.290) of 6108 total, regenerating from 131.300000s to 131.400000s in 1 ticks from 131.400000s.
+[131.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (141.290 --> 144.212) of 6108 total, regenerating from 131.400000s to 131.500000s in 1 ticks from 131.500000s.
+[131.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (144.212 --> 147.135) of 6108 total, regenerating from 131.500000s to 131.600000s in 1 ticks from 131.600000s.
+[131.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (147.135 --> 150.057) of 6108 total, regenerating from 131.600000s to 131.700000s in 1 ticks from 131.700000s.
+[131.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (150.057 --> 152.980) of 6108 total, regenerating from 131.700000s to 131.800000s in 1 ticks from 131.800000s.
+[131.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (152.980 --> 155.902) of 6108 total, regenerating from 131.800000s to 131.900000s in 1 ticks from 131.900000s.
+[132.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (155.902 --> 158.825) of 6108 total, regenerating from 131.900000s to 132.000000s in 1 ticks from 132.000000s.
+[132.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (158.825 --> 161.747) of 6108 total, regenerating from 132.000000s to 132.100000s in 1 ticks from 132.100000s.
+[132.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (161.747 --> 164.670) of 6108 total, regenerating from 132.100000s to 132.200000s in 1 ticks from 132.200000s.
+[132.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (164.670 --> 167.592) of 6108 total, regenerating from 132.200000s to 132.300000s in 1 ticks from 132.300000s.
+[132.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (167.592 --> 170.515) of 6108 total, regenerating from 132.300000s to 132.400000s in 1 ticks from 132.400000s.
+[132.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (170.515 --> 173.438) of 6108 total, regenerating from 132.400000s to 132.500000s in 1 ticks from 132.500000s.
+[132.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (173.438 --> 176.360) of 6108 total, regenerating from 132.500000s to 132.600000s in 1 ticks from 132.600000s.
+[132.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (176.360 --> 179.283) of 6108 total, regenerating from 132.600000s to 132.700000s in 1 ticks from 132.700000s.
+[132.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (179.283 --> 182.205) of 6108 total, regenerating from 132.700000s to 132.800000s in 1 ticks from 132.800000s.
+[132.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (182.205 --> 185.128) of 6108 total, regenerating from 132.800000s to 132.900000s in 1 ticks from 132.900000s.
+[133.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (185.128 --> 188.050) of 6108 total, regenerating from 132.900000s to 133.000000s in 1 ticks from 133.000000s.
+[133.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (188.050 --> 190.973) of 6108 total, regenerating from 133.000000s to 133.100000s in 1 ticks from 133.100000s.
+[133.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (190.973 --> 193.895) of 6108 total, regenerating from 133.100000s to 133.200000s in 1 ticks from 133.200000s.
+[133.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (193.895 --> 196.818) of 6108 total, regenerating from 133.200000s to 133.300000s in 1 ticks from 133.300000s.
+[133.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (196.818 --> 199.740) of 6108 total, regenerating from 133.300000s to 133.400000s in 1 ticks from 133.400000s.
+[133.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (199.740 --> 202.663) of 6108 total, regenerating from 133.400000s to 133.500000s in 1 ticks from 133.500000s.
+[133.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (202.663 --> 205.585) of 6108 total, regenerating from 133.500000s to 133.600000s in 1 ticks from 133.600000s.
+[133.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (205.585 --> 208.508) of 6108 total, regenerating from 133.600000s to 133.700000s in 1 ticks from 133.700000s.
+[133.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (208.508 --> 211.430) of 6108 total, regenerating from 133.700000s to 133.800000s in 1 ticks from 133.800000s.
+[133.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (211.430 --> 214.353) of 6108 total, regenerating from 133.800000s to 133.900000s in 1 ticks from 133.900000s.
+[134.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (214.353 --> 217.275) of 6108 total, regenerating from 133.900000s to 134.000000s in 1 ticks from 134.000000s.
+[134.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (217.275 --> 220.198) of 6108 total, regenerating from 134.000000s to 134.100000s in 1 ticks from 134.100000s.
+[134.25] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (220.198 --> 221.659) of 6108 total, regenerating from 134.100000s to 134.150000s in 1 ticks from 134.200000s.
+[134.25] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (221.659 --> 223.120) of 6108 total, regenerating from 134.150000s to 134.200000s in 1 ticks from 134.200000s.
+[134.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (223.120 --> 226.043) of 6108 total, regenerating from 134.200000s to 134.300000s in 1 ticks from 134.300000s.
+[134.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (226.043 --> 228.965) of 6108 total, regenerating from 134.300000s to 134.400000s in 1 ticks from 134.400000s.
+[134.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (228.965 --> 231.888) of 6108 total, regenerating from 134.400000s to 134.500000s in 1 ticks from 134.500000s.
+[134.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (231.888 --> 234.810) of 6108 total, regenerating from 134.500000s to 134.600000s in 1 ticks from 134.600000s.
+[134.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (234.810 --> 237.733) of 6108 total, regenerating from 134.600000s to 134.700000s in 1 ticks from 134.700000s.
+[134.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (237.733 --> 240.655) of 6108 total, regenerating from 134.700000s to 134.800000s in 1 ticks from 134.800000s.
+[134.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (240.655 --> 243.578) of 6108 total, regenerating from 134.800000s to 134.900000s in 1 ticks from 134.900000s.
+[135.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (243.578 --> 246.500) of 6108 total, regenerating from 134.900000s to 135.000000s in 1 ticks from 135.000000s.
+[135.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (246.500 --> 249.423) of 6108 total, regenerating from 135.000000s to 135.100000s in 1 ticks from 135.100000s.
+[135.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (249.423 --> 252.345) of 6108 total, regenerating from 135.100000s to 135.200000s in 1 ticks from 135.200000s.
+[135.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (252.345 --> 255.268) of 6108 total, regenerating from 135.200000s to 135.300000s in 1 ticks from 135.300000s.
+[135.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (255.268 --> 258.190) of 6108 total, regenerating from 135.300000s to 135.400000s in 1 ticks from 135.400000s.
+[135.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (258.190 --> 261.113) of 6108 total, regenerating from 135.400000s to 135.500000s in 1 ticks from 135.500000s.
+[135.55] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[138.05] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[138.05] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 2} (261.113 --> 334.175) of 6108 total, regenerating from 135.500000s to 138.000000s in 25 ticks from 135.600000s.
+[138.05] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (334.175 --> 335.636) of 6108 total, regenerating from 138.000000s to 138.050000s in 1 ticks from 138.100000s.
+[138.05] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (335.636 --> 75.636) of 6108 total.
+[138.15] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (75.636 --> 77.098) of 6108 total, regenerating from 138.050000s to 138.100000s in 1 ticks from 138.100000s.
+[138.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (77.098 --> 80.020) of 6108 total, regenerating from 138.100000s to 138.200000s in 1 ticks from 138.200000s.
+[138.34] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 878.284 damage (SpellSchool: 16). (Threat: 878.284)
+[138.35] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[138.35] [Target 1] Aura refreshed: {SpellID: 12579}
+[138.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (80.020 --> 82.943) of 6108 total, regenerating from 138.200000s to 138.300000s in 1 ticks from 138.300000s.
+[138.35] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[138.35] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[138.35] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[138.35] [Frost Med (#1)] [Target 1] {SpellID: 10161} Hit for 1780.625 damage (SpellSchool: 16). (Threat: 1780.625)
+[138.35] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[138.35] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[138.35] [Target 1] Aura faded: {SpellID: 12579}
+[138.35] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[138.36] [Frost Med (#1)] Aura gained: {SpellID: 1248808}
+[138.36] [Frost Med (#1)] {SpellID: 1248808} stacks: 0 --> 1
+[139.85] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (82.943 --> 126.780) of 6108 total, regenerating from 138.300000s to 139.800000s in 15 ticks from 138.400000s.
+[139.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (126.780 --> 129.703) of 6108 total, regenerating from 139.800000s to 139.900000s in 1 ticks from 139.900000s.
+[140.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (129.703 --> 132.625) of 6108 total, regenerating from 139.900000s to 140.000000s in 1 ticks from 140.000000s.
+[140.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (132.625 --> 135.548) of 6108 total, regenerating from 140.000000s to 140.100000s in 1 ticks from 140.100000s.
+[140.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (135.548 --> 138.470) of 6108 total, regenerating from 140.100000s to 140.200000s in 1 ticks from 140.200000s.
+[140.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (138.470 --> 141.393) of 6108 total, regenerating from 140.200000s to 140.300000s in 1 ticks from 140.300000s.
+[140.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (141.393 --> 144.315) of 6108 total, regenerating from 140.300000s to 140.400000s in 1 ticks from 140.400000s.
+[140.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (144.315 --> 147.238) of 6108 total, regenerating from 140.400000s to 140.500000s in 1 ticks from 140.500000s.
+[140.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (147.238 --> 150.160) of 6108 total, regenerating from 140.500000s to 140.600000s in 1 ticks from 140.600000s.
+[140.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (150.160 --> 153.083) of 6108 total, regenerating from 140.600000s to 140.700000s in 1 ticks from 140.700000s.
+[140.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (153.083 --> 156.005) of 6108 total, regenerating from 140.700000s to 140.800000s in 1 ticks from 140.800000s.
+[140.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (156.005 --> 158.928) of 6108 total, regenerating from 140.800000s to 140.900000s in 1 ticks from 140.900000s.
+[141.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (158.928 --> 161.850) of 6108 total, regenerating from 140.900000s to 141.000000s in 1 ticks from 141.000000s.
+[141.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (161.850 --> 164.773) of 6108 total, regenerating from 141.000000s to 141.100000s in 1 ticks from 141.100000s.
+[141.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (164.773 --> 167.695) of 6108 total, regenerating from 141.100000s to 141.200000s in 1 ticks from 141.200000s.
+[141.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (167.695 --> 170.618) of 6108 total, regenerating from 141.200000s to 141.300000s in 1 ticks from 141.300000s.
+[141.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (170.618 --> 173.540) of 6108 total, regenerating from 141.300000s to 141.400000s in 1 ticks from 141.400000s.
+[141.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (173.540 --> 176.463) of 6108 total, regenerating from 141.400000s to 141.500000s in 1 ticks from 141.500000s.
+[141.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (176.463 --> 179.385) of 6108 total, regenerating from 141.500000s to 141.600000s in 1 ticks from 141.600000s.
+[141.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (179.385 --> 182.308) of 6108 total, regenerating from 141.600000s to 141.700000s in 1 ticks from 141.700000s.
+[141.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (182.308 --> 185.230) of 6108 total, regenerating from 141.700000s to 141.800000s in 1 ticks from 141.800000s.
+[141.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (185.230 --> 188.153) of 6108 total, regenerating from 141.800000s to 141.900000s in 1 ticks from 141.900000s.
+[142.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (188.153 --> 191.075) of 6108 total, regenerating from 141.900000s to 142.000000s in 1 ticks from 142.000000s.
+[142.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (191.075 --> 193.998) of 6108 total, regenerating from 142.000000s to 142.100000s in 1 ticks from 142.100000s.
+[142.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (193.998 --> 196.920) of 6108 total, regenerating from 142.100000s to 142.200000s in 1 ticks from 142.200000s.
+[142.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (196.920 --> 199.843) of 6108 total, regenerating from 142.200000s to 142.300000s in 1 ticks from 142.300000s.
+[142.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (199.843 --> 202.765) of 6108 total, regenerating from 142.300000s to 142.400000s in 1 ticks from 142.400000s.
+[142.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (202.765 --> 205.688) of 6108 total, regenerating from 142.400000s to 142.500000s in 1 ticks from 142.500000s.
+[142.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (205.688 --> 208.610) of 6108 total, regenerating from 142.500000s to 142.600000s in 1 ticks from 142.600000s.
+[142.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (208.610 --> 211.533) of 6108 total, regenerating from 142.600000s to 142.700000s in 1 ticks from 142.700000s.
+[142.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (211.533 --> 214.455) of 6108 total, regenerating from 142.700000s to 142.800000s in 1 ticks from 142.800000s.
+[142.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (214.455 --> 217.378) of 6108 total, regenerating from 142.800000s to 142.900000s in 1 ticks from 142.900000s.
+[143.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (217.378 --> 220.300) of 6108 total, regenerating from 142.900000s to 143.000000s in 1 ticks from 143.000000s.
+[143.15] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (220.300 --> 221.761) of 6108 total, regenerating from 143.000000s to 143.050000s in 1 ticks from 143.100000s.
+[143.15] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (221.761 --> 223.223) of 6108 total, regenerating from 143.050000s to 143.100000s in 1 ticks from 143.100000s.
+[143.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (223.223 --> 226.145) of 6108 total, regenerating from 143.100000s to 143.200000s in 1 ticks from 143.200000s.
+[143.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (226.145 --> 229.068) of 6108 total, regenerating from 143.200000s to 143.300000s in 1 ticks from 143.300000s.
+[143.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (229.068 --> 231.990) of 6108 total, regenerating from 143.300000s to 143.400000s in 1 ticks from 143.400000s.
+[143.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (231.990 --> 234.913) of 6108 total, regenerating from 143.400000s to 143.500000s in 1 ticks from 143.500000s.
+[143.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (234.913 --> 237.835) of 6108 total, regenerating from 143.500000s to 143.600000s in 1 ticks from 143.600000s.
+[143.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (237.835 --> 240.758) of 6108 total, regenerating from 143.600000s to 143.700000s in 1 ticks from 143.700000s.
+[143.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (240.758 --> 243.680) of 6108 total, regenerating from 143.700000s to 143.800000s in 1 ticks from 143.800000s.
+[143.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (243.680 --> 246.603) of 6108 total, regenerating from 143.800000s to 143.900000s in 1 ticks from 143.900000s.
+[144.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (246.603 --> 249.525) of 6108 total, regenerating from 143.900000s to 144.000000s in 1 ticks from 144.000000s.
+[144.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (249.525 --> 252.448) of 6108 total, regenerating from 144.000000s to 144.100000s in 1 ticks from 144.100000s.
+[144.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (252.448 --> 255.370) of 6108 total, regenerating from 144.100000s to 144.200000s in 1 ticks from 144.200000s.
+[144.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (255.370 --> 258.293) of 6108 total, regenerating from 144.200000s to 144.300000s in 1 ticks from 144.300000s.
+[144.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (258.293 --> 261.215) of 6108 total, regenerating from 144.300000s to 144.400000s in 1 ticks from 144.400000s.
+[144.45] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[146.95] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[146.95] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 2} (261.215 --> 334.278) of 6108 total, regenerating from 144.400000s to 146.900000s in 25 ticks from 144.500000s.
+[146.95] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (334.278 --> 335.739) of 6108 total, regenerating from 146.900000s to 146.950000s in 1 ticks from 147.000000s.
+[146.95] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (335.739 --> 75.739) of 6108 total.
+[146.95] [Frost Med (#1)] {SpellID: 1248808} stacks: 1 --> 0
+[146.95] [Frost Med (#1)] Aura faded: {SpellID: 1248808}
+[146.96] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[147.05] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (75.739 --> 77.200) of 6108 total, regenerating from 146.950000s to 147.000000s in 1 ticks from 147.000000s.
+[147.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (77.200 --> 80.123) of 6108 total, regenerating from 147.000000s to 147.100000s in 1 ticks from 147.100000s.
+[147.24] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1737.052 damage (SpellSchool: 16). (Threat: 1737.052)
+[147.25] [Target 1] Aura gained: {SpellID: 12579}
+[147.25] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[147.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (80.123 --> 83.045) of 6108 total, regenerating from 147.100000s to 147.200000s in 1 ticks from 147.200000s.
+[147.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (83.045 --> 85.968) of 6108 total, regenerating from 147.200000s to 147.300000s in 1 ticks from 147.300000s.
+[147.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (85.968 --> 88.890) of 6108 total, regenerating from 147.300000s to 147.400000s in 1 ticks from 147.400000s.
+[147.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (88.890 --> 91.813) of 6108 total, regenerating from 147.400000s to 147.500000s in 1 ticks from 147.500000s.
+[147.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (91.813 --> 94.735) of 6108 total, regenerating from 147.500000s to 147.600000s in 1 ticks from 147.600000s.
+[147.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (94.735 --> 97.658) of 6108 total, regenerating from 147.600000s to 147.700000s in 1 ticks from 147.700000s.
+[147.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (97.658 --> 100.580) of 6108 total, regenerating from 147.700000s to 147.800000s in 1 ticks from 147.800000s.
+[147.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (100.580 --> 103.503) of 6108 total, regenerating from 147.800000s to 147.900000s in 1 ticks from 147.900000s.
+[148.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (103.503 --> 106.425) of 6108 total, regenerating from 147.900000s to 148.000000s in 1 ticks from 148.000000s.
+[148.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (106.425 --> 109.348) of 6108 total, regenerating from 148.000000s to 148.100000s in 1 ticks from 148.100000s.
+[148.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (109.348 --> 112.270) of 6108 total, regenerating from 148.100000s to 148.200000s in 1 ticks from 148.200000s.
+[148.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (112.270 --> 115.193) of 6108 total, regenerating from 148.200000s to 148.300000s in 1 ticks from 148.300000s.
+[148.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (115.193 --> 118.115) of 6108 total, regenerating from 148.300000s to 148.400000s in 1 ticks from 148.400000s.
+[148.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (118.115 --> 121.038) of 6108 total, regenerating from 148.400000s to 148.500000s in 1 ticks from 148.500000s.
+[148.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (121.038 --> 123.960) of 6108 total, regenerating from 148.500000s to 148.600000s in 1 ticks from 148.600000s.
+[148.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (123.960 --> 126.883) of 6108 total, regenerating from 148.600000s to 148.700000s in 1 ticks from 148.700000s.
+[148.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (126.883 --> 129.805) of 6108 total, regenerating from 148.700000s to 148.800000s in 1 ticks from 148.800000s.
+[148.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (129.805 --> 132.728) of 6108 total, regenerating from 148.800000s to 148.900000s in 1 ticks from 148.900000s.
+[149.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (132.728 --> 135.650) of 6108 total, regenerating from 148.900000s to 149.000000s in 1 ticks from 149.000000s.
+[149.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (135.650 --> 138.573) of 6108 total, regenerating from 149.000000s to 149.100000s in 1 ticks from 149.100000s.
+[149.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (138.573 --> 141.495) of 6108 total, regenerating from 149.100000s to 149.200000s in 1 ticks from 149.200000s.
+[149.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (141.495 --> 144.418) of 6108 total, regenerating from 149.200000s to 149.300000s in 1 ticks from 149.300000s.
+[149.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (144.418 --> 147.340) of 6108 total, regenerating from 149.300000s to 149.400000s in 1 ticks from 149.400000s.
+[149.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (147.340 --> 150.263) of 6108 total, regenerating from 149.400000s to 149.500000s in 1 ticks from 149.500000s.
+[149.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (150.263 --> 153.185) of 6108 total, regenerating from 149.500000s to 149.600000s in 1 ticks from 149.600000s.
+[149.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (153.185 --> 156.108) of 6108 total, regenerating from 149.600000s to 149.700000s in 1 ticks from 149.700000s.
+[149.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (156.108 --> 159.030) of 6108 total, regenerating from 149.700000s to 149.800000s in 1 ticks from 149.800000s.
+[149.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (159.030 --> 161.953) of 6108 total, regenerating from 149.800000s to 149.900000s in 1 ticks from 149.900000s.
+[150.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (161.953 --> 164.875) of 6108 total, regenerating from 149.900000s to 150.000000s in 1 ticks from 150.000000s.
+[150.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (164.875 --> 167.798) of 6108 total, regenerating from 150.000000s to 150.100000s in 1 ticks from 150.100000s.
+[150.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (167.798 --> 170.720) of 6108 total, regenerating from 150.100000s to 150.200000s in 1 ticks from 150.200000s.
+[150.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (170.720 --> 173.643) of 6108 total, regenerating from 150.200000s to 150.300000s in 1 ticks from 150.300000s.
+[150.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (173.643 --> 176.565) of 6108 total, regenerating from 150.300000s to 150.400000s in 1 ticks from 150.400000s.
+[150.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (176.565 --> 179.488) of 6108 total, regenerating from 150.400000s to 150.500000s in 1 ticks from 150.500000s.
+[150.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (179.488 --> 182.410) of 6108 total, regenerating from 150.500000s to 150.600000s in 1 ticks from 150.600000s.
+[150.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (182.410 --> 185.333) of 6108 total, regenerating from 150.600000s to 150.700000s in 1 ticks from 150.700000s.
+[150.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (185.333 --> 188.255) of 6108 total, regenerating from 150.700000s to 150.800000s in 1 ticks from 150.800000s.
+[150.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (188.255 --> 191.178) of 6108 total, regenerating from 150.800000s to 150.900000s in 1 ticks from 150.900000s.
+[151.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (191.178 --> 194.100) of 6108 total, regenerating from 150.900000s to 151.000000s in 1 ticks from 151.000000s.
+[151.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (194.100 --> 197.023) of 6108 total, regenerating from 151.000000s to 151.100000s in 1 ticks from 151.100000s.
+[151.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (197.023 --> 199.945) of 6108 total, regenerating from 151.100000s to 151.200000s in 1 ticks from 151.200000s.
+[151.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (199.945 --> 202.868) of 6108 total, regenerating from 151.200000s to 151.300000s in 1 ticks from 151.300000s.
+[151.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (202.868 --> 205.790) of 6108 total, regenerating from 151.300000s to 151.400000s in 1 ticks from 151.400000s.
+[151.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (205.790 --> 208.713) of 6108 total, regenerating from 151.400000s to 151.500000s in 1 ticks from 151.500000s.
+[151.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (208.713 --> 211.635) of 6108 total, regenerating from 151.500000s to 151.600000s in 1 ticks from 151.600000s.
+[151.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (211.635 --> 214.558) of 6108 total, regenerating from 151.600000s to 151.700000s in 1 ticks from 151.700000s.
+[151.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (214.558 --> 217.480) of 6108 total, regenerating from 151.700000s to 151.800000s in 1 ticks from 151.800000s.
+[151.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (217.480 --> 220.403) of 6108 total, regenerating from 151.800000s to 151.900000s in 1 ticks from 151.900000s.
+[152.05] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (220.403 --> 221.864) of 6108 total, regenerating from 151.900000s to 151.950000s in 1 ticks from 152.000000s.
+[152.05] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (221.864 --> 223.325) of 6108 total, regenerating from 151.950000s to 152.000000s in 1 ticks from 152.000000s.
+[152.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (223.325 --> 226.248) of 6108 total, regenerating from 152.000000s to 152.100000s in 1 ticks from 152.100000s.
+[152.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (226.248 --> 229.170) of 6108 total, regenerating from 152.100000s to 152.200000s in 1 ticks from 152.200000s.
+[152.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (229.170 --> 232.093) of 6108 total, regenerating from 152.200000s to 152.300000s in 1 ticks from 152.300000s.
+[152.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (232.093 --> 235.015) of 6108 total, regenerating from 152.300000s to 152.400000s in 1 ticks from 152.400000s.
+[152.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (235.015 --> 237.938) of 6108 total, regenerating from 152.400000s to 152.500000s in 1 ticks from 152.500000s.
+[152.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (237.938 --> 240.860) of 6108 total, regenerating from 152.500000s to 152.600000s in 1 ticks from 152.600000s.
+[152.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (240.860 --> 243.783) of 6108 total, regenerating from 152.600000s to 152.700000s in 1 ticks from 152.700000s.
+[152.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (243.783 --> 246.705) of 6108 total, regenerating from 152.700000s to 152.800000s in 1 ticks from 152.800000s.
+[152.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (246.705 --> 249.628) of 6108 total, regenerating from 152.800000s to 152.900000s in 1 ticks from 152.900000s.
+[153.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (249.628 --> 252.550) of 6108 total, regenerating from 152.900000s to 153.000000s in 1 ticks from 153.000000s.
+[153.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (252.550 --> 255.473) of 6108 total, regenerating from 153.000000s to 153.100000s in 1 ticks from 153.100000s.
+[153.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (255.473 --> 258.395) of 6108 total, regenerating from 153.100000s to 153.200000s in 1 ticks from 153.200000s.
+[153.35] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[153.35] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[153.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (258.395 --> 261.318) of 6108 total, regenerating from 153.200000s to 153.300000s in 1 ticks from 153.300000s.
+[153.35] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[155.85] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[155.85] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 2} (261.318 --> 334.380) of 6108 total, regenerating from 153.300000s to 155.800000s in 25 ticks from 153.400000s.
+[155.85] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (334.380 --> 335.841) of 6108 total, regenerating from 155.800000s to 155.850000s in 1 ticks from 155.900000s.
+[155.85] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (335.841 --> 75.841) of 6108 total.
+[155.95] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (75.841 --> 77.303) of 6108 total, regenerating from 155.850000s to 155.900000s in 1 ticks from 155.900000s.
+[156.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (77.303 --> 80.225) of 6108 total, regenerating from 155.900000s to 156.000000s in 1 ticks from 156.000000s.
+[156.14] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 853.633 damage (SpellSchool: 16). (Threat: 853.633)
+[156.15] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[156.15] [Target 1] Aura refreshed: {SpellID: 12579}
+[156.15] [Target 1] {SpellID: 12579} stacks: 1 --> 2
+[156.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (80.225 --> 83.148) of 6108 total, regenerating from 156.000000s to 156.100000s in 1 ticks from 156.100000s.
+[156.15] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 0.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[158.65] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[158.65] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[158.65] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (83.148 --> 156.210) of 6108 total, regenerating from 156.100000s to 158.600000s in 25 ticks from 156.200000s.
+[158.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (156.210 --> 159.133) of 6108 total, regenerating from 158.600000s to 158.700000s in 1 ticks from 158.700000s.
+[158.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (159.133 --> 162.055) of 6108 total, regenerating from 158.700000s to 158.800000s in 1 ticks from 158.800000s.
+[158.94] [Frost Med (#1)] [Target 1] {SpellID: 10181} Crit for 1757.728 damage (SpellSchool: 16). (Threat: 1757.728)
+[158.95] [Target 1] Aura refreshed: {SpellID: 12579}
+[158.95] [Target 1] {SpellID: 12579} stacks: 2 --> 3
+[158.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (162.055 --> 164.978) of 6108 total, regenerating from 158.800000s to 158.900000s in 1 ticks from 158.900000s.
+[159.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (164.978 --> 167.900) of 6108 total, regenerating from 158.900000s to 159.000000s in 1 ticks from 159.000000s.
+[159.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (167.900 --> 170.823) of 6108 total, regenerating from 159.000000s to 159.100000s in 1 ticks from 159.100000s.
+[159.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (170.823 --> 173.745) of 6108 total, regenerating from 159.100000s to 159.200000s in 1 ticks from 159.200000s.
+[159.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (173.745 --> 176.668) of 6108 total, regenerating from 159.200000s to 159.300000s in 1 ticks from 159.300000s.
+[159.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (176.668 --> 179.590) of 6108 total, regenerating from 159.300000s to 159.400000s in 1 ticks from 159.400000s.
+[159.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (179.590 --> 182.513) of 6108 total, regenerating from 159.400000s to 159.500000s in 1 ticks from 159.500000s.
+[159.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (182.513 --> 185.435) of 6108 total, regenerating from 159.500000s to 159.600000s in 1 ticks from 159.600000s.
+[159.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (185.435 --> 188.358) of 6108 total, regenerating from 159.600000s to 159.700000s in 1 ticks from 159.700000s.
+[159.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (188.358 --> 191.280) of 6108 total, regenerating from 159.700000s to 159.800000s in 1 ticks from 159.800000s.
+[159.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (191.280 --> 194.203) of 6108 total, regenerating from 159.800000s to 159.900000s in 1 ticks from 159.900000s.
+[160.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (194.203 --> 197.125) of 6108 total, regenerating from 159.900000s to 160.000000s in 1 ticks from 160.000000s.
+[160.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (197.125 --> 200.048) of 6108 total, regenerating from 160.000000s to 160.100000s in 1 ticks from 160.100000s.
+[160.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (200.048 --> 202.970) of 6108 total, regenerating from 160.100000s to 160.200000s in 1 ticks from 160.200000s.
+[160.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (202.970 --> 205.893) of 6108 total, regenerating from 160.200000s to 160.300000s in 1 ticks from 160.300000s.
+[160.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (205.893 --> 208.815) of 6108 total, regenerating from 160.300000s to 160.400000s in 1 ticks from 160.400000s.
+[160.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (208.815 --> 211.738) of 6108 total, regenerating from 160.400000s to 160.500000s in 1 ticks from 160.500000s.
+[160.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (211.738 --> 214.660) of 6108 total, regenerating from 160.500000s to 160.600000s in 1 ticks from 160.600000s.
+[160.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (214.660 --> 217.583) of 6108 total, regenerating from 160.600000s to 160.700000s in 1 ticks from 160.700000s.
+[160.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (217.583 --> 220.505) of 6108 total, regenerating from 160.700000s to 160.800000s in 1 ticks from 160.800000s.
+[160.95] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (220.505 --> 221.966) of 6108 total, regenerating from 160.800000s to 160.850000s in 1 ticks from 160.900000s.
+[160.95] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (221.966 --> 223.428) of 6108 total, regenerating from 160.850000s to 160.900000s in 1 ticks from 160.900000s.
+[161.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (223.428 --> 226.350) of 6108 total, regenerating from 160.900000s to 161.000000s in 1 ticks from 161.000000s.
+[161.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (226.350 --> 229.273) of 6108 total, regenerating from 161.000000s to 161.100000s in 1 ticks from 161.100000s.
+[161.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (229.273 --> 232.195) of 6108 total, regenerating from 161.100000s to 161.200000s in 1 ticks from 161.200000s.
+[161.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (232.195 --> 235.118) of 6108 total, regenerating from 161.200000s to 161.300000s in 1 ticks from 161.300000s.
+[161.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (235.118 --> 238.040) of 6108 total, regenerating from 161.300000s to 161.400000s in 1 ticks from 161.400000s.
+[161.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (238.040 --> 240.963) of 6108 total, regenerating from 161.400000s to 161.500000s in 1 ticks from 161.500000s.
+[161.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (240.963 --> 243.885) of 6108 total, regenerating from 161.500000s to 161.600000s in 1 ticks from 161.600000s.
+[161.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (243.885 --> 246.808) of 6108 total, regenerating from 161.600000s to 161.700000s in 1 ticks from 161.700000s.
+[161.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (246.808 --> 249.730) of 6108 total, regenerating from 161.700000s to 161.800000s in 1 ticks from 161.800000s.
+[161.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (249.730 --> 252.653) of 6108 total, regenerating from 161.800000s to 161.900000s in 1 ticks from 161.900000s.
+[162.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (252.653 --> 255.575) of 6108 total, regenerating from 161.900000s to 162.000000s in 1 ticks from 162.000000s.
+[162.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (255.575 --> 258.498) of 6108 total, regenerating from 162.000000s to 162.100000s in 1 ticks from 162.100000s.
+[162.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (258.498 --> 261.420) of 6108 total, regenerating from 162.100000s to 162.200000s in 1 ticks from 162.200000s.
+[162.25] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[164.75] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[164.75] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 2} (261.420 --> 334.483) of 6108 total, regenerating from 162.200000s to 164.700000s in 25 ticks from 162.300000s.
+[164.75] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (334.483 --> 335.944) of 6108 total, regenerating from 164.700000s to 164.750000s in 1 ticks from 164.800000s.
+[164.75] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (335.944 --> 75.944) of 6108 total.
+[164.85] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (75.944 --> 77.405) of 6108 total, regenerating from 164.750000s to 164.800000s in 1 ticks from 164.800000s.
+[164.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (77.405 --> 80.328) of 6108 total, regenerating from 164.800000s to 164.900000s in 1 ticks from 164.900000s.
+[165.04] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 878.941 damage (SpellSchool: 16). (Threat: 878.941)
+[165.05] [Frost Med (#1)] Aura gained: {SpellID: 12536}
+[165.05] [Target 1] Aura refreshed: {SpellID: 12579}
+[165.05] [Target 1] {SpellID: 12579} stacks: 3 --> 4
+[165.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (80.328 --> 83.250) of 6108 total, regenerating from 164.900000s to 165.000000s in 1 ticks from 165.000000s.
+[165.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 0.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[167.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[167.55] [Frost Med (#1)] Aura faded: {SpellID: 12536}
+[167.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 1} (83.250 --> 156.313) of 6108 total, regenerating from 165.000000s to 167.500000s in 25 ticks from 165.100000s.
+[167.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (156.313 --> 159.235) of 6108 total, regenerating from 167.500000s to 167.600000s in 1 ticks from 167.600000s.
+[167.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (159.235 --> 162.158) of 6108 total, regenerating from 167.600000s to 167.700000s in 1 ticks from 167.700000s.
+[167.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 863.518 damage (SpellSchool: 16). (Threat: 863.518)
+[167.84] [Frost Med (#1)] Aura gained: {SpellID: 400669}
+[167.84] [Frost Med (#1)] {SpellID: 400669} stacks: 0 --> 2
+[167.85] [Target 1] Aura refreshed: {SpellID: 12579}
+[167.85] [Target 1] {SpellID: 12579} stacks: 4 --> 5
+[167.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (162.158 --> 165.080) of 6108 total, regenerating from 167.700000s to 167.800000s in 1 ticks from 167.800000s.
+[167.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (165.080 --> 168.003) of 6108 total, regenerating from 167.800000s to 167.900000s in 1 ticks from 167.900000s.
+[167.95] [Frost Med (#1)] Casting {ItemID: 8007} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
+[167.95] [Frost Med (#1)] Completed cast {ItemID: 8007}
+[167.95] [Frost Med (#1)] {ItemID: 8007} stacks: 1 --> 0
+[167.95] [Frost Med (#1)] Aura faded: {ItemID: 8007}
+[167.95] [Frost Med (#1)] Gained 922.000 mana from {ItemID: 8007} (168.003 --> 1090.003) of 6108 total.
+[167.95] [Frost Med (#1)] Major cooldown used: {ItemID: 8007}
+[167.95] [Frost Med (#1)] Casting {SpellID: 10161} (Cost = 555.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[167.95] [Frost Med (#1)] Completed cast {SpellID: 10161}
+[167.95] [Frost Med (#1)] Spent 555.000 mana from {SpellID: 10161} (1090.003 --> 535.003) of 6108 total.
+[167.95] [Frost Med (#1)] [Target 1] {SpellID: 10161} Crit for 3418.289 damage (SpellSchool: 16). (Threat: 3418.289)
+[167.95] [Target 1] Aura faded: {SpellID: 12579}
+[167.95] [Target 1] {SpellID: 12579} stacks: 5 --> 0
+[167.96] [Frost Med (#1)] {SpellID: 400669} stacks: 2 --> 1
+[169.45] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (535.003 --> 578.840) of 6108 total, regenerating from 167.900000s to 169.400000s in 15 ticks from 168.000000s.
+[169.45] [Frost Med (#1)] Casting {SpellID: 13033} (Cost = 480.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[169.45] [Frost Med (#1)] Completed cast {SpellID: 13033}
+[169.45] [Frost Med (#1)] Spent 480.000 mana from {SpellID: 13033} (578.840 --> 98.840) of 6108 total.
+[169.45] [Frost Med (#1)] Aura refreshed: {SpellID: 13033}
+[169.45] [Frost Med (#1)] {SpellID: 13033} stacks: 862 --> 859
+[169.45] [Frost Med (#1)] Aura refreshed: {SpellID: 1326891}
+[170.95] [Frost Med (#1)] Gained 43.838 mana from {OtherID: 2, Tag: 1} (98.840 --> 142.678) of 6108 total, regenerating from 169.400000s to 170.900000s in 15 ticks from 169.500000s.
+[171.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (142.678 --> 145.600) of 6108 total, regenerating from 170.900000s to 171.000000s in 1 ticks from 171.000000s.
+[171.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (145.600 --> 148.523) of 6108 total, regenerating from 171.000000s to 171.100000s in 1 ticks from 171.100000s.
+[171.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (148.523 --> 151.445) of 6108 total, regenerating from 171.100000s to 171.200000s in 1 ticks from 171.200000s.
+[171.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (151.445 --> 154.368) of 6108 total, regenerating from 171.200000s to 171.300000s in 1 ticks from 171.300000s.
+[171.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (154.368 --> 157.290) of 6108 total, regenerating from 171.300000s to 171.400000s in 1 ticks from 171.400000s.
+[171.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (157.290 --> 160.213) of 6108 total, regenerating from 171.400000s to 171.500000s in 1 ticks from 171.500000s.
+[171.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (160.213 --> 163.135) of 6108 total, regenerating from 171.500000s to 171.600000s in 1 ticks from 171.600000s.
+[171.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (163.135 --> 166.058) of 6108 total, regenerating from 171.600000s to 171.700000s in 1 ticks from 171.700000s.
+[171.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (166.058 --> 168.980) of 6108 total, regenerating from 171.700000s to 171.800000s in 1 ticks from 171.800000s.
+[171.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (168.980 --> 171.903) of 6108 total, regenerating from 171.800000s to 171.900000s in 1 ticks from 171.900000s.
+[172.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (171.903 --> 174.825) of 6108 total, regenerating from 171.900000s to 172.000000s in 1 ticks from 172.000000s.
+[172.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (174.825 --> 177.748) of 6108 total, regenerating from 172.000000s to 172.100000s in 1 ticks from 172.100000s.
+[172.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (177.748 --> 180.670) of 6108 total, regenerating from 172.100000s to 172.200000s in 1 ticks from 172.200000s.
+[172.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (180.670 --> 183.593) of 6108 total, regenerating from 172.200000s to 172.300000s in 1 ticks from 172.300000s.
+[172.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (183.593 --> 186.515) of 6108 total, regenerating from 172.300000s to 172.400000s in 1 ticks from 172.400000s.
+[172.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (186.515 --> 189.438) of 6108 total, regenerating from 172.400000s to 172.500000s in 1 ticks from 172.500000s.
+[172.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (189.438 --> 192.360) of 6108 total, regenerating from 172.500000s to 172.600000s in 1 ticks from 172.600000s.
+[172.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (192.360 --> 195.283) of 6108 total, regenerating from 172.600000s to 172.700000s in 1 ticks from 172.700000s.
+[172.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (195.283 --> 198.205) of 6108 total, regenerating from 172.700000s to 172.800000s in 1 ticks from 172.800000s.
+[172.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (198.205 --> 201.128) of 6108 total, regenerating from 172.800000s to 172.900000s in 1 ticks from 172.900000s.
+[173.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (201.128 --> 204.050) of 6108 total, regenerating from 172.900000s to 173.000000s in 1 ticks from 173.000000s.
+[173.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (204.050 --> 206.973) of 6108 total, regenerating from 173.000000s to 173.100000s in 1 ticks from 173.100000s.
+[173.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (206.973 --> 209.895) of 6108 total, regenerating from 173.100000s to 173.200000s in 1 ticks from 173.200000s.
+[173.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (209.895 --> 212.818) of 6108 total, regenerating from 173.200000s to 173.300000s in 1 ticks from 173.300000s.
+[173.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (212.818 --> 215.740) of 6108 total, regenerating from 173.300000s to 173.400000s in 1 ticks from 173.400000s.
+[173.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (215.740 --> 218.663) of 6108 total, regenerating from 173.400000s to 173.500000s in 1 ticks from 173.500000s.
+[173.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (218.663 --> 221.585) of 6108 total, regenerating from 173.500000s to 173.600000s in 1 ticks from 173.600000s.
+[173.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (221.585 --> 224.508) of 6108 total, regenerating from 173.600000s to 173.700000s in 1 ticks from 173.700000s.
+[173.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (224.508 --> 227.430) of 6108 total, regenerating from 173.700000s to 173.800000s in 1 ticks from 173.800000s.
+[173.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (227.430 --> 230.353) of 6108 total, regenerating from 173.800000s to 173.900000s in 1 ticks from 173.900000s.
+[174.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (230.353 --> 233.275) of 6108 total, regenerating from 173.900000s to 174.000000s in 1 ticks from 174.000000s.
+[174.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (233.275 --> 236.198) of 6108 total, regenerating from 174.000000s to 174.100000s in 1 ticks from 174.100000s.
+[174.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (236.198 --> 239.120) of 6108 total, regenerating from 174.100000s to 174.200000s in 1 ticks from 174.200000s.
+[174.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (239.120 --> 242.043) of 6108 total, regenerating from 174.200000s to 174.300000s in 1 ticks from 174.300000s.
+[174.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (242.043 --> 244.965) of 6108 total, regenerating from 174.300000s to 174.400000s in 1 ticks from 174.400000s.
+[174.55] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (244.965 --> 246.426) of 6108 total, regenerating from 174.400000s to 174.450000s in 1 ticks from 174.500000s.
+[174.55] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (246.426 --> 247.888) of 6108 total, regenerating from 174.450000s to 174.500000s in 1 ticks from 174.500000s.
+[174.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (247.888 --> 250.810) of 6108 total, regenerating from 174.500000s to 174.600000s in 1 ticks from 174.600000s.
+[174.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (250.810 --> 253.733) of 6108 total, regenerating from 174.600000s to 174.700000s in 1 ticks from 174.700000s.
+[174.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (253.733 --> 256.655) of 6108 total, regenerating from 174.700000s to 174.800000s in 1 ticks from 174.800000s.
+[174.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (256.655 --> 259.578) of 6108 total, regenerating from 174.800000s to 174.900000s in 1 ticks from 174.900000s.
+[175.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 2} (259.578 --> 262.500) of 6108 total, regenerating from 174.900000s to 175.000000s in 1 ticks from 175.000000s.
+[175.05] [Frost Med (#1)] Casting {SpellID: 10181} (Cost = 260.000, Cast Time = 2.5s, GCD = 1.5s, Effective Time = 2.5s) APL: priority 8
+[177.55] [Frost Med (#1)] Completed cast {SpellID: 10181}
+[177.55] [Frost Med (#1)] Gained 73.062 mana from {OtherID: 2, Tag: 2} (262.500 --> 335.563) of 6108 total, regenerating from 175.000000s to 177.500000s in 25 ticks from 175.100000s.
+[177.55] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 2} (335.563 --> 337.024) of 6108 total, regenerating from 177.500000s to 177.550000s in 1 ticks from 177.600000s.
+[177.55] [Frost Med (#1)] Spent 260.000 mana from {SpellID: 10181} (337.024 --> 77.024) of 6108 total.
+[177.56] [Frost Med (#1)] {SpellID: 400669} stacks: 1 --> 0
+[177.56] [Frost Med (#1)] Aura faded: {SpellID: 400669}
+[177.65] [Frost Med (#1)] Gained 1.461 mana from {OtherID: 2, Tag: 1} (77.024 --> 78.485) of 6108 total, regenerating from 177.550000s to 177.600000s in 1 ticks from 177.600000s.
+[177.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (78.485 --> 81.408) of 6108 total, regenerating from 177.600000s to 177.700000s in 1 ticks from 177.700000s.
+[177.84] [Frost Med (#1)] [Target 1] {SpellID: 10181} Hit for 884.348 damage (SpellSchool: 16). (Threat: 884.348)
+[177.85] [Target 1] Aura gained: {SpellID: 12579}
+[177.85] [Target 1] {SpellID: 12579} stacks: 0 --> 1
+[177.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (81.408 --> 84.330) of 6108 total, regenerating from 177.700000s to 177.800000s in 1 ticks from 177.800000s.
+[177.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (84.330 --> 87.253) of 6108 total, regenerating from 177.800000s to 177.900000s in 1 ticks from 177.900000s.
+[178.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (87.253 --> 90.175) of 6108 total, regenerating from 177.900000s to 178.000000s in 1 ticks from 178.000000s.
+[178.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (90.175 --> 93.098) of 6108 total, regenerating from 178.000000s to 178.100000s in 1 ticks from 178.100000s.
+[178.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (93.098 --> 96.020) of 6108 total, regenerating from 178.100000s to 178.200000s in 1 ticks from 178.200000s.
+[178.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (96.020 --> 98.943) of 6108 total, regenerating from 178.200000s to 178.300000s in 1 ticks from 178.300000s.
+[178.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (98.943 --> 101.865) of 6108 total, regenerating from 178.300000s to 178.400000s in 1 ticks from 178.400000s.
+[178.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (101.865 --> 104.788) of 6108 total, regenerating from 178.400000s to 178.500000s in 1 ticks from 178.500000s.
+[178.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (104.788 --> 107.710) of 6108 total, regenerating from 178.500000s to 178.600000s in 1 ticks from 178.600000s.
+[178.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (107.710 --> 110.633) of 6108 total, regenerating from 178.600000s to 178.700000s in 1 ticks from 178.700000s.
+[178.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (110.633 --> 113.555) of 6108 total, regenerating from 178.700000s to 178.800000s in 1 ticks from 178.800000s.
+[178.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (113.555 --> 116.478) of 6108 total, regenerating from 178.800000s to 178.900000s in 1 ticks from 178.900000s.
+[179.05] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (116.478 --> 119.400) of 6108 total, regenerating from 178.900000s to 179.000000s in 1 ticks from 179.000000s.
+[179.15] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (119.400 --> 122.323) of 6108 total, regenerating from 179.000000s to 179.100000s in 1 ticks from 179.100000s.
+[179.25] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (122.323 --> 125.245) of 6108 total, regenerating from 179.100000s to 179.200000s in 1 ticks from 179.200000s.
+[179.35] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (125.245 --> 128.168) of 6108 total, regenerating from 179.200000s to 179.300000s in 1 ticks from 179.300000s.
+[179.45] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (128.168 --> 131.090) of 6108 total, regenerating from 179.300000s to 179.400000s in 1 ticks from 179.400000s.
+[179.55] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (131.090 --> 134.013) of 6108 total, regenerating from 179.400000s to 179.500000s in 1 ticks from 179.500000s.
+[179.65] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (134.013 --> 136.935) of 6108 total, regenerating from 179.500000s to 179.600000s in 1 ticks from 179.600000s.
+[179.75] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (136.935 --> 139.858) of 6108 total, regenerating from 179.600000s to 179.700000s in 1 ticks from 179.700000s.
+[179.85] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (139.858 --> 142.780) of 6108 total, regenerating from 179.700000s to 179.800000s in 1 ticks from 179.800000s.
+[179.95] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (142.780 --> 145.703) of 6108 total, regenerating from 179.800000s to 179.900000s in 1 ticks from 179.900000s.
+[180.00] [Frost Med (#1)] Gained 2.923 mana from {OtherID: 2, Tag: 1} (145.703 --> 148.625) of 6108 total, regenerating from 179.900000s to 180.000000s in 1 ticks from 180.000000s.
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 18679}
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 18378}
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 14047}
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 1326891}
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 13033}
+[180.00] [Frost Med (#1)] {SpellID: 13033} stacks: 859 --> 0
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 10157, Tag: -1}
+[180.00] [Frost Med (#1)] Aura faded: {SpellID: 22783}
+[180.00] [Frost Med (#1)] Aura faded: {ItemID: 5513}
+[180.00] [Frost Med (#1)] {ItemID: 5513} stacks: 1 --> 0
+[180.00] [Frost Med (#1)] Aura faded: {ItemID: 5514}
+[180.00] [Frost Med (#1)] {ItemID: 5514} stacks: 1 --> 0
+[180.00] [Target 1] Aura faded: {SpellID: 12579}
+[180.00] [Target 1] {SpellID: 12579} stacks: 1 --> 0

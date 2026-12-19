@@ -54,9 +54,13 @@ M.SPEC_PIN = {
 
     mage_arcane = PIN,
 
+    mage_arcane_fire = PIN,
+
     mage_fire = PIN,
 
     mage_frost = PIN,
+
+    mage_frost_med = PIN,
 
     mage_frostfire = PIN,
 
@@ -258,6 +262,7 @@ function M.request(r, root, spec, cli)
             reactionTimeMs = pl.reactionTimeMs,
             inFrontOfTarget = pl.inFrontOfTarget,
             distanceFromTarget = pl.distanceFromTarget,
+            consumables = pl.consumables, -- a recipe's build consumables (presets.ts), as a build file carries them
         }
         p[pl.specKey] = { options = pl.options }
     end

@@ -4710,6 +4710,11 @@ end
 
 --- Writes spec `spec`'s pack (M.render's text to its path) and prints its counts.
 function M.write(spec, ex)
+    local of = ex.recipe(spec).replayOf -- a build replayed through another recipe's pack: that recipe writes it
+    if of then
+        print(("%s: replayed through %s's pack, none written"):format(spec, of))
+        return
+    end
     local path, text, omitted, toggles = M.render(spec, ex)
     local w = assert(io.open(path, "wb"))
     w:write(text)
