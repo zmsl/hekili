@@ -149,9 +149,32 @@ end
 --   three Searing Pain rows are the brand's remains 2.64 / 2.64 / 2.65 s at wowsims's Shadow Bolt against the line's 2.5 s
 --   (the belief's brand carries the oracle's own 7.35 refresh, so not traced further: a near tie). Not a regression of this
 --   pin.
+-- Re-pin 09ff1b358c -> 4348258107 (1.2.0 WLK, L2339; each base reading is the 09ff log on this tree, PUC, same VM; replay
+-- flicker 0.00/min in all five, oracle 0.00; requests and APLs unchanged, only the logs move):
+--   Affliction 0.96 -> 0.95 (0.956, 68; base 0.969, 64): 3 misses, all DoT edge near-ties of the recorded class: Bane of Agony
+--   still up 0.12 s at 52.65 and 0.11 s at 80.01 (wowsims casts Wrack, ours Bane: the walk stops at a pick ready within
+--   EARLY_EXIT, Core.lua:37), and Corruption 1.59 s from the line's 1.5 s at 71.06 (Shadow Trance's Shadow Bolt there).
+--   The fourth miss at the first reading (0.941, 92.89 Life Tap under 6% mana) was the harness: replay.pools took the
+--   log's FIRST pool total (5690, before a pre-pull +379.5 max) so `mana.pct_lo<6` read 6.23% where the pool is 6070 (5.85%);
+--   fixed in replay.lua (the last total at or before the pull; no other log's pool moves). Potion line: the seeded 4348 log
+--   fires no Major Mana Potion, so rule 13's sampling dropped it; the recipe's `extra` restores it.
+--   SM Ruin 0.90 -> 0.88 (0.884, 95; base 0.904, 94; PROVISIONAL: the cause is a translator omission, spellExpectedDpet, a
+--   ruling decides whether a recorded class may move a floor): 11 misses, every one a recorded class (recipe header, R49 and A): Life
+--   Tap 32.36 (A, the refill-blind mana belief, as at base); Bane of Agony 123.55 (Amplify Curse + Bane, wowsims's omitted
+--   swap) and 148.06 (same, as base 124.53, 149.04); siphon_life and corruption we recast where wowsims's DPET gate does
+--   not refresh: Siphon Life 96.58 (wowsims lets it fall at 95.69 and casts it at 100.50) and 161.79-173.06 (5), corruption
+--   176.98 and 179.43 (the tail, no recast after their last casts). The new log's rolls move the decision times: 6 Siphon
+--   Life rows (base 5; 5 after the fade at 161.39, base 4) and 2 Corruption ones (base 1): the same class, one GCD
+--   more each (Corruption's last cast 157.37 fades at 175.37, never recast).
+--   Demonology 0.99 (0.991, 117) and Destruction 0.96 (0.973, 110; base 0.964): flip only; their timing fixtures re-recorded.
+--   Shadow Brand 0.82 (0.848, 99; base 0.827, 98): flicker bar 0 unchanged. The first reading's one flip (0.33/min, log
+--   114.8-115.2, life_tap -> shadow_bolt -> life_tap at the 120.0 world tick) was an engine defect, fixed in Scripts.lua:
+--   the cooldowns group's `((target.time_to_die-5)/debuff.bane_of_doom.duration)<1` took the generic time_to_ recheck rule,
+--   which read a strict `<` like `<=`, so at the replay's fight_remains of exactly 65.0 its recheck was 0, dropped, and the
+--   group was skipped; padded 0.01 as L1935's strict `<`, the group defers and Life Tap holds (WLK-120 round 2).
 local PACKS = {
-    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.96, 0.2, 0 },
-    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.90, 0.2, 0 },
+    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.95, 0.2, 0 },
+    { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.88, 0.2, 0 },
     { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.99, 0.2, 0 },
     { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0 },
     { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.96, 0.2, 0 },

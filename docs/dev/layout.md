@@ -670,11 +670,11 @@ beside the number (DEVELOPMENT.md).
 | Frostfire (wowsims.com) | 0.96 | 0.42, 9 |
 | Frost (wowsims.com) | 0.93 | 0.23, 3 |
 | Shadow (wowsims.com) | 1.00 | 1.50, 36 |
-| Affliction (wowsims.com) | 0.93 | 0.00, 0 |
-| SM Ruin (wowsims.com) | 0.85 | 0.00, 0 |
-| Demonology (wowsims.com) | 0.94 | 0.00, 0 |
-| Shadow Brand (wowsims.com) | 0.71 | 0.20, 1 |
-| Destruction (wowsims.com) | 0.95 | 0.00, 0 |
+| Affliction (wowsims.com) | 0.95 | 0, 0 |
+| SM Ruin (wowsims.com) | 0.88 | 0, 0 |
+| Demonology (wowsims.com) | 0.99 | 0, 0 |
+| Shadow Brand (wowsims.com) | 0.82 | 0.23, 1 |
+| Destruction (wowsims.com) | 0.96 | 0, 0 |
 
 Recorded deviations (each one's reason in the named file):
 - Every pack (API-forced, `tools/wowsims/apl.lua` rules 10, 11, 13): `fight_remains` is the target's estimated

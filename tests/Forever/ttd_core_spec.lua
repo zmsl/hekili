@@ -424,6 +424,19 @@ describe("the time-to-die recheck (Scripts.lua)", function()
         -- X2 review I1: a negated strict '<' is not captured with its `!(` (`(not x+0.01)-6` raised in Update)
         assert.is_false(at("!(target.time_to_die<6)"))
     end)
+
+    -- WLK-120: a strict '<' on an expression of a time_to_ read (the generic rule) is padded too: at the equality it
+    -- first holds just past now, and a time of 0 is dropped (State.lua recheckHelper), so the line's list was skipped
+    it("a strict '<' on a time_to_ expression lands 0.01 past the equality, '<=' on it", function()
+        local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
+        local function at(cond)
+            local rs = assert(Sc:BuildRecheck(cond), cond)
+            return setfenv(assert(loadstring("return " .. rs)), { target = { time_to_die = 10 } })()
+        end
+        assert.is_true(math.abs(at("((target.time_to_die-5)/5)<1") - 0.01) < 1e-9)
+        assert.are.equal(0, at("((target.time_to_die-5)/5)<=1"))
+        assert.is_false(at("!(((target.time_to_die-5)/5)<1)")) -- a negated one is not padded (`not x + 0.01` raises)
+    end)
 end)
 
 -- Upstream's meaning (owner decision 2026-11-22): fight_remains and longest_ttd are the LONGEST time to die among the

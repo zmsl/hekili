@@ -21901,8 +21901,8 @@ options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0004	|cF
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns_aff|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 20554
-options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 12662]
-options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444]
+options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 13444]
+options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 12662]
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_multi_target_curse_logic|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 603 - |cFFFFD100|cffffd100(target.time_to_die>debuff.bane_of_doom.duration&active_enemies>1)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_dot_logic|r, if |cffffd100active_enemies=1|r|r

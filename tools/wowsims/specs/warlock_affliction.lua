@@ -58,6 +58,12 @@
 -- unmapped, omitted: ledger L2238). Replay 0.897 (68) -> 0.969 (64), a fresh floor: the 2 misses are near ties, log
 -- 102.36 Siphon Life over our Bane of Agony (Bane faded 0.18 s after the GCD: the walk stops at a pick ready within
 -- EARLY_EXIT) and 144.60 Wrack over our Corruption refresh (remains 1.59 s against the line's 1.5 s).
+-- Re-pin 09ff1b358c -> 4348258107 (1.2.0 WLK, L2339): the export's seeded log fires no Major Mana Potion (0 "Major cooldown
+-- used" rows for 13444, were 4; request and APL unchanged), so rule 13's sampling dropped the pack's potion line (apl.lua:195-224,
+-- M.autocasts). The `extra` line restores it (as the other four Warlock packs still carry it, from their logs): the upstream
+-- APL still casts the potion through `autocastOtherCooldowns` (the build's `OtherActionOffensivePotion` line is omitted above),
+-- so the loss is the log's sampling, not a rotation change. It sits before Demonic Rune (the log's old order was
+-- Berserking, Demonic Rune, potion: `before` cannot place a line after one).
 return {
     class = "WARLOCK",
     pack = "Affliction (wowsims.com)",
@@ -110,6 +116,7 @@ return {
             line = "death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health",
         },
         { before = "life_tap", last = true, line = "shadow_bolt" }, -- the filler (header)
+        { before = "demonic_rune", line = "major_mana_potion,use_off_gcd=1" }, -- the sampled potion (header, 4348)
     },
     guard = {
         ["default #12"] = { expect = "life_tap", cond = "!action.shadow_bolt.known|mana.lo<action.shadow_bolt.cost" },

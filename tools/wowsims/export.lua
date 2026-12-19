@@ -80,15 +80,15 @@ M.SPEC_PIN = {
 
     shaman_enhancement = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    warlock_affliction = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warlock_affliction = PIN,
 
-    warlock_demonology = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warlock_demonology = PIN,
 
-    warlock_destruction = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warlock_destruction = PIN,
 
-    warlock_shadow_brand = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warlock_shadow_brand = PIN,
 
-    warlock_sm_ruin = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    warlock_sm_ruin = PIN,
 
     warrior_arms = PIN,
 
