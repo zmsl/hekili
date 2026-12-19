@@ -589,9 +589,10 @@ describe("Forever Shaman", function()
     )
 
     -- the regen entry's `mp5` is a rate a second (Engine/Schema/Spec/Regen.lua), as Mana Spring's value / 2: the buff's
-    -- mana every 3 s by the totem's known rank (16191 / 17355 / 17360 / 1325257 effect 1: 88 / 133 / 197 / 290, PeriodMs
-    -- 3000; wowsims spell data), so 96.7 a second at rank 4, never 290 / 3 x 5 = 483.3 (ledger L1156 b)
-    it("declares Mana Tide's mana: its rank's every 3 s (96.7 a second at rank 4) while mana_tide is up", function()
+    -- mana every 3 s by the totem's known rank (16191 / 17355 / 17360 / 1325257 effect 1: 110 / 166 / 246 / 363, PeriodMs
+    -- 3000; wowsims 4348258107 spell data, the 16 December tuning of hotfix push 115073, build 71427: +25% on 88 / 133 /
+    -- 197 / 290), so 121 a second at rank 4, never 363 / 3 x 5 = 605 (ledger L1156 b)
+    it("declares Mana Tide's mana: its rank's every 3 s (121 a second at rank 4) while mana_tide is up", function()
         local m = w.resources[0].models.mana_tide
         assert.are.equal("mana_tide", m.aura)
         local ids, got = { 16190, 17354, 17359, 1325256 }, {}
@@ -601,8 +602,8 @@ describe("Forever Shaman", function()
             end
             got[rank] = setfenv(m.mp5, w.state)()
         end -- left at rank 4 known, as the kit test leaves it
-        assert.are.same({ 88 / 3, 133 / 3, 197 / 3, 290 / 3 }, got)
-        assert.is_true(math.abs(got[4] - 96.67) < 0.005)
+        assert.are.same({ 110 / 3, 166 / 3, 246 / 3, 363 / 3 }, got)
+        assert.are.equal(121, got[4])
     end)
 
     -- wowsims talents_enhancement.go:218-231: rank effect 2 resets Stormstrike's cooldown on a dodge or parry taken

@@ -266,9 +266,9 @@ end
 
 -- Mana Spring's buff on us (DB2 aura 24), mana every 2 s by totem rank.
 local MANA_SPRING = { 4, 6, 8, 10 }
--- Mana Tide's buff on us (16191 / 17355 / 17360 / 1325257 effect 1, PeriodMs 3000; wowsims spell data), mana every 3 s
--- by totem rank.
-local MANA_TIDE = { 88, 133, 197, 290 }
+-- Mana Tide's buff on us (16191 / 17355 / 17360 / 1325257 effect 1, PeriodMs 3000; wowsims 4348258107 spell data: the
+-- 16 December tuning, hotfix push 115073 on build 71427, +25% on 88 / 133 / 197 / 290), mana every 3 s by totem rank.
+local MANA_TIDE = { 110, 166, 246, 363 }
 
 -- Totemic Recall's takedown: the four elements and every totem buff (sorted: a fixed order).
 local ELEMENTS = { "fire", "earth", "water", "air" }
