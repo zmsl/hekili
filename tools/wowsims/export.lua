@@ -36,11 +36,11 @@ M.OLD_PINS = {
 --- tests/Forever/wowsims_pin_spec.lua): `PIN`, or the full sha of an old pin (M.OLD_PINS) not yet flipped. A class lane
 --- flips its own lines (one spec per line, a blank line between: two lanes flipping neighbours merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    druid_balance = PIN,
 
-    druid_feral = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    druid_feral = PIN,
 
-    druid_guardian = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    druid_guardian = PIN,
 
     hunter_beast_mastery_turret = PIN,
 

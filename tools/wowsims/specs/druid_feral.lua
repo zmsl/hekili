@@ -56,6 +56,8 @@
 -- beside Demonic Rune; nothing else in the list moved. Replay 0.966 (85/88), floor 0.96: the new log's fight; misses
 -- 32.25 innervate -> cat_form (the powershift tie), 31.25 shred -> rake (same-instant Rake fade), 169.25 shifting_power
 -- -> rake (mana at the 684 cost: the belief's mana near cost, shared).
+-- Re-pin 09ff1b358c -> 4348258107 (DRU-120, 1.2.0): request, list and pack lines unchanged; the log's energy now
+-- comes in stretch lines (e592b30a0e). Replay 0.966 (85/88), the base's reading, floor 0.96 holds.
 return {
     class = "DRUID",
     pack = "Feral (wowsims.com)",
