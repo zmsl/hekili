@@ -415,6 +415,7 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
             error("boom")
         end
         ACD.FeedGroup = newer
+        H.env.LibStub.minors["AceConfigDialog-3.0"] = H.env.LibStub.minors["AceConfigDialog-3.0"] + 1 -- a library upgrade
         -- unwrapped: the stock view, and the active spec's name in gold in place of the tree's mark
         assert.are.equal("|cFFFFD100Arms|r", nodes.arms.name())
         assert.are.equal("Fury", nodes.fury.name())
@@ -426,6 +427,30 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         assert.are.equal("tree", depth) -- fed at the root: the tree's view
         assert.are.equal("tab", nodes.arms.childGroups) -- the depth reset despite the error
         assert.are.equal("|cFFFFD100Arms|r", nodes.arms.name()) -- outside a feed
+    end)
+
+    it("leaves another addon's hook on FeedGroup alone: no loop, the hook runs, the tree view applies", function()
+        local H = boot()
+        settle(H)
+        local ACD = H.env.LibStub("AceConfigDialog-3.0")
+        local ours, hooked = ACD.FeedGroup, 0
+        ACD.FeedGroup = function(...) -- as hooksecurefunc(ACD, "FeedGroup", f) leaves it: the original, then the hook
+            local ok, err = pcall(ours, ...)
+            hooked = hooked + 1
+            if not ok then
+                error(err, 0)
+            end
+        end
+        local hook = ACD.FeedGroup
+        for _ = 1, 2 do
+            H.Hekili:WrapOptionsDialog() -- each open of the options
+            assert.are.equal(hook, ACD.FeedGroup)
+            local ok, err = pcall(ACD.FeedGroup, ACD, "Hekili", H.Hekili.Options, { children = {} }, nil, {})
+            assert.is_falsy(tostring(err):find("overflow", 1, true))
+            assert.is_falsy(tostring(err):find("recursion", 1, true))
+        end
+        assert.are.equal(2, hooked)
+        assert.is_true(ACD:GetStatusTable("Hekili").groups.groups.packs) -- Priorities expanded by our view
     end)
 
     it("shows Activate on the other specs and the Active marker on the active one, and lists it first", function()

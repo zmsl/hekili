@@ -9,6 +9,7 @@
 - Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 
 ### Fixed
+- Options: the options window opens again when another addon hooks the options dialog (it failed with a "C stack overflow" error).
 
 ### Known issues
 
