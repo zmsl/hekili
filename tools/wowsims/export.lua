@@ -60,13 +60,13 @@ M.SPEC_PIN = {
 
     mage_frostfire = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 
-    paladin_holy_shock = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    paladin_holy_shock = PIN,
 
-    paladin_protection = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    paladin_protection = PIN,
 
-    paladin_retribution = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    paladin_retribution = PIN,
 
-    paladin_retribution_sof = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    paladin_retribution_sof = PIN,
 
     priest_shadow = "09ff1b358ce507215275f1a429d74ef9694b6c68",
 

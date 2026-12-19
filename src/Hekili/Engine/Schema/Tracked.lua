@@ -479,6 +479,7 @@ local function buildDef()
     end
     for _, k in ipairs(sortedKeys(class.windows or NO_WINDOWS)) do
         local rec = recordOf(class.windows[k])
+        rec.unlisted = nil -- the options' and priorities' concern (RegisterWindow), not the belief's
         for i = 1, rec.steps and #rec.steps or 0 do
             rec.steps[i] = indexOf[rec.steps[i]] or 0
         end

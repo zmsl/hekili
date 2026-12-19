@@ -101,7 +101,13 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- (Retribution: 3.252 and 1.440 each 0.1 s in the a4bb3482df log, was 1.700 outside and 0.510 inside; Protection:
     -- 1.650 and none; the spirit part is the outside tick less the inside one, L2173). The replay's log regen wins over
     -- these (replay.lua's R.manaIdle).
-    local RET = wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } } })
+    -- The replay world's main hand: the log's white hits (275-485, the 4348258107 log; the class world's UNMEASURED
+    -- 150-230 refused 22 of 51 landings by the swing's amount band, Melee.lua classOf, so those swings reached the swing
+    -- timer only at their tickets' expiry). Replay only: the loops roll their own swings from the class world.
+    -- shortcut: this log's numbers, stale at the next re-pin; upgrade: the replay reads the range from the log's white
+    -- hits as it reads R.speed (moves every class's replay: their worlds are as UNMEASURED)
+    local RET =
+        wowsims(pw.Retribution, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } }, weapons = { { 275, 485, 3.6 } } })
     local RET_LIVE = wowsims(pw.Retribution, set(EXORCISM_ANY), {})
 
     -- the replay floor: 0.860 measured on central fix 13 (49/57: removals shown as removals, the cooldown restart); 0.877
@@ -138,6 +144,12 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- db.json); no live capture yet (L1973). Decisions, agreement and flicker unchanged.
         -- 0.93 -> 0.96 re-pin a4bb3482df (RP-PAL: builds/unsealed_wrath.siml with its consumables and buffs, the new
         -- log): 0.970 (66) top [consecration -> hammer_of_wrath 1 (187.0); consecration -> seal_of_command 1 (107.7)]
+        -- 0.970 -> 0.955 -> 0.970 (66) re-pin 4348258107 (PAL-120 round 2), top [consecration -> holy_strike 2] (log
+        -- times). 105.9: Holy Strike 0.110 s from ready ends the walk (Core.lua EARLY_EXIT 0.2 s), the oracle casts
+        -- Consecration (the Seal of Fury row below, same stamp). 113.9: the lo carries the 30.50 Demonic Rune's roll (log
+        -- 1191, belief 900-1500): lo 362.5 under the 423.2 of `mana.pct_lo>=10`, truth 522.3 over it (the accepted
+        -- roll-spread cause, L2269). The 56.0 miss (Seal of Righteousness for Consecration: the 55.42 swing reached the
+        -- swing timer late) was the replay world's weapon damage, RET's `weapons` above
         local r, line, keys = ws.gate("Retribution (wowsims.com)", C, "paladin_retribution", 0.96, REPLAY)
         ab.check(r.flicker <= 0 + 1e-9, "Retribution (wowsims.com)", "ON flicker ceiling: " .. line)
         -- fable-eng3-decision.md Q1 test 3: the opener's sequence opens in the belief (the gate checks it followed)
@@ -187,7 +199,9 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- Holy Shock (wowsims.com): the Holy Shock build (wowsims/forever's builds/holy_shock.siml) on its own list. Its
     -- casts log as rank 3's damage row 25902, replayed as the kit's 20930 (replay.lua's alias; the recipe's header).
     -- Mana: the a4bb3482df log's 3.252 and 1.984 each 0.1 s (was 2.513 outside and 0.754 inside).
-    local HS = wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 12.68, 19.84 } } })
+    -- the replay world's main hand: the log's white hits, as RET's (the world's 150-230 refused 8 of 50; no row moved)
+    local HS =
+        wowsims(pw.HolyShock, set(EXORCISM_ANY), { fsr = { [0] = { 12.68, 19.84 } }, weapons = { { 268, 436, 3.6 } } })
     local HS_LIVE = wowsims(pw.HolyShock, set(EXORCISM_ANY), {})
     local HS_REPLAY = { alias = { [25902] = 20930 } }
     it("Holy Shock (wowsims.com) follows wowsims's casts", function()
@@ -204,7 +218,12 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
 
     -- (RP-PAL) Retribution Seal of Fury (wowsims.com): the Unsealed Wrath build (builds/unsealed_wrath.siml) on upstream's
     -- Seal of Fury twist list (apls/uw_sor_sof.apl.siml); floors: SOF_FLOOR (replay), SOF_LIVE (per level)
-    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } } })
+    -- the replay world's main hand: the log's white hits, as RET's (the world's 150-230 refused 13 of 51; no row moved)
+    local SOF = wowsims(
+        pw.RetributionSoF,
+        set(EXORCISM_ANY),
+        { fsr = { [0] = { 18.12, 14.4 } }, weapons = { { 275, 491, 3.6 } } }
+    )
     local SOF_LIVE_W = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), {})
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
@@ -254,8 +273,29 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     local PROT_DROP = set(pw.Protection.IDS.holy_shock, EXORCISM_ANY)
     local PROT = wowsims(pw.Protection, PROT_DROP, {
         fsr = { [0] = { 16.5, 0 } },
+        weapons = { { 108, 146, 2.7 } }, -- the log's white hits, as RET's (70-130 refused 7 of 87; no row moved)
     })
     local PROT_LIVE = wowsims(pw.Protection, PROT_DROP, {})
+
+    -- D5 (PAL-120 review M5): each replay world's main hand above is its log's non-glancing white hits (main-hand Hit
+    -- rows, crits and glances out), rounded outward; a re-pin's new log fails here until the range is read again (or
+    -- replay.lua derives it from the log, as R.speed: the generic fix, D1)
+    it("each replay world's main hand is its log's white-hit range", function()
+        local worlds = {
+            paladin_retribution = RET,
+            paladin_holy_shock = HS,
+            paladin_retribution_sof = SOF,
+            paladin_protection = PROT,
+        }
+        for spec, world in pairs(worlds) do
+            local lo, hi = math.huge, -math.huge
+            for n in ws.log(spec):gmatch("%(#1%)%] %[Target 1%] {OtherID: 3, Tag: 14} Hit for ([%d%.]+) damage") do
+                lo, hi = math.min(lo, tonumber(n)), math.max(hi, tonumber(n))
+            end
+            local mh = world.WORLD.weapons[1]
+            assert.are.same({ math.floor(lo), math.ceil(hi) }, { mh[1], mh[2] }, spec)
+        end
+    end)
 
     -- the replay floor: 0.750 (28) was measured on a fight the target never swung in (the export set no tank, GAP AE);
     -- as the tank, 0.583 (48), 0.625 over central fix 12: blocks and hits return mana (Improved Seal of Fury, 61 gains; Shield Specialization, 18)
@@ -287,7 +327,13 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- crossing (log 61.50, 79.10, 106.81, 130.31, 142.31: lo 110-249 vs truth 201-402): gaps.md CU
         -- 0.89 -> 0.90 re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): 0.907 (43) top [holy_shield ->
         -- holy_strike 2; seal_of_fury -> holy_strike 2]
-        ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
+        -- 0.930 (43) at 4348258107 -> 1.000 (43) PAL-120 round 2 (floor kept): the world wears its shield (the Shieldsworn
+        -- return was the kit's all along) and Shield Specialization's block return is modelled; gaps.md CU closed.
+        -- ON flicker ceiling 0.34 (PAL-120 fix 1; 0.33/min measured, one flip, 0.00 before round 2): log 154.2,
+        -- holy_strike > judgement > holy_strike, the EARLY_EXIT near-tie of gaps.md DB with no fact between (the timing
+        -- floor's 154.22 row, helpers/wowsims.lua paladin_protection)
+        local r, line = ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
+        ab.check(r.flicker <= 0.34 + 1e-9, "Protection (wowsims.com)", "ON flicker ceiling: " .. line)
     end)
     -- the pack's own worst idle at 60: wowsims's priority spends itself dry (its own Protection is out of mana from 24 s),
     -- so its longest wait is for mana. 10.4 on central fix 22 rebased (the live world's presses resolve from the driving

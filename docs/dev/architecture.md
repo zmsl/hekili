@@ -298,8 +298,11 @@ read. A file's `state.knownRank` local is the facade's function, safe in a helpe
 
 **Rotation windows** (re-pin design §3a, decision 11: only for a span the client shows no aura for).
 `spec:RegisterWindow(name, { evaluator, duration, now_duration?, refresh, max_duration?, max_refresh?, close_on_false?,
-steps?, loop?, on_deviation?, strict?, reset_on_target_change? })` (`Engine/Schema/Spec.lua`) crosses `Build(def)` as
-`def.windows` (plain records, `steps` as ability indexes). `steps` need an `evaluator` (a cast never opens a window,
+steps?, loop?, on_deviation?, strict?, reset_on_target_change?, unlisted? })` (`Engine/Schema/Spec.lua`) crosses `Build(def)` as
+`def.windows` (plain records, `steps` as ability indexes; `unlisted` stripped: the belief does not read it). `unlisted`
+(a boolean, default false; the ability field's meaning) marks a class's own bookkeeping window: the options' window list
+skips it, and a priority's `open_window`/`close_window` line naming it fails as an unknown window's does (E1, the
+parse warning); its name stays taken (a priority's own window of that name is E3). `steps` need an `evaluator` (a cast never opens a window,
 L773: RegisterWindow raises). `reset_on_target_change` (a boolean, default false): a target change (`Obs.TargetSwap`:
 a re-selection, a Map swap by stable ID, clearing the target, and the belief's own swap at `Start` and every
 `Build` included) closes the window and forgets the evaluator's last value, so a
