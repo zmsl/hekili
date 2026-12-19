@@ -35295,7 +35295,6 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0031	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0032	|cFFFFD10032.|r Spell 845 - |cFFFFD100|cffffd100(active_enemies>1&rage.lo>=settings.cleave_rage)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0033	|cFFFFD10033.|r Spell 2687 - |cFFFFD100|cffffd100rage.lo<90|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0034	|cFFFFD10034.|r Spell 7386 - |cFFFFD100|cffffd100(!(offhand_speed=0)||(action.shield_slam.known&cooldown.shield_slam.remains>=1.5))|r|r
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0035	|cFFFFD10035.|r |cff00ccff[Use Items]|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.protection.Protection (wowsims.com).lists.action_name	name	Action Name
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]

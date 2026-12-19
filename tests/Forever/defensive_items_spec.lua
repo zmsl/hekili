@@ -208,10 +208,9 @@ describe("Protection Warrior's offensive trinket list", function()
                 n = n + (e.action == "use_items" and 1 or 0)
             end
         end
-        -- 2 since 4348258107 (WAR-120): the default list's last row (#40, autocastOtherCooldowns) is no longer hidden
-        -- upstream, so it translates to a second `use_items` line (the translator's rule 13) in the same list, after the
-        -- first: a duplicate the translator could drop (open, WAR-120 report)
-        assert.are.equal(2, n)
+        -- one: at 4348258107 the autocast row (#40) is shown and repeats the recipe's TRK-3 line; the translator keeps
+        -- the extra's (WAR-120)
+        assert.are.equal(1, n)
     end)
 
     -- the variant's own id answers IsKnown (an item variant's id is its own); worn, it leads Primary at full health
