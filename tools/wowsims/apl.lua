@@ -4299,6 +4299,15 @@ function M.translate(rotation, c)
         if not at then
             error("extra: no " .. x.before .. " line in actions", 0)
         end
+        -- WAR-120: an extra the same as an APL entry's line (TRK-3's use_items and rule 13's) is that line, moved here
+        for j = #byName.default, 1, -1 do
+            if byName.default[j] == x.line and origin.default[j] then
+                omitted[#omitted + 1] = ("default #%d: the recipe's extra line casts it"):format(origin.default[j])
+                table.remove(byName.default, j)
+                table.remove(origin.default, j)
+                at = j < at and at - 1 or at
+            end
+        end
         table.insert(byName.default, at, x.line)
         table.insert(origin.default, at, false)
     end

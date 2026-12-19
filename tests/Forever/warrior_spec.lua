@@ -113,7 +113,7 @@ local TALENTS = {
     improved_shield_wall = { 12312, 2 },
     improved_sunder_armor = { 12308, 3 },
     improved_thunder_clap = { 12287, 3 },
-    iron_will = { 12962, 5 },
+    iron_will = { 12962, 3 }, -- 3 ranks since hotfix push 115073 (wowsims 9043860dad)
     last_stand = { 12975, 1 },
     master_of_defense = { 1310316, 2 },
     shield_slam = { 23922, 1 },
@@ -1252,7 +1252,8 @@ describe("Forever Warrior", function()
             ["Fury (wowsims.com) heroic_strike"] = { 2 }, -- re-pin: wowsims's two Heroic Strike entries are one
             ["Fury (wowsims.com) cleave"] = { 2 },
             ["Fury (wowsims.com) rend"] = { 2, 2 },
-            ["Fury (wowsims.com) battle_stance"] = { 1, 1 },
+            -- WAR-120: the Spearing Strike swap (upstream's Fury talents at 4348258107) takes the recipe's Battle Stance tier
+            ["Fury (wowsims.com) battle_stance"] = { 1, 1, 1 },
             ["Fury (wowsims.com) victory_rush"] = { 1 },
             ["Fury 2H (wowsims.com) overpower"] = { 1, 1 }, -- RP-WAR: Fury's recipe tiers on the two-hander list
             ["Fury 2H (wowsims.com) heroic_strike"] = { 2 },

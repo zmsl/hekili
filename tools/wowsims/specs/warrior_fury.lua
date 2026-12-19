@@ -51,6 +51,12 @@
 -- Strike 11567, Battle Shout 11551). Pack: Overpower Weaving's `rage<=73` cap gone, `rage<=40` on the Battle Stance
 -- swaps; items 260814 (SAF-T dynamite) and 10725 (Gnomish Battle Chicken) omitted (never cast: no consumables in the
 -- request). Targeting the mob type folds to never (no mobType in M.ENCOUNTER, 2f6f01c29).
+-- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2303, L2339): talents 30303213102-050530035122100231, upstream's preset
+-- (presets.ts:75 "An Enrage point goes to Spearing Strike": Enrage 4/5 -> 3/5, Spearing Strike 1/1), gear unchanged.
+-- The APL's Spearing Strike sequence now runs on every target without the rage wait (04a313a8df), so the build's
+-- Spearing Strike brings a Battle Stance -> Spearing Strike strict pair (default #15, no longer omitted: L2320's GCD
+-- term and L1923 are FURY-PACK's); Execute sits below the single-target Whirlwind (0c44d2e876); the appended
+-- autocastOtherCooldowns row is `use_items` (rule 13). Floors: tests/Forever/wowsims_warrior_spec.lua.
 return {
     class = "WARRIOR",
     pack = "Fury (wowsims.com)",
@@ -62,7 +68,7 @@ return {
         race = "RaceOrc",
         class = "ClassWarrior",
         gear = "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json", -- upstream PreBiSFuryGear (warrior/dps/spec.ts:59)
-        talentsString = "30303213002-050530045122100231",
+        talentsString = "30303213102-050530035122100231",
         specKey = "dpsWarrior",
         options = {
             classOptions = {
@@ -91,7 +97,8 @@ return {
     map = { [12723] = "sweeping_strikes" }, -- Sweeping Strikes's effect id (wowdb); the kit's ability is 12292
     -- the user's tiers (2026-10-21): Bloodthirst and Whirlwind rotational (untiered); Overpower 1; Heroic Strike and
     -- Cleave always 2 (the owner's ruling, 2026-10-22, superseding { 1, 2 }); Victory Rush 1 on its extra line; Rend 2
-    -- (the rend weave); Battle Stance 1 (its two swaps: overpower_weaving's and the rend weave's). A tier is static:
+    -- (the rend weave); Battle Stance 1 (its swaps: overpower_weaving's, the rend weave's and, since 4348258107,
+    -- Spearing Strike's). A tier is static:
     -- the weave's lines carry theirs whether Rend Weave is on or off.
     focus = { overpower = 1, heroic_strike = 2, cleave = 2, rend = 2, battle_stance = 1 },
     -- the user's ruling (2026-10-21): "guard against recommending battle stance if there won't be enough time or rage

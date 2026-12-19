@@ -1381,8 +1381,7 @@
                   "action":{
                     "autocastOtherCooldowns":{
                     }
-                  },
-                  "hide":true
+                  }
                 }],
               "prepullActions":[{
                   "action":{

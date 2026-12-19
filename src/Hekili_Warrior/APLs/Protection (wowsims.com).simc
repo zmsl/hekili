@@ -1,5 +1,5 @@
 # Protection (wowsims.com): the wowsims/forever default APL for Protection (ui/specs/warrior/protection/apls/default.apl.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358ce5.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107ff.
 # Cooldowns toggle hides: Retaliation, Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).
 # Last Stand, Shield Wall, Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.
 # Demoralizing Shout is off unless you turn on Maintain Demoralizing Shout. To keep it (when on) and Thunder Clap for bosses, tick Boss Encounter Only on those abilities, or put them under the Custom 1 toggle.
@@ -28,7 +28,7 @@
 # Omitted: default #16: other OtherActionResourcePotion
 # Omitted: default #37: never
 # Omitted: default #38: never
-# Omitted: default #40: hidden
+# Omitted: default #40: the recipe's extra line casts it
 # Omitted: engineering #1: item 10646
 # Omitted: engineering #2: item 260817
 # Omitted: engineering #3: item 276145

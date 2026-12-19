@@ -448,6 +448,8 @@ describe("the row feed #slow", function()
             -- 2), Revenge / Shield Slam 64.03, 70.53, 119.23 (3 x 1), Heroic Strike 31.23, 50.43 (2 x 0): {11, 11}. The old
             -- log restores {1, 1} and the old baseline exactly (LuaJIT). A Heroic Strike pair also loses one own swing row
             -- (L2276, 1.1.1)
-        }, { 11, 11 })
+            -- 4348258107 (WAR-120, L2339; the flip's re-export): 2 pairs, white 88.42 (2), Revenge 24.03 (1):
+            -- {3, 3}. The old log restores {11, 11} and the old baseline exactly (PUC)
+        }, { 3, 3 })
     end)
 end)
