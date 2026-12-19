@@ -223,8 +223,8 @@ local R = {
     movedT = {},
     shiftT = {},
     stepT = {},
-    -- (L2349) a mana floor's step grid: the latest time its floor was set from a fact (or rested at the maximum), or a
-    -- regen rate changed; it counts whole client steps (I.REGEN_STEP) from here (gridCut)
+    -- (L2349) a mana floor's step grid: the latest time its floor was set from a fact (or rested at the maximum); it
+    -- counts whole client steps (I.REGEN_STEP) from here, through rate changes (gridCut)
     gridT = {},
     paidT = {},
     paidLo = {},
@@ -461,7 +461,6 @@ local OP = {
     rest = "set", -- combat end: lo at rest at most
     window = "add", -- the five-second rule's window moved
     shift = "add", -- our own cast's change (I.ResourceShift)
-    grid = "add", -- (L2349) a mana floor's unpaid part step at a rate change (regridAt)
     ["refund.give"] = "put", -- a `now`'s give-back, from before the refund
     -- the refund's nine named steps (I.Refund), one kind each
     ["refund.keep_lo"] = "set",
@@ -1256,25 +1255,6 @@ local function spans(r, from, dt)
     return a, b, k
 end
 
--- The next edge of mana slot r's floor rate in (after, to] (its window's end, a regen entry's aura applied or expiring
--- in it), or nil. shortcut: an aura first seen after its application has its edge in the past (none here); the floor
--- keeps up to a step of that rate change until its next fact. Allocates nothing.
-local function nextEdge(r, after, to)
-    local u = R.fsr[r] and R.fsrUntil[r] or -1
-    local best = u > after and u <= to and u or nil
-    for i = 1, M.n do
-        if M.slot[i] == r then
-            local j, U = M.aura[i], I.auras
-            local ap, e, fa, ff = U.applied[1][j], U.exp0[1][j], U.fellAt[1][j], U.fellFrom[1][j]
-            best = ap > after and ap <= to and (not best or ap < best) and ap or best
-            best = e > after and e <= to and (not best or e < best) and e or best
-            best = fa > after and fa <= to and (not best or fa < best) and fa or best -- the last fall's (upAt)
-            best = ff > after and ff <= to and (not best or ff < best) and ff or best
-        end
-    end
-    return best
-end
-
 -- (L2349, L1800 p111) The client shows mana in I.REGEN_STEP steps at a phase the belief does not see: from a grid
 -- anchor g to `now` only ceil((now - g) / step) - 1 steps surely showed (strictly: a step stamped at `now` may not show
 -- yet). The floor's regen over the rest, (0, step], is what it has not surely paid. Allocates nothing.
@@ -1289,41 +1269,16 @@ local function cutFrom(r, g, now)
     return R.regL[r] * a + R.spL[r] * b + kk
 end
 
--- (L2349) Slot r's regen from grid anchor g to `now` no whole client step has surely paid, counted anew at each rate
--- edge after `after` (cutFrom per piece). Allocates nothing.
-local function chainCut(r, g, after, now)
-    local c = 0
-    local u = nextEdge(r, after, now)
-    while u do
-        c, g = c + cutFrom(r, g, u), u
-        u = nextEdge(r, u, now)
-    end
-    return c + cutFrom(r, g, now)
-end
--- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid: counted from the grid's
--- anchor (R.gridT: the floor's last fact, or the latest rate edge the fold passed) and anew at each rate edge between
--- the clock and `now` (as the fold will), so a read ahead equals a fold then a read. The estimate and the top stay
--- continuous. 0 for a slot off mana or paid by swings. Allocates nothing.
+-- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid, counted from the grid's
+-- anchor (R.gridT: the floor's last fact, or where it left the maximum). The client's steps keep their phase through
+-- a rate change (the pool keeps what it paid: CORE-REGEN r2 Feral trace), so only the trailing part step is cut, at
+-- the rates spanning it. The estimate and the top stay continuous. 0 for a slot off mana or paid by swings.
+-- Allocates nothing.
 local function gridCut(r, now)
     if R.type[r] ~= MANA or R.swing[r] ~= 0 then
         return 0
     end
-    local g = R.gridT[r]
-    return chainCut(r, g, g > I.clock and g or I.clock, now)
-end
-
--- (L2349) Mana slot r's floor rate changes at `u` (a window's edge, a regen entry's aura edge): the steps after it pay
--- the new rate on their own phase, so the floor keeps only the whole steps before it and counts anew from it. An edge
--- at or before the grid's anchor changes nothing (the floor's fact came after it). Allocates nothing.
-local function regridAt(r, u)
-    if R.type[r] ~= MANA or R.swing[r] ~= 0 or u <= R.gridT[r] then
-        return
-    end
-    local d = cutFrom(r, R.gridT[r], u)
-    if d > 0 then
-        apply(r, "grid", nil, -d)
-    end
-    R.gridT[r] = u
+    return cutFrom(r, R.gridT[r], now)
 end
 
 -- (L2349) After a fact set slot r's floor at t (`was`: the floor, lo0 + over, before it), the grid counts from t when
@@ -1402,12 +1357,7 @@ I.OnAdvance(function(from, to)
                 R.pinDelta[r] = R.pinDelta[r] + k -- an `mp5` entry's known gain, kept out of the measurement
                 norm(r)
             end
-            if R.type[r] == MANA then -- (L2349) the floor's step grid: each rate edge in (from, to], then the maximum
-                local u = nextEdge(r, from > R.gridT[r] and from or R.gridT[r], to)
-                while u do
-                    regridAt(r, u)
-                    u = nextEdge(r, u, to)
-                end
+            if R.type[r] == MANA then -- (L2349) the floor's step grid
                 if R.lo0[r] + R.over[r] >= R.max[r] then
                     R.gridT[r] = to -- a floor at the maximum is a fact: the steps count from where it leaves it
                 end
@@ -3107,9 +3057,6 @@ end)
 local function window(r, t, u)
     local late = I.clock - t
     late = late > 0 and late or 0
-    if R.fsrUntil[r] <= t then
-        regridAt(r, t) -- (L2349) the window opens: the floor's rate falls to the casting one at t
-    end
     local _, b0 = spans(r, t, late)
     R.fsrUntil[r] = u
     local _, b1 = spans(r, t, late)
@@ -3263,8 +3210,8 @@ function I.RegenLo(r, from, dt)
         return 0
     end
     local a, b, k = spans(r, from, dt)
-    -- (L2349) a mana slot counts the whole client steps from `from` only (and anew at each rate edge in it)
-    local cut = R.type[r] == MANA and chainCut(r, from, from, from + dt) or 0
+    -- (L2349) a mana slot counts the whole client steps from `from` only
+    local cut = R.type[r] == MANA and cutFrom(r, from, from + dt) or 0
     return R.regL[r] * a + R.spL[r] * b + k - cut
 end
 

@@ -2758,7 +2758,7 @@ describe("resources", function()
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                -- then the window closes at last + 5 (a rate edge: the part step before it dropped), whole steps after it
+                -- then the window closes at last + 5; the floor counts whole steps through it (the trailing one cut)
                 local lo = VS.Power(MANA, last + 10).lo
                 local cont = truth + 8.25 * 5 + 21.9 * 5
                 assert.is_true(lo <= cont + 1e-6 and lo >= cont - (8.25 + 21.9) * I.REGEN_STEP - 1e-6, tostring(lo))
@@ -2954,10 +2954,10 @@ describe("resources", function()
                 I.Fold(120, false)
                 I.ResourceShift(1, -300, 120, Obs.CastSuccess) -- the window to 125
                 assert.are.equal(700, VS.Power(MANA, 120).lo)
-                -- (L2349) whole client steps: 49 of 0.1 s by 125 (the 50th may show at 125 only), the window's end at
-                -- 125 a rate edge (the part step before it dropped), 19 steps of 12 x 0.9 by 127
+                -- (L2349) whole client steps: 49 of 0.1 s by 125 (the 50th may show at 125 only); the grid runs on
+                -- through the window's end, so by 127 all 50 inside and 19 of 12 x 0.9 outside
                 within(700 + 2 * 0.9 * 4.9, VS.Power(MANA, 125).lo)
-                within(700 + 2 * 0.9 * 4.9 + 12 * 0.9 * 1.9, VS.Power(MANA, 127).lo)
+                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 1.9, VS.Power(MANA, 127).lo)
             end
         )
 
@@ -3167,10 +3167,7 @@ describe("resources", function()
             local b = run(false)
             within(a.est, b.est)
             within(a.hi, b.hi)
-            -- lo: the fall is a rate edge the late fold sees (nextEdge), so the floor drops the part step before it (up to
-            -- a step of the whole rate then, mp5 12 + focus 30); the in-order fold met the fall at its own boundary
-            assert.is_true(b.lo <= a.lo + 1e-9, ("lo %.3f over the in-order %.3f"):format(b.lo, a.lo))
-            assert.is_true(b.lo >= a.lo - 42 * I.REGEN_STEP - 1e-9, ("lo %.3f under the in-order %.3f"):format(b.lo, a.lo))
+            within(a.lo, b.lo)
         end)
 
         it("multiplies the learned mp5 part alone by an `mp5Mult` entry with no `spirit`", function()
@@ -4122,6 +4119,16 @@ describe("resources", function()
             end
             within(ahead, lo(11.37))
             within(500 + 13 * s, ahead)
+        end)
+
+        -- (CORE-REGEN r2 Feral trace) the client's steps keep their phase through a rate change (the pool keeps the
+        -- steps it paid), so the floor carries its grid through the window's end: only the trailing part step is cut,
+        -- no part step is dropped for good at the edge (that drifted Feral's floor 2.52 per 8 s cycle)
+        it("carries the grid through a rate edge", function()
+            local o = (lo(16.55) - lo(16.05)) / 0.5 -- the floor's rate outside the window, a second
+            within(500 + 50 * s + o, lo(16.05)) -- 50 steps inside the window, 10 outside
+            I.Settle(16.05)
+            within(500 + 50 * s + o, lo(16.05)) -- the fold agrees
         end)
 
         it("counts from a fact anew", function()
