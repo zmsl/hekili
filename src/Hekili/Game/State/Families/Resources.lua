@@ -3429,7 +3429,10 @@ function VS.Power(powerType, now)
     local a, b, k = spans(r, I.clock, dt)
     gain, kept = gain + k, kept + k
     local est = clamp(R.est0[r] + R.regE[r] * a + R.spE[r] * b + kept, max)
-    local lo = clamp(R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept - gridCut(r, now > I.clock and now or I.clock), max)
+    local lo = clamp(
+        R.lo0[r] + R.over[r] + R.regL[r] * a + R.spL[r] * b + kept - gridCut(r, now > I.clock and now or I.clock),
+        max
+    )
     -- (L2243) `top` without the short answer's lag: what "can it be paid" reads (the facade's slot 3)
     local top = clamp(R.hi0[r] + R.regH[r] * a + R.spH[r] * b + gain, max)
     local hi = clamp(R.hi0[r] + R.topLag[r] + R.regH[r] * a + R.spH[r] * b + gain, max) -- (L2243) the answer's lag

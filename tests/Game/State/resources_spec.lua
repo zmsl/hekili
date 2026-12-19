@@ -4086,7 +4086,14 @@ describe("resources", function()
                 abilityIds = {},
                 abilitySlot = {},
                 resources = {
-                    { key = "mana", type = MANA, token = "MANA", max = 1000, rest = true, fsr = { spirit = 10, mp5 = 2 } },
+                    {
+                        key = "mana",
+                        type = MANA,
+                        token = "MANA",
+                        max = 1000,
+                        rest = true,
+                        fsr = { spirit = 10, mp5 = 2 },
+                    },
                 },
                 auras = {},
                 auraIds = {},
