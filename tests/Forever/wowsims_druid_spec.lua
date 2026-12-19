@@ -384,10 +384,11 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- line keeps `mana.pct_lo<40`. Cause: library off, the mana floor runs 955-2265 under the truth (rune and
             -- potion rolls booked at their minimum, Wildheart procs unbooked, L1397), so from log 95.20 s (lo 37.7%,
             -- truth 52.7%) our Innervate shows while wowsims drinks its potion (120.67) and rune (155.25) first and
-            -- Innervates only at 179.10 (39.7%): 31 of the 48 misses (starfire / wrath -> innervate); one early press
-            -- on the cheap side (6 min cooldown, no overcap), counted on every GCD for 85 s. Cost: this floor is blind
-            -- to any other Balance regression from 95 s on: the bands row below guards Balance. The rest: wrath ->
-            -- starfire 7 (the Eclipse-reaction deviation above).
+            -- Innervates only at 179.10 (39.7%): 40 of the 48 misses (-> innervate from starfire 22, wrath 9, moonfire
+            -- 6, insect_swarm 3); one early press on the cheap side (6 min cooldown, no overcap), counted on every GCD
+            -- for 85 s. Cost: this floor is blind to any other Balance regression from 95 s on: the bands row below
+            -- guards Balance. The other 8: wrath -> starfire 7 (the Eclipse-reaction deviation above) and wrath ->
+            -- moonfire 1 (not traced at 4348; 09ff's moonfire rows were the same-instant DoT fade).
             0.51
         )
     end)
