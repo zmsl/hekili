@@ -296,6 +296,8 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- crossing (log 61.50, 79.10, 106.81, 130.31, 142.31: lo 110-249 vs truth 201-402): gaps.md CU
         -- 0.89 -> 0.90 re-pin a4bb3482df (RP-PAL, the new log; pack unchanged): 0.907 (43) top [holy_shield ->
         -- holy_strike 2; seal_of_fury -> holy_strike 2]
+        -- 0.930 (43) at 4348258107 -> 1.000 (43) PAL-120 round 2 (floor kept): the world wears its shield (the Shieldsworn
+        -- return was the kit's all along) and Shield Specialization's block return is modelled; gaps.md CU closed
         ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
     end)
     -- the pack's own worst idle at 60: wowsims's priority spends itself dry (its own Protection is out of mana from 24 s),

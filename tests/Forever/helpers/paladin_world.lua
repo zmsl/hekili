@@ -258,6 +258,9 @@ local PACKS = {
         },
         talents = { [1310994] = 1, [20925] = 1, [20473] = 1, [1328544] = 1, [1311015] = 1 }, -- Shieldsworn: the pin's preset (R28)
         weapon = { 70, 130, 2.7 },
+        -- the off hand the class file's `equipped.shield` reads (Shieldsworn's return and spell block): the request's
+        -- Force Reactive Disk
+        items = { [17] = { 18168, "Force Reactive Disk", "INVTYPE_SHIELD" } },
         fsr = { 16.5, 0 }, -- the e4ef929e54 log: 16.50 outside, none casting (was 17.38)
         uptime = { "consecrated_ground" },
     },
@@ -364,6 +367,7 @@ local function content(name, pack)
             talents = P.talents,
             power = { type = MANA, token = "MANA", max = P.max or 6000 },
             speed = { P.weapon[3] },
+            items = P.items,
             ranges = ranges,
         }
     end

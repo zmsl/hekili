@@ -658,7 +658,15 @@ M.READY = {
     -- class: 46.20 (2.22, lo 115.7 under the truth), 109.62 (0.41, lo 8.1 under), 116.82 (1.21, lo 107.5 under), 122.92
     -- (5.42, lo 100.3 under). The truth holds Shieldsworn's 105.08 returns (log mana from 1328544 at 46.12, 109.62,
     -- 116.76, 122.84) that the kit does not model (gaps.md CU, the cause of the old three rows too)
-    paladin_protection = { 1.21, 4 }, -- 1.210, 4
+    -- { 1.21, 4 } -> { 6.28, 1 } (PAL-120 round 2, traced): the move above was a harness defect, not the kit's: the
+    -- class file already returned the Shieldsworn mana at the landing (`onLand`), but paladin_world.lua's Protection
+    -- character wore no shield, so `equipped.shield` read false (the world now wears the request's 18168). The other
+    -- untagged 1310925 returns (46.12, 116.76, 122.84 before the rows above) are Shield Specialization's block return, now
+    -- the kit's `shield_specialization` reaction (4% a block, 3 s cooldown). Mana lo-truth at the cost rows -1.4 (was
+    -- -100.3). One real row left: holy_strike 154.22 late 6.28, Core.lua's nearCost (gaps.md BT): Judgement (91, ready
+    -- 154.13) believed 0.07-0.19 s from its cost holds slot 1 over Holy Strike ready 0.12 s sooner; the truth is 0.31 mana
+    -- short at 154.22 (90.69), so wowsims casts Holy Strike, ours spends Judgement first and Holy Strike waits a cycle
+    paladin_protection = { 6.28, 1 }, -- 6.280, 1
     -- { 0.29, 10 } -> { 0.10, 7 } re-pin e2842f0a78 (fresh floor, Task 17: the Unsealed Wrath APL and the opener move):
     -- holy_strike 5 (max 0.10), seal_of_command 1 (0.23), seal_of_righteousness 1 (0.17)
     -- { 0.10, 7 } -> { 0.07, 2 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 2, cost

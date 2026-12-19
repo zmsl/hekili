@@ -649,12 +649,17 @@ spec:RegisterReaction("unsealed_wrath", { who = "target", outcome = "land", hand
 -- spell block for 6 s on every strike, avoided too (wowsims 61607b27d7); under Righteous Fury it grants Iron Creed's 6 s. `landed` (the `handler`'s: the simulation's
 -- forecast) adds the mana. The belief's `now` does not: an avoid undoes only a target aura (Families/Now.lua), so a
 -- gain at the cast would stay on a miss and promote a cast we cannot afford; its `onLand` (audit C10, run at a paid
--- wound or crit) adds the mana. Live that is idle until target rows are plain again (gaps.md).
+-- wound or crit) adds the mana. Live that is idle until target rows are plain again (gaps.md), so the `now` books it
+-- on the top only (`mayGain`: hi holds the landing's mana, and the regen pins learn no window holding it).
 local function holyStruck(landed)
     return function()
         if talent.shieldsworn.enabled and equipped.shield then
-            if landed and talent.shield_specialization.rank >= 2 then
-                gain(0.04 * mana.max, "mana")
+            if talent.shield_specialization.rank >= 2 then
+                if landed then
+                    gain(0.04 * mana.max, "mana")
+                else -- the belief's `now` (the sim's state has no `mayGain`)
+                    mayGain(0.04 * mana.max, "mana")
+                end
             end
             applyBuff("shieldsworn_block")
         end
@@ -672,6 +677,28 @@ local function holyLanded()
         end
     end
 end
+
+-- Shield Specialization (20150; wowsims talents_protection.go applyShieldSpecialization): a block on us, full or
+-- partial (the reaction's `block` covers BLOCKED), restores 4% of the maximum mana, at rank 2 every time, once every 3 s
+-- (the Protection log at 4348258107: its 19 untagged 1310925 returns are exactly the blocks 3 s or more after the last
+-- one); rank 1's is a 50% roll, the top only (owner L1397), its cooldown then unseen. A block row on us is plain live.
+local blockReturnAt = -math.huge -- the last certain return's time (belief time)
+spec:RegisterReaction("shield_specialization", {
+    who = "player",
+    outcome = "block",
+    now = function()
+        local rank = talent.shield_specialization.rank
+        if rank == 0 or not equipped.shield then
+            return
+        end
+        if rank == 1 then
+            mayGain(0.04 * mana.max, "mana")
+        elseif now - blockReturnAt >= 2.999 then -- 3 s, float-safe
+            blockReturnAt = now
+            gain(0.04 * mana.max, "mana")
+        end
+    end,
+})
 
 -- Forbearance's length: 60 s, 5 s shorter a rank of Sacred Duty (wowsims forbearance.go) and 10 s shorter under the
 -- Justice Battleplate 5-piece (1301697); given the caller's `talent` and `set_bonus` (a cost or effect function runs in

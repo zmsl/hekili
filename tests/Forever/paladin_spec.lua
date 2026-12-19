@@ -725,6 +725,12 @@ describe("Forever Paladin", function()
                 e.mana.max = 2600
                 e.talent = tal
                 e.equipped = equipped
+                e.may = {}
+                if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                    function e.mayGain(n, resource)
+                        table.insert(e.may, { n, resource })
+                    end
+                end
                 ld.run(w.abilities.holy_strike[field], e)
                 return e
             end
@@ -732,10 +738,11 @@ describe("Forever Paladin", function()
             local e = run("handler", on, { shield = true })
             assert.are.same({ { 104, "mana" } }, e.gained) -- 2600 x 4%
             assert.are.same({ "shieldsworn_block" }, e.applied)
-            -- the belief's `now` adds none (a miss would keep it: an avoid undoes only target auras), but the spell block;
+            -- the belief's `now` gains none (a miss would keep it: an avoid undoes only target auras) but may gain it (the
+            -- top only, until the landing: live the landed row is secret, so `onLand` idles there), and the spell block;
             -- `onLand` adds the mana (a landed hit) and no aura
             e = run("now", on, { shield = true })
-            assert.are.same({ {}, { "shieldsworn_block" } }, { e.gained, e.applied })
+            assert.are.same({ {}, { { 104, "mana" } }, { "shieldsworn_block" } }, { e.gained, e.may, e.applied })
             e = run("onLand", on, { shield = true })
             assert.are.same({ { { 104, "mana" } }, {} }, { e.gained, e.applied })
             -- without the shield, the talent or the second rank: no mana
@@ -746,6 +753,7 @@ describe("Forever Paladin", function()
             }) do
                 assert.are.same({}, run("handler", miss[1], miss[2]).gained)
                 assert.are.same({}, run("onLand", miss[1], miss[2]).gained)
+                assert.are.same({}, run("now", miss[1], miss[2]).may)
             end
             for _, field in ipairs({ "now", "handler" }) do
                 -- Iron Creed under Righteous Fury
@@ -761,6 +769,35 @@ describe("Forever Paladin", function()
             end
             assert.are.same({ 1311033, 6 }, { w.auras.iron_creed.id, w.auras.iron_creed.duration })
             assert.are.same({ 1328551, 6 }, { w.auras.shieldsworn_block.id, w.auras.shieldsworn_block.duration })
+        end
+    )
+
+    -- Shield Specialization (20150, wowsims talents_protection.go applyShieldSpecialization): at rank 2 every block on us,
+    -- full or partial, restores 4% of the maximum mana, once every 3 s (the Protection log at 4348258107: 27 blocks, the
+    -- 19 untagged 1310925 returns exactly the blocks 3 s or more after the last return). A block row on us is plain live.
+    it(
+        "restores 4% of the maximum mana at a block on us with Shield Specialization 2/2 and a shield, once every 3 s",
+        function()
+            local r = w.reactions.shield_specialization
+            assert.are.same({ "player", "block" }, { r.who, r.outcome })
+            local function block(at, rank, shield)
+                local e = ld.env(w)
+                e.now, e.mana.max, e.may = at, 2600, {}
+                e.talent = talents({ shield_specialization = rank or 2 })
+                e.equipped = { shield = shield ~= false }
+                function e.mayGain(n, resource)
+                    table.insert(e.may, { n, resource })
+                end
+                ld.run(r.now, e)
+                return e.gained, e.may
+            end
+            assert.are.same({ { 104, "mana" } }, block(100)) -- 2600 x 4%
+            assert.are.same({}, block(102.9)) -- 2.9 s after the last return
+            assert.are.same({ { 104, "mana" } }, block(103))
+            -- rank 1: a 50% chance, never an expected gain (owner L1397): the top only
+            assert.are.same({ {}, { { 104, "mana" } } }, { block(110, 1) })
+            assert.are.same({ {}, {} }, { block(120, 2, false) })
+            assert.are.same({ { 104, "mana" } }, block(120)) -- the refused blocks above started no cooldown
         end
     )
 
