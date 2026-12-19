@@ -226,6 +226,10 @@ describe("Forever Shaman", function()
                 "shield_refresh_threshold 20",
                 "stoneform_health 50",
             }, keys)
+            -- (SHA-120 r6, review M7) at 0 the Refresh line could never fire (mana.pct_lo < 0): 1 at least, as the
+            -- other thresholds
+            local th = w.settings.shield_refresh_threshold.option
+            assert.are.same({ 1, 100, 1 }, { th.min, th.max, th.step })
         end
     )
 

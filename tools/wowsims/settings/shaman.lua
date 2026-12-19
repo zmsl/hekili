@@ -30,7 +30,7 @@ return {
             section = "rotation",
             spell = "water_shield",
             unit = "percent",
-            min = 0,
+            min = 1,
             max = 100,
             step = 1,
             name = "{spell:408510} Refresh Threshold",

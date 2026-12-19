@@ -1494,7 +1494,7 @@ spec:RegisterSetting("shield_refresh_threshold", 20, {
     type = "range",
     name = L["{spell:408510} Refresh Threshold"],
     desc = L["With {spell:408510} Refresh on, {spell:408510} is recast in combat while your mana is under this share of your maximum."],
-    min = 0,
+    min = 1,
     max = 100,
     step = 1,
     width = "full",
