@@ -39,6 +39,8 @@
 -- (walk_in #1) the shots and cooldowns; each reached line keeps its range gate in place and its move arm goes where
 -- wowsims calls the group (after the shots), so a ready shot wins over the walk in. The recipe `ranges` are the DB2's
 -- (Combat Range 0-5, Hunter Range 8-35, checked with wowdb).
+-- Deviation (Q3 ruling A, L2339): wowsims rolls a share of missed weave windows (Weaves Made, 90% by default) on the
+-- move to melee (`hunter_weave_window`); here every window is offered, and the request sends missedWeaves 0 (below).
 return {
     class = "HUNTER",
     pack = "Survival (wowsims.com)",

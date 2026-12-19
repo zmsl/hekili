@@ -583,6 +583,15 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop
   number moves, and the gate's races cannot use Stoneform. Under the shield the engine forecasts its fall and queues
   the line for then (Lay on Hands the same), unit-tested in defensive_lines_spec. Not checked in game.
+- Hunter Survival, every weave window taken (2026-12-18, Q3 ruling A by the Fable decider in the owner's place; L2339):
+  wowsims rolls a share of missed weave windows (Weaves Made, `missed_weaves` 0.1 in every upstream Hunter build: 90%
+  taken, one roll per Auto Shot) and reads it as `hunter_weave_window` on the weave's move to melee. Here every window
+  is offered: the five Hunter requests send `missedWeaves = 0` (recipe `classOptions`), the translator reads
+  `hunterWeaveWindow` as the constant true with a `# Deviation:` line, and raises a plain error if the request it reads
+  sends any other value (the checked-in `hunter_*.json`, not the upstream `*.build.json`). The value models player
+  error, not game state, so it is no spec setting; a player who lets a window go stays at range and the ranged lines
+  carry on. Not the kit's `weave` window (a timing span the Survival pack does not read). With 0 no replay decision
+  moves for it: the oracle never rolls.
 
 ## Pack notes
 
