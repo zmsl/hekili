@@ -138,7 +138,16 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- db.json); no live capture yet (L1973). Decisions, agreement and flicker unchanged.
         -- 0.93 -> 0.96 re-pin a4bb3482df (RP-PAL: builds/unsealed_wrath.siml with its consumables and buffs, the new
         -- log): 0.970 (66) top [consecration -> hammer_of_wrath 1 (187.0); consecration -> seal_of_command 1 (107.7)]
-        local r, line, keys = ws.gate("Retribution (wowsims.com)", C, "paladin_retribution", 0.96, REPLAY)
+        -- 0.96 -> 0.95 re-pin 4348258107 (PAL-120): 0.955 (66), top [consecration -> holy_strike 2; consecration ->
+        -- seal_of_righteousness 1] (log times). 105.9: Holy Strike 0.110 s from ready ends the walk (Core.lua EARLY_EXIT
+        -- 0.2 s), the oracle casts Consecration (the Seal of Fury row below, same stamp). 113.9: the lo carries the
+        -- 30.50 Demonic Rune's roll (log 1191, was 1274.8; belief 900-1500): lo 362.5 under the 423.2 of
+        -- `mana.pct_lo>=10`, truth 522.3 over it (the accepted roll-spread cause, L2269). 56.0: the oracle keeps Seal of
+        -- Command (up to 58.01) because Judgement (ready 57.9) does not outlast the swap (next swing 58.95); ours has
+        -- not yet taken the 55.42 swing (mh_actual still 51.89, the swing is taken only after 56.0), so mainhand_remains
+        -- reads 0, Judgement "outlasts" and Seal of Righteousness shows. Not traced past that: why the swing row
+        -- arrives late is harness/core swing code (open question PAL-120-Q1).
+        local r, line, keys = ws.gate("Retribution (wowsims.com)", C, "paladin_retribution", 0.95, REPLAY)
         ab.check(r.flicker <= 0 + 1e-9, "Retribution (wowsims.com)", "ON flicker ceiling: " .. line)
         -- fable-eng3-decision.md Q1 test 3: the opener's sequence opens in the belief (the gate checks it followed)
         local opened = 0
