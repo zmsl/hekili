@@ -25283,6 +25283,7 @@ options.packs.balance.Balance (wowsims.com).lists.buff_name	values.rip	|T136000:
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.serenity_field	|T136000:0|t Spell 1291103
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.starfire_stun	|T136000:0|t Spell 16922
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.travel_form	|T136000:0|t Spell 783
+options.packs.balance.Balance (wowsims.com).lists.buff_name	values.wildheart_energize	|T136000:0|t Spell 450608
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.wolfshead_helm	|T136000:0|t Spell 17768
 options.packs.balance.Balance (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.balance.Balance (wowsims.com).lists.caption	name	Caption
@@ -30344,6 +30345,7 @@ options.packs.feral.Feral (wowsims.com).lists.buff_name	values.rip	|T136000:0|t 
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.serenity_field	|T136000:0|t Spell 1291103
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.starfire_stun	|T136000:0|t Spell 16922
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.travel_form	|T136000:0|t Spell 783
+options.packs.feral.Feral (wowsims.com).lists.buff_name	values.wildheart_energize	|T136000:0|t Spell 450608
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.wolfshead_helm	|T136000:0|t Spell 17768
 options.packs.feral.Feral (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.feral.Feral (wowsims.com).lists.caption	name	Caption
@@ -34060,6 +34062,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.rip	|T13600
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.serenity_field	|T136000:0|t Spell 1291103
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.starfire_stun	|T136000:0|t Spell 16922
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.travel_form	|T136000:0|t Spell 783
+options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.wildheart_energize	|T136000:0|t Spell 450608
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.wolfshead_helm	|T136000:0|t Spell 17768
 options.packs.guardian.Guardian (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
 options.packs.guardian.Guardian (wowsims.com).lists.caption	name	Caption
