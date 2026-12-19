@@ -53,6 +53,9 @@
 -- omitted: the fork has no swap), the Goblin Sapper Charge 10646 and SAF-T dynamite 260814 autocasts unmapped and omitted
 -- (precedent: the Warlock, Balance and Survival recipes; gap 7). Talents 053303102-055030110051212151-01 (Improved
 -- Stormstrike 1/2), weapon The Unstoppable Force (19323), Dwarf, 6130 mana: the world helper follows (shaman_world.lua).
+-- Re-pin 1.2.0 (4348258107, lane SHA-120, L2339): request unchanged, the log moves (upstream's rolled Earth/Flame Shock
+-- and Stormstrike damage, totems.go). Replay (PUC; base 1.000 (88) at 09ff): 0.987 (78), one flame_shock -> stormstrike
+-- (not traced to its poll yet: the ticks around the log's 143.40 Stormstrike agree).
 return {
     class = "SHAMAN",
     pack = "Enhancement (wowsims.com)",

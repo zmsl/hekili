@@ -53,6 +53,14 @@
 -- Clearcasting term), the Revelation Earth Shock line gone (the `focus` row for it is moot), a Dark Rune line beside
 -- the Demonic Rune (TR-A). Kit: Lightning Mastery 120 s, Call of Thunder -50% mana on Lightning Bolt / Chain Lightning
 -- (the log prices rank 10 at 99, Chain Lightning 222.75). The Shield setting (owner 2026-12-12): `chosen`, rule 31.
+-- Re-pin 1.2.0 (4348258107, lane SHA-120, L2339): the siml's new character (talents 3500331023101351-04-053150001001
+-- with Water Shield 408510 and Mana Tide Totem 16190, Phase 1 gear, 5080 mana, Major Spellblasting Potion 250937 as an
+-- autocast item: unmapped, `# Omitted: default #7`, a ledger row). Water Shield in combat only with Shield Refresh
+-- (owner 2026-12-18; `refresh` below). Replay (PUC; base 1.000 (104) at 09ff): 0.934 (106), top lightning_bolt ->
+-- mana_tide_totem 4, chain_lightning -> mana_tide_totem 2, searing_totem -> mana_tide_totem 1: the first at log 50.40
+-- reads lo 2557 (50.3%) against the truth 3182 (62.6%); the 625 under it is three Water Shield globes (305, unmodelled:
+-- no optimistic procs), the Demonic Rune's roll over the booked floor (102), Flame Shock rank 5 (10448, 324.3) priced at
+-- the top rank (61.1 a cast, three casts: rule 5) and 35 before the pull; hi sits 25 under the truth (the globes).
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",

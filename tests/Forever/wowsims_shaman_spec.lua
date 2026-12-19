@@ -43,6 +43,7 @@ local ELE_REPLAY = {
         magma_totem = { 1, 20 },
         strength_of_earth_totem = { 2, 300 },
         mana_spring_totem = { 3, 300 },
+        mana_tide_totem = { 3, 13 }, -- the build's talent since 4348258107 (the log: 65.09 to 78.09)
         windfury_totem = { 4, 300 },
     },
 }
