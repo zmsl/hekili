@@ -170,8 +170,9 @@ Request (export):
   and `build`. `export.lua siml <spec>` converts it to the checked-in `tests/Forever/wowsims/<spec>.build.json`, whose
   `player` (talents, gear, options, rotation) is taken whole; no `player`, `build` or `apl` beside it.
 - `replayOf` (a spec key): a build replayed through that recipe's pack, with no pack of its own (Frost Med through
-  Frost): `export` writes its request and log, `make wowsims-packs` writes no pack for it, and wowsims_drift_spec still
-  checks its translation against the shipped pack. Such a recipe usually `dofile`s the other and swaps the talents.
+  Frost): `export` writes its request and log, `make wowsims-packs` writes no pack for it, and its render (under that
+  recipe's header) must equal the shipped pack (wowsims_pin_spec, wowsims_drift_spec). Such a recipe usually `dofile`s
+  the other and swaps the talents.
 - `apl` is optional when the build carries the rotation (Enhancement's `testing.build.json`, every `siml` build).
 - `apl`, `gear`, `player.gear` and `build` may each end in `.siml` (upstream's `default.apl.siml`, `default.gear.siml`,
   a whole build): `M.request` reads it through `siml parse -json` of the CLI of the checkout at the spec's pin

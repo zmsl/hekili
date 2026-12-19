@@ -5538,6 +5538,10 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "default strict presence_of_mind_arcane_wrath",
                     "evocation strict read_ley_line_evocation",
                 },
+                mage_arcane_fire = {
+                    "default strict presence_of_mind_arcane_wrath",
+                    "evocation strict read_ley_line_evocation",
+                },
                 mage_fire = { "evocation strict read_ley_line_evocation" },
                 mage_frostfire = { "evocation strict read_ley_line_evocation" },
                 priest_shadow = { "default strict inner_focus_mind_flay" },
@@ -5608,8 +5612,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(20, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df) and Fury's
-            -- battle_stance_spearing_strike (4348258107, WAR-120)
+            assert.are.equal(22, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df), Fury's
+            -- battle_stance_spearing_strike (4348258107, WAR-120) and Arcane Fire's two (MAGE-AF), Arcane's pair
         end
     )
 

@@ -515,13 +515,18 @@ describe("Forever Mage", function()
     -- mage_arcane_fire log casts it at 16.50 and 138.00)
     it("shortens Counterspell's cooldown 5 s at three Manaflare Regalia pieces, Arcane Power's 60 s at five", function()
         local e, out = ld.env(w), {}
-        for _, worn in ipairs({ {}, { manaflare_regalia_3pc = 1 }, { manaflare_regalia_3pc = 1, manaflare_regalia_5pc = 1 } }) do
+        for _, worn in ipairs({
+            {},
+            { manaflare_regalia_3pc = 1 },
+            { manaflare_regalia_3pc = 1, manaflare_regalia_5pc = 1 },
+        }) do
             e.set_bonus = setmetatable(worn, {
                 __index = function()
                     return 0
                 end,
             })
-            out[#out + 1] = { ld.run(w.abilities.counterspell.cooldown, e), ld.run(w.abilities.arcane_power.cooldown, e) }
+            out[#out + 1] =
+                { ld.run(w.abilities.counterspell.cooldown, e), ld.run(w.abilities.arcane_power.cooldown, e) }
         end
         assert.are.same({ { 30, 180 }, { 25, 180 }, { 25, 120 } }, out)
         local worn = {}
@@ -529,7 +534,10 @@ describe("Forever Mage", function()
             worn[g[1]] = g
         end
         -- the key and the ten pieces of db.json setId 2098 (273904-273907, 280450-280455)
-        assert.are.same({ 11, 273904, 280455 }, { #worn.manaflare_regalia, worn.manaflare_regalia[2], worn.manaflare_regalia[11] })
+        assert.are.same(
+            { 11, 273904, 280455 },
+            { #worn.manaflare_regalia, worn.manaflare_regalia[2], worn.manaflare_regalia[11] }
+        )
     end)
 
     it("shortens Fire Blast's cooldown 1 s a rank of Wake of Fire, 2 s at most", function()

@@ -47,7 +47,8 @@ describe("the Mage loop worlds", function()
                 evo.clip or false, -- no channel running
             })
             -- a cast press: its top rank's cost and cast time on the true state
-            local key = ({ Arcane = "arcane_wrath", ArcaneFire = "arcane_wrath", Frost = "frostbolt" })[name] or "fireball"
+            local key = ({ Arcane = "arcane_wrath", ArcaneFire = "arcane_wrath", Frost = "frostbolt" })[name]
+                or "fireball"
             local p = C.resolve(key, H) -- a cast bar (UNIT_SPELLCAST_START at the press: W.press with a cast time)
             assert.are.same( -- Fireball rank 11 (the trainer's: no book rank), Improved Fireball 5/5: 3.5 - 0.5;
                 -- Frostbolt rank 10 (no book rank), Frost Channeling 1/3 and Improved Frostbolt 5/5: 260 x 0.95, 3 - 0.5
