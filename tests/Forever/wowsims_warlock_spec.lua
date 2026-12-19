@@ -158,7 +158,8 @@ end
 --   log's FIRST pool total (5690, before a pre-pull +379.5 max) so `mana.pct_lo<6` read 6.23% where the pool is 6070 (5.85%);
 --   fixed in replay.lua (the last total at or before the pull; no other log's pool moves). Potion line: the seeded 4348 log
 --   fires no Major Mana Potion, so rule 13's sampling dropped it; the recipe's `extra` restores it.
---   SM Ruin 0.90 -> 0.88 (0.884, 95; base 0.904, 94): 11 misses, every one a recorded class (recipe header, R49 and A): Life
+--   SM Ruin 0.90 -> 0.88 (0.884, 95; base 0.904, 94; PROVISIONAL: the cause is a translator omission, spellExpectedDpet, a
+--   ruling decides whether a recorded class may move a floor): 11 misses, every one a recorded class (recipe header, R49 and A): Life
 --   Tap 32.36 (A, the refill-blind mana belief, as at base); Bane of Agony 123.55 (Amplify Curse + Bane, wowsims's omitted
 --   swap) and 148.06 (same, as base 124.53, 149.04); siphon_life and corruption we recast where wowsims's DPET gate does
 --   not refresh: Siphon Life 96.58 (wowsims lets it fall at 95.69 and casts it at 100.50) and 161.79-173.06 (5), corruption
@@ -166,12 +167,14 @@ end
 --   Life rows (base 5; 5 after the fade at 161.39, base 4) and 2 Corruption ones (base 1): the same class, one GCD
 --   more each (Corruption's last cast 157.37 fades at 175.37, never recast).
 --   Demonology 0.99 (0.991, 117) and Destruction 0.96 (0.973, 110; base 0.964): flip only; their timing fixtures re-recorded.
---   Shadow Brand 0.82 (0.848, 99; base 0.827, 98): replay flicker 0.00 -> 0.33/min (bar 0 -> 0.34), one flip at log 114.8-115.2
---   (life_tap -> shadow_bolt -> life_tap at the 120.0 world tick), traced: the cooldowns group opens on
---   `(target.time_to_die-5)/60<1` with no Bane of Doom up (the new log's second Doom, 63.93, is a Miss), and the replay's
---   fight_remains (R42: the time to the log's end) reads exactly 65.0 at that tick, the threshold itself, so the group is
---   closed there and open at 119.8 (forecast) and 120.2. In game fight_remains reads 3600 (API-forced): this flip cannot
---   happen there; the replay's 0.2 s grid meeting a log whose end is a multiple of it is the only fact. Not a pack or kit change.
+--   Shadow Brand 0.82 (0.848, 99; base 0.827, 98): replay flicker 0.00 -> 0.33/min, the bar 0 -> 0.34 is PROVISIONAL (a ruling
+--   decides it: no new fact behind the flip). One flip, log 114.8-115.2 (life_tap -> shadow_bolt -> life_tap, the 120.0 world
+--   tick). Traced: the first icon is the cooldowns group's Life Tap, whose group opens on `(target.time_to_die-5)/60<1` with
+--   no Bane of Doom up (the new log's second Doom, 63.93, is a Miss); the replay's fight_remains (R42: the time to the log's
+--   end) is exactly 65.0 at that tick, the threshold itself. Moving the replay's pull by 0.05 or 0.1 s removes the flip
+--   (flicker 0.00, no A-B-A in the sequence), so it is the tick grid meeting the log's length; why the engine's forecast
+--   drops the Life Tap slot at the equality (queue [shadow_bolt, shadow_bolt, ...] at 120.0, life_tap@0.44 at 119.8 and
+--   life_tap@0.04 at 120.2, the condition false now at both 119.8 and 120.0) is NOT traced: it is engine recheck code.
 local PACKS = {
     { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.95, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.88, 0.2, 0 },
