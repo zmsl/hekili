@@ -304,16 +304,22 @@ M.FLICKER = {
     -- battle_stance > bloodthirst is the weave's swap shown one poll; the two retracted readies (seeds 5, 17: Bloodthirst
     -- ready on a pending swing that paid nothing) are SWING-FORECAST-RETRACT L2318. Floors the readings + 0.01. loOver
     -- reads 52 (PUC; base 34) under 252: L2167 classes on re-timed fights, the floor stays
+    -- WAR-120 (L2339, the 4348258107 Fury build; Mac default LuaJIT, seeds 1-20: base 50451596946 on 8ccca4d76 0.23,
+    -- war-120 50450558474 on ab7909275 0.28, oracle .41 -> .79): flicker 0.24 -> 0.29. One counted flip more (5 -> 6;
+    -- the new one spearing_strike > death_wish > spearing_strike). Single-change trees, local LuaJIT, the same readings:
+    -- the old pack lines with the new talents 0.24, the Spearing Strike swap pair alone 0.28, Execute under Whirlwind
+    -- alone 0.24: the swap pair re-times the fights. Not L2320's missing GCD term: the pair with `gcd.remains<=0` reads
+    -- 0.33. agreement .908 -> .906, readyShort 7 -> 2, heldReady 330 -> 290, retracted 0.09 -> 0
     ["Fury L60"] = {
         loOver = 252,
-        flicker = 0.24, -- reading 0.23 + 0.01 (oracle 0.41); was 0.19 (core-110), 0.32 (swing-lo), 0.28 (fury-weapons)
+        flicker = 0.29, -- reading 0.28 + 0.01 (oracle 0.79); was 0.24 (fury-111), 0.19 (core-110), 0.32 (swing-lo)
         flickerK = 0.6,
         retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
         readyShort = 14,
         heldReady = 354,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275",
             flickerK = "forever-repin@9b802404f",
             retracted = "fury-111@9ed7237f4 + L2318",
             readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
@@ -329,13 +335,18 @@ M.FLICKER = {
     -- FLOORS 1.1.1 slack table (L2290: untraced, slack over twice the reading): flicker 0.09 -> 0.03, the default reading
     -- 0.02 + 0.01 (the one rule: the line rounds to two decimals; Mac 49310955831 LuaJIT on e941a9a0e, PUC 49363602331
     -- the same line); the shipped and bands arms keep their own rows. Cause stays untraced
+    -- WAR-120 (L2339; Mac default LuaJIT, seeds 1-20: base 50451596946 on 8ccca4d76, war-120 50450558474 on ab7909275):
+    -- loOver 161 -> 189, heldReady 187 -> 211 (agreement .975 -> .973, dps A/B .999 -> .982). Cause: upstream's
+    -- Execute under Whirlwind (4348258107, the pack's one rotational change): war-120 with only those two lines swapped
+    -- back reads base's 187 and .975 exactly (local LuaJIT)
     ["Fury 2H L60"] = {
-        loOver = 161,
+        loOver = 189,
         flicker = 0.03,
         retracted = 0,
         readyShort = 0,
-        heldReady = 187,
-        cause = { loOver = "untraced", flicker = "untraced", heldReady = "untraced" },
+        heldReady = 211,
+        -- the moves' cause; the 161 / 187 baselines under them stay untraced (L1504)
+        cause = { loOver = "war-120@ab7909275", flicker = "untraced", heldReady = "war-120@ab7909275" },
     },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
     -- log-only aura) while presses ran on the dodge row; it now follows the world's window, which reorders the fights.

@@ -46,6 +46,10 @@
 -- casts the trainer ranks (Revenge 11601, Heroic Strike 11567), Sunder Armor after Thunder Clap and as the filler
 -- (41db2c3fa6 / 69b290bbf4), and a new `execute` group behind two hidden ON/OFF switches (Execute Swap, Recklessness:
 -- settings off). Floors: tests/Forever/wowsims_warrior_spec.lua.
+-- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2304, L2339): talents, gear and healing 770 kept (upstream's Dense
+-- Weightstone, healing model and Onyxia preset are presets this request does not read; Iron Will 5 -> 3 ranks is a
+-- talent the build does not take); the autocastOtherCooldowns row is shown (its `hide` dropped): `use_items`, the
+-- worn on-use items (rule 13); upstream's larger boss swing (5e2eadd504, about +11%) is accepted (L2339 Q2).
 return {
     class = "WARRIOR",
     pack = "Protection (wowsims.com)",

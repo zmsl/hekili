@@ -70,6 +70,10 @@
 -- rows, one at each in-combat Eclipse gain (13.98 ... 165.44; the list is in tests/Forever/wowsims_druid_spec.lua).
 -- Honouring it is an owner option (about 0.95). Other misses: 3 early Innervates (mana lo under the truth: the
 -- Wildheart 5-piece's random procs, L1397, and the rune's roll floor) and 2 starfire -> moonfire (same-instant DoT fade).
+-- Re-pin 09ff1b358c -> 4348258107 (DRU-120, 1.2.0): request, list and pack lines unchanged. wowsims now drinks its
+-- potion and rune before Innervate (179.10), so the early-Innervate rows run from 95 s: replay 0.510 (50/98), floor
+-- 0.51 with the cause (Fable low-resource-test-ruling.md: the line stays on the mana floor); the bands (library-on)
+-- replay 0.867, floor 0.86, guards Balance (tests/Forever/wowsims_druid_spec.lua).
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",

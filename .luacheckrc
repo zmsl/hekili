@@ -130,6 +130,7 @@ local druidEnv = {
     "rage", "energy", "mana", "combo_points", "cooldown", "combat", "group", "swap_form", "addStack", "removeStack",
     "level", "interrupt", "cast_id",
     "forecastResources", -- reset_precast re-forecasts a Maul queued before the reset (L2199)
+    "mayGain", -- the belief's verb (Families/Now.lua): read in the casts' `now` only (the Wildheart proc)
 }
 for _, k in ipairs(stateEnv) do
     druidEnv[#druidEnv + 1] = k

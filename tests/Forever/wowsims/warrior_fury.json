@@ -81,7 +81,7 @@
             },
             "race":"RaceOrc",
             "name":"Fury",
-            "talentsString":"30303213002-050530045122100231",
+            "talentsString":"30303213102-050530035122100231",
             "profession2":"Blacksmithing",
             "rotation":{
               "type":"TypeAPL",
@@ -1007,19 +1007,6 @@
                               }
                             }
                           },{
-                            "cmp":{
-                              "op":"OpGe",
-                              "rhs":{
-                                "const":{
-                                  "val":"15"
-                                }
-                              },
-                              "lhs":{
-                                "currentRage":{
-                                }
-                              }
-                            }
-                          },{
                             "variableRef":{
                               "name":"Battle Stance: Swap Ready"
                             }
@@ -1034,18 +1021,6 @@
                           },{
                             "variableRef":{
                               "name":"Delay Check"
-                            }
-                          },{
-                            "or":{
-                              "vals":[{
-                                  "targetIsMobType":{
-                                    "mobType":"MobTypeDragonkin"
-                                  }
-                                },{
-                                  "targetIsMobType":{
-                                    "mobType":"MobTypeGiant"
-                                  }
-                                }]
                             }
                           }]
                       }
@@ -1083,6 +1058,15 @@
                   }
                 },{
                   "action":{
+                    "castSpell":{
+                      "spellId":{
+                        "spellId":1680,
+                        "tag":14
+                      }
+                    }
+                  }
+                },{
+                  "action":{
                     "condition":{
                       "isExecutePhase":{
                         "threshold":"E20"
@@ -1091,15 +1075,6 @@
                     "castSpell":{
                       "spellId":{
                         "spellId":20662
-                      }
-                    }
-                  }
-                },{
-                  "action":{
-                    "castSpell":{
-                      "spellId":{
-                        "spellId":1680,
-                        "tag":14
                       }
                     }
                   }
@@ -1687,6 +1662,11 @@
                     }
                   },
                   "hide":true
+                },{
+                  "action":{
+                    "autocastOtherCooldowns":{
+                    }
+                  }
                 }],
               "prepullActions":[{
                   "action":{

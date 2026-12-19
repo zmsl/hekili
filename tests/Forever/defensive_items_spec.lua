@@ -208,6 +208,8 @@ describe("Protection Warrior's offensive trinket list", function()
                 n = n + (e.action == "use_items" and 1 or 0)
             end
         end
+        -- one: at 4348258107 the autocast row (#40) is shown and repeats the recipe's TRK-3 line; the translator keeps
+        -- the extra's (WAR-120)
         assert.are.equal(1, n)
     end)
 

@@ -9,6 +9,7 @@
 
 ### Changed
 - Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
+- Warrior: the Fury, Fury 2H and Protection priorities follow the latest wowsims update. Fury follows wowsims's new talent build with Spearing Strike, and swaps to Battle Stance for it on every target. In Fury and Fury 2H, Whirlwind now comes before Execute.
 
 ### Fixed
 - Warrior and Druid rage: the rage count no longer runs ahead of the game for a moment after a dodged or missed attack near full rage, after a missed attack whose refund the game already showed, or after a periodic rage gain at the moment Execute spends all your rage.

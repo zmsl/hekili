@@ -1,5 +1,5 @@
 # Fury (wowsims.com): the wowsims/forever default APL for Fury (ui/specs/warrior/dps/apls/fury.apl.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 09ff1b358ce5.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107ff.
 # Cooldowns toggle hides: Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).
 # Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.
 # Rend is used on every target, boss or not.
@@ -22,7 +22,6 @@
 # Deviation: cd_trinkets #1: use_items: wowsims casts the worn on-use items whose buff raises the entry's stat types; here any worn offensive on-use item, one whose own line is omitted included (a multipleCdUsages item: at its first chance).
 # Omitted: default #1: hidden
 # Omitted: default #8: other OtherActionOffensivePotion
-# Omitted: default #15: never
 # Omitted: default #25: never
 # Omitted: default #26: other OtherActionResourcePotion
 # Omitted: default #27: other OtherActionOffensivePotion
@@ -59,9 +58,11 @@ actions+=/recklessness,if=(settings.wowsims_recklessness&(fight_remains<=buff.re
 actions+=/sweeping_strikes,use_off_gcd=1,if=active_enemies>1
 actions+=/whirlwind,if=active_enemies>1
 actions+=/call_action_list,name=overpower_weaving,if=settings.overpower_weaving
+actions+=/battle_stance,use_off_gcd=1,focus=1,if=(action.spearing_strike.known&(!action.spearing_strike.known|cooldown.spearing_strike.remains<=0)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&!execute_phase&(!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd))))
+actions+=/spearing_strike,if=((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&(action.spearing_strike.known&(!action.spearing_strike.known|cooldown.spearing_strike.remains<=0)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&!execute_phase&(!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd))))))&(action.spearing_strike.known&(!action.spearing_strike.known|cooldown.spearing_strike.remains<=0)&!execute_phase&(!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd))))
 actions+=/spearing_strike,if=(!action.battle_stance.known|buff.battle_stance.up)
-actions+=/execute,if=execute_phase
 actions+=/whirlwind
+actions+=/execute,if=execute_phase
 actions+=/cleave,use_off_gcd=1,focus=2,if=(active_enemies>1&rage.lo>=settings.cleave_rage)
 actions+=/victory_rush,focus=1
 actions+=/bloodthirst
@@ -74,6 +75,7 @@ actions+=/reckless_swings
 actions+=/bloodrage,use_off_gcd=1,if=((fight_remains>cooldown.bloodrage.duration&rage.lo<90)|fight_remains<2|(execute_phase&(!action.execute.known|(rage.lo+10)>=action.execute.cost)&(!action.execute.known|!action.execute.ready)&min(mainhand_remains,offhand_remains)>0.5&(!action.berserker_stance.known|buff.berserker_stance.up)))
 actions+=/berserker_rage,if=((!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd)))&talent.improved_berserker_rage.enabled)
 actions+=/battle_shout,if=((!(action.bloodthirst.known|action.whirlwind.known)|((!action.bloodthirst.known|cooldown.bloodthirst.remains>=action.bloodthirst.gcd)&(!action.whirlwind.known|cooldown.whirlwind.remains>=action.whirlwind.gcd)))&buff.battle_shout.remains<=10)
+actions+=/use_items,use_off_gcd=1
 actions+=/sunder_armor,if=settings.sunder_armor!='none'&!action.bloodthirst.known&debuff.sunder_armor.stack<5
 actions.pre_pull_move=charge,use_off_gcd=1,if=(!action.battle_stance.known|buff.battle_stance.up)
 actions.pre_pull_move+=/intercept,use_off_gcd=1,if=(!action.berserker_stance.known|buff.berserker_stance.up)
