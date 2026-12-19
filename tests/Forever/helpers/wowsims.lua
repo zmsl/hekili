@@ -455,7 +455,12 @@ M.READY = {
     -- row reads about 0.6-0.8 late: still real (count 6), median 0.70-0.80, so the ceiling does not rest on it); rip
     -- 152.00 late 0.80 (energy 9.1 under the truth: two 4-energy ticks of the Wildheart proc 27784 from 149.40, not
     -- modelled, owner L1397, the old 78.14 row's class)
-    druid_feral = { 0.80, 6 },
+    -- { 0.80, 6 } -> { 0.80, 7 } re-pin 09ff1b358c -> 4348258107 (DRU-120; pack and play unchanged, agreement 0.934 and
+    -- on-GCD 0.966 as the base): the 4348 log's energy comes in stretch lines (upstream e592b30a0e) whose 0.1 s grid
+    -- starts at -0.973135, 3.135 ms before the 09ff log's ticks, so every truth crossing is 3.135 ms earlier; the
+    -- 124.75 Rake (shown 0.18 late in both) has lag 0.020 -> 0.023135, past the cost window (b + lag <= G7 + TICK +
+    -- EDGE = 0.201): in:cost -> late. Median unchanged
+    druid_feral = { 0.80, 7 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early
     -- GCD-chain rows are in grain; the 10 left are the late ones, so the median rises by the metric alone

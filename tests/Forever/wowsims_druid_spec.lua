@@ -123,6 +123,9 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- 23.25 / 76.64 rows); 169.25 shifting_power -> rake (mana 686.22 -> 687.40 against the 684 cost in the 0.05 s
     -- before the cast: the belief's mana near cost, shared, as the old 111.89 / 150.13 rows). No kit, helper or
     -- translator cause.
+    -- re-pin 09ff1b358c -> 4348258107 (DRU-120): 0.966 (85/88), agreement 0.934, flicker 0.00/min: the base's reading
+    -- exactly (same misses), on the fixed harness (4ed366d0a: the energy stretch lines of upstream e592b30a0e split on
+    -- their grid); floor 0.96 holds. The timing fixture moves by the grid's phase (3.135 ms earlier ticks: M.READY).
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
@@ -175,6 +178,13 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- 83.42 lacerate -> primal_bite (wowsims's Lacerate is paid by a white swing landing in the same instant,
             -- 1.47 -> 23.97 rage; at our last poll, 83.30, the truth is 1.47, so Primal Bite's 0.87 s cooldown comes
             -- first: same-instant order)
+            -- 0.99 holds: 1.000 (112/112) re-pin 09ff1b358c -> 4348258107 (DRU-120; base 0.990 (102) on the same VM):
+            -- the new log's fight (+11% boss swing, 350 casts against 334), no miss. Replay flicker 0.33 -> 1.00/min
+            -- (oracle 0.00; not gated here), traced: all three counted flips (log 86.10, 153.50, 166.10) are the base's
+            -- one class (its 166.10): a white swing drops a queued Maul unpaid (rage under the cost), wowsims re-queues
+            -- it in the same instant, ours shows Maul for one poll and returns (the change scored on a press fact, the
+            -- return on none, as Feral's L1847 row). The 4348 log has 7 such unpaid swings against 5; why ours shows
+            -- the re-queued Maul for that one poll is not traced (replay queue state or belief)
             0.99
         )
     end)
