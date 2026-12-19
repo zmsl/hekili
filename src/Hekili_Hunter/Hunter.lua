@@ -3,10 +3,11 @@
 -- kit with Forever's spell data (ranks, costs, cooldowns, cast times and durations from the Forever DB2 at build
 -- 1.60.1.70338, wowdb), mana under the five-second rule (the Forever Hunter spends mana, never focus), Auto Shot as the
 -- ranged clock's anchor (`rangedSwing`, C7), Summon Hawk's guardians (two at most, 18 s each: RegisterPets `cap`, C1),
--- the shared cooldowns (Arcane Shot and Summon Hawk; Aimed Shot and Multi-Shot), Raptor Strike on the next swing,
--- Mongoose Bite's window from the plain usability read, Immolation Trap, Resourcefulness's cheaper strikes and traps,
--- the time to the next main-hand swing (`mainhand_remains`, the weave's Multi-Shot gap), and the default priorities
--- (the wowsims.com packs: the Turret lists are the default, the Melee Weave and Survival Melee are picked by hand; no in-game check yet).
+-- the shared cooldowns (Arcane Shot and Summon Hawk; Aimed Shot, Multi-Shot and Strider Kick), Raptor Strike on the
+-- next swing, Mongoose Bite's window from the plain usability read, Immolation Trap, Resourcefulness's cheaper strikes
+-- and traps, the time to the next main-hand swing (`mainhand_remains`, the weave's Multi-Shot gap), and the default
+-- priorities (the wowsims.com packs: the Turret lists are the default, the Melee Weave and Survival Melee are picked by
+-- hand; no in-game check yet).
 -- Research: docs/research/2026-10-15-forever-hunter/research.md and the class-completion research §5.
 -- Unmodelled: ranged haste on the auto-shot clock and Rapid Fire's +40% melee haste on the main-hand swing (Rapid Fire,
 -- Quick Shots; their haste on Aimed, Multi and Sniper Shot's casts is modelled; the core's aura field `swingHaste`
@@ -305,23 +306,28 @@ local function aspect(key, ids, costs)
     }
 end
 
--- Two abilities on one category cooldown (DB2: Arcane Shot and Summon Hawk category 1173, Aimed Shot and Multi-Shot
--- category 2; 6 s each): each sets the other's. `hawk`: the cast also summons a hawk for 18 s. Improved Arcane Shot
--- shortens Arcane Shot's own cooldown only: the live tooltip (ForeverProbe talent export, 19454) "Does not affect the
--- cooldown of abilities which share a cooldown with Arcane Shot", so Summon Hawk keeps 6 s after an Arcane Shot (wowsims
--- puts 5.4 at 2/5: its resolver shortens the category timer itself, resolve_spell.go:413-425; game accuracy over
--- wowsims, L2357).
+-- Abilities on one category cooldown (DB2: Arcane Shot and Summon Hawk category 1173, 6 s each; Aimed Shot, Multi-Shot
+-- and Strider Kick category 2, 6 s, 6 s and 8 s): each cast sets the others' to its own category length `cd` (6 when
+-- nil; wowsims resolve_spell.go:413-437 categoryTimer). `hawk`: the cast also summons a hawk for 18 s; `buff`: it also
+-- applies that buff (Strider Kick's speed). Improved Arcane Shot shortens Arcane Shot's own cooldown only: the live
+-- tooltip (ForeverProbe talent export, 19454) "Does not affect the cooldown of abilities which share a cooldown with
+-- Arcane Shot", so Summon Hawk keeps 6 s after an Arcane Shot (wowsims puts 5.4 at 2/5: its resolver shortens the
+-- category timer itself, resolve_spell.go:413-425; game accuracy over wowsims, L2357).
 -- `other`: a key, or a list of keys (a rank key shares its original's category: the simulation's handlers set every
 -- member; the belief tracks no variant, so a `now` names the original alone). (A new closure for each of `now` and
 -- `handler`: each runs in its own environment.)
-local function shares(other, hawk)
+local function shares(other, hawk, cd, buff)
     local list = type(other) == "table" and other or { other } -- decided here: the returned function runs in a layer's
+    cd = cd or 6
     return function()
         for i = 1, #list do
-            setCooldown(list[i], 6)
+            setCooldown(list[i], cd)
         end
         if hawk then
             summonPet("hawk", 18)
+        end
+        if buff then
+            applyBuff(buff)
         end
     end
 end
@@ -975,8 +981,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(AIMED_SHOT),
 
-        now = shares("multi_shot"),
-        handler = shares({ "multi_shot", "aimed_shot_rank1" }),
+        now = shares({ "multi_shot", "strider_kick" }),
+        handler = shares({ "multi_shot", "aimed_shot_rank1", "strider_kick" }),
     },
 
     -- Aimed Shot rank 1: a rank key (serpent_sting_rank4's note)
@@ -994,7 +1000,7 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = above(AIMED_SHOT, 1),
 
-        handler = shares({ "aimed_shot", "multi_shot" }),
+        handler = shares({ "aimed_shot", "multi_shot", "strider_kick" }),
     },
 
     -- 13.9% of base mana (DB2 PowerCostPct): a fraction of the mana meta's `base`.
@@ -1014,8 +1020,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows({ 2643 }),
 
-        now = shares("aimed_shot"),
-        handler = shares({ "aimed_shot", "aimed_shot_rank1" }),
+        now = shares({ "aimed_shot", "strider_kick" }),
+        handler = shares({ "aimed_shot", "aimed_shot_rank1", "strider_kick" }),
     },
 
     sniper_shot = {
@@ -1110,8 +1116,8 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows({ 1317257 }),
 
-        now = applies("strider_kick"),
-        handler = applies("strider_kick"),
+        now = shares({ "aimed_shot", "multi_shot" }, false, 8, "strider_kick"), -- category 2 (shares's note)
+        handler = shares({ "aimed_shot", "aimed_shot_rank1", "multi_shot" }, false, 8, "strider_kick"),
     },
 
     wing_clip = {

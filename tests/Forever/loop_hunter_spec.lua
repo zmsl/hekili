@@ -209,21 +209,23 @@ describe("the Hunter loop worlds", function()
         local function hit()
             return {}
         end
-        for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "multi_shot" }) do
+        -- Strider Kick in the category too (DB2 and wowsims: Category 2, its 8 s; L2357), each at the pressed one's length
+        for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "multi_shot", "strider_kick" }) do
             local e, W = { cdUntil = {}, auras = {} }, { t = 10, hit = hit }
             local p = C.resolve(k, H)
             hw.MAP[k].effect(W, e, p, { aura = {} })
             local keys = {}
-            for key in pairs(e.cdUntil) do
-                keys[#keys + 1] = key
+            for key, at in pairs(e.cdUntil) do
+                keys[#keys + 1] = key .. "=" .. (at - 10)
             end
             table.sort(keys)
             cd[k] = keys
         end
         assert.are.same({
-            aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
-            aimed_shot = { "aimed_shot_rank1", "multi_shot" },
-            multi_shot = { "aimed_shot", "aimed_shot_rank1" },
+            aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6", "strider_kick=6" },
+            aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6", "strider_kick=6" },
+            multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6", "strider_kick=6" },
+            strider_kick = { "aimed_shot=8", "aimed_shot_rank1=8", "multi_shot=8" },
         }, cd)
     end)
 

@@ -100,13 +100,15 @@ local RANGE = {
 -- The cast times (DB2) the ranged haste shortens: Rapid Fire +40%, Quick Shots +30% (aura 140).
 local CAST = { aimed_shot = 2, multi_shot = 0.5, sniper_shot = 4 }
 
--- The category cooldowns abilities share (6 s each): a partner key or keys (Aimed Shot's rank 1 key is its category's).
+-- The category cooldowns abilities share, each cast at its own length (6 s; Strider Kick's 8 s: DB2 and wowsims, category
+-- 2, L2357): a partner key or keys (Aimed Shot's rank 1 key is its category's).
 local SHARED = {
     arcane_shot = "summon_hawk",
     summon_hawk = "arcane_shot",
-    aimed_shot = { "multi_shot", "aimed_shot_rank1" },
-    aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
-    multi_shot = { "aimed_shot", "aimed_shot_rank1" },
+    aimed_shot = { "multi_shot", "aimed_shot_rank1", "strider_kick" },
+    aimed_shot_rank1 = { "aimed_shot", "multi_shot", "strider_kick" },
+    multi_shot = { "aimed_shot", "aimed_shot_rank1", "strider_kick" },
+    strider_kick = { "aimed_shot", "aimed_shot_rank1", "multi_shot" },
 }
 local function partners(key)
     local p = SHARED[key]
