@@ -469,6 +469,9 @@ local PACKS = {
         -- take out of the logged casting rate as one up all fight
         mana = 5080,
         drinks = { major_mana_potion = 0.8, demonic_rune = 0.7 }, -- the APL's mana.pct<80 / <70 (DRINKS)
+        -- the log opens with a Major Spellblasting Potion (250937, unmapped: the pack's ledger row) at 0.00, on the
+        -- potion category's shared 120 s (wowsims consumable_potion.go), so its Major Mana Potion waits to 120.00
+        opened = { major_mana_potion = true },
         fsr = { -- Mindfulness 3/3: 50% (wowsims's curve)
             11.875,
             23.875,
@@ -566,7 +569,14 @@ local function content(name)
                     end,
                 }
             end
+            local fighting = false
             local function sip()
+                if W.combat and not fighting and P.opened then -- the pull: the opener's shared cooldown starts
+                    for key in pairs(P.opened) do
+                        us.cdUntil[key] = math.max(us.cdUntil[key] or 0, W.t + 120)
+                    end
+                end
+                fighting = W.combat
                 if W.combat then
                     for i, d in ipairs(DRINKS) do
                         local share = P.drinks[d[1]]
