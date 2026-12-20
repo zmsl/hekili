@@ -386,6 +386,32 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
     end)
 
+    -- the walk's re-forecast (a spend at a later time re-runs it): "could an answer show it" is read at the reset, the
+    -- time the ceiling was read, not at the walk's time (Guardian replay decision 7, Maul 0.58 -> 4.20 s; Protection
+    -- decision 193). Here a swing 0.02 s old at the reset, its forecast at +0.18, re-forecast 0.1 s on (before it)
+    it(
+        "Protection: a swing pending 0.02 s at the reset keeps its forecast when the walk re-forecasts 0.1 s on",
+        function()
+            local H, st = boot(protection.content())
+            fight(st, 1.60, 0.14, 6.99, 0.02, true)
+            st.advance(0.1)
+            st:ForecastSwingbasedResources()
+            local want = 2 * H.ns.VirtualStateInternal.Log.ORACLE_MIN - 0.02 - 0.1
+            local wait = st:TimeToResource(st.rage, 7, true)
+            assert.is_true(math.abs(wait - want) < 1e-6, ("the floor's wait for 7: %.3f, want %.3f"):format(wait, want))
+        end
+    )
+
+    -- its twin: a swing an answer could show at the reset (0.15 s old) stays clipped at the walk's re-forecast
+    it("Protection: a swing pending 0.15 s at the reset stays clipped when the walk re-forecasts 0.02 s on", function()
+        local _, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 6.99, 0.15, true)
+        st.advance(0.02)
+        st:ForecastSwingbasedResources()
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
     -- both hands pending under the same ceiling: the second swing's gain is clipped at the ceiling too, not at the
     -- ceiling stream the first one raised
     it("Fury: Bloodthirst (30) is not ready with both hands' swings pending under a 29.99 ceiling", function()

@@ -1492,8 +1492,9 @@ do
                         if p > 0 then
                             local from = p > a + 0.001 and p or l
                             v.next, v.resume, v.pending = max( now, p + 2 * ns.ORACLE_MIN ), from + i, p
-                            -- an answer at now could show it (ORACLE_MIN after it): the ceiling bounds its gain (L2318)
-                            v.shown = p + ns.ORACLE_MIN <= now + 1e-6
+                            -- an answer at the reset could show it (ORACLE_MIN after it): the ceiling bounds its gain
+                            -- (L2318); the reset's now, when the ceiling was read, not a walk's re-forecast time
+                            v.shown = p + ns.ORACLE_MIN <= state.now + 1e-6
                         end
                     end
 
