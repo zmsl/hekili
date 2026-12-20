@@ -1,10 +1,12 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever
+## Title-zhCN: Hekili Forever
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Category: Combat
 ## Notes: Hekili Forever: a priority helper for WoW Forever, based on the original work by Hekili. A fork made with the original author's permission; not the original project.
+## Notes-zhCN: Hekili Forever：WoW Forever 的输出优先级助手，基于 Hekili 原作，经原作者许可的分支版本（非原项目）。
 ## X-Website: https://github.com/zmsl/hekili
 ## X-Curse-Project-ID: 1753387
 ## SavedVariables: HekiliDB

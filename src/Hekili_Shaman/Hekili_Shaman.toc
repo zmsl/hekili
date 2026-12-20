@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Shaman
+## Title-zhCN: Hekili Forever - 萨满祭司
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Shaman: the class kit and its default priorities (provisional), loaded by Hekili Forever for a Shaman. Based on the original work by Hekili.
