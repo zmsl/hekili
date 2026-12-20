@@ -34,7 +34,7 @@ L["With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316
 L["{item:7676} Only During {spell:1259812}"] = true
 L["With {spell:1259812}, uses {item:7676} only while {spell:1259812} is active. The default matches the simulated rotation."] = true
 L["{spell:1329283} Energy Cap"] = true
-L["Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation."] = true
+L["Uses {spell:1329283} only at or below this much energy. 110 removes the cap. The default matches the simulated rotation."] = true
 L["No Wait for {spell:5171} or {spell:1316709}"] = true
 L["Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation."] = true
 L["{spell:14185} Energy Cap"] = true

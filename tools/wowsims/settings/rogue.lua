@@ -282,10 +282,10 @@ return {
             advanced = true,
             unit = "energy",
             min = 0,
-            max = 100,
+            max = 110,
             step = 5,
             name = "{spell:1329283} Energy Cap",
-            desc = "Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation.",
+            desc = "Uses {spell:1329283} only at or below this much energy. 110 removes the cap. The default matches the simulated rotation.",
         },
         {
             key = "cooldowns_without_snd_or_death_mark",

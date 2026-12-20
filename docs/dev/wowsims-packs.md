@@ -473,13 +473,17 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   human delay, so it casts one more Wrath at each Eclipse gain; the translator ignores `includeReactionTime` (rules 5, 9),
   so the pack shows Starfire the moment Eclipse is up (game accuracy over wowsims). 10 wrath -> starfire replay rows
   (druid_balance.lua header, wowsims_druid_spec.lua floor comment). Honouring it is an owner option in L2237.
-- Rogue Assassination and Combat, Slice and Dice without Improved Slice and Dice (2026-12-09, ROGUE-REPIN): wowsims
-  2ba0dc8425 casts Slice and Dice only with Improved Slice and Dice (talentIsKnown 14165), and Adrenaline Rush, the
-  in-fight Blade Flurry, Berserking and the autocast cooldowns wait on Slice and Dice; the owner: Assassination and
-  Combat without the talent (levelling Rogues) keep Slice and Dice and so their cooldowns; only Subtlety follows the
-  no-Slice branch (the Death Mark build). `talentHeld = { [14165] = ... }` in those two recipes; the recipe builds hold
-  the talent, so no replay decision moves. Subtlety (2026-12-09, review I4): a levelling Subtlety keeps Slice and Dice
-  until it learns Death Mark, then follows the no-Slice branch: `talentHeld = { [14165] = { why = ..., unless = 1316709 } }`.
+- Rogue Assassination, Combat and Subtlety, Slice and Dice without Improved Slice and Dice (2026-12-09, ROGUE-REPIN;
+  reworked 2026-12-17, ROGUE-112): wowsims 2ba0dc8425 casts Slice and Dice only with Improved Slice and Dice, and
+  Adrenaline Rush, the in-fight Blade Flurry, Berserking and the autocast cooldowns wait on Slice and Dice. The owner:
+  a levelling Rogue (no talent) keeps Slice and Dice and so its cooldowns; only a Subtlety that knows Death Mark follows
+  the no-Slice branch. The recipes read the APL variable "Use Slice and Dice" with `varRead` as
+  `(talent.improved_slice_and_dice.rank>=3|!action.death_mark.known)` (each reading line carries a `# Deviation:` of the
+  reason; a missing variable raises); the request still sends the build's constant, so no replay decision moves.
+- Rogue settings built into the APL (2026-12-17, ROGUE-112): `aplEdit` makes nine player settings value variables of
+  wowsims's own APL, each default the APL's own constant or behaviour, and `aplEditWhy` is the one header Deviation.
+  The re-pin step: export once with the `aplEdit` line commented out and compare the log bodies (the re-pin steps above, step 3);
+  an upstream move of the edited lines makes the edit's asserts raise.
 - Warrior Arms and Fury, Berserker Rage (2026-10-21): "should be guarded by a check on Improved Berserker Rage > 0
   ... only use precombat / combat if talented for the rage gain": `requires = { berserker_rage =
   "improved_berserker_rage" }`. The wowsims builds lack the talent, so wowsims's pre-pull Berserker Rage at -4.5 is a

@@ -165,6 +165,21 @@ class Codes(unittest.TestCase):
         self.assertEqual(locales.code_problems("Use {zone:Orgrimmar}", "{zone:Orgrimmar} nutzen"), [])  # any kind
         self.assertTrue(locales.code_problems("Use {zone:Orgrimmar}", "Use {zone:Ogrimmar}"))
 
+    def test_a_marked_line_may_drop_its_tokens_only(self):
+        import tempfile
+
+        line = 'L["Use {spell:53}"] = "Usar ahora"'
+        for suffix, waived in (("", False), (" -- tokens: label only", True)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "esES.lua")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(line + suffix + "\n")
+                value = locales.read_translations(path)["Use {spell:53}"]
+                self.assertEqual(isinstance(value, locales.Waived), waived)
+                self.assertEqual(locales.code_problems("Use {spell:53}", value) == [], waived)
+        # only the token check is waived: a dropped colour still fails
+        self.assertTrue(locales.code_problems("|cFFFFD100x|r {spell:53}", locales.Waived("x")))
+
     def test_plural_codes_must_survive_in_each_language_s_own_words(self):
         # the client's |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;", deDE "|4Sekunde:Sekunden;")
         self.assertEqual(locales.code_problems("%s |4second:seconds;", "%s |4Sekunde:Sekunden;"), [])

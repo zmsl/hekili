@@ -43,7 +43,7 @@ L["With {spell:1316709}, uses {item:7676} at 25 energy or less while {spell:1316
 L["{item:7676} Only During {spell:1259812}"] = "{item:7676} solo durante {spell:1259812}"
 L["With {spell:1259812}, uses {item:7676} only while {spell:1259812} is active. The default matches the simulated rotation."] = "Con {spell:1259812}, usa {item:7676} solo mentre {spell:1259812} è attivo. Il valore predefinito corrisponde alla rotazione simulata."
 L["{spell:1329283} Energy Cap"] = "Limite di energia di {spell:1329283}"
-L["Uses {spell:1329283} only at or below this much energy. 100 removes the cap. The default matches the simulated rotation."] = "Usa {spell:1329283} solo con questa energia o meno. 100 toglie il limite. Il valore predefinito corrisponde alla rotazione simulata."
+L["Uses {spell:1329283} only at or below this much energy. 110 removes the cap. The default matches the simulated rotation."] = "Usa {spell:1329283} solo con questa energia o meno. 110 toglie il limite. Il valore predefinito corrisponde alla rotazione simulata."
 L["No Wait for {spell:5171} or {spell:1316709}"] = "Non attendere {spell:5171}/{spell:1316709}"
 L["Uses your trinkets, racial abilities and the other cooldowns the priority saves for {spell:5171} or {spell:1316709} as soon as they are ready. The default matches the simulated rotation."] = "Usa i tuoi monili, le abilità razziali e gli altri recuperi che la priorità conserva per {spell:5171} o {spell:1316709} appena sono pronti. Il valore predefinito corrisponde alla rotazione simulata."
 L["{spell:14185} Energy Cap"] = "Limite di energia di {spell:14185}"
