@@ -197,11 +197,17 @@ M.WORLD.avoidRage = M.avoidRage
 -- core/character.go:186-189): the mob's hand block 0.05 + levelDelta (core/target.go:542, levelDelta = -0.002 x the levels
 -- it stands above us up to 3, :528), Shield Specialization's block effect +1% a rank (talents_protection.go:61-71, spell
 -- 12298's curve at spells_auto_gen.go:40376), Shield Block's +75% while its aura is up (spell 2565's effect 680000,
--- A_MOD_BLOCK_PERCENT 75, spells_auto_gen.go:1757; parse_effects_table.go:575) (core/unit.go:1250: the sum; no gear block
--- rating is modelled: the pin's gear states none). Rolled after parry in the table (core/spell_outcome.go:535-546). A block is
--- partial (the log has no full one): the world's swing becomes the client's WOUND flagged BLOCK_REDUCED, the block value
--- (stats.block) off it (world.lua pays the damage rage on the hit before, rage.go:114, and Shield Specialization's).
--- Each block spends one of Shield Block's two charges (shield_block.go:41-58; the last one ends the aura at once).
+-- A_MOD_BLOCK_PERCENT 75, spells_auto_gen.go:1757; parse_effects_table.go:575) (core/unit.go:1250: the sum), and Defense at
+-- 0.04% a point (unit.go:949, constants.go:36): Anticipation 5/5 +20 (spell 12297, spells_auto_gen.go:9187-9189) and the
+-- gear's 18 DefenseRating (Horn of Ve'han 5, Pauldrons 5, Wristguards 3, Handguards 5 in the pin's db.json; 1 rating = 1
+-- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Dodge and parry take the same Defense share in
+-- wowsims (unit.go:947-948): not modelled here, ledger L2391 (1.2.1). Rolled after parry in the table
+-- (core/spell_outcome.go:535-546). A block against a hit over the block value is partial: the world's swing becomes the
+-- client's WOUND flagged BLOCK_REDUCED, the block value (stats.block) off it (world.lua pays the damage rage on the hit
+-- before, rage.go:114, and Shield Specialization's); a hit at or under it is a full BLOCK row (behaviours.lua). Each block,
+-- either kind, spends one of Shield Block's two charges (shield_block.go:41-58); wowsims ends the aura after the last one
+-- in the spell batch, 10 ms later: no effect at the world's step.
+local DEFENSE_BLOCK = (20 + 18) * 0.0004
 local SHIELD_BLOCK, SHIELD_BLOCK_PCT = 2565, 0.75
 function M.blocks(W, us, c, shield)
     if not us then -- a spec's bare call of the script
@@ -214,6 +220,7 @@ function M.blocks(W, us, c, shield)
             rates.block = 0.05
                 - 0.002 * math.min((mob.level or us.level) - (us.level or mob.level or 0), 3)
                 + 0.01 * rank
+                + DEFENSE_BLOCK
                 + (us.auras[SHIELD_BLOCK] and SHIELD_BLOCK_PCT or 0)
         end
     end
