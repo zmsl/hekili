@@ -571,7 +571,10 @@ running; aura audit C2). A `now` function spends our own stacks with `removeStac
 expiry kept, down at 0; aura audit C4). The belief's verb `consume(aura)` (an `onCrit`'s or a reaction's: a proc on an
 outcome; SHA-120 r6) spends one stack as such a hit does: only while the aura is up as its context reads it and its
 `consumeIcd` window is open, that window shared with the `consumedBy` hits (`I.ConsumeWindow`: one timer per aura, as
-wowsims's one ICD for Water Shield's two triggers); it answers whether it spent.
+wowsims's one ICD for Water Shield's two triggers); it answers whether it spent and, second (SHA-120 r7), whether the
+window may be open: the aura up and the window run out to within the hit rows' lag (`I.TAKEN_ROW_LAG`; a row on us
+trails its hit, so a spend stamped at a row starts the window late). The second answer spends nothing; a reaction
+takes a chance gain on the top on either, so the top keeps a charge's gain the game may pay.
 
 **A haste aura on the swing clocks.** `RegisterAura{ swingHaste = <multiplier> }` (aura audit C5): while the belief
 holds the player aura up in combat, every hand swings `multiplier` times faster; at its gain the swing in flight lands

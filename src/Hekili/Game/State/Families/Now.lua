@@ -727,14 +727,19 @@ end
 --- consume(aura): the belief's verb (SHA-120 r6; an `onCrit`'s or a reaction's: an outcome that spends a charge, as
 --- Water Shield's globe at our own spell crit): one stack of our aura spent as a `consumedBy` hit spends one, at most one
 --- a `consumeIcd` window, that window shared with those hits (Families/Auras.lua I.ConsumeWindow), down at 0
---- (removeStack). True when it spent: the aura up as this context reads it and its window open.
+--- (removeStack). True when it spent: the aura up as this context reads it and its window open. (r7, re-review I2)
+--- The second answer: the aura up and the window may be open, the hit rows' lag early (I.TAKEN_ROW_LAG: a spend at a
+--- row on us is stamped up to that long after the game's), for a chance gain on the top; nothing spent on it alone.
 function NAMES.consume(aura_)
     local j = auraByKey[aura_]
-    if not live or not j or not readAura("player", auraSpell[j]) or not I.ConsumeWindow(j, T) then
-        return false
+    if not live or not j or not readAura("player", auraSpell[j]) then
+        return false, false
     end
-    NAMES.removeStack(aura_)
-    return true
+    local spent, may = I.ConsumeWindow(j, T, I.TAKEN_ROW_LAG)
+    if spent then
+        NAMES.removeStack(aura_)
+    end
+    return spent, may
 end
 function NAMES.setCooldown(action, duration)
     local a = abByKey[action]

@@ -1406,12 +1406,14 @@ end)
 -- hit, crit, crush, glance or block, flags.go:126; the core's "land" on us: WOUND, BLOCKED or BLOCK): a plain fact
 -- (victim-side UNIT_COMBAT). (r6, review M2/M4) The reaction spends the globe itself (`consume`: the shield up as of the
 -- hit, its 3.5 s window open, shared with the crits'), the aura has no `consumedBy`, and the mana is a top-only gain
--- (as a crit's, `globe`) only when it spent.
+-- (as a crit's, `globe`) when it spent, or (r7, re-review I2) when the window may be open as the lagged rows on us read
+-- it (consume's second answer): the stack keeps the exact window, the top a globe the game may pay.
 spec:RegisterReaction("water_shield_globe", {
     who = "player",
     outcome = "land",
     now = function()
-        if consume("water_shield") then
+        local spent, open = consume("water_shield")
+        if spent or open then
             mayGain(WATER_GLOBE * mana.max, "mana")
         end
     end,

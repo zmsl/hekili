@@ -197,6 +197,55 @@ describe("reactions", function()
             assert.are.same({ true, false, true, false }, spent)
             assert.are.equal(0, I.nowErrors)
         end)
+
+        -- (SHA-120 r7, re-review I2) rows on us trail the hit by 0.39-0.57 s (Latency.lua wound.taken), so the
+        -- window's start is known only to that lag: `consume` also answers "the window may be open" (no stamp, no
+        -- stack spent), and a chance gain on the top taken on either answer keeps a globe the game may pay in hi
+        it("land's consume answers the window may be open under the hit rows' lag; the top keeps that gain", function()
+            local spent, may = {}, {}
+            local def = fs.def(h)
+            def.auras[1].consumeIcd = 3.5
+            def.reactions = {
+                {
+                    key = "globe",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        local s, m = consume("spender_a") -- luacheck: ignore 113 (the `now` context's verb)
+                        spent[#spent + 1], may[#may + 1] = s, m
+                        if s or m then
+                            mayGain(10, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                        end
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            ctl.power[fs.RAGE] = 20 -- a pool read, so the top is under the max
+            VS.Start(api)
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 3, 1, 0) -- spender_a up, three stacks
+            ctl.auraError.player = true -- our auras secret (live in combat): no plain read closes it
+            drain(5) -- the pool read; then secret (live in combat), so a read does not pin the top back
+            ctl.power[fs.RAGE] = fake.SECRET
+            local function hit(t)
+                ctl.now = t
+                local hi0 = VS.Power(fs.RAGE, t).hi
+                ctl.Fire("UNIT_COMBAT", "player", "WOUND", "", 40, 1)
+                drain(t + 0.1)
+                return select(2, VS.Aura("player", fs.SPENDER_A, t + 0.1)) or 0, VS.Power(fs.RAGE, t + 0.1).hi - hi0
+            end
+            -- the game's hits at 5.00, 7.18 (2.18 s on: not paid) and 8.60 (3.6 s on: paid), their rows 0.57, 0.39
+            -- and 0.39 s late: the paid one's row 3.42 s after the spend's, inside the window as the rows read it
+            assert.are.same({ 2, 10 }, { hit(5.57) })
+            assert.are.same({ 2, 0 }, { hit(7.57) })
+            assert.are.same({ 2, 10 }, { hit(8.99) })
+            assert.are.same({ true, false, false }, spent)
+            assert.are.same({ true, false, true }, may)
+            assert.are.equal(0, I.nowErrors)
+        end)
     end)
 
     describe('who = "target", our casts', function()

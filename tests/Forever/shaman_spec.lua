@@ -735,13 +735,15 @@ describe("Forever Shaman", function()
     -- OutcomeLanded, the same 3.5 s ICD), a plain fact (victim-side UNIT_COMBAT): a "land" reaction on us may gain the
     -- globe's mana on the top while the shield is up, so the top never falls under the truth after a hit taken
     -- (SHA-120 r6, review M2/M4) the reaction spends the globe itself (`consume`: the shield up, its 3.5 s window open,
-    -- shared with the crits'), and gains only when it spent: a hit inside the window gives nothing
+    -- shared with the crits'), and gains when it spent; (r7, re-review I2) or when the window may be open as the
+    -- lagged hit rows read it (consume's second answer), so the top keeps a globe the game may pay: a hit deep inside
+    -- the window gives nothing
     it(
         "lets a hit that lands on us spend a Water Shield globe off its window, a chance gain on the top only",
         function()
             local r = assert(w.reactions.water_shield_globe, "no water_shield_globe reaction")
             assert.are.same({ "player", "land" }, { r.who, r.outcome })
-            local function run(spent)
+            local function run(spent, open)
                 local env = ld.env(w)
                 local may, got = {}, {}
                 function env.mayGain(n, resource)
@@ -749,15 +751,16 @@ describe("Forever Shaman", function()
                 end
                 function env.consume(k)
                     got[#got + 1] = k
-                    return spent
+                    return spent, open
                 end
                 env.mana = { current = 1000, max = 5080 }
                 ld.run(r.now, env)
                 assert.are.same({ "water_shield" }, got)
                 return may
             end
-            assert.are.same({ { 0.02 * 5080, "mana" } }, run(true))
-            assert.are.same({}, run(false))
+            assert.are.same({ { 0.02 * 5080, "mana" } }, run(true, true))
+            assert.are.same({ { 0.02 * 5080, "mana" } }, run(false, true))
+            assert.are.same({}, run(false, false))
         end
     )
 

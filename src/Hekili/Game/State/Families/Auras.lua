@@ -436,13 +436,15 @@ end
 
 --- (SHA-120 r6) Opens player aura j's spend window at t when its last one (`consumeIcd` from its last spend, by a
 --- `consumedBy` hit or the `now` verb `consume`: one timer, as wowsims's one ICD for a shield's two triggers) has run out:
---- true, and t is its last spend; false inside it. Allocates nothing.
-function I.ConsumeWindow(j, t)
-    if t - consLast[j] < consIcd[j] then
-        return false
+--- true, and t is its last spend; false inside it. (r7, re-review I2) The second answer: the window may be open, `slack`
+--- s early (a spend stamped at a row that trails its hit); it stamps nothing. Allocates nothing.
+function I.ConsumeWindow(j, t, slack)
+    local since = t - consLast[j]
+    if since < consIcd[j] then
+        return false, since >= consIcd[j] - slack
     end
     consLast[j] = t
-    return true
+    return true, true
 end
 
 -- A hit of a listed kind spends one stack of each `consumedBy` player aura believed up (a modelled sample at the hit),
