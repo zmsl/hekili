@@ -1803,15 +1803,16 @@ end
 
 -- Rule 29: read `s`, one side of a comparison whose op (`op`, that side on the left) is "at most" under the `not`s
 -- around it (c.ttdNeg: their parity) against `other`, an amount, as its pool's ceiling when the line's own action
--- (c.self) is in M.CEILING[pool], outside a variable (c.varName; a carried hold or a sequence's condition has no own
--- action). Only a side that is the read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps
+-- (c.self) is in M.CEILING[pool] (a carried hold or a sequence's condition has no own action). A read inside a
+-- variable the line references counts as the line's (as rule 30's): the variable is translated per reader, and a
+-- hoisted one read differently by another line gets its own name. Only a side that is the read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps
 -- the floor; none of the pins' at-most reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade
 -- with a monotone-sign walk if one matters.
 local AT_MOST = { [false] = { OpLt = true, OpLe = true }, [true] = { OpGt = true, OpGe = true } }
 local function ceiling(c, s, op, other)
     local pool = s and (s:match("^(%a+)%.lo$") or s:match("^(%a+)%.pct_lo$"))
     local named = pool and M.CEILING[pool]
-    if named and c.self and named[c.self] and not c.varName and amount(other) and AT_MOST[c.ttdNeg == true][op] then
+    if named and c.self and named[c.self] and amount(other) and AT_MOST[c.ttdNeg == true][op] then
         return (s:gsub("lo$", "hi"))
     end
     return s

@@ -1411,19 +1411,23 @@ describe("the wowsims APL translator", function()
             )
         end)
 
-        it("keeps a read inside a variable on the floor, plain and under a `not`", function()
+        -- a read inside a variable counts as its reader line's (as rule 30's): Feral's Shifting Power and Thistle Tea
+        -- test their energy in variables only their own lines read (adaptive.apl.siml at 4348258107)
+        it("reads a variable's read as its line's: hi on a named line, lo under a `not` and on another line", function()
             local text = apl.translate({
                 valueVariables = { { name = "Low", value = cmp("OpLt", rage, const("30")) } },
                 priorityList = {
                     cast(100, { variableRef = { name = "Low" } }),
                     cast(100, NOT({ variableRef = { name = "Low" } })),
+                    cast(200, { variableRef = { name = "Low" } }),
                 },
             }, ctx())
             assert.are.equal(
-                table.concat(
-                    { "actions=strike,focus=1,if=rage.lo<30", "actions+=/strike,focus=1,if=!(rage.lo<30)" },
-                    "\n"
-                ),
+                table.concat({
+                    "actions=strike,focus=1,if=rage.hi<30",
+                    "actions+=/strike,focus=1,if=!(rage.lo<30)",
+                    "actions+=/big_hit,if=rage.lo<30",
+                }, "\n"),
                 text
             )
         end)
