@@ -195,6 +195,7 @@ M.MAP = {
     blade_flurry = selfAura("blade_flurry"),
     berserking = selfAura("berserking"), -- the Troll racial (Hekili_Shared): its buff only; its haste is not modelled
     cold_blood = selfAura("cold_blood"),
+    eureka = selfAura("eureka"), -- the Gnome racial (Hekili_Shared/Races/Gnome.lua): its 8 s buff; the cost cut is the state's
     premeditation = {
         extra = function(p)
             p.gain = { POINTS, 2 }
@@ -315,9 +316,13 @@ local function classData(H)
     return X
 end
 
-local function content(name)
+-- `race` "Gnome": the Gnome character (race, its Eureka! known by the Rogue's ID, Expansive Mind's +5% energy: 105).
+local EUREKA_ID = 1259812
+local function content(name, race)
     local P = PACKS[name]
     local C = { PACK = name .. " (wowsims.com)", IDS = {} }
+    local gnome = race == "Gnome"
+    local max = gnome and 105 or 100
     C.SPEC = ({ Assassination = 100041, Combat = 100042, Subtlety = 100043 })[name]
 
     function C.character()
@@ -334,14 +339,19 @@ local function content(name)
                 known[#known + 1] = id
             end
         end
+        if gnome then -- only its own class's Eureka! is learned (the others are other classes' spells)
+            C.IDS.eureka = { EUREKA_ID }
+            known[#known + 1] = EUREKA_ID
+        end
         return {
+            race = race,
             class = "ROGUE",
             classID = M.CLASS_ID,
             specID = M.CLIENT_SPEC,
             level = 60,
             known = known,
             talents = P.talents,
-            power = { type = ENERGY, token = TOKENS[ENERGY], max = 100 },
+            power = { type = ENERGY, token = TOKENS[ENERGY], max = max },
             speed = { 2.6, 1.8 },
         }
     end
@@ -351,10 +361,10 @@ local function content(name)
     C.WORLD = {
         level = 60,
         weapons = { { 70, 130, 2.6 }, { 40, 75, 1.8 } },
-        max = 100,
+        max = max,
         res = { [POINTS] = { cur = 0, max = 5 } },
         regen = { [ENERGY] = ENERGY_REGEN },
-        power = 100,
+        power = max,
         mobHealth = 15000,
     }
 
@@ -455,5 +465,11 @@ local function content(name)
 end
 
 M.Combat, M.Assassination, M.Subtlety = content("Combat"), content("Assassination"), content("Subtlety")
+-- The same three packs as a Gnome (GNOME-120, L2317): Eureka! pressed when the pack recommends it.
+M.Gnome = {
+    Combat = content("Combat", "Gnome"),
+    Assassination = content("Assassination", "Gnome"),
+    Subtlety = content("Subtlety", "Gnome"),
+}
 
 return M
