@@ -23431,6 +23431,538 @@ options.packs.arcane.Arcane (wowsims.com).profile.signature.date	name	Last Updat
 options.packs.arcane.Arcane (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.arcane.Arcane (wowsims.com).profile.signature.source	name	Source
 options.packs.arcane.Arcane (wowsims.com).profile.warnings	name	Import Log
+options.packs.arcane.Arcane Fire (wowsims.com)	name	|cFF00B4FFArcane Fire (wowsims.com)|r
+options.packs.arcane.Arcane Fire (wowsims.com).export	name	Export
+options.packs.arcane.Arcane Fire (wowsims.com).export.exportString	desc	Press CTRL+A to select, then CTRL+C to copy.
+options.packs.arcane.Arcane Fire (wowsims.com).export.exportString	name	Priority Export String
+options.packs.arcane.Arcane Fire (wowsims.com).export.stressResults	name	Stress Test Results
+options.packs.arcane.Arcane Fire (wowsims.com).lists	desc	Action Lists are used to determine which abilities should be used at what time.
+options.packs.arcane.Arcane Fire (wowsims.com).lists	name	Action Lists
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	desc	Select the action that will be recommended when this entry's criteria are met.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	name	Action
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.adaptive_combat_assistant_offensive	|T0:0|t Item 272437 (Cooldowns)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.admirals_hat	|T0:0|t [Item 10030]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.aegis_of_preservation	|T0:0|t [Item 19345]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.amplify_magic	|T136000:0|t Spell 1008
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ancient_cornerstone_grimoire	|T0:0|t [Item 17067]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ankh_of_life	|T0:0|t [Item 1713]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_blast	|T136000:0|t Spell 400574
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_explosion	|T136000:0|t Spell 1449
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_infused_gem	|T0:0|t [Item 19336]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_intellect	|T136000:0|t Spell 1459
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_missiles	|T136000:0|t Spell 5143
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_power	|T136000:0|t Spell 12042
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcane_wrath	|T136000:0|t Spell 1326079
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arcanite_dragonling	|T0:0|t [Item 16022]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.arena_grand_master	|T0:0|t [Item 19024]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.badge_of_the_swarmguard	|T0:0|t [Item 21670]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.barbaric_belt	|T0:0|t [Item 4264]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.behemoth_bones	|T0:0|t [Item 280065]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blast_wave	|T136000:0|t Spell 11113
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blazing_emblem	|T0:0|t [Item 2802]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blessed_prayer_beads	|T0:0|t [Item 19990]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blink	|T136000:0|t Spell 1953
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.blizzard	|T136000:0|t Spell 10
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.book_of_the_dead	|T0:0|t [Item 13353]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cannonball_runner	|T0:0|t [Item 13382]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.celestial_orb	|T0:0|t [Item 7515]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.chained_essence_of_eranikus	|T0:0|t [Item 10455]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cloak_of_fire	|T0:0|t [Item 14134]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cloudkeeper_legplates	|T0:0|t [Item 14554]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cold_basilisk_eye	|T0:0|t [Item 5079]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cold_snap	|T136000:0|t Spell 12472
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.combustion	|T136000:0|t Spell 11129
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.cone_of_cold	|T136000:0|t Spell 120
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.counterspell	|T136000:0|t Spell 2139
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.dampen_magic	|T136000:0|t Spell 604
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.dark_rune	|T0:0|t [Item 20520]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.defenders_grip_stabilizer	|T0:0|t [Item 272440]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.defenders_grip_stabilizer_offensive	|T0:0|t Item 272440 (Cooldowns)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.defilers_talisman	|T0:0|t [Item 20072]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.defilers_talisman_21115	|T0:0|t [Item 21115]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.defilers_talisman_21116	|T0:0|t [Item 21116]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.diamond_flask	|T0:0|t [Item 20130]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.dragonscale_breastplate	|T0:0|t [Item 8367]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.earthen_sigil	|T0:0|t [Item 20525]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.earthstrike	|T0:0|t [Item 21180]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.eidolon_talisman	|T0:0|t [Item 18340]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.eluvitor	|T0:0|t [Item 284042]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.everlook_delivery_bot	|T0:0|t [Item 274760]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.evocation	|T136000:0|t Spell 12051
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.eye_of_moam	|T0:0|t [Item 21473]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.fetish_of_chitinous_spikes	|T0:0|t [Item 21488]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.fire_blast	|T136000:0|t Spell 2136
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.fire_ward	|T136000:0|t Spell 543
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.fireball	|T136000:0|t Spell 133
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.flame_walkers	|T0:0|t [Item 18047]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.flamebreak_talisman	|T0:0|t [Item 280071]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.flamestrike	|T136000:0|t Spell 2120
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frost_armor	|T136000:0|t Spell 168
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frost_blast	|T136000:0|t Spell 1326053
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frost_nova	|T136000:0|t Spell 122
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frost_ward	|T136000:0|t Spell 6143
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frostbolt	|T136000:0|t Spell 116
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.frozen_heart_of_the_mountain	|T0:0|t [Item 249469]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.furbolg_medicine_pouch	|T0:0|t [Item 16768]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.gauntlets_of_the_sea	|T0:0|t [Item 8346]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.glimmering_mithril_insignia	|T0:0|t [Item 10418]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.glyph_of_deflection	|T0:0|t [Item 23040]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.gnomish_battle_chicken	|T0:0|t [Item 10725]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.gnomish_harm_prevention_belt	|T0:0|t [Item 10721]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.goblin_construction_helmet	|T0:0|t [Item 10543]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.golden_banana	|T0:0|t [Item 270226]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.grileks_charm_of_might	|T0:0|t [Item 19951]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.grileks_charm_of_valor	|T0:0|t [Item 19952]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.hazzarahs_charm_of_destruction	|T0:0|t [Item 19957]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.hazzarahs_charm_of_healing	|T0:0|t [Item 19958]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.hazzarahs_charm_of_magic	|T0:0|t [Item 19959]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.headmasters_charge	|T0:0|t [Item 13937]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.heart_of_the_scale	|T0:0|t [Item 13164]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.helm_of_fire	|T0:0|t [Item 8348]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ice_armor	|T136000:0|t Spell 7302
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ice_barrier	|T136000:0|t Spell 11426
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ice_barrier_defensive	|T136000:0|t Spell 11426 (Defensives)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ice_block	|T136000:0|t Spell 11958
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ice_lance	|T136000:0|t Spell 1312002
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.infernal_lasso	|T0:0|t [Item 219345]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.jom_gabbar	|T0:0|t [Item 23570]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.kiss_of_the_spider	|T0:0|t [Item 22954]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.lapidis_tankard_of_tidesippe	|T0:0|t [Item 4696]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.lifegiving_gem	|T0:0|t [Item 19341]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.lifestone	|T0:0|t [Item 833]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.linkens_boomerang	|T0:0|t [Item 11905]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.loathebs_reflection	|T0:0|t [Item 23042]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.lucky_shovelnose_tuft	|T0:0|t [Item 280060]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mage_armor	|T136000:0|t Spell 6117
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mark_of_the_dragon_lord	|T0:0|t [Item 13143]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mark_of_the_red_flight	|T0:0|t [Item 282778]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mark_of_tyranny	|T0:0|t [Item 13966]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mindtap_talisman	|T0:0|t [Item 18371]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.molten_heart_of_the_mountain	|T0:0|t [Item 249470]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.orb_of_darorahil	|T0:0|t [Item 15108]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.orb_of_nohorahil	|T0:0|t [Item 15107]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.petrified_scarab	|T0:0|t [Item 21685]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.polymorph	|T136000:0|t Spell 118
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.presence_of_mind	|T136000:0|t Spell 12043
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.prismcharm	|T0:0|t [Item 15867]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.pyroblast	|T136000:0|t Spell 11366
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ragged_johns_neverending_cup	|T0:0|t [Item 15873]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.renatakis_charm_of_beasts	|T0:0|t [Item 19953]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.renatakis_charm_of_trickery	|T0:0|t [Item 19954]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.ring_of_saviors	|T0:0|t [Item 1447]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.rune_of_metamorphosis	|T0:0|t [Item 19340]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.sanctified_orb	|T0:0|t [Item 20512]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.scorch	|T136000:0|t Spell 2948
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.scrolls_of_blinding_light	|T0:0|t [Item 19343]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.second_wind	|T0:0|t [Item 11819]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.seed_of_eternity	|T0:0|t [Item 278208]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.serenity_field	|T0:0|t [Item 272439]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.serpentbane_crown	|T0:0|t [Item 274609]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.shard_of_the_fallen_star	|T0:0|t [Item 21891]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.slayers_crest	|T0:0|t [Item 23041]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.smokeys_lighter	|T0:0|t [Item 13171]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.smoking_heart_of_the_mountain	|T0:0|t [Item 11811]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.spire_of_the_stoneshaper	|T0:0|t [Item 12532]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.talisman_of_arathor	|T0:0|t [Item 20071]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.talisman_of_arathor_21117	|T0:0|t [Item 21117]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.talisman_of_arathor_21118	|T0:0|t [Item 21118]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.talisman_of_ascendance	|T0:0|t [Item 22678]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.the_black_book	|T0:0|t [Item 19337]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.the_burrowers_shell	|T0:0|t [Item 23558]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.the_restrained_essence_of_sapphiron	|T0:0|t [Item 23046]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.thunderbrews_boot_flask	|T0:0|t [Item 744]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.toy_soldier	|T0:0|t [Item 274386]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.use_defensive_items	|T136243:0|t |cff00ccff[Use Defensive Items]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.venomous_totem	|T0:0|t [Item 19342]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.vigilance_charm	|T0:0|t [Item 18370]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.warmth_of_forgiveness	|T0:0|t [Item 23027]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.wushoolays_charm_of_nature	|T0:0|t [Item 19955]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.wushoolays_charm_of_spirits	|T0:0|t [Item 19956]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.zandalarian_hero_badge	|T0:0|t [Item 19948]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.zandalarian_hero_charm	|T0:0|t [Item 19950]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.zandalarian_hero_medallion	|T0:0|t [Item 19949]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	desc	Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	name	Entry
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0001	|cFFFFD1001.|r Spell 11958 - |cFFFFD100|cffffd100health.known&health.pct<=settings.ice_block_health|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0002	|cFFFFD1002.|r Spell 11426 (Defensives) - |cFFFFD100|cffffd100health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0003	|cFFFFD1003.|r Spell 1463 - |cFFFFD100|cffffd100health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r Spell 1299026 - |cFFFFD100|cffffd100health.known&health.pct<=settings.shatter_curse_health|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Healthstone]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healthstone_health|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 2139 - |cFFFFD100|cffffd100target.casting|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 11366 - |cFFFFD100|cffffd100(buff.heating_up.stack=3&!action.pyroblast.executing)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 2136 - |cFFFFD100|cffffd100cooldown.fire_blast.remains<=0.2|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffevocation|r, if |cffffd100mana.pct_lo<=10|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 1259813 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 20572 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20554 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 12042 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 13444] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r [Item 5514] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 5143 - |cFFFFD100|cffffd100buff.missile_barrage.up|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 12043 - |cFFFFD100|cffffd100(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1326079 - |cFFFFD100|cffffd100((action.presence_of_mind.known&prev.1.presence_of_mind)||(!action.presence_of_mind.known&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)))&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 400574 - |cFFFFD100|cffffd100(buff.arcane_blast.stack<3||buff.arcane_blast.remains<action.arcane_blast.cast||(!action.arcane_blast.executing&buff.arcane_blast.stack<4))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1326079
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 400574 - |cFFFFD100|cffffd100mana.pct_lo>=((0.2+((fight_remains/1)*0.013))*100)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 2948
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 133 - |cFFFFD100|cffffd100!action.scorch.known|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	name	Action Name
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.adaptive_combat_assistant_offensive	|T0:0|t Item 272437 (Cooldowns)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.admirals_hat	|T0:0|t [Item 10030]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.aegis_of_preservation	|T0:0|t [Item 19345]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.amplify_magic	|T136000:0|t Spell 1008
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ancient_cornerstone_grimoire	|T0:0|t [Item 17067]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ankh_of_life	|T0:0|t [Item 1713]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_blast	|T136000:0|t Spell 400574
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_explosion	|T136000:0|t Spell 1449
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_infused_gem	|T0:0|t [Item 19336]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_intellect	|T136000:0|t Spell 1459
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_missiles	|T136000:0|t Spell 5143
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_power	|T136000:0|t Spell 12042
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcane_wrath	|T136000:0|t Spell 1326079
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arcanite_dragonling	|T0:0|t [Item 16022]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.arena_grand_master	|T0:0|t [Item 19024]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.badge_of_the_swarmguard	|T0:0|t [Item 21670]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.barbaric_belt	|T0:0|t [Item 4264]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.behemoth_bones	|T0:0|t [Item 280065]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blackhands_breadth	|T0:0|t [Item 13965]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blast_wave	|T136000:0|t Spell 11113
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blazing_emblem	|T0:0|t [Item 2802]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blessed_prayer_beads	|T0:0|t [Item 19990]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blink	|T136000:0|t Spell 1953
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.blizzard	|T136000:0|t Spell 10
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.book_of_the_dead	|T0:0|t [Item 13353]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.call_action_list	|T136243:0|t |cff00ccff[Call Action List]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cancel_action	|T136243:0|t |cff00ccff[Cancel Action]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cancel_buff	|T136243:0|t |cff00ccff[Cancel Buff]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cannonball_runner	|T0:0|t [Item 13382]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.celestial_orb	|T0:0|t [Item 7515]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.chained_essence_of_eranikus	|T0:0|t [Item 10455]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cloak_of_fire	|T0:0|t [Item 14134]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.close_window	|T136243:0|t |cff00ccff[Close Window]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cloudkeeper_legplates	|T0:0|t [Item 14554]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cold_basilisk_eye	|T0:0|t [Item 5079]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cold_snap	|T136000:0|t Spell 12472
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.combustion	|T136000:0|t Spell 11129
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.cone_of_cold	|T136000:0|t Spell 120
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.counterspell	|T136000:0|t Spell 2139
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.dampen_magic	|T136000:0|t Spell 604
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.dark_rune	|T0:0|t [Item 20520]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.defenders_grip_stabilizer	|T0:0|t [Item 272440]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.defenders_grip_stabilizer_offensive	|T0:0|t Item 272440 (Cooldowns)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.defilers_talisman	|T0:0|t [Item 20072]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.defilers_talisman_21115	|T0:0|t [Item 21115]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.defilers_talisman_21116	|T0:0|t [Item 21116]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.demonic_rune	|T0:0|t [Item 12662]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.diamond_flask	|T0:0|t [Item 20130]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.dragonscale_breastplate	|T0:0|t [Item 8367]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.earthen_sigil	|T0:0|t [Item 20525]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.earthstrike	|T0:0|t [Item 21180]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.eidolon_talisman	|T0:0|t [Item 18340]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.eluvitor	|T0:0|t [Item 284042]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.everlook_delivery_bot	|T0:0|t [Item 274760]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.everlook_pathcarver	|T0:0|t [Item 274759]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.evocation	|T136000:0|t Spell 12051
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.eye_of_moam	|T0:0|t [Item 21473]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.eye_of_the_beast	|T0:0|t [Item 13968]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.fetish_of_chitinous_spikes	|T0:0|t [Item 21488]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.fire_blast	|T136000:0|t Spell 2136
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.fire_ward	|T136000:0|t Spell 543
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.fireball	|T136000:0|t Spell 133
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.flame_walkers	|T0:0|t [Item 18047]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.flamebreak_talisman	|T0:0|t [Item 280071]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.flamestrike	|T136000:0|t Spell 2120
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frost_armor	|T136000:0|t Spell 168
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frost_blast	|T136000:0|t Spell 1326053
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frost_nova	|T136000:0|t Spell 122
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frost_ward	|T136000:0|t Spell 6143
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frostbolt	|T136000:0|t Spell 116
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frostfire_bolt	|T136000:0|t Spell 401502
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.frozen_heart_of_the_mountain	|T0:0|t [Item 249469]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.furbolg_medicine_pouch	|T0:0|t [Item 16768]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.gauntlets_of_the_sea	|T0:0|t [Item 8346]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.glimmering_mithril_insignia	|T0:0|t [Item 10418]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.glyph_of_deflection	|T0:0|t [Item 23040]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.gnomish_battle_chicken	|T0:0|t [Item 10725]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.gnomish_harm_prevention_belt	|T0:0|t [Item 10721]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.goblin_construction_helmet	|T0:0|t [Item 10543]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.golden_banana	|T0:0|t [Item 270226]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.grileks_charm_of_might	|T0:0|t [Item 19951]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.grileks_charm_of_valor	|T0:0|t [Item 19952]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.hazzarahs_charm_of_destruction	|T0:0|t [Item 19957]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.hazzarahs_charm_of_healing	|T0:0|t [Item 19958]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.hazzarahs_charm_of_magic	|T0:0|t [Item 19959]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.headmasters_charge	|T0:0|t [Item 13937]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.healing_potion	|T136243:0|t |cff00ccff[Healing Potion]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.healthstone	|T538745:0|t |cff00ccff[Healthstone]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.heart_of_the_scale	|T0:0|t [Item 13164]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.helm_of_fire	|T0:0|t [Item 8348]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ice_armor	|T136000:0|t Spell 7302
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ice_barrier	|T136000:0|t Spell 11426
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ice_barrier_defensive	|T136000:0|t Spell 11426 (Defensives)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ice_block	|T136000:0|t Spell 11958
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ice_lance	|T136000:0|t Spell 1312002
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.infernal_lasso	|T0:0|t [Item 219345]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.jom_gabbar	|T0:0|t [Item 23570]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.kiss_of_the_spider	|T0:0|t [Item 22954]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.lapidis_tankard_of_tidesippe	|T0:0|t [Item 4696]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.lifegiving_gem	|T0:0|t [Item 19341]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.lifestone	|T0:0|t [Item 833]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.linkens_boomerang	|T0:0|t [Item 11905]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.loathebs_reflection	|T0:0|t [Item 23042]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.lucky_shovelnose_tuft	|T0:0|t [Item 280060]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mage_armor	|T136000:0|t Spell 6117
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mark_of_the_dragon_lord	|T0:0|t [Item 13143]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mark_of_the_red_flight	|T0:0|t [Item 282778]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mark_of_tyranny	|T0:0|t [Item 13966]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mind_quickening_gem	|T0:0|t [Item 19339]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mindtap_talisman	|T0:0|t [Item 18371]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.molten_heart_of_the_mountain	|T0:0|t [Item 249470]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.natural_alignment_crystal	|T0:0|t [Item 19344]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.open_window	|T136243:0|t |cff00ccff[Open Window]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.orb_of_darorahil	|T0:0|t [Item 15108]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.orb_of_nohorahil	|T0:0|t [Item 15107]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.petrified_scarab	|T0:0|t [Item 21685]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.polymorph	|T136000:0|t Spell 118
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.pool_resource	|T136243:0|t |cff00ccff[Pool Resource]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.potion	|T136243:0|t |cff00ccff[Potion]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.presence_of_mind	|T136000:0|t Spell 12043
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.prismcharm	|T0:0|t [Item 15867]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.pyroblast	|T136000:0|t Spell 11366
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ragged_johns_neverending_cup	|T0:0|t [Item 15873]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.renatakis_charm_of_beasts	|T0:0|t [Item 19953]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.renatakis_charm_of_trickery	|T0:0|t [Item 19954]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.ring_of_saviors	|T0:0|t [Item 1447]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.robe_of_the_archmage	|T0:0|t [Item 14152]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.run_action_list	|T136243:0|t |cff00ccff[Run Action List]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.rune_of_metamorphosis	|T0:0|t [Item 19340]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.sanctified_orb	|T0:0|t [Item 20512]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.scorch	|T136000:0|t Spell 2948
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.scrolls_of_blinding_light	|T0:0|t [Item 19343]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.second_wind	|T0:0|t [Item 11819]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.seed_of_eternity	|T0:0|t [Item 278208]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.serenity_field	|T0:0|t [Item 272439]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.serpentbane_crown	|T0:0|t [Item 274609]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.shard_of_the_fallen_star	|T0:0|t [Item 21891]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.slayers_crest	|T0:0|t [Item 23041]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.smokeys_lighter	|T0:0|t [Item 13171]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.smoking_heart_of_the_mountain	|T0:0|t [Item 11811]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.spire_of_the_stoneshaper	|T0:0|t [Item 12532]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.talisman_of_arathor	|T0:0|t [Item 20071]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.talisman_of_arathor_21117	|T0:0|t [Item 21117]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.talisman_of_arathor_21118	|T0:0|t [Item 21118]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.talisman_of_ascendance	|T0:0|t [Item 22678]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.talisman_of_ephemeral_power	|T0:0|t [Item 18820]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.the_black_book	|T0:0|t [Item 19337]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.the_burrowers_shell	|T0:0|t [Item 23558]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.the_restrained_essence_of_sapphiron	|T0:0|t [Item 23046]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.thistle_tea	|T0:0|t [Item 7676]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.thunderbrews_boot_flask	|T0:0|t [Item 744]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.toy_soldier	|T0:0|t [Item 274386]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.trinket1	|T136243:0|t |cff00ccff[Trinket #1]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.trinket2	|T136243:0|t |cff00ccff[Trinket #2]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.use_defensive_items	|T136243:0|t |cff00ccff[Use Defensive Items]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.use_items	|T136243:0|t |cff00ccff[Use Items]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.variable	|T136243:0|t |cff00ccff[Variable]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.venomous_totem	|T0:0|t [Item 19342]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.vigilance_charm	|T0:0|t [Item 18370]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.wait	|T136243:0|t |cff00ccff[Wait]|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.warmth_of_forgiveness	|T0:0|t [Item 23027]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.weakness_analyzer	|T0:0|t [Item 272438]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.wushoolays_charm_of_nature	|T0:0|t [Item 19955]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.wushoolays_charm_of_spirits	|T0:0|t [Item 19956]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.zandalarian_hero_badge	|T0:0|t [Item 19948]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.zandalarian_hero_charm	|T0:0|t [Item 19950]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.zandalarian_hero_medallion	|T0:0|t [Item 19949]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	desc	Specify the buff to remove.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	name	Buff Name
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.arcane_blast	|T136000:0|t Spell 400573
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.arcane_power	|T136000:0|t Spell 12042
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.chilled	|T136000:0|t Spell 6136
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.clearcasting	|T136000:0|t Spell 12536
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.evocation	|T136000:0|t Spell 12051
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.fingers_of_frost	|T136000:0|t Spell 400669
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.fire_vulnerability	|T136000:0|t Spell 22959
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.frigid_power	|T136000:0|t Spell 1326891
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.frostbite	|T136000:0|t Spell 12494
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.heating_up	|T136000:0|t Spell 400625
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.ice_barrier	|T136000:0|t Spell 11426
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.ice_block	|T136000:0|t Spell 11958
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.ignite	|T136000:0|t Spell 412538
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.impact_stun	|T136000:0|t Spell 12355
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.improved_blizzard_chill	|T136000:0|t Spell 12484
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.mana_shield	|T136000:0|t Spell 1463
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.missile_barrage	|T136000:0|t Spell 400589
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.presence_of_mind	|T136000:0|t Spell 12043
+options.packs.arcane.Arcane Fire (wowsims.com).lists.buff_name	values.winters_chill	|T136000:0|t Spell 12579
+options.packs.arcane.Arcane Fire (wowsims.com).lists.caption	desc	Captions are |cFFFF0000very|r short descriptions that can appear on the icon of a recommended ability.\n\nThis can be useful for understanding why an ability was recommended at a particular time.\n\nRequires Captions to be enabled on each display.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.caption	name	Caption
+options.packs.arcane.Arcane Fire (wowsims.com).lists.condHeader	name	Condition
+options.packs.arcane.Arcane Fire (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.criteria	name	Conditions
+options.packs.arcane.Arcane Fire (wowsims.com).lists.delListBtn	desc	Delete this Action List
+options.packs.arcane.Arcane Fire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.description	name	Description
+options.packs.arcane.Arcane Fire (wowsims.com).lists.displayHeader	name	Display
+options.packs.arcane.Arcane Fire (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.enabled	name	Enabled
+options.packs.arcane.Arcane Fire (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.icon	name	Icon
+options.packs.arcane.Arcane Fire (wowsims.com).lists.icon_if	desc	If entered, the Icon shows only while this is true.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.icon_if	name	Icon Condition
+options.packs.arcane.Arcane Fire (wowsims.com).lists.label	desc	Text shown on the recommendation while the Label Condition (if any) holds, e.g. a downranking note.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.label	name	Label
+options.packs.arcane.Arcane Fire (wowsims.com).lists.label_if	desc	If entered, the Label shows only while this is true.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.label_if	name	Label Condition
+options.packs.arcane.Arcane Fire (wowsims.com).lists.listName	desc	Select the action list to view or modify.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.listName	name	Action List
+options.packs.arcane.Arcane Fire (wowsims.com).lists.listName	values.default	|cFF00B4FFdefault|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.listName	values.evocation	evocation
+options.packs.arcane.Arcane Fire (wowsims.com).lists.listName	values.precombat	|cFF00B4FFprecombat|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.list_name	name	Action List
+options.packs.arcane.Arcane Fire (wowsims.com).lists.list_name	values.evocation	evocation
+options.packs.arcane.Arcane Fire (wowsims.com).lists.list_name	values.precombat	|cFF00B4FFprecombat|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.max_energy	desc	When checked, this entry waits until the player has enough energy for the ability's full bonus from extra energy.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.max_energy	name	Max Energy
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAPL.strict	desc	If checked, the Conditions (above) must be met immediately for this action to be recommended or used.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAPL.strict	name	Test Conditions Immediately
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAPL.strict_if	desc	If entered, these Immediate Criteria must be met before the Conditions above will be tested.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAPL.strict_if	name	Additional Immediate Criteria
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.focus	desc	Timeline style: 0 is off; a tier (1 highest) makes this entry a focus candidate. When it is predicted within the focus horizon it takes the Now circle; the lowest tier wins, then the soonest.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.focus	name	Focus Tier
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.only_cwc	desc	If checked, this entry can only be used if you are channeling another spell.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.only_cwc	name	During Channel
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.use_off_gcd	desc	If checked, this entry can be checked even if the global cooldown (GCD) is active.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.use_off_gcd	name	Use Off GCD
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.use_while_casting	desc	If checked, this entry can be checked even if you are already casting or channeling.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modAsyncUsage.use_while_casting	name	Use While Casting
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCooldown.line_cd	desc	If set, this entry cannot be recommended unless this time has passed since the last time the ability was used.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCooldown.line_cd	name	Entry Cooldown
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCycle.cycle_targets	desc	If checked, the addon will check each available target and show whether to switch targets.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCycle.cycle_targets	name	Cycle Targets
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCycle.max_cycle_targets	desc	If cycle targets is checked, the addon will check up to the specified number of targets.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modCycle.max_cycle_targets	name	Max Cycle Targets
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.enable_moving	desc	If checked, this entry can only be recommended when your character movement matches the setting.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.enable_moving	name	Check Movement
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.moving	desc	If set, this entry can only be recommended when your movement matches the setting.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.moving	name	Movement
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.moving	values.0	Stationary
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modMoving.moving	values.1	Moving
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.extra_amount	desc	Specify the amount of extra resources to pool in addition to what is needed for the next entry.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.extra_amount	name	Extra Pooling
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	desc	If checked, the addon will pool resources until the next entry has enough resources to use.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newListBtn	desc	Create a New Action List
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newListGroup.cancel	name	Cancel
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newListGroup.createList	name	Add List
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newListGroup.newListName	name	List Name
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	name	Operation
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.add	Add Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.ceil	Ceiling of Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.default	Set Default Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.div	Divide Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.floor	Floor of Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.max	Maximum of Values
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.min	Minimum of Values
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.mod	Modulo of Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.mul	Multiply Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.pow	Raise Value to X Power
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.reset	Reset to Default
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.set	Set Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.setif	Set Value If...
+options.packs.arcane.Arcane Fire (wowsims.com).lists.op	values.sub	Subtract Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.potion	name	Potion
+options.packs.arcane.Arcane Fire (wowsims.com).lists.potion	values.default	|T967533:0|t |cFFFFD100Default|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.sec	name	Seconds
+options.packs.arcane.Arcane Fire (wowsims.com).lists.showModifiers	desc	If checked, additional modifiers that are not currently used by this entry.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.showModifiers	name	Show Unused Modifiers (if applicable)
+options.packs.arcane.Arcane Fire (wowsims.com).lists.value	desc	Provide the value to store (or calculate) when this variable is invoked.\n\nIf Conditions are provided, this value is set when Conditions are met.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.value	name	Value
+options.packs.arcane.Arcane Fire (wowsims.com).lists.value_else	desc	Provide the value to store (or calculate) if Conditions are not met.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.value_else	name	Value when Conditions are Not Met
+options.packs.arcane.Arcane Fire (wowsims.com).lists.var_name	desc	Specify a name for this variable.  Variables must be lowercase with no spaces or symbols aside from the underscore.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.var_name	name	Variable Name
+options.packs.arcane.Arcane Fire (wowsims.com).lists.window_name	desc	Specify the rotation window to open or close.
+options.packs.arcane.Arcane Fire (wowsims.com).lists.window_name	name	Window Name
+options.packs.arcane.Arcane Fire (wowsims.com).pack	name	|cFF00B4FFSummary|r
+options.packs.arcane.Arcane Fire (wowsims.com).pack.copyPack	desc	Copy Priority
+options.packs.arcane.Arcane Fire (wowsims.com).pack.deletePack	desc	Delete Priority
+options.packs.arcane.Arcane Fire (wowsims.com).pack.desc	name	Description
+options.packs.arcane.Arcane Fire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.arcane.Arcane Fire (wowsims.com).pack.packName	name	Priority Name
+options.packs.arcane.Arcane Fire (wowsims.com).pack.reloadPack	desc	Reload Priority
+options.packs.arcane.Arcane Fire (wowsims.com).pack.spec	name	Specialization
+options.packs.arcane.Arcane Fire (wowsims.com).pack.spec	values.100081	|W|T135932:0::::64:64:4:60:4:60|t Arcane|w
+options.packs.arcane.Arcane Fire (wowsims.com).pack.spec	values.100082	|W|T135810:0::::64:64:4:60:4:60|t Fire|w
+options.packs.arcane.Arcane Fire (wowsims.com).pack.spec	values.100083	|W|T135846:0::::64:64:4:60:4:60|t Frost|w
+options.packs.arcane.Arcane Fire (wowsims.com).pack.toggleActive	desc	If checked, the addon's recommendations for this specialization are based on this priority package.
+options.packs.arcane.Arcane Fire (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
+options.packs.arcane.Arcane Fire (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
+options.packs.arcane.Arcane Fire (wowsims.com).profile	name	Source
+options.packs.arcane.Arcane Fire (wowsims.com).profile.importWarning	name	You must be in the |T135932:0|t |cFFFFD100Arcane|r specialization to import this priority.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.importWarningSpace	name	\032
+options.packs.arcane.Arcane Fire (wowsims.com).profile.profile	desc	If this pack's action lists were imported from a SimulationCraft profile, the profile is included here.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.profile	name	Priority (SimulationCraft Action Priority List)
+options.packs.arcane.Arcane Fire (wowsims.com).profile.profileConsiderations	name	\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n
+options.packs.arcane.Arcane Fire (wowsims.com).profile.profilewarning	name	|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n
+options.packs.arcane.Arcane Fire (wowsims.com).profile.reimport	desc	Clear existing action list(s) and load the priority above.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.reimport	name	Import
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.author	desc	The author field is automatically filled out when creating a new Priority.  You can update it here.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.author	name	Author
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.date	desc	This date is automatically updated when any changes are made to the action lists for this Priority.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.date	name	Last Updated
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
+options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.source	name	Source
+options.packs.arcane.Arcane Fire (wowsims.com).profile.warnings	name	Import Log
 options.packs.arcane.core	desc	Core features and specialization options for |W|T135932:0::::64:64:4:60:4:60|t Arcane|w.
 options.packs.arcane.core	name	Specialization Settings
 options.packs.arcane.core.activate	desc	Recommend for Arcane from now on. The choice is kept for your current talent tree: a talent swap to another tree activates the specialization chosen for that one (also |cFFFFD100/hekili spec name|r).
@@ -23454,6 +23986,7 @@ options.packs.arcane.core.package	desc	The addon will use the selected package w
 options.packs.arcane.core.package	name	Priority
 options.packs.arcane.core.package	values.(none)	(none)
 options.packs.arcane.core.package	values.Arcane (wowsims.com)	|W|T135932:0::::64:64:4:60:4:60|t |cFF00B4FFArcane (wowsims.com)|r|w
+options.packs.arcane.core.package	values.Arcane Fire (wowsims.com)	|W|T135932:0::::64:64:4:60:4:60|t |cFF00B4FFArcane Fire (wowsims.com)|r|w
 options.packs.arcane.core.potion	desc	Unless otherwise specified in the priority, the selected potion will be recommended.
 options.packs.arcane.core.potion	name	Potion
 options.packs.arcane.core.potion	values.default	|T967533:0|t |cFFFFD100Default|r
@@ -38286,6 +38819,7 @@ options.packs.sharePacks.export	name	Export
 options.packs.sharePacks.export.actionPack	name	Priorities
 options.packs.sharePacks.export.actionPack	values.Affliction (wowsims.com)	Affliction (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Arcane (wowsims.com)	Arcane (wowsims.com)
+options.packs.sharePacks.export.actionPack	values.Arcane Fire (wowsims.com)	Arcane Fire (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Arms (wowsims.com)	Arms (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Assassination (wowsims.com)	Assassination (wowsims.com)
 options.packs.sharePacks.export.actionPack	values.Balance (wowsims.com)	Balance (wowsims.com)
@@ -40958,9 +41492,10 @@ options.toggles.troubleshooting.snapshot.key	name	Snapshot
 ~message	/hekili help	Use |cFFFFD100/hekili set|r to adjust toggles, display modes, and specialization settings via chat commands or macros.\n\n
 ~message	/hekili lock	UI locked.
 ~message	/hekili priority	Use |cFFFFD100/hekili priority name|r to change your current specialization's priority via command-line or macro.\nValid priority |cFFFFD100name|rs are:\n - |cFFFFD100Affliction (wowsims.com)|r |cFF00FF00(current)|r\n - |cFFFFD100SM Ruin (wowsims.com)|r \n\nTo create a new priority, see |cFFFFD100/hekili|r > |cFFFFD100Priorities|r.
+~message	/hekili priority	Use |cFFFFD100/hekili priority name|r to change your current specialization's priority via command-line or macro.\nValid priority |cFFFFD100name|rs are:\n - |cFFFFD100Arcane (wowsims.com)|r |cFF00FF00(current)|r\n - |cFFFFD100Arcane Fire (wowsims.com)|r \n\nTo create a new priority, see |cFFFFD100/hekili|r > |cFFFFD100Priorities|r.
 ~message	/hekili priority	Use |cFFFFD100/hekili priority name|r to change your current specialization's priority via command-line or macro.\n\n|cFFFF0000You must have multiple priorities for your specialization to use this feature.|r\n\nTo create a new priority, see |cFFFFD100/hekili|r > |cFFFFD100Priorities|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Affliction (wowsims.com)|r, |cFFFFD100SM Ruin (wowsims.com)|r.
-~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Arcane (wowsims.com)|r.
+~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Arcane (wowsims.com)|r, |cFFFFD100Arcane Fire (wowsims.com)|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Arms (wowsims.com)|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Assassination (wowsims.com)|r.
 ~message	/hekili priority Nope	No match found for priority 'nope'.\nValid options are: |cFFFFD100Balance (wowsims.com)|r.

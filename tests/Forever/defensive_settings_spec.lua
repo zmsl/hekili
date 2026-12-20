@@ -128,7 +128,7 @@ local OWN = {
 local WORLDS = {
     { "druid", dlw, { "Feral", "Balance", "Guardian" } },
     { "rogue", require("Forever.helpers.rogue_world"), { "Combat", "Assassination", "Subtlety" } },
-    { "mage", require("Forever.helpers.mage_world"), { "Arcane", "Fire", "Frostfire", "Frost" } },
+    { "mage", require("Forever.helpers.mage_world"), { "Arcane", "ArcaneFire", "Fire", "Frostfire", "Frost" } },
     {
         "paladin",
         require("Forever.helpers.paladin_world"),
