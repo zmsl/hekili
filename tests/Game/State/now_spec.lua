@@ -1841,6 +1841,41 @@ describe("now handlers", function()
             assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
         end)
 
+        -- (L2379 round 4, rage-forecast-ruling-2 I1 by the real path) the avoid row's refund (I.Refund with castT)
+        -- clamps the top to a short answer's from before a white swing: the swing's lift stays in it, and that swing's
+        -- row then takes it back once
+        it(
+            "a spend, a short answer, a white swing, the spend's avoid row, the swing's row: hi holds the truth",
+            function()
+                begin() -- usable at 10: the truth 14 here
+                local calls, refund = 0, I.Refund
+                I.Refund = function(r, d, t, held, dL, dH, fE, fL, castT)
+                    calls = calls + 1
+                    assert.are.same({ false, 5 }, { held, castT })
+                    return refund(r, d, t, held, dL, dH, fE, fL, castT)
+                end
+                local function at(t, ...)
+                    ctl.now = t
+                    ctl.Fire(...)
+                    ctl.Tick(t + 0.01)
+                    VS.Drain(t + 0.02)
+                end
+                at(5, "UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- 10 paid, 8 back: the truth 12
+                ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short: the top 14.99
+                at(5.1, "SPELL_UPDATE_USABLE")
+                ctl.usable[fs.SPENDER_B] = nil
+                at(5.2, "PLAYER_SWING", 3.6, 0) -- the truth 12 + 9 = 21
+                at(5.35, "UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the cast's avoid row
+                local r = VS.Power(fs.RAGE, 5.4) -- held: the swing is a second candidate for that row (T.Divergent)
+                assert.is_true(r.hi >= 21, ("avoid row: lo %.2f est %.2f hi %.2f, truth 21"):format(r.lo, r.est, r.hi))
+                at(5.65, "UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's row
+                r = VS.Power(fs.RAGE, 5.7)
+                I.Refund = refund
+                assert.are.same({ 1, 1 }, { calls, I.avoidsRun }) -- the avoid ran at the swing's row: the refund, then its step
+                assert.is_true(r.hi >= 21, ("swing row: lo %.2f est %.2f hi %.2f, truth 21"):format(r.lo, r.est, r.hi))
+            end
+        )
+
         -- (L1832) The point fact: a cast whose `now` gains a slot the client answers plain in combat landed when a plain
         -- read after it shows the slot risen, and was avoided when a read PT_AVOID (0.3 s) or more after it shows no rise; that
         -- read beats the rows' timing. Silent at the slot's max, on a secret read (the target-bound read's substituted 0),

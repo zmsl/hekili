@@ -1753,6 +1753,176 @@ describe("resources", function()
                 within(none, strike(SW, SW + 0.01)) -- the swing first
                 within(none, strike(SW + 0.01, SW)) -- the success first (Events/Rows.lua's strike wait)
             end)
+
+            -- (L2379 round 4, rage-forecast-ruling-2 I1) a top clamp that is no fact about the time after the swing
+            -- (I.Refund's short-answer top, a band stamped before it, the max) leaves in the top the lift its row or
+            -- avoid still takes back, else that take-back cuts it a second time and the top ends under the truth
+            describe("a clamp with no fact after the swing", function()
+                local TOP -- a short answer of 10's top (slot())
+                local function slot(e, l, h)
+                    boot(fs.def(fs.new(9)))
+                    local R = I.res
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = e, l, h
+                    TOP = 10 - I.EPS
+                    return R
+                end
+                local function short(t, spell) -- short of the spell's cost (spender_a 10, spender_b 15)
+                    obs(Obs.Usable, t, I.ab.bySpell[spell or fs.SPENDER_A], 0, 1)
+                    I.Fold(t, false)
+                end
+                local function swing(c, t)
+                    obs(Obs.Swing, SW, 1, 2.6, c)
+                    I.Fold(t or SW, false)
+                end
+                local function avoid(t)
+                    obs(Obs.SwingSettled, t, 1, SW, I.HitKind.DODGE)
+                    I.Fold(t, false)
+                end
+                local function atLeast(want, got, what)
+                    assert.is_true(got >= want - 1e-6, ("%s %.3f, want at least %.3f"):format(what, got, want))
+                end
+                local function atMost(want, got, what)
+                    assert.is_true(got <= want + 1e-6, ("%s %.3f, want at most %.3f"):format(what, got, want))
+                end
+
+                it("A: a short answer before the swing, its refund's clamp, then the landed row", function()
+                    local R = slot(4, 2, 30)
+                    short(SW - 0.3) -- the truth 9.99 at most, the refund below already in it
+                    swing(4)
+                    I.Refund(1, 3, SW + 0.2)
+                    atLeast(TOP + 9 * 1.1, R.hi0[1], "refund: hi") -- the swing may have paid its top step
+                    within(7, R.est0[1]) -- est and lo as before the lift (base: 4 + 3, 2 + 3)
+                    within(5, R.lo0[1])
+                    swing(1, SW + 0.45)
+                    atLeast(TOP + 9, R.hi0[1], "row: hi")
+                end)
+
+                it(
+                    "A, held: a fact after the swing, then a lower short top from before it clamps at the refund",
+                    function()
+                        local R = slot(4, 2, 30)
+                        short(SW - 0.3) -- 9.99: the lowest top since the cast
+                        swing(4)
+                        short(SW + 0.2, fs.SPENDER_B) -- 14.99, the swing showing: a fact after it
+                        I.Refund(1, 3, SW + 0.3) -- clamps to 9.99, which predates the swing
+                        swing(1, SW + 0.45)
+                        atLeast(15 - I.EPS, R.hi0[1], "row: hi") -- the truth up to 14.99 (9.99 + 9.9 over it)
+                    end
+                )
+
+                it("B: a short answer inside the swing's window, the refund, then the landed row", function()
+                    local R = slot(12, 5, 12)
+                    swing(4)
+                    short(SW + 0.04)
+                    I.Refund(1, 3, SW + 0.2)
+                    atMost(TOP, R.est0[1], "refund: est") -- as base: the short answer's top clamps est
+                    swing(1, SW + 0.45)
+                    atLeast(TOP + 9 * 1.1, R.hi0[1], "row: hi")
+                end)
+
+                it("B for lo: lo under the short answer's top after the refund and after the swing's avoid", function()
+                    local R = slot(12, 8.5, 12)
+                    swing(4)
+                    short(SW + 0.04)
+                    I.Refund(1, 3, SW + 0.2)
+                    atMost(TOP, R.lo0[1], "refund: lo")
+                    avoid(SW + 0.45)
+                    atMost(TOP, R.lo0[1], "avoid: lo")
+                end)
+
+                it("the max: a gain clipped at the max took the lift's headroom; the avoid leaves the max", function()
+                    local R = slot(80, 70, 95)
+                    swing(4) -- lifts 5, to the max
+                    I.ResourceShift(1, 10, SW + 0.1, Obs.CastSuccess) -- 95 + 10: the truth may be 100
+                    avoid(SW + 0.45)
+                    atLeast(100, R.hi0[1], "avoid: hi")
+                end)
+
+                it("the max, then a spend: the clipped gain's headroom stays the gain's", function()
+                    local R = slot(80, 70, 95)
+                    swing(4)
+                    I.ResourceShift(1, 10, SW + 0.1, Obs.CastSuccess)
+                    I.ResourceShift(1, -3, SW + 0.2, Obs.CastSuccess) -- the truth up to 97
+                    avoid(SW + 0.45)
+                    atLeast(97, R.hi0[1], "avoid: hi")
+                end)
+
+                it("guard: a lift into the max with no gain comes back out at the avoid", function()
+                    local R = slot(80, 70, 95)
+                    swing(4)
+                    within(100, R.hi0[1])
+                    avoid(SW + 0.45)
+                    within(95, R.hi0[1])
+                end)
+
+                -- a live band (bandT the stamp, as the source writes it), applied at t
+                local function band(stamp, t, lo, hi)
+                    I.bandT[1], I.bandShows[1] = stamp, 1 / 6
+                    S.Direct(Obs.Band, t, 1, lo, hi)
+                    I.Fold(t, false)
+                end
+
+                it("a wide band stamped before the swing, re-asserted at its drain, then the landed row", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 20, 30) -- the truth in [20, 30)
+                    swing(4)
+                    band(SW - 0.2, SW + 0.02, 20, 30) -- the same stamp: no news on the swing
+                    atLeast(30 - I.EPS + 9 * 1.1, R.hi0[1], "re-assert: hi")
+                    swing(1, SW + 0.45)
+                    atLeast(30 - I.EPS + 9, R.hi0[1], "row: hi")
+                end)
+
+                it(
+                    "a disjoint band stamped before the swing raises the top: the swing's avoid leaves the band's",
+                    function()
+                        local R = slot(22, 20, 25)
+                        swing(4)
+                        band(SW - 0.1, SW + 0.02, 40, 50) -- over the whole range: the truth in [40, 50) before the swing
+                        atLeast(50 - I.EPS + 9 * 1.1, R.hi0[1], "band: hi")
+                        avoid(SW + 0.45)
+                        atLeast(50 - I.EPS, R.hi0[1], "avoid: hi")
+                    end
+                )
+
+                it("guard: a wide band stamped after the swing holds it: the lift is not added on top", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 20, 30)
+                    swing(4)
+                    band(SW + 0.15, SW + 0.2, 29, 39) -- the swing showing: [29, 39)
+                    atMost(39, R.hi0[1], "band: hi")
+                    swing(1, SW + 0.45)
+                    atMost(39, R.hi0[1], "row: hi")
+                end)
+
+                it("an exact band stamped before the swing, re-asserted at its drain, then the landed row", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 25, 25) -- an exact read: 25
+                    swing(4)
+                    band(SW - 0.2, SW + 0.02, 25, 25)
+                    swing(1, SW + 0.45)
+                    atLeast(25 + 9, R.hi0[1], "row: hi")
+                end)
+
+                it("guard: a short answer I.GAIN_SHOWS or more after the swing, then a refund: hi as base", function()
+                    local R = slot(4, 2, 30)
+                    swing(4)
+                    short(SW + 0.2) -- the swing showing: 9.99 holds it
+                    I.Refund(1, 3, SW + 0.3)
+                    within(TOP, R.hi0[1]) -- the lift that answer saw is not added back
+                    within(7, R.est0[1])
+                    within(5, R.lo0[1])
+                end)
+
+                it("guard: a slot no swing pays keeps the plain clamp", function()
+                    local R = slot(4, 2, 30)
+                    R.swing[1] = 0
+                    short(SW - 0.3)
+                    I.Refund(1, 3, SW + 0.2)
+                    within(TOP, R.hi0[1])
+                    within(7, R.est0[1])
+                end)
+            end)
         end)
 
         describe("a white crit (Swing c = 3 after the landed swing)", function()

@@ -387,6 +387,17 @@ local snMay = {}
 for j = 1, 2 * SWN do
     snT[j], snCE[j], snCL[j], snCH[j], snOwn[j], snMay[j] = -1, 0, 0, 0, 0, 0
 end
+-- (L2379 r4) a top clipped `cut` over the max: that room was the clipped gain's, so the lifts in the top give back that
+-- much less. Allocates nothing.
+local function mayClip(cut)
+    for j = 1, 2 * SWN do
+        local d = snMay[j]
+        if cut > 0 and d > 0 then
+            d = d < cut and d or cut
+            snMay[j], cut = snMay[j] - d, cut - d
+        end
+    end
+end
 -- (L2379) an on-next-swing strike's success with no main-hand swing in its window yet: that swing pays no white rage
 local strikeT = -1
 -- Per hand: the latest usability answer's time that set a rung above its slot's floor and could show that hand's gain
@@ -509,6 +520,12 @@ local TOP_FACT = { pin = true, band = true, set = true, build = true }
 
 local function apply(r, kind, e, l, h)
     local op, max = OP[kind], R.max[r]
+    if h and R.swing[r] ~= 0 then -- (L2379 r4) a top clipped at the max: mayClip
+        local v = op == "add" and R.hi0[r] + h or op == "put" and h or 0
+        if v > max then
+            mayClip(v - max)
+        end
+    end
     if TOP_FACT[kind] then
         R.topLag[r] = 0
     end
@@ -1816,7 +1833,7 @@ local function ladder(r, c, affordable, t, lag)
         edgeFloor,
         R.max[r]
     )
-    if keepTop then
+    if keepTop and not affordable then
         h = h0 -- (L2379) the swing's lift stays in the top: the answer may predate it; est and lo take the cut
     end
     -- (L2243) the published top (the record's plus R.topLag) never rises by a lag over the published top before: a top
@@ -1990,6 +2007,9 @@ local function capCut(r, hand, at, de, dl)
     return de, dl
 end
 
+local function factAfter(r, at)
+    return R.topT[r] >= at - 1e-6 or R.bandDone[r] >= at - 1e-6 or R.emptyT[r] >= at - 1e-6
+end
 -- (L2379) the lift slot r's top put in for the swing of `hand` at `at` (0: none). `take`: out of the ring, and the top
 -- gives it back now (never under the estimate), 0 returned; but when a fact set the top at or after the swing (a pin or
 -- a short answer's cut, R.topT; a band stamped then, R.bandDone; our cast that emptied the pool, R.emptyT), that top
@@ -2001,11 +2021,34 @@ local function mayLift(r, hand, at, take)
         return d
     end
     snMay[j] = 0
-    if R.topT[r] >= at - 1e-6 or R.bandDone[r] >= at - 1e-6 or R.emptyT[r] >= at - 1e-6 then
+    if factAfter(r, at) then
         return d
     end
     apply(r, "may.back", nil, nil, -d)
     return 0
+end
+
+-- (L2379 r4, rage-forecast-ruling-2 I1) slot r's top clamped to `top` by evidence from before the swings after `since`
+-- (no fact after them): each such lift still due back stays on it (its row or avoid takes it back once), and one a
+-- fact since held is held no more (its row adds its whole step); over the max the rest is clipped. Allocates nothing.
+local function mayKeep(r, top, since)
+    if R.swing[r] == 0 then
+        return top
+    end
+    for j = 1, 2 * SWN do
+        if snMay[j] > 0 and snT[j] > since + 1e-6 then
+            if factAfter(r, snT[j]) then
+                snMay[j] = 0
+            else
+                top = top + snMay[j]
+            end
+        end
+    end
+    if top > R.max[r] then
+        mayClip(top - R.max[r])
+        return R.max[r]
+    end
+    return top
 end
 
 -- (L2379, L1852 (a)) the swing of `hand` at t (ring entry j) is paid now, its row comes later: slot r's top holds the
@@ -2541,7 +2584,7 @@ I.On(Obs.Usable, function(o, t, lag)
         shortCost[a], shortT[a], shortGain[a], shortCast[a], shortEst[a] =
             c, t - lag, R.gain[r], R.castGain[r], R.est0[r]
         local top = c - I.EPS
-        if top < R.sinceShort[r] and not keepTop then
+        if top < R.sinceShort[r] then
             R.sinceShort[r], R.sinceShortEst[r] = top, R.est0[r]
         end
         for h = 1, 2 do -- heard once a swing's rage shows: evidence on that swing (I.Missed)
@@ -2709,6 +2752,12 @@ local function applyBand(r, lo, hi, bt, t)
         R.assume[r], R.over[r] = false, 0
         regrid(r, was, t)
         I.Sample(R.power[r], "observed", est, t, Obs.Band)
+    end
+    if R.swing[r] > 0 and R.hi0[r] ~= h then -- (L2379 r4) its top predates the swings after bt: mayKeep
+        local k = mayKeep(r, R.hi0[r], bt)
+        if k > R.hi0[r] then
+            apply(r, "band", nil, nil, (R.hi0[r] < h and k > h) and h or k) -- a cut never over the top before
+        end
     end
     if R.swing[r] > 0 then
         if bt ~= R.bandDone[r] then
@@ -3460,9 +3509,12 @@ function I.Refund(r, d, t, held, dL, dH, fE, fL, castT)
         apply(r, "refund.floor_est", fE)
     end
     -- Tops: the lowest top a short answer set since the cast, plus what the slot gained since (it saw the refunded pool).
-    -- step 5 TOP HI: hi at most the top
+    -- step 5 TOP HI: hi at most the top, with the lifts of the swings it predates (L2379: mayKeep)
     if R.hi0[r] > top then
-        apply(r, "refund.top_hi", nil, nil, top)
+        local k = mayKeep(r, top, NEG)
+        if R.hi0[r] > k then
+            apply(r, "refund.top_hi", nil, nil, k)
+        end
     end
     -- step 6 TOP EST: est at most the top
     if R.est0[r] > top then
