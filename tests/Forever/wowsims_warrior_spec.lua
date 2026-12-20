@@ -75,6 +75,8 @@ local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- top misses whirlwind -> reckless_swings 2, whirlwind -> sunder_armor 2, bloodthirst -> overpower 1
 -- L2320 (the queue-window term, as Fury's): measured 0.938, floor kept; timing fixture re-recorded: Battle Stance 87.60
 -- early 1.40 -> 0.40 s; replay flicker 0 -> 2.00/min (ungated): Fury's ENG-QW class
+-- ENG-QW (L2363, the walk's queue-window hold): measured 0.938, agreement 0.740 -> 0.756, replay flicker 2.00 -> 0.00/min
+-- (the five battle_stance flips gone); timing fixture rows unchanged
 local FURY2H_FLOOR = 0.93
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
@@ -251,6 +253,13 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- moved (scope rows, no gate reads them). Replay flicker 0.67 -> 3.67/min
             -- (ungated, L499): one-poll `<on-GCD pick> -> battle_stance -> <pick>` flips with gcd.remains in
             -- (0.2, 0.4], the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window (ENG-QW)
+            -- ENG-QW (L2363, the walk's queue-window hold: an off-GCD line below a queueable on-GCD pick waits while the
+            -- pick is within 0.4 s of it): measured 0.953, agreement 0.727 -> 0.764, replay flicker 3.67 -> 1.00/min (the
+            -- nine battle_stance flips gone; the three left are base's); timing fixture re-recorded: Heroic Strike 14.42
+            -- late 0.41 -> 0.58 (shown after the on-GCD cast, as wowsims plays it); Battle Stance 123.57 in grain -> late
+            -- 2.27: our pick there is a queueable sunder_armor 0.72 s away, which the Rend-weave swap no longer displaces;
+            -- wowsims casts the swap and Rend 123.82 (that row "never" before and after: the sunder pick is the older
+            -- disagreement, base's in-grain row came from the flip); a-column only 29.18, 55.82, 135.32
             0.91,
             FURY_REPLAY
         )
@@ -458,6 +467,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): measured 0.951 (98 of 103), floor kept (the new log;
             -- upstream's larger boss swing, about +11%); top misses sunder_armor -> battle_shout 2, shield_slam ->
             -- thunder_clap 1, sunder_armor -> shield_slam 1
+            -- ENG-QW (L2363, the walk's queue-window hold): measured 0.951, agreement 0.576 -> 0.570, replay flicker 3.00
+            -- -> 2.00/min; timing fixture re-recorded, Heroic Strike (off-GCD) rows only, each now shown after the
+            -- queueable on-GCD pick: 18.44 late 1.00 -> never, 28.42 never -> late 1.70, 83.62 in:queue 0.20 -> 0.12,
+            -- 143.24 late 1.00 -> 2.00, 146.12 2.00 -> 2.18, 179.62 1.00 -> 1.18 (landing rows 98.02 / 143.62: scope)
             0.90,
             PROT_REPLAY
         )

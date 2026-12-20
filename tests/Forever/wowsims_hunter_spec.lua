@@ -140,6 +140,8 @@ local PACKS = {
         -- strider_kick > mongoose_bite > strider_kick (the change follows our press, the return has no fact); t 123.0
         -- mongoose_bite > arcane_shot > mongoose_bite (the return follows an aura edge). The 2 decision flips of the line are
         -- another count (the decision misses multi_shot / arcane_shot -> serpent_sting of the floor above)
+        -- ENG-QW (L2363, the walk's queue-window hold): readings unchanged; timing fixture re-recorded, one a column (the
+        -- 119.08 immolation_trap "never" row's forecast in the poll before it)
         1.0,
         "SurvivalRanged",
     },

@@ -37,7 +37,8 @@ local REPLAY = {}
 -- inner_focus -> back, the pick 0.30 s from ready (the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window, ENG-QW)
 -- (the readings above at 09ff1b358c). At 4348258107 (merged with integ/1.2.0's re-pin, LuaJIT, LJ_JIT=off) the term moves
 -- one fixture row, Inner Focus 4.50 first shown -1.30 -> -0.30 s (inside the 0.4 s window); replay agreement 0.961 ->
--- 0.968, flicker 0.00 -> 0.33/min (ungated; the one flip not located)
+-- 0.968, flicker 0.00 -> 0.33/min (ungated; the one flip not located). ENG-QW (L2363, the walk's queue-window hold):
+-- fixture exact, agreement 0.968 -> 0.969, flicker 0.33 -> 0.00/min
 local PACKS = {
     { "priest_shadow", "Shadow", "Shadow (wowsims.com)", 1.00, 1.8 },
 }

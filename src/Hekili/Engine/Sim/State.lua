@@ -101,6 +101,10 @@ state.nearCost = false
 state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
+-- ENG-QW (L2363): TimeToReady's mark for its last call that the ability's resource sets its wait (wowsims's CanQueue
+-- needs the cost met: such a pick is not queueable), and Core's current pick while it was chosen queueable
+state.costBound = false
+state.queueAction = false
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
 -- names (a set: form, noform, buff, nobuff) that IsUsable / TimeToReady skip for that one judgement; false otherwise
 state.gateSkip = false
@@ -8031,6 +8035,7 @@ function state:TimeToReady( action, pool )
     wait = ns.callHook( "TimeToReady", wait, action )
 
     self.nearCost = nearRes and wait <= waitRes
+    self.costBound = waitRes > 0 and wait <= waitRes
     self.nearPre = pre -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
     state.delay = delay
     return max( wait, self.delayMin )
