@@ -690,7 +690,8 @@ mp5 part), and the interval across it measures nothing. At c = 1 both reads hold
 L2382) is what a `spirit` entry boosts: the estimate takes S, the floor S less `I.REGEN_SPREAD`, the top all of the
 learned rate (the true ceiling), S never above the learned rate; off c = 1 each band's two parts take the S end that
 keeps them on their side. Absent, the learned rate is all S. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
-game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
+game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana); and one where a
+`spirit` entry acts on a declared `spiritRegen` (the sample would carry that S's error into M + S).
 
 **A ranged periodic energize** (L2350). An `energize` entry's `mp5` may be by rank (`{ [spell ID] = amount }`, the
 aura's rank as the last player walk found it, as a `stats` part; unknown: the estimate takes the largest, the low end

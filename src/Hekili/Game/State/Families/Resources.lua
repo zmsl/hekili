@@ -1212,9 +1212,10 @@ end
 -- `energize` one's, E those. regE holds M + cS and spE (1 - c)S, so M x p + S x m' is p x regE + (m' - p c) / (1 - c) x
 -- spE. The spirit regen S is spE / (1 - c); when the static share c is all of it both reads hold M + S, so S is the
 -- pack's `spiritRegen` (L2382: never above the learned rate; the floor's S less I.REGEN_SPREAD until a probe measures
--- the formula), and without one the mp5 part (exact while the slot has no mp5). fa stays p + e there (the pin pairs'
--- weight: an S error then moves regE by e / (p + e) of it, not e / p); k, and lo's and hi's offsets, take the
--- difference, so the top keeps all of the learned rate as S (the true ceiling). A plain slot's fb is 0. Allocates nothing.
+-- the formula), and without one the mp5 part (exact while the slot has no mp5). fa stays p + e there; k, and lo's and
+-- hi's offsets, take the difference, so the top keeps all of the learned rate as S (the true ceiling). Sixth: whether
+-- that declared S acts (calibrate then measures nothing: a sample would carry its error into M + S, review I1). A plain
+-- slot's fb is 0. Allocates nothing.
 -- shortcut: an entry whose p exceeds its spirit multiple (an `mp5Mult` with no `spirit`) makes fb negative, so the
 -- spirit term of the band's lo and hi swap sides; the estimate is exact. Upgrade by taking the band's ends apart when a
 -- pack declares one (the shared all-regen entry has m = p).
@@ -1256,19 +1257,21 @@ local function coefAt(r, t, inside)
     if inside then
         fb, e = 0, m * (c + s < 1 and c + s or 1) - p * c
     end
+    local acts = false
     if c < 1 then
         fb = fb + e / (1 - c) -- nonzero: c < 1
     else
         fa = fa + e
         local S = R.spReg[r]
-        if S > 0 and e > 0 then -- (L2382) e < 0 (an mp5Mult over its spirit multiple): all of it as S keeps lo low
+        acts = S > 0 and e > 0
+        if acts then -- (L2382) e < 0 (an mp5Mult over its spirit multiple): all of it as S keeps lo low
             local sE, sL, rE, rL = S, S * (1 - I.REGEN_SPREAD), R.regE[r], R.regL[r]
             sE, sL = sE < rE and sE or rE, sL < rL and sL or rL
             local d = e * (rE - sE) -- est: p x regE + e x S, not (p + e) x regE
             k, dL, dH = k - d, dL + d - e * (rL - sL), dH + d
         end
     end
-    return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH)
+    return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH), acts
 end
 
 -- The entries of slot r up at t as the out-of-combat read sees them: their whole-rate multiple f, their summed mp5,
@@ -1616,6 +1619,10 @@ local function calibrate(r, m, t, a, b, from, event, low)
         local to = I.clock > t and I.clock or t
         if R.fsr[r] and edged(r, from, to) or to > t and edged(r, t, to) then
             return -- the game's ticks put the new rate on a grid the belief does not see: off by up to a tick of it
+        end
+        local _, _, _, _, _, acts = coefAt(r, t, false) -- no edge in the interval: its entries as at t
+        if acts then
+            return -- (L2382 review I1) priced on the declared S: a sample would carry its error into M + S
         elseif b <= 0 and a > 0 then
             local bound = R.fsr[r] and R.decl[r] + R.spDecl[r] or nil
             ok = ema(r, m / a, R.decl[r], R.regE, R.regL, R.regH, R.dev, bound, R.regQ, high / a, flip) -- a > 0 checked
@@ -2621,6 +2628,7 @@ local function crossing(r, lo, hi, bt)
         -- point later (0.4 s inside the rule at 2 a second), so the floor side counts the pair from there (less lo's
         -- own known gain, L2350)
         local low = (lo - floor(R.markV[r] + 1 - I.EPS)) * dt / (dt + I.BAND_STAMP) - k - dl -- nonzero: dt >= PIN_GAP
+        low = low < gain and low or gain -- lo's known gain may sit under the estimate's (dl < 0): never a read-high under 0
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
         calibrate(r, m, bt, a, b, from, Obs.Band, R.shaped[r] and low or low / dt)
     end

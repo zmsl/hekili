@@ -3396,6 +3396,29 @@ describe("resources", function()
             near({ 202, 208, 209.6 }, bounds(22))
         end)
 
+        -- (L2382 review minor 5) a band pair's floor side nets lo's known gain, which may sit under the estimate's (an
+        -- unknown rank up unheld: lo its smallest amount, 6 a second under): its low may then pass the gain measured, a
+        -- read-high under 0 that would pull the floor's offset Q under 0 too; it clamps at 0
+        it("clamps a band pair's read-high at 0 when lo's known gain sits under the estimate's", function()
+            ranged(false, 4242)
+            I.AuraModel(1, 3, 15, 100, 1, 15, 0) -- spring up 15 to 100: the estimate 8 a second, lo 2
+            I.Settle(20)
+            I.ResourceShift(1, -100, 20, Obs.CastSuccess) -- the window to 25: a pair measures the mp5 part
+            local function cell(stamp, lo)
+                if I.log.n > 0 and I.bandT[1] ~= stamp then
+                    I.Fold(stamp - 1e-9, false)
+                end
+                I.bandT[1], I.bandShows[1] = stamp, 1 / 6
+                I.Settle(stamp + 0.05)
+                obs(Obs.Band, stamp + 0.05, 1, lo, lo + 25)
+                I.Fold(stamp + 0.05, false)
+            end
+            for k = 0, 3 do
+                cell(20.2 + k * 25 / 42, 900 + 25 * k) -- the truth at lo's 40 + 2 a second
+            end
+            assert.are.equal(0, I.res.regQ[1])
+        end)
+
         -- (L2350, CORE-REGEN-120 review Minor 3) a read that stores nothing (a mixed pair under the x5 entry) leaves a
         -- held entry the rank its stored rate netted, as refresh() does: the walk's new rank waits for a read that stores
         it("keeps a held entry's netted rank through a read that stores nothing", function()
@@ -3713,7 +3736,7 @@ describe("resources", function()
         -- x 16 spirit entry must boost the declared S (`spiritRegen`) only, never M. Truth here M 4, S 27.75: 448 a
         -- second under the entry. The bounds are checked every 0.1 s of an 8 s entry, inside and outside the window.
         describe("a full share with gear mp5 and a declared spirit regen (L2382)", function()
-            local function full(spiritRegen)
+            local function full(spiritRegen, mp5)
                 boot({
                     abilities = {},
                     abilityIds = {},
@@ -3725,7 +3748,7 @@ describe("resources", function()
                             token = "MANA",
                             max = 20000,
                             rest = true,
-                            fsr = { spirit = 0, mp5 = 31.75, share = 1, spiritRegen = spiritRegen },
+                            fsr = { spirit = 0, mp5 = mp5 or 31.75, share = 1, spiritRegen = spiritRegen },
                             mult = { { aura = "surge", spirit = 16, share = 1 } },
                         },
                     },
@@ -3737,16 +3760,19 @@ describe("resources", function()
                 I.Settle(10)
             end
 
-            -- pinned at 1000 at 10, a spend of 100 (the window to 15), the entry 10 to 18; `rate` the truth's; reads
-            -- (exact pins at the truth) at `pins` seconds after 10. Returns the worst lo - truth and truth - hi.
-            local function run(rate, pins)
+            -- pinned at 1000 at 10, a spend of 100 (the window to 15), the entry 10 to 18; `rate` the truth's, `after`
+            -- its rate after the entry (default `rate`); reads (exact pins at the truth) at the `pins` steps of 0.1 s
+            -- after 10, for `n` steps (default 80). Returns the worst lo - truth and truth - hi, then the same of the
+            -- regen rate (VS.Regen) against the truth's, away from the entry's end.
+            local function run(rate, pins, n, after)
                 read(10, 1000)
                 I.ResourceShift(1, -100, 10, Obs.CastSuccess)
                 I.AuraModel(1, 1, 10, 18, 1, 10, 0)
-                local over, under = -math.huge, -math.huge
-                for i = 1, 80 do
+                after = after or rate
+                local over, under, rOver, rUnder = -math.huge, -math.huge, -math.huge, -math.huge
+                for i = 1, n or 80 do
                     local t = 10 + i / 10
-                    local truth = 900 + rate * (t - 10)
+                    local truth = t <= 18 and 900 + rate * (t - 10) or 900 + rate * 8 + after * (t - 18)
                     if pins and pins[i] then
                         read(t, truth)
                     else
@@ -3755,8 +3781,12 @@ describe("resources", function()
                     local p = VS.Power(MANA, t)
                     over = math.max(over, p.lo - truth)
                     under = math.max(under, truth - p.hi)
+                    if math.abs(t - 18) > 0.05 then
+                        local g, want = VS.Regen(MANA, t), t < 18 and rate or after
+                        rOver, rUnder = math.max(rOver, g.lo - want), math.max(rUnder, want - g.hi)
+                    end
                 end
-                return over, under
+                return over, under, rOver, rUnder
             end
 
             it("holds lo <= truth <= hi every 0.1 s, the estimate on the truth", function()
@@ -3768,12 +3798,34 @@ describe("resources", function()
                 within(448, VS.Regen(MANA, 16).est)
             end)
 
-            it("measures the learned rate M + S from a pin pair inside the entry", function()
-                full(27.75)
+            -- (review minor 2) seeded off the truth (30 for M + S = 31.75): a pin pair inside the entry teaches nothing
+            -- (I1: its sample carries the declared S's error), one after it measures M + S
+            it("keeps the learned rate over a pin pair inside the entry and measures M + S after it", function()
+                full(27.75, 30)
                 local over, under = run(4 + 16 * 27.75, { [20] = true, [40] = true })
                 assert.is_true(over <= 1e-6 and under <= 1e-6, over .. " " .. under)
-                within(31.75, I.res.regE[1]) -- the pair 12 -> 14 (inside the window, before its end's sync): the rate it was
+                assert.are.equal(30, I.res.regE[1]) -- the pair 12 -> 14 (inside the window, before its end's sync)
+                I.Settle(19)
+                I.ResourceShift(1, -100, 19, Obs.CastSuccess) -- a window to 24: outside one a full share measures nothing
+                local v = 900 + 448 * 8 + 31.75 * 2 - 100
+                read(20, v)
+                read(22, v + 2 * 31.75)
+                within(30 + I.ALPHA * (31.75 - 30), I.res.regE[1]) -- the pair 20 -> 22
             end)
+
+            -- (review I1) the declared S 10% off the truth's (M + S still 31.75), pin pairs at 12 and 14 inside the
+            -- entry: each bound holds, the position's and the rate's, inside the entry and after it to 25 s
+            for _, case in ipairs({ { "under", 0.9 * 27.75 }, { "over", 27.75 / 0.9 } }) do
+                it("holds both bounds past the entry with pins inside it, the true S 10% " .. case[1], function()
+                    full(27.75)
+                    local s = case[2]
+                    local over, under, rOver, rUnder = run(31.75 - s + 16 * s, { [20] = true, [40] = true }, 150, 31.75)
+                    assert.is_true(over <= 1e-6, "lo over the truth by " .. over)
+                    assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
+                    assert.is_true(rOver <= 1e-6, "lo's rate over the truth's by " .. rOver)
+                    assert.is_true(rUnder <= 1e-6, "hi's rate under the truth's by " .. rUnder)
+                end)
+            end
 
             it("holds both bounds when the true S is 10% under the declared one (read at the combat start)", function()
                 local S = 0
@@ -3795,6 +3847,10 @@ describe("resources", function()
                     I.AuraModel(1, 1, 10, 18, 1, 10, 0)
                     assert.are.equal(16 * 31.75, VS.Regen(MANA, 12).est)
                 end
+                -- and today's learning: a pin pair inside the entry measures 448 / 16 = 28 as the whole rate
+                full(nil)
+                run(4 + 16 * 27.75, { [20] = true, [40] = true })
+                within(31.75 + I.ALPHA * (28 - 31.75), I.res.regE[1])
             end)
         end)
 
