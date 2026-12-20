@@ -41,3 +41,41 @@ describe("the headless Rogue gates, 3 fights a pack #slow", function()
         )
     end
 end)
+
+-- L2200 / L2316 (low-resource-test-ruling 12-19): at a pull after a fight the energy belief is wide (lo about 60, hi
+-- 100: energy is never plain), and Shank's "energy is low" test reads the top of the range, so it waits for certain
+-- room under its cap instead of opening at full energy; once the top is under the cap it shows.
+describe("the Rogue Shank energy cap on a wide range (L2200, L2316)", function()
+    it("Subtlety: no Shank at the second pull while the top is over the cap; Shank once it is under", function()
+        local loop = require("Game.harness.loop")
+        local L = loop.new(rw.Subtlety)
+        local wide, early, shown = false, {}, 0
+        local cap
+        for seed = 1, 2 do
+            loop.fight(L, seed, {
+                duration = 30,
+                on = function(run, steps, t)
+                    if seed < 2 or not steps[2] then
+                        return
+                    end
+                    local S = steps[1].H.Hekili.State
+                    cap = cap or S.settings.shank_energy_cap
+                    local p = steps[1].H.ns.VirtualState.Power(3, steps[1].base + t)
+                    wide = wide or (run.combat == 0 and p.lo <= 65 and p.hi >= 99.9)
+                    local q = steps[1].q
+                    if q.name[1] == "shank" and q.time[1] <= loop.REACT then
+                        if p.hi > cap then
+                            early[#early + 1] = ("t %.1f lo %.1f hi %.1f"):format(t, p.lo, p.hi)
+                        else
+                            shown = shown + 1
+                        end
+                    end
+                end,
+            })
+        end
+        assert.is_number(cap)
+        assert.is_true(wide, "the second pull's range is not wide: the case is not reached")
+        assert.are.same({}, early)
+        assert.is_true(shown > 0, "Shank never shown under its cap")
+    end)
+end)

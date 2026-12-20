@@ -1372,12 +1372,13 @@ describe("the wowsims APL translator", function()
         assert.is_true(lo < settings.low_mana and 100 * (lo / max) < settings.low_mana * 100 / max)
     end)
 
-    -- X3 (D6, L1885): an "at most N" read of a pool M.CEILING names reads the ceiling; "at least N" keeps the floor
+    -- X3 (D6, L1885; L2316 low-resource-test-ruling): an "at most N" read of a pool, on a line whose own action
+    -- M.CEILING names under that pool, against a number or a setting, reads the ceiling; anything else keeps the floor
     describe("at-most resource reads (rule 29, M.CEILING)", function()
         local saved
         before_each(function()
             saved = apl.CEILING
-            apl.CEILING = { rage = true, energy = true, mana = true }
+            apl.CEILING = { rage = { strike = true }, energy = { strike = true }, mana = { strike = true } }
         end)
         after_each(function()
             apl.CEILING = saved
@@ -1423,6 +1424,7 @@ describe("the wowsims APL translator", function()
         end)
 
         it("folds our mana under a number on the ceiling, a `not` of it on the floor (rule 22)", function()
+            apl.CEILING = { mana = { strike = true, big_hit = true, roar = true } }
             local mana = { currentMana = {} }
             local text = apl.translate({
                 priorityList = {
@@ -1448,7 +1450,7 @@ describe("the wowsims APL translator", function()
         end)
 
         it("leaves a pool M.CEILING does not name on the floor", function()
-            apl.CEILING = { rage = true }
+            apl.CEILING = { rage = { strike = true } }
             local text = apl.translate({
                 priorityList = {
                     cast(100, cmp("OpLe", rage, const("40"))),
@@ -1466,17 +1468,106 @@ describe("the wowsims APL translator", function()
             )
         end)
 
-        it("splits a variable read plain and under a `not` into two texts", function()
+        -- a read inside a variable counts as its reader line's (as rule 30's): Feral's Shifting Power and Thistle Tea
+        -- test their energy in variables only their own lines read (adaptive.apl.siml at 4348258107)
+        it("reads a variable's read as its line's: hi on a named line, lo under a `not` and on another line", function()
             local text = apl.translate({
                 valueVariables = { { name = "Low", value = cmp("OpLt", rage, const("30")) } },
                 priorityList = {
                     cast(100, { variableRef = { name = "Low" } }),
-                    cast(200, NOT({ variableRef = { name = "Low" } })),
+                    cast(100, NOT({ variableRef = { name = "Low" } })),
+                    cast(200, { variableRef = { name = "Low" } }),
                 },
             }, ctx())
             assert.are.equal(
-                table.concat({ "actions=strike,focus=1,if=rage.hi<30", "actions+=/big_hit,if=!(rage.lo<30)" }, "\n"),
+                table.concat({
+                    "actions=strike,focus=1,if=rage.hi<30",
+                    "actions+=/strike,focus=1,if=!(rage.lo<30)",
+                    "actions+=/big_hit,if=rage.lo<30",
+                }, "\n"),
                 text
+            )
+        end)
+
+        -- L2316: only the named line's own at-most read against an amount moves; its at-least reads stay
+        it("reads hi only on a named action's line, against a number or a setting", function()
+            local text, omitted = apl.translate({
+                valueVariables = { { name = "Cap", value = const("80") } },
+                priorityList = {
+                    cast(100, cmp("OpLe", energy, const("25"))),
+                    cast(100, cmp("OpLe", energy, { variableRef = { name = "Cap" } })), -- a setting (rule 26)
+                    cast(200, cmp("OpLe", energy, const("25"))), -- not named: the floor
+                    cast(100, OR(cmp("OpLe", energy, const("25")), cmp("OpGe", energy, const("90")))),
+                    cast(100, NOT(cmp("OpLe", energy, const("25")))), -- one `not`: at least, the floor
+                    -- against a cost: the engine's press gate reads lo, so the line splits the cases there too
+                    cast(100, cmp("OpLt", energy, { spellCurrentCost = { spellId = { spellId = 200 } } })),
+                    cast(100, cmp("OpLt", { math = { op = "OpAdd", lhs = energy, rhs = const("10") } }, const("40"))),
+                },
+            }, ctx({ executePhase = "execute_phase", focus = { strike = 1 }, variables = { Cap = "cap" } }))
+            assert.are.equal(
+                table.concat({
+                    "actions=strike,focus=1,if=energy.hi<=25",
+                    "actions+=/strike,focus=1,if=energy.hi<=settings.cap",
+                    "actions+=/big_hit,if=energy.lo<=25",
+                    "actions+=/strike,focus=1,if=(energy.hi<=25|energy.lo>=90)",
+                    "actions+=/strike,focus=1,if=!(energy.lo<=25)",
+                    "actions+=/strike,focus=1,if=(!action.big_hit.known|energy.lo<action.big_hit.cost)",
+                    "actions+=/strike,focus=1,if=(energy.lo+10)<40",
+                }, "\n"),
+                text
+            )
+            assert.are.same({}, omitted)
+        end)
+
+        -- x3-review M2: a strictSequence's condition has no own action, so it never reads hi (its negation as text
+        -- would read `!(energy.hi<=N)`); a carried hold (rule 19, L4) is read without an own action too
+        it("keeps a strictSequence's condition and a carried hold on the floor", function()
+            local function member(id)
+                return { castSpell = { spellId = { spellId = id } } }
+            end
+            local seq = apl.translate({
+                priorityList = {
+                    {
+                        action = {
+                            condition = cmp("OpLe", energy, const("25")),
+                            strictSequence = { actions = { member(100), member(200) } },
+                        },
+                    },
+                },
+            }, ctx())
+            assert.is_truthy(seq:find("energy.lo<=25", 1, true), seq)
+            assert.is_falsy(seq:find("energy.hi", 1, true), seq)
+            local held = apl.translate({
+                priorityList = {
+                    {
+                        action = {
+                            condition = cmp("OpLe", energy, const("25")),
+                            strictSequence = {
+                                actions = { { waitUntil = { condition = cmp("OpGe", energy, const("90")) } } },
+                            },
+                        },
+                    },
+                    cast(100),
+                },
+            }, ctx())
+            assert.is_truthy(held:find("energy.lo<=25", 1, true), held)
+            assert.is_falsy(held:find("energy.hi", 1, true), held)
+        end)
+
+        -- M4: the mana fold stays on the floor while only energy names lines
+        it("folds mana on the floor with only energy named", function()
+            apl.CEILING = { energy = { strike = true } }
+            local text = apl.translate(
+                { priorityList = { cast(100, cmp("OpLt", { currentMana = {} }, const("1800"))) } },
+                ctx(nil, nil, nil, log)
+            )
+            assert.are.equal("actions=strike,focus=1,if=(mana.lo<1800&mana.pct_lo<45)", text)
+        end)
+
+        it("names exactly the four energy refills the ruling lists, and no other pool", function()
+            assert.are.same(
+                { energy = { shank = true, thistle_tea = true, adrenaline_rush = true, shifting_power = true } },
+                saved
             )
         end)
     end)

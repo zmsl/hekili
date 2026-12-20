@@ -935,8 +935,10 @@ the library.
 `Engine/Schema/Spec/Regen.lua`) carries three streams moved by the same forecast slices: the estimate (`current`,
 `pct`, `timeTo`), the floor (`lo`, `pct_lo`, `timeToLo`) and the ceiling (`hi`, `pct_hi`, `timeToHi`), each with
 its own cache of reach times. Press gates and costs read the floor, and so does every shipped priority line, on both
-sides: translator rule 29 (X3) reads the ceiling for an "at most N" comparison only of a pool `M.CEILING`
-(`tools/wowsims/apl.lua`) names, and it names none (ledger L2171); a custom line may read `.hi`/`.pct_hi` itself.
+sides, with one exception: translator rule 29 (X3, L2316) reads the ceiling for an "at most N" comparison of a pool
+against a number or a setting on a line whose own action `M.CEILING` (`tools/wowsims/apl.lua`) names under that pool:
+the energy refills Shank, Thistle Tea, Adrenaline Rush and Shifting Power (Rogue x3, Feral); a custom line may read
+`.hi`/`.pct_hi` itself.
 `Engine/Sim/Scripts.lua` gives a bound's "at least" comparison its reach on that bound's stream (`timeToLo`,
 `timeToHi`) and leaves an "at most" one on the generic fallback, as an at-most read turns true only at a spend; a plain
 pool line's end (the comparison negated) reaches on the same stream. `Engine/Sim/AplThresholds.lua` watches the same
