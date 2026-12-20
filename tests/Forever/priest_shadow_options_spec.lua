@@ -79,9 +79,10 @@ describe("Shadow's use_vampiric_embrace and inner_focus_starshards options", fun
     it("swaps Mind Flay's Inner Focus pairing for Starshards' under the option, in place", function()
         local text = simc()
         local when = "settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known"
+        -- gcd.remains<=0.4: the L2320 queue-window term on a strict sequence's off-GCD first member.
         local focus = assert(
             text:find(
-                "actions+=/inner_focus,use_off_gcd=1,focus=1,if=!("
+                "actions+=/inner_focus,use_off_gcd=1,focus=1,if=gcd.remains<=0.4&(!("
                     .. when
                     .. ")|(!action.starshards.known|cooldown.starshards.ready)",
                 1,

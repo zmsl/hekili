@@ -247,7 +247,8 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- L2320 (the translator's queue-window term on an off-GCD strictSequence first member): measured 0.953,
             -- floor kept; timing fixture re-recorded: early Battle Stance rows 12 -> 7, each at most 0.40 s early (the
             -- spell queue window, the ruling's exit criterion); 44.76 / 65.42 / 90.92 / 123.57 / 172.03 early -> in
-            -- grain; Heroic Strike 8.50 late -> never, 26.86 never -> in:queue. Replay flicker 0.67 -> 3.67/min
+            -- grain; Heroic Strike 8.50 late -> never, 26.86 never -> in:queue; its landing rows 60.07, 62.19 and 87.00
+            -- moved (scope rows, no gate reads them). Replay flicker 0.67 -> 3.67/min
             -- (ungated, L499): one-poll `<on-GCD pick> -> battle_stance -> <pick>` flips with gcd.remains in
             -- (0.2, 0.4], the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window (ENG-QW)
             0.91,

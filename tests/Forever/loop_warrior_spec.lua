@@ -419,7 +419,9 @@ describe("the Sunder Armor and Overpower Weaving settings", function()
 
     -- Three fights, not one (L2320): under the queue-window term seed 1 presses no Overpower (base 3). Its four dodge
     -- windows all fall in a Sunder Armor re-stack, whose line sits above Overpower Weaving; ours and the oracle press
-    -- Sunder at every GCD there, as wowsims does (a higher line queueable within 0.4 s wins). Base's three came from
+    -- Sunder at every GCD there. That wowsims does the same is inferred from its code, not a log row: a cast line is
+    -- ready while CanCastOrQueue holds (sim/core/apl_actions_casting.go:32, sim/core/spell_queueing.go:134 at pin
+    -- 4348258107), so the higher Sunder line, queueable within 0.4 s, wins. Base's three came from
     -- Battle Stance time after Spearing Strike / Rend swaps pressed up to 1.3 s early, which the term removes. Seeds
     -- 1-6: the weave sequence itself presses 8 both ways (fury-pack-120 report, round 3)
     it("Fury: Overpower Weaving off never weaves Overpower", function()
