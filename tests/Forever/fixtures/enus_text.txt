@@ -23636,7 +23636,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0016	|cFFFF
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 13444] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r [Item 5514] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 5143 - |cFFFFD100|cffffd100buff.missile_barrage.up|r|r
-options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 12043 - |cFFFFD100|cffffd100(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 12043 - |cFFFFD100|cffffd100gcd.remains<=0.4&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1326079 - |cFFFFD100|cffffd100((action.presence_of_mind.known&prev.1.presence_of_mind)||(!action.presence_of_mind.known&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)))&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 400574 - |cFFFFD100|cffffd100(buff.arcane_blast.stack<3||buff.arcane_blast.remains<action.arcane_blast.cast||(!action.arcane_blast.executing&buff.arcane_blast.stack<4))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 1326079
