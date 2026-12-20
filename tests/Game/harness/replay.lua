@@ -826,10 +826,20 @@ function M.new(text, H, o)
     local fsr = mana and mana.state and mana.state.meta and mana.state.meta.fsr
     R.manaShare = fsr and answer(fsr.share) or 0 -- the static casting share (talents by rank)
     R.manaIdle, R.manaCasting, R.manaNoIdle = M.manaRegen(p.ev, shares)
-    R.gained = {} -- the player auras the log gains (an `mp5` aura of the content's fsr is inside its modal casting tick)
+    -- the player auras the log gains, and the casting ticks each was up at (L2345: an `mp5` aura of the content's fsr is
+    -- inside the modal casting tick only if it was up then). shortcut: up at most casting ticks stands for up at the
+    -- modal one's; count the modal tick's own when an aura is up near half of them
+    R.gained, R.upTicks, R.castTicks = {}, {}, 0
+    local on = {}
     for _, e in ipairs(p.ev) do
-        if e.kind == "aura" and e.unit == "player" and e.verb ~= "faded" then
-            R.gained[e.id] = true
+        if e.kind == "aura" and e.unit == "player" then
+            on[e.id] = e.verb ~= "faded" or nil
+            R.gained[e.id] = R.gained[e.id] or on[e.id]
+        elseif e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag == 1 then
+            R.castTicks = R.castTicks + 1
+            for id in pairs(on) do
+                R.upTicks[id] = (R.upTicks[id] or 0) + 1
+            end
         end
     end
 
@@ -917,8 +927,9 @@ function M.new(text, H, o)
             W.fsr[pt] = f
         end
         if R.manaIdle then -- the log's own mana regen wins over the content's: { spirit part, mp5 part } (W.fsr)
-            -- the content's `mp5` auras (no share or spirit part) that the log gains stay in the world's fsr: the logged
-            -- casting rate holds their mp5, so the rate without them is the part A, and the client's read follows them
+            -- the content's `mp5` auras (no share or spirit part) that the log gains stay in the world's fsr, the client's
+            -- read following them; the logged casting rate holds the mp5 of those up at most casting ticks, so the rate
+            -- without those is the part A (L2345: a short buff, Mana Tide's 13 s, is not in it)
             local auras, without, idle = nil, R.manaCasting, R.manaIdle
             -- a log with no not-casting line (every tick inside the five-second rule) under a static share c: its
             -- casting rate is M + c x S, S the character's spirit regen (6.25 + Spirit / 8 for every class, wowsims
@@ -934,8 +945,11 @@ function M.new(text, H, o)
             end
             for id, x in pairs(wo.fsr and wo.fsr[0] and wo.fsr[0].auras or {}) do
                 if x.mp5 and not x.share and not x.spirit and R.gained[id] then
-                    auras, without = auras or {}, without - x.mp5
+                    auras = auras or {}
                     auras[id] = x
+                    if 2 * (R.upTicks[id] or 0) > R.castTicks then
+                        without = without - x.mp5
+                    end
                 end
             end
             W.rates[0], W.fsr[0] = 0, { idle - R.manaCasting, math.max(0, without), auras = auras }

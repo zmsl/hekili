@@ -1706,6 +1706,31 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
         end
     )
 
+    it("leaves an mp5 aura up for part of the fight in the part A only while it is up (L2345)", function()
+        -- aura 77 (5 a second) up 0.75-0.95 only: the usual casting tick 0.5 is without it, the two at 0.8 and 0.9 with
+        -- it (1.0); the part A is the usual tick's 5, not 5 - 5
+        local text = table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            line(0.5, 0.5, 1),
+            line(0.6, 0.5, 1),
+            line(0.7, 0.5, 1),
+            "[0.75] [Tester (#1)] Aura gained: {SpellID: 77}",
+            line(0.8, 1.0, 1),
+            line(0.9, 1.0, 1),
+            "[0.95] [Tester (#1)] Aura faded: {SpellID: 77}",
+            line(1.0, 0.5, 1),
+            line(1.1, 2.2, 2),
+        }, "\n")
+        local R = replay.new(text, H, {})
+        local W = R.world(setmetatable({ tag = "-p", fsr = { [0] = { 0, 0, auras = { [77] = { mp5 = 5 } } } } }, {
+            __index = WO,
+        }), 1)
+        local us = W.ents[1]
+        assert.are.same({ 22, 5 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- the logged rates
+        us.auras[77] = { expires = 1e9 }
+        assert.are.same({ 27, 10 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- the read follows it
+    end)
+
     it("answers them to the client out of combat (W.fsr, the fake's GetManaRegen), secret in combat", function()
         local R = replay.new(log({ { 0.5, 2.2, 2 }, { 0.6, 2.2, 2 } }), H, {})
         local W = R.world(setmetatable({ tag = "-m" }, { __index = WO }), 1)
