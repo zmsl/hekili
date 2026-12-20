@@ -211,7 +211,7 @@ end
 --- tag, item },
 --- power { name, from, to, amount, total, id, other, tag }, aura { unit ("player" | "target"), verb ("gained" | "faded" | "refreshed"), id }, itemAura
 --- { verb, item } (the log names an item's buff by its item: M.new's aura if a regen entry says which), stacks
---- { unit, id, to }, hit { what ("swing" | "spell" | "tick"), hand, id, act, flag, amount }, move { distance } (our
+--- { unit, id, to }, hit { what ("swing" | "spell" | "tick"), hand, id, act, flag, amount, school (the log's SpellSchool mask, or nil), plain (true for a plain "Hit": not a crit, glance or block) }, move { distance } (our
 --- Movement aura's stacks: wowsims's yards to the target, truncated, at least 1, while we move), petPower (our pet's
 --- power line: power's fields). Other lines are skipped.
 --- The leading aura and stack lines at 0 before any other event are the sim's opening state (`initial`).
