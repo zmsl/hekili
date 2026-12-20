@@ -647,9 +647,11 @@ yet (no pack declares one on a swing-paid slot). On a swing-paid slot a chance g
 (Warrior's Unbridled Wrath, Druid's Primal Fury at 1/2); `mayGain` is for pin-measured slots.
 A window holding such a cast still measures (L2349) when no whole gain fits in it: the most the truth could have gained
 (the measured gain plus the end flip's late yes) is under the least amount declared since the window's start
-(`R.mayD`), and then only to lower the rate (a window the gain came in is left out, so the kept ones lean low). Without
-it a gain declared on nearly every cast (Wildheart, Sudden Insight) stopped that slot's regen learning at its last
-value. Counted on the replays (r3): mana pin windows are rare (Feral voids 4 of its 7, each with a gain of 622-684 over
+(`R.mayD`) and the window holds no ranged gain booked at its mean (`R.pinRoll`, I.ResourceGainSpread: the roll's
+distance from the mean would read as regen). It then measures either way: no whole gain came, so the reading is regen.
+(CORE-REGEN-LOOPS r3: kept only when it lowered the rate, pin jitter and a Mana Citrine rolled under its mean drove the
+Mage replays' learned rate under the truth, Frost's out-of-rule part 13.84 -> 11.85 a second.) Without it a gain
+declared on nearly every cast (Wildheart, Sudden Insight) stopped that slot's regen learning at its last value. Counted on the replays (r3): mana pin windows are rare (Feral voids 4 of its 7, each with a gain of 622-684 over
 Wildheart's 200, so none admitted; Balance and Guardian have none, the Paladins void none of 10); Assassination voids
 12 of 48 energy windows and admits one (a 2 s window of 20.00 under the model's 20.035, Relentless Strikes' 25): its
 timing fixture's only move, 0.01 s.

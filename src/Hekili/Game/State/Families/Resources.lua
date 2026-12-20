@@ -149,6 +149,7 @@ local R = {
     topLag = {},
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     mayD = {}, -- (L2349) the least such gain declared since the latest pin's window began (0: none)
+    pinRoll = {}, -- a ranged gain booked at its mean since the latest pin (I.ResourceGainSpread): its roll is unseen
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
     swFrom = {},
@@ -843,6 +844,7 @@ for _, f in ipairs({
     { "skipTo", 0 },
     { "mayT", NEG },
     { "mayD", 0 },
+    { "pinRoll", false },
     { "swAccG", 0 },
     { "swAccT", 0 },
     { "swAccV", 0 },
@@ -1684,14 +1686,17 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
         -- A gain a cast may have given at or after the window's start (I.ResourceMayGain; a pin at its own stamp
         -- included: one frame per event time) is in the pin or not, unseen: the window measures nothing, unless (L2349)
         -- no whole gain fits in it (the most the truth gained, the end's late yes included, under the least amount
-        -- declared since the start) and it lowers the rate (a window the gain came in is left out: the ones kept lean
-        -- low). Without it a gain declared on nearly every cast stopped the slot's learning at its last value.
+        -- declared since the start) and it holds no ranged gain booked at its mean (CORE-REGEN-LOOPS r3: that roll's
+        -- distance from the mean reads as regen, and with only the low windows kept it drove the rate under the truth:
+        -- Frost's Mana Citrine, 13.84 -> 11.85). It then measures either way: no whole gain came, so the reading is
+        -- regen; kept only when lowering, pin jitter ratcheted the rate under the truth (Fire 158.6-183.4). Without it a
+        -- gain declared on nearly every cast stopped the slot's learning at its last value.
         local may = R.mayT[r] >= R.pinT[r] - 1e-6
         if
             not may
             or R.mayD[r] > 0
+                and not R.pinRoll[r]
                 and gain + (origin == "pinned" and exact and lateOver(r, t) or 0) < R.mayD[r]
-                and gain < R.regE[r] * R.pinA[r] + R.spE[r] * R.pinB[r]
         then
             local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
             -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
@@ -1709,6 +1714,7 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
+    R.pinRoll[r] = false
     if R.mayT[r] < t - 1e-6 then -- (L2349) a chance gain in this pin's own frame opens the next window too
         R.mayD[r] = 0
     end
@@ -3460,6 +3466,7 @@ end
 --- was; a gain the band already shows adds nothing to lo. Allocates nothing.
 function I.ResourceGainSpread(r, d, spread, t, event)
     local lo, hi = R.lo0[r], R.hi0[r]
+    R.pinRoll[r] = true -- (CORE-REGEN-LOOPS r3) a chance gain's window holding it measures nothing (pin)
     local shown = I.ResourceShift(r, d, t, event)
     if shown then
         apply(r, "spread.keep", nil, lo)

@@ -373,8 +373,8 @@ describe("resources", function()
 
         -- (L2349) a window holding a chance gain (I.ResourceMayGain) measures when no whole gain fits in it: the most
         -- the truth could have gained (the end pin's late yes included) under the smallest amount declared since the
-        -- window's start; it then may only lower the rate (a window where the gain came is left out, so the ones kept
-        -- lean low)
+        -- window's start, and no ranged gain booked at its mean in it (CORE-REGEN-LOOPS r3); it then measures either
+        -- way (lowering only ratcheted the rate under the truth on pin jitter: Mage replays, Fire 158.6-183.4)
         local function mayWindow(d, back)
             local function pinAt(t)
                 obs(Obs.Usable, t, BUILDER, 0, 1)
@@ -389,7 +389,7 @@ describe("resources", function()
             return VS.Regen(ENERGY, back).est
         end
 
-        it("measures a chance gain's window that no whole gain fits in, to lower the rate only", function()
+        it("measures a chance gain's window that no whole gain fits in, lowering the rate", function()
             within(10 - I.ALPHA * 2, mayWindow(50, 15)) -- 40 in 5 s: 8 a second, 40 + the late yes under 50
         end)
 
@@ -397,8 +397,48 @@ describe("resources", function()
             assert.are.equal(10, mayWindow(30, 15)) -- 40 is over 30: the gain may be in it
         end)
 
-        it("leaves a chance gain's window out when it would raise the rate", function()
-            assert.are.equal(10, mayWindow(50, 13)) -- 40 in 3 s: 13.3 a second, over the rate
+        it("measures a chance gain's window that no whole gain fits in, raising the rate", function()
+            within(10 + I.ALPHA * (40 / 3 - 10), mayWindow(50, 13)) -- 40 in 3 s: 13.3 a second, over the rate
+        end)
+
+        -- (CORE-REGEN-LOOPS r3, Mage replays: Arcane 111.0, Fire 158.6-183.4, Frostfire 97.4) a chance gain declared on
+        -- every cast that never comes: the windows read the truth's rate, their pins a little either side of it; the
+        -- learned rate stays at the truth (only the low readings kept, it fell under it)
+        it("keeps a chance gain's windows at the truth's rate when their pins jitter either side of it", function()
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            local t = 10
+            pinAt(t) -- 40 at 10
+            I.Fold(t, false)
+            for k = 1, 12 do
+                I.ResourceShift(1, -40, t, Obs.CastSuccess) -- our builder: 0
+                I.ResourceMayGain(1, 50, t + 0.5) -- that never comes
+                t = t + (k % 2 == 1 and 3.9 or 4.1) -- 40 again: 10.26 / 9.76 a second, the truth 10 between
+                pinAt(t)
+                I.Fold(t, false)
+            end
+            local est = VS.Regen(ENERGY, t).est
+            assert.is_true(math.abs(est - 10) < 0.1, ("est %.3f, the truth 10"):format(est))
+        end)
+
+        -- (CORE-REGEN-LOOPS r3, Frost replay 164.8: a Mana Citrine booked at 850, rolled 831, in a window that lowered
+        -- the out-of-rule rate 13.84 -> 11.85) a ranged gain is booked at its mean and its roll is unseen: the window
+        -- reads the roll's distance from the mean as regen, so a chance gain's window holding one stays out
+        it("leaves a chance gain's window out when it holds a ranged gain booked at its mean", function()
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            pinAt(10) -- 40 at 10
+            I.Fold(10, false)
+            I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+            I.ResourceMayGain(1, 50, 10.5) -- that never comes
+            I.ResourceGainSpread(1, 20, 15, 11, Obs.CastSuccess) -- booked at 20; the truth rolled 5
+            pinAt(13.5) -- the truth 5 + 10 x 3.5 = 40: a window of 20 booked, 5.7 a second read
+            I.Fold(13.5, false)
+            assert.are.equal(10, VS.Regen(ENERGY, 13.5).est)
         end)
 
         it("caps a late usable rung's regen at the pool's maximum", function()

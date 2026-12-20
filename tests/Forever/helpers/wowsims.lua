@@ -584,9 +584,11 @@ M.READY = {
     -- L1397). Median of one row; the count 2 -> 1 is an improvement, not a worse row
     -- { 6.17, 1 } -> { 0.21, 2 } (CORE-REGEN-LOOPS, local LuaJIT, base integ a7ecee450 1 row 6.17; traced by tree:
     -- the whole-step floor alone reads 1 row 6.27): fire_blast 108.50 in:cost 0.14 -> late 0.21 (lo -4.5 -> -6.6, est
-    -- -4.5 -> -5.0) is 0e020ec30's (a chance gain's regen window measures, lowering only): with mp-120's Sudden Insight
-    -- `mayGain` on every Mage cast its windows are admitted and est learns lower; 120.20 6.17 -> 6.38 (one floor step
-    -- and that est). Cost class, lo under the truth
+    -- -4.5 -> -5.0) is 0e020ec30's (a chance gain's regen window measures): with mp-120's Sudden Insight `mayGain` on
+    -- every Mage cast its windows are admitted, and the one at replay 111.0 (t 1145.9: 60 over 2.1 s against the
+    -- model's 61.37, pin jitter, no ranged gain in it) lowers regE 29.225 -> 29.029; 120.20 6.17 -> 6.38 (one floor
+    -- step and that est). Cost class, lo under the truth. Kept after CORE-REGEN-LOOPS r3 (windows measure either way,
+    -- none holding a ranged gain): that window is a fair reading, admitted either way; no Arcane row moved
     mage_arcane = { 0.21, 2 }, -- 0.210, 2
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
@@ -622,6 +624,10 @@ M.READY = {
     -- 139.61 (top 172, cost 364) after the 138.01 one, so their pin windows learn no regen from those gains
     -- (no-optimistic-proc-modelling); the dry-pool scorch crossings at
     -- 142.0-174.8 come 0.06-0.08 s later (lo 1-2 more under), two of them late: 7 real, median 0.260
+    -- CORE-REGEN-LOOPS (local LuaJIT; base integ a7ecee450 2 rows 0.21, floor kept): the whole-step floor and r3's
+    -- `mayGain` windows measured either way (Fire's raise at replay 118.4 / 139.0, lowered by jitter at 158.6-183.4
+    -- before): 2 rows, 132.20 late 0.21 -> 0.27 (lo -5.9 -> -7.7, est -5.8 -> -5.4; the lower lo not traced) and
+    -- 160.30 0.24; 176.60 in:cost
     mage_fire = { 0.26, 7 }, -- 0.260, 7
     -- { 0.38, 31 } -> { 0.42, 9 } re-pin e2842f0a78: cost class (gap BQ), scorch 6 (max 1.39)
     -- { 0.42, 9 } -> { 1.51, 3 }: three late cost rows on the new log's dry pool (lo under the truth at the cost):
@@ -653,8 +659,12 @@ M.READY = {
     -- truth as before, only the regen learned differs by under 4 mana); the median 0.73 over the same six rows
     -- { 0.73, 6 } -> { 0.84, 6 } (CORE-REGEN-LOOPS, local LuaJIT, base integ a7ecee450 6 rows 0.73; traced by tree):
     -- the same six cost rows, each later: the whole-step floor one client step lower (97.10 0.73 -> 0.77, lo -20.2 ->
-    -- -21.6) plus 0e020ec30's lower learned rate on Sudden Insight's `mayGain` windows (0.77 -> 0.84, est -20.2 ->
-    -- -20.7); 120.90 3.61, 133.50 3.31, 159.20 3.15 the +200 rows as before
+    -- -21.6) plus 0e020ec30's admitted `mayGain` window at replay 97.4 (69.5 against the model's 70.89, pin jitter:
+    -- regE 15.41 -> 15.32; 0.77 -> 0.84, est -20.2 -> -20.7); 120.90 3.61 and the other +200 rows as before.
+    -- CORE-REGEN-LOOPS r3 (windows measure either way, none holding a ranged gain): 97.10 stays 0.84 (that window is
+    -- admitted either way); the later raises (109.0 / 135.0 / 147.6, 124.5 against 84-95: an unseen gain the size of
+    -- a Master of Elements refund, as in a plain window) lift est: 133.50 3.31 -> 2.66, 154.10 0.36 -> 0.31 (est -5.6
+    -- -> -1.9), 159.20 3.15 -> 2.78 (est -56.3 -> -48.7); 6 rows, median 0.84 kept
     mage_frostfire = { 0.84, 6 }, -- 0.840, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
@@ -672,13 +682,12 @@ M.READY = {
     -- (one 1.54 client step under est) waits 1.02 at 15.41/s; est unchanged (10.5 under truth on base too)
     -- The rows above (140.20, 177.10, 106.55) are the a4bb3482df log's. On 4348258107 (MP-120) base integ a7ecee450
     -- reads 1 row: frostbolt 121.95 late 8.10 (aura class).
-    -- { 8.52, 3 } -> { 0.18, 4 } (CORE-REGEN-LOOPS, local LuaJIT, traced by tree): frostbolt 119.15 and 129.95 in:cost ->
+    -- { 8.52, 3 } -> { 0.18, 3 } (CORE-REGEN-LOOPS, local LuaJIT, traced by tree): frostbolt 119.15 and 129.95 in:cost ->
     -- late 0.18 (cost class, lo -4.2 / -2.3 -> -5.6 / -5.2, est unchanged: the whole-step floor one step lower);
-    -- 170.45 in:cost 0.07 -> late 0.44 (lo -1.8 -> -12.1, est -0.6 -> -6.3): 0e020ec30 (a chance gain's regen window
-    -- measures, lowering only) admits a window under mp-120's Sudden Insight `mayGain`, so est learns 27.3/s against the
-    -- truth's 29.2/s from the rule's end at replay 173.2 (with 0e020ec30 reverted: est = base, the row in:cost 0.10);
-    -- 121.95 8.10 -> 8.12
-    mage_frost = { 0.18, 4 }, -- 0.180, 4
+    -- 121.95 8.10 -> 8.12. 170.45 stays in:cost (0.07 -> 0.14, lo -1.8 -> -4.3, est -0.6): r3's rule leaves out the
+    -- `mayGain` window holding a Mana Citrine booked at its mean (850, rolled 831), which under 0e020ec30's lowering-only
+    -- rule had lowered the out-of-rule rate 13.84 -> 11.85 (est 27.3/s against the truth's 29.2/s, the row late 0.44)
+    mage_frost = { 0.18, 3 }, -- 0.180, 3
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

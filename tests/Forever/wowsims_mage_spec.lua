@@ -182,7 +182,8 @@ local PACKS = {
     -- That wait sits on the belief's mana band, not on the world alone: see the Mage mana lo-above-truth deferral (L1499)
     { "mage_fire", "Fire", "Fire (wowsims.com)", 0.96, 7.0, 0 },
     -- Frostfire 1.00 -> 0.98 (CORE-REGEN-LOOPS, L2349 whole-step mana floor; local LuaJIT, base integ a7ecee450 1.000
-    -- (55), head 0.982 (54 of 55): fire_blast -> evocation 1): CAUSED by the lane, ruling wanted. Log 48.50 (replay
+    -- (55), head 0.982 (54 of 55): fire_blast -> evocation 1): CAUSED by the lane, ACCEPTED (controller 12-19, L2316
+    -- class, frost-flicker-ruling A reasoning). Log 48.50 (replay
     -- 52.6): a Frostfire Bolt (314.5) runs from 52.5; the floor is one 1.541 client step under base (716.86 vs 718.40,
     -- est 943.40, the truth 916.98) and `mana.lo<action.pyroblast.cost` (440) read at the cast's end falls under 440
     -- (derived: lo + ~37 regen - 314.5, about 1 under; base about 0.5 over): Evocation early on lo, a LOW mana test on
