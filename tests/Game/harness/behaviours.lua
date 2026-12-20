@@ -453,7 +453,24 @@ function M.mob(p)
             end
             local act, flag = roll(W.rng, rates)
             local amt = act == "WOUND" and amount(W.rng, e.weapons[1], e, v, flag) or 0
-            W.emit({ kind = "swing", src = e, dst = v, hand = 1, act = act, flag = flag, amount = amt, school = 1 })
+            local blocked
+            if act == "BLOCK" and v.partialBlock then -- (opt-in) wowsims's block takes the victim's block value off, never
+                -- the whole hit (the log's blocks are all partial): the client's WOUND flagged BLOCK_REDUCED, `blocked` what it took
+                amt = amount(W.rng, e.weapons[1], e, v, "")
+                blocked = math.min(amt - 1, v.stats and v.stats.block or 0)
+                act, flag, amt = "WOUND", "BLOCK_REDUCED", amt - blocked
+            end
+            W.emit({
+                kind = "swing",
+                src = e,
+                dst = v,
+                hand = 1,
+                act = act,
+                flag = flag,
+                amount = amt,
+                blocked = blocked,
+                school = 1,
+            })
             if v.took then -- the victim's content sees the outcome (a charge a block spends)
                 v.took(W, e, act, flag)
             end

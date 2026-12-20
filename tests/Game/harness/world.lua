@@ -217,15 +217,23 @@ function M.new(seed)
         -- a landed wound on us from another pays our TRUE rage by W.takenRage (opt-in, a content's own rule), as a gain
         -- after it; the amount before our armor (the world's only armor: our `dr`), crits and crushes already inside it
         if W.takenRage and ev.act == "WOUND" and me and ev.dst == me and ev.src ~= me and ev.kind ~= skip then
-            local g = W.takenRage(me, (ev.amount or 0) / (1 - (me.dr or 0)), ev.src and ev.src.level, ev.flag)
+            -- a partial block pays on the hit before the block took its share (wowsims rage.go: PreArmorDamage)
+            local g = W.takenRage(
+                me,
+                ((ev.amount or 0) + (ev.blocked or 0)) / (1 - (me.dr or 0)),
+                ev.src and ev.src.level,
+                ev.flag
+            )
             if g and g > 0 then
                 W.emit({ kind = "gain", src = me, rage = g })
             end
         end
         -- a swing at us that we block, dodge or parry pays by W.avoidRage (opt-in, a content's own rule: Shield
         -- Specialization, Master of Defense), a gain after it
-        if W.avoidRage and me and ev.dst == me and ev.src ~= me and ev.kind == "swing" and AVOIDS[ev.act] then
-            local g = W.avoidRage(me, ev.act)
+        -- (a partial block, the client's WOUND flagged BLOCK_REDUCED, is a block: wowsims counts it as one)
+        local avoided = ev.flag == "BLOCK_REDUCED" and "BLOCK" or ev.act
+        if W.avoidRage and me and ev.dst == me and ev.src ~= me and ev.kind == "swing" and AVOIDS[avoided] then
+            local g = W.avoidRage(me, avoided)
             if g and g > 0 then
                 W.emit({ kind = "gain", src = me, rage = g })
             end
