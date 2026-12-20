@@ -684,6 +684,39 @@ describe("the replay world", function()
     end)
 end)
 
+describe("the replay's swing intake: weapon damage and spell schools from the log (L2343)", function()
+    local HEAD = "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63"
+    local function swing(t, tag, word, amount)
+        return ("[%.2f] [Tester (#1)] [Target 1] {OtherID: 3, Tag: %d} %s for %.3f damage (SpellSchool: 1)."):format(
+            t,
+            tag,
+            word,
+            amount
+        )
+    end
+
+    it("gives the world the log's main-hand plain hits as its weapon damage, rounded outward", function()
+        -- crits, glances, blocks and the off hand are not the weapon's plain range
+        local text = table.concat({
+            HEAD,
+            swing(1, 14, "Hit", 275.4),
+            swing(2, 15, "Hit", 600),
+            swing(4.6, 14, "Crit", 900),
+            swing(5, 1, "Glance", 120),
+            swing(6, 14, "Block", 90),
+            swing(8.2, 1, "Hit", 484.2),
+        }, "\n")
+        local W = replay.new(text, H, O).world(setmetatable({ tag = "-w" }, { __index = WO }), 1)
+        assert.are.same({ { 275, 485, 3.6 } }, W.ents[1].weapons)
+    end)
+
+    it("keeps the content's weapon damage when the log has no plain main-hand hit", function()
+        local text = table.concat({ HEAD, swing(1, 14, "Crit", 900), swing(4.6, 14, "Glance", 120) }, "\n")
+        local W = replay.new(text, H, O).world(setmetatable({ tag = "-w0" }, { __index = WO }), 1)
+        assert.are.same({ { 100, 150, 3.6 } }, W.ents[1].weapons)
+    end)
+end)
+
 describe("the replay's move-only casts (an ability's `movesOnly`)", function()
     local LOG = table.concat({
         "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",

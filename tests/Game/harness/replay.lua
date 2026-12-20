@@ -166,6 +166,7 @@ local function ours(rest)
                 act = o[1],
                 flag = o[2],
                 amount = amount,
+                plain = word == "Hit" or nil, -- a plain hit: not a crit, glance or block (L2343: the weapon's range)
             }
         end
     end
@@ -771,6 +772,15 @@ function M.new(text, H, o)
         end
     end
     R.speed = o.speed or R.speed
+    -- the main hand's damage (L2343): the log's plain white hits, rounded outward, as the world's weapon (UnitDamage),
+    -- else the content's. shortcut: the landed amounts (after the mob's armor and our buffs) stand for the client's
+    -- UnitDamage, so the swing amount band takes the log's own landings; the off hand is not read (the replay world
+    -- has one weapon)
+    for _, e in ipairs(p.ev) do
+        if e.kind == "hit" and e.what == "swing" and e.hand == 1 and e.plain then
+            R.hitMin, R.hitMax = math.min(R.hitMin or e.amount, e.amount), math.max(R.hitMax or e.amount, e.amount)
+        end
+    end
     -- R18: the ranged hand, when the content has a ranged auto attack and the log shoots it
     for _, a in pairs(H.Hekili.Class.abilities) do
         if a.rangedSwing then
@@ -882,7 +892,9 @@ function M.new(text, H, o)
         local us = W.add(entities.new({
             guid = "Player-1",
             level = wo.level,
-            weapons = { { w[1], w[2], R.speed or w[3] } },
+            weapons = {
+                { R.hitMin and math.floor(R.hitMin) or w[1], R.hitMax and math.ceil(R.hitMax) or w[2], R.speed or w[3] },
+            },
             powerMax = wo.max,
             pt = wo.pt,
             res = wo.res,
