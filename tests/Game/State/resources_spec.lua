@@ -401,6 +401,32 @@ describe("resources", function()
             within(10 + I.ALPHA * (40 / 3 - 10), mayWindow(50, 13)) -- 40 in 3 s: 13.3 a second, over the rate
         end)
 
+        -- (CORE-REGEN-LOOPS r4, Frostfire replay 135.0 / 147.6: 124.5 read where the regen gave 84-95, an unbooked
+        -- refund) an admitted chance-gain window may hold a gain the belief never booked: the estimate learns it, the
+        -- floor's rate only lowers (belief-range-is-a-range), and a later plain window at the truth keeps it at or under
+        it(
+            "raises the estimate from a chance gain's window holding an unbooked refund, never the floor's rate",
+            function()
+                local function pinAt(t)
+                    obs(Obs.Usable, t, BUILDER, 0, 1)
+                    obs(Obs.Usable, t, BUILDER, 1, 0)
+                end
+                pinAt(10) -- 40 at 10
+                I.Fold(10, false)
+                local floor = I.res.regL[1]
+                I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+                I.ResourceMayGain(1, 50, 10.5) -- that never comes
+                pinAt(13) -- 40 again: the truth's 10 a second plus an unbooked refund of 10
+                I.Fold(13, false)
+                within(10 + I.ALPHA * (40 / 3 - 10), VS.Regen(ENERGY, 13).est)
+                assert.is_true(I.res.regL[1] <= floor, ("floor rate %.3f over %.3f"):format(I.res.regL[1], floor))
+                I.ResourceShift(1, -40, 13, Obs.CastSuccess)
+                pinAt(17) -- a plain window at the truth: 40 in 4 s
+                I.Fold(17, false)
+                assert.is_true(I.res.regL[1] <= 10, ("floor rate %.3f over the truth 10"):format(I.res.regL[1]))
+            end
+        )
+
         -- (CORE-REGEN-LOOPS r3, Mage replays: Arcane 111.0, Fire 158.6-183.4, Frostfire 97.4) a chance gain declared on
         -- every cast that never comes: the windows read the truth's rate, their pins a little either side of it; the
         -- learned rate stays at the truth (only the low readings kept, it fell under it)
@@ -439,6 +465,20 @@ describe("resources", function()
             pinAt(13.5) -- the truth 5 + 10 x 3.5 = 40: a window of 20 booked, 5.7 a second read
             I.Fold(13.5, false)
             assert.are.equal(10, VS.Regen(ENERGY, 13.5).est)
+        end)
+
+        -- (CORE-REGEN-LOOPS r4, re-review 2 Minor 4) a ranged gain folded before a pin in the pin's own frame may be
+        -- after the client's read: the next window still holds its roll (as a chance gain's own frame, mayD)
+        it("leaves a chance gain's window out when a ranged gain came in its first pin's frame", function()
+            obs(Obs.Read, 10, 1, 0, I.ReadOf.Resource) -- 0 at 10
+            I.Fold(10, false)
+            I.ResourceGainSpread(1, 20, 15, 12, Obs.CastSuccess) -- booked at 20 (the truth rolled 5), folded first
+            obs(Obs.Read, 12, 1, 20, I.ReadOf.Resource) -- the client's read from before the gain: 20 at 12
+            I.Fold(12, false)
+            I.ResourceMayGain(1, 50, 13) -- that never comes
+            obs(Obs.Read, 15, 1, 55, I.ReadOf.Resource) -- 20 + the roll's 5 + 10 x 3: 11.7 a second read
+            I.Fold(15, false)
+            assert.are.equal(10, VS.Regen(ENERGY, 15).est)
         end)
 
         it("caps a late usable rung's regen at the pool's maximum", function()

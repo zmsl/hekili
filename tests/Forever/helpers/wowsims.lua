@@ -626,8 +626,10 @@ M.READY = {
     -- 142.0-174.8 come 0.06-0.08 s later (lo 1-2 more under), two of them late: 7 real, median 0.260
     -- CORE-REGEN-LOOPS (local LuaJIT; base integ a7ecee450 2 rows 0.21, floor kept): the whole-step floor and r3's
     -- `mayGain` windows measured either way (Fire's raise at replay 118.4 / 139.0, lowered by jitter at 158.6-183.4
-    -- before): 2 rows, 132.20 late 0.21 -> 0.27 (lo -5.9 -> -7.7, est -5.8 -> -5.4; the lower lo not traced) and
-    -- 160.30 0.24; 176.60 in:cost
+    -- before): 2 rows, 132.20 late 0.21 -> 0.27 (lo -5.9 -> -7.7, est -5.8 -> -5.4) and 160.30 0.24; 176.60 in:cost.
+    -- The lower lo (traced, r4): the window admitted at 118.4 (65 over 3.2 s) raises regE 20.109 -> 20.170 and widens the
+    -- spread, regL 20.109 -> 19.768: about 0.34/s over 6-7 s is the 1.9-2.4 lower lo at 118.90-132.20 (lo not diffed
+    -- per poll against the old Resources). r4's lowering-only floor rate keeps it (a lowering); no Fire row moved
     mage_fire = { 0.26, 7 }, -- 0.260, 7
     -- { 0.38, 31 } -> { 0.42, 9 } re-pin e2842f0a78: cost class (gap BQ), scorch 6 (max 1.39)
     -- { 0.42, 9 } -> { 1.51, 3 }: three late cost rows on the new log's dry pool (lo under the truth at the cost):
@@ -665,6 +667,11 @@ M.READY = {
     -- admitted either way); the later raises (109.0 / 135.0 / 147.6, 124.5 against 84-95: an unseen gain the size of
     -- a Master of Elements refund, as in a plain window) lift est: 133.50 3.31 -> 2.66, 154.10 0.36 -> 0.31 (est -5.6
     -- -> -1.9), 159.20 3.15 -> 2.78 (est -56.3 -> -48.7); 6 rows, median 0.84 kept
+    -- CORE-REGEN-LOOPS r4 (an admitted chance window lowers the floor's rate, never raises it; traced, PTRACE): the
+    -- raises at 135.0 / 147.6 no longer lift regL (14.92 -> 15.78 -> 16.00 before; now 14.92, then 15.06 from the plain
+    -- window at 142.0, at or under the seeded 15.41 to the end), est unchanged; lo lower: 130.50 -1.9, 133.50 2.66 ->
+    -- 2.91 (lo -44.4 -> -48.8), 154.10 0.31 -> 0.41 (lo -11.4 -> -14.3), 159.20 2.78 -> 2.85 (lo -55.6 -> -57.9);
+    -- 6 rows, median 0.84 kept
     mage_frostfire = { 0.84, 6 }, -- 0.840, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)

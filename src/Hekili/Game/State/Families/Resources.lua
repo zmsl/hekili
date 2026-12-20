@@ -149,7 +149,7 @@ local R = {
     topLag = {},
     mayT = {}, -- the latest cast's time whose `now` declared a gain that may not come (mayGain, I.ResourceMayGain)
     mayD = {}, -- (L2349) the least such gain declared since the latest pin's window began (0: none)
-    pinRoll = {}, -- a ranged gain booked at its mean since the latest pin (I.ResourceGainSpread): its roll is unseen
+    rollT = {}, -- the latest ranged gain's time booked at its mean (I.ResourceGainSpread): its roll is unseen
     ownT = {}, -- our latest cast gain's time (ownGain), and what we gained within I.GAIN_SHOWS of it
     ownV = {},
     swFrom = {},
@@ -844,7 +844,7 @@ for _, f in ipairs({
     { "skipTo", 0 },
     { "mayT", NEG },
     { "mayD", 0 },
-    { "pinRoll", false },
+    { "rollT", NEG },
     { "swAccG", 0 },
     { "swAccT", 0 },
     { "swAccV", 0 },
@@ -1695,13 +1695,18 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
         if
             not may
             or R.mayD[r] > 0
-                and not R.pinRoll[r]
+                and R.rollT[r] < R.pinT[r] - 1e-6 -- (r4) one folded before the start pin in its frame included
                 and gain + (origin == "pinned" and exact and lateOver(r, t) or 0) < R.mayD[r]
         then
             local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
             -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
             local low = gain - R.pinOver[r]
+            local l, sl = R.regL[r], R.spL[r]
             calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
+            if may then -- (CORE-REGEN-LOOPS r4) it may hold a gain no pack books (an unseen refund reads as regen):
+                -- the floor's rate only lowers (belief-range-is-a-range), the estimate learns both ways
+                R.regL[r], R.spL[r] = R.regL[r] < l and R.regL[r] or l, R.spL[r] < sl and R.spL[r] or sl
+            end
         end
     end
     local was = R.lo0[r] + R.over[r]
@@ -1714,7 +1719,6 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
     R.topT[r] = t -- (L1828) a fact under the top (from crossed(), the believed top: crossed voids the window)
     R.snapT[r] = -1e9 -- an anchor, not a snap
     R.pinT[r], R.pinV[r], R.pinDelta[r], R.pinValid[r], R.pinOwn[r] = t, vm, 0, measures, false
-    R.pinRoll[r] = false
     if R.mayT[r] < t - 1e-6 then -- (L2349) a chance gain in this pin's own frame opens the next window too
         R.mayD[r] = 0
     end
@@ -3466,7 +3470,9 @@ end
 --- was; a gain the band already shows adds nothing to lo. Allocates nothing.
 function I.ResourceGainSpread(r, d, spread, t, event)
     local lo, hi = R.lo0[r], R.hi0[r]
-    R.pinRoll[r] = true -- (CORE-REGEN-LOOPS r3) a chance gain's window holding it measures nothing (pin)
+    if t > R.rollT[r] then -- (CORE-REGEN-LOOPS r3) a chance gain's window holding it measures nothing (pin)
+        R.rollT[r] = t
+    end
     local shown = I.ResourceShift(r, d, t, event)
     if shown then
         apply(r, "spread.keep", nil, lo)
