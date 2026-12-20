@@ -1583,9 +1583,15 @@ do
                             max( hi - cost + own + w, lo >= cost and 0 or cost + gain + w ) -- just under the cost: white
                         v, l, h = max( 0, min( r.max, v ) ), max( 0, min( r.max, l ) ), max( 0, min( r.max, h ) )
                     else
+                        -- L2318: a pending swing (GAP AK, `resume` set) is past, so the believed ceiling (the facade's
+                        -- slot 3) is all its gain may lift the estimate and the floor to; one already above keeps its value
+                        local cap, v0, l0 = e.resume and r.actual_hi, v, l
                         v = max( 0, min( r.max, v + gain ) )
                         l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
                         h = max( 0, min( r.max, h + gain + w ) )
+                        if cap then
+                            v, l = min( v, max( v0, cap ) ), min( l, max( l0, cap ) )
+                        end
                     end
                     if v < val or l < vlo or h < vhi then r.dips = true end
                     local idx
