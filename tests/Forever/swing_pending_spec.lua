@@ -365,6 +365,27 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         assert.is_true(st.rage.current < 30, ("the estimate %.3f"):format(st.rage.current))
     end)
 
+    -- seed 5's first poll (1056.8): the off-hand swing 0.16 s old, an answer could show it (ORACLE_MIN after it), its
+    -- forecast 0.04 s from now, inside the reaction window: clipped as at 0.36 s
+    it("Fury: Bloodthirst (30) is not ready on an off-hand swing pending 0.16 s under a 29.99 ceiling", function()
+        local _, st = boot(fury.content(60))
+        st.applyBuff("reckless_swings", 8, 1)
+        fight(st, 25.07, 25.06, 29.99, 1.0, false, 0.16, true)
+        local wait = st:TimeToResource(st.rage, 30, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
+    end)
+
+    -- a swing pending under ORACLE_MIN: no answer can show it yet, so the ceiling may be a pin from before it (its truth
+    -- over that top): GAP AK keeps its forecast at p + 2 x ORACLE_MIN, outside the reaction window
+    it("Protection: a main-hand swing pending 0.05 s keeps its forecast under a pin from before it", function()
+        local H, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 6.99, 0.05, true)
+        local want = 2 * H.ns.VirtualStateInternal.Log.ORACLE_MIN - 0.05
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(math.abs(wait - want) < 1e-6, ("the floor's wait for 7: %.3f, want %.3f"):format(wait, want))
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
     -- both hands pending under the same ceiling: the second swing's gain is clipped at the ceiling too, not at the
     -- ceiling stream the first one raised
     it("Fury: Bloodthirst (30) is not ready with both hands' swings pending under a 29.99 ceiling", function()

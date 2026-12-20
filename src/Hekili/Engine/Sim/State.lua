@@ -1476,7 +1476,7 @@ do
                     -- nothing is pressable on it before an answer confirms it (the swings after it keep their own
                     -- times: `resume`). `pending` records the pending swing time this forecast accepted (0: none), so
                     -- a pack's `value` reads it instead of repeating this test.
-                    v.resume, v.pending, v.asked = nil, 0, false
+                    v.resume, v.pending, v.asked, v.shown = nil, 0, false, false
                     if v.swing and i > 0 then
                         local p, a
                         if v.swing == "offhand" then
@@ -1492,6 +1492,8 @@ do
                         if p > 0 then
                             local from = p > a + 0.001 and p or l
                             v.next, v.resume, v.pending = max( now, p + 2 * ns.ORACLE_MIN ), from + i, p
+                            -- an answer at now could show it (ORACLE_MIN after it): the ceiling bounds its gain (L2318)
+                            v.shown = p + ns.ORACLE_MIN <= now + 1e-6
                         end
                     end
 
@@ -1583,9 +1585,10 @@ do
                             max( hi - cost + own + w, lo >= cost and 0 or cost + gain + w ) -- just under the cost: white
                         v, l, h = max( 0, min( r.max, v ) ), max( 0, min( r.max, l ) ), max( 0, min( r.max, h ) )
                     else
-                        -- L2318: a pending swing (GAP AK, `resume` set) is past, so the believed ceiling (the facade's
-                        -- slot 3) is all its gain may lift the estimate and the floor to; one already above keeps its value
-                        local cap, v0, l0 = e.resume and r.actual_hi, v, l
+                        -- L2318: a pending swing (GAP AK, `resume` set) an answer could already show (`shown`) is past,
+                        -- so the believed ceiling (the facade's slot 3) is all its gain may lift the estimate and the floor
+                        -- to; one already above keeps its value. A younger one's top may be a pin from before it.
+                        local cap, v0, l0 = e.resume and e.shown and r.actual_hi, v, l
                         v = max( 0, min( r.max, v + gain ) )
                         l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
                         h = max( 0, min( r.max, h + gain + w ) )
