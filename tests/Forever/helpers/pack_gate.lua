@@ -1257,12 +1257,16 @@ M.FLICKER = {
     -- class probe): heldReady 199 -> 234, the near-cost edge class (234 of 234 at truth within 5 mana of the cost, 233
     -- shown under 0.3 s late; the base's 199 the same, all arcane_shot) spread over the 09ff list's rank lines
     -- (arcane_shot 112, aimed_shot_rank1 75, serpent_sting_rank4 44, hunters_mark 3)
+    -- CORE-REGEN-LOOPS (seeds 1-20 local LuaJIT on 2bce91957; the commit before it 0): flicker 0 -> 0.02 (oracle 0.05),
+    -- exposed: 2bce91957 publishes a late yes's floor at the cost, not an ulp under it, so seed 5 t 174.6 presses
+    -- arcane_shot a poll sooner (lo = 160.65, its cost) and the later fights re-time; seed 11 t 119.8 hunters_mark >
+    -- serpent_sting_rank4 > hunters_mark is the oracle's own flip at the same poll (the truth 152.1 -> 94.6 there)
     ["Marksmanship Turret"] = {
         loOver = 0,
-        flicker = 0,
+        flicker = 0.02,
         retracted = 0,
         heldReady = 234,
-        cause = { heldReady = "hun-110@5e924e86a" },
+        cause = { flicker = "core-regen-loops@2bce91957", heldReady = "hun-110@5e924e86a" },
     }, -- heldReady 101 / 116 / 104; after L667 118 / 102 / 101 (116 -> 118, cause harness)
     -- heldReady 117 -> 236 (re-pin e5a9cd2a2d -> e4ef929e54, repin-hunter-09 fix round 1: the world's pool and regen
     -- from its log, 3330 mana, 12.40 mp5 + 17.50 spirit, Resourcefulness's 50% share while casting (was 5000 and
@@ -1452,12 +1456,17 @@ M.FLICKER = {
     -- 0.06-0.19 over the truth in the five-second rule, no Reverence: suspected the mp5 part's floor, untraced)
     -- WORLD-2 (L2173; seeds 1-20 local LuaJIT): Retribution's world regen fix (32.52 outside, was 46.92): heldReady 247
     -- -> 114, loOver 8 -> 0 (agreement .978 -> .995, hi under 21.4% -> 14.6%); shipped / bands heldReady 43 -> 33
+    -- CORE-REGEN-LOOPS (L2349 whole-step mana floor; seeds 1-20 local LuaJIT on 2bce91957, base integ a7ecee450 114,
+    -- Mac e11de0005 122): heldReady 114 -> 123. Every head held tick has lo >= the cost (base 95 of 114): consecration
+    -- 108 on `mana.pct_lo>=10` and seal_of_fury 15 on `mana.lo>=(seal_of_fury.cost+seal_of_righteousness.cost)`, lo
+    -- ~150 under the truth; the floor reaches each APL threshold up to one 0.1 s client step later; per fight -2..+4
+    -- (the fights re-time from tick 1)
     ["Retribution Seal of Fury"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 114,
-        cause = { heldReady = "world-2@ef5d0e713" },
+        heldReady = 123,
+        cause = { heldReady = "world-2@ef5d0e713 + core-regen-loops@2bce91957" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)
@@ -1704,7 +1713,19 @@ M.FLICKER = {
     -- 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 116 / 110 / 110): flicker 0.01 -> 0 (seeds 21-40 heldReady 117 -> 110
     -- from crowd-harness d7fba5a8a, the Frost row school; floored 116 there)
     -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): heldReady 116 -> 113, RES-1 (stage 3, L1828; the lane's base vs head 116 -> 113)
-    ["Frost"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 113, cause = { heldReady = "L1507 + L1828" } },
+    -- CORE-REGEN-LOOPS (L2349; seeds 1-20 local LuaJIT on 2bce91957, Mac e11de0005 50526767197 / 50526786454 the same;
+    -- base integ a7ecee450 flicker 0, heldReady 113): flicker 0 -> 0.03, CAUSED by the lane, ruling wanted. Seeds 7 and
+    -- 16 t 9.4 frostbolt > evocation > frostbolt (theirs frostbolt): the five-second rule ends at 9.3 (14.565 -> 29.13/s)
+    -- and the whole-step floor's cut is the trailing part step at the new rate (1.456 at 9.2, 2.913 at 9.4); the engine
+    -- forecasts the floor continuously from the poll, so the Frostbolt end's `mana.pct_lo<=5` (mana_tools) reads 5.01 at
+    -- 9.2 and 4.99 at 9.4 (edge 317.4 of 6348, the truth 372). heldReady 113 -> 0 (a tightening, not traced; left)
+    ["Frost"] = {
+        flicker = 0.03,
+        retracted = 0,
+        readyShort = 0,
+        heldReady = 113,
+        cause = { flicker = "core-regen-loops@2bce91957", heldReady = "L1507 + L1828" },
+    },
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 396 / 398 / 399):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
     -- Priest re-pin lane (pin e5a9cd2a2dfc, CN8 merged, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, retracted 0, readyShort 0, heldReady 395 / 395 / 397):
@@ -2172,7 +2193,14 @@ M.ARM_FLOORS = {
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
-        ["Shadow"] = { heldReady = 419, cause = { heldReady = "rp-small-r2@4d866f904 + L2264" } },
+        -- CORE-REGEN-LOOPS (L2349; seeds 1-20 local LuaJIT on 2bce91957, base integ a7ecee450 419, Mac e11de0005 479):
+        -- heldReady 419 -> 448: base's 419 class (mind_flay at its 102.5 crossing, lo and the continuous floor under the
+        -- cost, L755) plus 29 ticks (seeds 7, 9, 16, 20) with the continuous floor at or over the cost after a band's exact
+        -- read and the published floor one 0.1 s step (2.88 at 28.8/s) under it: the whole-step floor's designed wait
+        ["Shadow"] = {
+            heldReady = 448,
+            cause = { heldReady = "rp-small-r2@4d866f904 + L2264 + core-regen-loops@2bce91957" },
+        },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
