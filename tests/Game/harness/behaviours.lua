@@ -454,8 +454,8 @@ function M.mob(p)
             local act, flag = roll(W.rng, rates)
             local amt = act == "WOUND" and amount(W.rng, e.weapons[1], e, v, flag) or 0
             local blocked
-            if act == "BLOCK" and v.partialBlock then -- (opt-in) wowsims's block takes the victim's block value off, never
-                -- the whole hit (spell_outcome.go:749-775; a partial block is over it): the client's WOUND flagged BLOCK_REDUCED, `blocked` what it took
+            if act == "BLOCK" and v.partialBlock then -- (opt-in) wowsims's block takes the victim's block value off a hit over it
+                -- (spell_outcome.go:749-775): the client's WOUND flagged BLOCK_REDUCED, `blocked` what it took
                 amt = amount(W.rng, e.weapons[1], e, v, "")
                 blocked = v.stats and v.stats.block or 0
                 if amt <= blocked then -- a hit at or under the value is blocked in full (spell_result.go:142-144): a BLOCK row

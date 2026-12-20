@@ -234,7 +234,8 @@ describe(
         -- L2348: wowsims talents_protection.go at 4348258107 (registerRageOnAvoid): Shield Specialization (12298) pays 5 on
         -- a block at 20% a rank, Master of Defense (1310316) 5 on a dodge or a parry at 50% a rank with a shield
         -- (PseudoStats.CanBlock); the Protection log has 47 blocks and 17 swings at us dodged or parried, all paid (5/5
-        -- and 2/2 are certain); the world pays what it rolls (the block roll is M.blocks, the next describe). A certain one draws nothing; a chance rolls from the world's own stream.
+        -- and 2/2 are certain); the world pays what it rolls (the block roll is M.blocks, the next describe). A certain one
+        -- draws nothing; a chance rolls from the world's own stream.
         describe("the avoids on us (Shield Specialization, Master of Defense)", function()
             local ww = require("Forever.helpers.warrior_world")
             local P
@@ -331,8 +332,10 @@ describe(
         -- L2348 step 1b (M3): the Protection world, built, counted by outcome of the swings at us. wowsims's table for a
         -- shield-bearer at this build (sim/core/unit.go:1250 GetTotalBlockChanceAsDefender, target.go:542 the hand's 0.05 +
         -- levelDelta, talents_protection.go:61-71 Shield Specialization's block effect 1% a rank): 10% a swing with
-        -- Shield Block down, rolled after parry (spell_outcome.go:535-546); a block pays Shield Specialization's rage and,
-        -- being partial, the damage rage too (spell_outcome.go:635-647, rage.go:105-118).
+        -- Shield Block down, rolled after parry (spell_outcome.go:535-546); a block pays Shield Specialization's rage, and
+        -- the damage rage too when partial (a hit over the block value, spell_outcome.go:749-775, rage.go:105-118). L2391:
+        -- mob damage is the placeholder (5-7 against a block value of 59), so every block here is full and `partial` is
+        -- always 0; the partial path is pinned in world_spec.lua until the mob damage is measured (1.2.1).
         describe("the Protection world's blocks", function()
             local ww = require("Forever.helpers.warrior_world")
             local scenarios = require("Game.harness.scenarios")
@@ -409,10 +412,11 @@ describe(
                         us.taking(W, mob, rates)
                         return rates.block
                     end
-                    assert.is_true(math.abs(0.10 - block({ level = 60 })) < 1e-9) -- 0.05 + 5 x 1%
-                    assert.is_true(math.abs(0.094 - block({ level = 63 })) < 1e-9) -- the hand's levelDelta -0.006
+                    -- + Defense 38 (Anticipation 20 + the gear's 18 rating) x 0.04% (unit.go:949, constants.go:36): +0.0152
+                    assert.is_true(math.abs(0.1152 - block({ level = 60 })) < 1e-9) -- 0.05 + 5 x 1% + Defense
+                    assert.is_true(math.abs(0.1092 - block({ level = 63 })) < 1e-9) -- the hand's levelDelta -0.006
                     us.auras[2565] = { stacks = 2, expires = 7, duration = 7 }
-                    assert.is_true(math.abs(0.85 - block({ level = 60 })) < 1e-9)
+                    assert.is_true(math.abs(0.8652 - block({ level = 60 })) < 1e-9)
                     us.took(W, nil, "WOUND", "BLOCK_REDUCED")
                     assert.are.equal(1, us.auras[2565].stacks)
                     us.took(W, nil, "MISS", "")
