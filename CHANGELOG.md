@@ -10,6 +10,7 @@
 
 ### Fixed
 - Options: the options window opens again when another addon hooks the options dialog (it failed with a "C stack overflow" error).
+- Defensives and other separate displays no longer suggest healing abilities (such as Frenzied Regeneration) or potions at full health when the main display is hidden. They also show the right health and resources right after you log in.
 
 ### Known issues
 

@@ -322,3 +322,121 @@ describe("the loop oracle's raw health rows", function()
         assert.are.same({}, O.errors)
     end)
 end)
+
+-- BEAR-HEALTH-112 (L2367): a separate display (Defensives) shown while Primary is hidden (alpha 0 unsubscribes it) got
+-- partial resets only, so it read the last full reset's health and pools: the login reset's 100 / max (3.35% at 2985)
+-- or a fight's last health after a heal out of combat. The update's first reset is now a full one after the drain, and
+-- the player's UnitHealth scales by the same maximum UnitHealthMax answers.
+describe("a separate display with the Primary display hidden (BEAR-HEALTH-112)", function()
+    local fake_lhv = require("Game.harness.fake_lhv")
+    local F = 1 / 60
+    local HEALTH = {
+        frenzied_regeneration = true,
+        healing_potion = true,
+        healthstone = true,
+        use_defensive_items = true,
+        barkskin = true,
+    }
+
+    local function world()
+        local C = dlw.Guardian
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        H.ctl.health, H.ctl.healthMax = 2985, 2985 -- before LoadScripts: its full reset reads the facade
+        local lhv = fake_lhv.new({
+            now = function()
+                return H.ctl.now
+            end,
+        })
+        local major, minor = lhv:GetVersion()
+        local stub = rawget(H.env, "LibStub")
+        stub.libs[major], stub.minors[major] = lhv, minor
+        H.Hekili.bandOff = false
+        H.Hekili:ProvidersChanged()
+        local lists = H.Hekili.DB.profile.packs[C.PACK].lists
+        local list = next(lists)
+        table.insert(
+            lists[list],
+            1,
+            { action = "frenzied_regeneration", criteria = "health.known&health.pct<=28", enabled = true }
+        )
+        local vis = H.Hekili.DB.profile.displays.Primary.visibility -- the main display in combat only, as the owner's
+        vis.advanced, vis.pve.always, vis.pve.target, vis.pve.combatTarget, vis.pve.combat = true, 0, 0, 0, 1
+        H.Hekili:LoadScripts()
+        -- each reset's display and health.pct, and the mana it read
+        local seen, S = {}, H.Hekili.State
+        local orig = S.reset
+        S.reset = function(d, ...)
+            local r1, r2 = orig(d, ...)
+            seen[#seen + 1] =
+                { d = tostring(d), pct = S.health.pct, known = S.health.known, mana = rawget(S.mana, "actual") }
+            return r1, r2
+        end
+        return H, lhv, seen
+    end
+
+    local function cycles(H, n)
+        for i = 1, n do
+            assert.is_true(headless.cycle(H, H.ctl.now + F), i)
+        end
+    end
+
+    local function defensives(H, seen)
+        local o = H.Hekili.Engine.Output.Defensives
+        assert.are.equal(0, H.Hekili.Engine.Output.Primary.wanted) -- hidden: UI.lua unsubscribes a display at alpha 0
+        local last = seen[#seen]
+        assert.are.equal("Defensives", last.d)
+        return last, o.count > 0 and o.recs[1].actionName or nil
+    end
+
+    it("login: reads full health, not the login reset's 100 / max, and recommends no heal", function()
+        local H, lhv, seen = world()
+        rawget(H.env, "HekiliDisplayPrimary"):UpdateAlpha() -- its first alpha check (OnUpdate, which the harness skips)
+        lhv:Push("health", "player", nil, 2985, 2985, H.ctl.now)
+        cycles(H, 20)
+        local last, rec = defensives(H, seen)
+        assert.is_true(last.known)
+        assert.is_true(last.pct > 99, ("Defensives health.pct %.2f"):format(last.pct))
+        assert.is_nil(HEALTH[rec], rec)
+    end)
+
+    it("after a fight ending low, healed out of combat: reads full health and the pools after the drain", function()
+        local H, lhv, seen = world()
+        cycles(H, 5) -- out of combat first: the belief reads the plain maximum
+        H.ctl.combat = true
+        H.ctl.Fire("PLAYER_REGEN_DISABLED")
+        lhv:Push("health", "player", nil, 600, 2985, H.ctl.now) -- the fight ends at 20%, Primary shown
+        cycles(H, 20)
+        assert.are.equal("Primary", seen[#seen].d) -- shown in the fight
+        H.ctl.combat = false
+        H.ctl.Fire("PLAYER_REGEN_ENABLED")
+        lhv:Push("health", "player", nil, 2985, 2985, H.ctl.now) -- healed to full
+        cycles(H, 10)
+        H.ctl.power[0] = 37 -- and the mana moved
+        cycles(H, 10)
+        local last, rec = defensives(H, seen)
+        assert.is_true(last.pct > 99, ("Defensives health.pct %.2f"):format(last.pct))
+        assert.is_nil(HEALTH[rec], rec)
+        assert.are.equal(37, last.mana, ("mana %s"):format(tostring(last.mana)))
+    end)
+
+    it("the first full reset after login reads UnitHealth and UnitHealthMax in the same units", function()
+        local C = dlw.Guardian
+        local first
+        headless.new({
+            character = C.character(),
+            pack = C.PACK,
+            beforeLogin = function(core)
+                local S = core.State
+                local orig = S.reset
+                S.reset = function(d, ...)
+                    local r1, r2 = orig(d, ...)
+                    if not first and rawget(S.health, "actual") then
+                        first = { actual = rawget(S.health, "actual"), max = rawget(S.health, "max") }
+                    end
+                    return r1, r2
+                end
+            end,
+        })
+        assert.are.equal(first.max, first.actual)
+    end)
+end)

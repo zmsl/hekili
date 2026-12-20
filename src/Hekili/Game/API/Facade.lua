@@ -403,9 +403,23 @@ kept("UnitPartialPower", "virtual", zero, "secret always [W PR16]; no Forever us
 ----------------------------------------------------------------------------------------------------------------------
 -- Health [W PR14]
 
+local realUnitHealthMax = resolve("UnitHealthMax")
+
+-- The player's maximum as UnitHealthMax answers it: the raw read while plain, the belief's when secret. No allocation.
+local function playerHealthMax()
+    if realUnitHealthMax then
+        local v = realUnitHealthMax("player")
+        if not issecretvalue(v) then
+            return v
+        end
+    end
+    return VS.HealthMax("player")
+end
+
+-- (BEAR-HEALTH-112) the player's scales by the maximum UnitHealthMax answers: the same units before the first poll.
 kept("UnitHealth", "virtual", function(unit)
     if unit == "player" then
-        return VS.Health("player", now()).est * VS.HealthMax("player")
+        return VS.Health("player", now()).est * playerHealthMax()
     elseif unit == "target" then
         return VS.Health("target", now()).est * 100
     end
@@ -418,7 +432,6 @@ end, "target secret always [W PR14], player secret in combat (owner L1461); Heal
 
 -- The player's maximum: the raw read while plain, the belief's when secret; another unit's (secret always) the belief's,
 -- without a call. Allocates nothing.
-local realUnitHealthMax = resolve("UnitHealthMax")
 kept("UnitHealthMax", realUnitHealthMax and "hybrid" or "virtual", function(unit)
     if unit == "player" and realUnitHealthMax then
         local v = realUnitHealthMax(unit)
