@@ -7,10 +7,7 @@
 local M = {}
 
 M.PINS = {
-    -- 09ff1b358c (1.1.0, DRU-110): sim/core/rage.go differs from a4bb3482df (where the rule was written) in four
-    -- comment lines only
-    ["09ff1b358ce507215275f1a429d74ef9694b6c68"] = true,
-    -- 4348258107 (1.2.0 RP0-120, L2339): sim/core/rage.go identical to 09ff1b358c's (no commit 09ff1b358c..4348258107)
+    -- 4348258107 (1.2.0 RP0-120, L2339): sim/core/rage.go identical to 09ff1b358c's, the 1.1.0 pin (no commit between)
     ["4348258107ffbd121e01c4e46f3624b9e3f4094b"] = true,
 }
 local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }

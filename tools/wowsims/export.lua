@@ -29,9 +29,7 @@ local PIN = "4348258107ffbd121e01c4e46f3624b9e3f4094b"
 M.PIN = PIN
 --- The pins a spec may still be at until its class lane flips it to M.PIN (a re-pin is one lane per class): each keeps
 --- its oracle patch set until its last spec has moved, then both go. Empty between re-pins.
-M.OLD_PINS = {
-    "09ff1b358ce507215275f1a429d74ef9694b6c68", -- 1.1.0 (owner L2234)
-}
+M.OLD_PINS = {}
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
 --- tests/Forever/wowsims_pin_spec.lua): `PIN`, or the full sha of an old pin (M.OLD_PINS) not yet flipped. A class lane
 --- flips its own lines (one spec per line, a blank line between: two lanes flipping neighbours merge without a conflict).

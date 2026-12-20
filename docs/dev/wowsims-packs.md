@@ -8,8 +8,7 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
 Every spec is pinned at one wowsims/forever commit, `M.PIN` (4348258107, upstream master on 2026-12-18 22:13 +00:00,
-the 1.2.0 pin, owner L2339), or, until its class lane flips it, at an old pin listed in `M.OLD_PINS` (09ff1b358c, the
-1.1.0 pin), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+the 1.2.0 pin, owner L2339), or, until its class lane flips it, at an old pin listed in `M.OLD_PINS` (empty now), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -34,8 +33,7 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 
 One pin, `M.PIN` in `tools/wowsims/export.lua`: 4348258107ffbd121e01c4e46f3624b9e3f4094b (upstream master at the start
 of lane RP0-120, 2026-12-18; owner L2339: every spec to the newest upstream, frozen for 1.2.0). A spec's line in
-`M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS` (today 09ff1b358c,
-the 1.1.0 pin). An old pin keeps its oracle patch set until its last spec has moved; then the list entry and the set go
+`M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS` (empty now). An old pin keeps its oracle patch set until its last spec has moved; then the list entry and the set go
 together (the pin spec fails on an old pin no spec is on, and on a patch set no pin uses).
 
 The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
@@ -47,7 +45,7 @@ minutes; one build per checkout, never while a lane exports from it). Its `go.mo
 needs network (no `GOPROXY=off`) unless that toolchain and the module deps are already local. Export and re-run
 against it: `WOWSIMS=$HOME/src/wowsims-pin-4348258107 .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
 `WOWSIMS`, ~/src/wowsims-forever, is not at the pin, so leaving it out is refused, not wrong). A spec still at an old
-pin exports from that pin's checkout (~/src/wowsims-pin-09ff1b358c). `drift.lua` reads a `.siml` recipe path at the
+pin exports from that pin's checkout (~/src/wowsims-pin-<first 10 hex>). `drift.lua` reads a `.siml` recipe path at the
 pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev with `WOWSIMS_NEW_CLI`.
 
 Request settings (owner L2234 Q2, kept at 1.2.0 by L2339 Q2): every recipe keeps the reaction and channel clip values
@@ -100,11 +98,11 @@ replays).
   new since ab0f00e4fc are the Strict Sequence led by a major cooldown, 186108d3fb and 430d8dd104, through
   `waitsForCastEnd`, and the Warlock's `RemainingWithHardcast` through readDot, a8f2c3a224) all go through `hardcastHoldsRotation` or `readLanding`, which the patch turns off. The readLanding hunk sits after upstream's channel-clip lookahead branch (`endedChannel`), which is not
   the pick and stays unpatched.
-- At 09ff1b358c (`09ff1b358ce5/no-cast-end-pick.patch`): a copy of the 2ba0dc8425 set (the a4bb3482df code hunks,
+- At 09ff1b358c (its set, deleted): a copy of the 2ba0dc8425 set (the a4bb3482df code hunks,
   re-cut there for moved comments), which applies at 09ff1b358c (mana.go's hunk at offset +4). `pickAtCastEnd`,
   `hardcastHoldsRotation` and `manaAfterHardcast` keep their bodies and gain no caller (upstream 5938d024 "the rotation
   looks at the GCD's end" did not touch them), so the patch still does its job (the a4bb3482df set
-  went with that pin once every spec was at 09ff1b358c, 1.1.0). It stays while a spec is at 09ff1b358c (1.2.0 old pin).
+  went with that pin once every spec was at 09ff1b358c, 1.1.0). It went at 1.2.0 with the last spec at 09ff1b358c.
 - At 3d2959e686 (removed at 1.2.0; Arms's 1.1.1 pin): the 09ff1b358c set with the apl_values_aura.go hunk
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
