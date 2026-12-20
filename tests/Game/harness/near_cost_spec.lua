@@ -22,6 +22,8 @@ describe("the sim's near-cost mark (TimeToReady)", function()
             focus = { id = -9202, spend = 121, spendType = "mana" },
             veil = { id = -9203, spend = 370, spendType = "mana", nobuff = "veil_up" },
             snap = { id = -9204, spend = 370, spendType = "mana", toggle = "interrupts" }, -- off the GCD
+            -- a computed cost whose 17-digit double is not its 14-digit print's (prints 103.4, reads back 103.40000000000001)
+            pin = { id = -9205, spend = 103.39999999999999, spendType = "mana" },
         }
         for k, d in pairs(defs) do
             spec:RegisterAbility(k, d)
@@ -71,6 +73,15 @@ describe("the sim's near-cost mark (TimeToReady)", function()
         r.actual, r.actual_lo = 369.5, 367 -- 3 under: 0.079 s, past READY, unchanged
         S.forecastResources("mana")
         assert.are.equal(0.08, S:TimeToReady("surge"))
+    end)
+
+    -- L2361 (a): a floor pinned exactly at the cost (a usable answer) is ready: the cost is compared as the same double,
+    -- never through tostring and back (which made it 1.4e-14 over the floor, a 1e-6 s reach, then READY's 0.06)
+    it("reads a floor pinned at the exact cost as ready, whatever the cost's printed digits", function()
+        r.actual, r.actual_lo, r.actual_hi = 103.39999999999999, 103.39999999999999, 103.39999999999999
+        r.tick_rate = 0.1 -- a ticked pool: a reach of 1.4e-14 mana is a tick's 1e-6 s pad, not 0
+        S.forecastResources("mana")
+        assert.are.equal(0, S:TimeToReady("pin"))
     end)
 
     it("does not mark it when a cooldown, or a check after the resource, holds it", function()
