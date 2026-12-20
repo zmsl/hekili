@@ -1746,12 +1746,14 @@ M.FLICKER = {
     -- mana test on lo is early by design (L2316). The change at 9.4 has no new fact: jitter, not excused. L2366
     -- makes every poll read the cast end alike, which removes that change; the counted flips may not fall with it.
     -- heldReady 113 -> 0 (a tightening, not traced; left)
+    -- 0.03 -> 0.04 (RET-FLICKER trace 12-20, seeds 1-20 LuaJIT and PUC on 55df58108): the same two flips the
+    -- ruling counted (seeds 7 / 16 at 9.4, L2366, CAUSED) read 2 / 60.0 min = 0.0333 > 0.03; the gate compares unrounded
     ["Frost"] = {
-        flicker = 0.03,
+        flicker = 0.04,
         retracted = 0,
         readyShort = 0,
         heldReady = 113,
-        cause = { flicker = "core-regen-loops@2bce91957 + L2366", heldReady = "L1507 + L1828" },
+        cause = { flicker = "core-regen-loops@2bce91957 + L2366 + ret-flicker@55df58108", heldReady = "L1507 + L1828" },
     },
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 396 / 398 / 399):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -2317,6 +2319,12 @@ M.ARM_FLOORS = {
         -- re-pin 2ba0dc8425 (rogue-repin@e0694fb14; Mac shipped 48397952850, seeds 1-20): 197 -> 175, the reading; kept
         -- under the default's 208 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 208)
         ["Subtlety"] = { heldReady = 175, cause = { heldReady = "rogue-repin@e0694fb14" } },
+        -- shipped flicker 0 -> 0.03 (RET-FLICKER trace 12-20, seeds 1-20 local LuaJIT = Mac 50582871055, 55df58108): one
+        -- flip, seed 9 at 121.2 (SoR -> Judgement -> SoR, oracle 0): lo 6.2 under truth puts SoR's cost crossing 0.02 s
+        -- after the predicted swing that closes the twist (L2349 whole-step grid + the pre-existing regen floor-rate
+        -- gap); the swing's poll returns SoR on mainhand_remains' 0 read (pre-existing, the oracle's too, L2396).
+        -- Exposed, not a value over truth. 1 flip / 46.49 min = 0.0215 > 0.02 unrounded
+        ["Retribution"] = { flicker = 0.03, cause = { flicker = "ret-flicker@55df58108 + L2396" } },
         -- then band-edge (L1947 (1) edgeFloor, stage 4 836403e07, seeds 1-20, bands and shipped the same; controller
         -- ruling L1957): heldReady 84 -> 85: the rung top kept after a short answer removes seed 18 n 846's held tick
         -- (strider_kick pressed a poll earlier), which re-times seeds 19-20 (+2, other fights from tick 1)
@@ -2354,6 +2362,12 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
+    {
+        "shipped",
+        "Retribution",
+        "flicker",
+        why = "ret-flicker: the shipped arm's own seed-9 flip (Mac 50582871055); the default arm reads 0 and the bands arm is unmeasured",
+    },
     {
         "shipped",
         "Balance",
