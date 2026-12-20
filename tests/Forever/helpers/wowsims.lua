@@ -912,6 +912,8 @@ M.READY = {
     -- { 1.23, 3 } -> { 1.23, 4 } (CORE-REGEN-120, L2349 whole-step mana floor): stormstrike 93.70 and 149.00 in:cost ->
     -- late 0.14 -> 0.24 (cost class, lo-truth -7.03 -> -11.10 / -8.16 -> -12.20: one 0.1 s step at the 41/s Improved
     -- Stormstrike rate); real 4 (all late), median 0.240
+    -- On SHA-120's 4348258107 log (CORE-REGEN x integ merge) the floor moves no verdict: real 3 (early 1, late 2), median
+    -- 0.950 (nine cost rows one 0.1 s step later); the 4 stays as slack until FLOORS
     shaman_enhancement = { 1.23, 4 },
     -- { 0.48, 54 } -> { 2.20, 3 } re-pin 0.7 (lane shaman, R6): 91 decisions, 3 real (all late, cost class: the Major
     -- Mana Potion / Demonic Rune refills the belief cannot see leave lo ~2630 under the truth, gaps.md "Potion mana
