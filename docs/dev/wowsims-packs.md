@@ -434,11 +434,18 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
     smaller one (a v0.8.0 report: a level 20 Warlock with 1132 mana shown Life Tap at full mana from `mana.lo<1800`).
     Packs at the pins: Affliction 30 (6070), Demonology 41 (6466), Shadow Brand 42 (6259), Destruction 47 (5578),
     Feral 55 (2584), Shadow 42 (4846).
-29. "At most N" reads the ceiling (X3, owner D6 L1885): built, covers no pool. For a pool `M.CEILING` names, an "at
-    most" comparison of our pool's read (`<`, `<=`, the number first flipped, an odd number of `not`s flipping the
-    side) reads `.hi` / `.pct_hi` instead of `.lo` / `.pct_lo`, and rule 22's fold follows; "at least", `=`/`!=`, a
-    pool inside math, press gates and costs keep the floor. `M.CEILING` is empty in 1.0.0, so every pack reads the
-    floor as before (the per-pool A/B failed library-off floors; ledger L2171 holds the conditions to name a pool).
+29. "At most N" reads the ceiling (X3, owner D6 L1885; L2316, low-resource-test-ruling 12-19, owner "Ship in
+    1.2.0"): `M.CEILING` is keyed pool -> action set, today `energy = { shank, thistle_tea, adrenaline_rush,
+    shifting_power }` (the refills: an early press wastes the gain at the cap, a late one loses little). An "at most"
+    comparison of a named pool's read (`<`, `<=`, the number first flipped, an odd number of `not`s flipping the side)
+    reads `.hi` / `.pct_hi` instead of `.lo` / `.pct_lo` only on a line whose own action is in that pool's set and only
+    against a number or a `settings.<key>`; a read inside a variable the line references counts as the line's (as
+    rule 30's; Feral's two reads sit in variables at 4348258107). Rule 22's fold follows. "At least", `=`/`!=`, a pool
+    inside math, a cost on the other side, a carried hold or a strictSequence condition (no own action), every
+    un-named line and every rage and mana read keep the floor, as do the engine's press gates and costs. Shipped: the
+    three Rogue packs' Shank, Adrenaline Rush and Thistle Tea lines, Feral's Shifting Power and Thistle Tea lines. A
+    line joins only after a pack investigation shows its action gives the pool, nothing else splits the cases at the
+    same number, and an early fire wastes the gain while a late one does not run the pool dry.
 
 The second translator lane (0.7): `spellIsChanneling` is `action.<key>.channeling` for a kit ability declared
 `channeled`, false for any other (CN14: Affliction's Siphon Life line); `frontOfTarget` and `targetIsMobType` fold to

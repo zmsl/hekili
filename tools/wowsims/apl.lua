@@ -439,12 +439,15 @@
 --    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
 --    default list after rule 25's lines, by key; a pack whose default list casts it already keeps its own line. The
 --    toggle routes it to the Interrupts display (separate by default), never Primary's rotation.
--- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983): a comparison of our pool's read (`rage.lo`,
---    `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the number first flipped, an odd
---    number of `not`s around it flipping the side) reads that pool's ceiling (`.hi`, `.pct_hi`) when M.CEILING names
---    the pool: the high end, the best upper bound (it can sit under the truth). "At least N" reads keep the floor, as
---    do `=`/`!=`, a pool inside math, the press gates and costs (the engine's, not the APL's). Rule 22's fold follows:
---    `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor. M.CEILING names no pool today, so no shipped line reads it.
+-- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983; L2316 low-resource-test-ruling): a comparison
+--    of our pool's read (`rage.lo`, `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the
+--    number first flipped, an odd number of `not`s around it flipping the side) against a number or a
+--    `settings.<key>` reads that pool's ceiling (`.hi`, `.pct_hi`) when the line's own action is in M.CEILING[pool]:
+--    the high end, the best upper bound (it can sit under the truth). A read inside a variable the line references
+--    counts as the line's. "At least N" reads keep the floor, as do `=`/`!=`, a pool inside math, a cost on the other
+--    side, a carried hold or a strictSequence condition (no own action), every un-named line, the press gates and
+--    costs (the engine's, not the APL's). Rule 22's fold follows: `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor.
+--    Named today: energy's refills (Shank, Thistle Tea, Adrenaline Rush, Shifting Power); no rage or mana line.
 -- 30. A line threshold (HS-FORECAST part 2, owner 12-09, L2199): an inline number a cast line's own read is compared
 --    with, written read first (`<read><op>N`, after rule 29), becomes `<read><op>settings.<key>` where the class
 --    declaration (tools/wowsims/settings/<class>.lua) has an entry `threshold = { action, read, op }` for that line's
