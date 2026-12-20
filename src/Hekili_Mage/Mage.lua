@@ -187,16 +187,43 @@ local function unlocked(school)
     end
 end
 
+-- Magister's Regalia 5-piece and Sorcerer's Regalia reissue 4-piece (sets 181 / 1671, the bonus spell 450527; wowsims
+-- 4348258107 sim/common/forever/items_sets.go suddenInsightMana): a cast's completion rolls 5% to restore 450554's 200
+-- mana. In the sim 450527's proc flags (0x14000, the cast hint) make the mask SpellDamage|SpellHealing, so only damage
+-- casts roll there, each Arcane Missiles missile its own cast (arcane_missiles below). The kit rolls in the `now` of
+-- every cast with a mana cost (32), so also on the ones the sim's mask skips or the sim lacks (Counterspell, Ice
+-- Barrier, Ice Block, the armors and wards, Mana Shield, Blink, Polymorph, Arcane Intellect, Dampen / Amplify Magic,
+-- Frost Blast): wider than the sim on purpose, and fail-safe for the range (only the top lifts; 450527's helpful bit
+-- 0x4000 says the game may roll there too), at the price of the regen pin windows that hold such a cast (Resources.lua
+-- mayT). A cast with no mana cost (Evocation, the cooldowns, Cold Snap) never rolls. A chance (owner L1397, ledger
+-- L2251): the belief's `now` only may gain it, on the top (`mayGain`, L1852 (a)); the sim's `handler` has no such verb
+-- and books nothing.
+local SUDDEN_INSIGHT_MANA = 200
+local function insight(set_bonus, mayGain, rolls)
+    if mayGain and (set_bonus.magisters_regalia_5pc > 0 or set_bonus.sorcerers_regalia_4pc > 0) then
+        mayGain(SUDDEN_INSIGHT_MANA * (rolls or 1), "mana")
+    end
+end
+-- A cast with no effect of its own to book (the belief's `now`): only the roll.
+local function rolling()
+    return function()
+        insight(set_bonus, mayGain)
+    end
+end
+
 -- A hard cast's `now` or `handler`: spends Presence of Mind (DB2 12043 aura 108 misc 10 -100% cast time on every cast
 -- below, by the class mask; wowsims presence_of_mind.go: the first cast of its scope with a cast time takes it). Each
 -- cast time reads it: 0 while it is up.
 -- With `spends` (a `handler`'s): a Fingers of Frost charge spent too (below; Fire Blast's `now` spends it too, the other
 -- casts leave the belief's charges to the aura walk).
-local function casts(spends)
+local function casts(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -206,7 +233,7 @@ end
 -- same as `casts`, and the stack.
 -- shortcut: the roll (20% a rank) is unseen, so ranks 1-4 add a stack on every Frostbolt as rank 5 (100%) does;
 -- upgrade if a pack reads the stack below 5/5.
-local function chilled(spends)
+local function chilled(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
@@ -214,6 +241,9 @@ local function chilled(spends)
         end
         if talent.winters_chill_talent.rank > 0 then
             applyDebuff("target", "winters_chill", nil, min(5, debuff.winters_chill.stack + 1))
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -337,10 +367,13 @@ spec:RegisterAuras({
 -- Fingers of Frost; upgrade if a pack does.
 
 -- An instant's `handler` (Fire Blast): only the charge.
-local function fingered()
+local function fingered(rolls)
     return function()
         if buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
+        end
+        if rolls then
+            insight(set_bonus, mayGain)
         end
     end
 end
@@ -349,7 +382,7 @@ end
 -- Scorch's chance), and Presence of Mind spent.
 -- shortcut: the roll is unseen, so ranks 1-2 (33% / 67%) add a stack on every Scorch as rank 3 (100%) does; upgrade
 -- if a pack reads the stack below 3/3.
-local function scorched(spends)
+local function scorched(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
@@ -358,11 +391,14 @@ local function scorched(spends)
         if talent.improved_scorch.rank > 0 then
             applyDebuff("target", "fire_vulnerability", nil, min(5, debuff.fire_vulnerability.stack + 1))
         end
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
 -- A Pyroblast's: every Heating Up stack spent unless Presence of Mind made it instant (wowsims talents_fire.go).
-local function pyroblasted(spends)
+local function pyroblasted(spends, rolls)
     return function()
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
@@ -371,18 +407,24 @@ local function pyroblasted(spends)
             removeBuff("heating_up")
         end
         removeBuff("presence_of_mind")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
 -- An Arcane Blast's: a charge (the run keeps the first charge's end: wowsims arcane_charge.go), and Presence of Mind
 -- spent.
-local function charged(spends)
+local function charged(spends, rolls)
     return function()
         removeBuff("presence_of_mind")
         if spends and buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
         end
         addStack("arcane_blast", buff.arcane_blast.up and buff.arcane_blast.remains or nil)
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
@@ -418,7 +460,7 @@ spec:RegisterAbilities({
         known = knows(ARCANE_BLAST),
         usable = unlocked("arcane"),
 
-        now = charged(),
+        now = charged(nil, true),
         handler = charged(true),
     },
 
@@ -444,6 +486,16 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(ARCANE_MISSILES),
         usable = unlocked("arcane"),
+        -- Sudden Insight: the channel's own cast and each missile roll (wowsims arcane_missiles.go: a missile is its own
+        -- damage-mask tickSpell.Cast), one missile a tick (ARCANE_MISSILES_TIME's seconds; Missile Barrage halves both
+        -- the time and the tick), so the top takes every roll at the cast (the rank unread: the most, 5); the kit has
+        -- no per-tick hook, so a fact inside the channel cuts that lift, and `now_finish` declares the last missile
+        -- (fired at the channel's end) again. shortcut: a proc of an earlier missile after such a cut still leaves the
+        -- top under for a while; upgrade with a per-tick `now` if a trace shows one.
+        now = function()
+            insight(set_bonus, mayGain, 1 + (ARCANE_MISSILES_TIME[knownRank(ARCANE_MISSILES)] or 5))
+        end,
+        now_finish = rolling(),
     },
 
     arcane_wrath = {
@@ -465,7 +517,7 @@ spec:RegisterAbilities({
         known = knows(ARCANE_WRATH),
         usable = unlocked("arcane"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
     },
 
@@ -489,7 +541,7 @@ spec:RegisterAbilities({
         known = knows(FROSTBOLT),
         usable = unlocked("frost"),
 
-        now = chilled(),
+        now = chilled(nil, true),
         handler = chilled(true),
         onCrit = mastered(FROSTBOLT_COST, FROSTBOLT),
     },
@@ -514,7 +566,7 @@ spec:RegisterAbilities({
         known = knows(FIREBALL),
         usable = unlocked("fire"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
         onCrit = mastered(FIREBALL_COST, FIREBALL),
     },
@@ -535,7 +587,7 @@ spec:RegisterAbilities({
         known = knows(SCORCH),
         usable = unlocked("fire"),
 
-        now = scorched(),
+        now = scorched(nil, true),
         handler = scorched(true),
         onCrit = mastered(SCORCH_COST, SCORCH),
     },
@@ -560,7 +612,7 @@ spec:RegisterAbilities({
         known = knows(PYROBLAST),
         usable = unlocked("fire"),
 
-        now = pyroblasted(),
+        now = pyroblasted(nil, true),
         handler = pyroblasted(true),
         onCrit = mastered(PYROBLAST_COST, PYROBLAST),
     },
@@ -582,7 +634,7 @@ spec:RegisterAbilities({
         known = knows(FIRE_BLAST),
         usable = unlocked("fire"),
 
-        now = fingered(),
+        now = fingered(true),
         handler = fingered(),
         onCrit = mastered(FIRE_BLAST_COST, FIRE_BLAST),
     },
@@ -607,7 +659,7 @@ spec:RegisterAbilities({
         known = knows(FROSTFIRE_BOLT),
         usable = unlocked("frostfire"),
 
-        now = casts(),
+        now = casts(nil, true),
         handler = casts(true),
         onCrit = mastered(FROSTFIRE_BOLT_COST, FROSTFIRE_BOLT),
     },
@@ -655,6 +707,7 @@ spec:RegisterAbilities({
         handler = function()
             interrupt()
         end,
+        now = rolling(),
     },
 
     arcane_power = {
@@ -722,6 +775,11 @@ spec:RegisterAbilities({
 -- Cold, Ice Lance, Ice Barrier and Blizzard) where wowsims's log agrees (Cone of Cold 527.25 = 555 x 0.95 and Ice
 -- Barrier 456 = 480 x 0.95 under Frost Channeling 1/3). Blink (the list's pre-pull leap) is not in the pack: its line's
 -- time reads Blink's aura duration, which the translator does not fold (the pack's `# Omitted:` line).
+-- The worn pieces (db.json setId 181 / 1671): `insight` reads the piece counts, the equipment's fact; a set not read
+-- counts 0, so no roll is declared.
+spec:RegisterGear("magisters_regalia", 16682, 16683, 16684, 16685, 16686, 16687, 16688, 16689)
+spec:RegisterGear("sorcerers_regalia", 226929, 226930, 226931, 226932, 226933, 226934, 226935, 226936)
+
 spec:RegisterAuras({
     -- The target's (unreadable in combat), modelled from our Frostbolts: Winter's Chill, 5 at most, 15 s.
     winters_chill = { id = 12579, duration = 15, max_stack = 5 },
@@ -736,7 +794,7 @@ spec:RegisterAuras({
 -- Frozen target (a charge up) adds a Winter's Chill stack first (wowsims rolls it at the cast's result, the charge still
 -- up; the same shortcut as `chilled`), and sets Fire Blast's cooldown (category 19, 8 s: wowsims ice_lance.go).
 -- shortcut: Fire Blast's cast does not set Ice Lance's (no pack casts both); upgrade if one does.
-local function lanced()
+local function lanced(rolls)
     return function()
         if buff.fingers_of_frost.up then
             if talent.winters_chill_talent.rank > 0 then
@@ -745,15 +803,21 @@ local function lanced()
             removeStack("fingers_of_frost")
         end
         setCooldown("fire_blast", 8)
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 -- Cone of Cold spends every Winter's Chill stack on the target it lands on (wowsims consumeWintersChill).
-local function coned()
+local function coned(rolls)
     return function()
         if buff.fingers_of_frost.up then
             removeStack("fingers_of_frost")
         end
         removeDebuff("target", "winters_chill")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 -- Cold Snap: every Frost-only cooldown ends (wowsims cold_snap.go: Frost Nova, Cone of Cold, Ice Block and Ice Barrier).
@@ -770,18 +834,24 @@ local function snapped(other)
     end
 end
 -- `other` (the simulation's handler only): the key sharing the cooldown, Ice Barrier's other use (L1808).
-local function barriered(other)
+local function barriered(other, rolls)
     return function()
         applyBuff("ice_barrier")
         applyBuff("frigid_power")
         if other then
             setCooldown(other, 30)
         end
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
-local function blocked()
+local function blocked(rolls)
     return function()
         applyBuff("ice_block")
+        if rolls then
+            insight(set_bonus, mayGain)
+        end
     end
 end
 
@@ -801,7 +871,7 @@ spec:RegisterAbilities({
         known = knows(CONE_OF_COLD),
         usable = unlocked("frost"),
 
-        now = coned(),
+        now = coned(true),
         handler = coned(),
         onCrit = mastered(CONE_OF_COLD_COST, CONE_OF_COLD),
     },
@@ -824,7 +894,7 @@ spec:RegisterAbilities({
         known = knows(ICE_LANCE),
         usable = unlocked("frost"),
 
-        now = lanced(),
+        now = lanced(true),
         handler = lanced(),
         onCrit = mastered(ICE_LANCE_COST, ICE_LANCE),
     },
@@ -843,7 +913,7 @@ spec:RegisterAbilities({
         known = knows(ICE_BARRIER),
         usable = unlocked("frost"),
 
-        now = barriered(),
+        now = barriered(nil, true),
         handler = barriered("ice_barrier_defensive"),
     },
 
@@ -866,6 +936,7 @@ spec:RegisterAbilities({
         usable = unlocked("frost"),
         toggle = "defensives",
 
+        now = barriered(nil, true),
         handler = barriered("ice_barrier"),
     },
 
@@ -900,6 +971,7 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = knows(BLIZZARD),
         usable = unlocked("frost"),
+        now = rolling(),
     },
 
     -- No pack line casts these two; a Frost player presses them (wowsims frost_nova.go, ice_block.go; the pin's rows:
@@ -921,6 +993,7 @@ spec:RegisterAbilities({
         known = knows(FROST_NOVA),
         usable = unlocked("frost"),
         onCrit = mastered(FROST_NOVA_COST, FROST_NOVA),
+        now = rolling(),
     },
 
     ice_block = {
@@ -937,7 +1010,7 @@ spec:RegisterAbilities({
         known = knows(ICE_BLOCK),
         usable = unlocked("frost"),
 
-        now = blocked(),
+        now = blocked(true),
         handler = blocked(),
     },
 })
@@ -1006,14 +1079,17 @@ do
     local ARMORS = { "mage_armor", "ice_armor", "frost_armor" }
 
     -- The wards share a 30 s category cooldown (category 56): each sets the other's.
-    local function warded(aura, other)
+    local function warded(aura, other, rolls)
         return function()
             applyBuff(aura)
             setCooldown(other, 30)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
     -- An armor: one up at a time, so a cast ends the other two (the Warlock pack's armored()).
-    local function armored(aura)
+    local function armored(aura, rolls)
         return function()
             for i = 1, #ARMORS do
                 if ARMORS[i] ~= aura then
@@ -1021,20 +1097,29 @@ do
                 end
             end
             applyBuff(aura)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
     -- A buff cast on ourselves.
-    local function buffed(aura)
+    local function buffed(aura, rolls)
         return function()
             applyBuff(aura)
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
-    local function blasted()
+    local function blasted(rolls)
         return function()
             if buff.fingers_of_frost.up then
                 removeStack("fingers_of_frost")
             end
             applyDebuff("target", "blast_wave")
+            if rolls then
+                insight(set_bonus, mayGain)
+            end
         end
     end
 
@@ -1054,7 +1139,7 @@ do
             known = knows(ARCANE_EXPLOSION),
             usable = unlocked("arcane"),
 
-            now = fingered(),
+            now = fingered(true),
             handler = fingered(),
         },
 
@@ -1075,7 +1160,7 @@ do
             known = knows(FLAMESTRIKE),
             usable = unlocked("fire"),
 
-            now = casts(),
+            now = casts(nil, true),
             handler = casts(true),
             onCrit = mastered(FLAMESTRIKE_COST, FLAMESTRIKE),
         },
@@ -1095,7 +1180,7 @@ do
             known = knows(BLAST_WAVE),
             usable = unlocked("fire"),
 
-            now = blasted(),
+            now = blasted(true),
             handler = blasted(),
             onCrit = mastered(BLAST_WAVE_COST, BLAST_WAVE),
         },
@@ -1117,6 +1202,7 @@ do
             startsCombat = false,
             known = knows({ 1953 }),
             usable = unlocked("arcane"),
+            now = rolling(),
         },
 
         -- shortcut: the mana it drains a point absorbed (wowsims defensives.go registerManaShieldSpell, less with
@@ -1138,7 +1224,7 @@ do
             toggle = "defensives",
             usable = unlocked("arcane"),
 
-            now = buffed("mana_shield"),
+            now = buffed("mana_shield", true),
             handler = buffed("mana_shield"),
         },
 
@@ -1158,7 +1244,7 @@ do
             toggle = "defensives",
             usable = unlocked("fire"),
 
-            now = warded("fire_ward", "frost_ward"),
+            now = warded("fire_ward", "frost_ward", true),
             handler = warded("fire_ward", "frost_ward"),
         },
 
@@ -1178,7 +1264,7 @@ do
             toggle = "defensives",
             usable = unlocked("frost"),
 
-            now = warded("frost_ward", "fire_ward"),
+            now = warded("frost_ward", "fire_ward", true),
             handler = warded("frost_ward", "fire_ward"),
         },
 
@@ -1205,7 +1291,7 @@ do
             known = knows(FROST_BLAST),
             usable = unlocked("frost"),
 
-            now = chilled(),
+            now = chilled(nil, true),
             handler = chilled(true),
             onCrit = mastered(FROST_BLAST_COST, FROST_BLAST),
         },
@@ -1227,7 +1313,7 @@ do
             known = knows(POLYMORPH),
             usable = unlocked("arcane"),
 
-            now = casts(),
+            now = casts(nil, true),
             handler = casts(),
         },
 
@@ -1246,7 +1332,7 @@ do
             known = knows(ARCANE_INTELLECT),
             usable = unlocked("arcane"),
 
-            now = buffed("arcane_intellect"),
+            now = buffed("arcane_intellect", true),
             handler = buffed("arcane_intellect"),
         },
 
@@ -1265,7 +1351,7 @@ do
             known = knows(DAMPEN_MAGIC),
             usable = unlocked("arcane"),
 
-            now = buffed("dampen_magic"),
+            now = buffed("dampen_magic", true),
             handler = buffed("dampen_magic"),
         },
 
@@ -1284,7 +1370,7 @@ do
             known = knows(AMPLIFY_MAGIC),
             usable = unlocked("arcane"),
 
-            now = buffed("amplify_magic"),
+            now = buffed("amplify_magic", true),
             handler = buffed("amplify_magic"),
         },
 
@@ -1305,7 +1391,7 @@ do
             known = knows(MAGE_ARMOR),
             usable = unlocked("arcane"),
 
-            now = armored("mage_armor"),
+            now = armored("mage_armor", true),
             handler = armored("mage_armor"),
         },
 
@@ -1324,7 +1410,7 @@ do
             known = knows(ICE_ARMOR),
             usable = unlocked("frost"),
 
-            now = armored("ice_armor"),
+            now = armored("ice_armor", true),
             handler = armored("ice_armor"),
         },
 
@@ -1343,7 +1429,7 @@ do
             known = knows(FROST_ARMOR),
             usable = unlocked("frost"),
 
-            now = armored("frost_armor"),
+            now = armored("frost_armor", true),
             handler = armored("frost_armor"),
         },
     })
@@ -1455,23 +1541,23 @@ spec:RegisterSetting("shatter_curse_health", 50, shatter)
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/mage_*.lua).
 spec:RegisterPack(
     "Arcane (wowsims.com)",
-    20261219000,
-    [[Hekili:9M17Vnkoq0)w6x6LORIK0TDVTvLvQNUFTNUD1jX(zigWe8fcgzBAuofL)2VXabmgtAi9kFjIG9mVNhpE88sCx4(DxNqKa7(TBNF7hxC7IhMpFURJyxg21jdfSgTcEifTb(8zwakfFy5KT0TCYgUvaDZu5S2LqrHsp5NtseFj113Ot5z4axNV(8V)RpIkCLRtmjmexoFmpOhiE8Wsrm8YQ3nlIYWVGzhwgIJq5jIdlF(V)RdlHxdpD0b5Kzs84Z2aRGzHz8zOSe4JIXTGNT(honD6nGVzOuEcq3q4zQelc)Wsuyin9hGhwJ3XToS8xqc0Jg4WKV(LVdojwiY4poB2kIio3xs7zAtDk4tGQZFikAH)hU)tb47TGGhJgrsGibkqqOPCRmggm2hjSJXOWniUaZ4EbXi2k8n5CShnkYBvqO9Id)zhB(r7zmWkVe8oVecehmoLYyG3wgsexpdBsa2ZpHgS(gsKe7erS16u620RR(swG4jBowiiPR4w1t3RC4AhbaumgIXiyMhShHt5KxWdWT6MwbX1tUQed1zv6S9x5Nhf1695ztv50gukYJhtWjHNhtum4i(LGOmaaY1YVkn1lH(z77MRIjpgjGTpVGCg)mx)TmXqOT8nCbnvlB48CVI594CyAEzu5BUu)34bdqi9zZ(krG3WVeCm4gdGfqZtLhFYWjjDrripsjScGJyGpBzhkjXR8RWXiU4gz9pB8l0aurGbmwzx)j7fT21X5m8Aux8MuM9q4C4aFrAkuzcYG2pPkRw9Cz1IpGstcHhApM8m(UPTsVHJI0qVOC2UXgyi(IzRHi4idmJ6lHZdUAWdMBSSo)itbjA9Kc)UIB14z0Ty2idDrXVv4nJmSvJx5D(nr0GCEjU9aRQ1WLFCCAqr6YgsAyxYdpaWUbrs5pzp36UMRA6Y69NI1giDXWfrOJrcD(ufnGx)I1IoJoDFnz6XWlLStNEXM236u99reMShbO(QHz359rmkx4tteYq1vcucovCezyBrG8jjeXolCkYpb6vRU1M66Y2T69PiIxEJnofZwr(xCX91vR3wZTCbp1GpL1ZBQ7lVnHLNj8AFdWNTF4HwBWgC(XD3wdPS1AYKbsFy7SRbV510ji4(tTEVQo9P9OL5p77qui676a9jZbhQjCqEhmxQVOM2Wx(wH2LQSb3F(yh0UoTGZ1jGbLOzeKRZadNUcGgAyOgTCD0cxnuOHNQWp8SJ3)0d5I8d)FUipv6YBjFXqcdWDHu4yHiWtLruRvrLPVEtM6sCmLq0ccDDlxaCxG0hZAFmTXEKSkkyggfVqnrsUCxpCPLGNHXgtALKqDVguk32lZrQHwrm0WaURkkjSFCaW2OrA4i3rFLe8F6mb3GWPHXG(vEjPXNotAOQmtf)2AYKE8bnp2mxnjykoxt(w5fiEL)iwnvTaNdwDE8TutxRcD91U7f3VBbH0lH1hHA07ncKsVOxVKQwl4iqk9IB9rkt6ehb6PxV7uhi7Cm8DItNBHrv9LJaTo3cNh1EocusVCAdG9GxNG3rPQUofAvLlePJp3cK6k9uPWGeREsvCfusVcR2cPy(g7JDOYyFt6yFlczF1yWT63dymgiNyFTy2O1TyA91MOQ43Ij2xlA1QHvJ8VUQ4YwIR)X(n1u8jAlr7VB4u972wK1j61ulcwWpuUiMcvw(d8AG9hwo53Q(lskg29)(]]
+    20261219001,
+    [[Hekili:9MvyVjoot4Fl9l9aDvbOB3DBRAwPE6U792t3U6KY(5emjoeFeIJSDkIti(T)o2jK444qj0R8fui2Z884XJhppG)m)F47fHey)VF70B)0SBN9W0PZ89eBZX(E5OWvOLWdzO1WNpZcrz49ZhTHUHtwZDcPRhlN12ukks6PffKuXxZ8xy1P8CCOV33E()9BpIuUY3lHefHlNpMh2depUFUibEz17Metz4xWS9ZJWXOIuX(5p)3)1(5WRHNo4GcYejE8jRHvWKOC(euEk8HACh4zN)HtZgFd4BgkJNc0ncEMkXIW3phffrZ(j4Hv4TCN9Z)vKa9Ofom6BF9hGtseIC(JtMSKiskwiP9eJPog8jq17(WD3F7hVF20phh7abpgnMKcrcuOGqZ4o5mmy8cKWnbJIwJ4cmJheMGylX3uWXb044GLHrUZ2)NDS5NDNWaRcsXBdsjqCW6ukJbbByirs9mCjH4GfP0Wv3qILyNksCwLr3KDD1xYdfp5YXcbjBj3PE6bLdx7iaa1yigJGzbWEeoJtEbpa3AAAfexp6Qsm0NvPZ2D1IciEQ)(I8X6CAnkdfWti40OtJjAgCa)sq0gaa5A5xLMgKs)I7Dt1XKNGeW2xqybJFIR)wMyj0w(gUGMzKnCAUxZ8EComTGCQ8nNR)B8GfiK(SzFLiWR5NdowCJfWcPfzYJp5400UOiKhPeoHWrmWNTSdLMgu(v4yexCJS(Nl(fAisfyaJ121FYDwRDDCbdVc1fVrLzpeohoWRstHktqg0Urvz16NlRw8HuAAe8q7XKNX3oUv6nCuKgfexW2EPbgIVy2kicEHbMrxiHlaUAiaMBISo)fMcs06jf(Df3QXZPBWSlm0QIFlXRVWWwnEL353etdl4L42dS6wdx(XXzHQ0L1KSOUKhEaGDnIKXFYDQZDnx10L17ogRTqA1WQi0HiHjFQIgWRFXzwNrhVRMm9y45s2XJpBt7BDQ)(yct2JauF1YS78(ygLlwqtfYq1vcukotCazyBrGwqsjITo4m0IuOxT6wBQRl72Q3hveV8gBCgMTK8Vy191vR3wZTCbp2IpL1ZBQ7lVnHvKlcAFdWxCF4HwBWwC(HD3wdPT1AZKbsFy7SRbV510ri4UJTEVQo9P9OL5p76qui677b9jZbhAiCqEhmxQVOM2Wx(Us7sv2G)VCOdAFVwW57fYGs0mcY3BGHtFbqddm0Jw(EgHRgk0WtD4hE2X7F6HCr(H)lxKhlD5TKVyjHb4UqkCujc8yze1Av0z6R3KPPehBjeTGWu3Yza3zi9XU2hBBShiRMcMHrXZutKKl31dxAj4zySXMwjjuF0akTB7L5i1qRjgAya3vfLe2pnayB0inCK7OVsc(NprWTiCAymOFLxsAC)jsdDLz643wtM0Jpy4XM5AibtZ5gY3kVajO8hXQPQf4CWQtJVLA6AvORV2Dp7(DveYSewFeQrV3fGuMf96Lu1AbVaKYS4wFKYMoXla9mR3DSdKDog(oXPtTWOU(YlaTo1cNh0EEbOKz50ga7bVobVdsv99uAvLlePJp1cKMk90PWGeREuvCkkzwH1yHOMV1(yhQm23Ko23Iq2xngCR59awJbYj2xlMnADvtRV2e1f)QMyFTOvRgwpY)6QIlBjU(h73wtXhPTeJ)UHJ1VBBrwhPxtJiOIFOcrcfQS8h4va73pF0Vx9xKOg2)))]]
 )
 spec:RegisterPack(
     "Fire (wowsims.com)",
-    20261212000,
-    [[Hekili:1I1AVnUTs0Fl5lUwObYps82nbXlWw0U3UfDxuaTFwY0uu2SMwuGKkP(cd)BVdfLLOEzBzVlcqGKiNZ5qYzgoJ9N4)nFVqKI4)1PJN(UjtNmD84X(EQDjeFVeeEdAf8qmAl8)prfKdlg(g)njDR0fZ36ONZoghfQXzzkLP(CS)YwHuMqW(EF5J)VF)5iaiFV10WqIz2ejUv4F(Wc1A4J5FBuexqELioSiKeHszQdl(4F)xhwaF(WICZtPJ0mjhTfu(OWe5iuctokKqs0ZWfEZ9FK8yN7bSfOyjdKAi8mxZfvEybkmKh)tWdBi7KUhw8Bif65w0WWV85VbGSwPsKppA0kQAD6sTShvBQoaMGuh)uu0KLpm79yYmxyJtWJOmyFaHvuES0nrqaJxIuZxtqHBrsfridWRrIvK7tLKaEuuWkC48jh(Zg28ZZhLStWxYaZkgEoftcwY44n3tJ0OYuRD3eZFlEq(ljy1lZLeLIgVs6wm9aZWfabONngsiOeraS7tIL0xj9a26MMtXGH3z4WEwgW2F3Y0OOkFpnXXwtBrXOa5AkHfEzkXYGJ8BiXAaGKb6x1MgW4Fy(JJT5uUgPGdMaCQqEHR)kM0YwR5lsfpU258LbVL5DaomTGeU(lxl(Li0cfAmlpxPkYw51WtlW0czyEASoWiHWynzrPdwuUyikaWSIDiglW8AaJkv3RZPnN8khJY2yaJlCflIKYDeZChy8xAmmMlvv8ilg6(ioovAe1WmxmyPO1uqAIRubjwN)WGM8r(xcovpTkOQZxgun0w7jI5c86CIMMr0Wqsgxzg8AklMiqlPmQANHZxMTV7ziiBr0y5lZCgCwCEC)rTBuHLWROCsQGSb18C6m4pFMniqkjEyquQy3Tce43qeBavEJabhxAZdGlNcqWYxFxZncP26ocD6fo6RdsLThR3lGYsjUIS9gHb2EqX5EVgFutgx7VdPC338Jh9hZD0QmMoa3Pi(PYqThcLpLTuPeU0vAhEAUaWmq2nnWHjOO6bGlHeivYsugvMNMaZ5Sq4b7rYxeFyULrAKmRGMHZLxTxKAAUakhiGr2b5TIjgjKPzcSZVI()jzxzLJFL5A0LtlyQdnlt9PtOkstuba2vU67PNmhzDd(aOcKxDNuDiN9fBsTzspLVJZGMgCZRPtiW9NA9ExXPC1r1VTZzFdHc7((EqrGsaWAveRVgsQlCUq2WlFnRKCsmAjJe6)Rhlp03RcD(EybKTqqr(E9C70xbYOgh27w(E12UkLqPoTPV)Eh)4Dp0lYh(EUipL7YT4V0IddODLUNOSoCoLhrr562k981zvVk)2CiQqr9s3Vc6UIQ)BV8)2oypkwRI47NeVY2c0A5Xo0sLA(7NAARDbnvZQrL19YAFKcQT6hOFe3SrcnTVRh0w2Mq)zUrlgAY)LlK8w6DOFkO7Mp0Y49xOmSBoXM)QTLOr8PAi2sQM6DHCM2qSurTwDm30ey(rCktVbQyY4ULX100sPgkg13lRul92KMWUYLvwYu20QNpY(6MZ1BYS9F3AY5eD5yfQNnwX6CA2cOEoQU8ymnizVapB11z4xpVtx4x27u)54st4u2wv)54sZU0whx9NT(KoPrsKlJIlpvXX(06ph1tE0fhhBHR3mmTEEHJiA3Pv1OY27Q7hrBDzcSEEKsP0r7CnwdhBfSAcQPDvj0Xg3AnvDJwbVIEbZyVRsBYZXKvzyXV5BB1gEIBNR9tkFQY(kZEB(ZdLQwZf(E)bzd4SCyXWpL)tBNnS))b]]
+    20261219000,
+    [[Hekili:1IvBVTTnq4Fl5lEwybYVK42KG4c0HTU1H1IbO(zjtlrzXzzrbskN5bd)BFhjLLOEZ2YUfbiqsK3ZZdjV74D2DI73CDcqcS7xNoE67MmDYZJhp21rSlf76KI8xJwbpKG2a))teg(WIHVrFJt2WT9PBSKZzxmffiXzzgjw85e3LTcjpf7768Lp(7)2lHaqUorKGaSE2yUFRW)YHfIi4J5FBuiLH3IzhweGdrzXIdl(4F)xhwaF(WICZZiJKmXhTbu(OGu(iuAmFuagNkNHn8M9)WPjw3dyZqj8yqQbWZujxe(HfOGaAYpbpSgVJBFyXVIeOxArdd)YN)gasKqKYFz0Overu2sPShvBQwaMGuF8HhFA6SNMm(9HH2WghJgsIH9bKVGqt42Pmmy8sKyEegfSbXfyg3ZpcXwHVpJJ9OHHER8dMp5WF2WMFE(O0Dm6YyWSIHNt8XElJP(RVNekrnwezVoH(wYG8xs9fVoNJfcsYkUDX090dxaeGUAmeJrWmpy3hNWjBX9a26MMtXGH3P5WCwAW2F3YmyNY87zPwMAAdkb5XJi44GltjggCKFnjgdaKmq(Q0uVy6hM)4yto5ribCW45NX4x46VIjTS1Q)cxqtQDoFzWByEhGdtZlLk)Y1IFjcTqHeZYZvIaVHFn80cmTqMpnlrgyKIJJBYIqgSiS9HOaaZk2HIJ90V6ft4I7L50MJ3s9rQngW4cxXIiPChrL7qm91gd7t5IkEKfdDFi1pJRf1qLlgSuKAYll1MlGeRZFyqt(W)l2ptoTkOkZx6vn0w6j6tz(r5envr0WaSIlLbBZItWm0ssmrStZ5RZ239my4nisc)1zwdolopU)O21QWq4vuooJHxJAEoDg8NpZeeiLenWlmJT7wbc8BWS1GkVrGGJlP5EWLtEiy5lVR5gHuADhHo9ch51bz82J17fqQuIRWBUryGThusU3R2hvNX187qk39n)4r)XChTkJjdWTkIFQmu7Hq5tzdHZHlD5MHN6la0dOUPbombfvpaCjKaPswIYOY80e(uACa8G5i5lIpm3Wijs6vqZW5YR2lsnnNbLd4fJ3b5TsWAjO0mg25xr(pS6kRC8RmxTUSAbtzOzzQpzcvwwQWdWUYvFp)S(iRBWhavGS1Es1HS2xSj1Mj9u(wwdAAWnVMoHa3FQ17DfNYvhv(2oR9nekS776afbYbaRvrS8AiUSW5czdV8vvj54e0YyCG7VCS8qxNk0564ZGSfmcY1PNBNUcqg14WC3Y1P22vPek1Pj99374hV7HCr(W3Zf5PCxUf)LwCyaTlK9eP6W5uEefLRBQ0ZxNv9Q8BZHOcf1lD)kO7kQ(V9Y)B7G9OynkIVFs8kBlqQLh7qlvQ5VFQPT2fKunRgvg3ll9rkO2OFG(rCZgjK0(UEqBzBc9N5gTyij)9xi5T07q)uq3nFiLXtxOmmBoXK)QTLir85Ai2sQM6DHCM2qmurTwD0304P)rCktVbQyY4ULX100sPgkg11rvQLCBssyx5YklzsnT65JmVU5C9MmB)3TMCorxogH6QXkwNtvlG65O6YJr3GK5c8SvxRWVEENUWVS3P(ZXLMWPSTQ(ZXLMDPToU6pB9jDsJKixgfxEQIJ9P1FoQN8Oloo2cxVzyA98chr0StRQrLT3v3pI26ucSEEKsP0r7CnwdhBfSAcQPDvj0Xg3AnvDJwbVIEbvS3vPn55yuvgw8B(2wTHN425A)KYNQSVYS36)CqzIikZ15pWRbNLdlg(P8FAB1WU))p]]
 )
 spec:RegisterPack(
     "Frostfire (wowsims.com)",
-    20261212000,
-    [[Hekili:1I1FVnQny4pl9FYcAvKF0MBxRAM0nTDB30UttI7VHymMGxCWiBt7Yuu(SVxdjGXbiH27uLQaSFFEES9RF9JJ)m)V67fHue)VmF683nB(S5tNo13tTlJ47LHWBqRHhsrBH))rbxQIPcYHvJFH)IKUv6I5BD0DChJJI0GfMtzQpL6h2kUYmc237ZF43)Th1a57LqJIiL9MiXDZXJhwPsGpE8BtI5cYZeXHvrKyuotDy1h(7)6Wk4ZhwzIroDIMt5KTWazsuMCckJbHhh6cp4(psEQZTa2cuQKb6ncEMR5IkpScffXt)b4HnKDs3dR(vKc9ylAy8N)0xbqsuQm5JtMSMQsYd1YEIvxDambPo9H44zH3T49yYcxy2tWJPmyYaHvuEQ0ntqGGdrQLjeu0wKureYaCcsSMCBUKeWJJdwJJwo7WFEwm)4Yjz7e8qgewvZlPysqiJJ3ClnwJktL4UjL)s6OJVKHvpTusukA6APBv3dkBUcia9I2qcbLicGzFsQK(mzaWAh6rkgn(Msom7vjy7VjmpoUX3ZZCm10wukkqMqjSORtjgbCI)ssmAaizK(vDObm(pV8(PMCktqkyHjaNlKx54VriTm1w(fPINAToFDWBeEhGdDliJR)YRf)AeAHcnM1RRufzR81WtlW0czyEEQEJrgHXoNfLEZIYfd7camBehIXckFnGrLQB1v3wsEMJrftmqWvPIv7KoMiwKoW4pDwZyOKtJmsjMlWj3gZX5YLZlaDCePiftxAk45CwkrGcPmQANRubLAFAX(U7HGSfrtLpTWz0fX5(9N0FPkCj)lbNRNhCAOrsUGSbD(C3fWF5ctqGYe8OG4CXU3kqWAjrSbu5BeiynrhEaCGracg(6s)Vri1r3r68GWPO6YAY23imv5DhZVkqyCbaW(e9cDqE2XaVB05jZ15dMOwW9zWEuwPR1NbbZQX6txpMOnVr4No2niKZu2ahc760WDsmn7D52R6tZQ2nUuaNagWi7GTQPKY9MfkIaZqRP)hPOk9rmB03siDAbtDMF1U9QnO6AjI8mvaWrJQ(p8q5U3UjzeC47ZUZA2KZ(QQiTfYahgooJopGVzJTEe6((g33G5Cwe8KvR6325S)mbdRg(EGpijaOLZqDLyP2azL8Hx(sH)uskkKrI8)LtoK89AqNVhwaBofuKV3aNw9vGm6GJAH4vmrQ7PN5uPVN1CzdHm88LV)jm6H7DFFgU9Lc9wYHAjjcgfk99fkm(3xwsLlwtLEz7h2MF7ljPvhTVc6EfMIB3vCFlXgEBhMeFLUL1A5(o0sdRWdtnT5Iwt1clQmoJvNJurTHn5Hr85(R10(UbqBT75HZ8zoV1K)txj5TyPEykOBp5Az8(RugME2n5VPBDnIpyHylLASnNFb35gQW6gaLN(eu(RCuxheuXSPDlJlAdFX(Vz(57XqVXwQI2mkFRha21g7ALP8UaMdWl6iTaF7cJDHF91egoh21Z6KJQBqmCoSRt1fhTD5IHZ21wQQ6EhdNIRTS0PRKmCgSR9yS341CvKAjv1AvU8SccTRYutyVxsPg46B4yHSD1MQaAClLcJa2vemXwFjhtz13LDkDXu9Z21MpMEojX6xfSplk1ZML)5HYvjCHV3Fq2alQhwn(Jh)1jlA2))p]]
+    20261219000,
+    [[Hekili:1Iv7UTTnu0NL8hplSa5psCBsq8a6Ww36WAXau)TKPKOS4mTOajvY8GHF27Ls2suuFylNweGajrEpNdjV8YdT7m3V66eIKy3VmF683nB(ShNoDQRJCxk21jffSbTgEibTf()h5mHmIWXhwn(v2RcYwHDaBRLQJ7OmuOcm)mcv(Pex)wXvKIdCD(8h(JF)jfqUoXKWqCrVXIGU54PdRKXWhp(Tjrmo(fm)WQqCekJkpS6d)ZFFyf85dR0XiJmrXPyYwyGmjmvmbLsHWJ8THhS)xblX6waBokrqb9gcpZuCrehwHcdzj)e8Wg8oH9Hv)gsIEQfnm(ZF6RaiXszQ4PjtwtKXz(kzpXORwaMGuV)U7Fy(IhMn99rr2WShNfrOWKbkqsyjc7uogc2hjxgJrHBrcjMl8cIr814BZeypwuK36GWLZo8xnI5NxojDhN5tHWkBEjja75tzbBULePqLkJT3KWEnz0XxsdKpVuGLssYAHDz39kAUeia982qCobZ9GzFCIG8cEaWAg6rkgn(Mco07vby7VXpdMP0)EwQLUM2IsqEIycMgEzkrlGt8xqIwdajJuVQc1JY(LL3pvNtrmsclmEbzCXfo(RfsltTfFrizjgRZxg8AH3b4q38szQVCT4xHqluOWSADLiXBfxdpTatlKfWYsuBmsXuAtwKQnls7ayxaGzT4quQxXREuIqERQ62s8lSau(edeCzQy5oPJjI5Pdu2ZnAoak5ulJueW4bX3gXcYelNNd64qCEkMQ0K3lz0emh5tOe5oBHek1(8I9D3doElIKiEEH1OZIZ97pP)cvyJ)pCqMAEWQMgXzC8guZ5UZG)Yf6GaLjyHErz8DVvGG1smFdOY3iqWAIkCp4adpem8vL(FJqQIUJ05bHtE1L14TVrykZ7oMFLJW4CaG9jQfAVS0JbE3OMjZv5d6OMZDdypkRK1QZGGz1i1PRht0Mxl8th765ZOstG9HDDk4ojM69Uy7v1PzL7gxYHta9O4DWw1eCXEZCfHHzO1K)hNxL(iM16BbKwTGPkZVC3E5guvTeEwQ0d4Owv)hFSy3B3Kmco89f7z1BYAFzvK2czGddlRrnd472yRhHUVVX9nbmgneEYOv1B7S23qWWQHRd4dsaaA4muvjwOmqwkF4LVK7pfNG8P4q3F9KdjxNA056eWHnNCcY1zGtRUsqgDWrLqCYNiv90rFQ01XyUSMqgE(Yp(eg1W9UFmd3(sHEl5qTKebJcP6(c5g)7llP0fRUspV9dtZV9LK0QJ2RGURWuC7UI7BjwZB7WK4v6wwPL77ql1Scpm10MlAfvlmOs7mwvosj1A2KhgXn9xRO9DdG2k3ZdN5goVvK)(lK8wSupmf0TNCLmE4cLHUNDD(R7wxH4Jgi2sPgtZ5NXDUMkmUbqXPpEf)khv1bbvmBA3Y4S2WxS)7MF(Em0RTLkVnTY3QbGzTXUwzkUlG(a8SosZX3SWyx4xDnHHZHz9So5O8gedNdZ6uDXrBxUy4SDPLQkV3XWP4sllD6kjdNbZApA7nUMRIujPYwlZLNLtOzvMkc79skvaxDdhdKnR2ugqTBPKBeWSIGo2Ql5OlR(UStHlMYF2U28X0Zjjg)QG9zrPA2S4phuMmMXDD(t8gyr9WQXF84VozEZUF7d]]
 )
 spec:RegisterPack(
     "Frost (wowsims.com)",
-    20261212000,
-    [[Hekili:1IvBVrQnq4Fl3xsZQgX(sUC5suisxv71EN6DQs79zyngZI7AWiBtsZPk(T3X8QH1qy32(LewBpppJNXZ4hWBT3382gIueVVUz1M3TEZ6nRwTYBR6LmI32me(aAp8qkkb(7hfCPQy3LpZFwstKoyEYc9IEHXrHAGcYPm1Ns9cSIPmJG92(Lp8R)Y9rAK82gtddjvlNiX2j4(IDQysXU6XwgXfKNiIIDHKiuodw(h(JFVyhmCXUg7ZPl1KjxMaE)YWm5sugdmvpTd8OZFk5PlUcqwGsLmWvdHN5AMOYIDOWqE6papCG8I0Py3pJuO7T4bx(Lp9naKyLktE)YL7PQ48aTtVCWsxayc(1Q7IIwhC9nVhtUXbcCcEeLbXvewr5PsNmbbmoaPCJjOWeKuresFCmsSNCvUK4ZJI83JdDxx85JS5hDxsXe)aKqqjIROrUVjipkYXyqN8m7gwgyc4qWSzA3sZyC8bnsG7WuXohs5pNEr9pYWQhCLeLIMUx60UC)QPBbQVB5djnsQK(e5eGDOP1uCXLVPIJEBXsW(BBB9fM(uckf5lJPew488eddA4VIeJjasUq)tTP(m(JUVDLjNYyKcYO(4CHCM7)EMyj0wnIuXthCazEWBy(iGdlZpJRh5CXVdbluOXSlVsvKe55WJfySqgMNNQROYim2XSO0vzkhmu1by2ZoeJ5x9tFgvQUs3n0TmVR4CMuBTrA)b3BmTMKlihqhZx5HNiGkDnopYVQ5KrfkylurXd9JYfVCM2dZrehGfDE2l4bAR8HgW(ibow3o98qsB0iP35yEzWEpj58S2EceXllc1JdhAiPKekr(O719pYaL7Yuu2Xe329bRREaM1RTU9dgowecp0FobjbrtbkUDrFo6wZvrCCUSIGqs5E7zAA91augZrQGRK7Fat3LJHsXetJV0ECPY81DToB78x75hnm5Vi4CDfXIfJ0tVM2nDzdbDpnek6Fg67wVPFOFC94lCC6QNCfWTF(mYlqYkLyBf6YQN4yuzFPY4Jipt53Vo8r37URZyiB7owKEIy1JM31cymw8(0G4)NJv3SWMRAjlnTWGktdy0V)DKiS4ZEBbfmsyQbY50vssTQpWa4FFTukjjffWiHE)K3wSak4fuKww4ubNg9pGfgBlVTLoSgwfq8)ASBZA9b(6baBKp0RWW1QZyMCpvU61twA6F7O7lB5O(7M6XB3pB0aEZaaBmOjDcRb0D3vjzlX1ytVYqBzbZkVkqnk96WPTuTI8AD7tXCRAsZiYRldyOiuB(SLiyN0HZGUZqCQD1P2on24SgAmpnx8mvTA7OzJV0ts6P5n2uZA7q7yfHgYvpnIpwNRM23Dc02PI90z(ifWAYVDMKBrA7P5bJRnw7gVFMUHP2zt(7RAwJ4DJ2sRVgzdShipR6Qf)QV5GrRka81RMP)wP6(1VOaAQQHDyJOXGTtq(SHEydOrHUvR(SHEUxEztg)SjzyFGPoOE0XZjrEUL9nI)NnWdlS7mtdzpX(Z8uOwIJg55w1(FUCHBlVFy9WY1oWN6TfMJcR1Jx3EUVlXKVmXRQmBZWs9HjF7VLXm0iTzmzhToALqL2VqMnPktCzXGVC3mvH8QI)MqFqFhhCDuUkMdq(BKdugTy3LFS(drwoT3)m]]
+    20261219000,
+    [[Hekili:1IvBVrQnq4Fl3xsZQgX(ssU8Icr6QAV27uVtvAVpdRXywCxdgzBsAovXV9ogybdRHLDB7xsyT988mEgpJFaVLEFZBDisr8(6QfRE)YvlFyXIfERvVLr8wNHW7qBHhsrjWF)OGlvfBU8v(RsAI0bZtMPx0BmokuduqoLP(uQxGvmLzeS36V8HF9xEmsJK36yAyiPA5ej2obpwSrftk2up28iUG8cruSjKeHYzWY)WF87fBGHl2S3(C6CnzY5jG3ppmtohLXat1t7ap68NsE6SRaKfOujdC1q4zUMjQSydkmKN(dWd7iVjDk28Zif6rlEWLF5tFdajwPYKpoF(wQkopq70Z7T0zaMGFDZ13C)QBVF5I7IICGaNGhrzqCfHvuEQ0jtqaJdqk3yckmbjveH0hhJeBjxLlj(8Oi)T4q3LfF(aB(r35umXpajeuI4kAK77cYbEmg0jpZUHLbMaoem3pTBPzmoENgjWDyQyNDP8xtVO(hzy1tUsIsrt3kDAwUF10na11T8HKgjvsFHCcW230AkU4Y3vXrNTyjy)TTT(mtFkbLI8LXuclCAEIHb75VIeJjasUq)tTP(m(ZU3SWKtzmsbzuFCUqoX9FhtSeARgrQ4P9oGmn4nmFaWHL5NX1JCU43IGfk0y2MxPksI8C4XcmwidZZt1vuzeg7qwu6QmLdgQ6am7yhIX8R(PpJkvxP7g6wM3vCotQT2iT)K7TMwtYfKDOd5R8WteqLUgNh5x1CYOcfSfQO4H(r5I3ot7H5iIDWIop7f8aTv(qdyFKahRBNEEiPnAG07umVmyVLKCEwBpbI4LfH6XHdnKuscLiF296UhzGYDzkk7qIB6(G1vpaZ61w3(bdhlcHh6oNGKGOPaf3nRlhTR5QiooxwrqiPCV9knT(AakJ5ivWvYDpGP7YXqPyIPXxApUuz(Y2wNnD(R98dgM8xeCUUIy2Sb6Pxt7Q2SHGULgcf9Vc9DR30p1nUE4fooT1tUc42pFg5nizLsSTcDz1lCmQSVuz8rKNP87wh(S7dp0AmKTDhkspsS6zZ7AbmgkEFAq8)ZXQBNzZvTKLgxyqLPbm63)osew8zV1Gcgjmvp5C6kjPw1hya8VVwkLKKIcyKqVFYBnwaf8cksllCSGZE9pGfgBlV1LoSgwfq8)ASBYADb(6EaBKp0RWW1QZyMCpwU64jln93m4(YwoQ7UPE8M9ZknG32dW9gSpDcRb0D3wjzlXT3MoLH2YcMvEvGAu61IttPAf5162hJ5g1KMrKJldOViuB(SLiyR0HZGUZqCQD1P2onU3zn0yEAU4zQA12rZ9(shjPNM3ytnRTdTdveAix90i(qDUAAF)jqBRk2tN5duaRj)UjsUfPTNMhmS2yTBC)eDdtTZM83v1SgXhgSLwxnYgy3tEw1vl(vFZbJwva4lxmr)Ts19XVOaAQQHTFJOHGTvq(KHUFdObHUrR(KHEQxEztg)KjPFFGXoOEWXZrrEQL97f)pzG7xy3AMgYoI9N4PqTehnYtTQ9)C5c3vE)WY(LRTGp2BlmffwlhUU9CFxIrFzIJQmBv)s9(jF7VLXe0iTAizhnoALqLMVqMnPkJCzrVVC3evHCuXFJOpORJdUokxfZbi)nYokJwS5Ypw)HilN27F(]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps
