@@ -1642,6 +1642,76 @@ describe("resources", function()
                 within(5 + 9 * 1.1, R.hi0[1])
             end)
 
+            -- (L2379 round 3) inside that window the answer withholds only the top's cut: est and lo take it, it stays
+            -- the ability's short answer (a yes at its cost after it is the crossing pin) and it is heard for an older
+            -- swing already showing (I.Missed); a non-swing slot's window keeps the answer out (now_spec MAY-HI rows)
+            it(
+                "keeps only the top from a short answer inside I.GAIN_SHOWS: est and lo take it, a yes then pins",
+                function()
+                    boot(fs.def(fs.new(9)))
+                    local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = 12, 5, 12
+                    obs(Obs.Swing, SW, 1, 2.6, 4)
+                    obs(Obs.Usable, SW + 0.04, A, 0, 1) -- short of 10: read before the swing showed
+                    I.Fold(SW + 0.04, false)
+                    within(12 + 9 * 1.1, R.hi0[1])
+                    within(10 - I.EPS, R.est0[1])
+                    within(5, R.lo0[1])
+                    obs(Obs.Usable, SW + 0.2, A, 1, 0) -- usable at the same cost: it crossed at the swing
+                    I.Fold(SW + 0.2, false)
+                    within(SW + 0.2, R.pinT[1]) -- the crossing pin (was: a rung, no pin)
+                    within(10, R.lo0[1])
+                end
+            )
+
+            it("hears a short answer inside one hand's window for the other hand's showing swing", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                local R = I.res
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 8, 8, 8
+                obs(Obs.Swing, SW - 0.13, 2, 1.8, 4) -- the off hand's swing: shows by the answer
+                obs(Obs.Swing, SW, 1, 2.6, 4) -- the main hand's: not yet
+                obs(Obs.Usable, SW + 0.006, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10
+                I.Fold(SW + 0.006, false)
+                assert.is_true(I.Missed(2, SW - 0.13)) -- 8 + the off hand's low step would have reached 10
+                assert.is_false(I.Missed(1, SW))
+                within(8 + 4.5 * 1.1 + 9 * 1.1, R.hi0[1]) -- both lifts stay in the top
+            end)
+
+            it("takes the lift back on an avoid after a short answer inside I.GAIN_SHOWS", function()
+                local R = pinned()
+                obs(Obs.Usable, SW + 0.04, I.ab.bySpell[fs.SPENDER_A], 0, 1)
+                obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                I.Fold(SW + 0.45, false)
+                within(5, R.hi0[1]) -- the answer set no fact on the top: the lift was the swing's alone
+            end)
+
+            -- the crossing pin's top (c + one hand's top step, L2216) with both hands' swings between a short answer
+            -- and the yes: the pool may hold both steps over the cost
+            it("holds the truth with both hands' swings between a short answer and the yes", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 8, 8, 30
+                obs(Obs.Usable, SW - 0.3, A, 0, 1) -- short of 10: the truth 9.99 at most
+                obs(Obs.Swing, SW - 0.1, 2, 1.8, 4)
+                obs(Obs.Swing, SW, 1, 2.6, 4)
+                obs(Obs.Usable, SW + 0.2, A, 1, 0) -- usable: both landed plain, the truth in [8, 9.99] + 4.5 + 9
+                I.Fold(SW + 0.2, false)
+                local low, top = 8 + 4.5 + 9, 10 - I.EPS + 4.5 + 9
+                assert.is_true(R.hi0[1] >= top, ("hi %.3f, truth up to %.3f"):format(R.hi0[1], top))
+                obs(Obs.Swing, SW - 0.1, 2, 1.8, 1)
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.5, false)
+                assert.is_true(R.hi0[1] >= top, ("rows: hi %.3f, truth up to %.3f"):format(R.hi0[1], top))
+                assert.is_true(R.lo0[1] <= low, ("rows: lo %.3f, truth from %.3f"):format(R.lo0[1], low))
+            end)
+
             it("lets a short answer I.GAIN_SHOWS or more after the swing cut the top", function()
                 for _, age in ipairs({ I.GAIN_SHOWS, 0.2 }) do
                     local R = pinned()

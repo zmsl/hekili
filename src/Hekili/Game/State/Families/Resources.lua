@@ -734,6 +734,7 @@ end
 
 local keepFloor = false -- the Usable apply's: this short answer leaves the modelled floor (I.GAIN_SHOWS)
 local edgeFloor = false -- the Usable apply's: the floor was at or under the answer's top I.GAIN_SHOWS ago (L1946)
+local keepTop = false -- the Usable apply's: a short answer read before a swing's lift could show leaves the top (L2379)
 -- After a measurement moved lo0, slot r's modelled floor (`was`, lo0 + over before it), if any, stays where it was
 -- unless the measurement's top `top` falls under it (then it is lo0). Allocates nothing.
 local function remeasure(r, was, top)
@@ -1820,6 +1821,9 @@ local function ladder(r, c, affordable, t, lag)
         edgeFloor,
         R.max[r]
     )
+    if keepTop then
+        h = h0 -- (L2379) the swing's lift stays in the top: the answer may predate it; est and lo take the cut
+    end
     -- (L2243) the published top (the record's plus R.topLag) never rises by a lag over the published top before: a top
     -- this rung opens ends as much of the lag (a live band's ceiling holds)
     local lagged = R.topLag[r]
@@ -1853,7 +1857,7 @@ local function ladder(r, c, affordable, t, lag)
         end
     else
         local top = c - I.EPS
-        if h0 > top then
+        if h0 > top and not keepTop then
             R.topT[r] = t - lag -- the answer cut the top: a fact under it (L1828)
         end
         if was >= top then
@@ -2343,6 +2347,7 @@ I.On(Obs.Usable, function(o, t, lag)
     local now = o.b == 1 and YES or (o.c == 1 and SHORT or NOT)
     local r = I.ab.slot[a]
     I.SettleDebt(r)
+    keepTop = false
     if now == SHORT and r ~= 0 and not R.readable[r] and pre[a] and not usableHolds(a, t) then
         now = NOT -- short for another requirement: no rung, and no flip from it later
     elseif now == SHORT and r ~= 0 and o.t >= R.ownT[r] and o.t - R.ownT[r] < I.GAIN_SHOWS then
@@ -2383,8 +2388,13 @@ I.On(Obs.Usable, function(o, t, lag)
             -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, an answer over the
             -- floor may predate it; cutting the top, and the crossing pin a yes after would make, loses the gain if it
             -- came (lo <= truth <= hi in any order of cast, answer and showing within I.GAIN_SHOWS; an estimate over
-            -- the cost stays until the next answer)
-            now = NOT
+            -- the cost stays until the next answer). On a swing-paid slot only the top cut waits (keepTop): the answer
+            -- stays short for the rest (the ladder's est and lo, a flip after it, the heard swings), as outside the window
+            if R.swing[r] > 0 then
+                keepTop = true
+            else
+                now = NOT
+            end
         end
     end
     -- a short answer read before the regen's crossing of the cost could show (I.GAIN_SHOWS) still caps, but leaves the
@@ -2439,6 +2449,7 @@ I.On(Obs.Usable, function(o, t, lag)
     local explained = I.CreditVerdict and judge(a, now, t, r, c, was, wasT)
     keepFloor = keepFloor and rung and c > 0 -- no rung, no kept floor: a later read must not inherit it
     edgeFloor = edgeFloor and rung and c > 0
+    keepTop = keepTop and rung and c > 0
     if not rung then
         return -- a second power cost (points beside the pool) makes a short answer ambiguous: no rung
     end
@@ -2481,8 +2492,14 @@ I.On(Obs.Usable, function(o, t, lag)
                 local _, fh = stepFactors(r)
                 local step = (v > off and v or off) * fh
                 local top, topOff = topSwing(r, 1, fh), R.swingOff[r] ~= 0 and topSwing(r, 2, fh) or 0
+                -- (L2379 round 3) both hands swung where the short answer could not show them: both steps may be in
+                -- shortcut: a hand's earlier swing in a longer interval is not counted; count swPrev if a trace shows one
+                local since = shortT[a] - I.GAIN_SHOWS
+                top = topOff > 0 and swT[1] > since and swT[2] > since and top + topOff
+                    or top > topOff and top
+                    or topOff
                 local e, lo, hi, cE, cL = R.est0[r], R.lo0[r], R.hi0[r], R.cutE[r], R.cutL[r]
-                pin(r, c, step, t, "pinned", Obs.Usable, true, c + (top > topOff and top or topOff))
+                pin(r, c, step, t, "pinned", Obs.Usable, true, c + top)
                 R.cutE[r], R.cutL[r] = cE, cL -- (L2216) its lift is owed: est and lo keep what a refund gave them (cut())
                 owe(r, e, lo, hi, o.t) -- that swing's wound, if still in flight, must not pay it again
             end
@@ -2529,7 +2546,7 @@ I.On(Obs.Usable, function(o, t, lag)
         shortCost[a], shortT[a], shortGain[a], shortCast[a], shortEst[a] =
             c, t - lag, R.gain[r], R.castGain[r], R.est0[r]
         local top = c - I.EPS
-        if top < R.sinceShort[r] then
+        if top < R.sinceShort[r] and not keepTop then
             R.sinceShort[r], R.sinceShortEst[r] = top, R.est0[r]
         end
         for h = 1, 2 do -- heard once a swing's rage shows: evidence on that swing (I.Missed)
@@ -2547,7 +2564,7 @@ I.On(Obs.Usable, function(o, t, lag)
             R.raised[r] = R.raised[r] + 1
         end
     end
-    keepFloor, edgeFloor = false, false -- this apply's only (remeasure, ladder)
+    keepFloor, edgeFloor, keepTop = false, false, false -- this apply's only (remeasure, ladder)
 end)
 
 I.On(Obs.Read, function(o, t, lag)

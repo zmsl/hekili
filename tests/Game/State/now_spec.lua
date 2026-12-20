@@ -4033,7 +4033,7 @@ describe("now handlers", function()
         -- (L2216) on the swing-paid slot, a yes between our swing and its wound lifts lo from the wrongly refunded floor
         -- and owes the wound only that lift: the take-back must still give back the whole refund on est and lo, or the
         -- wound's credit (its step less the owed lift) leaves lo over the truth (was: lo 22, truth 15)
-        local function swingThenLight(short, woundFirst, band)
+        local function swingThenLight(short, woundFirst, band, late)
             local function wound()
                 ctl.now = 6.07
                 ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's wound: its credit
@@ -4051,7 +4051,10 @@ describe("now handlers", function()
             end
             ctl.now = 5.6
             ctl.Fire("PLAYER_SWING", 3.6, 0) -- the truth 6 + 9 = 15
-            drain(5.6)
+            if not late then
+                drain(5.6)
+            end
+            local yesT = late and 5.71 or 5.7 -- `late`: no answer inside the swing's window, the yes clear of its end
             if band then -- a live band a point wide [15, 16): an exact read, pinned
                 local s = I.res.slotOf[fs.RAGE]
                 I.bandT[s], I.bandShows[s] = 5.7, 1 / 6
@@ -4060,10 +4063,10 @@ describe("now handlers", function()
             else
                 ctl.usable[fs.SPENDER_B] = { true, false } -- 15 usable: lo 14 -> 15 (a rung, or after `short` the pin)
                 ctl.Fire("SPELL_UPDATE_USABLE")
-                drain(5.7)
+                drain(yesT)
                 ctl.usable[fs.SPENDER_B] = nil
             end
-            assert.is_true(rage(5.7).lo >= 15)
+            assert.is_true(rage(yesT).lo >= 15)
             if woundFirst then
                 wound()
             end
@@ -4086,12 +4089,20 @@ describe("now handlers", function()
             swingThenLight(false)
         end)
 
-        it("a swing after a short answer, a yes before its wound, then the light: lo stays under the truth", function()
+        it("a swing, the crossing pin before its wound, then the light: lo stays under the truth", function()
             swingThenLight(true)
-            -- (L2379) no crossing pin: the short answer at the swing's own instant predates its rage (the MAY-HI window
-            -- of the swing's lift), so it is no rung and the yes after it is a rung, not a flip (was: the pin ran)
-            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] < 5.5)
+            -- (L2379 round 3) the short answer at the swing's own instant keeps the lifted top only: it stays short, so
+            -- the yes after it is the flip
+            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
         end)
+
+        it(
+            "a swing with no answer inside its window, the crossing pin, then the light: lo stays under the truth",
+            function()
+                swingThenLight(true, false, false, true)
+                assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
+            end
+        )
 
         it("a swing, a yes, its wound, then the light: the take-back still lowers lo under the truth", function()
             swingThenLight(false, true)
