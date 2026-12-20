@@ -1339,7 +1339,11 @@ local function gridCut(r, now)
     if R.type[r] ~= MANA or R.swing[r] ~= 0 then
         return 0
     end
-    return cutFrom(r, R.gridT[r], now)
+    -- (CORE-REGEN-LOOPS) less 1e-9: a fact's floor carries the regen since its anchor (a late yes's c + the lag's
+    -- regen) and the cut takes it back off in a second sum, which rounds an ulp under the fact; a press gate's
+    -- `lo >= cost` then waited a whole step (Shadow fight 19, mind_flay at 102.5 - 1.4e-14)
+    local c = cutFrom(r, R.gridT[r], now)
+    return c > 1e-9 and c - 1e-9 or 0
 end
 
 -- (L2349) After a fact set slot r's floor at t (`was`: the floor, lo0 + over, before it), the grid counts from t when

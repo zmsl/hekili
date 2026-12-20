@@ -2797,6 +2797,30 @@ describe("resources", function()
             assert.is_true(lo <= before + 1e-9, ("lo %.4f over %.4f"):format(lo, before))
         end)
 
+        -- (L2349, CORE-REGEN-LOOPS: Shadow fight 19, mind_flay held 0.06 s at lo = 102.5 - 1.4e-14) a late yes at c
+        -- raises the floor to c plus the regen over its lag, and the step cut takes that regen back off: the two sums
+        -- must not leave the floor a float's noise under c (the press gate's `lo >= cost` then waits a whole step)
+        it("publishes a late yes's floor at its cost, not a float's noise under it", function()
+            local worst
+            for i = 1, 25 do
+                bootMana()
+                I.ResourceShift(1, 300 - I.res.est0[1], 10, Obs.CastSuccess)
+                obs(Obs.Read, 10, 1, 300, I.ReadOf.Resource)
+                I.Fold(10, false)
+                -- the continuous floor (300 + 8.25/s) still under 305 at the fold: the yes lifts it
+                local at = 10.3 + i * 0.01
+                local heard = at + 0.003 * (i % 9 + 1)
+                I.Settle(heard)
+                obs(Obs.Usable, at, BIG, 1, 0) -- usable at 305, heard late
+                I.Fold(heard, false)
+                for k = 0, 4 do -- the polls inside the first step after the answer
+                    local d = VS.Power(MANA, heard + k * 0.013).lo - 305
+                    worst = (worst == nil or d < worst) and d or worst
+                end
+            end
+            assert.is_true(worst >= 0, ("lo 305 %+.3g"):format(worst))
+        end)
+
         it(
             "follows a 30 s fight's spends and regen, where the measured floor sat at the dearest usable cost",
             function()
