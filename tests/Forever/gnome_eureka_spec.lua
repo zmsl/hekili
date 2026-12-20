@@ -28,6 +28,34 @@ describe("Gnome Eureka! is known", function()
         end)
     end
 
+    -- GNOME-120 round 1: Mutilate's three live IDs carry the set-8 class mask bit Eureka!'s cost effect names (wowsims pin
+    -- 09ff1b358c: mask word 1 bit 2097152; Eureka! 1259812 effect 0 word 1 = 2097408), so its cost is cut with Eureka! up.
+    it("a Gnome Rogue's Mutilate costs 10% less with Eureka! up", function()
+        local H = boot(WORLDS[2][3], "Gnome", 1259812)
+        local mutilate = H.Hekili.Class.abilities.mutilate
+        local state = H.Hekili.State
+        assert.are.equal(60, mutilate.spend)
+        state.reset("Primary", true)
+        state.applyBuff("eureka", 8)
+        assert.is_true(state.buff.eureka.up)
+        assert.are.equal(54, mutilate.spend)
+        assert.are.equal(54, state.action.mutilate.cost)
+    end)
+
+    -- GNOME-120 round 2 (L2377): Death Mark's ranks carry set-8 mask word 2 bit 4, which Eureka!'s cost effect names in DB2
+    -- 70707, the live hotfix cache and both pins (1259812 effect 0 word 2 = 4).
+    it("a Gnome Subtlety Rogue's Death Mark costs 10% less with Eureka! up", function()
+        local H = boot(require("Forever.helpers.rogue_world").Subtlety, "Gnome", 1259812)
+        local death_mark = H.Hekili.Class.abilities.death_mark
+        local state = H.Hekili.State
+        assert.are.equal(25, death_mark.spend)
+        state.reset("Primary", true)
+        state.applyBuff("eureka", 8)
+        assert.is_true(state.buff.eureka.up)
+        assert.are.equal(22.5, death_mark.spend)
+        assert.are.equal(22.5, state.action.death_mark.cost)
+    end)
+
     it("an Orc Rogue with the ID learned has no Eureka!", function()
         local H = boot(WORLDS[2][3], "Orc", 1259812)
         assert.is_falsy(H.Hekili.State:IsKnown("eureka"))
