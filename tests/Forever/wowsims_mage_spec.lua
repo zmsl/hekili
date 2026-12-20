@@ -182,7 +182,14 @@ local PACKS = {
     -- press's 364; the re-timed fight (52 -> 57 presses) meets the same dry-pool Scorch wait at 105.6-112.4 (mana 28-150).
     -- That wait sits on the belief's mana band, not on the world alone: see the Mage mana lo-above-truth deferral (L1499)
     { "mage_fire", "Fire", "Fire (wowsims.com)", 0.96, 7.0, 0 },
-    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 1.00, 11.8, 0 },
+    -- Frostfire 1.00 -> 0.98 (CORE-REGEN-LOOPS, L2349 whole-step mana floor; local LuaJIT, base integ a7ecee450 1.000
+    -- (55), head 0.982 (54 of 55): fire_blast -> evocation 1): CAUSED by the lane, ACCEPTED (controller 12-19, L2316
+    -- class, frost-flicker-ruling A reasoning). Log 48.50 (replay
+    -- 52.6): a Frostfire Bolt (314.5) runs from 52.5; the floor is one 1.541 client step under base (716.86 vs 718.40,
+    -- est 943.40, the truth 916.98) and `mana.lo<action.pyroblast.cost` (440) read at the cast's end falls under 440
+    -- (derived: lo + ~37 regen - 314.5, about 1 under; base about 0.5 over): Evocation early on lo, a LOW mana test on
+    -- lo (L2316), the truth there about 640. No lo over the truth; the floor stands ~200 under it (the restores, above)
+    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 0.98, 11.8, 0 },
     -- Frost (new pack, 2026-11-12, R6 first measurement): 0.93 (0.934, 57 of 61; the recipe's header names the misses),
     -- LIVE60 6.0 (the 6 s bar: 6.0 measured, L10 0.2, L40 0.0), flicker 0 (0.00/min measured). LIVE60's cause (traced
     -- 2026-11-13): a dry-pool wait for Frostbolt (117.2-123.0 s; the client answers it unusable, the mana under its

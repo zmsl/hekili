@@ -151,7 +151,13 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- roll-spread cause, L2269). The 56.0 miss (Seal of Righteousness for Consecration: the 55.42 swing reached the
         -- swing timer late) was the replay world's weapon damage, RET's `weapons` above
         local r, line, keys = ws.gate("Retribution (wowsims.com)", C, "paladin_retribution", 0.96, REPLAY)
-        ab.check(r.flicker <= 0 + 1e-9, "Retribution (wowsims.com)", "ON flicker ceiling: " .. line)
+        -- ON flicker 0 -> 0.34 (CORE-REGEN-120, L2349 whole-step mana floor; 0.33/min, one flip, decisions unchanged): log
+        -- 175.5 hammer_of_wrath > seal_of_righteousness > hammer_of_wrath. Hammer of Wrath (255) comes off cooldown at
+        -- 175.90; base lo sat 0.54 over the truth (the L2349 breach), so lo crossed 255 before the cooldown's end and
+        -- Seal of Righteousness led two polls (175.50, 175.70: no flip); the whole-step lo (one step, 1.44 lower) crosses
+        -- at +0.23 > the cooldown's +0.20 at 175.70, so Core.lua's near-cost hold keeps Hammer of Wrath there and the
+        -- Seal's lead is one poll (the truth crosses 255 at 175.85, wowsims casts Hammer of Wrath at 175.90)
+        ab.check(r.flicker <= 0.34 + 1e-9, "Retribution (wowsims.com)", "ON flicker ceiling: " .. line)
         -- fable-eng3-decision.md Q1 test 3: the opener's sequence opens in the belief (the gate checks it followed)
         local opened = 0
         for _, name in ipairs({ "move1", "move2" }) do
@@ -332,6 +338,8 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- ON flicker ceiling 0.34 (PAL-120 fix 1; 0.33/min measured, one flip, 0.00 before round 2): log 154.2,
         -- holy_strike > judgement > holy_strike, the EARLY_EXIT near-tie of gaps.md DB with no fact between (the timing
         -- floor's 154.22 row, helpers/wowsims.lua paladin_protection)
+        -- 0.00/min measured at CORE-REGEN-120 (the 154.2 flip gone: the whole-step lo keeps Holy Strike first at 154.10,
+        -- helpers/wowsims.lua paladin_protection); the ceiling kept
         local r, line = ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
         ab.check(r.flicker <= 0.34 + 1e-9, "Protection (wowsims.com)", "ON flicker ceiling: " .. line)
     end)

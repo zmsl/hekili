@@ -653,8 +653,15 @@ short). Band crossings measured 10 a second on the bands arm without it. The swi
 yet (no pack declares one on a swing-paid slot). On a swing-paid slot a chance gain is declared as a range instead (a
 `now`'s `gain(mean, resource, mean)`, a swing entry's `width`): floor none, estimate the mean, top a whole proc
 (Warrior's Unbridled Wrath, Druid's Primal Fury at 1/2); `mayGain` is for pin-measured slots.
-Shortcut: a chance gain declared on a cast every 1 s (`I.PIN_GAP`) or less would skip every window, so that slot's regen
-would stop learning and keep its last value; no pack does (Assassination skips 25% of its windows).
+A window holding such a cast still measures (L2349) when no whole gain fits in it: the most the truth could have gained
+(the measured gain plus the end flip's late yes) is under the least amount declared since the window's start
+(`R.mayD`) and the window holds no ranged gain booked at its mean (`R.rollT`, I.ResourceGainSpread, its own frame
+included: the roll's distance from the mean would read as regen). It then teaches the estimate either way (kept only
+when lowering, pin jitter drove the Mage rate under the truth), and the floor's rate only downward: a gain no pack
+books (Frostfire's Master of Elements refund) reads as regen. Without it a gain declared on nearly every cast
+(Wildheart, Sudden Insight) stopped that slot's regen learning. On the replays (CORE-REGEN-LOOPS r4): Feral voids all 4
+of its 7 mana windows that hold one (622-684 over Wildheart's 200); Balance, Guardian and the Paladins have none; 12
+of Assassination's 48 energy windows hold one and 4 are admitted (2 s, 20.00 read against 20.00-20.035, no row moved).
 
 **What only a landing gains.** A refundable cast's `now` gain to its own cost slot (Rogue's Relentless Strikes on a
 finisher, counted only when certain: 100%, never its expected value) goes back out on its avoid, as no spend
@@ -680,6 +687,16 @@ game's as read, so a combat start's re-read moves no part; a change our cast mak
 (c' - c)S from the spirit part to the casting one (S = spE / (1 - c), or the mp5 part at c = 1), and the interval
 across it measures nothing. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
 game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
+
+**A ranged periodic energize** (L2350). An `energize` entry's `mp5` may be by rank (`{ [spell ID] = amount }`, the
+aura's rank as the last player walk found it, as a `stats` part; unknown: the estimate takes the largest, the low end
+the smallest) and its amount up to x `mp5Top` (the caster's hidden talent: Blessing of Wisdom's Improved Blessing of
+Wisdom, x 1.2). Such a ranged entry up at the out-of-combat read stays in the stored rate (`readAt` nets none of it)
+and is marked held (`M.held`), so outside an `mp5Mult` entry nothing moves. Each bound then takes the end of the range
+that keeps it on its side, as offsets from the estimate's known rate (`coefAt`'s and `spans`' fourth and fifth
+returns): the estimate takes its amount E out x p (the `mp5Mult` product: Innervate's 5) and adds E back while up, the
+floor the top H the same way, the top nothing (l2350-ruling.md: until a probe shows the client's regen pair holds a
+periodic energize); one up but not held adds its low end to the floor, E to the estimate and H to the top.
 
 **Addons and load order.** `Hekili` (core, the only addon the client loads by itself), `Hekili_Shared`
 (`## Dependencies: Hekili`, `## LoadOnDemand: 1`; Shared auras, consumables, items, and the race packs), then one pack

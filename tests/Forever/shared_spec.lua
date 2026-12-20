@@ -194,6 +194,7 @@ describe("shared content", function()
         load({ "Auras" })
         assert.are.same({
             "adrenaline_rush",
+            "blessing_of_wisdom",
             "bloodlust",
             "bloodlust_actual",
             "dispellable_curse",
@@ -234,10 +235,26 @@ describe("shared content", function()
             { 29166, 20, "player" },
             { all.auras.innervate.id, all.auras.innervate.duration, all.auras.innervate.shared }
         )
+        -- (L2350) Blessing of Wisdom: a periodic energize (wowsims 4348258107: every rank A_PERIODIC_ENERGIZE, 5 s), its
+        -- rank's tick / 5 a second by the aura's own ID, up to x 1.2 (the caster's Improved Blessing of Wisdom)
         assert.are.same(
-            { { resource = "mana", aura = "innervate", spirit = 5, share = 1, mp5Mult = 5 } },
-            ns.raceMods.regenMods
+            { 19742, { 19850, 19852, 19853, 19854, 25290, 25894, 25918 }, "player" },
+            { all.auras.blessing_of_wisdom.id, all.auras.blessing_of_wisdom.copy, all.auras.blessing_of_wisdom.shared }
         )
+        local wisdom = {
+            [19742] = 2.4,
+            [19850] = 3.6,
+            [19852] = 4.8,
+            [19853] = 6.0,
+            [19854] = 7.2,
+            [25290] = 8.0,
+            [25894] = 7.2,
+            [25918] = 8.0,
+        }
+        assert.are.same({
+            { resource = "mana", aura = "innervate", spirit = 5, share = 1, mp5Mult = 5 },
+            { resource = "mana", aura = "blessing_of_wisdom", energize = true, mp5Top = 1.2, mp5 = wisdom },
+        }, ns.raceMods.regenMods)
         -- The Spirit buffs another class puts on us (the stat split, L971): every rank's ID (the DB2's families,
         -- Forever's own Mark rank 7 IDs included), each one's Spirit by its own ID (wowsims spells_auto_gen.go aura 29).
         local function ids(a)
