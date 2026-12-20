@@ -15,6 +15,10 @@ M.UNMATCHED_BY = {
     -- 5.8 at seeds 1-3 (was 0.5): harness corrected to the measured swing timing (2026-10-22); the world enters
     -- execute range at our swing, a landing lag before the client's rows show it
     ["Arms"] = 5.9,
+    -- RAGE-WORLD alone (L2348; rage-batch-ruling 6 fallback; seeds 1-20, LuaJIT, base 0de04e3f0 0): reads 0.3 printed,
+    -- over 0.3 unrounded, so the next 0.1. L2318, the engine's forecast of a pending swing (GAP AK), exposed by the
+    -- truer world, not caused; fix on rage-forecast-120
+    ["Warrior Protection"] = 0.4,
 }
 
 -- The first-icon agreement bar per label, 0.85 where not named (M.gate); a named bar is the measured seeds 1-20 value
@@ -627,14 +631,36 @@ M.FLICKER = {
     -- re-pin a4bb3482df (RP-WAR; seeds 1-20, LuaJIT and PUC the same): the new pack (8bf7f4609: aura 11601, the execute
     -- group; b4318407a's two switches, off), the talents unchanged: loOver 1289 -> 1117, heldReady 318 -> 295, flicker
     -- 0.03 -> 0.02 + 0.01 (all tighter)
+    -- RAGE-WORLD alone (L2348; rage-batch-ruling 5 + 6 fallback, rage-forecast-ruling-2 4; seeds 1-20, LuaJIT, default
+    -- arm, rage-world-120 merged with integ 0de04e3f0; same-VM base 0de04e3f0 beside each value). The world's swings
+    -- and avoids re-time every fight (15602 ticks, base 18000).
+    -- readyShort 0 -> 6 (base 0): L2318, the engine's forecast of a pending swing (GAP AK), exposed by the truer world,
+    -- not caused; fix on rage-forecast-120. All six polls show a cost-7 line ready at 0.00 with our swing pending, truth
+    -- 0.46-2.16 (s8 14.80, s9 103.20 / 103.40, s12 18.00 / 18.20, s14 152.60).
+    -- heldReady 295 -> 391 (base 295): warrior_world pays Shield Specialization and Master of Defense rage as wowsims
+    -- does (L2348): the truth reaches Heroic Strike's 20 gate; ours reads `rage.lo>=20` with lo at the Shield Slam rung
+    -- 17 and no cost between to show more (honest floor, L2165 class). Counts honest / lift-pool lag / own-gain re-pin /
+    -- fresh row: Heroic Strike held 96: 88 / 0 / 8 / 0; never to Heroic Strike 111 (never .065 -> .086, reported, not
+    -- gated): 105 / 1 / 4 / 1 (4 more ticks the re-pin lowers lo with Heroic Strike hidden anyway; of the 111, lo sits
+    -- at or over 17 at 49, under it at 62, all under the truth). No tick of either set has lo over the truth. Steady
+    -- hold +11 (hold off: base 280, head 365). The loop world's mob damage is still a placeholder (5-7 a hit against
+    -- the log's 900-1650), so this world is rage-poor; re-read under L2391.
+    -- flicker 0.03 -> 0.23 + 0.01 (base 0.02, oracle 0.30): re-timed fights (L2348): oracle flicker .30 -> 1.06; 3
+    -- identical in the oracle; returns follow swing rows and usability answers, which flicker.lua's fact list does not
+    -- hold (L2390). The 12 flips: 4 follow a fact before the hold, 3 mirror the oracle, 5 are the clock near-tie of
+    -- the __taken forecast entry meeting a timer with no fact (L1791, L2397); no belief value over the truth.
     ["Warrior Protection"] = {
         loOver = 1117,
-        -- lane R14 (e39b2db1a, seeds 1-20): 0.11 -> 0.04 (0.03): a return with no fact of its own waits one publish
-        flicker = 0.03,
+        flicker = 0.24,
         retracted = 0,
-        readyShort = 0,
-        heldReady = 295,
-        cause = { loOver = "untraced", flicker = "L2019 + rp-war@8bf7f4609", heldReady = "L2019 + rp-war@8bf7f4609" },
+        readyShort = 6,
+        heldReady = 391,
+        cause = {
+            loOver = "untraced",
+            flicker = "L2348 + L1791 + L2397",
+            readyShort = "L2318 + L2348",
+            heldReady = "L2348 + L2165 + L2389",
+        },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
     -- the mark on a floor inside the ready wait gives back part of the near-tie gain to close dim never promote (refused
@@ -2012,11 +2038,8 @@ M.ARM_FLOORS = {
         -- the shipped arm's); Fury 2H's 0.356 traced (HAR-1b: 13 of 18 flips L1783, the rest L1791 or oracle-identical).
         -- The one rule's rows (the arm worse than the default's new floor): Combat held 170 (L1797 / L1784, HAR-1b),
         -- Guardian held 283 (L2125 re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
-        ["Warrior Protection"] = {
-            flicker = 0.18,
-            heldReady = 319,
-            cause = { flicker = "L1783 + L1791", heldReady = "rp-war@8bf7f4609" },
-        },
+        -- RAGE-WORLD alone (L2348): the row (flicker 0.18, heldReady 319) goes, under M.FLICKER's new 0.24 / 391 (an arm
+        -- row names only a worse reading); this arm is not read on that tip: the Mac set reads it
         ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
         ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
@@ -2264,11 +2287,8 @@ M.ARM_FLOORS = {
         -- default floor 318: no row)
         -- then re-pin a4bb3482df (RP-WAR; seeds 1-20, the reading, bands the same): the new pack (8bf7f4609, the talents
         -- unchanged): flicker 0.13 -> 0.17 + 0.01, heldReady 304 -> 319 (default floor 295); the flips then not traced by name, since traced by HAR-1b (L1783 + L1791, as the bands row below)
-        ["Warrior Protection"] = {
-            flicker = 0.18,
-            heldReady = 319,
-            cause = { flicker = "L1783 + L1791", heldReady = "rp-war@8bf7f4609" },
-        },
+        -- RAGE-WORLD alone (L2348): the row (flicker 0.18, heldReady 319) goes, under M.FLICKER's new 0.24 / 391 (an arm
+        -- row names only a worse reading); this arm is not read on that tip: the Mac set reads it
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
