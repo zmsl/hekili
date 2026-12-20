@@ -7861,23 +7861,6 @@ end
 local power_tick_rate = 0.115
 
 
--- Forever: TimeToReady once read `resource[ "time_to_" .. spend ]`, a string built per entry per pass whose number
--- the resource metatable parsed back (mt_resource: `tonumber( k:sub( 9 ) )`, 3600 when it is no number). The amount
--- that round trip yields (Lua's %.14g, so 0.40100000000000002 reads back as 0.401) is kept exactly, memoised per
--- distinct spend: a bounded table (a pack's costs), no string after warm-up.
-local timeToAmount = {}
-
-local function spendAmount( spend )
-    if spend ~= spend then return false end -- NaN cannot key a table; the string "nan" was no number either
-    local n = timeToAmount[ spend ]
-    if n == nil then
-        n = tonumber( tostring( spend ) ) or false
-        timeToAmount[ spend ] = n
-    end
-    return n
-end
-
-
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
@@ -7957,9 +7940,10 @@ function state:TimeToReady( action, pool )
     -- Okay, so we don't have enough of the resource.
     z = resource and self[ resource ]
     if z then
-        local amount = spendAmount( spend )
-        -- the wait: the believed floor's reach (border batch 2), at or after the waits so far (a forecast that dips)
-        z = amount and self:TimeToResource( z, amount, true, wait ) or 3600
+        -- the wait: the believed floor's reach (border batch 2), at or after the waits so far (a forecast that dips).
+        -- The cost as the same double the floor's pins use (L2361: a %.14g round trip read 103.39999999999999 back as
+        -- 103.40000000000001, over a floor pinned at the cost); NaN, no number, waits as no reach
+        z = spend == spend and self:TimeToResource( z, spend, true, wait ) or 3600
     end
     if spend and z and z > wait then
         wait = max( wait, ceil( z * 100 ) / 100 )
