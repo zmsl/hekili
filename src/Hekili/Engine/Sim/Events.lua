@@ -833,6 +833,7 @@ do
 
         Hekili:UpdateUseItems()
         state.swings.mh_speed, state.swings.oh_speed = UnitAttackSpeed( "player" )
+        ns.HandSizeRead( state.weapon.size ) -- the selectors' weapon.size: a change re-picks (Spec/Activation.lua)
     end
 
     RegisterEvent( "PLAYER_EQUIPMENT_CHANGED", QueueUpdate )

@@ -104,7 +104,7 @@ The talent tree with the most points decides which specs are candidates. When tw
 | `target.pack` | A built-in priority of that spec |
 | `condition` | `function(tab1, tab2, tab3)`, given the points in each tree, returning true when the selector applies |
 
-The condition runs in its own small environment, not in the simulation: it can read `talent.<key>.rank` for the kit's registered talents, `level`, `max` and `min`. From `src/Hekili_Druid/Druid.lua`:
+The condition runs in its own small environment, not in the simulation: it can read `talent.<key>.rank` for the kit's registered talents, `level`, `max`, `min` and `weapon.size`, the main hand's size (2 for a two-handed weapon, 0 before the first gear read). From `src/Hekili_Druid/Druid.lua`:
 
 ```lua
 spec:RegisterSelector("guardian", { spec = "guardian", pack = "Guardian (wowsims.com)" }, function(tab1, tab2, tab3)
@@ -116,7 +116,7 @@ Feral Combat ahead with all three ranks of Thick Hide picks Guardian and its pri
 
 Selectors are kept in registration order, and the first whose condition holds wins, so register the specific before the general. A selector whose spec is unsupported is skipped. A condition that raises counts as false; the snapshot's `spec:` line shows the count of such errors and the last message.
 
-Selectors run at login, on a talent change and on a spec change, never on each update.
+Selectors run at login, on a talent change, on a spec change and when the main hand's size changes (the gear read after an equipment change, in combat too), never on each update. Until the first gear read at login, a priority a selector set is not handed back to the default.
 
 ## The automatic pick
 

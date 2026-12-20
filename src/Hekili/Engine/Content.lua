@@ -93,6 +93,8 @@ local format = string.format
 --   call raises (counted) and the rest of that function does not run: an aura that dropped `consumedBy` for the verb
 --   loses no charge to hits there, a reaction that calls it before its gain gains nothing (the gain it gave before
 --   r6), and an `onCrit` spends nothing.
+--   Also without a bump: a selector condition's `weapon.size` (L2128: the main hand's size); an older core has no such
+--   name, so the condition raises, counts as false, and the spec's default pack runs, as before.
 local CONTENT_API = 18
 
 local done, notice = false, nil

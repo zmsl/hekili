@@ -736,8 +736,12 @@ current dominant tree (a pre-table scalar choice moves onto it once).
 **Selectors** (after the Hekili classic branch's pack selectors; no user toggle). A class kit registers
 `spec:RegisterSelector(key, { spec = "<spec key>", pack = "<built-in pack>" }, function(tab1, tab2, tab3) ... end)`
 (Spec.lua stores them in order; specific before general). The condition gets the points per tree and runs in one reused
-environment: `talent.<name>.rank` (the kit's talents, the talent walk's ranks), `level`, `max`, `min`. They run on
-login, a talent change and a spec change (SpecializationChanged's pick and SettleSpecChoice), never per poll, each
+environment: `talent.<name>.rank` (the kit's talents, the talent walk's ranks), `level`, `max`, `min`, `weapon.size`
+(the core gear scan's main hand size, `state.weapon.size`; 0 before the scan; L2128). They run on
+login, a talent change and a spec change (SpecializationChanged's pick and SettleSpecChoice), and again when the gear
+scan (`ns.updateGear`, PLAYER_EQUIPMENT_CHANGED) reads a new main hand size (`ns.HandSizeRead` calls SettleSpecChoice:
+a pack switch, in combat too; a spec rebuild only when the pick's spec differs); until that first read at login no
+selector's pack goes back to the default. Never per poll, each
 under `pcall`: one that raises counts as false and on `kit.selectorErrors` (the snapshot's `spec:` line shows the count
 and the last message; a selector pick shows as `(selector <key>)`). A selector whose spec is unsupported is skipped. The
 first that holds picks its spec, unless the player activated a pack for the tree, and, in SettleSpecChoice and again

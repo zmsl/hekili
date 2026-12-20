@@ -2549,6 +2549,13 @@ for _, r in ipairs({ { "stoneform", "dwarf" }, { "shatter_curse", "orc" } }) do
     spec:RegisterSetting(r[1] .. "_health", 50, option)
 end
 
+-- Pack from the weapon (Engine/Schema/Selectors.lua; L2128, owner yes 2026-12-20): a Fury build (the Fury tree ahead)
+-- with a two-hander in the main hand runs Fury 2H (wowsims.com), wowsims's two-handed list; two one-handers keep the
+-- spec's default, Fury (wowsims.com). A weapon swap re-picks at the gear scan after it.
+spec:RegisterSelector("fury_2h", { spec = "fury", pack = "Fury 2H (wowsims.com)" }, function(tab1, tab2, tab3)
+    return tab2 > tab1 and tab2 > tab3 and weapon.size == 2
+end)
+
 -- The four priorities, written by `make packs` (tools/make_pack.lua) from APLs/packs.lua and APLs/*.simc; edit
 -- those and run it, never these blocks (tests/Forever/warrior_spec.lua checks they match). Pick one with
 -- /hekili priority <name>.
