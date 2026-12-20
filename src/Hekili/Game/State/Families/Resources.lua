@@ -1448,11 +1448,6 @@ I.OnAdvance(function(from, to)
             stepped(r, tick)
             seen(r, tick, OTHER)
             apply(r, "tick", k, k, v)
-            -- (L2312) a short answer at its instant may predate it, as our cast's gain (I.GAIN_SHOWS); a tick counted
-            -- late (dated before our latest gain) or dropped (k = 0) moves no mark
-            if k ~= 0 and tick >= R.ownT[r] then
-                ownGain(r, k, tick)
-            end
             R.pinDelta[r], R.pinOwn[r] = R.pinDelta[r] + k, true
             moved(r, to)
             norm(r)

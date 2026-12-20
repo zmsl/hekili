@@ -2690,46 +2690,6 @@ describe("resources", function()
             assert.are.equal(2, VS.Power(fs.RAGE, 16.5).est) -- ticks at 13 and 16
         end)
 
-        -- (L2312 TICK-SHORT-SAME-INSTANT, Arms bands F11) a short answer read at a modelled tick's own instant, before
-        -- the tick could show (I.GAIN_SHOWS), predates it: no rung, so est keeps the tick (9 + 1.5 over spender_a's 10)
-        it("lets a short answer at a tick's own instant leave the tick (I.GAIN_SHOWS)", function()
-            local def = fs.def(fs.new(9))
-            def.resources[1].auraRegen = { { interval = 3, value = 1.5 } }
-            boot(def)
-            I.inCombat = true
-            I.Build(def, 10)
-            I.Fold(10, false)
-            local R = I.res
-            R.est0[1], R.lo0[1], R.hi0[1] = 9, 9, 9
-            I.Settle(13) -- the tick at 13: 10.5
-            assert.are.equal(10.5, VS.Power(fs.RAGE, 13).est)
-            obs(Obs.Usable, 13, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10, read before the tick showed
-            I.Fold(13, false)
-            assert.are.same({ 10.5, 10.5 }, { VS.Power(fs.RAGE, 13).est, VS.Power(fs.RAGE, 13).hi })
-            obs(Obs.Usable, 13 + I.GAIN_SHOWS + 0.01, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- one that could show it caps
-            I.Fold(13 + I.GAIN_SHOWS + 0.01, false)
-            within(10 - I.EPS, VS.Power(fs.RAGE, 13 + I.GAIN_SHOWS + 0.01).est)
-        end)
-
-        -- (L2312 review M2) a tick counted after our cast's gain but dated before it moves no mark: the cast's
-        -- I.GAIN_SHOWS window stays its own (7 + 2 at 13.05 + the tick at 13: 10.5 over spender_a's 10)
-        it("keeps our gain's I.GAIN_SHOWS window past a tick counted late", function()
-            local def = fs.def(fs.new(9))
-            def.resources[1].auraRegen = { { interval = 3, value = 1.5 } }
-            boot(def)
-            I.inCombat = true
-            I.Build(def, 10)
-            I.Fold(10, false)
-            local R = I.res
-            R.est0[1], R.lo0[1], R.hi0[1] = 7, 7, 7
-            I.ResourceShift(1, 2, 13.05, Obs.CastSuccess) -- our cast's gain, folded before the advance past 13
-            I.Settle(13.1) -- the tick at 13, counted now
-            local t = 13.05 + I.GAIN_SHOWS - 0.02 -- inside the gain's window, past the tick's
-            obs(Obs.Usable, t, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10, read before our gain showed
-            I.Fold(t, false)
-            assert.are.equal(10.5, VS.Power(fs.RAGE, t).est)
-        end)
-
         it("allocates nothing advancing or projecting through an entry", function()
             I.AuraModel(1, REGEN_AURA_A, 10, 1e9, 1, 10, 0)
             local t = 10
