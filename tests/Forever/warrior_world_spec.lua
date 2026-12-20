@@ -230,5 +230,235 @@ describe(
             c.talents[12296] = nil
             assert.are.same({ pt = 1, rate = 1.25, interval = 1 }, decay())
         end)
+
+        -- L2348: wowsims talents_protection.go at 4348258107 (registerRageOnAvoid): Shield Specialization (12298) pays 5 on
+        -- a block at 20% a rank, Master of Defense (1310316) 5 on a dodge or a parry at 50% a rank with a shield
+        -- (PseudoStats.CanBlock); the Protection log has 47 blocks and 17 swings at us dodged or parried, all paid (5/5
+        -- and 2/2 are certain); the world pays what it rolls (the block roll is M.blocks, the next describe). A certain one
+        -- draws nothing; a chance rolls from the world's own stream.
+        describe("the avoids on us (Shield Specialization, Master of Defense)", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local P
+            local function pulled(c) -- the world's pull hands the build's ranks over
+                local W = require("Game.harness.world").new(7)
+                ww.WORLD.script(W, {}, {
+                    character = function()
+                        return c
+                    end,
+                })
+                return W
+            end
+            before_each(function()
+                P = require("Forever.helpers.protection_gate").content(60)
+            end)
+            after_each(function()
+                ww.wrng, ww.avoid = nil, nil
+            end)
+
+            it("pays 5 on every block, dodge and parry at the Protection build's ranks, nothing else", function()
+                local c = P.character()
+                assert.are.equal(5, c.talents[12298])
+                assert.are.equal(2, c.talents[1310316])
+                pulled(c)
+                local asked = {}
+                ww.wrng = {
+                    chance = function(p)
+                        asked[#asked + 1] = p
+                        return true
+                    end,
+                }
+                for _, act in ipairs({ "BLOCK", "DODGE", "PARRY" }) do
+                    assert.are.equal(5, ww.avoidRage({}, act), act)
+                end
+                for _, act in ipairs({ "MISS", "WOUND" }) do
+                    assert.are.equal(0, ww.avoidRage({}, act), act)
+                end
+                assert.are.same({}, asked) -- both certain: no draw
+                assert.are.equal(ww.avoidRage, P.WORLD.avoidRage)
+            end)
+
+            it("rolls a chance a rank below the top: 20% a rank on a block, 50% a rank on a dodge or parry", function()
+                local c = P.character()
+                c.talents[12298], c.talents[1310316] = 1, 1
+                pulled(c)
+                local asked = {}
+                ww.wrng = {
+                    chance = function(p)
+                        asked[#asked + 1] = p
+                        return #asked % 2 == 1
+                    end,
+                }
+                assert.are.equal(5, ww.avoidRage({}, "BLOCK"))
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+                assert.are.equal(5, ww.avoidRage({}, "DODGE"))
+                assert.are.same({ 0.2, 0.5, 0.5 }, asked)
+            end)
+
+            it("pays Master of Defense only with a shield, and nothing without the talents", function()
+                local c = P.character()
+                c.items = { [16] = c.items[16] } -- no shield
+                pulled(c)
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+                assert.are.equal(5, ww.avoidRage({}, "BLOCK")) -- Shield Specialization states no shield (the pin's
+                -- talents_protection.go:71); without one the world rolls no block (M.blocks), so it never asks
+                pulled(require("Forever.helpers.fury_gate").content(60).character()) -- the Fury build has neither
+                assert.are.equal(0, ww.avoidRage({}, "BLOCK"))
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+            end)
+        end)
+
+        -- L2308 residue: the Fury 2H build lacks Spearing Strike (its log's talents have no 1310222), so its world must
+        -- not know the spell or the talent; the dual-wield Fury (upstream's new preset) and Arms keep both
+        it("keeps Spearing Strike out of the Fury 2H world and in Fury's and Arms's", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local fury_gate = require("Forever.helpers.fury_gate")
+            local function knows(c)
+                for _, id in ipairs(c.known) do
+                    if id == 1310222 then
+                        return true
+                    end
+                end
+                return false, c.talents[1310222]
+            end
+            assert.is_false(knows(fury_gate.content(60, true).character()))
+            assert.is_nil(select(2, knows(fury_gate.content(60, true).character())))
+            assert.is_false(knows(ww.Fury2H.character()))
+            assert.is_nil(ww.Fury2H.character().talents[1310222])
+            assert.is_true(knows(fury_gate.content(60).character()))
+            assert.is_true(knows(ww.character()))
+            assert.are.equal(1, ww.TALENTS[1310222]) -- the shared table is left alone
+        end)
+
+        -- L2348 step 1b (M3): the Protection world, built, counted by outcome of the swings at us. wowsims's table for a
+        -- shield-bearer at this build (sim/core/unit.go:1250 GetTotalBlockChanceAsDefender, target.go:542 the hand's 0.05 +
+        -- levelDelta, talents_protection.go:61-71 Shield Specialization's block effect 1% a rank): 10% a swing with
+        -- Shield Block down, rolled after parry (spell_outcome.go:535-546); a block pays Shield Specialization's rage, and
+        -- the damage rage too when partial (a hit over the block value, spell_outcome.go:749-775, rage.go:105-118). L2391:
+        -- mob damage is the placeholder (5-7 against a block value of 59), so every block here is full and `partial` is
+        -- always 0; the partial path is pinned in world_spec.lua until the mob damage is measured (1.2.1).
+        describe("the Protection world's blocks", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local scenarios = require("Game.harness.scenarios")
+            local P
+            local function build(seed)
+                local wo = setmetatable({ pull = 3, duration = 180, tag = "-b" .. seed, pt = 1, mobHealth = 1e9 }, {
+                    __index = P.WORLD,
+                })
+                wo.rage = function()
+                    return 0
+                end
+                return scenarios.build(wo, seed)
+            end
+            -- { block (any WOUND/BLOCK_REDUCED or BLOCK), dodge, parry, swings, avoid gains of exactly 5 }
+            local function count(W)
+                local us, c =
+                    W.ents[1], { block = 0, dodge = 0, parry = 0, swings = 0, five = 0, partial = 0, full = 0 }
+                for _, ev in ipairs(W.truth) do
+                    if ev.kind == "swing" and ev.dst == us and ev.src ~= us then
+                        c.swings = c.swings + 1
+                        if ev.act == "BLOCK" or ev.flag == "BLOCK_REDUCED" then
+                            c.block = c.block + 1
+                            c.partial = c.partial + (ev.flag == "BLOCK_REDUCED" and 1 or 0)
+                            c.full = c.full + (ev.act == "BLOCK" and 1 or 0)
+                        elseif ev.act == "DODGE" then
+                            c.dodge = c.dodge + 1
+                        elseif ev.act == "PARRY" then
+                            c.parry = c.parry + 1
+                        end
+                    elseif ev.kind == "gain" and ev.rage == 5 then
+                        c.five = c.five + 1
+                    end
+                end
+                return c
+            end
+            before_each(function()
+                P = require("Forever.helpers.protection_gate").content(60)
+            end)
+            after_each(function()
+                ww.wrng, ww.avoid = nil, nil
+            end)
+
+            it(
+                "blocks swings (a full block when the hit is at or under the block value) and pays 5 rage on every block, dodge, parry",
+                function()
+                    local blocks = 0
+                    for seed = 1, 3 do
+                        local c = count(build(seed))
+                        blocks = blocks + c.block
+                        assert.is_true(c.block > 0, "seed " .. seed .. ": no block in " .. c.swings .. " swings")
+                        assert.are.equal(c.block, c.partial + c.full)
+                        assert.are.equal(5 * (c.block + c.dodge + c.parry), 5 * c.five, "seed " .. seed)
+                    end
+                    assert.is_true(blocks >= 15 and blocks <= 60, blocks) -- about 10% of ~270 swings, Shield Block never pressed
+                end
+            )
+
+            it(
+                "adds Shield Block's 75% while its aura is up, spends a charge a block, and rolls none without a shield",
+                function()
+                    local W = require("Game.harness.world").new(7)
+                    local function pull(c)
+                        local us = { auras = {}, level = 60 }
+                        ww.WORLD.script(W, us, {
+                            character = function()
+                                return c
+                            end,
+                        })
+                        return us
+                    end
+                    local us = pull(P.character())
+                    local function block(mob)
+                        local rates = { block = 0 }
+                        us.taking(W, mob, rates)
+                        return rates.block
+                    end
+                    -- + Defense 38 (Anticipation 20 + the gear's 18 rating) x 0.04% (unit.go:949, constants.go:36): +0.0152
+                    assert.is_true(math.abs(0.1152 - block({ level = 60 })) < 1e-9) -- 0.05 + 5 x 1% + Defense
+                    assert.is_true(math.abs(0.1092 - block({ level = 63 })) < 1e-9) -- the hand's levelDelta -0.006
+                    us.auras[2565] = { stacks = 2, expires = 7, duration = 7 }
+                    assert.is_true(math.abs(0.8652 - block({ level = 60 })) < 1e-9)
+                    us.took(W, nil, "WOUND", "BLOCK_REDUCED")
+                    assert.are.equal(1, us.auras[2565].stacks)
+                    us.took(W, nil, "MISS", "")
+                    assert.are.equal(1, us.auras[2565].stacks)
+                    us.took(W, nil, "BLOCK", "")
+                    assert.is_nil(us.auras[2565])
+                    local c = P.character()
+                    c.items = { [16] = c.items[16] }
+                    us = pull(c)
+                    assert.are.equal(0, block({ level = 60 }))
+                end
+            )
+
+            it("presses Shield Block for both charges", function()
+                local H = require("Game.harness.headless").new({ character = P.character(), pack = P.PACK })
+                local got
+                local W = {
+                    applyAura = function(_, id, _, stacks, max)
+                        got = { id, stacks, max }
+                    end,
+                }
+                P.resolve("shield_block", H).effect(W, { auras = {} })
+                assert.are.same({ 2565, 2, 2 }, got)
+            end)
+
+            it("opens Revenge's window on a partial block of a swing at us, as on a dodge or a parry", function()
+                local press = ww.MAP.revenge -- the window itself (resolve adds the stance)
+                local e = { guid = "Player-1" }
+                local function swing(act, flag)
+                    return { { t = 1, kind = "swing", dst = { guid = "Player-1" }, act = act, flag = flag } }
+                end
+                assert.is_true(press.requires({ t = 2, truth = swing("WOUND", "BLOCK_REDUCED") }, e))
+                assert.is_true(press.requires({ t = 2, truth = swing("PARRY", "") }, e))
+                assert.is_false(press.requires({ t = 2, truth = swing("WOUND", "") }, e))
+            end)
+        end)
+
+        it("boots the Protection world on the Protection pack, not Arms's", function()
+            local ww = require("Forever.helpers.warrior_world")
+            assert.are.equal("Protection (wowsims.com)", ww.Protection.PACK)
+            assert.are.equal("Protection (wowsims.com)", require("Forever.helpers.protection_gate").content(60).PACK)
+            assert.are_not.equal(ww.PACK, ww.Protection.PACK)
+        end)
     end
 )

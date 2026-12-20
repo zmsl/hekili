@@ -104,7 +104,7 @@ end
 -- 3 minutes by this build: measured 13700-17700 damage in 3 minutes over seeds 1-3). Out of combat rage decays as the
 -- class file's meta says: 1.25 a second, 30% less a rank of Anger Management by the build's own rank (Fury L24 and
 -- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest).
-local ANGER_MANAGEMENT = 12296
+local ANGER_MANAGEMENT, SHIELD_SPECIALIZATION, MASTER_OF_DEFENSE = 12296, 12298, 1310316
 local DECAY = { [0] = { pt = 1, rate = 1.25, interval = 1 }, [1] = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 } }
 M.WORLD = {
     level = 60,
@@ -125,6 +125,14 @@ M.WORLD = {
         -- Anger Management (12296): 1.5 rage every 5 s in combat from the pull, as wowsims/forever's log pays it
         -- ("[5.00] Gained 1.500 rage from {SpellID: 12296}"); none without the talent
         local c = o and o.character and o.character()
+        -- the build's avoid-rage ranks (M.avoidRage): Shield Specialization, Master of Defense (a shield equipped); the
+        -- world's own block roll and Shield Block's charges are M.blocks (a block pays only where that rolls one)
+        local shield = c and c.items and c.items[17]
+        M.avoid = {
+            block = c and c.talents and c.talents[SHIELD_SPECIALIZATION] or 0,
+            dodge = shield and shield[3] == "INVTYPE_SHIELD" and c.talents and c.talents[MASTER_OF_DEFENSE] or 0,
+        }
+        M.blocks(W, us, c, shield)
         if c and c.talents and (c.talents[ANGER_MANAGEMENT] or 0) > 0 then
             local function tick()
                 if W.combat then
@@ -159,7 +167,7 @@ end
 
 -- The TRUE rage a landed hit on us pays (M.WORLD.takenRage, the world's `W.takenRage`): the shared rule
 -- (Game.harness.rage_taken, rage.go), doubled while Berserker Rage is up (sim/warrior/berserker_rage.go:9). The loop
--- worlds have no block, so no Shield Specialization or Master of Defense roll, and no special or periodic hit on us.
+-- worlds have no special or periodic hit on us (the avoids' rage is M.avoidRage's).
 local rageTaken = require("Game.harness.rage_taken")
 local berserkerAura
 function M.takenRage(us, preArmor, level)
@@ -167,6 +175,73 @@ function M.takenRage(us, preArmor, level)
     return (us.auras[berserkerAura] and 2 or 1) * rageTaken.amount(preArmor, level)
 end
 M.WORLD.takenRage = M.takenRage
+
+-- The rage our own avoid of a swing at us pays (M.WORLD.avoidRage, the world's `W.avoidRage`): wowsims
+-- talents_protection.go registerRageOnAvoid at 4348258107: Shield Specialization 5 on a block at 20% a rank, Master of
+-- Defense 5 on a dodge or a parry at 50% a rank with a shield (ranks handed over at the pull: M.avoid). A certain one
+-- (5/5, 2/2) draws nothing; a chance rolls from the world's own stream (M.wrng). A partial block (M.blocks) is a block
+-- here (world.lua). L2348.
+local AVOID_CHANCE = { block = 0.2, dodge = 0.5 }
+function M.avoidRage(_, act)
+    local kind = act == "BLOCK" and "block" or (act == "DODGE" or act == "PARRY") and "dodge"
+    local rank = kind and M.avoid and M.avoid[kind] or 0
+    if rank <= 0 then
+        return 0
+    end
+    local chance = AVOID_CHANCE[kind] * rank
+    return (chance >= 1 or M.wrng.chance(chance)) and 5 or 0
+end
+M.WORLD.avoidRage = M.avoidRage
+
+-- Our block of a swing at us (L2348 step 1b), as wowsims rolls it for this build, only with a shield (PseudoStats.CanBlock,
+-- core/character.go:186-189): the mob's hand block 0.05 + levelDelta (core/target.go:542, levelDelta = -0.002 x the levels
+-- it stands above us up to 3, :528), Shield Specialization's block effect +1% a rank (talents_protection.go:61-71, spell
+-- 12298's curve at spells_auto_gen.go:40376), Shield Block's +75% while its aura is up (spell 2565's effect 680000,
+-- A_MOD_BLOCK_PERCENT 75, spells_auto_gen.go:1757; parse_effects_table.go:575) (core/unit.go:1250: the sum), and Defense at
+-- 0.04% a point (unit.go:949, constants.go:36): Anticipation 5/5 +20 (spell 12297, spells_auto_gen.go:9187-9189) and the
+-- gear's 18 DefenseRating (Horn of Ve'han 5, Pauldrons 5, Wristguards 3, Handguards 5 in the pin's db.json; 1 rating = 1
+-- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Dodge and parry take the same Defense share in
+-- wowsims (unit.go:947-948): not modelled here, ledger L2391 (1.2.1). Rolled after parry in the table
+-- (core/spell_outcome.go:535-546). A block against a hit over the block value is partial: the world's swing becomes the
+-- client's WOUND flagged BLOCK_REDUCED, the block value (stats.block) off it (world.lua pays the damage rage on the hit
+-- before, rage.go:114, and Shield Specialization's); a hit at or under it is a full BLOCK row (behaviours.lua). Each block,
+-- either kind, spends one of Shield Block's two charges (shield_block.go:41-58); wowsims ends the aura after the last one
+-- in the spell batch, 10 ms later: no effect at the world's step.
+local DEFENSE_BLOCK = (20 + 18) * 0.0004
+local SHIELD_BLOCK, SHIELD_BLOCK_PCT = 2565, 0.75
+function M.blocks(W, us, c, shield)
+    if not us then -- a spec's bare call of the script
+        return
+    end
+    us.partialBlock = shield and shield[3] == "INVTYPE_SHIELD" or nil
+    local rank = c and c.talents and c.talents[SHIELD_SPECIALIZATION] or 0
+    us.taking = function(_, mob, rates)
+        if us.partialBlock then
+            rates.block = 0.05
+                - 0.002 * math.min((mob.level or us.level) - (us.level or mob.level or 0), 3)
+                + 0.01 * rank
+                + DEFENSE_BLOCK
+                + (us.auras[SHIELD_BLOCK] and SHIELD_BLOCK_PCT or 0)
+        end
+    end
+    us.took = function(_, _, act, flag)
+        local a = us.auras[SHIELD_BLOCK]
+        if a and (act == "BLOCK" or flag == "BLOCK_REDUCED") then
+            a.stacks = a.stacks - 1
+            if a.stacks <= 0 then
+                us.auras[SHIELD_BLOCK] = nil
+            end
+            W.emit({
+                kind = "aura",
+                dst = us,
+                aura = SHIELD_BLOCK,
+                stacks = math.max(0, a.stacks),
+                expires = a.stacks > 0 and a.expires or 0,
+                duration = a.stacks > 0 and a.duration or 0,
+            })
+        end
+    end
+end
 
 -- The avoids each press rolls when not the special melee tables' (world.OUTCOMES, from wowsims/forever's warrior/*.go):
 -- Overpower can be missed only (OutcomeMeleeSpecialNoBlockDodgeParry), the shouts and Thunder Clap are magic hits
@@ -330,7 +405,11 @@ M.MAP = {
     },
     blood_fury = selfAura("blood_fury"), -- the Orc racial (Hekili_Shared/Races/Orc.lua; the wowsims Arms build's race)
     shatter_curse = selfAura("shatter_curse"), -- the Orc defensive racial (L1805: Protection's line at <= 50% health)
-    shield_block = selfAura("shield_block"),
+    shield_block = { -- both charges (shield_block.go:62: SetStacks(MaxStacks))
+        effect = function(W, e, _, X)
+            aura(W, X, e, "shield_block", X.aura.shield_block.max_stack)
+        end,
+    },
     last_stand = selfAura("last_stand"), -- its health gain not modelled
     shield_wall = selfAura("shield_wall"),
     spearing_strike = { -- UNMEASURED amount: a plain weapon hit; its 15 rage at the cast, avoided or not (hotfix 115073)
@@ -358,7 +437,7 @@ M.MAP = {
                 elseif
                     ev.kind == "swing"
                     and ev.dst.guid == e.guid -- by guid: the observer's usability answers see a proxy of us, not us
-                    and (ev.act == "DODGE" or ev.act == "PARRY" or ev.act == "BLOCK")
+                    and (ev.act == "DODGE" or ev.act == "PARRY" or ev.act == "BLOCK" or ev.flag == "BLOCK_REDUCED")
                 then
                     return true
                 end
@@ -611,11 +690,25 @@ M.Fury = setmetatable({
 -- The Fury 2H base (RP-WAR, re-pin a4bb3482df; ws.content's base for Fury 2H (wowsims.com)): the Fury character (no
 -- Mortal Strike) with the world above's two-hander (3.6 s, Destiny's speed in wowsims/forever's db, the Pre-BiS Fury 2H
 -- main hand) and its rage (M.gain, plus Reckless Swings' charge as Fury's); damage UNMEASURED.
+local SPEARING_STRIKE = 1310222
 M.Fury2H = setmetatable({
     PACK = "Fury 2H (wowsims.com)",
     character = function()
         local c, two = M.Fury.character(), M.character()
         c.speed, c.items, c.meleeHaste = two.speed, two.items, 0
+        -- no Spearing Strike: the Fury 2H build lacks the talent (its log's header has no 1310222), so the world does not
+        -- know the spell either (L2308); Fury's and Arms's keep both
+        local known = {}
+        for _, id in ipairs(c.known) do
+            if id ~= SPEARING_STRIKE then
+                known[#known + 1] = id
+            end
+        end
+        local talents = {}
+        for id, rank in pairs(c.talents) do
+            talents[id] = id ~= SPEARING_STRIKE and rank or nil
+        end
+        c.known, c.talents = known, talents
         return c
     end,
     gain = function(w, hand, x, flag, character)
