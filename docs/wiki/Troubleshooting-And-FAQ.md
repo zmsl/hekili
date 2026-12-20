@@ -21,7 +21,7 @@ If the displays are still missing, they may be off the screen. Open **/hekili > 
 
 ## The wrong specialization or priority
 
-Hekili Forever picks the talent tree with the most points, and some classes pick a priority from your talents. To choose yourself:
+Hekili Forever picks the talent tree with the most points, and some classes pick a priority from your talents or weapon. To choose yourself:
 
 - `/hekili spec` and a name chooses the specialization;
 - `/hekili priority` and a name chooses the priority; `/hekili priority default` hands the choice back.

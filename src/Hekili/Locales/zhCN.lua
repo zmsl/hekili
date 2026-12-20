@@ -53,8 +53,8 @@ L["Imported"] = "已导入"
 L["A built-in preset is now named %s; your preset of that name is now %s."] = "内置预设现在名为%s；你的同名预设现在名为%s。"
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
-L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s：根据你的天赋选用|cFFFFD100%s|r优先级。"
-L["%s, picked from your talents."] = "%s，根据你的天赋选用。"
+L["%s: the |cFFFFD100%s|r priority, picked for you."] = "%s：为你选用|cFFFFD100%s|r优先级。"
+L["%s, picked for you."] = "%s，为你选用。"
 
 -- Hekili/Engine/Schema/Shared.lua
 L["%s Threshold"] = "%s阈值"

@@ -34,7 +34,7 @@ A priority chosen this way is kept until you choose another one, or hand the cho
 
 ## Hand the choice back
 
-Type `/hekili priority default`. Hekili Forever switches to the built-in default priority, and the automatic picks from your talents apply again.
+Type `/hekili priority default`. Hekili Forever switches to the built-in default priority, and the automatic picks from your talents and weapon apply again.
 
 ## Choose the specialization
 

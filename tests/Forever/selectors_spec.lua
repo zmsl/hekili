@@ -289,17 +289,24 @@ local WORLDS = {
     warrior = require("Forever.helpers.warrior_world").Fury, -- two one-handers
 }
 
--- Logs in a character of `class` with `talents` (no pack forced); counts notifications.
-local function boot(class, talents, saved)
+-- Logs in a character of `class` with `talents` (no pack forced); counts notifications from the hand-over on, or
+-- with `fromLogin` from the login on (the login's own notices too).
+local function boot(class, talents, saved, fromLogin)
     local c = WORLDS[class].character()
     c.talents = talents
-    local H = headless.new({ character = c, saved = saved })
+    local notes = {}
+    local function hook(core)
+        local notify = core.Notify
+        core.Notify = function(self, msg, ...)
+            notes[#notes + 1] = msg
+            return notify(self, msg, ...)
+        end
+    end
+    local H = headless.new({ character = c, saved = saved, beforeLogin = fromLogin and hook or nil })
     assert.are.same({}, H.loadErrors)
-    H.notes = {}
-    local notify = H.Hekili.Notify
-    H.Hekili.Notify = function(self, msg, ...)
-        H.notes[#H.notes + 1] = msg
-        return notify(self, msg, ...)
+    H.notes = notes
+    if not fromLogin then
+        hook(H.Hekili)
     end
     settle(H)
     H.ctl.now = H.ctl.now + 6
@@ -743,11 +750,18 @@ describe("the shipped selectors (headless)", function()
             assert.are.equal(names[2], H.Hekili.DB.profile.specs[id].package)
             -- (b) an older profile naming the old default (the weave) without a pick: the Turret
             local old = { profiles = { Default = { specs = { [id] = { package = names[1] } } } } }
-            H = boot("hunter", build(names[3], "hunter"), old)
+            H = boot("hunter", build(names[3], "hunter"), old, true)
             assert.are.same({ id, names[2] }, { active(H) })
-            for _, note in ipairs(H.notes) do -- the default changed under it: no "picked from your talents"
-                assert.is_nil(note:find("picked from your talents", 1, true), note)
+            for _, note in ipairs(H.notes) do -- the default changed under it: no "picked for you", login included
+                assert.is_nil(note:find("picked for you", 1, true), note)
             end
+            -- the same capture sees a login's automatic pick (Frostfire), so the check above can fail
+            local M = boot("mage", build("mage_frostfire", "mage"), nil, true)
+            local picks = 0
+            for _, note in ipairs(M.notes) do
+                picks = picks + (note:find("Frostfire (wowsims.com)|r priority, picked for you.", 1, true) and 1 or 0)
+            end
+            assert.are.equal(1, picks)
             -- (c) the same pack picked by hand (packManual): kept
             old = { profiles = { Default = { specs = { [id] = { package = names[1], packManual = true } } } } }
             H = boot("hunter", build(names[3], "hunter"), old)
@@ -813,8 +827,8 @@ describe("the Fury 2H pick from the main hand (headless)", function()
     local ONE_HANDERS = { [16] = { 1, "One-Hander", "INVTYPE_WEAPON" }, [17] = { 2, "Off Hand", "INVTYPE_WEAPON" } }
 
     -- A Warrior with `talents` and `items` ({ [slot] = { itemID, name, equipLoc } }); the selectors' notices counted
-    -- from login on.
-    local function wboot(talents, items, saved)
+    -- from login on. `before(core)` runs before the login too.
+    local function wboot(talents, items, saved, before)
         local c = ww.Fury.character()
         c.talents, c.items = talents, items
         local notes = {}
@@ -822,9 +836,12 @@ describe("the Fury 2H pick from the main hand (headless)", function()
             character = c,
             saved = saved,
             beforeLogin = function(core)
+                if before then
+                    before(core)
+                end
                 local notify = core.Notify
                 core.Notify = function(self, msg, ...)
-                    if tostring(msg):find("picked from", 1, true) then -- the selectors' notices only
+                    if tostring(msg):find("picked for you", 1, true) then -- the selectors' notices only
                         notes[#notes + 1] = msg
                     end
                     return notify(self, msg, ...)
@@ -977,5 +994,24 @@ describe("the Fury 2H pick from the main hand (headless)", function()
         assert.are.same({ 100012, FURY_2H }, { active(H) })
         assert.are.same({}, H.notes)
         assert.are.same({}, H.errors)
+    end)
+
+    -- (review M1) a step of the gear scan before its hand-over raises on every scan: the hold still releases, so a
+    -- profile the selector moved to Fury 2H goes back to Fury with two one-handers, and the error still surfaces
+    it("releases the login hold even when an earlier step of the gear scan raises", function()
+        local saved = {
+            profiles = { Default = { specs = { [100012] = { package = FURY_2H, packAuto = FURY_2H } } } },
+        }
+        local H = wboot(build("warrior_fury", "warrior"), ONE_HANDERS, saved, function(core)
+            core.UpdateUseItems = function()
+                error("use items boom")
+            end
+        end)
+        assert.are.same({ 100012, FURY }, { active(H) })
+        local raised = false
+        for _, e in ipairs(H.errors) do
+            raised = raised or tostring(e):find("use items boom", 1, true) ~= nil
+        end
+        assert.is_true(raised, "the scan's error was swallowed")
     end)
 end)

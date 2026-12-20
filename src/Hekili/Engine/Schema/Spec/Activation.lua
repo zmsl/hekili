@@ -412,9 +412,9 @@ local function selectPack()
     Hekili:SettingsChanged() -- the settings store's values are the new priority's
     ns.queueGearUpdate() -- the gear re-read rebuilds the usable items for the new pack, as a spec change does
     Hekili:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
-    if former then return true end -- the spec's default changed under a profile that never picked: no "picked from your talents"
+    if former then return true end -- the spec's default changed under a profile that never picked: no "picked for you"
     local label = Hekili.Engine.Registry.PackLabel
-    note = string.format( L["%s: the |cFFFFD100%s|r priority, picked from your talents."], picked.name, label( settings.specs[ picked.id ].package ) )
+    note = string.format( L["%s: the |cFFFFD100%s|r priority, picked for you."], picked.name, label( settings.specs[ picked.id ].package ) )
     C_Timer.After( 5, notifyPick )
     return true
 end
@@ -445,7 +445,7 @@ function Hekili:SettleSpecChoice( clientID )
     -- a selector's spec switch (not the first settle: a login) gets the notice a pack change has not given, on this
     -- pass or the last one (its notice, still pending, names the spec too)
     if source == "selector" and not packChanged and not note and settledID and settledID ~= pick.id then
-        note = string.format( L["%s, picked from your talents."], pick.name )
+        note = string.format( L["%s, picked for you."], pick.name )
         C_Timer.After( 5, notifyPick )
     end
     if tree then settledID = pick.id end

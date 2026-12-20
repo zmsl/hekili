@@ -54,8 +54,8 @@ L["Imported"] = "Importado"
 L["A built-in preset is now named %s; your preset of that name is now %s."] = "Un preajuste integrado se llama ahora %s; tu preajuste con ese nombre se llama ahora %s."
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
-L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = "%s: la prioridad |cFFFFD100%s|r, elegida según tus talentos."
-L["%s, picked from your talents."] = "%s, elegida según tus talentos."
+L["%s: the |cFFFFD100%s|r priority, picked for you."] = "%s: la prioridad |cFFFFD100%s|r, elegida para ti."
+L["%s, picked for you."] = "%s, elegida para ti."
 
 -- Hekili/Engine/Schema/Shared.lua
 L["%s Threshold"] = "Umbral de %s"

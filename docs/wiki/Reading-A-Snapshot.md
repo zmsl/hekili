@@ -47,7 +47,7 @@ player_buffs:
      1  |    2457 |  battle_stance |        1 |    3600.00 |       -1 |      -1.00
 ```
 
-- `spec` names the active specialization and how it was chosen: "dominant" for the tree with the most points, "stored" for your own choice, "selector" for a pick from your talents.
+- `spec` names the active specialization and how it was chosen: "dominant" for the tree with the most points, "stored" for your own choice, "selector" for a pick from your talents or weapon.
 - `Toggles` shows each toggle's state at that moment. A toggle shown as false explains why the abilities tied to it were skipped.
 - `Warnings` lists problems Hekili Forever noticed while running, and problems found in the priority when it was loaded, such as a condition that does not compile.
 - `Targets` shows how many enemies were counted and from where. Here nameplate counting was off, so only the current target counted.

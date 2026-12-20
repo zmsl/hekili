@@ -556,12 +556,8 @@ do
     end
     ns.queueGearUpdate = QueueUpdate -- SpecializationChanged's re-read 1 s after a rebuild (gear-aware spec Q2)
 
-    function ns.updateGear()
-        if not Hekili.PLAYER_ENTERING_WORLD then
-            QueueUpdate()
-            return
-        end
-
+    -- The scan itself (ns.updateGear below runs it).
+    local function scanGear()
         wipe( state.set_bonus )
 
         for _, hook in ipairs( GearHooks ) do
@@ -833,7 +829,18 @@ do
 
         Hekili:UpdateUseItems()
         state.swings.mh_speed, state.swings.oh_speed = UnitAttackSpeed( "player" )
-        ns.HandSizeRead( state.weapon.size ) -- the selectors' weapon.size: a change re-picks (Spec/Activation.lua)
+    end
+
+    function ns.updateGear()
+        if not Hekili.PLAYER_ENTERING_WORLD then
+            QueueUpdate()
+            return
+        end
+        local ok, err = pcall( scanGear )
+        -- the selectors' weapon.size (Spec/Activation.lua: a change re-picks), handed over even when a step of the scan
+        -- raised, so the login hold always releases (L2128 review M1); the error still surfaces, after it
+        ns.HandSizeRead( state.weapon.size )
+        if not ok then error( err, 0 ) end
     end
 
     RegisterEvent( "PLAYER_EQUIPMENT_CHANGED", QueueUpdate )

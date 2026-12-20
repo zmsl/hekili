@@ -132,7 +132,7 @@ With no points spent, or a tie between trees, the last spec settled with points 
 A selector also sets its priority, but only over the spec's default or over a priority an earlier selector set. A priority the player chose, a custom priority, or no priority stays as it is. When no selector holds any more, a priority a selector set goes back to the default. A notice tells the player when a selector switches the priority, or the spec after the first settle.
 
 > [!WARNING]
-> **Different from retail Hekili:** Retail Hekili takes the spec from the game. On the Forever client the game reports one spec per class, so Hekili Forever picks the spec and its priority from the talents.
+> **Different from retail Hekili:** Retail Hekili takes the spec from the game. On the Forever client the game reports one spec per class, so Hekili Forever picks the spec and its priority from the talents and, where a selector reads it, the weapon.
 
 ## See also
 

@@ -22,7 +22,7 @@ Problems with Hekili Forever are reported to the Hekili Forever project ([Report
 
 - **Estimates of hidden values.** Energy, rage and mana are hidden at all times, and cooldown times and aura durations during combat. Hekili Forever estimates them from what the game still reports ([What Hekili Forever can and cannot know](What-Hekili-Forever-Can-And-Cannot-Know)).
 - **Priorities from wowsims.com.** Every built-in priority is translated from a rotation at [wowsims.com](https://wowsims.com) rather than from SimulationCraft. Their names end in "(wowsims.com)".
-- **One specialization per talent tree.** Each talent tree is a specialization with its own priorities and settings, and Hekili Forever picks the tree with the most points. `/hekili spec` chooses another one. Some priorities are picked from the talents ([Choosing a priority](Choosing-A-Priority)).
+- **One specialization per talent tree.** Each talent tree is a specialization with its own priorities and settings, and Hekili Forever picks the tree with the most points. `/hekili spec` chooses another one. Some priorities are picked from the talents or the weapon ([Choosing a priority](Choosing-A-Priority)).
 - **Class addons.** Each class's content is a separate addon folder, loaded only for that class ([Installing](Installing)).
 - **The game's Cooldown Manager.** Hekili Forever reads the game's Cooldown Manager bars to learn whether a buff or debuff is up during combat ([Cooldown Manager](Cooldown-Manager)).
 - **The Timeline style.** A display style that lays recommendations out along time, beside the Classic style ([Reading the displays](Reading-The-Displays)).
