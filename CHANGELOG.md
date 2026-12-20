@@ -3,18 +3,37 @@
 ## Unreleased
 
 ### New
-- Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 
 ### Changed
-- Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 
 ### Fixed
-- Options: the options window opens again when another addon hooks the options dialog (it failed with a "C stack overflow" error).
-- Defensives and other separate displays no longer suggest healing abilities (such as Frenzied Regeneration) or potions at full health when the main display is hidden. They also show the right health and resources right after you log in.
 
 ### Known issues
 
 ### Upgrade notes
+
+## v1.1.2
+
+_Released 2026-12-20_
+
+This release brings the Rogue priorities up to date with the latest wowsims update, adds nine optional Rogue settings, and fixes the options window and the separate displays.
+
+### Rogue
+- The Assassination, Combat and Subtlety priorities now follow the latest wowsims update.
+- With Death Mark, Slice and Dice is now recommended only when you have all 3 points in Improved Slice and Dice; a Rogue who has not learned Death Mark yet still gets it as before.
+- With Death Mark, Slice and Dice is now recommended only at 3 combo points or fewer.
+- Death Mark is no longer recommended on a target that is about to die, and Eviscerate spends your combo points on that target instead.
+- New advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark.
+- New advanced setting: Thistle Tea during Death Mark, or only during Eureka!.
+- New advanced settings: energy caps for Shank and Preparation. The Shank cap goes up to 110, and 110 removes the cap.
+- New advanced setting: use Preparation only after Vanish.
+- New advanced setting: use trinkets and racial abilities without waiting for Slice and Dice or Death Mark.
+- At their defaults, the new settings leave the priority unchanged.
+
+### Core and display
+- The options window opens again when another addon hooks the options dialog. Before this fix, it failed with a "C stack overflow" error.
+- When the main display is hidden, Defensives and the other separate displays no longer suggest healing abilities (such as Frenzied Regeneration) or potions at full health.
+- The separate displays now show the correct health and resources right after you log in.
 
 ## v1.1.1
 
