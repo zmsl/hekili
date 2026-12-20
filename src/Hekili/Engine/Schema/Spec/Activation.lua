@@ -43,8 +43,9 @@ Hekili.SpecChangeHistory = {}
 
 -- (selectors) The last settle's pick, selector and dominant tree (nil: no points or a tie, so the last pack holds),
 -- the spec it settled on with points (nil until then: no notice at login; a read with no points
--- keeps it: PickSpec's `held`), and the notice due.
-local picked, pickedBy, pickedTree, settledID, note
+-- keeps it: PickSpec's `held`), and the notice due; the main hand's size the selectors read (L2128: nil until the core's
+-- first gear scan, ns.HandSizeRead).
+local picked, pickedBy, pickedTree, settledID, note, hand
 
 function Hekili:SpecializationChanged()
     local currentSpec = GetSpecialization()
@@ -64,7 +65,7 @@ function Hekili:SpecializationChanged()
     local tree, source
     local selector
     if kit then
-        tree, source, _, selector = ns.PickSpec( kit, Hekili.Engine.settings.specChoice[ ns.CharKey() ], talentRank, UnitLevel( "player" ), Hekili.Engine.settings.specs, settledID and class.specs[ settledID ] )
+        tree, source, _, selector = ns.PickSpec( kit, Hekili.Engine.settings.specChoice[ ns.CharKey() ], talentRank, UnitLevel( "player" ), Hekili.Engine.settings.specs, settledID and class.specs[ settledID ], hand )
     end
     local currentID = tree and tree.id or clientID
 
@@ -403,14 +404,17 @@ local function selectPack()
     local settings = Hekili.Engine.settings
     -- no points or a tie (a walk before the ranks arrive, a talent wipe): keep the last pack (review I2)
     if not picked or not pickedTree or picked.unsupported or not settings.specs then return false end
+    -- the gear not read yet (a login's settle runs before the scan): no selector's pack goes back to the default, since
+    -- one reading the weapon may hold once it is read (the scan's settle decides)
+    if not pickedBy and hand == nil then return false end
     local changed, former = ns.SelectPack( rawget( settings.specs, picked.id ), settings.packs, picked, pickedBy )
     if not changed then return false end
     Hekili:SettingsChanged() -- the settings store's values are the new priority's
     ns.queueGearUpdate() -- the gear re-read rebuilds the usable items for the new pack, as a spec change does
     Hekili:ForceUpdate( "SPEC_PACKAGE_CHANGED" )
-    if former then return true end -- the spec's default changed under a profile that never picked: no "picked from your talents"
+    if former then return true end -- the spec's default changed under a profile that never picked: no "picked for you"
     local label = Hekili.Engine.Registry.PackLabel
-    note = string.format( L["%s: the |cFFFFD100%s|r priority, picked from your talents."], picked.name, label( settings.specs[ picked.id ].package ) )
+    note = string.format( L["%s: the |cFFFFD100%s|r priority, picked for you."], picked.name, label( settings.specs[ picked.id ].package ) )
     C_Timer.After( 5, notifyPick )
     return true
 end
@@ -424,7 +428,7 @@ function Hekili:SettleSpecChoice( clientID )
     local tree = ns.DominantTree( ns.TreePoints( kit.talents, talentRank ) )
     local choice = charChoice( tree )
     if tree then choice.last = tree end
-    local pick, source, _, sel = ns.PickSpec( kit, choice, talentRank, UnitLevel( "player" ), settings.specs, settledID and class.specs[ settledID ] )
+    local pick, source, _, sel = ns.PickSpec( kit, choice, talentRank, UnitLevel( "player" ), settings.specs, settledID and class.specs[ settledID ], hand )
     if ns.MigrateTrees( settings.specs, settings.packs, settings.specMigrated, kit, clientID, pick ) then
         ns.MigrateSpecSettings() -- the merged values into the settings store's shape (Spec/Packs.lua)
         self:SettingsChanged() -- the migrated settings reach the belief's plain copy (Engine/Schema/Tracked.lua)
@@ -441,10 +445,19 @@ function Hekili:SettleSpecChoice( clientID )
     -- a selector's spec switch (not the first settle: a login) gets the notice a pack change has not given, on this
     -- pass or the last one (its notice, still pending, names the spec too)
     if source == "selector" and not packChanged and not note and settledID and settledID ~= pick.id then
-        note = string.format( L["%s, picked from your talents."], pick.name )
+        note = string.format( L["%s, picked for you."], pick.name )
         C_Timer.After( 5, notifyPick )
     end
     if tree then settledID = pick.id end
+end
+
+--- (L2128) The core's gear scan (Engine/Sim/Events.lua ns.updateGear) hands over the main hand's size, the selectors'
+--- `weapon.size`; a change settles the pick again (a weapon swap, in combat too: a pack switch, a spec switch only
+--- when a selector's spec differs, as after a talent change).
+function ns.HandSizeRead( size )
+    if size == hand then return end
+    hand = size
+    if class.kit and state.spec.clientID then Hekili:SettleSpecChoice( state.spec.clientID ) end
 end
 
 --- A manual priority switch: `name` becomes spec profile `sp`'s package, the player's pick (`manual`: no selector

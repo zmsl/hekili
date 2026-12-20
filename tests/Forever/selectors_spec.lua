@@ -138,6 +138,20 @@ describe("Selectors.lua", function()
             assert.are.equal("two", (T.PickSpec(k, nil, ranks({ [201] = 1 }), 59)).key)
         end)
 
+        -- (L2128) the gear scan's main hand size, the content's `weapon.size`: 0 until the scan has run (nil passed)
+        it("reads the main hand's size (weapon.size) in a condition", function()
+            local k = kit({
+                sel("two_hander", "two_b", "PB", function(_, tab2)
+                    return tab2 > 0 and weapon.size == 2 -- luacheck: ignore 113
+                end),
+            })
+            local rank = ranks({ [201] = 1 })
+            assert.are.equal("two_b", (T.PickSpec(k, nil, rank, 60, nil, nil, 2)).key)
+            assert.are.equal("two", (T.PickSpec(k, nil, rank, 60, nil, nil, 1)).key)
+            assert.are.equal("two", (T.PickSpec(k, nil, rank, 60, nil, nil, nil)).key)
+            assert.is_nil(k.selectorErrors)
+        end)
+
         it("allocates nothing per evaluation after the first", function()
             local rank = ranks({ [201] = 3, [202] = 1 })
             T.PickSpec(K, nil, rank, 60) -- binds each condition's environment once
@@ -272,19 +286,27 @@ local WORLDS = {
     mage = require("Forever.helpers.mage_world").Fire,
     warlock = require("Forever.helpers.warlock_world").Affliction,
     paladin = require("Forever.helpers.paladin_world").Retribution,
+    warrior = require("Forever.helpers.warrior_world").Fury, -- two one-handers
 }
 
--- Logs in a character of `class` with `talents` (no pack forced); counts notifications.
-local function boot(class, talents, saved)
+-- Logs in a character of `class` with `talents` (no pack forced); counts notifications from the hand-over on, or
+-- with `fromLogin` from the login on (the login's own notices too).
+local function boot(class, talents, saved, fromLogin)
     local c = WORLDS[class].character()
     c.talents = talents
-    local H = headless.new({ character = c, saved = saved })
+    local notes = {}
+    local function hook(core)
+        local notify = core.Notify
+        core.Notify = function(self, msg, ...)
+            notes[#notes + 1] = msg
+            return notify(self, msg, ...)
+        end
+    end
+    local H = headless.new({ character = c, saved = saved, beforeLogin = fromLogin and hook or nil })
     assert.are.same({}, H.loadErrors)
-    H.notes = {}
-    local notify = H.Hekili.Notify
-    H.Hekili.Notify = function(self, msg, ...)
-        H.notes[#H.notes + 1] = msg
-        return notify(self, msg, ...)
+    H.notes = notes
+    if not fromLogin then
+        hook(H.Hekili)
     end
     settle(H)
     H.ctl.now = H.ctl.now + 6
@@ -344,6 +366,10 @@ local SHIPPED = {
     warlock_demonology = { "warlock", 100092, "Demonology (wowsims.com)" },
     warlock_shadow_brand = { "warlock", 100092, "Shadow Brand (wowsims.com)", "shadow_brand" },
     warlock_destruction = { "warlock", 100093, "Destruction (wowsims.com)" },
+    -- two one-handers (the Fury world's): no two-hander, so Fury's default; Arms and Protection by their trees
+    warrior_fury = { "warrior", 100012, "Fury (wowsims.com)" },
+    warrior_arms = { "warrior", 100011, "Arms (wowsims.com)" },
+    warrior_protection = { "warrior", 100013, "Protection (wowsims.com)" },
 }
 
 describe("the shipped selectors (headless)", function()
@@ -724,11 +750,18 @@ describe("the shipped selectors (headless)", function()
             assert.are.equal(names[2], H.Hekili.DB.profile.specs[id].package)
             -- (b) an older profile naming the old default (the weave) without a pick: the Turret
             local old = { profiles = { Default = { specs = { [id] = { package = names[1] } } } } }
-            H = boot("hunter", build(names[3], "hunter"), old)
+            H = boot("hunter", build(names[3], "hunter"), old, true)
             assert.are.same({ id, names[2] }, { active(H) })
-            for _, note in ipairs(H.notes) do -- the default changed under it: no "picked from your talents"
-                assert.is_nil(note:find("picked from your talents", 1, true), note)
+            for _, note in ipairs(H.notes) do -- the default changed under it: no "picked for you", login included
+                assert.is_nil(note:find("picked for you", 1, true), note)
             end
+            -- the same capture sees a login's automatic pick (Frostfire), so the check above can fail
+            local M = boot("mage", build("mage_frostfire", "mage"), nil, true)
+            local picks = 0
+            for _, note in ipairs(M.notes) do
+                picks = picks + (note:find("Frostfire (wowsims.com)|r priority, picked for you.", 1, true) and 1 or 0)
+            end
+            assert.are.equal(1, picks)
             -- (c) the same pack picked by hand (packManual): kept
             old = { profiles = { Default = { specs = { [id] = { package = names[1], packManual = true } } } } }
             H = boot("hunter", build(names[3], "hunter"), old)
@@ -782,5 +815,203 @@ describe("the shipped selectors (headless)", function()
             kit:RegisterSelector("bad", { spec = "feral", pack = "Feral (wowsims.com)" }, "not a function")
         end, "RegisterSelector: bad's condition is not a function", 1, true)
         assert.are.equal(1, #kit.selectors) -- Guardian's only
+    end)
+end)
+
+-- (L2128, owner yes 2026-12-20) Fury 2H from the equipped weapon: the gear scan's main hand size is a selector input
+-- (`weapon.size`); a swap re-picks at the scan after PLAYER_EQUIPMENT_CHANGED, in combat or out, a pack switch only.
+describe("the Fury 2H pick from the main hand (headless)", function()
+    local ww = require("Forever.helpers.warrior_world")
+    local FURY, FURY_2H = "Fury (wowsims.com)", "Fury 2H (wowsims.com)"
+    local TWO_HANDER = { 1, "Two-Hander", "INVTYPE_2HWEAPON" }
+    local ONE_HANDERS = { [16] = { 1, "One-Hander", "INVTYPE_WEAPON" }, [17] = { 2, "Off Hand", "INVTYPE_WEAPON" } }
+
+    -- A Warrior with `talents` and `items` ({ [slot] = { itemID, name, equipLoc } }); the selectors' notices counted
+    -- from login on. `before(core)` runs before the login too.
+    local function wboot(talents, items, saved, before)
+        local c = ww.Fury.character()
+        c.talents, c.items = talents, items
+        local notes = {}
+        local H = headless.new({
+            character = c,
+            saved = saved,
+            beforeLogin = function(core)
+                if before then
+                    before(core)
+                end
+                local notify = core.Notify
+                core.Notify = function(self, msg, ...)
+                    if tostring(msg):find("picked for you", 1, true) then -- the selectors' notices only
+                        notes[#notes + 1] = msg
+                    end
+                    return notify(self, msg, ...)
+                end
+            end,
+        })
+        assert.are.same({}, H.loadErrors)
+        H.notes = notes
+        settle(H)
+        H.ctl.now = H.ctl.now + 6
+        H.RunTimers(H.ctl.now)
+        return H
+    end
+
+    -- The hands become `items`; the gear scan runs 1 s after the event (Engine/Sim/Events.lua QueueUpdate), a pick's
+    -- notice 5 s after the scan.
+    local function equip(H, items)
+        for slot = 16, 17 do
+            local item = items[slot]
+            H.ctl.inventory[slot] = item and item[1] + 100 * slot or nil
+            if item then
+                H.ctl.items[item[1] + 100 * slot] = { item[2], item[3] }
+            end
+            H.Fire("PLAYER_EQUIPMENT_CHANGED", slot, item ~= nil)
+        end
+        for _ = 1, 2 do
+            settle(H)
+            H.ctl.now = H.ctl.now + 6
+            H.RunTimers(H.ctl.now)
+        end
+    end
+
+    it("gives a Fury build with a two-hander Fury 2H, and two one-handers Fury", function()
+        local H = wboot(build("warrior_fury_2h", "warrior"), { [16] = TWO_HANDER })
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+        assert.are.same({ "selector", "fury_2h" }, { H.Hekili.State.spec.source, H.Hekili.State.spec.selector })
+        assert.are.equal("Fury 2H (wowsims.com)", H.Hekili.DB.profile.specs[100012].packAuto)
+        -- the weapon decides, not the build: wowsims's dual-wield talents with a two-hander, and the reverse
+        H = wboot(build("warrior_fury", "warrior"), { [16] = TWO_HANDER })
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+        H = wboot(build("warrior_fury_2h", "warrior"), ONE_HANDERS)
+        assert.are.same({ 100012, FURY }, { active(H) })
+        assert.are.equal("dominant", H.Hekili.State.spec.source)
+        assert.are.same({}, H.errors)
+        assert.is_nil(H.Hekili.Class.kit.selectorErrors)
+    end)
+
+    it("leaves Arms and Protection with a two-hander alone", function()
+        for _, case in ipairs({
+            { "warrior_arms", 100011, "Arms (wowsims.com)" },
+            {
+                "warrior_protection",
+                100013,
+                "Protection (wowsims.com)",
+            },
+        }) do
+            local H = wboot(build(case[1], "warrior"), { [16] = TWO_HANDER })
+            assert.are.same({ case[2], case[3] }, { active(H) }, case[1])
+            assert.are.same({}, H.notes, case[1])
+        end
+    end)
+
+    it(
+        "re-picks on a weapon swap, in combat too, without a spec rebuild, and keeps each priority's settings",
+        function()
+            local H = wboot(build("warrior_fury", "warrior"), ONE_HANDERS)
+            local hk = H.Hekili
+            local sp = hk.DB.profile.specs[100012]
+            assert.are.same({ 100012, FURY }, { active(H) })
+            local hs = H.ns.SettingEntry(100012, "heroic_strike_rage")
+            assert.is_true(hk.Engine.SetSetting(sp, hs, H.ns.PackID(FURY), 55)) -- the player's own Fury value
+            hk:SettingsChanged()
+            assert.are.equal(55, hk.State.settings.heroic_strike_rage)
+            local rebuilds, notes = #hk.SpecChangeHistory, #H.notes
+            H.ctl.combat = true -- InCombatLockdown (fake_api)
+            H.Fire("PLAYER_REGEN_DISABLED")
+            equip(H, { [16] = TWO_HANDER })
+            assert.are.same({ 100012, FURY_2H }, { active(H) })
+            assert.are.equal(70, hk.State.settings.heroic_strike_rage) -- Fury 2H's own default
+            assert.are.equal(notes + 1, #H.notes)
+            assert.is_truthy(H.notes[#H.notes]:find("Fury 2H", 1, true), H.notes[#H.notes])
+            equip(H, ONE_HANDERS)
+            assert.are.same({ 100012, FURY }, { active(H) })
+            assert.are.equal(55, hk.State.settings.heroic_strike_rage) -- kept through both switches
+            assert.are.equal(55, H.ns.VirtualStateInternal.def.settings.heroic_strike_rage)
+            assert.are.equal(notes + 2, #H.notes)
+            assert.are.equal(rebuilds, #hk.SpecChangeHistory) -- a pack switch, never a spec rebuild
+            equip(H, ONE_HANDERS) -- the same hands again: nothing to pick
+            assert.are.equal(notes + 2, #H.notes)
+            assert.are.same({}, H.errors)
+        end
+    )
+
+    it("keeps a priority the player chose, whatever the weapon", function()
+        local H = wboot(build("warrior_fury", "warrior"), { [16] = TWO_HANDER })
+        local sp = H.Hekili.DB.profile.specs[100012]
+        H.Hekili:HandlePriorityCommand({ "priority", "fury (" }) -- Fury (wowsims.com) by hand
+        settle(H)
+        assert.are.same({ FURY, true }, { sp.package, sp.packManual })
+        equip(H, ONE_HANDERS)
+        equip(H, { [16] = TWO_HANDER })
+        assert.are.equal(FURY, sp.package)
+        -- Fury 2H by hand with two one-handers stays too
+        H = wboot(build("warrior_fury", "warrior"), ONE_HANDERS)
+        sp = H.Hekili.DB.profile.specs[100012]
+        H.Hekili:HandlePriorityCommand({ "priority", "fury 2h" })
+        settle(H)
+        assert.are.same({ FURY_2H, true }, { sp.package, sp.packManual })
+        equip(H, { [16] = TWO_HANDER })
+        equip(H, ONE_HANDERS)
+        assert.are.equal(FURY_2H, sp.package)
+        -- an older profile's Fury 2H (no mark, from before the pick) is the player's as well
+        local old = { profiles = { Default = { specs = { [100012] = { package = FURY_2H } } } } }
+        H = wboot(build("warrior_fury", "warrior"), ONE_HANDERS, old)
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+    end)
+
+    -- (owner rule: an upgrade loses no custom setting) a profile from before the pick, on Fury by default with its own
+    -- Fury value: the two-hander's login switches to Fury 2H, and the Fury value stays saved for Fury
+    it("keeps an upgraded profile's Fury settings saved under Fury through the switch", function()
+        local saved = {
+            profiles = {
+                Default = {
+                    specs = {
+                        [100012] = {
+                            package = FURY,
+                            packSettings = { ["warrior-fury-wowsims"] = { heroic_strike_rage = 55 } },
+                        },
+                    },
+                },
+            },
+        }
+        local H = wboot(build("warrior_fury", "warrior"), { [16] = TWO_HANDER }, saved)
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100012]
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+        assert.are.equal(70, hk.State.settings.heroic_strike_rage) -- Fury 2H's own
+        assert.are.equal(55, sp.packSettings["warrior-fury-wowsims"].heroic_strike_rage)
+        hk:HandlePriorityCommand({ "priority", "fury (" })
+        settle(H)
+        assert.are.equal(55, hk.State.settings.heroic_strike_rage)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("keeps the pick through a login with a two-hander: no hand-back before the gear is read", function()
+        local saved = {
+            profiles = { Default = { specs = { [100012] = { package = FURY_2H, packAuto = FURY_2H } } } },
+        }
+        local H = wboot(build("warrior_fury", "warrior"), { [16] = TWO_HANDER }, saved)
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+        assert.are.same({}, H.notes)
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (review M1) a step of the gear scan before its hand-over raises on every scan: the hold still releases, so a
+    -- profile the selector moved to Fury 2H goes back to Fury with two one-handers, and the error still surfaces
+    it("releases the login hold even when an earlier step of the gear scan raises", function()
+        local saved = {
+            profiles = { Default = { specs = { [100012] = { package = FURY_2H, packAuto = FURY_2H } } } },
+        }
+        local H = wboot(build("warrior_fury", "warrior"), ONE_HANDERS, saved, function(core)
+            core.UpdateUseItems = function()
+                error("use items boom")
+            end
+        end)
+        assert.are.same({ 100012, FURY }, { active(H) })
+        local raised = false
+        for _, e in ipairs(H.errors) do
+            raised = raised or tostring(e):find("use items boom", 1, true) ~= nil
+        end
+        assert.is_true(raised, "the scan's error was swallowed")
     end)
 end)
