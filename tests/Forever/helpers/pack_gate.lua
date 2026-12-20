@@ -717,12 +717,22 @@ M.FLICKER = {
     -- 69af4ec35 shifts seed 16's timeline at t741 (Shifting Power one poll later off the widened mana floor), so later
     -- fights start from another world; the extra counted blip is the L1832 refund-lag class (seed 18 t492, an avoided
     -- Rake's full spend for one poll); seeds 21-40 / 41-60 read the same with and without it (0.14 / 0.31)
+    -- ENERGY-CEIL (L2316, energy-ceil-ruling-2.md ruling 4; default LuaJIT, base 0a131cde7 -> tip b3afa2655): flicker
+    -- 0.16 -> 0.23 (0.22; heldReady 322 -> 297, kept). Cause energy-ceil@02a44f752: Shifting Power's `energy<=N`
+    -- reads the top (low-resource-test-ruling.md), which re-times the fights. Seeds 1-20 / 21-40 / 41-60:
+    -- held 322 -> 297 / 302 -> 319 / 313 -> 297, flicker .16 -> .22 / .12 -> .14 / .31 -> .18, dps A/B .983 -> .983 /
+    -- .986 -> .980 / .998 -> 1.024; flips over 60 fights 30 -> 27. Tip flips, seeds 1-20, all the post-press class: seed
+    -- 1 46.4, 3 15.2 (Rake, a dodged Rake's refund held for the spend fact's 0.3 s, the top opened to 100 by Shred's
+    -- usable yes), 4 6.4, 5 35.4, 10 19.4 (Shred), 4 63.4, 20 119.2 (Rip), 9 82.4, 16 112.2, 17 136.0, 19 38.0 (Rake).
+    -- Seed 25 33.8 (seeds 21-40; Rip, Shifting Power middle at hi 40.57, return 34.0 hi 66.53 / truth 40.6): top read;
+    -- the held avoid row's release (a client fact) counts the refund twice on the top (new row); re-read when it is
+    -- fixed. (a) / (b): 2 -> 6 / 0 -> 0 on seeds 1-20, 0 -> 1 / 0 -> 1 on 21-40, 0 -> 2 / 0 -> 0 on 41-60
     ["Feral"] = {
-        flicker = 0.16,
+        flicker = 0.23,
         retracted = 0,
         heldReady = 323,
         cause = {
-            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35",
+            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35 + energy-ceil@02a44f752",
             -- the a4bb list, then its world's pool; then the spend fact's re-timing
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
         },
@@ -947,12 +957,25 @@ M.FLICKER = {
     -- base row); the a4bb list finishes at 3-4 points with Mutilate (Eviscerate 3+, Cold Blood 4), so more finishers
     -- roll Relentless Strikes below 100% (unbooked, L1397): more cost-lag held ticks (the mechanism inferred, not
     -- traced tick by tick); top mutilate -> shank 45 -> 62. Shipped / bands read 165 / 165 (were 142 / 145)
+    -- ENERGY-CEIL (L2316, energy-ceil-ruling-2.md ruling 4; default LuaJIT, base 0a131cde7 -> tip b3afa2655): heldReady
+    -- 188 -> 203, flicker 0.14 -> 0.17 (0.16). Cause energy-ceil@02a44f752: the pull's full-energy Shank is gone
+    -- (L2200): more fights run the standard opener; held = cost lag at its fixed crossings (Eviscerate at 7.2 or 8.4 s
+    -- and 19.2 or 20.4 s, Slice and Dice at 23.2 / 24.4 / 25.6 s; lo 0.5-1.2 under the cost, the truth at it; the
+    -- same clock moments on base, in fewer fights) (the mechanism inferred, not traced tick by tick). Held over 60
+    -- fights: before 30 s 126 -> 185, after 30 s 409 -> 401. Seeds 1-20 / 21-40 / 41-60: held 188 -> 203 / 168 -> 189
+    -- / 179 -> 194, flicker .13 -> .16 / .13 -> .29 (4 -> 9 flips) / .12 -> .13, dps A/B .996 -> 1.004 / .972 -> .994
+    -- / .973 -> 1.015; flips over 60 fights 12 -> 18. Tip flips, seeds 1-20, all the post-press class (Mutilate,
+    -- its middle at lo 40 / hi 54.63, truth 51-52): seed 7 53.0 (Slice and Dice), 16 40.2, 18 39.8, 18 80.0, 20 99.6
+    -- (Shank). (a) / (b) 0 -> 0 / 0 -> 0 on every set
     ["Assassination"] = {
         loOver = 0,
-        flicker = 0.14,
+        flicker = 0.17,
         retracted = 0,
-        heldReady = 188,
-        cause = { flicker = "L1832 + L1768 + rp-rog@316c16e6f", heldReady = "L1832 + L1814 + rp-rog@316c16e6f" },
+        heldReady = 203,
+        cause = {
+            flicker = "L1832 + L1768 + rp-rog@316c16e6f + energy-ceil@02a44f752",
+            heldReady = "L1832 + L1814 + rp-rog@316c16e6f + energy-ceil@02a44f752",
+        },
     }, -- 0 / 0 / 0, 0
     -- 0.1 -> 0.2 (gap CE; 0.15 / 0 / 0.02, was 0.04 / 0 / 0, oracle 0.04 / 0.06 / 0.04): seeds 1-20 flips 2 (round 2)
     -- -> 7, base 15; the extra 5 are fight 8, t 23.0-24.2, sinister_strike vs slice_and_dice, no capped read in either
@@ -987,12 +1010,26 @@ M.FLICKER = {
     -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0.06 -> 0.20 (0.20), the same
     -- point-fact undo class (Sinister Strike dodged or parried; 7 flips: seeds 2, 4, 8, 11, 16, 18, 19); now dips 0.82
     -- -> 0.79. At its reading, as before (ONE_RULE_EXCEPTIONS)
+    -- ENERGY-CEIL (L2316, energy-ceil-ruling-2.md ruling 4; default LuaJIT, base 0a131cde7 -> tip b3afa2655): heldReady
+    -- 164 -> 177, flicker 0.2 -> 0.24 (0.23). Cause energy-ceil@02a44f752: the pull's full-energy Shank is gone
+    -- (L2200): more fights run the standard opener; held = cost lag at its fixed crossings (Sinister Strike held one
+    -- poll at 9.0-9.4 s, lo 38.2-39.0, truth 41, cost 40, in 17 / 12 / 14 tip fights, base 1 / 0 / 2; base's one at
+    -- seeds 1-20 is a boot's first fight; traced). Held over 60 fights: before 30 s 87 -> 147, after 30 s 393 -> 399.
+    -- Seeds 1-20 / 21-40 / 41-60: held 164 -> 177 / 160 -> 179 / 156 -> 190, flicker .20 -> .23 / .14 -> .11 / .20 ->
+    -- .26, dps A/B .997 -> 1.007 / .991 -> .989 / 1.000 -> 1.009; flips over 60 fights 19 -> 21. Tip flips, seeds 1-20,
+    -- the post-press class (Sinister Strike, its middle at lo 25 / hi 38.6-42.5, truth 36-40): seed 2 57.0, 10 58.6,
+    -- 14 115.8, 17 58.0, 20 56.8 (Shank), 9 76.8, 12 93.2 (Slice and Dice); except seed 13 17.6 (Shank, return 17.8 lo
+    -- 61.46 / hi 100 / truth 63): top read; the held avoid row's release (a client fact) counts the refund twice on the
+    -- top (new row); re-read when it is fixed. (a) / (b): 0 -> 4 / 0 -> 1 on seeds 1-20 (all seed 13), 0 -> 0 on 21-60
     ["Combat"] = {
         loOver = 0,
-        flicker = 0.2,
+        flicker = 0.24,
         retracted = 0,
-        heldReady = 164,
-        cause = { flicker = "L1832 + L1768", heldReady = "L1376" },
+        heldReady = 177,
+        cause = {
+            flicker = "L1832 + L1768 + energy-ceil@02a44f752",
+            heldReady = "L1376 + energy-ceil@02a44f752",
+        },
     }, -- 0.15 / 0 / 0.02, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 382 / 364 / 363):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -2016,7 +2053,8 @@ M.ARM_FLOORS = {
             cause = { flicker = "L1783 + L1791", heldReady = "rp-war@8bf7f4609" },
         },
         ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
-        ["Combat"] = { heldReady = 170, cause = { heldReady = "L1797 + L1784" } },
+        -- Combat { heldReady = 170 } dropped (ENERGY-CEIL, energy-ceil@02a44f752, L2316): reads 170 (round 1, local
+        -- LuaJIT), under M.FLICKER's 177, judged on M.FLICKER (the shipped row's ONE_RULE_EXCEPTIONS entry)
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
         -- UNTRACED on this arm (no bands-arm A/B): by analogy only with the default and shipped arms' one-tree A/B, where
         -- the 09ff pack's pre-pull Maul re-paths every fight (DRU-D, review minor 4). loOver 5 -> 6 (Mac bands 49148041250
@@ -2354,6 +2392,12 @@ M.ARM_FLOORS = {
 -- value changed): { table, label, field, why }. pack_gate_spec holds every field named in one arm table and not the
 -- other to this list. Arm readings: gate-ab on 672c0df31 (the bands arm MISS rows are L1799's).
 M.ONE_RULE_EXCEPTIONS = {
+    {
+        "shipped",
+        "Combat",
+        "heldReady",
+        why = "ENERGY-CEIL: bands reads 170, under M.FLICKER's 177, and a bands row names only a worse reading",
+    },
     {
         "shipped",
         "Balance",

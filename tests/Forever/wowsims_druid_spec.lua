@@ -140,12 +140,14 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- (hi 41.32), which opens to the pool's 100 (the bound helper's yes ruling, no band on the default arm): lo 42.73,
     -- hi 100 over the 53 setting, truth 43 under it. The other 3 misses are the base's. Re-read if the proc is ever put
     -- on the top.
+    -- 0.95 -> 0.94 (0.943, 83/88) on the merged tree: the two rows above, one decision each (68.25 CORE-REGEN,
+    -- 28.00 ENERGY-CEIL); the other 3 misses are the base's
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
             content("druid_feral", W.Feral, "Feral (wowsims.com)", 60),
             "druid_feral",
-            0.95,
+            0.94,
             -- wowsims's Feral stands behind its target (no inFrontOfTarget in the request): the client says the mob
             -- targets someone else, so the pack's Shred lines run as wowsims's (L602)
             { notTargeted = true }
