@@ -455,10 +455,16 @@ function M.mob(p)
             local amt = act == "WOUND" and amount(W.rng, e.weapons[1], e, v, flag) or 0
             local blocked
             if act == "BLOCK" and v.partialBlock then -- (opt-in) wowsims's block takes the victim's block value off, never
-                -- the whole hit (the log's blocks are all partial): the client's WOUND flagged BLOCK_REDUCED, `blocked` what it took
+                -- the whole hit (spell_outcome.go:749-775; a partial block is over it): the client's WOUND flagged BLOCK_REDUCED, `blocked` what it took
                 amt = amount(W.rng, e.weapons[1], e, v, "")
-                blocked = math.min(amt - 1, v.stats and v.stats.block or 0)
-                act, flag, amt = "WOUND", "BLOCK_REDUCED", amt - blocked
+                blocked = v.stats and v.stats.block or 0
+                if amt <= blocked then -- a hit at or under the value is blocked in full (spell_result.go:142-144): a BLOCK row
+                    -- of amount 0, no damage rage, Shield Specialization still pays (the mob damage is a placeholder, damage
+                    -- UNMEASURED, so with it nearly every block is a full one)
+                    blocked, flag, amt = nil, "", 0
+                else
+                    act, flag, amt = "WOUND", "BLOCK_REDUCED", amt - blocked
+                end
             end
             W.emit({
                 kind = "swing",

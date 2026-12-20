@@ -314,6 +314,48 @@ describe("the world's resources", function()
         assert.are.same({ { true, "BLOCK" }, { true, "BLOCK" } }, seen)
     end)
 
+    -- wowsims takes min(damage, block value) off a blocked hit (spell_outcome.go:749-775); a hit at or under the value is
+    -- blocked in full (spell_result.go:142-144): no damage rage (rage.go:108-110), Shield Specialization still pays.
+    -- (The world's mob damage is a placeholder, "damage UNMEASURED": with it nearly every block is a full one.)
+    it("blocks a hit at or under the block value in full, a hit over it in part", function()
+        setup({ partialBlock = true, stats = { block = 59 } })
+        us.taking = function(_, _, rates)
+            rates.block = 1
+        end
+        local seen = {}
+        W.takenRage = function(_, pre)
+            seen[#seen + 1] = pre
+            return 1
+        end
+        W.avoidRage = function(_, act)
+            seen[#seen + 1] = act
+            return 5
+        end
+        mob.weapons = { { 6, 6, 2 } }
+        behaviours.mob({ phase = 0.5 })(W, mob)
+        W.run(1)
+        local sw
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "swing" and ev.src == mob then
+                sw = sw or ev
+            end
+        end
+        assert.are.same({ "swing", "BLOCK", "", 0 }, { sw.kind, sw.act, sw.flag, sw.amount })
+        assert.are.same({ "BLOCK" }, seen) -- no damage rage on a full block, Shield Specialization pays
+        assert.are.equal(5, us.power)
+        mob.weapons = { { 100, 100, 2 } }
+        seen = {}
+        W.run(3)
+        local part
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "swing" and ev.flag == "BLOCK_REDUCED" then
+                part = ev
+            end
+        end
+        assert.are.same({ "WOUND", 41, 59 }, { part.act, part.amount, part.blocked })
+        assert.are.same({ 100, "BLOCK" }, seen)
+    end)
+
     it("pays no true power for a wound on us unless W.takenRage is set", function()
         setup()
         behaviours.mob({ phase = 0.5, crit = 0 })(W, mob)

@@ -348,13 +348,15 @@ describe(
             end
             -- { block (any WOUND/BLOCK_REDUCED or BLOCK), dodge, parry, swings, avoid gains of exactly 5 }
             local function count(W)
-                local us, c = W.ents[1], { block = 0, dodge = 0, parry = 0, swings = 0, five = 0, partial = 0 }
+                local us, c =
+                    W.ents[1], { block = 0, dodge = 0, parry = 0, swings = 0, five = 0, partial = 0, full = 0 }
                 for _, ev in ipairs(W.truth) do
                     if ev.kind == "swing" and ev.dst == us and ev.src ~= us then
                         c.swings = c.swings + 1
                         if ev.act == "BLOCK" or ev.flag == "BLOCK_REDUCED" then
                             c.block = c.block + 1
                             c.partial = c.partial + (ev.flag == "BLOCK_REDUCED" and 1 or 0)
+                            c.full = c.full + (ev.act == "BLOCK" and 1 or 0)
                         elseif ev.act == "DODGE" then
                             c.dodge = c.dodge + 1
                         elseif ev.act == "PARRY" then
@@ -374,14 +376,14 @@ describe(
             end)
 
             it(
-                "blocks swings (each a partial block, as the log's 47 are) and pays 5 rage on every block, dodge, parry",
+                "blocks swings (a full block when the hit is at or under the block value) and pays 5 rage on every block, dodge, parry",
                 function()
                     local blocks = 0
                     for seed = 1, 3 do
                         local c = count(build(seed))
                         blocks = blocks + c.block
                         assert.is_true(c.block > 0, "seed " .. seed .. ": no block in " .. c.swings .. " swings")
-                        assert.are.equal(c.block, c.partial)
+                        assert.are.equal(c.block, c.partial + c.full)
                         assert.are.equal(5 * (c.block + c.dodge + c.parry), 5 * c.five, "seed " .. seed)
                     end
                     assert.is_true(blocks >= 15 and blocks <= 60, blocks) -- about 10% of ~270 swings, Shield Block never pressed
