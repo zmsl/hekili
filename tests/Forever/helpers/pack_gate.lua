@@ -639,10 +639,13 @@ M.FLICKER = {
     -- 0.46-2.16 (s8 14.80, s9 103.20 / 103.40, s12 18.00 / 18.20, s14 152.60).
     -- heldReady 295 -> 391 (base 295): warrior_world pays Shield Specialization and Master of Defense rage as wowsims
     -- does (L2348): the truth reaches Heroic Strike's 20 gate; ours reads `rage.lo>=20` with lo at the Shield Slam rung
-    -- 17 and no cost between to show more (honest floor, L2165 class). Counts honest / lift-pool lag / own-gain re-pin /
-    -- fresh row: Heroic Strike held 96: 88 / 0 / 8 / 0; never to Heroic Strike 111 (never .065 -> .086, reported, not
-    -- gated): 105 / 1 / 4 / 1 (4 more ticks the re-pin lowers lo with Heroic Strike hidden anyway; of the 111, lo sits
-    -- at or over 17 at 49, under it at 62, all under the truth). No tick of either set has lo over the truth. Steady
+    -- 17 and no cost between to show more (honest floor, L2165 class). Heroic Strike held 96 ticks: lo at the rung 95 of
+    -- 96 (top under the truth at 5, L2400); by the landing-row test (c1f.py) lift-pool lag 0, fresh row 0; own-gain
+    -- re-pin 8 (L2389). Never to Heroic Strike 111 episodes, 417 polls (never .065 -> .086, reported, not gated): lo at
+    -- the rung with the truth at 20 or over 276; the oracle's forecast with the truth under 20 (ours forecasts from lo,
+    -- L2376) 88; top under the truth 51 (our swing pending 27, L2379; none pending 24, L2400); other 2. Of the same
+    -- episodes, by the landing-row test (c1f.py): lift-pool lag 1, fresh row 1; own-gain re-pin 4. lo over the truth at
+    -- 1 press poll only. Steady
     -- hold +11 (hold off: base 280, head 365). The loop world's mob damage is still a placeholder (5-7 a hit against
     -- the log's 900-1650), so this world is rage-poor; re-read under L2391.
     -- flicker 0.03 -> 0.23 + 0.01 (base 0.02, oracle 0.30): re-timed fights (L2348): oracle flicker .30 -> 1.06; 3
