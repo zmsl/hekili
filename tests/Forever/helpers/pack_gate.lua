@@ -2292,6 +2292,17 @@ M.ARM_FLOORS = {
         -- unchanged): flicker 0.13 -> 0.17 + 0.01, heldReady 304 -> 319 (default floor 295); the flips then not traced by name, since traced by HAR-1b (L1783 + L1791, as the bands row below)
         -- RAGE-WORLD alone (L2348): the row (flicker 0.18, heldReady 319) goes, under M.FLICKER's new 0.24 / 391 (an arm
         -- row names only a worse reading); this arm is not read on that tip: the Mac set reads it
+        -- then the Mac set (50624058273 on 11c52fe50; seeds 1-20, LuaJIT): flicker 0.27 (oracle 0.98) + 0.01, heldReady
+        -- 124 (no field). 14 flips, classed first match (rage-world-alone-ruling-2; fcls.py on the local reading, the
+        -- same line): a fact before the hold 3, identical in the oracle 2, the clock near-tie 2 (L1791, L2397), the
+        -- oracle's own flip a poll late under the hold 2, a stale short answer after a booked tick or band pin takes
+        -- the icon back 5 (L1783's cause, L2312's shape: s16 123.80, s18 10.00, 124.00, 129.00, 141.40; the top a whole
+        -- point under the truth, so ours presses Rend for Sunder once, Sunder for Shield Slam three times and skips the
+        -- oracle's Demoralizing Shout once). Fix 1.2.1 (L2312, L2400)
+        ["Warrior Protection"] = {
+            flicker = 0.28,
+            cause = { flicker = "L2348 + L1783 + L2312 + L1791 + L2397" },
+        },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
@@ -2432,6 +2443,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Arms",
         "flicker",
         why = "ARMS-111: bands reads 0.07 (Mac 49855111873), under M.FLICKER's 0.10, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Warrior Protection",
+        "flicker",
+        why = "RAGE-WORLD alone: bands reads 0.24 (oracle 0.98, Mac 50624058273), M.FLICKER's 0.24; default 0.23 (oracle 1.06); only the shipped arm's fights read 0.27",
     },
     {
         "shipped",
