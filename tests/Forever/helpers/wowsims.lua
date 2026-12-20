@@ -582,7 +582,12 @@ M.READY = {
     -- +200 at 120.11, Sudden Insight's roll on the channel's last Arcane Missiles missile at 120.10 (each missile rolls:
     -- the pin's arcane_missiles.go tickSpell.Cast); the top takes it (MP-120 fix 1, `now_finish`), lo books none by owner
     -- L1397). Median of one row; the count 2 -> 1 is an improvement, not a worse row
-    mage_arcane = { 6.17, 1 }, -- 6.170, 1
+    -- { 6.17, 1 } -> { 0.21, 2 } (CORE-REGEN-LOOPS, local LuaJIT, base integ a7ecee450 1 row 6.17; traced by tree:
+    -- the whole-step floor alone reads 1 row 6.27): fire_blast 108.50 in:cost 0.14 -> late 0.21 (lo -4.5 -> -6.6, est
+    -- -4.5 -> -5.0) is 0e020ec30's (a chance gain's regen window measures, lowering only): with mp-120's Sudden Insight
+    -- `mayGain` on every Mage cast its windows are admitted and est learns lower; 120.20 6.17 -> 6.38 (one floor step
+    -- and that est). Cost class, lo under the truth
+    mage_arcane = { 0.21, 2 }, -- 0.210, 2
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)
@@ -646,7 +651,11 @@ M.READY = {
     -- { 0.79, 6 } -> { 0.73, 6 } (MP-120 round 2, the `mayGain` regen-window skip): 97.10 0.73, 109.00 0.31, 120.90 3.53,
     -- 133.50 3.19 (lo -47.2: the Citrine's credit window), 154.10 0.36, 159.20 3.09 (the three +200 rows' lo/est under the
     -- truth as before, only the regen learned differs by under 4 mana); the median 0.73 over the same six rows
-    mage_frostfire = { 0.73, 6 }, -- 0.730, 6
+    -- { 0.73, 6 } -> { 0.84, 6 } (CORE-REGEN-LOOPS, local LuaJIT, base integ a7ecee450 6 rows 0.73; traced by tree):
+    -- the same six cost rows, each later: the whole-step floor one client step lower (97.10 0.73 -> 0.77, lo -20.2 ->
+    -- -21.6) plus 0e020ec30's lower learned rate on Sudden Insight's `mayGain` windows (0.77 -> 0.84, est -20.2 ->
+    -- -20.7); 120.90 3.61, 133.50 3.31, 159.20 3.15 the +200 rows as before
+    mage_frostfire = { 0.84, 6 }, -- 0.840, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):
@@ -661,7 +670,15 @@ M.READY = {
     -- in:grain -> late 0.07 (gcd class, a cost edge): the running Frostbolt pays its 247 at 106.55, where wowsims starts
     -- the next, so the press gate reads lo after that payment: truth 258.02, base lo 247.53 (ready), whole-step lo 245.98
     -- (one 1.54 client step under est) waits 1.02 at 15.41/s; est unchanged (10.5 under truth on base too)
-    mage_frost = { 8.52, 3 }, -- 8.520, 3
+    -- The rows above (140.20, 177.10, 106.55) are the a4bb3482df log's. On 4348258107 (MP-120) base integ a7ecee450
+    -- reads 1 row: frostbolt 121.95 late 8.10 (aura class).
+    -- { 8.52, 3 } -> { 0.18, 4 } (CORE-REGEN-LOOPS, local LuaJIT, traced by tree): frostbolt 119.15 and 129.95 in:cost ->
+    -- late 0.18 (cost class, lo -4.2 / -2.3 -> -5.6 / -5.2, est unchanged: the whole-step floor one step lower);
+    -- 170.45 in:cost 0.07 -> late 0.44 (lo -1.8 -> -12.1, est -0.6 -> -6.3): 0e020ec30 (a chance gain's regen window
+    -- measures, lowering only) admits a window under mp-120's Sudden Insight `mayGain`, so est learns 27.3/s against the
+    -- truth's 29.2/s from the rule's end at replay 173.2 (with 0e020ec30 reverted: est = base, the row in:cost 0.10);
+    -- 121.95 8.10 -> 8.12
+    mage_frost = { 0.18, 4 }, -- 0.180, 4
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

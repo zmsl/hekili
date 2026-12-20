@@ -1714,17 +1714,23 @@ M.FLICKER = {
     -- from crowd-harness d7fba5a8a, the Frost row school; floored 116 there)
     -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): heldReady 116 -> 113, RES-1 (stage 3, L1828; the lane's base vs head 116 -> 113)
     -- CORE-REGEN-LOOPS (L2349; seeds 1-20 local LuaJIT on 2bce91957, Mac e11de0005 50526767197 / 50526786454 the same;
-    -- base integ a7ecee450 flicker 0, heldReady 113): flicker 0 -> 0.03, CAUSED by the lane, ruling wanted. Seeds 7 and
-    -- 16 t 9.4 frostbolt > evocation > frostbolt (theirs frostbolt): the five-second rule ends at 9.3 (14.565 -> 29.13/s)
-    -- and the whole-step floor's cut is the trailing part step at the new rate (1.456 at 9.2, 2.913 at 9.4); the engine
-    -- forecasts the floor continuously from the poll, so the Frostbolt end's `mana.pct_lo<=5` (mana_tools) reads 5.01 at
-    -- 9.2 and 4.99 at 9.4 (edge 317.4 of 6348, the truth 372). heldReady 113 -> 0 (a tightening, not traced; left)
+    -- base integ a7ecee450 flicker 0, heldReady 113): flicker 0 -> 0.03, CAUSED by the lane, ACCEPTED
+    -- (frost-flicker-ruling.md, owner rule 11-14: resource accuracy over flicker; the engine's forward read -> L2366).
+    -- Seeds 7 and 16 t 9.4 frostbolt > evocation > frostbolt (theirs frostbolt): the five-second rule ends at 9.3
+    -- (14.565 -> 29.13/s) and the whole-step floor's cut is the trailing part step at the new rate (1.456 at 9.2, 2.913
+    -- at 9.4); the engine forecasts the floor continuously from the poll, so the Frostbolt end's `mana.pct_lo<=5`
+    -- (mana_tools) reads 5.01 at 9.2 and 4.99 at 9.4 (edge 317.4 of 6348, the truth 372).
+    -- The belief's own stepped floor at the cast end is 4.99% from either poll (566.58 - 2.913 - 247 = 316.67): the
+    -- 9.2 read is the artefact (the poll's in-rule cut carried past the rule end), the 9.4 read the floor's; a LOW
+    -- mana test on lo is early by design (L2316). The change at 9.4 has no new fact: jitter, not excused. L2366
+    -- makes every poll read the cast end alike, which removes that change; the counted flips may not fall with it.
+    -- heldReady 113 -> 0 (a tightening, not traced; left)
     ["Frost"] = {
         flicker = 0.03,
         retracted = 0,
         readyShort = 0,
         heldReady = 113,
-        cause = { flicker = "core-regen-loops@2bce91957", heldReady = "L1507 + L1828" },
+        cause = { flicker = "core-regen-loops@2bce91957 + L2366", heldReady = "L1507 + L1828" },
     },
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 396 / 398 / 399):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
