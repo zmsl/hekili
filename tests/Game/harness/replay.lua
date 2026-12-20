@@ -166,6 +166,7 @@ local function ours(rest)
                 act = o[1],
                 flag = o[2],
                 amount = amount,
+                school = tonumber(tail:match("SpellSchool: (%d+)")), -- the log's school mask (L2343)
                 plain = word == "Hit" or nil, -- a plain hit: not a crit, glance or block (L2343: the weapon's range)
             }
         end
@@ -557,12 +558,13 @@ function M.new(text, H, o)
         end
         return e.id and keyOf[e.id] or (e.item and itemOf[e.item])
     end
-    -- a spell outcome's school (unit-registry spec §6.1 row 6): the content's declared one; a miss is school 1 (fact 2)
+    -- a spell outcome's school (unit-registry spec §6.1 row 6): the log's (L2343: a proc's too, so it cannot pass as a
+    -- white swing), else the content's declared one; a miss is school 1 (fact 2)
     local SCHOOL = H.Hekili.SCHOOL or {}
     local function schoolOf(e)
         local key = e.id and keyFor(e)
         local a = key and class.abilities[key]
-        return e.act == "WOUND" and a and SCHOOL[a.school] or 1
+        return e.act == "WOUND" and (e.school or a and SCHOOL[a.school]) or 1
     end
     -- world times: log time + pull, each line after the earlier ones of its timestamp; the opening state at 0
     -- a tagged aura whose spell ID also logs untagged on that unit is another wowsims aura sharing the ID (a stacking

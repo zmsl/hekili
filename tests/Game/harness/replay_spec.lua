@@ -715,6 +715,25 @@ describe("the replay's swing intake: weapon damage and spell schools from the lo
         local W = replay.new(text, H, O).world(setmetatable({ tag = "-w0" }, { __index = WO }), 1)
         assert.are.same({ { 100, 150, 3.6 } }, W.ents[1].weapons)
     end)
+
+    it("gives a spell hit the log's school (a proc's too); a miss stays physical", function()
+        local text = table.concat({
+            HEAD,
+            "[1.00] [Tester (#1)] [Target 1] {SpellID: 27655} Hit for 166.000 damage (SpellSchool: 4). (Threat: 132.800)",
+            "[1.50] [Tester (#1)] [Target 1] {SpellID: 900001} Crit for 300.000 damage (SpellSchool: 2). (Threat: 300.000)",
+            "[2.00] [Tester (#1)] [Target 1] {SpellID: 900001} Miss (SpellSchool: 2). (Threat: 0.000)",
+        }, "\n")
+        assert.are.equal(4, replay.parse(text).ev[1].school)
+        local R = replay.new(text, H, O)
+        local W = at(R.world(setmetatable({ tag = "-sch" }, { __index = WO }), 1), R.pull + 3)
+        local got = {}
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "spell" and ev.src == W.ents[1] then
+                got[#got + 1] = { ev.act, ev.school }
+            end
+        end
+        assert.are.same({ { "WOUND", 4 }, { "WOUND", 2 }, { "MISS", 1 } }, got)
+    end)
 end)
 
 describe("the replay's move-only casts (an ability's `movesOnly`)", function()
