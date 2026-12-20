@@ -684,6 +684,69 @@ describe("the replay world", function()
     end)
 end)
 
+describe("the replay's swing intake: weapon damage and spell schools from the log (L2343)", function()
+    local HEAD = "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63"
+    local function swing(t, tag, word, amount)
+        return ("[%.2f] [Tester (#1)] [Target 1] {OtherID: 3, Tag: %d} %s for %.3f damage (SpellSchool: 1)."):format(
+            t,
+            tag,
+            word,
+            amount
+        )
+    end
+
+    -- a single-wield log: `n` plain main-hand hits 275.4 .. 484.2 (from 1.00 s, 0.5 s apart), then a crit, a glance and
+    -- a block (not the weapon's plain range); `extra` lines after
+    local function hits(n, extra)
+        local out = { HEAD }
+        for k = 1, n do
+            out[#out + 1] = swing(0.5 + 0.5 * k, k % 2 == 0 and 1 or 14, "Hit", k == n and 484.2 or 275.4 + k)
+        end
+        out[#out + 1] = swing(0.6 + 0.5 * n, 14, "Crit", 900)
+        out[#out + 1] = swing(0.7 + 0.5 * n, 1, "Glance", 120)
+        out[#out + 1] = swing(0.8 + 0.5 * n, 14, "Block", 90)
+        for _, l in ipairs(extra or {}) do
+            out[#out + 1] = l
+        end
+        return table.concat(out, "\n")
+    end
+    local function weapons(text)
+        return replay.new(text, H, O).world(setmetatable({ tag = "-w" }, { __index = WO }), 1).ents[1].weapons
+    end
+
+    it("gives a single-wield world the log's main-hand plain hits as its weapon damage, rounded outward", function()
+        assert.are.equal(10, replay.MIN_HITS)
+        assert.are.same({ { 276, 485, 0.5 } }, weapons(hits(replay.MIN_HITS)))
+    end)
+
+    it("keeps the content's weapon damage for a dual-wield log (the off hand is not read: L2394)", function()
+        assert.are.same({ { 100, 150, 0.5 } }, weapons(hits(replay.MIN_HITS, { swing(9.9, 15, "Hit", 600) })))
+    end)
+
+    it("keeps the content's weapon damage for a thin log (fewer plain main-hand hits than replay.MIN_HITS)", function()
+        assert.are.same({ { 100, 150, 0.5 } }, weapons(hits(replay.MIN_HITS - 1)))
+    end)
+
+    it("gives a spell hit the log's school (a proc's too); a miss stays physical", function()
+        local text = table.concat({
+            HEAD,
+            "[1.00] [Tester (#1)] [Target 1] {SpellID: 27655} Hit for 166.000 damage (SpellSchool: 4). (Threat: 132.800)",
+            "[1.50] [Tester (#1)] [Target 1] {SpellID: 900001} Crit for 300.000 damage (SpellSchool: 2). (Threat: 300.000)",
+            "[2.00] [Tester (#1)] [Target 1] {SpellID: 900001} Miss (SpellSchool: 2). (Threat: 0.000)",
+        }, "\n")
+        assert.are.equal(4, replay.parse(text).ev[1].school)
+        local R = replay.new(text, H, O)
+        local W = at(R.world(setmetatable({ tag = "-sch" }, { __index = WO }), 1), R.pull + 3)
+        local got = {}
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "spell" and ev.src == W.ents[1] then
+                got[#got + 1] = { ev.act, ev.school }
+            end
+        end
+        assert.are.same({ { "WOUND", 4 }, { "WOUND", 2 }, { "MISS", 1 } }, got)
+    end)
+end)
+
 describe("the replay's move-only casts (an ability's `movesOnly`)", function()
     local LOG = table.concat({
         "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
@@ -1705,6 +1768,34 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
             assert.are.same({ 17, 0 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- without the aura
         end
     )
+
+    it("leaves an mp5 aura up for part of the fight in the part A only while it is up (L2345)", function()
+        -- aura 77 (5 a second) up 0.75-0.95 only: the usual casting tick 0.5 is without it, the two at 0.8 and 0.9 with
+        -- it (1.0); the part A is the usual tick's 5, not 5 - 5
+        local text = table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            line(0.5, 0.5, 1),
+            line(0.6, 0.5, 1),
+            line(0.7, 0.5, 1),
+            "[0.75] [Tester (#1)] Aura gained: {SpellID: 77}",
+            line(0.8, 1.0, 1),
+            line(0.9, 1.0, 1),
+            "[0.95] [Tester (#1)] Aura faded: {SpellID: 77}",
+            line(1.0, 0.5, 1),
+            line(1.1, 2.2, 2),
+        }, "\n")
+        local R = replay.new(text, H, {})
+        local W = R.world(
+            setmetatable({ tag = "-p", fsr = { [0] = { 0, 0, auras = { [77] = { mp5 = 5 } } } } }, {
+                __index = WO,
+            }),
+            1
+        )
+        local us = W.ents[1]
+        assert.are.same({ 22, 5 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- the logged rates
+        us.auras[77] = { expires = 1e9 }
+        assert.are.same({ 27, 10 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- the read follows it
+    end)
 
     it("answers them to the client out of combat (W.fsr, the fake's GetManaRegen), secret in combat", function()
         local R = replay.new(log({ { 0.5, 2.2, 2 }, { 0.6, 2.2, 2 } }), H, {})
