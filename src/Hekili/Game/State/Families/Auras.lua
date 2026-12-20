@@ -448,7 +448,9 @@ end
 -- A hit of a listed kind spends one stack of each `consumedBy` player aura believed up (a modelled sample at the hit),
 -- and takes it down at 0; an aura with `consumeIcd` spends at most one a window from its last spend (wowsims's ICD
 -- timer: a recast keeps it running). The floor (decision 114): a generic input by aura, default 0; while floor[j] is 1 the last
--- stack is kept (its writer says the aura is seen up: the hit count is not what closes it). Allocates nothing.
+-- stack is kept (its writer says the aura is seen up: the hit count is not what closes it). Through I.AuraModel's
+-- read-wins guard (L2361): a plain walk in the hit's frame reaches the log before the staged hit and already shows the
+-- spend, so the hit spends no second stack (the window still starts: the game spent). Allocates nothing.
 local floor = I.auraFloor or {}
 I.auraFloor = floor
 I.On(Obs.PlayerHit, function(o, t)
@@ -458,9 +460,9 @@ I.On(Obs.PlayerHit, function(o, t)
             consLast[j] = t
             local n = U.stacks[1][j] - 1
             if n > 0 then
-                set(1, j, U.exp0[1][j], U.applied[1][j], n, t, "modelled", Obs.PlayerHit)
+                I.AuraModel(1, j, U.applied[1][j], U.exp0[1][j], n, t, Obs.PlayerHit, false)
             elseif floor[j] ~= 1 then
-                set(1, j, 0, 0, 0, t, "modelled", Obs.PlayerHit)
+                I.AuraModel(1, j, 0, 0, 0, t, Obs.PlayerHit, false, true)
             end
         end
     end

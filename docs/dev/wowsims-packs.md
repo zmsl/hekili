@@ -606,6 +606,15 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   error, not game state, so it is no spec setting; a player who lets a window go stays at range and the ranged lines
   carry on. Not the kit's `weave` window (a timing span the Survival pack does not read). With 0 no replay decision
   moves for it: the oracle never rolls.
+- Hunter, Summon Hawk's cooldown after an Arcane Shot (2026-12-19, L2357, the owner's game-accuracy-over-wowsims rule):
+  wowsims 4348258107 puts Summon Hawk 6 - 0.3 x rank s after an Arcane Shot under Improved Arcane Shot (19454): Arcane
+  Shot's rows carry only a CategoryCooldownMs, so spelldata/resolve_spell.go:413-425 makes its cooldown the category
+  timer itself, which the talent's SPELLMOD_COOLDOWN then shortens. The live tooltip (ForeverProbe talent export) says
+  the talent "does not affect the cooldown of abilities which share a cooldown with Arcane Shot", so the kit
+  (Hunter.lua `shares`) and the loop world (hunter_world.lua `CATEGORY`) keep Summon Hawk's full 6 s; Arcane Shot's own
+  cooldown keeps its cut. The replay world stays wowsims's (its log's Hawk presses 5.4 s after an Arcane Shot): Beast
+  Mastery Turret's (2/5) forecast of three such presses is later and two polls disagree (its recipe header names the
+  rows); the Survival builds take the talent with no replay row moved.
 
 ## Pack notes
 

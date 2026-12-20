@@ -176,8 +176,10 @@ for _, k in ipairs(stateEnv) do
 end
 files["src/Hekili_Hunter/Hunter.lua"] = { globals = hunterEnv }
 -- The Mage's further `state` names.
-local mageEnv =
-    { "addStack", "removeStack", "interrupt", "min", "locked_out_arcane", "locked_out_fire", "locked_out_frost" }
+local mageEnv = {
+    "addStack", "removeStack", "interrupt", "min", "locked_out_arcane", "locked_out_fire", "locked_out_frost",
+    "mayGain", -- the belief's verb (Families/Now.lua): read in the casts' `now` only (Sudden Insight)
+}
 for _, k in ipairs(stateEnv) do
     mageEnv[#mageEnv + 1] = k
 end
