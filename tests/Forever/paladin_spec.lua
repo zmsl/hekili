@@ -1161,6 +1161,27 @@ describe("Forever Paladin through the engine", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- (L2359 c, L2350) the pack's own blessing_of_wisdom replaces the shared key (Hekili_Shared Auras.lua, `shared =
+    -- "player"`) in the merge, and the shared ranked energize entry binds to it once, by key: 25918 among its IDs
+    it("binds the shared Blessing of Wisdom energize entry once to the pack's own blessing_of_wisdom key", function()
+        assert.are.same({}, H.loadErrors)
+        local own = H.Hekili.Class.auras.blessing_of_wisdom
+        assert.are.same({ 19742, 300, nil }, { own.id, own.duration, own.shared }) -- the pack's def, not the shared one
+        local I = H.ns.VirtualStateInternal
+        local M, def, bound = I.res.regenMult, I.def, {}
+        for i = 1, M.n do
+            local j = M.aura[i]
+            if def.auras[j].key == "blessing_of_wisdom" then
+                local has = false
+                for _, id in ipairs(def.auraIds[j]) do
+                    has = has or id == 25918
+                end
+                bound[#bound + 1] = { M.energize[i], M.mp5Top[i], M.mp5Def[i][25918], has }
+            end
+        end
+        assert.are.same({ { true, 1.2, 8.0, true } }, bound)
+    end)
+
     -- R15/R16 (re-pin Task 17), L898: the span Retribution's opener runs in, wowsims's "Move to melee" sequences
     -- move1 / move2 (the pack's APL sequences since L1374): the class's Lua window before_first_swing, open in combat
     -- until the fight's first main-hand swing (the arrival in melee), whatever the talents; closed out of combat; open

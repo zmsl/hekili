@@ -7,9 +7,18 @@
 
 return {
     class = "MAGE",
-    packs = { "Arcane (wowsims.com)", "Fire (wowsims.com)", "Frostfire (wowsims.com)", "Frost (wowsims.com)" },
+    packs = {
+        "Arcane (wowsims.com)",
+        "Arcane Fire (wowsims.com)",
+        "Fire (wowsims.com)",
+        "Frostfire (wowsims.com)",
+        "Frost (wowsims.com)",
+    },
     specs = {
         ["Arcane (wowsims.com)"] = "arcane",
+        -- the Arcane Fire build (050205203100311531-525000012001-003) is 32 Arcane points to 16 Fire: Arcane's second pack;
+        -- Arcane keeps "Arcane (wowsims.com)" as its default
+        ["Arcane Fire (wowsims.com)"] = "arcane",
         ["Fire (wowsims.com)"] = "fire",
         -- the FFB build (-2355000013011503-00550003310003002) is 29 Fire points to 22 Frost: our active spec is the
         -- tree with the most points, so Fire; Fire keeps "Fire (wowsims.com)" as its default (wowsims's own default

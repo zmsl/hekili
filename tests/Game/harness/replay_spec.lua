@@ -1519,6 +1519,31 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
         assert.is_true(math.abs(idle - 22.75036) < 1e-4, idle) -- the whole tick a second, not the partial's 7.8
     end)
 
+    -- MAGE-AF (mage_arcane_fire.log): a full casting share (Arcane Meditation 3/3 on Mage Armor) logs the same tick in
+    -- and out of the rule, but the split stretch's ticks and a one-tick line differ in the last float bits; the casting
+    -- rate read a hair above the idle one was a boost (casting 0), so the belief regenerated nothing while casting
+    it("reads a casting tick equal to the idle one up to the last float bits as the idle rate, not a boost", function()
+        local ev = replay.parse(table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            "[0.00] [Tester (#1)] Gained 104.775 mana from {OtherID: 2, Tag: 1} (100.000 --> 204.775) of 4000 total, "
+                .. "regenerating from -3.300000s to 0.000000s in 33 ticks from -3.200000s.",
+            line(3, 3.175, 2),
+            line(3.1, 3.175, 2),
+        }, "\n")).ev
+        local tick, whole = nil, nil
+        for _, e in ipairs(ev) do
+            if e.kind == "power" and e.tag == 1 then
+                tick = tick or e.amount
+            elseif e.kind == "power" and e.tag == 2 then
+                whole = whole or e.amount
+            end
+        end
+        assert.is_true(tick > whole, "the setup: the casting tick reads above the idle one in the last bits")
+        local idle, casting = replay.manaRegen(ev)
+        assert.is_true(math.abs(idle - 31.75) < 1e-9, idle)
+        assert.are.equal(idle, casting) -- the idle rate, never above it
+    end)
+
     it("seeds the casting rate from ticks with no declared casting-share aura up", function()
         local function withAura(rows) -- rows: ticks and the aura lines, in log order
             local out = { "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63" }

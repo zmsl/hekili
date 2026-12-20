@@ -108,6 +108,144 @@ describe("reactions", function()
                 assert.are.equal(0, I.nowErrors)
             end
         )
+
+        -- (SHA-120 r3) "land" on us: a hit that landed (wowsims's OutcomeLanded: a wound, a crit, a partly or a fully
+        -- blocked hit), at its row; an avoid, a miss or a heal runs none
+        it("land runs at a wound, a crit and a block on us; never at an avoid, a miss or a heal", function()
+            build({ reaction("landed", "player", "land") })
+            ctl.now = 5
+            for _, row in ipairs({
+                { "WOUND", "", 40 },
+                { "WOUND", "CRITICAL", 80 },
+                { "WOUND", "BLOCK_REDUCED", 30 },
+                { "BLOCK", "", 0 },
+            }) do
+                ctl.Fire("UNIT_COMBAT", "player", row[1], row[2], row[3], 1)
+            end
+            drain(5.1)
+            assert.are.equal(4, runs.landed)
+            assert.are.same({ true, 5, 11, 0, 0 }, W("landed"))
+            ctl.now = 6
+            for _, action in ipairs({ "DODGE", "PARRY", "MISS", "HEAL" }) do
+                ctl.Fire("UNIT_COMBAT", "player", action, "", action == "HEAL" and 50 or 0, 1)
+            end
+            drain(6.1)
+            assert.are.equal(4, runs.landed)
+            assert.are.equal(0, I.nowErrors)
+        end)
+
+        -- a reaction to the hit reads the auras as of the hit: the last stack of an aura that hit spends (`consumedBy`,
+        -- Families/Auras.lua) is still up inside it, gone after
+        it("land reads an aura the same hit spends as still up", function()
+            local seen = {}
+            local def = fs.def(h)
+            def.auras[1].consumedBy = { WOUND = true }
+            def.reactions = {
+                {
+                    key = "landed",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        seen[#seen + 1] = buff.spender_a.up -- luacheck: ignore 113 (the `now` context's)
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            VS.Start(api)
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 1, 1, 0) -- spender_a up, one stack
+            ctl.now = 5
+            ctl.Fire("UNIT_COMBAT", "player", "WOUND", "", 40, 1)
+            drain(5.1)
+            assert.are.same({ true }, seen)
+            assert.is_nil(VS.Aura("player", fs.SPENDER_A, 5.1))
+            assert.are.equal(0, I.nowErrors)
+        end)
+
+        -- (SHA-120 r6, Water Shield's hit-taken globe) a land reaction that spends the charge itself (`consume`, no
+        -- `consumedBy`): one a `consumeIcd` window, the last one taking the aura down; it answers whether it spent
+        it("land's consume spends one stack a consumeIcd window, the last one included", function()
+            local spent = {}
+            local def = fs.def(h)
+            def.auras[1].consumeIcd = 3.5
+            def.reactions = {
+                {
+                    key = "globe",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        spent[#spent + 1] = consume("spender_a") -- luacheck: ignore 113 (the `now` context's verb)
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            VS.Start(api)
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 2, 1, 0) -- spender_a up, two stacks
+            ctl.auraError.player = true -- our auras secret (live in combat): no plain read closes it
+            local function hit(t, act)
+                ctl.now = t
+                ctl.Fire("UNIT_COMBAT", "player", act, "", act == "BLOCK" and 0 or 40, 1)
+                drain(t + 0.1)
+                return select(2, VS.Aura("player", fs.SPENDER_A, t + 0.1)) or 0
+            end
+            assert.are.same({ 1, 1, 0, 0 }, { hit(5, "WOUND"), hit(6, "BLOCK"), hit(8.5, "BLOCK"), hit(13, "WOUND") })
+            assert.are.same({ true, false, true, false }, spent)
+            assert.are.equal(0, I.nowErrors)
+        end)
+
+        -- (SHA-120 r7, re-review I2) rows on us trail the hit by 0.39-0.57 s (Latency.lua wound.taken), so the
+        -- window's start is known only to that lag: `consume` also answers "the window may be open" (no stamp, no
+        -- stack spent), and a chance gain on the top taken on either answer keeps a globe the game may pay in hi
+        it("land's consume answers the window may be open under the hit rows' lag; the top keeps that gain", function()
+            local spent, may = {}, {}
+            local def = fs.def(h)
+            def.auras[1].consumeIcd = 3.5
+            def.reactions = {
+                {
+                    key = "globe",
+                    who = "player",
+                    outcome = "land",
+                    now = function()
+                        local s, m = consume("spender_a") -- luacheck: ignore 113 (the `now` context's verb)
+                        spent[#spent + 1], may[#may + 1] = s, m
+                        if s or m then
+                            mayGain(10, "rage") -- luacheck: ignore 113 (the `now` context's verb)
+                        end
+                    end,
+                },
+            }
+            def.windows = {}
+            I.Build(def, 1)
+            I.nowErrors = 0 -- the fixture's malformed spender_q counts one at the build (as `build`)
+            ctl.power[fs.RAGE] = 20 -- a pool read, so the top is under the max
+            VS.Start(api)
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            I.ObsLog.Clear(I.log)
+            I.AuraModel(1, 1, 1, 60, 3, 1, 0) -- spender_a up, three stacks
+            ctl.auraError.player = true -- our auras secret (live in combat): no plain read closes it
+            drain(5) -- the pool read; then secret (live in combat), so a read does not pin the top back
+            ctl.power[fs.RAGE] = fake.SECRET
+            local function hit(t)
+                ctl.now = t
+                local hi0 = VS.Power(fs.RAGE, t).hi
+                ctl.Fire("UNIT_COMBAT", "player", "WOUND", "", 40, 1)
+                drain(t + 0.1)
+                return select(2, VS.Aura("player", fs.SPENDER_A, t + 0.1)) or 0, VS.Power(fs.RAGE, t + 0.1).hi - hi0
+            end
+            -- the game's hits at 5.00, 7.18 (2.18 s on: not paid) and 8.60 (3.6 s on: paid), their rows 0.57, 0.39
+            -- and 0.39 s late: the paid one's row 3.42 s after the spend's, inside the window as the rows read it
+            assert.are.same({ 2, 10 }, { hit(5.57) })
+            assert.are.same({ 2, 0 }, { hit(7.57) })
+            assert.are.same({ 2, 10 }, { hit(8.99) })
+            assert.are.same({ true, false, false }, spent)
+            assert.are.same({ true, false, true }, may)
+            assert.are.equal(0, I.nowErrors)
+        end)
     end)
 
     describe('who = "target", our casts', function()

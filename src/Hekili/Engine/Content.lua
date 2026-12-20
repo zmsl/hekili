@@ -86,6 +86,13 @@ local format = string.format
 --   Also without a bump: the ability field `rank` (L2234: a `variantOf` key that casts a lower rank); an older core
 --   lists it as unknown (V1) and shows the key as its original, and caches IsKnown by spell ID, so a rank key sharing
 --   its original's ID answers the original's `known` there.
+--   Also without a bump: RegisterReaction's outcome `land` with who "player" (SHA-120 r3: a hit that landed on us); an
+--   older core refuses the outcome at load.
+--   Also without a bump: the `now` verb `consume` (SHA-120 r6: an onCrit's or a reaction's charge spend, its window
+--   shared with `consumedBy`; r7: a second answer, the window may be open); an older core has no such name, so the
+--   call raises (counted) and the rest of that function does not run: an aura that dropped `consumedBy` for the verb
+--   loses no charge to hits there, a reaction that calls it before its gain gains nothing (the gain it gave before
+--   r6), and an `onCrit` spends nothing.
 local CONTENT_API = 18
 
 local done, notice = false, nil

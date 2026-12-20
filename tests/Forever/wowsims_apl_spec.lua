@@ -714,6 +714,63 @@ describe("the wowsims APL translator", function()
         )
     end)
 
+    -- rule 31's `refresh` (SHA-120, owner 2026-12-18): one candidate's in-combat line also needs an on/off setting (off by
+    -- default: before the pull only, as wowsims) and its read under a number setting; its pre-pull line, the other
+    -- candidates' lines and the fallback stay as they are
+    it("gates one chosen candidate's in-combat line on a toggle and a threshold (rule 31 refresh)", function()
+        local r = {
+            executePhase = "execute_phase",
+            chosen = {
+                setting = "pick",
+                what = "pick",
+                default = "a",
+                order = { "a", "b" },
+                candidates = { a = "big_hit", b = "dot" },
+                fallback = { from = "a", to = "b" },
+                refresh = {
+                    value = "a",
+                    toggle = "pick_refresh",
+                    threshold = "pick_refresh_pct",
+                    read = "mana.pct_lo",
+                    default = 20,
+                },
+                replace = "big_hit",
+                after = "strike",
+            },
+        }
+        local text, _, toggles, header = apl.translate({
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))
+        local a = "big_hit,if=settings.pick='a'&action.big_hit.known&!buff.big_hit.up"
+        local b = "dot,if=(settings.pick='b'|settings.pick='a'&!action.big_hit.known)&!buff.dot.up"
+        assert.are.equal(
+            table.concat({
+                "actions.precombat=" .. a,
+                "actions.precombat+=/" .. b,
+                "actions=strike",
+                "actions+=/" .. a .. "&settings.pick_refresh&mana.pct_lo<settings.pick_refresh_pct",
+                "actions+=/" .. b,
+                "actions+=/dot",
+            }, "\n"),
+            text
+        )
+        assert.are.same({
+            { "pick_refresh", false, "in-combat refresh of big_hit" },
+            { "pick_refresh_pct", 20, "in-combat refresh of big_hit: under this mana.pct_lo" },
+        }, toggles)
+        assert.are.same({
+            "# Setting pick (choice of pick: a, b, none), default a in game and in the harness.",
+            "# Deviation: big_hit: wowsims casts it once before the pull (its in-combat line is commented out); so does this pack at the default: the pick_refresh setting (off by default) also recasts it in combat while mana.pct_lo is under pick_refresh_pct (default 20).",
+            "# Deviation: dot: the pick setting's b also keeps it up in combat.",
+        }, { header[1], header[2], header[3] })
+        r.chosen.refresh.value = "c" -- a typo fails the export
+        assert.is_false((pcall(apl.translate, {
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))))
+    end)
+
     it("refuses a chosen fallback naming a value outside the order (a typo fails the export)", function()
         local function run(fallback)
             return pcall(
@@ -2344,7 +2401,8 @@ describe("the wowsims APL translator", function()
             .. "))"
         local AT_STRIKE = "((action.roar.known&prev.1.roar)|(!action.roar.known&" .. GO .. "))"
         local lines = {
-            "actions=roar,use_off_gcd=1,if=" .. GO,
+            -- L2320: an off-GCD first member waits for the GCD to come within wowsims's spell queue window
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&" .. GO,
             -- a later member: the condition without roar's readiness (false once roar is cast), then its own
             "actions+=/strike,focus=1,if=" .. AT_STRIKE .. "&" .. BIG .. "&(!action.dot.known|buff.dot.up)",
             "actions+=/dot,if=((action.strike.known&prev.1.strike)|(!action.strike.known&" .. AT_STRIKE .. "))&" .. BIG,
@@ -2377,6 +2435,33 @@ describe("the wowsims APL translator", function()
         end
     end)
 
+    -- L2320: wowsims holds a strictSequence while the GCD is more than its spell queue window from ready
+    -- (sim/core/apl_actions_sequences.go IsReady, MaxSpellQueueWindow 400 ms). An on-GCD first member already waits for
+    -- the GCD here, so only an off-GCD one carries the term, on its own line: a later member's fallback for an
+    -- unlearned first member does not.
+    it("holds an off-GCD first member for the spell queue window, an on-GCD one as it is (rule 14, L2320)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local function seq(a, b)
+            return { priorityList = { { action = { condition = up, strictSequence = { actions = { a, b } } } } } }
+        end
+        local UP = "(!action.dot.known|buff.dot.up)"
+        assert.are.equal(
+            table.concat({
+                "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&" .. UP,
+                "actions+=/strike,focus=1,if=((action.roar.known&prev.1.roar)|(!action.roar.known&"
+                    .. UP
+                    .. "))&"
+                    .. UP,
+            }, "\n"),
+            (apl.translate(seq(member(300), member(100)), ctx()))
+        )
+        local on = apl.translate(seq(member(100), member(300)), ctx())
+        assert.are.equal("actions=strike,focus=1,if=" .. UP, on:match("^[^\n]*"))
+        assert.is_falsy(on:find("gcd.remains", 1, true), on)
+    end)
+
     it("keeps two strictSequences sharing a first member apart: neither's later member opens on the other's", function()
         local function member(id)
             return { castSpell = { spellId = { spellId = id } } }
@@ -2405,7 +2490,10 @@ describe("the wowsims APL translator", function()
         end
         local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
         local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known))"
-        assert.are.equal("actions=roar,use_off_gcd=1\nactions+=/strike,focus=1,if=" .. AT, (apl.translate(rot, ctx())))
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4\nactions+=/strike,focus=1,if=" .. AT,
+            (apl.translate(rot, ctx()))
+        )
         local W = "settings.swap&action.dot.known"
         local text = apl.translate(
             rot,
@@ -2413,7 +2501,7 @@ describe("the wowsims APL translator", function()
         )
         assert.are.equal(
             table.concat({
-                "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready",
+                "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&(!(" .. W .. ")|cooldown.dot.ready)",
                 "actions+=/dot,if=(" .. W .. ")&" .. AT,
                 "actions+=/strike,focus=1,if=!(" .. W .. ")&" .. AT,
             }, "\n"),
@@ -2424,7 +2512,7 @@ describe("the wowsims APL translator", function()
             ctx({ seqSwap = { roar = { member = 2, to = "dot", when = W, first = "cooldown.dot.ready&!buff.dot.up" } } })
         )
         assert.are.equal(
-            "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up",
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&(!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up)",
             first:match("^[^\n]*")
         )
     end)
@@ -2512,6 +2600,10 @@ describe("the wowsims APL translator", function()
         local hold = bf:match("(&%(!%(action%.eureka%.known.*)$")
         assert.is_truthy(hold and ar:sub(-#hold) == hold)
         bf = bf:sub(1, #bf - #hold)
+        -- L2320: the queue-window term is Blood Fury's own (an off-GCD first member); the unlearned fallback lacks it
+        local term = "gcd.remains<=0.4&"
+        assert.are.equal(term, bf:sub(1, #term))
+        bf = bf:sub(#term + 1)
         -- split at the first term's known end (the pin's sequence condition nests `))&` inside bf, re-pin e2842f0a78)
         local at = "((action.blood_fury.known&prev.1.blood_fury)|(!action.blood_fury.known&" .. bf .. "))"
         assert.are.equal(at .. "&", ar:sub(1, #at + 1))
@@ -5538,6 +5630,10 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "default strict presence_of_mind_arcane_wrath",
                     "evocation strict read_ley_line_evocation",
                 },
+                mage_arcane_fire = {
+                    "default strict presence_of_mind_arcane_wrath",
+                    "evocation strict read_ley_line_evocation",
+                },
                 mage_fire = { "evocation strict read_ley_line_evocation" },
                 mage_frostfire = { "evocation strict read_ley_line_evocation" },
                 priest_shadow = { "default strict inner_focus_mind_flay" },
@@ -5608,8 +5704,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(20, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df) and Fury's
-            -- battle_stance_spearing_strike (4348258107, WAR-120)
+            assert.are.equal(22, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df), Fury's
+            -- battle_stance_spearing_strike (4348258107, WAR-120) and Arcane Fire's two (MAGE-AF), Arcane's pair
         end
     )
 

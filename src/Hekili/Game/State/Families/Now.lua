@@ -724,6 +724,23 @@ function NAMES.removeStack(aura_, stacks)
     end
     I.AuraModel(1, j, applied, rec.est, n, T, CAST, false) -- no log row: the expiry stands (a dose, not a refresh)
 end
+--- consume(aura): the belief's verb (SHA-120 r6; an `onCrit`'s or a reaction's: an outcome that spends a charge, as
+--- Water Shield's globe at our own spell crit): one stack of our aura spent as a `consumedBy` hit spends one, at most one
+--- a `consumeIcd` window, that window shared with those hits (Families/Auras.lua I.ConsumeWindow), down at 0
+--- (removeStack). True when it spent: the aura up as this context reads it and its window open. (r7, re-review I2)
+--- The second answer: the aura up and the window may be open, the hit rows' lag early (I.TAKEN_ROW_LAG: a spend at a
+--- row on us is stamped up to that long after the game's), for a chance gain on the top; nothing spent on it alone.
+function NAMES.consume(aura_)
+    local j = auraByKey[aura_]
+    if not live or not j or not readAura("player", auraSpell[j]) then
+        return false, false
+    end
+    local spent, may = I.ConsumeWindow(j, T, I.TAKEN_ROW_LAG)
+    if spent then
+        NAMES.removeStack(aura_)
+    end
+    return spent, may
+end
 function NAMES.setCooldown(action, duration)
     local a = abByKey[action]
     if live and a and type(duration) == "number" then
@@ -1783,6 +1800,15 @@ end)
 I.On(Obs.PlayerHit, function(o)
     fire(1, OUTCOME_OF[o.a] or 0, o.t)
 end)
+-- (SHA-120 r3) "land" on us: a hit that landed (WOUND, BLOCKED or BLOCK: wowsims's OutcomeLanded), at its row, ahead
+-- of the hit's other appliers: it reads the auras as of the hit (a stack the hit spends, Families/Auras.lua's
+-- `consumedBy`, still up), as a target "land" reads them as of the swing.
+local BLOCK = I.HitKind.BLOCK
+I.On(Obs.PlayerHit, function(o)
+    if o.a >= WOUND and o.a <= BLOCK then
+        fire(1, LAND, o.t)
+    end
+end, true)
 I.On(Obs.PlayerCrit, function(o)
     fire(1, CRIT, o.t)
 end)
