@@ -15,6 +15,7 @@
 ### Fixed
 - Mage: with three pieces of Manaflare Regalia, Counterspell's cooldown is 25 seconds, and with five, Arcane Power's is 2 minutes, as the set bonuses say.
 - Warrior and Druid rage: the rage count no longer runs ahead of the game for a moment after a dodged or missed attack near full rage, after a missed attack whose refund the game already showed, or after a periodic rage gain at the moment Execute spends all your rage.
+- Hunter: with Improved Arcane Shot, Summon Hawk is no longer expected back early after an Arcane Shot: the talent shortens Arcane Shot's own cooldown only. Strider Kick now shares its cooldown with Aimed Shot and Multi-Shot, as in the game.
 
 ### Known issues
 

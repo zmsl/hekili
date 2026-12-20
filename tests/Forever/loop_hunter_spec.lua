@@ -209,23 +209,69 @@ describe("the Hunter loop worlds", function()
         local function hit()
             return {}
         end
-        for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "multi_shot" }) do
+        -- Strider Kick in the category too (DB2 and wowsims: Category 2, its 8 s; L2357), each at the pressed one's length
+        for _, k in ipairs({ "aimed_shot_rank1", "aimed_shot", "multi_shot", "strider_kick" }) do
             local e, W = { cdUntil = {}, auras = {} }, { t = 10, hit = hit }
             local p = C.resolve(k, H)
             hw.MAP[k].effect(W, e, p, { aura = {} })
             local keys = {}
-            for key in pairs(e.cdUntil) do
-                keys[#keys + 1] = key
+            for key, at in pairs(e.cdUntil) do
+                keys[#keys + 1] = key .. "=" .. (at - 10)
             end
             table.sort(keys)
             cd[k] = keys
         end
         assert.are.same({
-            aimed_shot_rank1 = { "aimed_shot", "multi_shot" },
-            aimed_shot = { "aimed_shot_rank1", "multi_shot" },
-            multi_shot = { "aimed_shot", "aimed_shot_rank1" },
+            aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6", "strider_kick=6" },
+            aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6", "strider_kick=6" },
+            multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6", "strider_kick=6" },
+            strider_kick = { "aimed_shot=8", "aimed_shot_rank1=8", "multi_shot=8" },
         }, cd)
     end)
+
+    -- Improved Arcane Shot shortens Arcane Shot's own cooldown only (live tooltip, ForeverProbe talent export 19454:
+    -- "Does not affect the cooldown of abilities which share a cooldown with Arcane Shot"; L2357): the world puts the
+    -- full 6 s on Summon Hawk, in the truth and in the client's read of Summon Hawk's ranks.
+    it(
+        "puts the full 6 s on Summon Hawk after an Arcane Shot, Improved Arcane Shot shortening Arcane Shot's own",
+        function()
+            local C = hw.BeastMasteryTurret -- Improved Arcane Shot 2/5 (its log's talents)
+            local H = headless.new({ character = C.character(), pack = C.PACK })
+            local p = C.resolve("arcane_shot", H)
+            local emitted = {}
+            local W = {
+                t = 10,
+                hit = function()
+                    return {}
+                end,
+                emit = function(ev)
+                    emitted[#emitted + 1] = ev
+                end,
+            }
+            local e = { cdUntil = {}, auras = {}, target = {} }
+            hw.MAP.arcane_shot.effect(W, e, p, { aura = {} })
+            local hawk = {}
+            for _, id in ipairs(H.Hekili.Class.abilities.summon_hawk.copy) do
+                hawk[id] = true
+            end
+            hawk[H.Hekili.Class.abilities.summon_hawk.id] = true
+            local own = true
+            for _, id in ipairs(p.ids) do
+                own = own and not hawk[id]
+            end
+            assert.are.same(
+                { 5.4, 16, true },
+                { math.floor(p.cooldown * 1000 + 0.5) / 1000, e.cdUntil.summon_hawk, own }
+            )
+            assert.are.equal(1, #emitted)
+            assert.are.same({ "cooldown", e, 6 }, { emitted[1].kind, emitted[1].src, emitted[1].cd })
+            local ids = {}
+            for _, id in ipairs(emitted[1].ids) do
+                ids[#ids + 1] = hawk[id] or id
+            end
+            assert.are.same({ true, true, true, true }, ids) -- every Summon Hawk rank
+        end
+    )
 
     -- The observer hands the usability answers a proxy of us (its own view of our form), never the entity itself, so
     -- a window that tests the swing's target by identity never opens for the client.

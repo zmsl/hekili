@@ -654,6 +654,34 @@ describe("auras", function()
             assert.are.equal(2, select(2, VS.Aura("player", fs.SPENDER_A, 18)))
         end)
 
+        -- L2361 (c): a plain walk in the hit's own frame already shows its spend (a frame's aura reads reach the log
+        -- before its staged hit), so the read wins and the hit spends no second stack: a partial spend and the last one
+        it(
+            "a plain stacks read in the hit's frame already shows the spend: the hit spends no second stack (L2361)",
+            function()
+                local def = fs.def(fs.new(9))
+                def.auras[SHOUT] =
+                    { key = "spender_a", id = fs.SPENDER_A, max_stack = 3, consumedBy = { BLOCKED = true } }
+                I.Build(def, 1)
+                I.ObsLog.Clear(I.log)
+                I.AuraModel(1, SHOUT, 10, 40, 3, 10, 0)
+                local function frame(t, shown) -- a blocked hit lands; the client's walk shows `shown` stacks (nil: no walk)
+                    ctl.now = t
+                    if shown then
+                        ctl.auras.player.HELPFUL[1] =
+                            { spellId = fs.SPENDER_A, expirationTime = 40, applications = shown }
+                        ctl.Fire("UNIT_AURA", "player")
+                    end
+                    ctl.Fire("UNIT_COMBAT", "player", "WOUND", "BLOCK", 12, 1)
+                    fold(t)
+                    return (select(2, VS.Aura("player", fs.SPENDER_A, t)))
+                end
+                assert.are.equal(2, frame(11, 2)) -- 3 -> 2: the read shows it
+                assert.are.equal(1, frame(13, 1)) -- 2 -> 1
+                assert.is_nil(frame(15)) -- a hit with no walk in its frame still spends the last stack
+            end
+        )
+
         it("allocates nothing over 1000 hits", function()
             local alloc = require("Game.State.helpers.alloc")
             local t = 11
