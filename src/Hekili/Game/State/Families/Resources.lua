@@ -3599,6 +3599,7 @@ function I.ResourceSet(r, v, width, t, event)
     local was = R.lo0[r] + R.over[r]
     apply(r, "set", nil, v, v + width)
     cut(r, 0, 0, 0, true)
+    R.topT[r] = t -- (L2379) a fact under the top, as a pin's: a swing before it is in it (factAfter)
     R.over[r], R.topNext[r] = 0, 0
     regrid(r, was, t)
 end

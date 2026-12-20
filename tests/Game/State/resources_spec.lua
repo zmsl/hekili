@@ -1923,18 +1923,25 @@ describe("resources", function()
                     within(7, R.est0[1])
                 end)
 
-                -- RED (fix 0.10, tip 0.10, base 10.00): I.ResourceSet is a fact after the swing with no mark, outside the
-                -- step's edit list. Pending per L2379 / rage-forecast-ruling-2's exit (step 11)
-                pending(
-                    "a set after the swing (resetResource), then the swing's avoid: hi holds the set's top",
-                    function()
-                        local R = slot(30, 20, 40)
-                        swing(4)
-                        I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess) -- the truth 0 .. 10 (a roll), the swing's pay gone
-                        avoid(SW + 0.45)
-                        atLeast(10, R.hi0[1], "avoid: hi")
-                    end
-                )
+                -- (L2379 bounded step) I.ResourceSet is a fact after the swing: its avoid takes no lift out of the set's
+                -- top (red on 97e0b1a15: hi 0.10; base 10.00)
+                it("a set after the swing (resetResource), then the swing's avoid: hi holds the set's top", function()
+                    local R = slot(30, 20, 40)
+                    swing(4)
+                    I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess) -- the truth 0 .. 10 (a roll), the swing's pay gone
+                    avoid(SW + 0.45)
+                    atLeast(10, R.hi0[1], "avoid: hi")
+                end)
+
+                it("guard: a set after the swing, then the landed row: est and lo as before the mark", function()
+                    local R = slot(30, 20, 40)
+                    swing(4)
+                    I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess)
+                    swing(1, SW + 0.45)
+                    atLeast(10, R.hi0[1], "row: hi") -- 10.00 on 97e0b1a15 and with the mark; base 19.90
+                    within(9, R.est0[1]) -- base's and 97e0b1a15's: the mark moves the top only
+                    within(8.1, R.lo0[1])
+                end)
             end)
         end)
 
