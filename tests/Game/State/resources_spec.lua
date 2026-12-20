@@ -2763,10 +2763,11 @@ describe("resources", function()
         end)
 
         -- (L2349, CORE-REGEN-120 review Minor 1) a late yes that raises the floor counts the client's steps from the
-        -- answer's own time, even when a later fact already moved the grid (the short answer here): lo <= truth
+        -- answer's own time, even when a later fact already moved the grid: lo <= truth. (Since CORE-REGEN-LOOPS the
+        -- short answer here keeps the grid, so the yes's anchor is the only move; the test still pins it at 12.03)
         it("anchors a late yes's step grid at the answer's time under a newer grid", function()
             bootMana(280)
-            obs(Obs.Usable, 12.05, BIG, 0, 1) -- short of 305: the floor drops to the measured one, the grid to 12.05
+            obs(Obs.Usable, 12.05, BIG, 0, 1) -- short of 305: the floor drops to the measured one, its grid kept
             I.Fold(12.05, false)
             assert.is_true(I.res.lo0[1] + I.res.over[1] < 280)
             I.Settle(12.5)
@@ -2776,6 +2777,24 @@ describe("resources", function()
             local s = (I.res.regL[1] + I.res.spL[1]) * I.REGEN_STEP
             assert.is_true(VS.Power(MANA, 12.5).lo <= 280 + 4 * s + 1e-6, ("lo %.3f"):format(VS.Power(MANA, 12.5).lo))
             within(12.03, I.res.gridT[1])
+        end)
+
+        -- (L2349, CORE-REGEN-LOOPS: Marksmanship Turret shipped, seed 11 t 46.8, lo 59.99 over the truth 59.90) a
+        -- short answer is a ceiling, not a read: it lowers the continuous floor to its top but starts no step grid
+        -- there, so the floor it publishes never rises (lo <= truth)
+        it("keeps the floor's step grid through a short answer under the continuous floor", function()
+            bootMana()
+            I.ResourceShift(1, 300 - I.res.est0[1], 10, Obs.CastSuccess) -- a spend at 10: the window's 8.25/s to 15
+            obs(Obs.Read, 10, 1, 300, I.ReadOf.Resource) -- read at 300: the floor's fact, its grid from 10
+            I.Fold(10, false)
+            local s = I.res.regL[1] * I.REGEN_STEP -- 0.825
+            local before = VS.Power(MANA, 10.65).lo -- 6 whole steps since the grid's 10: 304.95
+            within(300 + 6 * s, before)
+            I.Settle(10.65)
+            obs(Obs.Usable, 10.65, BIG, 0, 1) -- short of 305: the continuous floor (305.36) drops to 304.99
+            I.Fold(10.65, false)
+            local lo = VS.Power(MANA, 10.65).lo
+            assert.is_true(lo <= before + 1e-9, ("lo %.4f over %.4f"):format(lo, before))
         end)
 
         it(

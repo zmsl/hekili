@@ -1838,7 +1838,11 @@ local function ladder(r, c, affordable, t, lag)
         end
     end
     remeasure(r, was, affordable and R.max[r] or c - I.EPS)
-    regrid(r, was, t - lag) -- the answer's floor is the pool's when the client read it, plus the floor's regen since
+    if affordable then
+        regrid(r, was, t - lag) -- the answer's floor is the pool's when the client read it, plus the floor's regen since
+    end
+    -- (L2349, CORE-REGEN-LOOPS) a short answer is a ceiling, no read: the floor it lowers keeps its grid (a new one
+    -- there published its top, c - EPS, over a truth up to a step under the continuous floor)
     return snapped
 end
 
