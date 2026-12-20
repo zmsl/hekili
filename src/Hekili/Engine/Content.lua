@@ -91,8 +91,8 @@ local format = string.format
 --   Also without a bump: the `now` verb `consume` (SHA-120 r6: an onCrit's or a reaction's charge spend, its window
 --   shared with `consumedBy`; r7: a second answer, the window may be open); an older core has no such name, so the
 --   call raises (counted) and the rest of that function does not run: an aura that dropped `consumedBy` for the verb
---   loses no charge to hits there, a reaction that calls it before its gain gains nothing (a gain it gave before the
---   verb is lost too), and an `onCrit` spends nothing.
+--   loses no charge to hits there, a reaction that calls it before its gain gains nothing (the gain it gave before
+--   r6), and an `onCrit` spends nothing.
 local CONTENT_API = 18
 
 local done, notice = false, nil

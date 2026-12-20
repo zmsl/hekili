@@ -87,10 +87,10 @@ clearcasting = {
 },
 ```
 
-From `src/Hekili_Shaman/Shaman.lua`, each landed or blocked hit on the player spends a stack of Water Shield:
+From `src/Hekili_Shaman/Shaman.lua`, each landed or blocked hit on the player spends a stack of Lightning Shield:
 
 ```lua
-water_shield = { id = 408510, duration = 600, max_stack = 3, consumedBy = { WOUND = true, BLOCKED = true } },
+lightning_shield = { id = 324, duration = 600, max_stack = 3, consumedBy = { WOUND = true, BLOCKED = true } },
 ```
 
 ## How the belief reads an aura
