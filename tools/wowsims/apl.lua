@@ -1078,9 +1078,11 @@ local function reads(c, x)
 end
 
 -- Rule 8's percent reads (0-100 in the engine, 0-1 in wowsims).
--- Rule 29 (X3, owner D6 L1885): the pools whose "at most N" reads (`<`, `<=`, either side, a `not` flipping the side)
--- read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`, the best upper bound); "at least N" keeps the floor.
-M.CEILING = {}
+-- Rule 29 (X3, owner D6 L1885; L2316, low-resource-test-ruling 12-19, owner "Ship in 1.2.0"): pool -> the actions
+-- whose own line's "at most N" reads (`<`, `<=`, either side, a `not` flipping the side) of that pool against a number
+-- or a setting read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`, the best upper bound): energy refills, where an
+-- early press wastes the gain at the cap and a late one loses little. "At least N" keeps the floor.
+M.CEILING = { energy = { shank = true, thistle_tea = true, adrenaline_rush = true, shifting_power = true } }
 M.PERCENT = { currentManaPercent = true, currentHealthPercent = true }
 
 -- Rule 23: a read of a hidden value of ours -> the enablement term its line is guarded by (Facade.Known's conditions).
@@ -1794,14 +1796,22 @@ end
 -- A condition: its text, constant (when it folds) and nil condition, as wowsims builds it (sim/core
 -- apl_values_operators.go): a nil child of `and`/`or` is dropped and one whose every child is nil is nil; `not`,
 -- `cmp` and `math` of a nil are nil; a constant `false` in an `and` (`true` in an `or`) decides it.
+-- Rule 22's and rule 29's amount: a number or a rule 26 setting's text.
+local function amount(s)
+    return s and (tonumber(s) or s:match("^settings%.[%w_]+$")) ~= nil
+end
+
 -- Rule 29: read `s`, one side of a comparison whose op (`op`, that side on the left) is "at most" under the `not`s
--- around it (c.ttdNeg: their parity), as its pool's ceiling when M.CEILING names the pool. Only a side that is the
--- read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps the floor; none of the pins' at-most
--- reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade with a monotone-sign walk if one matters.
+-- around it (c.ttdNeg: their parity) against `other`, an amount, as its pool's ceiling when the line's own action
+-- (c.self) is in M.CEILING[pool], outside a variable (c.varName; a carried hold or a sequence's condition has no own
+-- action). Only a side that is the read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps
+-- the floor; none of the pins' at-most reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade
+-- with a monotone-sign walk if one matters.
 local AT_MOST = { [false] = { OpLt = true, OpLe = true }, [true] = { OpGt = true, OpGe = true } }
-local function ceiling(c, s, op)
+local function ceiling(c, s, op, other)
     local pool = s and (s:match("^(%a+)%.lo$") or s:match("^(%a+)%.pct_lo$"))
-    if pool and M.CEILING[pool] and AT_MOST[c.ttdNeg == true][op] then
+    local named = pool and M.CEILING[pool]
+    if named and c.self and named[c.self] and not c.varName and amount(other) and AT_MOST[c.ttdNeg == true][op] then
         return (s:gsub("lo$", "hi"))
     end
     return s
@@ -1968,9 +1978,6 @@ local function bool(c, n)
         -- 100*(lo/max)); none at the pins, add a margin if one appears.
         -- a rule 26 setting stands for the number; its share is read from the setting (`settings.x*100/<pool>`), so a
         -- raised setting never binds at the kit's pool either
-        local function amount(s)
-            return s and (tonumber(s) or s:match("^settings%.[%w_]+$")) ~= nil
-        end
         local flip = r == "mana.lo" and amount(l)
         local under = flip and FLIP[v.op] or v.op
         if (flip or l == "mana.lo" and amount(r)) and (under == "OpLt" or under == "OpLe") then
@@ -1978,10 +1985,10 @@ local function bool(c, n)
             local max = c.manaMax or unsupported("currentMana against a number (no log: the kit's pool unknown)")
             local o = M.OPS[under]
             local share = tonumber(n) and tostring(math.ceil(100 * tonumber(n) / max)) or ("%s*100/%d"):format(n, max)
-            local b = ceiling(c, "mana.lo", "OpLt") == "mana.hi" and "hi" or "lo" -- rule 29
+            local b = ceiling(c, "mana.lo", "OpLt", n) == "mana.hi" and "hi" or "lo" -- rule 29
             return ("(mana.%s%s%s&mana.pct_%s%s%s)"):format(b, o, n, b, o, share), nil, u
         end
-        l, r = ceiling(c, l, v.op), ceiling(c, r, FLIP[v.op]) -- rule 29
+        l, r = ceiling(c, l, v.op, r), ceiling(c, r, FLIP[v.op], l) -- rule 29
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number
         local th = c.self and tonumber(r) and c.thresholds[c.self .. " " .. l .. op] -- rule 30
