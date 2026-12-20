@@ -234,10 +234,11 @@
 --    member is ready, its condition read once there; it then takes the rotation, each member cast as soon as it can
 --    be, nothing else between, and gives it back after the last or when the GCD is ready and the next member is not)
 --    is one line per member, in order, each the member's own line (rules 5-7, its own condition) whose condition also
---    says the sequence is at it: the first under the sequence's condition, each later one when the member before it
---    is the last cast, `prev.1.<key>` (the engine's cast history, upstream Hekili's: casts heard and the queue's own
---    predictions; Hekili has no sequence action), or, while that member is unlearned (wowsims drops it from the
---    sequence: rule 6), under what put the sequence at it. A later member also carries the sequence's condition
+--    says the sequence is at it: the first under the sequence's condition (an off-GCD first member also under
+--    `gcd.remains<=0.4`, the queue window, L2320; an on-GCD one waits for the GCD anyway), each later one when the
+--    member before it is the last cast, `prev.1.<key>` (the engine's cast history, upstream Hekili's: casts heard and
+--    the queue's own predictions; Hekili has no sequence action), or, while that member is unlearned (wowsims drops it
+--    from the sequence: rule 6), under what put the sequence at it. A later member also carries the sequence's condition
 --    without the terms (of a top-level `and`, variables followed) that read a member already cast (a member's own
 --    readiness is false once it is cast): two sequences sharing a first member would otherwise both open on the one
 --    `prev.1`, the higher one's next member firing for the other (examples: the recipes' headers). Limit: when the
@@ -2618,6 +2619,9 @@ local function readyKeys(c, n, out, seen)
     return out
 end
 
+-- wowsims's MaxSpellQueueWindow (sim/core/constants.go), seconds: a strictSequence is ready only within it of the GCD
+local QUEUE_WINDOW = 0.4
+
 local function sequence(c, members, cond, node)
     local out, at = {}, cond -- at: the condition that the sequence is at the next member (nil: always)
     local before = {} -- the keys of the members already cast
@@ -2659,6 +2663,9 @@ local function sequence(c, members, cond, node)
             end
         end
         local parts = {}
+        -- L2320: wowsims holds the sequence while the GCD is more than its queue window from ready; an on-GCD first
+        -- member waits for the GCD here anyway
+        parts[#parts + 1] = i == 1 and c.offGcd[x] and ("gcd.remains<=" .. QUEUE_WINDOW) or nil
         parts[#parts + 1] = at and paren(at) or nil
         parts[#parts + 1] = rest and paren(rest) or nil
         parts[#parts + 1] = own and paren(own) or nil

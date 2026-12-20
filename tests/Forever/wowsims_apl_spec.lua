@@ -2344,7 +2344,8 @@ describe("the wowsims APL translator", function()
             .. "))"
         local AT_STRIKE = "((action.roar.known&prev.1.roar)|(!action.roar.known&" .. GO .. "))"
         local lines = {
-            "actions=roar,use_off_gcd=1,if=" .. GO,
+            -- L2320: an off-GCD first member waits for the GCD to come within wowsims's spell queue window
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&" .. GO,
             -- a later member: the condition without roar's readiness (false once roar is cast), then its own
             "actions+=/strike,focus=1,if=" .. AT_STRIKE .. "&" .. BIG .. "&(!action.dot.known|buff.dot.up)",
             "actions+=/dot,if=((action.strike.known&prev.1.strike)|(!action.strike.known&" .. AT_STRIKE .. "))&" .. BIG,
@@ -2377,6 +2378,33 @@ describe("the wowsims APL translator", function()
         end
     end)
 
+    -- L2320: wowsims holds a strictSequence while the GCD is more than its spell queue window from ready
+    -- (sim/core/apl_actions_sequences.go IsReady, MaxSpellQueueWindow 400 ms). An on-GCD first member already waits for
+    -- the GCD here, so only an off-GCD one carries the term, on its own line: a later member's fallback for an
+    -- unlearned first member does not.
+    it("holds an off-GCD first member for the spell queue window, an on-GCD one as it is (rule 14, L2320)", function()
+        local function member(id)
+            return { castSpell = { spellId = { spellId = id } } }
+        end
+        local function seq(a, b)
+            return { priorityList = { { action = { condition = up, strictSequence = { actions = { a, b } } } } } }
+        end
+        local UP = "(!action.dot.known|buff.dot.up)"
+        assert.are.equal(
+            table.concat({
+                "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&" .. UP,
+                "actions+=/strike,focus=1,if=((action.roar.known&prev.1.roar)|(!action.roar.known&"
+                    .. UP
+                    .. "))&"
+                    .. UP,
+            }, "\n"),
+            (apl.translate(seq(member(300), member(100)), ctx()))
+        )
+        local on = apl.translate(seq(member(100), member(300)), ctx())
+        assert.are.equal("actions=strike,focus=1,if=" .. UP, on:match("^[^\n]*"))
+        assert.is_falsy(on:find("gcd.remains", 1, true), on)
+    end)
+
     it("keeps two strictSequences sharing a first member apart: neither's later member opens on the other's", function()
         local function member(id)
             return { castSpell = { spellId = { spellId = id } } }
@@ -2405,7 +2433,10 @@ describe("the wowsims APL translator", function()
         end
         local rot = { priorityList = { { action = { strictSequence = { actions = { member(300), member(100) } } } } } }
         local AT = "((action.roar.known&prev.1.roar)|(!action.roar.known))"
-        assert.are.equal("actions=roar,use_off_gcd=1\nactions+=/strike,focus=1,if=" .. AT, (apl.translate(rot, ctx())))
+        assert.are.equal(
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4\nactions+=/strike,focus=1,if=" .. AT,
+            (apl.translate(rot, ctx()))
+        )
         local W = "settings.swap&action.dot.known"
         local text = apl.translate(
             rot,
@@ -2413,7 +2444,7 @@ describe("the wowsims APL translator", function()
         )
         assert.are.equal(
             table.concat({
-                "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready",
+                "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&(!(" .. W .. ")|cooldown.dot.ready)",
                 "actions+=/dot,if=(" .. W .. ")&" .. AT,
                 "actions+=/strike,focus=1,if=!(" .. W .. ")&" .. AT,
             }, "\n"),
@@ -2424,7 +2455,7 @@ describe("the wowsims APL translator", function()
             ctx({ seqSwap = { roar = { member = 2, to = "dot", when = W, first = "cooldown.dot.ready&!buff.dot.up" } } })
         )
         assert.are.equal(
-            "actions=roar,use_off_gcd=1,if=!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up",
+            "actions=roar,use_off_gcd=1,if=gcd.remains<=0.4&(!(" .. W .. ")|cooldown.dot.ready&!buff.dot.up)",
             first:match("^[^\n]*")
         )
     end)
@@ -2512,6 +2543,10 @@ describe("the wowsims APL translator", function()
         local hold = bf:match("(&%(!%(action%.eureka%.known.*)$")
         assert.is_truthy(hold and ar:sub(-#hold) == hold)
         bf = bf:sub(1, #bf - #hold)
+        -- L2320: the queue-window term is Blood Fury's own (an off-GCD first member); the unlearned fallback lacks it
+        local term = "gcd.remains<=0.4&"
+        assert.are.equal(term, bf:sub(1, #term))
+        bf = bf:sub(#term + 1)
         -- split at the first term's known end (the pin's sequence condition nests `))&` inside bf, re-pin e2842f0a78)
         local at = "((action.blood_fury.known&prev.1.blood_fury)|(!action.blood_fury.known&" .. bf .. "))"
         assert.are.equal(at .. "&", ar:sub(1, #at + 1))

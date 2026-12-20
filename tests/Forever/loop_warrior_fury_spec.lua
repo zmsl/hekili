@@ -36,6 +36,11 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- (warc-110-oh-lag-clamp.patch: the harness clamps a late off-hand lag; scratch 0.904) also moves Hunter Survival
         -- melee rows, so it goes with the CORE lane's (L2258, L2261, L2264)
         -- core-110 fix 2 (L2263, 51fbc93fa: the clamp landed): 0.904 (6576 ticks), rc 0 (seeds 1-20 LuaJIT): 0.90 holds
+        -- Agreement 0.90 not floored, left red (L2320 ruling point 4): the queue-window term reads 0.899 on seeds 1-20
+        -- (base 7265f1d02 0.906). Seeds 21-40 / 41-60: base 0.889 / 0.885, term 0.890 / 0.887 (LuaJIT): the base is
+        -- under 0.90 on two of three sets, so the floor (fitted to one set) goes to the FLOORS lane first. The term's
+        -- added ticks are the oracle's forecast Battle Stance swaps (gcd > 0.4) ours does not show first, not the
+        -- ENG-QW class (fury-pack-120-report.md, Round 2)
         gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)
