@@ -9,6 +9,7 @@
 - Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 
 ### Changed
+- Chinese (zhCN) clients now show Hekili Forever's addons with Chinese names and a Chinese description in the addon list.
 - Fury Warrior: with a two-handed weapon equipped, Hekili now picks Fury 2H (wowsims.com) for you; with two one-handed weapons, Fury (wowsims.com). Swapping weapons switches the priority a moment later, in combat too. A priority you chose yourself is kept.
 - Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 - Warrior: the Fury, Fury 2H and Protection priorities follow the latest wowsims update. Fury follows wowsims's new talent build with Spearing Strike, and swaps to Battle Stance for it on every target. In Fury and Fury 2H, Whirlwind now comes before Execute.

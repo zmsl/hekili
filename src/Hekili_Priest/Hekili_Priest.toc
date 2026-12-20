@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Priest
+## Title-zhCN: Hekili Forever - 牧师
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Priest: the class kit and the Shadow wowsims.com priority, loaded by Hekili Forever for a Priest. Based on the original work by Hekili.

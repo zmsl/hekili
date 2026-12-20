@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Warrior
+## Title-zhCN: Hekili Forever - 战士
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Warrior: the class kit and its default priorities, loaded by Hekili Forever for a Warrior. Based on the original work by Hekili.

@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Shared
+## Title-zhCN: Hekili Forever - 共享
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's content every class shares: shared auras, consumables, items and the race packs. Based on the original work by Hekili.

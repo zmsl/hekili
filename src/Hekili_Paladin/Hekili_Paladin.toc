@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Paladin
+## Title-zhCN: Hekili Forever - 圣骑士
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Paladin: the class kit and its default priorities (provisional), loaded by Hekili Forever for a Paladin. Based on the original work by Hekili.
