@@ -433,24 +433,18 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         local H = boot()
         settle(H)
         local ACD = H.env.LibStub("AceConfigDialog-3.0")
-        local ours, hooked = ACD.FeedGroup, 0
-        ACD.FeedGroup = function(...) -- as hooksecurefunc(ACD, "FeedGroup", f) leaves it: the original, then the hook
-            local ok, err = pcall(ours, ...)
+        local hooked = 0
+        H.env.hooksecurefunc(ACD, "FeedGroup", function() -- another addon, after ours
             hooked = hooked + 1
-            if not ok then
-                error(err, 0)
-            end
-        end
-        local hook = ACD.FeedGroup
+        end)
         for _ = 1, 2 do
             H.Hekili:WrapOptionsDialog() -- each open of the options
-            assert.are.equal(hook, ACD.FeedGroup)
-            local ok, err = pcall(ACD.FeedGroup, ACD, "Hekili", H.Hekili.Options, { children = {} }, nil, {})
-            assert.is_falsy(tostring(err):find("overflow", 1, true))
-            assert.is_falsy(tostring(err):find("recursion", 1, true))
+            assert.is_true((pcall(ACD.Open, ACD, "Hekili")))
+            ACD:Close("Hekili")
         end
-        assert.are.equal(2, hooked)
+        assert.is_true(hooked > 0)
         assert.is_true(ACD:GetStatusTable("Hekili").groups.groups.packs) -- Priorities expanded by our view
+        assert.are.same({}, H.errors)
     end)
 
     it("shows Activate on the other specs and the Active marker on the active one, and lists it first", function()
