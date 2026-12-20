@@ -234,10 +234,11 @@
 --    member is ready, its condition read once there; it then takes the rotation, each member cast as soon as it can
 --    be, nothing else between, and gives it back after the last or when the GCD is ready and the next member is not)
 --    is one line per member, in order, each the member's own line (rules 5-7, its own condition) whose condition also
---    says the sequence is at it: the first under the sequence's condition, each later one when the member before it
---    is the last cast, `prev.1.<key>` (the engine's cast history, upstream Hekili's: casts heard and the queue's own
---    predictions; Hekili has no sequence action), or, while that member is unlearned (wowsims drops it from the
---    sequence: rule 6), under what put the sequence at it. A later member also carries the sequence's condition
+--    says the sequence is at it: the first under the sequence's condition (an off-GCD first member also under
+--    `gcd.remains<=0.4`, the queue window, L2320; an on-GCD one waits for the GCD anyway), each later one when the
+--    member before it is the last cast, `prev.1.<key>` (the engine's cast history, upstream Hekili's: casts heard and
+--    the queue's own predictions; Hekili has no sequence action), or, while that member is unlearned (wowsims drops it
+--    from the sequence: rule 6), under what put the sequence at it. A later member also carries the sequence's condition
 --    without the terms (of a top-level `and`, variables followed) that read a member already cast (a member's own
 --    readiness is false once it is cast): two sequences sharing a first member would otherwise both open on the one
 --    `prev.1`, the higher one's next member firing for the other (examples: the recipes' headers). Limit: when the
@@ -438,12 +439,15 @@
 --    `<key>[,use_off_gcd=1],if=target.casting` (a cast the client said can be interrupted; unknown is not) in the
 --    default list after rule 25's lines, by key; a pack whose default list casts it already keeps its own line. The
 --    toggle routes it to the Interrupts display (separate by default), never Primary's rotation.
--- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983): a comparison of our pool's read (`rage.lo`,
---    `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the number first flipped, an odd
---    number of `not`s around it flipping the side) reads that pool's ceiling (`.hi`, `.pct_hi`) when M.CEILING names
---    the pool: the high end, the best upper bound (it can sit under the truth). "At least N" reads keep the floor, as
---    do `=`/`!=`, a pool inside math, the press gates and costs (the engine's, not the APL's). Rule 22's fold follows:
---    `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor. M.CEILING names no pool today, so no shipped line reads it.
+-- 29. "At most N" reads the ceiling (X3, owner D6 L1885; guard L1983; L2316 low-resource-test-ruling): a comparison
+--    of our pool's read (`rage.lo`, `energy.lo`, `mana.lo`, `mana.pct_lo`) whose meaning is "at most" (`<`, `<=`, the
+--    number first flipped, an odd number of `not`s around it flipping the side) against a number or a
+--    `settings.<key>` reads that pool's ceiling (`.hi`, `.pct_hi`) when the line's own action is in M.CEILING[pool]:
+--    the high end, the best upper bound (it can sit under the truth). A read inside a variable the line references
+--    counts as the line's. "At least N" reads keep the floor, as do `=`/`!=`, a pool inside math, a cost on the other
+--    side, a carried hold or a strictSequence condition (no own action), every un-named line, the press gates and
+--    costs (the engine's, not the APL's). Rule 22's fold follows: `(mana.hi<N&mana.pct_hi<P)`, its `not` on the floor.
+--    Named today: energy's refills (Shank, Thistle Tea, Adrenaline Rush, Shifting Power); no rage or mana line.
 -- 30. A line threshold (HS-FORECAST part 2, owner 12-09, L2199): an inline number a cast line's own read is compared
 --    with, written read first (`<read><op>N`, after rule 29), becomes `<read><op>settings.<key>` where the class
 --    declaration (tools/wowsims/settings/<class>.lua) has an entry `threshold = { action, read, op }` for that line's
@@ -455,6 +459,9 @@
 --    the same lines follow the first default-list line of `after`; a value with no candidate (none) has no line.
 --    `fallback = { from, to }` (owner 2026-12-13): the `from` value's line also needs `action.<key>.known`, and the `to`
 --    value's line also fires for `from` while that cast is unknown.
+--    `refresh = { value, toggle, threshold, read, default }` (owner 2026-12-18): that value's in-combat copy also needs
+--    `settings.<toggle>` (off by default: the cast is the pre-pull one only, as wowsims) and `<read><settings.<threshold>`
+--    (default `default`); both are header settings, the pre-pull lines and the other values' lines are unchanged.
 --    The header lists the setting as a rule 16 choice and a `# Deviation:` line; the class declaration registers it
 --    (tools/wowsims/settings/<class>.lua, a `values` entry with no `shows`, `reads` or `casts`).
 -- One-line reads (re-pin plan, docs/superpowers/plans/2026-11-03-wowsims-repin.md, Task 3; wowsims sim/core
@@ -1077,9 +1084,11 @@ local function reads(c, x)
 end
 
 -- Rule 8's percent reads (0-100 in the engine, 0-1 in wowsims).
--- Rule 29 (X3, owner D6 L1885): the pools whose "at most N" reads (`<`, `<=`, either side, a `not` flipping the side)
--- read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`, the best upper bound); "at least N" keeps the floor.
-M.CEILING = {}
+-- Rule 29 (X3, owner D6 L1885; L2316, low-resource-test-ruling 12-19, owner "Ship in 1.2.0"): pool -> the actions
+-- whose own line's "at most N" reads (`<`, `<=`, either side, a `not` flipping the side) of that pool against a number
+-- or a setting read the believed ceiling (`<pool>.hi`, `<pool>.pct_hi`, the best upper bound): energy refills, where an
+-- early press wastes the gain at the cap and a late one loses little. "At least N" keeps the floor.
+M.CEILING = { energy = { shank = true, thistle_tea = true, adrenaline_rush = true, shifting_power = true } }
 M.PERCENT = { currentManaPercent = true, currentHealthPercent = true }
 
 -- Rule 23: a read of a hidden value of ours -> the enablement term its line is guarded by (Facade.Known's conditions).
@@ -1793,14 +1802,23 @@ end
 -- A condition: its text, constant (when it folds) and nil condition, as wowsims builds it (sim/core
 -- apl_values_operators.go): a nil child of `and`/`or` is dropped and one whose every child is nil is nil; `not`,
 -- `cmp` and `math` of a nil are nil; a constant `false` in an `and` (`true` in an `or`) decides it.
+-- Rule 22's and rule 29's amount: a number or a rule 26 setting's text.
+local function amount(s)
+    return s and (tonumber(s) or s:match("^settings%.[%w_]+$")) ~= nil
+end
+
 -- Rule 29: read `s`, one side of a comparison whose op (`op`, that side on the left) is "at most" under the `not`s
--- around it (c.ttdNeg: their parity), as its pool's ceiling when M.CEILING names the pool. Only a side that is the
--- read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps the floor; none of the pins' at-most
--- reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade with a monotone-sign walk if one matters.
+-- around it (c.ttdNeg: their parity) against `other`, an amount, as its pool's ceiling when the line's own action
+-- (c.self) is in M.CEILING[pool] (a carried hold or a sequence's condition has no own action). A read inside a
+-- variable the line references counts as the line's (as rule 30's): the variable is translated per reader, and a
+-- hoisted one read differently by another line gets its own name. Only a side that is the read itself: shortcut: a pool inside math (`(rage.lo+10)<40`, `min(...)`) keeps
+-- the floor; none of the pins' at-most reads is one but Innervate's `((mana.regen*100)+mana.lo)<mana.max`. Upgrade
+-- with a monotone-sign walk if one matters.
 local AT_MOST = { [false] = { OpLt = true, OpLe = true }, [true] = { OpGt = true, OpGe = true } }
-local function ceiling(c, s, op)
+local function ceiling(c, s, op, other)
     local pool = s and (s:match("^(%a+)%.lo$") or s:match("^(%a+)%.pct_lo$"))
-    if pool and M.CEILING[pool] and AT_MOST[c.ttdNeg == true][op] then
+    local named = pool and M.CEILING[pool]
+    if named and c.self and named[c.self] and amount(other) and AT_MOST[c.ttdNeg == true][op] then
         return (s:gsub("lo$", "hi"))
     end
     return s
@@ -1967,9 +1985,6 @@ local function bool(c, n)
         -- 100*(lo/max)); none at the pins, add a margin if one appears.
         -- a rule 26 setting stands for the number; its share is read from the setting (`settings.x*100/<pool>`), so a
         -- raised setting never binds at the kit's pool either
-        local function amount(s)
-            return s and (tonumber(s) or s:match("^settings%.[%w_]+$")) ~= nil
-        end
         local flip = r == "mana.lo" and amount(l)
         local under = flip and FLIP[v.op] or v.op
         if (flip or l == "mana.lo" and amount(r)) and (under == "OpLt" or under == "OpLe") then
@@ -1977,10 +1992,10 @@ local function bool(c, n)
             local max = c.manaMax or unsupported("currentMana against a number (no log: the kit's pool unknown)")
             local o = M.OPS[under]
             local share = tonumber(n) and tostring(math.ceil(100 * tonumber(n) / max)) or ("%s*100/%d"):format(n, max)
-            local b = ceiling(c, "mana.lo", "OpLt") == "mana.hi" and "hi" or "lo" -- rule 29
+            local b = ceiling(c, "mana.lo", "OpLt", n) == "mana.hi" and "hi" or "lo" -- rule 29
             return ("(mana.%s%s%s&mana.pct_%s%s%s)"):format(b, o, n, b, o, share), nil, u
         end
-        l, r = ceiling(c, l, v.op), ceiling(c, r, FLIP[v.op]) -- rule 29
+        l, r = ceiling(c, l, v.op, r), ceiling(c, r, FLIP[v.op], l) -- rule 29
         -- rule 23 (L1808, owner "Setting per line"): the player's health against a number reads the line's per-spec
         -- setting `<action>_health`, its default the number
         local th = c.self and tonumber(r) and c.thresholds[c.self .. " " .. l .. op] -- rule 30
@@ -2618,6 +2633,9 @@ local function readyKeys(c, n, out, seen)
     return out
 end
 
+-- wowsims's MaxSpellQueueWindow (sim/core/constants.go), seconds: a strictSequence is ready only within it of the GCD
+local QUEUE_WINDOW = 0.4
+
 local function sequence(c, members, cond, node)
     local out, at = {}, cond -- at: the condition that the sequence is at the next member (nil: always)
     local before = {} -- the keys of the members already cast
@@ -2659,6 +2677,9 @@ local function sequence(c, members, cond, node)
             end
         end
         local parts = {}
+        -- L2320: wowsims holds the sequence while the GCD is more than its queue window from ready; an on-GCD first
+        -- member waits for the GCD here anyway
+        parts[#parts + 1] = i == 1 and c.offGcd[x] and ("gcd.remains<=" .. QUEUE_WINDOW) or nil
         parts[#parts + 1] = at and paren(at) or nil
         parts[#parts + 1] = rest and paren(rest) or nil
         parts[#parts + 1] = own and paren(own) or nil
@@ -4269,8 +4290,26 @@ function M.translate(rotation, c)
             table.insert(byName.precombat, at + k - 1, line)
             table.insert(origin.precombat, at + k - 1, false)
         end
+        -- `refresh` (owner 2026-12-18): that value's in-combat copy also needs its on/off setting and its read under the
+        -- number setting; the toggle is off by default (before the pull only, as wowsims)
+        local rf = ch.refresh
+        if rf then
+            local hit
+            for k, v in ipairs(ch.order) do
+                if v == rf.value then
+                    hit = k
+                end
+            end
+            assert(hit, "chosen: refresh value is not in the order: " .. tostring(rf.value))
+            local what = "in-combat refresh of " .. ch.candidates[rf.value]
+            toggles[#toggles + 1] = { rf.toggle, false, what }
+            toggles[#toggles + 1] = { rf.threshold, rf.default, what .. ": under this " .. rf.read }
+        end
         at = find(byName.default, ch.after)
         for k, line in ipairs(lines) do
+            if rf and ch.order[k] == rf.value then
+                line = ("%s&settings.%s&%s<settings.%s"):format(line, rf.toggle, rf.read, rf.threshold)
+            end
             table.insert(byName.default, at + k, line)
             table.insert(origin.default, at + k, false)
         end
@@ -4630,10 +4669,30 @@ function M.translate(rotation, c)
             table.concat(c.chosen.order, ", ") .. ", none",
             c.chosen.default
         )
-        header[#header + 1] = ("# Deviation: %s: wowsims casts it once before the pull (its in-combat line is commented out); here the %s setting also keeps it up in combat."):format(
-            c.chosen.replace,
-            c.chosen.setting
-        )
+        local rf = c.chosen.refresh
+        if rf then -- at the default the refreshed value's cast is the pre-pull one only; the others stay up in combat
+            header[#header + 1] = ("# Deviation: %s: wowsims casts it once before the pull (its in-combat line is commented out); so does this pack at the default: the %s setting (off by default) also recasts it in combat while %s is under %s (default %s)."):format(
+                c.chosen.replace,
+                rf.toggle,
+                rf.read,
+                rf.threshold,
+                tostring(rf.default)
+            )
+            for _, v in ipairs(c.chosen.order) do
+                if v ~= rf.value then
+                    header[#header + 1] = ("# Deviation: %s: the %s setting's %s also keeps it up in combat."):format(
+                        c.chosen.candidates[v],
+                        c.chosen.setting,
+                        v
+                    )
+                end
+            end
+        else
+            header[#header + 1] = ("# Deviation: %s: wowsims casts it once before the pull (its in-combat line is commented out); here the %s setting also keeps it up in combat."):format(
+                c.chosen.replace,
+                c.chosen.setting
+            )
+        end
         local fb = c.chosen.fallback
         if fb and fb.note then
             header[#header + 1] = "# Deviation: " .. fb.note
@@ -4675,21 +4734,23 @@ function M.render(spec, ex)
     local text, omitted, toggles, header =
         M.translate(player.rotation, M.context(set, r, log, player, req.encounter, M.isTank(req)))
     local Class = r.class:sub(1, 1) .. r.class:sub(2):lower()
+    -- a `replayOf` build renders under its pack's own recipe's header: the same text when its translation is the same
+    local hr, hspec = r.replayOf and ex.recipe(r.replayOf) or r, r.replayOf or spec
     local out = {
         ("# %s: the wowsims/forever default APL for %s (%s), translated to this addon's keys."):format(
             r.pack,
-            r.name,
-            r.apl or r.siml or r.build
+            hr.name,
+            hr.apl or hr.siml or hr.build
         ),
         "# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at " .. ex.pin(spec):sub(1, 12) .. ".",
     }
-    for _, n in ipairs(r.notes or {}) do -- the recipe's player-facing notes: more of the in-game description
+    for _, n in ipairs(hr.notes or {}) do -- the recipe's player-facing notes: more of the in-game description
         out[#out + 1] = "# " .. n
     end
     for _, l in ipairs({
         "",
         ("# Generated by `make wowsims-packs` (tools/wowsims/apl.lua) from tools/wowsims/specs/%s.lua: edit that recipe, not this file."):format(
-            spec
+            hspec
         ),
     }) do
         out[#out + 1] = l
@@ -4710,6 +4771,11 @@ end
 
 --- Writes spec `spec`'s pack (M.render's text to its path) and prints its counts.
 function M.write(spec, ex)
+    local of = ex.recipe(spec).replayOf -- a build replayed through another recipe's pack: that recipe writes it
+    if of then
+        print(("%s: replayed through %s's pack, none written"):format(spec, of))
+        return
+    end
     local path, text, omitted, toggles = M.render(spec, ex)
     local w = assert(io.open(path, "wb"))
     w:write(text)

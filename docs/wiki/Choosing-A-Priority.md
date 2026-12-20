@@ -13,7 +13,7 @@ Hekili Forever treats each talent tree as a specialization, with its own priorit
 At login, after a respec and after a talent change, Hekili Forever settles which specialization and priority to use:
 
 1. If you chose a specialization or a priority yourself, that choice is used.
-2. Otherwise, some classes pick from your talents. For example, a Fire Mage build with Ice Shards gets Frostfire (wowsims.com), and a Feral Combat build with all three points in Thick Hide gets Guardian. A chat notice names the priority picked from your talents.
+2. Otherwise, some classes pick from your talents. For example, a Fire Mage build with Ice Shards gets Frostfire (wowsims.com), an Arcane Mage build with Heating Up gets Arcane Fire (wowsims.com), and a Feral Combat build with all three points in Thick Hide gets Guardian. A chat notice names the priority picked from your talents.
 3. Otherwise, the specialization of the tree with the most points runs its default priority.
 
 An automatic pick never replaces a priority you chose yourself, or a custom priority.

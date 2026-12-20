@@ -472,15 +472,15 @@ function M.new(seed)
 
     --- `e` used the item of category entry `group` (M.itemCategories) of ability `key`, its cooldown `cd` s from now and
     --- its category's hold `lag` s already run (a replay's log line placed after its time): the client answers the
-    --- item's cooldown (observer "itemCooldown") and holds each other member for the category's cooldown, a longer
+    --- item's cooldown (observer "itemCooldown", naming `key`: loop.run carries it across fights) and holds each other member for the category's cooldown, a longer
     --- running one never shortened, in the truth (cdUntil) and the client alike.
     function W.itemUse(e, key, group, cd, lag)
-        W.emit({ kind = "itemCooldown", src = e, item = group.item, cd = cd })
+        W.emit({ kind = "itemCooldown", src = e, item = group.item, key = key, cd = cd })
         local hold = group.window - (lag or 0)
         for _, m in ipairs(group.members) do
             if m.key ~= key and hold > 0 and W.t + hold > (e.cdUntil[m.key] or 0) + 1e-9 then
                 e.cdUntil[m.key] = W.t + hold
-                W.emit({ kind = "itemCooldown", src = e, item = m.item, cd = hold })
+                W.emit({ kind = "itemCooldown", src = e, item = m.item, key = m.key, cd = hold })
             end
         end
     end

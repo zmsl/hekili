@@ -286,7 +286,7 @@ local PACKS = {
         -- belief's mana at the decision): aimed_shot -> aimed_shot_rank1 2 (log 34.42, 42.16: the Demonic Rune at 20.34
         -- gave 1261.6 of its 900-1500 roll, which the secret pool never shows, so the floor sits 361 under the truth and
         -- the "mana behind" line's `mana.pct_lo` reads behind, -1.6% / -5.9%, where the truth is not, +8.0% / +3.7%;
-        -- rule 29 reads a pool's ceiling for an "at most" read only where M.CEILING names it, none today);
+        -- rule 29 reads a pool's ceiling for an "at most" read only on a line M.CEILING names, no mana line);
         -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
         -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
         -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)

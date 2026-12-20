@@ -484,7 +484,7 @@ research's §7 questions (`docs/research/2026-10-15-forever-hunter/research.md`)
 - H21: Rapid Fire and Blood Fury recommended from 5 s into a fight, off the GCD (rule 13's automatic cooldowns).
 
 `tests/Forever/loop_mage_spec.lua` runs 3 fights of each Mage pack in `make check` (seeds 1-3, `#slow`) and 20 in `make
-test-mage` (`#mage`, `loop_mage_arcane_spec.lua`, `loop_mage_fire_spec.lua`, `loop_mage_frostfire_spec.lua`,
+test-mage` (`#mage`, `loop_mage_arcane_spec.lua`, `loop_mage_arcane_fire_spec.lua`, `loop_mage_fire_spec.lua`, `loop_mage_frostfire_spec.lua`,
 `loop_mage_frost_spec.lua`), gated by
 `pack_gate.solo` and asserting that some focus line ran (Arcane: Missiles on Missile Barrage at tier 1, Evocation at
 tier 2; Fire also Pyroblast on Heating Up at tier 1 and Scorch at tier 2: ruling M5; Frostfire Pyroblast and Fire Blast
@@ -492,8 +492,12 @@ tier 2; Fire also Pyroblast on Heating Up at tier 1 and Scorch at tier 2: ruling
 Winter's Chill stacks and Ice Lance (one Fingers of Frost charge while Frostbolt casts; wowsims's fight casts it 0
 times) at tier 1, Ice Barrier at tier 2). The packs are Arcane
 and Fire (wowsims.com) (Task 12 of the wowsims packs plan), Frostfire (wowsims.com) (Task FFB: Fire's second pack, its
-talents 29 Fire points to 22 Frost) and Frost (wowsims.com) (new packs, 2026-11-12: the Frost Incin build, 31 Frost
-points, pool 6348), their replay and leveling gates `tests/Forever/wowsims_mage_spec.lua`.
+talents 29 Fire points to 22 Frost), Frost (wowsims.com) (new packs, 2026-11-12: the Frost Incin build, 31 Frost
+points, pool 6348) and Arcane Fire (wowsims.com) (MAGE-AF, L2360: Arcane's second pack, 32 Arcane points to 16 Fire with
+Heating Up, picked by the `arcane_fire` selector; its raid gear's pool 6663), their replay and leveling gates
+`tests/Forever/wowsims_mage_spec.lua`; that file also replays wowsims's Frost Med build (`mage_frost_med.lua`, a
+`replayOf` recipe: no pack of its own) through the Frost pack, on its own world (`FrostMed`: its log's pool 6108,
+all the spirit part while casting).
 The worlds (`tests/Forever/helpers/mage_world.lua`) cast at 25 yd with cast bars and channels (Arcane Missiles,
 Evocation, cut at 99% mana by the pack's `interrupt_if` through the loop's driver); the character is trainer-taught (no book ranks, as wowsims's), its pool and
 regen are the logs' (Arcane 6678, Fire 6168; 29.13 a second outside the five-second rule, all of it while casting for
@@ -604,7 +608,7 @@ the author's guide, the user's binding rules and the translator's rules: `docs/d
   CLASS=<TOKEN>` writes the class's learn levels (`tests/Forever/wowsims/learn_<class>.lua`, from wowdb).
 - **The pin.** Per spec: `M.SPEC_PIN` in `tools/wowsims/export.lua` (`M.pin(spec)`) names the wowsims/forever
   commit each spec's recipe, request and log come from: the one pin `M.PIN` (4348258107, the 1.2.0 pin) or, until its
-  class lane flips it, an old pin of `M.OLD_PINS` (09ff1b358c, the 1.1.0 pin; `tests/Forever/wowsims_pin_spec.lua`);
+  class lane flips it, an old pin of `M.OLD_PINS` (empty now; `tests/Forever/wowsims_pin_spec.lua`);
   the export refuses a checkout at another commit. To move a spec: the
   flip procedure in `docs/dev/wowsims-packs.md` ("The pin"), then `make wowsims-packs && make packs` and
   re-measure its floors and LIVE60 (each move named in the floor's comment).
@@ -666,6 +670,7 @@ beside the number (DEVELOPMENT.md).
 | Survival Turret (wowsims.com) | 0.94 | 0, 0 |
 | Survival Melee (wowsims.com) | 1.00 | 0.22, 2 |
 | Arcane (wowsims.com) | 0.95 | 0.76, 9 |
+| Arcane Fire (wowsims.com) | 0.92 | 0.23, 2 |
 | Fire (wowsims.com) | 0.96 | 0.45, 10 |
 | Frostfire (wowsims.com) | 0.96 | 0.42, 9 |
 | Frost (wowsims.com) | 0.93 | 0.23, 3 |

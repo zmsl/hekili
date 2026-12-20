@@ -21,8 +21,16 @@ describe("the Shaman loop worlds", function()
             -- the first mana row, not 09ff1b358c's health row at -30
             assert.are.equal(Wd.max, tonumber(log:match("mana from [^\n]*of (%d+) total")))
             for _, t in ipairs({ { 1, mp5 }, { 1, mp5 + totem }, { 2, spirit + mp5 + totem } }) do
-                local row = ("Gained %.3f mana from {OtherID: 2, Tag: %d}"):format(t[2] / 10, t[1])
-                assert.is_truthy(log:find(row, 1, true), row)
+                -- 4348258107's lazy regen credit logs a run of ticks as one line, a part tick too (Elemental's only
+                -- Tag 2 lines: 14.507 over 117.444-117.800 s): its amount is the rate over its own span
+                local lump = ("Gained ([%%d.]+) mana from {OtherID: 2, Tag: %d}[^\n]- from (%%-?[%%d.]+)s to (%%-?[%%d.]+)s"):format(
+                    t[1]
+                )
+                local hit = false
+                for g, a, b in log:gmatch(lump) do
+                    hit = hit or math.abs(tonumber(g) - t[2] * (tonumber(b) - tonumber(a))) < 1e-3
+                end
+                assert.is_truthy(hit, ("Tag %d at %.3f a second"):format(t[1], t[2]))
             end
         end)
     end
@@ -187,21 +195,21 @@ describe("the Shaman loop worlds", function()
         assert.are.equal(13, #p.ids) -- Earth Shock's 7 ranks and Flame Shock's 6
     end)
 
-    -- sha-110: Call of Thunder (-50% on Lightning Bolt and Chain Lightning, wowsims 09ff1b358c; its log prices rank 10 at
-    -- 99 and Chain Lightning at 222.75 with Convection 5/5)
+    -- sha-110: Call of Thunder (-50% on Lightning Bolt and Chain Lightning, wowsims 09ff1b358c); the 4348258107 log prices
+    -- rank 10 at 103.4 and Chain Lightning at 232.65 with Convection 3/3
     it("Elemental: the world prices Lightning Bolt and Chain Lightning under Call of Thunder", function()
         local ws = require("Forever.helpers.wowsims")
         local C = ws.content(sw.Elemental, { learn = ws.learn("SHAMAN"), level = 60 })
         local H = headless.new({ character = C.character(), pack = C.PACK })
-        assert.are.equal(99, C.resolve("lightning_bolt", H).cost)
-        assert.are.equal(222.75, C.resolve("chain_lightning", H).cost)
+        assert.are.equal(220 * 0.94 * 0.5, C.resolve("lightning_bolt", H).cost)
+        assert.are.equal(495 * 0.94 * 0.5, C.resolve("chain_lightning", H).cost)
     end)
 
-    -- sha-110 I1: the 09ff1b358c log refills from two Major Mana Potions (16.67 s, 137.15 s) and a Demonic Rune (84.32 s),
-    -- 4428 mana in 180 s, and never drops under ~4200; a world without them runs dry by ~145 s (5603 -> 76), where only
-    -- Lightning Bolt (99 under Call of Thunder) is ever affordable, so Flame Shock starves. The world's player drinks them
-    -- as the log's does (under 80% / 70% mana, each off its own 120 s cooldown), unprompted: the pack's lines are under the
-    -- Potions toggle, off by default. Each drink is its use spell's success, the client's item count and cooldown.
+    -- sha-110 I1: the world's player drinks as the log's does (under 80% / 70% mana, each off its own 120 s cooldown),
+    -- unprompted: the pack's lines are under the Potions toggle, off by default. Each drink is its use spell's success, the
+    -- client's item count and cooldown. The 4348258107 log: a Major Spellblasting Potion at the pull (250937, the potion
+    -- category's 120 s), a Demonic Rune at 21.57, the Major Mana Potion at 120.00 and a rune at 142.06; its pool's low is
+    -- 1328.9 (112.44 s), so the world's must stay over 1000 (a world without the drinks runs dry).
     it("Elemental: the world's player drinks the log's mana potions and runes, and the pool stays up", function()
         local loop = require("Game.harness.loop")
         local L = loop.new(sw.Elemental)
@@ -219,8 +227,8 @@ describe("the Shaman loop worlds", function()
                 drunk[#drunk + 1] = ev.item .. "=" .. ev.count
             end
         end
-        assert.are.same({ 17531, "13444=4", 16666, "12662=4", 17531, "13444=3" }, drunk)
-        assert.is_true(low > 3000, "the pool ran down to " .. low)
+        assert.are.same({ 16666, "12662=4", 17531, "13444=4", 16666, "12662=3" }, drunk)
+        assert.is_true(low > 1000, "the pool ran down to " .. low)
         assert.is_nil(run.pressedBy.major_mana_potion) -- the pack's line is under the Potions toggle (off)
     end)
 
@@ -259,9 +267,12 @@ describe("the Shaman loop worlds", function()
                 press = function(_, key)
                     pressed[#pressed + 1] = key
                 end,
+                emit = function() end, -- the opener's item cooldown answer
             }
             local us = { level = level, power = 1, powerMax = 1000, cdUntil = {}, auras = {} }
             sw.Elemental.WORLD.script(W, us)
+            at() -- the pull: the opener's potion cooldown starts (the pack's `opened`)
+            pressed, W.t = {}, W.t + 120
             at()
             return pressed
         end
@@ -304,7 +315,7 @@ describe("the Shaman loop worlds", function()
                 paid = { ev.t, ev.cost }
             end
         end
-        assert.are.same({ 3, 220 * 0.9 * 0.5 }, paid) -- Call of Thunder halves it
+        assert.are.same({ 3, 220 * 0.94 * 0.5 }, paid) -- Call of Thunder halves it
     end)
 
     -- Elemental's world without a pack (its pack's gates below): the build boots on its spec, every ability the
@@ -332,15 +343,15 @@ describe("the Shaman loop worlds", function()
         end
         assert.are.equal(C.SPEC, H.Hekili.State.spec.id)
         assert.is_false(pcall(C.resolve, "not_an_ability", H))
-        -- the top ranks with Convection 5/5 and Elemental Alacrity 3/3
+        -- the top ranks with Convection 3/3 and Elemental Alacrity 3/3
         local got = {}
         for _, key in ipairs({ "lightning_bolt", "chain_lightning" }) do
             local p = C.resolve(key, H)
             got[#got + 1] = { p.spell, p.cost, p.cast, p.cooldown }
         end
         assert.are.same({
-            { 15208, 220 * 0.9 * 0.5, 2, 0 }, -- Call of Thunder 1/1: half the mana
-            { 10605, 495 * 0.9 * 0.5, 1.5, 6 },
+            { 15208, 220 * 0.94 * 0.5, 2, 0 }, -- Call of Thunder 1/1: half the mana
+            { 10605, 495 * 0.94 * 0.5, 1.5, 6 },
         }, got)
         assert.is_true(#C.usable(H) > 0)
         assert.are.same({}, H.errors)

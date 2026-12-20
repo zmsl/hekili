@@ -1409,3 +1409,33 @@ describe("Forever Combat Riposte's window (L138, L139)", function()
         assert.are.same({}, H.errors)
     end)
 end)
+
+-- L2316 (low-resource-test-ruling 12-19): Thistle Tea's "energy is low" test reads the top of the range: on a wide
+-- range (an unseen energize, a pull after a fight) it waits until the top is at its threshold, as wowsims's true value
+-- would be.
+describe("Forever Rogue Thistle Tea on a wide energy range (L2316)", function()
+    it("fires with the top at its threshold, not on the floor alone", function()
+        local C = require("Forever.helpers.rogue_world").Combat
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local st, id = H.Hekili.State, nil
+        for list, entries in pairs(H.Hekili.DB.profile.packs[C.PACK].lists) do
+            for i, e in ipairs(entries) do
+                if e.action == "thistle_tea" then
+                    id = C.PACK .. ":" .. list .. ":" .. i
+                end
+            end
+        end
+        local function fires(lo, hi)
+            st.reset("Primary", true)
+            st.combat = st.now - 10
+            st.energy.actual, st.energy.actual_lo, st.energy.actual_hi = lo, lo, hi
+            st.forecastResources("energy") -- the reads come from the forecast's slices
+            return H.Hekili.Scripts:CheckScript(assert(id, "no Thistle Tea line")) == true
+        end
+        assert.is_true(fires(12, 14), "the whole range under 15")
+        assert.is_false(fires(12, 40), "the floor under 15, the top over it")
+        assert.are.same({}, H.errors)
+    end)
+end)

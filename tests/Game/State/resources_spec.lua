@@ -371,6 +371,121 @@ describe("resources", function()
             assert.are.equal("modelled", rr.basis)
         end)
 
+        -- (L2349) a window holding a chance gain (I.ResourceMayGain) measures when no whole gain fits in it: the most
+        -- the truth could have gained (the end pin's late yes included) under the smallest amount declared since the
+        -- window's start, and no ranged gain booked at its mean in it (CORE-REGEN-LOOPS r3); it then measures either
+        -- way (lowering only ratcheted the rate under the truth on pin jitter: Mage replays, Fire 158.6-183.4)
+        local function mayWindow(d, back)
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            pinAt(10) -- 40 at 10
+            I.Fold(10, false)
+            I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+            I.ResourceMayGain(1, d, 10.5)
+            pinAt(back) -- 40 again
+            I.Fold(back, false)
+            return VS.Regen(ENERGY, back).est
+        end
+
+        it("measures a chance gain's window that no whole gain fits in, lowering the rate", function()
+            within(10 - I.ALPHA * 2, mayWindow(50, 15)) -- 40 in 5 s: 8 a second, 40 + the late yes under 50
+        end)
+
+        it("leaves a chance gain's window out when a whole gain fits in it", function()
+            assert.are.equal(10, mayWindow(30, 15)) -- 40 is over 30: the gain may be in it
+        end)
+
+        it("measures a chance gain's window that no whole gain fits in, raising the rate", function()
+            within(10 + I.ALPHA * (40 / 3 - 10), mayWindow(50, 13)) -- 40 in 3 s: 13.3 a second, over the rate
+        end)
+
+        -- (CORE-REGEN-LOOPS r4, Frostfire replay 135.0 / 147.6: 124.5 read where the regen gave 84-95, an unbooked
+        -- refund) an admitted chance-gain window may hold a gain the belief never booked: the estimate learns it, the
+        -- floor's rate only lowers (belief-range-is-a-range), and a later plain window at the truth keeps it at or under
+        it(
+            "raises the estimate from a chance gain's window holding an unbooked refund, never the floor's rate",
+            function()
+                local function pinAt(t)
+                    obs(Obs.Usable, t, BUILDER, 0, 1)
+                    obs(Obs.Usable, t, BUILDER, 1, 0)
+                end
+                pinAt(10) -- 40 at 10
+                I.Fold(10, false)
+                local floor = I.res.regL[1]
+                I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+                I.ResourceMayGain(1, 50, 10.5) -- that never comes
+                pinAt(13) -- 40 again: the truth's 10 a second plus an unbooked refund of 10
+                I.Fold(13, false)
+                within(10 + I.ALPHA * (40 / 3 - 10), VS.Regen(ENERGY, 13).est)
+                assert.is_true(I.res.regL[1] <= floor, ("floor rate %.3f over %.3f"):format(I.res.regL[1], floor))
+                I.ResourceShift(1, -40, 13, Obs.CastSuccess)
+                I.ResourceMayGain(1, 50, 13.5)
+                pinAt(16) -- a second such window: 13.3 a second again
+                I.Fold(16, false)
+                I.ResourceShift(1, -40, 16, Obs.CastSuccess)
+                pinAt(20) -- a plain window at the truth: 40 in 4 s
+                I.Fold(20, false)
+                local l = I.res.regL[1]
+                assert.is_true(l <= 10 + 1e-9, ("floor rate %.4f over the truth 10"):format(l))
+            end
+        )
+
+        -- (CORE-REGEN-LOOPS r3, Mage replays: Arcane 111.0, Fire 158.6-183.4, Frostfire 97.4) a chance gain declared on
+        -- every cast that never comes: the windows read the truth's rate, their pins a little either side of it; the
+        -- learned rate stays at the truth (only the low readings kept, it fell under it)
+        it("keeps a chance gain's windows at the truth's rate when their pins jitter either side of it", function()
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            local t = 10
+            pinAt(t) -- 40 at 10
+            I.Fold(t, false)
+            for k = 1, 12 do
+                I.ResourceShift(1, -40, t, Obs.CastSuccess) -- our builder: 0
+                I.ResourceMayGain(1, 50, t + 0.5) -- that never comes
+                t = t + (k % 2 == 1 and 3.9 or 4.1) -- 40 again: 10.26 / 9.76 a second, the truth 10 between
+                pinAt(t)
+                I.Fold(t, false)
+            end
+            local est = VS.Regen(ENERGY, t).est
+            assert.is_true(math.abs(est - 10) < 0.1, ("est %.3f, the truth 10"):format(est))
+        end)
+
+        -- (CORE-REGEN-LOOPS r3, Frost replay 164.8: a Mana Citrine booked at 850, rolled 831, in a window that lowered
+        -- the out-of-rule rate 13.84 -> 11.85) a ranged gain is booked at its mean and its roll is unseen: the window
+        -- reads the roll's distance from the mean as regen, so a chance gain's window holding one stays out
+        it("leaves a chance gain's window out when it holds a ranged gain booked at its mean", function()
+            local function pinAt(t)
+                obs(Obs.Usable, t, BUILDER, 0, 1)
+                obs(Obs.Usable, t, BUILDER, 1, 0)
+            end
+            pinAt(10) -- 40 at 10
+            I.Fold(10, false)
+            I.ResourceShift(1, -40, 10, Obs.CastSuccess) -- our builder: 0 at 10
+            I.ResourceMayGain(1, 50, 10.5) -- that never comes
+            I.ResourceGainSpread(1, 20, 15, 11, Obs.CastSuccess) -- booked at 20; the truth rolled 5
+            pinAt(13.5) -- the truth 5 + 10 x 3.5 = 40: a window of 20 booked, 5.7 a second read
+            I.Fold(13.5, false)
+            assert.are.equal(10, VS.Regen(ENERGY, 13.5).est)
+        end)
+
+        -- (CORE-REGEN-LOOPS r4, re-review 2 Minor 4) a ranged gain folded before a pin in the pin's own frame may be
+        -- after the client's read: the next window still holds its roll (as a chance gain's own frame, mayD)
+        it("leaves a chance gain's window out when a ranged gain came in its first pin's frame", function()
+            obs(Obs.Read, 10, 1, 0, I.ReadOf.Resource) -- 0 at 10
+            I.Fold(10, false)
+            I.ResourceGainSpread(1, 20, 15, 12, Obs.CastSuccess) -- booked at 20 (the truth rolled 5), folded first
+            obs(Obs.Read, 12, 1, 20, I.ReadOf.Resource) -- the client's read from before the gain: 20 at 12
+            I.Fold(12, false)
+            I.ResourceMayGain(1, 50, 13) -- that never comes
+            obs(Obs.Read, 15, 1, 55, I.ReadOf.Resource) -- 20 + the roll's 5 + 10 x 3: 11.7 a second read
+            I.Fold(15, false)
+            assert.are.equal(10, VS.Regen(ENERGY, 15).est)
+        end)
+
         it("caps a late usable rung's regen at the pool's maximum", function()
             obs(Obs.Read, 9, 1, 40.5, I.ReadOf.Max)
             I.Fold(9, false)
@@ -2676,9 +2791,9 @@ describe("resources", function()
 
     describe("a never-plain regenerating slot (mana): the modelled floor", function()
         local MANA, SEAL, BIG = 0, 1, 2
-        local function bootMana()
+        local function bootMana(seal)
             boot({
-                abilities = { { key = "seal", spend = 150 }, { key = "big", spend = 305 } },
+                abilities = { { key = "seal", spend = seal or 150 }, { key = "big", spend = 305 } },
                 abilityIds = { { 1001 }, { 1002 } },
                 abilitySlot = { 1, 1 },
                 resources = {
@@ -2732,6 +2847,65 @@ describe("resources", function()
             assert.are.equal(0, I.res.over[1]) -- the measured floor alone: what regen gave since the build
         end)
 
+        -- (L2349, CORE-REGEN-120 review Minor 1) a late yes that raises the floor counts the client's steps from the
+        -- answer's own time, even when a later fact already moved the grid: lo <= truth. (Since CORE-REGEN-LOOPS the
+        -- short answer here keeps the grid, so the yes's anchor is the only move; the test still pins it at 12.03)
+        it("anchors a late yes's step grid at the answer's time under a newer grid", function()
+            bootMana(280)
+            obs(Obs.Usable, 12.05, BIG, 0, 1) -- short of 305: the floor drops to the measured one, its grid kept
+            I.Fold(12.05, false)
+            assert.is_true(I.res.lo0[1] + I.res.over[1] < 280)
+            I.Settle(12.5)
+            obs(Obs.Usable, 12.03, SEAL, 1, 0) -- usable at 280, heard 0.47 s late: the floor rises from it
+            I.Fold(12.5, false)
+            -- 4 whole 0.1 s steps surely shown since 12.03 (the 5th may show at 12.53)
+            local s = (I.res.regL[1] + I.res.spL[1]) * I.REGEN_STEP
+            assert.is_true(VS.Power(MANA, 12.5).lo <= 280 + 4 * s + 1e-6, ("lo %.3f"):format(VS.Power(MANA, 12.5).lo))
+            within(12.03, I.res.gridT[1])
+        end)
+
+        -- (L2349, CORE-REGEN-LOOPS: Marksmanship Turret shipped, seed 11 t 46.8, lo 59.99 over the truth 59.90) a
+        -- short answer is a ceiling, not a read: it lowers the continuous floor to its top but starts no step grid
+        -- there, so the floor it publishes never rises (lo <= truth)
+        it("keeps the floor's step grid through a short answer under the continuous floor", function()
+            bootMana()
+            I.ResourceShift(1, 300 - I.res.est0[1], 10, Obs.CastSuccess) -- a spend at 10: the window's 8.25/s to 15
+            obs(Obs.Read, 10, 1, 300, I.ReadOf.Resource) -- read at 300: the floor's fact, its grid from 10
+            I.Fold(10, false)
+            local s = I.res.regL[1] * I.REGEN_STEP -- 0.825
+            local before = VS.Power(MANA, 10.65).lo -- 6 whole steps since the grid's 10: 304.95
+            within(300 + 6 * s, before)
+            I.Settle(10.65)
+            obs(Obs.Usable, 10.65, BIG, 0, 1) -- short of 305: the continuous floor (305.36) drops to 304.99
+            I.Fold(10.65, false)
+            local lo = VS.Power(MANA, 10.65).lo
+            assert.is_true(lo <= before + 1e-9, ("lo %.4f over %.4f"):format(lo, before))
+        end)
+
+        -- (L2349, CORE-REGEN-LOOPS: Shadow fight 19, mind_flay held 0.06 s at lo = 102.5 - 1.4e-14) a late yes at c
+        -- raises the floor to c plus the regen over its lag, and the step cut takes that regen back off: the two sums
+        -- must not leave the floor a float's noise under c (the press gate's `lo >= cost` then waits a whole step)
+        it("publishes a late yes's floor at its cost, not a float's noise under it", function()
+            local worst
+            for i = 1, 25 do
+                bootMana()
+                I.ResourceShift(1, 300 - I.res.est0[1], 10, Obs.CastSuccess)
+                obs(Obs.Read, 10, 1, 300, I.ReadOf.Resource)
+                I.Fold(10, false)
+                -- the continuous floor (300 + 8.25/s) still under 305 at the fold: the yes lifts it
+                local at = 10.3 + i * 0.01
+                local heard = at + 0.003 * (i % 9 + 1)
+                I.Settle(heard)
+                obs(Obs.Usable, at, BIG, 1, 0) -- usable at 305, heard late
+                I.Fold(heard, false)
+                for k = 0, 4 do -- the polls inside the first step after the answer
+                    local d = VS.Power(MANA, heard + k * 0.013).lo - 305
+                    worst = (worst == nil or d < worst) and d or worst
+                end
+            end
+            assert.is_true(worst >= 0, ("lo 305 %+.3g"):format(worst))
+        end)
+
         it(
             "follows a 30 s fight's spends and regen, where the measured floor sat at the dearest usable cost",
             function()
@@ -2750,13 +2924,18 @@ describe("resources", function()
                     I.Fold(t, false)
                     truth = truth - 150
                     local r = VS.Power(MANA, t)
+                    -- (L2349) the floor counts whole client steps: this world's continuous truth, up to a step under it
+                    local step = 8.25 * I.REGEN_STEP
                     assert.is_true(
-                        r.lo <= truth + 1e-6 and r.lo >= truth - 1e-6,
+                        r.lo <= truth + 1e-6 and r.lo >= truth - step - 1e-6,
                         ("lo %.1f truth %.1f"):format(r.lo, truth)
                     )
                 end
                 assert.is_true(I.res.lo0[1] < 400) -- the measured floor alone: the dearest usable cost and what regen adds
-                within(truth + 8.25 * 5 + 21.9 * 5, VS.Power(MANA, last + 10).lo) -- then the window closes at last + 5
+                -- then the window closes at last + 5; the floor counts whole steps through it (the trailing one cut)
+                local lo = VS.Power(MANA, last + 10).lo
+                local cont = truth + 8.25 * 5 + 21.9 * 5
+                assert.is_true(lo <= cont + 1e-6 and lo >= cont - (8.25 + 21.9) * I.REGEN_STEP - 1e-6, tostring(lo))
             end
         )
 
@@ -2949,8 +3128,10 @@ describe("resources", function()
                 I.Fold(120, false)
                 I.ResourceShift(1, -300, 120, Obs.CastSuccess) -- the window to 125
                 assert.are.equal(700, VS.Power(MANA, 120).lo)
-                within(700 + 2 * 0.9 * 5, VS.Power(MANA, 125).lo)
-                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 2, VS.Power(MANA, 127).lo)
+                -- (L2349) whole client steps: 49 of 0.1 s by 125 (the 50th may show at 125 only); the grid runs on
+                -- through the window's end, so by 127 all 50 inside and 19 of 12 x 0.9 outside
+                within(700 + 2 * 0.9 * 4.9, VS.Power(MANA, 125).lo)
+                within(700 + 2 * 0.9 * 5 + 12 * 0.9 * 1.9, VS.Power(MANA, 127).lo)
             end
         )
 
@@ -3139,6 +3320,115 @@ describe("resources", function()
             -- 5 x (M + focus + S) + spring, in and out of the window: 5 x (2 + 2 + 20) + 3
             assert.are.same({ 123, 123 }, { VS.Regen(MANA, 22).est, VS.Regen(MANA, 26).est })
             assert.are.same({ 17, 27 }, { VS.Regen(MANA, 41, VS.CASTING).est, VS.Regen(MANA, 41).est }) -- surge gone
+        end)
+
+        -- (L2350, l2350-ruling.md) an `energize` entry by rank ({ [spell ID] = amount }) whose amount may be up to x
+        -- `mp5Top` (a caster's hidden talent). Netted off the read at its rank: outside the x5 entry lo = est = hi;
+        -- under it lo nets the top (rank x 1.2), est the rank, hi nothing (until a probe shows the read holds it).
+        local function ranged(upAtRead, sid)
+            shaped({ spirit = 10, mp5 = 12, share = 0.5 }, {
+                { aura = "surge", spirit = 5, share = 1, mp5Mult = 5 },
+                { aura = "spring", mp5 = { [1023] = 8, [1099] = 2 }, mp5Top = 1.2, energize = true },
+            })
+            I.auras.sid[3] = sid or 1023 -- the rank the player walk found
+            if upAtRead then
+                I.AuraModel(1, 3, 5, 100, 1, 5, 0) -- spring up 5 to 100
+            end
+            obs(Obs.Read, 10, 1, 40, I.ReadOf.Regen) -- casting 40 a second, no spirit part
+            obs(Obs.Read, 10, 1, 0, I.ReadOf.RegenSpirit)
+            I.Fold(10, false)
+        end
+        local function bounds(t)
+            local g = VS.Regen(MANA, t)
+            return { g.lo, g.est, g.hi }
+        end
+        local function near(want, got)
+            for n = 1, 3 do
+                within(want[n], got[n])
+            end
+        end
+
+        it(
+            "nets a ranked energize at its rank: lo, est and hi 40 outside the x5 entry, 161.6 / 168 / 200 under it",
+            function()
+                ranged(true)
+                near({ 40, 40, 40 }, bounds(12))
+                I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+                near({ 161.6, 168, 200 }, bounds(22))
+                I.Settle(21)
+                I.ResourceShift(1, -900, 21, Obs.CastSuccess) -- off the cap (the same rate in the window under surge)
+                local a = VS.Power(MANA, 22) -- one reused record: read it before the next call
+                local aEst, aHi = a.est, a.hi
+                local b = VS.Power(MANA, 24)
+                within(2 * 168, b.est - aEst)
+                within(2 * 200, b.hi - aHi)
+            end
+        )
+
+        it(
+            "takes a ranked energize's per-bound amounts out at a seen fall: lo the top, est the rank, hi none",
+            function()
+                ranged(true)
+                I.AuraModel(1, 3, 5, 30, 1, 5, 0) -- spring falls at 30
+                I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+                near({ 152, 160, 200 }, bounds(32)) -- 5 x (40 - 9.6), 5 x 32, 5 x 40
+                near({ 30.4, 32, 40 }, bounds(45))
+            end
+        )
+
+        it("adds a ranked energize first seen after the read: lo and est its rank, hi the top", function()
+            ranged(false)
+            near({ 40, 40, 40 }, bounds(12)) -- not up: nothing moves
+            I.AuraModel(1, 3, 15, 100, 1, 15, 0) -- spring up 15 to 100
+            near({ 48, 48, 49.6 }, bounds(16))
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 208, 208, 209.6 }, bounds(22))
+        end)
+
+        -- (L2359 d) a rank the table does not list (ranked's fallback): lo the smallest amount, est the largest, hi the
+        -- largest's top; first seen after the read, so the ends show (held at the read, the largest rank's numbers)
+        it("takes an unknown rank's ends: lo the smallest amount, est the largest, hi the largest's top", function()
+            ranged(false, 4242)
+            near({ 40, 40, 40 }, bounds(12)) -- not up: nothing moves
+            I.AuraModel(1, 3, 15, 100, 1, 15, 0) -- spring up 15 to 100
+            near({ 42, 48, 49.6 }, bounds(16))
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 202, 208, 209.6 }, bounds(22))
+        end)
+
+        -- (L2350, CORE-REGEN-120 review Minor 3) a read that stores nothing (a mixed pair under the x5 entry) leaves a
+        -- held entry the rank its stored rate netted, as refresh() does: the walk's new rank waits for a read that stores
+        it("keeps a held entry's netted rank through a read that stores nothing", function()
+            ranged(true)
+            I.AuraModel(1, 1, 20, 40, 1, 20, 0) -- surge up 20 to 40
+            near({ 161.6, 168, 200 }, bounds(22))
+            I.auras.sid[3] = 1099 -- the walk now finds the other rank
+            obs(Obs.Read, 21, 1, 200, I.ReadOf.Regen) -- under surge: the game's pair is mixed, no news
+            obs(Obs.Read, 21, 1, 0, I.ReadOf.RegenSpirit)
+            I.Fold(21, false)
+            near({ 161.6, 168, 200 }, bounds(22))
+        end)
+
+        -- (L2349, SHA r4) a regen entry's aura that fell inside an interval the fold has not reached yet (its record
+        -- already swept) still paid its regen up to the fall: one fall deep (fellFrom, fellAt), as edged() reads it
+        it("keeps a fallen regen aura's regen up to its fall over an interval folded after the fall", function()
+            local function run(inOrder)
+                shaped({ spirit = 10, mp5 = 12, share = 0.5 }, { { aura = "focus", mp5 = 30 } })
+                read(10, 500)
+                I.ResourceShift(1, -100, 10, Obs.CastSuccess) -- the window to 15
+                I.AuraModel(1, 2, 10, 100, 1, 10, 0) -- focus up 10 to 100
+                if inOrder then
+                    I.Settle(12)
+                end
+                I.AuraModel(1, 2, 0, 0, 0, 12, 0) -- focus falls at 12
+                I.Settle(14)
+                return VS.Power(MANA, 14)
+            end
+            local a = run(true)
+            local b = run(false)
+            within(a.est, b.est)
+            within(a.hi, b.hi)
+            within(a.lo, b.lo)
         end)
 
         it("multiplies the learned mp5 part alone by an `mp5Mult` entry with no `spirit`", function()
@@ -4040,6 +4330,153 @@ describe("resources", function()
                 end,
             }, bad)
             assert.are.same({ 0, 0, 0 }, { I.res.spDecl[1], I.res.decl[1], I.res.decayIv[1] })
+        end)
+    end)
+
+    -- (L2349, L1800 p111) the client pays mana regen in I.REGEN_STEP (0.1 s) steps at a phase the belief does not see:
+    -- the floor counts only the whole steps since its last fact (strictly: a step stamped at the read may not show yet),
+    -- the estimate and the top stay continuous. Mana 1000, spirit 10 / mp5 2 a second declared (the floor's rates 0.9 of
+    -- them), spent to 500 at 10 from its maximum (the window to 15: only the mp5 part, a step `s` = 0.18 on the floor).
+    describe("whole client steps on the mana floor (L2349)", function()
+        local MANA = 0
+        local s
+
+        before_each(function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = {
+                    {
+                        key = "mana",
+                        type = MANA,
+                        token = "MANA",
+                        max = 1000,
+                        rest = true,
+                        fsr = { spirit = 10, mp5 = 2 },
+                    },
+                },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+            I.ResourceShift(1, -500, 10, Obs.CastSuccess)
+            s = I.res.regL[1] * I.REGEN_STEP
+        end)
+
+        local function lo(t)
+            return VS.Power(MANA, t).lo
+        end
+
+        it("counts no step before one has surely shown, then whole steps", function()
+            within(0.18, s)
+            within(500, lo(10.05))
+            within(500, lo(10.1)) -- one step's time: its step may be stamped at the read
+            within(500 + s, lo(10.15))
+            within(500 + s, lo(10.2))
+            within(500 + 2 * s, lo(10.25))
+            within(500 + 2 * 0.25, VS.Power(MANA, 10.25).est) -- the estimate stays continuous
+        end)
+
+        it("reads the same after many small folds as after one read ahead", function()
+            local ahead = lo(11.37)
+            for k = 1, 23 do
+                I.Settle(10 + k * 0.0583)
+            end
+            within(ahead, lo(11.37))
+            within(500 + 13 * s, ahead)
+        end)
+
+        -- (CORE-REGEN r2 Feral trace) the client's steps keep their phase through a rate change (the pool keeps the
+        -- steps it paid), so the floor carries its grid through the window's end: only the trailing part step is cut,
+        -- no part step is dropped for good at the edge (that drifted Feral's floor 2.52 per 8 s cycle)
+        it("carries the grid through a rate edge", function()
+            local o = (lo(16.55) - lo(16.05)) / 0.5 -- the floor's rate outside the window, a second
+            within(500 + 50 * s + o, lo(16.05)) -- 50 steps inside the window, 10 outside
+            I.Settle(16.05)
+            within(500 + 50 * s + o, lo(16.05)) -- the fold agrees
+        end)
+
+        -- (CORE-REGEN-120 review Minor 1) a read folded late counts its steps from the read's own time, not the fold's
+        it("anchors a late read's step grid at the read's time", function()
+            I.Fold(10, false) -- the clock runs (a first fold starts it at its first observation)
+            I.Settle(12.5)
+            obs(Obs.Read, 12.03, 1, 520, I.ReadOf.Resource) -- heard 0.47 s late
+            I.Fold(12.5, false)
+            within(520 + 4 * s, lo(12.5)) -- 4 whole steps since 12.03 (the 5th may show at 12.53): 520.720, not 520.846
+            within(520 + 5 * s, lo(12.6))
+            within(12.03, I.res.gridT[1])
+        end)
+
+        it("counts from a fact anew", function()
+            I.Settle(12.03)
+            obs(Obs.Read, 12.03, 1, 520, I.ReadOf.Resource)
+            I.Fold(12.03, false)
+            within(520, lo(12.08))
+            within(520, lo(12.13))
+            within(520 + s, lo(12.2))
+        end)
+
+        -- (L2349, controller 12-19) a late refund's floor regen over a past interval (Families/Now.lua) counts whole steps
+        -- from the interval's start too: lo <= truth
+        it("counts whole steps in the least regen over a past interval (I.RegenLo)", function()
+            I.Settle(10.35)
+            within(0, I.RegenLo(1, 10, 0.1)) -- one step's time: its step may be stamped at the interval's end
+            within(s, I.RegenLo(1, 10, 0.15))
+            within(3 * s, I.RegenLo(1, 10, 0.35))
+            within(3 * s, I.RegenLo(1, 10.03, 0.35)) -- the grid runs from the interval's start, not from a fact
+        end)
+
+        -- (L2349, mp-120 review I-3: Arcane 108.6-120.0) a cast declaring a gain that may not come (Sudden Insight's
+        -- roll, I.ResourceMayGain) on nearly every cast voids the regen windows, so a floor learned at the truth's rate
+        -- (lo == est) climbs at it from a fact: a continuous floor sat up to a step (2.4 mana at 24/s) over the client's
+        -- stepped pool for 11.5 s. Whole steps keep it at or under the pool at any step phase.
+        it("keeps a truth-rate floor under the stepped pool while chance gains void the regen windows", function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = { { key = "mana", type = MANA, token = "MANA", max = 1000, regen = 24 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(108.5)
+            obs(Obs.Read, 108.5, 1, 100, I.ReadOf.Resource) -- the Fire Blast's spend, read
+            I.Fold(108.5, false)
+            I.res.regE[1], I.res.regL[1], I.res.regH[1] = 24, 24, 24 -- learned at the truth's rate
+            local cast = 108.6
+            for k = 1, 57 do
+                local t = 108.5 + k * 0.2 + 0.03
+                if t >= cast then -- a cast every 0.9 s declares a chance gain (the top only)
+                    I.ResourceMayGain(1, 50, cast)
+                    cast = cast + 0.9
+                end
+                I.Settle(t)
+                -- the least pool at any step phase: the whole steps surely shown since the read
+                local pool = 100 + 2.4 * (math.ceil((t - 108.5) / I.REGEN_STEP - 1e-6) - 1)
+                local lo = VS.Power(MANA, t).lo
+                assert.is_true(lo <= pool + 1e-6, ("lo %.2f over the pool %.2f at %.2f"):format(lo, pool, t))
+            end
+        end)
+
+        it("leaves a slot off mana continuous", function()
+            boot({
+                abilities = {},
+                abilityIds = {},
+                abilitySlot = {},
+                resources = { { key = "energy", type = ENERGY, token = "ENERGY", max = 100, regen = 10 } },
+                auras = {},
+                auraIds = {},
+                talents = {},
+                units = { "player", "target" },
+            })
+            I.Settle(10)
+            I.ResourceShift(1, -50, 10, Obs.CastSuccess)
+            assert.is_true(VS.Power(ENERGY, 10.05).lo > VS.Power(ENERGY, 10).lo) -- within half a step
         end)
     end)
 
@@ -5241,7 +5678,9 @@ describe("resource bands (lane B4)", function()
 
         for _, case in ipairs({ { "just inside", -0.01, "the top" }, { "just outside", 0.01, "450" } }) do
             it("a floor " .. case[1] .. " the lag's regen over the top: lo " .. case[3], function()
-                local w = I.RegenLo(MANA, 10 - I.GAIN_SHOWS, I.GAIN_SHOWS)
+                -- the lag's floor regen as edgeFloor reads it: continuous (a plain slot's spans; I.RegenLo counts whole
+                -- client steps since L2349)
+                local w = R.regL[MANA] * I.GAIN_SHOWS
                 local lo = 460 - EPS + w + case[2]
                 set(MANA, lo, lo + 0.05, lo + 0.4)
                 band(10, MANA, 450, 470)

@@ -128,6 +128,8 @@ A rate entry changes the continuous rate while a player aura is up. It has `aura
 
 An entry with `mp5` and `energize = true` is a periodic energize, such as a totem's mana tick. It gives its own amount whatever multiplies the MP5. `spirit`, `share`, `mp5Mult` and `energize` act only on a resource with the five-second rule (`fsr`).
 
+An energize entry's `mp5` can also be a table of amounts by spell ID, `{ [spell ID] = amount }`. The amount is the rank of the aura the player has. `mp5Top` (a number, 1 or more) says the amount can be up to that many times as large, for a talent of the caster's that the player cannot see. The lower and upper bounds of the belief then each use the end of that range that keeps them on their side. Blessing of Wisdom is declared this way in `src/Hekili_Shared/Shared/Auras.lua`.
+
 From `src/Hekili_Shared/Shared/Auras.lua`: Innervate makes the spirit regeneration and the MP5 from gear and buffs five times as fast, and lets all of the spirit regeneration continue while casting.
 
 ```lua

@@ -1,0 +1,1258 @@
+# wowsims 4348258107ffbd121e01c4e46f3624b9e3f4094b mage_arcane_fire seed 101 180 s target 63
+# talents 11237=5@1 11210=2@1 11213=5@1 400588=2@1 11242=3@1 400574=1@1 18462=3@1 1326079=1@1 12043=1@1 11232=5@1 15058=3@1 12042=1@1 18459=5@2 11069=2@2 11119=5@2 11366=1@2 11078=2@2 400624=1@2 29438=3@3
+[0.00] [Arcane Fire (#1)] Aura gained: {SpellID: 1300947}
+[0.00] [Arcane Fire (#1)] Aura gained: {SpellID: 1301013}
+[0.00] [Arcane Fire (#1)] Aura gained: {SpellID: 1301079}
+[0.00] [Arcane Fire (#1)] Aura gained: {SpellID: 10157, Tag: -1}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 13512}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 13454}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 250348}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 250341}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 250329}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 13933}
+[0.00] [Arcane Fire (#1)] Aura gained: {SpellID: 22783}
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 8008}
+[0.00] [Arcane Fire (#1)] {ItemID: 8008} stacks: 0 --> 1
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 8007}
+[0.00] [Arcane Fire (#1)] {ItemID: 8007} stacks: 0 --> 1
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 5513}
+[0.00] [Arcane Fire (#1)] {ItemID: 5513} stacks: 0 --> 1
+[0.00] [Arcane Fire (#1)] Aura gained: {ItemID: 5514}
+[0.00] [Arcane Fire (#1)] {ItemID: 5514} stacks: 0 --> 1
+[-3.30] [Arcane Fire (#1)] Casting {SpellID: 1326082} (Cost = 395.000, Cast Time = 3.3s, GCD = 1.5s, Effective Time = 3.3s) APL: prepull 3
+[0.00] [Arcane Fire (#1)] Completed cast {SpellID: 1326082}
+[0.00] [Arcane Fire (#1)] Gained 104.775 mana from {OtherID: 2, Tag: 1} (6663.000 --> 6663.000) of 6663 total, regenerating from -3.300000s to 0.000000s in 33 ticks from -3.200000s.
+[0.00] [Arcane Fire (#1)] Spent 395.000 mana from {SpellID: 1326082} (6663.000 --> 6268.000) of 6663 total.
+[0.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[0.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[0.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (6268.000 --> 5928.000) of 6663 total.
+[0.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Crit for 1124.351 damage (SpellSchool: 4). (Threat: 1124.351)
+[0.00] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[0.00] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[0.00] [Target 1] Aura gained: {SpellID: 412538}
+[0.00] [Target 1] {SpellID: 412538} stacks: 0 --> 224
+[0.01] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[0.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[0.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[0.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[0.83] [Arcane Fire (#1)] [Target 1] {SpellID: 1326082} Crit (20% Pierced) for 3784.877 damage (SpellSchool: 64). (Threat: 2649.414)
+[1.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5928.000 --> 5975.625) of 6663 total, regenerating from 0.000000s to 1.500000s in 15 ticks from 0.100000s.
+[1.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 182.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[2.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 224.870 damage (SpellSchool: 4). (Threat: 224.870)
+[3.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[3.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5975.625 --> 6023.250) of 6663 total, regenerating from 1.500000s to 3.000000s in 15 ticks from 1.600000s.
+[3.00] [Arcane Fire (#1)] Spent 182.000 mana from {SpellID: 1239700} (6023.250 --> 5841.250) of 6663 total.
+[3.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[3.00] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[3.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[3.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[3.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1170.663 damage (SpellSchool: 64). (Threat: 819.464)
+[3.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 364.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[4.00] [Target 1] Aura faded: {SpellID: 412538}
+[4.00] [Target 1] {SpellID: 412538} stacks: 224 --> 0
+[4.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 224.870 damage (SpellSchool: 4). (Threat: 224.870)
+[4.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[4.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5841.250 --> 5888.875) of 6663 total, regenerating from 3.000000s to 4.500000s in 15 ticks from 3.100000s.
+[4.50] [Arcane Fire (#1)] Spent 364.000 mana from {SpellID: 1239700} (5888.875 --> 5524.875) of 6663 total.
+[4.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[4.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[4.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 606.828 damage (SpellSchool: 64). (Threat: 424.779)
+[4.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 546.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[6.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[6.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5524.875 --> 5572.500) of 6663 total, regenerating from 4.500000s to 6.000000s in 15 ticks from 4.600000s.
+[6.00] [Arcane Fire (#1)] Spent 546.000 mana from {SpellID: 1239700} (5572.500 --> 5026.500) of 6663 total.
+[6.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[6.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[6.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1262.712 damage (SpellSchool: 64). (Threat: 883.899)
+[6.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[6.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[6.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (5026.500 --> 4686.500) of 6663 total.
+[6.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 838.629 damage (SpellSchool: 4). (Threat: 838.629)
+[6.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[6.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[6.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[7.50] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[7.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4686.500 --> 4734.125) of 6663 total, regenerating from 6.000000s to 7.500000s in 15 ticks from 6.100000s.
+[9.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[9.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[9.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[9.00] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[9.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4734.125 --> 4781.750) of 6663 total, regenerating from 7.500000s to 9.000000s in 15 ticks from 7.600000s.
+[9.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 6s, GCD = 1.5s, Effective Time = 6s) APL: priority 1
+[9.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1480.713 damage (SpellSchool: 4). (Threat: 1480.713)
+[9.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[9.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[9.83] [Target 1] Aura gained: {SpellID: 18809}
+[12.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (20% Pierced) for 227.459 damage (SpellSchool: 4). (Threat: 227.459)
+[15.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[15.00] [Arcane Fire (#1)] Gained 63.500 mana from {OtherID: 2, Tag: 1} (4781.750 --> 4845.250) of 6663 total, regenerating from 9.000000s to 11.000000s in 20 ticks from 9.100000s.
+[15.00] [Arcane Fire (#1)] Gained 127.000 mana from {OtherID: 2, Tag: 2} (4845.250 --> 4972.250) of 6663 total, regenerating from 11.000000s to 15.000000s in 40 ticks from 11.100000s.
+[15.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (4972.250 --> 4532.250) of 6663 total.
+[15.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[15.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[15.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (4532.250 --> 4192.250) of 6663 total.
+[15.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 829.344 damage (SpellSchool: 4). (Threat: 829.344)
+[15.00] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[15.00] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[15.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Hit for 177.000 damage (SpellSchool: 64). (Threat: 177.000)
+[15.01] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[15.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[15.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 208.504 damage (SpellSchool: 4). (Threat: 208.504)
+[15.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1465.734 damage (SpellSchool: 4). (Threat: 1465.734)
+[15.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[15.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[15.83] [Target 1] Aura faded: {SpellID: 18809}
+[15.83] [Target 1] Aura gained: {SpellID: 18809}
+[16.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4192.250 --> 4239.875) of 6663 total, regenerating from 15.000000s to 16.500000s in 15 ticks from 15.100000s.
+[16.50] [Arcane Fire (#1)] Casting {ItemID: 272438} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[16.50] [Arcane Fire (#1)] Completed cast {ItemID: 272438}
+[16.50] [Arcane Fire (#1)] Aura gained: {SpellID: 1291101}
+[16.50] [Arcane Fire (#1)] {SpellID: 1291101} stacks: 0 --> 1
+[16.50] [Arcane Fire (#1)] Major cooldown used: {ItemID: 272438}
+[16.50] [Arcane Fire (#1)] Casting {SpellID: 12042} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[16.50] [Arcane Fire (#1)] Completed cast {SpellID: 12042}
+[16.50] [Arcane Fire (#1)] Aura gained: {SpellID: 12042}
+[16.50] [Arcane Fire (#1)] Major cooldown used: {SpellID: 12042}
+[16.50] [Arcane Fire (#1)] Casting {ItemID: 13444} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[16.50] [Arcane Fire (#1)] Completed cast {ItemID: 13444}
+[16.50] [Arcane Fire (#1)] Gained 2230.000 mana from {ItemID: 13444} (4239.875 --> 6469.875) of 6663 total.
+[16.50] [Arcane Fire (#1)] Major cooldown used: {ItemID: 13444}
+[16.50] [Arcane Fire (#1)] Casting {SpellID: 12043} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 6 > step 1
+[16.50] [Arcane Fire (#1)] Completed cast {SpellID: 12043}
+[16.50] [Arcane Fire (#1)] Aura gained: {SpellID: 12043}
+[16.50] [Arcane Fire (#1)] Casting {SpellID: 1326082} (Cost = 513.500, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 6 > step 2
+[16.50] [Arcane Fire (#1)] Completed cast {SpellID: 1326082}
+[16.50] [Arcane Fire (#1)] Spent 513.500 mana from {SpellID: 1326082} (6469.875 --> 5956.375) of 6663 total.
+[16.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12043}
+[17.33] [Arcane Fire (#1)] [Target 1] {SpellID: 1326082} Hit (10% Pierced) for 2603.880 damage (SpellSchool: 64). (Threat: 1822.716)
+[18.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5956.375 --> 6004.000) of 6663 total, regenerating from 16.500000s to 18.000000s in 15 ticks from 16.600000s.
+[18.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 946.400, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[18.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 246.413 damage (SpellSchool: 4). (Threat: 246.413)
+[19.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[19.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (6004.000 --> 6051.625) of 6663 total, regenerating from 18.000000s to 19.500000s in 15 ticks from 18.100000s.
+[19.50] [Arcane Fire (#1)] Spent 946.400 mana from {SpellID: 1239700} (6051.625 --> 5105.225) of 6663 total.
+[19.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 4
+[19.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.48): {"SpellDamage": 45.840,}
+[19.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1752.805 damage (SpellSchool: 64). (Threat: 1226.963)
+[19.50] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 195.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[19.51] [Arcane Fire (#1)] {SpellID: 1291101} stacks: 1 --> 0
+[19.51] [Arcane Fire (#1)] Aura faded: {SpellID: 1291101}
+[21.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[21.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 4 --> 0
+[21.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -183.360,}
+[21.00] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[21.00] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[21.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5105.225 --> 5152.850) of 6663 total, regenerating from 19.500000s to 21.000000s in 15 ticks from 19.600000s.
+[21.00] [Arcane Fire (#1)] Spent 195.000 mana from {SpellID: 10207} (5152.850 --> 4957.850) of 6663 total.
+[21.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 679.383 damage (SpellSchool: 4). (Threat: 679.383)
+[21.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 442.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[21.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[21.00] [Arcane Fire (#1)] Spent 442.000 mana from {SpellID: 10199} (4957.850 --> 4515.850) of 6663 total.
+[21.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 1013.146 damage (SpellSchool: 4). (Threat: 1013.146)
+[21.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[21.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[21.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 218.793 damage (SpellSchool: 4). (Threat: 218.793)
+[22.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4515.850 --> 4563.475) of 6663 total, regenerating from 21.000000s to 22.500000s in 15 ticks from 21.100000s.
+[22.50] [Arcane Fire (#1)] Casting {ItemID: 8008} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[22.50] [Arcane Fire (#1)] Completed cast {ItemID: 8008}
+[22.50] [Arcane Fire (#1)] {ItemID: 8008} stacks: 1 --> 0
+[22.50] [Arcane Fire (#1)] Aura faded: {ItemID: 8008}
+[22.50] [Arcane Fire (#1)] Gained 1185.000 mana from {ItemID: 8008} (4563.475 --> 5748.475) of 6663 total.
+[22.50] [Arcane Fire (#1)] Major cooldown used: {ItemID: 8008}
+[22.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 236.600, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[24.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[24.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5748.475 --> 5796.100) of 6663 total, regenerating from 22.500000s to 24.000000s in 15 ticks from 22.600000s.
+[24.00] [Arcane Fire (#1)] Spent 236.600 mana from {SpellID: 1239700} (5796.100 --> 5559.500) of 6663 total.
+[24.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[24.00] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[24.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[24.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[24.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 783.340 damage (SpellSchool: 64). (Threat: 548.338)
+[24.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 473.200, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[24.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 250.800 damage (SpellSchool: 4). (Threat: 250.800)
+[25.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[25.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5559.500 --> 5607.125) of 6663 total, regenerating from 24.000000s to 25.500000s in 15 ticks from 24.100000s.
+[25.50] [Arcane Fire (#1)] Spent 473.200 mana from {SpellID: 1239700} (5607.125 --> 5133.925) of 6663 total.
+[25.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[25.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[25.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 788.408 damage (SpellSchool: 64). (Threat: 551.886)
+[25.50] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[25.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 709.800, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[27.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[27.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (5133.925 --> 5181.550) of 6663 total, regenerating from 25.500000s to 27.000000s in 15 ticks from 25.600000s.
+[27.00] [Arcane Fire (#1)] Spent 709.800 mana from {SpellID: 1239700} (5181.550 --> 4471.750) of 6663 total.
+[27.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[27.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[27.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 814.454 damage (SpellSchool: 64). (Threat: 570.117)
+[27.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 442.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[27.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[27.00] [Arcane Fire (#1)] Spent 442.000 mana from {SpellID: 10199} (4471.750 --> 4029.750) of 6663 total.
+[27.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit (10% Pierced) for 1240.268 damage (SpellSchool: 4). (Threat: 1240.268)
+[27.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[27.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[27.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[27.83] [Target 1] Aura faded: {SpellID: 18809}
+[27.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 271.055 damage (SpellSchool: 4). (Threat: 271.055)
+[28.50] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[28.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4029.750 --> 4077.375) of 6663 total, regenerating from 27.000000s to 28.500000s in 15 ticks from 27.100000s.
+[30.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[30.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[30.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[30.00] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[30.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (4077.375 --> 4125.000) of 6663 total, regenerating from 28.500000s to 30.000000s in 15 ticks from 28.600000s.
+[30.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 572.000, Cast Time = 6s, GCD = 1.5s, Effective Time = 6s) APL: priority 1
+[30.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1898.655 damage (SpellSchool: 4). (Threat: 1898.655)
+[30.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[30.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[30.83] [Target 1] Aura gained: {SpellID: 18809}
+[31.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12042}
+[33.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[36.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[36.00] [Arcane Fire (#1)] Gained 63.500 mana from {OtherID: 2, Tag: 1} (4125.000 --> 4188.500) of 6663 total, regenerating from 30.000000s to 32.000000s in 20 ticks from 30.100000s.
+[36.00] [Arcane Fire (#1)] Gained 127.000 mana from {OtherID: 2, Tag: 2} (4188.500 --> 4315.500) of 6663 total, regenerating from 32.000000s to 36.000000s in 40 ticks from 32.100000s.
+[36.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (4315.500 --> 3875.500) of 6663 total.
+[36.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[36.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[36.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (3875.500 --> 3535.500) of 6663 total.
+[36.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Crit (10% Pierced) for 1385.053 damage (SpellSchool: 4). (Threat: 1385.053)
+[36.00] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[36.00] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[36.00] [Target 1] Aura gained: {SpellID: 412538}
+[36.00] [Target 1] {SpellID: 412538} stacks: 0 --> 277
+[36.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[36.01] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[36.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[36.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[36.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[36.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[36.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1348.967 damage (SpellSchool: 4). (Threat: 1348.967)
+[36.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[36.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[36.83] [Target 1] Aura faded: {SpellID: 18809}
+[36.83] [Target 1] Aura gained: {SpellID: 18809}
+[37.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3535.500 --> 3583.125) of 6663 total, regenerating from 36.000000s to 37.500000s in 15 ticks from 36.100000s.
+[37.50] [Arcane Fire (#1)] Casting {SpellID: 10212} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[37.50] [Arcane Fire (#1)] Completed cast {SpellID: 10212}
+[37.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)
+[37.50] [Target 1] Aura gained: {SpellID: 10212}
+[37.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[38.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 277.011 damage (SpellSchool: 4). (Threat: 277.011)
+[38.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[38.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[38.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[38.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[39.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (10% Pierced) for 487.356 damage (SpellSchool: 64). (Threat: 341.149)
+[39.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[39.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[39.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (20% Pierced) for 531.661 damage (SpellSchool: 64). (Threat: 372.163)
+[39.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[39.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[39.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[40.00] [Target 1] Aura faded: {SpellID: 412538}
+[40.00] [Target 1] {SpellID: 412538} stacks: 277 --> 0
+[40.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 277.011 damage (SpellSchool: 4). (Threat: 277.011)
+[40.00] [Target 1] Aura faded: {SpellID: 10212}
+[40.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[40.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[40.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 443.051 damage (SpellSchool: 64). (Threat: 310.136)
+[40.00] [Arcane Fire (#1)] Gained 79.375 mana from {OtherID: 2, Tag: 1} (3583.125 --> 3662.500) of 6663 total, regenerating from 37.500000s to 40.000000s in 25 ticks from 37.600000s.
+[40.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[40.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit for 886.102 damage (SpellSchool: 64). (Threat: 620.272)
+[41.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (20% Pierced) for 531.661 damage (SpellSchool: 64). (Threat: 372.163)
+[41.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[41.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[41.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 4
+[41.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.48): {"SpellDamage": 45.840,}
+[41.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1259.488 damage (SpellSchool: 64). (Threat: 881.641)
+[41.50] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 1} (3662.500 --> 3694.250) of 6663 total, regenerating from 40.000000s to 41.000000s in 10 ticks from 40.100000s.
+[41.50] [Arcane Fire (#1)] Gained 15.875 mana from {OtherID: 2, Tag: 2} (3694.250 --> 3710.125) of 6663 total, regenerating from 41.000000s to 41.500000s in 5 ticks from 41.100000s.
+[41.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 910.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[42.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[42.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 4 --> 0
+[42.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -183.360,}
+[42.00] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[42.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 185.132 damage (SpellSchool: 4). (Threat: 185.132)
+[43.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[43.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 2} (3710.125 --> 3757.750) of 6663 total, regenerating from 41.500000s to 43.000000s in 15 ticks from 41.600000s.
+[43.00] [Arcane Fire (#1)] Spent 182.000 mana from {SpellID: 1239700} (3757.750 --> 3575.750) of 6663 total.
+[43.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[43.00] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[43.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[43.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[43.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit (20% Pierced) for 727.224 damage (SpellSchool: 64). (Threat: 509.057)
+[43.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[43.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[43.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (3575.750 --> 3235.750) of 6663 total.
+[43.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 806.521 damage (SpellSchool: 4). (Threat: 806.521)
+[43.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[43.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[44.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3235.750 --> 3283.375) of 6663 total, regenerating from 43.000000s to 44.500000s in 15 ticks from 43.100000s.
+[44.50] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[45.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 192.923 damage (SpellSchool: 4). (Threat: 192.923)
+[46.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[46.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3283.375 --> 3331.000) of 6663 total, regenerating from 44.500000s to 46.000000s in 15 ticks from 44.600000s.
+[46.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (3331.000 --> 2891.000) of 6663 total.
+[46.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[46.00] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[46.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 6s, GCD = 1.5s, Effective Time = 6s) APL: priority 1
+[46.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit (10% Pierced) for 1690.087 damage (SpellSchool: 4). (Threat: 1690.087)
+[46.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[46.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[46.83] [Target 1] Aura faded: {SpellID: 18809}
+[46.83] [Target 1] Aura gained: {SpellID: 18809}
+[49.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 175.384 damage (SpellSchool: 4). (Threat: 175.384)
+[52.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[52.00] [Arcane Fire (#1)] Gained 158.750 mana from {OtherID: 2, Tag: 1} (2891.000 --> 3049.750) of 6663 total, regenerating from 46.000000s to 51.000000s in 50 ticks from 46.100000s.
+[52.00] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 2} (3049.750 --> 3081.500) of 6663 total, regenerating from 51.000000s to 52.000000s in 10 ticks from 51.100000s.
+[52.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (3081.500 --> 2641.500) of 6663 total.
+[52.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[52.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[52.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (2641.500 --> 2301.500) of 6663 total.
+[52.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 842.456 damage (SpellSchool: 4). (Threat: 842.456)
+[52.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[52.01] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[52.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[52.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (20% Pierced) for 210.461 damage (SpellSchool: 4). (Threat: 210.461)
+[52.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1420.071 damage (SpellSchool: 4). (Threat: 1420.071)
+[52.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[52.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[52.83] [Target 1] Aura faded: {SpellID: 18809}
+[52.83] [Target 1] Aura gained: {SpellID: 18809}
+[53.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2301.500 --> 2349.125) of 6663 total, regenerating from 52.000000s to 53.500000s in 15 ticks from 52.100000s.
+[53.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[55.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[55.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[55.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[55.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[55.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 610.725 damage (SpellSchool: 64). (Threat: 427.507)
+[55.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[55.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2349.125 --> 2396.750) of 6663 total, regenerating from 53.500000s to 55.000000s in 15 ticks from 53.600000s.
+[55.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 546.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[55.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[55.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 200.713 damage (SpellSchool: 4). (Threat: 200.713)
+[56.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[56.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[56.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[56.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[56.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1222.389 damage (SpellSchool: 64). (Threat: 855.672)
+[56.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2396.750 --> 2444.375) of 6663 total, regenerating from 55.000000s to 56.500000s in 15 ticks from 55.100000s.
+[56.50] [Arcane Fire (#1)] Casting {SpellID: 10212} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[56.50] [Arcane Fire (#1)] Completed cast {SpellID: 10212}
+[56.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)
+[56.50] [Target 1] Aura gained: {SpellID: 10212}
+[56.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[57.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[57.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[57.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[57.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[58.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 443.051 damage (SpellSchool: 64). (Threat: 310.136)
+[58.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[58.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[58.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 443.051 damage (SpellSchool: 64). (Threat: 310.136)
+[58.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[58.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[58.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[59.00] [Target 1] Aura faded: {SpellID: 10212}
+[59.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[59.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[59.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (20% Pierced) for 531.661 damage (SpellSchool: 64). (Threat: 372.163)
+[59.00] [Arcane Fire (#1)] Gained 15.875 mana from {OtherID: 2, Tag: 1} (2444.375 --> 2460.250) of 6663 total, regenerating from 56.500000s to 57.000000s in 5 ticks from 56.600000s.
+[59.00] [Arcane Fire (#1)] Gained 63.500 mana from {OtherID: 2, Tag: 2} (2460.250 --> 2523.750) of 6663 total, regenerating from 57.000000s to 59.000000s in 20 ticks from 57.100000s.
+[59.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[59.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[59.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (2523.750 --> 2183.750) of 6663 total.
+[59.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit (10% Pierced) for 956.091 damage (SpellSchool: 4). (Threat: 956.091)
+[59.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[59.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[59.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[59.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit for 886.102 damage (SpellSchool: 64). (Threat: 620.272)
+[59.50] [Arcane Fire (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[59.50] [Arcane Fire (#1)] Completed cast {SpellID: 1307288}
+[60.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (10% Pierced) for 487.356 damage (SpellSchool: 64). (Threat: 341.149)
+[60.07] [Arcane Fire (#1)] [Target 1] {SpellID: 1307288} Hit (10% Pierced) for 122.100 damage (SpellSchool: 32). (Threat: 122.100)
+[60.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2183.750 --> 2231.375) of 6663 total, regenerating from 59.000000s to 60.500000s in 15 ticks from 59.100000s.
+[60.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[61.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[61.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 0
+[61.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -137.520,}
+[61.00] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[61.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 185.132 damage (SpellSchool: 4). (Threat: 185.132)
+[62.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[62.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[62.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[62.00] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[62.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[62.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[62.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit (20% Pierced) for 1463.110 damage (SpellSchool: 64). (Threat: 1024.177)
+[62.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2231.375 --> 2279.000) of 6663 total, regenerating from 60.500000s to 62.000000s in 15 ticks from 60.600000s.
+[62.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 364.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[63.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[63.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2279.000 --> 2326.625) of 6663 total, regenerating from 62.000000s to 63.500000s in 15 ticks from 62.100000s.
+[63.50] [Arcane Fire (#1)] Spent 364.000 mana from {SpellID: 1239700} (2326.625 --> 1962.625) of 6663 total.
+[63.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[63.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[63.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1202.230 damage (SpellSchool: 64). (Threat: 841.561)
+[63.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 546.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[64.83] [Target 1] Aura faded: {SpellID: 18809}
+[64.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 182.467 damage (SpellSchool: 4). (Threat: 182.467)
+[65.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[65.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1962.625 --> 2010.250) of 6663 total, regenerating from 63.500000s to 65.000000s in 15 ticks from 63.600000s.
+[65.00] [Arcane Fire (#1)] Spent 546.000 mana from {SpellID: 1239700} (2010.250 --> 1464.250) of 6663 total.
+[65.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[65.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[65.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 643.754 damage (SpellSchool: 64). (Threat: 450.628)
+[65.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[65.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[65.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[65.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (1464.250 --> 1124.250) of 6663 total.
+[65.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Crit for 1198.270 damage (SpellSchool: 4). (Threat: 1198.270)
+[65.00] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[65.00] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[65.00] [Target 1] Aura gained: {SpellID: 412538}
+[65.00] [Target 1] {SpellID: 412538} stacks: 0 --> 239
+[65.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[65.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[65.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[66.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1124.250 --> 1171.875) of 6663 total, regenerating from 65.000000s to 66.500000s in 15 ticks from 65.100000s.
+[66.50] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[67.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 239.654 damage (SpellSchool: 4). (Threat: 239.654)
+[68.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[68.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1171.875 --> 1219.500) of 6663 total, regenerating from 66.500000s to 68.000000s in 15 ticks from 66.600000s.
+[68.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (1219.500 --> 779.500) of 6663 total.
+[68.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[68.00] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[68.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 6s, GCD = 1.5s, Effective Time = 6s) APL: priority 1
+[68.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1464.452 damage (SpellSchool: 4). (Threat: 1464.452)
+[68.83] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[68.83] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[68.83] [Arcane Fire (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[68.83] [Arcane Fire (#1)] Completed cast {SpellID: 1307288}
+[68.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[68.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[68.83] [Target 1] Aura gained: {SpellID: 18809}
+[68.83] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Hit (20% Pierced) for 170.400 damage (SpellSchool: 64). (Threat: 170.400)
+[69.00] [Target 1] Aura faded: {SpellID: 412538}
+[69.00] [Target 1] {SpellID: 412538} stacks: 239 --> 0
+[69.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 239.654 damage (SpellSchool: 4). (Threat: 239.654)
+[69.40] [Arcane Fire (#1)] [Target 1] {SpellID: 1307288} Hit for 100.000 damage (SpellSchool: 32). (Threat: 100.000)
+[71.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[74.00] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[74.00] [Arcane Fire (#1)] Gained 158.750 mana from {OtherID: 2, Tag: 1} (779.500 --> 938.250) of 6663 total, regenerating from 68.000000s to 73.000000s in 50 ticks from 68.100000s.
+[74.00] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 2} (938.250 --> 970.000) of 6663 total, regenerating from 73.000000s to 74.000000s in 10 ticks from 73.100000s.
+[74.00] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (970.000 --> 530.000) of 6663 total.
+[74.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[74.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[74.00] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (530.000 --> 190.000) of 6663 total.
+[74.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 871.802 damage (SpellSchool: 4). (Threat: 871.802)
+[74.01] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[74.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[74.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 208.504 damage (SpellSchool: 4). (Threat: 208.504)
+[74.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit for 1602.687 damage (SpellSchool: 4). (Threat: 1602.687)
+[74.83] [Arcane Fire (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[74.83] [Arcane Fire (#1)] Completed cast {SpellID: 1308131}
+[74.83] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[74.83] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[74.83] [Target 1] Aura faded: {SpellID: 18809}
+[74.83] [Target 1] Aura gained: {SpellID: 18809}
+[75.40] [Arcane Fire (#1)] [Target 1] {SpellID: 1308131} Hit for 155.000 damage (SpellSchool: 8). (Threat: 155.000)
+[75.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (190.000 --> 237.625) of 6663 total, regenerating from 74.000000s to 75.500000s in 15 ticks from 74.100000s.
+[75.50] [Arcane Fire (#1)] Casting {SpellID: 12051} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 3 > group 1.2
+[75.50] [Arcane Fire (#1)] Completed cast {SpellID: 12051}
+[75.50] [Arcane Fire (#1)] Aura gained: {SpellID: 12051}
+[76.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 1}, 416.250 of it from regen buffs (237.625 --> 685.625) of 6663 total, regenerating from 75.500000s to 76.500000s in 10 ticks from 75.600000s.
+[77.00] [Arcane Fire (#1)] Gained 224.000 mana from {OtherID: 2, Tag: 1}, 208.125 of it from regen buffs (685.625 --> 909.625) of 6663 total, regenerating from 76.500000s to 77.000000s in 5 ticks from 76.600000s.
+[77.50] [Arcane Fire (#1)] Gained 224.000 mana from {OtherID: 2, Tag: 1}, 208.125 of it from regen buffs (909.625 --> 1133.625) of 6663 total, regenerating from 77.000000s to 77.500000s in 5 ticks from 77.100000s.
+[77.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[78.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 1}, 416.250 of it from regen buffs (1133.625 --> 1581.625) of 6663 total, regenerating from 77.500000s to 78.500000s in 10 ticks from 77.600000s.
+[79.50] [Arcane Fire (#1)] Gained 224.000 mana from {OtherID: 2, Tag: 1}, 208.125 of it from regen buffs (1581.625 --> 1805.625) of 6663 total, regenerating from 78.500000s to 79.000000s in 5 ticks from 78.600000s.
+[79.50] [Arcane Fire (#1)] Gained 224.000 mana from {OtherID: 2, Tag: 2}, 208.125 of it from regen buffs (1805.625 --> 2029.625) of 6663 total, regenerating from 79.000000s to 79.500000s in 5 ticks from 79.100000s.
+[80.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[80.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[80.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 0
+[80.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -137.520,}
+[80.00] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[80.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs (2029.625 --> 2477.625) of 6663 total, regenerating from 79.500000s to 80.500000s in 10 ticks from 79.600000s.
+[80.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 168.302 damage (SpellSchool: 4). (Threat: 168.302)
+[81.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs (2477.625 --> 2925.625) of 6663 total, regenerating from 80.500000s to 81.500000s in 10 ticks from 80.600000s.
+[82.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs (2925.625 --> 3373.625) of 6663 total, regenerating from 81.500000s to 82.500000s in 10 ticks from 81.600000s.
+[83.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12051}
+[83.50] [Arcane Fire (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs (3373.625 --> 3821.625) of 6663 total, regenerating from 82.500000s to 83.500000s in 10 ticks from 82.600000s.
+[83.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[83.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[83.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (3821.625 --> 3481.625) of 6663 total.
+[83.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit (10% Pierced) for 869.308 damage (SpellSchool: 4). (Threat: 869.308)
+[83.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[83.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[83.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 168.302 damage (SpellSchool: 4). (Threat: 168.302)
+[85.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3481.625 --> 3529.250) of 6663 total, regenerating from 83.500000s to 85.000000s in 15 ticks from 83.600000s.
+[85.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 182.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[86.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[86.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3529.250 --> 3576.875) of 6663 total, regenerating from 85.000000s to 86.500000s in 15 ticks from 85.100000s.
+[86.50] [Arcane Fire (#1)] Spent 182.000 mana from {SpellID: 1239700} (3576.875 --> 3394.875) of 6663 total.
+[86.50] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[86.50] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[86.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[86.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[86.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit (10% Pierced) for 629.012 damage (SpellSchool: 64). (Threat: 440.309)
+[86.50] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[86.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[86.50] [Arcane Fire (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[86.50] [Arcane Fire (#1)] Completed cast {SpellID: 1307288}
+[86.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 364.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[86.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Hit for 158.000 damage (SpellSchool: 64). (Threat: 158.000)
+[86.83] [Target 1] Aura faded: {SpellID: 18809}
+[86.83] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (20% Pierced) for 210.461 damage (SpellSchool: 4). (Threat: 210.461)
+[87.07] [Arcane Fire (#1)] [Target 1] {SpellID: 1307288} Hit (20% Pierced) for 130.800 damage (SpellSchool: 32). (Threat: 130.800)
+[88.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[88.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3394.875 --> 3442.500) of 6663 total, regenerating from 86.500000s to 88.000000s in 15 ticks from 86.600000s.
+[88.00] [Arcane Fire (#1)] Spent 364.000 mana from {SpellID: 1239700} (3442.500 --> 3078.500) of 6663 total.
+[88.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[88.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[88.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 628.080 damage (SpellSchool: 64). (Threat: 439.656)
+[88.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[88.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 546.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[89.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[89.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (3078.500 --> 3126.125) of 6663 total, regenerating from 88.000000s to 89.500000s in 15 ticks from 88.100000s.
+[89.50] [Arcane Fire (#1)] Spent 546.000 mana from {SpellID: 1239700} (3126.125 --> 2580.125) of 6663 total.
+[89.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[89.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[89.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1226.070 damage (SpellSchool: 64). (Threat: 858.249)
+[89.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[89.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[89.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (2580.125 --> 2240.125) of 6663 total.
+[89.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 826.592 damage (SpellSchool: 4). (Threat: 826.592)
+[89.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[89.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[91.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2240.125 --> 2287.750) of 6663 total, regenerating from 89.500000s to 91.000000s in 15 ticks from 89.600000s.
+[91.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[92.50] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[92.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (2287.750 --> 2335.375) of 6663 total, regenerating from 91.000000s to 92.500000s in 15 ticks from 91.100000s.
+[92.50] [Arcane Fire (#1)] Spent 440.000 mana from {SpellID: 18809} (2335.375 --> 1895.375) of 6663 total.
+[92.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[92.50] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[92.50] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 440.000, Cast Time = 6s, GCD = 1.5s, Effective Time = 6s) APL: priority 1
+[93.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Crit for 2447.560 damage (SpellSchool: 4). (Threat: 2447.560)
+[93.33] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[93.33] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[93.33] [Target 1] Aura gained: {SpellID: 412538}
+[93.33] [Target 1] {SpellID: 412538} stacks: 0 --> 489
+[93.33] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[93.33] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[93.33] [Target 1] Aura gained: {SpellID: 18809}
+[93.34] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[95.33] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 489.512 damage (SpellSchool: 4). (Threat: 489.512)
+[96.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[97.33] [Target 1] Aura faded: {SpellID: 412538}
+[97.33] [Target 1] {SpellID: 412538} stacks: 489 --> 0
+[97.33] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 489.512 damage (SpellSchool: 4). (Threat: 489.512)
+[98.50] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[98.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[98.50] [Arcane Fire (#1)] Gained 158.750 mana from {OtherID: 2, Tag: 1} (1895.375 --> 2054.125) of 6663 total, regenerating from 92.500000s to 97.500000s in 50 ticks from 92.600000s.
+[98.50] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 2} (2054.125 --> 2085.875) of 6663 total, regenerating from 97.500000s to 98.500000s in 10 ticks from 97.600000s.
+[98.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[98.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[98.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (2085.875 --> 1745.875) of 6663 total.
+[98.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 830.107 damage (SpellSchool: 4). (Threat: 830.107)
+[98.50] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[98.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[98.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Hit (10% Pierced) for 158.400 damage (SpellSchool: 64). (Threat: 158.400)
+[98.51] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[98.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[99.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[99.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Crit (10% Pierced) for 2490.973 damage (SpellSchool: 4). (Threat: 2490.973)
+[99.33] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[99.33] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[99.33] [Target 1] Aura gained: {SpellID: 412538}
+[99.33] [Target 1] {SpellID: 412538} stacks: 0 --> 498
+[99.33] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[99.33] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[99.33] [Target 1] Aura faded: {SpellID: 18809}
+[99.33] [Target 1] Aura gained: {SpellID: 18809}
+[100.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1745.875 --> 1793.500) of 6663 total, regenerating from 98.500000s to 100.000000s in 15 ticks from 98.600000s.
+[100.00] [Arcane Fire (#1)] Casting {SpellID: 10212} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[100.00] [Arcane Fire (#1)] Completed cast {SpellID: 10212}
+[100.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)
+[100.00] [Target 1] Aura gained: {SpellID: 10212}
+[100.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[100.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[100.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[101.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[101.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[101.33] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 498.195 damage (SpellSchool: 4). (Threat: 498.195)
+[101.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit for 886.102 damage (SpellSchool: 64). (Threat: 620.272)
+[101.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[101.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[102.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (10% Pierced) for 487.356 damage (SpellSchool: 64). (Threat: 341.149)
+[102.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[102.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[102.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (20% Pierced) for 227.459 damage (SpellSchool: 4). (Threat: 227.459)
+[102.50] [Target 1] Aura faded: {SpellID: 10212}
+[102.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[102.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[102.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 443.051 damage (SpellSchool: 64). (Threat: 310.136)
+[102.50] [Arcane Fire (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[102.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308131}
+[102.50] [Arcane Fire (#1)] Gained 79.375 mana from {OtherID: 2, Tag: 1} (1793.500 --> 1872.875) of 6663 total, regenerating from 100.000000s to 102.500000s in 25 ticks from 100.100000s.
+[102.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 728.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[103.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit (10% Pierced) for 974.713 damage (SpellSchool: 64). (Threat: 682.299)
+[103.07] [Arcane Fire (#1)] [Target 1] {SpellID: 1308131} Crit for 232.500 damage (SpellSchool: 8). (Threat: 232.500)
+[103.33] [Target 1] Aura faded: {SpellID: 412538}
+[103.33] [Target 1] {SpellID: 412538} stacks: 498 --> 0
+[103.33] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 498.195 damage (SpellSchool: 4). (Threat: 498.195)
+[103.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit (10% Pierced) for 974.713 damage (SpellSchool: 64). (Threat: 682.299)
+[104.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[104.00] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 1} (1872.875 --> 1904.625) of 6663 total, regenerating from 102.500000s to 103.500000s in 10 ticks from 102.600000s.
+[104.00] [Arcane Fire (#1)] Gained 15.875 mana from {OtherID: 2, Tag: 2} (1904.625 --> 1920.500) of 6663 total, regenerating from 103.500000s to 104.000000s in 5 ticks from 103.600000s.
+[104.00] [Arcane Fire (#1)] Spent 728.000 mana from {SpellID: 1239700} (1920.500 --> 1192.500) of 6663 total.
+[104.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 4
+[104.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.48): {"SpellDamage": 45.840,}
+[104.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 635.305 damage (SpellSchool: 64). (Threat: 444.713)
+[104.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 910.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[104.01] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[104.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[104.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 4 --> 0
+[104.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -183.360,}
+[104.50] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[105.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Crit for 252.453 damage (SpellSchool: 4). (Threat: 252.453)
+[105.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[105.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[105.50] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[105.50] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[105.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[105.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[105.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit (20% Pierced) for 1405.246 damage (SpellSchool: 64). (Threat: 983.673)
+[105.50] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[105.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1192.500 --> 1240.125) of 6663 total, regenerating from 104.000000s to 105.500000s in 15 ticks from 104.100000s.
+[105.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[105.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[105.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (1240.125 --> 900.125) of 6663 total.
+[105.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 807.230 damage (SpellSchool: 4). (Threat: 807.230)
+[105.50] [Arcane Fire (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[105.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308131}
+[105.51] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[105.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[105.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[106.07] [Arcane Fire (#1)] [Target 1] {SpellID: 1308131} Hit for 175.000 damage (SpellSchool: 8). (Threat: 175.000)
+[107.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (900.125 --> 947.750) of 6663 total, regenerating from 105.500000s to 107.000000s in 15 ticks from 105.600000s.
+[107.00] [Arcane Fire (#1)] Casting {SpellID: 10212} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[107.00] [Arcane Fire (#1)] Completed cast {SpellID: 10212}
+[107.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)
+[107.00] [Target 1] Aura gained: {SpellID: 10212}
+[107.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[107.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[107.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[108.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[108.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[108.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 175.384 damage (SpellSchool: 4). (Threat: 175.384)
+[108.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 416.044 damage (SpellSchool: 64). (Threat: 291.231)
+[108.50] [Arcane Fire (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[108.50] [Arcane Fire (#1)] Completed cast {SpellID: 1307288}
+[108.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[108.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[109.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit (10% Pierced) for 457.648 damage (SpellSchool: 64). (Threat: 320.354)
+[109.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[109.07] [Arcane Fire (#1)] [Target 1] {SpellID: 1307288} Hit for 114.000 damage (SpellSchool: 32). (Threat: 114.000)
+[109.50] [Target 1] Aura faded: {SpellID: 10212}
+[109.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[109.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 416.044 damage (SpellSchool: 64). (Threat: 291.231)
+[109.50] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[109.50] [Arcane Fire (#1)] Gained 79.375 mana from {OtherID: 2, Tag: 1} (947.750 --> 1027.125) of 6663 total, regenerating from 107.000000s to 109.500000s in 25 ticks from 107.100000s.
+[109.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[109.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Hit for 171.000 damage (SpellSchool: 64). (Threat: 171.000)
+[110.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit for 832.088 damage (SpellSchool: 64). (Threat: 582.462)
+[110.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 416.044 damage (SpellSchool: 64). (Threat: 291.231)
+[111.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[111.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[111.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[111.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[111.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit (20% Pierced) for 720.639 damage (SpellSchool: 64). (Threat: 504.447)
+[111.00] [Arcane Fire (#1)] Gained 31.750 mana from {OtherID: 2, Tag: 1} (1027.125 --> 1058.875) of 6663 total, regenerating from 109.500000s to 110.500000s in 10 ticks from 109.600000s.
+[111.00] [Arcane Fire (#1)] Gained 15.875 mana from {OtherID: 2, Tag: 2} (1058.875 --> 1074.750) of 6663 total, regenerating from 110.500000s to 111.000000s in 5 ticks from 110.600000s.
+[111.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 546.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[111.33] [Target 1] Aura faded: {SpellID: 18809}
+[111.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (10% Pierced) for 200.713 damage (SpellSchool: 4). (Threat: 200.713)
+[112.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[112.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 2} (1074.750 --> 1122.375) of 6663 total, regenerating from 111.000000s to 112.500000s in 15 ticks from 111.100000s.
+[112.50] [Arcane Fire (#1)] Spent 546.000 mana from {SpellID: 1239700} (1122.375 --> 576.375) of 6663 total.
+[112.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[112.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[112.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit for 638.447 damage (SpellSchool: 64). (Threat: 446.913)
+[112.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[112.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[112.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (576.375 --> 236.375) of 6663 total.
+[112.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 798.001 damage (SpellSchool: 4). (Threat: 798.001)
+[112.51] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[112.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[112.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[114.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 0.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[114.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (236.375 --> 284.000) of 6663 total, regenerating from 112.500000s to 114.000000s in 15 ticks from 112.600000s.
+[115.50] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[115.50] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[115.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[115.50] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[115.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (284.000 --> 331.625) of 6663 total, regenerating from 114.000000s to 115.500000s in 15 ticks from 114.100000s.
+[115.50] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[116.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit (10% Pierced) for 1519.518 damage (SpellSchool: 4). (Threat: 1519.518)
+[116.33] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[116.33] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[116.33] [Target 1] Aura gained: {SpellID: 18809}
+[117.00] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[117.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (331.625 --> 379.250) of 6663 total, regenerating from 115.500000s to 117.000000s in 15 ticks from 115.600000s.
+[117.00] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (379.250 --> 229.250) of 6663 total.
+[117.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit (10% Pierced) for 629.410 damage (SpellSchool: 4). (Threat: 629.410)
+[117.00] [Arcane Fire (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[117.00] [Arcane Fire (#1)] Completed cast {SpellID: 1308131}
+[117.00] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[117.57] [Arcane Fire (#1)] [Target 1] {SpellID: 1308131} Crit (10% Pierced) for 214.500 damage (SpellSchool: 8). (Threat: 214.500)
+[118.50] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[118.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (229.250 --> 276.875) of 6663 total, regenerating from 117.000000s to 118.500000s in 15 ticks from 117.100000s.
+[118.50] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (276.875 --> 126.875) of 6663 total.
+[118.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 566.670 damage (SpellSchool: 4). (Threat: 566.670)
+[118.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (126.875 --> 130.050) of 6663 total, regenerating from 118.500000s to 118.600000s in 1 ticks from 118.600000s.
+[118.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (130.050 --> 133.225) of 6663 total, regenerating from 118.600000s to 118.700000s in 1 ticks from 118.700000s.
+[118.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (133.225 --> 136.400) of 6663 total, regenerating from 118.700000s to 118.800000s in 1 ticks from 118.800000s.
+[118.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (136.400 --> 139.575) of 6663 total, regenerating from 118.800000s to 118.900000s in 1 ticks from 118.900000s.
+[119.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (139.575 --> 142.750) of 6663 total, regenerating from 118.900000s to 119.000000s in 1 ticks from 119.000000s.
+[119.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (142.750 --> 145.925) of 6663 total, regenerating from 119.000000s to 119.100000s in 1 ticks from 119.100000s.
+[119.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (145.925 --> 149.100) of 6663 total, regenerating from 119.100000s to 119.200000s in 1 ticks from 119.200000s.
+[119.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (149.100 --> 152.275) of 6663 total, regenerating from 119.200000s to 119.300000s in 1 ticks from 119.300000s.
+[119.30] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[119.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[120.80] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[120.80] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (152.275 --> 199.900) of 6663 total, regenerating from 119.300000s to 120.800000s in 15 ticks from 119.400000s.
+[120.80] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (199.900 --> 49.900) of 6663 total.
+[120.80] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Crit for 799.953 damage (SpellSchool: 4). (Threat: 799.953)
+[120.80] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[120.80] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[120.80] [Target 1] Aura gained: {SpellID: 412538}
+[120.80] [Target 1] {SpellID: 412538} stacks: 0 --> 159
+[120.81] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[120.81] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[120.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (49.900 --> 53.075) of 6663 total, regenerating from 120.800000s to 120.900000s in 1 ticks from 120.900000s.
+[121.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (53.075 --> 56.250) of 6663 total, regenerating from 120.900000s to 121.000000s in 1 ticks from 121.000000s.
+[121.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (56.250 --> 59.425) of 6663 total, regenerating from 121.000000s to 121.100000s in 1 ticks from 121.100000s.
+[121.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (59.425 --> 62.600) of 6663 total, regenerating from 121.100000s to 121.200000s in 1 ticks from 121.200000s.
+[121.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (62.600 --> 65.775) of 6663 total, regenerating from 121.200000s to 121.300000s in 1 ticks from 121.300000s.
+[121.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (65.775 --> 68.950) of 6663 total, regenerating from 121.300000s to 121.400000s in 1 ticks from 121.400000s.
+[121.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (68.950 --> 72.125) of 6663 total, regenerating from 121.400000s to 121.500000s in 1 ticks from 121.500000s.
+[121.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (72.125 --> 75.300) of 6663 total, regenerating from 121.500000s to 121.600000s in 1 ticks from 121.600000s.
+[121.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (75.300 --> 78.475) of 6663 total, regenerating from 121.600000s to 121.700000s in 1 ticks from 121.700000s.
+[121.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (78.475 --> 81.650) of 6663 total, regenerating from 121.700000s to 121.800000s in 1 ticks from 121.800000s.
+[121.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (81.650 --> 84.825) of 6663 total, regenerating from 121.800000s to 121.900000s in 1 ticks from 121.900000s.
+[122.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (84.825 --> 88.000) of 6663 total, regenerating from 121.900000s to 122.000000s in 1 ticks from 122.000000s.
+[122.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (88.000 --> 91.175) of 6663 total, regenerating from 122.000000s to 122.100000s in 1 ticks from 122.100000s.
+[122.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (91.175 --> 94.350) of 6663 total, regenerating from 122.100000s to 122.200000s in 1 ticks from 122.200000s.
+[122.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (94.350 --> 97.525) of 6663 total, regenerating from 122.200000s to 122.300000s in 1 ticks from 122.300000s.
+[122.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Crit for 284.323 damage (SpellSchool: 4). (Threat: 284.323)
+[122.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (97.525 --> 100.700) of 6663 total, regenerating from 122.300000s to 122.400000s in 1 ticks from 122.400000s.
+[122.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (100.700 --> 103.875) of 6663 total, regenerating from 122.400000s to 122.500000s in 1 ticks from 122.500000s.
+[122.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (103.875 --> 107.050) of 6663 total, regenerating from 122.500000s to 122.600000s in 1 ticks from 122.600000s.
+[122.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (107.050 --> 110.225) of 6663 total, regenerating from 122.600000s to 122.700000s in 1 ticks from 122.700000s.
+[122.80] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 159.991 damage (SpellSchool: 4). (Threat: 159.991)
+[122.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (110.225 --> 113.400) of 6663 total, regenerating from 122.700000s to 122.800000s in 1 ticks from 122.800000s.
+[122.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (113.400 --> 116.575) of 6663 total, regenerating from 122.800000s to 122.900000s in 1 ticks from 122.900000s.
+[123.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (116.575 --> 119.750) of 6663 total, regenerating from 122.900000s to 123.000000s in 1 ticks from 123.000000s.
+[123.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (119.750 --> 122.925) of 6663 total, regenerating from 123.000000s to 123.100000s in 1 ticks from 123.100000s.
+[123.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.925 --> 126.100) of 6663 total, regenerating from 123.100000s to 123.200000s in 1 ticks from 123.200000s.
+[123.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (126.100 --> 129.275) of 6663 total, regenerating from 123.200000s to 123.300000s in 1 ticks from 123.300000s.
+[123.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (129.275 --> 132.450) of 6663 total, regenerating from 123.300000s to 123.400000s in 1 ticks from 123.400000s.
+[123.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[123.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 0
+[123.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -137.520,}
+[123.50] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[123.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (132.450 --> 135.625) of 6663 total, regenerating from 123.400000s to 123.500000s in 1 ticks from 123.500000s.
+[123.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (135.625 --> 138.800) of 6663 total, regenerating from 123.500000s to 123.600000s in 1 ticks from 123.600000s.
+[123.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (138.800 --> 141.975) of 6663 total, regenerating from 123.600000s to 123.700000s in 1 ticks from 123.700000s.
+[123.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.975 --> 145.150) of 6663 total, regenerating from 123.700000s to 123.800000s in 1 ticks from 123.800000s.
+[123.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (145.150 --> 148.325) of 6663 total, regenerating from 123.800000s to 123.900000s in 1 ticks from 123.900000s.
+[124.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (148.325 --> 151.500) of 6663 total, regenerating from 123.900000s to 124.000000s in 1 ticks from 124.000000s.
+[124.00] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[124.80] [Target 1] Aura faded: {SpellID: 412538}
+[124.80] [Target 1] {SpellID: 412538} stacks: 159 --> 0
+[124.80] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 159.991 damage (SpellSchool: 4). (Threat: 159.991)
+[125.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Crit for 252.453 damage (SpellSchool: 4). (Threat: 252.453)
+[125.50] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[125.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (151.500 --> 199.125) of 6663 total, regenerating from 124.000000s to 125.500000s in 15 ticks from 124.100000s.
+[125.50] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (199.125 --> 49.125) of 6663 total.
+[125.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 525.844 damage (SpellSchool: 4). (Threat: 525.844)
+[125.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (49.125 --> 52.300) of 6663 total, regenerating from 125.500000s to 125.600000s in 1 ticks from 125.600000s.
+[125.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (52.300 --> 55.475) of 6663 total, regenerating from 125.600000s to 125.700000s in 1 ticks from 125.700000s.
+[125.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (55.475 --> 58.650) of 6663 total, regenerating from 125.700000s to 125.800000s in 1 ticks from 125.800000s.
+[125.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (58.650 --> 61.825) of 6663 total, regenerating from 125.800000s to 125.900000s in 1 ticks from 125.900000s.
+[126.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (61.825 --> 65.000) of 6663 total, regenerating from 125.900000s to 126.000000s in 1 ticks from 126.000000s.
+[126.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (65.000 --> 68.175) of 6663 total, regenerating from 126.000000s to 126.100000s in 1 ticks from 126.100000s.
+[126.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (68.175 --> 71.350) of 6663 total, regenerating from 126.100000s to 126.200000s in 1 ticks from 126.200000s.
+[126.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (71.350 --> 74.525) of 6663 total, regenerating from 126.200000s to 126.300000s in 1 ticks from 126.300000s.
+[126.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (74.525 --> 77.700) of 6663 total, regenerating from 126.300000s to 126.400000s in 1 ticks from 126.400000s.
+[126.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (77.700 --> 80.875) of 6663 total, regenerating from 126.400000s to 126.500000s in 1 ticks from 126.500000s.
+[126.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (80.875 --> 84.050) of 6663 total, regenerating from 126.500000s to 126.600000s in 1 ticks from 126.600000s.
+[126.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (84.050 --> 87.225) of 6663 total, regenerating from 126.600000s to 126.700000s in 1 ticks from 126.700000s.
+[126.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (87.225 --> 90.400) of 6663 total, regenerating from 126.700000s to 126.800000s in 1 ticks from 126.800000s.
+[126.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (90.400 --> 93.575) of 6663 total, regenerating from 126.800000s to 126.900000s in 1 ticks from 126.900000s.
+[127.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (93.575 --> 96.750) of 6663 total, regenerating from 126.900000s to 127.000000s in 1 ticks from 127.000000s.
+[127.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (96.750 --> 99.925) of 6663 total, regenerating from 127.000000s to 127.100000s in 1 ticks from 127.100000s.
+[127.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (99.925 --> 103.100) of 6663 total, regenerating from 127.100000s to 127.200000s in 1 ticks from 127.200000s.
+[127.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (103.100 --> 106.275) of 6663 total, regenerating from 127.200000s to 127.300000s in 1 ticks from 127.300000s.
+[127.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (106.275 --> 109.450) of 6663 total, regenerating from 127.300000s to 127.400000s in 1 ticks from 127.400000s.
+[127.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (109.450 --> 112.625) of 6663 total, regenerating from 127.400000s to 127.500000s in 1 ticks from 127.500000s.
+[127.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (112.625 --> 115.800) of 6663 total, regenerating from 127.500000s to 127.600000s in 1 ticks from 127.600000s.
+[127.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (115.800 --> 118.975) of 6663 total, regenerating from 127.600000s to 127.700000s in 1 ticks from 127.700000s.
+[127.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (118.975 --> 122.150) of 6663 total, regenerating from 127.700000s to 127.800000s in 1 ticks from 127.800000s.
+[127.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.150 --> 125.325) of 6663 total, regenerating from 127.800000s to 127.900000s in 1 ticks from 127.900000s.
+[128.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (125.325 --> 128.500) of 6663 total, regenerating from 127.900000s to 128.000000s in 1 ticks from 128.000000s.
+[128.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (128.500 --> 131.675) of 6663 total, regenerating from 128.000000s to 128.100000s in 1 ticks from 128.100000s.
+[128.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (131.675 --> 134.850) of 6663 total, regenerating from 128.100000s to 128.200000s in 1 ticks from 128.200000s.
+[128.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (134.850 --> 138.025) of 6663 total, regenerating from 128.200000s to 128.300000s in 1 ticks from 128.300000s.
+[128.33] [Target 1] Aura faded: {SpellID: 18809}
+[128.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit (20% Pierced) for 201.962 damage (SpellSchool: 4). (Threat: 201.962)
+[128.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (138.025 --> 141.200) of 6663 total, regenerating from 128.300000s to 128.400000s in 1 ticks from 128.400000s.
+[128.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.200 --> 144.375) of 6663 total, regenerating from 128.400000s to 128.500000s in 1 ticks from 128.500000s.
+[128.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (144.375 --> 147.550) of 6663 total, regenerating from 128.500000s to 128.600000s in 1 ticks from 128.600000s.
+[128.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (147.550 --> 150.725) of 6663 total, regenerating from 128.600000s to 128.700000s in 1 ticks from 128.700000s.
+[128.70] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[130.20] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[130.20] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (150.725 --> 198.350) of 6663 total, regenerating from 128.700000s to 130.200000s in 15 ticks from 128.800000s.
+[130.20] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (198.350 --> 48.350) of 6663 total.
+[130.20] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 540.786 damage (SpellSchool: 4). (Threat: 540.786)
+[130.20] [Arcane Fire (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[130.20] [Arcane Fire (#1)] Completed cast {SpellID: 1308131}
+[130.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (48.350 --> 51.525) of 6663 total, regenerating from 130.200000s to 130.300000s in 1 ticks from 130.300000s.
+[130.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (51.525 --> 54.700) of 6663 total, regenerating from 130.300000s to 130.400000s in 1 ticks from 130.400000s.
+[130.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (54.700 --> 57.875) of 6663 total, regenerating from 130.400000s to 130.500000s in 1 ticks from 130.500000s.
+[130.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (57.875 --> 61.050) of 6663 total, regenerating from 130.500000s to 130.600000s in 1 ticks from 130.600000s.
+[130.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (61.050 --> 64.225) of 6663 total, regenerating from 130.600000s to 130.700000s in 1 ticks from 130.700000s.
+[130.77] [Arcane Fire (#1)] [Target 1] {SpellID: 1308131} Crit for 196.500 damage (SpellSchool: 8). (Threat: 196.500)
+[130.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (64.225 --> 67.400) of 6663 total, regenerating from 130.700000s to 130.800000s in 1 ticks from 130.800000s.
+[130.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (67.400 --> 70.575) of 6663 total, regenerating from 130.800000s to 130.900000s in 1 ticks from 130.900000s.
+[131.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (70.575 --> 73.750) of 6663 total, regenerating from 130.900000s to 131.000000s in 1 ticks from 131.000000s.
+[131.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (73.750 --> 76.925) of 6663 total, regenerating from 131.000000s to 131.100000s in 1 ticks from 131.100000s.
+[131.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (76.925 --> 80.100) of 6663 total, regenerating from 131.100000s to 131.200000s in 1 ticks from 131.200000s.
+[131.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (80.100 --> 83.275) of 6663 total, regenerating from 131.200000s to 131.300000s in 1 ticks from 131.300000s.
+[131.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (83.275 --> 86.450) of 6663 total, regenerating from 131.300000s to 131.400000s in 1 ticks from 131.400000s.
+[131.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (86.450 --> 89.625) of 6663 total, regenerating from 131.400000s to 131.500000s in 1 ticks from 131.500000s.
+[131.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (89.625 --> 92.800) of 6663 total, regenerating from 131.500000s to 131.600000s in 1 ticks from 131.600000s.
+[131.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (92.800 --> 95.975) of 6663 total, regenerating from 131.600000s to 131.700000s in 1 ticks from 131.700000s.
+[131.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (95.975 --> 99.150) of 6663 total, regenerating from 131.700000s to 131.800000s in 1 ticks from 131.800000s.
+[131.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (99.150 --> 102.325) of 6663 total, regenerating from 131.800000s to 131.900000s in 1 ticks from 131.900000s.
+[132.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (102.325 --> 105.500) of 6663 total, regenerating from 131.900000s to 132.000000s in 1 ticks from 132.000000s.
+[132.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (105.500 --> 108.675) of 6663 total, regenerating from 132.000000s to 132.100000s in 1 ticks from 132.100000s.
+[132.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (108.675 --> 111.850) of 6663 total, regenerating from 132.100000s to 132.200000s in 1 ticks from 132.200000s.
+[132.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (111.850 --> 115.025) of 6663 total, regenerating from 132.200000s to 132.300000s in 1 ticks from 132.300000s.
+[132.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (115.025 --> 118.200) of 6663 total, regenerating from 132.300000s to 132.400000s in 1 ticks from 132.400000s.
+[132.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (118.200 --> 121.375) of 6663 total, regenerating from 132.400000s to 132.500000s in 1 ticks from 132.500000s.
+[132.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (121.375 --> 124.550) of 6663 total, regenerating from 132.500000s to 132.600000s in 1 ticks from 132.600000s.
+[132.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (124.550 --> 127.725) of 6663 total, regenerating from 132.600000s to 132.700000s in 1 ticks from 132.700000s.
+[132.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (127.725 --> 130.900) of 6663 total, regenerating from 132.700000s to 132.800000s in 1 ticks from 132.800000s.
+[132.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (130.900 --> 134.075) of 6663 total, regenerating from 132.800000s to 132.900000s in 1 ticks from 132.900000s.
+[133.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (134.075 --> 137.250) of 6663 total, regenerating from 132.900000s to 133.000000s in 1 ticks from 133.000000s.
+[133.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (137.250 --> 140.425) of 6663 total, regenerating from 133.000000s to 133.100000s in 1 ticks from 133.100000s.
+[133.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (140.425 --> 143.600) of 6663 total, regenerating from 133.100000s to 133.200000s in 1 ticks from 133.200000s.
+[133.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (143.600 --> 146.775) of 6663 total, regenerating from 133.200000s to 133.300000s in 1 ticks from 133.300000s.
+[133.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (146.775 --> 149.950) of 6663 total, regenerating from 133.300000s to 133.400000s in 1 ticks from 133.400000s.
+[133.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (149.950 --> 153.125) of 6663 total, regenerating from 133.400000s to 133.500000s in 1 ticks from 133.500000s.
+[133.50] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[135.00] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[135.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (153.125 --> 200.750) of 6663 total, regenerating from 133.500000s to 135.000000s in 15 ticks from 133.600000s.
+[135.00] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (200.750 --> 50.750) of 6663 total.
+[135.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit (20% Pierced) for 633.038 damage (SpellSchool: 4). (Threat: 633.038)
+[135.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (50.750 --> 53.925) of 6663 total, regenerating from 135.000000s to 135.100000s in 1 ticks from 135.100000s.
+[135.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (53.925 --> 57.100) of 6663 total, regenerating from 135.100000s to 135.200000s in 1 ticks from 135.200000s.
+[135.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (57.100 --> 60.275) of 6663 total, regenerating from 135.200000s to 135.300000s in 1 ticks from 135.300000s.
+[135.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (60.275 --> 63.450) of 6663 total, regenerating from 135.300000s to 135.400000s in 1 ticks from 135.400000s.
+[135.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (63.450 --> 66.625) of 6663 total, regenerating from 135.400000s to 135.500000s in 1 ticks from 135.500000s.
+[135.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (66.625 --> 69.800) of 6663 total, regenerating from 135.500000s to 135.600000s in 1 ticks from 135.600000s.
+[135.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (69.800 --> 72.975) of 6663 total, regenerating from 135.600000s to 135.700000s in 1 ticks from 135.700000s.
+[135.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (72.975 --> 76.150) of 6663 total, regenerating from 135.700000s to 135.800000s in 1 ticks from 135.800000s.
+[135.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (76.150 --> 79.325) of 6663 total, regenerating from 135.800000s to 135.900000s in 1 ticks from 135.900000s.
+[136.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (79.325 --> 82.500) of 6663 total, regenerating from 135.900000s to 136.000000s in 1 ticks from 136.000000s.
+[136.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (82.500 --> 85.675) of 6663 total, regenerating from 136.000000s to 136.100000s in 1 ticks from 136.100000s.
+[136.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (85.675 --> 88.850) of 6663 total, regenerating from 136.100000s to 136.200000s in 1 ticks from 136.200000s.
+[136.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (88.850 --> 92.025) of 6663 total, regenerating from 136.200000s to 136.300000s in 1 ticks from 136.300000s.
+[136.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (92.025 --> 95.200) of 6663 total, regenerating from 136.300000s to 136.400000s in 1 ticks from 136.400000s.
+[136.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (95.200 --> 98.375) of 6663 total, regenerating from 136.400000s to 136.500000s in 1 ticks from 136.500000s.
+[136.50] [Arcane Fire (#1)] Casting {ItemID: 13444} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[136.50] [Arcane Fire (#1)] Completed cast {ItemID: 13444}
+[136.50] [Arcane Fire (#1)] Gained 1799.000 mana from {ItemID: 13444} (98.375 --> 1897.375) of 6663 total.
+[136.50] [Arcane Fire (#1)] Major cooldown used: {ItemID: 13444}
+[136.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 340.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[136.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[136.50] [Arcane Fire (#1)] Spent 340.000 mana from {SpellID: 10199} (1897.375 --> 1557.375) of 6663 total.
+[136.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 790.150 damage (SpellSchool: 4). (Threat: 790.150)
+[136.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[136.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[138.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1557.375 --> 1605.000) of 6663 total, regenerating from 136.500000s to 138.000000s in 15 ticks from 136.600000s.
+[138.00] [Arcane Fire (#1)] Casting {SpellID: 12042} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[138.00] [Arcane Fire (#1)] Completed cast {SpellID: 12042}
+[138.00] [Arcane Fire (#1)] Aura gained: {SpellID: 12042}
+[138.00] [Arcane Fire (#1)] Major cooldown used: {SpellID: 12042}
+[138.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 236.600, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[139.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[139.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1605.000 --> 1652.625) of 6663 total, regenerating from 138.000000s to 139.500000s in 15 ticks from 138.100000s.
+[139.50] [Arcane Fire (#1)] Spent 236.600 mana from {SpellID: 1239700} (1652.625 --> 1416.025) of 6663 total.
+[139.50] [Arcane Fire (#1)] Aura gained: {SpellID: 400573}
+[139.50] [Arcane Fire (#1)] Dynamic dep enabled (SpellDamage += Intellect * 0.00): {}
+[139.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 0 --> 1
+[139.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.12): {"SpellDamage": 45.840,}
+[139.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit (10% Pierced) for 857.414 damage (SpellSchool: 64). (Threat: 600.190)
+[139.50] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 473.200, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[141.00] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[141.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (1416.025 --> 1463.650) of 6663 total, regenerating from 139.500000s to 141.000000s in 15 ticks from 139.600000s.
+[141.00] [Arcane Fire (#1)] Spent 473.200 mana from {SpellID: 1239700} (1463.650 --> 990.450) of 6663 total.
+[141.00] [Arcane Fire (#1)] {SpellID: 400573} stacks: 1 --> 2
+[141.00] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.24): {"SpellDamage": 45.840,}
+[141.00] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Hit (10% Pierced) for 882.942 damage (SpellSchool: 64). (Threat: 618.059)
+[141.00] [Arcane Fire (#1)] Aura gained: {SpellID: 400589}
+[141.00] [Arcane Fire (#1)] Casting {SpellID: 1239700} (Cost = 709.800, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 7
+[142.50] [Arcane Fire (#1)] Completed cast {SpellID: 1239700}
+[142.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (990.450 --> 1038.075) of 6663 total, regenerating from 141.000000s to 142.500000s in 15 ticks from 141.100000s.
+[142.50] [Arcane Fire (#1)] Spent 709.800 mana from {SpellID: 1239700} (1038.075 --> 328.275) of 6663 total.
+[142.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 2 --> 3
+[142.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.36): {"SpellDamage": 45.840,}
+[142.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1239700} Crit for 1722.873 damage (SpellSchool: 64). (Threat: 1206.011)
+[142.50] [Arcane Fire (#1)] Casting {ItemID: 8007} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[142.50] [Arcane Fire (#1)] Completed cast {ItemID: 8007}
+[142.50] [Arcane Fire (#1)] {ItemID: 8007} stacks: 1 --> 0
+[142.50] [Arcane Fire (#1)] Aura faded: {ItemID: 8007}
+[142.50] [Arcane Fire (#1)] Gained 881.000 mana from {ItemID: 8007} (328.275 --> 1209.275) of 6663 total.
+[142.50] [Arcane Fire (#1)] Major cooldown used: {ItemID: 8007}
+[142.50] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 442.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[142.50] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[142.50] [Arcane Fire (#1)] Spent 442.000 mana from {SpellID: 10199} (1209.275 --> 767.275) of 6663 total.
+[142.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Hit for 1127.490 damage (SpellSchool: 4). (Threat: 1127.490)
+[142.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[142.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[144.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (767.275 --> 814.900) of 6663 total, regenerating from 142.500000s to 144.000000s in 15 ticks from 142.600000s.
+[144.00] [Arcane Fire (#1)] Casting {SpellID: 18809} (Cost = 572.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 1
+[145.50] [Arcane Fire (#1)] Completed cast {SpellID: 18809}
+[145.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (814.900 --> 862.525) of 6663 total, regenerating from 144.000000s to 145.500000s in 15 ticks from 144.100000s.
+[145.50] [Arcane Fire (#1)] Spent 572.000 mana from {SpellID: 18809} (862.525 --> 290.525) of 6663 total.
+[145.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[145.50] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[145.50] [Arcane Fire (#1)] Casting {SpellID: 10212} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 5
+[145.50] [Arcane Fire (#1)] Completed cast {SpellID: 10212}
+[145.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)
+[145.50] [Target 1] Aura gained: {SpellID: 10212}
+[145.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400589}
+[146.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[146.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[146.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809} Hit (10% Pierced) for 2153.558 damage (SpellSchool: 4). (Threat: 2153.558)
+[146.33] [Arcane Fire (#1)] Casting {SpellID: 18809, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[146.33] [Arcane Fire (#1)] Completed cast {SpellID: 18809, Tag: 1}
+[146.33] [Target 1] Aura gained: {SpellID: 18809}
+[146.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[146.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[147.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 575.966 damage (SpellSchool: 64). (Threat: 403.177)
+[147.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[147.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[147.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 575.966 damage (SpellSchool: 64). (Threat: 403.177)
+[147.50] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[147.50] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[148.00] [Target 1] Aura faded: {SpellID: 10212}
+[148.00] [Arcane Fire (#1)] Casting {SpellID: 10274} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.00] [Arcane Fire (#1)] Completed cast {SpellID: 10274}
+[148.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 575.966 damage (SpellSchool: 64). (Threat: 403.177)
+[148.00] [Arcane Fire (#1)] Gained 79.375 mana from {OtherID: 2, Tag: 1} (290.525 --> 369.900) of 6663 total, regenerating from 145.500000s to 148.000000s in 25 ticks from 145.600000s.
+[148.00] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 195.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[148.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Crit (20% Pierced) for 1382.320 damage (SpellSchool: 64). (Threat: 967.624)
+[149.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10274} Hit for 575.966 damage (SpellSchool: 64). (Threat: 403.177)
+[149.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Crit for 369.620 damage (SpellSchool: 4). (Threat: 369.620)
+[149.50] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[149.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (369.900 --> 417.525) of 6663 total, regenerating from 148.000000s to 149.500000s in 15 ticks from 148.100000s.
+[149.50] [Arcane Fire (#1)] Spent 195.000 mana from {SpellID: 10207} (417.525 --> 222.525) of 6663 total.
+[149.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Crit (10% Pierced) for 1254.376 damage (SpellSchool: 4). (Threat: 1254.376)
+[149.50] [Arcane Fire (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[149.50] [Arcane Fire (#1)] Completed cast {SpellID: 1308132}
+[149.50] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[149.50] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[149.50] [Target 1] Aura gained: {SpellID: 412538}
+[149.50] [Target 1] {SpellID: 412538} stacks: 0 --> 250
+[149.50] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 195.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[149.50] [Arcane Fire (#1)] [Target 1] {SpellID: 1308132} Crit for 228.000 damage (SpellSchool: 64). (Threat: 228.000)
+[149.51] [Arcane Fire (#1)] Aura gained: {SpellID: 400625}
+[149.51] [Arcane Fire (#1)] {SpellID: 400625} stacks: 0 --> 1
+[151.00] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[151.00] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (222.525 --> 270.150) of 6663 total, regenerating from 149.500000s to 151.000000s in 15 ticks from 149.600000s.
+[151.00] [Arcane Fire (#1)] Spent 195.000 mana from {SpellID: 10207} (270.150 --> 75.150) of 6663 total.
+[151.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 788.649 damage (SpellSchool: 4). (Threat: 788.649)
+[151.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (75.150 --> 78.325) of 6663 total, regenerating from 151.000000s to 151.100000s in 1 ticks from 151.100000s.
+[151.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (78.325 --> 81.500) of 6663 total, regenerating from 151.100000s to 151.200000s in 1 ticks from 151.200000s.
+[151.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (81.500 --> 84.675) of 6663 total, regenerating from 151.200000s to 151.300000s in 1 ticks from 151.300000s.
+[151.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (84.675 --> 87.850) of 6663 total, regenerating from 151.300000s to 151.400000s in 1 ticks from 151.400000s.
+[151.50] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 250.875 damage (SpellSchool: 4). (Threat: 250.875)
+[151.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (87.850 --> 91.025) of 6663 total, regenerating from 151.400000s to 151.500000s in 1 ticks from 151.500000s.
+[151.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (91.025 --> 94.200) of 6663 total, regenerating from 151.500000s to 151.600000s in 1 ticks from 151.600000s.
+[151.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (94.200 --> 97.375) of 6663 total, regenerating from 151.600000s to 151.700000s in 1 ticks from 151.700000s.
+[151.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (97.375 --> 100.550) of 6663 total, regenerating from 151.700000s to 151.800000s in 1 ticks from 151.800000s.
+[151.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (100.550 --> 103.725) of 6663 total, regenerating from 151.800000s to 151.900000s in 1 ticks from 151.900000s.
+[152.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (103.725 --> 106.900) of 6663 total, regenerating from 151.900000s to 152.000000s in 1 ticks from 152.000000s.
+[152.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (106.900 --> 110.075) of 6663 total, regenerating from 152.000000s to 152.100000s in 1 ticks from 152.100000s.
+[152.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (110.075 --> 113.250) of 6663 total, regenerating from 152.100000s to 152.200000s in 1 ticks from 152.200000s.
+[152.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (113.250 --> 116.425) of 6663 total, regenerating from 152.200000s to 152.300000s in 1 ticks from 152.300000s.
+[152.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 246.413 damage (SpellSchool: 4). (Threat: 246.413)
+[152.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (116.425 --> 119.600) of 6663 total, regenerating from 152.300000s to 152.400000s in 1 ticks from 152.400000s.
+[152.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (119.600 --> 122.775) of 6663 total, regenerating from 152.400000s to 152.500000s in 1 ticks from 152.500000s.
+[152.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.775 --> 125.950) of 6663 total, regenerating from 152.500000s to 152.600000s in 1 ticks from 152.600000s.
+[152.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (125.950 --> 129.125) of 6663 total, regenerating from 152.600000s to 152.700000s in 1 ticks from 152.700000s.
+[152.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (129.125 --> 132.300) of 6663 total, regenerating from 152.700000s to 152.800000s in 1 ticks from 152.800000s.
+[152.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (132.300 --> 135.475) of 6663 total, regenerating from 152.800000s to 152.900000s in 1 ticks from 152.900000s.
+[153.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12042}
+[153.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (135.475 --> 138.650) of 6663 total, regenerating from 152.900000s to 153.000000s in 1 ticks from 153.000000s.
+[153.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (138.650 --> 141.825) of 6663 total, regenerating from 153.000000s to 153.100000s in 1 ticks from 153.100000s.
+[153.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.825 --> 145.000) of 6663 total, regenerating from 153.100000s to 153.200000s in 1 ticks from 153.200000s.
+[153.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (145.000 --> 148.175) of 6663 total, regenerating from 153.200000s to 153.300000s in 1 ticks from 153.300000s.
+[153.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (148.175 --> 151.350) of 6663 total, regenerating from 153.300000s to 153.400000s in 1 ticks from 153.400000s.
+[153.40] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[153.50] [Target 1] Aura faded: {SpellID: 412538}
+[153.50] [Target 1] {SpellID: 412538} stacks: 250 --> 0
+[153.50] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 250.875 damage (SpellSchool: 4). (Threat: 250.875)
+[154.90] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[154.90] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (151.350 --> 198.975) of 6663 total, regenerating from 153.400000s to 154.900000s in 15 ticks from 153.500000s.
+[154.90] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (198.975 --> 48.975) of 6663 total.
+[154.90] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 541.289 damage (SpellSchool: 4). (Threat: 541.289)
+[154.91] [Arcane Fire (#1)] Aura gained: {SpellID: 12536}
+[155.00] [Arcane Fire (#1)] Casting {SpellID: 10199} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 2
+[155.00] [Arcane Fire (#1)] Completed cast {SpellID: 10199}
+[155.00] [Arcane Fire (#1)] Aura faded: {SpellID: 12536}
+[155.00] [Arcane Fire (#1)] [Target 1] {SpellID: 10199} Crit (20% Pierced) for 1462.099 damage (SpellSchool: 4). (Threat: 1462.099)
+[155.00] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[155.00] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[155.00] [Target 1] Aura gained: {SpellID: 412538}
+[155.00] [Target 1] {SpellID: 412538} stacks: 0 --> 292
+[155.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (48.975 --> 52.150) of 6663 total, regenerating from 154.900000s to 155.000000s in 1 ticks from 155.000000s.
+[155.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[155.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 1 --> 2
+[155.01] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[155.01] [Arcane Fire (#1)] {SpellID: 400625} stacks: 2 --> 3
+[155.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 189.549 damage (SpellSchool: 4). (Threat: 189.549)
+[156.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (52.150 --> 99.775) of 6663 total, regenerating from 155.000000s to 156.500000s in 15 ticks from 155.100000s.
+[156.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (99.775 --> 102.950) of 6663 total, regenerating from 156.500000s to 156.600000s in 1 ticks from 156.600000s.
+[156.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (102.950 --> 106.125) of 6663 total, regenerating from 156.600000s to 156.700000s in 1 ticks from 156.700000s.
+[156.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (106.125 --> 109.300) of 6663 total, regenerating from 156.700000s to 156.800000s in 1 ticks from 156.800000s.
+[156.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (109.300 --> 112.475) of 6663 total, regenerating from 156.800000s to 156.900000s in 1 ticks from 156.900000s.
+[157.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 292.420 damage (SpellSchool: 4). (Threat: 292.420)
+[157.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (112.475 --> 115.650) of 6663 total, regenerating from 156.900000s to 157.000000s in 1 ticks from 157.000000s.
+[157.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (115.650 --> 118.825) of 6663 total, regenerating from 157.000000s to 157.100000s in 1 ticks from 157.100000s.
+[157.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (118.825 --> 122.000) of 6663 total, regenerating from 157.100000s to 157.200000s in 1 ticks from 157.200000s.
+[157.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.000 --> 125.175) of 6663 total, regenerating from 157.200000s to 157.300000s in 1 ticks from 157.300000s.
+[157.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (125.175 --> 128.350) of 6663 total, regenerating from 157.300000s to 157.400000s in 1 ticks from 157.400000s.
+[157.50] [Arcane Fire (#1)] Aura faded: {SpellID: 400573}
+[157.50] [Arcane Fire (#1)] {SpellID: 400573} stacks: 3 --> 0
+[157.50] [Arcane Fire (#1)] Dynamic dep updated (SpellDamage += Intellect * 0.00): {"SpellDamage": -137.520,}
+[157.50] [Arcane Fire (#1)] Dynamic dep disabled (SpellDamage += Intellect * 0.00): {}
+[157.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (128.350 --> 131.525) of 6663 total, regenerating from 157.400000s to 157.500000s in 1 ticks from 157.500000s.
+[157.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (131.525 --> 134.700) of 6663 total, regenerating from 157.500000s to 157.600000s in 1 ticks from 157.600000s.
+[157.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (134.700 --> 137.875) of 6663 total, regenerating from 157.600000s to 157.700000s in 1 ticks from 157.700000s.
+[157.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (137.875 --> 141.050) of 6663 total, regenerating from 157.700000s to 157.800000s in 1 ticks from 157.800000s.
+[157.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.050 --> 144.225) of 6663 total, regenerating from 157.800000s to 157.900000s in 1 ticks from 157.900000s.
+[158.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (144.225 --> 147.400) of 6663 total, regenerating from 157.900000s to 158.000000s in 1 ticks from 158.000000s.
+[158.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (147.400 --> 150.575) of 6663 total, regenerating from 158.000000s to 158.100000s in 1 ticks from 158.100000s.
+[158.10] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[158.33] [Target 1] Aura faded: {SpellID: 18809}
+[158.33] [Arcane Fire (#1)] [Target 1] {SpellID: 18809, Tag: 1} tick Hit for 168.302 damage (SpellSchool: 4). (Threat: 168.302)
+[159.00] [Target 1] Aura faded: {SpellID: 412538}
+[159.00] [Target 1] {SpellID: 412538} stacks: 292 --> 0
+[159.00] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 292.420 damage (SpellSchool: 4). (Threat: 292.420)
+[159.60] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[159.60] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (150.575 --> 198.200) of 6663 total, regenerating from 158.100000s to 159.600000s in 15 ticks from 158.200000s.
+[159.60] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (198.200 --> 48.200) of 6663 total.
+[159.60] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 486.277 damage (SpellSchool: 4). (Threat: 486.277)
+[159.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (48.200 --> 51.375) of 6663 total, regenerating from 159.600000s to 159.700000s in 1 ticks from 159.700000s.
+[159.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (51.375 --> 54.550) of 6663 total, regenerating from 159.700000s to 159.800000s in 1 ticks from 159.800000s.
+[159.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (54.550 --> 57.725) of 6663 total, regenerating from 159.800000s to 159.900000s in 1 ticks from 159.900000s.
+[160.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (57.725 --> 60.900) of 6663 total, regenerating from 159.900000s to 160.000000s in 1 ticks from 160.000000s.
+[160.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (60.900 --> 64.075) of 6663 total, regenerating from 160.000000s to 160.100000s in 1 ticks from 160.100000s.
+[160.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (64.075 --> 67.250) of 6663 total, regenerating from 160.100000s to 160.200000s in 1 ticks from 160.200000s.
+[160.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (67.250 --> 70.425) of 6663 total, regenerating from 160.200000s to 160.300000s in 1 ticks from 160.300000s.
+[160.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (70.425 --> 73.600) of 6663 total, regenerating from 160.300000s to 160.400000s in 1 ticks from 160.400000s.
+[160.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (73.600 --> 76.775) of 6663 total, regenerating from 160.400000s to 160.500000s in 1 ticks from 160.500000s.
+[160.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (76.775 --> 79.950) of 6663 total, regenerating from 160.500000s to 160.600000s in 1 ticks from 160.600000s.
+[160.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (79.950 --> 83.125) of 6663 total, regenerating from 160.600000s to 160.700000s in 1 ticks from 160.700000s.
+[160.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (83.125 --> 86.300) of 6663 total, regenerating from 160.700000s to 160.800000s in 1 ticks from 160.800000s.
+[160.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (86.300 --> 89.475) of 6663 total, regenerating from 160.800000s to 160.900000s in 1 ticks from 160.900000s.
+[161.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (89.475 --> 92.650) of 6663 total, regenerating from 160.900000s to 161.000000s in 1 ticks from 161.000000s.
+[161.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (92.650 --> 95.825) of 6663 total, regenerating from 161.000000s to 161.100000s in 1 ticks from 161.100000s.
+[161.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (95.825 --> 99.000) of 6663 total, regenerating from 161.100000s to 161.200000s in 1 ticks from 161.200000s.
+[161.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (99.000 --> 102.175) of 6663 total, regenerating from 161.200000s to 161.300000s in 1 ticks from 161.300000s.
+[161.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (102.175 --> 105.350) of 6663 total, regenerating from 161.300000s to 161.400000s in 1 ticks from 161.400000s.
+[161.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (105.350 --> 108.525) of 6663 total, regenerating from 161.400000s to 161.500000s in 1 ticks from 161.500000s.
+[161.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (108.525 --> 111.700) of 6663 total, regenerating from 161.500000s to 161.600000s in 1 ticks from 161.600000s.
+[161.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (111.700 --> 114.875) of 6663 total, regenerating from 161.600000s to 161.700000s in 1 ticks from 161.700000s.
+[161.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (114.875 --> 118.050) of 6663 total, regenerating from 161.700000s to 161.800000s in 1 ticks from 161.800000s.
+[161.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (118.050 --> 121.225) of 6663 total, regenerating from 161.800000s to 161.900000s in 1 ticks from 161.900000s.
+[162.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (121.225 --> 124.400) of 6663 total, regenerating from 161.900000s to 162.000000s in 1 ticks from 162.000000s.
+[162.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (124.400 --> 127.575) of 6663 total, regenerating from 162.000000s to 162.100000s in 1 ticks from 162.100000s.
+[162.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (127.575 --> 130.750) of 6663 total, regenerating from 162.100000s to 162.200000s in 1 ticks from 162.200000s.
+[162.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (130.750 --> 133.925) of 6663 total, regenerating from 162.200000s to 162.300000s in 1 ticks from 162.300000s.
+[162.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (133.925 --> 137.100) of 6663 total, regenerating from 162.300000s to 162.400000s in 1 ticks from 162.400000s.
+[162.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (137.100 --> 140.275) of 6663 total, regenerating from 162.400000s to 162.500000s in 1 ticks from 162.500000s.
+[162.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (140.275 --> 143.450) of 6663 total, regenerating from 162.500000s to 162.600000s in 1 ticks from 162.600000s.
+[162.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (143.450 --> 146.625) of 6663 total, regenerating from 162.600000s to 162.700000s in 1 ticks from 162.700000s.
+[162.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (146.625 --> 149.800) of 6663 total, regenerating from 162.700000s to 162.800000s in 1 ticks from 162.800000s.
+[162.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (149.800 --> 152.975) of 6663 total, regenerating from 162.800000s to 162.900000s in 1 ticks from 162.900000s.
+[162.90] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[164.40] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[164.40] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (152.975 --> 200.600) of 6663 total, regenerating from 162.900000s to 164.400000s in 15 ticks from 163.000000s.
+[164.40] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (200.600 --> 50.600) of 6663 total.
+[164.40] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit for 523.023 damage (SpellSchool: 4). (Threat: 523.023)
+[164.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (50.600 --> 53.775) of 6663 total, regenerating from 164.400000s to 164.500000s in 1 ticks from 164.500000s.
+[164.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (53.775 --> 56.950) of 6663 total, regenerating from 164.500000s to 164.600000s in 1 ticks from 164.600000s.
+[164.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (56.950 --> 60.125) of 6663 total, regenerating from 164.600000s to 164.700000s in 1 ticks from 164.700000s.
+[164.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (60.125 --> 63.300) of 6663 total, regenerating from 164.700000s to 164.800000s in 1 ticks from 164.800000s.
+[164.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (63.300 --> 66.475) of 6663 total, regenerating from 164.800000s to 164.900000s in 1 ticks from 164.900000s.
+[165.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (66.475 --> 69.650) of 6663 total, regenerating from 164.900000s to 165.000000s in 1 ticks from 165.000000s.
+[165.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (69.650 --> 72.825) of 6663 total, regenerating from 165.000000s to 165.100000s in 1 ticks from 165.100000s.
+[165.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (72.825 --> 76.000) of 6663 total, regenerating from 165.100000s to 165.200000s in 1 ticks from 165.200000s.
+[165.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (76.000 --> 79.175) of 6663 total, regenerating from 165.200000s to 165.300000s in 1 ticks from 165.300000s.
+[165.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (79.175 --> 82.350) of 6663 total, regenerating from 165.300000s to 165.400000s in 1 ticks from 165.400000s.
+[165.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (82.350 --> 85.525) of 6663 total, regenerating from 165.400000s to 165.500000s in 1 ticks from 165.500000s.
+[165.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (85.525 --> 88.700) of 6663 total, regenerating from 165.500000s to 165.600000s in 1 ticks from 165.600000s.
+[165.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (88.700 --> 91.875) of 6663 total, regenerating from 165.600000s to 165.700000s in 1 ticks from 165.700000s.
+[165.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (91.875 --> 95.050) of 6663 total, regenerating from 165.700000s to 165.800000s in 1 ticks from 165.800000s.
+[165.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (95.050 --> 98.225) of 6663 total, regenerating from 165.800000s to 165.900000s in 1 ticks from 165.900000s.
+[166.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (98.225 --> 101.400) of 6663 total, regenerating from 165.900000s to 166.000000s in 1 ticks from 166.000000s.
+[166.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (101.400 --> 104.575) of 6663 total, regenerating from 166.000000s to 166.100000s in 1 ticks from 166.100000s.
+[166.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (104.575 --> 107.750) of 6663 total, regenerating from 166.100000s to 166.200000s in 1 ticks from 166.200000s.
+[166.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (107.750 --> 110.925) of 6663 total, regenerating from 166.200000s to 166.300000s in 1 ticks from 166.300000s.
+[166.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (110.925 --> 114.100) of 6663 total, regenerating from 166.300000s to 166.400000s in 1 ticks from 166.400000s.
+[166.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (114.100 --> 117.275) of 6663 total, regenerating from 166.400000s to 166.500000s in 1 ticks from 166.500000s.
+[166.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (117.275 --> 120.450) of 6663 total, regenerating from 166.500000s to 166.600000s in 1 ticks from 166.600000s.
+[166.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (120.450 --> 123.625) of 6663 total, regenerating from 166.600000s to 166.700000s in 1 ticks from 166.700000s.
+[166.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (123.625 --> 126.800) of 6663 total, regenerating from 166.700000s to 166.800000s in 1 ticks from 166.800000s.
+[166.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (126.800 --> 129.975) of 6663 total, regenerating from 166.800000s to 166.900000s in 1 ticks from 166.900000s.
+[167.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (129.975 --> 133.150) of 6663 total, regenerating from 166.900000s to 167.000000s in 1 ticks from 167.000000s.
+[167.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (133.150 --> 136.325) of 6663 total, regenerating from 167.000000s to 167.100000s in 1 ticks from 167.100000s.
+[167.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (136.325 --> 139.500) of 6663 total, regenerating from 167.100000s to 167.200000s in 1 ticks from 167.200000s.
+[167.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (139.500 --> 142.675) of 6663 total, regenerating from 167.200000s to 167.300000s in 1 ticks from 167.300000s.
+[167.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (142.675 --> 145.850) of 6663 total, regenerating from 167.300000s to 167.400000s in 1 ticks from 167.400000s.
+[167.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (145.850 --> 149.025) of 6663 total, regenerating from 167.400000s to 167.500000s in 1 ticks from 167.500000s.
+[167.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (149.025 --> 152.200) of 6663 total, regenerating from 167.500000s to 167.600000s in 1 ticks from 167.600000s.
+[167.60] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[169.10] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[169.10] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (152.200 --> 199.825) of 6663 total, regenerating from 167.600000s to 169.100000s in 15 ticks from 167.700000s.
+[169.10] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (199.825 --> 49.825) of 6663 total.
+[169.10] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Crit (10% Pierced) for 853.083 damage (SpellSchool: 4). (Threat: 853.083)
+[169.10] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[169.10] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[169.10] [Target 1] Aura gained: {SpellID: 412538}
+[169.10] [Target 1] {SpellID: 412538} stacks: 0 --> 170
+[169.11] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[169.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (49.825 --> 53.000) of 6663 total, regenerating from 169.100000s to 169.200000s in 1 ticks from 169.200000s.
+[169.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (53.000 --> 56.175) of 6663 total, regenerating from 169.200000s to 169.300000s in 1 ticks from 169.300000s.
+[169.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (56.175 --> 59.350) of 6663 total, regenerating from 169.300000s to 169.400000s in 1 ticks from 169.400000s.
+[169.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (59.350 --> 62.525) of 6663 total, regenerating from 169.400000s to 169.500000s in 1 ticks from 169.500000s.
+[169.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (62.525 --> 65.700) of 6663 total, regenerating from 169.500000s to 169.600000s in 1 ticks from 169.600000s.
+[169.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (65.700 --> 68.875) of 6663 total, regenerating from 169.600000s to 169.700000s in 1 ticks from 169.700000s.
+[169.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (68.875 --> 72.050) of 6663 total, regenerating from 169.700000s to 169.800000s in 1 ticks from 169.800000s.
+[169.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (72.050 --> 75.225) of 6663 total, regenerating from 169.800000s to 169.900000s in 1 ticks from 169.900000s.
+[170.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (75.225 --> 78.400) of 6663 total, regenerating from 169.900000s to 170.000000s in 1 ticks from 170.000000s.
+[170.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (78.400 --> 81.575) of 6663 total, regenerating from 170.000000s to 170.100000s in 1 ticks from 170.100000s.
+[170.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (81.575 --> 84.750) of 6663 total, regenerating from 170.100000s to 170.200000s in 1 ticks from 170.200000s.
+[170.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (84.750 --> 87.925) of 6663 total, regenerating from 170.200000s to 170.300000s in 1 ticks from 170.300000s.
+[170.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (87.925 --> 91.100) of 6663 total, regenerating from 170.300000s to 170.400000s in 1 ticks from 170.400000s.
+[170.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (91.100 --> 94.275) of 6663 total, regenerating from 170.400000s to 170.500000s in 1 ticks from 170.500000s.
+[170.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (94.275 --> 97.450) of 6663 total, regenerating from 170.500000s to 170.600000s in 1 ticks from 170.600000s.
+[170.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (97.450 --> 100.625) of 6663 total, regenerating from 170.600000s to 170.700000s in 1 ticks from 170.700000s.
+[170.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (100.625 --> 103.800) of 6663 total, regenerating from 170.700000s to 170.800000s in 1 ticks from 170.800000s.
+[170.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (103.800 --> 106.975) of 6663 total, regenerating from 170.800000s to 170.900000s in 1 ticks from 170.900000s.
+[171.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (106.975 --> 110.150) of 6663 total, regenerating from 170.900000s to 171.000000s in 1 ticks from 171.000000s.
+[171.10] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 170.617 damage (SpellSchool: 4). (Threat: 170.617)
+[171.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (110.150 --> 113.325) of 6663 total, regenerating from 171.000000s to 171.100000s in 1 ticks from 171.100000s.
+[171.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (113.325 --> 116.500) of 6663 total, regenerating from 171.100000s to 171.200000s in 1 ticks from 171.200000s.
+[171.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (116.500 --> 119.675) of 6663 total, regenerating from 171.200000s to 171.300000s in 1 ticks from 171.300000s.
+[171.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (119.675 --> 122.850) of 6663 total, regenerating from 171.300000s to 171.400000s in 1 ticks from 171.400000s.
+[171.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.850 --> 126.025) of 6663 total, regenerating from 171.400000s to 171.500000s in 1 ticks from 171.500000s.
+[171.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (126.025 --> 129.200) of 6663 total, regenerating from 171.500000s to 171.600000s in 1 ticks from 171.600000s.
+[171.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (129.200 --> 132.375) of 6663 total, regenerating from 171.600000s to 171.700000s in 1 ticks from 171.700000s.
+[171.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (132.375 --> 135.550) of 6663 total, regenerating from 171.700000s to 171.800000s in 1 ticks from 171.800000s.
+[171.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (135.550 --> 138.725) of 6663 total, regenerating from 171.800000s to 171.900000s in 1 ticks from 171.900000s.
+[172.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (138.725 --> 141.900) of 6663 total, regenerating from 171.900000s to 172.000000s in 1 ticks from 172.000000s.
+[172.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.900 --> 145.075) of 6663 total, regenerating from 172.000000s to 172.100000s in 1 ticks from 172.100000s.
+[172.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (145.075 --> 148.250) of 6663 total, regenerating from 172.100000s to 172.200000s in 1 ticks from 172.200000s.
+[172.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (148.250 --> 151.425) of 6663 total, regenerating from 172.200000s to 172.300000s in 1 ticks from 172.300000s.
+[172.30] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[173.10] [Target 1] Aura faded: {SpellID: 412538}
+[173.10] [Target 1] {SpellID: 412538} stacks: 170 --> 0
+[173.10] [Arcane Fire (#1)] [Target 1] {SpellID: 412538} tick Hit for 170.617 damage (SpellSchool: 4). (Threat: 170.617)
+[173.80] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[173.80] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (151.425 --> 199.050) of 6663 total, regenerating from 172.300000s to 173.800000s in 15 ticks from 172.400000s.
+[173.80] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (199.050 --> 49.050) of 6663 total.
+[173.80] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Hit (10% Pierced) for 548.638 damage (SpellSchool: 4). (Threat: 548.638)
+[173.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (49.050 --> 52.225) of 6663 total, regenerating from 173.800000s to 173.900000s in 1 ticks from 173.900000s.
+[174.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (52.225 --> 55.400) of 6663 total, regenerating from 173.900000s to 174.000000s in 1 ticks from 174.000000s.
+[174.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (55.400 --> 58.575) of 6663 total, regenerating from 174.000000s to 174.100000s in 1 ticks from 174.100000s.
+[174.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (58.575 --> 61.750) of 6663 total, regenerating from 174.100000s to 174.200000s in 1 ticks from 174.200000s.
+[174.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (61.750 --> 64.925) of 6663 total, regenerating from 174.200000s to 174.300000s in 1 ticks from 174.300000s.
+[174.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (64.925 --> 68.100) of 6663 total, regenerating from 174.300000s to 174.400000s in 1 ticks from 174.400000s.
+[174.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (68.100 --> 71.275) of 6663 total, regenerating from 174.400000s to 174.500000s in 1 ticks from 174.500000s.
+[174.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (71.275 --> 74.450) of 6663 total, regenerating from 174.500000s to 174.600000s in 1 ticks from 174.600000s.
+[174.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (74.450 --> 77.625) of 6663 total, regenerating from 174.600000s to 174.700000s in 1 ticks from 174.700000s.
+[174.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (77.625 --> 80.800) of 6663 total, regenerating from 174.700000s to 174.800000s in 1 ticks from 174.800000s.
+[174.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (80.800 --> 83.975) of 6663 total, regenerating from 174.800000s to 174.900000s in 1 ticks from 174.900000s.
+[175.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (83.975 --> 87.150) of 6663 total, regenerating from 174.900000s to 175.000000s in 1 ticks from 175.000000s.
+[175.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (87.150 --> 90.325) of 6663 total, regenerating from 175.000000s to 175.100000s in 1 ticks from 175.100000s.
+[175.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (90.325 --> 93.500) of 6663 total, regenerating from 175.100000s to 175.200000s in 1 ticks from 175.200000s.
+[175.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (93.500 --> 96.675) of 6663 total, regenerating from 175.200000s to 175.300000s in 1 ticks from 175.300000s.
+[175.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (96.675 --> 99.850) of 6663 total, regenerating from 175.300000s to 175.400000s in 1 ticks from 175.400000s.
+[175.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (99.850 --> 103.025) of 6663 total, regenerating from 175.400000s to 175.500000s in 1 ticks from 175.500000s.
+[175.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (103.025 --> 106.200) of 6663 total, regenerating from 175.500000s to 175.600000s in 1 ticks from 175.600000s.
+[175.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (106.200 --> 109.375) of 6663 total, regenerating from 175.600000s to 175.700000s in 1 ticks from 175.700000s.
+[175.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (109.375 --> 112.550) of 6663 total, regenerating from 175.700000s to 175.800000s in 1 ticks from 175.800000s.
+[175.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (112.550 --> 115.725) of 6663 total, regenerating from 175.800000s to 175.900000s in 1 ticks from 175.900000s.
+[176.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (115.725 --> 118.900) of 6663 total, regenerating from 175.900000s to 176.000000s in 1 ticks from 176.000000s.
+[176.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (118.900 --> 122.075) of 6663 total, regenerating from 176.000000s to 176.100000s in 1 ticks from 176.100000s.
+[176.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (122.075 --> 125.250) of 6663 total, regenerating from 176.100000s to 176.200000s in 1 ticks from 176.200000s.
+[176.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (125.250 --> 128.425) of 6663 total, regenerating from 176.200000s to 176.300000s in 1 ticks from 176.300000s.
+[176.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (128.425 --> 131.600) of 6663 total, regenerating from 176.300000s to 176.400000s in 1 ticks from 176.400000s.
+[176.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (131.600 --> 134.775) of 6663 total, regenerating from 176.400000s to 176.500000s in 1 ticks from 176.500000s.
+[176.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (134.775 --> 137.950) of 6663 total, regenerating from 176.500000s to 176.600000s in 1 ticks from 176.600000s.
+[176.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (137.950 --> 141.125) of 6663 total, regenerating from 176.600000s to 176.700000s in 1 ticks from 176.700000s.
+[176.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (141.125 --> 144.300) of 6663 total, regenerating from 176.700000s to 176.800000s in 1 ticks from 176.800000s.
+[176.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (144.300 --> 147.475) of 6663 total, regenerating from 176.800000s to 176.900000s in 1 ticks from 176.900000s.
+[177.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (147.475 --> 150.650) of 6663 total, regenerating from 176.900000s to 177.000000s in 1 ticks from 177.000000s.
+[177.00] [Arcane Fire (#1)] Casting {SpellID: 10207} (Cost = 150.000, Cast Time = 1.5s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 10
+[178.50] [Arcane Fire (#1)] Completed cast {SpellID: 10207}
+[178.50] [Arcane Fire (#1)] Gained 47.625 mana from {OtherID: 2, Tag: 1} (150.650 --> 198.275) of 6663 total, regenerating from 177.000000s to 178.500000s in 15 ticks from 177.100000s.
+[178.50] [Arcane Fire (#1)] Spent 150.000 mana from {SpellID: 10207} (198.275 --> 48.275) of 6663 total.
+[178.50] [Arcane Fire (#1)] [Target 1] {SpellID: 10207} Crit (20% Pierced) for 891.941 damage (SpellSchool: 4). (Threat: 891.941)
+[178.50] [Arcane Fire (#1)] Casting {SpellID: 412538} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[178.50] [Arcane Fire (#1)] Completed cast {SpellID: 412538}
+[178.50] [Target 1] Aura gained: {SpellID: 412538}
+[178.50] [Target 1] {SpellID: 412538} stacks: 0 --> 178
+[178.51] [Arcane Fire (#1)] Aura refreshed: {SpellID: 400625}
+[178.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (48.275 --> 51.450) of 6663 total, regenerating from 178.500000s to 178.600000s in 1 ticks from 178.600000s.
+[178.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (51.450 --> 54.625) of 6663 total, regenerating from 178.600000s to 178.700000s in 1 ticks from 178.700000s.
+[178.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (54.625 --> 57.800) of 6663 total, regenerating from 178.700000s to 178.800000s in 1 ticks from 178.800000s.
+[178.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (57.800 --> 60.975) of 6663 total, regenerating from 178.800000s to 178.900000s in 1 ticks from 178.900000s.
+[179.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (60.975 --> 64.150) of 6663 total, regenerating from 178.900000s to 179.000000s in 1 ticks from 179.000000s.
+[179.10] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (64.150 --> 67.325) of 6663 total, regenerating from 179.000000s to 179.100000s in 1 ticks from 179.100000s.
+[179.20] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (67.325 --> 70.500) of 6663 total, regenerating from 179.100000s to 179.200000s in 1 ticks from 179.200000s.
+[179.30] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (70.500 --> 73.675) of 6663 total, regenerating from 179.200000s to 179.300000s in 1 ticks from 179.300000s.
+[179.40] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (73.675 --> 76.850) of 6663 total, regenerating from 179.300000s to 179.400000s in 1 ticks from 179.400000s.
+[179.50] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (76.850 --> 80.025) of 6663 total, regenerating from 179.400000s to 179.500000s in 1 ticks from 179.500000s.
+[179.60] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (80.025 --> 83.200) of 6663 total, regenerating from 179.500000s to 179.600000s in 1 ticks from 179.600000s.
+[179.70] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (83.200 --> 86.375) of 6663 total, regenerating from 179.600000s to 179.700000s in 1 ticks from 179.700000s.
+[179.80] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (86.375 --> 89.550) of 6663 total, regenerating from 179.700000s to 179.800000s in 1 ticks from 179.800000s.
+[179.90] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (89.550 --> 92.725) of 6663 total, regenerating from 179.800000s to 179.900000s in 1 ticks from 179.900000s.
+[180.00] [Arcane Fire (#1)] Gained 3.175 mana from {OtherID: 2, Tag: 1} (92.725 --> 95.900) of 6663 total, regenerating from 179.900000s to 180.000000s in 1 ticks from 180.000000s.
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 1300947}
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 1301013}
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 1301079}
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 400625}
+[180.00] [Arcane Fire (#1)] {SpellID: 400625} stacks: 3 --> 0
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 10157, Tag: -1}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 13512}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 13454}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 250348}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 250341}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 250329}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 13933}
+[180.00] [Arcane Fire (#1)] Aura faded: {SpellID: 22783}
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 5513}
+[180.00] [Arcane Fire (#1)] {ItemID: 5513} stacks: 1 --> 0
+[180.00] [Arcane Fire (#1)] Aura faded: {ItemID: 5514}
+[180.00] [Arcane Fire (#1)] {ItemID: 5514} stacks: 1 --> 0
+[180.00] [Target 1] Aura faded: {SpellID: 412538}
+[180.00] [Target 1] {SpellID: 412538} stacks: 178 --> 0

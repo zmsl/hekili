@@ -12,14 +12,15 @@ local Obs = VS.Obs
 
 local APPLY, ADVANCE, SETTLE = {}, {}, {}
 
---- Registers `fn(o, t, lag)` for observations of `kind` (families, at load). `o` is the reused log record.
-function I.On(kind, fn)
+--- Registers `fn(o, t, lag)` for observations of `kind` (families, at load). `o` is the reused log record. `first`:
+--- ahead of the kind's appliers registered so far (a reaction that reads the state before the observation's effects).
+function I.On(kind, fn, first)
     local list = APPLY[kind]
     if not list then
         list = {}
         APPLY[kind] = list
     end
-    list[#list + 1] = fn
+    table.insert(list, first and 1 or #list + 1, fn)
 end
 
 --- Registers `fn(from, to)`, run whenever the belief clock moves forward. Load time only.
