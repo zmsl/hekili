@@ -1774,9 +1774,12 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
             line(1.1, 2.2, 2),
         }, "\n")
         local R = replay.new(text, H, {})
-        local W = R.world(setmetatable({ tag = "-p", fsr = { [0] = { 0, 0, auras = { [77] = { mp5 = 5 } } } } }, {
-            __index = WO,
-        }), 1)
+        local W = R.world(
+            setmetatable({ tag = "-p", fsr = { [0] = { 0, 0, auras = { [77] = { mp5 = 5 } } } } }, {
+                __index = WO,
+            }),
+            1
+        )
         local us = W.ents[1]
         assert.are.same({ 22, 5 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") }) -- the logged rates
         us.auras[77] = { expires = 1e9 }

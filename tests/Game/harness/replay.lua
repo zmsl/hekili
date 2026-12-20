@@ -895,7 +895,11 @@ function M.new(text, H, o)
             guid = "Player-1",
             level = wo.level,
             weapons = {
-                { R.hitMin and math.floor(R.hitMin) or w[1], R.hitMax and math.ceil(R.hitMax) or w[2], R.speed or w[3] },
+                {
+                    R.hitMin and math.floor(R.hitMin) or w[1],
+                    R.hitMax and math.ceil(R.hitMax) or w[2],
+                    R.speed or w[3],
+                },
             },
             powerMax = wo.max,
             pt = wo.pt,

@@ -219,11 +219,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
 
     -- (RP-PAL) Retribution Seal of Fury (wowsims.com): the Unsealed Wrath build (builds/unsealed_wrath.siml) on upstream's
     -- Seal of Fury twist list (apls/uw_sor_sof.apl.siml); floors: SOF_FLOOR (replay), SOF_LIVE (per level)
-    local SOF = wowsims(
-        pw.RetributionSoF,
-        set(EXORCISM_ANY),
-        { fsr = { [0] = { 18.12, 14.4 } } }
-    )
+    local SOF = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), { fsr = { [0] = { 18.12, 14.4 } } })
     local SOF_LIVE_W = wowsims(pw.RetributionSoF, set(EXORCISM_ANY), {})
     -- R6 first measurement (re-pin a4bb3482df): 0.955 (67) top [consecration -> seal_of_fury 2 (139.5, 172.5);
     -- consecration -> hammer_of_wrath 1 (181.5)], flicker 0
