@@ -718,8 +718,9 @@ M.FLICKER = {
     -- fights start from another world; the extra counted blip is the L1832 refund-lag class (seed 18 t492, an avoided
     -- Rake's full spend for one poll); seeds 21-40 / 41-60 read the same with and without it (0.14 / 0.31)
     -- ENERGY-CEIL (L2316, energy-ceil-ruling-2.md ruling 4; default LuaJIT, base 0a131cde7 -> tip b3afa2655): flicker
-    -- 0.16 -> 0.23 (0.22; heldReady 322 -> 297, kept). Cause energy-ceil@02a44f752: Shifting Power's `energy<=N`
-    -- reads the top (low-resource-test-ruling.md), which re-times the fights. Seeds 1-20 / 21-40 / 41-60:
+    -- 0.16 -> 0.23 (0.22; heldReady 322 -> 297, kept). Cause energy-ceil@b8c80b01d: Feral's two refill lines (Shifting Power,
+    -- Thistle Tea) read the top (low-resource-test-ruling.md), which re-times the fights (the mechanism inferred: every
+    -- tip flip is of a known class, see below). Seeds 1-20 / 21-40 / 41-60:
     -- held 322 -> 297 / 302 -> 319 / 313 -> 297, flicker .16 -> .22 / .12 -> .14 / .31 -> .18, dps A/B .983 -> .983 /
     -- .986 -> .980 / .998 -> 1.024; flips over 60 fights 30 -> 27. Tip flips, seeds 1-20, all the post-press class: seed
     -- 1 46.4, 3 15.2 (Rake, a dodged Rake's refund held for the spend fact's 0.3 s, the top opened to 100 by Shred's
@@ -732,7 +733,7 @@ M.FLICKER = {
         retracted = 0,
         heldReady = 323,
         cause = {
-            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35 + energy-ceil@02a44f752",
+            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35 + energy-ceil@b8c80b01d",
             -- the a4bb list, then its world's pool; then the spend fact's re-timing
             heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
         },
@@ -1009,7 +1010,7 @@ M.FLICKER = {
     -- 0
     -- lane R14 (Pr-5 fact counter, L1768; seeds 1-20 on e39b2db1a, the reading): flicker 0.06 -> 0.20 (0.20), the same
     -- point-fact undo class (Sinister Strike dodged or parried; 7 flips: seeds 2, 4, 8, 11, 16, 18, 19); now dips 0.82
-    -- -> 0.79. At its reading, as before (ONE_RULE_EXCEPTIONS)
+    -- -> 0.79. At its reading, as before
     -- ENERGY-CEIL (L2316, energy-ceil-ruling-2.md ruling 4; default LuaJIT, base 0a131cde7 -> tip b3afa2655): heldReady
     -- 164 -> 177, flicker 0.2 -> 0.24 (0.23). Cause energy-ceil@02a44f752: the pull's full-energy Shank is gone
     -- (L2200): more fights run the standard opener; held = cost lag at its fixed crossings (Sinister Strike held one
@@ -2445,12 +2446,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Guardian",
         "loOver",
         why = "ARMS-111: bands reads 0 (Mac 49855111873), M.FLICKER's 0; only the shipped arm's seed 9 reads 1 (L2309)",
-    },
-    {
-        "FLICKER",
-        "Combat",
-        "flicker",
-        why = "reads its floor 0.20 (lane R14; 0.06 before): the one rule's + 0.01 would loosen it",
     },
     {
         "FLICKER",
