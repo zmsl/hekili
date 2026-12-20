@@ -375,6 +375,53 @@ describe("the world's resources", function()
         end
     )
 
+    it(
+        "pays no avoid power for a mob spell we dodge or parry (no harmful-spell proc flag) or a swing at a third unit",
+        function()
+            setup({ powerMax = 100 })
+            local other = W.add(entities.new({ guid = "Player-2", level = 22 }))
+            W.avoidRage = function()
+                return 5
+            end
+            for _, act in ipairs({ "DODGE", "PARRY" }) do
+                W.emit({ kind = "spell", src = mob, dst = us, act = act, flag = "", amount = 0, school = 1 })
+                W.emit({ kind = "swing", src = mob, dst = other, act = act, flag = "", amount = 0, school = 1 })
+            end
+            assert.are.equal(0, us.power)
+            for _, ev in ipairs(W.truth) do
+                assert.are_not.equal("gain", ev.kind)
+            end
+        end
+    )
+
+    it(
+        "pays a partial block (the client's WOUND flagged BLOCK_REDUCED) as a block and the damage rage on the hit before it",
+        function()
+            setup({ powerMax = 100 })
+            local seen = {}
+            W.takenRage = function(_, pre)
+                seen[#seen + 1] = pre
+                return 1
+            end
+            W.avoidRage = function(_, act)
+                seen[#seen + 1] = act
+                return 5
+            end
+            W.emit({
+                kind = "swing",
+                src = mob,
+                dst = us,
+                act = "WOUND",
+                flag = "BLOCK_REDUCED",
+                amount = 40,
+                blocked = 60,
+                school = 1,
+            })
+            assert.are.same({ 100, "BLOCK" }, seen) -- (40 + 60) before our armor of 0
+            assert.are.equal(6, us.power)
+        end
+    )
+
     it("lets our `landed` see each of our swings land, after its land event", function()
         setup()
         local seen = {}
