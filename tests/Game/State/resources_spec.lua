@@ -1922,6 +1922,19 @@ describe("resources", function()
                     within(TOP, R.hi0[1])
                     within(7, R.est0[1])
                 end)
+
+                -- RED (fix 0.10, tip 0.10, base 10.00): I.ResourceSet is a fact after the swing with no mark, outside the
+                -- step's edit list. Pending per L2379 / rage-forecast-ruling-2's exit (step 11)
+                pending(
+                    "a set after the swing (resetResource), then the swing's avoid: hi holds the set's top",
+                    function()
+                        local R = slot(30, 20, 40)
+                        swing(4)
+                        I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess) -- the truth 0 .. 10 (a roll), the swing's pay gone
+                        avoid(SW + 0.45)
+                        atLeast(10, R.hi0[1], "avoid: hi")
+                    end
+                )
             end)
         end)
 
