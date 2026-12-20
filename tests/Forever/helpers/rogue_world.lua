@@ -318,6 +318,25 @@ end
 
 -- `race` "Gnome": the Gnome character (race, its Eureka! known by the Rogue's ID, Expansive Mind's +5% energy: 105).
 local EUREKA_ID = 1259812
+-- Whether Eureka!'s cost cut reaches ability `a` (the race pack's scope list: its ID or a rank), once at boot.
+local function eurekaScope(H, a)
+    local mods = H.ns.raceMods.costMods[1]
+    if not mods then
+        return false
+    end
+    for _, spell in ipairs(mods.spells) do
+        if spell == a.id then
+            return true
+        end
+        for _, c in ipairs(type(a.copy) == "table" and a.copy or {}) do
+            if c == spell then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function content(name, race)
     local P = PACKS[name]
     local C = { PACK = name .. " (wowsims.com)", IDS = {} }
@@ -435,11 +454,13 @@ local function content(name, race)
             local a = H.Hekili.Class.abilities[key]
             if a and C.IDS[key] then
                 local c = a.spendType == "energy" and (H.Hekili.State.action[key].cost or 0) or 0
+                local scoped = eurekaScope(H, a) -- Eureka! up cuts the price of what it scopes (the press's price does)
                 local function answer(W, e, power)
                     if m.requires and not m.requires(W, e, X) then
                         return false, false
                     end
-                    return power >= c, power < c
+                    local price = scoped and e.auras[X.aura.eureka.id] and c * 0.9 or c
+                    return power + 1e-9 >= price, power + 1e-9 < price
                 end
                 for _, id in ipairs(C.IDS[key]) do
                     out[#out + 1] = { id, answer }

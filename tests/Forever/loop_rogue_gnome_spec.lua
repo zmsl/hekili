@@ -48,6 +48,30 @@ describe("the Gnome Rogue loop worlds", function()
     end
 end)
 
+-- The client's usable answer follows Eureka!'s price: Mutilate (60 energy, 54 with Eureka! up) is usable at 55 with it up,
+-- short at 53, and short at 55 without it (round 1: the answer used the boot-time price, the belief capped at a short answer).
+describe("the Gnome Rogue usable answers under Eureka!", function()
+    it("price a scoped ability with Eureka! up, and an out-of-scope one at full cost", function()
+        local C = rw.Gnome.Assassination
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        local eureka = H.Hekili.Class.auras.eureka.id
+        local function answer(id, up, power)
+            for _, row in ipairs(C.usable(H)) do
+                if row[1] == id then
+                    local usable, short = row[2](nil, { auras = up and { [eureka] = {} } or {} }, power)
+                    return usable, short
+                end
+            end
+            error("no answer for " .. id)
+        end
+        assert.are.same({ true, false }, { answer(1241584, true, 55) })
+        assert.are.same({ false, true }, { answer(1241584, true, 53) })
+        assert.are.same({ false, true }, { answer(1241584, false, 55) })
+        assert.are.same({ true, false }, { answer(1329549, true, 5) }) -- Shank (5) is out of Eureka!'s scope
+        assert.are.same({ false, true }, { answer(1329549, true, 4.6) })
+    end)
+end)
+
 -- One 120 s fight of `C`: { presses of Eureka!, energy before each, guarded presses while Eureka! was ready below 90 }.
 local GUARDED = { shank = true, hemorrhage = true, mutilate = true, backstab = true, sinister_strike = true }
 local function fight(C, seed)

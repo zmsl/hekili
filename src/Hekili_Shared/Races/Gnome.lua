@@ -48,8 +48,8 @@ local EUREKA_SPELLS = {
         429765,
     },
     -- set 8, masks 100794910 / 2097408 / 0: Ambush, Backstab, Eviscerate, Ghostly Strike, Gouge, Hemorrhage, Kick,
-    -- Mutilate, Riposte, Sinister Strike
-    ROGUE = { 8676, 53, 2098, 14278, 1776, 16511, 1766, 1310707, 14251, 1752 },
+    -- Mutilate (399956, the live rank 1; 1310707 left at the 0.7 re-pin), Riposte, Sinister Strike
+    ROGUE = { 8676, 53, 2098, 14278, 1776, 16511, 1766, 399956, 14251, 1752 },
     -- set 3, masks 549591799 / 36864 / 0 (hotfix 115188 added bit 32768, the pin's row): Arcane Barrage, Arcane Blast,
     -- Arcane Explosion, Arcane Missiles, Arcane Wrath, Blast Wave, Blizzard, Cone of Cold, Fire Blast (both), Fireball,
     -- Flamestrike, Frost Nova, Frostbolt, Frostfire Bolt, Ice Lance, Pyroblast, Scorch

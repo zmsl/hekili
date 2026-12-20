@@ -28,6 +28,20 @@ describe("Gnome Eureka! is known", function()
         end)
     end
 
+    -- GNOME-120 round 1: Mutilate's three live IDs carry the set-8 class mask bit Eureka!'s cost effect names (wowsims pin
+    -- 09ff1b358c: mask word 1 bit 2097152; Eureka! 1259812 effect 0 word 1 = 2097408), so its cost is cut with Eureka! up.
+    it("a Gnome Rogue's Mutilate costs 10% less with Eureka! up", function()
+        local H = boot(WORLDS[2][3], "Gnome", 1259812)
+        local mutilate = H.Hekili.Class.abilities.mutilate
+        local state = H.Hekili.State
+        assert.are.equal(60, mutilate.spend)
+        state.reset("Primary", true)
+        state.applyBuff("eureka", 8)
+        assert.is_true(state.buff.eureka.up)
+        assert.are.equal(54, mutilate.spend)
+        assert.are.equal(54, state.action.mutilate.cost)
+    end)
+
     it("an Orc Rogue with the ID learned has no Eureka!", function()
         local H = boot(WORLDS[2][3], "Orc", 1259812)
         assert.is_falsy(H.Hekili.State:IsKnown("eureka"))
