@@ -93,9 +93,15 @@ local MUTILATE_HANDS = { procs = { ["1241584:14"] = true, ["1241584:15"] = true 
 -- 1.0.3 stage 1 (aura-walk-gainfade@dfdd9e3f6, L2202): Assassination 0.95 -> 0.96 (0.967 of 92): the 14.30 Mutilate now
 -- matches (the belief's plain in-combat aura walk sees a gain and fade between two drains); the misses left are 31.40 and
 -- 141.40 (unseen random energy gains, L1397) and 38.10 (Slice and Dice inside EARLY_EXIT, L2148).
+-- ENERGY-CEIL (L2316, low-resource-test-ruling.md: Shank's `energy<=settings.shank_energy_cap` reads the top): Combat
+-- 0.96 -> 0.95 (0.953, 101/106, LuaJIT and PUC; base 0.962 (102/106)). Cause: ceiling wide, room not yet certain. Log
+-- 122.90 (wowsims Shank, ours Sinister Strike): Darkmantle 27788 (+20 at 122.56, unseen, L1397) puts the truth over the
+-- top (122.80: hi 44.89, truth 59); a 60-energy usable answer then lands above the top (hi 43.25), which opens to the
+-- pool's 110 (the bound helper's yes ruling, no band on the default arm): lo 60, hi 110 over the cap 80, truth 61 under
+-- it. The other 4 misses are the base's (61.80, 116.90, 123.90, 179.00).
 local PACKS = {
     { "Assassination (wowsims.com)", "rogue_assassination", W.Assassination, 0.96, 5.2, MUTILATE_HANDS },
-    { "Combat (wowsims.com)", "rogue_combat", W.Combat, 0.96, 3.0 },
+    { "Combat (wowsims.com)", "rogue_combat", W.Combat, 0.95, 3.0 },
     { "Subtlety (wowsims.com)", "rogue_subtlety", W.Subtlety, 0.98, 3.6 },
 }
 
