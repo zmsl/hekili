@@ -24,6 +24,12 @@
 -- advances its index only when the cast (or its queued action) fires (sim/core/apl_actions_sequences.go), so a queued
 -- hawk can stall the sequence where the kit's stepped window counts each cast (an oracle quirk, re-pin R15).
 -- Talents (the build's): Improved Arcane Shot taken, Efficiency not.
+-- Deviation (L2357, game accuracy over wowsims; docs/dev/wowsims-packs.md, Deviations by ruling): wowsims's Improved
+-- Arcane Shot (2/5) also shortens Summon Hawk's shared cooldown to 5.4 s after an Arcane Shot; the live tooltip says it
+-- does not, so the kit keeps the hawk's 6 s. Replay: polls 92.20-92.40 show Serpent Sting where wowsims presses Summon
+-- Hawk at 92.59 (Arcane Shot 87.19 + 5.40; agreement 0.847 -> 0.845, on-GCD decisions unchanged 0.952 of 63); the
+-- timing fixture's forecast offsets of the hawks at 56.71 and 163.25 move 0 -> 0.6, at 92.59 0 -> 2.703 (behind that
+-- Serpent Sting).
 -- Movement (rule 19): the walk in's move reaches the shots and cooldowns, as in the weave packs.
 return {
     class = "HUNTER",

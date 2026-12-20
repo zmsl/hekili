@@ -231,9 +231,9 @@ describe("Forever Hunter", function()
                 set[key] = got
             end
             assert.are.same({
-                aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6" },
-                aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6" },
-                multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6" },
+                aimed_shot = { "aimed_shot_rank1=6", "multi_shot=6", "strider_kick=6" },
+                aimed_shot_rank1 = { "aimed_shot=6", "multi_shot=6", "strider_kick=6" },
+                multi_shot = { "aimed_shot=6", "aimed_shot_rank1=6", "strider_kick=6" },
             }, set)
             -- the rank's sting is the original's debuff (and Rapid Recuperation with the talent)
             local e = ld.env(w)
@@ -500,30 +500,44 @@ describe("Forever Hunter", function()
         end
     end)
 
-    it("shares the 6 s category cooldowns: Arcane Shot and Summon Hawk, Aimed Shot and Multi-Shot", function()
+    -- Strider Kick (1317257) is in Aimed Shot's and Multi-Shot's category 2 (DB2 and wowsims's spells_auto_gen at
+    -- 4348258107: Category 2, its CategoryCooldownMs 8000; their 6000), each cast setting the category's timer to its own
+    -- length (wowsims resolve_spell.go:413-437 categoryTimer): a kick puts 8 s on both shots, a shot 6 s on the kick.
+    it("shares the category cooldowns: Arcane Shot and Summon Hawk, Aimed Shot, Multi-Shot and Strider Kick", function()
         for _, case in ipairs({
-            { "arcane_shot", "summon_hawk" },
-            { "aimed_shot", "multi_shot" },
-            { "multi_shot", "aimed_shot" },
+            -- key, its `now`'s cooldowns, its handler's (the sim's: Aimed Shot's rank key too, L2234)
+            { "arcane_shot", { { "summon_hawk", 6 } }, { { "summon_hawk", 6 } } },
+            {
+                "aimed_shot",
+                { { "multi_shot", 6 }, { "strider_kick", 6 } },
+                { { "multi_shot", 6 }, { "aimed_shot_rank1", 6 }, { "strider_kick", 6 } },
+            },
+            {
+                "multi_shot",
+                { { "aimed_shot", 6 }, { "strider_kick", 6 } },
+                { { "aimed_shot", 6 }, { "aimed_shot_rank1", 6 }, { "strider_kick", 6 } },
+            },
+            {
+                "strider_kick",
+                { { "aimed_shot", 8 }, { "multi_shot", 8 } },
+                { { "aimed_shot", 8 }, { "aimed_shot_rank1", 8 }, { "multi_shot", 8 } },
+            },
         }) do
-            for _, field in ipairs({ "now", "handler" }) do
+            for f, field in ipairs({ "now", "handler" }) do
                 local e = ld.env(w)
                 local cds = {}
                 e.setCooldown = function(k, v)
                     cds[#cds + 1] = { k, v }
                 end
                 ld.run(w.abilities[case[1]][field], e)
-                local want = { { case[2], 6 } }
-                if field == "handler" and case[2] ~= "summon_hawk" then -- the sim's: Aimed Shot's rank key too (L2234)
-                    want[2] = { "aimed_shot_rank1", 6 }
-                end
-                assert.are.same(want, cds, case[1] .. " " .. field)
+                assert.are.same(case[1 + f], cds, case[1] .. " " .. field)
             end
         end
-        -- Improved Arcane Shot shortens the category recovery Arcane Shot puts on Summon Hawk too (wowsims's
-        -- hunter_beast_mastery_turret.log, 2/5: Summon Hawk 5.4 s after an Arcane Shot at the earliest, Arcane Shot 6.0 s
-        -- after a Summon Hawk); Summon Hawk's own stays 6
-        for _, case in ipairs({ { "arcane_shot", "summon_hawk", 5.4 }, { "summon_hawk", "arcane_shot", 6 } }) do
+        -- Improved Arcane Shot shortens Arcane Shot's own cooldown only: the live tooltip (ForeverProbe talent export,
+        -- 19454) "Does not affect the cooldown of abilities which share a cooldown with Arcane Shot", so Summon Hawk
+        -- keeps the full 6 s after an Arcane Shot (wowsims's 5.4 at 2/5 is its resolver shortening the category timer:
+        -- game accuracy over wowsims, L2357)
+        for _, case in ipairs({ { "arcane_shot", "summon_hawk", 6 }, { "summon_hawk", "arcane_shot", 6 } }) do
             for _, field in ipairs({ "now", "handler" }) do
                 local e = ld.env(w)
                 e.talent.improved_arcane_shot = { rank = 2, enabled = true }
@@ -1775,6 +1789,7 @@ describe("the Hunter worlds' Resourcefulness", function()
             function W.applyAura(_, id)
                 applied[#applied + 1] = id
             end
+            function W.emit() end -- Arcane Shot's category cooldown on Summon Hawk's ranks (L2357)
             return W
         end
         local e = { cdUntil = {}, target = {} }
