@@ -1476,6 +1476,9 @@ do
                     -- nothing is pressable on it before an answer confirms it (the swings after it keep their own
                     -- times: `resume`). `pending` records the pending swing time this forecast accepted (0: none), so
                     -- a pack's `value` reads it instead of repeating this test.
+                    -- shortcut: the walk's re-forecast (a spend later in the walk) adds a pending swing the walk already
+                    -- advanced past (state.advance booked it into actual) a second time (L2384: mh/oh_pending are the
+                    -- reset's reads, never cleared in the walk); fix with L2280 in 1.2.1, its own per-pack A/B
                     v.resume, v.pending, v.asked, v.shown = nil, 0, false, false
                     if v.swing and i > 0 then
                         local p, a
@@ -1592,7 +1595,8 @@ do
                         local cap, v0, l0 = e.resume and e.shown and r.actual_hi, v, l
                         v = max( 0, min( r.max, v + gain ) )
                         l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
-                        h = max( 0, min( r.max, h + gain + w ) )
+                        -- L2379: the belief's top (slot 3) holds a pending swing's gain since its PLAYER_SWING
+                        if not ( e.resume and gain + w > 0 ) then h = max( 0, min( r.max, h + gain + w ) ) end
                         if cap then
                             v, l = min( v, max( v0, cap ) ), min( l, max( l0, cap ) )
                         end

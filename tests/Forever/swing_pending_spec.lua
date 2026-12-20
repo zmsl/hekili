@@ -243,7 +243,8 @@ describe("the off hand's opener anchor once its first swing row lands (review R3
 
     -- L1456 (i), fix round 1: a swing entry's `width` (a proc the belief cannot see) keeps the forecast's floor stream
     -- off it as the belief's own floor is: each forecast swing, the pending one included, adds value - width to the
-    -- floor, value + width to the top and the value to the estimate.
+    -- floor and the value to the estimate; its top value + width, but the pending one's top nothing (L2379: the belief's
+    -- top, the facade's slot 3, already holds the most it may have paid since its PLAYER_SWING).
     it("steps a forecast swing's floor by value - width and its top by value + width", function()
         local model = st.rage.regenModel.mainhand
         model.width = 0.5
@@ -261,7 +262,8 @@ describe("the off hand's opener anchor once its first swing row lands (review R3
                 local value = f.v - prev.v
                 assert.is_true(value > 1, tostring(value))
                 assert.is_true(math.abs(f.l - prev.l - (value - 0.5)) < 1e-9, ("lo step %.3f"):format(f.l - prev.l))
-                assert.is_true(math.abs(f.h - prev.h - (value + 0.5)) < 1e-9, ("hi step %.3f"):format(f.h - prev.h))
+                local top = seen == 0 and 0 or value + 0.5 -- the pending swing first: in the belief's top already
+                assert.is_true(math.abs(f.h - prev.h - top) < 1e-9, ("hi step %.3f"):format(f.h - prev.h))
                 seen = seen + 1
             end
         end
@@ -410,6 +412,19 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         st:ForecastSwingbasedResources()
         local wait = st:TimeToResource(st.rage, 7, true)
         assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
+    -- L2384 (1.2.1, with L2280; rage-batch-ruling 2): the walk's re-forecast after advancing past a pending swing's
+    -- forecast event adds that swing's gain again (base c3b311771: est 1.60 -> 10.50 after the advance -> 19.40 after
+    -- the re-forecast). Kept pending: the behaviour it states is the fix's, not today's.
+    pending("Protection: the walk's re-forecast past a pending swing's event adds its gain once (L2384)", function()
+        local _, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 30, 0.05, true)
+        st.advance(0.3) -- past the pending swing's event at +0.15: the advance books it into actual
+        local once, lo = st.rage.actual, st.rage.actual_lo
+        st:ForecastSwingbasedResources() -- a spend later in the walk re-runs the forecast
+        assert.is_true(math.abs(st.rage.current - once) < 1e-6, ("est %.2f, once %.2f"):format(st.rage.current, once))
+        assert.is_true(math.abs(st.rage.lo - lo) < 1e-6, ("lo %.2f, once %.2f"):format(st.rage.lo, lo))
     end)
 
     -- both hands pending under the same ceiling: the second swing's gain is clipped at the ceiling too, not at the

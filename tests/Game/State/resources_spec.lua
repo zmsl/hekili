@@ -1571,6 +1571,120 @@ describe("resources", function()
             )
         end)
 
+        -- L2379 (rage-batch-ruling 1, L1852 (a)): the game pays a swing's rage at PLAYER_SWING, its row comes about
+        -- 0.45 s later; until then the top holds the most that swing may have paid (I.ResourceMayGain: top only), its
+        -- row takes that lift back for its own step, an avoid takes it back, and an answer that could show the swing
+        -- (I.GAIN_SHOWS after it) still cuts it
+        describe("a pending swing's lift in the top (L2379)", function()
+            local SW = 1187.52 -- a swing time on the harness's clock (float ages as the loop's)
+
+            local function pinned(def)
+                boot(def or fs.def(fs.new(9)))
+                local R = I.res
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 5 -- the top a short answer's pin from before the swing
+                obs(Obs.Swing, SW, 1, 2.6, 4)
+                I.Fold(SW, false)
+                return R
+            end
+
+            it("lifts the top by the swing's high step at the swing; lo and est stay", function()
+                local R = pinned()
+                within(5, R.lo0[1])
+                within(5, R.est0[1])
+                within(5 + 9 * 1.1, R.hi0[1])
+            end)
+
+            it("holds the truth through a landed row: the row's step replaces the lift, never adds to it", function()
+                local R = pinned()
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.45, false)
+                within(5 + 9 * 0.9, R.lo0[1])
+                within(5 + 9, R.est0[1])
+                within(5 + 9 * 1.1, R.hi0[1]) -- one high step, not two
+            end)
+
+            it("lifts by the crit and its possible proc too; a critical row ends at the old row's top", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingCrit, def.resources[1].swingCritMay = 7, 3
+                local R = pinned(def)
+                within(5 + 9 * 1.1 + 7 + 3, R.hi0[1])
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                obs(Obs.Swing, SW, 1, 0, 3)
+                I.Fold(SW + 0.45, false)
+                within(5 + 9 * 1.1 + 7 + 3, R.hi0[1])
+            end)
+
+            it("lifts by a proc's width (swingWidth); a plain row keeps the step without the crit's part", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingWidth, def.resources[1].swingCrit = 2, 7
+                local R = pinned(def)
+                within(5 + 11 * 1.1 + 7, R.hi0[1])
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.45, false)
+                within(5 + 11 * 1.1, R.hi0[1])
+                within(5 + 7 * 0.9, R.lo0[1])
+            end)
+
+            it("takes the lift back when the swing settles as avoided", function()
+                local R = pinned()
+                obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                I.Fold(SW + 0.45, false)
+                within(5, R.hi0[1])
+                within(5, R.est0[1])
+                within(5, R.lo0[1])
+            end)
+
+            it("keeps the lift from a short answer inside I.GAIN_SHOWS after the swing", function()
+                local R = pinned()
+                obs(Obs.Usable, SW + 0.04, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10: read before it showed
+                I.Fold(SW + 0.04, false)
+                within(5 + 9 * 1.1, R.hi0[1])
+            end)
+
+            it("lets a short answer I.GAIN_SHOWS or more after the swing cut the top", function()
+                for _, age in ipairs({ I.GAIN_SHOWS, 0.2 }) do
+                    local R = pinned()
+                    obs(Obs.Usable, SW + age, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10, the swing showing
+                    I.Fold(SW + age, false)
+                    assert.is_true(R.hi0[1] < 10, ("age %.2f: hi %.3f"):format(age, R.hi0[1]))
+                    -- and that fact holds the swing: an avoid after it takes nothing back
+                    local hi = R.hi0[1]
+                    obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                    I.Fold(SW + 0.45, false)
+                    within(hi, R.hi0[1])
+                end
+            end)
+
+            -- an on-next-swing strike (spender_b, 15) replaces its main-hand swing: no white rage, so no lift stays,
+            -- whichever of the swing and the strike's success comes first in its frame
+            it("leaves no lift for a main-hand swing an on-next-swing strike replaced", function()
+                local function strike(swingAt, castAt)
+                    boot(fs.def(fs.new(9)))
+                    local R = I.res
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = 20, 20, 20
+                    local evs = {}
+                    if swingAt then
+                        evs[#evs + 1] = { swingAt, Obs.Swing, 1, 2.6, 4 }
+                    end
+                    evs[#evs + 1] = { castAt, Obs.CastSuccess, I.ab.bySpell[fs.SPENDER_B] }
+                    table.sort(evs, function(a, b)
+                        return a[1] < b[1]
+                    end)
+                    for _, e in ipairs(evs) do
+                        obs(e[2], e[1], e[3], e[4], e[5])
+                    end
+                    I.Fold(SW + 0.1, false)
+                    return R.hi0[1]
+                end
+                local none = strike(nil, SW)
+                within(none, strike(SW, SW))
+                within(none, strike(SW, SW + 0.01)) -- the swing first
+                within(none, strike(SW + 0.01, SW)) -- the success first (Events/Rows.lua's strike wait)
+            end)
+        end)
+
         describe("a white crit (Swing c = 3 after the landed swing)", function()
             local function crits(crit)
                 local def = fs.def(fs.new(9))
@@ -5311,7 +5425,9 @@ describe("the usability oracle (harness design §2: Rows' credits judged by the 
         answer(9.95, SPENDER_A, false) -- no answer between swing and wound: the landing poll answers short
         credit(10)
         assert.are.same({ 1, 1 }, { L.oracle.judged, L.oracle.retracted })
-        assert.are.same({ 8, 8, 8 }, power(10.5)) -- lo never above its pre-credit value
+        -- lo never above its pre-credit value; the top is the short answer's (L2379: the top before the credit held the
+        -- swing's lift, and the answer that showed the swing cut it)
+        assert.are.same({ 8, 8, 9.99 }, power(10.5))
         assert.are.equal(L.THETA * 1.5, L.theta[1])
         -- the swing is pending again: a wound in its tail is scored to it, and its answers since it showed (short)
         -- say it gave no rage, so the veto denies it
@@ -5340,7 +5456,7 @@ describe("the usability oracle (harness design §2: Rows' credits judged by the 
         at(10, "PLAYER_SWING", 2.2, 0)
         at(10.47, "UNIT_COMBAT", "target", "WOUND", "CRITICAL", 90, 1)
         assert.are.equal(1, L.oracle.retracted)
-        assert.are.same({ 3, 3, 3 }, power(10.5))
+        assert.are.same({ 3, 3, 9.99 }, power(10.5)) -- the top the short answer's (L2379, as above)
     end)
 
     it("bounds a flip a credit explains as a rung, not the pin at the cost plus one white step", function()

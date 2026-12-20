@@ -4086,9 +4086,11 @@ describe("now handlers", function()
             swingThenLight(false)
         end)
 
-        it("a swing, the crossing pin before its wound, then the light: lo stays under the truth", function()
+        it("a swing after a short answer, a yes before its wound, then the light: lo stays under the truth", function()
             swingThenLight(true)
-            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
+            -- (L2379) no crossing pin: the short answer at the swing's own instant predates its rage (the MAY-HI window
+            -- of the swing's lift), so it is no rung and the yes after it is a rung, not a flip (was: the pin ran)
+            assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] < 5.5)
         end)
 
         it("a swing, a yes, its wound, then the light: the take-back still lowers lo under the truth", function()
