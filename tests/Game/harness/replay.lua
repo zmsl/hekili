@@ -59,6 +59,9 @@ M.UNMAPPED_SPELL = 0
 -- delayed shot is the exception), to the 10 ms.
 -- shortcut: the cast success only, no swingType 2 PLAYER_SWING (UNMEASURED on Forever; W.startRanged's default too).
 M.RANGED_AUTO = 4
+-- the least plain main-hand Hit rows a log needs to give the replay world its weapon damage (L2343): Guardian's 4
+-- (a Maul build: most swings replaced) gave a 159-176 band that left all 5 glances loose and lost their credits
+M.MIN_HITS = 10
 M.REFUND = 8 -- wowsims's OtherActionRefund: an avoided ability's resource given back (observer.gains)
 M.MOVE = 20 -- wowsims's OtherActionMove: the Movement aura (sim/core/movement.go), its stacks the distance in yards
 -- (max(int(d), 1): truncated, so the replay's position can be up to 1 yd short of wowsims's)
@@ -775,13 +778,21 @@ function M.new(text, H, o)
     end
     R.speed = o.speed or R.speed
     -- the main hand's damage (L2343): the log's plain white hits, rounded outward, as the world's weapon (UnitDamage),
-    -- else the content's. shortcut: the landed amounts (after the mob's armor and our buffs) stand for the client's
-    -- UnitDamage, so the swing amount band takes the log's own landings; the off hand is not read (the replay world
-    -- has one weapon)
+    -- for a single-wield log with at least M.MIN_HITS of them; else the content's. shortcut: the landed amounts (after
+    -- the mob's armor and our buffs) stand for the client's UnitDamage, so the swing amount band takes the log's own
+    -- landings. A dual-wield log keeps the content's: the replay world has no off hand (its UnitDamage reads 0-0) and
+    -- the content's main hand also passed off-hand rows; read both hands from the log in L2394 (1.2.1)
+    local plain, dual = 0, false
     for _, e in ipairs(p.ev) do
-        if e.kind == "hit" and e.what == "swing" and e.hand == 1 and e.plain then
+        if e.kind == "hit" and e.what == "swing" and e.hand == 2 then
+            dual = true
+        elseif e.kind == "hit" and e.what == "swing" and e.hand == 1 and e.plain then
+            plain = plain + 1
             R.hitMin, R.hitMax = math.min(R.hitMin or e.amount, e.amount), math.max(R.hitMax or e.amount, e.amount)
         end
+    end
+    if dual or plain < M.MIN_HITS then
+        R.hitMin, R.hitMax = nil, nil
     end
     -- R18: the ranged hand, when the content has a ranged auto attack and the log shoots it
     for _, a in pairs(H.Hekili.Class.abilities) do

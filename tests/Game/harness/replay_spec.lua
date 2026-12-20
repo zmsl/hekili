@@ -695,25 +695,36 @@ describe("the replay's swing intake: weapon damage and spell schools from the lo
         )
     end
 
-    it("gives the world the log's main-hand plain hits as its weapon damage, rounded outward", function()
-        -- crits, glances, blocks and the off hand are not the weapon's plain range
-        local text = table.concat({
-            HEAD,
-            swing(1, 14, "Hit", 275.4),
-            swing(2, 15, "Hit", 600),
-            swing(4.6, 14, "Crit", 900),
-            swing(5, 1, "Glance", 120),
-            swing(6, 14, "Block", 90),
-            swing(8.2, 1, "Hit", 484.2),
-        }, "\n")
-        local W = replay.new(text, H, O).world(setmetatable({ tag = "-w" }, { __index = WO }), 1)
-        assert.are.same({ { 275, 485, 3.6 } }, W.ents[1].weapons)
+    -- a single-wield log: `n` plain main-hand hits 275.4 .. 484.2 (from 1.00 s, 0.5 s apart), then a crit, a glance and
+    -- a block (not the weapon's plain range); `extra` lines after
+    local function hits(n, extra)
+        local out = { HEAD }
+        for k = 1, n do
+            out[#out + 1] = swing(0.5 + 0.5 * k, k % 2 == 0 and 1 or 14, "Hit", k == n and 484.2 or 275.4 + k)
+        end
+        out[#out + 1] = swing(0.6 + 0.5 * n, 14, "Crit", 900)
+        out[#out + 1] = swing(0.7 + 0.5 * n, 1, "Glance", 120)
+        out[#out + 1] = swing(0.8 + 0.5 * n, 14, "Block", 90)
+        for _, l in ipairs(extra or {}) do
+            out[#out + 1] = l
+        end
+        return table.concat(out, "\n")
+    end
+    local function weapons(text)
+        return replay.new(text, H, O).world(setmetatable({ tag = "-w" }, { __index = WO }), 1).ents[1].weapons
+    end
+
+    it("gives a single-wield world the log's main-hand plain hits as its weapon damage, rounded outward", function()
+        assert.are.equal(10, replay.MIN_HITS)
+        assert.are.same({ { 276, 485, 0.5 } }, weapons(hits(replay.MIN_HITS)))
     end)
 
-    it("keeps the content's weapon damage when the log has no plain main-hand hit", function()
-        local text = table.concat({ HEAD, swing(1, 14, "Crit", 900), swing(4.6, 14, "Glance", 120) }, "\n")
-        local W = replay.new(text, H, O).world(setmetatable({ tag = "-w0" }, { __index = WO }), 1)
-        assert.are.same({ { 100, 150, 3.6 } }, W.ents[1].weapons)
+    it("keeps the content's weapon damage for a dual-wield log (the off hand is not read: L2394)", function()
+        assert.are.same({ { 100, 150, 0.5 } }, weapons(hits(replay.MIN_HITS, { swing(9.9, 15, "Hit", 600) })))
+    end)
+
+    it("keeps the content's weapon damage for a thin log (fewer plain main-hand hits than replay.MIN_HITS)", function()
+        assert.are.same({ { 100, 150, 0.5 } }, weapons(hits(replay.MIN_HITS - 1)))
     end)
 
     it("gives a spell hit the log's school (a proc's too); a miss stays physical", function()
