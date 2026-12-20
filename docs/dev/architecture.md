@@ -684,9 +684,14 @@ entry with a `spirit` multiple (Evocation) still makes the pair no news.
 **The static share c** (the `fsr` meta's `share`, a number or a function: a talent's rank, an armor believed up) is
 read at the build, at each combat start and after each of our casts' `now` (`I.ShareRead`). The stored pair is the
 game's as read, so a combat start's re-read moves no part; a change our cast makes in combat (an armor swap) moves
-(c' - c)S from the spirit part to the casting one (S = spE / (1 - c), or the mp5 part at c = 1), and the interval
-across it measures nothing. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
-game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
+(c' - c)S from the spirit part to the casting one (S = spE / (1 - c), or at c = 1 the pack's `spiritRegen`, else the
+mp5 part), and the interval across it measures nothing. At c = 1 both reads hold M + S, so the `fsr` meta's
+`spiritRegen` (S a second, a number or a function read as `share` is: the class's formula on the belief's Spirit,
+L2382) is what a `spirit` entry boosts: the estimate takes S, the floor S less `I.REGEN_SPREAD`, the top all of the
+learned rate (the true ceiling), S never above the learned rate; off c = 1 each band's two parts take the S end that
+keeps them on their side. Absent, the learned rate is all S. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
+game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana); and one where a
+`spirit` entry acts on a declared `spiritRegen` (the sample would carry that S's error into M + S).
 
 **A ranged periodic energize** (L2350). An `energize` entry's `mp5` may be by rank (`{ [spell ID] = amount }`, the
 aura's rank as the last player walk found it, as a `stats` part; unknown: the estimate takes the largest, the low end

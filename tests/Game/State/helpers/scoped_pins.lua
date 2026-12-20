@@ -231,6 +231,7 @@ return {
         "R.spH[1]=0",
         "R.spL[1]=0",
         "R.spQ[1]=0",
+        "R.spRegDef[1]=false",
         "R.spends[1]=0",
         "R.spread[1]=0.1",
         "R.stepT[1]=-1000000000",
@@ -331,6 +332,7 @@ return {
         "R.pinErr[1]=0",
         "R.pinN[1]=0",
         "R.share[1]=1",
+        "R.spReg[1]=1066791",
         "R.topNext[1]=0",
     },
     ["router pull"] = {

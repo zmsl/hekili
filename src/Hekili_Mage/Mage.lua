@@ -268,6 +268,9 @@ local MAGE_ARMOR_SHARE = 0.5
 -- shortcut: an armor lost mid-fight without our cast (a dispel) keeps its share until our next cast or pull.
 -- Evocation (12051, 8 s): spirit regen +1500% (aura 110) and all of it while casting (aura 134): the learned spirit
 -- regen x 16 in and out of the rule (wowsims evocation.go:11-27; its logs 466 a second).
+-- `spiritRegen` (L2382): at share 1 both regen reads hold the gear mp5 and the spirit regen together, so Evocation's x 16
+-- needs S apart: 6.25 + Spirit/8 from the belief's out-of-combat Spirit (the Druid's Serenity Field reads it the same
+-- way); nil before that read (then all of the learned rate counts as S, as before). Only a share of 1 reads it.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
 spec:RegisterResource(
     Enum.PowerType.Mana,
@@ -286,6 +289,10 @@ spec:RegisterResource(
             share = function()
                 return (buff.mage_armor.up and MAGE_ARMOR_SHARE or 0)
                     + (ARCANE_MEDITATION[talent.arcane_meditation.rank] or 0)
+            end,
+            spiritRegen = function()
+                local _, s = stat("UnitStat", 5)
+                return s > 0 and 6.25 + s / 8 or nil
             end,
         },
         base = 1213, -- a fraction cost is of base mana (wowsims's ExtraClassBaseStats, level 60; Spec.lua)
