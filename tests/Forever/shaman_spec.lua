@@ -8,6 +8,7 @@ local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
 
 local FILE = "src/Hekili_Shaman/Shaman.lua"
+local SECRET = require("Game.State.helpers.fake_api").SECRET
 
 -- key = { spell IDs in rank order, the top rank's mana cost, cooldown, gcd }, from the DB2 (`wowdb spell <name>`;
 -- Stormstrike's, Chain Lightning's and Mana Tide Totem's costs and its Forever-only rank 4 (1325256) from wowsims/forever's
@@ -159,6 +160,34 @@ describe("Forever Shaman", function()
         assert.are.equal("cooldowns", w.abilities.elemental_mastery.toggle)
     end)
 
+    -- (SHA-120 r3) a cast of a lower rank pays that rank (the belief's `cast_id` at the success, I.CostAtCast), as the
+    -- Hunter's and the Druid's: wowsims's Elemental casts Flame Shock rank 5 (10448, 345) and Strength of Earth Totem
+    -- rank 4 (10442, 225) with the top ranks known; the top known rank's cost otherwise (cast_id 0: the sim)
+    it("prices a lower rank's cast at that rank's cost (the belief's cast_id), the top known rank's else", function()
+        for _, key in ipairs({ "flame_shock", "strength_of_earth_totem", "lightning_bolt", "rockbiter_weapon" }) do
+            for _, id in ipairs(KIT[key][1]) do
+                w.game.known[id] = true
+            end
+        end
+        local e = ld.env(w)
+        local paid = {}
+        for i, c in ipairs({
+            { "flame_shock", 10448 },
+            { "flame_shock", 29228 },
+            { "flame_shock", 0 },
+            { "strength_of_earth_totem", 10442 },
+            { "strength_of_earth_totem", 0 },
+            { "lightning_bolt", 10392 },
+            { "lightning_bolt", 0 },
+            { "rockbiter_weapon", 10399 },
+            { "rockbiter_weapon", 0 },
+        }) do
+            e.cast_id = c[2]
+            paid[i] = ld.run(w.abilities[c[1]].spend, e)
+        end
+        assert.are.same({ 345, 410, 410, 225, 275, 160, 220, 75, 150 }, paid)
+    end)
+
     -- translator-5: Enhancement's AoE Chain Lightning reads min(mainhand_remains,offhand_remains) (wowsims's AnyAuto)
     it("times each hand's next swing; with no off-hand weapon that hand never swings", function()
         local e = ld.env(w)
@@ -186,11 +215,22 @@ describe("Forever Shaman", function()
             assert.are.same({ 0 }, w.order)
             local keys = {}
             for key, s in pairs(w.settings or {}) do
-                keys[#keys + 1] = key .. " " .. s.default
+                keys[#keys + 1] = key .. " " .. tostring(s.default)
             end
             table.sort(keys)
             -- x4-racials: Stoneform's and Shatter Curse's thresholds (every pack's racial lines)
-            assert.are.same({ "shatter_curse_health 50", "shield water", "stoneform_health 50" }, keys) -- sha-110: Shield
+            -- sha-110: Shield; SHA-120 (owner 2026-12-18): Water Shield's in-combat refresh, off, and its mana threshold
+            assert.are.same({
+                "shatter_curse_health 50",
+                "shield water",
+                "shield_refresh false",
+                "shield_refresh_threshold 20",
+                "stoneform_health 50",
+            }, keys)
+            -- (SHA-120 r6, review M7) at 0 the Refresh line could never fire (mana.pct_lo < 0): 1 at least, as the
+            -- other thresholds
+            local th = w.settings.shield_refresh_threshold.option
+            assert.are.same({ 1, 100, 1 }, { th.min, th.max, th.step })
         end
     )
 
@@ -205,7 +245,7 @@ describe("Forever Shaman", function()
                 return 0
             end,
         })
-        assert.are.same({ 14.62, 28.23, 0 }, seed("elemental")) -- no totem; re-pin a4bb3482df log
+        assert.are.same({ 11.875, 23.875, 0 }, seed("elemental")) -- no totem; re-pin 4348258107 log
         -- the static share follows Mindfulness's rank (17/33/50%, wowsims's curve; was 15% at 3/3), never the spec
         local shares = {}
         for rank = 0, 3 do
@@ -219,14 +259,15 @@ describe("Forever Shaman", function()
         e.talent.mindfulness = nil
         e.set_bonus.polished_driftwood_icon = nil
         assert.are.same({ 0, 0.17, 0.33, 0.5, 0.58 }, shares)
-        assert.are.same({ 20.38, 14.0, 0 }, seed("enhancement")) -- re-pin a4bb3482df log (new default gear, Dwarf)
+        assert.are.same({ 21.62, 14.4, 0 }, seed("enhancement")) -- re-pin 4348258107 log (6130 mana, Dwarf)
         assert.are.same({ aura = "improved_stormstrike", share = 0.5 }, r.models.improved_stormstrike)
         assert.are.same({ 2, 1223031, 2 }, w.talents.improved_stormstrike)
         -- Mana Spring Totem's buff: 10 every 2 s at rank 4 (DB2 aura 24), +5% a rank of Restorative Totems
         local ms = r.models.mana_spring
         assert.are.equal("mana_spring", ms.aura)
-        -- both totems' buffs are periodic energizes: Innervate leaves their mp5 unscaled (CN23, wowsims mana.go:176-183)
-        assert.are.same({ true, true }, { ms.energize, r.models.mana_tide.energize })
+        -- a periodic energize: Innervate leaves its mp5 unscaled (CN23, wowsims mana.go:176-183); Mana Tide's buff pays
+        -- lumps (a periodic entry, no mp5 to scale)
+        assert.are.same({ true, nil }, { ms.energize, r.models.mana_tide.energize })
         assert.are.same(
             { 10494, { "mana_spring_totem", 5677, 10491, 10493, 5678, 5675, 10495, 10496, 10497 } },
             { w.auras.mana_spring.id, w.auras.mana_spring.copy }
@@ -329,7 +370,7 @@ describe("Forever Shaman", function()
         function()
             for key, other in pairs({ lightning_shield = "water_shield", water_shield = "lightning_shield" }) do
                 local a = w.auras[key]
-                assert.are.same({ 3, 600, { WOUND = true, BLOCKED = true } }, { a.max_stack, a.duration, a.consumedBy })
+                assert.are.same({ 3, 600 }, { a.max_stack, a.duration })
                 for _, field in ipairs({ "now", "handler" }) do
                     local e = ld.env(w)
                     local got = {}
@@ -341,8 +382,19 @@ describe("Forever Shaman", function()
                 end
             end
             assert.are.same({ 324, 408510 }, { w.auras.lightning_shield.id, w.auras.water_shield.id })
+            assert.are.same({ WOUND = true, BLOCKED = true }, w.auras.lightning_shield.consumedBy)
+            -- (SHA-120 r6, review M4) Water Shield's hits are its globe reaction's to spend (below): one set, the core's
+            -- `land` on us (WOUND, BLOCKED, BLOCK: wowsims's OutcomeLanded, shields.go:70, flags.go:126)
+            assert.is_nil(w.auras.water_shield.consumedBy)
         end
     )
+
+    -- (SHA-120 r5) Water Shield spends a globe at most once a 3.5 s window (wowsims 4348258107 shields.go spendGlobe: the
+    -- rank's ICD; the world's WATER_GLOBE.icd): without it the belief spent one on every hit inside the window, took the
+    -- shield down while the game still showed a globe, and so declared no gain for the next one
+    it("spends Water Shield's globes at most once a 3.5 s window, as the game's shield does", function()
+        assert.are.equal(3.5, w.auras.water_shield.consumeIcd)
+    end)
 
     it(
         "takes 20% a stack of Maelstrom Weapon off Lightning Bolt's cast and cost at every rank, five making it free; the cast spends them",
@@ -581,22 +633,136 @@ describe("Forever Shaman", function()
         end
     )
 
-    -- the regen entry's `mp5` is a rate a second (Engine/Schema/Spec/Regen.lua), as Mana Spring's value / 2: the buff's
-    -- mana every 3 s by the totem's known rank (16191 / 17355 / 17360 / 1325257 effect 1: 88 / 133 / 197 / 290, PeriodMs
-    -- 3000; wowsims spell data), so 96.7 a second at rank 4, never 290 / 3 x 5 = 483.3 (ledger L1156 b)
-    it("declares Mana Tide's mana: its rank's every 3 s (96.7 a second at rank 4) while mana_tide is up", function()
+    -- (SHA-120 r3, controller decision 2: the game's lumps over wowsims's smooth rate) Mana Tide's buff pays its rank's
+    -- mana every 3 s from its application (16191 / 17355 / 17360 / 1325257 effect 1, A_PERIODIC_ENERGIZE, PeriodMs
+    -- 3000: 110 / 166 / 246 / 363; wowsims 4348258107 spell data, the 16 December tuning of hotfix push 115073, build
+    -- 71427: +25% on 88 / 133 / 197 / 290), four lumps in its 13 s (1452 at rank 4), each booked at its due tick: a
+    -- periodic regen entry (`interval`, `value`, `last`, as the Priest's Dark Sacrifice), never a smooth 121 a second
+    -- that would run up to a lump ahead of the truth
+    it("declares Mana Tide's mana as its rank's lump every 3 s from the buff's application, no smooth rate", function()
         local m = w.resources[0].models.mana_tide
-        assert.are.equal("mana_tide", m.aura)
+        assert.are.same({ "mana_tide", 3 }, { m.aura, m.interval })
+        assert.is_nil(m.mp5)
+        assert.is_nil(m.energize)
         local ids, got = { 16190, 17354, 17359, 1325256 }, {}
         for rank = 1, 4 do
             for i, id in ipairs(ids) do
                 w.game.known[id] = i == rank
             end
-            got[rank] = setfenv(m.mp5, w.state)()
+            got[rank] = setfenv(m.value, w.state)()
         end -- left at rank 4 known, as the kit test leaves it
-        assert.are.same({ 88 / 3, 133 / 3, 197 / 3, 290 / 3 }, got)
-        assert.is_true(math.abs(got[4] - 96.67) < 0.005)
+        assert.are.same({ 110, 166, 246, 363 }, got)
+        w.state.query_time, w.state.buff.mana_tide = 17.4, { applied = 10.2 }
+        assert.is_true(math.abs(setfenv(m.last, w.state)() - 16.2) < 1e-9) -- the last 3 s tick since the application
     end)
+
+    -- Water Shield's globes (408510; wowsims 4348258107 sim/shaman/shields.go): a crit of our damage or healing spell
+    -- spends one for 2% of the maximum mana (408511). A crit is a chance (owner L1397): the belief's `now` only may gain
+    -- it, on the top (L1852 (a)), while the shield is up; the sim's `handler` books nothing; a cast that cannot crit never
+    -- may. A hit taken on us: the "land" reaction below.
+    it(
+        "lets a spell's crit be a chance gain of a Water Shield globe, on the top only, while the shield is up",
+        function()
+            local spells = {
+                "lightning_bolt",
+                "chain_lightning",
+                "earth_shock",
+                "flame_shock",
+                "frost_shock",
+                "fire_nova",
+                "healing_wave",
+                "lesser_healing_wave",
+                "chain_heal",
+            }
+            local none = { "stormstrike", "lightning_shield", "water_shield", "searing_totem", "elemental_mastery" }
+            local function run(key, field, up)
+                local f = w.abilities[key][field]
+                if not f then
+                    return nil
+                end
+                local env = ld.env(w)
+                env.may = {}
+                if field == "now" then -- the belief's verb (Families/Now.lua); the sim's state has none
+                    function env.mayGain(n, resource)
+                        table.insert(env.may, { n, resource })
+                    end
+                end
+                env.mana = { current = 1000, max = 5080 }
+                env.summonTotem = function() end -- the belief's (a totem's `now`)
+                env.buff = setmetatable({}, {
+                    __index = function(_, k)
+                        return { up = up and k == "water_shield", remains = 0, stack = 0, applied = -1 }
+                    end,
+                })
+                ld.run(f, env)
+                return env.may
+            end
+            for _, key in ipairs(spells) do
+                assert.are.same({ { 0.02 * 5080, "mana" } }, run(key, "now", true), key)
+                assert.are.same({}, run(key, "now", false), key)
+                assert.are.same({}, run(key, "handler", true) or {}, key)
+            end
+            for _, key in ipairs(none) do
+                assert.are.same({}, run(key, "now", true) or {}, key)
+            end
+            -- (SHA-120 r6, owner 2026-12-19) the crit itself (a plain fact: the target's row flags it) spends one globe,
+            -- off the shield's 3.5 s window (the belief's `consume`); its mana stays the cast's top-only gain above. A
+            -- heal's crit is unseen (no target row, no ticket: docs/dev/gaps.md), and a melee strike's spends none.
+            for _, key in ipairs(spells) do
+                local f = w.abilities[key].onCrit
+                if key:find("heal") then
+                    assert.is_nil(f, key)
+                else
+                    local env, got = ld.env(w), {}
+                    function env.consume(k)
+                        got[#got + 1] = k
+                        return true
+                    end
+                    env.mayGain = function()
+                        error("an onCrit gains nothing")
+                    end
+                    ld.run(assert(f, key .. " has no onCrit"), env)
+                    assert.are.same({ "water_shield" }, got, key)
+                end
+            end
+            for _, key in ipairs(none) do
+                assert.is_nil(w.abilities[key].onCrit, key)
+            end
+        end
+    )
+
+    -- (SHA-120 r3, controller decision 4) a hit that lands on us spends a globe too (shields.go: OnSpellHitTaken,
+    -- OutcomeLanded, the same 3.5 s ICD), a plain fact (victim-side UNIT_COMBAT): a "land" reaction on us may gain the
+    -- globe's mana on the top while the shield is up, so the top never falls under the truth after a hit taken
+    -- (SHA-120 r6, review M2/M4) the reaction spends the globe itself (`consume`: the shield up, its 3.5 s window open,
+    -- shared with the crits'), and gains when it spent; (r7, re-review I2) or when the window may be open as the
+    -- lagged hit rows read it (consume's second answer), so the top keeps a globe the game may pay: a hit deep inside
+    -- the window gives nothing
+    it(
+        "lets a hit that lands on us spend a Water Shield globe off its window, a chance gain on the top only",
+        function()
+            local r = assert(w.reactions.water_shield_globe, "no water_shield_globe reaction")
+            assert.are.same({ "player", "land" }, { r.who, r.outcome })
+            local function run(spent, open)
+                local env = ld.env(w)
+                local may, got = {}, {}
+                function env.mayGain(n, resource)
+                    may[#may + 1] = { n, resource }
+                end
+                function env.consume(k)
+                    got[#got + 1] = k
+                    return spent, open
+                end
+                env.mana = { current = 1000, max = 5080 }
+                ld.run(r.now, env)
+                assert.are.same({ "water_shield" }, got)
+                return may
+            end
+            assert.are.same({ { 0.02 * 5080, "mana" } }, run(true, true))
+            assert.are.same({ { 0.02 * 5080, "mana" } }, run(false, true))
+            assert.are.same({}, run(false, false))
+        end
+    )
 
     -- wowsims talents_enhancement.go:218-231: rank effect 2 resets Stormstrike's cooldown on a dodge or parry taken
     -- (50% / 100% by rank; rank 2 modelled, rank 1's roll skipped by the owner's ruling).
@@ -828,7 +994,9 @@ describe("Forever Shaman", function()
     end)
 
     -- The Shield setting (sha-110, owner 2026-12-12): one pre-pull line and one in-combat line a shield, each under its own
-    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield).
+    -- value (None: no line), after Mana Tide Totem; Water by default (the build's pre-pull Water Shield). SHA-120 (owner
+    -- 2026-12-18): Water's in-combat line also needs Shield Refresh (off by default: before the pull only, as wowsims) and
+    -- mana under its threshold (20%); Lightning's lines are as before.
     it("Elemental's priority casts and keeps up the shield its Shield setting names", function()
         local f = assert(io.open("src/Hekili_Shaman/APLs/Elemental (wowsims.com).simc", "rb"))
         local text = f:read("*a")
@@ -838,11 +1006,25 @@ describe("Forever Shaman", function()
             "water_shield,if=settings.shield='water'&action.water_shield.known&!buff.water_shield.up",
             "lightning_shield,if=(settings.shield='lightning'|settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up",
         }
-        for _, v in ipairs({ { "water", lines[1] }, { "lightning", lines[2] } }) do
+        local refresh = "&settings.shield_refresh&mana.pct_lo<settings.shield_refresh_threshold"
+        for _, v in ipairs({ { "water", lines[1], refresh }, { "lightning", lines[2], "" } }) do
             local line = v[2]
-            assert.is_truthy(text:find("actions.precombat+=/" .. line, 1, true), v[1] .. " pre-pull")
-            assert.is_truthy(text:find("actions+=/" .. line, 1, true), v[1] .. " in combat")
+            assert.is_truthy(text:find("actions.precombat+=/" .. line .. "\n", 1, true), v[1] .. " pre-pull")
+            assert.is_truthy(text:find("actions+=/" .. line .. v[3] .. "\n", 1, true), v[1] .. " in combat")
         end
+        for _, row in ipairs({
+            "# Setting shield_refresh (in-combat refresh of water_shield), default false.",
+            "# Setting shield_refresh_threshold (in-combat refresh of water_shield: under this mana.pct_lo), default 20.",
+        }) do
+            assert.is_truthy(text:find(row, 1, true), row)
+        end
+        -- the header says what the default does: Water before the pull only, Lightning kept up in combat
+        assert.is_truthy(text:find("# Deviation: water_shield: wowsims casts it once before the pull", 1, true))
+        assert.is_truthy(text:find("so does this pack at the default", 1, true))
+        assert.is_falsy(text:find("the shield setting also keeps it up in combat", 1, true))
+        assert.is_truthy(
+            text:find("# Deviation: lightning_shield: the shield setting's lightning also keeps it up", 1, true)
+        )
         assert.is_truthy(
             text:find("# Setting shield (choice of shield: water, lightning, none), default water", 1, true)
         )
@@ -1416,11 +1598,13 @@ end)
 -- The Shield setting at run time (sha-110 I3, owner 2026-12-12): Elemental in combat with full mana, its four totems
 -- standing, a character who knows every rank of the kit (Water Shield 408510 and Lightning Shield 324 among them). The
 -- base queue is the one with Shield None and no shield up; the shield line sits after Mana Tide Totem (silent at full
--- mana), so a missing shield leads the queue.
+-- mana), so a missing shield leads the queue. SHA-120 (owner 2026-12-18): Water Shield in combat only with Shield Refresh
+-- on (off by default) and mana under its threshold (20%); before the pull at any mana. `o`: { refresh, threshold, ooc }.
 describe("Forever Shaman Shield setting through the engine", function()
     local PACK, SPEC = "Elemental (wowsims.com)", 100071
 
-    local function queue(shield, up, mana, noWater)
+    local function queue(shield, up, mana, noWater, o)
+        o = o or {}
         local w = ld.load(nil, FILE, "SHAMAN")
         local known = {}
         for _, a in pairs(w.abilities) do
@@ -1447,6 +1631,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         local hk = H.Hekili
         local sp = rawget(hk.DB.profile.specs, SPEC)
         assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, "shield")), H.ns.PackID(PACK), shield))
+        for key, v in pairs({ shield_refresh = o.refresh, shield_refresh_threshold = o.threshold }) do
+            assert(hk.Engine.SetSetting(sp, assert(H.ns.SettingEntry(SPEC, key)), H.ns.PackID(PACK), v))
+        end
         hk:SettingsChanged()
         H.ctl.inRange.target, H.ctl.level.target = true, 60
         if up then
@@ -1459,11 +1646,41 @@ describe("Forever Shaman Shield setting through the engine", function()
             H.ctl.totems[slot] = { name = "", start = H.ctl.now, duration = 120, icon = 0, spell = A[key].id }
             H.Fire("PLAYER_TOTEM_UPDATE", slot)
         end
+        if o.distance then -- Lightning Bolt's 30 yd (the fake client's default is 5: a 0.25 s flight window)
+            for _, id in ipairs(idsOf(A.lightning_bolt)) do
+                H.ctl.ranges[id] = { 0, 30 }
+            end
+            H.ctl.distance.target = o.distance
+            H.Fire("SPELLS_CHANGED")
+        end
         H.Fire("PLAYER_TARGET_CHANGED")
         assert.is_true(hk.Engine.Subscribe("Primary", function() end))
-        H.Fire("PLAYER_REGEN_DISABLED")
+        if not o.ooc then
+            H.Fire("PLAYER_REGEN_DISABLED")
+        end
         local t = H.ctl.now
         for _ = 1, 2 do
+            t = t + 0.2
+            assert(headless.cycle(H, t))
+        end
+        -- our auras secret in combat (live), then a Lightning Bolt crit at each offset: its row `o.lag` s after the
+        -- success (0: the same frame), its amount secret with `o.secret` (live, L67), with `o.between` another
+        -- Lightning Bolt's success between the two (a second ticket open for the row)
+        if o.crits then
+            H.ctl.auraError.player = true
+            local t0, lag = t, o.lag or 0
+            for i, dt in ipairs(o.crits) do
+                H.ctl.now = t0 + dt
+                H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. i, A.lightning_bolt.id)
+                if o.between then
+                    H.ctl.now = t0 + dt + lag / 2
+                    H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-b" .. i, A.lightning_bolt.id)
+                end
+                H.ctl.now = t0 + dt + lag
+                H.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", o.secret and SECRET or 300, 8)
+                t = t0 + dt + lag + 0.2
+                assert(headless.cycle(H, t))
+            end
             t = t + 0.2
             assert(headless.cycle(H, t))
         end
@@ -1481,16 +1698,62 @@ describe("Forever Shaman Shield setting through the engine", function()
         for _, k in ipairs(base) do
             assert.is_falsy(k == "water_shield" or k == "lightning_shield", table.concat(base, " "))
         end
-        local water = queue("water")
-        assert.are.equal("water_shield", water[1], table.concat(water, " "))
-        assert.are.equal(base[1], water[2], table.concat(water, " "))
-        assert.are.same(base, queue("water", "water_shield"))
+        -- Water at the default: before the pull at any mana, never in combat (wowsims's play)
+        assert.are.same(base, queue("water"))
+        assert.are.same(queue("none", nil, 1000), queue("water", nil, 1000))
+        for _, mana in ipairs({ 6000, 1000 }) do
+            local pre = queue("water", nil, mana, nil, { ooc = true })
+            assert.are.equal("water_shield", pre[1], table.concat(pre, " "))
+        end
+        -- Refresh on: in combat only while mana is under the threshold, the shield right after Mana Tide Totem
+        assert.are.same(base, queue("water", nil, nil, nil, { refresh = true }))
+        assert.are.same(queue("none", nil, 3500), queue("water", nil, 3500, nil, { refresh = true }))
+        local low = queue("water", nil, 1000, nil, { refresh = true })
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+        assert.are.same(queue("none", nil, 1000), queue("water", "water_shield", 1000, nil, { refresh = true }))
+        -- a higher threshold: at a third of the pool too
+        local third = queue("water", nil, 2000, nil, { refresh = true, threshold = 50 })
+        assert.are.same({ "mana_tide_totem", "water_shield" }, { third[1], third[2] }, table.concat(third, " "))
+        assert.are_not.equal("water_shield", queue("water", nil, 2000, nil, { refresh = true })[2])
+        -- Lightning: kept up in combat at any mana, as before; the Refresh settings do not touch it
         local lightning = queue("lightning")
         assert.are.equal("lightning_shield", lightning[1], table.concat(lightning, " "))
         assert.are.same(base, queue("lightning", "lightning_shield"))
-        -- under half mana Mana Tide Totem leads, the shield right after it
-        local low = queue("water", nil, 2000)
-        assert.are.same({ "mana_tide_totem", "water_shield" }, { low[1], low[2] }, table.concat(low, " "))
+        assert.are.same(lightning, queue("lightning", nil, nil, nil, { refresh = true }))
+    end)
+
+    -- (SHA-120 r6, owner 2026-12-19, review I1) our auras are secret in combat, so the belief spends Water Shield's
+    -- globes itself: one at each of our spell crits (a plain fact), at most one a 3.5 s window; the shield closes at its
+    -- last globe and, with Refresh on and mana under the threshold, the recast line shows. Refresh off: never in combat.
+    it("recasts Water Shield after crits spent its last globe, with Refresh on", function()
+        local function has(list)
+            for _, k in ipairs(list) do
+                if k == "water_shield" then
+                    return true
+                end
+            end
+            return false
+        end
+        local on = { refresh = true }
+        on.crits = { 1, 2, 5, 9 } -- the crit at 2 falls inside the first's window: three globes spent by 9
+        local spent = queue("water", "water_shield", 1000, nil, on)
+        assert.is_true(has(spent), table.concat(spent, " "))
+        on.crits = { 1, 2, 5 } -- one globe left
+        local left = queue("water", "water_shield", 1000, nil, on)
+        assert.is_false(has(left), table.concat(left, " "))
+        local off = queue("water", "water_shield", 1000, nil, { crits = { 1, 2, 5, 9 } })
+        assert.is_false(has(off), table.concat(off, " "))
+        -- live's shape: a target 20 yd away, the bolt's row 1.2 s after its success (its 1 s flight and the row's
+        -- delay), its amount secret; and with the next bolt's success between the two
+        local live = { refresh = true, crits = { 1, 5, 9 }, lag = 1.2, secret = true, distance = 20 }
+        local far = queue("water", "water_shield", 1000, nil, live)
+        assert.is_true(has(far), table.concat(far, " "))
+        live.between = true
+        local queued = queue("water", "water_shield", 1000, nil, live)
+        assert.is_true(has(queued), table.concat(queued, " "))
+        live.crits = { 1, 5 }
+        local one = queue("water", "water_shield", 1000, nil, live)
+        assert.is_false(has(one), table.concat(one, " "))
     end)
 
     -- owner 2026-12-13 (L2234): Water Shield is a Restoration talent, Lightning Shield baseline; the default (Water) falls
@@ -1503,8 +1766,9 @@ describe("Forever Shaman Shield setting through the engine", function()
         assert.are.same(base, queue("water", "lightning_shield", nil, true))
         assert.are.equal("lightning_shield", queue("lightning", nil, nil, true)[1])
         assert.are.same(base, queue("none", nil, nil, true))
-        assert.are.equal("water_shield", queue("water")[1]) -- known: the Water line, not Lightning
-        for _, k in ipairs(queue("water")) do
+        local pre = queue("water", nil, nil, nil, { ooc = true }) -- known: the Water line, not Lightning
+        assert.are.equal("water_shield", pre[1], table.concat(pre, " "))
+        for _, k in ipairs(queue("water", nil, 1000, nil, { refresh = true })) do
             assert.are_not.equal("lightning_shield", k)
         end
     end)

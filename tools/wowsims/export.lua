@@ -80,9 +80,9 @@ M.SPEC_PIN = {
 
     rogue_subtlety = PIN,
 
-    shaman_elemental = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    shaman_elemental = PIN,
 
-    shaman_enhancement = "09ff1b358ce507215275f1a429d74ef9694b6c68",
+    shaman_enhancement = PIN,
 
     warlock_affliction = PIN,
 

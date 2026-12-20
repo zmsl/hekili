@@ -102,11 +102,11 @@ spec:RegisterReaction(name, data)
 | Field | Type | Meaning |
 |---|---|---|
 | `who` | string | `"player"`: an outcome of a hit on the player. `"target"`: an outcome of the player's own cast or white swing. |
-| `outcome` | string | `"dodge"`, `"parry"`, `"block"`, `"miss"`, `"deflect"`, `"evade"` or `"crit"`; and, with `who = "target"` only, `"swing"` or `"land"` |
-| `hand` | string | With `"swing"` or `"land"` only: `"main"` or `"off"`, the hand the belief paired the swing to |
+| `outcome` | string | `"dodge"`, `"parry"`, `"block"`, `"miss"`, `"deflect"`, `"evade"`, `"crit"` or `"land"`; and, with `who = "target"` only, `"swing"` |
+| `hand` | string | With `who = "target"` and `"swing"` or `"land"` only: `"main"` or `"off"`, the hand the belief paired the swing to |
 | `now` | function | What the outcome does, written with the belief's verbs |
 
-`"block"` covers both a full and a partial block. `"swing"` runs once per white swing of the player, whatever its outcome; `"land"` runs once per white swing that landed. A spell of the player's that the target blocks fires nothing.
+`"block"` covers both a full and a partial block. `"swing"` runs once per white swing of the player, whatever its outcome; `"land"` runs once per white swing that landed, or, with `who = "player"`, once per hit on the player that landed (a wound, a critical hit, or a partly or fully blocked hit). A spell of the player's that the target blocks fires nothing.
 
 The belief runs the `now` in its `now` context at the outcome's time, after the outcome is settled, so an aura read inside it answers as of that time. A reaction is not an ability: it has no cast history, no GCD, no ticket and no options row, and the simulation never sees it. A window it opens reaches the simulation at the next reset.
 

@@ -1561,12 +1561,28 @@ M.FLICKER = {
     -- 49699046701 = 130), mechanism not traced per poll. Re-read at 69af4ec35
     -- (such a pair widens the range only, never moves the estimate; Mac default 49712891272, local LuaJIT A/B): 130
     -- with 69af4ec35, 130 with fe86a211f's whole skip, 114 with no sync window: the cause stays fe86a211f
+    -- sha-120 (L2339; Mac 9cc0cd78b default LuaJIT 50482116671 / PUC 50482132519 163, shipped 138, bands 138; local LuaJIT on
+    -- the integ/1.2.0 merge the same): heldReady 130 -> 163, the near-cost class (L1468 / L1469's Turret precedent), per
+    -- poll through the gate's own loop.tally (seeds 1-20): 163 of 163 with lo under the pressed spell's cost and the truth
+    -- over it (cost - lo at most 6.1, truth - cost at most 4.1; stormstrike 75, earth_shock 50, flame_shock 35, fire_nova
+    -- 3); shipped 133 of 138 the same (7.5 / 4.1), 5 earth_shock at a short answer's cap (the press read CAP_WAIT under
+    -- the cost, the truth 4.7-5.2 over it). Cause: the cautious floor near an empty pool. The harness's item carry
+    -- (4b7427788) keeps the potion and the rune on the game's 120 s cooldowns through the gaps (base 40 + 40 drinks in
+    -- 20 fights, now 35 + 35), so fights 2-20 pull from 916-2340 and run dry more often (base A/B e31cf4c4f: 130)
+    -- flicker 0 -> 0.03 (sha-120 r5, controller ruling: a ceiling): the reading 0.02 (one flip in 60 min) + 0.01. Fight 10
+    -- t 27.00 / 27.20 / 27.40: stormstrike (its cooldown 0.6 s out; the truth 199.7 under Earth Shock's 247.5) -> earth_shock
+    -- (our drink press at 27.20: the truth 2448.0, Earth Shock ready) -> stormstrike (its cooldown now inside the engine's
+    -- 0.2 s reach outranks the lower line): the return follows the clock, no fact (L1791), and the oracle shows the same
+    -- three icons (its flicker 0.07). It came with the item carry's drink timings (4b7427788)
     ["Enhancement"] = {
-        flicker = 0,
+        flicker = 0.03,
         retracted = 0,
-        heldReady = 130,
+        heldReady = 163,
         readyShort = 0,
-        cause = { heldReady = "sha-110@f559239e1 + L2264 + bands-111@fe86a211f" },
+        cause = {
+            flicker = "sha-120@4b7427788",
+            heldReady = "sha-110@f559239e1 + L2264 + bands-111@fe86a211f + sha-120@4b7427788",
+        },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0.02 / 0 / 0, readyShort 0 / 0 / 0, heldReady 109 / 102 / 93):
@@ -1782,11 +1798,25 @@ M.FLICKER = {
     -- player now drinks them (sha-110 SHA-B; local LuaJIT default, seeds 1-20 / 21-40 / 41-60: heldReady 0 / 0 / 0,
     -- flicker 0, retracted 0, readyShort 0, agreement 1.000 x3, flame_shock 0.93 / 0.90 / 0.92; shipped and bands seeds 1-20
     -- 0): heldReady 303 -> 0, no cost crossing left (the pool stays over 3000)
+    -- re-pin 4348258107 (lane sha-120, L2339; Mac 9cc0cd78b default LuaJIT 50482116671 / PUC 50482132519 60, shipped and
+    -- bands 56; local LuaJIT on the integ/1.2.0 merge the same): heldReady 0 -> 60, the near-cost class (L1468 / L1469's
+    -- Turret precedent), per poll through the gate's own loop.tally (seeds 1-20): all 60 lightning_bolt at its 103.4, 58
+    -- with lo under the cost and the truth over it (cost - lo at most 5.0, truth - cost at most 2.9); shipped 56 of 56 the
+    -- same (7.4 / 2.8). Cause: the cautious floor near an empty pool. The other 2 (fight 16 t 169.20, fight 17 t 148.80;
+    -- truth 4.6 / 3.2 over the cost) are no cap (capped false at the poll, sha-120 r5 trace): the usable answer after the
+    -- cycle pins lo at the cost exactly (103.39999999999999), and the core's readiness wait asks TimeToResource for
+    -- spendAmount's tostring round trip of it (103.40000000000001, Engine/Sim/State.lua): 1e-6 s, ceil 0.01, under READY,
+    -- so 0.06 (a core float mismatch, L2361(a)). Its share is wider than those 2: spendAmount sending the cost unrounded
+    -- (sha-120 r5 A/B, sha-120-raw/r5/ab-spendamount-ele.txt) reads 60 -> 55, so 5 of the 60 rest on L2361(a), 3 of them
+    -- among the 58 near-cost polls; CORE-FIX / FLOORS tightens this floor to 55 with it. The 4348 character's 5080 mana (was 6145) and the drinks on the
+    -- game's 120 s cooldowns carried through the gaps (4b7427788, the harness's item carry) make every fight after the
+    -- first pull from 1250-3120 and run dry (lows 4-65), so Lightning Bolt's price is crossed by regen many times a fight
     ["Elemental"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 0,
+        heldReady = 60,
         readyShort = 0,
+        cause = { heldReady = "sha-120@4b7427788" },
     },
     -- 0.4 -> 0 (Task 10, a paid channel holds the five-second rule's casting rate to its end; seeds 1-20 / 21-40 / 41-60:
     -- 0 / 0 / 0, was 0 / 0.32 / 0.02): Wrack's 6 s paid channel no longer resumes the spirit part 5 s in, so the mana
