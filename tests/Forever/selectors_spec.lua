@@ -329,9 +329,13 @@ local SHIPPED = {
     hunter_survival_turret = { "hunter", 100033, "Survival Turret (wowsims.com)" },
     hunter_survival_melee = { "hunter", 100033, "Survival Turret (wowsims.com)" },
     mage_arcane = { "mage", 100081, "Arcane (wowsims.com)" },
+    -- the Arcane Fire build (32/16/3) is Arcane's with Heating Up: its own pack (MAGE-AF, L2360)
+    mage_arcane_fire = { "mage", 100081, "Arcane Fire (wowsims.com)", "arcane_fire" },
     mage_fire = { "mage", 100082, "Fire (wowsims.com)" },
     mage_frostfire = { "mage", 100082, "Frostfire (wowsims.com)", "frostfire" },
     mage_frost = { "mage", 100083, "Frost (wowsims.com)" },
+    -- wowsims's Frost Med build (18/0/33, the Frost list): the Frost pack by the dominant tree, as Frost Incin
+    mage_frost_med = { "mage", 100083, "Frost (wowsims.com)" },
     -- Holy Shock talents pick the Holy Shock pack; the Unsealed Wrath build (no Holy Shock) the default
     paladin_retribution = { "paladin", 100023, "Retribution (wowsims.com)" },
     paladin_holy_shock = { "paladin", 100023, "Holy Shock (wowsims.com)", "holy_shock" },
@@ -355,12 +359,14 @@ describe("the shipped selectors (headless)", function()
     end
 
     it(
-        "moves between neighbours on a respec: Feral and Guardian, Fire and Frostfire, Affliction and SM Ruin, "
+        "moves between neighbours on a respec: Feral and Guardian, Fire and Frostfire, Arcane and Arcane Fire, "
+            .. "Affliction and SM Ruin, "
             .. "Retribution and Holy Shock",
         function()
             for _, pair in ipairs({
                 { "druid_feral", "druid_guardian", 1 }, -- to Guardian: the selector's spec switch; back: the tree's rule
                 { "mage_fire", "mage_frostfire", 2 }, -- a pack switch each way (back: no selector, the default again)
+                { "mage_arcane", "mage_arcane_fire", 2 },
                 { "paladin_retribution", "paladin_holy_shock", 2 },
                 { "warlock_affliction", "warlock_sm_ruin", 2 },
                 { "warlock_demonology", "warlock_shadow_brand", 2 },

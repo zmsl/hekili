@@ -690,7 +690,9 @@ spec:RegisterAbilities({
     counterspell = {
         id = 2139,
         cast = 0,
-        cooldown = 30,
+        cooldown = function()
+            return set_bonus.manaflare_regalia_3pc > 0 and 25 or 30
+        end,
         gcd = "off",
 
         spend = 100,
@@ -713,7 +715,9 @@ spec:RegisterAbilities({
     arcane_power = {
         id = 12042,
         cast = 0,
-        cooldown = 180,
+        cooldown = function()
+            return set_bonus.manaflare_regalia_5pc > 0 and 120 or 180
+        end,
         gcd = "off",
 
         startsCombat = false,
@@ -779,6 +783,10 @@ spec:RegisterAbilities({
 -- counts 0, so no roll is declared.
 spec:RegisterGear("magisters_regalia", 16682, 16683, 16684, 16685, 16686, 16687, 16688, 16689)
 spec:RegisterGear("sorcerers_regalia", 226929, 226930, 226931, 226932, 226933, 226934, 226935, 226936)
+-- Manaflare Regalia (tier 1, db.json setId 2098; wowsims sim/mage/items.go:139-177): the 3-piece 1301013 takes 5 s off
+-- Counterspell's cooldown, the 5-piece 1301488 60 s off Arcane Power's (its Combustion charge and Fingers of Frost
+-- chance are not modelled: Combustion's charges are not counted here, and a proc chance is never banked on).
+spec:RegisterGear("manaflare_regalia", 273904, 273905, 273906, 273907, 280450, 280451, 280452, 280453, 280454, 280455)
 
 spec:RegisterAuras({
     -- The target's (unreadable in combat), modelled from our Frostbolts: Winter's Chill, 5 at most, 15 s.
@@ -1514,6 +1522,11 @@ spec:RegisterTalents({
 spec:RegisterSelector("frostfire", { spec = "fire", pack = "Frostfire (wowsims.com)" }, function(tab1, tab2, tab3)
     return tab2 > tab1 and tab2 > tab3 and talent.ice_shards.rank > 0
 end)
+-- Arcane and Arcane Fire are both Arcane's: wowsims's Arcane Fire build is 32/16/3 with Heating Up, whose stacks its
+-- list's Pyroblast reads; the Deep Arcane build (35/13/3) takes neither Pyroblast nor Heating Up.
+spec:RegisterSelector("arcane_fire", { spec = "arcane", pack = "Arcane Fire (wowsims.com)" }, function(tab1, tab2, tab3)
+    return tab1 > tab2 and tab1 > tab3 and talent.heating_up.rank > 0
+end)
 
 -- (L1808, owner "Setting per line") the health threshold of the packs' Ice Block (15%) lines (the recipes'
 -- `extra`, the def-int-beyond-wowsims review's defaults): a 1-100 slider on every spec
@@ -1545,6 +1558,11 @@ spec:RegisterPack(
     [[Hekili:9MvyVjoot4Fl9l9aDvbOB3DBRAwPE6U792t3U6KY(5emjoeFeIJSDkIti(T)o2jK444qj0R8fui2Z884XJhppG)m)F47fHey)VF70B)0SBN9W0PZ89eBZX(E5OWvOLWdzO1WNpZcrz49ZhTHUHtwZDcPRhlN12ukks6PffKuXxZ8xy1P8CCOV33E()9BpIuUY3lHefHlNpMh2depUFUibEz17Metz4xWS9ZJWXOIuX(5p)3)1(5WRHNo4GcYejE8jRHvWKOC(euEk8HACh4zN)HtZgFd4BgkJNc0ncEMkXIW3phffrZ(j4Hv4TCN9Z)vKa9Ofom6BF9hGtseIC(JtMSKiskwiP9eJPog8jq17(WD3F7hVF20phh7abpgnMKcrcuOGqZ4o5mmy8cKWnbJIwJ4cmJheMGylX3uWXb044GLHrUZ2)NDS5NDNWaRcsXBdsjqCW6ukJbbByirs9mCjH4GfP0Wv3qILyNksCwLr3KDD1xYdfp5YXcbjBj3PE6bLdx7iaa1yigJGzbWEeoJtEbpa3AAAfexp6Qsm0NvPZ2D1IciEQ)(I8X6CAnkdfWti40OtJjAgCa)sq0gaa5A5xLMgKs)I7Dt1XKNGeW2xqybJFIR)wMyj0w(gUGMzKnCAUxZ8EComTGCQ8nNR)B8GfiK(SzFLiWR5NdowCJfWcPfzYJp5400UOiKhPeoHWrmWNTSdLMgu(v4yexCJS(Nl(fAisfyaJ121FYDwRDDCbdVc1fVrLzpeohoWRstHktqg0Urvz16NlRw8HuAAe8q7XKNX3oUv6nCuKgfexW2EPbgIVy2kicEHbMrxiHlaUAiaMBISo)fMcs06jf(Df3QXZPBWSlm0QIFlXRVWWwnEL353etdl4L42dS6wdx(XXzHQ0L1KSOUKhEaGDnIKXFYDQZDnx10L17ogRTqA1WQi0HiHjFQIgWRFXzwNrhVRMm9y45s2XJpBt7BDQ)(yct2JauF1YS78(ygLlwqtfYq1vcukotCazyBrGwqsjITo4m0IuOxT6wBQRl72Q3hveV8gBCgMTK8Vy191vR3wZTCbp2IpL1ZBQ7lVnHvKlcAFdWxCF4HwBWwC(HD3wdPT1AZKbsFy7SRbV510ri4UJTEVQo9P9OL5p76qui677b9jZbhAiCqEhmxQVOM2Wx(Us7sv2G)VCOdAFVwW57fYGs0mcY3BGHtFbqddm0Jw(EgHRgk0WtD4hE2X7F6HCr(H)lxKhlD5TKVyjHb4UqkCujc8yze1Av0z6R3KPPehBjeTGWu3Yza3zi9XU2hBBShiRMcMHrXZutKKl31dxAj4zySXMwjjuF0akTB7L5i1qRjgAya3vfLe2pnayB0inCK7OVsc(NprWTiCAymOFLxsAC)jsdDLz643wtM0Jpy4XM5AibtZ5gY3kVajO8hXQPQf4CWQtJVLA6AvORV2Dp7(DveYSewFeQrV3fGuMf96Lu1AbVaKYS4wFKYMoXla9mR3DSdKDog(oXPtTWOU(YlaTo1cNh0EEbOKz50ga7bVobVdsv99uAvLlePJp1cKMk90PWGeREuvCkkzwH1yHOMV1(yhQm23Ko23Iq2xngCR59awJbYj2xlMnADvtRV2e1f)QMyFTOvRgwpY)6QIlBjU(h73wtXhPTeJ)UHJ1VBBrwhPxtJiOIFOcrcfQS8h4va73pF0Vx9xKOg2)))]]
 )
 spec:RegisterPack(
+    "Arcane Fire (wowsims.com)",
+    20261220000,
+    [[Hekili:9MvxVTTnu0Fl9Lm72a5pIBBsq8aYWw26WAXaCFwY0s0wSwwuGKkzEWW)23LIYsKuuUwoR2pyiZpUNZ9YRUKhA)r(F1FwesG9)Y4HJ)WOXJhcF8Nj2MH9NLHcxJwbpKI2aF)ileLI3p)jcd(U3l0x4KnCVq6M(YXUnHIIK2Brojr8Pu)fonnpdh6p7Zp(7)29Ocd6plMefHvJhZdpkq3VFUigASSTblPm8Zy2(5r4LO8eX(5p(3)1(5qZWtMMjNmqInFWgWNgeLXhGYsGVkgLCmprss8G28(gNM2)AajgkLNaUqe8mvImHVFokkIM(tWdRXB5E7N)Rib6EhmQ3N)0xbJelez87hmyfreNVq6edSgAFWMaXNCZKBh)(Bhn8Jlx6bbugDjjbIoOqbHMY9YyyyYlqIPXyu0gexGz8GWyeBf(6CooGUCzWQWOPJ2)NnMZ7MoGbZkibVniHarfNdrflcEHHeXvJykjehSiHgU(AYsj2jIyV1P0xsVQ8hzHIhMYXcbjDf3RA4bQURmeaqrFigJGzbWkgoLtEg3bZAp1siUQ3BuyOpkLX29Mf5q8uV98S(6CAdkffWJj4KOtJjAt4a(kq06aa5k5pLtniH(ZtNmuhtEmsalFbH5m(j6)gtXrOv1cxqtTYgonZRn9wmomSGmQSLZ1(1wWbesBwVUse4n8ZbhhMXbyH08u5Rpz4KKMOiKVsj8cHxXaBQpVSTm6IeO9RxsdZ5QH3RyXharo6G8mpUakCo9MRoKuwnlp8)GdZLdZidCju8jqzwWCHuAse4FE1n7XWBqKu(dth6n2WpqjjbQFcVwdZxwPEk(zAiQyHcmNww4dthzKfIZz41OM(VYH2q4COauXRnqftiJExVshsVor5IrfRn6twZzBFdNfknqJcwMZ2EPbgwVXS1qW)cdSeTwYN)HIBz)z0xWSlm0BqFJYckQh2wjJFW4diVcV5cdBz)LwNRxKOfynkUWWCCAOKWGjsJAsE4b9sbtQ33RjR3Dmw7G0fDxeHoejS5tz0aA(zVrn6T)UkY0YepxY2V)zpvh(zvDwvMGERQc3pCZUM9CiQBsdvFY9j2zZqR69x1gytCMbzEcmhK34Sf96bBl8UE9wswflckP6Gr9F7qVHJUPF)3oA4qdu4HuwyS9wqlGntK2(GNOgLkkxFEXQnxMACGYIiQ6yq4umBf5FXfhcQ0wgJvzY(oSPCtP6nVKBrZYZeb2o8D3zKO6W4hYsn6slf11u6i9H0YMt4v7thHG7oM)(MQxdm7v9EWUgefI((ZaXhCWGwk0KhKGlfYvrB4hFPqQiofTibh5)lhKL4pZao)zHmyRogb5pRJHtFbqdlm0Jw(ZScx1uOMN6W39SJF8PhsN8M)pDYJLU8AYxCKWaCxivOxOZ(yzevca1z63)K726gDLqyaHTyWZaUZqpPBbLUwypqwnzHDJINPqtjxM0cxmur2n24saQeQ3BbL2PwK5ivqRPWSBa3uAQe2p0byRfE2DKBiAvc(hprWDOgTBmOD5SsAC7jsdD5U64Bk0vAX7SSOwPMZrLBnfQ61FwXPIL8dWB0WwsuRf)QtIVN24ctAxxQE6wAH1cqw6OvBcgOU3Z6kVsRBxsQTyUsCDZiOdPhNT2Jcczx2Pncvl8(cqk76pTsQkr5xasDQvQQeSFb40Pwgtxm)fGwNAbUgc9VaC7uR6D4saUauQ9YMTGxJf2d3zGz5XX2LhBZxTLCRtHoDRbhvoDbLA7yF6J35bX769j8QUqHxZnk89JbTDUuDz6nt7CExdNZLn8AUTHc(32rvnwdLdSTZr2MJ297LOag7kZhGrDfefdXUqP(bfK3CHolCDdgk5lv)BxUeWCKJqA9)TDmTjMcIpIUaRGDb)q5IykuG)pWRjjK9Z79u5)ryr3()h]]
+)
+spec:RegisterPack(
     "Fire (wowsims.com)",
     20261219000,
     [[Hekili:1IvBVTTnq4Fl5lEwybYVK42KG4c0HTU1H1IbO(zjtlrzXzzrbskN5bd)BFhjLLOEZ2YUfbiqsK3ZZdjV74D2DI73CDcqcS7xNoE67MmDYZJhp21rSlf76KI8xJwbpKG2a))teg(WIHVrFJt2WT9PBSKZzxmffiXzzgjw85e3LTcjpf7768Lp(7)2lHaqUorKGaSE2yUFRW)YHfIi4J5FBuiLH3IzhweGdrzXIdl(4F)xhwaF(WICZZiJKmXhTbu(OGu(iuAmFuagNkNHn8M9)WPjw3dyZqj8yqQbWZujxe(HfOGaAYpbpSgVJBFyXVIeOxArdd)YN)gasKqKYFz0Overu2sPShvBQwaMGuF8HhFA6SNMm(9HH2WghJgsIH9bKVGqt42Pmmy8sKyEegfSbXfyg3ZpcXwHVpJJ9OHHER8dMp5WF2WMFE(O0Dm6YyWSIHNt8XElJP(RVNekrnwezVoH(wYG8xs9fVoNJfcsYkUDX090dxaeGUAmeJrWmpy3hNWjBX9a26MMtXGH3P5WCwAW2F3YmyNY87zPwMAAdkb5XJi44GltjggCKFnjgdaKmq(Q0uVy6hM)4yto5ribCW45NX4x46VIjTS1Q)cxqtQDoFzWByEhGdtZlLk)Y1IFjcTqHeZYZvIaVHFn80cmTqMpnlrgyKIJJBYIqgSiS9HOaaZk2HIJ90V6ft4I7L50MJ3s9rQngW4cxXIiPChrL7qm91gd7t5IkEKfdDFi1pJRf1qLlgSuKAYll1MlGeRZFyqt(W)l2ptoTkOkZx6vn0w6j6tz(r5envr0WaSIlLbBZItWm0ssmrStZ5RZ239my4nisc)1zwdolopU)O21QWq4vuooJHxJAEoDg8NpZeeiLenWlmJT7wbc8BWS1GkVrGGJlP5EWLtEiy5lVR5gHuADhHo9ch51bz82J17fqQuIRWBUryGThusU3R2hvNX187qk39n)4r)XChTkJjdWTkIFQmu7Hq5tzdHZHlD5MHN6la0dOUPbombfvpaCjKaPswIYOY80e(uACa8G5i5lIpm3Wijs6vqZW5YR2lsnnNbLd4fJ3b5TsWAjO0mg25xr(pS6kRC8RmxTUSAbtzOzzQpzcvwwQWdWUYvFp)S(iRBWhavGS1Es1HS2xSj1Mj9u(wwdAAWnVMoHa3FQ17DfNYvhv(2oR9nekS776afbYbaRvrS8AiUSW5czdV8vvj54e0YyCG7VCS8qxNk0564ZGSfmcY1PNBNUcqg14WC3Y1P22vPek1Pj99374hV7HCr(W3Zf5PCxUf)LwCyaTlK9eP6W5uEefLRBQ0ZxNv9Q8BZHOcf1lD)kO7kQ(V9Y)B7G9OynkIVFs8kBlqQLh7qlvQ5VFQPT2fKunRgvg3ll9rkO2OFG(rCZgjK0(UEqBzBc9N5gTyij)9xi5T07q)uq3nFiLXtxOmmBoXK)QTLir85Ai2sQM6DHCM2qmurTwD0304P)rCktVbQyY4ULX100sPgkg11rvQLCBssyx5YklzsnT65JmVU5C9MmB)3TMCorxogH6QXkwNtvlG65O6YJr3GK5c8SvxRWVEENUWVS3P(ZXLMWPSTQ(ZXLMDPToU6pB9jDsJKixgfxEQIJ9P1FoQN8Oloo2cxVzyA98chr0StRQrLT3v3pI26ucSEEKsP0r7CnwdhBfSAcQPDvj0Xg3AnvDJwbVIEbvS3vPn55yuvgw8B(2wTHN425A)KYNQSVYS36)CqzIikZ15pWRbNLdlg(P8FAB1WU))p]]
@@ -1564,6 +1582,7 @@ spec:RegisterPack(
 -- them. Hand-written, never changed.
 spec:RegisterPackIDs({
     ["Arcane (wowsims.com)"] = "mage-arcane-wowsims",
+    ["Arcane Fire (wowsims.com)"] = "mage-arcane-fire-wowsims",
     ["Fire (wowsims.com)"] = "mage-fire-wowsims",
     ["Frostfire (wowsims.com)"] = "mage-frostfire-wowsims",
     ["Frost (wowsims.com)"] = "mage-frost-wowsims",

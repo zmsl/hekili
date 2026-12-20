@@ -342,7 +342,9 @@ function M.manaRegen(ev, shares)
     elseif idle == 0 then
         return casting, casting, true
     end
-    return idle, casting <= idle and casting or 0
+    -- equal to the last float bits (a full casting share: each key's first exact may be a split stretch's) is the idle
+    -- rate, not a boost
+    return idle, casting <= idle + 1e-9 and math.min(casting, idle) or 0
 end
 
 --- The log's pools (M.parse's `ev`): { [powerType] = its first line's before-value }, { [powerType] = its maximum

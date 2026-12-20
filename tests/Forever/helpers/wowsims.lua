@@ -656,6 +656,16 @@ M.READY = {
     -- { 8.52, 3 } -> { 8.52, 2 } (FLOOR-1, cause L2172: the replay parses the log's boosted regen lines, Evocation's):
     -- frostbolt 68.50 late 0.07 (aura) -> in:grain; real 2 (the 140.20 Sudden Insight row and one cost edge)
     mage_frost = { 8.52, 2 }, -- 8.520, 2
+    -- (MAGE-AF, first measurement at 4348258107; timing_mage_arcane_fire.lua) real 2, both the cost-crossing edge on a dry
+    -- pool (gap BQ, lo under the truth at Scorch's 150): scorch 124.00 late 0.26 (lo-truth -9.7, est-truth -6.7) and
+    -- 158.10 late 0.23 (lo-truth -7.6, est-truth -3.6). Record: tick agreement 0.892 (on-GCD decisions 0.923)
+    mage_arcane_fire = { 0.23, 2 }, -- 0.230, 2
+    -- (MAGE-AF, the Frost Med build through the Frost pack, first measurement; timing_mage_frost_med.lua) real 6, median
+    -- 0.17: frostbolt 126.65 0.20 (lo-truth -6.5), 135.55 0.17 (-6.0), 144.45 0.17 (-6.1), 153.35 0.17 (-6.2), 162.25
+    -- 0.17 (-6.3): the cost-crossing edge (gap BQ); frostbolt 117.35 0.57 (aura class: Clearcasting 12536 lands at the
+    -- cast's own stamp from the 117.34 hit, mana 241.9 under the 260 cost; the poll before shows Frostbolt waiting on mana,
+    -- lo 242.6 at 117.30 reaching 259.5 at 117.90, the belief's Clearcasting up from the next poll, 117.50)
+    mage_frost_med = { 0.17, 6 }, -- 0.170, 6
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

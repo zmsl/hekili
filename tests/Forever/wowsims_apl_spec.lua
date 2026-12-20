@@ -714,6 +714,63 @@ describe("the wowsims APL translator", function()
         )
     end)
 
+    -- rule 31's `refresh` (SHA-120, owner 2026-12-18): one candidate's in-combat line also needs an on/off setting (off by
+    -- default: before the pull only, as wowsims) and its read under a number setting; its pre-pull line, the other
+    -- candidates' lines and the fallback stay as they are
+    it("gates one chosen candidate's in-combat line on a toggle and a threshold (rule 31 refresh)", function()
+        local r = {
+            executePhase = "execute_phase",
+            chosen = {
+                setting = "pick",
+                what = "pick",
+                default = "a",
+                order = { "a", "b" },
+                candidates = { a = "big_hit", b = "dot" },
+                fallback = { from = "a", to = "b" },
+                refresh = {
+                    value = "a",
+                    toggle = "pick_refresh",
+                    threshold = "pick_refresh_pct",
+                    read = "mana.pct_lo",
+                    default = 20,
+                },
+                replace = "big_hit",
+                after = "strike",
+            },
+        }
+        local text, _, toggles, header = apl.translate({
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))
+        local a = "big_hit,if=settings.pick='a'&action.big_hit.known&!buff.big_hit.up"
+        local b = "dot,if=(settings.pick='b'|settings.pick='a'&!action.big_hit.known)&!buff.dot.up"
+        assert.are.equal(
+            table.concat({
+                "actions.precombat=" .. a,
+                "actions.precombat+=/" .. b,
+                "actions=strike",
+                "actions+=/" .. a .. "&settings.pick_refresh&mana.pct_lo<settings.pick_refresh_pct",
+                "actions+=/" .. b,
+                "actions+=/dot",
+            }, "\n"),
+            text
+        )
+        assert.are.same({
+            { "pick_refresh", false, "in-combat refresh of big_hit" },
+            { "pick_refresh_pct", 20, "in-combat refresh of big_hit: under this mana.pct_lo" },
+        }, toggles)
+        assert.are.same({
+            "# Setting pick (choice of pick: a, b, none), default a in game and in the harness.",
+            "# Deviation: big_hit: wowsims casts it once before the pull (its in-combat line is commented out); so does this pack at the default: the pick_refresh setting (off by default) also recasts it in combat while mana.pct_lo is under pick_refresh_pct (default 20).",
+            "# Deviation: dot: the pick setting's b also keeps it up in combat.",
+        }, { header[1], header[2], header[3] })
+        r.chosen.refresh.value = "c" -- a typo fails the export
+        assert.is_false((pcall(apl.translate, {
+            prepullActions = { { action = cast(200).action, doAtValue = const("-3s") } },
+            priorityList = { cast(100), cast(400) },
+        }, ctx(r))))
+    end)
+
     it("refuses a chosen fallback naming a value outside the order (a typo fails the export)", function()
         local function run(fallback)
             return pcall(
@@ -5664,6 +5721,10 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                     "default strict presence_of_mind_arcane_wrath",
                     "evocation strict read_ley_line_evocation",
                 },
+                mage_arcane_fire = {
+                    "default strict presence_of_mind_arcane_wrath",
+                    "evocation strict read_ley_line_evocation",
+                },
                 mage_fire = { "evocation strict read_ley_line_evocation" },
                 mage_frostfire = { "evocation strict read_ley_line_evocation" },
                 priest_shadow = { "default strict inner_focus_mind_flay" },
@@ -5734,8 +5795,8 @@ describe("the wowsims APL translator's sequence lines (recipe sequences = true)"
                 assert.is_falsy(text:find("prev.1.", 1, true), spec)
                 assert.is_falsy(text:find("# Window:", 1, true), spec)
             end
-            assert.are.equal(20, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df) and Fury's
-            -- battle_stance_spearing_strike (4348258107, WAR-120)
+            assert.are.equal(22, strict) -- §10.1's 18, Arms's berserker_stance_recklessness (a4bb3482df), Fury's
+            -- battle_stance_spearing_strike (4348258107, WAR-120) and Arcane Fire's two (MAGE-AF), Arcane's pair
         end
     )
 

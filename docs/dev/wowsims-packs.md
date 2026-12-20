@@ -162,12 +162,17 @@ Request (export):
   name in the header), `talentTree` (the wowsims tree file), `apl` (the APL JSON path in the checkout).
 - `player`: `race`, `class`, `gear` (a gear-set JSON path), `talentsString`, `specKey`, `options` (the spec's
   `DefaultOptions` in protojson: enum values by name), `profession1`/`profession2`, `reactionTimeMs`,
-  `distanceFromTarget`, `inFrontOfTarget`. Or `build`: a preset build file whose `player` is taken whole (Feral), with `gear` (a gear-set
+  `distanceFromTarget`, `inFrontOfTarget`, `consumables` (a build's ConsumesSpec in protojson, as a build file carries
+  it: Arcane Fire's presets.ts DefaultConsumables). Or `build`: a preset build file whose `player` is taken whole (Feral), with `gear` (a gear-set
   JSON path) replacing its equipment; a build file with no equipment (Warlock's) needs `gear`, or the export stops
   (wowsimcli crashes on a player without equipment).
 - Or `siml`: a .siml build path in the checkout (the Hunters' `builds/*_weave.siml`), an export path key like `apl`
   and `build`. `export.lua siml <spec>` converts it to the checked-in `tests/Forever/wowsims/<spec>.build.json`, whose
   `player` (talents, gear, options, rotation) is taken whole; no `player`, `build` or `apl` beside it.
+- `replayOf` (a spec key): a build replayed through that recipe's pack, with no pack of its own (Frost Med through
+  Frost): `export` writes its request and log, `make wowsims-packs` writes no pack for it, and its render (under that
+  recipe's header) must equal the shipped pack (wowsims_pin_spec, wowsims_drift_spec). Such a recipe usually `dofile`s
+  the other and swaps the talents.
 - `apl` is optional when the build carries the rotation (Enhancement's `testing.build.json`, every `siml` build).
 - `apl`, `gear`, `player.gear` and `build` may each end in `.siml` (upstream's `default.apl.siml`, `default.gear.siml`,
   a whole build): `M.request` reads it through `siml parse -json` of the CLI of the checkout at the spec's pin
@@ -317,7 +322,9 @@ Translation:
 - `chosen` (`{ setting, what, default, order, candidates = { [value] = action key }, replace, after }`, translator rule 31): a player's
   pick of which one cast a line is (Elemental's Shield): the pre-pull `replace` line becomes one line per candidate under
   `settings.<setting>='<value>'` and the same lines follow the first default-list `after` line; the class declaration registers the
-  select (`tools/wowsims/settings/shaman.lua`), the header lists it.
+  select (`tools/wowsims/settings/shaman.lua`), the header lists it. `refresh = { value, toggle, threshold, read, default }`
+  (owner 2026-12-18): that value's in-combat line also needs `settings.<toggle>` (a toggle, off by default) and
+  `<read><settings.<threshold>` (a number, `default`): Elemental's Water Shield Refresh and its 20% mana threshold.
 - `prepullSkip` (`{ "<action>", ... }`): omits that action's `actions.precombat` lines, each listed in the header
   (the translator errors when there is none). Only under an owner ruling against a wowsims pre-pull cast, named in the
   recipe comment: Retribution's "the pre-pull must not twist; one starter seal, Seal of the Crusader" (2026-10-21)
@@ -492,6 +499,13 @@ mistranslating it.
 ## Deviations by ruling
 
 Each is the user's ruling, recorded with its reason; the recipe header names the replay decisions it moves.
+- Elemental, the Shield setting (owner 2026-12-12, sha-110; narrowed 2026-12-18, SHA-120): wowsims casts Water Shield
+  once before the pull (defaults.siml, its in-combat line commented out). The pack casts the Shield setting's shield
+  (Water by default, Lightning, None) before the pull; Lightning Shield, and Lightning standing in for an unknown Water
+  Shield, stay up in combat. Water Shield is recast in combat only with Water Shield Refresh on (off by default, "so it
+  matches wowsims") while `mana.pct_lo` is under Water Shield Refresh Threshold (20 by default: wowsims's own low-mana
+  number in the same list). Fable's measure at pin 4348258107 (elemental-water-shield-ruling.md): always keeping it up
+  costs 4.1% in wowsims's 180 s fight; never recasting loses 5.8 to 7.1% at 300 to 480 s without potion and rune.
 - Balance, Eclipse without the reaction time (2026-12-12, Fable F1 under the standing Fable-decides rule; ledger L2237):
   wowsims 09ff1b358c's Starfire line reads `aura(eclipse).is_active(include_reaction_time=true)`, a modelled 100 ms
   human delay, so it casts one more Wrath at each Eclipse gain; the translator ignores `includeReactionTime` (rules 5, 9),

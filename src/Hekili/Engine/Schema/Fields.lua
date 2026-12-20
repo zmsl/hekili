@@ -577,7 +577,7 @@ row("aura", "aliasType", "enum", nil, "where the aliases are looked up", { enum 
 row("aura", "cdm", "bool", true, "false: the Cooldown Manager's entry is never read for it")
 row("aura", "family", "string", nil, "a set of auras the Cooldown Manager shows as one entry")
 row("aura", "consumedBy", "table", nil, "the row kinds that spend a charge of it")
-row("aura", "consumeIcd", "number", 0, "seconds between two spends by consumedBy", { min = 0 })
+row("aura", "consumeIcd", "number", 0, "seconds between two spends by consumedBy or consume", { min = 0 })
 row("aura", "icd", "number", nil, "seconds before it can proc again", { min = 0 })
 row("aura", "icdSpell", "number", nil, "the spell of that internal cooldown (no reader in the core today)")
 row("aura", "overlay", "number", nil, "the spell whose overlay glow shows the proc while the aura walk is secret")

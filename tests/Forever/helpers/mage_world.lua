@@ -238,6 +238,50 @@ local PACKS = {
         },
         uptime = { "fire_vulnerability" },
     },
+    -- presets.ts ArcaneFireTalents 050205203100311531-525000012001-003 (32 Arcane, 16 Fire, 3 Frost: the Arcane spec), its
+    -- raid gear's pool (6663, the log's); Arcane Meditation 3/3 on Mage Armor: all the spirit part while casting.
+    ArcaneFire = {
+        pack = "Arcane Fire (wowsims.com)",
+        spec = 100081,
+        max = 6663,
+        casting = 1,
+        kit = {
+            "arcane_missiles",
+            "arcane_wrath",
+            "arcane_blast",
+            "pyroblast",
+            "fire_blast",
+            "scorch",
+            "fireball",
+            "frostbolt",
+            "evocation",
+            "arcane_power",
+            "presence_of_mind",
+            "counterspell",
+        },
+        talents = {
+            [11237] = 5, -- Improved Channeling
+            [11210] = 2, -- Arcane Subtlety
+            [11213] = 5, -- Arcane Concentration
+            [400588] = 2, -- Missile Barrage
+            [11242] = 3, -- Arcane Impact
+            [400574] = 1, -- Arcane Blast
+            [18462] = 3, -- Arcane Meditation
+            [1326079] = 1, -- Arcane Wrath
+            [12043] = 1, -- Presence of Mind
+            [11232] = 5, -- Arcane Mind
+            [15058] = 3, -- Arcane Instability
+            [12042] = 1, -- Arcane Power
+            [18459] = 5, -- Incineration
+            [11069] = 2, -- Improved Fireball (wowsims's Accelerant)
+            [11119] = 5, -- Ignite
+            [11366] = 1, -- Pyroblast
+            [11078] = 2, -- Wake of Fire (wowsims's Improved Fire Blast)
+            [400624] = 1, -- Heating Up
+            [29438] = 3, -- Elemental Precision (wowsims's Precision)
+        },
+        uptime = {},
+    },
     -- presets.ts FFBTalents -2355000013011503-00550003310003002 (29 Fire, 22 Frost: the Fire spec); the log's pool and
     -- regen are the Fire build's (6168; half the spirit part while casting, Mage Armor's).
     Frostfire = {
@@ -319,6 +363,39 @@ local PACKS = {
         },
         uptime = {},
     },
+}
+-- presets.ts FrostMedTalents 2032250100003--053500001121331251 (18 Arcane, 33 Frost: the Frost spec) through the Frost
+-- pack, Frost's kit; the log's pool (6108) and regen (Arcane Meditation 3/3 on Mage Armor: the log's casting tick equals
+-- its idle one, all the spirit part while casting).
+PACKS.FrostMed = {
+    pack = "Frost (wowsims.com)",
+    spec = 100083,
+    max = 6108,
+    casting = 1,
+    kit = PACKS.Frost.kit,
+    talents = {
+        [6057] = 2, -- Wand Specialization
+        [28574] = 3, -- Arcane Resilience
+        [11210] = 2, -- Arcane Subtlety
+        [29441] = 2, -- Magic Absorption
+        [11213] = 5, -- Arcane Concentration
+        [11247] = 1, -- Arcane Geometry
+        [18462] = 3, -- Arcane Meditation
+        [11070] = 5, -- Improved Frostbolt
+        [29438] = 3, -- Elemental Precision
+        [11207] = 5, -- Ice Shards
+        [11185] = 1, -- Improved Blizzard
+        [1312002] = 1, -- Ice Lance
+        [16757] = 2, -- Arctic Reach
+        [11958] = 1, -- Ice Block
+        [11170] = 3, -- Shatter
+        [11190] = 3, -- Improved Cone of Cold
+        [12472] = 1, -- Cold Snap
+        [400647] = 2, -- Fingers of Frost
+        [11180] = 5, -- Winter's Chill
+        [11426] = 1, -- Ice Barrier
+    },
+    uptime = {},
 }
 
 -- The class data a press reads from a booted instance `H` (once per instance): each aura's ID, duration and stacks.
@@ -885,8 +962,10 @@ local function content(name)
 end
 
 M.Arcane = content("Arcane")
+M.ArcaneFire = content("ArcaneFire")
 M.Fire = content("Fire")
 M.Frostfire = content("Frostfire")
 M.Frost = content("Frost")
+M.FrostMed = content("FrostMed")
 
 return M

@@ -374,8 +374,10 @@ forecast: its window reaches the core in the next copy. `kill` (who `target` onl
 victim that yields XP (the client's grey line: a plain `UnitIsTrivial` false, read from a token still bound to it,
 `Sources/Units.lua` -> `Obs.Kill`; a nil or secret answer runs nothing), its `now` reading `victim_channel` (the key of
 our channel in progress on the victim, our target, a stop at the kill's own instant included; else false); under the Map restriction the GUIDs are secret and nothing runs. `swing` (who `target` only; a hit on us tells no white swing
-from a special) runs once per white swing of ours whatever its outcome, `hand` (swing and land only) filtering by the
-hand the belief paired it to; a swing closing with no row runs only `land`, and a spell of ours blocked fires nothing
+from a special) runs once per white swing of ours whatever its outcome, `hand` (who `target`, swing and land only)
+filtering by the hand the belief paired it to; `land` with who `player` runs at a hit on us that landed (`WOUND`,
+`BLOCKED` or `BLOCK`: wowsims's OutcomeLanded), ahead of every other applier of that row (`I.On`'s `first`: its own
+outcome reactions, the stack a `consumedBy` aura loses to it), so it reads the auras as of the hit; a swing closing with no row runs only `land`, and a spell of ours blocked fires nothing
 (`docs/dev/gaps.md` CO). `land` (who `target` only; aura audit C3) runs once per white swing of ours that landed: a
 settled wound, or a swing that closed with no row at all, at the swing's own time (live, a non-crit hit's amount is
 secret, so its row is background and only avoids are plain: a swing with no avoid seen is presumed landed; it is
@@ -566,7 +568,13 @@ kept through target swaps and re-points.
 `WOUND`, `BLOCK`, `BLOCKED`, ...) makes each such hit on us spend one stack in the belief (`Families/Auras.lua`), and
 `consumeIcd = <seconds>` limits it to one stack a window from the last spend (wowsims's ICD timer: a recast keeps it
 running; aura audit C2). A `now` function spends our own stacks with `removeStack(aura, stacks)` (Hekili's verb: the
-expiry kept, down at 0; aura audit C4).
+expiry kept, down at 0; aura audit C4). The belief's verb `consume(aura)` (an `onCrit`'s or a reaction's: a proc on an
+outcome; SHA-120 r6) spends one stack as such a hit does: only while the aura is up as its context reads it and its
+`consumeIcd` window is open, that window shared with the `consumedBy` hits (`I.ConsumeWindow`: one timer per aura, as
+wowsims's one ICD for Water Shield's two triggers); it answers whether it spent and, second (SHA-120 r7), whether the
+window may be open: the aura up and the window run out to within the hit rows' lag (`I.TAKEN_ROW_LAG`; a row on us
+trails its hit, so a spend stamped at a row starts the window late). The second answer spends nothing; a reaction
+takes a chance gain on the top on either, so the top keeps a charge's gain the game may pay.
 
 **A haste aura on the swing clocks.** `RegisterAura{ swingHaste = <multiplier> }` (aura audit C5): while the belief
 holds the player aura up in combat, every hand swings `multiplier` times faster; at its gain the swing in flight lands

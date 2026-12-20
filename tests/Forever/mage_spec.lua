@@ -510,6 +510,36 @@ describe("Forever Mage", function()
         end
     )
 
+    -- Manaflare Regalia (set 2098, wowsims sim/mage/items.go:139-177; the Arcane Fire build's raid gear wears five):
+    -- the 3-piece 1301013 takes 5 s off Counterspell's cooldown, the 5-piece 1301488 60 s off Arcane Power's (the
+    -- mage_arcane_fire log casts it at 16.50 and 138.00)
+    it("shortens Counterspell's cooldown 5 s at three Manaflare Regalia pieces, Arcane Power's 60 s at five", function()
+        local e, out = ld.env(w), {}
+        for _, worn in ipairs({
+            {},
+            { manaflare_regalia_3pc = 1 },
+            { manaflare_regalia_3pc = 1, manaflare_regalia_5pc = 1 },
+        }) do
+            e.set_bonus = setmetatable(worn, {
+                __index = function()
+                    return 0
+                end,
+            })
+            out[#out + 1] =
+                { ld.run(w.abilities.counterspell.cooldown, e), ld.run(w.abilities.arcane_power.cooldown, e) }
+        end
+        assert.are.same({ { 30, 180 }, { 25, 180 }, { 25, 120 } }, out)
+        local worn = {}
+        for _, g in ipairs(w.gear) do
+            worn[g[1]] = g
+        end
+        -- the key and the ten pieces of db.json setId 2098 (273904-273907, 280450-280455)
+        assert.are.same(
+            { 11, 273904, 280455 },
+            { #worn.manaflare_regalia, worn.manaflare_regalia[2], worn.manaflare_regalia[11] }
+        )
+    end)
+
     it("shortens Fire Blast's cooldown 1 s a rank of Wake of Fire, 2 s at most", function()
         local cd, e, out = w.abilities.fire_blast.cooldown, ld.env(w), {}
         for rank = 0, 3 do
@@ -884,11 +914,12 @@ describe("Forever Mage priorities", function()
         local kinds = { buff = cls.auras, debuff = cls.auras, cooldown = cls.abilities, action = cls.abilities }
         -- Hekili's `all`: Hekili_Shared/Shared/Items.lua's use_items and the mana gem, and the High Order Skyborne race
         -- file's Read Ley Line and Energized, and the racials rule 13 adds (Hekili_Shared/Races/); Robe of the Archmage
-        -- (Hekili_Shared/Shared/Consumables.lua, rule 13's autocastOtherCooldowns line)
+        -- and Major Mana Potion (Hekili_Shared/Shared/Consumables.lua, rule 13's autocastOtherCooldowns line)
         local shared = {
             use_items = true,
             mana_gem = true,
             robe_of_the_archmage = true,
+            major_mana_potion = true, -- the Arcane Fire build's resource potion (Consumables.lua, rule 13's line)
             call_action_list = true,
             read_ley_line = true,
             energized = true,

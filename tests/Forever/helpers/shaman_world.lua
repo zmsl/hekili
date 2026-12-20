@@ -49,7 +49,11 @@ local TOTEM = {
     grace_of_air_totem = { 4, 300 },
     magma_totem = { 1, 20 },
     windfury_totem = { 4, 300 },
+    mana_tide_totem = { 3, 13 },
 }
+-- Mana Tide's buff ticks on us every 3 s while its totem stands, by the summon's rank (wowsims 4348258107 spell data,
+-- the class file's MANA_TIDE): four ticks in its 13 s
+local MANA_TIDE = { [16190] = 110, [17354] = 166, [17359] = 246, [1325256] = 363 }
 
 -- The mana consumables the player drinks unprompted (sha-110 I1: both logs drink Major Mana Potions and Demonic Runes,
 -- Elemental's 4428 mana in 180 s; the pack's own lines sit under the Potions toggle, off by default, so the shipped
@@ -78,6 +82,7 @@ local COST = {
     grace_of_air_totem = { 155, 250, 310 },
     chain_lightning = { 245, 360, 425, 495 }, -- wowsims/forever's spell data at 4b0030a44b (the DB2's 225..485)
     magma_totem = { 230, 360, 500, 650 },
+    mana_tide_totem = { 10, 20, 30, 60 }, -- wowsims 4348258107's spell data (the log: 60 less Totemic Focus 5/5 = 45)
     windfury_totem = { 115, 175, 250 },
 }
 local FOCUSED = { earth_shock = true, flame_shock = true, lightning_shield = true }
@@ -168,6 +173,31 @@ local function windfuryStrike(W, e, X)
     end
 end
 
+-- Water Shield (wowsims 4348258107 sim/shaman/shields.go; 408510: ProcCharges 3, ICDMs 3500, 408511 2% of maximum mana):
+-- a hit that lands on us or a crit of a spell we cast spends one globe for its mana, off the shared 3.5 s cooldown.
+local WATER_GLOBE = { share = 0.02, icd = 3.5 }
+local function waterGlobe(W, e, X)
+    local id = X.aura.water_shield.id
+    local a = e.auras[id]
+    if not a or W.t < (e.globeReady or 0) then
+        return
+    end
+    e.globeReady = W.t + WATER_GLOBE.icd
+    a.stacks = a.stacks - 1
+    if a.stacks <= 0 then
+        e.auras[id] = nil
+    end
+    W.emit({
+        kind = "aura",
+        dst = e,
+        aura = id,
+        stacks = math.max(0, a.stacks),
+        expires = a.stacks > 0 and a.expires or 0,
+        duration = a.stacks > 0 and a.duration or 0,
+    })
+    W.gain(e, WATER_GLOBE.share * e.powerMax)
+end
+
 -- An elemental damage spell: it spends Clearcasting, then rolls a new one.
 local function elemental(W, e, X)
     drop(W, e, X, "clearcasting")
@@ -179,7 +209,7 @@ end
 -- The cost of `key`'s rank `rank` with Clearcasting (`cc`: up) making an elemental spell free, Shamanistic Focus
 -- (`sf`: taken), each of `mw` Maelstrom Weapon stacks taking 20% off Lightning Bolt's, `conv` ranks of Convection and
 -- `thunder` ranks of Call of Thunder.
-local function costOf(key, rank, cc, mw, sf, conv, thunder)
+local function costOf(key, rank, cc, mw, sf, conv, thunder, tf)
     if ELEMENTAL[key] and cc then
         return 0
     end
@@ -199,6 +229,9 @@ local function costOf(key, rank, cc, mw, sf, conv, thunder)
     if thunder and (key == "lightning_bolt" or key == "chain_lightning") then
         c = c * (1 - 0.5 * thunder) -- Call of Thunder (wowsims 09ff1b358c)
     end
+    if tf and TOTEM[key] then
+        c = c * (1 - 0.05 * tf) -- Totemic Focus 16173: -5% a rank on every totem (as the class file's totemAbility)
+    end
     return c
 end
 
@@ -215,7 +248,10 @@ end
 local function spell(key, extra)
     return {
         effect = function(W, e, p, X)
-            W.hit(e, e.target, AMOUNT[key], FIRE[key] and 4 or 8)
+            local r = W.hit(e, e.target, AMOUNT[key], FIRE[key] and 4 or 8)
+            if r and r.flag == "CRITICAL" then -- the cast's own crit (a DoT's ticks and the totems' attacks are none)
+                waterGlobe(W, e, X)
+            end
             if extra then
                 extra(W, e, p, X)
             end
@@ -235,8 +271,19 @@ local function totem(key)
     return {
         effect = function(W, e, p, X)
             W.summonTotem(e, TOTEM[key][1], key == "magma_totem" and X.magma or TOTEM[key][2], p.spell)
-            if key == "mana_spring_totem" then -- its buff on us for the totem's life (the only water totem in the kits)
+            if key == "mana_spring_totem" then -- its buff on us for the totem's life
                 aura(W, X, e, "mana_spring", TOTEM[key][2])
+            elseif key == "mana_tide_totem" then -- the water slot's other totem: Mana Spring's buff goes with its totem
+                drop(W, e, X, "mana_spring")
+                aura(W, X, e, "mana_tide", TOTEM[key][2])
+                local id, amount = X.aura.mana_tide.id, assert(MANA_TIDE[p.spell], "mana_tide_totem rank")
+                for k = 1, 4 do
+                    W.at(W.t + 3 * k, function()
+                        if e.auras[id] then
+                            W.gain(e, amount)
+                        end
+                    end)
+                end
             end
         end,
     }
@@ -287,7 +334,14 @@ M.MAP = {
     },
     lightning_shield = {
         effect = function(W, e, _, X)
+            drop(W, e, X, "water_shield") -- one shield at a time
             aura(W, X, e, "lightning_shield", nil, 3)
+        end,
+    },
+    water_shield = {
+        effect = function(W, e, _, X)
+            drop(W, e, X, "lightning_shield")
+            aura(W, X, e, "water_shield", nil, 3)
         end,
     },
     chain_lightning = spell("chain_lightning"), -- one target: no chain
@@ -323,6 +377,7 @@ M.MAP = {
     grace_of_air_totem = totem("grace_of_air_totem"),
     magma_totem = totem("magma_totem"),
     windfury_totem = totem("windfury_totem"),
+    mana_tide_totem = totem("mana_tide_totem"),
 }
 -- (L1808) the kick key casts the same spell
 M.MAP.earth_shock_interrupt = M.MAP.earth_shock
@@ -378,9 +433,9 @@ local PACKS = {
         fsr = { 21.62, 14.4, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
-    -- wowsims/forever's Elemental build (defaults.siml at a4bb3482df; shaman_elemental.build.json, talents 5500331023001351-05500001-053): the casts,
-    -- the totems its pre-pull and list summon, at a caster's range. Mana Tide Totem and Water Shield are left out:
-    -- the build lacks their Restoration talents, so wowsims never casts them.
+    -- wowsims/forever's Elemental build (defaults.siml at 4348258107; shaman_elemental.build.json, the log header's talents
+    -- 3500331023101351-04-053150001001): the casts, the totems its pre-pull and list summon, Mana Tide Totem and Water
+    -- Shield (its Restoration talents since 5ccdf7c064), at a caster's range.
     Elemental = {
         pack = "Elemental (wowsims.com)",
         spec = 100071,
@@ -396,33 +451,34 @@ local PACKS = {
             "strength_of_earth_totem",
             "windfury_totem",
             "mana_spring_totem",
+            "mana_tide_totem",
+            "water_shield",
         },
-        talents = {
-            [16039] = 5, -- Convection
-            [16035] = 5, -- Concussion
-            [16578] = 3, -- Elemental Alacrity
-            [16038] = 3, -- Call of Flame
-            [16164] = 1, -- Elemental Focus
-            [16086] = 2, -- Improved Fire Nova (wowsims's Trial by Fire)
-            [29062] = 3, -- Eye of the Storm
-            [16120] = 1, -- Call of Thunder (took Lava Burst's slot at 4fe09d45b7; its crit is unmodelled, its -50% cost is not)
-            [408438] = 3, -- Lightning Overload (the same)
-            [16089] = 1, -- Elemental Fury (wowsims 5; the DB2's 1)
-            [16166] = 1, -- Elemental Mastery
-            [16255] = 5, -- Thundering Strikes
-            [17485] = 5, -- Ancestral Knowledge
-            [1223030] = 1, -- Shamanistic Focus
-            [16179] = 5, -- Tidal Focus
-            [1223033] = 3, -- Mindfulness (wowsims's tree; not in the DB2's Talent table)
-        },
-        weapon = { 100, 151, 2.9 }, -- Headmaster's Charge (13937), 2.9 s (the staff 3.0 at ab0f00e4fc)
-        -- wowsims's log (shaman_elemental.log, re-pin a4bb3482df; 6295 / 31.85 / 45.10 at ab0f00e4fc): 6145 mana, 33.23 a
-        -- second while casting (OtherID 2 Tag 1, 3.323 a tick: Mana Spring Totem and Mindfulness's share included;
-        -- 28.23 without the totem's 5, 2.823 a tick before it stands) and 47.85 outside the five-second rule (Tag 2,
-        -- 4.785 a tick), so the spirit part 47.85 - 33.23 = 14.62
-        mana = 6145,
+        -- the log header's, but Elemental Fury at the DB2's one rank (wowsims 5)
+        talents = (function()
+            local t = header("shaman_elemental")
+            t[16089] = 1
+            return t
+        end)(),
+        -- Bandalar's Grasp (278209, build.json's main hand; wowsims 4348258107 db: 62-116, 2.6 s; was Headmaster's Charge)
+        weapon = { 62, 116, 2.6 },
+        -- wowsims's log (shaman_elemental.log, re-pin 4348258107; 6145 / 33.23 / 47.85 at a4bb3482df): 5080 mana, 28.875 a
+        -- second while casting (OtherID 2 Tag 1, 2.8875 a tick: Mana Spring Totem and Mindfulness's share included;
+        -- 23.875 without the totem's 5, before it stands) and 40.75 outside the five-second rule (Tag 2, 14.507 in
+        -- 0.356 s), so the spirit part 40.75 - 28.875 = 11.875. Mana Tide's buff (1325257): 363 every 3 s, 121 a second
+        -- (the class file's MANA_TIDE): the totem's own ticks (MANA_TIDE below), not an fsr aura, which the replay would
+        -- take out of the logged casting rate as one up all fight
+        mana = 5080,
         drinks = { major_mana_potion = 0.8, demonic_rune = 0.7 }, -- the APL's mana.pct<80 / <70 (DRINKS)
-        fsr = { 14.62, 28.23, share = 0.5, auras = { [10494] = { mp5 = 5, energize = true } } }, -- Mindfulness 3/3: 50% (wowsims's curve)
+        -- the log opens with a Major Spellblasting Potion (250937, unmapped: the pack's ledger row) at 0.00, on the
+        -- potion category's shared 120 s (wowsims consumable_potion.go), so its Major Mana Potion waits to 120.00
+        opened = { major_mana_potion = true },
+        fsr = { -- Mindfulness 3/3: 50% (wowsims's curve)
+            11.875,
+            23.875,
+            share = 0.5,
+            auras = { [10494] = { mp5 = 5, energize = true } },
+        },
         distance = 20, -- the build's distanceFromTarget: the shocks reach 20 yd
         uptime = { "flame_shock" },
     },
@@ -452,6 +508,7 @@ local function classData(H, C)
     X.magma = TOTEM.magma_totem[2] + 10 * T.improved_fire_nova.rank -- Trial by Fire: +10 s a rank (wowsims spell data)
     X.convection = T.convection.rank
     X.thunder = T.call_of_thunder.rank
+    X.totemic = T.totemic_focus.rank
     X.alacrity = ALACRITY[T.elemental_alacrity.rank] or 0
     X.maelstromRank = T.maelstrom_weapon.rank
     X.overload = T.lightning_overload.rank
@@ -508,12 +565,24 @@ local function content(name)
                     reagent = { d[2], 1 },
                     effect = function()
                         us.cdUntil[d[1]] = W.t + 120
-                        W.emit({ kind = "itemCooldown", src = us, item = d[2], cd = 120 })
+                        W.emit({ kind = "itemCooldown", src = us, item = d[2], key = d[1], cd = 120 })
                         W.gain(us, d[4] + (2 * W.rng.next() - 1) * d[5])
                     end,
                 }
             end
+            local fighting = false
             local function sip()
+                -- the pull: the opener's shared cooldown starts, when its category is free (a cooldown the last fight
+                -- left running through the gap, loop.run's carry, keeps the opener in the bag)
+                if W.combat and not fighting and P.opened then
+                    for _, d in ipairs(DRINKS) do
+                        if P.opened[d[1]] and W.t >= (us.cdUntil[d[1]] or 0) then
+                            us.cdUntil[d[1]] = W.t + 120
+                            W.emit({ kind = "itemCooldown", src = us, item = d[2], key = d[1], cd = 120 })
+                        end
+                    end
+                end
+                fighting = W.combat
                 if W.combat then
                     for i, d in ipairs(DRINKS) do
                         local share = P.drinks[d[1]]
@@ -534,7 +603,7 @@ local function content(name)
         end
         local A = class().auras
         local X = { aura = {} }
-        for _, key in ipairs({ "maelstrom_weapon", "lightning_shield" }) do
+        for _, key in ipairs({ "maelstrom_weapon", "lightning_shield", "water_shield" }) do
             X.aura[key] = { id = A[key].id, duration = A[key].duration, max_stack = A[key].max_stack }
         end
         X.maelstromRank, X.windfury = (P.talents or {})[408498], windfuryIds()
@@ -553,6 +622,9 @@ local function content(name)
         us.took = function(W, _, act)
             if iss and (act == "DODGE" or act == "PARRY") and (iss == 2 or W.rng.chance(0.5)) then
                 W.resetCooldown(us, "stormstrike", { A.stormstrike.id })
+            end
+            if act == "WOUND" or act == "BLOCK" then -- landed (wowsims OutcomeLanded; a partial block is a WOUND here)
+                waterGlobe(W, us, X)
             end
             local a = us.auras[ls]
             if a and act == "WOUND" then
@@ -641,7 +713,16 @@ local function content(name)
         local p = {
             spell = spellID,
             ids = ids,
-            cost = costOf(key, rank, cc ~= nil, mw or 0, S.talent.shamanistic_focus.rank > 0, X.convection, X.thunder),
+            cost = costOf(
+                key,
+                rank,
+                cc ~= nil,
+                mw or 0,
+                S.talent.shamanistic_focus.rank > 0,
+                X.convection,
+                X.thunder,
+                X.totemic
+            ),
             pt = MANA,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
             gcd = GCD[a.gcd or "spell"],
@@ -655,7 +736,7 @@ local function content(name)
             p.price = function(_, w)
                 local stacks = w.auras[X.aura.maelstrom_weapon.id]
                 local free = w.auras[X.aura.clearcasting.id] ~= nil
-                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection, X.thunder)
+                return costOf(key, rank, free, stacks and stacks.stacks or 0, sf, X.convection, X.thunder, X.totemic)
             end
         end
         p.requires = function(W, e)
@@ -689,7 +770,8 @@ local function content(name)
                             end
                             local mw = e.auras[X.aura.maelstrom_weapon.id]
                             local cc = e.auras[X.aura.clearcasting.id] ~= nil
-                            local c = costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection, X.thunder)
+                            local c =
+                                costOf(key, rank, cc, mw and mw.stacks or 0, sf, X.convection, X.thunder, X.totemic)
                             return power >= c, power < c
                         end,
                     }
