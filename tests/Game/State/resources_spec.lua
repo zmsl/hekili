@@ -3709,6 +3709,95 @@ describe("resources", function()
             assert.are.same({ 320, 320 }, { VS.Regen(MANA, 12).est, VS.Regen(MANA, 16).est })
         end)
 
+        -- (L2382) a full static share with gear mp5: the slot learns one rate M + S (both reads hold all of it), so a
+        -- x 16 spirit entry must boost the declared S (`spiritRegen`) only, never M. Truth here M 4, S 27.75: 448 a
+        -- second under the entry. The bounds are checked every 0.1 s of an 8 s entry, inside and outside the window.
+        describe("a full share with gear mp5 and a declared spirit regen (L2382)", function()
+            local function full(spiritRegen)
+                boot({
+                    abilities = {},
+                    abilityIds = {},
+                    abilitySlot = {},
+                    resources = {
+                        {
+                            key = "mana",
+                            type = MANA,
+                            token = "MANA",
+                            max = 20000,
+                            rest = true,
+                            fsr = { spirit = 0, mp5 = 31.75, share = 1, spiritRegen = spiritRegen },
+                            mult = { { aura = "surge", spirit = 16, share = 1 } },
+                        },
+                    },
+                    auras = { { key = "surge", id = 1021 } },
+                    auraIds = { { 1021 } },
+                    talents = {},
+                    units = { "player", "target" },
+                })
+                I.Settle(10)
+            end
+
+            -- pinned at 1000 at 10, a spend of 100 (the window to 15), the entry 10 to 18; `rate` the truth's; reads
+            -- (exact pins at the truth) at `pins` seconds after 10. Returns the worst lo - truth and truth - hi.
+            local function run(rate, pins)
+                read(10, 1000)
+                I.ResourceShift(1, -100, 10, Obs.CastSuccess)
+                I.AuraModel(1, 1, 10, 18, 1, 10, 0)
+                local over, under = -math.huge, -math.huge
+                for i = 1, 80 do
+                    local t = 10 + i / 10
+                    local truth = 900 + rate * (t - 10)
+                    if pins and pins[i] then
+                        read(t, truth)
+                    else
+                        I.Settle(t)
+                    end
+                    local p = VS.Power(MANA, t)
+                    over = math.max(over, p.lo - truth)
+                    under = math.max(under, truth - p.hi)
+                end
+                return over, under
+            end
+
+            it("holds lo <= truth <= hi every 0.1 s, the estimate on the truth", function()
+                full(27.75)
+                local over, under = run(4 + 16 * 27.75)
+                assert.is_true(over <= 1e-6, "lo over the truth by " .. over)
+                assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
+                within(448, VS.Regen(MANA, 12).est)
+                within(448, VS.Regen(MANA, 16).est)
+            end)
+
+            it("measures the learned rate M + S from a pin pair inside the entry", function()
+                full(27.75)
+                local over, under = run(4 + 16 * 27.75, { [20] = true, [40] = true })
+                assert.is_true(over <= 1e-6 and under <= 1e-6, over .. " " .. under)
+                within(31.75, I.res.regE[1]) -- the pair 12 -> 14 (inside the window, before its end's sync): the rate it was
+            end)
+
+            it("holds both bounds when the true S is 10% under the declared one (read at the combat start)", function()
+                local S = 0
+                full(function()
+                    return S > 0 and S or nil
+                end)
+                S = 27.75
+                obs(Obs.CombatStart, 10, 0, 0, 0)
+                I.Fold(10, false)
+                local s = 0.9 * 27.75 -- the truth's S, and M = 31.75 - S
+                local over, under = run(31.75 - s + 16 * s)
+                assert.is_true(over <= 1e-6, "lo over the truth by " .. over)
+                assert.is_true(under <= 1e-6, "hi under the truth by " .. under)
+            end)
+
+            it("keeps today's rate with no valid declaration (absent, not a number, 0 or less)", function()
+                for _, v in ipairs({ false, "27.75", -1 }) do
+                    full(v or nil)
+                    I.AuraModel(1, 1, 10, 18, 1, 10, 0)
+                    assert.are.equal(16 * 31.75, VS.Regen(MANA, 12).est)
+                end
+            end)
+        end)
+
         -- the game credits regen in ticks, so a rate change (an entry's edge) lands on a grid the belief does not see:
         -- the interval across it is off by up to a tick of the new rate (a replay's first channel tick, 55 mana
         -- under a x 16 entry, cut the spirit part 11.43 -> 10.58)
@@ -4485,7 +4574,8 @@ describe("resources", function()
     describe("a static share our own cast changes (spirit regen S 20, mp5 M 2)", function()
         local MANA = 0
 
-        local function bootShare(full, share)
+        -- gear: the full share's gear mp5 M (then the mp5 part is M + S and the pack declares S, L2382)
+        local function bootShare(full, share, gear)
             boot({
                 abilities = {
                     {
@@ -4513,10 +4603,11 @@ describe("resources", function()
                         -- full: the ward's 0.5 on a talent's 0.5 (all of it: the mp5 part holds M + S, M 0)
                         fsr = {
                             spirit = full and 0 or 10,
-                            mp5 = full and 20 or 12,
+                            mp5 = full and 20 + (gear or 0) or 12,
                             share = share or function()
                                 return (buff.ward.up and 0.5 or 0) + (full and 0.5 or 0) -- luacheck: ignore 113
                             end,
+                            spiritRegen = gear and 20 or nil,
                         },
                         mult = { { aura = "surge", spirit = 16, share = 1 } },
                     },
@@ -4582,6 +4673,29 @@ describe("resources", function()
             I.Fold(14, false)
             assert.are.same({ 1, 20, 0, 20, 0 }, parts())
             assert.are.equal(320, VS.Regen(MANA, 15).est)
+        end)
+
+        -- (L2382) with gear mp5 the mp5 part is M + S: the declared S moves, each band's part taking the S end that
+        -- keeps it on its side (the casting floor all of it, the spirit floor S less the spread; the top the reverse)
+        it("moves the declared S off a full share with gear mp5, each bound on its side", function()
+            bootShare(true, nil, 4)
+            assert.are.same({ 1, 24, 0, 24, 0 }, parts())
+            obs(Obs.CastSuccess, 11, 2)
+            I.Fold(11, false)
+            assert.are.same({ 0.5, 14, 10, 14, 10 }, parts())
+            local function holds(want, rec)
+                within(want, rec.est)
+                assert.is_true(rec.lo <= want + 1e-9 and rec.hi >= want - 1e-9, rec.lo .. " " .. want .. " " .. rec.hi)
+            end
+            holds(4 + 0.5 * 20, VS.Regen(MANA, 11, VS.CASTING))
+            holds(4 + 20, VS.Regen(MANA, 11, VS.NOT_CASTING))
+            I.AuraModel(1, 2, 12, 20, 1, 12, 0) -- a x 16 surge: M + 16 x S whatever the share
+            holds(4 + 16 * 20, VS.Regen(MANA, 13))
+            holds(4 + 16 * 20, VS.Regen(MANA, 13, VS.NOT_CASTING))
+            obs(Obs.CastSuccess, 14, 1)
+            I.Fold(14, false)
+            assert.are.same({ 1, 24, 0, 24, 0 }, parts())
+            holds(4 + 16 * 20, VS.Regen(MANA, 15))
         end)
 
         it("moves only the share out of combat: the poll's regen read keeps the parts the game's", function()

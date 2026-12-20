@@ -394,6 +394,8 @@ end
 --- "player") false) though the mob still swings at us: wowsims's melee stands behind a mob that attacks the raid's tank.
 --- alias ({ [logged spell ID] = kit spell ID }): a cast (its Casting and Completed lines) wowsims logs under an ID the
 --- client does not cast, replayed as the kit's (a cast the log reports under another spell ID than the client's).
+--- stats ({ [index] = value }: UnitStat's, over the world knobs' `stats`): the log's character's, which a loop world's
+--- regen may not share.
 local function readCooldown(S, key) -- module level: a per-cast read builds no closure
     return S.action[key].cooldown
 end
@@ -919,7 +921,7 @@ function M.new(text, H, o)
             -- spends them here; read them when a replay gate needs them. The pet's power follows its log lines (apply).
             bags = wo.bags,
             pet = wo.pet,
-            stats = wo.stats,
+            stats = o.stats or wo.stats, -- o.stats: the log's character's (a replay-only Spirit, L2382)
             ranged = R.rangedSpeed and { 1, 2, R.rangedSpeed } or nil, -- R18: UnitRangedDamage's speed
         }))
         us.power = start0[us.pt] or wo.power or 0
@@ -963,7 +965,8 @@ function M.new(text, H, o)
             -- a log with no not-casting line (every tick inside the five-second rule) under a static share c: its
             -- casting rate is M + c x S, S the character's spirit regen (6.25 + Spirit / 8 for every class, wowsims
             -- mana.go:76), so the client's not-casting read is M + S (else the casting rate stands for both)
-            local spirit = wo.stats and wo.stats[5]
+            local stats = o.stats or wo.stats
+            local spirit = stats and stats[5]
             if R.manaNoIdle and R.manaShare > 0 and spirit then
                 local S = 6.25 + spirit / 8
                 assert(

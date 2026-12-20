@@ -126,6 +126,8 @@ local R = {
     fsrHeld = {},
     share = {},
     shareDef = {}, -- the fsr share as declared (a number or a function)
+    spReg = {}, -- (L2382) the pack's whole spirit regen S a second (the fsr `spiritRegen`; 0: none), read as `share` is
+    spRegDef = {},
     spE = {},
     spL = {},
     spH = {},
@@ -795,6 +797,8 @@ local function refresh()
     for r = 1, R.n do
         local c = finite(R.shareDef[r]) or 0
         R.share[r] = c < 0 and 0 or c > 1 and 1 or c
+        local S = finite(R.spRegDef[r])
+        R.spReg[r] = S and S > 0 and S or 0
     end
     for i = 1, M.n do
         local m, sh = finite(M.spiritDef[i]), finite(M.shareDef[i])
@@ -969,7 +973,7 @@ I.OnBuild(function(def, now)
             rate, spirit = finite(fsr.mp5) or 0, finite(fsr.spirit) or 0 -- numbers: the core's (Tracked.lua)
         end
         R.fsr[r], R.shaped[r] = fsr ~= false, fsr ~= false
-        R.shareDef[r] = fsr and fsr.share
+        R.shareDef[r], R.spRegDef[r] = fsr and fsr.share, fsr and fsr.spiritRegen
         R.decl[r] = rate
         R.regE[r], R.regL[r], R.regH[r] = rate, rate * (1 - I.REGEN_SPREAD), rate * (1 + I.REGEN_SPREAD)
         R.spDecl[r] = spirit
@@ -1206,8 +1210,11 @@ end
 -- (sim/core/mana.go:176-206: its all-regen multiplier p scales the spirit regen too, which `spirit` entries carry), from
 -- the entries up at t: f, m and p multiply, s and mp5 add; MP5 is the learned mp5 part M plus the entries' mp5 but an
 -- `energize` one's, E those. regE holds M + cS and spE (1 - c)S, so M x p + S x m' is p x regE + (m' - p c) / (1 - c) x
--- spE. The spirit regen S is spE / (1 - c), or the mp5 part when the static share c is all of it (shortcut: exact while
--- the slot has no mp5; upgrade if a full-share spec has mp5). A plain slot's fb is 0. Allocates nothing.
+-- spE. The spirit regen S is spE / (1 - c); when the static share c is all of it both reads hold M + S, so S is the
+-- pack's `spiritRegen` (L2382: never above the learned rate; the floor's S less I.REGEN_SPREAD until a probe measures
+-- the formula), and without one the mp5 part (exact while the slot has no mp5). fa stays p + e there (the pin pairs'
+-- weight: an S error then moves regE by e / (p + e) of it, not e / p); k, and lo's and hi's offsets, take the
+-- difference, so the top keeps all of the learned rate as S (the true ceiling). A plain slot's fb is 0. Allocates nothing.
 -- shortcut: an entry whose p exceeds its spirit multiple (an `mp5Mult` with no `spirit`) makes fb negative, so the
 -- spirit term of the band's lo and hi swap sides; the estimate is exact. Upgrade by taking the band's ends apart when a
 -- pack declares one (the shared all-regen entry has m = p).
@@ -1253,6 +1260,13 @@ local function coefAt(r, t, inside)
         fb = fb + e / (1 - c) -- nonzero: c < 1
     else
         fa = fa + e
+        local S = R.spReg[r]
+        if S > 0 and e > 0 then -- (L2382) e < 0 (an mp5Mult over its spirit multiple): all of it as S keeps lo low
+            local sE, sL, rE, rL = S, S * (1 - I.REGEN_SPREAD), R.regE[r], R.regL[r]
+            sE, sL = sE < rE and sE or rE, sL < rL and sL or rL
+            local d = e * (rE - sE) -- est: p x regE + e x S, not (p + e) x regE
+            k, dL, dH = k - d, dL + d - e * (rL - sL), dH + d
+        end
     end
     return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH)
 end
@@ -3074,11 +3088,15 @@ function VS.TakenRate(powerType, now)
     return sum / I.TAKEN_WINDOW -- nonzero: a constant
 end
 
--- One band's parts (casting reg = M + cS, spirit sp = (1 - c)S) at static share n instead of c: S as coefAt takes it
--- (shortcut there: at c = 1 the mp5 part is all of S, exact without mp5).
-local function reshare(reg, sp, c, n)
-    local s = c < 1 and sp / (1 - c) or reg -- nonzero: c < 1
-    return reg + (n - c) * s, (1 - n) * s
+-- One band's parts (casting reg = M + cS, spirit sp = (1 - c)S) at static share n instead of c: S as coefAt takes it.
+-- At c = 1 the casting part moves by sa and the spirit part takes sb (each nil: all of reg, exact without mp5): a
+-- band's two parts may take two ends of S (L2382), so its total may move.
+local function reshare(reg, sp, c, n, sa, sb)
+    if c < 1 then
+        local s = sp / (1 - c) -- nonzero: c < 1
+        return reg + (n - c) * s, (1 - n) * s
+    end
+    return reg + (n - c) * (sa or reg), (1 - n) * (sb or reg)
 end
 
 --- (L961/L963) Re-reads each slot's function static share after our own cast's `now` (Families/Now.lua): the cast may
@@ -3098,11 +3116,20 @@ function I.ShareRead()
             -- fights with the old pair under the new c (casting part off by (n - c) x S until the EMA moves it); move
             -- the parts out of combat too (when the stored pair predates the swap) once a trace or report shows it.
             if n ~= c and fighting then
-                R.regE[r], R.spE[r] = reshare(R.regE[r], R.spE[r], c, n)
-                R.regL[r], R.spL[r] = reshare(R.regL[r], R.spL[r], c, n)
-                R.regH[r], R.spH[r] = reshare(R.regH[r], R.spH[r], c, n)
-                R.regQ[r], R.spQ[r] = reshare(R.regQ[r], R.spQ[r], c, n) -- reshare is linear: E - Q stays exact
-                R.decl[r], R.spDecl[r] = reshare(R.decl[r], R.spDecl[r], c, n)
+                -- (L2382) off a full share with a declared S (as coefAt: never above the learned rate): the estimate
+                -- takes it, the floor's casting part all of it and its spirit part S less the spread, the top the
+                -- reverse; without one all of each band (nil). Q, a read-high offset, splits as before (by its own size)
+                local S, sE, sL, sH, sD = c >= 1 and R.spReg[r] or 0, nil, nil, nil, nil
+                if S > 0 then
+                    local lo = S * (1 - I.REGEN_SPREAD)
+                    sE, sL = S < R.regE[r] and S or R.regE[r], lo < R.regL[r] and lo or R.regL[r]
+                    sH, sD = lo < R.regH[r] and lo or R.regH[r], S < R.decl[r] and S or R.decl[r]
+                end
+                R.regE[r], R.spE[r] = reshare(R.regE[r], R.spE[r], c, n, sE, sE)
+                R.regL[r], R.spL[r] = reshare(R.regL[r], R.spL[r], c, n, nil, sL)
+                R.regH[r], R.spH[r] = reshare(R.regH[r], R.spH[r], c, n, sH, nil)
+                R.regQ[r], R.spQ[r] = reshare(R.regQ[r], R.spQ[r], c, n) -- linear below c = 1: E - Q stays exact
+                R.decl[r], R.spDecl[r] = reshare(R.decl[r], R.spDecl[r], c, n, sD, sD)
                 R.pinValid[r] = false
                 moved(r, I.clock)
             end

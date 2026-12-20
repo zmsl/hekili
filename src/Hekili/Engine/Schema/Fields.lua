@@ -603,7 +603,7 @@ row("meta", "regen", "number|fn", nil, "the declared base rate a second")
 row("meta", "decay", "number|fn", nil, "the loss a second out of combat")
 row("meta", "decayInterval", "number|fn", nil, "seconds per quantum of that loss (0: continuous)", { min = 0 })
 row("meta", "refundOnAvoid", "number", nil, "the share of an avoided cast's cost given back", { min = 0, max = 1 })
-row("meta", "fsr", "table", nil, "the five-second rule's parts (spirit, mp5, share)")
+row("meta", "fsr", "table", nil, "the five-second rule's parts (spirit, mp5, share, spiritRegen)")
 -- What the core once guessed from the resource's key name (lane 6, L1827 rows 1-3): the pack states it.
 row(
     "meta",
@@ -624,6 +624,14 @@ row("meta", "points", "bool", false, "true: a count, not a pool: a percentage ma
 row("fsr", "spirit", "number|fn", nil, "the spirit part a second, paused after our spend")
 row("fsr", "mp5", "number|fn", nil, "the part a second that never pauses")
 row("fsr", "share", "number|fn", nil, "the spirit part's share kept while casting", { min = 0, max = 1 })
+row(
+    "fsr",
+    "spiritRegen",
+    "number|fn",
+    nil,
+    "the whole spirit regen a second, when the share keeps all of it (a regen entry's spirit multiple boosts it alone)",
+    { min = 0 }
+)
 
 -- A regen entry (the second argument of RegisterResource).
 row("regen", "resource", "resource", "the registering resource", "the resource it fills")
