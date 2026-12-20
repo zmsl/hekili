@@ -22,6 +22,7 @@
 ### Known issues
 
 ### Upgrade notes
+- Fury Warrior with a two-handed weapon: after the update Hekili switches you to Fury 2H (wowsims.com). Settings you changed for Fury (wowsims.com) are kept for that priority, but Fury 2H uses its own settings: change them on the Fury 2H priority, or choose Fury (wowsims.com) again with `/hekili priority`.
 - Elemental Shaman: Water Shield is now cast before the pull only, as wowsims does. To have it recast in combat when your mana runs low, turn on Water Shield Refresh. Lightning Shield is kept up in combat as before.
 
 ## v1.1.1

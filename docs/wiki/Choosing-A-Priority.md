@@ -10,7 +10,7 @@ This page shows how Hekili Forever decides which priority to use, how to choose 
 
 Hekili Forever treats each talent tree as a specialization, with its own priorities and settings. Feral Combat is the exception: it has two specializations, Feral and Guardian.
 
-At login, after a respec and after a talent change, Hekili Forever settles which specialization and priority to use:
+At login, after a respec, after a talent change and after a weapon swap, Hekili Forever settles which specialization and priority to use:
 
 1. If you chose a specialization or a priority yourself, that choice is used.
 2. Otherwise, some classes pick from your talents. For example, a Fire Mage build with Ice Shards gets Frostfire (wowsims.com), an Arcane Mage build with Heating Up gets Arcane Fire (wowsims.com), and a Feral Combat build with all three points in Thick Hide gets Guardian. A Fury Warrior also gets a priority for the weapon: Fury 2H (wowsims.com) with a two-handed weapon equipped, and the pick changes when you swap weapons. A chat notice names the priority picked for you.

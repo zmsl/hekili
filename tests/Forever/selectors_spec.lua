@@ -942,6 +942,33 @@ describe("the Fury 2H pick from the main hand (headless)", function()
         assert.are.same({ 100012, FURY_2H }, { active(H) })
     end)
 
+    -- (owner rule: an upgrade loses no custom setting) a profile from before the pick, on Fury by default with its own
+    -- Fury value: the two-hander's login switches to Fury 2H, and the Fury value stays saved for Fury
+    it("keeps an upgraded profile's Fury settings saved under Fury through the switch", function()
+        local saved = {
+            profiles = {
+                Default = {
+                    specs = {
+                        [100012] = {
+                            package = FURY,
+                            packSettings = { ["warrior-fury-wowsims"] = { heroic_strike_rage = 55 } },
+                        },
+                    },
+                },
+            },
+        }
+        local H = wboot(build("warrior_fury", "warrior"), { [16] = TWO_HANDER }, saved)
+        local hk = H.Hekili
+        local sp = hk.DB.profile.specs[100012]
+        assert.are.same({ 100012, FURY_2H }, { active(H) })
+        assert.are.equal(70, hk.State.settings.heroic_strike_rage) -- Fury 2H's own
+        assert.are.equal(55, sp.packSettings["warrior-fury-wowsims"].heroic_strike_rage)
+        hk:HandlePriorityCommand({ "priority", "fury (" })
+        settle(H)
+        assert.are.equal(55, hk.State.settings.heroic_strike_rage)
+        assert.are.same({}, H.errors)
+    end)
+
     it("keeps the pick through a login with a two-hander: no hand-back before the gear is read", function()
         local saved = {
             profiles = { Default = { specs = { [100012] = { package = FURY_2H, packAuto = FURY_2H } } } },
