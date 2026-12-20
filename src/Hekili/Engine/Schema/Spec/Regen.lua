@@ -27,7 +27,9 @@ local mt_resource = ns.metatables.mt_resource
 -- spirit regen x m (DB2 aura 110,
 -- SpiritRegenMultiplier); `share` + s of the spirit regen while casting (aura 134, SpiritRegenRateCasting), the total
 -- with the `fsr` meta's `share` capped at all of it; `mp5` + x a second in and out of the window (an MP5 aura; with
--- `energize = true` a periodic energize, which ticks its own amount); `mp5Mult` (a number) the gear and buff MP5 x p,
+-- `energize = true` a periodic energize, which ticks its own amount; then `mp5` may be by rank, { [spell ID] = x } at the
+-- aura's rank, and `mp5Top` (a number >= 1) its most as a multiple: a caster's hidden talent, L2350); `mp5Mult` (a
+-- number) the gear and buff MP5 x p,
 -- every MP5 but an `energize` entry's (wowsims mana.go:176-183 multipliedManaRegen). On an `fsr` resource they
 -- combine as wowsims does: inside the window (MP5 x p + S x m x min(c + s, 1) + E) x f, outside (MP5 x p + S x m + E)
 -- x f, E the energize entries' mp5; on any other resource `spirit`, `share`, `mp5Mult` and `energize` change nothing (f x

@@ -53,6 +53,15 @@
 -- Clearcasting term), the Revelation Earth Shock line gone (the `focus` row for it is moot), a Dark Rune line beside
 -- the Demonic Rune (TR-A). Kit: Lightning Mastery 120 s, Call of Thunder -50% mana on Lightning Bolt / Chain Lightning
 -- (the log prices rank 10 at 99, Chain Lightning 222.75). The Shield setting (owner 2026-12-12): `chosen`, rule 31.
+-- Re-pin 1.2.0 (4348258107, lane SHA-120, L2339): the siml's new character (talents 3500331023101351-04-053150001001
+-- with Water Shield 408510 and Mana Tide Totem 16190, Phase 1 gear, 5080 mana, Major Spellblasting Potion 250937 as an
+-- autocast item: unmapped, `# Omitted: default #7`, a ledger row). Water Shield in combat only with Shield Refresh
+-- (owner 2026-12-18; `refresh` below). Replay (base 1.000 (104) at 09ff): 0.962 (106), top lightning_bolt ->
+-- mana_tide_totem 3, chain_lightning -> mana_tide_totem 1, all in 55.20-61.20, before wowsims's own Mana Tide at 65.09:
+-- the line reads lo at the running cast's end (`mana.pct_lo<50`), lo 404 under the truth (2582 / 2986 at 55.20): three
+-- Water Shield globes (305: a chance, on the top only) and the Demonic Rune's roll over the booked floor (102), less the
+-- replay's 0.1 s regen step (lo 2.9 over the stepped truth). The kit prices the log's lower ranks (Flame Shock rank 5,
+-- Strength of Earth Totem rank 4) at their own cost (cast_id) and Mana Tide's 363 lumps every 3 s (wowsims: 121 a second).
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",
@@ -70,7 +79,7 @@ return {
     -- 13937 worn, cast before the pull (unmapped: Shared Items.lua registers it, the line names it; lane gear-2).
     siml = "ui/specs/shaman/elemental/defaults.siml",
     -- the Shield setting (owner 2026-12-12; the translator's rule 31): the pre-pull Water Shield becomes the chosen shield's
-    -- line (Water by default: the build's), and the same lines keep it up in combat, after Mana Tide Totem
+    -- line (Water by default: the build's), and the same lines follow Mana Tide Totem in combat (Water's under `refresh`)
     chosen = {
         setting = "shield",
         what = "shield",
@@ -85,6 +94,16 @@ return {
         },
         replace = "water_shield",
         after = "mana_tide_totem",
+        -- owner 2026-12-18 (SHA-120): Water Shield in combat only with Shield Refresh on (off by default, "so it matches
+        -- wowsims": its in-combat line is commented out) and mana under the threshold, 20 by default: wowsims's own "mana
+        -- is short" number in the same list (`lightning_bolt_rank8 if current_mana_percent < 20%`)
+        refresh = {
+            value = "water",
+            toggle = "shield_refresh",
+            threshold = "shield_refresh_threshold",
+            read = "mana.pct_lo",
+            default = 20,
+        },
     },
     -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
     timing = { reactionTimeMs = 100 },

@@ -148,6 +148,7 @@ local function newState(class, race)
         "resetResource", -- the belief's own verb (Families/Now.lua): a `now`'s only
         "mayGain", -- the belief's own verb (Families/Now.lua): a `now`'s only
         "capResource", -- the belief's own verb (Families/Now.lua): a `now`'s only
+        "consume", -- the belief's own verb (Families/Now.lua): an onCrit's or a reaction's only
     }) do
         s[verb] = noop
     end

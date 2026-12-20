@@ -1463,6 +1463,54 @@ describe("now handlers", function()
             assert.are.equal(0, VS.Power(fs.RAGE, 6.1).est)
         end)
 
+        -- (SHA-120 r6, owner 2026-12-19: Water Shield's globe at our own spell crit) `consume(aura)` in an onCrit (or a
+        -- reaction) spends one stack of our aura as a `consumedBy` hit does: at most one a `consumeIcd` window, the window
+        -- shared with those hits (wowsims's one ICD timer for both triggers, shields.go spendGlobe), the aura down at 0;
+        -- it answers whether it spent
+        it("an onCrit's consume spends one stack a consumeIcd window shared with consumedBy hits, down at 0", function()
+            h.Class.auras.sunder_test = {
+                key = "sunder_test",
+                id = 7386,
+                duration = 600,
+                max_stack = 3,
+                consumedBy = { BLOCK = true },
+                consumeIcd = 3.5,
+            }
+            register("stack_test", {
+                id = 7387,
+                now = function()
+                    applyBuff("sunder_test", 600, 3) -- luacheck: ignore 113 (the `now` context's verb)
+                end,
+            })
+            local spent = {}
+            h.Class.abilities.spender_c.funcs.onCrit = function()
+                spent[#spent + 1] = consume("sunder_test") -- luacheck: ignore 113 (the `now` context's verb)
+            end
+            begin()
+            h.Class.abilities.spender_c.funcs.onCrit = nil
+            local function after(t)
+                ctl.Tick(t + 0.01)
+                VS.Drain(t + 0.02)
+                return select(2, VS.Aura("player", 7386, t + 0.05)) or 0
+            end
+            local function crit(t)
+                ctl.now = t
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 100, 1)
+                return after(t)
+            end
+            local function hit(t)
+                ctl.now = t
+                ctl.Fire("UNIT_COMBAT", "player", "BLOCK", "", 0, 1)
+                return after(t)
+            end
+            cast(7387, 4.5)
+            -- inside the first crit's window: a crit and a hit spend none; at the window's end the hit takes the last
+            assert.are.same({ 2, 2, 2, 1, 0, 0 }, { crit(5), crit(6), hit(7), crit(8.5), hit(12), crit(16) })
+            assert.are.same({ true, false, true, false }, spent)
+            assert.are.equal(0, I.nowErrors, tostring(I.nowError))
+        end)
+
         -- aura audit C10: the ability's `onLand` runs once its cast is settled as landed (a hit or a crit paid to
         -- it), never on an avoid, and never at a close with no row (live, avoids pay nothing either: L317).
         it("runs onLand at a landed hit or crit, never at an avoid or an unpaid close (aura audit C10)", function()

@@ -142,6 +142,17 @@ local auras = {
         dot = "buff",
     },
 
+    -- Blessing of Wisdom on the player, a Paladin's (every rank; the Paladin pack's own key replaces it there): its
+    -- regen is the entry below.
+    blessing_of_wisdom = {
+        id = 19742,
+        copy = { 19850, 19852, 19853, 19854, 25290, 25894, 25918 },
+        duration = 300,
+        max_stack = 1,
+        shared = "player",
+        dot = "buff",
+    },
+
     -- The Spirit buffs another class puts on the player, here so every class's belief knows them (the stat split, L971:
     -- a fall in combat takes its Spirit out of what a cast reads, Life Tap's; the regen entries read Spirit only at the
     -- build and the pull), each one's Spirit by the aura's own spell ID, which names its rank (wowsims
@@ -218,3 +229,24 @@ end
 -- weigh the calibration. Seen on a non-Druid only through the player's out-of-combat aura walk (an Innervate before the
 -- pull): in combat the player's auras are not plain and no cast of ours opens it.
 shared:RegisterRegenMod({ resource = "mana", aura = "innervate", spirit = 5, share = 1, mp5Mult = 5 })
+
+-- Blessing of Wisdom (L2350, l2350-ruling.md): a periodic energize every 5 s (wowsims 4348258107 spells_auto_gen.go,
+-- A_PERIODIC_ENERGIZE PeriodMs 5000), so Innervate leaves it unscaled: its rank's tick / 5 a second by the aura's own
+-- spell ID (12/18/24/30/36/40 a tick at 19742/19850/19852/19853/19854/25290, Greater 25894 36, 25918 40), up to x 1.2
+-- with the caster's Improved Blessing of Wisdom (20244/20245, +10% / +20%), which the player cannot see.
+shared:RegisterRegenMod({
+    resource = "mana",
+    aura = "blessing_of_wisdom",
+    energize = true,
+    mp5Top = 1.2,
+    mp5 = {
+        [19742] = 2.4,
+        [19850] = 3.6,
+        [19852] = 4.8,
+        [19853] = 6.0,
+        [19854] = 7.2,
+        [25290] = 8.0,
+        [25894] = 7.2,
+        [25918] = 8.0,
+    },
+})

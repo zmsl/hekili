@@ -24,6 +24,9 @@ local PACKS = {
     ["Hekili_Hunter/APLs/Beast Mastery Turret (wowsims.com).simc"] = { 0, 3 },
     ["Hekili_Hunter/APLs/Marksmanship Turret (wowsims.com).simc"] = { 0, 3 },
     ["Hekili_Hunter/APLs/Survival Turret (wowsims.com).simc"] = { 0, 3 },
+    -- MAGE-AF (L2360): the last Arcane Blast line, wowsims's `remainingTime` in its mana-share test,
+    -- `mana.pct_lo>=((0.2+((fight_remains/1)*0.013))*100)`: our mana against the fight's length, F by L1902
+    ["Hekili_Mage/APLs/Arcane Fire (wowsims.com).simc"] = { 0, 1 },
     -- the Rogues' F: Slice and Dice, and the L4 Gnome Eureka hold (cooldown alignment) on 21 lines a pack (SET-D: two
     -- of them the Use Backstab lines, Backstab and keeping Hemorrhage up); 23 -> 25 at 2ba0dc8425 (ROGUE-REPIN): Thistle
     -- Tea's line gains wowsims's two `remainingTime<=20s` terms (`fight_remains<=20`; our energy consumable: fight-length,
@@ -57,7 +60,7 @@ local function count(s, term)
 end
 
 describe("the generated packs' remaining-time terms (owner rule L1902)", function()
-    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 63 / 172", function()
+    it("read target.time_to_die on target-bound lines, fight_remains elsewhere: 63 / 173", function()
         local got, want, t, f = {}, {}, 0, 0
         local p = assert(io.popen("ls src/Hekili_*/APLs/*"))
         for path in p:read("*a"):gmatch("[^\n]+") do
@@ -82,7 +85,7 @@ describe("the generated packs' remaining-time terms (owner rule L1902)", functio
             want[k] = v
         end
         assert.are.same(want, got)
-        assert.are.same({ 63, 172 }, { t, f }) -- 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110); -> 172 with Hunter (hun-110); T 57 -> 63 Rogues at 90ac634298 (ROGUE-112)
+        assert.are.same({ 63, 173 }, { t, f }) -- 172 -> 173: Arcane Fire (MAGE-AF); 189 -> 185: Balance at 09ff1b358c (DRU-110); -> 163 with Warlock (wlk-110); -> 172 with Hunter (hun-110); T 57 -> 63 Rogues at 90ac634298 (ROGUE-112)
     end)
 end)
 
