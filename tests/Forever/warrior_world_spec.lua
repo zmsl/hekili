@@ -230,5 +230,109 @@ describe(
             c.talents[12296] = nil
             assert.are.same({ pt = 1, rate = 1.25, interval = 1 }, decay())
         end)
+
+        -- L2348: wowsims talents_protection.go at 4348258107 (registerRageOnAvoid): Shield Specialization (12298) pays 5 on
+        -- a block at 20% a rank, Master of Defense (1310316) 5 on a dodge or a parry at 50% a rank with a shield
+        -- (PseudoStats.CanBlock); the Protection log pays all 47 blocks and all 17 of the swings at us dodged or parried
+        -- (5/5 and 2/2 are certain). A certain one draws nothing; a chance rolls from the world's own stream.
+        describe("the avoids on us (Shield Specialization, Master of Defense)", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local P
+            local function pulled(c) -- the world's pull hands the build's ranks over
+                local W = require("Game.harness.world").new(7)
+                ww.WORLD.script(W, {}, {
+                    character = function()
+                        return c
+                    end,
+                })
+                return W
+            end
+            before_each(function()
+                P = require("Forever.helpers.protection_gate").content(60)
+            end)
+            after_each(function()
+                ww.wrng, ww.avoid = nil, nil
+            end)
+
+            it("pays 5 on every block, dodge and parry at the Protection build's ranks, nothing else", function()
+                local c = P.character()
+                assert.are.equal(5, c.talents[12298])
+                assert.are.equal(2, c.talents[1310316])
+                pulled(c)
+                local asked = {}
+                ww.wrng = {
+                    chance = function(p)
+                        asked[#asked + 1] = p
+                        return true
+                    end,
+                }
+                for _, act in ipairs({ "BLOCK", "DODGE", "PARRY" }) do
+                    assert.are.equal(5, ww.avoidRage({}, act), act)
+                end
+                for _, act in ipairs({ "MISS", "WOUND" }) do
+                    assert.are.equal(0, ww.avoidRage({}, act), act)
+                end
+                assert.are.same({}, asked) -- both certain: no draw
+                assert.are.equal(ww.avoidRage, P.WORLD.avoidRage)
+            end)
+
+            it("rolls a chance a rank below the top: 20% a rank on a block, 50% a rank on a dodge or parry", function()
+                local c = P.character()
+                c.talents[12298], c.talents[1310316] = 1, 1
+                pulled(c)
+                local asked = {}
+                ww.wrng = {
+                    chance = function(p)
+                        asked[#asked + 1] = p
+                        return #asked % 2 == 1
+                    end,
+                }
+                assert.are.equal(5, ww.avoidRage({}, "BLOCK"))
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+                assert.are.equal(5, ww.avoidRage({}, "DODGE"))
+                assert.are.same({ 0.2, 0.5, 0.5 }, asked)
+            end)
+
+            it("pays Master of Defense only with a shield, and nothing without the talents", function()
+                local c = P.character()
+                c.items = { [16] = c.items[16] } -- no shield
+                pulled(c)
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+                assert.are.equal(5, ww.avoidRage({}, "BLOCK")) -- Shield Specialization needs no check here: a block is
+                -- rolled only against a shield
+                pulled(require("Forever.helpers.fury_gate").content(60).character()) -- the Fury build has neither
+                assert.are.equal(0, ww.avoidRage({}, "BLOCK"))
+                assert.are.equal(0, ww.avoidRage({}, "PARRY"))
+            end)
+        end)
+
+        -- L2308 residue: the Fury 2H build lacks Spearing Strike (its log's talents have no 1310222), so its world must
+        -- not know the spell or the talent; the dual-wield Fury (upstream's new preset) and Arms keep both
+        it("keeps Spearing Strike out of the Fury 2H world and in Fury's and Arms's", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local fury_gate = require("Forever.helpers.fury_gate")
+            local function knows(c)
+                for _, id in ipairs(c.known) do
+                    if id == 1310222 then
+                        return true
+                    end
+                end
+                return false, c.talents[1310222]
+            end
+            assert.is_false(knows(fury_gate.content(60, true).character()))
+            assert.is_nil(select(2, knows(fury_gate.content(60, true).character())))
+            assert.is_false(knows(ww.Fury2H.character()))
+            assert.is_nil(ww.Fury2H.character().talents[1310222])
+            assert.is_true(knows(fury_gate.content(60).character()))
+            assert.is_true(knows(ww.character()))
+            assert.are.equal(1, ww.TALENTS[1310222]) -- the shared table is left alone
+        end)
+
+        it("boots the Protection world on the Protection pack, not Arms's", function()
+            local ww = require("Forever.helpers.warrior_world")
+            assert.are.equal("Protection (wowsims.com)", ww.Protection.PACK)
+            assert.are.equal("Protection (wowsims.com)", require("Forever.helpers.protection_gate").content(60).PACK)
+            assert.are_not.equal(ww.PACK, ww.Protection.PACK)
+        end)
     end
 )

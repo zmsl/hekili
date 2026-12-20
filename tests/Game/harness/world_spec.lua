@@ -350,6 +350,28 @@ describe("the world's resources", function()
         assert.are.equal(100, us.power) -- capped
     end)
 
+    it("pays W.avoidRage's power for a block, dodge or parry of a swing at us, not a miss or a swing of ours", function()
+        setup({ powerMax = 100 })
+        local seen = {}
+        W.avoidRage = function(v, act)
+            seen[#seen + 1] = { v == us, act }
+            return 5
+        end
+        for _, act in ipairs({ "BLOCK", "DODGE", "PARRY", "MISS" }) do
+            W.emit({ kind = "swing", src = mob, dst = us, act = act, flag = "", amount = 0, school = 1 })
+        end
+        W.emit({ kind = "swing", src = us, dst = mob, act = "PARRY", flag = "", amount = 0, school = 1 })
+        assert.are.equal(15, us.power)
+        assert.are.same({ { true, "BLOCK" }, { true, "DODGE" }, { true, "PARRY" } }, seen)
+        local gains = {}
+        for _, ev in ipairs(W.truth) do
+            if ev.kind == "gain" then
+                gains[#gains + 1] = ev.power
+            end
+        end
+        assert.are.same({ 5, 10, 15 }, gains)
+    end)
+
     it("lets our `landed` see each of our swings land, after its land event", function()
         setup()
         local seen = {}

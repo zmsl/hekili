@@ -46,6 +46,8 @@ function M.itemCategories(class)
     return out
 end
 
+local AVOIDS = { BLOCK = true, DODGE = true, PARRY = true }
+
 -- The outcomes an ability of ours can roll on the target (a press's `outcomes`; wowsims/forever core/spell_outcome.go):
 -- "melee" the special melee tables (OutcomeMeleeSpecialHit*, OutcomeMeleeWeaponSpecial*: miss, dodge, parry), "miss"
 -- the ones with a miss roll only (OutcomeMeleeSpecialNoBlockDodgeParry*: from behind, Overpower; OutcomeRangedHit*),
@@ -87,6 +89,9 @@ function M.new(seed)
     -- fn(us, preArmor, attackerLevel, flag) -> the swing-paid power a landed wound on us pays (scenarios' `takenRage`;
     -- nil: none, every world before it)
     W.takenRage = nil
+    -- fn(us, act) -> the swing-paid power a block, dodge or parry of ours of a swing at us pays (scenarios' `avoidRage`;
+    -- nil: none)
+    W.avoidRage = nil
     -- The edge-anchor stress knobs (cdm-edge-anchor lane; nil in every world but its stress arms, loop.lua): castJitter,
     -- our casts' events late by up to that many seconds (ev.jitter, the observer's cast-event latency; drawn from jrng);
     -- durScale(id), the factor the truth applies to aura `id`'s duration (a talent or gear error the pack's model lacks)
@@ -213,6 +218,14 @@ function M.new(seed)
         -- after it; the amount before our armor (the world's only armor: our `dr`), crits and crushes already inside it
         if W.takenRage and ev.act == "WOUND" and me and ev.dst == me and ev.src ~= me and ev.kind ~= skip then
             local g = W.takenRage(me, (ev.amount or 0) / (1 - (me.dr or 0)), ev.src and ev.src.level, ev.flag)
+            if g and g > 0 then
+                W.emit({ kind = "gain", src = me, rage = g })
+            end
+        end
+        -- a swing at us that we block, dodge or parry pays by W.avoidRage (opt-in, a content's own rule: Shield
+        -- Specialization, Master of Defense), a gain after it
+        if W.avoidRage and me and ev.dst == me and ev.src ~= me and ev.kind == "swing" and AVOIDS[ev.act] then
+            local g = W.avoidRage(me, ev.act)
             if g and g > 0 then
                 W.emit({ kind = "gain", src = me, rage = g })
             end
