@@ -1267,7 +1267,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                         -- ENG-QW: a castable off-GCD entry (a spell or an item, not an engine verb) below a queueable
                         -- on-GCD pick (its wait not its resource's: wowsims queues only a spell whose cost is met)
-                        if rAction and state.queueAction == rAction and ability.gcd == "off" and ( ability.id > 0 or ability.id < -99 ) then
+                        if rAction and state.queueAction == rAction and ability.gcd == "off" and ( ability.id > 0 or ability.id <= -100 ) then
                             local picked = class.abilities[ rAction ]
                             if picked and picked.gcd ~= "off" then pad = QUEUE_WINDOW end
                         end
@@ -1629,7 +1629,6 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             rWait = state.delay
                                                             state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                             state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
-                                                        state.queueAction = ( not costBound or state.delay > wait_time ) and rAction or false -- ENG-QW: a recheck past its resource wait: queueable
                                                             state.queueAction = ( not costBound or state.delay > wait_time ) and rAction or false -- ENG-QW: a recheck past its resource wait: queueable
 
                                                             state.selection_time = state.delay
