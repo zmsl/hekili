@@ -421,9 +421,14 @@ describe("resources", function()
                 within(10 + I.ALPHA * (40 / 3 - 10), VS.Regen(ENERGY, 13).est)
                 assert.is_true(I.res.regL[1] <= floor, ("floor rate %.3f over %.3f"):format(I.res.regL[1], floor))
                 I.ResourceShift(1, -40, 13, Obs.CastSuccess)
-                pinAt(17) -- a plain window at the truth: 40 in 4 s
-                I.Fold(17, false)
-                assert.is_true(I.res.regL[1] <= 10, ("floor rate %.3f over the truth 10"):format(I.res.regL[1]))
+                I.ResourceMayGain(1, 50, 13.5)
+                pinAt(16) -- a second such window: 13.3 a second again
+                I.Fold(16, false)
+                I.ResourceShift(1, -40, 16, Obs.CastSuccess)
+                pinAt(20) -- a plain window at the truth: 40 in 4 s
+                I.Fold(20, false)
+                local l = I.res.regL[1]
+                assert.is_true(l <= 10 + 1e-9, ("floor rate %.4f over the truth 10"):format(l))
             end
         )
 

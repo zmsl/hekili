@@ -1699,12 +1699,14 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
                 and gain + (origin == "pinned" and exact and lateOver(r, t) or 0) < R.mayD[r]
         then
             local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
-            -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side
-            local low = gain - R.pinOver[r]
+            -- (L2234) the first pin's truth may sit up to pinOver over its value (a late yes): the gain's floor side.
+            -- (CORE-REGEN-LOOPS r4) A chance gain's window may hold a gain no pack books (an unseen refund reads as
+            -- regen): its floor side is 0, so the capped high (ema) keeps a raise out of the floor's average (E - Q) for
+            -- later samples too, and the floor's rate never rises on it (belief-range-is-a-range); est learns both ways
+            local low = may and 0 or gain - R.pinOver[r]
             local l, sl = R.regL[r], R.spL[r]
             calibrate(r, m, t, R.pinA[r], R.pinB[r], R.pinT[r], Obs.Usable, R.shaped[r] and low or low / dt)
-            if may then -- (CORE-REGEN-LOOPS r4) it may hold a gain no pack books (an unseen refund reads as regen):
-                -- the floor's rate only lowers (belief-range-is-a-range), the estimate learns both ways
+            if may then
                 R.regL[r], R.spL[r] = R.regL[r] < l and R.regL[r] or l, R.spL[r] < sl and R.spL[r] or sl
             end
         end
