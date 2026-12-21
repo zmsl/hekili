@@ -2132,8 +2132,10 @@ M.ARM_FLOORS = {
         -- the label's 323; local LuaJIT the same 327): a row at the reading, over the default's new 297. Per poll (scratch
         -- printer): 264 with lo under the cost and the truth over it (the cost crossing a poll late), 54 cost 0 or a
         -- cooldown wait, 9 other: the default arm's classes (251 / 36 / 10). The excess is the arm's own re-timed fights
-        -- (per seed 13-23 against 9-21 from seed 2); bands read 316 before ENERGY-CEIL, the re-timing commit not A/B'd
-        ["Feral"] = { heldReady = 327, cause = { heldReady = "floors-120@621d9d878" } },
+        -- (per seed 13-23 against 9-21 from seed 2); bands read 316 and shipped 328 on both sides of ENERGY-CEIL
+        -- (energy-ceil-120-report: identical runs); a later merge moved both (bands 327, shipped 313), the commit not
+        -- A/B'd: untraced, L2410
+        ["Feral"] = { heldReady = 327, cause = { heldReady = "untraced" } },
         -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20, MISS at M.FLICKER's 0): the shipped
         -- row's value and cause. The arm's one counted flip (scratch printer, local LuaJIT, the same 0.02) is the shipped
         -- arm's traced one: seed 9 at 121.2, seal_of_righteousness > judgement > seal_of_righteousness, no fact either way
