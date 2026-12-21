@@ -5323,6 +5323,7 @@ found = true end
                                                 shareDB.importStage = 2
 
                                                 self:LoadScripts()
+                                                self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                                 self:EmbedPackOptions()
                                             end,
                                         },
@@ -5564,6 +5565,7 @@ found = true end
 
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( val )
                                     end,
                                     disabled = data.builtIn
@@ -5602,6 +5604,7 @@ found = true end
                                         ns.CopyPack( pack, newPackName, newPack ) -- a new id, a copy of its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( newPackName )
                                     end
                                 },
@@ -5625,6 +5628,7 @@ found = true end
                                         Hekili:RestoreDefault( pack )
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( pack )
                                     end
                                 },
@@ -5803,6 +5807,7 @@ found = true end
                                         if not p.lists[ packControl.listName ][ id ] then packControl.actionID = "zzzzzzzzzz" end
 
                                         self:LoadScripts()
+                                        self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                     end,
                                     disabled = function()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -5940,6 +5945,7 @@ break end
                                         local p = rawget( Hekili.DB.profile.packs, pack )
                                         p.lists[ packControl.listName ] = nil
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         packControl.listName = "default"
                                     end,
                                 },
@@ -6192,6 +6198,7 @@ packControl.actionID = format( "%04d", id ) end
                                         if not p.lists[ packControl.listName ][ id ] then packControl.actionID = "zzzzzzzzzz" end
 
                                         self:LoadScripts()
+                                        self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                     end,
                                     disabled = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )

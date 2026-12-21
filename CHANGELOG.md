@@ -8,6 +8,7 @@
 
 ### Fixed
 - A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
+- After importing a priority, called action lists work right away, without closing the options window.
 
 ### Known issues
 

@@ -259,6 +259,7 @@ function Hekili:HandleFixCommand( args )
         Hekili:RestoreDefault( packName )
         Hekili:EmbedPackOptions()
         Hekili:LoadScripts()
+        Hekili:ReviewPacks() -- the restored lists active now
         Hekili:SelectPack( packName )
         if profile.notifications.enabled then
             Hekili:Notify( L["Your pack has been reset to default"], 6 )
