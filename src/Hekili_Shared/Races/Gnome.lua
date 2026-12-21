@@ -7,10 +7,16 @@
 
 local race = Hekili:NewRace("Gnome")
 
+local EUREKA_ID = 1259813 -- the Warrior's
 local EUREKA = { 1259812, 1259817, 1259821, 1259823 } -- the other classes' Eureka!
 -- The ability is known when the spellbook holds any one of them (the player's own class's): the sim's known check
--- asks for `id` only, so `known` reads the list through the state's knownRank (as Mage.lua's `knows`).
-local EUREKA_ALL = { 1259813, 1259812, 1259817, 1259821, 1259823 }
+-- asks for `id` only, so `known` reads the list through the state's knownRank (the state's own read, as Mage.lua's
+-- `knows` binds it; here the setfenv'd environment supplies the bare name). Built from `id` and `copy`, so one edit
+-- reaches both.
+local EUREKA_ALL = { EUREKA_ID }
+for i = 1, #EUREKA do
+    EUREKA_ALL[#EUREKA_ALL + 1] = EUREKA[i]
+end
 
 -- Eureka!'s cost scope (its effect 0: aura 108 misc 14 -10, class masks against the class's SpellClassSet) by class
 -- file: rank-1 IDs of the class's skill-line spells the masks cover, from
@@ -103,7 +109,7 @@ local EUREKA_SPELLS = {
 }
 
 race:RegisterAbility("eureka", {
-    id = 1259813,
+    id = EUREKA_ID,
     copy = EUREKA,
     known = function()
         return knownRank(EUREKA_ALL) > 0 -- the function runs under the state: knownRank is its read
@@ -124,7 +130,7 @@ race:RegisterAbility("eureka", {
 })
 
 race:RegisterAura("eureka", {
-    id = 1259813,
+    id = EUREKA_ID,
     copy = EUREKA,
     duration = 8, -- the pin (wowsims racials.go:371-396, eureka.go:25) over the DB2's 15 s / 3 stacks
 })

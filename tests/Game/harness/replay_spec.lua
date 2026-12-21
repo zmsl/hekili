@@ -1449,10 +1449,10 @@ describe("the replay's credited regen ticks", function()
     -- lines, so the same-timestamp scans (timing's aura class, the on-next-swing landings) see the whole group
     it("keeps the events in time order around a credit line", function()
         local ev = parse(table.concat({
-            "[17.40] [Tester (#1)] Aura faded: {SpellID: 6774}",
+            "[17.40] [Tester (#1)] Aura faded: {SpellID: 900099}",
             "[17.40] [Tester (#1)] Gained 2.000 energy from {OtherID: 5} (27.000 --> 29.000) of 100 total, "
                 .. "regenerating from 17.126865s to 17.326865s in 2 ticks from 17.226865s.",
-            "[17.40] [Tester (#1)] Casting {SpellID: 6774, Tag: 2} (Cost = 25.000, Cast Time = 0s, GCD = 1s, "
+            "[17.40] [Tester (#1)] Casting {SpellID: 900099, Tag: 2} (Cost = 25.000, Cast Time = 0s, GCD = 1s, "
                 .. "Effective Time = 1s) APL: priority 21",
         }, "\n"))
         local got = {}

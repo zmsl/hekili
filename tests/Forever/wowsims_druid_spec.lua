@@ -412,7 +412,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     end)
     -- The library-on replay (the bands arm, ab.lua; every release zip): the row that guards Balance while the
     -- default arm's floor sits on the cautious mana floor (low-resource-test-ruling.md test 5). It runs the bands arm
-    -- whatever HEKILI_AB says; the timing fixture is the default arm's, so this row checks the decisions only.
+    -- whatever HEKILI_AB says; the timing fixture is the default arm's, so this row checks the decisions and the
+    -- engine's health.
     it("Balance (wowsims.com) follows wowsims's casts with the bands on", function()
         local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
         local L = loop.new(C)
@@ -420,6 +421,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
         local m = loop.replay(L, R, { arm = "bands" })
         local r, line = loop.summary(m), loop.line(m)
         print("\nBalance (wowsims.com) wowsims bands: " .. line)
+        -- the engine's health too: errors, raises, misses and CPU (loop.replay returns no self-check misses or secrets, L2429)
+        require("Forever.helpers.pack_gate").health(m, r, line)
         -- 0.86: 0.867 (85/98) at 4348258107 (DRU-120); the band holds the mana floor within ~0.1% of the truth, and
         -- Innervate shows on 32 ticks only (115.8-120.6 s, after the running Starfire's forecast cost). Top: wrath ->
         -- starfire 11 (the Eclipse-reaction deviation), wrath -> moonfire 2.

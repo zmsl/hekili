@@ -306,7 +306,8 @@ kept(
         -- (the swing strike's forecast, the alternatives' passes), and that lag, there to keep the truth inside the range,
         -- would say yes where the client just said no.
         -- shortcut: the ceiling readers (`hi`/`pct_hi` at-most reads, the potions' no-waste gate) read it too, up to
-        -- 0.2 s of regen low; upgrade with a second ceiling slot if a mana pack ever reads one.
+        -- 0.25 s of regen low (usable.shows' 0.1 + the band stamp's 0.15); upgrade with a second ceiling slot if a
+        -- mana pack ever reads one.
         -- lo for every resource: rage's speed-based model has a zero band and errs upward only, so lo is a true floor (G4);
         -- for a slot resting at its maximum (mana, energy) lo is the build's rest assumption until a short answer, an exact
         -- read or a pin's top below it ends it (Families/Resources.lua `over`): it can say affordable when it is not.

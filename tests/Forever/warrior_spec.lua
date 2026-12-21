@@ -355,6 +355,13 @@ describe("Forever Warrior", function()
             assert.are.same({ 50 }, e.spent)
             assert.are.same({ "battle_stance" }, e.applied)
             assert.are.same({ "defensive_stance", "berserker_stance" }, e.removed)
+            assert.are.same({ { "rage", 10 } }, e.capped) -- the swap's clamp to the keep, per stance below
+            for _, stance in ipairs({ "berserker_stance", "defensive_stance" }) do
+                e = lw.env(w)
+                e.rage.current = 60
+                lw.run(w.abilities[stance].now, e)
+                assert.are.same({ { "rage", 10 } }, e.capped, stance)
+            end
         end
     )
 
