@@ -119,7 +119,9 @@ function M.serialize(path, v)
     return out
 end
 
--- the modifier keys ConvertScript walks (Scripts.lua newModifiers), read from its upvalue
+-- the modifier keys ConvertScript walks (Scripts.lua newModifiers), read from its upvalue: a today-only check (the
+-- variants' key coverage, P6). Lane C1 points the coverage check at the contract's key rows and may retire P6; the
+-- dumps never read it (SpecialMods splits on the frozen M.KEYS).
 function M.newModifiers(H)
     local f = H.Hekili.Scripts.ConvertScript
     for i = 1, 200 do
@@ -134,13 +136,14 @@ function M.newModifiers(H)
     error("ConvertScript has no newModifiers upvalue")
 end
 
--- SpecialMods (" - <key> : <source>" per modifier, in the walk's pairs order) as its segments sorted by key
-local function specialMods(s, mods)
+-- SpecialMods (" - <key> : <source>" per modifier, in the walk's pairs order) as its segments sorted by key, split at
+-- the frozen key list (a superset of newModifiers), so a rebuilt modifier table changes no comparator
+local function specialMods(s)
     if s == "" then
         return s
     end
     local starts = {}
-    for m in pairs(mods) do
+    for _, m in ipairs(M.KEYS) do
         local from = 1
         while true do
             local a = s:find(" - " .. m .. " : ", from, true)
@@ -174,13 +177,13 @@ end
 M.stripLines = stripLines
 
 -- a compiled script as a plain table: order-dependent fields (P6) sorted, error texts as stripLines leaves them
-function M.canonScript(s, mods)
+function M.canonScript(s)
     local c = {}
     for k, v in pairs(s) do
         c[k] = v
     end
     if type(c.SpecialMods) == "string" then
-        c.SpecialMods = specialMods(c.SpecialMods, mods)
+        c.SpecialMods = specialMods(c.SpecialMods)
     end
     for _, k in ipairs({ "Error", "RecheckError" }) do
         if type(c[k]) == "string" then
@@ -245,7 +248,6 @@ end
 -- and the script IDs its lists and its sequences' generated lists map to
 function M.compileDump(H, pack)
     local scripts = H.Hekili.Scripts
-    local mods = M.newModifiers(H)
     local prefix = pack .. ":"
     local ids, out = {}, {}
     for id in pairs(scripts.DB) do
@@ -256,7 +258,7 @@ function M.compileDump(H, pack)
     table.sort(ids)
     for _, id in ipairs(ids) do
         out[#out + 1] = "[script " .. quote(id) .. "]"
-        append(out, M.serialize("", M.canonScript(scripts.DB[id], mods)))
+        append(out, M.serialize("", M.canonScript(scripts.DB[id])))
     end
     local p = H.Hekili.DB.profile.packs[pack]
     for _, list in ipairs(sortedKeys(p.lists)) do
@@ -788,6 +790,100 @@ function M.textVariants(seed, V)
     return out
 end
 
+-- The importer's syntax paths lane C1 moves (code design P1) and malformed lines (review item 3): name= on the
+-- name-mapped actions and on a plain ability, spaces around a key or after a comma, an extra `)`, empty bodies,
+-- trailing commas, CRLF line ends, `actions=` against `+=/`, use_item and use_items, wait_for_cooldown. `%s`: an
+-- ability, `%c`: a condition. Each template three times. The `direct` ones go to Hekili:ParseActionList alone (whole
+-- unset: its window-name check runs, which ImportSimcAPL never reaches).
+M.SYNTAX_CASES = {
+    "actions+=/cancel_action,name=%s,if=%c",
+    "actions+=/cancel_buff,name=%s,if=%c",
+    "actions+=/%s,name=%s,if=%c",
+    "actions+=/run_action_list,name=%s",
+    "actions+=/variable,name=v_t0,value=%c,op=max",
+    "actions+=/%s, if=%c",
+    "actions+=/%s,if =%c",
+    "actions+=/%s ,if=%c",
+    "actions+=/%s,if= %c",
+    "actions+=/ %s,if=%c",
+    "actions+=/%s,use_off_gcd = 1,if=%c",
+    "actions+=/%s,if=(%c))",
+    "actions+=/%s,if=%c),use_off_gcd=1",
+    "actions+=/%s,if=)%c(",
+    "actions+=/",
+    "actions+=/,if=%c",
+    "actions+=/%s,",
+    "actions+=/%s,if=%c,",
+    "actions+=/%s,,if=%c",
+    "actions+=/%s,if=",
+    "actions+=/%s,if",
+    "actions+=/%s,=1",
+    "actions+=/%s,if=%c\r\nactions+=/%s\r\n",
+    "actions=%s,if=%c",
+    "actions.t0=%s,if=%c\nactions.t0+=/%s",
+    "actions.t0+=%s,if=%c",
+    "actions+=/call_action_list,name=t0,if=%c\nactions.t0=%s",
+    "actions+=/use_item,name=%s,if=%c",
+    "actions+=/use_item,effect_name=%s",
+    "actions+=/use_item,slot=trinket1",
+    "actions+=/use_item,slots=trinket2,if=%c",
+    "actions+=/use_item",
+    "actions+=/use_item,name=nothing_t0",
+    "actions+=/use_items,slot=trinket1,if=%c",
+    "actions+=/use_items,if=%c",
+    "actions+=/wait_for_cooldown,name=%s",
+    "actions+=/wait_for_cooldown",
+    "actions+=/wait,sec=%c,if=%c",
+    "actions+=/%s,cancel_if=%c",
+    "actions+=/%s,cancel_if=%c,interrupt_if=%c",
+    "actions+=/%s,target_if=max:%c",
+    "actions+=/%s,target_if=min:%c,if=%c",
+    "actions+=/%s,moving=1,for_next=1,max_energy=1,interrupt_global=1,strict=1,use_while_casting=1",
+    "actions+=/%s,focus=-1",
+    "actions+=/%s,focus=1.5",
+    "actions+=/%s,focus=x",
+    "actions+=/%s,enabled=false",
+    "actions+=/heroism",
+    "actions+=/bloodlust,if=%c",
+    "actions+=/snapshot_stats",
+    "actions+=/not_an_ability_t0,if=%c",
+    "actions+=/jab,if=cooldown.expel_harm.remains>=gcd&%c",
+    "actions+=/fists_of_fury,if=energy.time_to_max>cast_time&%c",
+}
+M.DIRECT_CASES = {
+    "actions+=/open_window,name=overpower,if=%c",
+    "actions+=/close_window,name=revenge",
+    "actions+=/open_window,name=nope_t0,if=%c",
+    "actions+=/close_window",
+    "actions+=/%s,if=buff.nope_t0.up&active_dot.nope_t1>0",
+    "actions+=/sequence,name=s_t0:%s:%s",
+    "actions+=/%s,if=%c|%c",
+}
+
+function M.syntaxVariants(seed, V)
+    local r, out = rng(seed), {}
+    local function fill(t)
+        return (
+            t:gsub("%%s", function()
+                return pick(r, V.actions)
+            end):gsub("%%c", function()
+                return expr(r, V, 1)
+            end)
+        )
+    end
+    for i, t in ipairs(M.SYNTAX_CASES) do
+        for k = 1, 3 do
+            out[#out + 1] = { text = fill(t), kind = "syntax " .. i .. "." .. k }
+        end
+    end
+    for i, t in ipairs(M.DIRECT_CASES) do
+        for k = 1, 3 do
+            out[#out + 1] = { text = fill(t), kind = "direct " .. i .. "." .. k, direct = true }
+        end
+    end
+    return out
+end
+
 M.REAL_PER_CLASS = 100
 M.RANDOM_OPERATORS = 200
 M.SYNTH_CLASS = "WARRIOR" -- the world the synthetic groups (keys, operators, text) run in
@@ -814,11 +910,17 @@ function M.groups(scale)
         variants = M.operatorVariants(seedOf("operators"), M.RANDOM_OPERATORS * scale, V),
     }
     out[#out + 1] = { name = "text", class = M.SYNTH_CLASS, variants = M.textVariants(seedOf("text"), V) }
+    out[#out + 1] = { name = "syntax", class = M.SYNTH_CLASS, variants = M.syntaxVariants(seedOf("syntax"), V) }
     return out
 end
 
--- a class's real lines: every action line of its packs' .simc text, in manifest order
-function M.classLines(class)
+-- The variants' inputs, frozen (review item 5): every class's real lines as its .simc files held them when the file was
+-- written, so a shipped APL edit reshuffles no variant. Rewritten only on purpose: APL_VARIANT_INPUTS=update (`make
+-- apl-variant-inputs`), on a commit with no parser or compiler change, then the variant goldens with it.
+M.INPUTS = M.DIR .. "variant_inputs.lua"
+
+-- a class's real lines today: every action line of its packs' .simc text, in manifest order
+local function liveLines(class)
     local lines = {}
     for _, c in ipairs(M.classes()) do
         if c.class == class then
@@ -830,6 +932,34 @@ function M.classLines(class)
         end
     end
     return lines
+end
+
+function M.writeInputs()
+    local out = {
+        "-- written by APL_VARIANT_INPUTS=update (tests/Forever/helpers/apl_golden.lua): the variants' frozen inputs",
+        "return {",
+    }
+    for _, c in ipairs(M.classes()) do
+        out[#out + 1] = "    " .. c.class .. " = {"
+        for _, l in ipairs(liveLines(c.class)) do
+            out[#out + 1] = "        " .. quote(l) .. ","
+        end
+        out[#out + 1] = "    },"
+    end
+    out[#out + 1] = "}"
+    local f = assert(io.open(M.INPUTS, "wb"))
+    f:write(table.concat(out, "\n") .. "\n")
+    f:close()
+end
+
+local frozen
+-- a class's real lines as the frozen input file holds them
+function M.classLines(class)
+    if os.getenv("APL_VARIANT_INPUTS") == "update" and not frozen then
+        M.writeInputs()
+    end
+    frozen = frozen or dofile(M.INPUTS)
+    return assert(frozen[class], "no frozen lines for " .. class .. ": APL_VARIANT_INPUTS=update")
 end
 
 -- `lines` against the golden at `path`, byte for byte; APL_GOLDEN=update rewrites the golden first. Raises with every
@@ -846,6 +976,13 @@ function M.check(path, lines)
     f:close()
     if want == text then
         return
+    end
+    os.execute("mkdir -p build/apl_golden")
+    local now = "build/apl_golden/" .. path:match("[^/]+$")
+    local nf = io.open(now, "wb")
+    if nf then
+        nf:write(text)
+        nf:close()
     end
     local a, diff = {}, {}
     for l in want:gmatch("([^\n]*)\n") do
@@ -866,8 +1003,10 @@ function M.check(path, lines)
         end
     end
     error(
-        ("%s differs from the golden (first %d differing lines; a moved row needs a named cause, then APL_GOLDEN=update):\n%s"):format(
+        ("%s differs from the golden (`diff %s %s` for every hunk; the first %d differing lines below; a moved row needs a named cause, then APL_GOLDEN=update):\n%s"):format(
             path,
+            path,
+            now,
             #diff,
             table.concat(diff, "\n")
         ),
@@ -879,13 +1018,27 @@ end
 -- A variant through the real paths: ImportSimcAPL on its text, then LoadScripts with that one priority as the only
 -- pack (spec: the booted character's), so MarkPure, CheckWindows and LoadSequences run as for a player's import.
 
-function M.variantDump(H, v, i)
+function M.variantDump(H, v, i, group)
     local Hk = H.Hekili
     local packs = Hk.DB.profile.packs
     local spec = packs[H.PACK or ""] and packs[H.PACK].spec
     local out = { ("[variant %d] %s"):format(i, v.kind) }
     append(out, M.serialize("text", v.text))
+    -- shortcut: Scripts.lua:1135 declares `local treetoString` but writes the global treeToString, so every
+    -- "(loadstring-n)" error appends to one growing string (ledger L2414); cleared per variant so a variant's errors
+    -- do not depend on the ones before it. Drop when L2414 is fixed.
+    H.env.treeToString = nil
     local e0, p0 = #H.errors, #H.prints
+    if v.direct then -- Hekili:ParseActionList on its own (whole unset: the window-name check runs), as an addon may call it
+        local ok, got, warnings = pcall(Hk.ParseActionList, Hk, v.text)
+        if not ok then
+            append(out, M.serialize("parse_raised", stripLines(got)))
+        else
+            append(out, M.serialize("parse", got))
+            append(out, M.serialize("warnings", warnings))
+        end
+        return out
+    end
     local ok, lists, warnings = pcall(Hk.ImportSimcAPL, Hk, nil, nil, v.text)
     if not ok then
         append(out, M.serialize("import_raised", stripLines(lists)))
@@ -893,7 +1046,10 @@ function M.variantDump(H, v, i)
     end
     append(out, M.serialize("import", lists))
     append(out, M.serialize("warnings", canonWarnings(warnings)))
-    local name = "T0 variant"
+    -- one pack name per variant: the engine reports some errors once per script ID a session (State.lua's
+    -- logged_state_errors, Scripts.lua's reported* tables), so a shared name would make a variant's errors depend on
+    -- the variants and groups before it
+    local name = ("T0 %s %d"):format(group or "variant", i)
     local saved = {}
     for k, p in pairs(packs) do
         saved[k] = p

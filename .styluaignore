@@ -18,3 +18,5 @@ src/Hekili_*/Locales/[a-z][a-z][A-Z][A-Z].lua
 tests/Game/API/fixtures/border/spaced.lua
 tests/Game/API/fixtures/g_spaced_double.lua
 tests/Game/API/fixtures/g_spaced_single.lua
+# A frozen copy of upstream parser code (lane T0): kept byte for byte, never formatted.
+tests/Forever/helpers/apl_parser_t0.lua
