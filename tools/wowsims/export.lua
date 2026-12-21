@@ -288,6 +288,9 @@ function M.request(r, root, spec, cli)
     -- wowsims's own APL as value variables (their defaults wowsims's behaviour), a declared deviation (the recipe's
     -- `aplEditWhy`, the pack's header); the edit asserts what it changes, so an upstream move raises
     if r.aplEdit then
+        if not r.aplEditWhy then
+            error(r.name .. ': aplEdit without aplEditWhy (the pack header must name the deviation)')
+        end
         r.aplEdit(p.rotation)
     end
     -- a greater blessing is a rank state (sim/core/buffs/meta.go rankStates.at): the builds' 1 is rank 1, so send the
