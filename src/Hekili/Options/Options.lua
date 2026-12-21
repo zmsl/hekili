@@ -4833,29 +4833,18 @@ found = true end
         call_action_list = true, run_action_list = true,
         restart_sequence = true }
 
-    local nameMap = {
-        call_action_list = "list_name",
-        run_action_list = "list_name",
-        variable = "var_name",
-        open_window = "window_name",
-        close_window = "window_name",
-        op = "op"
-    }
+    local nameMap = ns.Apl.NAMES -- an entry type's name key (Engine/Schema/Apl.lua)
 
     local defaultNames = {
         list_name = "default",
         var_name = "unnamed_var",
     }
 
-    local toggleToNumber = {
-        cycle_targets = true,
-        for_next = true,
-        max_energy = true,
-        only_cwc = true,
-        strict = true,
-        use_off_gcd = true,
-        use_while_casting = true
-    }
+    -- the toggles stored as 1 / 0 (the contract's `flag` column, Engine/Schema/Apl.lua)
+    local toggleToNumber = {}
+    for key, row in pairs( ns.Apl.KEYS ) do
+        if row.flag then toggleToNumber[ key ] = true end
+    end
 
     -- the file ID an icon= value names (a bare number as given, a path resolved), nil if the client has none
     local function iconFileID( v )
@@ -8975,56 +8964,13 @@ do
         return output
     end
 
-    -- A line's options: split at the commas outside parentheses, so min(a,b) and max(a,b) stay in their condition.
-    -- Quotes are not counted: conditions have no string literals, and an apostrophe in label= text must not swallow
-    -- the commas after it. A `(` still open at the line's end (in label= or caption text) would swallow the options
-    -- after it, if= included: then every comma splits, and the second return is true so the caller warns.
-    local function splitOptions( str )
-        local result, from, depth = {}, 1, 0
-
-        for pos, c in str:gmatch( "()([(),])" ) do
-            if c == "(" then
-                depth = depth + 1
-            elseif c == ")" then
-                if depth > 0 then depth = depth - 1 end
-            elseif depth == 0 then
-                insert( result, str:sub( from, pos - 1 ) )
-                from = pos + 1
-            end
-        end
-
-        if depth > 0 then
-            result, from = {}, 1
-            for pos in str:gmatch( "()," ) do
-                insert( result, str:sub( from, pos - 1 ) )
-                from = pos + 1
-            end
-            insert( result, str:sub( from ) )
-            return result, true
-        end
-
-        insert( result, str:sub( from ) )
-        return result
-    end
+    -- the syntax steps are the APL contract's (Engine/Schema/Apl.lua, L2409 lane C1); this file keeps the registry,
+    -- Sanitize / SpaceOut, the warnings and the SimC rewrites
+    local Apl = ns.Apl
 
     local parseData = {
         warnings = {},
         missing = {},
-    }
-
-    local nameMap = {
-        call_action_list = "list_name",
-        run_action_list = "list_name",
-        variable = "var_name",
-        cancel_action = "action_name",
-        cancel_buff = "buff_name",
-        open_window = "window_name",
-        close_window = "window_name",
-        window = "window_name", -- the `windows` list's declarations (windows design v6 §3.1)
-        sequence = "window_name", -- a sequence names its own window (windows design v6 §3.3)
-        strict_sequence = "window_name",
-        restart_sequence = "window_name",
-        op = "op",
     }
 
     -- (windows design v6 §3.3) the sequence entries: not abilities, handled by the walk (Engine/Sim/Core.lua)
@@ -9041,7 +8987,7 @@ do
 
     -- One entry's text (after `actions...=/`) into its table; `line`: its line number for the warnings.
     local function parseEntry( i, line, warnings, whole )
-        local components, unclosed = splitOptions( i )
+        local components, unclosed = Apl.SplitOptions( i )
         local result = {}
 
         if unclosed then
@@ -9061,73 +9007,29 @@ do
                 end
 
             else
-                local key, value = str:match( "^(.-)=(.-)$" )
+                local key, value = Apl.ReadOption( str )
 
                 if key and value then
-                    -- TODO:  Automerge multiple criteria.
-                    if key == 'if' or key == 'condition' then key = 'criteria' end
-
-                    if key == 'criteria' or key == 'target_if' or key == 'value' or key == 'value_else' or key == 'sec' or key == 'wait' or key == 'strict_if' or key == 'label_if' or key == 'icon_if' then
+                    if Apl.KEYS[ key ] and Apl.KEYS[ key ].form == "condition" then
                         value = Sanitize( 'c', value, line, warnings )
                         value = SpaceOut( value )
                     end
 
-                    -- an empty value is no option: label= would draw nothing, icon= would name no file, and an
-                    -- empty label_if= or icon_if= would compile `return ` (Scripts.lua)
-                    if value == "" and ( key == 'label' or key == 'label_if' or key == 'icon' or key == 'icon_if' ) then value = nil end
-
-                    if key == 'caption' then
-                        value = value:gsub( "||", "|" ):gsub( ";", "," )
-                    end
-
-                    if key == 'description' then
-                        value = value:gsub( ";", "," )
-                    end
-
-                    result[ key ] = value
+                    result[ key ] = Apl.StoreValue( key, value )
                 end
             end
         end
 
-        if nameMap[ result.action ] then
-            result[ nameMap[ result.action ] ] = result.name
-            result.name = nil
-        end
+        Apl.MapName( result )
 
         if not whole and ( result.action == "open_window" or result.action == "close_window" ) and not knownWindow( result.window_name ) then
             insert( warnings, format( L["Line %s: Unknown window '%s'; entry disabled."], line, tostring( result.window_name ) ) )
             result.enabled = false
         end
 
-        if result.target_if then result.target_if = result.target_if:gsub( "min:", "" ):gsub( "max:", "" ) end
-
-        if result.for_next then result.for_next = tonumber( result.for_next ) end
-        if result.cycle_targets then result.cycle_targets = tonumber( result.cycle_targets ) end
-        if result.other_target then result.other_target = tonumber( result.other_target ) end
-        if result.max_energy then result.max_energy = tonumber( result.max_energy ) end
-        if result.interrupt_global then result.interrupt_global = tonumber( result.interrupt_global ) end
-
-        if result.use_off_gcd then result.use_off_gcd = tonumber( result.use_off_gcd ) end
-        if result.focus then
-            local tier = tonumber( result.focus )
-            if not tier or tier < 0 or tier % 1 ~= 0 then
-                insert( warnings, format( L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."], line, result.focus ) )
-                tier = nil
-            elseif tier == 0 then
-                tier = nil -- focus=0 is off
-            end
-            result.focus = tier
-        end
-        if result.use_while_casting then result.use_while_casting = tonumber( result.use_while_casting ) end
-        if result.strict then result.strict = tonumber( result.strict ) end
-        if result.moving then
-            result.enable_moving = true
-            result.moving = tonumber( result.moving )
-        end
-
-        if result.target_if and not result.criteria then
-            result.criteria = result.target_if
-            result.target_if = nil
+        local note = Apl.Normalize( result )
+        if note then
+            insert( warnings, format( L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."], line, note.value ) )
         end
 
         if result.action == "use_item" then
@@ -9166,34 +9068,10 @@ do
             result.op = 'set'
         end
 
-        if result.cancel_if and not result.interrupt_if then
-            result.interrupt_if = result.cancel_if
-            result.cancel_if = nil
-        end
-
         return result
     end
 
-    -- (windows design v6 §3.3) `sequence` / `strict_sequence` take their options in the first colon-separated token
-    -- and one member per further token, each with its own options after a comma (SimC's syntax). Colons inside
-    -- parentheses stay. Returns nil for any other line.
-    local SEQ_ACTION = { sequence = true, strict_sequence = true }
-    local function splitSequence( i )
-        local head = i:match( "^%s*([%w_]+)" )
-        if not SEQ_ACTION[ head ] then return nil end
-        local out, depth, from = {}, 0, 1
-        for k = 1, #i do
-            local c = i:sub( k, k )
-            if c == "(" then depth = depth + 1
-            elseif c == ")" then depth = depth - 1
-            elseif c == ":" and depth == 0 then
-                insert( out, i:sub( from, k - 1 ) )
-                from = k + 1
-            end
-        end
-        insert( out, i:sub( from ) )
-        return out
-    end
+    local SEQ_ACTION = Apl.SEQUENCE
 
     -- `whole`: the caller checks the whole priority's windows afterwards (Scripts.lua CheckWindows: a name the
     -- `windows` list declares is known there), so a window line's name is not checked against the class here.
@@ -9204,7 +9082,7 @@ do
         wipe( warnings )
         wipe( missing )
 
-        list = list:gsub( "(|)([^|])", "%1|%2" ):gsub( "|||", "||" )
+        list = Apl.Pipe( list )
 
         local n = 0
         for aura in list:gmatch( "buff%.([a-zA-Z0-9_]+)" ) do
@@ -9266,7 +9144,7 @@ do
                 end
             end
 
-            local tokens = splitSequence( i )
+            local tokens = Apl.SplitSequence( i )
             local result = parseEntry( tokens and tokens[ 1 ] or i, line, warnings, whole )
             if tokens then
                 -- the members: abilities only (an item, a potion, a trinket slot or `wait` is no step, §9)

@@ -1302,55 +1302,12 @@ end
 scripts.GetScriptElements = GetScriptElements
 
 
--- newModifiers, key is the name of the element, value is whether to babyproof it or not.
-local newModifiers = {
-    chain = 'bool',
-    early_chain_if = 'bool',
-    interrupt = 'bool',
-    interrupt_global = 'bool',
-    interrupt_if = 'bool',
-    interrupt_immediate = 'bool',
-    max_energy = 'bool',
-    moving = 'bool',
-    only_cwc = 'bool',
-    strict = 'bool',
-    target_if = 'bool',
-    use_off_gcd = 'bool',
-    use_while_casting = 'bool',
-    wait = 'bool',
-
-    -- Not necessarily a number, but not baby-proofed.
-    cycle_targets = 'raw',
-    default = 'raw',
-    for_next = 'raw',
-    extra_amount = 'raw',
-    line_cd = 'raw',
-    max_cycle_targets = 'raw',
-    other_target = 'raw', -- 1: for another target only (a forced cycle, option D)
-    sec = 'raw',
-    value = 'raw',
-    value_else = 'raw',
-    strict_if = 'raw',
-
-    sync = 'string', -- should be an ability's name.
-    cycle_aura = 'string', -- a swap line's key aura, not its ability's own (lane FMT; State.SetupCycle)
-    -- shortcut: a queued cast's resolve keys SetupCycle on the ability's own aura, not the line's cycle_aura; upgrade when a cycle_aura line uses an ability that carries its own aura
-    action_name = 'string',
-    buff_name = 'string',
-    list_name = 'string',
-    op = 'string',
-    var_name = 'string',
-
-    -- the rotation window lines: open_window/close_window,name=<w> (windows design v6 ruling 21: name= and if= only)
-    window_name = 'string',
-
-    -- shown with the pick (Core's markPick): text on its icon, and an icon a display may draw instead, each only while
-    -- its _if holds. 'text' is the line's value verbatim: no SimC translation, so a texture path keeps its backslashes.
-    label = 'text', -- a modifier type, not player text -- l10n: verbatim
-    label_if = 'bool',
-    icon = 'text',
-    icon_if = 'bool',
-}
+-- newModifiers, key is the name of the element, value is how ConvertScript compiles it: the APL contract's `compile`
+-- column (Engine/Schema/Apl.lua), read once here at file load, never during an update.
+local newModifiers = {}
+for key, row in pairs( ns.Apl.KEYS ) do
+    if row.compile then newModifiers[ key ] = row.compile end
+end
 
 
 -- A 'text' modifier's Lua source: the value verbatim, except icon=, always a texture file ID as a number literal
