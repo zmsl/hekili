@@ -353,8 +353,8 @@ M.FLICKER = {
         retracted = 0,
         readyShort = 0,
         heldReady = 211,
-        -- heldReady: the move's cause; the 187 baseline under it stays untraced (L1504)
-        cause = { loOver = "L2378", flicker = "untraced", heldReady = "war-120@ab7909275" },
+        -- heldReady: the 187 baseline is untraced (L1504); traced part: the move 187 -> 211, war-120@ab7909275
+        cause = { loOver = "L2378", flicker = "untraced", heldReady = "untraced" },
     },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
     -- log-only aura) while presses ran on the dodge row; it now follows the world's window, which reorders the fights.
