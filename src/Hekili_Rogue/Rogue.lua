@@ -1619,3 +1619,10 @@ spec:RegisterPackIDs({
     ["Assassination (wowsims.com)"] = "rogue-assassination-wowsims",
     ["Subtlety (wowsims.com)"] = "rogue-subtlety-wowsims",
 })
+
+-- (1.2.0 presets, L2336) Slice and Dice waits for 100 energy: the long-fight value, read on the Subtlety loop worlds with
+-- no new loop and no flicker over the floor (lane report presets-b).
+spec:RegisterPreset("Long boss fights", {
+    packSettings = { ["rogue-subtlety-wowsims"] = { snd_minimum_energy = 100 } },
+    desc = L["{spell:5171} waits for full energy. For long boss fights; costs on short ones."],
+}, "subtlety")
