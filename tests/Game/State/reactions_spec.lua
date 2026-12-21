@@ -481,13 +481,19 @@ describe("reactions", function()
                 VS.Drain(b + 10.48)
                 return { R.est0[1], R.lo0[1], R.hi0[1] }
             end
+            -- (L2379) a swing no row booked (c = -1) keeps its PLAYER_SWING lift in the top: the most it may have paid
+            local function top(v)
+                return v * math.max(R.scale[1] + R.spread[1], 1)
+            end
             assert.are.same({ 20, 20, 20 }, land(0, 0, 30, true)) -- its step took 30's part, its gain the rest
-            assert.are.same({ 20, 20, 20 }, land(20, 0, 30, false)) -- no row (live): the lift since it is its own
-            assert.are.same({ 23, 23, 23 }, land(40, 30, 2, false)) -- 30 came before it (another swing's): 2 only
-            assert.are.same({ 25, 25, 25 }, land(60, 30, 0, false)) -- no rung after it: in full
+            assert.are.same({ 20, 20, 20 + top(9) }, land(20, 0, 30, false)) -- no row (live): the lift since it is its own
+            assert.are.same({ 23, 23, 23 + top(9) }, land(40, 30, 2, false)) -- 30 came before it (another swing's): 2 only
+            assert.are.same({ 25, 25, 25 + top(9) }, land(60, 30, 0, false)) -- no rung after it: in full
             -- an off-hand row settles after that hand's next swing: the lift since the settled swing is still its own
             R.swingOff[1] = 1
-            assert.are.same({ 20, 20, 20 }, land(80, 0, 30, false, 2, true))
+            local off = land(80, 0, 30, false, 2, true)
+            assert.are.same({ 20, 20 }, { off[1], off[2] })
+            assert.is_true(math.abs(off[3] - (20 + 2 * top(1))) < 1e-9, tostring(off[3])) -- both swings' lifts
             assert.are.equal(0, I.nowErrors)
         end)
 
