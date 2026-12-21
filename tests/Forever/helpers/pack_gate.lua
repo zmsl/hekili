@@ -658,12 +658,13 @@ M.FLICKER = {
     -- the __taken forecast entry meeting a timer with no fact (L1791, L2397); no belief value over the truth.
     -- flicker 0.24 -> 0.29 + 0.01 (PROT-REPIN-121, re-pin d4c2819d1c: the world takes upstream's new Balanced talents
     -- from the log header, no Improved Bloodrage (10 + 1 a tick) nor Improved Thunder Clap (17 rage); mean true rage
-    -- 10.15 -> 9.58, re-timed fights 15602 -> 16368 ticks; oracle 1.06 -> 0.75). Flip by flip, seeds 1-20, 12 -> 16:
-    -- follow a fact before the hold 4 -> 9 (Heroic Strike at the Shield Slam rung 17 after our swing, hidden one poll
-    -- until the swing's rage reaches lo, 2 -> 4, L2348 + L1816; an avoid row's +5 read one poll after the oracle, top
-    -- under the truth, 2 -> 4, L2400 + L2390; our press then a return with no fact 0 -> 1, L1791); mirror the oracle
-    -- 3 -> 2; clock near-tie of a fixed wait meeting a timer (L2397) 5 -> 5. Same classes, no new one; lo over the
-    -- truth only at press polls; no Bloodrage flip.
+    -- 10.15 -> 9.58, re-timed fights 15602 -> 16368 ticks; oracle 1.06 -> 0.75). Flip by flip, seeds 1-20, 12 -> 16,
+    -- each class with a base twin: a swing or avoid row's rage read a poll late, the top under the truth (L2400 A1,
+    -- L2390, L1816) 1 -> 5; Heroic Strike hidden one poll at the Shield Slam rung 17 after our swing until its rage
+    -- reaches lo (L2348, L1816, L2389) 2 -> 4; a cost-17 line shown on a pending swing's forecast, then withdrawn
+    -- (L2318) 1 -> 2; the clock near-tie of a fixed wait meeting a timer with no fact (L1791, L2397's shape; two of
+    -- the after run's are Revenge's 2.00 wait with its window down, not the __taken entry) 5 -> 3; mirror the oracle
+    -- 3 -> 2. lo over the truth only at press polls; no Bloodrage flip.
     ["Warrior Protection"] = {
         loOver = 1117,
         flicker = 0.30,
@@ -672,7 +673,7 @@ M.FLICKER = {
         heldReady = 391,
         cause = {
             loOver = "untraced",
-            flicker = "L2348 + L1791 + L2397 + L1816 + L2400 + L2390",
+            flicker = "L2348 + L1791 + L2397 + L1816 + L2400 + L2390 + L2389 + L2318",
             readyShort = "L2318 + L2348",
             heldReady = "L2348 + L2165 + L2389",
         },
