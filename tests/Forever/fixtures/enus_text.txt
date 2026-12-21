@@ -21907,7 +21907,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0010	|cF
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 603 - |cFFFFD100|cffffd100(target.time_to_die>debuff.bane_of_doom.duration&active_enemies>1)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_dot_logic|r, if |cffffd100active_enemies=1|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmulti_target_dot_logic|r, if |cffffd100active_enemies>1|r|r
-options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 686 - |cFFFFD100|cffffd100buff.shadow_trance.up|r|r
+options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 686 - |cFFFFD100|cffffd100((!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 6789 - |cFFFFD100|cffffd100(!action.shadow_bolt.known||(action.shadow_bolt.cast+action.shadow_bolt.travel_time)>target.time_to_die)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1454 - |cFFFFD100|cffffd100(mana.pct_lo<6&fight_remains>15)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1316697
@@ -22470,7 +22470,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0012	|cFFFF
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Curse of Recklessness - |cFFFFD100|cffffd100settings.assigned_curse='recklessness'&(!((action.curse_of_the_elements.known&settings.assigned_curse='elements'&debuff.curse_of_the_elements.up)||(settings.assigned_curse='recklessness'&debuff.curse_of_recklessness.up)||(action.curse_of_weakness.known&settings.assigned_curse='weakness'&debuff.curse_of_weakness.up)))|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Curse of Weakness - |cFFFFD100|cffffd100settings.assigned_curse='weakness'&(!((action.curse_of_the_elements.known&settings.assigned_curse='elements'&debuff.curse_of_the_elements.up)||(action.curse_of_recklessness.known&settings.assigned_curse='recklessness'&debuff.curse_of_recklessness.up)||(settings.assigned_curse='weakness'&debuff.curse_of_weakness.up)))|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 603 - |cFFFFD100|cffffd100((settings.doom_tick<=60||target.ttd_known)&target.time_to_die>=settings.doom_tick)|r|r
-options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 686 - |cFFFFD100|cffffd100buff.shadow_trance.up|r|r
+options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 686 - |cFFFFD100|cffffd100(!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 172 - |cFFFFD100|cffffd100debuff.corruption.remains<=action.corruption.cast|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 18265 - |cFFFFD100|cffffd100debuff.siphon_life.remains<=action.siphon_life.cast|r|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 348 - |cFFFFD100|cffffd100debuff.immolate.remains<=action.immolate.cast|r|r
@@ -38606,7 +38606,6 @@ options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.devouring_plagu
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.elunes_grace	|T136000:0|t Spell 2651
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.fear_ward	|T136000:0|t Spell 6346
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.focused_casting	|T136000:0|t Spell 27828
-options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.holy_purpose	|T136000:0|t Spell 1284536
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.inner_focus	|T136000:0|t Spell 14751
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.shadow_word_pain	|T136000:0|t Spell 589
 options.packs.shadow.Shadow (wowsims.com).lists.buff_name	values.shadowform	|T136000:0|t Spell 15473

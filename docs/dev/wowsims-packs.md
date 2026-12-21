@@ -602,6 +602,15 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   `action.incinerate.known|(action.shadow_bolt.known&debuff.immolate.remains<action.shadow_bolt.cast)`: without
   Incinerate Immolate shows only inside the filler's cast of falling off, as wowsims's own line uses Incinerate's; with
   Incinerate the lines are wowsims's.
+- Warlock SM Ruin, the Shadow Trance line under Nightfall (Fable 2026-12-21 under the standing Fable-decides rule,
+  PROC-CDM-121, issue #27, ledger L2415). Shadow Trance copies the Nightfall talent's ID 18094 (the Cooldown Manager
+  links both), so rule 6 reads wowsims's bare `auraIsActive(17941)` (sm_ruin.build.json entry #5; aff_wrack's entry
+  adds `auraIsKnown`) as true without the talent: Shadow Bolt above Corruption, Siphon Life and Immolate for a player
+  before Nightfall. wowsims registers the aura only with Nightfall (talents_affliction.go:181-186) and calls an
+  unresolved condition "always true. Add an 'Aura Known' check" (apl_action.go:184-185): its fallback for a missing
+  check, never run by its build. The recipe guards the line, `guard = { ["default #5"] = { expect = "shadow_bolt",
+  cond = "talent.nightfall.enabled" } }`; with the talent it reduces to `buff.shadow_trance.up` (the pack before the
+  fix, and Affliction's line). Equal by logic, not measured separately.
 - Paladins, Stoneform under Divine Shield (owner 2026-11-24, L1808): rule 13's low-health Stoneform must not
   show while Divine Shield is up, the term the Lay on Hands line has: `guard = { stoneform = "!buff.divine_shield.up" }`
   (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop
