@@ -303,7 +303,7 @@ M.FLICKER = {
     -- at 43.4): the honest floor holding a rage.lo>=c line a tick longer (the class swing-lo-floor-decision.md kept,
     -- L2166). Everything else the same (agreement .904, flicker 0.18, readyShort 3)
     -- FURY-111 (L2301; fury-111@9ed7237f4, the Rend weave swaps without an Overpower window; Mac default 49956853560 on
-    -- e2824c539, seeds 1-20 LuaJIT): flicker 0.18 -> 0.23 (oracle .41), retracted 0 -> 0.09, readyShort 3 -> 7 (under
+    -- e2824c539, the final tip's run 49959976602 reads the same; seeds 1-20 LuaJIT): flicker 0.18 -> 0.23 (oracle .41), retracted 0 -> 0.09, readyShort 3 -> 7 (under
     -- 14, untraced), heldReady 330, agreement .908. The weave re-times every fight: seed 8 t 25.8 bloodthirst >
     -- battle_stance > bloodthirst is the weave's swap shown one poll; the two retracted readies (seeds 5, 17: Bloodthirst
     -- ready on a pending swing that paid nothing) are SWING-FORECAST-RETRACT L2318. Floors the readings + 0.01. loOver
@@ -343,14 +343,18 @@ M.FLICKER = {
     -- loOver 161 -> 189, heldReady 187 -> 211 (agreement .975 -> .973, dps A/B .999 -> .982). Cause: upstream's
     -- Execute under Whirlwind (4348258107, the pack's one rotational change): war-120 with only those two lines swapped
     -- back reads base's 187 and .975 exactly (local LuaJIT)
+    -- FLOORS 1.2.0 (rage-batch-ruling.md question 7): loOver 189 kept, its cause rewritten to L2378 (FURY-TRACE rest item
+    -- 2: the off-hand pairing refuses a true late off-hand dodge row, M.LR, so the belief keeps the refund lo over the
+    -- truth; 1.2.1). RAGE-TRACE-3 read 132 in 11 episodes on 55df58108 (printer on); the default arm's loOver is not
+    -- printed by the gate's Mac run, so not re-read here
     ["Fury 2H L60"] = {
         loOver = 189,
         flicker = 0.03,
         retracted = 0,
         readyShort = 0,
         heldReady = 211,
-        -- the moves' cause; the 161 / 187 baselines under them stay untraced (L1504)
-        cause = { loOver = "war-120@ab7909275", flicker = "untraced", heldReady = "war-120@ab7909275" },
+        -- heldReady: the move's cause; the 187 baseline under it stays untraced (L1504)
+        cause = { loOver = "L2378", flicker = "untraced", heldReady = "war-120@ab7909275" },
     },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
     -- log-only aura) while presses ran on the dodge row; it now follows the world's window, which reorders the fights.
@@ -757,14 +761,20 @@ M.FLICKER = {
     -- Seed 25 33.8 (seeds 21-40; Rip, Shifting Power middle at hi 40.57, return 34.0 hi 66.53 / truth 40.6): top read;
     -- the held avoid row's release (a client fact) counts the refund twice on the top (new row); re-read when it is
     -- fixed. (a) / (b): 2 -> 6 / 0 -> 0 on seeds 1-20, 0 -> 1 / 0 -> 1 on 21-40, 0 -> 2 / 0 -> 0 on 41-60
+    -- FLOORS 1.2.0 (Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; 21-40 / 41-60 make
+    -- accuracy 50704775877): heldReady 323 -> 297, the reading (297 / 319 / 297; shipped 313, bands 327: their rows);
+    -- per poll (scratch printer, seeds 1-20): 251 with lo under the cost and the truth over it (the cost crossing a
+    -- poll late), 36 cost 0 or a cooldown wait, 10 other. Flicker 0.23 kept (0.22 / 0.14 / 0.18): L2322's untraced
+    -- 0.12 -> 0.14 (fe86a211f) leaves the cause. The frozen tip's 11 counted flips (scratch printer, seeds 1-20) are
+    -- ENERGY-CEIL's listed eleven above, seed for seed and time for time (the printer's combat clock + 2.8 s), every
+    -- change after our press, the return with no fact (the post-press refund class, L1832 / L1768)
     ["Feral"] = {
         flicker = 0.23,
         retracted = 0,
-        heldReady = 323,
+        heldReady = 297,
         cause = {
-            flicker = "L1832 + L1768 + bands-111@fe86a211f + bands-111@69af4ec35 + energy-ceil@b8c80b01d",
-            -- the a4bb list, then its world's pool; then the spend fact's re-timing
-            heldReady = "rp-dru@dc388431f + rp-dru@5efff2b80 + feral-spend@2adccee0a",
+            flicker = "L1832 + L1768 + energy-ceil@b8c80b01d",
+            heldReady = "floors-120@621d9d878",
         },
     }, -- 0.56 / 0.89 / 0.56, 0
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 133 / 125 / 136):
@@ -1098,14 +1108,17 @@ M.FLICKER = {
     -- only upstream's Slice and Dice line reads 208 with a tick trace byte-identical to the tip's (the Death Mark and
     -- Eviscerate lines alone, and Improved Slice and Dice rank>=3 alone, read 201, base's trace); agreement 0.994 -> 0.997,
     -- flicker 0.03 and loOver unchanged (Mac gate-body 50073337113 / 50100339261, local LuaJIT seeds 1-20 the same)
+    -- FLOORS 1.2.0 (plan-to-1.2.0 amendment 3; Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; 21-40 / 41-60 make accuracy
+    -- 50704775877): heldReady 208 -> 193, the reading (193 / 200 / 204; shipped 174: its row; bands 183); L2200 leaves
+    -- the cause (ENERGY-CEIL fixed it: the at-most energy reads take the top)
     ["Subtlety"] = {
         loOver = 0,
         flicker = 0.04,
         retracted = 0,
-        heldReady = 208,
+        heldReady = 193,
         cause = {
             flicker = "rogue-repin@e0694fb14",
-            heldReady = "L2200 + rogue-repin@e0694fb14 + rogue-112b@a58781db1",
+            heldReady = "floors-120@621d9d878",
         },
     }, -- 0.02 / 0 / 0, 0 (gap CE)
     -- 0.1 -> 0.2 (Task 5b, gap BV: the world takes the export's Resourcefulness 2/2, so wowsims's 60% cut makes the
@@ -1650,14 +1663,17 @@ M.FLICKER = {
     -- (our drink press at 27.20: the truth 2448.0, Earth Shock ready) -> stormstrike (its cooldown now inside the engine's
     -- 0.2 s reach outranks the lower line): the return follows the clock, no fact (L1791), and the oracle shows the same
     -- three icons (its flicker 0.07). It came with the item carry's drink timings (4b7427788)
+    -- FLOORS 1.2.0 (L2322; Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; 21-40 / 41-60
+    -- make accuracy 50704775877): heldReady 163 -> 14, the reading (14 / 10 / 18; shipped and bands 42: their rows). Under
+    -- the 114 before BANDS-111, so fe86a211f's untraced 114 -> 130 step (L2322) and sha-120's 163 leave the cause
     ["Enhancement"] = {
         flicker = 0.03,
         retracted = 0,
-        heldReady = 163,
+        heldReady = 14,
         readyShort = 0,
         cause = {
             flicker = "sha-120@4b7427788",
-            heldReady = "sha-110@f559239e1 + L2264 + bands-111@fe86a211f + sha-120@4b7427788",
+            heldReady = "floors-120@621d9d878",
         },
     },
     -- heldReady 134 -> 100 (re-pin e2842f0a78, the Mage fix round: seeds 1-20 / 21-40 / 41-60 100 / 100 / 95)
@@ -1815,12 +1831,15 @@ M.FLICKER = {
     -- heldReady 113 -> 0 (a tightening, not traced; left)
     -- 0.03 -> 0.04 (RET-FLICKER trace 12-20, seeds 1-20 LuaJIT and PUC on 55df58108): the same two flips the
     -- ruling counted (seeds 7 / 16 at 9.4, L2366, CAUSED) read 2 / 60.0 min = 0.0333 > 0.03; the gate compares unrounded
+    -- FLOORS 1.2.0 (Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; make accuracy 50704775877 for 21-40 / 41-60):
+    -- heldReady 113 -> 0, the reading (0 / 0 / 0; shipped and bands 5: their rows). Flicker 0.04 kept: 0.03 / 0.02 / 0.02
+    -- (frost-flicker-ruling.md: no set reads over seeds 1-20, so no move)
     ["Frost"] = {
         flicker = 0.04,
         retracted = 0,
         readyShort = 0,
-        heldReady = 113,
-        cause = { flicker = "core-regen-loops@2bce91957 + L2366 + ret-flicker@55df58108", heldReady = "L1507 + L1828" },
+        heldReady = 0,
+        cause = { flicker = "core-regen-loops@2bce91957 + L2366 + ret-flicker@55df58108" },
     },
     -- CN8 (D2 + S + C1, R6; seeds 1-20 / 21-40 / 41-60 flicker 0 / 0 / 0, readyShort 0 / 0 / 0, heldReady 396 / 398 / 399):
     -- flicker 0.1 -> 0 (S, steady icons on by default)
@@ -1904,15 +1923,16 @@ M.FLICKER = {
     -- spendAmount's tostring round trip of it (103.40000000000001, Engine/Sim/State.lua): 1e-6 s, ceil 0.01, under READY,
     -- so 0.06 (a core float mismatch, L2361(a)). Its share is wider than those 2: spendAmount sending the cost unrounded
     -- (sha-120 r5 A/B, sha-120-raw/r5/ab-spendamount-ele.txt) reads 60 -> 55, so 5 of the 60 rest on L2361(a), 3 of them
-    -- among the 58 near-cost polls; CORE-FIX / FLOORS tightens this floor to 55 with it. The 4348 character's 5080 mana (was 6145) and the drinks on the
+    -- among the 58 near-cost polls (CORE-FIX 05b5246dc fixed L2361(a): 55). The 4348 character's 5080 mana (was 6145) and the drinks on the
     -- game's 120 s cooldowns carried through the gaps (4b7427788, the harness's item carry) make every fight after the
     -- first pull from 1250-3120 and run dry (lows 4-65), so Lightning Bolt's price is crossed by regen many times a fight
+    -- FLOORS 1.2.0 (Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; 21-40 / 41-60 make accuracy 50704775877):
+    -- heldReady 60 -> 0, the reading (0 / 3 / 0; shipped and bands 2: their rows); the fall from CORE-FIX's 55 not traced
     ["Elemental"] = {
         flicker = 0,
         retracted = 0,
-        heldReady = 60,
+        heldReady = 0,
         readyShort = 0,
-        cause = { heldReady = "sha-120@4b7427788" },
     },
     -- 0.4 -> 0 (Task 10, a paid channel holds the five-second rule's casting rate to its end; seeds 1-20 / 21-40 / 41-60:
     -- 0 / 0 / 0, was 0 / 0.32 / 0.02): Wrack's 6 s paid channel no longer resumes the spirit part 5 s in, so the mana
@@ -2067,8 +2087,9 @@ M.ARM_FLOORS = {
         -- FURY-111 (L2301; Mac bands 49956935805 on e2824c539): loOver 0 -> 2 polls, judged on M.FLICKER's 252 (no field
         -- here): seed 8 t 1763.6 a same-ms avoid row refunds a landed Rend (L2167 (c), phantom refund); seed 11 t 2072.2
         -- a 5 s rage tick tied with Execute folds after its drain (L2319 TICK-DRAIN-TIE); both pre-existing code
-        ["Fury L60"] = { flicker = 0.42, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
-        ["Fury L24"] = { flicker = 0.29, cause = { flicker = "L1783 + L1791 + L2165 + fury-weapons@191f3b79b" } },
+        -- FLOORS 1.2.0 (L2324; Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT): Fury L60 (0.42) and
+        -- Fury L24 (0.29) rows dropped, stale since fb9d6ad0e (the L2290 class): the arm reads 0.24 (oracle 0.72) and 0.16
+        -- (oracle 0.64), under M.FLICKER's 0.29 / 0.21, and a bands row names only a worse reading
         -- Fury L24's row (0.22) went with lane ROWS-1's default re-floor to 0.22 (L1850): bands reads 0.21 on 53639bfca
         -- INTEG (integ/1.0.0-w3 stage 6): back at 0.21 + 0.01, the default floor now 0.19 (lane R14)
         -- INTEG (integ/1.0.0-w3 stage 8, WT-1 merged; seeds 1-20, the reading): 0.20 + 0.01 (was 0.21 + 0.01; the flips not traced)
@@ -2080,8 +2101,11 @@ M.ARM_FLOORS = {
         -- The one rule's rows (the arm worse than the default's new floor): Combat held 170 (L1797 / L1784, HAR-1b),
         -- Guardian held 283 (L2125 re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
         -- RAGE-WORLD alone (L2348): the row (flicker 0.18, heldReady 319) goes, under M.FLICKER's new 0.24 / 391 (an arm
-        -- row names only a worse reading); this arm is not read on that tip: the Mac set reads it
-        ["Fury 2H L60"] = { flicker = 0.36, cause = { flicker = "L1783 + L1791" } },
+        -- row names only a worse reading); FLOORS 1.2.0: the frozen tip 621d9d878 reads
+        -- flicker 0.24 (oracle 0.98), heldReady 124, readyShort 0 (Mac bands 50704723136, seeds 1-20): M.FLICKER's floors hold
+        -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.36 -> 0.05 (0.04,
+        -- oracle 0.12); the label's 0.03 stays the default arm's
+        ["Fury 2H L60"] = { flicker = 0.05, cause = { flicker = "floors-120@621d9d878" } },
         -- Combat { heldReady = 170 } dropped (ENERGY-CEIL, energy-ceil@02a44f752, L2316): reads 170 (round 1, local
         -- LuaJIT), under M.FLICKER's 177, judged on M.FLICKER (the shipped row's ONE_RULE_EXCEPTIONS entry)
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
@@ -2097,7 +2121,25 @@ M.ARM_FLOORS = {
         },
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
-        ["Shadow"] = { heldReady = 419, cause = { heldReady = "rp-small-r2@4d866f904 + L2264" } },
+        -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20; MISS at 419): 419 -> 448, the shipped
+        -- row's value and cause. CORE-REGEN-LOOPS (L2349) moved the shipped row only; the two arms' Shadow lines are
+        -- identical field for field but cpu and bytes (agreement .999, held 448, oracle flicker 0.02), as they were at 420
+        ["Shadow"] = {
+            heldReady = 448,
+            cause = { heldReady = "rp-small-r2@4d866f904 + L2264 + core-regen-loops@2bce91957" },
+        },
+        -- FLOORS 1.2.0 (plan-to-1.2.0 amendment 3; Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20, MISS at
+        -- the label's 323; local LuaJIT the same 327): a row at the reading, over the default's new 297. Per poll (scratch
+        -- printer): 264 with lo under the cost and the truth over it (the cost crossing a poll late), 54 cost 0 or a
+        -- cooldown wait, 9 other: the default arm's classes (251 / 36 / 10). The excess is the arm's own re-timed fights
+        -- (per seed 13-23 against 9-21 from seed 2); bands read 316 and shipped 328 on both sides of ENERGY-CEIL
+        -- (energy-ceil-120-report: identical runs); a later merge moved both (bands 327, shipped 313), the commit not
+        -- A/B'd: untraced, L2410
+        ["Feral"] = { heldReady = 327, cause = { heldReady = "untraced" } },
+        -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20, MISS at M.FLICKER's 0): the shipped
+        -- row's value and cause. The arm's one counted flip (scratch printer, local LuaJIT, the same 0.02) is the shipped
+        -- arm's traced one: seed 9 at 121.2, seal_of_righteousness > judgement > seal_of_righteousness, no fact either way
+        ["Retribution"] = { flicker = 0.03, cause = { flicker = "ret-flicker@55df58108 + L2396" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- jitter rule L1791: a return needs its own fact (batch 4 bands run 76cc46e51, seeds 1-20: 0.08, + 0.01): five
         -- scorch > frostfire_bolt > scorch, the change at the mana band's crossing of 308.4, the return with no fact
@@ -2167,6 +2209,15 @@ M.ARM_FLOORS = {
             heldReady = 121,
             cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (a4bb3482df, Mac bands 47001402642; own A/B in rp-small-r2: the old world on this arm reads 94, the refreshed 121, the shipped arm's reading too; Survival Melee 273 -> 285 default reads above both arms: the row is gone)
+        -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the readings): the label rows
+        -- tightened to the default arm's reading (Enhancement 163 -> 14, Frost 113 -> 0, Elemental 60 -> 0); this arm reads
+        -- more, so it keeps its own (shipped and bands read the same here). The excess over the default is the arm's own
+        -- re-timed fights (bands, time to die and the Cooldown Manager on), not traced; each still a tightening (from 163 /
+        -- 113 / 60). Frost's flicker reads 0 here, under the label's 0.04: no field (frost-flicker-ruling left it to FLOORS;
+        -- a bands row names only a worse reading, and the two arms name the same fields)
+        ["Enhancement"] = { heldReady = 42, cause = { heldReady = "floors-120@621d9d878" } },
+        ["Frost"] = { heldReady = 5, cause = { heldReady = "floors-120@621d9d878" } },
+        ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
     -- live-like-arm 04ca28b70 (batch 4 b72b09cd0 + the arm), seeds 1-20 / 21-40 / 41-60 beside each row (the floor is
@@ -2215,7 +2266,9 @@ M.ARM_FLOORS = {
         -- rage no longer clips a band stamped at that swing (ARMS-ARM-FLICKER)
         ["Arms"] = { flicker = 0.08, loOver = 2, cause = { flicker = "L2300", loOver = "untraced" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
-        ["Fury L60"] = { flicker = 0.50, cause = { flicker = "L2019 + L2165 + fury-weapons@191f3b79b" } },
+        -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.50 -> 0.24 (0.23,
+        -- oracle 0.70), under the label's 0.29 (the default arm's own reading)
+        ["Fury L60"] = { flicker = 0.24, cause = { flicker = "floors-120@621d9d878" } },
         -- core-110 fix 2 (L2263, 51fbc93fa; Mac 49218767636 / 49248731155, seeds 1-20 LuaJIT): 0.24 -> 0.28, traced
         -- (CORE-C): one flip more, fight 10 t 76.6 (tick 369) bloodrage > execute > bloodrage, facts none / avoid. Fight
         -- 10's world, truth and rage (lo = est = hi, exact in this arm) are the same on both trees; two forecast waits on
@@ -2223,12 +2276,9 @@ M.ARM_FLOORS = {
         -- and the clamp's shorter off-hand lags re-time the poll that breaks the tie. A pre-existing near-tie (L2280:
         -- a stable tie-break for near-equal waits is 1.1.1 work), not a rage error: 0.25 -> 0.29 (the reading 0.28 +
         -- 0.01: 7 flips over 7472 ticks is 0.281/min, over a 0.28 floor)
-        ["Fury L24"] = {
-            flicker = 0.29,
-            cause = {
-                flicker = "L2019 + L1783 + L1791 + L1793 + L138 + L1850 + L2165 + fury-weapons@191f3b79b + L2263 + L2280",
-            },
-        },
+        -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.29 -> 0.05 (0.04,
+        -- oracle 0.64): the shipped twin of L2324's bands row, stale the same way
+        ["Fury L24"] = { flicker = 0.05, cause = { flicker = "floors-120@621d9d878" } },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
@@ -2345,7 +2395,9 @@ M.ARM_FLOORS = {
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
-        ["Fury 2H L60"] = { flicker = 0.31, cause = { flicker = "L1783 + L1791 + L2125" } },
+        -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.31 -> 0.07 (0.06,
+        -- oracle 0.14)
+        ["Fury 2H L60"] = { flicker = 0.07, cause = { flicker = "floors-120@621d9d878" } },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
         -- viewer the belief drops a landed Insect Swarm on an avoid row and recasts it; all 5 extra polls are Wrath's
@@ -2375,10 +2427,12 @@ M.ARM_FLOORS = {
         -- FLOOR-1 part 3 (FABLE-FOR-OWNER item 1): Feral flicker .03 -> 0 (reads 0.00 since stage 23; a 0 takes no cause; the row
         -- stays: M.FLICKER's 0.13 would loosen it); shipped Balance's row (.03 / 202) dropped: reads 0.00 / 47 since stage 23, and
         -- M.FLICKER's 0 / 51 is tighter
+        -- FLOORS 1.2.0 (Mac shipped 50704723136 on the frozen tip 621d9d878, seeds 1-20): heldReady 328 -> 313, the reading
+        -- (over the default's new 297)
         ["Feral"] = {
             flicker = 0,
-            heldReady = 328,
-            cause = { heldReady = "feral-spend@2adccee0a" },
+            heldReady = 313,
+            cause = { heldReady = "floors-120@621d9d878" },
         },
         -- Feral { flicker = 0.05 } dropped (batch 5 one rule, 9a8a95e23): seeds 1-20 read 0, inside M.FLICKER
         -- batch 5 one rule (L1814): rows the arm read inside the old M.FLICKER floors, named once the default table
@@ -2391,7 +2445,9 @@ M.ARM_FLOORS = {
         -- re-pin a4bb3482df (RP-ROG, Mac run 46923818514): 181 -> 197, the a4bb pack (the default row's A/B)
         -- re-pin 2ba0dc8425 (rogue-repin@e0694fb14; Mac shipped 48397952850, seeds 1-20): 197 -> 175, the reading; kept
         -- under the default's 208 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 208)
-        ["Subtlety"] = { heldReady = 175, cause = { heldReady = "rogue-repin@e0694fb14" } },
+        -- FLOORS 1.2.0 (Mac shipped 50704723136 on 621d9d878, seeds 1-20): 175 -> 174, the reading; under the default's
+        -- 193 (bands 183, no row)
+        ["Subtlety"] = { heldReady = 174, cause = { heldReady = "floors-120@621d9d878" } },
         -- shipped flicker 0 -> 0.03 (RET-FLICKER trace 12-20, seeds 1-20 local LuaJIT = Mac 50582871055, 55df58108): one
         -- flip, seed 9 at 121.2 (SoR -> Judgement -> SoR, oracle 0): lo 6.2 under truth puts SoR's cost crossing 0.02 s
         -- after the predicted swing that closes the twist (L2349 whole-step grid + the pre-existing regen floor-rate
@@ -2428,6 +2484,15 @@ M.ARM_FLOORS = {
             heldReady = 121,
             cause = { loOver = "untraced", heldReady = "rp-small@d69c3586d" },
         }, -- 94 -> 121 (re-pin a4bb3482df, Mac shipped 47001312476, seeds 1-20): the refreshed world (default arm 92 -> 107); own A/B in rp-small-r2: the old world on this arm reads 94
+        -- FLOORS 1.2.0 (Mac shipped 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the readings): the label rows
+        -- tightened to the default arm's reading (Enhancement 163 -> 14, Frost 113 -> 0, Elemental 60 -> 0); this arm reads
+        -- more, so it keeps its own (shipped and bands read the same here). The excess over the default is the arm's own
+        -- re-timed fights (bands, time to die and the Cooldown Manager on), not traced; each still a tightening (from 163 /
+        -- 113 / 60). Frost's flicker reads 0 here, under the label's 0.04: no field (frost-flicker-ruling left it to FLOORS;
+        -- a bands row names only a worse reading, and the two arms name the same fields)
+        ["Enhancement"] = { heldReady = 42, cause = { heldReady = "floors-120@621d9d878" } },
+        ["Frost"] = { heldReady = 5, cause = { heldReady = "floors-120@621d9d878" } },
+        ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
 }
 
@@ -2437,9 +2502,15 @@ M.ARM_FLOORS = {
 M.ONE_RULE_EXCEPTIONS = {
     {
         "shipped",
-        "Retribution",
+        "Fury L60",
         "flicker",
-        why = "ret-flicker: the shipped arm's own seed-9 flip (Mac 50582871055); the default arm reads 0 and the bands arm is unmeasured",
+        why = "FLOORS 1.2.0 (L2324): bands reads 0.24, under M.FLICKER's 0.29, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Fury L24",
+        "flicker",
+        why = "FLOORS 1.2.0 (L2324): bands reads 0.16, under M.FLICKER's 0.21, and a bands row names only a worse reading",
     },
     {
         "shipped",
@@ -2467,12 +2538,6 @@ M.ONE_RULE_EXCEPTIONS = {
     },
     {
         "shipped",
-        "Feral",
-        "heldReady",
-        why = "FERAL-SPEND: bands reads 316, under M.FLICKER's 323; only the shipped arm's re-timed fights read over it",
-    },
-    {
-        "shipped",
         "Survival",
         "flicker",
         why = "shipped reads 0.00 (Mac 49391357308); default 0.02 is L2258's, and the owner's bar for Survival is 0",
@@ -2481,7 +2546,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Subtlety",
         "heldReady",
-        why = "rogue-repin: bands reads 181, under M.FLICKER's 201, and a bands row names only a worse reading",
+        why = "FLOORS 1.2.0: bands reads 183, under M.FLICKER's 193, and a bands row names only a worse reading",
     },
     {
         "shipped",

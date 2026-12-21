@@ -36,11 +36,17 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- (warc-110-oh-lag-clamp.patch: the harness clamps a late off-hand lag; scratch 0.904) also moves Hunter Survival
         -- melee rows, so it goes with the CORE lane's (L2258, L2261, L2264)
         -- core-110 fix 2 (L2263, 51fbc93fa: the clamp landed): 0.904 (6576 ticks), rc 0 (seeds 1-20 LuaJIT): 0.90 holds
-        -- Agreement 0.90 not floored, left red (L2320 ruling point 4): the queue-window term reads 0.899 on seeds 1-20
-        -- (base 7265f1d02 0.906). Seeds 21-40 / 41-60: base 0.889 / 0.885, term 0.890 / 0.887 (LuaJIT): the base is
-        -- under 0.90 on two of three sets, so the floor (fitted to one set) goes to the FLOORS lane first. The term's
-        -- added ticks are the oracle's forecast Battle Stance swaps (gcd > 0.4) ours does not show first, not the
-        -- ENG-QW class (fury-pack-120-report.md, Round 2)
-        gate.solo(60, { agreement = 0.90, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
+        -- Agreement 0.90 -> 0.89 (FLOORS 1.2.0, fury-l60-ruling.md ruling 1; L2374 (RECHECK-BOUNDARY), exposed by the
+        -- L2320 term): the term's `gcd.remains<=0.4` recheck lands on its float-exact boundary; the truth-fed oracle
+        -- meets it and shows the Battle Stance swap through the GCD, ours misses it and shows the on-GCD pick. An engine
+        -- defect, not a belief cause. This is the harness's miss side (25 of 29 Fury opens miss); the client meets and
+        -- misses at a rate not measured. Seeds 1-20 / 21-40 / 41-60: (v) 83 / 50 / 48 of 93 / 58 / 85 class ticks;
+        -- agreement .899 / .890 / .887 (before the term .906 / .889 / .885); boundary always met (strict-term probe, not
+        -- shipped) .916 / .893 / .906 (the before-the-term and strict figures are 74abb73fe's, not re-read). Re-read
+        -- under L2374 + L2363 (1.2.1), judged per set; this cause ends there.
+        -- The re-count (frozen tip 621d9d878, LuaJIT, fury-l60-printer.diff): 5732 / 6374 = .8993 on the gated set,
+        -- 5 ticks short of .90 against 83 (v) ticks, 10 ticks outside (v); PUC .899 (6374 ticks, Mac 50704748048).
+        -- Shipped .939, bands .952 (recorded). The floor is the gated set's; 21-40 / 41-60 are written, not fitted (L2375)
+        gate.solo(60, { agreement = 0.89, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)

@@ -460,7 +460,8 @@ M.READY = {
     -- 0.1 s grid exactly (from -0.973135), where the 09ff log stamped each tick at centiseconds (-0.97): the replay's
     -- ticks, so every truth crossing, are 3.135 ms earlier (stamp precision at least; whether the sim's tick moved too
     -- is not read). The 124.75 Rake (shown 0.18 late in both) has lag 0.020 -> 0.023135, past the cost window (b + lag
-    -- <= G7 + TICK + EDGE = 0.201): in:cost -> late. Median unchanged
+    -- <= G7 + TICK + EDGE = 0.201): in:cost -> late. Median unchanged then; since cf6c96f27 (the Faerie Fire mayT skip)
+    -- the median reads 0.790 and two Shifting Power rows (135.50, 169.25) moved (DRU-120 review M4); the ceiling holds
     druid_feral = { 0.80, 7 },
     -- { 0.54, 41 } -> { 2.50, 10 } (lane 14, replay world fix): a GCD now ends at its cast's log time plus the GCD (a
     -- late line of its timestamp ended it after the next GCD's rise, clearing the client's flag), so the 11 early

@@ -404,7 +404,9 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- 6, insect_swarm 3); one early press on the cheap side (6 min cooldown, no overcap), counted on every GCD
             -- for 85 s. Cost: this floor is blind to any other Balance regression from 95 s on: the bands row below
             -- guards Balance. The other 8: wrath -> starfire 7 (the Eclipse-reaction deviation above) and wrath ->
-            -- moonfire 1 (not traced at 4348; 09ff's moonfire rows were the same-instant DoT fade).
+            -- moonfire 1: the 60.95 decision (Moonfire 9835 fades at 61.02; wowsims starts Wrath at 59.48 and again at
+            -- 60.95 with 0.07 s left, then Moonfire at 62.42; ours shows Moonfire 59.60-60.80): the same-instant DoT-fade
+            -- class of the 09ff rows (15.45 / 157.82), traced by the DRU-120 review (M1).
             0.51
         )
     end)

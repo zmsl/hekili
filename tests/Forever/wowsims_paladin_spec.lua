@@ -307,8 +307,10 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- floor's 154.22 row, helpers/wowsims.lua paladin_protection)
         -- 0.00/min measured at CORE-REGEN-120 (the 154.2 flip gone: the whole-step lo keeps Holy Strike first at 154.10,
         -- helpers/wowsims.lua paladin_protection); the ceiling kept
+        -- FLOORS 1.2.0: 0.34 -> 0, the reading (0.00/min, oracle 0.00, make accuracy 50704775877 on the frozen tip 621d9d878;
+        -- one flip in this 180 s replay reads 0.33)
         local r, line = ws.gate("Protection (wowsims.com)", C, "paladin_protection", 0.90, PROT_REPLAY)
-        ab.check(r.flicker <= 0.34 + 1e-9, "Protection (wowsims.com)", "ON flicker ceiling: " .. line)
+        ab.check(r.flicker <= 0 + 1e-9, "Protection (wowsims.com)", "ON flicker ceiling: " .. line)
     end)
     -- the pack's own worst idle at 60: wowsims's priority spends itself dry (its own Protection is out of mana from 24 s),
     -- so its longest wait is for mana. 10.4 on central fix 22 rebased (the live world's presses resolve from the driving

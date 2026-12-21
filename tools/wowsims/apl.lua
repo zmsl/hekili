@@ -103,7 +103,8 @@
 --    condition of each such entry (rule 13's automatic lines too, a defensive racial's inside its health term), in
 --    every list (after a required talent); keyed
 --    "<list> #<n>", to that entry's cast line, a strictSequence's first member's line (its later members' stay
---    unguarded), or a move entry's condition, which its reached lines carry (rule 19, the ON variant), its value { expect = action, cond = expression }: the build raises when that entry is not the
+--    unguarded), or a move entry's condition, which its reached lines carry (rule 19, the ON variant), its value
+--    { expect = action, cond = expression }: the build raises when that entry is not the
 --    expected action (its cast key, else its kind), names none, or sits in a list never translated: a
 --    documented deviation from wowsims, each
 --    with its reason in the recipe and docs/dev/wowsims-packs.md.
