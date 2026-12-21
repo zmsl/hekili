@@ -314,3 +314,31 @@ describe("the button providers' boundary", function()
         assert.are.equal(2, hits)
     end)
 end)
+
+-- The shared UI test harness (tests/vendor/wowui-harness, vendor.lock) is test-only: nothing the addon ships names it,
+-- and it names nothing of Hekili's (its own repo checks the same; this catches a local edit).
+describe("the vendored wowui harness's boundary", function()
+    local function hits(dirs, pattern)
+        local found = {}
+        for _, path in ipairs(B.coreFiles(dirs, {})) do
+            local n = 0
+            for line in (B.read(path) .. "\n"):gmatch("([^\n]*)\n") do
+                n = n + 1
+                if line:find(pattern) then
+                    found[#found + 1] = ("%s:%d: %s"):format(path, n, line)
+                end
+            end
+        end
+        return found
+    end
+
+    it("src/ never requires or names it", function()
+        assert.is_true(#hits({ "tests/Forever/wowui_settings_page_spec.lua" }, "wowui%-harness") > 0) -- the probe finds it
+        assert.are.same({}, hits({ "src" }, "wowui"))
+    end)
+
+    it("names no Hekili module, global or addon namespace", function()
+        assert.are.same({}, hits({ "tests/vendor/wowui-harness" }, "[Hh][Ee][Kk][Ii][Ll][Ii]"))
+        assert.are.same({}, hits({ "tests/vendor/wowui-harness" }, "%f[%w_]ns%."))
+    end)
+end)

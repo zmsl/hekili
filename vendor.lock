@@ -15,6 +15,16 @@
       "tag": "v1.0.0",
       "sha": "bbf54669bb564f97004ed61609b97b55a053a556",
       "digest": "sha256:f26c0ebc16536bde2fb503984be24498424a58bc430b4e084def239013baed84"
+    },
+    {
+      "name": "wowui-harness",
+      "repository": "https://github.com/zmsl/wowui-harness",
+      "path": "tests/vendor/wowui-harness",
+      "source": "wowui",
+      "test": true,
+      "tag": "v0.1.0",
+      "sha": "227e69ef607ef8de36749dc51a3130af04184703",
+      "digest": "sha256:f86f279f3cf5b0d357909633bc2405c125e4b484524ec2b7899ae42de9240467"
     }
   ]
 }

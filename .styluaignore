@@ -4,6 +4,8 @@ src/Hekili/Engine/Sim/
 src/Hekili/Libs/
 src/LibHiddenValues/Libs/
 src/LibTimeToDie/Libs/
+# Vendored as tagged (vendor.lock digest; tabs, its own repo's style): never reformatted here.
+tests/vendor/
 src/Hekili/Options/
 src/Hekili/UI/
 src/Hekili/Engine/Schema/Spec.lua
