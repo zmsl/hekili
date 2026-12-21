@@ -201,7 +201,9 @@ function M.install(W, o)
 	for _, k in ipairs({ "SetWidth", "SetHeight", "SetText", "Show", "Hide", "SetParent", "SetWordWrap" }) do
 		prev[k] = rawget(methods, k)
 	end
-	local rootH = host.rootHeight or 768
+	local function rootH() -- the root's live height: a resized screen moves every y-up getter
+		return rawget(host.root, "__height") or host.rootHeight or 768
+	end
 	local function dirty()
 		scene = nil
 	end
@@ -362,7 +364,7 @@ function M.install(W, o)
 				root = host.root,
 				lookup = host.lookup,
 				rootWidth = host.rootWidth,
-				rootHeight = rootH,
+				rootHeight = rootH(),
 			})
 		end
 		return scene
@@ -379,7 +381,7 @@ function M.install(W, o)
 	--- rectangle (unplaced, unsized on an axis, or in an anchor cycle), so a spacing assert never reads a placeholder.
 	function W.rect(object)
 		local r = W.solved(object)
-		if r.failed or not r.placed or not (r.widthKnown and r.heightKnown) then
+		if r.failed or not (r.placed or r.root) or not (r.widthKnown and r.heightKnown) then
 			error(("wowui: %s has no rectangle (%s)"):format(
 				(G.Describe(object, pf)),
 				r.failed or (not r.widthKnown and "no width" or "no height")
@@ -457,10 +459,11 @@ function M.install(W, o)
 	-- the client's getters, y up from the bottom of the screen; an object with no anchor answers nil for its edges
 	local function edges(self)
 		local r = W.solved(self)
-		if r.failed or not r.placed then
+		if r.failed or not (r.placed or r.root) then -- the root is placed by definition
 			return nil
 		end
-		return r.left, r.left + r.width, rootH - r.top, rootH - r.top - r.height
+		local h = rootH()
+		return r.left, r.left + r.width, h - r.top, h - r.top - r.height
 	end
 	set("GetLeft", function(self)
 		return read("GetLeft", self, (edges(self)))

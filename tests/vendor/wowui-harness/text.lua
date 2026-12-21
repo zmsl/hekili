@@ -23,6 +23,7 @@ end
 
 --- Installs the measuring font-string methods. o = { charW, lineH }.
 function T.install(W, o)
+	assert(not W.installed.frames, "wowui: install the text area before frames (frames chains its SetWidth/SetText)")
 	local charW, lineH = o.charW, o.lineH
 	assert(type(charW) == "number" and type(lineH) == "number", "text area: charW and lineH are numbers")
 	local methods, set = W.methods, W.set

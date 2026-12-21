@@ -246,8 +246,9 @@ function R.Solve(H, PF, opts)
 	}
 
 	local root = opts.root or (H.mock and H.mock.UIParent)
-	local rootWidth = opts.rootWidth or (root and rawget(root, "__width")) or 1024
-	local rootHeight = opts.rootHeight or (root and rawget(root, "__height")) or 768
+	-- wowui: the root's own live size first (a test resizes the screen), then the caller's default
+	local rootWidth = (root and rawget(root, "__width")) or opts.rootWidth or 1024
+	local rootHeight = (root and rawget(root, "__height")) or opts.rootHeight or 768
 
 	local state = {} -- nil | "working" | "done"
 
