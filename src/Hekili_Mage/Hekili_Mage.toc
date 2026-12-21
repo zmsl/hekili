@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Mage
+## Title-zhCN: Hekili Forever - 法师
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Mage: the class kit and the Arcane and Fire wowsims.com priorities, loaded by Hekili Forever for a Mage. Based on the original work by Hekili.

@@ -281,9 +281,9 @@ describe("race packs", function()
     )
 
     it(
-        "scopes Eureka! by the loaded class: 18 Warrior, 10 Rogue, 18 Mage, 13 Warlock, 16 Priest, none for a Druid",
+        "scopes Eureka! by the loaded class: 18 Warrior, 11 Rogue, 18 Mage, 14 Warlock, 16 Priest, none for a Druid",
         function()
-            for class, n in pairs({ WARRIOR = 18, ROGUE = 10, MAGE = 18, WARLOCK = 13, PRIEST = 16 }) do
+            for class, n in pairs({ WARRIOR = 18, ROGUE = 11, MAGE = 18, WARLOCK = 14, PRIEST = 16 }) do
                 load("Gnome", nil, class)
                 assert.are.same({ 1, n }, { #ns.raceMods.costMods, #ns.raceMods.costMods[1].spells }, class)
             end

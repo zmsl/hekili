@@ -34,7 +34,7 @@ The **glossary** defines the terms used across this wiki: the player terms of th
 | Profile | One complete set of Hekili Forever settings ([Profiles and sharing](Profiles-And-Sharing)). |
 | Recipe | The data from which a built-in priority is generated: a wowsims.com rotation and the rules that translate it ([wowsims recipes](Pack-wowsims-Recipes)). |
 | Recommendation | One ability that a display shows, with the time it is due. |
-| Selector | A rule in a class addon that picks a specialization and a priority from the talents ([Choosing a priority](Choosing-A-Priority)). |
+| Selector | A rule in a class addon that picks a specialization and a priority from the talents or the weapon ([Choosing a priority](Choosing-A-Priority)). |
 | Snapshot | A record of how one set of recommendations was chosen, line by line ([Reading a snapshot](Reading-A-Snapshot)). |
 | Specialization | One talent tree of a class, with its own priorities and settings. Feral Combat has two: Feral and Guardian. |
 | Target swap | A suggestion to use an ability on another enemy, shown as a small indicator on the icon ([How targets are counted](How-Targets-Are-Counted)). |

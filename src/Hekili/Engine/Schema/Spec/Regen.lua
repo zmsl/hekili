@@ -14,8 +14,8 @@ local mt_resource = ns.metatables.mt_resource
 -- state-bound functions (each setfenv'd to `state`): `max`, `decay`, `decayInterval`, and two fields the belief reads
 -- (Game/State/Families/Resources.lua):
 --   fsr = { spirit = fn, mp5 = fn,   The five-second rule (C3): continuous regen in two parts, each a rate per second
---           share = c }              (a number or a function, read at the build) and calibrated on its own; after our
---                                    own spend of the resource the spirit part pauses for 5 s, the mp5 part never does.
+--           share = c,               (a number or a function, read at the build) and calibrated on its own; after our
+--           spiritRegen = S }        own spend of the resource the spirit part pauses for 5 s, the mp5 part never does.
 --                                    The belief's only: no APL field (`mana.fsr` would call the table and raise). Out
 --                                    of combat GetPowerRegenForPowerType's two returns (not casting, casting) are read
 --                                    as spirit + mp5 and mp5 (Sources/Power.lua). Mana is secret even out of combat:
@@ -36,6 +36,9 @@ local mt_resource = ns.metatables.mt_resource
 -- (the learned rate + mp5)). Rate fields are no forecast event: they move out of the regen model into
 -- `state.regenMult` here.
 -- `fsr`'s `share` (c, 0-1) is the static casting share the learned split already holds (talents, by rank).
+-- `fsr`'s `spiritRegen` (S, a number or a function, L2382) is the whole spirit regen a second: where c is all of it
+-- both reads hold M + S, so a `spirit` entry boosts S alone only when the pack says what S is (the class's formula on
+-- the belief's Spirit). Read as a function `share` is; absent, 0 or less, or not a number: the learned rate is all S.
 -- An `fsr` `spirit` or `mp5` may be a function, read once at the build (Tracked.lua: it may name the spec's tree); a
 -- function `share` is the belief's, read in its context after its talent walk and at each combat start (a talent's
 -- rank, never the spec). A rate field's `spirit`, `mp5` or `share` and an aura regen's `value` may be functions (no

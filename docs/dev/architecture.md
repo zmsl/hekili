@@ -684,9 +684,14 @@ entry with a `spirit` multiple (Evocation) still makes the pair no news.
 **The static share c** (the `fsr` meta's `share`, a number or a function: a talent's rank, an armor believed up) is
 read at the build, at each combat start and after each of our casts' `now` (`I.ShareRead`). The stored pair is the
 game's as read, so a combat start's re-read moves no part; a change our cast makes in combat (an armor swap) moves
-(c' - c)S from the spirit part to the casting one (S = spE / (1 - c), or the mp5 part at c = 1), and the interval
-across it measures nothing. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
-game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana).
+(c' - c)S from the spirit part to the casting one (S = spE / (1 - c), or at c = 1 the pack's `spiritRegen`, else the
+mp5 part), and the interval across it measures nothing. At c = 1 both reads hold M + S, so the `fsr` meta's
+`spiritRegen` (S a second, a number or a function read as `share` is: the class's formula on the belief's Spirit,
+L2382) is what a `spirit` entry boosts: the estimate takes S, the floor S less `I.REGEN_SPREAD`, the top all of the
+learned rate (the true ceiling), S never above the learned rate; off c = 1 each band's two parts take the S end that
+keeps them on their side. Absent, the learned rate is all S. Calibration also skips an `fsr` slot's interval that holds a regen entry's edge: the
+game lands the new rate on its tick grid, off by up to a tick of it (Evocation's first, 55 mana); and one where a
+`spirit` entry acts on a declared `spiritRegen` (the sample would carry that S's error into M + S).
 
 **A ranged periodic energize** (L2350). An `energize` entry's `mp5` may be by rank (`{ [spell ID] = amount }`, the
 aura's rank as the last player walk found it, as a `stats` part; unknown: the estimate takes the largest, the low end
@@ -736,8 +741,12 @@ current dominant tree (a pre-table scalar choice moves onto it once).
 **Selectors** (after the Hekili classic branch's pack selectors; no user toggle). A class kit registers
 `spec:RegisterSelector(key, { spec = "<spec key>", pack = "<built-in pack>" }, function(tab1, tab2, tab3) ... end)`
 (Spec.lua stores them in order; specific before general). The condition gets the points per tree and runs in one reused
-environment: `talent.<name>.rank` (the kit's talents, the talent walk's ranks), `level`, `max`, `min`. They run on
-login, a talent change and a spec change (SpecializationChanged's pick and SettleSpecChoice), never per poll, each
+environment: `talent.<name>.rank` (the kit's talents, the talent walk's ranks), `level`, `max`, `min`, `weapon.size`
+(the core gear scan's main hand size, `state.weapon.size`; 0 before the scan; L2128). They run on
+login, a talent change and a spec change (SpecializationChanged's pick and SettleSpecChoice), and again when the gear
+scan (`ns.updateGear`, PLAYER_EQUIPMENT_CHANGED) reads a new main hand size (`ns.HandSizeRead` calls SettleSpecChoice:
+a pack switch, in combat too; a spec rebuild only when the pick's spec differs); until that first read at login no
+selector's pack goes back to the default. Never per poll, each
 under `pcall`: one that raises counts as false and on `kit.selectorErrors` (the snapshot's `spec:` line shows the count
 and the last message; a selector pick shows as `(selector <key>)`). A selector whose spec is unsupported is skipped. The
 first that holds picks its spec, unless the player activated a pack for the tree, and, in SettleSpecChoice and again
@@ -935,8 +944,10 @@ the library.
 `Engine/Schema/Spec/Regen.lua`) carries three streams moved by the same forecast slices: the estimate (`current`,
 `pct`, `timeTo`), the floor (`lo`, `pct_lo`, `timeToLo`) and the ceiling (`hi`, `pct_hi`, `timeToHi`), each with
 its own cache of reach times. Press gates and costs read the floor, and so does every shipped priority line, on both
-sides: translator rule 29 (X3) reads the ceiling for an "at most N" comparison only of a pool `M.CEILING`
-(`tools/wowsims/apl.lua`) names, and it names none (ledger L2171); a custom line may read `.hi`/`.pct_hi` itself.
+sides, with one exception: translator rule 29 (X3, L2316) reads the ceiling for an "at most N" comparison of a pool
+against a number or a setting on a line whose own action `M.CEILING` (`tools/wowsims/apl.lua`) names under that pool:
+the energy refills Shank, Thistle Tea, Adrenaline Rush and Shifting Power (Rogue x3, Feral); a custom line may read
+`.hi`/`.pct_hi` itself.
 `Engine/Sim/Scripts.lua` gives a bound's "at least" comparison its reach on that bound's stream (`timeToLo`,
 `timeToHi`) and leaves an "at most" one on the generic fallback, as an at-most read turns true only at a spend; a plain
 pool line's end (the comparison negated) reaches on the same stream. `Engine/Sim/AplThresholds.lua` watches the same

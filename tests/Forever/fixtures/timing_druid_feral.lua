@@ -21,7 +21,7 @@ return {
     { 21.000, "shred", "gcd", "on", -0.000, -0.000, "in:grain", nil, nil },
     { 22.250, "rake", "slack", "on", -0.250, -0.050, "in:reaction", nil, nil },
     { 24.500, "rip", "cost", "on", 0.080, 0.080, "in:cost", -0.723, -0.269 },
-    { 28.000, "shifting_power", "cooldown", "on", -0.000, -0.000, "in:grain", nil, nil },
+    { 28.000, "shifting_power", "cooldown", "on", nil, nil, "never", nil, nil },
     { 29.000, "shred", "gcd", "on", -0.000, -0.000, "in:grain", nil, nil },
     { 30.000, "shred", "gcd", "on", -0.000, -0.000, "in:grain", nil, nil },
     { 31.250, "shred", "aura", "on", nil, 0.080, "never", nil, nil },

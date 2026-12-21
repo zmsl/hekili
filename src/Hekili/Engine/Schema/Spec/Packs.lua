@@ -420,6 +420,12 @@ function ns.PresetLabel( name )
     return Hekili.Engine.Registry.ResolveLabel( PL and rawget( PL, name ), name ) -- spell tokens as a priority's (M4)
 end
 
+--- Spec `id`'s built-in preset `name`'s one-line description (already in the player's language), or nil.
+function ns.PresetDesc( id, name )
+    local p, builtIn = ns.FindPreset( id, name )
+    return builtIn and p.desc and Hekili.Engine.Registry.ResolveLabel( p.desc, nil ) or nil -- tokens resolved; nil until the client has the names
+end
+
 -- a preset name as typed or imported: no control characters or `|` (an escape sequence: colours, textures, the kit's
 -- divider), no surrounding spaces
 local function trim( s )

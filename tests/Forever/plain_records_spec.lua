@@ -32,7 +32,7 @@ local RESOURCE = {
     "swingOffCritMay",
     "taken",
 }
-local ENTRY = { "spirit", "mp5", "share", "value", "mult", "when" }
+local ENTRY = { "spirit", "mp5", "share", "spiritRegen", "value", "mult", "when" }
 local WINDOW = { "evaluator" } -- a window's (Families/Windows.lua), run once per Drain in the same context
 local REACTION = { "now" } -- a reaction's (RegisterReaction, Families/Now.lua), run at a settled outcome
 

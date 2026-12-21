@@ -30,6 +30,15 @@ describe("tools/accuracy/parse.lua", function()
         assert.are.equal(42291 / 45678, parse.ratio("42291/45678")) -- wrap.lua's unrounded agreement field
         assert.is_nil(parse.ratio(nil))
     end)
+    it("classifies the library-on replay line apart from the library-off one", function()
+        local k, f = parse.classify(
+            "Balance (wowsims.com) wowsims bands: fights=1 agreement 0.9 (9 ticks); decisions on-GCD 0.867 (98) top [a 1]"
+        )
+        assert.are.equal("bands", k)
+        assert.are.equal("Balance (wowsims.com)", f[1])
+        assert.are.equal(85 / 98, parse.replay(f[2]).agreement)
+        assert.are.equal("replay", (parse.classify("Balance (wowsims.com) wowsims: decisions on-GCD 0.510 (98)")))
+    end)
     it("reads the wowsims lines", function()
         assert.are.equal( -- unrounded: the matched count is the only one that prints as 0.953 of 150
             143 / 150,

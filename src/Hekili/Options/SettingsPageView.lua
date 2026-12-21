@@ -195,6 +195,7 @@ function P.Presets(id)
         builtIns = builtIns,
         mine = ns.PresetNames(id),
         selected = selected,
+        desc = builtIn and ns.PresetDesc(id, selected) or nil,
         builtIn = builtIn,
         changed = ns.PresetChanged(id),
     }

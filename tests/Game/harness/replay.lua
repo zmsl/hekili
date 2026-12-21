@@ -59,6 +59,9 @@ M.UNMAPPED_SPELL = 0
 -- delayed shot is the exception), to the 10 ms.
 -- shortcut: the cast success only, no swingType 2 PLAYER_SWING (UNMEASURED on Forever; W.startRanged's default too).
 M.RANGED_AUTO = 4
+-- the least plain main-hand Hit rows a log needs to give the replay world its weapon damage (L2343): Guardian's 4
+-- (a Maul build: most swings replaced) gave a 159-176 band that left all 5 glances loose and lost their credits
+M.MIN_HITS = 10
 M.REFUND = 8 -- wowsims's OtherActionRefund: an avoided ability's resource given back (observer.gains)
 M.MOVE = 20 -- wowsims's OtherActionMove: the Movement aura (sim/core/movement.go), its stacks the distance in yards
 -- (max(int(d), 1): truncated, so the replay's position can be up to 1 yd short of wowsims's)
@@ -166,6 +169,8 @@ local function ours(rest)
                 act = o[1],
                 flag = o[2],
                 amount = amount,
+                school = tonumber(tail:match("SpellSchool: (%d+)")), -- the log's school mask (L2343)
+                plain = word == "Hit" or nil, -- a plain hit: not a crit, glance or block (L2343: the weapon's range)
             }
         end
     end
@@ -206,7 +211,7 @@ end
 --- tag, item },
 --- power { name, from, to, amount, total, id, other, tag }, aura { unit ("player" | "target"), verb ("gained" | "faded" | "refreshed"), id }, itemAura
 --- { verb, item } (the log names an item's buff by its item: M.new's aura if a regen entry says which), stacks
---- { unit, id, to }, hit { what ("swing" | "spell" | "tick"), hand, id, act, flag, amount }, move { distance } (our
+--- { unit, id, to }, hit { what ("swing" | "spell" | "tick"), hand, id, act, flag, amount, school (the log's SpellSchool mask, or nil), plain (true for a plain "Hit": not a crit, glance or block) }, move { distance } (our
 --- Movement aura's stacks: wowsims's yards to the target, truncated, at least 1, while we move), petPower (our pet's
 --- power line: power's fields). Other lines are skipped.
 --- The leading aura and stack lines at 0 before any other event are the sim's opening state (`initial`).
@@ -389,6 +394,8 @@ end
 --- "player") false) though the mob still swings at us: wowsims's melee stands behind a mob that attacks the raid's tank.
 --- alias ({ [logged spell ID] = kit spell ID }): a cast (its Casting and Completed lines) wowsims logs under an ID the
 --- client does not cast, replayed as the kit's (a cast the log reports under another spell ID than the client's).
+--- stats ({ [index] = value }: UnitStat's, over the world knobs' `stats`): the log's character's, which a loop world's
+--- regen may not share.
 local function readCooldown(S, key) -- module level: a per-cast read builds no closure
     return S.action[key].cooldown
 end
@@ -556,12 +563,13 @@ function M.new(text, H, o)
         end
         return e.id and keyOf[e.id] or (e.item and itemOf[e.item])
     end
-    -- a spell outcome's school (unit-registry spec §6.1 row 6): the content's declared one; a miss is school 1 (fact 2)
+    -- a spell outcome's school (unit-registry spec §6.1 row 6): the log's (L2343: a proc's too, so it cannot pass as a
+    -- white swing), else the content's declared one; a miss is school 1 (fact 2)
     local SCHOOL = H.Hekili.SCHOOL or {}
     local function schoolOf(e)
         local key = e.id and keyFor(e)
         local a = key and class.abilities[key]
-        return e.act == "WOUND" and a and SCHOOL[a.school] or 1
+        return e.act == "WOUND" and (e.school or a and SCHOOL[a.school]) or 1
     end
     -- world times: log time + pull, each line after the earlier ones of its timestamp; the opening state at 0
     -- a tagged aura whose spell ID also logs untagged on that unit is another wowsims aura sharing the ID (a stacking
@@ -771,6 +779,23 @@ function M.new(text, H, o)
         end
     end
     R.speed = o.speed or R.speed
+    -- the main hand's damage (L2343): the log's plain white hits, rounded outward, as the world's weapon (UnitDamage),
+    -- for a single-wield log with at least M.MIN_HITS of them; else the content's. shortcut: the landed amounts (after
+    -- the mob's armor and our buffs) stand for the client's UnitDamage, so the swing amount band takes the log's own
+    -- landings. A dual-wield log keeps the content's: the replay world has no off hand (its UnitDamage reads 0-0) and
+    -- the content's main hand also passed off-hand rows; read both hands from the log in L2394 (1.2.1)
+    local plain, dual = 0, false
+    for _, e in ipairs(p.ev) do
+        if e.kind == "hit" and e.what == "swing" and e.hand == 2 then
+            dual = true
+        elseif e.kind == "hit" and e.what == "swing" and e.hand == 1 and e.plain then
+            plain = plain + 1
+            R.hitMin, R.hitMax = math.min(R.hitMin or e.amount, e.amount), math.max(R.hitMax or e.amount, e.amount)
+        end
+    end
+    if dual or plain < M.MIN_HITS then
+        R.hitMin, R.hitMax = nil, nil
+    end
     -- R18: the ranged hand, when the content has a ranged auto attack and the log shoots it
     for _, a in pairs(H.Hekili.Class.abilities) do
         if a.rangedSwing then
@@ -826,10 +851,20 @@ function M.new(text, H, o)
     local fsr = mana and mana.state and mana.state.meta and mana.state.meta.fsr
     R.manaShare = fsr and answer(fsr.share) or 0 -- the static casting share (talents by rank)
     R.manaIdle, R.manaCasting, R.manaNoIdle = M.manaRegen(p.ev, shares)
-    R.gained = {} -- the player auras the log gains (an `mp5` aura of the content's fsr is inside its modal casting tick)
+    -- the player auras the log gains, and the casting ticks each was up at (L2345: an `mp5` aura of the content's fsr is
+    -- inside the modal casting tick only if it was up then). shortcut: up at most casting ticks stands for up at the
+    -- modal one's; count the modal tick's own when an aura is up near half of them
+    R.gained, R.upTicks, R.castTicks = {}, {}, 0
+    local on = {}
     for _, e in ipairs(p.ev) do
-        if e.kind == "aura" and e.unit == "player" and e.verb ~= "faded" then
-            R.gained[e.id] = true
+        if e.kind == "aura" and e.unit == "player" then
+            on[e.id] = e.verb ~= "faded" or nil
+            R.gained[e.id] = R.gained[e.id] or on[e.id]
+        elseif e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag == 1 then
+            R.castTicks = R.castTicks + 1
+            for id in pairs(on) do
+                R.upTicks[id] = (R.upTicks[id] or 0) + 1
+            end
         end
     end
 
@@ -872,7 +907,13 @@ function M.new(text, H, o)
         local us = W.add(entities.new({
             guid = "Player-1",
             level = wo.level,
-            weapons = { { w[1], w[2], R.speed or w[3] } },
+            weapons = {
+                {
+                    R.hitMin and math.floor(R.hitMin) or w[1],
+                    R.hitMax and math.ceil(R.hitMax) or w[2],
+                    R.speed or w[3],
+                },
+            },
             powerMax = wo.max,
             pt = wo.pt,
             res = wo.res,
@@ -880,7 +921,7 @@ function M.new(text, H, o)
             -- spends them here; read them when a replay gate needs them. The pet's power follows its log lines (apply).
             bags = wo.bags,
             pet = wo.pet,
-            stats = wo.stats,
+            stats = o.stats or wo.stats, -- o.stats: the log's character's (a replay-only Spirit, L2382)
             ranged = R.rangedSpeed and { 1, 2, R.rangedSpeed } or nil, -- R18: UnitRangedDamage's speed
         }))
         us.power = start0[us.pt] or wo.power or 0
@@ -917,13 +958,15 @@ function M.new(text, H, o)
             W.fsr[pt] = f
         end
         if R.manaIdle then -- the log's own mana regen wins over the content's: { spirit part, mp5 part } (W.fsr)
-            -- the content's `mp5` auras (no share or spirit part) that the log gains stay in the world's fsr: the logged
-            -- casting rate holds their mp5, so the rate without them is the part A, and the client's read follows them
+            -- the content's `mp5` auras (no share or spirit part) that the log gains stay in the world's fsr, the client's
+            -- read following them; the logged casting rate holds the mp5 of those up at most casting ticks, so the rate
+            -- without those is the part A (L2345: a short buff, Mana Tide's 13 s, is not in it)
             local auras, without, idle = nil, R.manaCasting, R.manaIdle
             -- a log with no not-casting line (every tick inside the five-second rule) under a static share c: its
             -- casting rate is M + c x S, S the character's spirit regen (6.25 + Spirit / 8 for every class, wowsims
             -- mana.go:76), so the client's not-casting read is M + S (else the casting rate stands for both)
-            local spirit = wo.stats and wo.stats[5]
+            local stats = o.stats or wo.stats
+            local spirit = stats and stats[5]
             if R.manaNoIdle and R.manaShare > 0 and spirit then
                 local S = 6.25 + spirit / 8
                 assert(
@@ -934,8 +977,11 @@ function M.new(text, H, o)
             end
             for id, x in pairs(wo.fsr and wo.fsr[0] and wo.fsr[0].auras or {}) do
                 if x.mp5 and not x.share and not x.spirit and R.gained[id] then
-                    auras, without = auras or {}, without - x.mp5
+                    auras = auras or {}
                     auras[id] = x
+                    if 2 * (R.upTicks[id] or 0) > R.castTicks then
+                        without = without - x.mp5
+                    end
                 end
             end
             W.rates[0], W.fsr[0] = 0, { idle - R.manaCasting, math.max(0, without), auras = auras }

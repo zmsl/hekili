@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Version: @project-version@
 ## Title: Hekili Forever - Warlock
+## Title-zhCN: Hekili Forever - 术士
 ## Author: defzach
 ## IconTexture: Interface\AddOns\Hekili\Textures\HekiliForever
 ## Notes: Hekili Forever's Warlock: the class kit (no default priority yet), loaded by Hekili Forever for a Warlock. Based on the original work by Hekili.

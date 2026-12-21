@@ -53,6 +53,9 @@ local function load(rawDir)
             elseif what == "replay" then
                 local s = spec(class, f[1]) -- the first line wins: a later self-test line (stubbed world) must not overwrite it
                 s.replay = s.replay or parse.replay(f[2])
+            elseif what == "bands" then -- the library-on replay (the shipped default); the plain replay line is the library-off arm
+                local s = spec(class, f[1])
+                s.replayBands = s.replayBands or parse.replay(f[2])
             elseif what == "ready-floor" then
                 spec(class, f[1]).readyFloor = { median = tonumber(f[3]), count = tonumber(f[4]) }
             elseif what == "timing" then
@@ -168,6 +171,9 @@ for _, s in ipairs(list) do
         replay, ready, live = "n/a", "n/a", "n/a"
     else
         replay = s.replay and (num(s.replay.agreement) .. " (" .. num(s.replayFloor, "%.2f") .. ")") or "none"
+        if s.replayBands then
+            replay = replay .. ", bands " .. num(s.replayBands.agreement)
+        end
         ready = s.ready
                 and (num(s.ready.median, "%.2f") .. " (" .. num(s.readyFloor and s.readyFloor.median, "%.2f") .. ") / " .. s.ready.never)
             or "none"
@@ -241,6 +247,7 @@ for _, s in ipairs(list) do
         wowsims = s.hasPreset and {
             replay = s.replay and s.replay.agreement or "none",
             replayFloor = s.replayFloor or "none",
+            replayBands = s.replayBands and s.replayBands.agreement or "none", -- library on (the shipped default)
             readyMedian = s.ready and s.ready.median or "none",
             readyFloor = s.readyFloor and s.readyFloor.median or "none",
             readyNever = s.ready and s.ready.never or "none",

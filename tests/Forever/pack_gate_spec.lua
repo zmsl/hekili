@@ -44,17 +44,19 @@ describe("pack_gate's arm floors", function()
                 missed[#missed + 1] = line:match("^[^:]+")
             end
         end
-        local r = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 325, loOver = 0 }
+        -- Fury 2H L60's flicker: M.FLICKER 0.03, bands 0.05, shipped 0.07 (FLOORS 1.2.0; was Feral's heldReady, whose
+        -- bands row now reads over the shipped one)
+        local r = { flicker = 0.06, retracted = 0, readyShort = 0, heldReady = 0, loOver = 0 }
         for name, want in pairs({
-            default = { "held-while-ready floor" },
-            bands = { "held-while-ready floor" },
+            default = { "flicker floor" },
+            bands = { "flicker floor" },
             shipped = {},
         }) do
             ab.arm = function()
                 return name
             end
             missed = {}
-            pack_gate.flicker("Feral", r, "line", true)
+            pack_gate.flicker("Fury 2H L60", r, "line", true)
             assert.are.same(want, missed, name)
         end
         local fields = { flicker = true, retracted = true, readyShort = true, heldReady = true, loOver = true }
@@ -207,7 +209,7 @@ describe("pack_gate's floor causes", function()
         table.sort(listed)
         assert.are.same(listed, only)
         -- the FLICKER rows whose reading equals the floor (gate-ab default arm, 672c0df31): the rule's + 0.01 would loosen them
-        for _, at in ipairs({ { "Combat", "flicker" }, { "Fury L60", "retracted" } }) do
+        for _, at in ipairs({ { "Fury L60", "retracted" } }) do
             local found
             for _, e in ipairs(pack_gate.ONE_RULE_EXCEPTIONS) do
                 found = found or (e[1] == "FLICKER" and e[2] == at[1] and e[3] == at[2])

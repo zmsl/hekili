@@ -7,8 +7,9 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 `docs/superpowers/plans/2026-10-19-wowsims-packs.md`). This page is what a pack author needs to know beside them.
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
-Every spec is pinned at one wowsims/forever commit, `M.PIN` (4348258107, upstream master on 2026-12-18 22:13 +00:00,
-the 1.2.0 pin, owner L2339), or, until its class lane flips it, at an old pin listed in `M.OLD_PINS` (empty now), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+Every spec is pinned at one wowsims/forever commit, `M.PIN` (d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00,
+the 1.2.1 pin; Protection Warrior first, lane PROT-REPIN-121), or, until its class lane flips it, at an old pin listed in
+`M.OLD_PINS` (4348258107, the 1.2.0 pin, owner L2339: every other spec), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -31,19 +32,21 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 
 ### The pin
 
-One pin, `M.PIN` in `tools/wowsims/export.lua`: 4348258107ffbd121e01c4e46f3624b9e3f4094b (upstream master at the start
-of lane RP0-120, 2026-12-18; owner L2339: every spec to the newest upstream, frozen for 1.2.0). A spec's line in
-`M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS` (empty now). An old pin keeps its oracle patch set until its last spec has moved; then the list entry and the set go
-together (the pin spec fails on an old pin no spec is on, and on a patch set no pin uses).
+One pin, `M.PIN` in `tools/wowsims/export.lua`: d4c2819d1c8474b4099ba57435bfe1be149ee515 (upstream master at the start
+of lane PROT-REPIN-121, 2026-12-21; the owner's 1.2.0 tag decision A: Protection Warrior re-pinned first in 1.2.1). A
+spec's line in `M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS`
+(4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every spec but Protection Warrior). An old pin
+keeps its oracle patch set until its last spec has moved; then the list entry and the set go together (the pin spec
+fails on an old pin no spec is on, and on a patch set no pin uses).
 
 The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
-`git clone ~/src/wowsims-forever ~/src/wowsims-pin-4348258107`, `git -C ~/src/wowsims-pin-4348258107 fetch
-https://github.com/wowsims/forever.git 4348258107ffbd121e01c4e46f3624b9e3f4094b` (by SHA: the local clone may not have
-it yet), `git -C ~/src/wowsims-pin-4348258107 checkout --detach 4348258107ffbd121e01c4e46f3624b9e3f4094b`, then
-`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-4348258107` (Go, protoc and protoc-gen-go on PATH; about 2
+`git clone ~/src/wowsims-forever ~/src/wowsims-pin-d4c2819d1c`, `git -C ~/src/wowsims-pin-d4c2819d1c fetch
+https://github.com/wowsims/forever.git d4c2819d1c8474b4099ba57435bfe1be149ee515` (by SHA: the local clone may not have
+it yet), `git -C ~/src/wowsims-pin-d4c2819d1c checkout --detach d4c2819d1c8474b4099ba57435bfe1be149ee515`, then
+`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-d4c2819d1c` (Go, protoc and protoc-gen-go on PATH; about 2
 minutes; one build per checkout, never while a lane exports from it). Its `go.mod` names its Go toolchain: the build
 needs network (no `GOPROXY=off`) unless that toolchain and the module deps are already local. Export and re-run
-against it: `WOWSIMS=$HOME/src/wowsims-pin-4348258107 .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
+against it: `WOWSIMS=$HOME/src/wowsims-pin-d4c2819d1c .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
 `WOWSIMS`, ~/src/wowsims-forever, is not at the pin, so leaving it out is refused, not wrong). A spec still at an old
 pin exports from that pin's checkout (~/src/wowsims-pin-<first 10 hex>). `drift.lua` reads a `.siml` recipe path at the
 pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev with `WOWSIMS_NEW_CLI`.
@@ -107,7 +110,12 @@ replays).
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
   are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
-- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set (`git apply --check`
+- At d4c2819d1c (`d4c2819d1c84/no-cast-end-pick.patch`, the 1.2.1 pin): 4348258107ff's set re-cut (the same code
+  lines; gcd.go's third hunk one line down). Upstream 95d594bc23 (mana: the out-of-mana mark across back-to-back
+  hardcasts) resets `costBlocked` inside `pickAtCastEnd` and keeps it in `DoNextAction` while `pickPending`; with the
+  pick off nothing is queued after a hardcast, so `pickPending` is false and the reset runs as before (read, not
+  re-measured on a caster log: no caster is on this pin yet).
+- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin; every spec but Protection Warrior): 90ac6342980a's set (`git apply --check`
   clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107) without its mana.go
   hunk (ORACLE-PATCH: the cost check counts the running cast's cost again; gcd.go's comment says so). The
   3d2959e6861d and 90ac6342980a sets went with their pins when Arms and the Rogues moved to 4348258107 (RP0-120).
@@ -439,11 +447,18 @@ only), `procs` (`{ [id or "id:tag"] = true }`: neither a decision nor a cast), `
     smaller one (a v0.8.0 report: a level 20 Warlock with 1132 mana shown Life Tap at full mana from `mana.lo<1800`).
     Packs at the pins: Affliction 30 (6070), Demonology 41 (6466), Shadow Brand 42 (6259), Destruction 47 (5578),
     Feral 55 (2584), Shadow 42 (4846).
-29. "At most N" reads the ceiling (X3, owner D6 L1885): built, covers no pool. For a pool `M.CEILING` names, an "at
-    most" comparison of our pool's read (`<`, `<=`, the number first flipped, an odd number of `not`s flipping the
-    side) reads `.hi` / `.pct_hi` instead of `.lo` / `.pct_lo`, and rule 22's fold follows; "at least", `=`/`!=`, a
-    pool inside math, press gates and costs keep the floor. `M.CEILING` is empty in 1.0.0, so every pack reads the
-    floor as before (the per-pool A/B failed library-off floors; ledger L2171 holds the conditions to name a pool).
+29. "At most N" reads the ceiling (X3, owner D6 L1885; L2316, low-resource-test-ruling 12-19, owner "Ship in
+    1.2.0"): `M.CEILING` is keyed pool -> action set, today `energy = { shank, thistle_tea, adrenaline_rush,
+    shifting_power }` (the refills: an early press wastes the gain at the cap, a late one loses little). An "at most"
+    comparison of a named pool's read (`<`, `<=`, the number first flipped, an odd number of `not`s flipping the side)
+    reads `.hi` / `.pct_hi` instead of `.lo` / `.pct_lo` only on a line whose own action is in that pool's set and only
+    against a number or a `settings.<key>`; a read inside a variable the line references counts as the line's (as
+    rule 30's; Feral's two reads sit in variables at 4348258107). Rule 22's fold follows. "At least", `=`/`!=`, a pool
+    inside math, a cost on the other side, a carried hold or a strictSequence condition (no own action), every
+    un-named line and every rage and mana read keep the floor, as do the engine's press gates and costs. Shipped: the
+    three Rogue packs' Shank, Adrenaline Rush and Thistle Tea lines, Feral's Shifting Power and Thistle Tea lines. A
+    line joins only after a pack investigation shows its action gives the pool, nothing else splits the cases at the
+    same number, and an early fire wastes the gain while a late one does not run the pool dry.
 
 The second translator lane (0.7): `spellIsChanneling` is `action.<key>.channeling` for a kit ability declared
 `channeled`, false for any other (CN14: Affliction's Siphon Life line); `frontOfTarget` and `targetIsMobType` fold to
@@ -595,6 +610,15 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   `action.incinerate.known|(action.shadow_bolt.known&debuff.immolate.remains<action.shadow_bolt.cast)`: without
   Incinerate Immolate shows only inside the filler's cast of falling off, as wowsims's own line uses Incinerate's; with
   Incinerate the lines are wowsims's.
+- Warlock SM Ruin, the Shadow Trance line under Nightfall (Fable 2026-12-21 under the standing Fable-decides rule,
+  PROC-CDM-121, issue #27, ledger L2415). Shadow Trance copies the Nightfall talent's ID 18094 (the Cooldown Manager
+  links both), so rule 6 reads wowsims's bare `auraIsActive(17941)` (sm_ruin.build.json entry #5; aff_wrack's entry
+  adds `auraIsKnown`) as true without the talent: Shadow Bolt above Corruption, Siphon Life and Immolate for a player
+  before Nightfall. wowsims registers the aura only with Nightfall (talents_affliction.go:181-186) and calls an
+  unresolved condition "always true. Add an 'Aura Known' check" (apl_action.go:184-185): its fallback for a missing
+  check, never run by its build. The recipe guards the line, `guard = { ["default #5"] = { expect = "shadow_bolt",
+  cond = "talent.nightfall.enabled" } }`; with the talent it reduces to `buff.shadow_trance.up` (the pack before the
+  fix, and Affliction's line). Equal by logic, not measured separately.
 - Paladins, Stoneform under Divine Shield (owner 2026-11-24, L1808): rule 13's low-health Stoneform must not
   show while Divine Shield is up, the term the Lay on Hands line has: `guard = { stoneform = "!buff.divine_shield.up" }`
   (every Paladin pack; L2164: the aura is Divine Protection's too, so it also holds before level 34). wowsims never casts Divine Shield, so no replay or loop

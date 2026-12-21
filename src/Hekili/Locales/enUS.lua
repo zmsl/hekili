@@ -44,8 +44,8 @@ L["Imported"] = true
 L["A built-in preset is now named %s; your preset of that name is now %s."] = true
 
 -- Hekili/Engine/Schema/Spec/Activation.lua
-L["%s: the |cFFFFD100%s|r priority, picked from your talents."] = true
-L["%s, picked from your talents."] = true
+L["%s: the |cFFFFD100%s|r priority, picked for you."] = true
+L["%s, picked for you."] = true
 
 -- Hekili/Engine/Schema/Shared.lua
 L["%s Threshold"] = true

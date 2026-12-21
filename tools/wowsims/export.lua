@@ -23,80 +23,81 @@ local json = require("dkjson")
 local M = {}
 
 --- The one wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"; owner L2339, lane
---- RP0-120): 4348258107, upstream master on 2026-12-18 22:13 +00:00, frozen for 1.2.0. Its oracle patch set is in
+--- RP0-120): d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00 (1.2.1 lane PROT-REPIN-121, Protection first;
+--- 4348258107, the 1.2.0 pin, stays in M.OLD_PINS until each class lane flips its specs). Its oracle patch set is in
 --- tools/wowsims/sim-pin/<first 12 hex>/.
-local PIN = "4348258107ffbd121e01c4e46f3624b9e3f4094b"
+local PIN = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
 M.PIN = PIN
 --- The pins a spec may still be at until its class lane flips it to M.PIN (a re-pin is one lane per class): each keeps
 --- its oracle patch set until its last spec has moved, then both go. Empty between re-pins.
-M.OLD_PINS = {}
+M.OLD_PINS = { "4348258107ffbd121e01c4e46f3624b9e3f4094b" }
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
 --- tests/Forever/wowsims_pin_spec.lua): `PIN`, or the full sha of an old pin (M.OLD_PINS) not yet flipped. A class lane
 --- flips its own lines (one spec per line, a blank line between: two lanes flipping neighbours merge without a conflict).
 M.SPEC_PIN = {
-    druid_balance = PIN,
+    druid_balance = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    druid_feral = PIN,
+    druid_feral = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    druid_guardian = PIN,
+    druid_guardian = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    hunter_beast_mastery_turret = PIN,
+    hunter_beast_mastery_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    hunter_marksmanship_turret = PIN,
+    hunter_marksmanship_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    hunter_survival = PIN,
+    hunter_survival = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    hunter_survival_melee = PIN,
+    hunter_survival_melee = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    hunter_survival_turret = PIN,
+    hunter_survival_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_arcane = PIN,
+    mage_arcane = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_arcane_fire = PIN,
+    mage_arcane_fire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_fire = PIN,
+    mage_fire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_frost = PIN,
+    mage_frost = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_frost_med = PIN,
+    mage_frost_med = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_frostfire = PIN,
+    mage_frostfire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    paladin_holy_shock = PIN,
+    paladin_holy_shock = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    paladin_protection = PIN,
+    paladin_protection = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    paladin_retribution = PIN,
+    paladin_retribution = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    paladin_retribution_sof = PIN,
+    paladin_retribution_sof = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    priest_shadow = PIN,
+    priest_shadow = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    rogue_assassination = PIN,
+    rogue_assassination = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    rogue_combat = PIN,
+    rogue_combat = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    rogue_subtlety = PIN,
+    rogue_subtlety = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    shaman_elemental = PIN,
+    shaman_elemental = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    shaman_enhancement = PIN,
+    shaman_enhancement = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warlock_affliction = PIN,
+    warlock_affliction = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warlock_demonology = PIN,
+    warlock_demonology = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warlock_destruction = PIN,
+    warlock_destruction = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warlock_shadow_brand = PIN,
+    warlock_shadow_brand = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warlock_sm_ruin = PIN,
+    warlock_sm_ruin = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warrior_arms = PIN,
+    warrior_arms = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warrior_fury = PIN,
+    warrior_fury = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warrior_fury_2h = PIN,
+    warrior_fury_2h = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
     warrior_protection = PIN,
 }
@@ -288,6 +289,9 @@ function M.request(r, root, spec, cli)
     -- wowsims's own APL as value variables (their defaults wowsims's behaviour), a declared deviation (the recipe's
     -- `aplEditWhy`, the pack's header); the edit asserts what it changes, so an upstream move raises
     if r.aplEdit then
+        if not r.aplEditWhy then
+            error(r.name .. ": aplEdit without aplEditWhy (the pack header must name the deviation)")
+        end
         r.aplEdit(p.rotation)
     end
     -- a greater blessing is a rank state (sim/core/buffs/meta.go rankStates.at): the builds' 1 is rank 1, so send the

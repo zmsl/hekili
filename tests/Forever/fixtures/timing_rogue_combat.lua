@@ -77,7 +77,7 @@ return {
     { 115.900, "sinister_strike", "gcd", "on", 0.000, 0.000, "in:grain", nil, nil },
     { 116.900, "sinister_strike", "gcd", "on", nil, 0.000, "never", nil, nil },
     { 118.800, "blade_flurry", "cost", "on", 0.110, 0.110, "in:cost", -1.080, -1.000 },
-    { 122.900, "shank", "cooldown", "on", 0.000, 0.000, "in:grain", nil, nil },
+    { 122.900, "shank", "cooldown", "on", nil, 0.000, "never", nil, nil },
     { 123.900, "sinister_strike", "gcd", "on", nil, 2.101, "never", nil, nil },
     { 124.900, "slice_and_dice", "gcd", "on", 0.000, 0.000, "in:grain", nil, nil },
     { 125.900, "sinister_strike", "gcd", "on", 0.000, 0.000, "in:grain", nil, nil },

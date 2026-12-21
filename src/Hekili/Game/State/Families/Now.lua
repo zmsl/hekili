@@ -724,8 +724,8 @@ function NAMES.removeStack(aura_, stacks)
     end
     I.AuraModel(1, j, applied, rec.est, n, T, CAST, false) -- no log row: the expiry stands (a dose, not a refresh)
 end
---- consume(aura): the belief's verb (SHA-120 r6; an `onCrit`'s or a reaction's: an outcome that spends a charge, as
---- Water Shield's globe at our own spell crit): one stack of our aura spent as a `consumedBy` hit spends one, at most one
+--- consume(aura): the belief's verb (SHA-120 r6; an `onCrit`'s or a reaction's: an outcome that spends a charge, e.g.
+--- our own spell crit spending a charge aura): one stack of our aura spent as a `consumedBy` hit spends one, at most one
 --- a `consumeIcd` window, that window shared with those hits (Families/Auras.lua I.ConsumeWindow), down at 0
 --- (removeStack). True when it spent: the aura up as this context reads it and its window open. (r7, re-review I2)
 --- The second answer: the aura up and the window may be open, the hit rows' lag early (I.TAKEN_ROW_LAG: a spend at a

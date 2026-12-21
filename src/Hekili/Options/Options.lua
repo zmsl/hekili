@@ -2883,12 +2883,16 @@ local function FeedGroup( dialog, appName, options, container, rootframe, path, 
 end
 
 --- Wraps AceConfigDialog's FeedGroup (above); again on every open of the options, as an addon loaded later may bring
---- a newer AceConfigDialog whose FeedGroup replaces the wrapper. A no-op without AceConfigDialog (headless loaders).
+--- a newer AceConfigDialog whose FeedGroup replaces the wrapper. Another addon's hook on top of ours (same library
+--- version) is left alone: we are in its chain, and wrapping it again would loop. A no-op without AceConfigDialog.
+local wrappedMinor = false
 function Hekili:WrapOptionsDialog()
-    if ACD and ACD.FeedGroup and ACD.FeedGroup ~= FeedGroup then
-        feed = ACD.FeedGroup
-        ACD.FeedGroup = FeedGroup
-    end
+    if not ( ACD and ACD.FeedGroup ) or ACD.FeedGroup == FeedGroup then return end
+    local _, minor = LibStub:GetLibrary( "AceConfigDialog-3.0", true )
+    if minor == wrappedMinor then return end
+    wrappedMinor = minor
+    feed = ACD.FeedGroup
+    ACD.FeedGroup = FeedGroup
 end
 Hekili:WrapOptionsDialog()
 
@@ -5319,6 +5323,7 @@ found = true end
                                                 shareDB.importStage = 2
 
                                                 self:LoadScripts()
+                                                self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                                 self:EmbedPackOptions()
                                             end,
                                         },
@@ -5560,6 +5565,7 @@ found = true end
 
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( val )
                                     end,
                                     disabled = data.builtIn
@@ -5598,6 +5604,7 @@ found = true end
                                         ns.CopyPack( pack, newPackName, newPack ) -- a new id, a copy of its setting values
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( newPackName )
                                     end
                                 },
@@ -5621,6 +5628,7 @@ found = true end
                                         Hekili:RestoreDefault( pack )
                                         Hekili:EmbedPackOptions()
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( pack )
                                     end
                                 },
@@ -5799,6 +5807,7 @@ found = true end
                                         if not p.lists[ packControl.listName ][ id ] then packControl.actionID = "zzzzzzzzzz" end
 
                                         self:LoadScripts()
+                                        self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                     end,
                                     disabled = function()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -5936,6 +5945,7 @@ break end
                                         local p = rawget( Hekili.DB.profile.packs, pack )
                                         p.lists[ packControl.listName ] = nil
                                         Hekili:LoadScripts()
+                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         packControl.listName = "default"
                                     end,
                                 },
@@ -6188,6 +6198,7 @@ packControl.actionID = format( "%04d", id ) end
                                         if not p.lists[ packControl.listName ][ id ] then packControl.actionID = "zzzzzzzzzz" end
 
                                         self:LoadScripts()
+                                        self:ReviewPacks() -- the new lists and entries active now, not when the options close
                                     end,
                                     disabled = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )

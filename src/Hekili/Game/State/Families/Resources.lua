@@ -126,6 +126,8 @@ local R = {
     fsrHeld = {},
     share = {},
     shareDef = {}, -- the fsr share as declared (a number or a function)
+    spReg = {}, -- (L2382) the pack's whole spirit regen S a second (the fsr `spiritRegen`; 0: none), read as `share` is
+    spRegDef = {},
     spE = {},
     spL = {},
     spH = {},
@@ -820,6 +822,8 @@ local function refresh()
     for r = 1, R.n do
         local c = finite(R.shareDef[r]) or 0
         R.share[r] = c < 0 and 0 or c > 1 and 1 or c
+        local S = finite(R.spRegDef[r])
+        R.spReg[r] = S and S > 0 and S or 0
     end
     for i = 1, M.n do
         local m, sh = finite(M.spiritDef[i]), finite(M.shareDef[i])
@@ -994,7 +998,7 @@ I.OnBuild(function(def, now)
             rate, spirit = finite(fsr.mp5) or 0, finite(fsr.spirit) or 0 -- numbers: the core's (Tracked.lua)
         end
         R.fsr[r], R.shaped[r] = fsr ~= false, fsr ~= false
-        R.shareDef[r] = fsr and fsr.share
+        R.shareDef[r], R.spRegDef[r] = fsr and fsr.share, fsr and fsr.spiritRegen
         R.decl[r] = rate
         R.regE[r], R.regL[r], R.regH[r] = rate, rate * (1 - I.REGEN_SPREAD), rate * (1 + I.REGEN_SPREAD)
         R.spDecl[r] = spirit
@@ -1231,14 +1235,18 @@ end
 -- (sim/core/mana.go:176-206: its all-regen multiplier p scales the spirit regen too, which `spirit` entries carry), from
 -- the entries up at t: f, m and p multiply, s and mp5 add; MP5 is the learned mp5 part M plus the entries' mp5 but an
 -- `energize` one's, E those. regE holds M + cS and spE (1 - c)S, so M x p + S x m' is p x regE + (m' - p c) / (1 - c) x
--- spE. The spirit regen S is spE / (1 - c), or the mp5 part when the static share c is all of it (shortcut: exact while
--- the slot has no mp5; upgrade if a full-share spec has mp5). A plain slot's fb is 0. Allocates nothing.
+-- spE. The spirit regen S is spE / (1 - c); when the static share c is all of it both reads hold M + S, so S is the
+-- pack's `spiritRegen` (L2382: never above the learned rate; the floor's S less I.REGEN_SPREAD until a probe measures
+-- the formula), and without one the mp5 part (exact while the slot has no mp5). fa stays p + e there; k, and lo's and
+-- hi's offsets, take the difference, so the top keeps all of the learned rate as S (the true ceiling). Sixth: whether
+-- that declared S acts (calibrate then measures nothing: a sample would carry its error into M + S, review I1). A plain
+-- slot's fb is 0. Allocates nothing.
 -- shortcut: an entry whose p exceeds its spirit multiple (an `mp5Mult` with no `spirit`) makes fb negative, so the
 -- spirit term of the band's lo and hi swap sides; the estimate is exact. Upgrade by taking the band's ends apart when a
 -- pack declares one (the shared all-regen entry has m = p).
 -- (L2350) Fourth and fifth: lo's and hi's known rate less the estimate's (0 without a ranged `energize` entry). A held
 -- ranged entry stays in the learned part (readAt nets none of it: outside an `mp5Mult` entry nothing moves), so the
--- estimate takes its amount E back out x p and adds E while up (Innervate: (p - 1) E less); the floor the top H the
+-- estimate takes its amount E back out x p and adds E while up (an `mp5Mult` aura up: (p - 1) E less); the floor the top H the
 -- same way; the top nothing, until a probe shows the client's read holds a periodic energize (l2350-ruling.md). An
 -- unheld one up adds its low end to the floor, E to the estimate and H to the top.
 local function coefAt(r, t, inside)
@@ -1274,12 +1282,21 @@ local function coefAt(r, t, inside)
     if inside then
         fb, e = 0, m * (c + s < 1 and c + s or 1) - p * c
     end
+    local acts = false
     if c < 1 then
         fb = fb + e / (1 - c) -- nonzero: c < 1
     else
         fa = fa + e
+        local S = R.spReg[r]
+        acts = S > 0 and e > 0
+        if acts then -- (L2382) e < 0 (an mp5Mult over its spirit multiple): all of it as S keeps lo low
+            local sE, sL, rE, rL = S, S * (1 - I.REGEN_SPREAD), R.regE[r], R.regL[r]
+            sE, sL = sE < rE and sE or rE, sL < rL and sL or rL
+            local d = e * (rE - sE) -- est: p x regE + e x S, not (p + e) x regE
+            k, dL, dH = k - d, dL + d - e * (rL - sL), dH + d
+        end
     end
-    return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH)
+    return f * fa, f * fb, f * k, f * (nL * p + dL), f * (nH * p + dH), acts
 end
 
 -- The entries of slot r up at t as the out-of-combat read sees them: their whole-rate multiple f, their summed mp5,
@@ -1359,7 +1376,7 @@ end
 
 -- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid, counted from the grid's
 -- anchor (R.gridT: the floor's last fact, or where it left the maximum). The client's steps keep their phase through
--- a rate change (the pool keeps what it paid: CORE-REGEN r2 Feral trace), so only the trailing part step is cut, at
+-- a rate change (the pool keeps what it paid: CORE-REGEN r2 trace), so only the trailing part step is cut, at
 -- the rates spanning it. The estimate and the top stay continuous. 0 for a slot off mana or paid by swings.
 -- Allocates nothing.
 local function gridCut(r, now)
@@ -1368,7 +1385,7 @@ local function gridCut(r, now)
     end
     -- (CORE-REGEN-LOOPS) less 1e-9: a fact's floor carries the regen since its anchor (a late yes's c + the lag's
     -- regen) and the cut takes it back off in a second sum, which rounds an ulp under the fact; a press gate's
-    -- `lo >= cost` then waited a whole step (Shadow fight 19, mind_flay at 102.5 - 1.4e-14)
+    -- `lo >= cost` then waited a whole step (traced: fight 19, at 102.5 - 1.4e-14)
     local c = cutFrom(r, R.gridT[r], now)
     return c > 1e-9 and c - 1e-9 or 0
 end
@@ -1627,6 +1644,10 @@ local function calibrate(r, m, t, a, b, from, event, low)
         local to = I.clock > t and I.clock or t
         if R.fsr[r] and edged(r, from, to) or to > t and edged(r, t, to) then
             return -- the game's ticks put the new rate on a grid the belief does not see: off by up to a tick of it
+        end
+        local _, _, _, _, _, acts = coefAt(r, t, false) -- no edge in the interval: its entries as at t
+        if acts then
+            return -- (L2382 review I1) priced on the declared S: a sample would carry its error into M + S
         elseif b <= 0 and a > 0 then
             local bound = R.fsr[r] and R.decl[r] + R.spDecl[r] or nil
             ok = ema(r, m / a, R.decl[r], R.regE, R.regL, R.regH, R.dev, bound, R.regQ, high / a, flip) -- a > 0 checked
@@ -1715,8 +1736,8 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
         -- no whole gain fits in it (the most the truth gained, the end's late yes included, under the least amount
         -- declared since the start) and it holds no ranged gain booked at its mean (CORE-REGEN-LOOPS r3: that roll's
         -- distance from the mean reads as regen, and with only the low windows kept it drove the rate under the truth:
-        -- Frost's Mana Citrine, 13.84 -> 11.85). It then measures either way: no whole gain came, so the reading is
-        -- regen; kept only when lowering, pin jitter ratcheted the rate under the truth (Fire 158.6-183.4). Without it a
+        -- traced, 13.84 -> 11.85). It then measures either way: no whole gain came, so the reading is
+        -- regen; kept only when lowering, pin jitter ratcheted the rate under the truth (traced, 158.6-183.4). Without it a
         -- gain declared on nearly every cast stopped the slot's learning at its last value.
         local may = R.mayT[r] >= R.pinT[r] - 1e-6
         if
@@ -2720,6 +2741,7 @@ local function crossing(r, lo, hi, bt)
         -- point later (0.4 s inside the rule at 2 a second), so the floor side counts the pair from there (less lo's
         -- own known gain, L2350)
         local low = (lo - floor(R.markV[r] + 1 - I.EPS)) * dt / (dt + I.BAND_STAMP) - k - dl -- nonzero: dt >= PIN_GAP
+        low = low < gain and low or gain -- lo's known gain may sit under the estimate's (dl < 0): never a read-high under 0
         local m = R.shaped[r] and gain or gain / dt -- nonzero: dt >= PIN_GAP (1 s)
         calibrate(r, m, bt, a, b, from, Obs.Band, R.shaped[r] and low or low / dt)
     end
@@ -3222,11 +3244,15 @@ function VS.TakenRate(powerType, now)
     return sum / I.TAKEN_WINDOW -- nonzero: a constant
 end
 
--- One band's parts (casting reg = M + cS, spirit sp = (1 - c)S) at static share n instead of c: S as coefAt takes it
--- (shortcut there: at c = 1 the mp5 part is all of S, exact without mp5).
-local function reshare(reg, sp, c, n)
-    local s = c < 1 and sp / (1 - c) or reg -- nonzero: c < 1
-    return reg + (n - c) * s, (1 - n) * s
+-- One band's parts (casting reg = M + cS, spirit sp = (1 - c)S) at static share n instead of c: S as coefAt takes it.
+-- At c = 1 the casting part moves by sa and the spirit part takes sb (each nil: all of reg, exact without mp5): a
+-- band's two parts may take two ends of S (L2382), so its total may move.
+local function reshare(reg, sp, c, n, sa, sb)
+    if c < 1 then
+        local s = sp / (1 - c) -- nonzero: c < 1
+        return reg + (n - c) * s, (1 - n) * s
+    end
+    return reg + (n - c) * (sa or reg), (1 - n) * (sb or reg)
 end
 
 --- (L961/L963) Re-reads each slot's function static share after our own cast's `now` (Families/Now.lua): the cast may
@@ -3246,11 +3272,20 @@ function I.ShareRead()
             -- fights with the old pair under the new c (casting part off by (n - c) x S until the EMA moves it); move
             -- the parts out of combat too (when the stored pair predates the swap) once a trace or report shows it.
             if n ~= c and fighting then
-                R.regE[r], R.spE[r] = reshare(R.regE[r], R.spE[r], c, n)
-                R.regL[r], R.spL[r] = reshare(R.regL[r], R.spL[r], c, n)
-                R.regH[r], R.spH[r] = reshare(R.regH[r], R.spH[r], c, n)
-                R.regQ[r], R.spQ[r] = reshare(R.regQ[r], R.spQ[r], c, n) -- reshare is linear: E - Q stays exact
-                R.decl[r], R.spDecl[r] = reshare(R.decl[r], R.spDecl[r], c, n)
+                -- (L2382) off a full share with a declared S (as coefAt: never above the learned rate): the estimate
+                -- takes it, the floor's casting part all of it and its spirit part S less the spread, the top the
+                -- reverse; without one all of each band (nil). Q, a read-high offset, splits as before (by its own size)
+                local S, sE, sL, sH, sD = c >= 1 and R.spReg[r] or 0, nil, nil, nil, nil
+                if S > 0 then
+                    local lo = S * (1 - I.REGEN_SPREAD)
+                    sE, sL = S < R.regE[r] and S or R.regE[r], lo < R.regL[r] and lo or R.regL[r]
+                    sH, sD = lo < R.regH[r] and lo or R.regH[r], S < R.decl[r] and S or R.decl[r]
+                end
+                R.regE[r], R.spE[r] = reshare(R.regE[r], R.spE[r], c, n, sE, sE)
+                R.regL[r], R.spL[r] = reshare(R.regL[r], R.spL[r], c, n, nil, sL)
+                R.regH[r], R.spH[r] = reshare(R.regH[r], R.spH[r], c, n, sH, nil)
+                R.regQ[r], R.spQ[r] = reshare(R.regQ[r], R.spQ[r], c, n) -- linear below c = 1: E - Q stays exact
+                R.decl[r], R.spDecl[r] = reshare(R.decl[r], R.spDecl[r], c, n, sD, sD)
                 R.pinValid[r] = false
                 moved(r, I.clock)
             end

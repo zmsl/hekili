@@ -78,6 +78,10 @@ function M.classify(line)
     if label then
         return "timing", { label, body }
     end
+    label, body = line:match("^(.-) wowsims bands: (.*)$")
+    if label then
+        return "bands", { label, body }
+    end
     label, body = line:match("^(.-) wowsims: (.*)$")
     if label then
         return "replay", { label, body }

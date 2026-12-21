@@ -655,11 +655,14 @@ describe("Forever Druid", function()
                 for _, k in ipairs(WILDHEART) do
                     rolls[k] = true
                 end
-                local others =
-                    { "shifting_power", "cat_form", "bear_form", "moonkin_form", "travel_form", "aquatic_form" }
-                for _, k in ipairs({ "shred", "claw", "rake", "lacerate", "barkskin", "natures_swiftness", "enrage" }) do
-                    others[#others + 1] = k
+                -- every other ability the class file declares (the ones the set's chance never reaches), in key order
+                local others = {}
+                for k in pairs(w.abilities) do
+                    if not rolls[k] then
+                        others[#others + 1] = k
+                    end
                 end
+                table.sort(others)
                 local keys = {}
                 for _, k in ipairs(WILDHEART) do
                     keys[#keys + 1] = k

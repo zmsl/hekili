@@ -122,6 +122,12 @@ local PACKS = {
         -- -> immolation_trap at log 87.82, wowsims 97.05 mana under the trap's 98, ours the trap ready in < 0.2 s (gap DB)
         -- holds at 4348258107 (HUN-120: 0.988 of 84, agreement 0.541 -> 0.488; the weave as at 09ff1b358c by Q3 ruling A):
         -- the 87.82 miss is gone, one other left, immolation_trap -> mongoose_bite (not traced)
+        -- FLOORS 1.2.0 (L2341, prefloors-tracer-report.md item 1): traced, HONEST, no floor move. At log 119.08 wowsims
+        -- had queued the trap at 118.84, before Expose Prey (118.85); Mongoose Bite (priority 8) outranks the trap (9), so
+        -- ours shows the bite. The belief's trap cooldown is exact (ready 119.080, the world's cdUntil too). The tick
+        -- agreement .541 -> .488 stays untraced (not a floor)
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         0.98,
         -- live L40 7.6 -> 10.0, L60 14.0 -> 15.4 (Lane R2, controller-accepted): as Marksmanship's (above); at L60
         -- the OOM wait runs to a 190-mana shot with the aura down
@@ -220,6 +226,9 @@ local PACKS = {
         -- wowsims's cost check inside a cast counts the running cast's cost as upstream does; the five Hunter logs
         -- re-exported, no "not enough mana" failure left; same-VM base 0.921 (63)): the three summon_hawk /
         -- arcane_shot misses go, one new (not traced): serpent_sting -> summon_hawk 1; aimed_shot -> aimed_shot_rank1 2 stay
+        -- FLOORS 1.2.0 (L2341, prefloors-tracer-report.md item 1): serpent_sting -> summon_hawk at log 125.46 traced, HONEST,
+        -- no floor move: after the potion wowsims overwrites its live rank-4 Sting (13551, debuff read per ID); our recipe
+        -- shares one serpent_sting debuff across ranks (apl.lua:297, rule 5), so ours waits for the rank-4 debuff to fall
         0.95,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
@@ -255,6 +264,8 @@ local PACKS = {
         -- 0.95 -> 0.97 (0.973 of 73; ORACLE-PATCH, L2339: the oracle's cost check inside a cast counts the running
         -- cast's cost again (no "not enough mana" failure at 87.38), the log moved; same-VM base 0.959 (73)): two
         -- misses, arcane_shot -> serpent_sting 1 and serpent_sting -> sniper_shot 1 (not traced)
+        -- FLOORS 1.2.0 (L2341, prefloors-tracer-report.md item 1): serpent_sting -> sniper_shot at log 125.94 traced,
+        -- HONEST, no floor move: the rank-4 Sting overwrite of Beast Mastery's row (the shared debuff, apl.lua:297, rule 5)
         0.97,
         -- live L40 9.4 -> 9.8, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 166.3
         -- (Efficiency 4/5) are 2328 of 6020 mana; the streak (t 96.2-105.8) runs the pool 14.4 -> 139.8 waiting on Aimed
@@ -286,7 +297,7 @@ local PACKS = {
         -- belief's mana at the decision): aimed_shot -> aimed_shot_rank1 2 (log 34.42, 42.16: the Demonic Rune at 20.34
         -- gave 1261.6 of its 900-1500 roll, which the secret pool never shows, so the floor sits 361 under the truth and
         -- the "mana behind" line's `mana.pct_lo` reads behind, -1.6% / -5.9%, where the truth is not, +8.0% / +3.7%;
-        -- rule 29 reads a pool's ceiling for an "at most" read only where M.CEILING names it, none today);
+        -- rule 29 reads a pool's ceiling for an "at most" read only on a line M.CEILING names, no mana line);
         -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
         -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
         -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)
@@ -307,6 +318,8 @@ local PACKS = {
         -- 0.94 -> 1.00 (1.000 of 81; re-pin ab0f00e4fc, set to the measurement); holds at 09ff1b358c (1.000 of 78, HUN
         -- H2; same-VM base 1.000 (74), RP-0's first 09ff reading 0.949: its 3 immolation_trap misses were the trap's Tag 1
         -- trigger read as a cast, REPLAY.procs)
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         1.0,
         -- in melee 116.8 / 7.2 / 8.6: the live bars run W.SurvivalMeleeRanged (R63, hunter_world.lua): 4.4 / 10.0 / 15.4
         -- live L40 10.2 -> 12.0, the re-pin's L40 cause (above, traced): Arcane Shot 10 x 189

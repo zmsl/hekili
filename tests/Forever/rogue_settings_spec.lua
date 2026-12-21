@@ -35,7 +35,7 @@ local function character(o)
     return ch
 end
 
-describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack", function()
+describe("the Rogue's advanced settings in the Subtlety (wowsims.com) pack #slow", function()
     local H, st, t
 
     local function boot(o)
@@ -385,7 +385,7 @@ end)
 -- pack translated from upstream's untouched Rogue APL at the pin (tests/Forever/wowsims/rogue_apl_90ac634298.json) and
 -- from its request (the APL with the nine built in) differ only on the lines that read one of the nine; the request's
 -- APL is the edit of that untouched one.
-describe("the nine advanced Rogue settings at their defaults", function()
+describe("the nine advanced Rogue settings at their defaults #slow", function()
     local json = require("dkjson")
     local apl = require("tools.wowsims.apl")
     local ex = dofile("tools/wowsims/export.lua")

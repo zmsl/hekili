@@ -22,10 +22,15 @@ end
 -- The replay's: Fireball's and Pyroblast's DoT parts are their own GCD-0 Casting lines {SpellID: 10151 / 18809,
 -- Tag: 1}: procs, neither decisions nor casts.
 -- Frostfire Bolt's DoT part likewise {1237313, Tag: 1}.
+-- (L2382) The full-share builds' Spirit (UnitStat 5, the pack's `spiritRegen`), from each log's Evocation lines: S = the
+-- "from regen buffs" gain a second / 15 = 6.25 + Spirit / 8 (Arcane 414.375 and Frost Med 2 x 207.188: S 27.625, Spirit
+-- 171; Arcane Fire 416.25: S 27.75, Spirit 172). Replay-only: the loop worlds' regen is another character's.
 local REPLAY = {
+    arcane = { stats = { [5] = 171 } },
     fire = { procs = { ["10151:1"] = true, ["18809:1"] = true } },
     frostfire = { procs = { ["1237313:1"] = true, ["18809:1"] = true } },
-    arcanefire = { procs = { ["18809:1"] = true } },
+    arcanefire = { procs = { ["18809:1"] = true }, stats = { [5] = 172 } },
+    frostmed = { stats = { [5] = 171 } },
 }
 
 -- recipe, world content, pack, the replay floor (never lowered except with a named cause, written below), LIVE60:
