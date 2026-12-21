@@ -158,8 +158,9 @@ end
 --   log's FIRST pool total (5690, before a pre-pull +379.5 max) so `mana.pct_lo<6` read 6.23% where the pool is 6070 (5.85%);
 --   fixed in replay.lua (the last total at or before the pull; no other log's pool moves). Potion line: the seeded 4348 log
 --   fires no Major Mana Potion, so rule 13's sampling dropped it; the recipe's `extra` restores it.
---   SM Ruin 0.90 -> 0.88 (0.884, 95; base 0.904, 94; PROVISIONAL: the cause is a translator omission, spellExpectedDpet, a
---   ruling decides whether a recorded class may move a floor): 11 misses, every one a recorded class (recipe header, R49 and A): Life
+--   SM Ruin 0.90 -> 0.88 (0.884, 95; base 0.904, 94; a normal floor, sm-ruin-dpet-ruling.md; cause: the pin 4348258107
+--   log: request, APL and DPET code identical, Shadow Bolt now rolls its hit (was the average), so the roll stream moved;
+--   rows in the recorded DPET class (CN5, R49, L84) 6 -> 8, class A 1 and class B 2 unchanged; pack unchanged): 11 misses, every one a recorded class (recipe header, R49 and A): Life
 --   Tap 32.36 (A, the refill-blind mana belief, as at base); Bane of Agony 123.55 (Amplify Curse + Bane, wowsims's omitted
 --   swap) and 148.06 (same, as base 124.53, 149.04); siphon_life and corruption we recast where wowsims's DPET gate does
 --   not refresh: Siphon Life 96.58 (wowsims lets it fall at 95.69 and casts it at 100.50) and 161.79-173.06 (5), corruption

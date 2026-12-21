@@ -254,9 +254,17 @@ return {
         {
             id = "M9",
             class = "MAGE",
-            item = "Jewel of Kajaro 19601; Mage T1 3pc",
-            effect = "Counterspell -2 s / -5 s",
+            item = "Jewel of Kajaro 19601",
+            effect = "Counterspell -2 s",
             status = "todo",
+        },
+        {
+            id = "M9b",
+            class = "MAGE",
+            item = "Manaflare Regalia (T1) 3pc",
+            effect = "Counterspell -5 s (the 5pc's Arcane Power -60 s is modelled too; its Combustion charge and Fingers of Frost chance are not)",
+            status = "modelled",
+            keys = { "manaflare_regalia" },
         },
         {
             id = "P1",

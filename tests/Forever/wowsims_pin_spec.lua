@@ -304,6 +304,7 @@ describe("check_wowsims_pin", function()
     it("applies a recipe's aplEdit to the request's APL, after its vars", function()
         local apl = tmp('{"valueVariables":[{"name":"Use A","value":{"const":{"val":"true"}}}]}')
         local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" }, vars = { ["Use A"] = "false" } }
+        r.aplEditWhy = "test"
         local seen
         r.aplEdit = function(rot)
             seen = rot.valueVariables[1].value.const.val
@@ -426,6 +427,15 @@ describe("check_wowsims_pin", function()
         }, with)
     end)
 
+    it("raises on an aplEdit without aplEditWhy (the pack header must name the deviation)", function()
+        local apl = tmp("{}")
+        local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" }, aplEdit = function() end }
+        local ok, err = pcall(ex.request, r, "")
+        os.remove(apl)
+        assert.is_false(ok)
+        assert.matches("aplEdit without aplEditWhy", tostring(err), 1, true)
+    end)
+
     -- L2335: an `aplEdit` must leave wowsims's play unchanged at its defaults; export sims the request with and without
     -- the edit and raises on any difference of the logs' bodies (a stub CLI here: its log echoes the APL's variables)
     it("sims an aplEdit recipe with and without its edit and raises when the logs differ", function()
@@ -437,7 +447,7 @@ describe("check_wowsims_pin", function()
         )
         os.execute("chmod +x " .. cli)
         local apl = tmp('{"valueVariables":[{"name":"Use A","value":{"const":{"val":"true"}}}]}')
-        local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" } }
+        local r = { name = "V", apl = apl, player = { gear = apl, specKey = "rogue" }, aplEditWhy = "test" }
         local function add(name)
             return function(rot)
                 rot.valueVariables[#rot.valueVariables + 1] = { name = name, value = { const = { val = "0" } } }
