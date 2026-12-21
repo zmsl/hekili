@@ -7,6 +7,7 @@
 ### Changed
 
 ### Fixed
+- A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
 
 ### Known issues
 

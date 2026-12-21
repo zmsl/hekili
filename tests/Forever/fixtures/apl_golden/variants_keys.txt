@@ -8169,7 +8169,39 @@ import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 184:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(14)"
+.Emulated = "safebool(14)"
+.ID = "T0 keys 184:default:1"
+.Lua = "14"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "14"
+.SpecialMods = ""
+.action = "badge_of_the_swarmguard"
+[script "T0 keys 184:precombat:1"]
+.ID = "T0 keys 184:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 184:default:1"
+ids["precombat"][1] = "T0 keys 184:precombat:1"
+errors = {}
+prints = {}
 [variant 185] key default form 5
 text = "actions+=/defensive_stance,default=2.5,if=(19.5)"
 import.default[1].action = "defensive_stance"
@@ -9191,7 +9223,39 @@ import.default[1].extra_amount = ""
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 208:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "(safebool(59))"
+.Emulated = "(safebool(59))"
+.ID = "T0 keys 208:default:1"
+.Lua = "(59)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( 59 )"
+.SpecialMods = ""
+.action = "defenders_grip_stabilizer_offensive"
+[script "T0 keys 208:precombat:1"]
+.ID = "T0 keys 208:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 208:default:1"
+ids["precombat"][1] = "T0 keys 208:precombat:1"
+errors = {}
+prints = {}
 [variant 209] key extra_amount form 5
 text = "actions+=/battle_stance,extra_amount=2.5,if=(rage)"
 import.default[1].action = "battle_stance"
@@ -9711,7 +9775,46 @@ import.default[1].line_cd = ""
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 220:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 keys 220:default:1 condition debug\010local prev_action = this_action\010this_action = \"sweeping_strikes\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"! ( 80 ) > active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "!( 80 )>active_enemies"
+.Emulated = "not (80) >active_enemies"
+.Error = "2: attempt to compare number with boolean"
+.ID = "T0 keys 220:default:1"
+.Lua = "not (80) > active_enemies"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckParts[1] = "0.01+safenum( not (80))-active_enemies"
+.RecheckParts["0.01+safenum( not (80))-active_enemies"] = true
+.RecheckScript = "0.01+safenum( not (80))-active_enemies"
+.SimC = "! ( 80 ) > active_enemies"
+.SpecialMods = ""
+.action = "sweeping_strikes"
+[script "T0 keys 220:precombat:1"]
+.ID = "T0 keys 220:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 220:default:1"
+ids["precombat"][1] = "T0 keys 220:precombat:1"
+errors[1] = "Error in T0 keys 220:default:1 conditions:  null\010\0102: attempt to compare number with boolean"
+prints = {}
 [variant 221] key line_cd form 5
 text = "actions+=/bloodrage,line_cd=2.5,if=24"
 import.default[1].action = "bloodrage"
@@ -10220,7 +10323,39 @@ import.default[1].max_cycle_targets = ""
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 232:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(35)"
+.Emulated = "safebool(35)"
+.ID = "T0 keys 232:default:1"
+.Lua = "35"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "35"
+.SpecialMods = ""
+.action = "rend"
+[script "T0 keys 232:precombat:1"]
+.ID = "T0 keys 232:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 232:default:1"
+ids["precombat"][1] = "T0 keys 232:precombat:1"
+errors = {}
+prints = {}
 [variant 233] key max_cycle_targets form 5
 text = "actions+=/shatter_curse,max_cycle_targets=2.5,if=!(70)&40.5"
 import.default[1].action = "shatter_curse"
@@ -11255,7 +11390,41 @@ import.default[1].sec = ""
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 256:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 keys 256:default:1 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"( target.health.pct[%s] )\", arg1 )"
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "(safebool(target.health.pct))"
+.Emulated = "(safebool(target.health.pct))"
+.ID = "T0 keys 256:default:1"
+.Lua = "(target.health.pct)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( target.health.pct )"
+.SpecialMods = ""
+.action = "rend"
+[script "T0 keys 256:precombat:1"]
+.ID = "T0 keys 256:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 256:default:1"
+ids["precombat"][1] = "T0 keys 256:precombat:1"
+errors = {}
+prints = {}
 [variant 257] key sec form 5
 text = "actions+=/eureka,sec=2.5,if=!!58"
 import.default[1].action = "eureka"
@@ -11793,7 +11962,48 @@ import.default[1].var_name = "v_t0"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 268:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "!( 53 )<97"
+.Emulated = "not (53) <97"
+.Error = "2: attempt to compare boolean with number"
+.ID = "T0 keys 268:default:1"
+.Lua = "not (53) < 97"
+.ModElements.op["'set'"] = <function>
+.ModElements.var_name["'v_t0'"] = <function>
+.ModEmulates.op = "'set'"
+.ModEmulates.var_name = "'v_t0'"
+.ModSimC.op = "set"
+.ModSimC.var_name = "v_t0"
+.Modifiers.op = <function>
+.Modifiers.var_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements = {}
+.RecheckParts[1] = "0.01+safenum( not (53))-97"
+.RecheckParts["0.01+safenum( not (53))-97"] = true
+.RecheckScript = "0.01+safenum( not (53))-97"
+.SimC = "! ( 53 ) < 97"
+.SpecialMods = " - op : set - var_name : v_t0"
+.action = "variable"
+[script "T0 keys 268:precombat:1"]
+.ID = "T0 keys 268:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 268:default:1"
+ids["precombat"][1] = "T0 keys 268:precombat:1"
+errors[1] = "Error in T0 keys 268:default:1 conditions:  null\010\0102: attempt to compare boolean with number"
+prints = {}
 [variant 269] key value form 5
 text = "actions+=/variable,name=v_t0,value=2.5,if=time|66"
 import.default[1].action = "variable"
@@ -12393,7 +12603,45 @@ import.default[1].var_name = "v_t0"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 280:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 keys 280:default:1 condition debug\010local prev_action = this_action\010this_action = \"variable\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"! ( active_enemies[%s] ) = 40\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "!( active_enemies )=40"
+.Emulated = "not (active_enemies) ==40"
+.ID = "T0 keys 280:default:1"
+.Lua = "not (active_enemies) == 40"
+.ModElements.op["'set'"] = <function>
+.ModElements.var_name["'v_t0'"] = <function>
+.ModEmulates.op = "'set'"
+.ModEmulates.var_name = "'v_t0'"
+.ModSimC.op = "set"
+.ModSimC.var_name = "v_t0"
+.Modifiers.op = <function>
+.Modifiers.var_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( active_enemies ) = 40"
+.SpecialMods = " - op : set - var_name : v_t0"
+.action = "variable"
+[script "T0 keys 280:precombat:1"]
+.ID = "T0 keys 280:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 280:default:1"
+ids["precombat"][1] = "T0 keys 280:precombat:1"
+errors = {}
+prints = {}
 [variant 281] key value_else form 5
 text = "actions+=/variable,name=v_t0,value_else=2.5,if=(rage)"
 import.default[1].action = "variable"
@@ -12965,7 +13213,41 @@ import.default[1].strict_if = ""
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
-load_raised = "<src>: attempt to concatenate local 'emulated' (a boolean value)"
+[script "T0 keys 292:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 keys 292:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( time )\010this_action = prev_action\010return format( \"time[%s]\", arg1 )"
+.Elements.time = <function>
+.EmuPreSim = "safebool(time)"
+.Emulated = "safebool(time)"
+.ID = "T0 keys 292:default:1"
+.Lua = "time"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "time"
+.SpecialMods = ""
+.action = "healthstone"
+[script "T0 keys 292:precombat:1"]
+.ID = "T0 keys 292:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 keys 292:default:1"
+ids["precombat"][1] = "T0 keys 292:precombat:1"
+errors = {}
+prints = {}
 [variant 293] key strict_if form 5
 text = "actions+=/slam,strict_if=2.5,if=rage"
 import.default[1].action = "slam"
