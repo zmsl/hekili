@@ -339,6 +339,10 @@ NOT_INPUTS = {
     "FLOORS_OUT": "tools/floors_trace.lua: the floor tools' busted helper, not check",
     "FLOORS_MODE": "tools/floors_trace.lua: the floor tools' busted helper, not check",
     "FLOORS_SEEDS": "tools/floors_trace.lua: the floor tools' busted helper, not check",
+    "GNOME_READ": "tests/Forever/loop_rogue_gnome_spec.lua: an opt-in printed reading, never asserted",
+    "GNOME_BASE": "tests/Forever/loop_rogue_gnome_spec.lua: an opt-in printed reading, never asserted",
+    "GNOME_N": "tests/Forever/loop_rogue_gnome_spec.lua: an opt-in printed reading, never asserted",
+    "GNOME_SEED0": "tests/Forever/loop_rogue_gnome_spec.lua: an opt-in printed reading, never asserted",
 }
 # Files that read an environment variable by a computed name, with the names they read (all in ENV_VARS).
 DYNAMIC_READS = {"tools/wowsims/export.lua": "env(name): WOWSIMS, WOWSIMS_CLI, WOWDB"}
