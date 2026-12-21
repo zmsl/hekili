@@ -5,7 +5,7 @@
 -- The older switches (Recklessness, Stance Dance, Rend Weave) stay hand-registered in Warrior.lua (rule 3).
 -- The rage thresholds (HS-FORECAST part 2, owner 12-09, ledger L2199): the rage number each priority's Heroic Strike and
 -- Cleave line reads (the translator's rule 30 `threshold`), its default the APL's own (Fury 40 / 25, Fury 2H 70 / 30,
--- Arms 90 / 40, Protection 20 / 40; Fury's Bloodthirst-and-Whirlwind-away clause 60, Fury 2H 70). APL constants
+-- Arms 80 / 30, Protection 20 / 40; Fury's Bloodthirst-and-Whirlwind-away clause 60, Fury 2H 70). APL constants
 -- wowsims's Rotation tab does not show: advanced.
 return {
     sections = {

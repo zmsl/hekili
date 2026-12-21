@@ -62,6 +62,10 @@
 -- Re-pin 3d2959e686 -> 4348258107 (1.2.0 RP0-120, owner L2339): flip only. Recipe files and request unchanged; the log
 -- differs in two pre-cast failure lines' text (upstream b0fff51980 drops ", curTime = ..." from "still on cooldown";
 -- no reader parses the line), so no replay row or floor moves.
+-- Re-pin 4348258107 -> d4c2819d1c (1.2.1 ARMS-REPIN-121, L2420): one value upstream, Cleave from 30 rage (was 40) with more
+-- than one enemy (9713a3d7da): the cleave_rage setting's default. Talents, gear and options unchanged. The log's one target
+-- never opens the row: old request, new request and the 4348258107 log are byte-identical below the header, so no replay row
+-- or floor moves.
 return {
     class = "WARRIOR",
     pack = "Arms (wowsims.com)",

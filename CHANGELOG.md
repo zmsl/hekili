@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- Warrior, Arms: with more than one enemy, Cleave is now queued from 30 rage instead of 40 (Cleave Threshold, unless you set your own).
 
 ### Fixed
 - Warlock, Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars (or let Hekili arrange the Cooldown Manager; if Hekili already arranges it, click Update the Hekili layout in /hekili > Cooldown Manager). Without it, Hekili cannot see the buff during combat (#27).

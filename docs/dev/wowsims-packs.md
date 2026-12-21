@@ -8,7 +8,7 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
 Every spec is pinned at one wowsims/forever commit, `M.PIN` (d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00,
-the 1.2.1 pin; Protection Warrior first, lane PROT-REPIN-121), or, until its class lane flips it, at an old pin listed in
+the 1.2.1 pin; Protection and Arms Warrior, lanes PROT-REPIN-121 and ARMS-REPIN-121), or, until its class lane flips it, at an old pin listed in
 `M.OLD_PINS` (4348258107, the 1.2.0 pin, owner L2339: every other spec), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
@@ -33,9 +33,10 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 ### The pin
 
 One pin, `M.PIN` in `tools/wowsims/export.lua`: d4c2819d1c8474b4099ba57435bfe1be149ee515 (upstream master at the start
-of lane PROT-REPIN-121, 2026-12-21; the owner's 1.2.0 tag decision A: Protection Warrior re-pinned first in 1.2.1). A
+of lane PROT-REPIN-121, 2026-12-21; the owner's 1.2.0 tag decision A: Protection Warrior re-pinned first in 1.2.1, then
+Arms, lane ARMS-REPIN-121). A
 spec's line in `M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS`
-(4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every spec but Protection Warrior). An old pin
+(4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every spec but Protection and Arms Warrior). An old pin
 keeps its oracle patch set until its last spec has moved; then the list entry and the set go together (the pin spec
 fails on an old pin no spec is on, and on a patch set no pin uses).
 
@@ -113,9 +114,10 @@ replays).
 - At d4c2819d1c (`d4c2819d1c84/no-cast-end-pick.patch`, the 1.2.1 pin): 4348258107ff's set re-cut (the same code
   lines; gcd.go's third hunk one line down). Upstream 95d594bc23 (mana: the out-of-mana mark across back-to-back
   hardcasts) resets `costBlocked` inside `pickAtCastEnd` and keeps it in `DoNextAction` while `pickPending`; with the
-  pick off nothing is queued after a hardcast, so `pickPending` is false and the reset runs as before (read, not
-  re-measured on a caster log: no caster is on this pin yet).
-- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin; every spec but Protection Warrior): 90ac6342980a's set (`git apply --check`
+  pick off nothing is queued after a hardcast, so `pickPending` is false and the reset runs as before (Arms' Slam log
+  re-run on its old request is byte-identical at both pins, ARMS-REPIN-121; the mark itself is mana only, and no caster
+  is on this pin yet).
+- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin; every spec but Protection and Arms Warrior): 90ac6342980a's set (`git apply --check`
   clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107) without its mana.go
   hunk (ORACLE-PATCH: the cost check counts the running cast's cost again; gcd.go's comment says so). The
   3d2959e6861d and 90ac6342980a sets went with their pins when Arms and the Rogues moved to 4348258107 (RP0-120).
