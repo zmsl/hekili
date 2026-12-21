@@ -464,6 +464,11 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): measured 0.951 (98 of 103), floor kept (the new log;
             -- upstream's larger boss swing, about +11%); top misses sunder_armor -> battle_shout 2, shield_slam ->
             -- thunder_clap 1, sunder_armor -> shield_slam 1
+            -- Re-pin 4348258107 -> d4c2819d1c (PROT-REPIN-121, the new Balanced talents re-time the fight; pack unchanged):
+            -- measured 0.950 (95 of 100), floor kept. Misses: shield_slam / sunder_armor -> revenge 69.10, 100.30, 160.30
+            -- (a boss swing's block 0.08 s before wowsims's cast pays +25-27 rage the belief has not read: ours waits for
+            -- Revenge's cooldown, the cost class of the ready-time rows); sunder_armor / rend -> battle_shout 174.80, 179.30
+            -- (the log's fight-end fade at 180.00, the old class)
             0.90,
             PROT_REPLAY
         )

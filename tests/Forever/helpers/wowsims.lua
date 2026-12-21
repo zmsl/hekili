@@ -1084,7 +1084,12 @@ M.READY = {
     -- waits on a hit taken's rage (its block's, with the +5 of 1310318; one parry's +5) 0.06-0.09 s before
     -- wowsims's cast: Demoralizing Shout 42.43, Sunder Armor 49.62 and 102.42 (0.40), Shield Slam 128.80, 140.80 and
     -- 155.20 (0.43)
-    warrior_protection = { 0.48, 6 },
+    -- -> { 0.48, 7 } (re-pin 4348258107 -> d4c2819d1c, PROT-REPIN-121, R6; upstream's new Balanced talents re-time the
+    -- fight, pack and engine unchanged): 97 decisions, 7 real, median 0.41. 6 late cost waits on a boss swing's
+    -- damage-taken rage (with its block's +5 of 1310318 but at 73.82) 0.08 s before wowsims's cast: Revenge 42.70,
+    -- Shield Slam 45.10, 66.70, 73.90 (1.00) and 153.10, Sunder Armor 148.30 (0.41); 1 early (the e2842f0a78 class):
+    -- Shield Slam 170.30 (0.20), wowsims queues Shield Block to its cooldown's end (170.296) and casts Shield Slam then
+    warrior_protection = { 0.48, 7 },
 }
 
 --- The ready-time check of replay `R` (timing.lua) on spec `spec` after its run: prints "<label> wowsims timing:
