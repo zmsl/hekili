@@ -430,7 +430,7 @@ spec:RegisterAuras({
     power_word_fortitude = { id = 1243, copy = FORTITUDE_BUFF, duration = 3600, max_stack = 1 }, -- the Prayer's ranks too (the CDM links them)
     -- L451: wowsims ab0f00e4fc talents_discipline.go applyDivineAegis: a crit heal
     divine_aegis = { id = 431624, copy = { 431622 }, duration = 12, max_stack = 1, reapplies = true },
-    holy_purpose = { id = 1284536, duration = 10, max_stack = 1, reapplies = true }, -- not Searing Light 14909 (the CDM links it): the pack translator would read it as that talent, changing a translated priority
+    holy_purpose = { id = 1284536, copy = { 14909 }, duration = 10, max_stack = 1, reapplies = true }, -- 14909: the Searing Light talent the Cooldown Manager links (no pack line reads the buff)
     dark_sacrifice = { id = 1277324, copy = rest(DARK_SACRIFICE), duration = 15, tick_time = 3, max_stack = 1 },
     -- The target's (unreadable in combat), modelled from our casts.
     shadow_word_pain = {

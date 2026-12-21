@@ -452,9 +452,16 @@ describe("Forever Warlock", function()
         assert.are.same({ 1323392, 15, 1 }, { a.id, a.duration, a.max_stack })
     end)
 
-    it("reads the proc auras from their spell's glow where the walk is secret: Shadow Trance and Decimation", function()
-        assert.are.equal(686, w.auras.shadow_trance.overlay) -- Shadow Bolt's glow
-        assert.are.equal(6353, w.auras.decimation.overlay) -- Soul Fire's glow
+    -- issue #27 (L2415): the Cooldown Manager's Nightfall item 199820 links 17941 and the talent 18094, so the aura
+    -- copies the talent's ID (the item maps to it alone); no `overlay`: the glow was never seen on Forever, and its
+    -- false read would take down what the Cooldown Manager raised
+    it("Shadow Trance copies the Nightfall talent's ID and reads no glow", function()
+        assert.are.same({ 18094 }, w.auras.shadow_trance.copy)
+        assert.is_nil(w.auras.shadow_trance.overlay)
+    end)
+
+    it("reads Decimation from Soul Fire's glow where the walk is secret", function()
+        assert.are.equal(6353, w.auras.decimation.overlay)
     end)
 
     it("a landed Shadow Bolt or Searing Pain at a target under 35% applies Decimation, with the talent only", function()

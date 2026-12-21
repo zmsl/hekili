@@ -48,9 +48,7 @@ local GAPS = {
     PALADIN = {
         [200341] = { "Unsealed Wrath", "ambiguous, cat 2; auras echo_of_fury,echo_of_command,echo_of_righteousness,echo_of_justice,echo_of_light,echo_of_wisdom; lane core: one item for a family of auras, ambiguous by the map's one-aura rule" },
     },
-    PRIEST = {
-        [199929] = { "Holy Purpose", "ambiguous, cat 2; auras holy_purpose; no aura has 14909; lane cov-priest" },
-    },
+    PRIEST = {},
     ROGUE = {},
     SHAMAN = {
         [200334] = { "?", "unmapped, cat 1; no aura has any of 52127; a dead entry: item 200334 links spell 52127, which has no name and no spell on Forever (the owner export); the real Water Shield is 200335" },
@@ -59,7 +57,6 @@ local GAPS = {
     WARLOCK = {
         [199871] = { "Curses", "ambiguous, cat 0; auras curse_of_tongues,curse_of_the_elements,curse_of_recklessness,curse_of_weakness,curse_of_exhaustion; abilities curse_of_tongues,curse_of_the_elements,curse_of_recklessness,curse_of_weakness,curse_of_exhaustion; lane core: one item for a family of auras, ambiguous by the map's one-aura rule" },
         [199776] = { "Curses", "ambiguous, cat 2; auras curse_of_exhaustion,curse_of_recklessness,curse_of_the_elements,curse_of_tongues,curse_of_weakness; abilities curse_of_exhaustion,curse_of_recklessness,curse_of_the_elements,curse_of_tongues,curse_of_weakness; lane core: one item for a family of auras, ambiguous by the map's one-aura rule" },
-        [199820] = { "Nightfall", "ambiguous, cat 2; auras shadow_trance; no aura has 18094; lane cov-warlock: the talent ID on the aura makes the wowsims translator emit `talent.nightfall.enabled&` in the generated priorities (priorities must not change): controller's call" },
         [199822] = { "Decimation", "unmapped, cat 2; no aura has any of 440870; lane cov-warlock: the same translator side effect (`talent.decimation.enabled|`)" },
         [199821] = { "Demonic Sacrifice", "ambiguous, cat 2; auras fel_energy,burning_shadow,fel_stamina,touch_of_fire; lane core: one item for a family of auras, ambiguous by the map's one-aura rule" },
     },

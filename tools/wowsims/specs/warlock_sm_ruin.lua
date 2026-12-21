@@ -93,6 +93,9 @@ return {
         { before = "life_tap", line = "immolate,focus=2,if=debuff.immolate.remains<=action.immolate.cast" },
     },
     guard = {
+        -- issue #27 (L2415): Shadow Trance copies the Nightfall talent's ID (the Cooldown Manager links both), so rule 6
+        -- reads the proc as unknown without the talent (the line unconditional there); the proc exists only with it
+        ["default #5"] = { expect = "shadow_bolt", cond = "talent.nightfall.enabled" },
         ["default #13"] = { expect = "life_tap", cond = "!action.shadow_bolt.known|mana.lo<action.shadow_bolt.cost" },
     }, -- the final Life Tap (header)
     leveling = {},
