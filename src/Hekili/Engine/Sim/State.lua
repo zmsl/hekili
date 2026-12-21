@@ -1478,7 +1478,7 @@ do
                     -- a pack's `value` reads it instead of repeating this test.
                     -- shortcut: the walk's re-forecast (a spend later in the walk) adds a pending swing the walk already
                     -- advanced past (state.advance booked it into actual) a second time (L2384: mh/oh_pending are the
-                    -- reset's reads, never cleared in the walk); fix with L2280 in 1.2.1, its own per-pack A/B
+                    -- reset's reads, never cleared in the walk); its fix waits for L2363 + L2374, its own per-pack A/B
                     v.resume, v.pending, v.asked, v.shown = nil, 0, false, false
                     if v.swing and i > 0 then
                         local p, a
@@ -1602,6 +1602,8 @@ do
                         -- takes it again only where the estimate would pass it: a lift the top lacks, a swing the walk
                         -- adds again, a cap a strike's cost left stale.
                         -- shortcut: the walk's second add (L2384) then raises the top with the estimate; goes with its fix
+                        -- shortcut: a lift the top lacks while the estimate still fits under it leaves the top low, by up to
+                        -- that gain; upgrade with L2384, or if a hi-under row traces here
                         if not e.resume or gain + w <= 0 or v > h then h = max( 0, min( r.max, h + gain + w ) ) end
                     end
                     if v < val or l < vlo or h < vhi then r.dips = true end

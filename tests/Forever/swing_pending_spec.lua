@@ -414,9 +414,9 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
     end)
 
-    -- L2384 (1.2.1, with L2280; rage-batch-ruling 2): the walk's re-forecast after advancing past a pending swing's
-    -- forecast event adds that swing's gain again (base c3b311771: est 1.60 -> 10.50 after the advance -> 19.40 after
-    -- the re-forecast). Kept pending: the behaviour it states is the fix's, not today's.
+    -- L2384 (open: its fix waits for L2363 + L2374; set-b-121-ruling.md): the walk's re-forecast after advancing past a
+    -- pending swing's forecast event adds that swing's gain again (base c3b311771: est 1.60 -> 10.50 after the advance ->
+    -- 19.40 after the re-forecast). Kept pending: the behaviour it states is the fix's, not today's.
     pending("Protection: the walk's re-forecast past a pending swing's event adds its gain once (L2384)", function()
         local _, st = boot(protection.content())
         fight(st, 1.60, 0.14, 30, 0.05, true)
@@ -472,6 +472,12 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         local _, st = boot(protection.content())
         fight(st, 6.99, 6, 6.99, 0.0161, true)
         ordered(st, "the reset")
+        -- the top takes the whole step, value + width, not just the estimate's
+        local m, f = st.rage.regenModel.mainhand, st.rage.forecast[2]
+        assert.are.equal("mainhand", f.e)
+        local value, width = m.value(st.now), m.width(st.now)
+        assert.is_true(width > 0, "the case needs a width")
+        assert.is_true(math.abs(f.h - (6.99 + value + width)) < 1e-9, ("h %.3f"):format(f.h))
     end)
 
     -- Fury L60, 1143.40: both swings `shown`, the walk past them; the queued strike of the main hand's next swing takes
