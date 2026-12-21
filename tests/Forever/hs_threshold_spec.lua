@@ -5,8 +5,8 @@
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 
--- { pack, world, { [setting] = the pin APL's number } } (ui/specs/warrior/*/apls/*.apl.json at each spec's pin; Arms 80 at 3d2959e686,
--- 30 at d4c2819d1c)
+-- { pack, world, { [setting] = the pin APL's number } } (ui/specs/warrior/*/apls/*.apl.json at each spec's pin; Arms: Heroic Strike 80 at 3d2959e686,
+-- Cleave 30 at d4c2819d1c)
 local PACKS = {
     {
         "Fury (wowsims.com)",
