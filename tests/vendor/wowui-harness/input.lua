@@ -102,7 +102,23 @@ function H.ClickThrough(candidates, button, mods)
 end
 
 --- Every shown, mouse-enabled frame whose solved rect holds the point (x right, y DOWN from the screen's top-left, the
---- solver's space), in `frames` order; `rect(object)` is the frames area's W.solved. Clipping is not modelled yet.
+--- solver's space), in `frames` order; `rect(object)` is the frames area's W.solved. A point outside a clipping
+--- ancestor (a ScrollFrame around its scroll child, a frame with SetClipsChildren) misses: the client hit-tests only
+--- what it draws.
+local function clippedOut(f, rect, x, y)
+	local node, child = rawget(f, "__parent"), f
+	while node do
+		if rawget(node, "__clips") or rawget(node, "__scrollChild") == child then
+			local c = rect(node)
+			if not c.root and not (x >= c.left and x < c.left + c.width and y >= c.top and y < c.top + c.height) then
+				return true
+			end
+		end
+		node, child = rawget(node, "__parent"), node
+	end
+	return false
+end
+
 function H.Under(frames, rect, x, y)
 	local out = {}
 	for _, f in ipairs(frames) do
@@ -110,7 +126,8 @@ function H.Under(frames, rect, x, y)
 		if kind ~= "FontString" and kind ~= "Texture" and rawget(f, "__mouse") and f:IsVisible() then
 			local r = rect(f)
 			if not r.failed and r.widthKnown and r.heightKnown then
-				if x >= r.left and x < r.left + r.width and y >= r.top and y < r.top + r.height then
+				if x >= r.left and x < r.left + r.width and y >= r.top and y < r.top + r.height
+					and not clippedOut(f, rect, x, y) then
 					out[#out + 1] = f
 				end
 			end

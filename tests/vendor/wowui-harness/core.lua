@@ -41,16 +41,21 @@ function C.new(host)
 		W.methods[name] = fn
 	end
 	local given = {} -- area name -> the options it was installed with
-	--- Installs area `name` once; returns W. Again with the same options: a no-op; with other options: an error
-	--- (a second H.FontMetrics(8, 14) must not be silently ignored).
+	--- Installs area `name` once; returns W. Again with no options or the same options: a no-op; with other options:
+	--- an error (a second H.FontMetrics(8, 14) must not be silently ignored). Functions compare by identity on
+	--- purpose: a new closure is another callback, and keeping the first would silently never call it.
 	function W.use(name, opts)
+		if W.installed[name] and opts == nil then
+			return W
+		end
 		opts = opts or {}
 		if W.installed[name] then
 			local old = given[name]
 			for k, v in pairs(opts) do
 				if old[k] ~= v then
-					error(("wowui: %s is installed with other options (%s %s, not %s)"):format(
-						name, tostring(k), tostring(old[k]), tostring(v)), 2)
+					error(("wowui: %s is installed with other options (%s %s, not %s)%s"):format(
+						name, tostring(k), tostring(old[k]), tostring(v), type(v) == "function"
+							and ": a new function is another callback; keep W from the first install" or ""), 2)
 				end
 			end
 			for k, v in pairs(old) do

@@ -329,6 +329,41 @@ function M.install(W, o)
 	set("IsMouseEnabled", function(self)
 		return rawget(self, "__mouse") == true
 	end)
+	-- scrolling and clipping: a ScrollFrame's scroll child (re-parented to it, as the client does) moves by the scroll
+	-- offsets and is clipped to the scroll frame; SetClipsChildren(true) clips every child
+	set("SetScrollChild", function(self, child)
+		rawset(self, "__scrollChild", child)
+		if child then
+			rawset(child, "__parent", self)
+		end
+		dirty()
+	end)
+	set("GetScrollChild", function(self)
+		return rawget(self, "__scrollChild")
+	end)
+	for _, k in ipairs({ { "Vertical", "scroll" }, { "Horizontal", "hscroll" } }) do
+		set("Set" .. k[1] .. "Scroll", function(self, v)
+			values(self)[k[2]] = v
+			dirty()
+		end)
+		set("Get" .. k[1] .. "Scroll", function(self)
+			return values(self)[k[2]] or 0
+		end)
+	end
+	set("GetVerticalScrollRange", function(self)
+		local child = rawget(self, "__scrollChild")
+		if not child then
+			return 0
+		end
+		return math.max(0, W.solved(child).height - W.solved(self).height)
+	end)
+	set("SetClipsChildren", function(self, on)
+		rawset(self, "__clips", on and true or nil)
+		dirty()
+	end)
+	set("DoesClipChildren", function(self)
+		return rawget(self, "__clips") == true
+	end)
 	local function region(kind)
 		return function(self, name, layer)
 			local r = host.create(kind, type(name) == "string" and name or nil, self)
@@ -408,6 +443,27 @@ function M.install(W, o)
 			height = r.height,
 		}
 	end
+	--- The part of `object` the client draws and hit-tests: its rect cut by every clipping ancestor (a ScrollFrame
+	--- for whatever sits in its scroll child, a frame with SetClipsChildren(true) for all its children), in W.rect's
+	--- space; nil when it is clipped away entirely. Errors as W.rect does.
+	function W.visibleRect(object)
+		local r = W.rect(object)
+		local node, child = rawget(object, "__parent"), object
+		while node do
+			local clip = rawget(node, "__clips") or rawget(node, "__scrollChild") == child
+			if clip and node ~= host.root then
+				local c = W.rect(node)
+				r.left, r.top = math.max(r.left, c.left), math.max(r.top, c.top)
+				r.right, r.bottom = math.min(r.right, c.right), math.min(r.bottom, c.bottom)
+				if r.right <= r.left or r.bottom <= r.top then
+					return nil
+				end
+				r.width, r.height = r.right - r.left, r.bottom - r.top
+			end
+			node, child = rawget(node, "__parent"), node
+		end
+		return r
+	end
 	--- `child`'s distance inside `parent` (default: its parent) on each side: { left, right, top, bottom }, each
 	--- positive inward. Padding: inset(child, card).left == the padding token.
 	function W.inset(child, parent)
@@ -426,10 +482,17 @@ function M.install(W, o)
 
 	--- Resizes `frame` through `sizes` and calls fn(size, i) after each step, then puts its own size back. A size is
 	--- a width (number) or { w, h } (nil keeps that axis). Every resize drops the scene, so each call sees every
-	--- descendant re-solved. Build a drag with W.steps. shortcut: no OnSizeChanged settle yet (H1 adds it and this
-	--- calls it between the resize and fn).
+	--- descendant re-solved, and with the scripts area installed the OnSizeChanged settle runs between the resize and
+	--- fn (and after the size is put back). Build a drag with W.steps.
 	function W.resizeSweep(frame, sizes, fn)
 		local w0, h0 = rawget(frame, "__width"), rawget(frame, "__height")
+		local function restore()
+			methods.SetWidth(frame, w0)
+			methods.SetHeight(frame, h0)
+			if W.settle then
+				W.settle()
+			end
+		end
 		for i, size in ipairs(sizes) do
 			local w, h = size, nil
 			if type(size) == "table" then
@@ -446,18 +509,15 @@ function M.install(W, o)
 			end
 			-- a sweep that cannot resize (the axis is sized by anchors) would pass every rule vacuously
 			local r = W.solved(frame)
-			if w and r.width ~= w then
-				error(("wowui: %s is %s wide after SetWidth(%s): its width comes from anchors"):format(
-					(G.Describe(frame, pf)), tostring(r.width), tostring(w)), 2)
-			end
-			if h and r.height ~= h then
-				error(("wowui: %s is %s tall after SetHeight(%s): its height comes from anchors"):format(
-					(G.Describe(frame, pf)), tostring(r.height), tostring(h)), 2)
+			local why = w and r.width ~= w and ("%s wide after SetWidth(%s): its width"):format(tostring(r.width), tostring(w))
+				or h and r.height ~= h and ("%s tall after SetHeight(%s): its height"):format(tostring(r.height), tostring(h))
+			if why then
+				restore() -- the frame's own size back before the error, so a failing test leaves no swept size behind
+				error(("wowui: %s is %s comes from anchors"):format((G.Describe(frame, pf)), why), 2)
 			end
 			fn(size, i)
 		end
-		methods.SetWidth(frame, w0)
-		methods.SetHeight(frame, h0)
+		restore()
 	end
 	--- The numbers from `a` to `b` (both included) in `step` px steps (default 1): a drag-like sequence.
 	function W.steps(a, b, step)

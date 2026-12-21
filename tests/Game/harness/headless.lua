@@ -415,6 +415,7 @@ function M.new(o)
         return setmetatable({ __stub = name or "?" }, stubMT)
     end
     local frame
+    local wowui -- the shared UI harness instance, made on the first opt-in call (below)
     -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
     local TEMPLATE_PARTS = {
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
@@ -433,6 +434,9 @@ function M.new(o)
             end
         end
         H.frames[#H.frames + 1] = f
+        if wowui and wowui.installed.templates then -- opt-in: the harness's XML template parts
+            wowui.template(f, template)
+        end
         return f
     end
     H.stub, H.CreateFrame = stub, frame
@@ -441,7 +445,6 @@ function M.new(o)
     -- vendor.lock): one instance per headless H, made on the first opt-in call, so a spec that calls none of these
     -- runs on the stub exactly as before. The text model and the plural code live there.
     local WOWUI = "vendor.wowui-harness."
-    local wowui
     local function harness()
         wowui = wowui
             or require(WOWUI .. "core").new({
@@ -463,7 +466,9 @@ function M.new(o)
         harness().use("text", { charW = charW, lineH = lineH })
     end
     --- Opt-in recording + live geometry (wowui frames.lua: rect, inset, gap, solved, scene; the client's getters).
-    --- Call after H.FontMetrics when the page measures text. o = { onRead }. Returns the harness instance.
+    --- Call after H.FontMetrics when the page measures text. o = { onRead }. Returns the harness instance; more areas
+    --- through it: W.use("scripts") (OnShow/OnHide, W.settle), "keys", "tooltip", "templates" (CreateFrame's template
+    --- parts, below), "sealed" (README in tests/vendor/wowui-harness's repo).
     function H.WowUI(o)
         return harness().use("frames", o)
     end

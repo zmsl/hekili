@@ -25,6 +25,21 @@ local BUTTON_INSET, BUTTON_MIN = 30, 80 -- AceGUI's Button insets its text 15 ea
 local ROW_H = 26 -- the stock EditBox and Dropdown without a label
 local BOX = 24 -- the stock CheckBox's box
 local EDGE = 8 -- an advanced field's edge: 2 pixels, then the rest as space
+-- the control sizes above, for tests to read instead of retyping them (read-only exposure: the code uses the locals)
+K.Metrics = {
+    GAP = GAP,
+    LABEL_SHARE = LABEL_SHARE,
+    SLIDER_MIN = SLIDER_MIN,
+    VALUE_W = VALUE_W,
+    CHOICE_MIN = CHOICE_MIN,
+    DD_CHROME = DD_CHROME,
+    SLIDER_CTRL = SLIDER_CTRL,
+    BUTTON_INSET = BUTTON_INSET,
+    BUTTON_MIN = BUTTON_MIN,
+    ROW_H = ROW_H,
+    BOX = BOX,
+    EDGE = EDGE,
+}
 local COG = "|TInterface\\Buttons\\UI-OptionsButton:0|t "
 local DOT = "  |TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100"
 
@@ -345,6 +360,7 @@ end)
 -- OnEnter/OnLeave, which fire while disabled too ---------------------------------------------------------------------
 
 local ICON = 24
+K.Metrics.ICON = ICON
 
 register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {
