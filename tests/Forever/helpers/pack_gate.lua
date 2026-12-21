@@ -766,8 +766,8 @@ M.FLICKER = {
     -- per poll (scratch printer, seeds 1-20): 251 with lo under the cost and the truth over it (the cost crossing a
     -- poll late), 36 cost 0 or a cooldown wait, 10 other. Flicker 0.23 kept (0.22 / 0.14 / 0.18): L2322's untraced
     -- 0.12 -> 0.14 (fe86a211f) leaves the cause. The frozen tip's 11 counted flips (scratch printer, seeds 1-20) are
-    -- ENERGY-CEIL's listed eleven above, seed for seed and time for time, every change after our press, the return with
-    -- no fact (the post-press refund class, L1832 / L1768)
+    -- ENERGY-CEIL's listed eleven above, seed for seed and time for time (the printer's combat clock + 2.8 s), every
+    -- change after our press, the return with no fact (the post-press refund class, L1832 / L1768)
     ["Feral"] = {
         flicker = 0.23,
         retracted = 0,

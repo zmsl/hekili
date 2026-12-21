@@ -42,7 +42,8 @@ describe("the headless Fury gates, 20 fights #loop", function()
         -- defect, not a belief cause. This is the harness's miss side (25 of 29 Fury opens miss); the client meets and
         -- misses at a rate not measured. Seeds 1-20 / 21-40 / 41-60: (v) 83 / 50 / 48 of 93 / 58 / 85 class ticks;
         -- agreement .899 / .890 / .887 (before the term .906 / .889 / .885); boundary always met (strict-term probe, not
-        -- shipped) .916 / .893 / .906. Re-read under L2374 + L2363 (1.2.1), judged per set; this cause ends there.
+        -- shipped) .916 / .893 / .906 (the before-the-term and strict figures are 74abb73fe's, not re-read). Re-read
+        -- under L2374 + L2363 (1.2.1), judged per set; this cause ends there.
         -- The re-count (frozen tip 621d9d878, LuaJIT, fury-l60-printer.diff): 5732 / 6374 = .8993 on the gated set,
         -- 5 ticks short of .90 against 83 (v) ticks, 10 ticks outside (v); PUC .899 (6374 ticks, Mac 50704748048).
         -- Shipped .939, bands .952 (recorded). The floor is the gated set's; 21-40 / 41-60 are written, not fitted (L2375)
