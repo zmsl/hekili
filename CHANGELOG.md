@@ -14,6 +14,8 @@
 - After importing a priority, called action lists work right away, without closing the options window.
 
 ### Known issues
+- Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, your rage can still be counted up to about 5 low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. The fix needs more testing and moves to a later update.
+- Warrior and Guardian Druid: the rage from your next melee swing is still not counted ahead of time, so a rage ability can show as not ready until the swing lands. This fix also moves to a later update.
 
 ### Upgrade notes
 
