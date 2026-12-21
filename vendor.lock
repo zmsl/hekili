@@ -22,9 +22,9 @@
       "path": "tests/vendor/wowui-harness",
       "source": "wowui",
       "test": true,
-      "tag": "v0.1.4",
-      "sha": "f93c9e525d8908b9f82d106bc6e6c7fd733f726a",
-      "digest": "sha256:876d75721e146a2da85c900b82f58e52076554e95420cb8dc0b8584e9b63ca6b"
+      "tag": "v0.1.5",
+      "sha": "16c79b931a98b07e7bd0e25749f49f5e4d70f9da",
+      "digest": "sha256:9dc98747d0c872b819c34772dcd92a163b323c09bd4eda7be1bed591381b46e0"
     }
   ]
 }

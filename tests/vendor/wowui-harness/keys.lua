@@ -1,18 +1,27 @@
 -- wowui/keys.lua: keyboard focus and key dispatch (an area: W.use("keys"), after "frames").
 --   * Focus: EditBox:SetFocus / ClearFocus / HasFocus; one box holds it; the box that loses it gets
 --     OnEditFocusLost, the one that gains it OnEditFocusGained. Hiding the focused box (or a parent) clears it.
---   * W.key(key): a focused EditBox takes every key: ENTER -> OnEnterPressed, ESCAPE -> OnEscapePressed, TAB ->
---     OnTabPressed, SPACE -> OnSpacePressed, after its own OnKeyDown; nothing else sees the key. Without focus the
+--   * W.key(key): a focused EditBox takes every key: its own OnKeyDown(key), then ENTER -> OnEnterPressed, ESCAPE ->
+--     OnEscapePressed, TAB -> OnTabPressed, SPACE -> OnSpacePressed, an arrow -> OnArrowPressed(key), a character key
+--     (one character, or SPACE) -> OnChar in lower case with the text change, then OnKeyUp(key); nothing else sees the
+--     key. A handler that drops the focus ends the press. Without focus the
 --     visible keyboard-enabled frames with an OnKeyDown get it top first (strata, then level, a later frame first on
 --     a tie); after each handler the frame's propagation flag (SetPropagateKeyboardInput, read after the handler, as
 --     a dialog sets it for the key it was given) decides: off, the key stops there; on, it goes on down and finally to
 --     the game's bindings. An ESCAPE that reaches the game closes every shown frame named in the global
 --     UISpecialFrames list (live 12-21: it hides every listed frame, not one).
 --     Returns { to = { frames given the key }, game = true when the bindings got it, closed = { frames Escape hid } }.
---   * W.type(text): each character to the focused box: OnChar(c), appended to its text, OnTextChanged(true). A
+--   * W.type(text): the press of each character's key in the focused box: OnKeyDown (the character in upper case; the
+--     base key of a shifted symbol is not modelled), OnChar(c), appended to its text, OnTextChanged(true), OnKeyUp. A
 --     program's SetText on an EditBox fires OnTextChanged(false). The caret is not modelled (text is appended).
--- Modelled from the client's documented rules and the 12-21 spike (Escape taken by the dialog's own OnKeyDown, the
--- rest propagated), not from a client trace: the order among several propagating frames is assumed top first.
+-- Live 2026-12-21: the dialog's own OnKeyDown takes Escape and propagates the rest; a focused box gets OnKeyDown, then
+-- the key's own handler (Tab, Enter, Escape, Left, characters), and the dialog's OnKeyDown gets none of them, so the
+-- first Escape leaves the box and the next one reaches the dialog.
+-- Assumed, not probed: top first among several propagating frames (so nested dialogs too), a hidden box losing focus,
+-- Right / Up / Down as Left, OnSpacePressed before OnChar, OnTextChanged before OnKeyUp, a press ended by a handler that
+-- drops the focus, and Escape in combat (no combat restriction is modelled).
+-- "Keyboard-enabled" means an explicit EnableKeyboard(true): whether the client enables it when an OnKeyDown script is
+-- set is not probed (a control that relied on that fails here, the safe direction).
 local input = require((...):gsub("[^.]+$", "input"))
 
 local K = {}
@@ -22,6 +31,10 @@ local BOX_KEYS = {
 	ESCAPE = "OnEscapePressed",
 	TAB = "OnTabPressed",
 	SPACE = "OnSpacePressed",
+	LEFT = "OnArrowPressed",
+	RIGHT = "OnArrowPressed",
+	UP = "OnArrowPressed",
+	DOWN = "OnArrowPressed",
 }
 
 function K.install(W, o)
@@ -97,17 +110,33 @@ function K.install(W, o)
 		return focus
 	end
 
+	-- one key in the focused box: `c` the character it types, if any
+	local function press(key, c)
+		local f = focus
+		fire(f, "OnKeyDown", key)
+		local script = BOX_KEYS[key]
+		if script and focus == f then
+			if script == "OnArrowPressed" then
+				fire(f, script, key)
+			else
+				fire(f, script)
+			end
+		end
+		if c and focus == f then
+			fire(f, "OnChar", c)
+			setText(f, methods.GetText(f) .. c)
+			fire(f, "OnTextChanged", true)
+		end
+		if focus then
+			fire(focus, "OnKeyUp", key)
+		end
+	end
+
 	function W.key(key)
 		local out = { to = {}, closed = {}, game = false }
 		if focus then
 			out.to[1] = focus
-			fire(focus, "OnKeyDown", key)
-			if BOX_KEYS[key] then
-				fire(focus, BOX_KEYS[key])
-			end
-			if focus then
-				fire(focus, "OnKeyUp", key)
-			end
+			press(key, key == "SPACE" and " " or #key == 1 and key:lower() or nil)
 			return out
 		end
 		local list = {}
@@ -148,11 +177,9 @@ function K.install(W, o)
 	end
 
 	function W.type(text)
-		local f = assert(focus, "wowui: W.type needs a focused EditBox")
 		for c in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-			fire(f, "OnChar", c)
-			setText(f, methods.GetText(f) .. c)
-			fire(f, "OnTextChanged", true)
+			assert(focus, "wowui: W.type needs a focused EditBox")
+			press(c == " " and "SPACE" or c:upper(), c)
 		end
 	end
 end

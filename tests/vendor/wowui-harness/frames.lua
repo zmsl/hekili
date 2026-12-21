@@ -482,16 +482,21 @@ function M.install(W, o)
 
 	--- Resizes `frame` through `sizes` and calls fn(size, i) after each step, then puts its own size back. A size is
 	--- a width (number) or { w, h } (nil keeps that axis). Every resize drops the scene, so each call sees every
-	--- descendant re-solved, and with the scripts area installed the OnSizeChanged settle runs between the resize and
-	--- fn (and after the size is put back). Build a drag with W.steps.
+	--- descendant re-solved, and with the scripts area installed the OnSizeChanged settle and then one tick (the next
+	--- frame's OnUpdate under `frame`, then a settle) run between the resize and fn (and after the size is put back).
+	--- Build a drag with W.steps.
 	function W.resizeSweep(frame, sizes, fn)
 		local w0, h0 = rawget(frame, "__width"), rawget(frame, "__height")
+		local function settle()
+			if W.settle then
+				W.settle()
+				W.tick(nil, frame)
+			end
+		end
 		local function restore()
 			methods.SetWidth(frame, w0)
 			methods.SetHeight(frame, h0)
-			if W.settle then
-				W.settle()
-			end
+			settle()
 		end
 		for i, size in ipairs(sizes) do
 			local w, h = size, nil
@@ -504,9 +509,7 @@ function M.install(W, o)
 			if h then
 				methods.SetHeight(frame, h)
 			end
-			if W.settle then
-				W.settle()
-			end
+			settle()
 			-- a sweep that cannot resize (the axis is sized by anchors) would pass every rule vacuously
 			local r = W.solved(frame)
 			local why = w and r.width ~= w and ("%s wide after SetWidth(%s): its width"):format(tostring(r.width), tostring(w))

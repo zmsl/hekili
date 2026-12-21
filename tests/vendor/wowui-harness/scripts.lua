@@ -8,8 +8,11 @@
 --     from the size it last reported (the first rectangle counts), parents before children, then creation order; a
 --     handler that resizes more frames gets another pass, until nothing changes. No pcall: a handler's error is the
 --     test's error. A layout that never settles raises after `o.passes` passes (default 20).
--- Assumed, not probed in game: the parent-first order within one pass, and that a hidden frame reports its size
--- once it is visible again.
+--   * OnUpdate, by W.tick(dt[, root]): one frame's OnUpdate scripts (each visible frame's, under `root` when given,
+--     creation order), then the settle. A host's fix deferred to the next OnUpdate (AceGUI's ScrollFrame shows or
+--     hides its bar there after a resize) lands only through a tick; resizeSweep ticks after each step's settle.
+-- Assumed, not probed in game: the parent-first order within one pass, that a hidden frame reports its size once it
+-- is visible again, and creation order among OnUpdate scripts.
 local G = require((...):gsub("[^.]+$", "geometry"))
 
 local S = {}
@@ -172,6 +175,23 @@ function S.install(W, o)
 					maxPasses, table.concat(fired, ", ")), 2)
 			end
 		end
+	end
+	--- One frame: OnUpdate(frame, dt) on every visible frame that has one (under `root` when given; dt default 1/60),
+	--- listed before any runs (a handler may clear its own), then W.settle(). Returns the settle's passes.
+	function W.tick(dt, root)
+		local due = {}
+		for _, f in ipairs(host.frames) do
+			if scriptOf(f, "OnUpdate") and methods.IsVisible(f) and (not root or under(f, root)) then
+				due[#due + 1] = f
+			end
+		end
+		for _, f in ipairs(due) do
+			local fn = scriptOf(f, "OnUpdate")
+			if fn and methods.IsVisible(f) then
+				fn(f, dt or 1 / 60)
+			end
+		end
+		return W.settle()
 	end
 end
 
