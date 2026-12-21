@@ -12,6 +12,10 @@ local CASES = {
     { "paladin_world", "Protection", "redoubt", 20127 },
     { "paladin_world", "Protection", "reckoning", 20177 },
     { "hunter_world", "MarksmanshipTurret", "sniper_shot", 1310687 },
+    { "warlock_world", "Affliction", "shadow_trance", 18094, "nightfall" }, -- issue #27 (L2415)
+    { "warlock_world", "Affliction", "soul_harvest", 437032 },
+    { "warlock_world", "Destruction", "aftermath", 18119 },
+    { "priest_world", "Shadow", "holy_purpose", 14909, "searing_light" }, -- issue #27 (L2415)
 }
 
 describe("a talent's spell an aura lists as its copy", function()
@@ -37,11 +41,11 @@ describe("a talent's spell an aura lists as its copy", function()
     end
 
     for _, c in ipairs(CASES) do
-        local world, content, key, copy = c[1], c[2], c[3], c[4]
+        local world, content, key, copy, talent = c[1], c[2], c[3], c[4], c[5] or c[3] -- talent: its key when not the aura's
         it(key .. " (" .. copy .. "): no expiry is the talent's passive, a timed listing is the buff", function()
             local H = boot(world, content)
             local class = H.Hekili.Class
-            assert.are.equal(copy, class.talents[key][2]) -- the copy is the talent's spell
+            assert.are.equal(copy, class.talents[talent][2]) -- the copy is the talent's spell
             local id = class.auras[key].id
             assert.are_not.equal(copy, id)
             local VS, t = H.ns.VirtualState, H.ctl.now + 1

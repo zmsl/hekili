@@ -94,7 +94,8 @@ return {
     },
     guard = {
         -- issue #27 (L2415): Shadow Trance copies the Nightfall talent's ID (the Cooldown Manager links both), so rule 6
-        -- reads the proc as unknown without the talent (the line unconditional there); the proc exists only with it
+        -- reads the proc as unknown without the talent (the line unconditional there); the proc exists only with it.
+        -- Fable ruling 2026-12-21 (PROC-CDM-121), docs/dev/wowsims-packs.md "Deviations by ruling"
         ["default #5"] = { expect = "shadow_bolt", cond = "talent.nightfall.enabled" },
         ["default #13"] = { expect = "life_tap", cond = "!action.shadow_bolt.known|mana.lo<action.shadow_bolt.cost" },
     }, -- the final Life Tap (header)
