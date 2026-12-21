@@ -1,0 +1,4398 @@
+[variant 1] comment 1
+text = "# Burst::the opener\010actions+=/berserker_stance,if=!(cooldown.revenge.remains)>cooldown.recklessness.duration"
+import.default[1].action = "berserker_stance"
+import.default[1].caption = "Burst"
+import.default[1].criteria = "! ( cooldown.revenge.remains ) > cooldown.recklessness.duration"
+import.default[1].description = "the opener"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 1:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 1:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_stance\"\010\010local arg1 = debugformat( cooldown.revenge.remains )\010local arg2 = debugformat( cooldown.recklessness.duration )\010this_action = prev_action\010return format( \"! ( cooldown.revenge.remains[%s] ) > cooldown.recklessness.duration[%s]\", arg1, arg2 )"
+.Elements["cooldown.recklessness.duration"] = <function>
+.Elements["cooldown.revenge.remains"] = <function>
+.EmuPreSim = "!( cooldown.revenge.remains )>cooldown.recklessness.duration"
+.Emulated = "not (cooldown.revenge.remains) >cooldown.recklessness.duration"
+.Error = "2: attempt to compare number with boolean"
+.ID = "T0 text 1:default:1"
+.Lua = "not (cooldown.revenge.remains) > cooldown.recklessness.duration"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["cooldown.recklessness.duration"] = <function>
+.RecheckElements["cooldown.revenge.remains"] = <function>
+.RecheckParts[1] = "0.01+safenum( not (cooldown.revenge.remains))-cooldown.recklessness.duration"
+.RecheckParts["0.01+safenum( not (cooldown.revenge.remains))-cooldown.recklessness.duration"] = true
+.RecheckScript = "0.01+safenum( not (cooldown.revenge.remains))-cooldown.recklessness.duration"
+.SimC = "! ( cooldown.revenge.remains ) > cooldown.recklessness.duration"
+.SpecialMods = ""
+.action = "berserker_stance"
+[script "T0 text 1:precombat:1"]
+.ID = "T0 text 1:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 1:default:1"
+ids["precombat"][1] = "T0 text 1:precombat:1"
+errors[1] = "Error in T0 text 1:default:1 conditions:  null\010\0102: attempt to compare number with boolean"
+prints = {}
+[variant 2] comment seq 1
+text = "# Burst::the opener\010actions+=/sequence,name=s_t0:berserker_stance:berserker_stance"
+import.default[1].action = "sequence"
+import.default[1].caption = "Burst"
+import.default[1].description = "the opener"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "berserker_stance"
+import.default[1].steps[2].action = "berserker_stance"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 2:default:1"]
+.ID = "T0 text 2:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 2:default:1:1"]
+.ID = "T0 text 2:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 2:default:1:2"]
+.ID = "T0 text 2:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 2:precombat:1"]
+.ID = "T0 text 2:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 2:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 2:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_stance\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 2:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "berserker_stance"
+[script "T0 text 2:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 2:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"berserker_stance\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 2:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "berserker_stance"
+[script "T0 text 2:seqstart:s_t0:1"]
+.ID = "T0 text 2:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "berserker_stance"
+[script "T0 text 2:seqstart:s_t0:2"]
+.ID = "T0 text 2:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "berserker_stance"
+ids["default"][1] = "T0 text 2:default:1"
+ids["precombat"][1] = "T0 text 2:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 2:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 2:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 2:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 2:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 3] comment 2
+text = "# Burst, big::with, commas\010actions+=/bloodthirst,if=settings.heroic_strike_rage_cooldowns"
+import.default[1].action = "bloodthirst"
+import.default[1].caption = "Burst, big"
+import.default[1].criteria = "settings.heroic_strike_rage_cooldowns"
+import.default[1].description = "with, commas"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 3:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 3:default:1 condition debug\010local prev_action = this_action\010this_action = \"bloodthirst\"\010\010local arg1 = debugformat( settings.heroic_strike_rage_cooldowns )\010this_action = prev_action\010return format( \"settings.heroic_strike_rage_cooldowns[%s]\", arg1 )"
+.Elements["settings.heroic_strike_rage_cooldowns"] = <function>
+.EmuPreSim = "safebool(settings.heroic_strike_rage_cooldowns)"
+.Emulated = "safebool(settings.heroic_strike_rage_cooldowns)"
+.ID = "T0 text 3:default:1"
+.Lua = "settings.heroic_strike_rage_cooldowns"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "settings.heroic_strike_rage_cooldowns"
+.SpecialMods = ""
+.action = "bloodthirst"
+[script "T0 text 3:precombat:1"]
+.ID = "T0 text 3:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 3:default:1"
+ids["precombat"][1] = "T0 text 3:precombat:1"
+errors = {}
+prints = {}
+[variant 4] comment seq 2
+text = "# Burst, big::with, commas\010actions+=/sequence,name=s_t0:bloodthirst:bloodthirst"
+import.default[1].action = "sequence"
+import.default[1].caption = "Burst, big"
+import.default[1].description = "with, commas"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "bloodthirst"
+import.default[1].steps[2].action = "bloodthirst"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 4:default:1"]
+.ID = "T0 text 4:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 4:default:1:1"]
+.ID = "T0 text 4:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 4:default:1:2"]
+.ID = "T0 text 4:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 4:precombat:1"]
+.ID = "T0 text 4:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 4:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 4:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"bloodthirst\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 4:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodthirst"
+[script "T0 text 4:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 4:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"bloodthirst\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 4:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodthirst"
+[script "T0 text 4:seqstart:s_t0:1"]
+.ID = "T0 text 4:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "bloodthirst"
+[script "T0 text 4:seqstart:s_t0:2"]
+.ID = "T0 text 4:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "bloodthirst"
+ids["default"][1] = "T0 text 4:default:1"
+ids["precombat"][1] = "T0 text 4:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 4:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 4:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 4:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 4:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 5] comment 3
+text = "# Cap; semi::desc; semi\010actions+=/shield_bash,if=buff.defensive_stance.up"
+import.default[1].action = "shield_bash"
+import.default[1].caption = "Cap, semi"
+import.default[1].criteria = "buff.defensive_stance.up"
+import.default[1].description = "desc, semi"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 5:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 5:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( buff.defensive_stance.up )\010this_action = prev_action\010return format( \"buff.defensive_stance.up[%s]\", arg1 )"
+.Elements["buff.defensive_stance.up"] = <function>
+.EmuPreSim = "buff.defensive_stance.up"
+.Emulated = "buff.defensive_stance.up"
+.ID = "T0 text 5:default:1"
+.Lua = "buff.defensive_stance.up"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.defensive_stance.remains"] = <function>
+.RecheckParts[1] = "buff.defensive_stance.remains"
+.RecheckParts["buff.defensive_stance.remains"] = true
+.RecheckScript = "buff.defensive_stance.remains"
+.SimC = "buff.defensive_stance.up"
+.SpecialMods = ""
+.action = "shield_bash"
+[script "T0 text 5:precombat:1"]
+.ID = "T0 text 5:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 5:default:1"
+ids["precombat"][1] = "T0 text 5:precombat:1"
+errors = {}
+prints = {}
+[variant 6] comment seq 3
+text = "# Cap; semi::desc; semi\010actions+=/sequence,name=s_t0:shield_bash:shield_bash"
+import.default[1].action = "sequence"
+import.default[1].caption = "Cap, semi"
+import.default[1].description = "desc, semi"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "shield_bash"
+import.default[1].steps[2].action = "shield_bash"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 6:default:1"]
+.ID = "T0 text 6:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 6:default:1:1"]
+.ID = "T0 text 6:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 6:default:1:2"]
+.ID = "T0 text 6:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 6:precombat:1"]
+.ID = "T0 text 6:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 6:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 6:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 6:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_bash"
+[script "T0 text 6:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 6:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 6:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_bash"
+[script "T0 text 6:seqstart:s_t0:1"]
+.ID = "T0 text 6:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_bash"
+[script "T0 text 6:seqstart:s_t0:2"]
+.ID = "T0 text 6:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_bash"
+ids["default"][1] = "T0 text 6:default:1"
+ids["precombat"][1] = "T0 text 6:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 6:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 6:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 6:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 6:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 7] comment 4
+text = "# [136006] Icon::d\010actions+=/blackhands_breadth,if=!action.execute.ready"
+import.default[1].action = "blackhands_breadth"
+import.default[1].caption = "|T136006:0|t Icon"
+import.default[1].criteria = "! action.execute.ready"
+import.default[1].description = "d"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 7:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 7:default:1 condition debug\010local prev_action = this_action\010this_action = \"blackhands_breadth\"\010\010local arg1 = debugformat( action.execute.ready )\010this_action = prev_action\010return format( \"! action.execute.ready[%s]\", arg1 )"
+.Elements["action.execute.ready"] = <function>
+.EmuPreSim = "!action.execute.ready"
+.Emulated = "not (action.execute.ready)"
+.ID = "T0 text 7:default:1"
+.Lua = "not (action.execute.ready)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! action.execute.ready"
+.SpecialMods = ""
+.action = "blackhands_breadth"
+[script "T0 text 7:precombat:1"]
+.ID = "T0 text 7:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 7:default:1"
+ids["precombat"][1] = "T0 text 7:precombat:1"
+errors = {}
+prints = {}
+[variant 8] comment seq 4
+text = "# [136006] Icon::d\010actions+=/sequence,name=s_t0:blackhands_breadth:blackhands_breadth"
+import.default[1].action = "sequence"
+import.default[1].caption = "|T136006,0|t Icon"
+import.default[1].description = "d"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "blackhands_breadth"
+import.default[1].steps[2].action = "blackhands_breadth"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'blackhands_breadth' is not an ability; entry disabled.\010Line 1: sequence member 'blackhands_breadth' is not an ability; entry disabled."
+[script "T0 text 8:default:1"]
+.ID = "T0 text 8:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 8:precombat:1"]
+.ID = "T0 text 8:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 8:default:1"
+ids["precombat"][1] = "T0 text 8:precombat:1"
+errors = {}
+prints = {}
+[variant 9] comment 5
+text = "# [h:Arrow] Tex::d\010actions+=/spearing_strike,if=debuff.sunder_armor.stack"
+import.default[1].action = "spearing_strike"
+import.default[1].caption = "|TInterface\\AddOns\\Hekili\\Textures\\Arrow:0|t Tex"
+import.default[1].criteria = "debuff.sunder_armor.stack"
+import.default[1].description = "d"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 9:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 9:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( debuff.sunder_armor.stack )\010this_action = prev_action\010return format( \"debuff.sunder_armor.stack[%s]\", arg1 )"
+.Elements["debuff.sunder_armor.stack"] = <function>
+.EmuPreSim = "safebool(debuff.sunder_armor.stack)"
+.Emulated = "safebool(debuff.sunder_armor.stack)"
+.ID = "T0 text 9:default:1"
+.Lua = "debuff.sunder_armor.stack"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.sunder_armor.remains"] = <function>
+.RecheckParts[1] = "debuff.sunder_armor.remains"
+.RecheckParts["debuff.sunder_armor.remains"] = true
+.RecheckScript = "debuff.sunder_armor.remains"
+.SimC = "debuff.sunder_armor.stack"
+.SpecialMods = ""
+.action = "spearing_strike"
+[script "T0 text 9:precombat:1"]
+.ID = "T0 text 9:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 9:default:1"
+ids["precombat"][1] = "T0 text 9:precombat:1"
+errors = {}
+prints = {}
+[variant 10] comment seq 5
+text = "# [h:Arrow] Tex::d\010actions+=/sequence,name=s_t0:spearing_strike:spearing_strike"
+import.default[1].action = "sequence"
+import.default[1].caption = "|TInterface\\AddOns\\Hekili\\Textures\\Arrow,0|t Tex"
+import.default[1].description = "d"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "spearing_strike"
+import.default[1].steps[2].action = "spearing_strike"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 10:default:1"]
+.ID = "T0 text 10:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 10:default:1:1"]
+.ID = "T0 text 10:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 10:default:1:2"]
+.ID = "T0 text 10:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 10:precombat:1"]
+.ID = "T0 text 10:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 10:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 10:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 10:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "spearing_strike"
+[script "T0 text 10:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 10:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 10:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "spearing_strike"
+[script "T0 text 10:seqstart:s_t0:1"]
+.ID = "T0 text 10:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "spearing_strike"
+[script "T0 text 10:seqstart:s_t0:2"]
+.ID = "T0 text 10:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "spearing_strike"
+ids["default"][1] = "T0 text 10:default:1"
+ids["precombat"][1] = "T0 text 10:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 10:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 10:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 10:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 10:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 11] comment 6
+text = "# [Atlas:16:16] At::d\010actions+=/pummel,if=buff.berserker_stance.up"
+import.default[1].action = "pummel"
+import.default[1].caption = "|A:Atlas:16:16|a At"
+import.default[1].criteria = "buff.berserker_stance.up"
+import.default[1].description = "d"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 11:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 11:default:1 condition debug\010local prev_action = this_action\010this_action = \"pummel\"\010\010local arg1 = debugformat( buff.berserker_stance.up )\010this_action = prev_action\010return format( \"buff.berserker_stance.up[%s]\", arg1 )"
+.Elements["buff.berserker_stance.up"] = <function>
+.EmuPreSim = "buff.berserker_stance.up"
+.Emulated = "buff.berserker_stance.up"
+.ID = "T0 text 11:default:1"
+.Lua = "buff.berserker_stance.up"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.berserker_stance.remains"] = <function>
+.RecheckParts[1] = "buff.berserker_stance.remains"
+.RecheckParts["buff.berserker_stance.remains"] = true
+.RecheckScript = "buff.berserker_stance.remains"
+.SimC = "buff.berserker_stance.up"
+.SpecialMods = ""
+.action = "pummel"
+[script "T0 text 11:precombat:1"]
+.ID = "T0 text 11:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 11:default:1"
+ids["precombat"][1] = "T0 text 11:precombat:1"
+errors = {}
+prints = {}
+[variant 12] comment seq 6
+text = "# [Atlas:16:16] At::d\010actions+=/sequence,name=s_t0:pummel:pummel"
+import.default[1].action = "sequence"
+import.default[1].caption = "|A,Atlas,16,16|a At"
+import.default[1].description = "d"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "pummel"
+import.default[1].steps[2].action = "pummel"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 12:default:1"]
+.ID = "T0 text 12:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 12:default:1:1"]
+.ID = "T0 text 12:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 12:default:1:2"]
+.ID = "T0 text 12:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 12:precombat:1"]
+.ID = "T0 text 12:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 12:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 12:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"pummel\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 12:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "pummel"
+[script "T0 text 12:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 12:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"pummel\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 12:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "pummel"
+[script "T0 text 12:seqstart:s_t0:1"]
+.ID = "T0 text 12:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "pummel"
+[script "T0 text 12:seqstart:s_t0:2"]
+.ID = "T0 text 12:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "pummel"
+ids["default"][1] = "T0 text 12:default:1"
+ids["precombat"][1] = "T0 text 12:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 12:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 12:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 12:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 12:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 13] comment 7
+text = "# Pipe | one::two || x\010actions+=/kiss_of_the_spider,if=!!78"
+import.default[1].action = "kiss_of_the_spider"
+import.default[1].caption = "Pipe | one"
+import.default[1].criteria = "! ! 78"
+import.default[1].description = "two || x"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 13:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "!!safebool(78)"
+.Emulated = "not (not (safebool(78)))"
+.ID = "T0 text 13:default:1"
+.Lua = "not (not (78))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ! 78"
+.SpecialMods = ""
+.action = "kiss_of_the_spider"
+[script "T0 text 13:precombat:1"]
+.ID = "T0 text 13:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 13:default:1"
+ids["precombat"][1] = "T0 text 13:precombat:1"
+errors = {}
+prints = {}
+[variant 14] comment seq 7
+text = "# Pipe | one::two || x\010actions+=/sequence,name=s_t0:kiss_of_the_spider:kiss_of_the_spider"
+import.default[1].action = "sequence"
+import.default[1].caption = "Pipe | one"
+import.default[1].description = "two || x"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "kiss_of_the_spider"
+import.default[1].steps[2].action = "kiss_of_the_spider"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'kiss_of_the_spider' is not an ability; entry disabled.\010Line 1: sequence member 'kiss_of_the_spider' is not an ability; entry disabled."
+[script "T0 text 14:default:1"]
+.ID = "T0 text 14:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 14:precombat:1"]
+.ID = "T0 text 14:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 14:default:1"
+ids["precombat"][1] = "T0 text 14:precombat:1"
+errors = {}
+prints = {}
+[variant 15] comment 8
+text = "# no separator, comma\010actions+=/bloodrage,if=!(rage)|active_enemies"
+import.default[1].action = "bloodrage"
+import.default[1].criteria = "! ( rage ) || active_enemies"
+import.default[1].description = "no separator, comma"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 15:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 15:default:1 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( rage.current )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"! ( rage.current[%s] ) || active_enemies[%s]\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["rage.current"] = <function>
+.EmuPreSim = "!safebool( rage )||safebool(active_enemies)"
+.Emulated = "not (safebool(rage.current)) or safebool(active_enemies)"
+.ID = "T0 text 15:default:1"
+.Lua = "not (rage.current) or active_enemies"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( rage.current ) || active_enemies"
+.SpecialMods = ""
+.action = "bloodrage"
+[script "T0 text 15:precombat:1"]
+.ID = "T0 text 15:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 15:default:1"
+ids["precombat"][1] = "T0 text 15:precombat:1"
+errors = {}
+prints = {}
+[variant 16] comment seq 8
+text = "# no separator, comma\010actions+=/sequence,name=s_t0:bloodrage:bloodrage"
+import.default[1].action = "sequence"
+import.default[1].description = "no separator, comma"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "bloodrage"
+import.default[1].steps[2].action = "bloodrage"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 16:default:1"]
+.ID = "T0 text 16:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 16:default:1:1"]
+.ID = "T0 text 16:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 16:default:1:2"]
+.ID = "T0 text 16:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 16:precombat:1"]
+.ID = "T0 text 16:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 16:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 16:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 16:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodrage"
+[script "T0 text 16:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 16:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 16:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodrage"
+[script "T0 text 16:seqstart:s_t0:1"]
+.ID = "T0 text 16:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "bloodrage"
+[script "T0 text 16:seqstart:s_t0:2"]
+.ID = "T0 text 16:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "bloodrage"
+ids["default"][1] = "T0 text 16:default:1"
+ids["precombat"][1] = "T0 text 16:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 16:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 16:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 16:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 16:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 17] comment 9
+text = "#   spaced  ::  d  \010actions+=/call_action_list,if=!(rage)&time"
+import.default[1].action = "call_action_list"
+import.default[1].caption = "  spaced"
+import.default[1].criteria = "! ( rage ) & time"
+import.default[1].description = "d  "
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 17:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 17:default:1 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( rage.current )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"! ( rage.current[%s] ) & time[%s]\", arg1, arg2 )"
+.Elements["rage.current"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "!safebool( rage )&safebool(time)"
+.Emulated = "not (safebool(rage.current)) and safebool(time)"
+.ID = "T0 text 17:default:1"
+.Lua = "not (rage.current) and time"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( rage.current ) & time"
+.SpecialMods = ""
+.TimeSensitive = true
+.action = "call_action_list"
+[script "T0 text 17:precombat:1"]
+.ID = "T0 text 17:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 17:default:1"
+ids["precombat"][1] = "T0 text 17:precombat:1"
+errors = {}
+prints = {}
+[variant 18] comment seq 9
+text = "#   spaced  ::  d  \010actions+=/sequence,name=s_t0:call_action_list:call_action_list"
+import.default[1].action = "sequence"
+import.default[1].caption = "  spaced"
+import.default[1].description = "d  "
+import.default[1].enabled = true
+import.default[1].steps[1].action = "call_action_list"
+import.default[1].steps[2].action = "call_action_list"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 18:default:1"]
+.ID = "T0 text 18:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 18:default:1:1"]
+.ID = "T0 text 18:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 18:default:1:2"]
+.ID = "T0 text 18:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 18:precombat:1"]
+.ID = "T0 text 18:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 18:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 18:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 18:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.TimeSensitive = false
+.WindowReads.s_t0 = true
+.action = "call_action_list"
+[script "T0 text 18:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 18:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 18:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.TimeSensitive = false
+.WindowReads.s_t0 = true
+.action = "call_action_list"
+[script "T0 text 18:seqstart:s_t0:1"]
+.ID = "T0 text 18:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.TimeSensitive = false
+.action = "call_action_list"
+[script "T0 text 18:seqstart:s_t0:2"]
+.ID = "T0 text 18:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.TimeSensitive = false
+.action = "call_action_list"
+ids["default"][1] = "T0 text 18:default:1"
+ids["precombat"][1] = "T0 text 18:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 18:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 18:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 18:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 18:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 19] comment 10
+text = "# Paren (open::x\010actions+=/shield_wall,if=buff.shield_wall.up"
+import.default[1].action = "shield_wall"
+import.default[1].caption = "Paren (open"
+import.default[1].criteria = "buff.shield_wall.up"
+import.default[1].description = "x"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Unclosed '(' in 'shield_wall,if=buff.shield_wall.up,caption=Paren (open,description=x'; split at every comma."
+[script "T0 text 19:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 19:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( buff.shield_wall.up )\010this_action = prev_action\010return format( \"buff.shield_wall.up[%s]\", arg1 )"
+.Elements["buff.shield_wall.up"] = <function>
+.EmuPreSim = "buff.shield_wall.up"
+.Emulated = "buff.shield_wall.up"
+.ID = "T0 text 19:default:1"
+.Lua = "buff.shield_wall.up"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.shield_wall.remains"] = <function>
+.RecheckParts[1] = "buff.shield_wall.remains"
+.RecheckParts["buff.shield_wall.remains"] = true
+.RecheckScript = "buff.shield_wall.remains"
+.SimC = "buff.shield_wall.up"
+.SpecialMods = ""
+.action = "shield_wall"
+[script "T0 text 19:precombat:1"]
+.ID = "T0 text 19:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 19:default:1"
+ids["precombat"][1] = "T0 text 19:precombat:1"
+errors = {}
+prints = {}
+[variant 20] comment seq 10
+text = "# Paren (open::x\010actions+=/sequence,name=s_t0:shield_wall:shield_wall"
+import.default[1].action = "sequence"
+import.default[1].caption = "Paren [open"
+import.default[1].description = "x"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "shield_wall"
+import.default[1].steps[2].action = "shield_wall"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 20:default:1"]
+.ID = "T0 text 20:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 20:default:1:1"]
+.ID = "T0 text 20:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 20:default:1:2"]
+.ID = "T0 text 20:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 20:precombat:1"]
+.ID = "T0 text 20:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 20:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 20:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 20:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_wall"
+[script "T0 text 20:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 20:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 20:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_wall"
+[script "T0 text 20:seqstart:s_t0:1"]
+.ID = "T0 text 20:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_wall"
+[script "T0 text 20:seqstart:s_t0:2"]
+.ID = "T0 text 20:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_wall"
+ids["default"][1] = "T0 text 20:default:1"
+ids["precombat"][1] = "T0 text 20:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 20:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 20:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 20:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 20:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 21] comment 11
+text = "# a::b::c\010actions+=/cleave,if=87"
+import.default[1].action = "cleave"
+import.default[1].caption = "a::b"
+import.default[1].criteria = "87"
+import.default[1].description = "c"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 21:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(87)"
+.Emulated = "safebool(87)"
+.ID = "T0 text 21:default:1"
+.Lua = "87"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "87"
+.SpecialMods = ""
+.action = "cleave"
+[script "T0 text 21:precombat:1"]
+.ID = "T0 text 21:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 21:default:1"
+ids["precombat"][1] = "T0 text 21:precombat:1"
+errors = {}
+prints = {}
+[variant 22] comment seq 11
+text = "# a::b::c\010actions+=/sequence,name=s_t0:cleave:cleave"
+import.default[1].action = "sequence"
+import.default[1].caption = "a,,b"
+import.default[1].description = "c"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "cleave"
+import.default[1].steps[2].action = "cleave"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 22:default:1"]
+.ID = "T0 text 22:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 22:default:1:1"]
+.ID = "T0 text 22:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 22:default:1:2"]
+.ID = "T0 text 22:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 22:precombat:1"]
+.ID = "T0 text 22:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 22:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 22:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"cleave\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 22:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "cleave"
+[script "T0 text 22:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 22:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"cleave\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 22:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "cleave"
+[script "T0 text 22:seqstart:s_t0:1"]
+.ID = "T0 text 22:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "cleave"
+[script "T0 text 22:seqstart:s_t0:2"]
+.ID = "T0 text 22:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "cleave"
+ids["default"][1] = "T0 text 22:default:1"
+ids["precombat"][1] = "T0 text 22:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 22:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 22:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 22:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 22:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 23] comment 12
+text = "# ::empty caption\010actions+=/battle_shout,if=!(target.health.pct)|gcd.remains"
+import.default[1].action = "battle_shout"
+import.default[1].criteria = "! ( target.health.pct ) || gcd.remains"
+import.default[1].description = "::empty caption"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 23:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 23:default:1 condition debug\010local prev_action = this_action\010this_action = \"battle_shout\"\010\010local arg1 = debugformat( target.health.pct )\010local arg2 = debugformat( gcd.remains )\010this_action = prev_action\010return format( \"! ( target.health.pct[%s] ) || gcd.remains[%s]\", arg1, arg2 )"
+.Elements["gcd.remains"] = <function>
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "!safebool( target.health.pct )||safebool(gcd.remains)"
+.Emulated = "not (safebool(target.health.pct)) or safebool(gcd.remains)"
+.ID = "T0 text 23:default:1"
+.Lua = "not (target.health.pct) or gcd.remains"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["gcd.remains"] = <function>
+.RecheckParts[1] = "gcd.remains"
+.RecheckParts["gcd.remains"] = true
+.RecheckScript = "gcd.remains"
+.SimC = "! ( target.health.pct ) || gcd.remains"
+.SpecialMods = ""
+.action = "battle_shout"
+[script "T0 text 23:precombat:1"]
+.ID = "T0 text 23:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 23:default:1"
+ids["precombat"][1] = "T0 text 23:precombat:1"
+errors = {}
+prints = {}
+[variant 24] comment seq 12
+text = "# ::empty caption\010actions+=/sequence,name=s_t0:battle_shout:battle_shout"
+import.default[1].action = "sequence"
+import.default[1].description = ",,empty caption"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "battle_shout"
+import.default[1].steps[2].action = "battle_shout"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 24:default:1"]
+.ID = "T0 text 24:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 24:default:1:1"]
+.ID = "T0 text 24:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 24:default:1:2"]
+.ID = "T0 text 24:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 24:precombat:1"]
+.ID = "T0 text 24:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 24:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 24:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"battle_shout\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 24:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "battle_shout"
+[script "T0 text 24:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 24:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"battle_shout\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 24:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "battle_shout"
+[script "T0 text 24:seqstart:s_t0:1"]
+.ID = "T0 text 24:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "battle_shout"
+[script "T0 text 24:seqstart:s_t0:2"]
+.ID = "T0 text 24:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "battle_shout"
+ids["default"][1] = "T0 text 24:default:1"
+ids["precombat"][1] = "T0 text 24:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 24:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 24:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 24:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 24:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 25] comment 13
+text = "# empty desc::\010actions+=/shield_block,if=active_enemies"
+import.default[1].action = "shield_block"
+import.default[1].caption = "empty desc"
+import.default[1].criteria = "active_enemies"
+import.default[1].description = ""
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 25:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 25:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "safebool(active_enemies)"
+.Emulated = "safebool(active_enemies)"
+.ID = "T0 text 25:default:1"
+.Lua = "active_enemies"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "active_enemies"
+.SpecialMods = ""
+.action = "shield_block"
+[script "T0 text 25:precombat:1"]
+.ID = "T0 text 25:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 25:default:1"
+ids["precombat"][1] = "T0 text 25:precombat:1"
+errors = {}
+prints = {}
+[variant 26] comment seq 13
+text = "# empty desc::\010actions+=/sequence,name=s_t0:shield_block:shield_block"
+import.default[1].action = "sequence"
+import.default[1].caption = "empty desc"
+import.default[1].description = ""
+import.default[1].enabled = true
+import.default[1].steps[1].action = "shield_block"
+import.default[1].steps[2].action = "shield_block"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 26:default:1"]
+.ID = "T0 text 26:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 26:default:1:1"]
+.ID = "T0 text 26:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 26:default:1:2"]
+.ID = "T0 text 26:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 26:precombat:1"]
+.ID = "T0 text 26:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 26:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 26:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 26:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_block"
+[script "T0 text 26:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 26:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 26:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_block"
+[script "T0 text 26:seqstart:s_t0:1"]
+.ID = "T0 text 26:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_block"
+[script "T0 text 26:seqstart:s_t0:2"]
+.ID = "T0 text 26:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_block"
+ids["default"][1] = "T0 text 26:default:1"
+ids["precombat"][1] = "T0 text 26:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 26:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 26:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 26:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 26:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 27] sequence 1.1
+text = "actions+=/sequence,name=s_t0:kiss_of_the_spider:heroic_strike"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "kiss_of_the_spider"
+import.default[1].steps[2].action = "heroic_strike"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'kiss_of_the_spider' is not an ability; entry disabled."
+[script "T0 text 27:default:1"]
+.ID = "T0 text 27:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 27:precombat:1"]
+.ID = "T0 text 27:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 27:default:1"
+ids["precombat"][1] = "T0 text 27:precombat:1"
+errors = {}
+prints = {}
+[variant 28] sequence 1.2
+text = "actions+=/sequence,name=s_t0:kiss_of_the_spider:battle_shout"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "kiss_of_the_spider"
+import.default[1].steps[2].action = "battle_shout"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'kiss_of_the_spider' is not an ability; entry disabled."
+[script "T0 text 28:default:1"]
+.ID = "T0 text 28:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 28:precombat:1"]
+.ID = "T0 text 28:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 28:default:1"
+ids["precombat"][1] = "T0 text 28:precombat:1"
+errors = {}
+prints = {}
+[variant 29] sequence 1.3
+text = "actions+=/sequence,name=s_t0:last_stand:shield_slam"
+import.default[1].action = "sequence"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "last_stand"
+import.default[1].steps[2].action = "shield_slam"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 29:default:1"]
+.ID = "T0 text 29:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 29:default:1:1"]
+.ID = "T0 text 29:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 29:default:1:2"]
+.ID = "T0 text 29:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 29:precombat:1"]
+.ID = "T0 text 29:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 29:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 29:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"last_stand\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 29:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "last_stand"
+[script "T0 text 29:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 29:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"shield_slam\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 29:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_slam"
+[script "T0 text 29:seqstart:s_t0:1"]
+.ID = "T0 text 29:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "last_stand"
+[script "T0 text 29:seqstart:s_t0:2"]
+.ID = "T0 text 29:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_slam"
+ids["default"][1] = "T0 text 29:default:1"
+ids["precombat"][1] = "T0 text 29:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 29:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 29:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 29:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 29:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 30] sequence 2.1
+text = "actions+=/sequence,name=s_t0,mode=wait:badge_of_the_swarmguard:berserking,if=6"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].mode = "wait"
+import.default[1].steps[1].action = "badge_of_the_swarmguard"
+import.default[1].steps[2].action = "berserking"
+import.default[1].steps[2].criteria = "6"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'badge_of_the_swarmguard' is not an ability; entry disabled."
+[script "T0 text 30:default:1"]
+.ID = "T0 text 30:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 30:precombat:1"]
+.ID = "T0 text 30:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 30:default:1"
+ids["precombat"][1] = "T0 text 30:precombat:1"
+errors = {}
+prints = {}
+[variant 31] sequence 2.2
+text = "actions+=/sequence,name=s_t0,mode=wait:recklessness:rend,if=settings.wowsims_recklessness"
+import.default[1].action = "sequence"
+import.default[1].enabled = true
+import.default[1].mode = "wait"
+import.default[1].steps[1].action = "recklessness"
+import.default[1].steps[2].action = "rend"
+import.default[1].steps[2].criteria = "settings.wowsims_recklessness"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 31:default:1"]
+.ID = "T0 text 31:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 31:default:1:1"]
+.ID = "T0 text 31:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 31:default:1:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 31:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( settings.wowsims_recklessness )\010this_action = prev_action\010return format( \"settings.wowsims_recklessness[%s]\", arg1 )"
+.Elements["settings.wowsims_recklessness"] = <function>
+.EmuPreSim = "settings.wowsims_recklessness"
+.Emulated = "settings.wowsims_recklessness"
+.ID = "T0 text 31:default:1:2"
+.Lua = "settings.wowsims_recklessness"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.RecheckParts = {}
+.SimC = "settings.wowsims_recklessness"
+.SpecialMods = ""
+[script "T0 text 31:precombat:1"]
+.ID = "T0 text 31:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 31:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 31:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 31:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "recklessness"
+[script "T0 text 31:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 31:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( settings.wowsims_recklessness )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(settings.wowsims_recklessness[%s])\", arg1, arg2 )"
+.Elements["settings.wowsims_recklessness"] = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2&(settings.wowsims_recklessness)"
+.Emulated = "window.s_t0.step==2 and (settings.wowsims_recklessness)"
+.ID = "T0 text 31:seq:s_t0:2"
+.Lua = "window.s_t0.step==2 and (settings.wowsims_recklessness)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2&(settings.wowsims_recklessness)"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "rend"
+[script "T0 text 31:seqstart:s_t0:1"]
+.ID = "T0 text 31:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "recklessness"
+[script "T0 text 31:seqstart:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 31:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( settings.wowsims_recklessness )\010this_action = prev_action\010return format( \"settings.wowsims_recklessness[%s]\", arg1 )"
+.Elements["settings.wowsims_recklessness"] = <function>
+.EmuPreSim = "settings.wowsims_recklessness"
+.Emulated = "settings.wowsims_recklessness"
+.ID = "T0 text 31:seqstart:s_t0:2"
+.Lua = "settings.wowsims_recklessness"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "settings.wowsims_recklessness"
+.SpecialMods = ""
+.action = "rend"
+ids["default"][1] = "T0 text 31:default:1"
+ids["precombat"][1] = "T0 text 31:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 31:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 31:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 31:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 31:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 32] sequence 2.3
+text = "actions+=/sequence,name=s_t0,mode=wait:battle_shout:victory_rush,if=33<?active_enemies"
+import.default[1].action = "sequence"
+import.default[1].enabled = true
+import.default[1].mode = "wait"
+import.default[1].steps[1].action = "battle_shout"
+import.default[1].steps[2].action = "victory_rush"
+import.default[1].steps[2].criteria = "33 <? active_enemies"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 32:default:1"]
+.ID = "T0 text 32:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 32:default:1:1"]
+.ID = "T0 text 32:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 32:default:1:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 32:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "33<?active_enemies"
+.Emulated = "max(33,safenum(active_enemies))"
+.ID = "T0 text 32:default:1:2"
+.Lua = "max(33,safenum(active_enemies))"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.RecheckParts = {}
+.SimC = "33 <? active_enemies"
+.SpecialMods = ""
+[script "T0 text 32:precombat:1"]
+.ID = "T0 text 32:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 32:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 32:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"battle_shout\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 32:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "battle_shout"
+[script "T0 text 32:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 32:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(33 <? active_enemies[%s])\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2&safebool(33<?active_enemies)"
+.Emulated = "window.s_t0.step==2 and safebool(max(33,safenum(active_enemies)))"
+.ID = "T0 text 32:seq:s_t0:2"
+.Lua = "window.s_t0.step==2 and (max(33,safenum(active_enemies)))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2&(33 <? active_enemies)"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "victory_rush"
+[script "T0 text 32:seqstart:s_t0:1"]
+.ID = "T0 text 32:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "battle_shout"
+[script "T0 text 32:seqstart:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 32:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "33<?active_enemies"
+.Emulated = "max(33,safenum(active_enemies))"
+.ID = "T0 text 32:seqstart:s_t0:2"
+.Lua = "max(33,safenum(active_enemies))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "33 <? active_enemies"
+.SpecialMods = ""
+.action = "victory_rush"
+ids["default"][1] = "T0 text 32:default:1"
+ids["precombat"][1] = "T0 text 32:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 32:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 32:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 32:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 32:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 33] sequence 3.1
+text = "actions+=/strict_sequence,name=s_t0,if=55:recklessness:shield_wall"
+import.default[1].action = "strict_sequence"
+import.default[1].criteria = "55"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "recklessness"
+import.default[1].steps[2].action = "shield_wall"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 33:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(55)"
+.Emulated = "safebool(55)"
+.ID = "T0 text 33:default:1"
+.Lua = "55"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "55"
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 33:default:1:1"]
+.ID = "T0 text 33:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 33:default:1:2"]
+.ID = "T0 text 33:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 33:precombat:1"]
+.ID = "T0 text 33:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 33:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 33:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 33:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "recklessness"
+[script "T0 text 33:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 33:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 33:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "shield_wall"
+[script "T0 text 33:seqstart:s_t0:1"]
+.ID = "T0 text 33:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "recklessness"
+[script "T0 text 33:seqstart:s_t0:2"]
+.ID = "T0 text 33:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "shield_wall"
+ids["default"][1] = "T0 text 33:default:1"
+ids["precombat"][1] = "T0 text 33:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 33:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 33:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 33:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 33:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 34] sequence 3.2
+text = "actions+=/strict_sequence,name=s_t0,if=active_enemies:stoneform:revenge"
+import.default[1].action = "strict_sequence"
+import.default[1].criteria = "active_enemies"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "stoneform"
+import.default[1].steps[2].action = "revenge"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 34:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 34:default:1 condition debug\010local prev_action = this_action\010this_action = \"strict_sequence\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "safebool(active_enemies)"
+.Emulated = "safebool(active_enemies)"
+.ID = "T0 text 34:default:1"
+.Lua = "active_enemies"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "active_enemies"
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 34:default:1:1"]
+.ID = "T0 text 34:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 34:default:1:2"]
+.ID = "T0 text 34:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 34:precombat:1"]
+.ID = "T0 text 34:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 34:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 34:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"stoneform\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 34:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "stoneform"
+[script "T0 text 34:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 34:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"revenge\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 34:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "revenge"
+[script "T0 text 34:seqstart:s_t0:1"]
+.ID = "T0 text 34:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "stoneform"
+[script "T0 text 34:seqstart:s_t0:2"]
+.ID = "T0 text 34:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "revenge"
+ids["default"][1] = "T0 text 34:default:1"
+ids["precombat"][1] = "T0 text 34:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 34:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 34:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 34:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 34:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 35] sequence 3.3
+text = "actions+=/strict_sequence,name=s_t0,if=rage^action.execute.known:cleave:sunder_armor"
+import.default[1].action = "strict_sequence"
+import.default[1].criteria = "rage^action.execute.known"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "cleave"
+import.default[1].steps[2].action = "sunder_armor"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 35:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 35:default:1 condition debug\010local prev_action = this_action\010this_action = \"strict_sequence\"\010\010local arg1 = debugformat( rage.current )\010local arg2 = debugformat( action.execute.known )\010this_action = prev_action\010return format( \"rage.current[%s]^action.execute.known[%s]\", arg1, arg2 )"
+.Elements["action.execute.known"] = <function>
+.Elements["rage.current"] = <function>
+.EmuPreSim = "rage^action.execute.known"
+.Emulated = "rage.current~=action.execute.known"
+.ID = "T0 text 35:default:1"
+.Lua = "rage.current~=action.execute.known"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "rage.current^action.execute.known"
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 35:default:1:1"]
+.ID = "T0 text 35:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 35:default:1:2"]
+.ID = "T0 text 35:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 35:precombat:1"]
+.ID = "T0 text 35:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 35:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 35:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"cleave\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 35:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "cleave"
+[script "T0 text 35:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 35:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 35:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "sunder_armor"
+[script "T0 text 35:seqstart:s_t0:1"]
+.ID = "T0 text 35:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "cleave"
+[script "T0 text 35:seqstart:s_t0:2"]
+.ID = "T0 text 35:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "sunder_armor"
+ids["default"][1] = "T0 text 35:default:1"
+ids["precombat"][1] = "T0 text 35:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 35:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 35:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 35:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 35:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 36] sequence 4.1
+text = "actions+=/strict_sequence,name=s_t0,start_on_first=1,hold_off_gcd=1:shield_wall,use_off_gcd=1:recklessness,focus=1,if=target.health.pct>settings.wowsims_rend_weave"
+import.default[1].action = "strict_sequence"
+import.default[1].enabled = true
+import.default[1].hold_off_gcd = "1"
+import.default[1].start_on_first = "1"
+import.default[1].steps[1].action = "shield_wall"
+import.default[1].steps[1].use_off_gcd = 1
+import.default[1].steps[2].action = "recklessness"
+import.default[1].steps[2].criteria = "target.health.pct > settings.wowsims_rend_weave"
+import.default[1].steps[2].focus = 1
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 36:default:1"]
+.ID = "T0 text 36:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 36:default:1:1"]
+.ID = "T0 text 36:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 36:default:1:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 36:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( target.health.pct )\010local arg2 = debugformat( settings.wowsims_rend_weave )\010this_action = prev_action\010return format( \"target.health.pct[%s] > settings.wowsims_rend_weave[%s]\", arg1, arg2 )"
+.Elements["settings.wowsims_rend_weave"] = <function>
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "target.health.pct>safenum(settings.wowsims_rend_weave)"
+.Emulated = "target.health.pct>safenum(settings.wowsims_rend_weave)"
+.ID = "T0 text 36:default:1:2"
+.Lua = "target.health.pct > settings.wowsims_rend_weave"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.Recheck = <function>
+.RecheckElements["settings.wowsims_rend_weave"] = <function>
+.RecheckParts[1] = "0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+.RecheckParts["0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"] = true
+.RecheckScript = "0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+.SimC = "target.health.pct > settings.wowsims_rend_weave"
+.SpecialMods = ""
+[script "T0 text 36:precombat:1"]
+.ID = "T0 text 36:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 36:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 36:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 36:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.s_t0 = true
+.action = "shield_wall"
+[script "T0 text 36:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 36:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( target.health.pct )\010local arg3 = debugformat( settings.wowsims_rend_weave )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(target.health.pct[%s] > settings.wowsims_rend_weave[%s])\", arg1, arg2, arg3 )"
+.Elements["settings.wowsims_rend_weave"] = <function>
+.Elements["target.health.pct"] = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2&(target.health.pct>settings.wowsims_rend_weave)"
+.Emulated = "window.s_t0.step==2 and (target.health.pct>settings.wowsims_rend_weave)"
+.ID = "T0 text 36:seq:s_t0:2"
+.Lua = "window.s_t0.step==2 and (target.health.pct > settings.wowsims_rend_weave)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.Recheck = <function>
+.RecheckElements = {}
+.RecheckParts[1] = "0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
+.RecheckParts["0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"] = true
+.RecheckScript = "0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
+.SimC = "window.s_t0.step=2&(target.health.pct > settings.wowsims_rend_weave)"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "recklessness"
+[script "T0 text 36:seqstart:s_t0:1"]
+.ID = "T0 text 36:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = " - use_off_gcd : 1"
+.action = "shield_wall"
+[script "T0 text 36:seqstart:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 36:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( target.health.pct )\010local arg2 = debugformat( settings.wowsims_rend_weave )\010this_action = prev_action\010return format( \"target.health.pct[%s] > settings.wowsims_rend_weave[%s]\", arg1, arg2 )"
+.Elements["settings.wowsims_rend_weave"] = <function>
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "target.health.pct>safenum(settings.wowsims_rend_weave)"
+.Emulated = "target.health.pct>safenum(settings.wowsims_rend_weave)"
+.ID = "T0 text 36:seqstart:s_t0:2"
+.Lua = "target.health.pct > settings.wowsims_rend_weave"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.Recheck = <function>
+.RecheckElements["settings.wowsims_rend_weave"] = <function>
+.RecheckParts[1] = "0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+.RecheckParts["0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"] = true
+.RecheckScript = "0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+.SimC = "target.health.pct > settings.wowsims_rend_weave"
+.SpecialMods = ""
+.action = "recklessness"
+ids["default"][1] = "T0 text 36:default:1"
+ids["precombat"][1] = "T0 text 36:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 36:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 36:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 36:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 36:seqstart:s_t0:2"
+errors[1] = "Unable to compile '(target.health.pct>settings.wowsims_rend_weave)' - [string]:1: attempt to compare nil with number (pcall-b)\010From: window.s_t0.step=2&(target.health.pct > settings.wowsims_rend_weave)"
+errors[2] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+errors[3] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]\010[1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
+errors[4] = "Unable to compile 'target['time_to_pct_'..settings.wowsims_rend_weave]' - [string]:1: attempt to concatenate field 'wowsims_rend_weave' (a nil value) (pcall-n)\010\010From: 0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
+prints = {}
+[variant 37] sequence 4.2
+text = "actions+=/strict_sequence,name=s_t0,start_on_first=1,hold_off_gcd=1:defensive_stance,use_off_gcd=1:rend,focus=1,if=19"
+import.default[1].action = "strict_sequence"
+import.default[1].enabled = true
+import.default[1].hold_off_gcd = "1"
+import.default[1].start_on_first = "1"
+import.default[1].steps[1].action = "defensive_stance"
+import.default[1].steps[1].use_off_gcd = 1
+import.default[1].steps[2].action = "rend"
+import.default[1].steps[2].criteria = "19"
+import.default[1].steps[2].focus = 1
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 37:default:1"]
+.ID = "T0 text 37:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 37:default:1:1"]
+.ID = "T0 text 37:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 37:default:1:2"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(19)"
+.Emulated = "safebool(19)"
+.ID = "T0 text 37:default:1:2"
+.Lua = "19"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.RecheckParts = {}
+.SimC = "19"
+.SpecialMods = ""
+[script "T0 text 37:precombat:1"]
+.ID = "T0 text 37:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 37:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 37:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 37:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.s_t0 = true
+.action = "defensive_stance"
+[script "T0 text 37:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 37:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(19)\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2&safebool(19)"
+.Emulated = "window.s_t0.step==2 and safebool(19)"
+.ID = "T0 text 37:seq:s_t0:2"
+.Lua = "window.s_t0.step==2 and (19)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2&(19)"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "rend"
+[script "T0 text 37:seqstart:s_t0:1"]
+.ID = "T0 text 37:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = " - use_off_gcd : 1"
+.action = "defensive_stance"
+[script "T0 text 37:seqstart:s_t0:2"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "safebool(19)"
+.Emulated = "safebool(19)"
+.ID = "T0 text 37:seqstart:s_t0:2"
+.Lua = "19"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "19"
+.SpecialMods = ""
+.action = "rend"
+ids["default"][1] = "T0 text 37:default:1"
+ids["precombat"][1] = "T0 text 37:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 37:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 37:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 37:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 37:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 38] sequence 4.3
+text = "actions+=/strict_sequence,name=s_t0,start_on_first=1,hold_off_gcd=1:sweeping_strikes,use_off_gcd=1:bloodrage,focus=1,if=active_enemies"
+import.default[1].action = "strict_sequence"
+import.default[1].enabled = true
+import.default[1].hold_off_gcd = "1"
+import.default[1].start_on_first = "1"
+import.default[1].steps[1].action = "sweeping_strikes"
+import.default[1].steps[1].use_off_gcd = 1
+import.default[1].steps[2].action = "bloodrage"
+import.default[1].steps[2].criteria = "active_enemies"
+import.default[1].steps[2].focus = 1
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 38:default:1"]
+.ID = "T0 text 38:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "strict_sequence"
+[script "T0 text 38:default:1:1"]
+.ID = "T0 text 38:default:1:1"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 38:default:1:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 38:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "safebool(active_enemies)"
+.Emulated = "safebool(active_enemies)"
+.ID = "T0 text 38:default:1:2"
+.Lua = "active_enemies"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.RecheckParts = {}
+.SimC = "active_enemies"
+.SpecialMods = ""
+[script "T0 text 38:precombat:1"]
+.ID = "T0 text 38:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 38:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 38:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"sweeping_strikes\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1"
+.Emulated = "window.s_t0.step==1"
+.ID = "T0 text 38:seq:s_t0:1"
+.Lua = "window.s_t0.step==1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.s_t0 = true
+.action = "sweeping_strikes"
+[script "T0 text 38:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 38:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(active_enemies[%s])\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2&safebool(active_enemies)"
+.Emulated = "window.s_t0.step==2 and safebool(active_enemies)"
+.ID = "T0 text 38:seq:s_t0:2"
+.Lua = "window.s_t0.step==2 and (active_enemies)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2&(active_enemies)"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodrage"
+[script "T0 text 38:seqstart:s_t0:1"]
+.ID = "T0 text 38:seqstart:s_t0:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = " - use_off_gcd : 1"
+.action = "sweeping_strikes"
+[script "T0 text 38:seqstart:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 38:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "safebool(active_enemies)"
+.Emulated = "safebool(active_enemies)"
+.ID = "T0 text 38:seqstart:s_t0:2"
+.Lua = "active_enemies"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "active_enemies"
+.SpecialMods = ""
+.action = "bloodrage"
+ids["default"][1] = "T0 text 38:default:1"
+ids["precombat"][1] = "T0 text 38:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 38:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 38:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 38:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 38:seqstart:s_t0:2"
+errors = {}
+prints = {}
+[variant 39] sequence 5.1
+text = "actions+=/restart_sequence,name=s_t0,if=!21"
+import.default[1].action = "restart_sequence"
+import.default[1].criteria = "! 21"
+import.default[1].enabled = false
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: restart_sequence: s_t0 is not a plain sequence; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 39:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "!safebool(21)"
+.Emulated = "not (safebool(21))"
+.ID = "T0 text 39:default:1"
+.Lua = "not (21)"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! 21"
+.SpecialMods = " - window_name : s_t0"
+.action = "restart_sequence"
+[script "T0 text 39:precombat:1"]
+.ID = "T0 text 39:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 39:default:1"
+ids["precombat"][1] = "T0 text 39:precombat:1"
+errors = {}
+prints = {}
+[variant 40] sequence 5.2
+text = "actions+=/restart_sequence,name=s_t0,if=(settings.healing_potion_health)"
+import.default[1].action = "restart_sequence"
+import.default[1].criteria = "( settings.healing_potion_health )"
+import.default[1].enabled = false
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: restart_sequence: s_t0 is not a plain sequence; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 40:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 40:default:1 condition debug\010local prev_action = this_action\010this_action = \"restart_sequence\"\010\010local arg1 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"( settings.healing_potion_health[%s] )\", arg1 )"
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "(safebool(settings.healing_potion_health))"
+.Emulated = "(safebool(settings.healing_potion_health))"
+.ID = "T0 text 40:default:1"
+.Lua = "(settings.healing_potion_health)"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( settings.healing_potion_health )"
+.SpecialMods = " - window_name : s_t0"
+.action = "restart_sequence"
+[script "T0 text 40:precombat:1"]
+.ID = "T0 text 40:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 40:default:1"
+ids["precombat"][1] = "T0 text 40:precombat:1"
+errors = {}
+prints = {}
+[variant 41] sequence 5.3
+text = "actions+=/restart_sequence,name=s_t0,if=!(settings.maintain_demoralizing_shout)=cooldown.shield_slam.remains"
+import.default[1].action = "restart_sequence"
+import.default[1].criteria = "! ( settings.maintain_demoralizing_shout ) = cooldown.shield_slam.remains"
+import.default[1].enabled = false
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: restart_sequence: s_t0 is not a plain sequence; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 41:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 41:default:1 condition debug\010local prev_action = this_action\010this_action = \"restart_sequence\"\010\010local arg1 = debugformat( settings.maintain_demoralizing_shout )\010local arg2 = debugformat( cooldown.shield_slam.remains )\010this_action = prev_action\010return format( \"! ( settings.maintain_demoralizing_shout[%s] ) = cooldown.shield_slam.remains[%s]\", arg1, arg2 )"
+.Elements["cooldown.shield_slam.remains"] = <function>
+.Elements["settings.maintain_demoralizing_shout"] = <function>
+.EmuPreSim = "!( settings.maintain_demoralizing_shout )=cooldown.shield_slam.remains"
+.Emulated = "not (settings.maintain_demoralizing_shout) ==cooldown.shield_slam.remains"
+.ID = "T0 text 41:default:1"
+.Lua = "not (settings.maintain_demoralizing_shout) == cooldown.shield_slam.remains"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( settings.maintain_demoralizing_shout ) = cooldown.shield_slam.remains"
+.SpecialMods = " - window_name : s_t0"
+.action = "restart_sequence"
+[script "T0 text 41:precombat:1"]
+.ID = "T0 text 41:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 41:default:1"
+ids["precombat"][1] = "T0 text 41:precombat:1"
+errors = {}
+prints = {}
+[variant 42] sequence 6.1
+text = "actions+=/sequence,name=s_t0"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps = {}
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: a sequence needs at least one member; entry disabled."
+[script "T0 text 42:default:1"]
+.ID = "T0 text 42:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 42:precombat:1"]
+.ID = "T0 text 42:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 42:default:1"
+ids["precombat"][1] = "T0 text 42:precombat:1"
+errors = {}
+prints = {}
+[variant 43] sequence 6.2
+text = "actions+=/sequence,name=s_t0"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps = {}
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: a sequence needs at least one member; entry disabled."
+[script "T0 text 43:default:1"]
+.ID = "T0 text 43:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 43:precombat:1"]
+.ID = "T0 text 43:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 43:default:1"
+ids["precombat"][1] = "T0 text 43:precombat:1"
+errors = {}
+prints = {}
+[variant 44] sequence 6.3
+text = "actions+=/sequence,name=s_t0"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps = {}
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: a sequence needs at least one member; entry disabled."
+[script "T0 text 44:default:1"]
+.ID = "T0 text 44:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 44:precombat:1"]
+.ID = "T0 text 44:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 44:default:1"
+ids["precombat"][1] = "T0 text 44:precombat:1"
+errors = {}
+prints = {}
+[variant 45] sequence 7.1
+text = "actions+=/sequence,name=s_t0:wait:intercept"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "wait"
+import.default[1].steps[2].action = "intercept"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'wait' is not an ability; entry disabled."
+[script "T0 text 45:default:1"]
+.ID = "T0 text 45:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 45:precombat:1"]
+.ID = "T0 text 45:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 45:default:1"
+ids["precombat"][1] = "T0 text 45:precombat:1"
+errors = {}
+prints = {}
+[variant 46] sequence 7.2
+text = "actions+=/sequence,name=s_t0:wait:shatter_curse"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "wait"
+import.default[1].steps[2].action = "shatter_curse"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'wait' is not an ability; entry disabled."
+[script "T0 text 46:default:1"]
+.ID = "T0 text 46:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 46:precombat:1"]
+.ID = "T0 text 46:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 46:default:1"
+ids["precombat"][1] = "T0 text 46:precombat:1"
+errors = {}
+prints = {}
+[variant 47] sequence 7.3
+text = "actions+=/sequence,name=s_t0:wait:sunder_armor"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "wait"
+import.default[1].steps[2].action = "sunder_armor"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'wait' is not an ability; entry disabled."
+[script "T0 text 47:default:1"]
+.ID = "T0 text 47:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 47:precombat:1"]
+.ID = "T0 text 47:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 47:default:1"
+ids["precombat"][1] = "T0 text 47:precombat:1"
+errors = {}
+prints = {}
+[variant 48] sequence 8.1
+text = "actions+=/sequence,name=s_t0:defensive_stance,if=min(buff.battle_stance.up^20.5,1):bloodrage"
+import.default[1].action = "sequence"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "defensive_stance"
+import.default[1].steps[1].criteria = "min ( buff.battle_stance.up^20.5,1 )"
+import.default[1].steps[2].action = "bloodrage"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 48:default:1"]
+.ID = "T0 text 48:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 48:default:1:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 48:default:1:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
+.Elements["buff.battle_stance.up"] = <function>
+.Elements.min = <function>
+.EmuPreSim = "min(buff.battle_stance.up^20.5,1)"
+.Emulated = "min(buff.battle_stance.up~=20.5,1)"
+.Error = "283: attempt to compare number with boolean"
+.ID = "T0 text 48:default:1:1"
+.Lua = "min (buff.battle_stance.up~=20.5,1)"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.RecheckParts = {}
+.SimC = "min ( buff.battle_stance.up^20.5,1 )"
+.SpecialMods = ""
+[script "T0 text 48:default:1:2"]
+.ID = "T0 text 48:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 48:precombat:1"]
+.ID = "T0 text 48:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 48:seq:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 48:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( min )\010local arg3 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1&(min[%s] ( buff.battle_stance.up[%s]^20.5,1 ))\", arg1, arg2, arg3 )"
+.Elements["buff.battle_stance.up"] = <function>
+.Elements.min = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
+.Emulated = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
+.ID = "T0 text 48:seq:s_t0:1"
+.Lua = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "defensive_stance"
+[script "T0 text 48:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 48:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 48:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "bloodrage"
+[script "T0 text 48:seqstart:s_t0:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 48:seqstart:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
+.Elements["buff.battle_stance.up"] = <function>
+.Elements.min = <function>
+.EmuPreSim = "min(buff.battle_stance.up^20.5,1)"
+.Emulated = "min(buff.battle_stance.up~=20.5,1)"
+.Error = "283: attempt to compare number with boolean"
+.ID = "T0 text 48:seqstart:s_t0:1"
+.Lua = "min (buff.battle_stance.up~=20.5,1)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "min ( buff.battle_stance.up^20.5,1 )"
+.SpecialMods = ""
+.action = "defensive_stance"
+[script "T0 text 48:seqstart:s_t0:2"]
+.ID = "T0 text 48:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "bloodrage"
+ids["default"][1] = "T0 text 48:default:1"
+ids["precombat"][1] = "T0 text 48:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 48:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 48:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 48:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 48:seqstart:s_t0:2"
+errors[1] = "Error in T0 text 48:seqstart:s_t0:1 conditions:  null\010\010283: attempt to compare number with boolean"
+errors[2] = "Unable to compile '(min ( buff.battle_stance.up^20.5,1 ))' - <src>: attempt to compare number with boolean (pcall-b)\010From: window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
+errors[3] = "Unable to compile 'min(buff.battle_stance.up^20.5,1)' - <src>: attempt to compare number with boolean (pcall-b)\010From: min ( buff.battle_stance.up^20.5,1 )"
+errors[4] = "Unable to compile 'min(buff.battle_stance.up^20.5,1)' - <src>: attempt to compare number with boolean (pcall-b)\010From: min ( buff.battle_stance.up^20.5,1 )"
+prints = {}
+[variant 49] sequence 8.2
+text = "actions+=/sequence,name=s_t0:adaptive_combat_assistant_offensive,if=min(!(action.shield_wall.known)|71,1):defensive_stance"
+import.default[1].action = "sequence"
+import.default[1].enabled = false
+import.default[1].steps[1].action = "adaptive_combat_assistant_offensive"
+import.default[1].steps[1].criteria = "min ( ! ( action.shield_wall.known ) || 71,1 )"
+import.default[1].steps[2].action = "defensive_stance"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: sequence member 'adaptive_combat_assistant_offensive' is not an ability; entry disabled."
+[script "T0 text 49:default:1"]
+.ID = "T0 text 49:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 49:precombat:1"]
+.ID = "T0 text 49:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 49:default:1"
+ids["precombat"][1] = "T0 text 49:precombat:1"
+errors = {}
+prints = {}
+[variant 50] sequence 8.3
+text = "actions+=/sequence,name=s_t0:recklessness,if=min(!!target.health.pct,1):victory_rush"
+import.default[1].action = "sequence"
+import.default[1].enabled = true
+import.default[1].steps[1].action = "recklessness"
+import.default[1].steps[1].criteria = "min ( ! ! target.health.pct,1 )"
+import.default[1].steps[2].action = "victory_rush"
+import.default[1].window_name = "s_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 50:default:1"]
+.ID = "T0 text 50:default:1"
+.ModElements.window_name["'s_t0'"] = <function>
+.ModEmulates.window_name = "'s_t0'"
+.ModSimC.window_name = "s_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : s_t0"
+.action = "sequence"
+[script "T0 text 50:default:1:1"]
+.Debug = "-- T0 text 50:default:1:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"min[%s] ( ! ! target.health.pct[%s],1 )\", arg1, arg2 )"
+.Elements.min = <function>
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "min(!!target.health.pct,1)"
+.Emulated = "min(not (not (target.health.pct,1)))"
+.Error = "2: <syntax error>"
+.ID = "T0 text 50:default:1:1"
+.Lua = "min (not (not (target.health.pct,1)))"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.Print = <function>
+.RecheckParts = {}
+.SimC = "min ( ! ! target.health.pct,1 )"
+.SpecialMods = ""
+[script "T0 text 50:default:1:2"]
+.ID = "T0 text 50:default:1:2"
+.ModElements = false
+.ModEmulates = false
+.ModSimC = false
+.Modifiers = false
+.SpecialMods = ""
+[script "T0 text 50:precombat:1"]
+.ID = "T0 text 50:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 text 50:seq:s_t0:1"]
+.Debug = "-- T0 text 50:seq:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( min )\010local arg3 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=1&(min[%s] ( ! ! target.health.pct[%s],1 ))\", arg1, arg2, arg3 )"
+.Elements.min = <function>
+.Elements["target.health.pct"] = <function>
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=1&(min (!!target.health.pct,1 ))"
+.Emulated = "window.s_t0.step==1 and (min (not (not (target.health.pct,1))))"
+.Error = "2: <syntax error>"
+.ID = "T0 text 50:seq:s_t0:1"
+.Lua = "window.s_t0.step==1 and (min (not (not (target.health.pct,1))))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=1&(min ( ! ! target.health.pct,1 ))"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "recklessness"
+[script "T0 text 50:seq:s_t0:2"]
+.Conditions = <function>
+.Debug = "-- T0 text 50:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( window.s_t0.step )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2\", arg1 )"
+.Elements["window.s_t0.step"] = <function>
+.EmuPreSim = "window.s_t0.step=2"
+.Emulated = "window.s_t0.step==2"
+.ID = "T0 text 50:seq:s_t0:2"
+.Lua = "window.s_t0.step==2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "window.s_t0.step=2"
+.SpecialMods = ""
+.WindowReads.s_t0 = true
+.action = "victory_rush"
+[script "T0 text 50:seqstart:s_t0:1"]
+.Debug = "-- T0 text 50:seqstart:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"min[%s] ( ! ! target.health.pct[%s],1 )\", arg1, arg2 )"
+.Elements.min = <function>
+.Elements["target.health.pct"] = <function>
+.EmuPreSim = "min(!!target.health.pct,1)"
+.Emulated = "min(not (not (target.health.pct,1)))"
+.Error = "2: <syntax error>"
+.ID = "T0 text 50:seqstart:s_t0:1"
+.Lua = "min (not (not (target.health.pct,1)))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "min ( ! ! target.health.pct,1 )"
+.SpecialMods = ""
+.action = "recklessness"
+[script "T0 text 50:seqstart:s_t0:2"]
+.ID = "T0 text 50:seqstart:s_t0:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = true
+.SpecialMods = ""
+.action = "victory_rush"
+ids["default"][1] = "T0 text 50:default:1"
+ids["precombat"][1] = "T0 text 50:precombat:1"
+hidden_ids["seq:s_t0"][1] = "T0 text 50:seq:s_t0:1"
+hidden_ids["seq:s_t0"][2] = "T0 text 50:seq:s_t0:2"
+hidden_ids["seqstart:s_t0"][1] = "T0 text 50:seqstart:s_t0:1"
+hidden_ids["seqstart:s_t0"][2] = "T0 text 50:seqstart:s_t0:2"
+errors[1] = "Error in T0 text 50:seq:s_t0:1 conditions:  null\010\0102: <syntax error>"
+errors[2] = "Error in T0 text 50:seqstart:s_t0:1 conditions:  null\010\0102: <syntax error>"
+errors[3] = "Unable to compile '(min (!!target.health.pct,1 ))' - [string]:1: <syntax error> (loadstring-b)."
+errors[4] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
+errors[5] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
+prints = {}
+[variant 51] sequence 9.1
+text = "actions+=/open_window,name=w_t0,if=rage>active_enemies"
+import.default[1].action = "open_window"
+import.default[1].criteria = "rage > active_enemies"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 51:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 51:default:1 condition debug\010local prev_action = this_action\010this_action = \"open_window\"\010\010local arg1 = debugformat( rage.current )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"rage.current[%s] > active_enemies[%s]\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["rage.current"] = <function>
+.EmuPreSim = "rage>active_enemies"
+.Emulated = "rage.current>active_enemies"
+.ID = "T0 text 51:default:1"
+.Lua = "rage.current > active_enemies"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["rage.timeTo"] = <function>
+.RecheckParts[1] = "0.01+rage.timeTo(active_enemies)"
+.RecheckParts[2] = "rage.timeTo(1+(active_enemies))"
+.RecheckParts["0.01+rage.timeTo(active_enemies)"] = true
+.RecheckParts["rage.timeTo(1+(active_enemies))"] = true
+.RecheckScript = "0.01+rage.timeTo(active_enemies), rage.timeTo(1+(active_enemies))"
+.SimC = "rage.current > active_enemies"
+.SpecialMods = " - window_name : w_t0"
+.action = "open_window"
+[script "T0 text 51:precombat:1"]
+.ID = "T0 text 51:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 51:default:1"
+ids["precombat"][1] = "T0 text 51:precombat:1"
+errors = {}
+prints = {}
+[variant 52] sequence 9.2
+text = "actions+=/open_window,name=w_t0,if=!(time)|action.overpower.cost"
+import.default[1].action = "open_window"
+import.default[1].criteria = "! ( time ) || action.overpower.cost"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 52:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 52:default:1 condition debug\010local prev_action = this_action\010this_action = \"open_window\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( action.overpower.cost )\010this_action = prev_action\010return format( \"! ( time[%s] ) || action.overpower.cost[%s]\", arg1, arg2 )"
+.Elements["action.overpower.cost"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "!safebool( time )||safebool(action.overpower.cost)"
+.Emulated = "not (safebool(time)) or safebool(action.overpower.cost)"
+.ID = "T0 text 52:default:1"
+.Lua = "not (time) or action.overpower.cost"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( time ) || action.overpower.cost"
+.SpecialMods = " - window_name : w_t0"
+.action = "open_window"
+[script "T0 text 52:precombat:1"]
+.ID = "T0 text 52:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 52:default:1"
+ids["precombat"][1] = "T0 text 52:precombat:1"
+errors = {}
+prints = {}
+[variant 53] sequence 9.3
+text = "actions+=/open_window,name=w_t0,if=!(time)<settings.sunder_armor"
+import.default[1].action = "open_window"
+import.default[1].criteria = "! ( time ) < settings.sunder_armor"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 53:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 53:default:1 condition debug\010local prev_action = this_action\010this_action = \"open_window\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.sunder_armor )\010this_action = prev_action\010return format( \"! ( time[%s] ) < settings.sunder_armor[%s]\", arg1, arg2 )"
+.Elements["settings.sunder_armor"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "!( time )<safenum(settings.sunder_armor)"
+.Emulated = "not (time) <safenum(settings.sunder_armor)"
+.Error = "2: attempt to compare boolean with number"
+.ID = "T0 text 53:default:1"
+.Lua = "not (time) < settings.sunder_armor"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["settings.sunder_armor"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+safenum( not (time))-safenum(settings.sunder_armor)"
+.RecheckParts["0.01+safenum( not (time))-safenum(settings.sunder_armor)"] = true
+.RecheckScript = "0.01+safenum( not (time))-safenum(settings.sunder_armor)"
+.SimC = "! ( time ) < settings.sunder_armor"
+.SpecialMods = " - window_name : w_t0"
+.action = "open_window"
+[script "T0 text 53:precombat:1"]
+.ID = "T0 text 53:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 53:default:1"
+ids["precombat"][1] = "T0 text 53:precombat:1"
+errors[1] = "Error in T0 text 53:default:1 conditions:  null\010\0102: attempt to compare boolean with number"
+prints = {}
+[variant 54] sequence 10.1
+text = "actions+=/close_window,name=w_t0,if=43<=rage"
+import.default[1].action = "close_window"
+import.default[1].criteria = "43 <= rage"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 54:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 54:default:1 condition debug\010local prev_action = this_action\010this_action = \"close_window\"\010\010local arg1 = debugformat( rage.current )\010this_action = prev_action\010return format( \"43 <= rage.current[%s]\", arg1 )"
+.Elements["rage.current"] = <function>
+.EmuPreSim = "43<=rage"
+.Emulated = "43<=rage.current"
+.ID = "T0 text 54:default:1"
+.Lua = "43 <= rage.current"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["rage.timeTo"] = <function>
+.RecheckParts[1] = "rage.timeTo(43)"
+.RecheckParts["rage.timeTo(43)"] = true
+.RecheckScript = "rage.timeTo(43)"
+.SimC = "43 <= rage.current"
+.SpecialMods = " - window_name : w_t0"
+.action = "close_window"
+[script "T0 text 54:precombat:1"]
+.ID = "T0 text 54:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 54:default:1"
+ids["precombat"][1] = "T0 text 54:precombat:1"
+errors = {}
+prints = {}
+[variant 55] sequence 10.2
+text = "actions+=/close_window,name=w_t0,if=!(active_enemies)=active_enemies"
+import.default[1].action = "close_window"
+import.default[1].criteria = "! ( active_enemies ) = active_enemies"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 55:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 55:default:1 condition debug\010local prev_action = this_action\010this_action = \"close_window\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"! ( active_enemies[%s] ) = active_enemies[%s]\", arg1, arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "!( active_enemies )=active_enemies"
+.Emulated = "not (active_enemies) ==active_enemies"
+.ID = "T0 text 55:default:1"
+.Lua = "not (active_enemies) == active_enemies"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( active_enemies ) = active_enemies"
+.SpecialMods = " - window_name : w_t0"
+.action = "close_window"
+[script "T0 text 55:precombat:1"]
+.ID = "T0 text 55:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 55:default:1"
+ids["precombat"][1] = "T0 text 55:precombat:1"
+errors = {}
+prints = {}
+[variant 56] sequence 10.3
+text = "actions+=/close_window,name=w_t0,if=buff.battle_stance.up"
+import.default[1].action = "close_window"
+import.default[1].criteria = "buff.battle_stance.up"
+import.default[1].enabled = false
+import.default[1].window_name = "w_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window w_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 56:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 text 56:default:1 condition debug\010local prev_action = this_action\010this_action = \"close_window\"\010\010local arg1 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"buff.battle_stance.up[%s]\", arg1 )"
+.Elements["buff.battle_stance.up"] = <function>
+.EmuPreSim = "buff.battle_stance.up"
+.Emulated = "buff.battle_stance.up"
+.ID = "T0 text 56:default:1"
+.Lua = "buff.battle_stance.up"
+.ModElements.window_name["'w_t0'"] = <function>
+.ModEmulates.window_name = "'w_t0'"
+.ModSimC.window_name = "w_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.battle_stance.remains"] = <function>
+.RecheckParts[1] = "buff.battle_stance.remains"
+.RecheckParts["buff.battle_stance.remains"] = true
+.RecheckScript = "buff.battle_stance.remains"
+.SimC = "buff.battle_stance.up"
+.SpecialMods = " - window_name : w_t0"
+.action = "close_window"
+[script "T0 text 56:precombat:1"]
+.ID = "T0 text 56:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 56:default:1"
+ids["precombat"][1] = "T0 text 56:precombat:1"
+errors = {}
+prints = {}
+[variant 57] sequence 11.1
+text = "actions+=/close_window,name=nope_t0"
+import.default[1].action = "close_window"
+import.default[1].enabled = false
+import.default[1].window_name = "nope_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window nope_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 57:default:1"]
+.ID = "T0 text 57:default:1"
+.ModElements.window_name["'nope_t0'"] = <function>
+.ModEmulates.window_name = "'nope_t0'"
+.ModSimC.window_name = "nope_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : nope_t0"
+.action = "close_window"
+[script "T0 text 57:precombat:1"]
+.ID = "T0 text 57:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 57:default:1"
+ids["precombat"][1] = "T0 text 57:precombat:1"
+errors = {}
+prints = {}
+[variant 58] sequence 11.2
+text = "actions+=/close_window,name=nope_t0"
+import.default[1].action = "close_window"
+import.default[1].enabled = false
+import.default[1].window_name = "nope_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window nope_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 58:default:1"]
+.ID = "T0 text 58:default:1"
+.ModElements.window_name["'nope_t0'"] = <function>
+.ModEmulates.window_name = "'nope_t0'"
+.ModSimC.window_name = "nope_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : nope_t0"
+.action = "close_window"
+[script "T0 text 58:precombat:1"]
+.ID = "T0 text 58:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 58:default:1"
+ids["precombat"][1] = "T0 text 58:precombat:1"
+errors = {}
+prints = {}
+[variant 59] sequence 11.3
+text = "actions+=/close_window,name=nope_t0"
+import.default[1].action = "close_window"
+import.default[1].enabled = false
+import.default[1].window_name = "nope_t0"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "List 'default' line 1: E1: window nope_t0 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
+[script "T0 text 59:default:1"]
+.ID = "T0 text 59:default:1"
+.ModElements.window_name["'nope_t0'"] = <function>
+.ModEmulates.window_name = "'nope_t0'"
+.ModSimC.window_name = "nope_t0"
+.Modifiers.window_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - window_name : nope_t0"
+.action = "close_window"
+[script "T0 text 59:precombat:1"]
+.ID = "T0 text 59:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 text 59:default:1"
+ids["precombat"][1] = "T0 text 59:precombat:1"
+errors = {}
+prints = {}

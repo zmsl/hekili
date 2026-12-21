@@ -12,7 +12,7 @@ PYV := $(LUA_ENV)/venv/bin/python# the bootstrap venv: has the pinned Pillow
 LUA := $(if $(wildcard $(LUA_ENV)/bin/lua),$(LUA_ENV)/bin/lua,lua5.1)
 
 .PHONY: accuracy gate gate-ab gate-body gate-ab-body bootstrap lint fmt fmt-check typecheck test test-serial test-fast test-loop test-party test-druid test-rogue test-paladin test-shaman test-hunter test-mage test-priest test-warlock bench bench-ta spell-data-check cdv-coverage syntax api-check \
-	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-onuse wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
+	packs-check apl-goldens apl-variant-inputs apl-variants-scaled tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-onuse wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
 
 bootstrap:
 	scripts/bootstrap.sh
@@ -202,6 +202,26 @@ api-check:
 # The generated RegisterPack blocks match src/Hekili_*/APLs/ (make_pack writes only a changed file, so `make -j` is safe).
 packs-check: wowsims-packs packs
 	git diff --exit-code src
+
+# The APL goldens (tests/Forever/fixtures/apl_golden/, lane T0). apl-goldens rewrites them after an intended parser or
+# compiler change (name its cause in the commit); then `.lua/bin/busted --tags=puc` on the two specs must pass on PUC.
+# apl-variant-inputs refreezes the variants' inputs from today's .simc files and rewrites the variant goldens (only on a
+# commit with no parser or compiler change). apl-variants-scaled is the runner tier: about 200,000 variants (scale 181)
+# dumped to APL_VARIANTS_DIR, no compare; run it on the old and the new tree and `diff -r` the two directories.
+# The variables are never passed through from the shell: a leaked APL_GOLDEN=update would rewrite and pass.
+unexport APL_GOLDEN APL_VARIANT_INPUTS APL_VARIANTS_OUT APL_VARIANTS_SCALE
+APL_VARIANTS_SCALE ?= 181
+APL_VARIANTS_DIR ?= build/apl_variants
+APL_SPECS := tests/Forever/apl_golden_spec.lua tests/Forever/apl_variants_spec.lua
+apl-goldens:
+	APL_GOLDEN=update LJ_JIT=off $(BUSTED) --exclude-tags=puc $(APL_SPECS)
+
+apl-variant-inputs:
+	APL_VARIANT_INPUTS=update APL_GOLDEN=update LJ_JIT=off $(BUSTED) --exclude-tags=puc tests/Forever/apl_variants_spec.lua
+
+apl-variants-scaled:
+	mkdir -p $(APL_VARIANTS_DIR)
+	APL_VARIANTS_SCALE=$(APL_VARIANTS_SCALE) APL_VARIANTS_OUT=$(APL_VARIANTS_DIR) $(BUSTED) --exclude-tags=puc --filter='variants import' tests/Forever/apl_variants_spec.lua
 
 # The wiki's generated tables (docs/wiki/README.md): wiki-build writes a copy of docs/wiki/ to build/wiki/ with the
 # regions between GENERATED markers filled (one headless boot per class, the collectors tools/wiki/manifest.lua names);
