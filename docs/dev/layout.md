@@ -48,6 +48,8 @@ How the layers and the engine port fit together: `docs/dev/architecture.md`.
     - `Spec/Packs.lua`: built-in packs into the profile: `DefaultPackage`, `RestoreDefaults`, `RestoreDefault`;
     - `Spec/Activation.lua`: the spec switch: `SpecializationChanged`'s merge, spec choice, the login/zone events;
     - `Races.lua`, `Shared.lua`, `Threat.lua`: race packs, shared content, threat;
+    - `Apl.lua`: the APL contract (pure): one row per option key, the entry types, and a priority line's text to its
+      entry and back; the importer (`Options/Options.lua`) and the compiler (`Engine/Sim/Scripts.lua`) read it;
   - `UI/`: the display core and editor widgets (`UI`, `Formatting`, `MultilineEditor`, `PopupSlider`), the display
     style registry (`Styles`), the shared "what to show" (`Resolve`), the styles themselves (`Styles/Classic`,
     `Styles/Timeline`) and the Modern layer (`Truth`, the only reader of `Facade.Display`); architecture §7;

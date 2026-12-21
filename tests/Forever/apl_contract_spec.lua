@@ -109,6 +109,24 @@ local function column(name, want)
     return out
 end
 
+-- the keys by the entry types they apply to (research 7.1's "Applies to" column, and the keys with no field: `other`)
+local APPLIES = {
+    ["all"] = "action criteria description enable_moving enabled line_cd moving",
+    ["call_action_list run_action_list"] = "list_name strict strict_if",
+    ["cancel_action"] = "action_name",
+    ["cancel_buff"] = "buff_name",
+    ["close_window open_window other"] = "window_name",
+    ["other"] = "allow_skip duration effect_name hold_off_gcd max_duration max_refresh mode name refresh "
+        .. "reset_on_target_change slot slots start_on_first step_timeout wait_on_ready",
+    ["pool_resource"] = "extra_amount for_next wait",
+    ["potion"] = "potion",
+    ["use"] = "cancel_if caption chain cycle_aura cycle_targets early_chain_if focus icon icon_if interrupt "
+        .. "interrupt_global interrupt_if interrupt_immediate label label_if max_cycle_targets max_energy only_cwc "
+        .. "other_target sync target_if use_off_gcd use_while_casting",
+    ["variable"] = "default op pure value value_else var_name",
+    ["wait"] = "sec",
+}
+
 -- an upvalue of `f` or of a function it closes over, by name
 local function upvalue(f, name, depth)
     for i = 1, 200 do
@@ -301,6 +319,13 @@ local function pure(vm)
         )
 
         it("keeps its rows whole: parents exist and share their types, name keys are rows, types are known", function()
+            local applies = {}
+            for _, k in ipairs(sorted(Apl.KEYS)) do
+                local t = Apl.KEYS[k].types
+                t = type(t) == "table" and table.concat(sorted(t), " ") or t
+                applies[t] = (applies[t] and applies[t] .. " " or "") .. k
+            end
+            assert.are.same(APPLIES, applies)
             local typeKeys = {}
             for _, t in ipairs(Apl.TYPES) do
                 typeKeys[t.key] = true
