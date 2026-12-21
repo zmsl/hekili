@@ -233,4 +233,73 @@ describe("wowui POC on Feral's settings page", function()
         f:SetPoint(p, rel, rp, px, py)
         assert.is_true((layout.GridAligned(rects())))
     end)
+
+    it("step 6b: the page's shown cards, one column: one gap and one right edge; red on a 6 px shifted card", function()
+        local H = feral()
+        local page, G = build(H, true)
+        local cards = {}
+        for _, c in ipairs(page.children) do
+            if c.type == "HekiliKitCard" and not c.kitHidden then
+                cards[#cards + 1] = c
+            end
+        end
+        local function rects()
+            local t = {}
+            for i, c in ipairs(cards) do
+                t[i] = G.rect(c.frame)
+            end
+            return t
+        end
+        for i, r in ipairs(rects()) do
+            print(("[wowui] card %d l=%.1f t=%.1f w=%.1f h=%.1f"):format(i, r.left, r.top, r.width, r.height))
+        end
+        assert.are.equal(3, #cards)
+        local ok, why = layout.RowsAligned(rects())
+        assert.is_true(ok, why)
+        local f = cards[2].frame
+        local p, rel, rp, px, py = f:GetPoint(1)
+        f:SetPoint(p, rel, rp, px, py - 6) -- the middle card 6 px down
+        local bad, why2 = layout.RowsAligned(rects())
+        print("[wowui] shifted card: " .. tostring(bad) .. " " .. tostring(why2))
+        assert.is_false(bad)
+        assert.is_truthy(why2:find("gap", 1, true))
+        f:SetPoint(p, rel, rp, px, py)
+        local w0 = f:GetWidth()
+        f:SetWidth(w0 - 6) -- 6 px narrower: the right edge check
+        local bad2, why3 = layout.RowsAligned(rects())
+        print("[wowui] card 6 px narrower: " .. tostring(bad2) .. " " .. tostring(why3))
+        assert.is_false(bad2)
+        assert.is_truthy(why3:find("right edge", 1, true))
+        f:SetWidth(w0)
+        assert.is_true((layout.RowsAligned(rects())))
+    end)
+
+    it("step 3c: positions: the solver's sibling offsets equal the kit's own rects in every container", function()
+        local H = feral()
+        local page, G = build(H, true)
+        local n, bad = 0, {}
+        for _, w in ipairs(widgets(page)) do
+            local kids, rs = w.kidWidgets, w.rects
+            if kids and rs and #kids > 1 then
+                local a0 = G.rect(kids[1].frame)
+                for i = 2, #kids do
+                    if kids[i].frame:IsVisible() and rs[i] then
+                        local a = G.rect(kids[i].frame)
+                        n = n + 1
+                        local dx, dy = a.left - a0.left, a.top - a0.top
+                        local kx, ky = rs[i].x - rs[1].x, rs[i].y - rs[1].y
+                        if math.abs(dx - kx) > 0.01 or math.abs(dy - ky) > 0.01 then
+                            bad[#bad + 1] = ("%s kid %d solver %+.1f,%+.1f kit %+.1f,%+.1f"):format(w.type, i, dx, dy, kx, ky)
+                        end
+                    end
+                end
+            end
+        end
+        print(("[wowui] sibling offsets compared: %d, differing: %d"):format(n, #bad))
+        for _, b in ipairs(bad) do
+            print("  " .. b)
+        end
+        assert.is_true(n > 10)
+        assert.are.same({}, bad)
+    end)
 end)

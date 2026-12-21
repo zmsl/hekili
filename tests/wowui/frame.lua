@@ -184,7 +184,7 @@ function PF.TextSize(object, width)
 	return object:GetUnboundedStringWidth(), object:GetStringHeight()
 end
 
-local W = { PF = PF }
+local M = {}
 
 -- The client's cosmetic calls the renderer reads back through lastCall.
 local LOGGED = {
@@ -199,8 +199,9 @@ local LOGGED = {
 --- Returns W with W.scene() (the live scene), W.rect(object), W.dirty().
 --- shortcut: any recorded mutation drops the whole scene (re-solve on the next read); upgrade to per-subtree
 --- invalidation if a big page makes reads slow.
-function W.install(methods, o)
-	local prev, scene, order = {}, nil, 0
+function M.install(methods, o)
+	local W = { PF = PF } -- one per install: two geometry instances never share a scene
+	local prev, scene = {}, nil
 	for _, k in ipairs({ "SetWidth", "SetHeight", "SetSize", "SetText", "Show", "Hide", "SetParent" }) do
 		prev[k] = rawget(methods, k)
 	end
@@ -456,4 +457,4 @@ function W.install(methods, o)
 	return W
 end
 
-return W
+return M
