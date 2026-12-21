@@ -7,8 +7,8 @@
 ### Changed
 
 ### Fixed
-- Warlock, Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars (or let Hekili arrange the Cooldown Manager, which now includes it). Without it, Hekili cannot see the buff during combat (#27).
-- Priest: Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars, and Hekili's Cooldown Manager arrangement now includes it.
+- Warlock, Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars (or let Hekili arrange the Cooldown Manager; if Hekili already arranges it, click Update the Hekili layout in /hekili > Cooldown Manager). Without it, Hekili cannot see the buff during combat (#27).
+- Priest: Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars (Hekili's own Cooldown Manager arrangement now includes it after an update).
 
 ### Known issues
 
