@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### New
-- Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default.
+- Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default. Subtlety Rogue has a built-in preset, Long boss fights: Slice and Dice Minimum Energy 100 (the setting's default is 0), for long boss fights.
 - Mage: a new Arcane Fire priority, Arcane Fire (wowsims.com), for Arcane builds that also take Pyroblast and Heating Up: Arcane Blast, Arcane Wrath and Arcane Missiles, with Pyroblast at three Heating Up stacks, Fire Blast on cooldown and Scorch as the filler. It is picked automatically when your Arcane build has Heating Up; you can also pick it in the Priority drop-down.
 - Elemental Shaman: two new settings in the Rotation section, Water Shield Refresh and Water Shield Refresh Threshold. With Refresh on, Water Shield is recast in combat while your mana is under the threshold (20% by default).
 

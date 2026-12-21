@@ -375,7 +375,8 @@ function P.PresetNode(ctx)
         canRevert = pr.changed or false,
         texts = {
             label = L["Preset"],
-            tooltip = L["A saved set of this specialization's settings. Pick one to use its values; Save keeps your changes in it."],
+            tooltip = L["A saved set of this specialization's settings. Pick one to use its values; Save keeps your changes in it."]
+                .. (pr.desc and "\n\n" .. pr.desc or ""),
             save = L["Save"],
             saveTip = pr.builtIn and L["Save your changes as a new preset."] or L["Save your changes in this preset."],
             revert = L["Revert"],
