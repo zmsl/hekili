@@ -536,6 +536,13 @@ function M.new(o)
             return not rawget(self, "__nowrap")
         end
     end
+    --- POC (poc-wowui-harness): opt-in recording + live geometry from tests/wowui (off by default: nothing changes until
+    --- a spec calls it). Call after H.FontMetrics: it chains the measuring SetWidth/SetText. Returns the wowui handle.
+    function H.WowUI(o)
+        o = o or {}
+        o.frames, o.create, o.root, o.lookup = H.frames, frame, env.UIParent, env
+        return require("wowui.frame").install(methods, o)
+    end
     -- keys found not to be methods (a frame's own unset fields): a repeat lookup returns nil without isVerb's substrings
     local plain = {}
     local newMethod
