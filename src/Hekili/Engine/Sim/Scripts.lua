@@ -1708,11 +1708,12 @@ local STRICT_OPTS = { allow_skip = true, start_on_first = true, hold_off_gcd = t
 local MODES = { skip = true, wait = true, continue = true }
 
 -- the keys of entry `e` that `ok( k )` refuses, as "a=, b" in sorted order (the caller adds the last "="), nil for none:
--- the first in pairs order would name a different key from one process to the next (L2422)
+-- the first in pairs order would name a different key from one process to the next (L2422). A number key is no option a
+-- player wrote (the "+" button's new line is { {} }, Options.lua newActionBtn), and it does not sort against a string.
 local function extraKeys( e, ok )
     local bad
     for k in pairs( e ) do
-        if not ok( k ) then
+        if type( k ) == "string" and not ok( k ) then
             bad = bad or {}
             bad[ #bad + 1 ] = k
         end

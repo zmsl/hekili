@@ -12,6 +12,7 @@
 - A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
 - After importing a priority, called action lists work right away, without closing the options window.
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
+- Open Window and Close Window lines added with the + button in a priority's Action Lists now work. Before, Hekili always skipped them with a warning about an option "1".
 
 ### Known issues
 

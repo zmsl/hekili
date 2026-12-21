@@ -55,6 +55,36 @@ function M.boot(class)
     return H
 end
 
+-- presses the Action Lists "+" button (Options.lua newActionBtn) for `pack`'s list `list`; the new entry, selected
+function M.pressPlus(H, pack, list)
+    local Hk, seen = H.Hekili, {}
+    Hk:EmbedPackOptions()
+    local function find(t, name) -- the first table under the key `name`
+        if type(t) ~= "table" or seen[t] then
+            return
+        end
+        seen[t] = true
+        if type(t[name]) == "table" then
+            return t[name]
+        end
+        for _, v in pairs(t) do
+            local r = find(v, name)
+            if r then
+                return r
+            end
+        end
+    end
+    local node = assert(find(Hk.Options.args.packs, pack), "no options for " .. pack)
+    seen = {}
+    local button = assert(find(node, "newActionBtn"), "no + button")
+    Hk:SetPackOption({ "packs", pack, "listName" }, list)
+    local lines = Hk.DB.profile.packs[pack].lists[list]
+    local n = #lines
+    button.func()
+    assert(#lines == n + 1, "+ added no line")
+    return lines[n + 1], n + 1
+end
+
 -- a string as a quoted literal, the same bytes on every VM (string.format's %q differs between LuaJIT and PUC)
 local function quote(s)
     return '"'
