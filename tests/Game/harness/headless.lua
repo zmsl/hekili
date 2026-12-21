@@ -259,7 +259,8 @@ end
 --- forms = { spellID... }, form }; `o.pack` the
 --- priority to select; `o.now` the clock [1000]; `o.raw` facade rows answered by the raw client (names: the oracle's
 --- secret-free client, §4), replaced as Facade.lua loads; `o.saved` the HekiliDB saved variables (default nil: a fresh
---- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in);
+--- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in); `o.cdmProof` the HekiliCDMProof
+--- saved table (nil: none saved);
 --- `o.beforeLogin` called with the loaded core, before ADDON_LOADED.
 --- Returns `H = { env, api, ctl, ns, Hekili, frames, timers, misses, errors, loadErrors, prints }`.
 function M.new(o)
@@ -1069,6 +1070,7 @@ function M.new(o)
     end
     env.HekiliDB = o.saved -- saved variables, as the client sets them before the addon's ADDON_LOADED (nil: fresh)
     env.HekiliCDMLayout = o.cdmLayout -- the managed Cooldown Manager layout's per-character table (nil: never opted in)
+    env.HekiliCDMProof = o.cdmProof -- the Cooldown Manager proofs' per-character store (nil: none saved)
     loadAddon(addons.CORE)
     -- the vendored LibRangeCheck-3.0 answers from this client's world (fake_api's spellbook, interact and item checks)
     -- with fake_api's knobs on its GetRange; H.realGetRange is the library's own, unwrapped

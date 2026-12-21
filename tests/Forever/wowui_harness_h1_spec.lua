@@ -10,7 +10,14 @@ local saved = require("vendor.wowui-harness.saved")
 local FERAL = 100112
 
 local function feral(sv)
-    local H = headless.new({ character = dlw.Feral.character(), pack = "Feral (wowsims.com)", saved = sv })
+    sv = sv or {}
+    local H = headless.new({
+        character = dlw.Feral.character(),
+        pack = "Feral (wowsims.com)",
+        saved = sv.HekiliDB,
+        cdmProof = sv.HekiliCDMProof,
+        cdmLayout = sv.HekiliCDMLayout,
+    })
     assert.are.same({}, H.loadErrors)
     H.Hekili:EmbedSpecOptions()
     H.Hekili:EmbedPackOptions()
@@ -49,6 +56,18 @@ local function settingsPage(H)
     return page
 end
 
+-- the TOC's SavedVariables names (all of them go in a sealed run's `saved`, and through a save / reload)
+local function tocSaved()
+    local names = {}
+    for line in io.lines("src/Hekili/Hekili.toc") do
+        local list = line:match("^## SavedVariables%a*: (.+)$")
+        for name in (list or ""):gmatch("[%w_]+") do
+            names[#names + 1] = name
+        end
+    end
+    return names
+end
+
 local function behindSetting(H)
     local sp = H.Hekili.DB.profile.specs[FERAL]
     return sp.packSettings[H.ns.PackID(sp.package)].behind
@@ -63,7 +82,15 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         local toggle = AceGUI:Create("HekiliKitToggle") -- made before the run: AceGUI may hand out a pooled frame
         toggle.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
         local changed = {}
-        local opts = { own = { toggle.frame }, allow = { tip }, saved = { "HekiliDB" } }
+        -- the K0 recipe: the addon global hidden, the namespace watched one level deep, every TOC saved variable
+        local opts = {
+            own = { toggle.frame },
+            allow = { tip },
+            saved = tocSaved(),
+            hide = { "Hekili" },
+            watch = { ns = H.ns },
+            depth = { ns = 1 },
+        }
         W.sealed(opts, function()
             toggle:SetCallback("OnValueChanged", function(_, _, v)
                 changed[#changed + 1] = v -- the caller owns the result
@@ -98,6 +125,31 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         assert.is_false(ok)
         assert.is_truthy(tostring(err):find("HekiliDB.profileKeys.planted (nil -> true)", 1, true), err)
         H.env.HekiliDB.profileKeys.planted = nil
+        -- a new global from the callback: AceGUI's safecall swallows the refusal into the error handler, the run fails
+        local e0 = #H.errors
+        ok, err = pcall(W.sealed, opts, function()
+            toggle:SetCallback("OnValueChanged", function()
+                H.env.PlantedByCallback = true
+            end)
+            input.Click(toggle.cb.frame)
+        end)
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find("global PlantedByCallback (refused at the write)", 1, true), err)
+        assert.are.equal(e0 + 1, #H.errors) -- the swallowed raise, in the client's error handler
+        H.errors[#H.errors] = nil
+        -- a raw setter on another control's leaf, and a field on the namespace
+        local other = AceGUI:Create("HekiliKitToggle")
+        ok, err = pcall(W.sealed, opts, function()
+            other.cb.frame:SetChecked(true)
+        end)
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find("SetChecked (refused at the call)", 1, true), err)
+        ok, err = pcall(W.sealed, opts, function()
+            H.ns.planted = true
+        end)
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find("ns.planted (nil -> true)", 1, true), err)
+        H.ns.planted = nil
         assert.are.same({}, H.errors)
     end)
     -- the Feral page in the real options window (AceConfigDialog: Frame, TreeGroup, TabGroup, ScrollFrame)
@@ -137,7 +189,43 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         assert.is_true(W.settle() > 0)
         assert.are.equal(width, page.frame.width)
         assert.are.equal(width, W.rect(page.frame).width)
-        assert.are.equal(page.frame.height, W.rect(page.frame).height)
+        -- the page's height (the kit's measure) holds its rows as the solver places them: the last row ends at its foot
+        local last = page.children[#page.children]
+        assert.are.equal(W.rect(page.frame).bottom, W.rect(last.frame).bottom)
+        assert.are.same({}, H.errors)
+    end)
+
+    it("options window resize: page width == scroll child at every size, AceGUI's bar fix included", function()
+        local H, W, page, scroll = optionsWindow(true)
+        local win = page.frame
+        while win:GetParent() ~= H.env.UIParent do
+            win = win:GetParent()
+        end
+        W.settle()
+        local content = page.frame:GetParent()
+        local w0, h0 = W.rect(win).width, W.rect(win).height
+        local start = W.rect(page.frame).width
+        local seen = {}
+        local sizes = { 900, 800, { 700, 500 }, 600, { nil, 200 }, { nil, 1000 }, 560, 1200, { 700, 500 } }
+        for _, w in ipairs(W.steps(700, 690, 1)) do
+            sizes[#sizes + 1] = w
+        end
+        for _, w in ipairs(W.steps(690, 700, 1)) do
+            sizes[#sizes + 1] = w
+        end
+        W.resizeSweep(win, sizes, function(_, i)
+            local cw = W.rect(content).width
+            assert.are.equal(cw, page.frame.width, "step " .. i) -- AceGUI's own field
+            assert.are.equal(cw, W.rect(page.frame).width, "step " .. i)
+            -- the bar shows exactly when the page overflows the view (AceGUI's FixScroll, deferred to OnUpdate)
+            local over = W.rect(page.frame).height > W.rect(scroll.scrollframe).height + 2
+            assert.are.equal(over, scroll.scrollbar:IsShown(), "step " .. i)
+            seen[i] = cw
+        end)
+        assert.are.equal(349, seen[6]) -- 600 x 1000, height only: the page fits, the bar goes, the view widens
+        assert.are.equal(329, seen[5]) -- 600 x 200: the bar is back
+        assert.are.same({ w0, h0 }, { W.rect(win).width, W.rect(win).height })
+        assert.are.equal(start, W.rect(page.frame).width) -- start equals end
         assert.are.same({}, H.errors)
     end)
 
@@ -247,26 +335,28 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
     end)
 
     it("save / reload: a setting clicked on the page survives the SavedVariables text into a fresh instance", function()
-        local H = feral()
+        -- every saved variable non-nil, so the reload carries each (a CDM proof store and a managed-layout table)
+        local H = feral({
+            HekiliCDMProof = { v = 1, items = { [501] = { key = "rake", viewer = 4, unit = 1, silent = 0 } } },
+            HekiliCDMLayout = {},
+        })
         local W = harness(H)
         local page = settingsPage(H)
         local behind = field(page, "behind")
         local r = W.rect(behind.frame)
         input.ClickAt(H.frames, W.solved, r.left + 20, r.top + r.height / 2)
         assert.is_true(behindSetting(H))
-        local names = {}
-        for line in io.lines("src/Hekili/Hekili.toc") do
-            local list = line:match("^## SavedVariables%a*: (.+)$")
-            for name in (list or ""):gmatch("[%w_]+") do
-                names[#names + 1] = name
-            end
-        end
+        local names = tocSaved()
         assert.are.same({ "HekiliDB", "HekiliCDMProof", "HekiliCDMLayout" }, names)
         H.Fire("PLAYER_LOGOUT") -- the client's logout first: AceDB strips its defaults here
         local text = saved.Write(H.env, names)
         local back = saved.Read(text)
         assert.are_not.equal(H.env.HekiliDB, back.HekiliDB)
-        local H2 = feral(back.HekiliDB)
+        local H2 = feral(back) -- all three, as the client hands them to the addon
+        for _, name in ipairs(names) do
+            assert.is_table(back[name], name)
+            assert.are.equal(back[name], H2.env[name], name)
+        end
         assert.is_true(behindSetting(H2))
         local page2 = settingsPage(H2)
         assert.is_true(field(page2, "behind"):GetValue())
