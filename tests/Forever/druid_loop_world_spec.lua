@@ -109,25 +109,13 @@ describe("the Druid world's Primal Fury roll", function()
     end)
 end)
 
--- (L127) the Guardian loop world's hits on us: our armor is the client's armor stat (the pinned log's, 12643: its
--- Inspiration "Armor *= 1.25" line adds 3160.75), and a landed hit on the bear pays rage by the shared rage.go rule
+-- (L127) the Guardian loop world's hits on us meet the client's armor stat (the pinned log's, 12643: its Inspiration
+-- "Armor *= 1.25" line adds 3160.75). The rage they pay waits for the Druid kit's `taken` rule.
 describe("the Guardian loop world's hits on us", function()
-    it("mitigates them by the log's armor and pays the bear's rage from the hit before armor", function()
+    it("mitigates them by the log's armor and pays no rage for them yet", function()
         local scenarios = require("Game.harness.scenarios")
-        local rage = require("Game.harness.rage_taken")
-        local o = setmetatable({ duration = 20, form = BEAR, pt = RAGE }, { __index = w.Guardian.WORLD })
-        local Wx = scenarios.build(o, 1)
-        local us, share = Wx.ents[1], 12643 / (12643 + 400 + 85 * 60)
-        assert.is_near(share, us.dr, 1e-12)
-        local paid, expected = 0, 0
-        for _, ev in ipairs(Wx.truth) do
-            if ev.act == "WOUND" and ev.dst == us and ev.src ~= us then
-                expected = expected + rage.amount(ev.amount / (1 - share), 60)
-            elseif ev.kind == "gain" and ev.src == us then
-                paid = paid + ev.rage
-            end
-        end
-        assert.is_true(expected > 0)
-        assert.is_near(expected, paid, 1e-9)
+        local Wx = scenarios.world(setmetatable({ duration = 20 }, { __index = w.Guardian.WORLD }), 1)
+        assert.is_near(12643 / (12643 + 400 + 85 * 60), Wx.ents[1].dr, 1e-12)
+        assert.is_nil(Wx.takenRage)
     end)
 end)
