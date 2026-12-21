@@ -452,6 +452,8 @@ describe("the row feed #slow", function()
             -- (L2276, 1.1.1)
             -- 4348258107 (WAR-120, L2339; the flip's re-export): 2 pairs, white 88.42 (2), Revenge 24.03 (1):
             -- {3, 3}. The old log restores {11, 11} and the old baseline exactly (PUC)
-        }, { 3, 3 })
+            -- d4c2819d1c (PROT-REPIN-121; the new Balanced talents re-time the fight): 1 pair, Shield Slam 54.20 (1):
+            -- {1, 1} (baseline re-recorded, PUC)
+        }, { 1, 1 })
     end)
 end)
