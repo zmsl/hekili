@@ -9,6 +9,8 @@
 ### Fixed
 - Warlock, Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars (or let Hekili arrange the Cooldown Manager; if Hekili already arranges it, click Update the Hekili layout in /hekili > Cooldown Manager). Without it, Hekili cannot see the buff during combat (#27).
 - Priest: Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars (Hekili's own Cooldown Manager arrangement now includes it after an update).
+- A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
+- After importing a priority, called action lists work right away, without closing the options window.
 
 ### Known issues
 
