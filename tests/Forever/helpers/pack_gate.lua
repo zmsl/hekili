@@ -15,10 +15,6 @@ M.UNMATCHED_BY = {
     -- 5.8 at seeds 1-3 (was 0.5): harness corrected to the measured swing timing (2026-10-22); the world enters
     -- execute range at our swing, a landing lag before the client's rows show it
     ["Arms"] = 5.9,
-    -- RAGE-WORLD alone (L2348; rage-batch-ruling 6 fallback; seeds 1-20, LuaJIT, base 0de04e3f0 0): reads 0.3 printed,
-    -- over 0.3 unrounded, so the next 0.1. L2318, the engine's forecast of a pending swing (GAP AK), exposed by the
-    -- truer world, not caused; fix on rage-forecast-120
-    ["Warrior Protection"] = 0.4,
 }
 
 -- The first-icon agreement bar per label, 0.85 where not named (M.gate); a named bar is the measured seeds 1-20 value
@@ -665,16 +661,19 @@ M.FLICKER = {
     -- (L2318) 1 -> 2; the clock near-tie of a fixed wait meeting a timer with no fact (L1791, L2397's shape; two of
     -- the after run's are Revenge's 2.00 wait with its window down, not the __taken entry: L2424) 5 -> 3; mirror the
     -- oracle 3 -> 2. lo over the truth only at press polls; no Bloodrage flip.
+    -- readyShort 6 -> 0 (RF-LAND: the forecast fix landed; set-b-121-ruling.md 4; seeds 1-20 LuaJIT on 0ae7d3e75): 0 with
+    -- no cost refusal on default, shipped and bands (Mac 50921497917 / 50921536605 / 50921573989), so the unmatched row
+    -- (0.4, L2318) is gone too. The base 0934029fb read 0 already: PROT-REPIN-121 re-timed the six polls away. The
+    -- flicker cause keeps L2318: the reading is the base's 0.29.
     ["Warrior Protection"] = {
         loOver = 1117,
         flicker = 0.30,
         retracted = 0,
-        readyShort = 6,
+        readyShort = 0,
         heldReady = 391,
         cause = {
             loOver = "untraced",
             flicker = "L2348 + L1791 + L2397 + L1816 + L2400 + L2390 + L2389 + L2318 + L2424",
-            readyShort = "L2318 + L2348",
             heldReady = "L2348 + L2165 + L2389",
         },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
