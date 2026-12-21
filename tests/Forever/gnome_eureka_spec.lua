@@ -61,6 +61,28 @@ describe("Gnome Eureka! is known", function()
         assert.is_falsy(H.Hekili.State:IsKnown("eureka"))
     end)
 
+    -- GNOME-111 M4 (TIDY-121): the Rogue's own ID (1259812) is cast; the cooldown is read under the ability's id
+    -- (1259813), which the facade maps to the class's ID (VS.KnownID)
+    it("a Gnome Rogue's cast of its own Eureka! puts the ability on cooldown", function()
+        local H = boot(WORLDS[2][3], "Gnome", 1259812)
+        local state = H.Hekili.State
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local t = H.ctl.now + 1
+        assert.is_true(headless.cycle(H, t))
+        state.reset("Primary", true)
+        assert.are.equal(0, state.cooldown.eureka.remains)
+        H.ctl.now = t + 0.1
+        H.ctl.cooldown[1259812] = { isActive = true, isOnGCD = false, startTime = t + 0.1, duration = 120 }
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-E", 1259812)
+        H.Fire("SPELL_UPDATE_COOLDOWN")
+        assert.is_true(headless.cycle(H, t + 0.2))
+        state.reset("Primary", true)
+        assert.is_true(state.cooldown.eureka.remains > 100, tostring(state.cooldown.eureka.remains))
+    end)
+
     it("a Gnome Assassination Rogue with Cooldowns on and energy 95 is told to cast it", function()
         local H = boot(WORLDS[2][3], "Gnome", 1259812)
         H.Hekili.Engine.settings.toggles.cooldowns.value = true
