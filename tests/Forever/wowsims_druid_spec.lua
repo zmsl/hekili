@@ -421,7 +421,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
         local m = loop.replay(L, R, { arm = "bands" })
         local r, line = loop.summary(m), loop.line(m)
         print("\nBalance (wowsims.com) wowsims bands: " .. line)
-        -- the engine's health too (errors, raises, self-check misses, secrets, CPU), as ws.gate's rows check it
+        -- the engine's health too: errors, raises, misses and CPU (loop.replay returns no self-check misses or secrets, L2429)
         require("Forever.helpers.pack_gate").health(m, r, line)
         -- 0.86: 0.867 (85/98) at 4348258107 (DRU-120); the band holds the mana floor within ~0.1% of the truth, and
         -- Innervate shows on 32 ticks only (115.8-120.6 s, after the running Starfire's forecast cost). Top: wrath ->
