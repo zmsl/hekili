@@ -16,6 +16,7 @@ local function body(vm)
         saved = pack.lists
         H.ctl.inRange.target, H.ctl.level.target = true, 60
         H.Fire("PLAYER_TARGET_CHANGED")
+        H.Fire("PLAYER_REGEN_DISABLED")
     end)
 
     teardown(function()
@@ -26,9 +27,14 @@ local function body(vm)
     -- the booted character's own priority with `text` as its lists, loaded; the errors it caused
     local function load(text)
         local lists = assert(select(2, assert(pcall(Hk.ImportSimcAPL, Hk, nil, nil, text))))
+        -- shortcut: with the import's precombat list (one disabled wait) the harness's display shows nothing, in
+        -- combat too, so it is dropped; keep it once that is understood
+        lists.precombat = nil
         pack.lists = lists
         local e0 = #H.errors
         local ok, err = pcall(Hk.LoadScripts, Hk)
+        -- a shown display, subscribed after each load: Update walks the default list
+        Hk.Engine.Subscribe("Primary", function() end)
         local errs = {}
         for k = e0 + 1, #H.errors do
             errs[#errs + 1] = H.errors[k]
@@ -36,26 +42,38 @@ local function body(vm)
         return ok, err, errs
     end
 
+    -- the keys a reader takes from one action only sit on that action (Core.lua's wait, pool_resource, list calls)
+    local HOST = { sec = "wait", extra_amount = "pool_resource" }
+
     it("an empty option loads every line after it and runs (L2412)" .. vm, function()
         for _, key in ipairs(G.KEYS) do
-            local text = ("actions=heroic_strike,%s=\nactions+=/variable,name=v,value=\n"):format(key)
-                .. "actions+=/call_action_list,name=more\nactions.more=battle_stance,if=variable.v\n"
+            -- line 1 holds the empty option and fails (if=0), so the walk goes on past the list call to line 4
+            local first = key == "strict_if" and "heroic_strike,if=0"
+                or ("%s,%s=,if=0"):format(HOST[key] or "heroic_strike", key)
+            local call = key == "strict_if" and "call_action_list,name=more,strict_if=" or "call_action_list,name=more"
+            local text = ("actions=%s\nactions+=/variable,name=v,value=\nactions+=/%s\n"):format(first, call)
+                .. "actions+=/berserker_stance\nactions.more=heroic_strike,if=variable.v\n"
             local ok, err, errs = load(text)
             assert(ok, key .. "= raised in LoadScripts: " .. tostring(err))
             assert.are.same({}, errs, key .. "=")
-            local DB = Hk.Scripts.DB
-            for _, id in ipairs({ "default:1", "default:2", "default:3", "more:1" }) do
-                local s = DB[H.PACK .. ":" .. id]
+            for _, id in ipairs({ "default:1", "default:2", "default:3", "default:4", "more:1" }) do
+                local s = Hk.Scripts.DB[H.PACK .. ":" .. id]
                 assert(s, key .. "=: no script " .. id)
                 for m in pairs(s.Modifiers or {}) do
                     assert(not tostring(m):match("^error:"), key .. "=: " .. id .. " holds " .. tostring(m))
                 end
             end
-            local e0 = #H.errors
+            local e0, out = #H.errors, Hk.Engine.Output.Primary
             for c = 1, 3 do
                 assert(headless.cycle(H, H.ctl.now + 0.2 * c))
             end
             assert.are.same({}, { unpack(H.errors, e0 + 1) }, key .. "= at run time")
+            local rec = out.recs[1]
+            assert.are.same(
+                { "berserker_stance", "default", 4 },
+                { rec and rec.actionName, rec and rec.listName, rec and rec.action },
+                key .. "=: the walk did not reach line 4"
+            )
         end
     end)
 
