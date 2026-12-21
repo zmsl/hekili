@@ -1221,7 +1221,7 @@ end
 -- pack declares one (the shared all-regen entry has m = p).
 -- (L2350) Fourth and fifth: lo's and hi's known rate less the estimate's (0 without a ranged `energize` entry). A held
 -- ranged entry stays in the learned part (readAt nets none of it: outside an `mp5Mult` entry nothing moves), so the
--- estimate takes its amount E back out x p and adds E while up (Innervate: (p - 1) E less); the floor the top H the
+-- estimate takes its amount E back out x p and adds E while up (a regen multiplier aura: (p - 1) E less); the floor the top H the
 -- same way; the top nothing, until a probe shows the client's read holds a periodic energize (l2350-ruling.md). An
 -- unheld one up adds its low end to the floor, E to the estimate and H to the top.
 local function coefAt(r, t, inside)
@@ -1351,7 +1351,7 @@ end
 
 -- (L2349) What of mana slot r's floor regen to `now` no whole client step has surely paid, counted from the grid's
 -- anchor (R.gridT: the floor's last fact, or where it left the maximum). The client's steps keep their phase through
--- a rate change (the pool keeps what it paid: CORE-REGEN r2 Feral trace), so only the trailing part step is cut, at
+-- a rate change (the pool keeps what it paid: CORE-REGEN r2 trace), so only the trailing part step is cut, at
 -- the rates spanning it. The estimate and the top stay continuous. 0 for a slot off mana or paid by swings.
 -- Allocates nothing.
 local function gridCut(r, now)
@@ -1360,7 +1360,7 @@ local function gridCut(r, now)
     end
     -- (CORE-REGEN-LOOPS) less 1e-9: a fact's floor carries the regen since its anchor (a late yes's c + the lag's
     -- regen) and the cut takes it back off in a second sum, which rounds an ulp under the fact; a press gate's
-    -- `lo >= cost` then waited a whole step (Shadow fight 19, mind_flay at 102.5 - 1.4e-14)
+    -- `lo >= cost` then waited a whole step (traced: fight 19, at 102.5 - 1.4e-14)
     local c = cutFrom(r, R.gridT[r], now)
     return c > 1e-9 and c - 1e-9 or 0
 end
@@ -1709,8 +1709,8 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
         -- no whole gain fits in it (the most the truth gained, the end's late yes included, under the least amount
         -- declared since the start) and it holds no ranged gain booked at its mean (CORE-REGEN-LOOPS r3: that roll's
         -- distance from the mean reads as regen, and with only the low windows kept it drove the rate under the truth:
-        -- Frost's Mana Citrine, 13.84 -> 11.85). It then measures either way: no whole gain came, so the reading is
-        -- regen; kept only when lowering, pin jitter ratcheted the rate under the truth (Fire 158.6-183.4). Without it a
+        -- traced, 13.84 -> 11.85). It then measures either way: no whole gain came, so the reading is
+        -- regen; kept only when lowering, pin jitter ratcheted the rate under the truth (traced, 158.6-183.4). Without it a
         -- gain declared on nearly every cast stopped the slot's learning at its last value.
         local may = R.mayT[r] >= R.pinT[r] - 1e-6
         if
