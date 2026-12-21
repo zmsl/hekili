@@ -2122,6 +2122,9 @@ function Hekili.Update()
     -- VirtualState: fold what was observed since the last cycle and apply our casts through the spec, after the guards
     -- above and before any reset (docs/superpowers/specs/2026-10-14-hekili-virtualstate-design.md §5.1).
     ns.VirtualState.Drain( GetTime() )
+    -- (BEAR-HEALTH-112) this update's first reset is full: a separate display walked before Primary, or with Primary
+    -- hidden, reads the health and pools just drained, not the last full reset's.
+    state.fullNext = true
 
     local debug = Hekili.ActiveDebug
 
@@ -2137,7 +2140,7 @@ function Hekili.Update()
     end
 
     -- E-D6: the resource forecast's horizon, the longest window a display in use walks: the global forecast window
-    -- (Primary, AOE), or a separate display's Forecast Period (it reuses the last full reset's forecast). No allocation.
+    -- (Primary, AOE), or a separate display's Forecast Period (it reuses this update's first reset's forecast). No allocation.
     local horizon = settings.performance.forecastWindow or 15
     for i = 1, #separateDisplays do
         local name = separateDisplays[ i ]

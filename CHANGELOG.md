@@ -6,12 +6,10 @@
 - Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default.
 - Mage: a new Arcane Fire priority, Arcane Fire (wowsims.com), for Arcane builds that also take Pyroblast and Heating Up: Arcane Blast, Arcane Wrath and Arcane Missiles, with Pyroblast at three Heating Up stacks, Fire Blast on cooldown and Scorch as the filler. It is picked automatically when your Arcane build has Heating Up; you can also pick it in the Priority drop-down.
 - Elemental Shaman: two new settings in the Rotation section, Water Shield Refresh and Water Shield Refresh Threshold. With Refresh on, Water Shield is recast in combat while your mana is under the threshold (20% by default).
-- Rogue: nine new advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark; Thistle Tea during Death Mark, or only during Eureka!; the energy caps of Shank and Preparation; Preparation only after Vanish; and trinkets and racial abilities without waiting for Slice and Dice or Death Mark. Their defaults keep the priority as it is.
 
 ### Changed
 - Chinese (zhCN) clients now show Hekili Forever's addons with Chinese names and a Chinese description in the addon list.
 - Fury Warrior: with a two-handed weapon equipped, Hekili now picks Fury 2H (wowsims.com) for you; with two one-handed weapons, Fury (wowsims.com). Swapping weapons switches the priority a moment later, in combat too. A priority you chose yourself is kept.
-- Rogue: the priorities follow the latest wowsims update. Slice and Dice follows your Improved Slice and Dice talent: with Death Mark it is used only with all 3 points in the talent (as before, a Rogue who has not learned Death Mark yet keeps it), and with Death Mark only at 3 combo points or fewer. Death Mark is no longer used on a target about to die, and Eviscerate spends your points on one.
 - Warrior: the Fury, Fury 2H and Protection priorities follow the latest wowsims update. Fury follows wowsims's new talent build with Spearing Strike, and swaps to Battle Stance for it on every target. In Fury and Fury 2H, Whirlwind now comes before Execute.
 - Affliction Warlock: Major Mana Potion now comes before Demonic Rune in the priority.
 
@@ -26,6 +24,29 @@
 ### Upgrade notes
 - Fury Warrior with a two-handed weapon: after the update Hekili switches you to Fury 2H (wowsims.com). Settings you changed for Fury (wowsims.com) are kept for that priority, but Fury 2H uses its own settings: change them on the Fury 2H priority, or choose Fury (wowsims.com) again with `/hekili priority`.
 - Elemental Shaman: Water Shield is now cast before the pull only, as wowsims does. To have it recast in combat when your mana runs low, turn on Water Shield Refresh. Lightning Shield is kept up in combat as before.
+
+## v1.1.2
+
+_Released 2026-12-20_
+
+This release brings the Rogue priorities up to date with the latest wowsims update, adds nine optional Rogue settings, and fixes the options window and the separate displays.
+
+### Rogue
+- The Assassination, Combat and Subtlety priorities now follow the latest wowsims update.
+- With Death Mark, Slice and Dice is now recommended only when you have all 3 points in Improved Slice and Dice; a Rogue who has not learned Death Mark yet still gets it as before.
+- With Death Mark, Slice and Dice is now recommended only at 3 combo points or fewer.
+- Death Mark is no longer recommended on a target that is about to die, and Eviscerate spends your combo points on that target instead.
+- New advanced settings in the Rotation section: a minimum energy, a combo point cap and a wait for your bleeds before Slice and Dice with Death Mark.
+- New advanced setting: Thistle Tea during Death Mark, or only during Eureka!.
+- New advanced settings: energy caps for Shank and Preparation. The Shank cap goes up to 110, and 110 removes the cap.
+- New advanced setting: use Preparation only after Vanish.
+- New advanced setting: use trinkets and racial abilities without waiting for Slice and Dice or Death Mark.
+- At their defaults, the new settings leave the priority unchanged.
+
+### Core and display
+- The options window opens again when another addon hooks the options dialog. Before this fix, it failed with a "C stack overflow" error.
+- When the main display is hidden, Defensives and the other separate displays no longer suggest healing abilities (such as Frenzied Regeneration) or potions at full health.
+- The separate displays now show the correct health and resources right after you log in.
 
 ## v1.1.1
 
