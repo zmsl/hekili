@@ -83,6 +83,11 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         -- the kit's own size tokens, read, not retyped: the icon before the label is the stock box size
         local img = W.rect(toggle.imageTex)
         assert.are.same({ K.Metrics.BOX, K.Metrics.BOX }, { img.width, img.height })
+        W.sealed(opts, function() -- released while open: AceGUI's release path, still nothing written outside
+            AceGUI:Release(toggle)
+        end)
+        toggle = AceGUI:Create("HekiliKitToggle")
+        opts.own = { toggle.frame }
         -- red: the same run with a caller that writes the profile itself is refused, naming the write
         local ok, err = pcall(W.sealed, opts, function()
             toggle:SetCallback("OnValueChanged", function(_, _, v)
@@ -91,7 +96,7 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
             input.Click(toggle.cb.frame)
         end)
         assert.is_false(ok)
-        assert.is_truthy(tostring(err):find("HekiliDB.profileKeys.planted (nil -> false)", 1, true), err)
+        assert.is_truthy(tostring(err):find("HekiliDB.profileKeys.planted (nil -> true)", 1, true), err)
         H.env.HekiliDB.profileKeys.planted = nil
         assert.are.same({}, H.errors)
     end)
