@@ -663,8 +663,8 @@ M.FLICKER = {
     -- L2390, L1816) 1 -> 5; Heroic Strike hidden one poll at the Shield Slam rung 17 after our swing until its rage
     -- reaches lo (L2348, L1816, L2389) 2 -> 4; a cost-17 line shown on a pending swing's forecast, then withdrawn
     -- (L2318) 1 -> 2; the clock near-tie of a fixed wait meeting a timer with no fact (L1791, L2397's shape; two of
-    -- the after run's are Revenge's 2.00 wait with its window down, not the __taken entry) 5 -> 3; mirror the oracle
-    -- 3 -> 2. lo over the truth only at press polls; no Bloodrage flip.
+    -- the after run's are Revenge's 2.00 wait with its window down, not the __taken entry: L2424) 5 -> 3; mirror the
+    -- oracle 3 -> 2. lo over the truth only at press polls; no Bloodrage flip.
     ["Warrior Protection"] = {
         loOver = 1117,
         flicker = 0.30,
@@ -673,7 +673,7 @@ M.FLICKER = {
         heldReady = 391,
         cause = {
             loOver = "untraced",
-            flicker = "L2348 + L1791 + L2397 + L1816 + L2400 + L2390 + L2389 + L2318",
+            flicker = "L2348 + L1791 + L2397 + L1816 + L2400 + L2390 + L2389 + L2318 + L2424",
             readyShort = "L2318 + L2348",
             heldReady = "L2348 + L2165 + L2389",
         },
@@ -2397,10 +2397,8 @@ M.ARM_FLOORS = {
         -- the icon back 5 (L1783's cause, L2312's shape: s16 123.80, s18 10.00, 124.00, 129.00, 141.40; the top a whole
         -- point under the truth, so ours presses Rend for Sunder once, Sunder for Shield Slam three times and skips the
         -- oracle's Demoralizing Shout once). Fix 1.2.1 (L2312, L2400)
-        ["Warrior Protection"] = {
-            flicker = 0.28,
-            cause = { flicker = "L2348 + L1783 + L2312 + L1791 + L2397" },
-        },
+        -- PROT-REPIN-121 (Mac 50897354374 on 0b9b740e3, seeds 1-20 LuaJIT): Warrior Protection reads 0.16 (oracle 0.60),
+        -- under M.FLICKER's 0.30: the row goes (an arm row names only a worse reading)
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
@@ -2562,12 +2560,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Arms",
         "flicker",
         why = "ARMS-111: bands reads 0.07 (Mac 49855111873), under M.FLICKER's 0.10, and a bands row names only a worse reading",
-    },
-    {
-        "shipped",
-        "Warrior Protection",
-        "flicker",
-        why = "RAGE-WORLD alone: bands reads 0.24 (oracle 0.98, Mac 50624058273), M.FLICKER's 0.24; default 0.23 (oracle 1.06); only the shipped arm's fights read 0.27",
     },
     {
         "shipped",
