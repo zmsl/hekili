@@ -96,6 +96,8 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- early exit is 0.2 s); our Flame Shock read ends at the log's 67.90 (traced per tick)
     it(PACK .. " follows wowsims's casts", function()
         local C = content("shaman_enhancement", sw.Enhancement, PACK, 60)
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         ws.gate(PACK, C, "shaman_enhancement", 0.98, ENH_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims's spending runs the mana out (its own log

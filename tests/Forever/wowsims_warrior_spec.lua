@@ -102,6 +102,8 @@ local PROT_REPLAY = { hidden = hideQueue({ [5302] = true, [25288] = true }), pro
 
 describe("the Warrior wowsims.com packs #slow #wowsims", function()
     it("Arms (wowsims.com) follows wowsims's casts", function()
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         ws.gate(
             "Arms (wowsims.com)",
             content("warrior_arms", ARMS_CHAR, "Arms (wowsims.com)", 60, ARMS),
@@ -280,6 +282,8 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
         end)
     end
     it("Fury 2H (wowsims.com) follows wowsims's casts", function()
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         ws.gate(
             "Fury 2H (wowsims.com)",
             content("warrior_fury_2h", ww.Fury2H, "Fury 2H (wowsims.com)", 60, FURY),
@@ -407,6 +411,8 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
         assert.is_true(#a.decisions > 40)
     end)
     it("Protection (wowsims.com) follows wowsims's casts", function()
+        -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
+        -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
         ws.gate(
             "Protection (wowsims.com)",
             content("warrior_protection", ww.Protection, "Protection (wowsims.com)", 60, PROT),
