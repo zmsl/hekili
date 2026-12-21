@@ -12,6 +12,10 @@
 - Fury Warrior: with a two-handed weapon equipped, Hekili now picks Fury 2H (wowsims.com) for you; with two one-handed weapons, Fury (wowsims.com). Swapping weapons switches the priority a moment later, in combat too. A priority you chose yourself is kept.
 - Warrior: the Fury, Fury 2H and Protection priorities follow the latest wowsims update. Fury follows wowsims's new talent build with Spearing Strike, and swaps to Battle Stance for it on every target. In Fury and Fury 2H, Whirlwind now comes before Execute.
 - Affliction Warlock: Major Mana Potion now comes before Demonic Rune in the priority.
+- Feral Druid and Rogue: Shifting Power, Thistle Tea, Shank and Adrenaline Rush now wait until there is certainly room for the energy they give.
+- Off-global-cooldown abilities (racial abilities, Battle Stance swaps, Inner Focus, Presence of Mind) now show only in the last 0.4 seconds of the global cooldown, as wowsims presses them.
+- Fury and Fury 2H Warrior: the priorities now use your on-use items.
+- Mana regeneration is closer to the game: Mana Tide, Blessing of Wisdom, Evocation (it boosts only the Spirit part), the Paladin Shield Specialization mana return, Water Shield globes, and the Wildheart and Sudden Insight set procs.
 
 ### Fixed
 - Gnome Rogue: Eureka! now cuts Mutilate's and Death Mark's energy cost by 10% in the priority's prediction, as the game does; before, both were priced at full cost while Eureka! was up.
@@ -20,6 +24,8 @@
 - Hunter: with Improved Arcane Shot, Summon Hawk is no longer expected back early after an Arcane Shot: the talent shortens Arcane Shot's own cooldown only. Strider Kick now shares its cooldown with Aimed Shot and Multi-Shot, as in the game.
 
 ### Known issues
+- Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, Hekili can count your rage up to about 5 low. An ability you can just afford may show slightly late, or the first icon may change once and change back. It errs low, not high. Part of it is the game reporting the rage a moment late; the rest is planned for 1.2.1.
+- Warrior and Guardian Druid: Hekili does not yet count the rage your next melee swing will give, so a rage ability can show as not ready until the swing lands. It errs on the side of waiting, never of suggesting something you cannot afford. The forecast is planned for 1.2.1.
 
 ### Upgrade notes
 - Fury Warrior with a two-handed weapon: after the update Hekili switches you to Fury 2H (wowsims.com). Settings you changed for Fury (wowsims.com) are kept for that priority, but Fury 2H uses its own settings: change them on the Fury 2H priority, or choose Fury (wowsims.com) again with `/hekili priority`.
