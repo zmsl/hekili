@@ -146,7 +146,7 @@ function PF.TextColor(object)
 end
 
 -- SetBackdrop{ bgFile, edgeFile, insets = { ... } }. Nothing under ui/ uses it today (the
--- toolkit draws its own fills, see ui/widgets.lua's note 9); the reader is here so a preview
+-- toolkit drew its own fills); the reader is here so a preview
 -- of a future widget that does still renders something.
 function PF.Backdrop(object)
 	local call = lastCall(object, "SetBackdrop")
@@ -341,10 +341,19 @@ function M.install(W, o)
 	set("CreateTexture", region("Texture"))
 
 	-- the text area's measure sizes a font string with no explicit size; without it the solver estimates
-	function pf.TextSize(object)
+	function pf.TextSize(object, width)
 		if W.installed.text then
-			return methods.GetUnboundedStringWidth(object), methods.GetStringHeight(object)
+			local t = W.measure(object, width)
+			return t.width, t.height
 		end
+	end
+	-- the width a font string wraps at: two anchors' span, else its SetWidth (read by the text area's W.text)
+	function W.textWidth(fs)
+		local r = W.solved(fs)
+		if r.wFromPoints and not r.failed then
+			return r.width
+		end
+		return rawget(fs, "__w")
 	end
 
 	function W.scene()
@@ -378,14 +387,17 @@ function M.install(W, o)
 	-- "next top minus previous bottom" is the gap between two stacked rows.
 
 	--- { left, right, top, bottom, width, height } of `object` after the solve; an error when the object has no
-	--- rectangle (unplaced, unsized on an axis, or in an anchor cycle), so a spacing assert never reads a placeholder.
+	--- rectangle (unplaced, also through an unplaced relative; unsized on an axis; in an anchor cycle; anchored to the
+	--- far edge of a relative with no size), so a spacing assert never reads a placeholder.
 	function W.rect(object)
 		local r = W.solved(object)
-		if r.failed or not (r.placed or r.root) or not (r.widthKnown and r.heightKnown) then
-			error(("wowui: %s has no rectangle (%s)"):format(
-				(G.Describe(object, pf)),
-				r.failed or (not r.widthKnown and "no width" or "no height")
-			), 2)
+		local why = r.failed and (r.failed .. (r.via and (" via " .. r.via) or ""))
+			or not (r.placed or r.root) and "unplaced"
+			or not r.widthKnown and "no width"
+			or not r.heightKnown and "no height"
+			or r.unsure
+		if why then
+			error(("wowui: %s has no rectangle (%s)"):format((G.Describe(object, pf)), why), 2)
 		end
 		return {
 			left = r.left,
@@ -432,6 +444,16 @@ function M.install(W, o)
 			if W.settle then
 				W.settle()
 			end
+			-- a sweep that cannot resize (the axis is sized by anchors) would pass every rule vacuously
+			local r = W.solved(frame)
+			if w and r.width ~= w then
+				error(("wowui: %s is %s wide after SetWidth(%s): its width comes from anchors"):format(
+					(G.Describe(frame, pf)), tostring(r.width), tostring(w)), 2)
+			end
+			if h and r.height ~= h then
+				error(("wowui: %s is %s tall after SetHeight(%s): its height comes from anchors"):format(
+					(G.Describe(frame, pf)), tostring(r.height), tostring(h)), 2)
+			end
 			fn(size, i)
 		end
 		methods.SetWidth(frame, w0)
@@ -439,6 +461,7 @@ function M.install(W, o)
 	end
 	--- The numbers from `a` to `b` (both included) in `step` px steps (default 1): a drag-like sequence.
 	function W.steps(a, b, step)
+		assert(step ~= 0, "wowui: steps needs a step other than 0")
 		step = math.abs(step or 1) * (b < a and -1 or 1)
 		local out = {}
 		for v = a, b, step do

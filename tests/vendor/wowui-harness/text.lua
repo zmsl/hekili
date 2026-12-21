@@ -44,8 +44,8 @@ function T.install(W, o)
 		local wide = select(2, u:gsub("[\227-\233\239]", ""))
 		return (chars - glyphs + wide) * charW + glyphs * lineH
 	end
-	local function lines(self)
-		local t, w = units(rawget(self, "__text") or ""), rawget(self, "__w")
+	local function lines(self, wrapAt) -- at its SetWidth, or at `wrapAt` (a width two anchors give it)
+		local t, w = units(rawget(self, "__text") or ""), wrapAt or rawget(self, "__w")
 		if t == "" then
 			return 0, false
 		end
@@ -103,14 +103,15 @@ function T.install(W, o)
 		return not rawget(self, "__nowrap")
 	end)
 
-	--- The text extents of font string `fs` from this model: { width (unbounded), height, lines, truncated }.
+	--- The extents of font string `fs` wrapped at width `w` (nil: its SetWidth): { width (unbounded), height, lines,
+	--- truncated }. The GetStringHeight METHOD reads SetWidth only (a host's layout sets it before measuring).
+	function W.measure(fs, w)
+		local n, cut = lines(fs, w)
+		return { width = methods.GetUnboundedStringWidth(fs), height = n * lineH, lines = n, truncated = cut }
+	end
+	--- W.measure at the width it wraps at: two anchors' span when the frames area solved one, else its SetWidth.
 	function W.text(fs)
-		return {
-			width = methods.GetUnboundedStringWidth(fs),
-			height = methods.GetStringHeight(fs),
-			lines = (lines(fs)),
-			truncated = select(2, lines(fs)),
-		}
+		return W.measure(fs, W.textWidth and W.textWidth(fs) or nil)
 	end
 	W.lineH = lineH
 end

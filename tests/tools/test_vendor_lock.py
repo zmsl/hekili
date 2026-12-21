@@ -27,42 +27,94 @@ class VendorLock(unittest.TestCase):
             self.assertRegex(e["tag"], r"\Av\d+\.\d+\.\d+\Z")
             self.assertRegex(e["sha"], r"\A[0-9a-f]{40}\Z")
 
-    def test_test_entry(self):
+    def fixture(self, tmp):
+        """An upstream repo with lib/core.lua (no LibStub MINOR) at v0.1.0, and an empty host tree."""
+        up, here = os.path.join(tmp, "up"), os.path.join(tmp, "here")
+        os.makedirs(os.path.join(up, "lib"))
+        os.makedirs(here)
+        with open(os.path.join(up, "lib", "core.lua"), "w") as f:
+            f.write("return {}\n")
+        self.git("init", "-q", cwd=up)
+        self.git("add", ".", cwd=up)
+        self.git("commit", "-qm", "c", cwd=up)
+        self.git("tag", "v0.1.0", cwd=up)
+        return up, here
+
+    def git(self, *a, cwd):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True, capture_output=True)
+
+    def lock(self, here, entry):
+        with open(os.path.join(here, "vendor.lock"), "w") as f:
+            json.dump({"libraries": [entry]}, f)
+
+    def run_tool(self, here, *a):
         tool = os.path.join(ROOT, "tools", "vendor_libs.py")
+        return subprocess.run([sys.executable, "-I", tool, *a, "--root", here], capture_output=True, text=True)
 
-        def git(*a, cwd):
-            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True, capture_output=True)
+    def entry(self, up, **kw):
+        e = {"name": "h", "repository": up, "path": "tests/vendor/h", "source": "lib", "tag": "untagged"}
+        e.update(kw)
+        return e
 
+    def test_test_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
-            up, here = os.path.join(tmp, "up"), os.path.join(tmp, "here")
-            os.makedirs(os.path.join(up, "lib"))
-            os.makedirs(here)
-            with open(os.path.join(up, "lib", "core.lua"), "w") as f:
-                f.write("return {}\n")  # no LibStub MINOR anywhere
-            git("init", "-q", cwd=up)
-            git("add", ".", cwd=up)
-            git("commit", "-qm", "c", cwd=up)
-            git("tag", "v0.1.0", cwd=up)
-            entry = {"name": "h", "repository": up, "path": "tests/vendor/h", "source": "lib", "tag": "untagged"}
-            with open(os.path.join(here, "vendor.lock"), "w") as f:
-                json.dump({"libraries": [dict(entry)]}, f)
-
-            def run(*a):
-                return subprocess.run([sys.executable, "-I", tool, *a, "--root", here], capture_output=True, text=True)
-
-            self.assertNotEqual(run("--update").returncode, 0)  # a plain entry still needs h.lua's MINOR
-            entry["test"] = True
-            with open(os.path.join(here, "vendor.lock"), "w") as f:
-                json.dump({"libraries": [entry]}, f)
-            r = run("--update")
+            up, here = self.fixture(tmp)
+            self.lock(here, self.entry(up))
+            r = self.run_tool(here, "--update")
+            self.assertNotEqual(r.returncode, 0)  # a plain entry still needs h.lua's MINOR
+            self.assertIn("no MINOR in h.lua", r.stderr)
+            self.lock(here, self.entry(up, test=True))
+            r = self.run_tool(here, "--update")
             self.assertEqual(r.returncode, 0, r.stderr)
             with open(os.path.join(here, "tests", "vendor", "h", "core.lua")) as f:
                 self.assertEqual(f.read(), "return {}\n")
-            self.assertEqual(run("--check").returncode, 0)
+            self.assertEqual(self.run_tool(here, "--check").returncode, 0)
             with open(os.path.join(here, "tests", "vendor", "h", "core.lua"), "a") as f:
                 f.write("-- a local edit\n")
-            self.assertNotEqual(run("--check").returncode, 0)
+            r = self.run_tool(here, "--check")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("differs from the lock's digest", r.stderr)
 
+    def test_test_entry_refusals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            up, here = self.fixture(tmp)
+            for kw, why in (
+                ({"source": "../lib"}, "escapes the repository"),
+                ({"source": "/lib"}, "escapes the repository"),
+                ({"path": "src/h"}, "a test entry must live under tests/"),
+            ):
+                self.lock(here, self.entry(up, test=True, **kw))
+                r = self.run_tool(here, "--update")
+                self.assertNotEqual(r.returncode, 0, kw)
+                self.assertIn(why, r.stderr, kw)
+            self.lock(here, self.entry(up, test=True, path="src/h", tag="v0.1.0", sha="0" * 40, digest="x"))
+            r = self.run_tool(here, "--check")  # offline too: the flag cannot relax a shipped folder
+            self.assertIn("a test entry must live under tests/", r.stderr)
+
+    def test_test_entry_latest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            up, here = self.fixture(tmp)
+            self.git("init", "-q", cwd=here)
+            self.lock(here, self.entry(up, test=True))
+            self.assertEqual(self.run_tool(here, "--update").returncode, 0)
+            self.git("add", ".", cwd=here)
+            self.git("commit", "-qm", "vendor", cwd=here)
+            r = self.run_tool(here, "--latest")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("ok: h (test entry) matches its locked tag (v0.1.0)", r.stdout)
+            with open(os.path.join(up, "lib", "core.lua"), "a") as f:  # upstream moves on: a notice, not a refusal
+                f.write("-- next\n")
+            self.git("commit", "-qam", "next", cwd=up)
+            self.git("tag", "v0.2.0", cwd=up)
+            r = self.run_tool(here, "--latest")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("notice: h (test entry) is at v0.1.0, the newest is v0.2.0", r.stdout)
+            with open(os.path.join(here, "tests", "vendor", "h", "core.lua"), "a") as f:  # the tree must still match
+                f.write("-- edited here\n")
+            self.git("commit", "-qam", "edit", cwd=here)
+            r = self.run_tool(here, "--latest")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("differs from the tree of v0.1.0", r.stderr)
 
 if __name__ == "__main__":
     unittest.main()

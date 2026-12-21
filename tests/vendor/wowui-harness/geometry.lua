@@ -2,7 +2,7 @@
 -- alone), its solver half; the renderer half is render.lua. Edits are marked "wowui". Original header follows.
 -- addon/test/ui_preview_render.lua: the anchor solver and the static-HTML renderer behind
 -- addon/test/ui_preview.lua. UI-DESIGN.md §7 -- test-side tooling only; nothing here is
--- shipped in the addon and nothing under addon/WowSimsTBC/ knows it exists.
+-- shipped in the addon and nothing in the addon knows it exists.
 --
 --   local R = dofile("addon/test/ui_preview_render.lua")
 --   local scene = R.Solve(H, PF)                 -- every fake frame -> an absolute rectangle
@@ -69,7 +69,7 @@ local DEFAULT_LAYER = "ARTWORK"
 
 -- What a frame built from one of the client's XML templates is drawn at when the template is
 -- the only thing that would have given it a size. 32 is UIPanelCloseButton's, the one the
--- toolkit actually uses (ui/widgets.lua's W.Window and W.TextPopup).
+-- toolkit it was written for used (its window and text-popup close buttons).
 local TEMPLATE_SIZE = 32
 
 -- Text metrics. A font string that was never given a SetWidth/SetHeight is sized by the GAME
@@ -134,7 +134,7 @@ end
 --   f:SetHeight(20)
 --
 -- a 20-tall bar rather than a frame half the parent's height, and it is exactly how
--- ui/widgets.lua's W.TabBar and every table row is built.
+-- the original toolkit's tab bar and every table row were built.
 --
 -- Returns: known = the size is settled, start/size the rectangle on that axis;
 -- anchorFrac/anchorTarget the one constraint it does have when the size is not.
@@ -270,7 +270,7 @@ function R.Solve(H, PF, opts)
 
 	-- The scroll-child default: a frame handed to SetScrollChild with no points of its own sits
 	-- at its scroll frame's TOPLEFT, lifted by the current SetVerticalScroll offset -- and, for
-	-- a HORIZONTAL scroll frame (track HR, ui/widgets.lua's W.ScrollArea horizontal mode), moved
+	-- a HORIZONTAL scroll frame (a horizontal scroll area), moved
 	-- left by SetHorizontalScroll's. Both can be set on the same frame; whichever is 0 leaves
 	-- that axis where it always was.
 	local function scrollChildPoints(object)
@@ -332,6 +332,7 @@ function R.Solve(H, PF, opts)
 		end
 
 		local hCons, vCons = {}, {}
+		local via, unsure -- wowui: a failed relative fails this object; a far edge of an unsized relative is a guess
 		for i = 1, #points do
 			local p = points[i]
 			local anchor = R.ANCHORS[tostring(p.point):upper()]
@@ -339,6 +340,13 @@ function R.Solve(H, PF, opts)
 			local rel = resolveRelative(object, p.relativeTo)
 			if anchor ~= nil and relAnchor ~= nil and rel ~= nil then
 				local relRect = rectOf(rel)
+				if relRect.failed then
+					via = via or (describe(rel, PF))
+				elseif relAnchor[1] > 0 and not relRect.widthKnown then
+					unsure = unsure or ("anchored to " .. describe(rel, PF) .. ", which has no width")
+				elseif relAnchor[2] > 0 and not relRect.heightKnown then
+					unsure = unsure or ("anchored to " .. describe(rel, PF) .. ", which has no height")
+				end
 				-- x moves right, y moves UP in the game; this space has y going down.
 				insert(hCons, { a = anchor[1], t = relRect.left + relAnchor[1] * relRect.width + p.x })
 				insert(vCons, { a = anchor[2], t = relRect.top + relAnchor[2] * relRect.height - p.y })
@@ -350,11 +358,14 @@ function R.Solve(H, PF, opts)
 		local wEstimated, hEstimated = false, false
 		if rawget(object, "__kind") == "FontString" then
 			local estW, estH -- wowui: the host's own text metrics first (the text area, or the host's measure)
+			-- wowui: a width set by two anchors wraps the text as a SetWidth would
+			local spanned = solveAxis(hCons, explicitW)
+			local textW = (spanned.known and spanned.fromPoints) and spanned.size or explicitW
 			if PF and PF.TextSize then
-				estW, estH = PF.TextSize(object, explicitW)
+				estW, estH = PF.TextSize(object, textW)
 			end
 			if estW == nil then
-				estW, estH = estimateText(object, explicitW, PF)
+				estW, estH = estimateText(object, textW, PF)
 			end
 			if useW == nil or useW <= 0 then
 				useW, wEstimated = estW, true
@@ -377,10 +388,19 @@ function R.Solve(H, PF, opts)
 			widthKnown = h.known, heightKnown = v.known,
 			hAnchor = h.anchorFrac, vAnchor = v.anchorFrac,
 			placed = h.placed or v.placed,
+			wFromPoints = h.fromPoints or nil,
+			unsure = unsure,
 		}
-		if not h.placed and not v.placed then
+		if via then -- wowui: the client gives an object on an unplaced relative no rectangle either
+			rect.failed, rect.via = "unplaced", via
+			insert(scene.unplaced, { object = object, label = (describe(object, PF)) })
+		elseif not h.placed and not v.placed then
 			rect.failed = "unplaced"
 			insert(scene.unplaced, { object = object, label = (describe(object, PF)) })
+		end
+		if scene.rect[object] ~= nil then -- wowui: marked as a cycle while it was being solved: keep the mark
+			state[object] = "done"
+			return scene.rect[object]
 		end
 		scene.rect[object] = rect
 		state[object] = "done"

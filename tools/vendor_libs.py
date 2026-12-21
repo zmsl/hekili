@@ -11,7 +11,9 @@ in this tree and in the repository), tag ("untagged" before the first one), sha 
 over the folder's files). Any host can use this file as it is; it needs Python 3's standard library and git.
 A test-only entry (never shipped, e.g. the wowui-harness under tests/vendor/) adds "test": true, which drops the
 LibStub MINOR rules (rule 3's MINOR checks and --update's MINOR refusals; every tag, sha, tree and digest rule stays),
-and may add "source": the folder in the repository when it differs from path.
+and may add "source": the folder in the repository when it differs from path. Its path must be under tests/. For a
+test entry rule 2 is a notice, not a refusal: a newer harness tag never blocks a release of what ships; rules 4-6
+hold for the locked tag.
 
 --check and --tagged are offline and read the working tree: every folder equals its digest; every entry names a tag.
 
@@ -131,6 +133,8 @@ def check_entry(e, root):
     p = e.get("path", "")
     if not p or os.path.isabs(p) or ".." in p.replace("\\", "/").split("/"):
         raise Refused("%s: path %r escapes the tree" % (e["name"], p))
+    if e.get("test") is True and not p.replace("\\", "/").startswith("tests/"):
+        raise Refused("%s: a test entry must live under tests/, not %r (it would skip the shipped MINOR rules)" % (e["name"], p))
     full = os.path.join(root, p)
     if os.path.realpath(full) != os.path.join(os.path.realpath(root), os.path.normpath(p)):
         raise Refused("%s: %r is, or sits under, a symlink or escapes the tree" % (e["name"], p))
@@ -244,6 +248,10 @@ def latest_entry(e, root, head, tmp):
     check_tagged(e)
     repo, tags = list_tags(e, root, tmp)  # rule 4
     newest = max(tags, key=tag_key)
+    if e.get("test") is True:  # ships nothing: a newer tag is news, not a reason to hold a release
+        if e["tag"] != newest:
+            print("notice: %s (test entry) is at %s, the newest is %s" % (e["name"], e["tag"], newest))
+        newest = e["tag"]
     read_release(e, repo, tags, newest, tmp)  # rule 3
     if e["tag"] != newest:
         raise Refused("%s is at %s, the newest is %s" % (e["name"], e["tag"], newest))
@@ -256,7 +264,10 @@ def latest_entry(e, root, head, tmp):
     if changed or hidden:
         shown = (changed.splitlines() + hidden)[:5]
         raise Refused("%s: an uncommitted, untracked, ignored or hidden change: %r" % (e["name"], shown))
-    print("ok: %s is at the newest tag (%s)" % (e["name"], newest))
+    if e.get("test") is True:
+        print("ok: %s (test entry) matches its locked tag (%s)" % (e["name"], newest))
+    else:
+        print("ok: %s is at the newest tag (%s)" % (e["name"], newest))
 
 
 def update_entry(e, root, tag, tmp):

@@ -4,7 +4,7 @@ local L = {}
 --- Rows stacked in one column: the same left and right edges (within `tol`), and the same gap between each row's
 --- bottom and the next row's top (rows of different heights keep one rhythm). Returns true, or false and why.
 function L.RowsAligned(rects, tol)
-	tol = tol or 0.5
+	tol = tol or 0 -- exact by default (owner: spacing down to the pixel); a tolerance is the caller's choice
 	if #rects < 2 then
 		return true
 	end
@@ -31,7 +31,7 @@ end
 --- A grid of rows (a kit card's columns): rects grouped into columns by left edge; each column passes RowsAligned,
 --- and every column's rows start at the same tops (row i of each column level with row i of the first).
 function L.GridAligned(rects, tol)
-	tol = tol or 0.5
+	tol = tol or 0
 	local cols, byLeft = {}, {}
 	for _, r in ipairs(rects) do
 		local key = math.floor(r.left + 0.5)

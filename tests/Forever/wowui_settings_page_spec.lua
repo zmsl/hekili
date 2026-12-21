@@ -162,11 +162,12 @@ describe("the wowui harness on Feral's settings page", function()
         end
         assert.is_true(layout.GridAligned(rects()))
         local f = field(page, "bleed_immune").frame
+        local top = W.rect(f).top -- its row's top, level with column 2's
         local p, rel, rp, px, py = f:GetPoint(1)
         f:SetPoint(p, rel, rp, px, py - 6) -- through its real anchor: the scene drops on SetPoint
         local ok, why = layout.GridAligned(rects())
         assert.is_false(ok)
-        assert.are.equal("column 2 row 2 top 332.0, column 1 row 2 top 338.0", why)
+        assert.are.equal(("column 2 row 2 top %.1f, column 1 row 2 top %.1f"):format(top, top + 6), why)
         f:SetPoint(p, rel, rp, px, py)
         assert.is_true(layout.GridAligned(rects()))
     end)
@@ -186,18 +187,19 @@ describe("the wowui harness on Feral's settings page", function()
                 return t
             end
             assert.is_true(layout.RowsAligned(rects()))
+            local gap, right = H.ns.UIKit.Space(page.style.gap), rects()[1].right -- the page's own token and edge
             local f = cards[2].frame
             local p, rel, rp, px, py = f:GetPoint(1)
             f:SetPoint(p, rel, rp, px, py - 6)
             local ok, why = layout.RowsAligned(rects())
             assert.is_false(ok)
-            assert.are.equal("gap above row 3 is 6.0, above row 2 18.0", why)
+            assert.are.equal(("gap above row 3 is %.1f, above row 2 %.1f"):format(gap - 6, gap + 6), why)
             f:SetPoint(p, rel, rp, px, py)
             local w0 = f:GetWidth()
             f:SetWidth(w0 - 6)
             ok, why = layout.RowsAligned(rects())
             assert.is_false(ok)
-            assert.are.equal("row 2 right edge 694.0, row 1 700.0", why)
+            assert.are.equal(("row 2 right edge %.1f, row 1 %.1f"):format(right - 6, right), why)
             f:SetWidth(w0)
             assert.is_true(layout.RowsAligned(rects()))
         end

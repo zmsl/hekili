@@ -40,12 +40,28 @@ function C.new(host)
 		end
 		W.methods[name] = fn
 	end
-	--- Installs area `name` once; returns W.
+	local given = {} -- area name -> the options it was installed with
+	--- Installs area `name` once; returns W. Again with the same options: a no-op; with other options: an error
+	--- (a second H.FontMetrics(8, 14) must not be silently ignored).
 	function W.use(name, opts)
-		if not W.installed[name] then
-			area(name).install(W, opts or {})
-			W.installed[name] = true
+		opts = opts or {}
+		if W.installed[name] then
+			local old = given[name]
+			for k, v in pairs(opts) do
+				if old[k] ~= v then
+					error(("wowui: %s is installed with other options (%s %s, not %s)"):format(
+						name, tostring(k), tostring(old[k]), tostring(v)), 2)
+				end
+			end
+			for k, v in pairs(old) do
+				if opts[k] == nil then
+					error(("wowui: %s is installed with other options (%s %s, not nil)"):format(name, tostring(k), tostring(v)), 2)
+				end
+			end
+			return W
 		end
+		area(name).install(W, opts)
+		W.installed[name], given[name] = true, opts
 		return W
 	end
 	--- Every host method an area replaced, back to the host's own; the areas' API stays on W but is off.
@@ -53,7 +69,7 @@ function C.new(host)
 		for name, v in pairs(saved) do
 			W.methods[name] = v[1]
 		end
-		saved, W.installed = {}, {}
+		saved, W.installed, given = {}, {}, {}
 	end
 	return W
 end

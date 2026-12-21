@@ -319,8 +319,9 @@ end)
 -- and it names nothing of Hekili's (its own repo checks the same; this catches a local edit).
 describe("the vendored wowui harness's boundary", function()
     local function hits(dirs, pattern)
-        local found = {}
-        for _, path in ipairs(B.coreFiles(dirs, {})) do
+        local found, files = {}, B.coreFiles(dirs, {})
+        assert.is_true(#files > 0, "no Lua file under " .. table.concat(dirs, ", ")) -- a moved folder must not pass
+        for _, path in ipairs(files) do
             local n = 0
             for line in (B.read(path) .. "\n"):gmatch("([^\n]*)\n") do
                 n = n + 1

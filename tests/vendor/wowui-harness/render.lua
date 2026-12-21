@@ -118,10 +118,10 @@ function R.AddonTexturePath(texture)
 	return media
 end
 
-local FONT_FACES = {
-	["PlusJakartaSans-Regular.ttf"] = { family = "WowSimsPreview", weight = 400 },
-	["PlusJakartaSans-Bold.ttf"] = { family = "WowSimsPreview", weight = 700 },
-}
+-- wowui: font files a caller ships with its snapshots: R.FONT_FACES["MyFont-Bold.ttf"] = { weight = 700 }; a font
+-- string whose SetFont path ends in one is drawn in it (served from opts.fontDir), any other in the fallback.
+R.FONT_FACES = {}
+local FONT_FAMILY = "wowuiPreview"
 
 local function fontFor(object, PF)
 	local font = rawget(object, "__font")
@@ -129,9 +129,9 @@ local function fontFor(object, PF)
 	local size = (font and font.size) or 10
 	local flags = (font and font.flags) or ""
 	local file = type(path) == "string" and path:gsub("\\", "/"):match("([^/]+)$") or nil
-	local face = file and FONT_FACES[file]
+	local face = file and R.FONT_FACES[file]
 	if face ~= nil then
-		return "WowSimsPreview", face.weight, size, flags, file
+		return FONT_FAMILY, face.weight, size, flags, file
 	end
 	-- The §3.2 fallback: the game font. There is no Friz Quadrata here, so say so with a stack
 	-- that is obviously not the shipped face rather than pretending.
@@ -417,6 +417,15 @@ function R.Render(scene, opts)
 	end
 
 	local fontDir = opts.fontDir or ""
+	local faces, files = {}, {} -- wowui: one @font-face per caller-registered file, in a stable order
+	for file in pairs(R.FONT_FACES) do
+		files[#files + 1] = file
+	end
+	sort(files)
+	for _, file in ipairs(files) do
+		faces[#faces + 1] = "@font-face{font-family:" .. FONT_FAMILY .. ";font-weight:" .. (R.FONT_FACES[file].weight or 400)
+			.. ";src:url('" .. fontDir .. file .. "') format('truetype')}"
+	end
 	local html = {
 		-- THE CHARSET, DECLARED. Without it the browser sniffs, and it sniffs from the first few
 		-- hundred bytes: a page whose early content happens to be all ASCII came out as
@@ -426,9 +435,7 @@ function R.Render(scene, opts)
 		'<meta charset="utf-8">',
 		"<title>" .. esc(opts.title or "wowui snapshot") .. "</title>",
 		"<style>",
-		"@font-face{font-family:WowSimsPreview;font-weight:400;src:url('" .. fontDir .. "PlusJakartaSans-Regular.ttf') format('truetype')}",
-		"@font-face{font-family:WowSimsPreview;font-weight:700;src:url('" .. fontDir .. "PlusJakartaSans-Bold.ttf') format('truetype')}",
-		"html,body{margin:0;padding:0;background:#000}",
+		concat(faces) .. "html,body{margin:0;padding:0;background:#000}",
 		"#canvas{position:relative;overflow:hidden;width:" .. num(canvasW) .. "px;height:" .. num(canvasH) .. "px;background:#0b0c10}",
 		".el{position:absolute;box-sizing:border-box}",
 		".cx{transform:translateX(-50%)}.cy{transform:translateY(-50%)}.cx.cy{transform:translate(-50%,-50%)}",
