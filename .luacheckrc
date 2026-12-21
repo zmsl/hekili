@@ -9,6 +9,7 @@ exclude_files = {
     "src/Hekili/Libs/",
     "src/LibHiddenValues/Libs/",
     "src/LibTimeToDie/Libs/",
+    "tests/vendor/", -- vendored as tagged (vendor.lock digest): linted in its own repo
     ".claude/",
     ".lua/",
     ".lj/",

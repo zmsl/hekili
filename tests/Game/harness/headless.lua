@@ -437,104 +437,35 @@ function M.new(o)
     end
     H.stub, H.CreateFrame = stub, frame
 
-    --- `t` as the client draws its plural code |4singular:plural; (GlobalStrings SECONDS "|4Second:Seconds;"; owner,
-    --- in game 11-30: chat and GameTooltip lines): the form follows the last number before the code, texture codes
-    --- skipped, colour codes NOT (a number straight after a colour whose hex ends in digits, "|cffffd1001", reads as
-    --- 1001: the client's own strings put |4 after a colour only where the hex has no digits); exactly 1 is singular.
-    --- GetText keeps the code (the client returns the text as set); the measure
-    --- below and the specs read this. shortcut: one rule for every language (no French 0, no Russian three forms);
-    --- upgrade if a language with other plural rules ships.
-    function H.Plural(t)
-        return (
-            t:gsub("()|4([^:;|]*):([^;|]*);", function(at, one, many)
-                local before = t:sub(1, at - 1):gsub("|[TA].-|[ta]", "")
-                local n = before:match("(%d[%d.]*)[^%d]*$")
-                return n and tonumber(n) == 1 and one or many
-            end)
-        )
+    -- The shared WoW UI test harness (tests/vendor/wowui-harness, vendored from the private wowui-harness repo,
+    -- vendor.lock): one instance per headless H, made on the first opt-in call, so a spec that calls none of these
+    -- runs on the stub exactly as before. The text model and the plural code live there.
+    local WOWUI = "vendor.wowui-harness."
+    local wowui
+    local function harness()
+        wowui = wowui
+            or require(WOWUI .. "core").new({
+                methods = methods,
+                frames = H.frames,
+                create = frame,
+                root = env.UIParent,
+                lookup = env,
+            })
+        return wowui
     end
-
-    --- Font strings that measure (the UI kit's width specs; off by default: every stub measures 10). Each object keeps
-    --- its text and width; a visible character is `charW` units wide, an inline texture (|T..|t, |A..|a) one `lineH`
-    --- square; colour, link and |W/|w codes take no room. Text wraps greedily at spaces into `lineH` lines at the
-    --- width last set; a |W..|w group (Hekili:GetSpellLinkWithTexture's icon + name) never breaks, and a unit wider
-    --- than the width is truncated (IsTruncated, as the client's "..."). A character is one UTF-8 character (an
-    --- accented letter is one); a CJK character (or a full-width sign) is two wide and the line may break after it, as
-    --- the client wraps Chinese (SET-G: every language's settings page).
+    --- `t` as the client draws its plural code |4singular:plural; (the harness text area's Plural).
+    function H.Plural(t)
+        return require(WOWUI .. "text").Plural(t)
+    end
+    --- Font strings that measure (the UI kit's width specs; off by default: every stub measures 10): the harness's
+    --- uniform text model, `charW` per character and `lineH` per line (wowui text.lua). Installs once per H.
     function H.FontMetrics(charW, lineH)
-        local CJK = "[\227-\233\239][\128-\191][\128-\191]"
-        local function units(t)
-            t = H.Plural(t)
-            t = t:gsub(CJK, "%0\3") -- a break after each CJK character
-            t = t:gsub("|W(.-)|w", function(inner)
-                return (inner:gsub(" ", "\2"):gsub("\3", ""))
-            end)
-            t = t:gsub("|T.-|t", "\1"):gsub("|A.-|a", "\1")
-            t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")
-            return t
-        end
-        local function width(u)
-            local glyphs = select(2, u:gsub("\1", ""))
-            local chars = select(2, u:gsub("[^\128-\191\3]", ""))
-            local wide = select(2, u:gsub("[\227-\233\239]", ""))
-            return (chars - glyphs + wide) * charW + glyphs * lineH
-        end
-        local function lines(self)
-            local t, w = units(rawget(self, "__text") or ""), rawget(self, "__w")
-            if t == "" then
-                return 0, false
-            end
-            local n, cur, cut, gap = 1, 0, false, 0
-            local space = width(" ")
-            for word, sep in t:gmatch("([^ \3]*)([ \3]?)") do
-                if word ~= "" then
-                    local ww = width(word)
-                    if w and ww > w then
-                        cut = true
-                    end
-                    if cur > 0 and w and cur + gap + ww > w then
-                        n, cur = n + 1, ww
-                    else
-                        cur = cur + (cur > 0 and gap or 0) + ww
-                    end
-                    gap = 0
-                end
-                if sep == " " then
-                    gap = space
-                end
-            end
-            return n, cut
-        end
-        function methods.SetText(self, t)
-            rawset(self, "__text", t ~= nil and tostring(t) or nil)
-        end
-        function methods.GetText(self)
-            return rawget(self, "__text") or ""
-        end
-        function methods.SetWidth(self, w)
-            rawset(self, "__w", w)
-        end
-        function methods.GetUnboundedStringWidth(self)
-            return width(units(rawget(self, "__text") or ""))
-        end
-        function methods.GetStringWidth(self)
-            local u, w = methods.GetUnboundedStringWidth(self), rawget(self, "__w")
-            return w and math.min(u, w) or u
-        end
-        function methods.GetStringHeight(self)
-            return (lines(self)) * lineH
-        end
-        function methods.IsTruncated(self)
-            return select(2, lines(self))
-        end
-        -- its word wrap (the client's default: on); only here: a first rawset allocates (the display styles'
-        -- allocation specs call SetWordWrap)
-        function methods.SetWordWrap(self, on)
-            rawset(self, "__nowrap", not on or nil)
-        end
-        function methods.CanWordWrap(self)
-            return not rawget(self, "__nowrap")
-        end
+        harness().use("text", { charW = charW, lineH = lineH })
+    end
+    --- Opt-in recording + live geometry (wowui frames.lua: rect, inset, gap, solved, scene; the client's getters).
+    --- Call after H.FontMetrics when the page measures text. o = { onRead }. Returns the harness instance.
+    function H.WowUI(o)
+        return harness().use("frames", o)
     end
     -- keys found not to be methods (a frame's own unset fields): a repeat lookup returns nil without isVerb's substrings
     local plain = {}

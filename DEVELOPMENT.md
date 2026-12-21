@@ -436,6 +436,12 @@ An in-game answer that differs from the model is a gap. Record it in [docs/dev/g
 - **Embedded libraries.** `python3 -I tools/vendor_libs.py --update --only <Name> --tag vX.Y.Z` replaces a library's
   folder with that tag and records it in `vendor.lock`; `make api-check` fails when a folder differs from the lock.
   Before a release tag, `python3 -I tools/vendor_libs.py --latest` on the release commit confirms each is the newest tag.
+- **The UI test harness.** tests/vendor/wowui-harness is the private wowui-harness repo's `wowui/` folder at a tag,
+  pinned in `vendor.lock` as a test entry (`"test": true`, `"source": "wowui"`: no LibStub MINOR rules). Update it the
+  same way (`--update --only wowui-harness --tag vX.Y.Z`); never edit it here (the digest check fails). Specs opt in
+  through headless's `H.FontMetrics` (text area) and `H.WowUI` (frames area: live geometry, rect/inset/gap,
+  resizeSweep); `src/` never names it (boundary_spec). A newer harness tag is a `--latest` notice, not a
+  refusal (it ships nothing); the locked tag, sha, tree and a clean lock still hold. A test entry must sit under tests/.
 - **Releasing.** Push the tag, read the draft release the workflow builds, then publish it to upload it to
   CurseForge. The procedure is in [docs/publishing/README.md](docs/publishing/README.md).
 
