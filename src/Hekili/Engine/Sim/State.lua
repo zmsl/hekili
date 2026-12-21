@@ -1595,11 +1595,14 @@ do
                         local cap, v0, l0 = e.resume and e.shown and r.actual_hi, v, l
                         v = max( 0, min( r.max, v + gain ) )
                         l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
-                        -- L2379: the belief's top (slot 3) holds a pending swing's gain since its PLAYER_SWING
-                        if not ( e.resume and gain + w > 0 ) then h = max( 0, min( r.max, h + gain + w ) ) end
                         if cap then
                             v, l = min( v, max( v0, cap ) ), min( l, max( l0, cap ) )
                         end
+                        -- L2379: the belief's top (slot 3) holds a pending swing's gain since its PLAYER_SWING; the top
+                        -- takes it again only where the estimate would pass it: a lift the top lacks, a swing the walk
+                        -- adds again, a cap a strike's cost left stale.
+                        -- shortcut: the walk's second add (L2384) then raises the top with the estimate; goes with its fix
+                        if not e.resume or gain + w <= 0 or v > h then h = max( 0, min( r.max, h + gain + w ) ) end
                     end
                     if v < val or l < vlo or h < vhi then r.dips = true end
                     local idx
