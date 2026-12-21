@@ -216,12 +216,13 @@
 .action = "call_action_list"
 [script "Affliction (wowsims.com):default:14"]
 .Conditions = <function>
-.Debug = "-- Affliction (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"shadow_bolt\"\010\010local arg1 = debugformat( buff.shadow_trance.up )\010this_action = prev_action\010return format( \"buff.shadow_trance.up[%s]\", arg1 )"
+.Debug = "-- Affliction (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"shadow_bolt\"\010\010local arg1 = debugformat( talent.nightfall.enabled )\010local arg2 = debugformat( buff.shadow_trance.up )\010this_action = prev_action\010return format( \"((!talent.nightfall.enabled[%s]||buff.shadow_trance.up[%s])&talent.nightfall.enabled[%s])\", arg1, arg2, arg1 )"
 .Elements["buff.shadow_trance.up"] = <function>
-.EmuPreSim = "buff.shadow_trance.up"
-.Emulated = "buff.shadow_trance.up"
+.Elements["talent.nightfall.enabled"] = <function>
+.EmuPreSim = "((!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled)"
+.Emulated = "((not (talent.nightfall.enabled) or buff.shadow_trance.up) and talent.nightfall.enabled)"
 .ID = "Affliction (wowsims.com):default:14"
-.Lua = "buff.shadow_trance.up"
+.Lua = "((not (talent.nightfall.enabled) or buff.shadow_trance.up) and talent.nightfall.enabled)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -235,7 +236,7 @@
 .RecheckParts[1] = "buff.shadow_trance.remains"
 .RecheckParts["buff.shadow_trance.remains"] = true
 .RecheckScript = "buff.shadow_trance.remains"
-.SimC = "buff.shadow_trance.up"
+.SimC = "((!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled)"
 .SpecialMods = ""
 .action = "shadow_bolt"
 [script "Affliction (wowsims.com):default:15"]
@@ -954,7 +955,7 @@ import.default[13].criteria = "active_enemies > 1"
 import.default[13].enabled = true
 import.default[13].list_name = "multi_target_dot_logic"
 import.default[14].action = "shadow_bolt"
-import.default[14].criteria = "buff.shadow_trance.up"
+import.default[14].criteria = "( ( ! talent.nightfall.enabled || buff.shadow_trance.up ) & talent.nightfall.enabled )"
 import.default[14].enabled = true
 import.default[14].focus = 2
 import.default[15].action = "death_coil"
@@ -4008,12 +4009,13 @@ warnings = "Imported 6 action lists."
 .action = "bane_of_doom"
 [script "SM Ruin (wowsims.com):default:16"]
 .Conditions = <function>
-.Debug = "-- SM Ruin (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"shadow_bolt\"\010\010local arg1 = debugformat( buff.shadow_trance.up )\010this_action = prev_action\010return format( \"buff.shadow_trance.up[%s]\", arg1 )"
+.Debug = "-- SM Ruin (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"shadow_bolt\"\010\010local arg1 = debugformat( talent.nightfall.enabled )\010local arg2 = debugformat( buff.shadow_trance.up )\010this_action = prev_action\010return format( \"(!talent.nightfall.enabled[%s]||buff.shadow_trance.up[%s])&talent.nightfall.enabled[%s]\", arg1, arg2, arg1 )"
 .Elements["buff.shadow_trance.up"] = <function>
-.EmuPreSim = "buff.shadow_trance.up"
-.Emulated = "buff.shadow_trance.up"
+.Elements["talent.nightfall.enabled"] = <function>
+.EmuPreSim = "(!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled"
+.Emulated = "(not (talent.nightfall.enabled) or buff.shadow_trance.up) and talent.nightfall.enabled"
 .ID = "SM Ruin (wowsims.com):default:16"
-.Lua = "buff.shadow_trance.up"
+.Lua = "(not (talent.nightfall.enabled) or buff.shadow_trance.up) and talent.nightfall.enabled"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4027,7 +4029,7 @@ warnings = "Imported 6 action lists."
 .RecheckParts[1] = "buff.shadow_trance.remains"
 .RecheckParts["buff.shadow_trance.remains"] = true
 .RecheckScript = "buff.shadow_trance.remains"
-.SimC = "buff.shadow_trance.up"
+.SimC = "(!talent.nightfall.enabled||buff.shadow_trance.up)&talent.nightfall.enabled"
 .SpecialMods = ""
 .action = "shadow_bolt"
 [script "SM Ruin (wowsims.com):default:17"]
@@ -4416,7 +4418,7 @@ import.default[15].criteria = "( ( settings.doom_tick <= 60 || target.ttd_known 
 import.default[15].enabled = true
 import.default[15].focus = 2
 import.default[16].action = "shadow_bolt"
-import.default[16].criteria = "buff.shadow_trance.up"
+import.default[16].criteria = "( ! talent.nightfall.enabled || buff.shadow_trance.up ) & talent.nightfall.enabled"
 import.default[16].enabled = true
 import.default[16].focus = 1
 import.default[17].action = "corruption"
