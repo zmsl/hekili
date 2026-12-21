@@ -1,0 +1,4781 @@
+[variant 1] real pipes
+text = "actions+=/call_action_list,name=evocation,if=(!action.pyroblast.known||mana.lo<action.pyroblast.cost)"
+import.default[1].action = "call_action_list"
+import.default[1].criteria = "( ! action.pyroblast.known || mana.lo < action.pyroblast.cost )"
+import.default[1].enabled = true
+import.default[1].list_name = "evocation"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( action.pyroblast.known )\010local arg2 = debugformat( mana.lo )\010local arg3 = debugformat( action.pyroblast.cost )\010this_action = prev_action\010return format( \"( ! action.pyroblast.known[%s] || mana.lo[%s] < action.pyroblast.cost[%s] )\", arg1, arg2, arg3 )"
+.Elements["action.pyroblast.cost"] = <function>
+.Elements["action.pyroblast.known"] = <function>
+.Elements["mana.lo"] = <function>
+.EmuPreSim = "(!action.pyroblast.known||mana.lo<action.pyroblast.cost)"
+.Emulated = "(not (action.pyroblast.known) or mana.lo<action.pyroblast.cost)"
+.ID = "T0 variant:default:1"
+.Lua = "(not (action.pyroblast.known) or mana.lo < action.pyroblast.cost)"
+.ModElements.list_name["'evocation'"] = <function>
+.ModEmulates.list_name = "'evocation'"
+.ModSimC.list_name = "evocation"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["action.pyroblast.cost"] = <function>
+.RecheckElements["mana.lo"] = <function>
+.RecheckParts[1] = "0.01+mana.lo-action.pyroblast.cost"
+.RecheckParts["0.01+mana.lo-action.pyroblast.cost"] = true
+.RecheckScript = "0.01+mana.lo-action.pyroblast.cost"
+.SimC = "( ! action.pyroblast.known || mana.lo < action.pyroblast.cost )"
+.SpecialMods = " - list_name : evocation"
+.TimeSensitive = true
+.action = "call_action_list"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 2] real space+negate+drop
+text = "actions+=/presence_of_mind,use_off_gcd=1"
+import.default[1].action = "presence_of_mind"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "presence_of_mind"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 3] real space
+text = "actions+=/mana_gem,use_off_gcd=1,if=buff.fingers_of_frost.up"
+import.default[1].action = "mana_gem"
+import.default[1].criteria = "buff.fingers_of_frost.up"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_gem\"\010\010local arg1 = debugformat( buff.fingers_of_frost.up )\010this_action = prev_action\010return format( \"buff.fingers_of_frost.up[%s]\", arg1 )"
+.Elements["buff.fingers_of_frost.up"] = <function>
+.EmuPreSim = "buff.fingers_of_frost.up"
+.Emulated = "buff.fingers_of_frost.up"
+.ID = "T0 variant:default:1"
+.Lua = "buff.fingers_of_frost.up"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.fingers_of_frost.remains"] = <function>
+.RecheckParts[1] = "buff.fingers_of_frost.remains"
+.RecheckParts["buff.fingers_of_frost.remains"] = true
+.RecheckScript = "buff.fingers_of_frost.remains"
+.SimC = "buff.fingers_of_frost.up"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "mana_gem"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 4] real alias
+text = "actions+=/healthstone,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.healthstone_health"
+import.default[1].action = "healthstone"
+import.default[1].criteria = "health.known & health.pct <= settings.healthstone_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.healthstone_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known & health.pct <= settings.healthstone_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 5] real space+number
+text = "actions+=/eureka,use_off_gcd=0,if=debuff.fire_vulnerability.stack=  5"
+import.default[1].action = "eureka"
+import.default[1].criteria = "debuff.fire_vulnerability.stack = 5"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 0
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack[%s] = 5\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.EmuPreSim = "debuff.fire_vulnerability.stack=5"
+.Emulated = "debuff.fire_vulnerability.stack==5"
+.ID = "T0 variant:default:1"
+.Lua = "debuff.fire_vulnerability.stack == 5"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 0
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "debuff.fire_vulnerability.stack = 5"
+.SpecialMods = " - use_off_gcd : 0"
+.action = "eureka"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 6] real as-is
+text = "actions.precombat+=/pyroblast"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "pyroblast"
+import.precombat[1].enabled = true
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "pyroblast"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 7] real pipes+alias
+text = "actions+=/berserking,use_off_gcd=1,target_if=max:(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+import.default[1].action = "berserking"
+import.default[1].criteria = " ( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 8] real add+alias
+text = "actions.evocation=read_ley_line,condition=(!buff.energized.up&action.read_ley_line.known),use_while_casting=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "read_ley_line"
+import.evocation[1].criteria = "( ! buff.energized.up & action.read_ley_line.known )"
+import.evocation[1].enabled = true
+import.evocation[1].use_while_casting = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"read_ley_line\"\010\010local arg1 = debugformat( buff.energized.up )\010local arg2 = debugformat( action.read_ley_line.known )\010this_action = prev_action\010return format( \"( ! buff.energized.up[%s] & action.read_ley_line.known[%s] )\", arg1, arg2 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.EmuPreSim = "(!buff.energized.up&action.read_ley_line.known)"
+.Emulated = "(not (buff.energized.up) and action.read_ley_line.known)"
+.ID = "T0 variant:evocation:1"
+.Lua = "(not (buff.energized.up) and action.read_ley_line.known)"
+.ModElements = {}
+.ModEmulates.use_while_casting = 1
+.ModSimC = {}
+.Modifiers.use_while_casting = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ! buff.energized.up & action.read_ley_line.known )"
+.SpecialMods = " - use_while_casting : 1"
+.action = "read_ley_line"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 9] real negate
+text = "actions+=/call_action_list,name=evocation,if=((!action.pyroblast.known|mana.lo<action.pyroblast.cost))&time>0"
+import.default[1].action = "call_action_list"
+import.default[1].criteria = "( ( ! action.pyroblast.known || mana.lo < action.pyroblast.cost ) ) & time > 0"
+import.default[1].enabled = true
+import.default[1].list_name = "evocation"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( action.pyroblast.known )\010local arg2 = debugformat( mana.lo )\010local arg3 = debugformat( action.pyroblast.cost )\010local arg4 = debugformat( time )\010this_action = prev_action\010return format( \"( ( ! action.pyroblast.known[%s] || mana.lo[%s] < action.pyroblast.cost[%s] ) ) & time[%s] > 0\", arg1, arg2, arg3, arg4 )"
+.Elements["action.pyroblast.cost"] = <function>
+.Elements["action.pyroblast.known"] = <function>
+.Elements["mana.lo"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "(!action.pyroblast.known||mana.lo<action.pyroblast.cost)&time>0"
+.Emulated = "(not (action.pyroblast.known) or mana.lo<action.pyroblast.cost) and time>0"
+.ID = "T0 variant:default:1"
+.Lua = "((not (action.pyroblast.known) or mana.lo < action.pyroblast.cost)) and time > 0"
+.ModElements.list_name["'evocation'"] = <function>
+.ModEmulates.list_name = "'evocation'"
+.ModSimC.list_name = "evocation"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["action.pyroblast.cost"] = <function>
+.RecheckElements["mana.lo"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+mana.lo-action.pyroblast.cost"
+.RecheckParts[2] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckParts["0.01+mana.lo-action.pyroblast.cost"] = true
+.RecheckScript = "0.01+mana.lo-action.pyroblast.cost, (0+0.01)-(time)"
+.SimC = "( ( ! action.pyroblast.known || mana.lo < action.pyroblast.cost ) ) & time > 0"
+.SpecialMods = " - list_name : evocation"
+.TimeSensitive = true
+.action = "call_action_list"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 10] real pipes+add+drop
+text = "actions+=/ice_barrier_defensive,if=health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)"
+import.default[1].action = "ice_barrier_defensive"
+import.default[1].criteria = "health.known & health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_barrier_defensive\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_barrier_defensive_health )\010local arg4 = debugformat( action.ice_barrier.known )\010local arg5 = debugformat( buff.ice_barrier.up )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.ice_barrier_defensive_health[%s] & ( ! action.ice_barrier.known[%s] || ! buff.ice_barrier.up[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.ice_barrier.known"] = <function>
+.Elements["buff.ice_barrier.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_barrier_defensive_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)"
+.Emulated = "health.known and health.pct<=settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.ice_barrier.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.ice_barrier_defensive_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.ice_barrier_defensive_health"
+.RecheckParts[2] = "buff.ice_barrier.remains"
+.RecheckParts["0.01+health.pct-settings.ice_barrier_defensive_health"] = true
+.RecheckParts["buff.ice_barrier.remains"] = true
+.RecheckScript = "0.01+health.pct-settings.ice_barrier_defensive_health, buff.ice_barrier.remains"
+.SimC = "health.known & health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+.SpecialMods = ""
+.action = "ice_barrier_defensive"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 11] real negate
+text = "actions+=/counterspell,use_off_gcd=1,if=!(target.casting)"
+import.default[1].action = "counterspell"
+import.default[1].criteria = "! ( target.casting )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"! ( target.casting[%s] )\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "!( target.casting )"
+.Emulated = "not (target.casting)"
+.ID = "T0 variant:default:1"
+.Lua = "not (target.casting)"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( target.casting )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 12] real drop
+text = "actions.aoe+=/ice_lance,focus=1"
+import.aoe[1].action = "ice_lance"
+import.aoe[1].enabled = true
+import.aoe[1].focus = 1
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:aoe:1"]
+.ID = "T0 variant:aoe:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "ice_lance"
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["aoe"][1] = "T0 variant:aoe:1"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 13] real add+compare
+text = "actions+=/pyroblast,focus=1,if>=(buff.heating_up.stack=3&!action.pyroblast.executing),max_cycle_targets=3"
+import.default[1].action = "pyroblast"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.default[1]["if>"] = "(buff.heating_up.stack=3&!action.pyroblast.executing)"
+import.default[1].max_cycle_targets = "3"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements.max_cycle_targets = {}
+.ModEmulates.max_cycle_targets = "3"
+.ModSimC.max_cycle_targets = "3"
+.Modifiers.max_cycle_targets = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - max_cycle_targets : 3"
+.action = "pyroblast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 14] real as-is
+text = "actions+=/frostbolt"
+import.default[1].action = "frostbolt"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "frostbolt"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 15] real negate+alias
+text = "actions+=/berserking,use_off_gcd=1,target_if=!(buff.fingers_of_frost.up)"
+import.default[1].action = "berserking"
+import.default[1].criteria = "! ( buff.fingers_of_frost.up )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( buff.fingers_of_frost.up )\010this_action = prev_action\010return format( \"! ( buff.fingers_of_frost.up[%s] )\", arg1 )"
+.Elements["buff.fingers_of_frost.up"] = <function>
+.EmuPreSim = "!( buff.fingers_of_frost.up )"
+.Emulated = "not (buff.fingers_of_frost.up)"
+.ID = "T0 variant:default:1"
+.Lua = "not (buff.fingers_of_frost.up)"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! ( buff.fingers_of_frost.up )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 16] real compare+negate
+text = "actions+=/healing_potion,use_off_gcd>=1,if=(health.known&health.pct<=settings.healing_potion_health)&time>0"
+import.default[1].action = "healing_potion"
+import.default[1].criteria = "( health.known & health.pct <= settings.healing_potion_health ) & time > 0"
+import.default[1].enabled = true
+import.default[1]["use_off_gcd>"] = "1"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010local arg4 = debugformat( time )\010this_action = prev_action\010return format( \"( health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s] ) & time[%s] > 0\", arg1, arg2, arg3, arg4 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "(health.known&health.pct<=settings.healing_potion_health)&time>0"
+.Emulated = "(health.known and health.pct<=settings.healing_potion_health) and time>0"
+.ID = "T0 variant:default:1"
+.Lua = "(health.known and health.pct <= settings.healing_potion_health) and time > 0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts[2] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health, (0+0.01)-(time)"
+.SimC = "( health.known & health.pct <= settings.healing_potion_health ) & time > 0"
+.SpecialMods = ""
+.action = "healing_potion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 17] real alias
+text = "actions+=/healing_potion,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.healing_potion_health"
+import.default[1].action = "healing_potion"
+import.default[1].criteria = "health.known & health.pct <= settings.healing_potion_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
+.Emulated = "health.known and health.pct<=settings.healing_potion_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.healing_potion_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known & health.pct <= settings.healing_potion_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healing_potion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 18] real space
+text = "actions+=/mana_shield,if=health.known& health.pct<  =  settings.mana_shield_health&! buff.mana_shield.up&  mana.pct_lo>  =40"
+import.default[1].action = "mana_shield"
+import.default[1].criteria = "health.known & health.pct < settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 40
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.mana_shield_health )\010local arg4 = debugformat( buff.mana_shield.up )\010local arg5 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] < settings.mana_shield_health[%s] & ! buff.mana_shield.up[%s] & mana.pct_lo[%s] >= 40\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["buff.mana_shield.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["mana.pct_lo"] = <function>
+.Elements["settings.mana_shield_health"] = <function>
+.EmuPreSim = "health.known&health.pct<settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
+.Emulated = "health.known and health.pct<settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct < settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.mana_shield.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["mana.max"] = <function>
+.RecheckElements["mana.timeToLo"] = <function>
+.RecheckElements["settings.mana_shield_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.mana_shield_health"
+.RecheckParts[2] = "buff.mana_shield.remains"
+.RecheckParts[3] = "mana.timeToLo(mana.max*(40/100))"
+.RecheckParts[4] = "mana.timeToLo(1+mana.max*((40)/100))"
+.RecheckParts["0.01+health.pct-settings.mana_shield_health"] = true
+.RecheckParts["buff.mana_shield.remains"] = true
+.RecheckParts["mana.timeToLo(1+mana.max*((40)/100))"] = true
+.RecheckParts["mana.timeToLo(mana.max*(40/100))"] = true
+.RecheckScript = "0.01+health.pct-settings.mana_shield_health, buff.mana_shield.remains, mana.timeToLo(mana.max*(40/100)), mana.timeToLo(1+mana.max*((40)/100))"
+.SimC = "health.known & health.pct < settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+.SpecialMods = ""
+.action = "mana_shield"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 19] real alias
+text = "actions=ice_block,condition=health.known&health.pct<=settings.ice_block_health"
+import.default[1].action = "ice_block"
+import.default[1].criteria = "health.known & health.pct <= settings.ice_block_health"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_block\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_block_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.ice_block_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_block_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.ice_block_health"
+.Emulated = "health.known and health.pct<=settings.ice_block_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.ice_block_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.ice_block_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.ice_block_health"
+.RecheckParts["0.01+health.pct-settings.ice_block_health"] = true
+.RecheckScript = "0.01+health.pct-settings.ice_block_health"
+.SimC = "health.known & health.pct <= settings.ice_block_health"
+.SpecialMods = ""
+.action = "ice_block"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 20] real as-is
+text = "actions+=/arcane_wrath"
+import.default[1].action = "arcane_wrath"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "arcane_wrath"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 21] real add
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=((action.read_ley_line.known&prev.1.read_ley_line)|(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up,focus=2"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+import.evocation[1].enabled = true
+import.evocation[1].focus = 2
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( prev[1].read_ley_line )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( action.read_ley_line.known[%s] & prev[1].read_ley_line[%s] ) || ( ! action.read_ley_line.known[%s] & ( ! buff.energized.up[%s] & action.read_ley_line.known[%s] ) ) ) & ! buff.energized.up[%s]\", arg1, arg2, arg1, arg3, arg1, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["prev[1].read_ley_line"] = <function>
+.EmuPreSim = "((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+.Emulated = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ID = "T0 variant:evocation:1"
+.Lua = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 22] real flip+alias
+text = "actions=ice_block,target_if=min:health.known|health.pct<=settings.ice_block_health"
+import.default[1].action = "ice_block"
+import.default[1].criteria = "health.known || health.pct <= settings.ice_block_health"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_block\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_block_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.ice_block_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_block_health"] = <function>
+.EmuPreSim = "health.known||health.pct<=settings.ice_block_health"
+.Emulated = "health.known or health.pct<=settings.ice_block_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known or health.pct <= settings.ice_block_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.ice_block_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.ice_block_health"
+.RecheckParts["0.01+health.pct-settings.ice_block_health"] = true
+.RecheckScript = "0.01+health.pct-settings.ice_block_health"
+.SimC = "health.known || health.pct <= settings.ice_block_health"
+.SpecialMods = ""
+.action = "ice_block"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 23] real as-is
+text = "actions+=/robe_of_the_archmage,use_off_gcd=1,if=buff.fingers_of_frost.up"
+import.default[1].action = "robe_of_the_archmage"
+import.default[1].criteria = "buff.fingers_of_frost.up"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"robe_of_the_archmage\"\010\010local arg1 = debugformat( buff.fingers_of_frost.up )\010this_action = prev_action\010return format( \"buff.fingers_of_frost.up[%s]\", arg1 )"
+.Elements["buff.fingers_of_frost.up"] = <function>
+.EmuPreSim = "buff.fingers_of_frost.up"
+.Emulated = "buff.fingers_of_frost.up"
+.ID = "T0 variant:default:1"
+.Lua = "buff.fingers_of_frost.up"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.fingers_of_frost.remains"] = <function>
+.RecheckParts[1] = "buff.fingers_of_frost.remains"
+.RecheckParts["buff.fingers_of_frost.remains"] = true
+.RecheckScript = "buff.fingers_of_frost.remains"
+.SimC = "buff.fingers_of_frost.up"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "robe_of_the_archmage"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 24] real negate+space+number
+text = "actions+=/pyroblast,focus=-1,if=( ( buff.heating_up.stack = 3 & ! action.pyroblast.executing ) ) & time > 0"
+import.default[1].action = "pyroblast"
+import.default[1].criteria = "buff.heating_up.stack3action.pyroblast.executingtime0"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: focus=-1 is not a tier (a whole number, 1 highest); ignored."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.Emulated = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.Error = "2: attempt to index field 'stack3action' (a nil value)"
+.ID = "T0 variant:default:1"
+.Lua = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.SpecialMods = ""
+.action = "pyroblast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors[1] = "Error in T0 variant:default:1 conditions:  null\010\0102: attempt to index field 'stack3action' (a nil value)"
+errors[2] = "UNK: buff.heating_up.stack3action"
+errors[3] = "UNK: buff.heating_up.stack3action"
+errors[4] = "UNK: buff.heating_up.stack3action"
+errors[5] = "Unable to compile 'buff.heating_up.stack3action.pyroblast.executingtime0' - [string]:1: attempt to index field 'stack3action' (a nil value) (pcall-b)\010From: buff.heating_up.stack3action.pyroblast.executingtime0"
+prints = {}
+[variant 25] real drop
+text = "actions+=/use_items,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+import.default[1].action = "use_items"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+.SpecialMods = ""
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 26] real flip+add+compare
+text = "actions+=/mana_shield,if=health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up|mana.pct_lo=40,cycle_targets=1"
+import.default[1].action = "mana_shield"
+import.default[1].criteria = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up || mana.pct_lo = 40"
+import.default[1].cycle_targets = 1
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 40
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.mana_shield_health )\010local arg4 = debugformat( buff.mana_shield.up )\010local arg5 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.mana_shield_health[%s] & ! buff.mana_shield.up[%s] || mana.pct_lo[%s] = 40\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["buff.mana_shield.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["mana.pct_lo"] = <function>
+.Elements["settings.mana_shield_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up||mana.pct_lo=40"
+.Emulated = "health.known and health.pct<=settings.mana_shield_health and not (buff.mana_shield.up) or mana.pct_lo==40"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.mana_shield_health and not (buff.mana_shield.up) or mana.pct_lo == 40"
+.ModElements = {}
+.ModEmulates.cycle_targets = 1
+.ModSimC = {}
+.Modifiers.cycle_targets = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.mana_shield.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["mana.max"] = <function>
+.RecheckElements["mana.timeToLo"] = <function>
+.RecheckElements["settings.mana_shield_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.mana_shield_health"
+.RecheckParts[2] = "buff.mana_shield.remains"
+.RecheckParts[3] = "mana.timeToLo(mana.max*(40/100))"
+.RecheckParts[4] = "mana.timeToLo(1+mana.max*((40)/100))"
+.RecheckParts["0.01+health.pct-settings.mana_shield_health"] = true
+.RecheckParts["buff.mana_shield.remains"] = true
+.RecheckParts["mana.timeToLo(1+mana.max*((40)/100))"] = true
+.RecheckParts["mana.timeToLo(mana.max*(40/100))"] = true
+.RecheckScript = "0.01+health.pct-settings.mana_shield_health, buff.mana_shield.remains, mana.timeToLo(mana.max*(40/100)), mana.timeToLo(1+mana.max*((40)/100))"
+.SimC = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up || mana.pct_lo = 40"
+.SpecialMods = " - cycle_targets : 1"
+.action = "mana_shield"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 27] real dup
+text = "actions+=/shatter_curse,if=health.known&health.pct<=settings.shatter_curse_health,if=health.known&health.pct<=settings.shatter_curse_health"
+import.default[1].action = "shatter_curse"
+import.default[1].criteria = "health.known & health.pct <= settings.shatter_curse_health"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shatter_curse_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.shatter_curse_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.shatter_curse_health"
+.Emulated = "health.known and health.pct<=settings.shatter_curse_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.shatter_curse_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
+.SimC = "health.known & health.pct <= settings.shatter_curse_health"
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 28] real drop
+text = "actions+=/counterspell,if=target.casting"
+import.default[1].action = "counterspell"
+import.default[1].criteria = "target.casting"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"target.casting[%s]\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "target.casting"
+.Emulated = "target.casting"
+.ID = "T0 variant:default:1"
+.Lua = "target.casting"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "target.casting"
+.SpecialMods = ""
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 29] real compare
+text = "actions+=/ice_barrier_defensive,if=health.known&health.pct!=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up)"
+import.default[1].action = "ice_barrier_defensive"
+import.default[1].criteria = "health.known & health.pct != settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_barrier_defensive\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_barrier_defensive_health )\010local arg4 = debugformat( action.ice_barrier.known )\010local arg5 = debugformat( buff.ice_barrier.up )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] != settings.ice_barrier_defensive_health[%s] & ( ! action.ice_barrier.known[%s] || ! buff.ice_barrier.up[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.ice_barrier.known"] = <function>
+.Elements["buff.ice_barrier.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_barrier_defensive_health"] = <function>
+.EmuPreSim = "health.known&health.pct!=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)"
+.Emulated = "health.known and health.pct~=settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct ~= settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.ice_barrier.remains"] = <function>
+.RecheckParts[1] = "buff.ice_barrier.remains"
+.RecheckParts["buff.ice_barrier.remains"] = true
+.RecheckScript = "buff.ice_barrier.remains"
+.SimC = "health.known & health.pct != settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+.SpecialMods = ""
+.action = "ice_barrier_defensive"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 30] real alias
+text = "actions+=/ice_lance,focus=1,condition=(buff.fingers_of_frost.stack=1&(!action.frostbolt.known|action.frostbolt.executing))"
+import.default[1].action = "ice_lance"
+import.default[1].criteria = "( buff.fingers_of_frost.stack = 1 & ( ! action.frostbolt.known || action.frostbolt.executing ) )"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "buff.fingers_of_frost.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 1
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_lance\"\010\010local arg1 = debugformat( buff.fingers_of_frost.stack )\010local arg2 = debugformat( action.frostbolt.known )\010local arg3 = debugformat( action.frostbolt.executing )\010this_action = prev_action\010return format( \"( buff.fingers_of_frost.stack[%s] = 1 & ( ! action.frostbolt.known[%s] || action.frostbolt.executing[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.frostbolt.executing"] = <function>
+.Elements["action.frostbolt.known"] = <function>
+.Elements["buff.fingers_of_frost.stack"] = <function>
+.EmuPreSim = "(buff.fingers_of_frost.stack=1&(!action.frostbolt.known||action.frostbolt.executing))"
+.Emulated = "(buff.fingers_of_frost.stack==1 and (not (action.frostbolt.known) or action.frostbolt.executing))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.fingers_of_frost.stack == 1 and (not (action.frostbolt.known) or action.frostbolt.executing))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( buff.fingers_of_frost.stack = 1 & ( ! action.frostbolt.known || action.frostbolt.executing ) )"
+.SpecialMods = ""
+.action = "ice_lance"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 31] real negate
+text = "actions.aoe=cone_of_cold,focus=1,if=!(buff.fingers_of_frost.stack>=1)"
+import.aoe[1].action = "cone_of_cold"
+import.aoe[1].criteria = "! ( buff.fingers_of_frost.stack >= 1 )"
+import.aoe[1].enabled = true
+import.aoe[1].focus = 1
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:aoe:1"]
+.Bands[1].key = "buff.fingers_of_frost.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 1
+.Conditions = <function>
+.Debug = "-- T0 variant:aoe:1 condition debug\010local prev_action = this_action\010this_action = \"cone_of_cold\"\010\010local arg1 = debugformat( buff.fingers_of_frost.stack )\010this_action = prev_action\010return format( \"! ( buff.fingers_of_frost.stack[%s] >= 1 )\", arg1 )"
+.Elements["buff.fingers_of_frost.stack"] = <function>
+.EmuPreSim = "!( buff.fingers_of_frost.stack>=1 )"
+.Emulated = "not (buff.fingers_of_frost.stack>=1)"
+.ID = "T0 variant:aoe:1"
+.Lua = "not (buff.fingers_of_frost.stack >= 1)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.fingers_of_frost.stack"] = <function>
+.RecheckParts[1] = "0.01+buff.fingers_of_frost.stack-1"
+.RecheckParts["0.01+buff.fingers_of_frost.stack-1"] = true
+.RecheckScript = "0.01+buff.fingers_of_frost.stack-1"
+.SimC = "! ( buff.fingers_of_frost.stack >= 1 )"
+.SpecialMods = ""
+.action = "cone_of_cold"
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["aoe"][1] = "T0 variant:aoe:1"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 32] real add
+text = "actions.mana_tools=read_ley_line,use_while_casting=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.mana_tools[1].action = "read_ley_line"
+import.mana_tools[1].enabled = true
+import.mana_tools[1].use_while_casting = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:mana_tools:1"]
+.ID = "T0 variant:mana_tools:1"
+.ModElements = {}
+.ModEmulates.use_while_casting = 1
+.ModSimC = {}
+.Modifiers.use_while_casting = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_while_casting : 1"
+.action = "read_ley_line"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["mana_tools"][1] = "T0 variant:mana_tools:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 33] real as-is
+text = "actions.precombat=headmasters_charge,use_off_gcd=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "headmasters_charge"
+import.precombat[1].enabled = true
+import.precombat[1].use_off_gcd = 1
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "headmasters_charge"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 34] real alias
+text = "actions+=/shatter_curse,target_if=health.known&health.pct<=settings.shatter_curse_health"
+import.default[1].action = "shatter_curse"
+import.default[1].criteria = "health.known & health.pct <= settings.shatter_curse_health"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shatter_curse_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.shatter_curse_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.shatter_curse_health"
+.Emulated = "health.known and health.pct<=settings.shatter_curse_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.shatter_curse_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
+.SimC = "health.known & health.pct <= settings.shatter_curse_health"
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 35] real space+negate
+text = "actions.evocation+=/evocation,focus=2,interrupt_if=mana.pct_lo>=99,if=((!action.read_ley_line.known|(  action.read_ley_line.known& ! cooldown.read_ley_line.ready)  | buff.energized.up ))"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & cooldown.read_ley_line.ready ) buff.energized.up"
+import.evocation[1].enabled = true
+import.evocation[1].focus = 2
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( cooldown.read_ley_line.ready )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( ! action.read_ley_line.known[%s] || ( action.read_ley_line.known[%s] & cooldown.read_ley_line.ready[%s] ) buff.energized.up[%s]\", arg1, arg1, arg2, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["cooldown.read_ley_line.ready"] = <function>
+.EmuPreSim = "( (!action.read_ley_line.known||( action.read_ley_line.known&cooldown.read_ley_line.ready ) buff.energized.up"
+.Emulated = "((not (action.read_ley_line.known) or (action.read_ley_line.known and cooldown.read_ley_line.ready) buff.energized.up"
+.Error = "2: <syntax error>"
+.ID = "T0 variant:evocation:1"
+.Lua = "((not (action.read_ley_line.known) or (action.read_ley_line.known and cooldown.read_ley_line.ready) buff.energized.up"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["cooldown.read_ley_line.remains"] = <function>
+.RecheckParts[1] = "cooldown.read_ley_line.remains"
+.RecheckParts["cooldown.read_ley_line.remains"] = true
+.RecheckScript = "cooldown.read_ley_line.remains"
+.SimC = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & cooldown.read_ley_line.ready ) buff.energized.up"
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors[1] = "Error in T0 variant:evocation:1 conditions:  null\010\0102: <syntax error>"
+prints = {}
+[variant 36] real add
+text = "actions+=/call_action_list,name=mana_tools,if=mana.pct_lo<=5,line_cd=5"
+import.default[1].action = "call_action_list"
+import.default[1].criteria = "mana.pct_lo <= 5"
+import.default[1].enabled = true
+import.default[1].line_cd = "5"
+import.default[1].list_name = "mana_tools"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s] <= 5\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<=5"
+.Emulated = "mana.pct_lo<=5"
+.ID = "T0 variant:default:1"
+.Lua = "mana.pct_lo <= 5"
+.ModElements.line_cd = {}
+.ModElements.list_name["'mana_tools'"] = <function>
+.ModEmulates.line_cd = "5"
+.ModEmulates.list_name = "'mana_tools'"
+.ModSimC.line_cd = "5"
+.ModSimC.list_name = "mana_tools"
+.Modifiers.line_cd = <function>
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-5"
+.RecheckParts["0.01+mana.pct_lo-5"] = true
+.RecheckScript = "0.01+mana.pct_lo-5"
+.SimC = "mana.pct_lo <= 5"
+.SpecialMods = " - line_cd : 5 - list_name : mana_tools"
+.TimeSensitive = true
+.action = "call_action_list"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 37] real negate
+text = "actions+=/berserking,use_off_gcd=1,if=(debuff.fire_vulnerability.stack=5)"
+import.default[1].action = "berserking"
+import.default[1].criteria = "( debuff.fire_vulnerability.stack = 5 )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010this_action = prev_action\010return format( \"( debuff.fire_vulnerability.stack[%s] = 5 )\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.EmuPreSim = "(debuff.fire_vulnerability.stack=5)"
+.Emulated = "(debuff.fire_vulnerability.stack==5)"
+.ID = "T0 variant:default:1"
+.Lua = "(debuff.fire_vulnerability.stack == 5)"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( debuff.fire_vulnerability.stack = 5 )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 38] real add+drop+number
+text = "actions+=/robe_of_the_archmage,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready)),strict=1.5"
+import.default[1].action = "robe_of_the_archmage"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].enabled = true
+import.default[1].strict = 1.5
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"robe_of_the_archmage\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates.strict = 1.5
+.ModSimC = {}
+.Modifiers.strict = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+.SpecialMods = " - strict : 1.5"
+.action = "robe_of_the_archmage"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 39] real dup+compare
+text = "actions.precombat=headmasters_charge,use_off_gcd!=1,use_off_gcd=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "headmasters_charge"
+import.precombat[1].enabled = true
+import.precombat[1].use_off_gcd = 1
+import.precombat[1]["use_off_gcd!"] = "1"
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "headmasters_charge"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 40] real alias
+text = "actions+=/healthstone,use_off_gcd=1,condition=health.known&health.pct<=settings.healthstone_health"
+import.default[1].action = "healthstone"
+import.default[1].criteria = "health.known & health.pct <= settings.healthstone_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.healthstone_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known & health.pct <= settings.healthstone_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 41] real dup
+text = "actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health,if=health.known&health.pct<=settings.use_defensive_items_health"
+import.default[1].action = "use_defensive_items"
+import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 42] real pipes+add
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=(!action.read_ley_line.known||(action.read_ley_line.known&!cooldown.read_ley_line.ready)||buff.energized.up),moving=0"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up )"
+import.evocation[1].enable_moving = true
+import.evocation[1].enabled = true
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.evocation[1].moving = 0
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( cooldown.read_ley_line.ready )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ! action.read_ley_line.known[%s] || ( action.read_ley_line.known[%s] & ! cooldown.read_ley_line.ready[%s] ) || buff.energized.up[%s] )\", arg1, arg1, arg2, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["cooldown.read_ley_line.ready"] = <function>
+.EmuPreSim = "(!action.read_ley_line.known||(action.read_ley_line.known&!cooldown.read_ley_line.ready)||buff.energized.up)"
+.Emulated = "(not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up)"
+.ID = "T0 variant:evocation:1"
+.Lua = "(not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up)"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModEmulates.moving = 0
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.Modifiers.moving = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up )"
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99 - moving : 0"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 43] real drop+compare
+text = "actions.evocation+=/evocation,interrupt_if!=mana.pct_lo>=99"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].enabled = true
+import.evocation[1]["interrupt_if!"] = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.ID = "T0 variant:evocation:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 44] real negate+alias+dup
+text = "actions+=/robe_of_the_archmage,use_off_gcd=1,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0"
+import.default[1].action = "robe_of_the_archmage"
+import.default[1].criteria = " ( debuff.fire_vulnerability.stack = 5 ) & time > 0"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"robe_of_the_archmage\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"( debuff.fire_vulnerability.stack[%s] = 5 ) & time[%s] > 0\", arg1, arg2 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "( debuff.fire_vulnerability.stack=5 )&time>0"
+.Emulated = "(debuff.fire_vulnerability.stack==5) and time>0"
+.ID = "T0 variant:default:1"
+.Lua = "(debuff.fire_vulnerability.stack == 5) and time > 0"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckScript = "(0+0.01)-(time)"
+.SimC = "( debuff.fire_vulnerability.stack = 5 ) & time > 0"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "robe_of_the_archmage"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 45] real as-is
+text = "actions.precombat+=/read_ley_line"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "read_ley_line"
+import.precombat[1].enabled = true
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "read_ley_line"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 46] real dup
+text = "actions.precombat=headmasters_charge,use_off_gcd=1,use_off_gcd=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "headmasters_charge"
+import.precombat[1].enabled = true
+import.precombat[1].use_off_gcd = 1
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "headmasters_charge"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 47] real as-is
+text = "actions.precombat=headmasters_charge,use_off_gcd=1"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "headmasters_charge"
+import.precombat[1].enabled = true
+import.precombat[1].use_off_gcd = 1
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "headmasters_charge"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 48] real negate+negate
+text = "actions+=/healthstone,use_off_gcd=1,if=((health.known&health.pct<=settings.healthstone_health))&time>0"
+import.default[1].action = "healthstone"
+import.default[1].criteria = "( ( health.known & health.pct <= settings.healthstone_health ) ) & time > 0"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010local arg4 = debugformat( time )\010this_action = prev_action\010return format( \"( ( health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s] ) ) & time[%s] > 0\", arg1, arg2, arg3, arg4 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "(health.known&health.pct<=settings.healthstone_health)&time>0"
+.Emulated = "(health.known and health.pct<=settings.healthstone_health) and time>0"
+.ID = "T0 variant:default:1"
+.Lua = "((health.known and health.pct <= settings.healthstone_health)) and time > 0"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts[2] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health, (0+0.01)-(time)"
+.SimC = "( ( health.known & health.pct <= settings.healthstone_health ) ) & time > 0"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 49] real drop
+text = "actions+=/counterspell,use_off_gcd=1"
+import.default[1].action = "counterspell"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 50] real compare
+text = "actions+=/use_items,use_off_gcd=1,if>(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+import.default[1].action = "use_items"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 51] real add
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=(!action.read_ley_line.known|(action.read_ley_line.known&!cooldown.read_ley_line.ready)|buff.energized.up),interrupt_if=action.frostfire_bolt.known"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up )"
+import.evocation[1].enabled = true
+import.evocation[1].interrupt_if = "action.frostfire_bolt.known"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( cooldown.read_ley_line.ready )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ! action.read_ley_line.known[%s] || ( action.read_ley_line.known[%s] & ! cooldown.read_ley_line.ready[%s] ) || buff.energized.up[%s] )\", arg1, arg1, arg2, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["cooldown.read_ley_line.ready"] = <function>
+.EmuPreSim = "(!action.read_ley_line.known||(action.read_ley_line.known&!cooldown.read_ley_line.ready)||buff.energized.up)"
+.Emulated = "(not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up)"
+.ID = "T0 variant:evocation:1"
+.Lua = "(not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up)"
+.ModElements.interrupt_if["action.frostfire_bolt.known"] = <function>
+.ModEmulates.interrupt_if = "action.frostfire_bolt.known"
+.ModSimC.interrupt_if = "action.frostfire_bolt.known"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up )"
+.SpecialMods = " - interrupt_if : action.frostfire_bolt.known"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 52] real number
+text = "actions+=/use_items,use_off_gcd=1,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+import.default[1].action = "use_items"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 53] real drop+add
+text = "actions+=/healthstone,if=health.known&health.pct<=settings.healthstone_health,label_if=action.frostfire_bolt.known"
+import.default[1].action = "healthstone"
+import.default[1].criteria = "health.known & health.pct <= settings.healthstone_health"
+import.default[1].enabled = true
+import.default[1].label_if = "action.frostfire_bolt.known"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.healthstone_health"
+.ModElements.label_if["action.frostfire_bolt.known"] = <function>
+.ModEmulates.label_if = "action.frostfire_bolt.known"
+.ModSimC.label_if = "action.frostfire_bolt.known"
+.Modifiers.label_if = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known & health.pct <= settings.healthstone_health"
+.SpecialMods = " - label_if : action.frostfire_bolt.known"
+.action = "healthstone"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 54] real space
+text = "actions+=/arcane_blast,if=( buff.arcane_blast.stack < 3 | buff.arcane_blast.remains < action.arcane_blast.cast | ( ! action.arcane_blast.executing & buff.arcane_blast.stack < 4 ) )"
+import.default[1].action = "arcane_blast"
+import.default[1].criteria = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Elements = {}
+.EmuPreSim = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.Emulated = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.Error = "2: attempt to index field 'stack3buff' (a nil value)"
+.ID = "T0 variant:default:1"
+.Lua = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.SpecialMods = ""
+.action = "arcane_blast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors[1] = "Error in T0 variant:default:1 conditions:  null\010\0102: attempt to index field 'stack3buff' (a nil value)"
+errors[2] = "UNK: buff.arcane_blast.stack3buff"
+errors[3] = "UNK: buff.arcane_blast.stack3buff"
+errors[4] = "UNK: buff.arcane_blast.stack3buff"
+errors[5] = "Unable to compile 'buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4' - [string]:1: attempt to index field 'stack3buff' (a nil value) (pcall-b)\010From: buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+prints = {}
+[variant 55] real dup+pipes
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up,if=((action.read_ley_line.known&prev.1.read_ley_line)|(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+import.evocation[1].enabled = true
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( prev[1].read_ley_line )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( action.read_ley_line.known[%s] & prev[1].read_ley_line[%s] ) || ( ! action.read_ley_line.known[%s] & ( ! buff.energized.up[%s] & action.read_ley_line.known[%s] ) ) ) & ! buff.energized.up[%s]\", arg1, arg2, arg1, arg3, arg1, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["prev[1].read_ley_line"] = <function>
+.EmuPreSim = "((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+.Emulated = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ID = "T0 variant:evocation:1"
+.Lua = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 56] real alias
+text = "actions+=/ice_lance,focus=1,condition=(buff.fingers_of_frost.stack=1&(!action.frostbolt.known|action.frostbolt.executing))"
+import.default[1].action = "ice_lance"
+import.default[1].criteria = "( buff.fingers_of_frost.stack = 1 & ( ! action.frostbolt.known || action.frostbolt.executing ) )"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "buff.fingers_of_frost.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 1
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_lance\"\010\010local arg1 = debugformat( buff.fingers_of_frost.stack )\010local arg2 = debugformat( action.frostbolt.known )\010local arg3 = debugformat( action.frostbolt.executing )\010this_action = prev_action\010return format( \"( buff.fingers_of_frost.stack[%s] = 1 & ( ! action.frostbolt.known[%s] || action.frostbolt.executing[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.frostbolt.executing"] = <function>
+.Elements["action.frostbolt.known"] = <function>
+.Elements["buff.fingers_of_frost.stack"] = <function>
+.EmuPreSim = "(buff.fingers_of_frost.stack=1&(!action.frostbolt.known||action.frostbolt.executing))"
+.Emulated = "(buff.fingers_of_frost.stack==1 and (not (action.frostbolt.known) or action.frostbolt.executing))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.fingers_of_frost.stack == 1 and (not (action.frostbolt.known) or action.frostbolt.executing))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "( buff.fingers_of_frost.stack = 1 & ( ! action.frostbolt.known || action.frostbolt.executing ) )"
+.SpecialMods = ""
+.action = "ice_lance"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 57] real alias+compare
+text = "actions.aoe+=/ice_lance,focus=1,target_if=min:buff.fingers_of_frost.stack<1"
+import.aoe[1].action = "ice_lance"
+import.aoe[1].criteria = "buff.fingers_of_frost.stack < 1"
+import.aoe[1].enabled = true
+import.aoe[1].focus = 1
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:aoe:1"]
+.Bands[1].key = "buff.fingers_of_frost.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 1
+.Conditions = <function>
+.Debug = "-- T0 variant:aoe:1 condition debug\010local prev_action = this_action\010this_action = \"ice_lance\"\010\010local arg1 = debugformat( buff.fingers_of_frost.stack )\010this_action = prev_action\010return format( \"buff.fingers_of_frost.stack[%s] < 1\", arg1 )"
+.Elements["buff.fingers_of_frost.stack"] = <function>
+.EmuPreSim = "buff.fingers_of_frost.stack<1"
+.Emulated = "buff.fingers_of_frost.stack<1"
+.ID = "T0 variant:aoe:1"
+.Lua = "buff.fingers_of_frost.stack < 1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.fingers_of_frost.remains"] = <function>
+.RecheckParts[1] = "0.01+buff.fingers_of_frost.remains"
+.RecheckParts["0.01+buff.fingers_of_frost.remains"] = true
+.RecheckScript = "0.01+buff.fingers_of_frost.remains"
+.SimC = "buff.fingers_of_frost.stack < 1"
+.SpecialMods = ""
+.action = "ice_lance"
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["aoe"][1] = "T0 variant:aoe:1"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 58] real add
+text = "actions.precombat+=/pyroblast,label=mana_shield"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "pyroblast"
+import.precombat[1].enabled = true
+import.precombat[1].label = "mana_shield"
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates.label = "\"mana_shield\""
+.ModSimC.label = "mana_shield"
+.Modifiers.label = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - label : \"mana_shield\""
+.action = "pyroblast"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 59] real drop+dup
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,interrupt_if=mana.pct_lo>=99"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].enabled = true
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.ID = "T0 variant:evocation:1"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 60] real drop
+text = "actions+=/pyroblast,focus=1"
+import.default[1].action = "pyroblast"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "pyroblast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 61] real alias
+text = "actions+=/fireball,condition=!action.frostfire_bolt.known"
+import.default[1].action = "fireball"
+import.default[1].criteria = "! action.frostfire_bolt.known"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"fireball\"\010\010local arg1 = debugformat( action.frostfire_bolt.known )\010this_action = prev_action\010return format( \"! action.frostfire_bolt.known[%s]\", arg1 )"
+.Elements["action.frostfire_bolt.known"] = <function>
+.EmuPreSim = "!action.frostfire_bolt.known"
+.Emulated = "not (action.frostfire_bolt.known)"
+.ID = "T0 variant:default:1"
+.Lua = "not (action.frostfire_bolt.known)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "! action.frostfire_bolt.known"
+.SpecialMods = ""
+.action = "fireball"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 62] real alias
+text = "actions+=/mana_shield,target_if=health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
+import.default[1].action = "mana_shield"
+import.default[1].criteria = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 40
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.mana_shield_health )\010local arg4 = debugformat( buff.mana_shield.up )\010local arg5 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.mana_shield_health[%s] & ! buff.mana_shield.up[%s] & mana.pct_lo[%s] >= 40\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["buff.mana_shield.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["mana.pct_lo"] = <function>
+.Elements["settings.mana_shield_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
+.Emulated = "health.known and health.pct<=settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.mana_shield.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["mana.max"] = <function>
+.RecheckElements["mana.timeToLo"] = <function>
+.RecheckElements["settings.mana_shield_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.mana_shield_health"
+.RecheckParts[2] = "buff.mana_shield.remains"
+.RecheckParts[3] = "mana.timeToLo(mana.max*(40/100))"
+.RecheckParts[4] = "mana.timeToLo(1+mana.max*((40)/100))"
+.RecheckParts["0.01+health.pct-settings.mana_shield_health"] = true
+.RecheckParts["buff.mana_shield.remains"] = true
+.RecheckParts["mana.timeToLo(1+mana.max*((40)/100))"] = true
+.RecheckParts["mana.timeToLo(mana.max*(40/100))"] = true
+.RecheckScript = "0.01+health.pct-settings.mana_shield_health, buff.mana_shield.remains, mana.timeToLo(mana.max*(40/100)), mana.timeToLo(1+mana.max*((40)/100))"
+.SimC = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+.SpecialMods = ""
+.action = "mana_shield"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 63] real negate+compare
+text = "actions+=/shatter_curse,if=(health.known&health.pct<=settings.shatter_curse_health)&time!=0"
+import.default[1].action = "shatter_curse"
+import.default[1].criteria = "( health.known & health.pct <= settings.shatter_curse_health ) & time != 0"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shatter_curse_health )\010local arg4 = debugformat( time )\010this_action = prev_action\010return format( \"( health.known[%s] & health.pct[%s] <= settings.shatter_curse_health[%s] ) & time[%s] != 0\", arg1, arg2, arg3, arg4 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "(health.known&health.pct<=settings.shatter_curse_health)&time!=0"
+.Emulated = "(health.known and health.pct<=settings.shatter_curse_health) and time~=0"
+.ID = "T0 variant:default:1"
+.Lua = "(health.known and health.pct <= settings.shatter_curse_health) and time ~= 0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
+.SimC = "( health.known & health.pct <= settings.shatter_curse_health ) & time != 0"
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 64] real alias
+text = "actions+=/pyroblast,focus=1,condition=(buff.heating_up.stack=3&!action.pyroblast.executing)"
+import.default[1].action = "pyroblast"
+import.default[1].criteria = "( buff.heating_up.stack = 3 & ! action.pyroblast.executing )"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "buff.heating_up.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 3
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"pyroblast\"\010\010local arg1 = debugformat( buff.heating_up.stack )\010local arg2 = debugformat( action.pyroblast.executing )\010this_action = prev_action\010return format( \"( buff.heating_up.stack[%s] = 3 & ! action.pyroblast.executing[%s] )\", arg1, arg2 )"
+.Elements["action.pyroblast.executing"] = <function>
+.Elements["buff.heating_up.stack"] = <function>
+.EmuPreSim = "(buff.heating_up.stack=3&!action.pyroblast.executing)"
+.Emulated = "(buff.heating_up.stack==3 and not (action.pyroblast.executing))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.heating_up.stack == 3 and not (action.pyroblast.executing))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["action.pyroblast.execute_remains"] = <function>
+.RecheckParts[1] = "action.pyroblast.execute_remains"
+.RecheckParts["action.pyroblast.execute_remains"] = true
+.RecheckScript = "action.pyroblast.execute_remains"
+.SimC = "( buff.heating_up.stack = 3 & ! action.pyroblast.executing )"
+.SpecialMods = ""
+.action = "pyroblast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 65] real dup+drop
+text = "actions+=/healing_potion,if=health.known&health.pct<=settings.healing_potion_health,if=health.known&health.pct<=settings.healing_potion_health"
+import.default[1].action = "healing_potion"
+import.default[1].criteria = "health.known & health.pct <= settings.healing_potion_health"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
+.Emulated = "health.known and health.pct<=settings.healing_potion_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.healing_potion_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known & health.pct <= settings.healing_potion_health"
+.SpecialMods = ""
+.action = "healing_potion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 66] real as-is
+text = "actions+=/arcane_blast"
+import.default[1].action = "arcane_blast"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "arcane_blast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 67] real flip
+text = "actions+=/pyroblast,focus=1,if=(buff.heating_up.stack=3|!action.pyroblast.executing)"
+import.default[1].action = "pyroblast"
+import.default[1].criteria = "( buff.heating_up.stack = 3 || ! action.pyroblast.executing )"
+import.default[1].enabled = true
+import.default[1].focus = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "buff.heating_up.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 3
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"pyroblast\"\010\010local arg1 = debugformat( buff.heating_up.stack )\010local arg2 = debugformat( action.pyroblast.executing )\010this_action = prev_action\010return format( \"( buff.heating_up.stack[%s] = 3 || ! action.pyroblast.executing[%s] )\", arg1, arg2 )"
+.Elements["action.pyroblast.executing"] = <function>
+.Elements["buff.heating_up.stack"] = <function>
+.EmuPreSim = "(buff.heating_up.stack=3||!action.pyroblast.executing)"
+.Emulated = "(buff.heating_up.stack==3 or not (action.pyroblast.executing))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.heating_up.stack == 3 or not (action.pyroblast.executing))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["action.pyroblast.execute_remains"] = <function>
+.RecheckParts[1] = "action.pyroblast.execute_remains"
+.RecheckParts["action.pyroblast.execute_remains"] = true
+.RecheckScript = "action.pyroblast.execute_remains"
+.SimC = "( buff.heating_up.stack = 3 || ! action.pyroblast.executing )"
+.SpecialMods = ""
+.action = "pyroblast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 68] real as-is
+text = "actions+=/arcane_wrath"
+import.default[1].action = "arcane_wrath"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "arcane_wrath"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 69] real number+negate
+text = "actions+=/arcane_blast,if=(mana.pct_lo>=((0.2+((fight_remains/1)*0.013))*-100))"
+import.default[1].action = "arcane_blast"
+import.default[1].criteria = "( mana.pct_lo >= ( ( 0.2 + ( ( fight_remains / 1 ) * 0.013 ) ) * - 100 ) )"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"arcane_blast\"\010\010local arg1 = debugformat( mana.pct_lo )\010local arg2 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"( mana.pct_lo[%s] >= ( ( 0.2 + ( ( fight_remains[%s] / 1 ) * 0.013 ) ) * - 100 ) )\", arg1, arg2 )"
+.Elements.fight_remains = <function>
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "(mana.pct_lo>=((0.2+((fight_remains/1)*0.013))*-100))"
+.Emulated = "(mana.pct_lo>=((0.2+((fight_remains/1)*0.013))*-100))"
+.ID = "T0 variant:default:1"
+.Lua = "(mana.pct_lo >= ((0.2 + ((fight_remains / 1) * 0.013)) * - 100))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.fight_remains = <function>
+.RecheckElements["mana.max"] = <function>
+.RecheckElements["mana.timeToLo"] = <function>
+.RecheckParts[1] = "mana.timeToLo(mana.max*(((0.2+((fight_remains/1)*0.013))*-100)/100))"
+.RecheckParts[2] = "mana.timeToLo(1+mana.max*((((0.2+((fight_remains/1)*0.013))*-100))/100))"
+.RecheckParts["mana.timeToLo(1+mana.max*((((0.2+((fight_remains/1)*0.013))*-100))/100))"] = true
+.RecheckParts["mana.timeToLo(mana.max*(((0.2+((fight_remains/1)*0.013))*-100)/100))"] = true
+.RecheckScript = "mana.timeToLo(mana.max*(((0.2+((fight_remains/1)*0.013))*-100)/100)), mana.timeToLo(1+mana.max*((((0.2+((fight_remains/1)*0.013))*-100))/100))"
+.SimC = "( mana.pct_lo >= ( ( 0.2 + ( ( fight_remains / 1 ) * 0.013 ) ) * - 100 ) )"
+.SpecialMods = ""
+.action = "arcane_blast"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 70] real flip+pipes
+text = "actions+=/use_items,use_off_gcd=1,if=(buff.missile_barrage.up||(action.arcane_wrath.known||cooldown.arcane_wrath.ready))"
+import.default[1].action = "use_items"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known || cooldown.arcane_wrath.ready ) )"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] || cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known||cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known or cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known or cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known || cooldown.arcane_wrath.ready ) )"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 71] real drop
+text = "actions=ice_block"
+import.default[1].action = "ice_block"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "ice_block"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 72] real flip+add
+text = "actions+=/ice_barrier_defensive,if=health.known|health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up),label=blizzard"
+import.default[1].action = "ice_barrier_defensive"
+import.default[1].criteria = "health.known || health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+import.default[1].enabled = true
+import.default[1].label = "blizzard"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_barrier_defensive\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_barrier_defensive_health )\010local arg4 = debugformat( action.ice_barrier.known )\010local arg5 = debugformat( buff.ice_barrier.up )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.ice_barrier_defensive_health[%s] & ( ! action.ice_barrier.known[%s] || ! buff.ice_barrier.up[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.ice_barrier.known"] = <function>
+.Elements["buff.ice_barrier.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_barrier_defensive_health"] = <function>
+.EmuPreSim = "health.known||health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)"
+.Emulated = "health.known or health.pct<=settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ID = "T0 variant:default:1"
+.Lua = "health.known or health.pct <= settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ModElements = {}
+.ModEmulates.label = "\"blizzard\""
+.ModSimC.label = "blizzard"
+.Modifiers.label = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.ice_barrier.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.ice_barrier_defensive_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.ice_barrier_defensive_health"
+.RecheckParts[2] = "buff.ice_barrier.remains"
+.RecheckParts["0.01+health.pct-settings.ice_barrier_defensive_health"] = true
+.RecheckParts["buff.ice_barrier.remains"] = true
+.RecheckScript = "0.01+health.pct-settings.ice_barrier_defensive_health, buff.ice_barrier.remains"
+.SimC = "health.known || health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+.SpecialMods = " - label : \"blizzard\""
+.action = "ice_barrier_defensive"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 73] real number
+text = "actions+=/counterspell,use_off_gcd=-1,if=target.casting"
+import.default[1].action = "counterspell"
+import.default[1].criteria = "target.casting"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = -1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"target.casting[%s]\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "target.casting"
+.Emulated = "target.casting"
+.ID = "T0 variant:default:1"
+.Lua = "target.casting"
+.ModElements = {}
+.ModEmulates.use_off_gcd = -1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "target.casting"
+.SpecialMods = " - use_off_gcd : -1"
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 74] real flip+dup
+text = "actions+=/ice_barrier_defensive,if=health.known|health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up),if=health.known|health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known|!buff.ice_barrier.up)"
+import.default[1].action = "ice_barrier_defensive"
+import.default[1].criteria = "health.known || health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_barrier_defensive\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_barrier_defensive_health )\010local arg4 = debugformat( action.ice_barrier.known )\010local arg5 = debugformat( buff.ice_barrier.up )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.ice_barrier_defensive_health[%s] & ( ! action.ice_barrier.known[%s] || ! buff.ice_barrier.up[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.ice_barrier.known"] = <function>
+.Elements["buff.ice_barrier.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.ice_barrier_defensive_health"] = <function>
+.EmuPreSim = "health.known||health.pct<=settings.ice_barrier_defensive_health&(!action.ice_barrier.known||!buff.ice_barrier.up)"
+.Emulated = "health.known or health.pct<=settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ID = "T0 variant:default:1"
+.Lua = "health.known or health.pct <= settings.ice_barrier_defensive_health and (not (action.ice_barrier.known) or not (buff.ice_barrier.up))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.ice_barrier.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.ice_barrier_defensive_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.ice_barrier_defensive_health"
+.RecheckParts[2] = "buff.ice_barrier.remains"
+.RecheckParts["0.01+health.pct-settings.ice_barrier_defensive_health"] = true
+.RecheckParts["buff.ice_barrier.remains"] = true
+.RecheckScript = "0.01+health.pct-settings.ice_barrier_defensive_health, buff.ice_barrier.remains"
+.SimC = "health.known || health.pct <= settings.ice_barrier_defensive_health & ( ! action.ice_barrier.known || ! buff.ice_barrier.up )"
+.SpecialMods = ""
+.action = "ice_barrier_defensive"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 75] real as-is
+text = "actions.precombat+=/read_ley_line"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "read_ley_line"
+import.precombat[1].enabled = true
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "read_ley_line"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 76] real add+pipes
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up,label_if=buff.arcane_blast.up"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].criteria = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+import.evocation[1].enabled = true
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.evocation[1].label_if = "buff.arcane_blast.up"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( prev[1].read_ley_line )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( action.read_ley_line.known[%s] & prev[1].read_ley_line[%s] ) || ( ! action.read_ley_line.known[%s] & ( ! buff.energized.up[%s] & action.read_ley_line.known[%s] ) ) ) & ! buff.energized.up[%s]\", arg1, arg2, arg1, arg3, arg1, arg3 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.Elements["prev[1].read_ley_line"] = <function>
+.EmuPreSim = "((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+.Emulated = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ID = "T0 variant:evocation:1"
+.Lua = "((action.read_ley_line.known and prev[1].read_ley_line) or (not (action.read_ley_line.known) and (not (buff.energized.up) and action.read_ley_line.known))) and not (buff.energized.up)"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModElements.label_if["buff.arcane_blast.up"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModEmulates.label_if = "buff.arcane_blast.up"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.label_if = "buff.arcane_blast.up"
+.Modifiers.interrupt_if = <function>
+.Modifiers.label_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ( action.read_ley_line.known & prev.1.read_ley_line ) || ( ! action.read_ley_line.known & ( ! buff.energized.up & action.read_ley_line.known ) ) ) & ! buff.energized.up"
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99 - label_if : buff.arcane_blast.up"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 77] real drop+drop
+text = "actions+=/use_items"
+import.default[1].action = "use_items"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 78] real as-is
+text = "actions.precombat+=/ice_barrier,if=!buff.ice_barrier.up"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "ice_barrier"
+import.precombat[1].criteria = "! buff.ice_barrier.up"
+import.precombat[1].enabled = true
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:precombat:1 condition debug\010local prev_action = this_action\010this_action = \"ice_barrier\"\010\010local arg1 = debugformat( buff.ice_barrier.up )\010this_action = prev_action\010return format( \"! buff.ice_barrier.up[%s]\", arg1 )"
+.Elements["buff.ice_barrier.up"] = <function>
+.EmuPreSim = "!buff.ice_barrier.up"
+.Emulated = "not (buff.ice_barrier.up)"
+.ID = "T0 variant:precombat:1"
+.Lua = "not (buff.ice_barrier.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.ice_barrier.remains"] = <function>
+.RecheckParts[1] = "buff.ice_barrier.remains"
+.RecheckParts["buff.ice_barrier.remains"] = true
+.RecheckScript = "buff.ice_barrier.remains"
+.SimC = "! buff.ice_barrier.up"
+.SpecialMods = ""
+.action = "ice_barrier"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 79] real drop+number
+text = "actions+=/arcane_power,use_off_gcd=0"
+import.default[1].action = "arcane_power"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 0
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 0
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 0"
+.action = "arcane_power"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 80] real space+space
+text = "actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct< =  settings.healthstone_health"
+import.default[1].action = "healthstone"
+import.default[1].criteria = "health.known & health.pct < settings.healthstone_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] < settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<settings.healthstone_health"
+.Emulated = "health.known and health.pct<settings.healthstone_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct < settings.healthstone_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known & health.pct < settings.healthstone_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 81] real add+negate+alias
+text = "actions+=/counterspell,use_off_gcd=1,target_if=max:(target.casting)&time>0,label=frostbolt"
+import.default[1].action = "counterspell"
+import.default[1].criteria = " ( target.casting ) & time > 0"
+import.default[1].enabled = true
+import.default[1].label = "frostbolt"
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"( target.casting[%s] ) & time[%s] > 0\", arg1, arg2 )"
+.Elements["target.casting"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "( target.casting )&time>0"
+.Emulated = "(target.casting) and time>0"
+.ID = "T0 variant:default:1"
+.Lua = "(target.casting) and time > 0"
+.ModElements = {}
+.ModEmulates.label = "\"frostbolt\""
+.ModEmulates.use_off_gcd = 1
+.ModSimC.label = "frostbolt"
+.Modifiers.label = <function>
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckScript = "(0+0.01)-(time)"
+.SimC = "( target.casting ) & time > 0"
+.SpecialMods = " - label : \"frostbolt\" - use_off_gcd : 1"
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 82] real space
+text = "actions+=/use_defensive_items,use_off_gcd=1,if=health.known&  health.pct<=settings.use_defensive_items_health"
+import.default[1].action = "use_defensive_items"
+import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 83] real add+space
+text = "actions+=/eureka,use_off_gcd=1,if=debuff.fire_vulnerability.stack = 5,strict=1"
+import.default[1].action = "eureka"
+import.default[1].criteria = "debuff.fire_vulnerability.stack5"
+import.default[1].enabled = true
+import.default[1].strict = 1
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack5 )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack5[%s]\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack5"] = <function>
+.EmuPreSim = "safebool(debuff.fire_vulnerability.stack5)"
+.Emulated = "safebool(debuff.fire_vulnerability.stack5)"
+.ID = "T0 variant:default:1"
+.Lua = "debuff.fire_vulnerability.stack5"
+.ModElements = {}
+.ModEmulates.strict = 1
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.strict = <function>
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "debuff.fire_vulnerability.stack5"
+.SpecialMods = " - strict : 1 - use_off_gcd : 1"
+.action = "eureka"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors[1] = "UNK: debuff.fire_vulnerability.stack5"
+prints = {}
+[variant 84] real as-is
+text = "actions+=/use_items,use_off_gcd=1,if=debuff.fire_vulnerability.stack=5"
+import.default[1].action = "use_items"
+import.default[1].criteria = "debuff.fire_vulnerability.stack = 5"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack[%s] = 5\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.EmuPreSim = "debuff.fire_vulnerability.stack=5"
+.Emulated = "debuff.fire_vulnerability.stack==5"
+.ID = "T0 variant:default:1"
+.Lua = "debuff.fire_vulnerability.stack == 5"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "debuff.fire_vulnerability.stack = 5"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 85] real pipes+compare
+text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if<=((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "evocation"
+import.evocation[1].enabled = true
+import.evocation[1]["if<"] = "((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
+import.evocation[1].interrupt_if = "mana.pct_lo>=99"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.ID = "T0 variant:evocation:1"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=99"
+.ModSimC.interrupt_if = "mana.pct_lo>=99"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - interrupt_if : mana.pct_lo>=99"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 86] real number+add+space
+text = "actions+=/berserking,use_off_gcd=1.5,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready)),cycle_targets=1"
+import.default[1].action = "berserking"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].cycle_targets = 1
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1.5
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
+.Elements["action.arcane_wrath.known"] = <function>
+.Elements["buff.missile_barrage.up"] = <function>
+.Elements["cooldown.arcane_wrath.ready"] = <function>
+.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
+.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ID = "T0 variant:default:1"
+.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
+.ModElements = {}
+.ModEmulates.cycle_targets = 1
+.ModEmulates.use_off_gcd = 1.5
+.ModSimC = {}
+.Modifiers.cycle_targets = <function>
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.missile_barrage.remains"] = <function>
+.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
+.RecheckParts[1] = "buff.missile_barrage.remains"
+.RecheckParts[2] = "cooldown.arcane_wrath.remains"
+.RecheckParts["buff.missile_barrage.remains"] = true
+.RecheckParts["cooldown.arcane_wrath.remains"] = true
+.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
+.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+.SpecialMods = " - cycle_targets : 1 - use_off_gcd : 1.5"
+.action = "berserking"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 87] real drop
+text = "actions+=/combustion,use_off_gcd=1"
+import.default[1].action = "combustion"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "combustion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 88] real add+number
+text = "actions+=/combustion,use_off_gcd=10,if=debuff.fire_vulnerability.stack=5,max_cycle_targets=3"
+import.default[1].action = "combustion"
+import.default[1].criteria = "debuff.fire_vulnerability.stack = 5"
+import.default[1].enabled = true
+import.default[1].max_cycle_targets = "3"
+import.default[1].use_off_gcd = 10
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"combustion\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack[%s] = 5\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.EmuPreSim = "debuff.fire_vulnerability.stack=5"
+.Emulated = "debuff.fire_vulnerability.stack==5"
+.ID = "T0 variant:default:1"
+.Lua = "debuff.fire_vulnerability.stack == 5"
+.ModElements.max_cycle_targets = {}
+.ModEmulates.max_cycle_targets = "3"
+.ModEmulates.use_off_gcd = 10
+.ModSimC.max_cycle_targets = "3"
+.Modifiers.max_cycle_targets = <function>
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "debuff.fire_vulnerability.stack = 5"
+.SpecialMods = " - max_cycle_targets : 3 - use_off_gcd : 10"
+.action = "combustion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 89] real drop
+text = "actions+=/shatter_curse"
+import.default[1].action = "shatter_curse"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 90] real alias
+text = "actions+=/use_defensive_items,use_off_gcd=1,condition=health.known&health.pct<=settings.use_defensive_items_health"
+import.default[1].action = "use_defensive_items"
+import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
+.ID = "T0 variant:default:1"
+.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 91] real add
+text = "actions+=/counterspell,use_off_gcd=1,if=target.casting,chain=1"
+import.default[1].action = "counterspell"
+import.default[1].chain = "1"
+import.default[1].criteria = "target.casting"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"target.casting[%s]\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "target.casting"
+.Emulated = "target.casting"
+.ID = "T0 variant:default:1"
+.Lua = "target.casting"
+.ModElements.chain = {}
+.ModEmulates.chain = "safebool(1)"
+.ModEmulates.use_off_gcd = 1
+.ModSimC.chain = "1"
+.Modifiers.chain = <function>
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "target.casting"
+.SpecialMods = " - chain : 1 - use_off_gcd : 1"
+.action = "counterspell"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 92] real flip+space
+text = "actions+=/healing_potion,use_off_gcd=1,if=health.known |health.pct <= settings.healing_potion_health"
+import.default[1].action = "healing_potion"
+import.default[1].criteria = "health.known || health.pctsettings.healing_potion_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pctsettings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pctsettings.healing_potion_health[%s]\", arg1, arg2 )"
+.Elements["health.known"] = <function>
+.EmuPreSim = "health.known||health.pctsettings.healing_potion_health"
+.Emulated = "health.known or health.pctsettings.healing_potion_health"
+.Error = "2: attempt to index field 'pctsettings' (a nil value)"
+.ID = "T0 variant:default:1"
+.Lua = "health.known or health.pctsettings.healing_potion_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "health.known || health.pctsettings.healing_potion_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healing_potion"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors[1] = "Error in T0 variant:default:1 conditions:  null\010\0102: attempt to index field 'pctsettings' (a nil value)"
+errors[2] = "Unable to compile 'health.pctsettings.healing_potion_health' - [string]:1: attempt to index field 'pctsettings' (a nil value) (pcall-b)\010From: health.known || health.pctsettings.healing_potion_health"
+prints = {}
+[variant 93] real negate
+text = "actions+=/use_defensive_items,use_off_gcd=1,if=!health.known&health.pct<=settings.use_defensive_items_health"
+import.default[1].action = "use_defensive_items"
+import.default[1].criteria = "! health.known & health.pct <= settings.use_defensive_items_health"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"! health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "!health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "not (health.known) and health.pct<=settings.use_defensive_items_health"
+.ID = "T0 variant:default:1"
+.Lua = "not (health.known) and health.pct <= settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "! health.known & health.pct <= settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 94] real drop
+text = "actions.mana_tools+=/evocation"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.mana_tools[1].action = "evocation"
+import.mana_tools[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:mana_tools:1"]
+.ID = "T0 variant:mana_tools:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["mana_tools"][1] = "T0 variant:mana_tools:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 95] real as-is
+text = "actions+=/scorch"
+import.default[1].action = "scorch"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "scorch"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 96] real number+number
+text = "actions.mana_tools+=/evocation,interrupt_if=mana.pct_lo>=-99.5"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.mana_tools[1].action = "evocation"
+import.mana_tools[1].enabled = true
+import.mana_tools[1].interrupt_if = "mana.pct_lo>=-99.5"
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:mana_tools:1"]
+.ID = "T0 variant:mana_tools:1"
+.ModElements.interrupt_if["mana.pct_lo"] = <function>
+.ModEmulates.interrupt_if = "mana.pct_lo>=-99.5"
+.ModSimC.interrupt_if = "mana.pct_lo>=-99.5"
+.Modifiers.interrupt_if = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - interrupt_if : mana.pct_lo>=-99.5"
+.action = "evocation"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["mana_tools"][1] = "T0 variant:mana_tools:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 97] real space
+text = "actions+=/robe_of_the_archmage,use_off_gcd=1,if=buff.fingers_of_frost.up"
+import.default[1].action = "robe_of_the_archmage"
+import.default[1].criteria = "buff.fingers_of_frost.up"
+import.default[1].enabled = true
+import.default[1].use_off_gcd = 1
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:default:1 condition debug\010local prev_action = this_action\010this_action = \"robe_of_the_archmage\"\010\010local arg1 = debugformat( buff.fingers_of_frost.up )\010this_action = prev_action\010return format( \"buff.fingers_of_frost.up[%s]\", arg1 )"
+.Elements["buff.fingers_of_frost.up"] = <function>
+.EmuPreSim = "buff.fingers_of_frost.up"
+.Emulated = "buff.fingers_of_frost.up"
+.ID = "T0 variant:default:1"
+.Lua = "buff.fingers_of_frost.up"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.fingers_of_frost.remains"] = <function>
+.RecheckParts[1] = "buff.fingers_of_frost.remains"
+.RecheckParts["buff.fingers_of_frost.remains"] = true
+.RecheckScript = "buff.fingers_of_frost.remains"
+.SimC = "buff.fingers_of_frost.up"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "robe_of_the_archmage"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 98] real drop
+text = "actions=ice_block"
+import.default[1].action = "ice_block"
+import.default[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "ice_block"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 99] real space+dup
+text = "actions.evocation=read_ley_line,if= (!  buff.energized.up&  action.read_ley_line.known ),if= (!  buff.energized.up&  action.read_ley_line.known )"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.evocation[1].action = "read_ley_line"
+import.evocation[1].criteria = "buff.energized.up & action.read_ley_line.known"
+import.evocation[1].enabled = true
+import.precombat[1].action = "wait"
+import.precombat[1].enabled = false
+warnings = "<no generic trinkets>\010Imported 3 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:evocation:1"]
+.Conditions = <function>
+.Debug = "-- T0 variant:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"read_ley_line\"\010\010local arg1 = debugformat( buff.energized.up )\010local arg2 = debugformat( action.read_ley_line.known )\010this_action = prev_action\010return format( \"buff.energized.up[%s] & action.read_ley_line.known[%s]\", arg1, arg2 )"
+.Elements["action.read_ley_line.known"] = <function>
+.Elements["buff.energized.up"] = <function>
+.EmuPreSim = "buff.energized.up&action.read_ley_line.known"
+.Emulated = "buff.energized.up and action.read_ley_line.known"
+.ID = "T0 variant:evocation:1"
+.Lua = "buff.energized.up and action.read_ley_line.known"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "buff.energized.up & action.read_ley_line.known"
+.SpecialMods = ""
+.action = "read_ley_line"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+ids["default"][1] = "T0 variant:default:1"
+ids["evocation"][1] = "T0 variant:evocation:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}
+[variant 100] real as-is
+text = "actions.precombat+=/arcane_wrath"
+import.default[1].action = "wait"
+import.default[1].enabled = false
+import.precombat[1].action = "arcane_wrath"
+import.precombat[1].enabled = true
+warnings = "<no generic trinkets>\010Imported 2 action lists."
+[script "T0 variant:default:1"]
+.ID = "T0 variant:default:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wait"
+[script "T0 variant:precombat:1"]
+.ID = "T0 variant:precombat:1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "arcane_wrath"
+ids["default"][1] = "T0 variant:default:1"
+ids["precombat"][1] = "T0 variant:precombat:1"
+errors = {}
+prints = {}

@@ -12,7 +12,7 @@ PYV := $(LUA_ENV)/venv/bin/python# the bootstrap venv: has the pinned Pillow
 LUA := $(if $(wildcard $(LUA_ENV)/bin/lua),$(LUA_ENV)/bin/lua,lua5.1)
 
 .PHONY: accuracy gate gate-ab gate-body gate-ab-body bootstrap lint fmt fmt-check typecheck test test-serial test-fast test-loop test-party test-druid test-rogue test-paladin test-shaman test-hunter test-mage test-priest test-warlock bench bench-ta spell-data-check cdv-coverage syntax api-check \
-	packs-check tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-onuse wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
+	packs-check apl-goldens tools-test wiki-build wiki-tables wiki-check check check-full packs package package-check wowsims-cli wowsims-sim-cli wowsims-export wowsims-onuse wowsims-siml wowsims-learn shared-auras wowsims-packs wowsims-settings test-wowsims
 
 bootstrap:
 	scripts/bootstrap.sh
@@ -202,6 +202,12 @@ api-check:
 # The generated RegisterPack blocks match src/Hekili_*/APLs/ (make_pack writes only a changed file, so `make -j` is safe).
 packs-check: wowsims-packs packs
 	git diff --exit-code src
+
+# The APL goldens (tests/Forever/fixtures/apl_golden/, lane T0): rewrites them after an intended parser or compiler
+# change (name its cause in the commit), then the two specs must pass unchanged on PUC too (`make LUA_VM=puc apl-goldens`
+# would rewrite them there: run `.lua/bin/busted` on the two specs instead).
+apl-goldens:
+	APL_GOLDEN=update LJ_JIT=off $(BUSTED) tests/Forever/apl_golden_spec.lua tests/Forever/apl_variants_spec.lua
 
 # The wiki's generated tables (docs/wiki/README.md): wiki-build writes a copy of docs/wiki/ to build/wiki/ with the
 # regions between GENERATED markers filled (one headless boot per class, the collectors tools/wiki/manifest.lua names);
