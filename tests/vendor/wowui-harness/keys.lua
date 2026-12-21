@@ -17,7 +17,12 @@ local input = require((...):gsub("[^.]+$", "input"))
 
 local K = {}
 
-local BOX_KEYS = { ENTER = "OnEnterPressed", ESCAPE = "OnEscapePressed", TAB = "OnTabPressed", SPACE = "OnSpacePressed" }
+local BOX_KEYS = {
+	ENTER = "OnEnterPressed",
+	ESCAPE = "OnEscapePressed",
+	TAB = "OnTabPressed",
+	SPACE = "OnSpacePressed",
+}
 
 function K.install(W, o)
 	assert(W.installed.frames, "wowui: install the frames area before keys (it reads visibility and draw order)")

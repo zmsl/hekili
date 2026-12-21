@@ -161,6 +161,28 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("anchored text: AceGUI's CheckBox label and description measure at the width their anchors give", function()
+        local H = feral()
+        local W = harness(H)
+        local cb = H.env.LibStub("AceGUI-3.0"):Create("CheckBox")
+        cb.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
+        cb.frame:Show()
+        cb:SetWidth(160)
+        cb:SetLabel("Use Defensive Items Below Health")
+        cb:SetDescription("Use a defensive trinket or potion when your health falls below the threshold.")
+        local label, desc = W.rect(cb.text), W.rect(cb.desc)
+        assert.is_true(W.solved(cb.text).wFromPoints) -- its width comes from its LEFT and RIGHT anchors
+        assert.is_true(label.width < cb.text:GetUnboundedStringWidth())
+        assert.are.equal(label.width, cb.text:GetStringWidth())
+        assert.are.equal(W.text(cb.text).lines, cb.text:GetNumLines())
+        assert.is_true(cb.text:GetNumLines() > 1)
+        -- the description's SetWidth (width - 30) loses to its two anchors, as in the client
+        assert.is_true(desc.width < rawget(cb.desc, "__w"))
+        assert.are.equal(W.text(cb.desc).height, cb.desc:GetStringHeight())
+        assert.are.equal(W.rect(cb.frame).height - cb.desc:GetStringHeight(), 28) -- AceGUI: 28 + the text's height
+        assert.are.same({}, H.errors)
+    end)
+
     it("keys: AceGUI's EditBox takes typing, Enter and Escape while focused; no other frame sees them", function()
         local H = feral()
         local W = harness(H)

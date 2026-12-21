@@ -3,8 +3,9 @@
 --     visibility changed (a frame hidden by its parent gets OnHide too; a shown frame under a hidden parent gets no
 --     OnShow until the parent shows). Parents before children, then creation order.
 --   * OnSizeChanged, deferred: a size change fires nothing until W.settle(), the next frame's layout pass. A settle
---     fires OnSizeChanged(w, h) on every visible frame with that script whose solved size differs from the size it
---     last reported (the first rectangle counts as a change), parents before children, then creation order; a
+--     does nothing when nothing was recorded since the last one; else it reads only the watch list (the frames that
+--     set an OnSizeChanged script) and fires OnSizeChanged(w, h) on every visible one whose solved size differs
+--     from the size it last reported (the first rectangle counts), parents before children, then creation order; a
 --     handler that resizes more frames gets another pass, until nothing changes. No pcall: a handler's error is the
 --     test's error. A layout that never settles raises after `o.passes` passes (default 20).
 -- Assumed, not probed in game: the parent-first order within one pass, and that a hidden frame reports its size
@@ -106,6 +107,31 @@ function S.install(W, o)
 		return methods.Hide(self)
 	end)
 
+	-- the watch list: frames that ever had an OnSizeChanged script (kept by SetScript/HookScript, seeded from the
+	-- frames made before the install), in creation order; a settle reads only these
+	local watched, isWatched = {}, {}
+	local function watch(f)
+		if not isWatched[f] then
+			isWatched[f] = true
+			watched[#watched + 1] = f
+		end
+	end
+	for _, f in ipairs(host.frames) do
+		if scriptOf(f, "OnSizeChanged") then
+			watch(f)
+		end
+	end
+	for _, k in ipairs({ "SetScript", "HookScript" }) do
+		local own = methods[k]
+		set(k, function(self, name, fn, ...)
+			if name == "OnSizeChanged" and fn then
+				watch(self)
+			end
+			if own then
+				return own(self, name, fn, ...)
+			end
+		end)
+	end
 	local settled -- the scene the last settle saw: the same scene means nothing was recorded since
 	--- The next frame's layout pass: OnSizeChanged on every visible frame whose size changed. Returns the passes
 	--- that fired something (0: nothing changed).
@@ -117,7 +143,7 @@ function S.install(W, o)
 			end
 			settled = scene
 			local due = {}
-			for _, f in ipairs(host.frames) do
+			for _, f in ipairs(watched) do
 				if scriptOf(f, "OnSizeChanged") and methods.IsVisible(f) then
 					due[#due + 1] = f
 				end
