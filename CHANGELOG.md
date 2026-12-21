@@ -3,32 +3,84 @@
 ## Unreleased
 
 ### New
-- Presets: save your specialization's settings as named presets and switch between them from the new Preset row at the top of the specialization page. Default (every setting at its default) is always there; Save, Revert, Rename, Delete, Export and Import are beside it. `/hekili set preset <name>` switches from chat or a macro, in combat too. Your current settings are unchanged by the update: until you save them as a preset they show as changes to Default. Subtlety Rogue has a built-in preset, Long boss fights: Slice and Dice Minimum Energy 100 (the setting's default is 0), for long boss fights.
-- Mage: a new Arcane Fire priority, Arcane Fire (wowsims.com), for Arcane builds that also take Pyroblast and Heating Up: Arcane Blast, Arcane Wrath and Arcane Missiles, with Pyroblast at three Heating Up stacks, Fire Blast on cooldown and Scorch as the filler. It is picked automatically when your Arcane build has Heating Up; you can also pick it in the Priority drop-down.
-- Elemental Shaman: two new settings in the Rotation section, Water Shield Refresh and Water Shield Refresh Threshold. With Refresh on, Water Shield is recast in combat while your mana is under the threshold (20% by default).
 
 ### Changed
-- Chinese (zhCN) clients now show Hekili Forever's addons with Chinese names and a Chinese description in the addon list.
-- Fury Warrior: with a two-handed weapon equipped, Hekili now picks Fury 2H (wowsims.com) for you; with two one-handed weapons, Fury (wowsims.com). Swapping weapons switches the priority a moment later, in combat too. A priority you chose yourself is kept.
-- Warrior: the Fury, Fury 2H and Protection priorities follow the latest wowsims update. Fury follows wowsims's new talent build with Spearing Strike, and swaps to Battle Stance for it on every target. In Fury and Fury 2H, Whirlwind now comes before Execute.
-- Affliction Warlock: Major Mana Potion now comes before Demonic Rune in the priority.
-- Feral Druid and Rogue: Shifting Power, Thistle Tea, Shank and Adrenaline Rush now wait until there is certainly room for the energy they give.
-- Rogue, Fury and Fury 2H Warrior, Shadow Priest, and Arcane and Arcane Fire Mage: an off-global-cooldown ability that wowsims presses just before the ability it sets up (Blood Fury before Blade Flurry or Adrenaline Rush, Elune's Light before Adrenaline Rush, Battle Stance before Spearing Strike, Rend or Overpower, Inner Focus, Presence of Mind) now shows no earlier than 0.4 seconds before the global cooldown ends, as wowsims presses it.
-- Mana regeneration is closer to the game: Mana Tide, Blessing of Wisdom, Evocation (it boosts only the Spirit part), the Paladin Shield Specialization mana return, Water Shield globes, and the Wildheart and Sudden Insight set procs.
 
 ### Fixed
-- Gnome Rogue: Eureka! now cuts Mutilate's and Death Mark's energy cost by 10% in the priority's prediction, as the game does; before, both were priced at full cost while Eureka! was up.
-- Mage: with three pieces of Manaflare Regalia, Counterspell's cooldown is 25 seconds, and with five, Arcane Power's is 2 minutes, as the set bonuses say.
-- Warrior and Druid rage: the rage count no longer runs ahead of the game for a moment after a dodged or missed attack near full rage, after a missed attack whose refund the game already showed, or after a periodic rage gain at the moment Execute spends all your rage.
-- Hunter: with Improved Arcane Shot, Summon Hawk is no longer expected back early after an Arcane Shot: the talent shortens Arcane Shot's own cooldown only. Strider Kick now shares its cooldown with Aimed Shot and Multi-Shot, as in the game.
 
 ### Known issues
-- Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, Hekili can count your rage up to about 5 low, so an ability you can just afford may show slightly late or the first icon may change once and change back. It errs low, not high; part of it is the game reporting the rage a moment late, and the rest is planned for 1.2.1.
-- Warrior and Guardian Druid: Hekili does not yet count the rage your next melee swing will give, so a rage ability can show as not ready until the swing lands. This errs on the side of waiting; the forecast is planned for 1.2.1.
 
 ### Upgrade notes
-- Fury Warrior with a two-handed weapon: after the update Hekili switches you to Fury 2H (wowsims.com). Settings you changed for Fury (wowsims.com) are kept for that priority, but Fury 2H uses its own settings: change them on the Fury 2H priority, or choose Fury (wowsims.com) again with `/hekili priority`.
-- Elemental Shaman: Water Shield is now cast before the pull only, as wowsims does. To have it recast in combat when your mana runs low, turn on Water Shield Refresh. Lightning Shield is kept up in combat as before.
+
+## v1.2.0
+
+_Released 2026-12-21_
+
+Hekili Forever 1.2.0 adds settings presets, a new Arcane Fire priority for Mage and Water Shield Refresh settings for Elemental Shaman, and chooses the Fury Warrior priority that matches your weapons. Energy, rage and mana predictions are also closer to the game.
+
+### Druid
+- Feral: Shifting Power and Thistle Tea now wait until there is certainly room for the energy they give.
+- Mana from the Wildheart set bonus proc is now counted more like the game does.
+- Rage no longer reads higher than the game for a moment in three cases: after a dodged or missed attack near full rage, or after a missed attack whose refund the game already showed.
+
+### Hunter
+- With Improved Arcane Shot, Summon Hawk is no longer expected back early after an Arcane Shot. The talent shortens only Arcane Shot's own cooldown.
+- Strider Kick now shares its cooldown with Aimed Shot and Multi-Shot, as in the game.
+
+### Mage
+- New priority, Arcane Fire (wowsims.com), for Arcane builds that also take Pyroblast and Heating Up. It uses Arcane Blast, Arcane Wrath and Arcane Missiles, Pyroblast at three Heating Up stacks, Fire Blast on cooldown and Scorch as the filler.
+- Arcane Fire is picked automatically when your Arcane build has Heating Up, and you can also choose it in the Priority drop-down.
+- With three pieces of Manaflare Regalia, Counterspell's cooldown is now 25 seconds. With five, Arcane Power's cooldown is now 2 minutes.
+- Arcane and Arcane Fire: Presence of Mind now shows no earlier than 0.4 seconds before the global cooldown ends.
+- Gnome: Eureka! now also lowers the mana cost of Arcane Barrage and Arcane Wrath in the prediction.
+- Mana predictions are closer to the game: Evocation now boosts only the Spirit part of your regeneration, and the Sudden Insight set proc is counted.
+
+### Paladin
+- Protection: the Shield Specialization mana return from blocking is now counted in your mana.
+
+### Priest
+- Shadow: Inner Focus now shows no earlier than 0.4 seconds before the global cooldown ends.
+
+### Rogue
+- Subtlety: new built-in preset, Long boss fights, which sets Slice and Dice Minimum Energy to 100.
+- Shank, Thistle Tea and Adrenaline Rush now wait until there is certainly room for the energy they give.
+- Blood Fury before Blade Flurry or Adrenaline Rush, and Elune's Light before Adrenaline Rush, now show no earlier than 0.4 seconds before the global cooldown ends.
+- Gnome: Eureka! now lowers the energy cost of Mutilate and Death Mark by 10% while it is up. Before, both were priced at full cost.
+
+### Shaman
+- Elemental: new Water Shield Refresh and Water Shield Refresh Threshold settings in the Rotation section. With Refresh on, Water Shield is recast in combat while your mana is under the threshold (20% by default).
+- Elemental: a lower-rank Flame Shock or Strength of Earth Totem is now priced at its own mana cost, not the top rank's.
+- Mana from Mana Tide and from Water Shield globes is now counted more like the game does.
+
+### Warlock
+- Affliction: Major Mana Potion now comes before Demonic Rune.
+
+### Warrior
+- Fury: Hekili now picks Fury 2H (wowsims.com) when you wield a two-handed weapon and Fury (wowsims.com) when you wield two one-handed weapons. A priority you chose yourself is kept.
+- Fury: swapping weapons switches the priority a moment later, in combat too.
+- The Fury, Fury 2H and Protection priorities now follow the latest wowsims update.
+- Fury now uses the Spearing Strike talent build and swaps to Battle Stance for Spearing Strike on every target.
+- Fury and Fury 2H: Whirlwind now comes before Execute.
+- Fury and Fury 2H: Battle Stance before Spearing Strike, Rend or Overpower now shows no earlier than 0.4 seconds before the global cooldown ends.
+- Rage no longer reads higher than the game for a moment in three cases: after a dodged or missed attack near full rage, after a missed attack whose refund the game already showed, or after a rage gain over time just as Execute spends all your rage.
+
+### Core and display
+- New presets: save your specialization's settings, including its potion, as named presets. Switch between them from the new Preset row at the top of the specialization page.
+- The Preset row always includes Default (every setting at its default) and has Save, Revert, Rename, Delete, Export and Import buttons.
+- `/hekili set preset <name>` switches presets from chat or a macro, in combat too.
+- Your current settings are unchanged by the update. Until you save them as a preset, they show as changes to Default.
+- Mana from Blessing of Wisdom is now counted more like the game does.
+- Chinese (zhCN) clients now show Hekili Forever's addons with Chinese names and a Chinese description in the addon list.
+
+### Known issues
+- Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, your rage can be counted up to about 5 low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for 1.2.1.
+- Warrior and Guardian Druid: the rage from your next melee swing is not yet counted, so a rage ability can show as not ready until the swing lands. A fix is planned for 1.2.1.
+
+### Upgrade notes
+- Fury Warrior with a two-handed weapon: after the update you are switched to Fury 2H (wowsims.com), which has its own settings.
+- Settings you changed for Fury (wowsims.com) are kept for that priority. Change Fury 2H's settings on that priority, or choose Fury (wowsims.com) again with `/hekili priority`.
+- Elemental Shaman: Water Shield is now cast only before the pull, as wowsims does. To have it recast in combat when your mana runs low, turn on Water Shield Refresh.
+- Elemental Shaman: Lightning Shield is still kept up in combat as before.
 
 ## v1.1.2
 
