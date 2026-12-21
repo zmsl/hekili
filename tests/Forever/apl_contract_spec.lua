@@ -518,6 +518,34 @@ local function body(vm)
             assert.are.same({ action = "heroic_strike", caption = "a,b", description = "c,d||e", enabled = "0" }, back)
         end)
 
+        it("a line break in a value is one space in the line text, and nothing after it is lost (I1)" .. vm, function()
+            -- the condition and value fields are multi-line (Options.lua); a line of text ends at a line break
+            local Contract = H.ns.Apl
+            for _, br in ipairs({ "\n", "\r\n" }) do
+                local e = {
+                    action = "heroic_strike",
+                    criteria = "rage>30" .. br .. "&buff.battle_stance.up" .. br .. "&rage<90",
+                    label = "a" .. br .. "b",
+                }
+                local text = Contract.Unparse({ default = { e, { action = "bloodrage" } } })
+                assert.are.equal(
+                    "actions=heroic_strike,label=a b,if=rage>30 &buff.battle_stance.up &rage<90\nactions+=/bloodrage\n",
+                    text
+                )
+                local ok, lists, warnings = pcall(Hk.ImportSimcAPL, Hk, nil, nil, text)
+                assert(ok, lists)
+                assert.is_nil(tostring(warnings):find("Line %d"), warnings) -- no line of it is complained of
+                assert.are.equal("rage > 30 & buff.battle_stance.up & rage < 90", lists.default[1].criteria)
+                assert.are.equal("a b", lists.default[1].label)
+                assert.are.equal("bloodrage", lists.default[2].action)
+            end
+            -- a line made with "+" holds a number key (its { {} }): no option, never written
+            assert.are.equal(
+                "bloodrage,line_cd=2,if=x",
+                Contract.LineText({ {}, "y", action = "bloodrage", line_cd = 2, criteria = "x" })
+            )
+        end)
+
         it("Apl.KEYS is not read during an update (V70)" .. vm, function()
             H.ctl.inRange.target, H.ctl.level.target = true, 60
             H.Fire("PLAYER_TARGET_CHANGED")

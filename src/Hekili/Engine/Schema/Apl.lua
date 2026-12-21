@@ -381,14 +381,15 @@ function Apl.ToStored(key, v)
     return (Apl.Pipe(v .. "\n"):sub(1, -2))
 end
 
--- a value in line form: text form, with a caption's or description's commas as `;`; true / false as 1 / 0
+-- a value in line form: text form, a line break (the condition fields are multi-line) as one space, with a caption's or
+-- description's commas as `;`; true / false as 1 / 0
 local function lineValue(key, v)
     if v == true then
         return "1"
     elseif v == false then
         return "0"
     end
-    v = tostring(Apl.ToText(key, v))
+    v = tostring(Apl.ToText(key, v)):gsub("\r?\n", " ")
     local row = Apl.KEYS[key]
     if row and (row.form == "caption" or row.form == "description") then
         v = v:gsub(",", ";")
@@ -408,7 +409,8 @@ end
 
 -- One entry (stored form) as its line text: the action, the type's name key as name=, the other keys in KEYS order
 -- (unknown keys kept, after the known ones), if= last; a sequence's members after it, each after a `:`. `enabled` is
--- written unless true (false as enabled=0); enable_moving not at all (the importer sets it from moving=).
+-- written unless true (false as enabled=0); enable_moving not at all (the importer sets it from moving=), nor a number key
+-- (the "+" button's new line is { {} }, Options.lua newActionBtn).
 function Apl.LineText(e)
     local nameKey = Apl.NAMES[e.action]
     local s = tostring(e.action or "")
@@ -419,7 +421,8 @@ function Apl.LineText(e)
     local keys = {}
     for k, v in pairs(e) do
         if
-            k ~= "action"
+            type(k) == "string"
+            and k ~= "action"
             and k ~= "steps"
             and k ~= nameKey
             and k ~= "enable_moving"
