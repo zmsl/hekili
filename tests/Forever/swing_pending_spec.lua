@@ -427,6 +427,57 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         assert.is_true(math.abs(st.rage.lo - lo) < 1e-6, ("lo %.2f, once %.2f"):format(st.rage.lo, lo))
     end)
 
+    -- RF-LAND: the forecast's streams keep l <= v <= h at every slice, whatever the walk re-forecasts.
+    local function ordered(st, what)
+        local bad
+        for i = 1, st.rage.fcount do
+            local f = st.rage.forecast[i]
+            if not (f.l <= f.v and f.v <= f.h) then
+                bad = bad
+                    or ("%s: slice %d (%s at +%.3f): l %.2f v %.2f h %.2f"):format(what, i, f.e, f.t - st.now, f.l, f.v, f.h)
+            end
+        end
+        assert.is_nil(bad)
+    end
+
+    -- a spend `dt` s on in the walk: the advance books the swings it passed, the press re-forecasts from there
+    local function spendAt(st, dt, cost)
+        st.advance(dt)
+        st.spend(cost, "rage")
+        st:ForecastSwingbasedResources()
+    end
+
+    -- stream_spec's fight, 1038.40: the main hand's swing 0.022 s old (not `shown`), the off hand's 0.264 s, the top
+    -- holding both; two 15-rage presses later the walk's next add of the main hand's gain (L2384) passed the spent top
+    it("Fury: a young swing the walk adds again after two spends keeps the estimate under the top (L2384)", function()
+        local _, st = boot(fury.content(60))
+        fight(st, 3, 3, 33.7823, 0.0221, true, 0.2635, true)
+        ordered(st, "the reset")
+        spendAt(st, 0.18, 15)
+        ordered(st, "the first spend")
+        spendAt(st, 1.5, 15)
+        ordered(st, "the second spend")
+    end)
+
+    -- Protection seed 1370.20: a swing 0.016 s old under a short answer's pin, its gain not in the top
+    it("Protection: a young swing under a pin from before it keeps the estimate under the top", function()
+        local _, st = boot(protection.content())
+        fight(st, 6.99, 6, 6.99, 0.0161, true)
+        ordered(st, "the reset")
+    end)
+
+    -- Fury L60, 1143.40: both swings `shown`, the walk past them; the queued strike of the main hand's next swing takes
+    -- its cost from the top after the cap (`actual_hi`) was read, so the cap no longer bounds the off hand's next add
+    it("Fury: a shown swing the walk adds again after a strike keeps the estimate under the top (L2384)", function()
+        local _, st = boot(fury.content(60))
+        fight(st, 33.9127, 33, 65.4008, 0.4127, true, 0.2562, true)
+        st:RunHandler("heroic_strike")
+        spendAt(st, 0.3, 30)
+        ordered(st, "the first spend")
+        spendAt(st, 1.7, 10)
+        ordered(st, "the second spend")
+    end)
+
     -- both hands pending under the same ceiling: the second swing's gain is clipped at the ceiling too, not at the
     -- ceiling stream the first one raised
     it("Fury: Bloodthirst (30) is not ready with both hands' swings pending under a 29.99 ceiling", function()
