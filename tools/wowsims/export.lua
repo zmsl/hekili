@@ -23,7 +23,7 @@ local json = require("dkjson")
 local M = {}
 
 --- The one wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"; owner L2339, lane
---- RP0-120): d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00 (1.2.1 lane PROT-REPIN-121, Protection first;
+--- RP0-120): d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00 (1.2.1 lanes PROT-REPIN-121 and ARMS-REPIN-121;
 --- 4348258107, the 1.2.0 pin, stays in M.OLD_PINS until each class lane flips its specs). Its oracle patch set is in
 --- tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
@@ -93,7 +93,7 @@ M.SPEC_PIN = {
 
     warlock_sm_ruin = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warrior_arms = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    warrior_arms = PIN,
 
     warrior_fury = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
