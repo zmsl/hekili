@@ -434,7 +434,15 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
             local f = st.rage.forecast[i]
             if not (f.l <= f.v and f.v <= f.h) then
                 bad = bad
-                    or ("%s: slice %d (%s at +%.3f): l %.2f v %.2f h %.2f"):format(what, i, f.e, f.t - st.now, f.l, f.v, f.h)
+                    or ("%s: slice %d (%s at +%.3f): l %.2f v %.2f h %.2f"):format(
+                        what,
+                        i,
+                        f.e,
+                        f.t - st.now,
+                        f.l,
+                        f.v,
+                        f.h
+                    )
             end
         end
         assert.is_nil(bad)

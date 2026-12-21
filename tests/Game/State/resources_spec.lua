@@ -1933,6 +1933,8 @@ describe("resources", function()
                     atLeast(10, R.hi0[1], "avoid: hi")
                 end)
 
+                -- est 9 / lo 8.1 pin a breach that base 94854e3ac has too: the row books the swing's step into lo and est
+                -- over the set, whose truth is 0 .. 10. Not wanted: the fix of that breach changes this row.
                 it("guard: a set after the swing, then the landed row: est and lo as before the mark", function()
                     local R = slot(30, 20, 40)
                     swing(4)
