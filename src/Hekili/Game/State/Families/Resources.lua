@@ -1221,7 +1221,7 @@ end
 -- pack declares one (the shared all-regen entry has m = p).
 -- (L2350) Fourth and fifth: lo's and hi's known rate less the estimate's (0 without a ranged `energize` entry). A held
 -- ranged entry stays in the learned part (readAt nets none of it: outside an `mp5Mult` entry nothing moves), so the
--- estimate takes its amount E back out x p and adds E while up (a regen multiplier aura: (p - 1) E less); the floor the top H the
+-- estimate takes its amount E back out x p and adds E while up (an `mp5Mult` aura up: (p - 1) E less); the floor the top H the
 -- same way; the top nothing, until a probe shows the client's read holds a periodic energize (l2350-ruling.md). An
 -- unheld one up adds its low end to the floor, E to the estimate and H to the top.
 local function coefAt(r, t, inside)
