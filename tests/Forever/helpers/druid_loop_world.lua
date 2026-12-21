@@ -377,8 +377,17 @@ local PACKS = {
         form = "bear_form",
         weapon = { 88, 120, 2.5 },
         -- a boss: the pack stacks Lacerate on one; out of combat rage decays as the class file's meta says (1.25 a
-        -- second, stepped and front-loaded)
-        world = { targetLevel = -1, payIn = FORM.bear_form, decay = { pt = RAGE, rate = 1.25, interval = 1 } },
+        -- second, stepped and front-loaded). The client's armor (UnitArmor) is the pinned log's: its Inspiration
+        -- "Armor *= 1.25" line adds 3160.75, so 12643 (L127). A landed hit on the bear pays its rage (druid_world's
+        -- takenRage, rage.go); the belief has no `taken` for it (Druid.lua's named gap).
+        -- shortcut: Bear Form's armor in every form (the world's `dr` is fixed); only the bear is paid
+        world = {
+            targetLevel = -1,
+            payIn = FORM.bear_form,
+            decay = { pt = RAGE, rate = 1.25, interval = 1 },
+            stats = { armor = 12643 },
+            takenRage = dw.takenRage,
+        },
         uptime = { "lacerate", "demoralizing_roar" },
     },
     Balance = {
