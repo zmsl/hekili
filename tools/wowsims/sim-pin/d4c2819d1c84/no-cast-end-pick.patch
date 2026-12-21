@@ -1,0 +1,47 @@
+diff --git a/sim/core/apl_values_aura.go b/sim/core/apl_values_aura.go
+index 5906dbb168c36421cabd883bec27ed294110b418..bf25ce89911a5e797a75da29426099de7a8bf7e5 100644
+--- a/sim/core/apl_values_aura.go
++++ b/sim/core/apl_values_aura.go
+@@ -68,7 +68,7 @@ func (unit *Unit) readLanding(sim *Simulation, aura *Aura, duration func() time.
+ // Whether the unit's running hardcast is of the aura's own spell on the aura's unit.
+ func (unit *Unit) hardcastLands(sim *Simulation, aura *Aura) bool {
+ 	hc := &unit.Hardcast
+-	return unit.hardcastRuns(sim) && !hc.IsChanneled && hc.Target == aura.Unit && !hc.ActionID.IsEmptyAction() &&
++	return !noPickAtCastEnd && unit.hardcastRuns(sim) && !hc.IsChanneled && hc.Target == aura.Unit && !hc.ActionID.IsEmptyAction() &&
+ 		hc.ActionID.SameActionIgnoreTag(aura.ActionID)
+ }
+ 
+diff --git a/sim/core/gcd.go b/sim/core/gcd.go
+index d6f790f7feb883aaa6a9a937ba66eb8e3dc80c4c..9657e1c54e987be293c0134ab03990dc71651b65 100644
+--- a/sim/core/gcd.go
++++ b/sim/core/gcd.go
+@@ -5,6 +5,11 @@ import (
+ 	"time"
+ )
+ 
++// Hekili oracle patch (tools/wowsims/sim-pin): 1435e39a74's pick at the cast end is off (no pick before the running
++// cast lands, no landed aura reads), so a hardcast's next cast is picked once it has landed. While the cast runs,
++// manaAfterHardcast still counts its cost: the cost check as before 1435e39a74, the APL mana reads as 1435e39a74 does.
++const noPickAtCastEnd = true
++
+ // Note that this is only used when the hardcast and GCD actions happen at different times.
+ func (unit *Unit) newHardcastAction(sim *Simulation) {
+ 	if unit.Metrics.isTanking {
+@@ -54,7 +59,7 @@ func (unit *Unit) hardcastRuns(sim *Simulation) bool {
+ // of it. What the rotation would do after the pick waits for that pass. An interactive sim asks for input instead.
+ func (unit *Unit) pickAtCastEnd(sim *Simulation) {
+ 	rot := unit.Rotation
+-	if rot == nil || rot.inLoop || unit.rotationAction == nil || sim.Options.Interactive ||
++	if noPickAtCastEnd || rot == nil || rot.inLoop || unit.rotationAction == nil || sim.Options.Interactive ||
+ 		(sim.CurrentTime < 0 && !unit.engagedBeforePull) || !unit.RotationTimer.IsReady(sim) {
+ 		return
+ 	}
+@@ -112,7 +117,7 @@ func (unit *Unit) SetGCDTimer(sim *Simulation, gcdReadyAt time.Duration) {
+ // channel, or a pet's or an enemy's cast, the rotation looks once the cast has landed.
+ func (unit *Unit) hardcastHoldsRotation(sim *Simulation) bool {
+ 	hc := &unit.Hardcast
+-	return unit.Type == PlayerUnit && unit.hardcastRuns(sim) && !hc.IsChanneled && unit.GCD.ReadyAt() <= hc.Expires
++	return !noPickAtCastEnd && unit.Type == PlayerUnit && unit.hardcastRuns(sim) && !hc.IsChanneled && unit.GCD.ReadyAt() <= hc.Expires
+ }
+ 
+ func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duration) {

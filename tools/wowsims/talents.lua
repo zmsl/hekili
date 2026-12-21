@@ -123,7 +123,7 @@ function M.render(rows)
 end
 
 local function main(args)
-    local dir = os.getenv("WOWSIMS_TREES") or (os.getenv("HOME") .. "/src/wowsims-pin-4348258107/ui/sim/talents/trees")
+    local dir = os.getenv("WOWSIMS_TREES") or (os.getenv("HOME") .. "/src/wowsims-pin-d4c2819d1c/ui/sim/talents/trees")
     local write, list = false, {}
     for _, a in ipairs(args) do
         if a == "--write" then
