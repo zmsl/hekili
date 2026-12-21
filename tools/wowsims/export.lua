@@ -289,7 +289,7 @@ function M.request(r, root, spec, cli)
     -- `aplEditWhy`, the pack's header); the edit asserts what it changes, so an upstream move raises
     if r.aplEdit then
         if not r.aplEditWhy then
-            error(r.name .. ': aplEdit without aplEditWhy (the pack header must name the deviation)')
+            error(r.name .. ": aplEdit without aplEditWhy (the pack header must name the deviation)")
         end
         r.aplEdit(p.rotation)
     end
