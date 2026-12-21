@@ -58,6 +58,27 @@ local function body(vm)
             assert.are.same({}, { unpack(H.errors, e0 + 1) }, key .. "= at run time")
         end
     end)
+
+    it("a compile error's From: holds its own expression only (L2414)" .. vm, function()
+        local bad = "actions=battle_stance,if=prev.1.battle_stance)>buff.battle_stance.up\n"
+        local _, _, errs = load(bad .. "actions+=/defensive_stance,if=prev.1.defensive_stance)>buff.battle_stance.up\n")
+        local n = 0
+        for _, e in ipairs(errs) do
+            local from = e:match("%(loadstring%-n%)\n\nFrom: (.*)$")
+            if from then
+                n = n + 1
+                -- one EmulateSyntax tree, innermost first: its [i] count down to 1 once
+                local prev = math.huge
+                for line in (from .. "\n"):gmatch("(.-)\n") do
+                    local i = tonumber(line:match("^%[(%d+)%] "))
+                    assert(i and i < prev, "From: carries an earlier error's tree:\n" .. e)
+                    prev = i
+                end
+            end
+        end
+        assert(n >= 2, "expected two or more (loadstring-n) errors, got " .. n)
+        assert.is_nil(rawget(H.env, "treeToString"))
+    end)
 end
 
 describe("the APL compile fixes", function()

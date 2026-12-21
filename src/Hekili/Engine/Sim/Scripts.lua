@@ -1132,7 +1132,7 @@ do
                                 if trimmed_prefix ~= "safenum" and ( val == nil or type( val ) ~= "number" ) then piece.s = "safenum(" .. piece.s .. ")" end
                             end
                         else
-                            local treetoString
+                            local treeToString
                             for i = #tree, 1, -1 do
                                 local elem = tree[ i ]
                                 if treeToString then treeToString = format( "%s\n[%d] %s", treeToString, i, elem )

@@ -1024,10 +1024,6 @@ function M.variantDump(H, v, i, group)
     local spec = packs[H.PACK or ""] and packs[H.PACK].spec
     local out = { ("[variant %d] %s"):format(i, v.kind) }
     append(out, M.serialize("text", v.text))
-    -- shortcut: Scripts.lua:1135 declares `local treetoString` but writes the global treeToString, so every
-    -- "(loadstring-n)" error appends to one growing string (ledger L2414); cleared per variant so a variant's errors
-    -- do not depend on the ones before it. Drop when L2414 is fixed.
-    H.env.treeToString = nil
     local e0, p0 = #H.errors, #H.prints
     if v.direct then -- Hekili:ParseActionList on its own (whole unset: the window-name check runs), as an addon may call it
         local ok, got, warnings = pcall(Hk.ParseActionList, Hk, v.text)

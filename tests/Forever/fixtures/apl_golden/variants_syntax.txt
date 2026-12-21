@@ -1766,9 +1766,9 @@ ids["default"][1] = "T0 syntax 42:default:1"
 ids["precombat"][1] = "T0 syntax 42:precombat:1"
 errors[1] = "Error in T0 syntax 42:default:1 conditions:  null\010\0102: <syntax error>"
 errors[2] = "Unable to compile ') 42' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] ) 42 - buff.overpower_ready.up ("
-errors[3] = "Unable to compile ')42' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] ) 42 - buff.overpower_ready.up (\010[1] ) 42 - buff.overpower_ready.up (\010[1] )42-buff.overpower_ready.up("
-errors[4] = "Unable to compile 'buff.overpower_ready.up (' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] ) 42 - buff.overpower_ready.up (\010[1] ) 42 - buff.overpower_ready.up ("
-errors[5] = "Unable to compile 'buff.overpower_ready.up(' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] ) 42 - buff.overpower_ready.up (\010[1] ) 42 - buff.overpower_ready.up (\010[1] )42-buff.overpower_ready.up(\010[1] )42-buff.overpower_ready.up("
+errors[3] = "Unable to compile ')42' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] )42-buff.overpower_ready.up("
+errors[4] = "Unable to compile 'buff.overpower_ready.up (' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] ) 42 - buff.overpower_ready.up ("
+errors[5] = "Unable to compile 'buff.overpower_ready.up(' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] )42-buff.overpower_ready.up("
 prints = {}
 [variant 43] syntax 15.1
 text = "actions+=/"
