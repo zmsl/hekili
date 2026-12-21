@@ -128,6 +128,39 @@ local function body(vm)
         assert(n >= 2, "expected two or more (loadstring-n) errors, got " .. n)
         assert.is_nil(rawget(H.env, "treeToString"))
     end)
+
+    it("a window or sequence line with extra keys names them all, in sorted order (L2422)" .. vm, function()
+        local function texts(lists)
+            local out = {}
+            for _, e in ipairs(Hk.Scripts.CheckWindows(lists, "T0 L2422").errors) do
+                out[#out + 1] = e.code .. " " .. e.text
+            end
+            table.sort(out)
+            return out
+        end
+        assert.are.same(
+            {
+                "E4 close_window takes only name= and if= (for_next=, line_cd=, zeta=)",
+                "E4 open_window takes only name= and if= (line_cd=)",
+                "E7 a window entry does not take alpha=, zeta=",
+                "E7 sequence does not take hold_off_gcd=, zeta=",
+            },
+            texts({
+                windows = { { action = "window", window_name = "w", duration = "5", zeta = "1", alpha = "1" } },
+                default = {
+                    { action = "open_window", window_name = "w", line_cd = "1" },
+                    { action = "close_window", window_name = "w", zeta = "1", for_next = "1", line_cd = "2" },
+                    {
+                        action = "sequence",
+                        window_name = "s",
+                        zeta = "1",
+                        hold_off_gcd = "1",
+                        steps = { { action = "heroic_strike" } },
+                    },
+                },
+            })
+        )
+    end)
 end
 
 describe("the APL compile fixes", function()

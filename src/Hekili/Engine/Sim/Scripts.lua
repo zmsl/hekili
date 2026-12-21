@@ -1706,6 +1706,22 @@ local WINDOW_OPTS = { duration = true, refresh = true, max_duration = true, max_
 local PLAIN_OPTS = { mode = true, wait_on_ready = true, reset_on_target_change = true }
 local STRICT_OPTS = { allow_skip = true, start_on_first = true, hold_off_gcd = true, step_timeout = true, reset_on_target_change = true }
 local MODES = { skip = true, wait = true, continue = true }
+
+-- the keys of entry `e` that `ok( k )` refuses, as "a=, b" in sorted order (the caller adds the last "="), nil for none:
+-- the first in pairs order would name a different key from one process to the next (L2422)
+local function extraKeys( e, ok )
+    local bad
+    for k in pairs( e ) do
+        if not ok( k ) then
+            bad = bad or {}
+            bad[ #bad + 1 ] = k
+        end
+    end
+    if bad then
+        table.sort( bad )
+        return table.concat( bad, "=, " )
+    end
+end
 local NO_APL_WINDOWS = { decls = {}, records = {}, cap = 0, errors = {}, errorAt = {}, byName = {}, seqByID = {}, startByID = {}, nStrict = 0, holdWalk = false, fireIDs = {} }
 
 -- (windows design v6 §7, rulings 10, 19; L1315) a display's Sequences setting: Primary and AOE only, on by default;
@@ -1753,10 +1769,7 @@ function scripts.CheckWindows( lists, packName )
         elseif e.action ~= "window" then err( "E5", "windows", i, e, "only window entries belong in the windows list" )
         elseif e.criteria ~= nil then err( "E5", "windows", i, e, "a window entry takes no if=" )
         else
-            local bad
-            for k in pairs( e ) do
-                if not ENTRY_META[ k ] and not WINDOW_OPTS[ k ] then bad = k break end
-            end
+            local bad = extraKeys( e, function( k ) return ENTRY_META[ k ] or WINDOW_OPTS[ k ] end )
             local d = e.duration == "combat" and "combat" or tonumber( e.duration )
             local maxD, maxR = tonumber( e.max_duration ), tonumber( e.max_refresh )
             if bad then err( "E7", "windows", i, e, "a window entry does not take " .. bad .. "=" )
@@ -1812,10 +1825,9 @@ function scripts.CheckWindows( lists, packName )
                         name = nPlain == 1 and "default" or ( "default_" .. nPlain )
                     end
                 end
-                local bad
-                for k in pairs( e ) do
-                    if not ENTRY_META[ k ] and k ~= "criteria" and k ~= "steps" and not ( strict and STRICT_OPTS or PLAIN_OPTS )[ k ] then bad = k break end
-                end
+                local bad = extraKeys( e, function( k )
+                    return ENTRY_META[ k ] or k == "criteria" or k == "steps" or ( strict and STRICT_OPTS or PLAIN_OPTS )[ k ]
+                end )
                 local st = tonumber( e.step_timeout )
                 local fl = flag( e.reset_on_target_change ) == false or flag( e.wait_on_ready ) == false or flag( e.allow_skip ) == false
                     or flag( e.start_on_first ) == false or flag( e.hold_off_gcd ) == false
@@ -1897,10 +1909,8 @@ function scripts.CheckWindows( lists, packName )
             elseif ( a == "call_action_list" or a == "run_action_list" ) and e.list_name == "windows" then
                 err( "E5", list, i, e, "the windows list cannot be called" )
             elseif a == "open_window" or a == "close_window" then
-                local name, bad = e.window_name, nil
-                for k in pairs( e ) do
-                    if not ENTRY_META[ k ] and k ~= "criteria" then bad = k break end
-                end
+                local name = e.window_name
+                local bad = extraKeys( e, function( k ) return ENTRY_META[ k ] or k == "criteria" end )
                 if bad then err( "E4", list, i, e, a .. " takes only name= and if= (" .. bad .. "=)" )
                 elseif byName[ name ] then cap = cap + #WINDOW_DISPLAYS
                 elseif not luaWindow( name ) or luaWindow( name ).unlisted then -- unlisted: the class's own (RegisterWindow)
